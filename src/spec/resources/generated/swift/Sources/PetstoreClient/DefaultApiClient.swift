@@ -125,8 +125,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         caCertPath: nil,
         followRedirects: true,
         maxRedirects: nil,
-        proxyCredential: nil,
-        defaultHeaderNames: Array(opts.defaultHeaders.keys)
+        proxyCredential: nil
       )
       self.ownsSession = false
       return
@@ -487,7 +486,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       }
     }
     if let idle = idleTimeout, idle < 0 {
-      throw ConfigurationException.invalidArgument("idleTimeout must not be negative: \(idle)")
+      throw ConfigurationException.invalidArgument(
+        "Invalid idleTimeout: must be a non-negative number of milliseconds (got \(idle))")
     }
     let idleMillis = idleTimeout ?? transportOptions.idleTimeout
     let idle: TimeInterval? = idleMillis.flatMap { $0 > 0 ? TimeInterval($0) / 1000.0 : nil }
@@ -549,8 +549,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         caCertPath: transportOptions.caCertPath,
         followRedirects: transportOptions.followRedirects,
         maxRedirects: transportOptions.maxRedirects,
-        proxyCredential: proxyCredential,
-        defaultHeaderNames: Array(transportOptions.defaultHeaders.keys)
+        proxyCredential: proxyCredential
       )
       transfer = StreamTransfer(policy: policy, idleTimeout: idle, clock: clock)
       let created = URLSession(configuration: configuration, delegate: transfer, delegateQueue: nil)
@@ -944,8 +943,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
           caCertPath: transportOptions.caCertPath,
           followRedirects: noRedirect ? false : transportOptions.followRedirects,
           maxRedirects: noRedirect ? 0 : transportOptions.maxRedirects,
-          proxyCredential: proxyCredential,
-          defaultHeaderNames: noRedirect ? [] : Array(transportOptions.defaultHeaders.keys)
+          proxyCredential: proxyCredential
         )
         let delegateOfCall: URLSessionDelegate
         if let limit = responseLimit {
@@ -1961,8 +1959,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         caCertPath: opts.caCertPath,
         followRedirects: opts.followRedirects,
         maxRedirects: opts.maxRedirects,
-        proxyCredential: buildProxyCredential(opts.proxy),
-        defaultHeaderNames: Array(opts.defaultHeaders.keys)
+        proxyCredential: buildProxyCredential(opts.proxy)
       )
       return (URLSession(configuration: config, delegate: delegate, delegateQueue: nil), delegate)
     }
@@ -2119,10 +2116,6 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
      re-raised on the call side once that task completes. */
   private let redirectErrors = LockedTaskErrors()
 
-  /* The names (lower-cased) of the headers the transport adds to every
-   * request: they belong to this API, so a redirect to another origin does
-   * not carry them. */
-  private let defaultHeaderNames: Set<String>
   /* The body each in-flight request was sent with, kept so a redirect that
    * keeps the method can send it again. URLSession does not hand a
    * delegate the body of a task on every platform (on Linux it is gone from
@@ -2138,14 +2131,13 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
 
   init(
     verifySsl: Bool, caCertPath: String?, followRedirects: Bool, maxRedirects: Int?,
-    proxyCredential: URLCredential? = nil, defaultHeaderNames: [String] = []
+    proxyCredential: URLCredential? = nil
   ) {
     self.verifySsl = verifySsl
     self.caCertPath = caCertPath
     self.followRedirects = followRedirects
     self.maxRedirects = maxRedirects
     self.proxyCredential = proxyCredential
-    self.defaultHeaderNames = Set(defaultHeaderNames.map { $0.lowercased() })
     super.init()
   }
 
@@ -2331,7 +2323,6 @@ final class SessionDelegate: NSObject, URLSessionDelegate, URLSessionTaskDelegat
     {
       let sensitiveNames = (redirectRequest.allHTTPHeaderFields ?? [:]).keys.filter {
         DefaultApiClient.isSensitiveRedirectHeader($0)
-          || defaultHeaderNames.contains($0.lowercased())
       }
       for name in sensitiveNames {
         redirectRequest.setValue(nil, forHTTPHeaderField: name)

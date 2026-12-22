@@ -2760,7 +2760,6 @@ SecretString.equals(other: unknown): boolean
 SecretString.expose(): string
 SecretString.toJSON(): string
 SecretString.toString(): string
-SendRequestOptions.readonly credentialHeaderNames?: readonly string[] | undefined
 SendRequestOptions.readonly maxRetries?: number | undefined
 SendRequestOptions.readonly noDefaultHeaders?: boolean | undefined
 SendRequestOptions.readonly noRedirect?: boolean | undefined

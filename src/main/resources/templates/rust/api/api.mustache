@@ -516,7 +516,7 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(serialized) = value_serializer::serialize_styled(
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            {{#vendorExtensions.rust.when.arrayFlag}}None,
-{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
 {{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/vendorExtensions.rust.when.singleFlag}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "query",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",
@@ -579,7 +579,7 @@ impl {{classname}} {
                 let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
 {{/vendorExtensions.rust.when.arrayFlag}}
 {{#vendorExtensions.rust.when.singleFlag}}
-                let object_pairs = object_serializer::object_query_pairs(val, "{{style}}", {{isExplode}})?;
+                let object_pairs = object_serializer::object_query_pairs("{{{vendorExtensions.wireLiteral}}}", val, "{{style}}", {{isExplode}})?;
 {{/vendorExtensions.rust.when.singleFlag}}
 {{#vendorExtensions.rust.when.arrayFlag}}
                 let object_pairs: Option<Vec<(String, String)>> = None;
@@ -637,7 +637,7 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}        );{{{vendorExtensions.decided.paramText.valueClose}}}
 {{/vendorExtensions.rust.when.arrayFlag}}
 {{#vendorExtensions.rust.when.singleFlag}}
-{{{vendorExtensions.decided.paramText.objectPairsNote}}}{{{vendorExtensions.decided.paramText.valueIndent}}}        let object_pairs = object_serializer::object_query_pairs({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?;
+{{{vendorExtensions.decided.paramText.objectPairsNote}}}{{{vendorExtensions.decided.paramText.valueIndent}}}        let object_pairs = object_serializer::object_query_pairs("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?;
 {{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(pairs) = object_pairs {
 {{{vendorExtensions.decided.paramText.valueIndent}}}            for (k, v) in pairs {
 {{{vendorExtensions.decided.paramText.valueIndent}}}                query_params.push((k, v, {{vendorExtensions.decided.allowReserved}}));
@@ -646,7 +646,7 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}            value_serializer::push_styled_query(
 {{{vendorExtensions.decided.paramText.valueIndent}}}                &mut query_params,
 {{{vendorExtensions.decided.paramText.valueIndent}}}                "{{{vendorExtensions.wireLiteral}}}",
-{{{vendorExtensions.decided.paramText.valueIndent}}}                Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}                Some(&object_serializer::stringify_param("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
 {{{vendorExtensions.decided.paramText.valueIndent}}}                None,
 {{{vendorExtensions.decided.paramText.valueIndent}}}                "{{{vendorExtensions.rust.collectionFormat}}}",
 {{{vendorExtensions.decided.paramText.valueIndent}}}                "{{style}}",
@@ -686,7 +686,7 @@ impl {{classname}} {
 {{{vendorExtensions.decided.paramText.valueIndent}}}        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{vendorExtensions.wireLiteral}}}",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            {{#vendorExtensions.rust.when.arrayFlag}}None,
-{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param({{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
+{{{vendorExtensions.decided.paramText.valueIndent}}}            Some(&items),{{/vendorExtensions.rust.when.arrayFlag}}{{#vendorExtensions.rust.when.singleFlag}}Some(&object_serializer::stringify_param("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.decided.paramText.partBorrowed}}}, "{{style}}", {{isExplode}})?),
 {{{vendorExtensions.decided.paramText.valueIndent}}}            None,{{/vendorExtensions.rust.when.singleFlag}}
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "header",
 {{{vendorExtensions.decided.paramText.valueIndent}}}            "{{{dataType}}}",

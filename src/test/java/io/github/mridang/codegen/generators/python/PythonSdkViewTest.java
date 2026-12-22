@@ -16,7 +16,7 @@ class PythonSdkViewTest {
     private static final List<Boolean> NO = List.of();
 
     private final Map<String, Object> data = new HashMap<>();
-    private final PythonSdkView view = new PythonSdkView(data, text -> "'" + text + "'", text -> "q:" + text);
+    private final PythonSdkView view = new PythonSdkView(data, text -> "'" + text + "'");
 
     @Test
     void nothingIsPrintedForAnEmptySdk() {
@@ -84,16 +84,6 @@ class PythonSdkViewTest {
         assertEquals(List.of(), view.firstErrorSchemas());
         data.put("hasErrorSchemas", true);
         assertEquals(List.of("a"), view.firstErrorSchemas());
-    }
-
-    @Test
-    void theManifestDescriptionFallsBackToTheProjectName() {
-        data.put("projectName", "pets");
-        assertEquals(List.of(), view.manifestDescriptions());
-        assertEquals(List.of("q:pets"), view.opt().getOrDefault("manifestProjectNames", java.util.List.of()));
-        data.put("appDescription", "a shop");
-        assertEquals(List.of("q:a shop"), view.manifestDescriptions());
-        assertEquals(List.of(), view.opt().getOrDefault("manifestProjectNames", java.util.List.of()));
     }
 
     @Test

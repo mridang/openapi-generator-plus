@@ -1639,8 +1639,8 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects025")
-        @DisplayName("strips default headers and credential named headers on a cross origin redirect")
-        fun credentialLookingHeadersAreStrippedOnCrossOriginRedirect() {
+        @DisplayName("strips credential named headers and keeps the other default headers on a cross origin redirect")
+        fun stripsCredentialNamedHeadersAndKeepsTheOtherDefaultHeadersOnACrossOriginRedirect() {
             var hopHeaders: io.ktor.http.Headers? = null
             var hopCount = 0
             val engine =
@@ -1657,7 +1657,13 @@ class DefaultApiClientUnitTest {
                         respond("ok", HttpStatusCode.OK, headersOf("Content-Type", "text/plain"))
                     }
                 }
-            val transport = TransportOptions.builder().followRedirects(true).build()
+            val transport =
+                TransportOptions
+                    .builder()
+                    .followRedirects(true)
+                    .defaultHeader("X-Tenant", "acme")
+                    .defaultHeader("X-Default-Token", "d")
+                    .build()
             val apiClient = DefaultApiClient(HttpClient(engine) { followRedirects = false }, transport)
             runBlocking {
                 apiClient.sendRequest(
@@ -1672,10 +1678,12 @@ class DefaultApiClientUnitTest {
                     null,
                 )
             }
+            assertNull(hopHeaders?.get("X-Default-Token"))
             assertNull(hopHeaders?.get("X-Auth-Token"))
             assertNull(hopHeaders?.get("Api-Key"))
             assertNull(hopHeaders?.get("X-Tenant-Secret"))
             assertEquals("keep", hopHeaders?.get("X-Trace"))
+            assertEquals("acme", hopHeaders?.get("X-Tenant"))
         }
 
         @Test
@@ -5545,8 +5553,8 @@ class DefaultApiClientUnitTest {
 
     @Test
     @Tag("misc224")
-    @DisplayName("transport default headers are not sent to another origin after a redirect")
-    fun transportDefaultHeadersAreNotSentToAnotherOriginAfterARedirect() =
+    @DisplayName("credential default headers are not sent to another origin after a redirect")
+    fun credentialDefaultHeadersAreNotSentToAnotherOriginAfterARedirect() =
         runBlocking<Unit> {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val engine =
@@ -5562,12 +5570,12 @@ class DefaultApiClientUnitTest {
                 TransportOptions
                     .builder()
                     .followRedirects(true)
-                    .defaultHeader("X-Default-Header", "transport-default")
+                    .defaultHeader("X-Default-Token", "transport-default")
                     .build()
             DefaultApiClient(HttpClient(engine) { followRedirects = false }, options)
                 .sendRequest("GET", "http://origin.example.com/", emptyMap(), null)
             assertEquals(2, seen.size)
-            assertNull(seen[1].headers["X-Default-Header"])
+            assertNull(seen[1].headers["X-Default-Token"])
         }
 
     @Test

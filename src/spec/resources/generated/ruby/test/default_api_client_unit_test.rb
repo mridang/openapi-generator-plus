@@ -2563,7 +2563,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: redirects025
-  it 'strips default headers and credential named headers on a cross origin redirect' do
+  it 'strips credential named headers and keeps the other default headers on a cross origin redirect' do
     captured = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/start') { [302, { 'location' => 'http://other.test/landing' }, ''] }
@@ -2572,14 +2572,15 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain' }, 'ok']
       end
     end
-    transport = Petstore::Client::TransportOptions.builder.default_header('X-Tenant', 'acme').build
+    transport = Petstore::Client::TransportOptions.builder.default_headers({ 'X-Tenant' => 'acme', 'X-Default-Token' => 'd' }).build
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
-    headers = { 'X-Custom-Auth' => 'abc', 'X-Session-Token' => 'def', 'X-Trace' => 'keep' }
+    headers = { 'X-Client-Secret' => 'abc', 'X-Session-Token' => 'def', 'X-Trace' => 'keep' }
     client.send_request(:GET, 'http://origin.test/start', headers, nil)
     followed = captured&.transform_keys(&:downcase)
     _(followed).wont_be_nil
-    _(followed.key?('x-tenant')).must_equal false
-    _(followed.key?('x-custom-auth')).must_equal false
+    _(followed.key?('x-default-token')).must_equal false
+    _(followed.key?('x-client-secret')).must_equal false
+    _(followed['x-tenant']).must_equal 'acme'
     _(followed.key?('x-session-token')).must_equal false
     _(followed['x-trace']).must_equal 'keep'
   end
@@ -3155,7 +3156,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: misc224
-  it 'transport default headers are not sent to another origin after a redirect' do
+  it 'credential default headers are not sent to another origin after a redirect' do
     followup = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/start') { [302, { 'location' => 'http://otherhost.example.com/landing' }, ''] }
@@ -3164,11 +3165,11 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain' }, 'ok']
       end
     end
-    transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).default_header('X-Default', 'configured').build
+    transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).default_header('X-Default-Token', 'configured').build
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
     client.send_request(:GET, 'http://localhost/start', {}, nil)
 
-    _(followup['X-Default']).must_be_nil
+    _(followup['X-Default-Token']).must_be_nil
   end
 
   # bhv: misc226

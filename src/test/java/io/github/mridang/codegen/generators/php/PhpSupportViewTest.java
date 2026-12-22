@@ -21,7 +21,7 @@ class PhpSupportViewTest {
         for (int i = 0; i < entries.length; i += 2) {
             data.put((String) entries[i], entries[i + 1]);
         }
-        return PhpSupportView.of(data, TEXT, text -> "json:" + text);
+        return PhpSupportView.of(data, TEXT);
     }
 
     private static Map<String, Object> withClient(String key, Object value) {
@@ -129,12 +129,6 @@ class PhpSupportViewTest {
         assertEquals("", view.get("noUnitTestsList"));
         assertEquals(" []", view("emitUnitTests", false).get("noUnitTestsList"));
         assertEquals(0, size(view, "integrationTests"));
-    }
-
-    @Test
-    void theDescriptionIsEscapedForJson() {
-        assertEquals(List.of("json:A \"b\""), view("appDescription", "A \"b\"").get("descriptions"));
-        assertEquals(1, size(view(), "defaultDescriptions"));
     }
 
     @Test

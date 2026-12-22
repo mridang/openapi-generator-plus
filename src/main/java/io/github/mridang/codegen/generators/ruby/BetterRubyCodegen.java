@@ -393,6 +393,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     @Override
+    protected String manifestDescriptionText(String description) {
+        return escapeSingleQuoted(description);
+    }
+
+    @Override
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
         RubyClientValues.put(data, key -> data.containsKey(key) ? data.get(key) : additionalProperties.get(key));

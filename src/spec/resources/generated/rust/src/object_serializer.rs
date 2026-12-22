@@ -458,54 +458,32 @@ fn deserialize_last_duplicate_wins<T: DeserializeOwned>(
     serde_json::from_value(tree).map(Some).map_err(to_error)
 }
 
-/// Flattens a model or map into the `name -> value` table a deepObject query
-/// parameter is built from: one entry per present property, each stringified.
-pub fn to_deep_object_map<T: Serialize>(
-    value: &T,
-) -> Result<std::collections::HashMap<String, String>, SerializationException> {
-    match serde_json::to_value(value) {
-        Ok(serde_json::Value::Object(fields)) => Ok(fields
-            .into_iter()
-            .filter(|(_, v)| !v.is_null())
-            .map(|(k, v)| (k, stringify(&v)))
-            .collect()),
-        Ok(_) => Ok(std::collections::HashMap::new()),
-        Err(e) => Err(SerializationException::new(
-            format!("failed to serialize deepObject parameter: {}", e),
-            Some(Box::new(e)),
-        )),
-    }
-}
-
 /// Expands a deepObject query parameter into its `(param_name[key], value)`
 /// pairs: a model's properties in declaration order, a map's keys sorted, null
-/// properties left out and a nested value written as its JSON text (F1091).
+/// properties left out. A nested value is a `SerializationException` (D47).
 pub fn deep_object_pairs<T: Serialize + 'static>(
     param_name: &str,
     value: &T,
 ) -> Result<Vec<(String, String)>, SerializationException> {
+    if let Some(pairs) = object_param_pairs(param_name, value)? {
+        return Ok(pairs
+            .into_iter()
+            .map(|(k, v)| (format!("{}[{}]", param_name, k), v))
+            .collect());
+    }
     match serde_json::to_value(value) {
-        Ok(serde_json::Value::Object(fields)) => {
-            let mut pairs: Vec<(String, String)> = fields
-                .into_iter()
-                .filter(|(_, v)| !v.is_null())
-                .map(|(k, v)| (k, stringify(&v)))
-                .collect();
-            if std::any::type_name::<T>().contains("HashMap") {
-                pairs.sort_by(|a, b| a.0.cmp(&b.0));
-            }
-            Ok(pairs
-                .into_iter()
-                .map(|(k, v)| (format!("{}[{}]", param_name, k), v))
-                .collect())
-        }
         /* A list is written under its indexes. */
-        Ok(serde_json::Value::Array(items)) => Ok(items
+        Ok(serde_json::Value::Array(items)) => items
             .into_iter()
             .enumerate()
             .filter(|(_, v)| !v.is_null())
-            .map(|(i, v)| (format!("{}[{}]", param_name, i), stringify(&v)))
-            .collect()),
+            .map(|(i, v)| {
+                Ok((
+                    format!("{}[{}]", param_name, i),
+                    scalar_param_text(param_name, &i.to_string(), &v)?,
+                ))
+            })
+            .collect(),
         Ok(_) => Ok(Vec::new()),
         Err(e) => Err(SerializationException::new(
             format!("failed to serialize deepObject parameter: {}", e),
@@ -517,19 +495,18 @@ pub fn deep_object_pairs<T: Serialize + 'static>(
 /// Returns the text of a scalar property of an object-valued parameter, and a
 /// `SerializationException` for a nested object or array (D47).
 fn scalar_param_text(
-    name: &str,
+    param_name: &str,
+    key: &str,
     value: &serde_json::Value,
 ) -> Result<String, SerializationException> {
     match value {
-        serde_json::Value::Array(_) | serde_json::Value::Object(_) => {
-            Err(SerializationException::new(
-                format!(
-                    "object-valued parameter property '{}' must be a scalar, not a nested value",
-                    name
-                ),
-                None,
-            ))
-        }
+        serde_json::Value::Array(_) | serde_json::Value::Object(_) => Err(SerializationException::new(
+            format!(
+                "Parameter '{}' has a nested value under '{}', which cannot be written in this style",
+                param_name, key
+            ),
+            None,
+        )),
         other => Ok(stringify(other)),
     }
 }
@@ -539,6 +516,7 @@ fn scalar_param_text(
 /// Returns `None` for a value that is not an object. A map has no declared
 /// order, so its keys are sorted.
 pub fn object_param_pairs<T: Serialize + 'static>(
+    param_name: &str,
     value: &T,
 ) -> Result<Option<Vec<(String, String)>>, SerializationException> {
     if scalar_override(value).is_some() {
@@ -551,7 +529,7 @@ pub fn object_param_pairs<T: Serialize + 'static>(
                 if field.is_null() {
                     continue;
                 }
-                let text = scalar_param_text(&key, &field)?;
+                let text = scalar_param_text(param_name, &key, &field)?;
                 pairs.push((key, text));
             }
             if std::any::type_name::<T>().contains("HashMap") {
@@ -571,6 +549,7 @@ pub fn object_param_pairs<T: Serialize + 'static>(
 /// with `explode=true` (`breed=lab&min_age=3`); `None` for any other style or
 /// for a value that is not an object.
 pub fn object_query_pairs<T: Serialize + 'static>(
+    param_name: &str,
     value: &T,
     style: &str,
     explode: bool,
@@ -578,7 +557,7 @@ pub fn object_query_pairs<T: Serialize + 'static>(
     if style != "form" || !explode {
         return Ok(None);
     }
-    object_param_pairs(value)
+    object_param_pairs(param_name, value)
 }
 
 /// Converts a parameter value to the text a styled serializer receives. A
@@ -587,11 +566,12 @@ pub fn object_query_pairs<T: Serialize + 'static>(
 /// `spaceDelimited` and `pipeDelimited` styles. A nested value is a
 /// `SerializationException`.
 pub fn stringify_param<T: Serialize + 'static>(
+    param_name: &str,
     value: &T,
     style: &str,
     explode: bool,
 ) -> Result<String, SerializationException> {
-    match object_param_pairs(value)? {
+    match object_param_pairs(param_name, value)? {
         None => Ok(stringify(value)),
         Some(pairs) => {
             if explode && style == "simple" {
@@ -1469,7 +1449,7 @@ mod tests {
                 ("breed".to_string(), "lab".to_string()),
                 ("min_age".to_string(), "3".to_string())
             ]),
-            object_serializer::object_query_pairs(&map, "form", true).unwrap()
+            object_serializer::object_query_pairs("p", &map, "form", true).unwrap()
         );
     }
 
@@ -1480,11 +1460,11 @@ mod tests {
 
         assert_eq!(
             None,
-            object_serializer::object_query_pairs(&map, "form", false).unwrap()
+            object_serializer::object_query_pairs("p", &map, "form", false).unwrap()
         );
         assert_eq!(
             "breed,lab,min_age,3",
-            object_serializer::stringify_param(&map, "form", false).unwrap()
+            object_serializer::stringify_param("p", &map, "form", false).unwrap()
         );
     }
 
@@ -1495,11 +1475,11 @@ mod tests {
 
         assert_eq!(
             "breed,lab,min_age,3",
-            object_serializer::stringify_param(&map, "simple", false).unwrap()
+            object_serializer::stringify_param("p", &map, "simple", false).unwrap()
         );
         assert_eq!(
             "breed=lab,min_age=3",
-            object_serializer::stringify_param(&map, "simple", true).unwrap()
+            object_serializer::stringify_param("p", &map, "simple", true).unwrap()
         );
     }
 
@@ -1511,16 +1491,16 @@ mod tests {
 
         assert_eq!(
             "breed|lab|min_age|3",
-            object_serializer::stringify_param(&map, "pipeDelimited", false).unwrap()
+            object_serializer::stringify_param("p", &map, "pipeDelimited", false).unwrap()
         );
         assert_eq!(
             "lab",
-            object_serializer::stringify_param(&"lab".to_string(), "form", true).unwrap()
+            object_serializer::stringify_param("p", &"lab".to_string(), "form", true).unwrap()
         );
 
         map.insert("nested".to_string(), serde_json::json!({"a": 1}));
-        assert!(object_serializer::stringify_param(&map, "form", false).is_err());
-        assert!(object_serializer::object_query_pairs(&map, "form", true).is_err());
+        assert!(object_serializer::stringify_param("p", &map, "form", false).is_err());
+        assert!(object_serializer::object_query_pairs("p", &map, "form", true).is_err());
     }
 
     /* D84: request JSON writes U+2028, U+2029, DEL, `/`, `<`, `>`, `&` and
@@ -1701,12 +1681,32 @@ mod tests {
     /* bhv: serializationparam108 */
     fn a_nested_object_leaf_in_a_styled_parameter_is_rejected_with_a_serialization_error() {
         let value = serde_json::json!({"breed": "lab", "nested": {"inner": 1}});
-        let err =
-            object_query_pairs(&value, "form", true).expect_err("a nested leaf must be rejected");
-        assert_eq!(
-            "object-valued parameter property 'nested' must be a scalar, not a nested value",
-            err.message()
-        );
+        let list = serde_json::json!({"breed": "lab", "nested": [1, 2]});
+        for nested in [&value, &list] {
+            let text = "Parameter 'p' has a nested value under 'nested', which cannot be written in this style";
+            let styled = object_query_pairs("p", nested, "form", true)
+                .expect_err("a nested leaf must be rejected");
+            assert_eq!(text, styled.message());
+            let deep = object_serializer::deep_object_pairs("p", nested)
+                .expect_err("a nested leaf must be rejected");
+            assert_eq!(text, deep.message());
+        }
+    }
+
+    #[test]
+    /* bhv: serializationparam505 */
+    fn a_deep_object_parameter_built_from_a_model_keeps_its_declaration_order() {
+        let order = crate::models::Order {
+            id: Some(1),
+            complete: Some(true),
+            ..std::default::Default::default()
+        };
+        let names: Vec<String> = object_serializer::deep_object_pairs("order", &order)
+            .expect("a model serializes")
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect();
+        assert_eq!(names, vec!["order[id]", "order[status]", "order[complete]"]);
     }
 
     #[test]
@@ -3421,7 +3421,7 @@ mod tests {
     fn an_object_valued_path_or_query_parameter_is_written_with_the_prefix_separators_and_explode_of_its_style(
     ) {
         let map = sample_object();
-        let exploded = object_query_pairs(&map, "form", true)
+        let exploded = object_query_pairs("p", &map, "form", true)
             .expect("an object of scalars serializes")
             .expect("form with explode expands the object");
         assert!(
@@ -3435,10 +3435,11 @@ mod tests {
             exploded
         );
         assert_eq!(
-            object_query_pairs(&map, "form", false).expect("serializes"),
+            object_query_pairs("p", &map, "form", false).expect("serializes"),
             None
         );
-        let joined = object_serializer::stringify_param(&map, "form", false).expect("serializes");
+        let joined =
+            object_serializer::stringify_param("p", &map, "form", false).expect("serializes");
         assert!(
             joined.contains("breed,lab") && joined.contains("min_age,3"),
             "{}",
@@ -3455,7 +3456,7 @@ mod tests {
             name: Some("dogs".to_string()),
             ..std::default::Default::default()
         };
-        let pairs = object_query_pairs(&category, "form", true)
+        let pairs = object_query_pairs("p", &category, "form", true)
             .expect("a model serializes")
             .expect("form with explode expands the model");
         assert_eq!(
@@ -3466,7 +3467,7 @@ mod tests {
                 ("type".to_string(), "standard".to_string()),
             ]
         );
-        let simple = object_serializer::stringify_param(&category, "simple", false)
+        let simple = object_serializer::stringify_param("p", &category, "simple", false)
             .expect("a model serializes");
         assert_eq!(simple, "id,1,name,dogs,type,standard");
     }
@@ -3477,14 +3478,14 @@ mod tests {
     ) {
         let mut map = sample_object();
         map.insert("nested".to_string(), serde_json::json!({"a": 1}));
-        assert!(object_query_pairs(&map, "form", true).is_err());
-        assert!(object_serializer::stringify_param(&map, "form", false).is_err());
+        assert!(object_query_pairs("p", &map, "form", true).is_err());
+        assert!(object_serializer::stringify_param("p", &map, "form", false).is_err());
     }
 
     #[test]
     /* bhv: serialization019 */
     fn an_unset_optional_property_or_a_null_map_entry_is_left_out_of_the_serialized_output() {
-        let pairs = object_query_pairs(&sample_object(), "form", true)
+        let pairs = object_query_pairs("p", &sample_object(), "form", true)
             .expect("serializes")
             .expect("expanded");
         assert!(

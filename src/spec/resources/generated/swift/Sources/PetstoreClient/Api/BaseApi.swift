@@ -308,7 +308,8 @@ public class BaseApi: @unchecked Sendable {
       throw ConfigurationException.invalidTimeout(timeout)
     }
     if let maxRetries = maxRetries, maxRetries < 0 {
-      throw ConfigurationException.invalidArgument("maxRetries must not be negative: \(maxRetries)")
+      throw ConfigurationException.invalidArgument(
+        "Invalid maxRetries: must be a non-negative integer (got \(maxRetries))")
     }
     if let rawQuery = rawQuery, !isRawQuery(rawQuery) {
       throw ConfigurationException.invalidRawQuery
@@ -672,17 +673,23 @@ public class BaseApi: @unchecked Sendable {
       /* A Digest answer carries a nonce count, so a retry answers again. */
       let method = params.method
       let url = requestURL
+      let perCall = params.requestHeaders ?? [:]
       refresh = {
         var fresh = try await auth.authHeaders()
         if let answer = Self.challengeAnswer(auth, method: method, url: url) {
           fresh["Authorization"] = answer
         }
-        return fresh
+        // A header of the caller replaces the one of the authenticator (D21).
+        return Self.mergeHeaders(fresh, overriding: perCall)
       }
     }
+    // A 401 to the caller's own Authorization says nothing about the authenticator's credential, so
+    // nothing is renewed and nothing is sent again.
+    let ownAuthorization =
+      params.requestHeaders?.keys.contains { $0.lowercased() == "authorization" } == true
     return PreparedCall(
       method: params.method, url: requestURL, headers: headers, body: serializedBody,
-      refresh: refresh, effectiveAuth: effectiveAuth)
+      refresh: refresh, effectiveAuth: ownAuthorization ? nil : effectiveAuth)
   }
 
   /// The most of an error body a stream call reads before it raises the error.
@@ -785,7 +792,8 @@ public class BaseApi: @unchecked Sendable {
   private static func validate(_ options: StreamOptions?) throws {
     guard let options = options else { return }
     if let idle = options.idleTimeout, idle < 0 {
-      throw ConfigurationException.invalidArgument("idleTimeout must not be negative: \(idle)")
+      throw ConfigurationException.invalidArgument(
+        "Invalid idleTimeout: must be a non-negative number of milliseconds (got \(idle))")
     }
     if let reconnects = options.maxReconnects, reconnects < -1 {
       throw ConfigurationException.invalidArgument(

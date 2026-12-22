@@ -1040,7 +1040,8 @@ test('api key header stripped on cross origin redirect', function (): void {
     expect($capturedHeaders)->not->toHaveKey('x-legacy-key');
 })->group('redirects011');
 
-test('strips default headers and credential named headers on a cross origin redirect', function (): void {
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
+test('strips credential named headers and keeps the other default headers on a cross origin redirect', function (): void {
     $seen = [];
     $hop = 0;
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -1064,7 +1065,7 @@ test('strips default headers and credential named headers on a cross origin redi
     });
     $transport = TransportOptions::builder()
         ->followRedirects(true)
-        ->defaultHeaders(['X-Tenant' => 'acme'])
+        ->defaultHeaders(['X-Tenant' => 'acme', 'X-Default-Token' => 'd'])
         ->build();
     $client = new StubbedDefaultApiClient($mock, $transport);
 
@@ -1076,7 +1077,8 @@ test('strips default headers and credential named headers on a cross origin redi
 
     expect($seen)->not->toHaveKey('x-auth-token');
     expect($seen)->not->toHaveKey('api-key');
-    expect($seen)->not->toHaveKey('x-tenant');
+    expect($seen)->not->toHaveKey('x-default-token');
+    expect($seen['x-tenant'] ?? null)->toBe('acme');
     expect($seen['x-trace'] ?? null)->toBe('keep-me');
 })->group('redirects025');
 

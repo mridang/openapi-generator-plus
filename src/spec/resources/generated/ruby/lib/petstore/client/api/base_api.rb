@@ -222,7 +222,12 @@ module Petstore::Client
         merge_call_headers(headers, @config.default_headers)
         headers.merge!(header_params)
         merge_call_headers(headers, request_options.headers) if request_options&.headers
-        request_headers = authenticated_headers(headers, effective_auth, method, url)
+        own_headers = request_options&.headers || {}
+        # A 401 to the caller's own Authorization says nothing about the
+        # authenticator's credential, so nothing is renewed and nothing is sent again.
+        # @type var renewable_auth: untyped
+        renewable_auth = own_headers.keys.any? { |name| name.casecmp?('Authorization') } ? nil : effective_auth
+        request_headers = authenticated_headers(headers, effective_auth, method, url, own_headers)
         # The hook starts once per call, right after the trace context is in the
         # headers, and may edit them. Every retry and replay is a fresh request
         # whose headers are rebuilt, so what the hook changed is kept as a delta
@@ -247,19 +252,19 @@ module Petstore::Client
           # authentication among them, which may now hold a renewed token) are
           # rebuilt from the same inputs.
           fresh_headers = lambda do |replay = false|
-            rebuilt_headers(headers, effective_auth, serialized_body.nil?, hook_delta, replay, method, url)
+            rebuilt_headers(headers, effective_auth, serialized_body.nil?, hook_delta, replay, method, url, own_headers)
           end
           call_options = transport_call_options(request_options)
           call_options = remaining_deadline(call_options, started_at)
           call_options = call_options.merge(idle_timeout: idle_timeout) if stream && !idle_timeout.nil?
           response = send_call(stream, method, url, request_headers, serialized_body, fresh_headers, call_options)
-          if response.status_code == 401 && effective_auth.respond_to?(:invalidate_access_token) && replayable_body?(serialized_body)
+          if response.status_code == 401 && renewable_auth.respond_to?(:invalidate_access_token) && replayable_body?(serialized_body)
             # A revoked or rotated token keeps failing while it is cached. Drop it,
             # obtain a new one (a refresh grant first) and replay the request
             # once. A body that cannot be replayed (a single-use stream, or a
             # multipart body with a single-use file part) is not sent again,
             # and a failed re-authentication leaves the 401 as is.
-            effective_auth.invalidate_access_token
+            renewable_auth.invalidate_access_token
             renewed = begin
               fresh_headers.call(true)
             rescue ::Petstore::Client::Errors::OpenAPIException
@@ -270,14 +275,14 @@ module Petstore::Client
               response.close if stream
               response = send_call(stream, method, url, renewed, serialized_body, fresh_headers, call_options)
             end
-          elsif response.status_code == 401 && effective_auth.respond_to?(:accept_challenge) &&
+          elsif response.status_code == 401 && renewable_auth.respond_to?(:accept_challenge) &&
                 replayable_body?(serialized_body)
             # HTTP Digest (D192): the first request goes without credentials. A
             # Digest challenge the authenticator accepts is answered and the
             # request replayed once; anything else leaves the 401 as is.
             # A server may send one line per scheme, so every line is read, joined as one value.
             challenge = response.headers.get_fields('WWW-Authenticate').join(', ')
-            if effective_auth.accept_challenge(challenge)
+            if renewable_auth.accept_challenge(challenge)
               # The refused response is closed unread before the replay.
               response.close if stream
               response = send_call(stream, method, url, fresh_headers.call(true), serialized_body, fresh_headers,
@@ -493,8 +498,8 @@ module Petstore::Client
 
       # The request headers: +base_headers+ plus what +effective_auth+ adds
       # (its headers and cookies) and the trace context, as a new Hash.
-      def authenticated_headers(base_headers, effective_auth, method, url)
-        headers = credentialed_headers(base_headers, effective_auth, method, url)
+      def authenticated_headers(base_headers, effective_auth, method, url, own_headers)
+        headers = credentialed_headers(base_headers, effective_auth, method, url, own_headers)
         ::Petstore::Client::TraceContextUtil.inject_trace_context(headers)
         headers
       end
@@ -502,13 +507,15 @@ module Petstore::Client
       # +base_headers+ plus what +effective_auth+ adds (its headers and cookies),
       # as a new Hash. A digest authenticator answers its remembered challenge
       # for this method and request target (D192), once it has one.
-      def credentialed_headers(base_headers, effective_auth, method, url)
+      def credentialed_headers(base_headers, effective_auth, method, url, own_headers)
         headers = base_headers.dup
         headers.merge!(effective_auth.auth_headers) if effective_auth
         if effective_auth.respond_to?(:accept_challenge)
           answer = effective_auth.authorization(method.to_s.upcase, request_target_of(url))
           headers['Authorization'] = answer unless answer.nil?
         end
+        # A header of the caller replaces the one of the authenticator (D21).
+        merge_call_headers(headers, own_headers)
         cookies = effective_auth&.cookie_params || {}
         unless cookies.empty?
           # RFC 6265 — don't URL-encode cookie name/value; most cookie
@@ -534,8 +541,8 @@ module Petstore::Client
       # and the trace context, with what the call hook changed put back. A retry
       # keeps every hook change. A replay carries fresh credentials, so a
       # header the credentials set replaces a hook header of the same name.
-      def rebuilt_headers(base, effective_auth, no_body, hook_delta, replay, method, url)
-        credentialed = credentialed_headers(base, effective_auth, method, url)
+      def rebuilt_headers(base, effective_auth, no_body, hook_delta, replay, method, url, own_headers)
+        credentialed = credentialed_headers(base, effective_auth, method, url, own_headers)
         credential_names = [] # : Array[String]
         credential_names = credentialed.keys.reject { |name| credentialed[name] == base[name] } if replay
         ::Petstore::Client::TraceContextUtil.inject_trace_context(credentialed)

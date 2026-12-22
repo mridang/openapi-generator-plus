@@ -788,4 +788,11 @@ class BetterRustCodegenTest {
         assertEquals("", fieldForm("constructorParameter", false));
         assertEquals("Some(label)", fieldForm("assignedValue", false));
     }
+
+  @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "a \\\"b\\\" c's */ d ]]> $e #{f} \\\\g",
+        new BetterRustCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
 }

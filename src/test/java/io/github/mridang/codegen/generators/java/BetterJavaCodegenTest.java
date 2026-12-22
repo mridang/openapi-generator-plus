@@ -1069,4 +1069,11 @@ class BetterJavaCodegenTest {
                 Map.of("optionsGuard", "", "optionsNullCheck", "java.util.Objects.isNull(options) || "),
                 syntax.write(false, false, false, key -> null));
     }
+
+  @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "<![CDATA[a \"b\" c's */ d ]]]]><![CDATA[> $e #{f} \\g]]>",
+        new BetterJavaCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
 }

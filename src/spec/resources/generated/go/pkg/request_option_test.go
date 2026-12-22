@@ -110,6 +110,20 @@ func TestRequestOption_RequestOptionNewCallSettingsRejectsAnegativeRetryLimit(t 
 	}
 }
 
+// bhv: options071
+func TestRequestOption_ANegativeIdleTimeoutIsRefusedOnTheOptionsAndForOneStreamCall(t *testing.T) {
+	t.Parallel()
+	negative := -1
+	_, configured := NewTransportOptionsBuilder().IdleTimeout(&negative).Build()
+	_, called := newCallSettings([]RequestOption{WithIdleTimeout(-time.Millisecond)})
+	want := "invalid idleTimeout: must be a non-negative number of milliseconds (got -1)"
+	for _, err := range []error{configured, called} {
+		if !errors.Is(err, ErrInvalidIdleTimeout) || err.Error() != want {
+			t.Errorf("expected %q, got %v", want, err)
+		}
+	}
+}
+
 // bhv: langgo093
 func TestRequestOption_RequestOptionNewCallSettingsReportsTheFirstInvalidOption(t *testing.T) {
 	t.Parallel()

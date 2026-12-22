@@ -242,6 +242,10 @@ public final class RustParameterView {
         return "MultipartValue::Json(object_serializer::serialize(" + borrowed + ")?)";
     }
 
+    private String wireLiteral() {
+        return RustTexts.text(parameter.vendorExtensions.get("wireLiteral"));
+    }
+
     /** The item list argument of a styled value: the items of an array, otherwise None. */
     public String itemsArgument() {
         return parameter.isArray ? "Some(&items)" : "None";
@@ -251,7 +255,7 @@ public final class RustParameterView {
     public String pathValueArgument() {
         return parameter.isArray
                 ? "None"
-                : "Some(&object_serializer::stringify_param(&" + RustTexts.text(parameter.paramName) + ", \""
+                : "Some(&object_serializer::stringify_param(\"" + wireLiteral() + "\", &" + RustTexts.text(parameter.paramName) + ", \""
                         + RustTexts.text(parameter.style) + "\", " + parameter.isExplode + ")?)";
     }
 
@@ -259,7 +263,7 @@ public final class RustParameterView {
     public String queryValueArgument() {
         return parameter.isArray
                 ? "None"
-                : "Some(&object_serializer::stringify_param(val, \"" + RustTexts.text(parameter.style) + "\", "
+                : "Some(&object_serializer::stringify_param(\"" + wireLiteral() + "\", val, \"" + RustTexts.text(parameter.style) + "\", "
                         + parameter.isExplode + ")?)";
     }
 

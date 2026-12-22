@@ -513,6 +513,20 @@ fn a_proxy_url_with_a_scheme_other_than_http_or_https_is_rejected() {
     );
 }
 
+/* A stream call takes a Duration, which cannot be negative, so only the option refuses. */
+#[test]
+/* bhv: options071 */
+fn a_negative_idle_timeout_is_refused_on_the_options_and_for_one_stream_call() {
+    let err = TransportOptionsBuilder::new()
+        .idle_timeout(Some(-1))
+        .build()
+        .expect_err("a negative idle timeout must be rejected");
+    assert_eq!(
+        "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)",
+        err.to_string()
+    );
+}
+
 /* D77: a timeout must be a positive number of milliseconds or None, so zero is
  * refused too, and the message is the canonical one. */
 #[test]

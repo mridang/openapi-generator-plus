@@ -1266,6 +1266,39 @@ describe("BaseApi", () => {
       );
     });
 
+    // bhv: authintegration020
+    test("a per call authorization header replaces the authenticators and a 401 to it renews nothing", async () => {
+      const { seen, stub } = renewingServer(() => 401);
+      const testable = new TestableApi(
+        stub,
+        new Configuration({ baseUrl: "https://api.example.com" }),
+        oauth(stub),
+      );
+
+      const error = await testable
+        .callForResult(
+          "GET",
+          "/items",
+          {},
+          {},
+          null,
+          ["application/json"],
+          "application/json",
+          null,
+          undefined,
+          {
+            headers: { Authorization: "Bearer mine" },
+          },
+        )
+        .catch((e: unknown) => e);
+
+      expect((error as Error).constructor).toBe(UnauthorizedException);
+      const sent = seen
+        .filter((request) => request.url !== tokenUrl)
+        .map((request) => request.authorization);
+      expect(sent).toEqual(["Bearer mine"]);
+    });
+
     // bhv: retries002
     test("a bearer authenticator never replays", async () => {
       const seen: Array<string | undefined> = [];
@@ -3455,6 +3488,18 @@ describe("BaseApi per-call request options", () => {
     expect(client.url).toBe("");
   });
 
+  // bhv: options071
+  test("a negative idle timeout is refused on the options and for one stream call", async () => {
+    const text =
+      "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)";
+    expect(() => TransportOptions.builder().idleTimeout(-1)).toThrow(text);
+    const client = new RecordingApiClient();
+    await expect(
+      send(client, { idleTimeout: -1 } as RequestOptions),
+    ).rejects.toThrow(text);
+    expect(client.url).toBe("");
+  });
+
   // bhv: options057
   test("a per call timeout below one millisecond is refused", async () => {
     await expect(
@@ -3530,17 +3575,11 @@ describe("BaseApi per-call request options", () => {
       ["application/json"],
       "application/json",
       null,
-      undefined,
-      { headers: { Authorization: "Bearer spoofed" } },
     );
     expect(client.headers["Authorization"]).toBe("Bearer real");
-  });
-
-  // bhv: misc132
-  test("a header set for a single call is treated as a credential header when a redirect is followed", async () => {
-    const client = new RecordingApiClient();
-    await send(client, { headers: { "X-Call-Token": "abc" } });
-    expect(client.sendOptions?.credentialHeaderNames).toContain("X-Call-Token");
+    expect(await client.sendOptions?.refreshAuthHeaders?.()).toEqual({
+      Authorization: "Bearer real",
+    });
   });
 
   // bhv: misc055

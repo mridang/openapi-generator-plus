@@ -723,25 +723,35 @@ export abstract class BaseApi {
     overlay(this.config.defaultHeaders);
     overlay(headerParams);
     /* Per-call headers replace a header of the same name set by the client
-     * defaults or the operation, but never the authentication headers below. */
+     * defaults, the operation or the authenticator (D21). */
     const callHeaders = BaseApi.checkedCallHeaders(requestOptions?.headers);
     overlay(callHeaders);
-    const credentialHeaderNames: string[] = [
-      ...Object.keys(this.config.defaultHeaders),
-      ...Object.keys(callHeaders),
-    ];
     /* The client-level signal and the per-call signal are merged: either one
      * cancels the request. */
     const signals = [this.clientCancellation(), requestOptions?.signal].filter(
       (s): s is AbortSignal => s != null,
     );
     const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
-    if (effectiveAuth) {
-      const authHeaders = await BaseApi.untilAborted(
-        effectiveAuth.getAuthHeadersAsync(),
-        signal,
+    const callHeaderNames = new Set(
+      Object.keys(callHeaders).map((name) => name.toLowerCase()),
+    );
+    const withoutCallHeaders = (
+      credentials: Record<string, string>,
+    ): Record<string, string> =>
+      Object.fromEntries(
+        Object.entries(credentials).filter(
+          ([name]) => !callHeaderNames.has(name.toLowerCase()),
+        ),
       );
-      credentialHeaderNames.push(...Object.keys(authHeaders));
+    /* A 401 to the caller's own Authorization says nothing about the
+     * authenticator's credential, so nothing is renewed and nothing is sent again. */
+    const renewableAuth = callHeaderNames.has("authorization")
+      ? null
+      : effectiveAuth;
+    if (effectiveAuth) {
+      const authHeaders = withoutCallHeaders(
+        await BaseApi.untilAborted(effectiveAuth.getAuthHeadersAsync(), signal),
+      );
       overlay(authHeaders);
       const cookies = effectiveAuth.getCookieParams();
       const cookieEntries = Object.entries(cookies);
@@ -769,13 +779,12 @@ export abstract class BaseApi {
         headers["Cookie"] = existing ? `${existing}; ${cookieStr}` : cookieStr;
       }
       /* A challenge authenticator answers the challenge it remembers (D192). */
-      if (isChallengeAuthenticator(effectiveAuth)) {
-        const answer = effectiveAuth.authorization(
+      if (isChallengeAuthenticator(renewableAuth)) {
+        const answer = renewableAuth.authorization(
           method,
           BaseApi.requestTarget(url),
         );
         if (answer !== null) {
-          credentialHeaderNames.push("Authorization");
           overlay({ Authorization: answer });
         }
       }
@@ -837,9 +846,11 @@ export abstract class BaseApi {
         ...(callIdleTimeout !== undefined
           ? { idleTimeout: callIdleTimeout }
           : {}),
-        credentialHeaderNames,
         ...(effectiveAuth
-          ? { refreshAuthHeaders: () => effectiveAuth.getAuthHeadersAsync() }
+          ? {
+              refreshAuthHeaders: async () =>
+                withoutCallHeaders(await effectiveAuth.getAuthHeadersAsync()),
+            }
           : {}),
       };
       if (stream) {
@@ -848,7 +859,7 @@ export abstract class BaseApi {
           url,
           headers,
           serializedBody,
-          effectiveAuth,
+          renewableAuth,
           signal,
           sendOptions,
         );
@@ -902,20 +913,22 @@ export abstract class BaseApi {
        * headers. A multipart body is replayed only when every file part is
        * replayable, and a failed re-authentication leaves the 401 as it is. API key, basic and bearer
        * authenticators have no token to drop and never replay. */
-      const renewable = effectiveAuth as
+      const renewable = renewableAuth as
         (Authenticator & { invalidateAccessToken?: () => void }) | null;
       if (
         response.statusCode === 401 &&
-        effectiveAuth != null &&
+        renewableAuth != null &&
         typeof renewable?.invalidateAccessToken === "function" &&
         BaseApi.isReplayableBody(serializedBody)
       ) {
         renewable.invalidateAccessToken();
         let freshAuthHeaders: Record<string, string> | null;
         try {
-          freshAuthHeaders = await BaseApi.untilAborted(
-            effectiveAuth.getAuthHeadersAsync(),
-            signal,
+          freshAuthHeaders = withoutCallHeaders(
+            await BaseApi.untilAborted(
+              renewableAuth.getAuthHeadersAsync(),
+              signal,
+            ),
           );
         } catch (error) {
           if (!(error instanceof OpenAPIException)) {
@@ -948,11 +961,11 @@ export abstract class BaseApi {
        * is answered and the request replayed once; a second 401 stands. */
       if (
         response.statusCode === 401 &&
-        isChallengeAuthenticator(effectiveAuth) &&
+        isChallengeAuthenticator(renewableAuth) &&
         BaseApi.isReplayableBody(serializedBody)
       ) {
         const answer = BaseApi.answerChallenge(
-          effectiveAuth,
+          renewableAuth,
           method,
           url,
           response.headers,
@@ -1536,6 +1549,18 @@ export abstract class BaseApi {
     ) {
       throw new TypeError(
         `Invalid maxRetries: must be a non-negative integer (got ${maxRetries})`,
+      );
+    }
+    const idleTimeout = (
+      requestOptions as { readonly idleTimeout?: number | null } | undefined
+    )?.idleTimeout;
+    if (
+      idleTimeout !== undefined &&
+      idleTimeout !== null &&
+      !(idleTimeout >= 0)
+    ) {
+      throw new TypeError(
+        `Invalid idleTimeout: must be a non-negative number of milliseconds (got ${idleTimeout})`,
       );
     }
     const rawQuery = requestOptions?.rawQuery;

@@ -1146,10 +1146,8 @@ import Testing
     ("Authorization", true), ("cookie", true), ("Proxy-Authorization", true),
     ("Accept", false), ("User-Agent", false), ("X-Request-ID", false),
   ])
-  // bhv: redirects025
-  func testStripsDefaultHeadersAndCredentialNamedHeadersOnACrossOriginRedirect(
-    name: String, sensitive: Bool
-  ) {
+  // bhv: langswift092
+  func testSensitiveHeaderNamesAreFoundByNameAndByWord(name: String, sensitive: Bool) {
     #expect(DefaultApiClient.isSensitiveRedirectHeader(name) == sensitive)
   }
 
@@ -1484,8 +1482,10 @@ import Testing
     #expect(try TransportOptionsBuilder().idleTimeout(2500).build().idleTimeout == 2500)
     #expect(try TransportOptionsBuilder().idleTimeout(0).build().idleTimeout == nil)
     #expect(try TransportOptionsBuilder().idleTimeout(nil).build().idleTimeout == nil)
-    #expect(throws: ConfigurationException.invalidArgument("idleTimeout must not be negative: -1"))
-    {
+    #expect(
+      throws: ConfigurationException.invalidArgument(
+        "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)")
+    ) {
       try TransportOptionsBuilder().idleTimeout(-1).build()
     }
     let server = try RawServer { connection, _, _ in

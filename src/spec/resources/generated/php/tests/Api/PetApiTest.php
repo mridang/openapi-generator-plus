@@ -1662,7 +1662,7 @@ test('a per call timeout of zero or less or a negative retry count is refused be
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\InvalidArgumentException::class, 'Invalid timeout: must be a positive number of milliseconds (got 0)');
     expect(fn () => new AddPetOptions(maxRetries: -1))
-        ->toThrow(\InvalidArgumentException::class, 'Invalid maxRetries: must not be negative (got -1)');
+        ->toThrow(\InvalidArgumentException::class, 'Invalid maxRetries: must be a non-negative integer (got -1)');
 })->group('options056');
 
 test('test add pet uses configured credentials when no scheme credential is held', function (): void {

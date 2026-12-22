@@ -399,6 +399,9 @@ class TestDeepObjectSerialization:
     def test_an_object_parameter_becomes_name_and_value_pairs_keyed_by_wire_name_sorted(self) -> None:
         result = ValueSerializer.serialize_deep_object("filter", {"b": "2", "c": None, "a": "1"})
         assert list(result) == ["filter[a]", "filter[b]"]
+        assert ValueSerializer.serialize_styled(
+            'filter', {'b': '2', 'c': None, 'a': '1'}, 'query', 'object', None, 'form', False
+        ) == 'a,1,b,2'
 
     @pytest.mark.bhv("serializationparam061")
     def test_null_returns_empty_map(self) -> None:
@@ -777,8 +780,16 @@ class TestObjectValuedParameters:
     def test_a_nested_object_leaf_in_a_styled_parameter_is_rejected_with_a_serialization_error(self) -> None:
         from {{packageName}}.errors import SerializationException
 
-        with pytest.raises(SerializationException):
-            ValueSerializer.serialize_styled('criteria', {'a': {'b': 1}}, 'query', 'object', None, 'form', True)
+        for leaf in ({'b': 1}, [1, 2]):
+            for refused in (
+                lambda leaf=leaf: ValueSerializer.serialize_styled('criteria', {'a': leaf}, 'query', 'object', None, 'form', True),
+                lambda leaf=leaf: ValueSerializer.serialize_deep_object('criteria', {'a': leaf}),
+            ):
+                with pytest.raises(SerializationException) as raised:
+                    refused()
+                assert str(raised.value) == (
+                    "Parameter 'criteria' has a nested value under 'a', which cannot be written in this style"
+                )
 
     @pytest.mark.bhv("serializationparam109")
     def test_an_unknown_parameter_style_falls_back_to_plain_value_serialization(self) -> None:
@@ -790,10 +801,18 @@ class TestObjectValuedParameters:
 
     @pytest.mark.bhv("serializationparam111")
     def test_a_deep_object_parameter_writes_each_property_as_name_key(self) -> None:
-        assert ValueSerializer.serialize_deep_object('filter', {'status': 'active', 'type': 'dog'}) == {
-            'filter[status]': 'active',
-            'filter[type]': 'dog',
-        }
+        assert list(ValueSerializer.serialize_deep_object('filter', {'type': 'dog', 'status': 'active'}).items()) == [
+            ('filter[status]', 'active'),
+            ('filter[type]', 'dog'),
+        ]
+
+    @pytest.mark.bhv("serializationparam505")
+    def test_a_deep_object_parameter_built_from_a_model_keeps_its_declaration_order(self) -> None:
+        from {{packageName}}.models.order import Order
+
+        assert list(ValueSerializer.serialize_deep_object('order', Order(id=1, complete=True))) == [
+            'order[id]', 'order[status]', 'order[complete]'
+        ]
 
     @pytest.mark.bhv("serializationparam118")
     def test_a_content_cookie_value_is_encoded_to_the_shared_percent_encoded_bytes(self) -> None:

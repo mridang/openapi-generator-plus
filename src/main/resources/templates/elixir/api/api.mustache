@@ -403,7 +403,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.decided.when.queryDeepObject}}
     query_params =
       if not is_nil(options) and options.{{paramName}} do
-        query_params ++ Enum.sort(Enum.to_list({{moduleName}}.ValueSerializer.serialize_deep_object("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}})))
+        query_params ++ {{moduleName}}.ValueSerializer.serialize_deep_object("{{{vendorExtensions.wireLiteral}}}", options.{{paramName}})
       else
         query_params
       end

@@ -621,21 +621,25 @@ import Testing
 
   // bhv: serializationparam111
   @Test("a deep object parameter writes each property as name key")
-  func testADeepObjectParameterWritesEachPropertyAsNameKey() {
-    let result = ValueSerializer.serializeDeepObject(
-      "filter",
-      value: [
-        "status": "active",
-        "type": "dog",
-      ])
-    #expect(result["filter[status]"] == "active")
-    #expect(result["filter[type]"] == "dog")
+  func testADeepObjectParameterWritesEachPropertyAsNameKey() throws {
+    let result = try ValueSerializer.serializeDeepObjectValue(
+      "filter", value: ["type": "dog", "status": "active"])
+    #expect(
+      result.map { "\($0.key)=\($0.value)" } == ["filter[status]=active", "filter[type]=dog"])
+  }
+
+  // bhv: serializationparam505
+  @Test("a deep object parameter built from a model keeps its declaration order")
+  func testADeepObjectParameterBuiltFromAModelKeepsItsDeclarationOrder() throws {
+    let result = try ValueSerializer.serializeDeepObjectValue(
+      "order", value: Order(id: 1, complete: true))
+    #expect(result.map { $0.key } == ["order[id]", "order[status]", "order[complete]"])
   }
 
   // bhv: serializationparam061
   @Test("null returns empty map")
-  func testNullReturnsEmptyMap() {
-    let result = ValueSerializer.serializeDeepObject("filter", value: nil)
+  func testNullReturnsEmptyMap() throws {
+    let result = try ValueSerializer.serializeDeepObjectValue("filter", value: ["gone": NSNull()])
     #expect(result.isEmpty)
   }
 
@@ -664,7 +668,7 @@ import Testing
   @Test("object fields are keyed by their wire names sorted and nulls are skipped")
   func testObjectFieldsAreKeyedByTheirWireNamesSortedAndNullsAreSkipped() throws {
     let value = Criteria(breed: "lab", minAge: 3, active: true, note: nil)
-    let fields = try #require(try? ValueSerializer.objectFields(value)?.get())
+    let fields = try #require(try? ValueSerializer.objectFields(value, of: "p")?.get())
     #expect(fields.map { $0.name } == ["active", "breed", "min_age"])
     #expect(fields.map { $0.value } == ["true", "lab", "3"])
   }
@@ -674,7 +678,8 @@ import Testing
   @Test(
     "an object valued parameter built from a model is written under each wire name in every style")
   func testAnObjectValuedParameterBuiltFromAModelIsWrittenUnderEachWireNameInEveryStyle() throws {
-    let fields = try #require(try? ValueSerializer.objectFields(Category(id: 1, name: "x"))?.get())
+    let fields = try #require(
+      try? ValueSerializer.objectFields(Category(id: 1, name: "x"), of: "p")?.get())
     #expect(fields.map { $0.name }.contains("id"))
     #expect(fields.map { $0.name }.contains("name"))
   }
@@ -700,10 +705,10 @@ import Testing
   // bhv: serializationparam048
   @Test("the time of a date time parameter that is not a date format is kept")
   func testTheTimeOfADateTimeParameterThatIsNotADateFormatIsKept() {
-    #expect(ValueSerializer.objectFields("text") == nil)
-    #expect(ValueSerializer.objectFields(5) == nil)
-    #expect(ValueSerializer.objectFields(Date()) == nil)
-    #expect(ValueSerializer.objectFields(Data([1, 2])) == nil)
+    #expect(ValueSerializer.objectFields("text", of: "p") == nil)
+    #expect(ValueSerializer.objectFields(5, of: "p") == nil)
+    #expect(ValueSerializer.objectFields(Date(), of: "p") == nil)
+    #expect(ValueSerializer.objectFields(Data([1, 2]), of: "p") == nil)
   }
 
   // bhv: serializationparam036
@@ -770,8 +775,17 @@ import Testing
     let query = ValueSerializer.serializeStyled(
       "criteria", value: value, location: "query", schemaType: "Nested", collectionFormat: "",
       style: "form", explode: true)
-    #expect((query as? ValueSerializer.ObjectParameter)?.failure != nil)
+    #expect((query as? ValueSerializer.ObjectParameter)?.failure?.message == Self.nestedText)
+    for leaf in [["deeper": 1] as Any, [1, 2] as Any] {
+      let refused = #expect(throws: SerializationException.self) {
+        _ = try ValueSerializer.serializeDeepObjectValue("criteria", value: ["inner": leaf])
+      }
+      #expect(refused?.message == Self.nestedText)
+    }
   }
+
+  private static let nestedText =
+    "Parameter 'criteria' has a nested value under 'inner', which cannot be written in this style"
 
   // MARK: - Fallback
 
@@ -1284,9 +1298,15 @@ import Testing
   /* An object parameter becomes name and value pairs keyed by wire name, with absent values left out. */
   // bhv: misc120
   @Test("an object parameter becomes name and value pairs keyed by wire name sorted")
-  func testAnObjectParameterBecomesNameAndValuePairsKeyedByWireNameSorted() {
-    let result = ValueSerializer.serializeDeepObject("filter", value: ["b": "2", "a": "1"])
-    #expect(result == ["filter[a]": "1", "filter[b]": "2"])
+  func testAnObjectParameterBecomesNameAndValuePairsKeyedByWireNameSorted() throws {
+    let result = try ValueSerializer.serializeDeepObjectValue(
+      "filter", value: ["b": "2", "a": "1"])
+    #expect(result.map { "\($0.key)=\($0.value)" } == ["filter[a]=1", "filter[b]=2"])
+    let flat = ValueSerializer.serializeStyled(
+      "filter", value: ["b": "2", "a": "1"], location: "query", schemaType: "object",
+      collectionFormat: "",
+      style: "form", explode: false)
+    #expect(flat as? String == "a,1,b,2")
     let list = (try? ValueSerializer.serializeDeepObjectValue("expand", value: ["a", "b"])) ?? []
     #expect(list.map { "\($0.key)=\($0.value)" } == ["expand[0]=a", "expand[1]=b"])
   }

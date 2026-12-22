@@ -44,7 +44,8 @@ final class StreamOptions
         public readonly ?int $maxEventBytes = null,
     ) {
         if ($idleTimeout !== null && $idleTimeout < 0) {
-            throw new \InvalidArgumentException("Invalid idleTimeout: must not be negative (got $idleTimeout)");
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            throw new \InvalidArgumentException("Invalid idleTimeout: must be a non-negative number of milliseconds (got $idleTimeout)");
         }
         if ($maxReconnects !== null && $maxReconnects < -1) {
             throw new \InvalidArgumentException("Invalid maxReconnects: must be -1 or more (got $maxReconnects)");

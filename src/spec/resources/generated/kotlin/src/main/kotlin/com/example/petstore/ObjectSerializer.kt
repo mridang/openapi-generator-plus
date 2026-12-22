@@ -783,22 +783,32 @@ internal class ObjectSerializer(
             null
         }
 
+    /** The error of a parameter value that holds an object or an array, which no style can write (D47). */
+    private fun nestedParameterValue(
+        paramName: String,
+        key: String,
+    ) = SerializationException("Parameter '$paramName' has a nested value under '$key', which cannot be written in this style")
+
     /**
      * The ordered, wire-keyed string fields of an object-valued parameter: a
-     * generated model (null properties dropped, keys as written on the wire) or
-     * a map. Returns null for any other value (scalars, collections, enums), so
+     * generated model (null properties dropped, keys as written on the wire, in
+     * declaration order) or a map (in key order, because a map has none). Returns null for any other value (scalars, collections, enums), so
      * the caller falls back to the scalar path. A nested object or array field
      * is rejected, because the OAS styles cannot express it.
      *
+     * @param paramName the parameter name, for the error message
      * @param value the parameter value
      * @return the fields, or null when [value] is not object-valued
      */
-    fun toWireMap(value: Any?): Map<String, String>? {
+    fun toWireMap(
+        paramName: String,
+        value: Any?,
+    ): Map<String, String>? {
         if (value == null) return null
         if (value is Map<*, *>) {
-            return value.entries.filter { it.value != null }.associate { (key, field) ->
-                if (field is Map<*, *> || field is Collection<*>) {
-                    throw SerializationException("Parameter field '$key' is a nested value; only flat objects can be encoded")
+            return value.entries.filter { it.value != null }.sortedBy { it.key.toString() }.associate { (key, field) ->
+                if (field is Collection<*> || toWireMap(paramName, field) != null) {
+                    throw nestedParameterValue(paramName, key.toString())
                 }
                 key.toString() to stringify(field)
             }
@@ -812,7 +822,7 @@ internal class ObjectSerializer(
             when (field) {
                 is JsonNull -> Unit
                 is JsonPrimitive -> result[key] = field.content
-                else -> throw SerializationException("Parameter field '$key' is a nested value; only flat objects can be encoded")
+                else -> throw nestedParameterValue(paramName, key)
             }
         }
         return result

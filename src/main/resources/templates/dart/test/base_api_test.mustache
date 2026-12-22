@@ -4379,6 +4379,25 @@ void main() {
       expect(auth.invalidations, equals(1));
     });
 
+    test('a per call authorization header replaces the authenticators and a 401 to it renews nothing', tags: ['authintegration020'], () async {
+      final auth = _RotatingAuth();
+      final client = _ScriptedApiClient([_reply(401)]);
+      final api = _RecordingApi(client, authenticator: auth);
+
+      await expectLater(
+        api.invokeApi(
+          method: 'GET',
+          path: '/x',
+          callHeaders: {'authorization': 'Bearer mine'},
+        ),
+        throwsA(isA<UnauthorizedException>()),
+      );
+      final sent = client.sentHeaders.single.entries
+          .where((e) => e.key.toLowerCase() == 'authorization');
+      expect(sent.map((e) => e.value), equals(['Bearer mine']));
+      expect(auth.invalidations, equals(0));
+    });
+
     test('a failed re authentication leaves the 401 as it is', tags: ['authintegration001'], () async {
       final auth = _RotatingAuth()..failAfterInvalidation = true;
       final client = _ScriptedApiClient([_reply(401)]);
@@ -5567,7 +5586,7 @@ void main() {
       await expectLater(
         api.invokeApi(method: 'GET', path: '/x', maxRetries: -1),
         throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
-            'Invalid maxRetries: must be zero or a positive number (got -1)')),
+            'Invalid maxRetries: must be a non-negative integer (got -1)')),
       );
       expect(client.sentHeaders, isEmpty);
     });
@@ -6347,6 +6366,23 @@ void main() {
       await expectLater(
         api.getPetTag(1, 'favorite', GetPetTagOptions(maxRetries: -1)),
         throwsArgumentError,
+      );
+    });
+
+    test('a negative idle timeout is refused on the options and for one stream call', tags: ['options071'], () async {
+      final refused = throwsA(isA<ArgumentError>().having(
+        (e) => e.message,
+        'message',
+        'Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)',
+      ));
+      expect(() => TransportOptionsBuilder().idleTimeout(-1), refused);
+      final api = BaseApi(
+        apiClient: DefaultApiClient(),
+        config: ConfigurationBuilder().baseUrl('http://127.0.0.1:1').build(),
+      );
+      await expectLater(
+        api.invokeApiForStream(method: 'GET', path: '/x', idleTimeout: -1),
+        refused,
       );
     });
 

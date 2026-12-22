@@ -1636,9 +1636,7 @@ defmodule PetstoreClient.DefaultApiClient do
 
               stripped_headers =
                 if cross_origin do
-                  headers
-                  |> strip_sensitive_headers()
-                  |> drop_default_headers(client.transport_options.default_headers)
+                  strip_sensitive_headers(headers)
                 else
                   headers
                 end
@@ -1825,16 +1823,6 @@ defmodule PetstoreClient.DefaultApiClient do
       lowered in @sensitive_redirect_headers or
         String.contains?(lowered, ["key", "token", "secret"])
     end)
-    |> Map.new()
-  end
-
-  # The transport's default headers are meant for the API origin only, so a
-  # redirect to another origin does not carry them (matched by name, any case).
-  defp drop_default_headers(headers, defaults) when is_map(headers) do
-    names = defaults |> Map.keys() |> Enum.map(&String.downcase(to_string(&1))) |> MapSet.new()
-
-    headers
-    |> Enum.reject(fn {k, _v} -> MapSet.member?(names, String.downcase(to_string(k))) end)
     |> Map.new()
   end
 

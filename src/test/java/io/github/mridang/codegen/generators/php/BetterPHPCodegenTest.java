@@ -1585,4 +1585,12 @@ class BetterPHPCodegenTest {
                                 .collect(java.util.stream.Collectors.joining("\n")));
             }
         }
-    }}
+    }
+
+  @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "a \\\"b\\\" c's */ d ]]> $e #{f} \\\\g",
+        new BetterPHPCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
+}

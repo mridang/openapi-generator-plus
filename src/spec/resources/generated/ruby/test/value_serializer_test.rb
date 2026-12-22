@@ -483,8 +483,15 @@ describe Petstore::Client::ValueSerializer do
 
     # bhv: serializationparam111
     it 'a deep Object parameter writes each property as name key' do
-      result = Petstore::Client::ValueSerializer.serialize_deep_object('filter', { 'status' => 'active', 'type' => 'dog' })
-      _(result).must_equal({ 'filter[status]' => 'active', 'filter[type]' => 'dog' })
+      result = Petstore::Client::ValueSerializer.serialize_deep_object('filter', { 'type' => 'dog', 'status' => 'active' })
+      _(result.to_a).must_equal([['filter[status]', 'active'], ['filter[type]', 'dog']])
+    end
+
+    # bhv: serializationparam505
+    it 'a deep object parameter built from a model keeps its declaration order' do
+      order = Petstore::Client::Models::Order.new(id: 1, complete: true)
+      result = Petstore::Client::ValueSerializer.serialize_deep_object('order', order)
+      _(result.keys).must_equal ['order[id]', 'order[status]', 'order[complete]']
     end
 
     # bhv: serializationparam061
@@ -920,9 +927,16 @@ describe Petstore::Client::ValueSerializer do
 
     # bhv: serializationparam108
     it 'a nested object leaf in a styled parameter is rejected with a serialization error' do
-      nested = { 'inner' => { 'deeper' => 1 } }
-      _ { Petstore::Client::ValueSerializer.serialize_styled('criteria', nested, :query, 'Criteria', nil, 'form', true) }
-        .must_raise(Petstore::Client::Errors::SerializationException)
+      text = "Parameter 'criteria' has a nested value under 'inner', which cannot be written in this style"
+      [{ 'deeper' => 1 }, [1, 2]].each do |leaf|
+        nested = { 'inner' => leaf }
+        styled = _ { Petstore::Client::ValueSerializer.serialize_styled('criteria', nested, :query, 'Criteria', nil, 'form', true) }
+                 .must_raise(Petstore::Client::Errors::SerializationException)
+        _(styled.message).must_equal text
+        deep = _ { Petstore::Client::ValueSerializer.serialize_deep_object('criteria', nested) }
+               .must_raise(Petstore::Client::Errors::SerializationException)
+        _(deep.message).must_equal text
+      end
     end
 
     # bhv: serialization018
@@ -984,5 +998,7 @@ describe Petstore::Client::ValueSerializer do
     result = Petstore::Client::ValueSerializer.serialize_deep_object('filter', { 'b' => '2', 'a' => '1', 'gone' => nil })
 
     _(result.keys).must_equal ['filter[a]', 'filter[b]']
+    flat = Petstore::Client::ValueSerializer.serialize_styled('filter', { 'b' => '2', 'a' => '1', 'gone' => nil }, :query, 'object', nil, 'form', false)
+    _(flat).must_equal 'a,1,b,2'
   end
 end

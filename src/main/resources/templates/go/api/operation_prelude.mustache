@@ -114,8 +114,8 @@
 		if err != nil {
 			return nil, err
 		}
-		for k, v := range deepParams {
-			queryParams[k] = v
+		if len(deepParams) > 0 {
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = deepParams
 		}
 	}
 {{/vendorExtensions.decided.when.queryDeepObject}}

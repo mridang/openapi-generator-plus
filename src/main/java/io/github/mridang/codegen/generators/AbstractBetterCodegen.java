@@ -6464,13 +6464,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * How the language writes the description of the package in its manifest.
+     * How the language writes the description of the package in its manifest: the one escaper of that format, applied
+     * to plain text (D41).
      *
-     * @param description the description of the document, empty when it has none
-     * @param appName the name of the application
+     * @param description the description as plain text on one line, never empty
      * @return the description as it is printed
      */
-    protected String manifestDescriptionText(String description, String appName) {
+    protected String manifestDescriptionText(String description) {
         return description;
     }
 

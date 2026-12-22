@@ -1303,4 +1303,11 @@ class BetterDartCodegenTest {
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.OPTIONS_MOVED_AFTER, new BetterDartCodegen().serverPlacement());
   }
+
+  @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "a \\\"b\\\" c's */ d ]]> $e #{f} \\\\g",
+        new BetterDartCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
 }

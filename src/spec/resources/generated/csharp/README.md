@@ -697,16 +697,16 @@ payload (e.g. by reusing the relevant request-body model).
 ### XML bodies and `nodeType`
 
 Request and response bodies in `application/xml` and the XML `nodeType`
-keyword are not generated (#70, #88). An operation that only declares XML has
+keyword are not generated. An operation that only declares XML has
 no usable body in this SDK.
 
 ### Link Objects
 
-OpenAPI Link Objects are ignored (#78).
+OpenAPI Link Objects are ignored.
 
 ### Mutual TLS security schemes
 
-`mutualTLS` security schemes produce no authenticator (#90). Configure a client
+`mutualTLS` security schemes produce no authenticator. Configure a client
 certificate on your own `HttpClientHandler` and pass it with
 `TransportOptionsBuilder.HttpMessageHandler(...)`.
 

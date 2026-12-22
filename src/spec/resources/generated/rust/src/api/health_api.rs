@@ -229,7 +229,7 @@ impl HealthApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "probe",
             Some(&object_serializer::stringify_param(
-                &probe, "simple", false,
+                "probe", &probe, "simple", false,
             )?),
             None,
             "path",

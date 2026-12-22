@@ -433,11 +433,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
     query_params =
       if not is_nil(options) and options.filter do
         query_params ++
-          Enum.sort(
-            Enum.to_list(
-              PetstoreClient.ValueSerializer.serialize_deep_object("filter", options.filter)
-            )
-          )
+          PetstoreClient.ValueSerializer.serialize_deep_object("filter", options.filter)
       else
         query_params
       end

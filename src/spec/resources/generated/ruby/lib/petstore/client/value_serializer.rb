@@ -292,8 +292,8 @@ module Petstore::Client
       value = value.to_a if value.is_a?(Set)
       fields = object_fields(value)
       if fields
-        pairs = fields.compact.map do |key, field|
-          [cookie_octets(name, key.to_s), cookie_octets(name, object_field_text(key, field))]
+        pairs = fields.map do |key, field|
+          [cookie_octets(name, key.to_s), cookie_octets(name, object_field_text(name, key, field))]
         end
         return '' if pairs.empty?
 
@@ -474,11 +474,12 @@ module Petstore::Client
     # @param value [Object] a parameter value
     # @return [Hash, nil] the fields, or nil when +value+ is not an object
     def self.object_fields(value)
-      return value if value.is_a?(Hash)
+      # A model keeps its declaration order; a hash is written in key order. A nil entry is left out.
+      return value.compact.sort_by { |key, _field| key.to_s }.to_h if value.is_a?(Hash)
       return nil unless value.class.const_defined?(:ATTRIBUTE_MAP)
 
       parsed = JSON.parse(ObjectSerializer.serialize(value))
-      parsed.is_a?(Hash) ? parsed : nil
+      parsed.is_a?(Hash) ? parsed.compact : nil
     end
 
     # Render an object by style and explode: +matrix+ and +label+ prefix it,
@@ -486,7 +487,7 @@ module Petstore::Client
     # exploded), +spaceDelimited+ and +pipeDelimited+ flatten it with their
     # delimiter.
     def self.serialize_object(param_name, fields, location, style, explode)
-      pairs = fields.map { |key, field| [encode_item(key.to_s, location), encode_item(object_field_text(key, field), location)] }
+      pairs = fields.map { |key, field| [encode_item(key.to_s, location), encode_item(object_field_text(param_name, key, field), location)] }
       joined = pairs.map { |key, text| "#{key}=#{text}" }
       case style
       when 'matrix'
@@ -506,10 +507,10 @@ module Petstore::Client
     # The text of one object property. A property that is itself an object or
     # an array has no single text form in an object-valued parameter, so it is
     # refused rather than written as a comma list or the Ruby inspect text.
-    def self.object_field_text(key, field)
+    def self.object_field_text(param_name, key, field)
       if field.is_a?(Hash) || field.is_a?(Array) || field.class.const_defined?(:ATTRIBUTE_MAP)
         raise ::Petstore::Client::Errors::SerializationException.new(
-          "Property '#{key}' holds a nested object or array, which a parameter cannot carry", nil
+          "Parameter '#{param_name}' has a nested value under '#{key}', which cannot be written in this style", nil
         )
       end
       ObjectSerializer.stringify(field)
@@ -532,15 +533,13 @@ module Petstore::Client
       return empty if value.nil?
       return deep_object_items(param_name, value) if value.is_a?(Array)
 
-      fields = value.is_a?(Hash) ? value : JSON.parse(ObjectSerializer.serialize(value))
-      return empty unless fields.is_a?(Hash)
+      fields = object_fields(value)
+      return empty if fields.nil?
 
       # @type var acc: Hash[String, String]
       acc = {}
-      fields.sort_by { |key, _val| key.to_s }.each_with_object(acc) do |(key, val), result|
-        next if val.nil?
-
-        result["#{param_name}[#{key}]"] = ObjectSerializer.stringify(val)
+      fields.each_with_object(acc) do |(key, field), result|
+        result["#{param_name}[#{key}]"] = object_field_text(param_name, key, field)
       end
     end
 
@@ -549,7 +548,7 @@ module Petstore::Client
       # @type var acc: Hash[String, String]
       acc = {}
       items.each_with_index do |item, index|
-        acc["#{param_name}[#{index}]"] = ObjectSerializer.stringify(item) unless item.nil?
+        acc["#{param_name}[#{index}]"] = object_field_text(param_name, index, item) unless item.nil?
       end
       acc
     end

@@ -323,7 +323,7 @@ class TransportOptionsBuilder {
   TransportOptionsBuilder idleTimeout(int? val) {
     if (val != null && val < 0) {
       throw ArgumentError(
-        'Invalid idleTimeout: must not be negative (got $val)',
+        'Invalid idleTimeout: must be a non-negative number of milliseconds (got $val)',
       );
     }
     _idleTimeout = val == null || val == 0 ? null : val;
@@ -345,7 +345,7 @@ class TransportOptionsBuilder {
   TransportOptionsBuilder maxRedirects(int? val) {
     if (val != null && val < 0) {
       throw ArgumentError(
-        'Invalid maxRedirects: must not be negative (got $val)',
+        'Invalid maxRedirects: must be a non-negative integer (got $val)',
       );
     }
     _maxRedirects = val;
@@ -399,7 +399,7 @@ class TransportOptionsBuilder {
   TransportOptionsBuilder maxRetries(int val) {
     if (val < 0) {
       throw ArgumentError(
-        'Invalid maxRetries: must be zero or a positive number (got $val)',
+        'Invalid maxRetries: must be a non-negative integer (got $val)',
       );
     }
     _maxRetries = val;

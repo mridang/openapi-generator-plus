@@ -459,7 +459,7 @@ options003 | Server variable overrides resolve in base URL
 options004 | Caller headers override transport defaults
 options005 | Caller headers override defaults
 options006 | Does not override caller request id
-options007 | A negative maxRetries is rejected
+options007 | A negative maxRetries is rejected with the one decided text
 options008 | A proxy URL error never carries the user-info
 options009 | A proxy URL with an IPv6 literal host is accepted and kept verbatim
 options010 | A proxy URL with an unterminated IPv6 literal is rejected
@@ -518,7 +518,7 @@ redirects021 | Returns the 307 verbatim when no_redirect: true
 redirects022 | Returns the 308 verbatim when no_redirect: true
 redirects023 | Returns the last 3xx without a Location when the redirect budget is used up
 redirects024 | Same origin redirect keeps sensitive headers
-redirects025 | Strips default headers and credential-named headers on a cross-origin redirect
+redirects025 | On a cross-origin redirect a header is removed when its name says it carries a credential, whether the call or a default set it, and every other header is kept
 redirects026 | Throws ApiException when maxRedirects is exceeded
 results001 | Allows nil data for empty responses
 results002 | Exposes headers
@@ -1042,6 +1042,7 @@ authbearer026 | A token and a token provider passed together are refused
 authbearer027 | A bearer authenticator rejects a whitespace-only token
 authintegration018 | A configured client authenticator is applied to a secured operation
 authintegration019 | An invalid auth cookie fails the call with an invalid argument error before any request is sent
+authintegration020 | A per-call Authorization header replaces the one of the client's authenticator, and a 401 to it is returned without renewing the credential or sending the request again
 serializationparam107 | A query value keeps only the unreserved set literal and percent-encodes * ! ' ( )
 authoauthtwoauthcode030 | Auth headers before the code exchange fail naming the exchange call to make first
 errors049 | An OAuth2 server error message names the status and the error code
@@ -1142,7 +1143,7 @@ operations151 | A passport in a second media type with the same schema decodes t
 skills002 | The skills guide documents the retries in its configuration section
 operations153 | An operation with no chosen server is sent to the client base URL
 serializationobject189 | Mutually recursive models decode from nested JSON
-options045 | A negative maxRedirects is rejected at configuration
+options045 | A negative maxRedirects is rejected at configuration with the one decided text
 options046 | Constructing transport options directly with a non-http proxy scheme is rejected
 options047 | A negative timeout is rejected at configuration
 options051 | A proxy URL with a scheme other than http or https is rejected
@@ -1189,7 +1190,7 @@ serializationobject224 | A content cookie value is the serializer JSON percent e
 serializationobject227 | A model externalDocs description is documented verbatim without HTML entities
 serializationobject229 | Deserializing a map of models returns a model instance for each value
 serializationobject230 | A time value survives a stringify and parse round trip
-serializationparam108 | A nested object leaf in a styled parameter is rejected with a serialization error
+serializationparam108 | A nested object or array in a styled or deepObject parameter is rejected with the one serialization error text that names the parameter and the key
 serializationparam109 | An unknown parameter style falls back to plain value serialization
 serializationparam110 | A date value is written as YYYY-MM-DD
 serializationparam111 | A deepObject parameter writes each property as name[key]
@@ -1653,7 +1654,7 @@ misc116 | An int32 field accepts exactly the values from its minimum to its maxi
 misc117 | Serializing an absent value writes the JSON literal null.
 misc118 | When a payload carries a property name and a differently cased duplicate, the exact-case value is the one decoded.
 misc119 | Two object keys that differ only by an escape sequence are the same key, and the last value wins.
-misc120 | An object parameter becomes name and value pairs keyed by wire name, sorted by name, with absent values left out.
+misc120 | An object parameter built from a map becomes name and value pairs in ascending key order in every style, with absent values left out.
 misc121 | An object with no declared schema is written as a JSON object of its properties.
 misc122 | A string default from the schema is applied as the exact literal, including quotes, backslashes, control characters and template-like text.
 misc123 | A cookie value the caller has already percent-encoded reaches the wire unchanged, with no second encoding.
@@ -1757,7 +1758,7 @@ misc220 | A call returning the full response keeps the status code and decodes t
 misc221 | A credential is sent using the security scheme the operation declares, such as an API key header rather than bearer.
 misc222 | A success response with a 201 status and an empty body returns no data, without an error.
 misc223 | When a redirect turns the follow-up into a GET, the request body and its Content-Length are dropped, and otherwise the body is forwarded unchanged.
-misc224 | Transport default headers are not sent on a request that goes to another origin after a redirect.
+misc224 | A transport default header whose name says it carries a credential is not sent on a request that goes to another origin after a redirect.
 misc225 | A 3xx response that has no Location header is returned to the caller as the final response instead of raising an error.
 misc226 | With redirect following enabled, a 302 response is followed to its target and the final 200 response is returned to the caller.
 misc227 | A network error that happens before any response is received is retried, so a dropped connection produces a second request.
@@ -1841,6 +1842,7 @@ operations164 | A call with a missing or nil required parameter raises an argume
 operations165 | A path parameter is written into the request path using the serialization style the operation declares.
 options068 | Configuring a proxy with a SOCKS scheme fails at construction with the documented error message.
 options069 | maxResponseBytes is off by default, keeps a positive value and refuses zero or a negative value with the canonical message
+options071 | A negative idleTimeout is refused with the one decided text, on the transport options and for one stream call
 options800 | A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. | multi
 options801 | A raw query on a call with no query parameters starts the query, and an empty raw query adds nothing.
 redirects046 | A redirect chain within the configured redirect limit is followed to its target, and a redirect past the limit raises a too-many-redirects error that carries the 3xx status and the canonical message.
@@ -2046,6 +2048,7 @@ langswift088 | The README Usage fence and the quickstart hold the same statement
 langswift089 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
 langswift090 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
 langswift091 | The SDK Makefile has an examples target that builds every file under examples
+langswift092 | A header is sensitive when its name is on the list or contains key, token or secret, and Accept, User-Agent and X-Request-ID are not
 langkotlin001 | The generated scheme wrapper reads each of its credentials from its own environment variable
 langkotlin002 | A generated scheme wrapper with no credential of its own falls back to the authenticator it was built with
 langkotlin003 | An API key containing a line break or a NUL character is refused when the authenticator is built
@@ -3291,6 +3294,7 @@ servers502 | Looking up a server by a name no server has fails with the argument
 serializationparam501 | A style: cookie value is written as RFC 6265 pairs and never percent-encoded: a scalar as name=value, an array as name=a,b or, exploded, name=a; name=b, and an object as name=k1,v1,k2,v2 or, exploded, k1=v1; k2=v2
 serializationparam502 | A style: cookie value holding a character outside the RFC 6265 cookie-octet set, such as a space, a semicolon or a comma inside an item, is refused with the error that names the parameter
 serializationparam503 | A path value with allowReserved keeps '/' and the other path-legal reserved characters literal, and still percent-encodes '?', '#', '[', ']', '%' and a space
+serializationparam505 | A deepObject parameter built from a model writes its properties in declaration order, and one built from a map in ascending key order
 serializationwire501 | A form-urlencoded field whose Encoding Object sets allowReserved keeps the query-legal reserved characters literal, while the other fields of the form are encoded as before
 serializationwire502 | A form-urlencoded field whose Encoding Object declares a style, such as pipeDelimited, is written with that style's separator and the form rules, while the other fields of the form are encoded as before
 serializationwire503 | A multipart part whose Encoding Object declares a Content-Type and a part header with a fixed value is sent with that Content-Type and that header after its Content-Disposition

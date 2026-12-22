@@ -1027,6 +1027,7 @@ tags:
   authbearer027:
   authintegration018:
   authintegration019:
+  authintegration020:
   serializationparam107:
   authoauthtwoauthcode030:
   errors049:
@@ -1822,6 +1823,7 @@ tags:
   operations165:
   options068:
   options069:
+  options071:
   options800:
   options801:
   redirects046:
@@ -2027,6 +2029,7 @@ tags:
   langswift089:
   langswift090:
   langswift091:
+  langswift092:
   serialization131:
   serialization850:
   serialization851:
@@ -2130,6 +2133,7 @@ tags:
   serializationparam501:
   serializationparam502:
   serializationparam503:
+  serializationparam505:
   serializationwire501:
   serializationwire502:
   serializationwire503:

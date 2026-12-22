@@ -1,11 +1,6 @@
 {{#dartSpdxLicense}}# SPDX-License-Identifier: {{licenseId}}{{/dartSpdxLicense}}{{#dartOtherLicense}}# License: {{licenseId}}{{/dartOtherLicense}}
 name: {{packageName}}
-{{#dartDescriptions}}
-description: "{{{.}}}"
-{{/dartDescriptions}}
-{{#dartDefaultDescriptions}}
-description: "Generated API client for {{{.}}}"
-{{/dartDefaultDescriptions}}
+description: "{{{decided.clientManifestDescription}}}"
 version: {{{packageVersion}}}
 {{#dartHomepageUrl}}
 homepage: "{{{.}}}"

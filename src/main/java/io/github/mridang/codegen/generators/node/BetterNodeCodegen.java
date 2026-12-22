@@ -300,7 +300,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, Object> merged = new HashMap<>(additionalProperties);
         merged.putAll(data);
         final Set<String> given = new HashSet<>(merged.keySet());
-        new NodeSupportBlocks(docText(), BetterNodeCodegen::toStringLiteral, BetterNodeCodegen::doubleQuotedBodyOf).apply(merged);
+        new NodeSupportBlocks(docText(), BetterNodeCodegen::toStringLiteral).apply(merged);
         new NodeDocumentBlocks(docText()).apply(merged);
         merged.forEach((key, value) -> {
             if (!given.contains(key)) {
@@ -309,6 +309,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         });
         return data;
+    }
+
+    @Override
+    protected String manifestDescriptionText(String description) {
+        return doubleQuotedBodyOf(description);
     }
 
     /** Puts the values of the file header on the data of a template, read from that data first. */

@@ -1916,8 +1916,8 @@ func (a *PetApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts
 		if err != nil {
 			return nil, err
 		}
-		for k, v := range deepParams {
-			queryParams[k] = v
+		if len(deepParams) > 0 {
+			queryParams["filter"] = deepParams
 		}
 	}
 	if options != nil && options.BornAfter != nil {
@@ -3880,8 +3880,8 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 		if err != nil {
 			return nil, err
 		}
-		for k, v := range deepParams {
-			queryParams[k] = v
+		if len(deepParams) > 0 {
+			queryParams["criteriaDeep"] = deepParams
 		}
 	}
 	if options != nil && options.Fingerprint != nil {

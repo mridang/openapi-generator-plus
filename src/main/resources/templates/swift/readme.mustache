@@ -578,17 +578,17 @@ generation. If you need to receive webhook deliveries, write the
 handler yourself and use this SDK only to deserialize the incoming
 payload (e.g. by reusing the relevant request-body model).
 
-### XML bodies and `nodeType` (#70, #88)
+### XML bodies and `nodeType`
 
 Only JSON, form, multipart and binary bodies are generated. An operation that
 offers only `application/xml` has no usable request or response body; encode
 and decode the XML yourself.
 
-### Link Objects (#78)
+### Link Objects
 
 Response `links` are ignored; build the follow-up call yourself.
 
-### Mutual TLS security schemes (#90)
+### Mutual TLS security schemes
 
 A `mutualTLS` security scheme is not generated. Configure the client
 certificate on the `URLSession` you pass to

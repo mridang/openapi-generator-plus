@@ -464,7 +464,7 @@ export class ValueSerializer {
    *
    * @param paramName the parameter name, for the error message
    * @param value the model or map to expand
-   * @returns the pairs in declaration order, with null leaves dropped
+   * @returns the pairs with null leaves dropped, a model's in declaration order and a map's in key order
    * @throws SerializationException if a leaf is itself an object or an array
    */
   static toWireMap(paramName: string, value: object): Array<[string, string]> {
@@ -475,9 +475,16 @@ export class ValueSerializer {
       );
     }
     const pairs: Array<[string, string]> = [];
-    for (const [key, leaf] of Object.entries(
-      plain as Record<string, unknown>,
-    )) {
+    const leaves = Object.entries(plain as Record<string, unknown>);
+    const prototype: unknown = Object.getPrototypeOf(value);
+    if (
+      prototype === Object.prototype ||
+      prototype === null ||
+      value instanceof Map
+    ) {
+      leaves.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    }
+    for (const [key, leaf] of leaves) {
       if (leaf === null || leaf === undefined) {
         continue;
       }
@@ -701,11 +708,13 @@ export class ValueSerializer {
     if (value == null) {
       return result;
     }
-    /* A list is written under its indexes. */
-    const fields = Array.isArray(value)
-      ? Object.fromEntries(value.map((item, index) => [String(index), item]))
-      : value;
-    for (const [key, val] of ValueSerializer.toWireMap(paramName, fields)) {
+    /* A list is written under its indexes, in the order of its items. */
+    const parts: object[] = Array.isArray(value)
+      ? value.map((item, index) => ({ [index]: item }))
+      : [value];
+    for (const [key, val] of parts.flatMap((part) =>
+      ValueSerializer.toWireMap(paramName, part),
+    )) {
       result[`${paramName}[${key}]`] = val;
     }
     return result;

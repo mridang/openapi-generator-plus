@@ -159,7 +159,7 @@ test('a proxy URL is rejected with the canonical message', function (): void {
 
 test('a negative max Redirects is rejected at configuration', function (): void {
     expect(fn () => TransportOptions::builder()->maxRedirects(-1)->build())
-        ->toThrow(\InvalidArgumentException::class, 'Invalid maxRedirects: must not be negative (got -1)');
+        ->toThrow(\InvalidArgumentException::class, 'Invalid maxRedirects: must be a non-negative integer (got -1)');
 })->group('options045');
 
 test('a negative timeout is rejected at configuration', function (): void {
@@ -384,9 +384,17 @@ test('max Retries is set by the builder and by the constructor 0 disabling retri
     expect(TransportOptions::builder()->maxRetries($retries)->build()->maxRetries)->toBe($retries);
 })->group('options027')->with([0, 1, 5]);
 
+test('a negative idle timeout is refused on the options and for one stream call', function (): void {
+    $text = 'Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)';
+    expect(fn () => TransportOptions::builder()->idleTimeout(-1)->build())
+        ->toThrow(\InvalidArgumentException::class, $text);
+    expect(fn () => new \PetstoreClient\StreamOptions(idleTimeout: -1))
+        ->toThrow(\InvalidArgumentException::class, $text);
+})->group('options071');
+
 test('a negative max Retries is rejected', function (): void {
     expect(fn () => new TransportOptions(maxRetries: -1))
-        ->toThrow(\InvalidArgumentException::class, 'Invalid maxRetries: must not be negative (got -1)');
+        ->toThrow(\InvalidArgumentException::class, 'Invalid maxRetries: must be a non-negative integer (got -1)');
     expect(fn () => TransportOptions::builder()->maxRetries(-1)->build())
         ->toThrow(\InvalidArgumentException::class, 'Invalid maxRetries');
 })->group('options007');

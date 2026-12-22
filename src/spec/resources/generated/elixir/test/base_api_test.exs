@@ -4691,6 +4691,33 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert length(token_requests(client)) == 2
   end
 
+  @tag bhv: "authintegration020"
+  test "a per call authorization header replaces the authenticators and a 401 to it renews nothing" do
+    client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
+
+    assert {:error, %PetstoreClient.Errors.UnauthorizedException{status_code: 401}} =
+             PetstoreClient.Api.BaseApi.invoke_api(
+               oauth_state(client),
+               :get,
+               "/things",
+               %{},
+               %{},
+               nil,
+               ["application/json"],
+               "application/json",
+               nil,
+               nil,
+               headers: %{"authorization" => "Bearer mine"}
+             )
+
+    assert [{_, headers}] = api_requests(client)
+
+    assert for({name, value} <- headers, String.downcase(name) == "authorization", do: value) ==
+             ["Bearer mine"]
+
+    assert length(token_requests(client)) <= 1
+  end
+
   @tag bhv: "authintegration001"
   test "a failed re authentication leaves the 401 as it is" do
     client =
@@ -5229,7 +5256,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert PetstoreClient.Api.BaseApi.call_settings(nil, max_retries: 0) == [max_retries: 0]
 
     for bad <- [-1, 1.5] do
-      assert_raise ArgumentError, ~r/Invalid max_retries/, fn ->
+      assert_raise ArgumentError, ~r/Invalid maxRetries/, fn ->
         PetstoreClient.Api.BaseApi.call_settings(nil, max_retries: bad)
       end
     end
@@ -5322,7 +5349,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
           {[timeout: 0], "Invalid timeout: must be a positive number of milliseconds (got 0)"},
           {[timeout: 1.5],
            "Invalid timeout: must be a positive number of milliseconds (got 1.5)"},
-          {[max_retries: -1], "Invalid max_retries: must be a non-negative integer (got -1)"},
+          {[max_retries: -1], "Invalid maxRetries: must be a non-negative integer (got -1)"},
           {[headers: "x"],
            "Invalid headers: must be a map of header names to values (got \"x\")"},
           {[headers: [:a]], "Invalid headers: must be a map of header names to values (got [:a])"}

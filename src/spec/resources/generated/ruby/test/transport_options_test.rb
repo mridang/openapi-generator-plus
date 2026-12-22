@@ -98,8 +98,19 @@ describe Petstore::Client::TransportOptions do
     _(Petstore::Client::TransportOptions.builder.build.max_retries).must_equal 2
   end
 
+  # bhv: options071
+  it 'a negative idle timeout is refused on the options and for one stream call' do
+    text = 'Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)'
+    err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.idle_timeout(-1) }
+    _(err.message).must_equal text
+    err = assert_raises(ArgumentError) { Petstore::Client::StreamOptions.new(idle_timeout: -1) }
+    _(err.message).must_equal text
+  end
+
   # bhv: options007
   it 'a negative max Retries is rejected' do
+    err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.max_retries(-1) }
+    _(err.message).must_equal 'Invalid maxRetries: must be a non-negative integer (got -1)'
     _(Petstore::Client::TransportOptions.builder.max_retries(0).build.max_retries).must_equal 0
   end
 
@@ -107,7 +118,7 @@ describe Petstore::Client::TransportOptions do
   it 'max Retries is set by the builder and by the constructor 0 disabling retries' do
     [-1, 1.5, '2', nil].each_case do |bad|
       err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.max_retries(bad) }
-      _(err.message).must_include 'Invalid max_retries'
+      _(err.message).must_equal "Invalid maxRetries: must be a non-negative integer (got #{bad.inspect})"
     end
   end
 
@@ -175,7 +186,11 @@ describe Petstore::Client::TransportOptions do
   # bhv: options045
   it 'a negative max Redirects is rejected at configuration' do
     err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.max_redirects(-1) }
-    _(err.message).must_equal 'Invalid maxRedirects: must not be negative (got -1)'
+    _(err.message).must_equal 'Invalid maxRedirects: must be a non-negative integer (got -1)'
+    [1.5, '2'].each do |bad|
+      err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.max_redirects(bad) }
+      _(err.message).must_equal "Invalid maxRedirects: must be a non-negative integer (got #{bad.inspect})"
+    end
     _(Petstore::Client::TransportOptions.builder.max_redirects(0).build.max_redirects).must_equal 0
   end
 

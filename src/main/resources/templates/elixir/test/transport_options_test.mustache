@@ -170,14 +170,21 @@ defmodule {{moduleName}}.TransportOptionsTest do
         end
 
       assert err.message ==
-               "Invalid max_retries: must be a non-negative integer (got #{inspect(bad)})"
+               "Invalid maxRetries: must be a non-negative integer (got #{inspect(bad)})"
     end
+  end
+
+  @tag bhv: "options071"
+  test "a negative idle timeout is refused on the options and for one stream call" do
+    text = "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)"
+    assert_raise ArgumentError, text, fn -> {{moduleName}}.TransportOptions.new(idle_timeout: -1) end
+    assert_raise ArgumentError, text, fn -> {{moduleName}}.Api.BaseApi.call_settings(nil, idle_timeout: -1) end
   end
 
   @tag bhv: "options045"
   test "a negative max Redirects is rejected at configuration" do
     assert_raise ArgumentError,
-                 "Invalid max_redirects: must be a non-negative integer (got -1)",
+                 "Invalid maxRedirects: must be a non-negative integer (got -1)",
                  fn -> {{moduleName}}.TransportOptions.new(max_redirects: -1) end
   end
 

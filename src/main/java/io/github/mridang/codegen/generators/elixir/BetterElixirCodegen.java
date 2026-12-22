@@ -1308,13 +1308,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     @Override
-    protected String manifestDescriptionText(String description, String appName) {
-        return description.isEmpty()
-                ? String.valueOf(additionalProperties.get("appNameBase")) + " Elixir SDK"
-                : io.github.mridang.codegen.generators.model.DocText.Unescape.DOUBLE_QUOTED.apply(description).replace("\\#{", "#{");
-    }
-
-    @Override
     protected io.github.mridang.codegen.generators.ConstraintSyntax constraintSyntax() {
         return io.github.mridang.codegen.generators.ConstraintSyntax.declare()
                 .rule("checkCondition", "minLength", "shorter?(length(String.to_charlist(field)), %{limit})")

@@ -956,6 +956,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     @Override
+    protected String manifestDescriptionText(String description) {
+        return io.github.mridang.codegen.generators.model.DocText.Escape.XML.apply(description);
+    }
+
+    @Override
     @SuppressWarnings("unchecked")
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         final Object schemas = additionalProperties.get("errorSchemas");
@@ -2382,16 +2387,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** A path value written by the value serializer alone. */
         public boolean styledPaths() {
             return !contentJson() && !decided().pathAllowReserved();
-        }
-
-        /** A deep object read from a dictionary. */
-        public boolean mapFields() {
-            return p.isMap;
-        }
-
-        /** A deep object read from a model. */
-        public boolean objectFields() {
-            return !p.isMap;
         }
 
 

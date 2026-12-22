@@ -2784,6 +2784,40 @@ async fn reports_a_second_401_as_unauthorized_after_exactly_one_replay() {
     assert_eq!(2, client.authorizations.lock().unwrap().len());
 }
 
+#[tokio::test]
+/* bhv: authintegration020 */
+async fn a_per_call_authorization_header_replaces_the_authenticators_and_a_401_to_it_renews_nothing(
+) {
+    let client = Arc::new(StatusSequenceApiClient {
+        statuses: Mutex::new(vec![401, 401]),
+        authorizations: Mutex::new(Vec::new()),
+    });
+    let config = ConfigurationBuilder::new()
+        .base_url("http://localhost")
+        .build();
+    let auth = Arc::new(RenewableAuthenticator::new());
+    let api = PetApi::new(client.clone(), config, Some(auth.clone()));
+
+    let err = api
+        .delete_pet(
+            1,
+            Some(&DeletePetOptions::new().header("Authorization", "Bearer mine")),
+        )
+        .await
+        .expect_err("a 401 to the caller's own credential is an error");
+
+    assert!(
+        err.downcast_ref::<UnauthorizedException>().is_some(),
+        "got: {}",
+        err
+    );
+    assert_eq!(
+        vec![Some("Bearer mine".to_string())],
+        *client.authorizations.lock().unwrap()
+    );
+    assert_eq!(0, auth.generation.load(std::sync::atomic::Ordering::SeqCst));
+}
+
 /* D192: a 401 with a Digest challenge is answered and the request replayed once. */
 
 /// The RFC 7616 example challenge.

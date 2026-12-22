@@ -926,6 +926,13 @@ public abstract class BaseApi {
           headers.put("Authorization", answer);
         }
       }
+      /* A header of the caller replaces the one of the authenticator (D21). */
+      if (headerParams != null) {
+        for (Map.Entry<String, String> callHeader : headerParams.entrySet()) {
+          headers.keySet().removeIf(name -> name.equalsIgnoreCase(callHeader.getKey()));
+          headers.put(callHeader.getKey(), callHeader.getValue());
+        }
+      }
       Map<String, String> cookies = effectiveAuth.getCookieParams();
       if (!cookies.isEmpty()) {
         /* RFC 6265 — cookie name is a token (RFC 7230 §3.2.6); cookie
@@ -976,6 +983,13 @@ public abstract class BaseApi {
               headers);
       observedFromNanos = apiClient.clock().nanoTime();
     }
+    /* A 401 to the caller's own Authorization says nothing about the authenticator's credential,
+     * so nothing is renewed and nothing is sent again. */
+    final Authenticator renewableAuth =
+        headerParams != null
+                && headerParams.keySet().stream().anyMatch("Authorization"::equalsIgnoreCase)
+            ? null
+            : effectiveAuth;
     if (observer == null) {
       return sendAndDecode(
           stream,
@@ -986,7 +1000,7 @@ public abstract class BaseApi {
           body,
           contentType,
           returnType,
-          effectiveAuth,
+          renewableAuth,
           sentAuthHeaders,
           timeoutMillis,
           maxRetries,
@@ -1006,7 +1020,7 @@ public abstract class BaseApi {
               body,
               contentType,
               returnType,
-              effectiveAuth,
+              renewableAuth,
               sentAuthHeaders,
               timeoutMillis,
               maxRetries,

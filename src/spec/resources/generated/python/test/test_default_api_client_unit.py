@@ -3124,11 +3124,18 @@ class _RedirectPool:
 
 
 def _headers_on_second_hop(
-    start: str, location: str, headers: dict[str, str]
+    start: str,
+    location: str,
+    headers: dict[str, str],
+    defaults: Optional[dict[str, str]] = None,
 ) -> dict[str, str]:
     pool = _RedirectPool(location)
     client = DefaultApiClient(
-        TransportOptions.builder().follow_redirects(True).build(), pool_manager=pool
+        TransportOptions.builder()
+        .follow_redirects(True)
+        .default_headers(defaults or {})
+        .build(),
+        pool_manager=pool,
     )
     client.send_request("GET", start, headers, None)
     assert len(pool.calls) == 2
@@ -3149,16 +3156,19 @@ class TestRedirectCredentialForwarding:
         ],
     )
     @pytest.mark.bhv("redirects025")
-    def test_strips_default_headers_and_credential_named_headers_on_a_cross_origin_redirect(
+    def test_strips_credential_named_headers_and_keeps_the_other_default_headers_on_a_cross_origin_redirect(
         self, name: str, value: str
     ) -> None:
         followed = _headers_on_second_hop(
             "https://example.com/start",
             "https://other.example.com/dest",
             {name: value, "X-Trace": "keep"},
+            {"X-Tenant": "acme", "X-Default-Token": "d"},
         )
 
         assert name.lower() not in followed
+        assert "x-default-token" not in followed
+        assert followed["x-tenant"] == "acme"
         assert followed["x-trace"] == "keep"
 
     @pytest.mark.parametrize(
@@ -4314,9 +4324,9 @@ class TestByteStreamTransport:
         assert (
             TransportOptions.builder().idle_timeout(None).build().idle_timeout is None
         )
-        with pytest.raises(ValueError, match="Invalid idle_timeout"):
+        with pytest.raises(ValueError, match="Invalid idleTimeout"):
             TransportOptions.builder().idle_timeout(-1)
-        with pytest.raises(ValueError, match="Invalid idle_timeout"):
+        with pytest.raises(ValueError, match="Invalid idleTimeout"):
             TransportOptions(idle_timeout=-5)
 
     @pytest.mark.bhv("clock004")

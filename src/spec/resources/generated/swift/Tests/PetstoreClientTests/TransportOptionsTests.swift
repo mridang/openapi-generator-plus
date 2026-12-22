@@ -114,7 +114,10 @@ import Testing
   // bhv: options007
   @Test("a negative max retries is rejected")
   func testANegativeMaxRetriesIsRejected() throws {
-    #expect(throws: ConfigurationException.self) {
+    #expect(
+      throws: ConfigurationException.invalidArgument(
+        "Invalid maxRetries: must be a non-negative integer (got -1)")
+    ) {
       try TransportOptionsBuilder().maxRetries(-1).build()
     }
   }
@@ -122,8 +125,10 @@ import Testing
   // bhv: options045
   @Test("a negative max redirects is rejected at configuration")
   func testANegativeMaxRedirectsIsRejectedAtConfiguration() throws {
-    #expect(throws: ConfigurationException.invalidArgument("maxRedirects must not be negative: -1"))
-    {
+    #expect(
+      throws: ConfigurationException.invalidArgument(
+        "Invalid maxRedirects: must be a non-negative integer (got -1)")
+    ) {
       try TransportOptionsBuilder().maxRedirects(-1).build()
     }
   }

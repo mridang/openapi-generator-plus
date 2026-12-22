@@ -1696,4 +1696,11 @@ class BetterCSharpCodegenTest {
                 "global::Acme.ObjectSerializer.StructuralHashCode(this.Tags)", first.get(1).hashTerm());
         org.junit.jupiter.api.Assertions.assertEquals("this.Name", first.get(0).hashTerm());
     }
+
+  @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "<![CDATA[a \"b\" c's */ d ]]]]><![CDATA[> $e #{f} \\g]]>",
+        new BetterCSharpCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
 }

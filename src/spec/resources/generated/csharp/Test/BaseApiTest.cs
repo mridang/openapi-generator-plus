@@ -50,11 +50,6 @@ public class BaseApiTest
         public TestableApi(IApiClient apiClient, string baseUrl, IAuthenticator? authenticator)
             : base(apiClient, new Configuration(baseUrl), authenticator) { }
 
-        public IDictionary<string, object?> DeepObjectFields(object value)
-        {
-            return ToDeepObjectFields(value);
-        }
-
         public global::System.Threading.Tasks.Task<SseStream<string>> EventsAsync(
             Dictionary<string, string> headerParams,
             StreamOptions? streamOptions
@@ -155,6 +150,25 @@ public class BaseApiTest
                 contentType,
                 typeof(T),
                 cancellationToken: cancellationToken
+            );
+        }
+
+        public global::System.Threading.Tasks.Task<ApiResult<object>> CallWithHeadersAsync(
+            Dictionary<string, string> callHeaders,
+            IAuthenticator auth
+        )
+        {
+            return InvokeApiForResultAsync<object>(
+                "GET",
+                "/items",
+                [],
+                [],
+                null,
+                ["application/json"],
+                "application/json",
+                typeof(object),
+                auth,
+                extraHeaders: callHeaders
             );
         }
 
@@ -1108,10 +1122,6 @@ public class BaseApiTest
             client.CapturedUrl!.AbsoluteUri,
             StringComparison.Ordinal
         );
-        Assert.Equal(
-            new Dictionary<string, object?> { ["0"] = "a", ["1"] = "b" },
-            testApi.DeepObjectFields(new List<string> { "a", "b" })
-        );
     }
 
     private sealed class DelayedAuthenticator : IAuthenticator
@@ -1788,6 +1798,26 @@ public class BaseApiTest
                 )
             );
         }
+    }
+
+    [Fact(
+        DisplayName = "a negative idle timeout is refused on the options and for one stream call"
+    )]
+    [Trait("bhv", "options071")]
+    public async global::System.Threading.Tasks.Task ANegativeIdleTimeoutIsRefusedOnTheOptionsAndForOneStreamCall()
+    {
+        const string text =
+            "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)";
+        var configured = Assert.Throws<ArgumentException>(() =>
+            TransportOptions.Builder().IdleTimeout(-1)
+        );
+        Assert.StartsWith(text, configured.Message, StringComparison.Ordinal);
+
+        var api = new TestableApi(new CapturingApiClient(), "http://localhost");
+        var called = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            api.EventsAsync([], new StreamOptions { IdleTimeout = -1 })
+        );
+        Assert.StartsWith(text, called.Message, StringComparison.Ordinal);
     }
 
     private sealed class RefreshableAuthenticator : IInvalidatableAuthenticator
@@ -3316,6 +3346,26 @@ public class BaseApiTest
 
         Assert.Equal(1, auth.Invalidations);
         Assert.Equal(2, client.Authorizations.Count);
+    }
+
+    [Fact(
+        DisplayName = "a per call authorization header replaces the authenticators and a 401 to it renews nothing"
+    )]
+    [Trait("bhv", "authintegration020")]
+    public async global::System.Threading.Tasks.Task APerCallAuthorizationHeaderReplacesTheAuthenticatorsAndA401ToItRenewsNothing()
+    {
+        var client = new StatusSequenceApiClient(401);
+        var auth = new RefreshableAuthenticator();
+
+        await Assert.ThrowsAsync<UnauthorizedException>(() =>
+            new TestableApi(client, "http://localhost").CallWithHeadersAsync(
+                new Dictionary<string, string> { ["Authorization"] = "Bearer mine" },
+                auth
+            )
+        );
+
+        Assert.Equal(new string?[] { "Bearer mine" }, client.Authorizations);
+        Assert.Equal(0, auth.Invalidations);
     }
 
     /* Answers with the given statuses in turn (the last one repeats); a 401 carries a Digest challenge. */

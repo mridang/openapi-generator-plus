@@ -407,7 +407,7 @@ abstract class BaseApi {
             "Invalid timeout: must be a positive number of milliseconds (got $callTimeout)"
         }
         require(callMaxRetries == null || callMaxRetries >= 0) {
-            "Invalid maxRetries: must not be negative (got $callMaxRetries)"
+            "Invalid maxRetries: must be a non-negative integer (got $callMaxRetries)"
         }
         require(callRawQuery == null || isRawQuery(callRawQuery)) {
             "Invalid raw query: must hold only URL query characters and complete percent-encodings"
@@ -624,6 +624,9 @@ abstract class BaseApi {
 
             var response = send(headers)
 
+            /* A 401 to the caller's own Authorization says nothing about the authenticator's credential,
+             * so nothing is renewed and nothing is sent again. */
+            val ownAuthorization = callHeaders?.keys?.any { it.equals("Authorization", ignoreCase = true) } == true
             /* A Digest authenticator answers the server's challenge and the request is replayed once
              * under the same rules as the token replay below; a second 401 stands (D192). */
             if (transport.statusOf(response) == 401 && effectiveAuth is DigestAuthenticator) {
@@ -635,6 +638,7 @@ abstract class BaseApi {
                         .joinToString(", ")
                         .ifEmpty { null }
                 if (challenge != null &&
+                    !ownAuthorization &&
                     effectiveAuth.acceptChallenge(challenge) &&
                     isReplayableRequestBody(requestBody)
                 ) {
@@ -648,7 +652,7 @@ abstract class BaseApi {
                     }
                 }
             }
-            if (transport.statusOf(response) == 401 && effectiveAuth is HttpAwareAuthenticator) {
+            if (transport.statusOf(response) == 401 && effectiveAuth is HttpAwareAuthenticator && !ownAuthorization) {
                 // A cached OAuth2 token the API no longer accepts must not outlive this answer.
                 effectiveAuth.invalidateAccessToken()
                 /* The request is replayed once with a freshly obtained token (a refresh grant first when

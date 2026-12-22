@@ -2689,7 +2689,7 @@ func TestDefaultApiClientUnit_IgnoresAmbientProxyEnvironmentVariablesWhenNoProxy
 // redirect through the client. net/http never strips Proxy-Authorization on a
 // redirect, so that row can only pass through the client's own filter.
 // bhv: redirects025
-func TestDefaultApiClientUnit_StripsDefaultHeadersAndCredentialNamedHeadersOnACrossOriginRedirect(t *testing.T) {
+func TestDefaultApiClientUnit_StripsCredentialNamedHeadersAndKeepsTheOtherDefaultHeadersOnACrossOriginRedirect(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"Authorization", "Cookie", "Proxy-Authorization"} {
 		t.Run(name, func(t *testing.T) {
@@ -2709,6 +2709,8 @@ func TestDefaultApiClientUnit_StripsDefaultHeadersAndCredentialNamedHeadersOnACr
 
 			transport, buildErr := NewTransportOptionsBuilder().
 				FollowRedirects(true).
+				DefaultHeader("X-Tenant", "acme").
+				DefaultHeader("X-Default-Token", "d").
 				Build()
 			if buildErr != nil {
 				t.Fatal(buildErr)
@@ -2721,6 +2723,12 @@ func TestDefaultApiClientUnit_StripsDefaultHeadersAndCredentialNamedHeadersOnACr
 			}
 			if got := received.Get(name); got != "" {
 				t.Errorf("expected %s to be dropped across origins, got %q", name, got)
+			}
+			if got := received.Get("X-Default-Token"); got != "" {
+				t.Errorf("expected a default that names a credential to be dropped, got %q", got)
+			}
+			if got := received.Get("X-Tenant"); got != "acme" {
+				t.Errorf("expected a neutral default to survive the redirect, got %q", got)
 			}
 			if got := received.Get("X-Plain"); got != "kept" {
 				t.Errorf("expected X-Plain to survive the redirect, got %q", got)
@@ -5028,11 +5036,11 @@ func TestDefaultApiClientUnit_AnEnvironmentVariableSetToAnEmptyValueIsTreatedAsU
 }
 
 // bhv: misc224
-func TestDefaultApiClientUnit_TransportDefaultHeadersAreNotSentToAnotherOriginAfterARedirect(t *testing.T) {
+func TestDefaultApiClientUnit_CredentialDefaultHeadersAreNotSentToAnotherOriginAfterARedirect(t *testing.T) {
 	t.Parallel()
 	var leaked atomic.Bool
 	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("X-Default-Header") != "" {
+		if r.Header.Get("X-Default-Token") != "" {
 			leaked.Store(true)
 		}
 		w.WriteHeader(http.StatusOK)
@@ -5040,7 +5048,7 @@ func TestDefaultApiClientUnit_TransportDefaultHeadersAreNotSentToAnotherOriginAf
 	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, target.URL+"/", http.StatusTemporaryRedirect)
 	}))
-	transport, err := NewTransportOptionsBuilder().FollowRedirects(true).DefaultHeader("X-Default-Header", "transport-default").Build()
+	transport, err := NewTransportOptionsBuilder().FollowRedirects(true).DefaultHeader("X-Default-Token", "transport-default").Build()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -5369,8 +5377,8 @@ func TestDefaultApiClientUnit_TheIdleTimeoutRaisesANetworkTimeoutErrorWhenTheSer
 			t.Errorf("expected %s to disable the idle timeout, got %v (%v)", name, built, err)
 		}
 	}
-	if _, err := NewTransportOptionsBuilder().IdleTimeout(&negative).Build(); !errors.Is(err, ErrInvalidTimeout) {
-		t.Errorf("expected ErrInvalidTimeout for a negative idle timeout, got %v", err)
+	if _, err := NewTransportOptionsBuilder().IdleTimeout(&negative).Build(); !errors.Is(err, ErrInvalidIdleTimeout) {
+		t.Errorf("expected ErrInvalidIdleTimeout for a negative idle timeout, got %v", err)
 	}
 }
 

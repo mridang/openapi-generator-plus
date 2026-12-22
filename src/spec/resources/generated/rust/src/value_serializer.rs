@@ -194,7 +194,7 @@ pub fn cookie_pairs<T: serde::Serialize + 'static>(
             ))
         }
     };
-    if let Some(pairs) = crate::object_serializer::object_param_pairs(value)? {
+    if let Some(pairs) = crate::object_serializer::object_param_pairs(name, value)? {
         for (key, text) in &pairs {
             check(key)?;
             check(text)?;
@@ -318,11 +318,13 @@ pub fn styled_form_pairs<T: serde::Serialize + 'static>(
     let text = if items.is_some() {
         None
     } else {
-        if let Some(pairs) = crate::object_serializer::object_query_pairs(value, style, explode)? {
+        if let Some(pairs) =
+            crate::object_serializer::object_query_pairs(name, value, style, explode)?
+        {
             return Ok(pairs);
         }
         Some(crate::object_serializer::stringify_param(
-            value, style, explode,
+            name, value, style, explode,
         )?)
     };
     Ok(
@@ -971,6 +973,9 @@ mod tests {
                 ("filter[b]".to_string(), "2".to_string())
             ]
         );
+        let flat = crate::object_serializer::stringify_param("filter", &obj, "form", false)
+            .expect("serializes");
+        assert_eq!(flat, "a,1,b,2");
     }
 
     #[test]
@@ -1568,14 +1573,19 @@ mod tests {
     /* bhv: serializationparam111 */
     fn a_deep_object_parameter_writes_each_property_as_name_key() {
         let mut obj = std::collections::HashMap::new();
-        obj.insert("status".to_string(), "active".to_string());
         obj.insert("type".to_string(), "dog".to_string());
+        obj.insert("status".to_string(), "active".to_string());
 
-        let result = super::serialize_deep_object("filter", &obj);
-        let result_map: std::collections::HashMap<String, String> = result.into_iter().collect();
+        let result =
+            crate::object_serializer::deep_object_pairs("filter", &obj).expect("serializes");
 
-        assert_eq!(result_map.get("filter[status]").unwrap(), "active");
-        assert_eq!(result_map.get("filter[type]").unwrap(), "dog");
+        assert_eq!(
+            result,
+            vec![
+                ("filter[status]".to_string(), "active".to_string()),
+                ("filter[type]".to_string(), "dog".to_string()),
+            ]
+        );
     }
 
     #[test]

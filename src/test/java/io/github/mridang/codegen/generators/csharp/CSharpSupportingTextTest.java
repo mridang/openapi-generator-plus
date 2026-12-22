@@ -114,15 +114,12 @@ class CSharpSupportingTextTest {
   void packageMetadata() {
     final Map<String, Object> bare = complete(Map.of("packageName", "Acme"));
     assertEquals("Acme", bare.get("csTitle"));
-    assertEquals(List.of(true), bare.get("csUndescribed"));
     assertEquals("    <PackageLicenseFile>LICENSE</PackageLicenseFile>", bare.get("csLicenseXml"));
     assertEquals(List.of(), bare.get("csAuthors"));
-    final Map<String, Object> full = complete(Map.of("appName", "Shop", "appDescription", "a\nb",
+    final Map<String, Object> full = complete(Map.of("appName", "Shop",
         "licenseIsSpdx", true, "licenseId", "MIT", "authors", "me", "homepageUrl", "h", "repositoryUrl", "r",
         "repositoryIsGitHub", true));
     assertEquals("Shop", full.get("csTitle"));
-    assertEquals(List.of("Shop"), full.get("csAppNames"));
-    assertEquals(List.of("a b"), full.get("csDescriptionLines"));
     assertEquals("    <PackageLicenseExpression>MIT</PackageLicenseExpression>", full.get("csLicenseXml"));
     assertEquals(List.of(true), full.get("csGitHubRepositories"));
   }

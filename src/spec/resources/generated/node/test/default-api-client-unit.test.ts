@@ -2135,21 +2135,21 @@ describe("cross-origin redirect strips API-key headers", () => {
   });
 
   // bhv: redirects025
-  it("strips default headers and credential named headers on a cross origin redirect", async () => {
+  it("strips credential named headers and keeps the other default headers on a cross origin redirect", async () => {
     const transport = TransportOptions.builder()
       .followRedirects(true)
-      .defaultHeaders({ "X-Tenant-Token": "tenant-secret" })
+      .defaultHeaders({ "X-Tenant-Token": "tenant-secret", "X-Tenant": "acme" })
       .build();
     const client = new DefaultApiClient(transport);
     await client.sendRequest(
       "GET",
       `${srcUrl}/start`,
-      { "X-Custom-Auth": "custom-secret", "X-Correlation-Id": "corr-1" },
+      { "X-Client-Secret": "custom-secret", "X-Correlation-Id": "corr-1" },
       null,
-      { credentialHeaderNames: ["X-Custom-Auth"] },
     );
     expect(lastReceivedHeaders["x-tenant-token"]).toBeUndefined();
-    expect(lastReceivedHeaders["x-custom-auth"]).toBeUndefined();
+    expect(lastReceivedHeaders["x-client-secret"]).toBeUndefined();
+    expect(lastReceivedHeaders["x-tenant"]).toBe("acme");
     expect(lastReceivedHeaders["x-correlation-id"]).toBe("corr-1");
   });
 
@@ -6191,8 +6191,47 @@ describe("DefaultApiClient redirect and body misc behaviours", () => {
     expect(names).not.toContain("content-length");
   });
 
+  // bhv: misc132
+  it("a header set for a single call is treated as a credential header when a redirect is followed", async () => {
+    const calls: Array<RequestInit> = [];
+    global.fetch = (async (
+      _input: string | URL | Request,
+      init?: RequestInit,
+    ): Promise<Response> => {
+      calls.push(init ?? {});
+      if (calls.length === 1) {
+        return new Response(null, {
+          status: 302,
+          headers: { Location: "https://other.example.invalid/end" },
+        });
+      }
+      return new Response('{"ok":true}', {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }) as typeof fetch;
+    const client = new DefaultApiClient(
+      TransportOptions.builder().followRedirects(true).build(),
+    );
+
+    await client.sendRequest(
+      "GET",
+      "https://example.invalid/start",
+      { "X-Call-Token": "abc" },
+      null,
+    );
+
+    const names = calls.map((init) =>
+      Object.keys((init.headers ?? {}) as Record<string, string>).map((key) =>
+        key.toLowerCase(),
+      ),
+    );
+    expect(names[0]).toContain("x-call-token");
+    expect(names[1]).not.toContain("x-call-token");
+  });
+
   // bhv: misc224
-  it("transport default headers are not sent to another origin after a redirect", async () => {
+  it("credential default headers are not sent to another origin after a redirect", async () => {
     const calls: Array<{ url: string; init: RequestInit }> = [];
     global.fetch = (async (
       input: string | URL | Request,

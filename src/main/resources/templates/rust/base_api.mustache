@@ -678,6 +678,10 @@ impl BaseApi {
             if let Some(answer) = auth.challenge_authorization(params.method, &request_target_of(&request_url)) {
                 insert_header(&mut headers, "Authorization".to_string(), answer);
             }
+            /* A header of the caller replaces the one of the authenticator (D21). */
+            for (k, v) in &params.call.headers {
+                insert_header(&mut headers, k.clone(), v.clone());
+            }
             /* RFC 6265 -- cookie name is a token (RFC 7230 s3.2.6); cookie
              * value is *cookie-octet (US-ASCII excluding whitespace, DQUOTE,
              * comma, semicolon, backslash, controls). DO NOT URL-encode here:
@@ -849,7 +853,7 @@ impl BaseApi {
                     if attempt < max_retries && is_idempotent_method(params.method) && is_retryable_error(err.as_ref()) {
                         let delay = retry_delay(attempt, None, jitter_sample(self.api_client.jitter()));
                         if fits_budget(clock.as_ref(), deadline, delay)
-                            && refresh_request_headers(effective_auth, &mut headers, trace, hooked, params.method, &request_url).await
+                            && refresh_request_headers(effective_auth, &mut headers, &params.call.headers, trace, hooked, params.method, &request_url).await
                         {
                             clock.sleep(delay).await;
                             attempt += 1;
@@ -865,7 +869,10 @@ impl BaseApi {
              * first) and replay the request once. A multipart body with a
              * single-use file part is not replayed, and a failure to
              * re-authenticate leaves the original 401 to be reported. */
-            if response.status_code() == 401 && !renewed_after_401 && replayable {
+            /* A 401 to the caller's own Authorization says nothing about the
+             * authenticator's credential, so nothing is renewed and nothing is sent again. */
+            let own_authorization = params.call.headers.keys().any(|name| name.eq_ignore_ascii_case("authorization"));
+            if response.status_code() == 401 && !renewed_after_401 && replayable && !own_authorization {
                 renewed_after_401 = true;
                 if let Some(auth) = effective_auth {
                     /* A 401 with a challenge the challenge authenticator (HTTP
@@ -898,7 +905,7 @@ impl BaseApi {
                     .get("retry-after")
                     .and_then(|value| parse_retry_after(&value, clock.now()));
                 let delay = retry_delay(attempt, retry_after, jitter_sample(self.api_client.jitter()));
-                if fits_budget(clock.as_ref(), deadline, delay) && refresh_request_headers(effective_auth, &mut headers, trace, hooked, params.method, &request_url).await {
+                if fits_budget(clock.as_ref(), deadline, delay) && refresh_request_headers(effective_auth, &mut headers, &params.call.headers, trace, hooked, params.method, &request_url).await {
                     clock.sleep(delay).await;
                     attempt += 1;
                     continue;
@@ -1394,6 +1401,7 @@ fn fits_budget(clock: &dyn Clock, deadline: Option<std::time::Instant>, delay: s
 async fn refresh_request_headers(
     auth: Option<&dyn Authenticator>,
     headers: &mut HashMap<String, String>,
+    call_headers: &HashMap<String, String>,
     trace: &trace_context_util::TraceContext,
     hooked: bool,
     method: &str,
@@ -1411,6 +1419,10 @@ async fn refresh_request_headers(
         /* A Digest answer carries a nonce count, so a retry answers again. */
         if let Some(answer) = auth.challenge_authorization(method, &request_target_of(request_url)) {
             insert_header(headers, "Authorization".to_string(), answer);
+        }
+        /* A header of the caller replaces the one of the authenticator (D21). */
+        for (k, v) in call_headers {
+            insert_header(headers, k.clone(), v.clone());
         }
     }
     /* With a call hook the headers already carry the trace context as the hook

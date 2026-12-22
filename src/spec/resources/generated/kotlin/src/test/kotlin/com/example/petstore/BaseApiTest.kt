@@ -353,6 +353,35 @@ class BaseApiTest {
         assertEquals(1, auth.invalidations)
     }
 
+    @Test
+    @Tag("authintegration020")
+    @DisplayName("a per call authorization header replaces the authenticators and a 401 to it renews nothing")
+    fun aPerCallAuthorizationHeaderReplacesTheAuthenticatorsAndA401ToItRenewsNothing() {
+        val client = ScriptedApiClient(listOf(401))
+        val auth = RotatingOAuthAuthenticator()
+        val api =
+            object : com.example.petstore.api.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+                suspend fun call() =
+                    invokeApi(
+                        "GET",
+                        "/items",
+                        mutableMapOf(),
+                        mutableMapOf(),
+                        null,
+                        arrayOf("application/json"),
+                        "application/json",
+                        auth,
+                        callHeaders = mapOf("authorization" to "Bearer mine"),
+                    )
+            }
+
+        assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.call() } }
+
+        val sent = client.sentHeaders.map { headers -> headers.filterKeys { it.equals("Authorization", ignoreCase = true) } }
+        assertEquals(listOf(listOf("Bearer mine")), sent.map { it.values.toList() })
+        assertEquals(0, auth.invalidations)
+    }
+
     // Answers with the given statuses in turn (the last one repeats); a 401 carries a Digest challenge.
     class DigestChallengeApiClient(
         private val statuses: List<Int>,

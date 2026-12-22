@@ -399,9 +399,6 @@ public final class DartSupportViews {
         final boolean spdx = OptionalBlock.isSet(data.get("licenseIsSpdx"));
         data.put("dartSpdxLicense", OptionalBlock.when(spdx));
         data.put("dartOtherLicense", OptionalBlock.when(!spdx));
-        final Object description = data.get("appDescription");
-        data.put("dartDescriptions", OptionalBlock.isSet(description) ? List.of(text(description)) : List.of());
-        data.put("dartDefaultDescriptions", OptionalBlock.isSet(description) ? List.of() : List.of(text(data.get("appName"))));
         for (final String key : List.of("homepageUrl", "repositoryUrl", "issueTrackerUrl", "documentationUrl")) {
             final Object value = data.get(key);
             data.put("dart" + Character.toUpperCase(key.charAt(0)) + key.substring(1),

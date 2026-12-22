@@ -1151,4 +1151,11 @@ class BetterKotlinCodegenTest {
         org.junit.jupiter.api.Assertions.assertTrue(expression.contains("ValueSerializer.nestedEncoding(mapOf(\"b\" to "), expression);
         org.junit.jupiter.api.Assertions.assertEquals("null", BetterKotlinCodegen.nestedExpression(null));
     }
+
+  @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "a \\\"b\\\" c's */ d ]]> \\$e #{f} \\\\g",
+        new BetterKotlinCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
 }

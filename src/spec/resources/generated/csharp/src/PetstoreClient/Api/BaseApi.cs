@@ -688,7 +688,14 @@ public abstract class BaseApi
         {
             throw new ArgumentOutOfRangeException(
                 nameof(maxRetries),
-                "MaxRetries must not be negative"
+                $"Invalid maxRetries: must be a non-negative integer (got {maxRetries})"
+            );
+        }
+        if (idleTimeout is < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(idleTimeout),
+                $"Invalid idleTimeout: must be a non-negative number of milliseconds (got {idleTimeout})"
             );
         }
         if (rawQuery is not null && !IsRawQuery(rawQuery))
@@ -1160,9 +1167,13 @@ public abstract class BaseApi
                replayed, and the API key,
                basic and bearer authenticators never replay. A Digest
                authenticator that accepts the response's challenge answers it in the
-               rebuilt headers and is replayed under the same rules (D192). */
+               rebuilt headers and is replayed under the same rules (D192). A 401
+               to the caller's own Authorization says nothing about the authenticator's
+               credential, so nothing is renewed and nothing is sent again. */
             if (
                 response.StatusCode == 401
+                && extraHeaders?.Keys.Contains("Authorization", StringComparer.OrdinalIgnoreCase)
+                    != true
                 && (
                     effectiveAuth is IInvalidatableAuthenticator
                     || AcceptsChallenge(effectiveAuth, response.Headers)
@@ -1685,54 +1696,6 @@ public abstract class BaseApi
             || mediaType.Equals("application/javascript", StringComparison.OrdinalIgnoreCase)
             || mediaType.EndsWith("+json", StringComparison.OrdinalIgnoreCase)
             || mediaType.EndsWith("+xml", StringComparison.OrdinalIgnoreCase);
-    }
-
-    /// <summary>
-    /// Flattens a model into its top-level wire fields for a deepObject query
-    /// parameter: the model is serialized with the SDK serializer and each
-    /// JSON property becomes one entry (strings unquoted, other values as their
-    /// JSON text). Null properties are omitted by the serializer.
-    /// </summary>
-    /// <param name="value">The model to flatten.</param>
-    /// <returns>The wire field names mapped to their values.</returns>
-    protected IDictionary<string, object?> ToDeepObjectFields(object value)
-    {
-        ArgumentNullException.ThrowIfNull(value);
-        Dictionary<string, object?> fields = [];
-        using System.Text.Json.JsonDocument document = System.Text.Json.JsonDocument.Parse(
-            Serializer.Serialize(value)
-        );
-        if (document.RootElement.ValueKind == System.Text.Json.JsonValueKind.Array)
-        {
-            /* A list is written under its indexes. */
-            int index = 0;
-            foreach (System.Text.Json.JsonElement item in document.RootElement.EnumerateArray())
-            {
-                if (item.ValueKind != System.Text.Json.JsonValueKind.Null)
-                {
-                    fields[index.ToString(System.Globalization.CultureInfo.InvariantCulture)] =
-                        DeepObjectFieldText(item);
-                }
-                index++;
-            }
-            return fields;
-        }
-        if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
-        {
-            return fields;
-        }
-        foreach (System.Text.Json.JsonProperty property in document.RootElement.EnumerateObject())
-        {
-            fields[property.Name] = DeepObjectFieldText(property.Value);
-        }
-        return fields;
-    }
-
-    private static string? DeepObjectFieldText(System.Text.Json.JsonElement value)
-    {
-        return value.ValueKind == System.Text.Json.JsonValueKind.String
-            ? value.GetString()
-            : value.GetRawText();
     }
 
     /// <summary>

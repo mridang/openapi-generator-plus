@@ -112,24 +112,15 @@ class DartSupportViewsTest {
   }
 
   @Test
-  void thePubspecPrintsItsSpdxLicenseDescriptionAndLinks() {
-    Map<String, Object> data = new HashMap<>(Map.of("licenseIsSpdx", true, "appDescription", "Pets",
+  void thePubspecPrintsItsSpdxLicenseAndLinks() {
+    Map<String, Object> data = new HashMap<>(Map.of("licenseIsSpdx", true,
         "homepageUrl", "https://example.com"));
     DartSupportViews.pubspec(data, UnaryOperator.identity());
     assertThat(data)
         .containsEntry("dartSpdxLicense", List.of(true))
         .containsEntry("dartOtherLicense", List.of())
-        .containsEntry("dartDescriptions", List.of("Pets"))
-        .containsEntry("dartDefaultDescriptions", List.of())
         .containsEntry("dartHomepageUrl", List.of("https://example.com"))
         .containsEntry("dartRepositoryUrl", List.of());
-  }
-
-  @Test
-  void aPubspecWithoutADescriptionNamesTheApi() {
-    Map<String, Object> data = new HashMap<>(Map.of("appName", "Petstore"));
-    DartSupportViews.pubspec(data, UnaryOperator.identity());
-    assertThat(data).containsEntry("dartDefaultDescriptions", List.of("Petstore"));
   }
 
   @Test

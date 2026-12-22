@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"net/netip"
 	"net/url"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -1051,26 +1052,33 @@ func TestValueSerializer_AnAllowReservedQueryValueKeepsItsReservedCharactersLite
 // bhv: serializationparam111
 func TestValueSerializer_ADeepObjectParameterWritesEachPropertyAsNameKey(t *testing.T) {
 	t.Parallel()
-	result, err := serializeDeepObject("filter", map[string]any{
-		"status": "active",
-		"type":   "dog",
-	})
+	result, err := serializeDeepObject("filter", map[string]any{"type": "dog", "status": "active"})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-
-	if result["filter[status]"] != "active" {
-		t.Errorf("expected filter[status]='active', got %q", result["filter[status]"])
-	}
-	if result["filter[type]"] != "dog" {
-		t.Errorf("expected filter[type]='dog', got %q", result["filter[type]"])
+	if want := (queryPairs{{"filter[status]", "active"}, {"filter[type]", "dog"}}); !reflect.DeepEqual(result, want) {
+		t.Errorf("expected %v, got %v", want, result)
 	}
 	list, err := serializeDeepObject("expand", []string{"a", "b"})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(list) != 2 || list["expand[0]"] != "a" || list["expand[1]"] != "b" {
+	if want := (queryPairs{{"expand[0]", "a"}, {"expand[1]", "b"}}); !reflect.DeepEqual(list, want) {
 		t.Errorf("expected a list under its indexes, got %v", list)
+	}
+}
+
+// bhv: serializationparam505
+func TestValueSerializer_ADeepObjectParameterBuiltFromAModelKeepsItsDeclarationOrder(t *testing.T) {
+	t.Parallel()
+	zeta := int32(7)
+	alpha := "x"
+	result, err := serializeDeepObject("order", &wireOrderedCriteria{Zeta: &zeta, Alpha: &alpha})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if want := (queryPairs{{"order[zeta_value]", "7"}, {"order[alpha]", "x"}}); !reflect.DeepEqual(result, want) {
+		t.Errorf("expected %v, got %v", want, result)
 	}
 }
 
@@ -1506,7 +1514,7 @@ func TestValueSerializer_BasicMapReturnsBracketedKeys(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if len(got) != 2 || got["criteriaDeep[breed]"] != "lab" || got["criteriaDeep[min_age]"] != "3" {
+	if want := (queryPairs{{"criteriaDeep[breed]", "lab"}, {"criteriaDeep[min_age]", "3"}}); !reflect.DeepEqual(got, want) {
 		t.Errorf("expected criteriaDeep[breed]=lab and criteriaDeep[min_age]=3, got %v", got)
 	}
 }
@@ -1757,15 +1765,16 @@ func TestValueSerializer_AScalarFormQueryParameterIsEmittedUnderItsOwnNameWithIt
 // bhv: misc120
 func TestValueSerializer_AnObjectParameterBecomesNameAndValuePairsKeyedByWireNameSorted(t *testing.T) {
 	t.Parallel()
-	result, err := serializeDeepObject("filter", map[string]any{"type": "alpha", "status": nil})
+	filter := map[string]any{"b": "2", "c": nil, "a": "1"}
+	result, err := serializeDeepObject("filter", filter)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if _, ok := result["filter[status]"]; ok {
-		t.Errorf("expected an absent value to be left out, got %v", result)
+	if want := (queryPairs{{"filter[a]", "1"}, {"filter[b]", "2"}}); !reflect.DeepEqual(result, want) {
+		t.Errorf("expected %v, got %v", want, result)
 	}
-	if result["filter[type]"] != "alpha" {
-		t.Errorf("expected filter[type]='alpha', got %q", result["filter[type]"])
+	if flat := serializeStyled("filter", filter, "query", "object", "", "form", false); flat != "a,1,b,2" {
+		t.Errorf("expected a,1,b,2, got %v", flat)
 	}
 }
 
@@ -1824,14 +1833,19 @@ func TestValueSerializer_SeparateQueryParametersEncodeASpaceAs20(t *testing.T) {
 // bhv: serializationparam108
 func TestValueSerializer_ANestedObjectLeafInAStyledParameterIsRejectedWithASerializationError(t *testing.T) {
 	t.Parallel()
-	value := map[string]any{"breed": "lab", "nested": map[string]any{"inner": 1}}
-	_, err := serializeStyledChecked("criteria", value, "query", "object", "", "form", true)
-	var serialization *pkgerrors.SerializationException
-	if !errors.As(err, &serialization) {
-		t.Fatalf("expected *SerializationException, got %T: %v", err, err)
-	}
-	if !strings.Contains(err.Error(), "'nested'") {
-		t.Errorf("expected the message to name the property, got %q", err.Error())
+	for _, leaf := range []any{map[string]any{"inner": 1}, []int{1, 2}} {
+		value := map[string]any{"breed": "lab", "nested": leaf}
+		_, styled := serializeStyledChecked("criteria", value, "query", "object", "", "form", true)
+		_, deep := serializeDeepObject("criteria", value)
+		for _, err := range []error{styled, deep} {
+			var serialization *pkgerrors.SerializationException
+			if !errors.As(err, &serialization) {
+				t.Fatalf("expected *SerializationException, got %T: %v", err, err)
+			}
+			if !strings.Contains(err.Error(), "parameter 'criteria' has a nested value under 'nested', which cannot be written in this style") {
+				t.Errorf("unexpected message %q", err.Error())
+			}
+		}
 	}
 	if _, err := serializeStyledChecked("criteria", map[string]any{"breed": "lab", "size": 2}, "query", "object", "", "form", true); err != nil {
 		t.Errorf("an object of scalars must serialize, got %v", err)

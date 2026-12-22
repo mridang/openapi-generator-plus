@@ -2037,12 +2037,12 @@ public class DefaultApiClientUnitTest
     }
 
     [Theory(
-        DisplayName = "strips default headers and credential named headers on a cross origin redirect"
+        DisplayName = "strips credential named headers and keeps the other default headers on a cross origin redirect"
     )]
     [Trait("bhv", "redirects025")]
     [InlineData("Cookie")]
     [InlineData("Proxy-Authorization")]
-    public async global::System.Threading.Tasks.Task StripsDefaultHeadersAndCredentialNamedHeadersOnACrossOriginRedirect(
+    public async global::System.Threading.Tasks.Task StripsCredentialNamedHeadersAndKeepsTheOtherDefaultHeadersOnACrossOriginRedirect(
         string credentialHeader
     )
     {
@@ -2050,7 +2050,12 @@ public class DefaultApiClientUnitTest
             firstStatus: HttpStatusCode.RedirectKeepVerb,
             location: new Uri("http://other.example.com/landed")
         );
-        var client = new DefaultApiClient(new HttpClient(handler));
+        var transport = TransportOptions
+            .Builder()
+            .DefaultHeader("X-Tenant", "acme")
+            .DefaultHeader("X-Default-Token", "d")
+            .Build();
+        var client = new DefaultApiClient(new HttpClient(handler), transport);
         await client.SendRequestAsync(
             "GET",
             new Uri("http://origin.example.com/start"),
@@ -2066,6 +2071,9 @@ public class DefaultApiClientUnitTest
         Assert.True(handler.Requests[0].Headers.Contains(credentialHeader));
         Assert.False(handler.Requests[1].Headers.Contains(credentialHeader));
         Assert.True(handler.Requests[1].Headers.Contains("X-Trace"));
+        Assert.True(handler.Requests[1].Headers.Contains("X-Tenant"));
+        Assert.True(handler.Requests[0].Headers.Contains("X-Default-Token"));
+        Assert.False(handler.Requests[1].Headers.Contains("X-Default-Token"));
     }
 
     [Theory(
@@ -5915,10 +5923,10 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "transport default headers are not sent to another origin after a redirect"
+        DisplayName = "credential default headers are not sent to another origin after a redirect"
     )]
     [Trait("bhv", "misc224")]
-    public async global::System.Threading.Tasks.Task TransportDefaultHeadersAreNotSentToAnotherOriginAfterARedirect()
+    public async global::System.Threading.Tasks.Task CredentialDefaultHeadersAreNotSentToAnotherOriginAfterARedirect()
     {
         var handler = new RedirectingHandler(
             HttpStatusCode.Redirect,
@@ -5926,14 +5934,14 @@ public class DefaultApiClientUnitTest
         );
         var transport = TransportOptions
             .Builder()
-            .DefaultHeader("X-Custom", "custom-value")
+            .DefaultHeader("X-Custom-Token", "custom-value")
             .Build();
         var client = new DefaultApiClient(new HttpClient(handler), transport);
 
         await SendGet(client);
 
         Assert.Equal(2, handler.Requests.Count);
-        Assert.False(handler.Requests[1].Headers.Contains("X-Custom"));
+        Assert.False(handler.Requests[1].Headers.Contains("X-Custom-Token"));
     }
 
     [Fact(

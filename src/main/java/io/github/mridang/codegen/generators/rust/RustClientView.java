@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 
@@ -21,12 +20,10 @@ public final class RustClientView {
 
     private final Map<String, Object> data;
     private final DocText docText;
-    private final UnaryOperator<String> quoted;
 
-    RustClientView(Map<String, Object> data, DocText docText, UnaryOperator<String> quoted) {
+    RustClientView(Map<String, Object> data, DocText docText) {
         this.data = data;
         this.docText = docText;
-        this.quoted = quoted;
     }
 
     @Nullable
@@ -326,12 +323,6 @@ public final class RustClientView {
         return OptionalBlock.isSet(data.get("licenseIsSpdx")) ? "" : "license-file = \"LICENSE\"";
     }
 
-    /** The fallback manifest description, when the document gives none. */
-    public String descriptionFallback() {
-        return OptionalBlock.isSet(data.get("appDescription")) ? ""
-                : "Generated API client for " + RustTexts.text(data.get("packageName"));
-    }
-
     /** The example targets the Makefile lists as phony, when the examples are generated. */
     public String examplesPhony() {
         return OptionalBlock.isSet(data.get("generateExamples")) ? " examples examples-run" : "";
@@ -355,14 +346,6 @@ public final class RustClientView {
     public java.util.Map<String, List<Boolean>> unless() {
         return io.github.mridang.codegen.generators.DecidedFlags.unless(data, this);
     }
-
-    /** The description of the API as the manifest quotes it, when it has one. */
-    public List<String> manifestDescriptions() {
-        final Object description = data.get("appDescription");
-        return OptionalBlock.of(OptionalBlock.isSet(description) ? quoted.apply(RustTexts.text(description)) : null);
-    }
-
-
 
     public List<Map<String, Object>> authors() {
         return RustTexts.separated(data.get("authorsList"));

@@ -510,7 +510,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     assert StubApiClient.captured(name).headers["X-Trace"] == "2"
 
     assert_raise ArgumentError,
-                 "Invalid max_retries: must be a non-negative integer (got -1)",
+                 "Invalid maxRetries: must be a non-negative integer (got -1)",
                  fn ->
                    PetstoreClient.Api.StoreApi.get_inventory(
                      api,

@@ -2771,14 +2771,17 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("redirects025")
-  @DisplayName("strips default headers and credential named headers on a cross origin redirect")
-  void stripsDefaultHeadersAndCredentialNamedHeadersOnACrossOriginRedirect() throws Exception {
+  @DisplayName(
+      "strips credential named headers and keeps the other default headers on a cross origin"
+          + " redirect")
+  void stripsCredentialNamedHeadersAndKeepsTheOtherDefaultHeadersOnACrossOriginRedirect()
+      throws Exception {
     final Map<String, String> seen = new java.util.concurrent.ConcurrentHashMap<>();
     HttpServer target = HttpServer.create(new InetSocketAddress(0), 0);
     target.createContext(
         "/landed",
         exchange -> {
-          for (String name : List.of("Authorization", "Cookie", "X-Trace")) {
+          for (String name : List.of("Authorization", "Cookie", "X-Client-Secret", "X-Trace")) {
             String value = exchange.getRequestHeaders().getFirst(name);
             seen.put(name, value == null ? "<absent>" : value);
           }
@@ -2809,12 +2812,17 @@ class DefaultApiClientUnitTest {
       DefaultApiClient client = new DefaultApiClient(transport);
       Map<String, String> headers = new HashMap<>();
       headers.put("Cookie", "session=secret");
+      headers.put("X-Client-Secret", "s");
       ApiHttpResponse response = client.sendRequest("GET", originUrl, headers, null);
       assertEquals(200, response.statusCode());
       assertEquals(
-          Map.of("Authorization", "<absent>", "Cookie", "<absent>", "X-Trace", "keep"),
+          Map.of(
+              "Authorization", "<absent>",
+              "Cookie", "<absent>",
+              "X-Client-Secret", "<absent>",
+              "X-Trace", "keep"),
           seen,
-          "a cross-origin redirect drops default and credential headers, other defaults stay");
+          "a cross-origin redirect drops the credential headers, other defaults stay");
     } finally {
       origin.stop(0);
       target.stop(0);
@@ -5701,8 +5709,8 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("misc224")
-  @DisplayName("transport default headers are not sent to another origin after a redirect")
-  void transportDefaultHeadersAreNotSentToAnotherOriginAfterARedirect() throws Exception {
+  @DisplayName("credential default headers are not sent to another origin after a redirect")
+  void credentialDefaultHeadersAreNotSentToAnotherOriginAfterARedirect() throws Exception {
     RecordingHttpClient transport = redirectingOnceTo(302, "https://other.example.test/");
     DefaultApiClient client =
         new DefaultApiClient(

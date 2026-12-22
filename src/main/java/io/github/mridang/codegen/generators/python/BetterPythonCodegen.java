@@ -999,10 +999,14 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
         data.put("pySdk", new PythonSdkView(
                 data,
-                text -> modelDescriptor().stringLiteral(text),
-                text -> doubleQuotedBodyOf(text)));
+                text -> modelDescriptor().stringLiteral(text)));
         data.put("pyGuide", new PythonGuideView(data, text -> docText().singleLine(text)));
         return data;
+    }
+
+    @Override
+    protected String manifestDescriptionText(String description) {
+        return doubleQuotedBodyOf(description);
     }
 
     @Override

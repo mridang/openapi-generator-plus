@@ -186,7 +186,7 @@ public final class GetNativeValuesOptions {
   public GetNativeValuesOptions maxRetries(@Nullable Integer maxRetries) {
     if (maxRetries != null && maxRetries < 0) {
       throw new IllegalArgumentException(
-          "Invalid maxRetries: must not be negative (got " + maxRetries + ")");
+          "Invalid maxRetries: must be a non-negative integer (got " + maxRetries + ")");
     }
     this.maxRetries = maxRetries;
     return this;

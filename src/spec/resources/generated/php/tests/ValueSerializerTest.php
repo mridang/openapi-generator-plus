@@ -445,6 +445,9 @@ namespace {
         $result = ValueSerializer::serializeDeepObject('filter', ['b' => '2', 'c' => null, 'a' => '1']);
 
         expect(array_keys($result))->toBe(['filter[a]', 'filter[b]']);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $flat = ValueSerializer::serializeStyled('filter', ['b' => '2', 'c' => null, 'a' => '1'], 'query', 'object', null, 'form', false);
+        expect($flat)->toBe('a,1,b,2');
     })->group('misc120');
 
     test('null returns empty map', function (): void {
@@ -453,13 +456,25 @@ namespace {
     })->group('serializationparam061');
 
     test('a deep Object parameter writes each property as name key', function (): void {
-        $result = ValueSerializer::serializeDeepObject('filter', ['status' => 'active', 'type' => 'dog']);
+        $result = ValueSerializer::serializeDeepObject('filter', ['type' => 'dog', 'status' => 'active']);
         expect($result)->toBe(['filter[status]' => 'active', 'filter[type]' => 'dog']);
     })->group('serializationparam111');
 
+    test('a deep object parameter built from a model keeps its declaration order', function (): void {
+        $order = new \PetstoreClient\Models\Order(id: 1, complete: true);
+        expect(array_keys(ValueSerializer::serializeDeepObject('order', $order)))
+        ->toBe(['order[id]', 'order[status]', 'order[complete]']);
+    })->group('serializationparam505');
+
     test('a nested object leaf in a styled parameter is rejected with a serialization error', function (): void {
-        expect(fn () => ValueSerializer::serializeDeepObject('criteria', ['inner' => ['deeper' => 1]]))
-        ->toThrow(\PetstoreClient\Errors\SerializationException::class);
+        $text = "Parameter 'criteria' has a nested value under 'inner', which cannot be written in this style";
+        foreach ([['deeper' => 1], [1, 2]] as $leaf) {
+            expect(fn () => ValueSerializer::serializeDeepObject('criteria', ['inner' => $leaf]))
+            ->toThrow(\PetstoreClient\Errors\SerializationException::class, $text);
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            expect(fn () => ValueSerializer::serializeStyled('criteria', ['inner' => $leaf], 'query', 'object', null, 'form', true))
+            ->toThrow(\PetstoreClient\Errors\SerializationException::class, $text);
+        }
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         expect(fn () => ValueSerializer::serializeStyled('criteria', [['deeper' => 1]], 'query', 'array', null, 'form', true))
         ->toThrow(\PetstoreClient\Errors\SerializationException::class);

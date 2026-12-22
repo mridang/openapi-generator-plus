@@ -35,12 +35,6 @@ export interface SendRequestOptions {
   readonly timeout?: number | null;
   readonly maxRetries?: number;
   /**
-   * Names of headers the SDK attached from an authenticator or from default
-   * headers. They are removed from a request that follows a redirect to
-   * another origin, like the credential headers every transport knows.
-   */
-  readonly credentialHeaderNames?: readonly string[];
-  /**
    * Asks for the authentication headers again. The transport calls it before
    * every automatic retry (not before the first attempt) and sends what it
    * returns in place of the headers of the same name.

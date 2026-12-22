@@ -599,7 +599,7 @@ impl TransportOptionsBuilder {
         if let Some(ms) = self.idle_timeout {
             if ms < 0 {
                 return Err(ConfigurationException::InvalidArgument(format!(
-                    "Invalid idle_timeout: must not be negative (got {})",
+                    "Invalid idleTimeout: must be a non-negative number of milliseconds (got {})",
                     ms
                 )));
             }

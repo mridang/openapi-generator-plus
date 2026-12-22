@@ -865,4 +865,10 @@ class BetterPythonCodegenTest {
                 syntax.write(false, false, false, values::get).get("formGuard"));
     }
 
+  @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "a \\\"b\\\" c's */ d ]]> $e #{f} \\\\g",
+        new BetterPythonCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
 }

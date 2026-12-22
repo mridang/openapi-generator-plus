@@ -5091,6 +5091,34 @@ class TestUnauthorizedReplay:
         assert auth.invalidations == 1
         assert len(server.requests) == 2
 
+    @pytest.mark.bhv("authintegration020")
+    async def test_a_per_call_authorization_header_replaces_the_authenticators_and_a_401_to_it_renews_nothing(
+        self, scripted: Any
+    ) -> None:
+        server = scripted((401, {}, "{}"))
+        auth = OAuthStubAuthenticator()
+
+        with pytest.raises(UnauthorizedException):
+            await _retry_api(server).call_result(
+                "GET",
+                "/items",
+                {},
+                {},
+                None,
+                ["application/json"],
+                "application/json",
+                None,
+                auth,
+                request_options=FindPetsByStatusOptions(
+                    headers={"authorization": "Bearer mine"}
+                ),
+            )
+
+        assert [request["authorization"] for request in server.requests] == [
+            "Bearer mine"
+        ]
+        assert auth.invalidations == 0
+
     @pytest.mark.bhv("retries002")
     async def test_a_bearer_authenticator_never_replays(self, scripted: Any) -> None:
         server = scripted((401, {}, "{}"), _OK)
@@ -6168,7 +6196,7 @@ class TestRetryOutcomesAndBodyReplay:
         assert server.bodies[1] == ""
 
     @pytest.mark.bhv("misc224")
-    async def test_transport_default_headers_are_not_sent_to_another_origin_after_a_redirect(
+    async def test_credential_default_headers_are_not_sent_to_another_origin_after_a_redirect(
         self,
     ) -> None:
         pool = _ScriptedPool(

@@ -10,6 +10,8 @@
 from dataclasses import dataclass
 from typing import Optional
 
+from petstore_client.transport_options import _assert_valid_idle_timeout
+
 
 @dataclass(frozen=True)
 class StreamOptions:
@@ -47,3 +49,6 @@ class StreamOptions:
 
     A longer one raises :class:`SerializationException` and ends the stream. The default is 1 MiB.
     """
+
+    def __post_init__(self) -> None:
+        _assert_valid_idle_timeout(self.idle_timeout)

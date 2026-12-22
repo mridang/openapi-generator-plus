@@ -539,10 +539,7 @@ class DefaultApiClient internal constructor(
 
                     val redirectHeaders = currentHeaders.toMutableMap()
                     if (!sameOrigin) {
-                        val defaultNames = transportOptions.defaultHeaders.keys
-                        val keysToRemove =
-                            redirectHeaders.keys
-                                .filter { name -> isSensitiveHeader(name) || defaultNames.any { it.equals(name, ignoreCase = true) } }
+                        val keysToRemove = redirectHeaders.keys.filter { name -> isSensitiveHeader(name) }
                         keysToRemove.forEach { redirectHeaders.remove(it) }
                         // The SDK's own proxy credentials authenticate to the proxy,
                         // which is the same for every hop, so they are re-applied

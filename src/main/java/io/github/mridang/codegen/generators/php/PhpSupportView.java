@@ -4,12 +4,10 @@ import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.model.DocText;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.UnaryOperator;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.model.ModelMap;
@@ -22,12 +20,10 @@ final class PhpSupportView {
 
     private final Map<String, Object> data;
     private final DocText text;
-    private final UnaryOperator<String> jsonText;
 
-    private PhpSupportView(final Map<String, Object> data, final DocText text, final UnaryOperator<String> jsonText) {
+    private PhpSupportView(final Map<String, Object> data, final DocText text) {
         this.data = data;
         this.text = text;
-        this.jsonText = jsonText;
     }
 
     /**
@@ -35,12 +31,10 @@ final class PhpSupportView {
      *
      * @param data the processed data of the supporting files
      * @param text the doc comment text rules of the language
-     * @param jsonText writes text as the body of a double-quoted literal
      * @return the values and lists of the templates
      */
-    static Map<String, Object> of(final Map<String, Object> data, final DocText text,
-            final UnaryOperator<String> jsonText) {
-        return new PhpSupportView(data, text, jsonText).view();
+    static Map<String, Object> of(final Map<String, Object> data, final DocText text) {
+        return new PhpSupportView(data, text).view();
     }
 
     private Map<String, Object> view() {
@@ -76,9 +70,6 @@ final class PhpSupportView {
         out.put("unitTests", OptionalBlock.when(unitTests));
         out.put("noUnitTestsList", unitTests ? "" : " []");
         out.put("integrationTests", OptionalBlock.when(OptionalBlock.isSet(data.get("generateTests"))));
-        final Object description = data.get("appDescription");
-        out.put("descriptions", OptionalBlock.of(description == null ? null : jsonText.apply(description.toString())));
-        out.put("defaultDescriptions", OptionalBlock.when(description == null));
         out.put("roundTripClasses", roundTripClasses());
         final boolean clientSchemes = client != null && OptionalBlock.isSet(client.clientHasClientSchemes());
         out.put("hostAuthenticator", clientSchemes

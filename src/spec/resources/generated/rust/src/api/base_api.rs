@@ -728,6 +728,10 @@ impl BaseApi {
             {
                 insert_header(&mut headers, "Authorization".to_string(), answer);
             }
+            /* A header of the caller replaces the one of the authenticator (D21). */
+            for (k, v) in &params.call.headers {
+                insert_header(&mut headers, k.clone(), v.clone());
+            }
             /* RFC 6265 -- cookie name is a token (RFC 7230 s3.2.6); cookie
              * value is *cookie-octet (US-ASCII excluding whitespace, DQUOTE,
              * comma, semicolon, backslash, controls). DO NOT URL-encode here:
@@ -921,6 +925,7 @@ impl BaseApi {
                             && refresh_request_headers(
                                 effective_auth,
                                 &mut headers,
+                                &params.call.headers,
                                 trace,
                                 hooked,
                                 params.method,
@@ -942,7 +947,18 @@ impl BaseApi {
              * first) and replay the request once. A multipart body with a
              * single-use file part is not replayed, and a failure to
              * re-authenticate leaves the original 401 to be reported. */
-            if response.status_code() == 401 && !renewed_after_401 && replayable {
+            /* A 401 to the caller's own Authorization says nothing about the
+             * authenticator's credential, so nothing is renewed and nothing is sent again. */
+            let own_authorization = params
+                .call
+                .headers
+                .keys()
+                .any(|name| name.eq_ignore_ascii_case("authorization"));
+            if response.status_code() == 401
+                && !renewed_after_401
+                && replayable
+                && !own_authorization
+            {
                 renewed_after_401 = true;
                 if let Some(auth) = effective_auth {
                     /* A 401 with a challenge the challenge authenticator (HTTP
@@ -984,6 +1000,7 @@ impl BaseApi {
                     && refresh_request_headers(
                         effective_auth,
                         &mut headers,
+                        &params.call.headers,
                         trace,
                         hooked,
                         params.method,
@@ -1536,6 +1553,7 @@ fn fits_budget(
 async fn refresh_request_headers(
     auth: Option<&dyn Authenticator>,
     headers: &mut HashMap<String, String>,
+    call_headers: &HashMap<String, String>,
     trace: &trace_context_util::TraceContext,
     hooked: bool,
     method: &str,
@@ -1554,6 +1572,10 @@ async fn refresh_request_headers(
         if let Some(answer) = auth.challenge_authorization(method, &request_target_of(request_url))
         {
             insert_header(headers, "Authorization".to_string(), answer);
+        }
+        /* A header of the caller replaces the one of the authenticator (D21). */
+        for (k, v) in call_headers {
+            insert_header(headers, k.clone(), v.clone());
         }
     }
     /* With a call hook the headers already carry the trace context as the hook

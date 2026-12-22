@@ -675,16 +675,12 @@ module {{moduleName}}
               # document at codegen time. Without this an `X-Api-Key`
               # header would otherwise be silently replayed to an
               # attacker-controlled host on a malicious 302.
-              # Credentials that arrive through default headers or an
-              # authenticator carry arbitrary names, so the redaction list
-              # (auth, key, token, secret) and every default header are stripped too.
-              default_names = @transport_options.default_headers.keys.map { |n| n.to_s.downcase }
+              # A default header or an authenticator's header is removed by the
+              # same rule: the redaction list (key, token, secret).
               redirect_headers.delete_if do |k, _v|
                 lower = k.to_s.downcase
                 %w[{{#sensitiveHeaderNames}}{{name}}{{space}}{{/sensitiveHeaderNames}}].include?(lower) ||
                   EXTRA_SENSITIVE_HEADER_NAMES.include?(lower) ||
-                  default_names.include?(lower) ||
-                  lower.include?('auth') ||
                   TransportOptions.sensitive_header?(lower)
               end
             end

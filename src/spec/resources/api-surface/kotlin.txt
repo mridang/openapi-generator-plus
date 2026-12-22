@@ -179,7 +179,7 @@ com/example/petstore/ObjectSerializer: public final fun toFormValue (Ljava/lang/
 com/example/petstore/ObjectSerializer: public final fun toHeaderValue (Ljava/lang/Object;)Ljava/lang/String;
 com/example/petstore/ObjectSerializer: public final fun toPathValue (Ljava/lang/Object;)Ljava/lang/String;
 com/example/petstore/ObjectSerializer: public final fun toQueryValue (Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;
-com/example/petstore/ObjectSerializer: public final fun toWireMap (Ljava/lang/Object;)Ljava/util/Map;
+com/example/petstore/ObjectSerializer: public final fun toWireMap (Ljava/lang/String;Ljava/lang/Object;)Ljava/util/Map;
 com/example/petstore/ObjectSerializer: public fun <init> ()V
 com/example/petstore/ObjectSerializer: public fun <init> (Lkotlinx/serialization/json/Json;)V
 com/example/petstore/ObjectSerializer: public static final field Companion Lcom/example/petstore/ObjectSerializer$Companion;

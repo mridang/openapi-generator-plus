@@ -173,7 +173,7 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp validate_call_setting({:max_retries, retries}) do
     raise ArgumentError,
-          "Invalid max_retries: must be a non-negative integer (got #{inspect(retries)})"
+          "Invalid maxRetries: must be a non-negative integer (got #{inspect(retries)})"
   end
 
   # A raw query holds only URL query characters (RFC 3986) and complete
@@ -197,7 +197,7 @@ defmodule PetstoreClient.Api.BaseApi do
 
   defp validate_call_setting({:idle_timeout, idle}) do
     raise ArgumentError,
-          "Invalid idle_timeout: must be a non-negative number of milliseconds (got #{inspect(idle)})"
+          "Invalid idleTimeout: must be a non-negative number of milliseconds (got #{inspect(idle)})"
   end
 
   defp validate_call_setting({:cancellation_token, %PetstoreClient.CancellationToken{}} = cancel),
@@ -634,15 +634,16 @@ defmodule PetstoreClient.Api.BaseApi do
     headers = Map.merge(headers, header_params)
 
     headers =
-      Enum.reduce(Keyword.get(call, :headers, %{}), headers, fn {name, value}, acc ->
-        put_header(acc, name, value)
-      end)
-
-    headers =
       case auth_credentials(effective_auth, :auth_headers, auth_context(state, call)) do
         nil -> headers
         auth_headers -> Map.merge(headers, auth_headers)
       end
+
+    # A header of the caller replaces the one of the authenticator (D21).
+    headers =
+      Enum.reduce(call_headers(call), headers, fn {name, value}, acc ->
+        put_header(acc, name, value)
+      end)
 
     headers =
       case auth_credentials(effective_auth, :cookie_params) do
@@ -693,7 +694,10 @@ defmodule PetstoreClient.Api.BaseApi do
     # HTTP Digest (D192): the answer to the remembered challenge, for this
     # method and request target, once the authenticator has one.
     headers =
-      case digest_authorization(effective_auth, method, url) do
+      case if(own_authorization?(call),
+             do: nil,
+             else: digest_authorization(effective_auth, method, url)
+           ) do
         nil -> headers
         answer -> put_header(headers, "Authorization", answer)
       end
@@ -911,6 +915,7 @@ defmodule PetstoreClient.Api.BaseApi do
            call_timeout: pos_integer() | nil,
            timeout: integer() | nil,
            deadline: integer() | nil | :unset,
+           own_authorization: boolean(),
            replayed: boolean(),
            stream: boolean(),
            idle_timeout: non_neg_integer() | nil,
@@ -958,6 +963,7 @@ defmodule PetstoreClient.Api.BaseApi do
     transport = transport_options(state.api_client)
 
     attempt(state, method, effective_auth, build_request, %{
+      own_authorization: own_authorization?(call),
       max_retries:
         Keyword.get_lazy(call, :max_retries, fn ->
           if(transport, do: transport.max_retries || 0, else: 0)
@@ -1023,7 +1029,10 @@ defmodule PetstoreClient.Api.BaseApi do
       not replayable?(serialized_body) ->
         result
 
-      not ctx.replayed and unauthorized?(result) and reauthenticate(effective_auth, result) == :ok ->
+      # A 401 to the caller's own Authorization says nothing about the authenticator's credential, so
+      # nothing is renewed and nothing is sent again.
+      not ctx.replayed and not ctx.own_authorization and unauthorized?(result) and
+          reauthenticate(effective_auth, result) == :ok ->
         # A failed re-authentication keeps the 401 it replaces, as in the other SDKs.
         case build_for_replay(build_request) do
           {:ok, request} ->
@@ -1218,6 +1227,14 @@ defmodule PetstoreClient.Api.BaseApi do
   defp part_replayable?(list) when is_list(list), do: Enum.all?(list, &part_replayable?/1)
   defp part_replayable?(%PetstoreClient.BodySource{replayable: replayable}), do: replayable
   defp part_replayable?(_value), do: true
+
+  defp call_headers(call), do: Keyword.get(call, :headers) || %{}
+
+  defp own_authorization?(call) do
+    Enum.any?(call_headers(call), fn {name, _value} ->
+      String.downcase(to_string(name)) == "authorization"
+    end)
+  end
 
   defp unauthorized?({:ok, %{status_code: 401}}), do: true
   defp unauthorized?(_result), do: false

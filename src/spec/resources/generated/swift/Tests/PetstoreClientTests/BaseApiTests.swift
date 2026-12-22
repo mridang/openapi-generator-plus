@@ -937,6 +937,25 @@ import Testing
     #expect(client.seenAuthorization.count == 2)
   }
 
+  // bhv: authintegration020
+  @Test(
+    "a per call authorization header replaces the authenticators and a 401 to it renews nothing")
+  func testAPerCallAuthorizationHeaderReplacesTheAuthenticatorsAndA401ToItRenewsNothing()
+    async throws
+  {
+    let client = ScriptedApiClient(statuses: [401, 401])
+    let auth = RotatingAuth()
+    let config = ConfigurationBuilder().baseURL("https://example.com").build()
+    let api = PetApi(apiClient: client, config: config, authenticator: auth)
+
+    await #expect(throws: UnauthorizedException.self) {
+      _ = try await api.getPetById(
+        petId: 1, options: GetPetByIdOptions(headers: ["Authorization": "Bearer mine"]))
+    }
+    #expect(client.seenAuthorization == ["Bearer mine"])
+    #expect(auth.invalidations == 0)
+  }
+
   /* When the token cannot be renewed after a 401, the second 401 is the
    * answer and the request is not replayed a third time. */
   // bhv: authintegration001
@@ -3080,7 +3099,8 @@ import Testing
     let api = PetApi(apiClient: mockClient, config: config)
 
     await #expect(
-      throws: ConfigurationException.invalidArgument("maxRetries must not be negative: -1")
+      throws: ConfigurationException.invalidArgument(
+        "Invalid maxRetries: must be a non-negative integer (got -1)")
     ) {
       _ = try await api.addPet(
         pet: Pet(name: "test", photoUrls: []), options: AddPetOptions(maxRetries: -1))
@@ -3114,7 +3134,8 @@ import Testing
       _ = try await api.getInventory(options: GetInventoryOptions(timeout: 0))
     }
     await #expect(
-      throws: ConfigurationException.invalidArgument("maxRetries must not be negative: -1")
+      throws: ConfigurationException.invalidArgument(
+        "Invalid maxRetries: must be a non-negative integer (got -1)")
     ) {
       _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: -1))
     }
@@ -3132,7 +3153,8 @@ import Testing
       _ = try await api.getInventory(options: GetInventoryOptions(timeout: 0))
     }
     await #expect(
-      throws: ConfigurationException.invalidArgument("maxRetries must not be negative: -1")
+      throws: ConfigurationException.invalidArgument(
+        "Invalid maxRetries: must be a non-negative integer (got -1)")
     ) {
       _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: -1))
     }
@@ -3780,6 +3802,20 @@ import Testing
 
   private func headerCount(_ name: String, in headers: [String: String]) -> Int {
     return headers.keys.filter { $0.caseInsensitiveCompare(name) == .orderedSame }.count
+  }
+
+  // bhv: options071
+  @Test("a negative idle timeout is refused on the options and for one stream call")
+  func testANegativeIdleTimeoutIsRefusedOnTheOptionsAndForOneStreamCall() async throws {
+    let refused = ConfigurationException.invalidArgument(
+      "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)")
+    #expect(throws: refused) {
+      try TransportOptionsBuilder().idleTimeout(-1).build()
+    }
+    await #expect(throws: refused) {
+      try await drainEvents(
+        ScriptedEventClient([""]), streamOptions: StreamOptions(idleTimeout: -1))
+    }
   }
 
   /* An SSE request sends Accept text/event-stream, Cache-Control no-cache and identity encoding unless the caller set them. */

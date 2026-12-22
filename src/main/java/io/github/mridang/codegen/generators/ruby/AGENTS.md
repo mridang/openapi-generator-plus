@@ -382,7 +382,7 @@ Where: `errors/api_error.mustache`, `infrastructure_rbs.mustache`.
 Test: `api_error_test`.
 
 ### Proxy errors mask the userinfo; redirects strip every credential-like header
-Rule: every `Invalid proxy URL` message replaces the userinfo of any URL in it with `***@` (`TransportOptions.mask_userinfo`, D79). A cross-origin redirect hop also drops every transport default header and every header whose name contains `auth` or matches the S15 name pattern (key, token, secret), besides the fixed list and the spec's apiKey names.
+Rule: every `Invalid proxy URL` message replaces the userinfo of any URL in it with `***@` (`TransportOptions.mask_userinfo`, D79). A cross-origin redirect hop drops the fixed list, the spec's apiKey names and every header whose name matches the S15 name pattern (key, token, secret), and keeps every other header, defaults included (D288, #648).
 Where: `transport_options.mustache`, `default_api_client.mustache`.
 Test: `transport_options_test`, `default_api_client_unit_test`.
 

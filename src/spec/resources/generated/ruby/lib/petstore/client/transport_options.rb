@@ -192,7 +192,7 @@ module Petstore::Client
     # @return [Integer] +val+
     # @raise [ArgumentError] if it is not a non-negative integer
     def self.validate_max_retries!(val)
-      raise ArgumentError, "Invalid max_retries: must be a non-negative integer (got #{val.inspect})" unless val.is_a?(Integer) && val >= 0
+      raise ArgumentError, "Invalid maxRetries: must be a non-negative integer (got #{val.inspect})" unless val.is_a?(Integer) && val >= 0
 
       val
     end
@@ -206,7 +206,7 @@ module Petstore::Client
     def self.validate_idle_timeout!(val)
       return nil if val.nil? || (val.is_a?(Numeric) && val.zero?)
 
-      raise ArgumentError, "Invalid idle_timeout: must be a number of milliseconds, not negative (got #{val.inspect})" unless (val.is_a?(Integer) || val.is_a?(Float)) && val.positive?
+      raise ArgumentError, "Invalid idleTimeout: must be a non-negative number of milliseconds (got #{val.inspect})" unless (val.is_a?(Integer) || val.is_a?(Float)) && val.positive?
 
       val
     end
@@ -256,13 +256,15 @@ module Petstore::Client
       validated.freeze
     end
 
-    # Reject a negative redirect limit; +nil+ keeps the client default.
+    # Reject a redirect limit that is not a non-negative integer; +nil+ keeps the client default.
     # @api private
     # @param val [Integer, nil] maximum redirect hops, or +nil+ for the client default
     # @return [Integer, nil] +val+
-    # @raise [ArgumentError] if +val+ is negative
+    # @raise [ArgumentError] if +val+ is neither +nil+ nor a non-negative integer
     def self.validate_max_redirects!(val)
-      raise ArgumentError, "Invalid maxRedirects: must not be negative (got #{val})" if val.is_a?(Numeric) && val.negative?
+      return nil if val.nil?
+
+      raise ArgumentError, "Invalid maxRedirects: must be a non-negative integer (got #{val.inspect})" unless val.is_a?(Integer) && val >= 0
 
       val
     end

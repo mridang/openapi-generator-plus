@@ -394,6 +394,32 @@ public class BaseApiTest {
         }
 
         @Test
+        @Tag("authintegration020")
+        @DisplayName("a per call authorization header replaces the authenticators and a 401 to it renews nothing")
+        void perCallAuthorizationHeaderReplacesTheAuthenticatorsAndA401ToItRenewsNothing() {
+            var client = new ScriptedApiClient(401);
+            var auth = new RotatingTokenAuthenticator(true);
+            assertThrowsExactly(
+                    UnauthorizedException.class,
+                    () ->
+                            new TestableApi(client, "http://localhost", auth)
+                                    .call(
+                                            "GET",
+                                            "/items",
+                                            new HashMap<>(),
+                                            new HashMap<>(Map.of("authorization", "Bearer mine")),
+                                            null,
+                                            new String[] {"application/json"},
+                                            "application/json",
+                                            null,
+                                            null));
+            assertEquals(1, client.sentHeaders.size());
+            assertEquals("Bearer mine", client.sentHeaders.get(0).get("authorization"));
+            assertFalse(client.sentHeaders.get(0).containsKey("Authorization"));
+            assertEquals(0, auth.invalidations);
+        }
+
+        @Test
         @Tag("retries045")
         @DisplayName("a streamed request body is sent once so after a 401 that invalidates the token it is not replayed")
         void streamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheTokenItIsNotReplayed() {

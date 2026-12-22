@@ -1091,12 +1091,6 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                    dropped on a cross-origin hop stays dropped for every later
                    hop, even one that returns to the original origin. */
                 Dictionary<string, string> currentHeaders = mergedHeaders;
-                /* Transport default headers are configured for the API origin only,
-                   so they are withheld from any hop that leaves that origin. */
-                HashSet<string> transportHeaderNames = new(
-                    _transportOptions.DefaultHeaders.Keys,
-                    StringComparer.OrdinalIgnoreCase
-                );
                 int hops = 0;
                 string currentMethod = method;
                 object? currentBody = body;
@@ -1215,13 +1209,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
                     );
                     foreach (KeyValuePair<string, string> header in currentHeaders)
                     {
-                        if (
-                            crossOrigin
-                            && (
-                                IsCredentialHeader(header.Key)
-                                || transportHeaderNames.Contains(header.Key)
-                            )
-                        )
+                        if (crossOrigin && IsCredentialHeader(header.Key))
                         {
                             continue;
                         }
@@ -1640,7 +1628,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         {
             throw new ArgumentOutOfRangeException(
                 nameof(idleTimeout),
-                "IdleTimeout must not be negative"
+                $"Invalid idleTimeout: must be a non-negative number of milliseconds (got {idleTimeout})"
             );
         }
 

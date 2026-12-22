@@ -1028,8 +1028,9 @@ public class StoreApiTest
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
 
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+        var refused = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
             () => api.GetInventoryAsync(new GetInventoryOptions { MaxRetries = -1 }));
+        Assert.StartsWith("Invalid maxRetries: must be a non-negative integer (got -1)", refused.Message, StringComparison.Ordinal);
         Assert.Null(client.MaxRetries);
     }
 

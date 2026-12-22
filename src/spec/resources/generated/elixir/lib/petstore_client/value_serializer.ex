@@ -104,8 +104,8 @@ defmodule PetstoreClient.ValueSerializer do
   # is left out; a nested object or array is a SerializationException, because
   # there is no one wire form for it.
   @doc false
-  @spec object_pairs(map()) :: [{String.t(), String.t()}]
-  def object_pairs(%{__struct__: module} = model) do
+  @spec object_pairs(String.t(), map()) :: [{String.t(), String.t()}]
+  def object_pairs(param_name, %{__struct__: module} = model) do
     fields = Map.from_struct(model)
 
     if function_exported?(module, :attribute_map, 0) and
@@ -114,27 +114,29 @@ defmodule PetstoreClient.ValueSerializer do
 
       module.json_key_order()
       |> Enum.map(fn wire -> {wire, Map.get(fields, Map.get(field_by_wire, wire))} end)
-      |> object_leaves()
+      |> object_leaves(param_name)
     else
-      fields |> Enum.sort_by(fn {key, _value} -> to_string(key) end) |> object_leaves()
+      fields |> Enum.sort_by(fn {key, _value} -> to_string(key) end) |> object_leaves(param_name)
     end
   end
 
-  def object_pairs(map) when is_map(map) do
-    map |> Enum.sort_by(fn {key, _value} -> to_string(key) end) |> object_leaves()
+  def object_pairs(param_name, map) when is_map(map) do
+    map |> Enum.sort_by(fn {key, _value} -> to_string(key) end) |> object_leaves(param_name)
   end
 
-  defp object_leaves(entries) do
+  defp object_leaves(entries, param_name) do
     entries
     |> Enum.reject(fn {_key, value} -> is_nil(value) end)
-    |> Enum.map(fn {key, value} -> {to_string(key), object_leaf!(to_string(key), value)} end)
+    |> Enum.map(fn {key, value} ->
+      {to_string(key), object_leaf!(param_name, to_string(key), value)}
+    end)
   end
 
-  defp object_leaf!(key, value) do
+  defp object_leaf!(param_name, key, value) do
     if is_list(value) or is_object(value) do
       raise PetstoreClient.Errors.SerializationException,
         message:
-          "Property '#{key}' of an object parameter is itself an object or an array and cannot be serialized"
+          "Parameter '#{param_name}' has a nested value under '#{key}', which cannot be written in this style"
     end
 
     PetstoreClient.ObjectSerializer.stringify(value)
@@ -145,9 +147,9 @@ defmodule PetstoreClient.ValueSerializer do
 
   # The wire pairs of an object-valued style parameter: path values are
   # percent-encoded, every other location is written as it is.
-  defp object_style_pairs(value, location) do
-    value
-    |> object_pairs()
+  defp object_style_pairs(param_name, value, location) do
+    param_name
+    |> object_pairs(value)
     |> Enum.map(fn {key, val} -> {style_part(key, location), style_part(val, location)} end)
   end
 
@@ -441,13 +443,13 @@ defmodule PetstoreClient.ValueSerializer do
   defp cookie_segments([], _name, _explode), do: []
 
   defp cookie_segments(value, name, true) when is_object(value) do
-    Enum.map(object_pairs(value), fn {key, val} ->
+    Enum.map(object_pairs(name, value), fn {key, val} ->
       {cookie_octets!(name, key), cookie_octets!(name, val)}
     end)
   end
 
   defp cookie_segments(value, name, false) when is_object(value) do
-    case object_pairs(value) do
+    case object_pairs(name, value) do
       [] ->
         []
 
@@ -581,19 +583,19 @@ defmodule PetstoreClient.ValueSerializer do
         serialize_matrix(param_name, value, location, explode)
 
       "label" ->
-        serialize_label(value, location, explode)
+        serialize_label(param_name, value, location, explode)
 
       "spaceDelimited" ->
-        serialize_delimited(value, location, " ", explode)
+        serialize_delimited(param_name, value, location, " ", explode)
 
       "pipeDelimited" ->
-        serialize_delimited(value, location, "|", explode)
+        serialize_delimited(param_name, value, location, "|", explode)
 
       "form" ->
-        serialize_form(value, location, explode)
+        serialize_form(param_name, value, location, explode)
 
       "simple" ->
-        serialize_simple(value, location)
+        serialize_simple(param_name, value, location)
 
       _ ->
         serialize(value, location, schema_type, collection_format: collection_format)
@@ -654,7 +656,7 @@ defmodule PetstoreClient.ValueSerializer do
   # matrix object: `;key=value;key=value` when exploded, otherwise
   # `;name=key,value,key,value`.
   defp serialize_matrix(param_name, value, location, explode) when is_object(value) do
-    pairs = object_style_pairs(value, location)
+    pairs = object_style_pairs(param_name, value, location)
 
     if explode do
       Enum.map_join(pairs, "", fn {key, val} -> ";#{key}=#{val}" end)
@@ -701,13 +703,13 @@ defmodule PetstoreClient.ValueSerializer do
     ";#{param_name}=#{str_val}"
   end
 
-  defp serialize_label(nil, :query, _explode), do: nil
-  defp serialize_label(nil, _location, _explode), do: ""
+  defp serialize_label(_param_name, nil, :query, _explode), do: nil
+  defp serialize_label(_param_name, nil, _location, _explode), do: ""
 
   # label object: `.key=value.key=value` when exploded, otherwise
   # `.key,value,key,value`.
-  defp serialize_label(value, location, explode) when is_object(value) do
-    pairs = object_style_pairs(value, location)
+  defp serialize_label(param_name, value, location, explode) when is_object(value) do
+    pairs = object_style_pairs(param_name, value, location)
 
     if explode do
       "." <> Enum.map_join(pairs, ".", fn {key, val} -> "#{key}=#{val}" end)
@@ -716,7 +718,7 @@ defmodule PetstoreClient.ValueSerializer do
     end
   end
 
-  defp serialize_label(value, :path, explode) when is_list(value) do
+  defp serialize_label(_param_name, value, :path, explode) when is_list(value) do
     if explode do
       ".#{Enum.map_join(value, ".", fn v -> encode_path_segment(PetstoreClient.ObjectSerializer.stringify(v)) end)}"
     else
@@ -724,12 +726,12 @@ defmodule PetstoreClient.ValueSerializer do
     end
   end
 
-  defp serialize_label(value, :path, _explode) do
+  defp serialize_label(_param_name, value, :path, _explode) do
     str_val = encode_path_segment(PetstoreClient.ObjectSerializer.stringify(value))
     ".#{str_val}"
   end
 
-  defp serialize_label(value, _location, explode) when is_list(value) do
+  defp serialize_label(_param_name, value, _location, explode) when is_list(value) do
     if explode do
       ".#{Enum.map_join(value, ".", &PetstoreClient.ObjectSerializer.stringify/1)}"
     else
@@ -737,46 +739,48 @@ defmodule PetstoreClient.ValueSerializer do
     end
   end
 
-  defp serialize_label(value, _location, _explode) do
+  defp serialize_label(_param_name, value, _location, _explode) do
     str_val = PetstoreClient.ObjectSerializer.stringify(value)
     ".#{str_val}"
   end
 
-  defp serialize_delimited(nil, :query, _delimiter, _explode), do: nil
-  defp serialize_delimited(nil, _location, _delimiter, _explode), do: ""
+  defp serialize_delimited(_param_name, nil, :query, _delimiter, _explode), do: nil
+  defp serialize_delimited(_param_name, nil, _location, _delimiter, _explode), do: ""
 
   # A delimited object is its alternating keys and values joined by the
   # delimiter, whatever explode says.
-  defp serialize_delimited(value, location, delimiter, _explode) when is_object(value) do
-    value |> object_style_pairs(location) |> flatten_object() |> Enum.join(delimiter)
+  defp serialize_delimited(param_name, value, location, delimiter, _explode)
+       when is_object(value) do
+    param_name |> object_style_pairs(value, location) |> flatten_object() |> Enum.join(delimiter)
   end
 
-  defp serialize_delimited(value, _location, _delimiter, true) when is_list(value) do
+  defp serialize_delimited(_param_name, value, _location, _delimiter, true) when is_list(value) do
     Enum.map(value, &PetstoreClient.ObjectSerializer.stringify/1)
   end
 
-  defp serialize_delimited(value, _location, delimiter, _explode) when is_list(value) do
+  defp serialize_delimited(_param_name, value, _location, delimiter, _explode)
+       when is_list(value) do
     Enum.map_join(value, delimiter, &PetstoreClient.ObjectSerializer.stringify/1)
   end
 
-  defp serialize_delimited(value, _location, _delimiter, _explode) do
+  defp serialize_delimited(_param_name, value, _location, _delimiter, _explode) do
     PetstoreClient.ObjectSerializer.stringify(value)
   end
 
-  defp serialize_form(nil, :query, _explode), do: nil
-  defp serialize_form(nil, _location, _explode), do: ""
+  defp serialize_form(_param_name, nil, :query, _explode), do: nil
+  defp serialize_form(_param_name, nil, _location, _explode), do: ""
 
   # An exploded object in the query repeats each property as its own
   # `name=value` pair (the parameter name is not used); the query builder
   # unpacks the tagged pairs.
-  defp serialize_form(value, :query, true) when is_object(value),
-    do: {:exploded_object, object_pairs(value)}
+  defp serialize_form(param_name, value, :query, true) when is_object(value),
+    do: {:exploded_object, object_pairs(param_name, value)}
 
-  defp serialize_form(value, _location, _explode) when is_object(value) do
-    value |> object_pairs() |> flatten_object() |> Enum.join(",")
+  defp serialize_form(param_name, value, _location, _explode) when is_object(value) do
+    param_name |> object_pairs(value) |> flatten_object() |> Enum.join(",")
   end
 
-  defp serialize_form(value, _location, explode) when is_list(value) do
+  defp serialize_form(_param_name, value, _location, explode) when is_list(value) do
     if explode do
       Enum.map(value, &PetstoreClient.ObjectSerializer.stringify/1)
     else
@@ -784,71 +788,74 @@ defmodule PetstoreClient.ValueSerializer do
     end
   end
 
-  defp serialize_form(value, _location, _explode) do
+  defp serialize_form(_param_name, value, _location, _explode) do
     PetstoreClient.ObjectSerializer.stringify(value)
   end
 
-  defp serialize_simple(nil, :query), do: nil
-  defp serialize_simple(nil, _location), do: ""
+  defp serialize_simple(_param_name, nil, :query), do: nil
+  defp serialize_simple(_param_name, nil, _location), do: ""
 
-  defp serialize_simple(value, :path) when is_object(value) do
-    value |> object_pairs() |> flatten_object() |> Enum.map_join(",", &encode_path_segment/1)
+  defp serialize_simple(param_name, value, :path) when is_object(value) do
+    param_name
+    |> object_pairs(value)
+    |> flatten_object()
+    |> Enum.map_join(",", &encode_path_segment/1)
   end
 
-  defp serialize_simple(value, _location) when is_object(value) do
-    value |> object_pairs() |> flatten_object() |> Enum.join(",")
+  defp serialize_simple(param_name, value, _location) when is_object(value) do
+    param_name |> object_pairs(value) |> flatten_object() |> Enum.join(",")
   end
 
-  defp serialize_simple(value, :path) when is_list(value) do
+  defp serialize_simple(_param_name, value, :path) when is_list(value) do
     Enum.map_join(value, ",", fn v ->
       encode_path_segment(PetstoreClient.ObjectSerializer.stringify(v))
     end)
   end
 
-  defp serialize_simple(value, :path) do
+  defp serialize_simple(_param_name, value, :path) do
     encode_path_segment(PetstoreClient.ObjectSerializer.stringify(value))
   end
 
-  defp serialize_simple(value, _location) when is_list(value) do
+  defp serialize_simple(_param_name, value, _location) when is_list(value) do
     Enum.map_join(value, ",", &PetstoreClient.ObjectSerializer.stringify/1)
   end
 
-  defp serialize_simple(value, _location) do
+  defp serialize_simple(_param_name, value, _location) do
     PetstoreClient.ObjectSerializer.stringify(value)
   end
 
   @doc """
   Serialize a deepObject-style query parameter.
 
-  Produces a map of flattened keys in the form `param_name[key]` to
-  stringified values, suitable for inclusion in a query string. The values are
-  not percent-encoded here; the query-string builder encodes them.
+  Produces one `{"param_name[key]", text}` pair per property, a model's in
+  declaration order and a map's in key order, or per item of a list. The values
+  are not percent-encoded here; the query-string builder encodes them. A
+  property that is itself an object or an array is a `SerializationException`.
 
   ## Parameters
 
     * `param_name` - The parameter name (e.g. `"filter"`).
-    * `value` - The map value to serialize.
+    * `value` - The map, model or list to serialize.
 
   ## Returns
 
-    A map of expanded keys to serialized values, or an empty map if the value
-    is `nil`.
+    The expanded pairs, or an empty list if the value is `nil`.
   """
   @spec serialize_deep_object(String.t(), map() | list() | nil) ::
-          %{optional(String.t()) => String.t()}
-  def serialize_deep_object(_param_name, nil), do: %{}
+          [{String.t(), String.t()}]
+  def serialize_deep_object(_param_name, nil), do: []
 
   # A list is written under its indexes.
   def serialize_deep_object(param_name, value) when is_list(value) do
     value
     |> Enum.with_index()
     |> Enum.reject(fn {item, _index} -> is_nil(item) end)
-    |> Map.new(fn {item, index} ->
-      {"#{param_name}[#{index}]", PetstoreClient.ObjectSerializer.stringify(item)}
+    |> Enum.map(fn {item, index} ->
+      {"#{param_name}[#{index}]", object_leaf!(param_name, index, item)}
     end)
   end
 
   def serialize_deep_object(param_name, value) when is_map(value) do
-    Map.new(object_pairs(value), fn {key, val} -> {"#{param_name}[#{key}]", val} end)
+    Enum.map(object_pairs(param_name, value), fn {key, val} -> {"#{param_name}[#{key}]", val} end)
   end
 end

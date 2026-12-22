@@ -464,15 +464,16 @@ public final class TransportOptionsBuilder {
       throw ConfigurationException.invalidContentDecoderName(name)
     }
     if maxRetries < 0 {
-      throw ConfigurationException.invalidArgument("maxRetries must not be negative: \(maxRetries)")
+      throw ConfigurationException.invalidArgument(
+        "Invalid maxRetries: must be a non-negative integer (got \(maxRetries))")
     }
     if let idleTimeout = idleTimeout, idleTimeout < 0 {
       throw ConfigurationException.invalidArgument(
-        "idleTimeout must not be negative: \(idleTimeout)")
+        "Invalid idleTimeout: must be a non-negative number of milliseconds (got \(idleTimeout))")
     }
     if let maxRedirects = maxRedirects, maxRedirects < 0 {
       throw ConfigurationException.invalidArgument(
-        "maxRedirects must not be negative: \(maxRedirects)")
+        "Invalid maxRedirects: must be a non-negative integer (got \(maxRedirects))")
     }
     var parsedProxy: URL? = nil
     if let val = proxy {

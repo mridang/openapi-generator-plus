@@ -238,17 +238,40 @@ public final class ObjectSerializer {
   }
 
   /**
+   * The error of a parameter value that holds an object or an array, which no style can write
+   * (D47).
+   */
+  private static SerializationException nestedParameterValue(String paramName, String key) {
+    return new SerializationException(
+        "Parameter '"
+            + paramName
+            + "' has a nested value under '"
+            + key
+            + "', which cannot be written in this style");
+  }
+
+  /** The text of one property of an object-valued parameter. */
+  private String flatText(String paramName, String key, Object field) {
+    if (field instanceof java.util.Collection<?> || toWireMap(paramName, field) != null) {
+      throw nestedParameterValue(paramName, key);
+    }
+    return stringify(field);
+  }
+
+  /**
    * The ordered, wire-keyed string fields of an object-valued parameter: a generated model (null
-   * properties dropped, keys as written on the wire, in declaration order) or a map. Returns null
-   * for any other value (scalars, collections, enums), so the caller falls back to the scalar path.
-   * A nested object or array field is rejected, because the OAS styles cannot express it.
+   * properties dropped, keys as written on the wire, in declaration order) or a map (in key order,
+   * because a map has none). Returns null for any other value (scalars, collections, enums), so the
+   * caller falls back to the scalar path. A nested object or array field is rejected, because the
+   * OAS styles cannot express it.
    *
+   * @param paramName the parameter name, for the error message
    * @param value the parameter value (may be null)
    * @return the fields, or null when {@code value} is not object-valued
    * @throws SerializationException if a field is itself an object or array
    */
   @Nullable
-  public Map<String, String> toWireMap(@Nullable Object value) {
+  public Map<String, String> toWireMap(String paramName, @Nullable Object value) {
     if (value == null) {
       return null;
     }
@@ -260,15 +283,11 @@ public final class ObjectSerializer {
           /* An unset entry is left out, never written as an empty value. */
           continue;
         }
-        if (field instanceof Map<?, ?> || field instanceof java.util.Collection<?>) {
-          throw new SerializationException(
-              "Parameter field '"
-                  + entry.getKey()
-                  + "' is a nested value; only flat objects can be encoded");
-        }
-        result.put(String.valueOf(entry.getKey()), stringify(field));
+        result.put(
+            String.valueOf(entry.getKey()),
+            flatText(paramName, String.valueOf(entry.getKey()), field));
       }
-      return result;
+      return new java.util.TreeMap<>(result);
     }
     if (value instanceof java.util.Collection<?>
         || value instanceof byte[]
@@ -292,10 +311,7 @@ public final class ObjectSerializer {
           continue;
         }
         if (node.isContainerNode()) {
-          throw new SerializationException(
-              "Parameter field '"
-                  + field.getKey()
-                  + "' is a nested value; only flat objects can be encoded");
+          throw nestedParameterValue(paramName, field.getKey());
         }
         result.put(field.getKey(), node.asText());
       }

@@ -569,6 +569,13 @@ class BaseApi:
         hook_set: Dict[str, str] = {}
         hook_removed: List[str] = []
 
+        call_header_names = {name.lower() for name in call_headers or {}}
+        # A 401 to the caller's own Authorization says nothing about the authenticator's
+        # credential, so nothing is renewed and nothing is sent again.
+        renewable_auth = (
+            None if "authorization" in call_header_names else effective_auth
+        )
+
         async def build_headers(replay: bool = False) -> Dict[str, str]:
             """Build the request headers from scratch, authentication included.
 
@@ -595,7 +602,14 @@ class BaseApi:
                 # The request send below is already offloaded via asyncio.to_thread,
                 # so offloading the auth step keeps the whole auth+send path off the
                 # loop thread and lets concurrent requests make progress.
-                auth_headers = await asyncio.to_thread(effective_auth.get_auth_headers)
+                # A header of the caller replaces the one of the authenticator (D21).
+                auth_headers = {
+                    name: value
+                    for name, value in (
+                        await asyncio.to_thread(effective_auth.get_auth_headers)
+                    ).items()
+                    if name.lower() not in call_header_names
+                }
                 auth_names = {name.lower() for name in auth_headers}
                 _merge_headers(headers, auth_headers)
                 cookies = effective_auth.get_cookie_params()
@@ -625,8 +639,8 @@ class BaseApi:
                     else:
                         headers["Cookie"] = cookie_str
                 # A challenge authenticator answers the challenge it remembers (D192).
-                if isinstance(effective_auth, ChallengeAuthenticator):
-                    answer = effective_auth.authorization(
+                if isinstance(renewable_auth, ChallengeAuthenticator):
+                    answer = renewable_auth.authorization(
                         method.upper(), _request_target(url)
                     )
                     if answer is not None:
@@ -805,7 +819,7 @@ class BaseApi:
                         headers,
                         serialized_body,
                         build_headers,
-                        effective_auth,
+                        renewable_auth,
                         call_timeout,
                         call_max_retries,
                         idle_timeout,
@@ -848,7 +862,7 @@ class BaseApi:
                     headers,
                     serialized_body,
                     build_headers,
-                    effective_auth,
+                    renewable_auth,
                     call_timeout,
                     call_max_retries,
                 )

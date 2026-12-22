@@ -986,7 +986,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     assert is_list(result)
 
     assert_raise ArgumentError,
-                 "Invalid max_retries: must be a non-negative integer (got -1)",
+                 "Invalid maxRetries: must be a non-negative integer (got -1)",
                  fn ->
                    PetstoreClient.Api.PetApi.find_pets_by_status(
                      api,

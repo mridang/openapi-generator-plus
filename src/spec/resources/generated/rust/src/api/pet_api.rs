@@ -430,7 +430,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -533,7 +533,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -661,7 +661,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -823,7 +823,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -921,7 +921,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -1045,7 +1045,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -1193,7 +1193,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -1458,7 +1458,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -1616,7 +1616,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -1634,6 +1634,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "documentId",
             Some(&object_serializer::stringify_param(
+                "documentId",
                 &document_id,
                 "simple",
                 false,
@@ -1747,7 +1748,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "bornOn",
             Some(&object_serializer::stringify_param(
-                &born_on, "simple", false,
+                "bornOn", &born_on, "simple", false,
             )?),
             None,
             "path",
@@ -1874,7 +1875,9 @@ impl PetApi {
             if let Some(ref val) = opts.status {
                 if let Some(serialized) = value_serializer::serialize_styled(
                     "status",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    Some(&object_serializer::stringify_param(
+                        "status", val, "form", true,
+                    )?),
                     None,
                     "query",
                     "String",
@@ -1900,7 +1903,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.born_after {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("bornAfter", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -1909,7 +1913,12 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "bornAfter",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "bornAfter",
+                            val,
+                            "form",
+                            true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -1921,7 +1930,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.n2nd_page {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("2ndPage", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -1930,7 +1940,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "2ndPage",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "2ndPage", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -1946,7 +1958,12 @@ impl PetApi {
             if let Some(ref val) = opts.report_date {
                 if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
                     "Report-Date",
-                    Some(&object_serializer::stringify_param(val, "simple", false)?),
+                    Some(&object_serializer::stringify_param(
+                        "Report-Date",
+                        val,
+                        "simple",
+                        false,
+                    )?),
                     None,
                     "header",
                     "chrono::NaiveDate",
@@ -2050,7 +2067,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -2168,7 +2185,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -2285,7 +2302,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -2401,7 +2418,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -2531,7 +2548,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -2661,7 +2678,9 @@ impl PetApi {
         let mut path = "/pet/byName/{name}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "name",
-            Some(&object_serializer::stringify_param(&name, "simple", false)?),
+            Some(&object_serializer::stringify_param(
+                "name", &name, "simple", false,
+            )?),
             None,
             "path",
             "String",
@@ -2704,7 +2723,8 @@ impl PetApi {
         }
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
-        let object_pairs = object_serializer::object_query_pairs(&opts.category, "form", true)?;
+        let object_pairs =
+            object_serializer::object_query_pairs("category", &opts.category, "form", true)?;
         if let Some(pairs) = object_pairs {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
@@ -2714,6 +2734,7 @@ impl PetApi {
                 &mut query_params,
                 "category",
                 Some(&object_serializer::stringify_param(
+                    "category",
                     &opts.category,
                     "form",
                     true,
@@ -2752,6 +2773,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "X-Correlation-Id",
             Some(&object_serializer::stringify_param(
+                "X-Correlation-Id",
                 &opts.x_correlation_id,
                 "simple",
                 false,
@@ -2868,14 +2890,17 @@ impl PetApi {
                 if val.is_empty() {
                     return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.get_pet_by_note", "note"))));
                 }
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("note", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
                 } else if let Some(serialized) = value_serializer::serialize_styled(
                     "note",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    Some(&object_serializer::stringify_param(
+                        "note", val, "form", true,
+                    )?),
                     None,
                     "query",
                     "String",
@@ -2908,14 +2933,17 @@ impl PetApi {
         match opts.rank {
             None => query_params.push(("rank".to_string(), String::new(), false)),
             Some(ref val) => {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("rank", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
                     }
                 } else if let Some(serialized) = value_serializer::serialize_styled(
                     "rank",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    Some(&object_serializer::stringify_param(
+                        "rank", val, "form", true,
+                    )?),
                     None,
                     "query",
                     "i64",
@@ -3028,7 +3056,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -3144,7 +3172,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -3162,7 +3190,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "photoId",
             Some(&object_serializer::stringify_param(
-                &photo_id, "simple", false,
+                "photoId", &photo_id, "simple", false,
             )?),
             None,
             "path",
@@ -3280,7 +3308,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -3298,7 +3326,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "photoId",
             Some(&object_serializer::stringify_param(
-                &photo_id, "simple", false,
+                "photoId", &photo_id, "simple", false,
             )?),
             None,
             "path",
@@ -3416,7 +3444,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -3434,7 +3462,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "photoId",
             Some(&object_serializer::stringify_param(
-                &photo_id, "simple", false,
+                "photoId", &photo_id, "simple", false,
             )?),
             None,
             "path",
@@ -3560,7 +3588,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -3578,7 +3606,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "asOf",
             Some(&object_serializer::stringify_param(
-                &as_of, "matrix", false,
+                "asOf", &as_of, "matrix", false,
             )?),
             None,
             "path",
@@ -3790,7 +3818,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "matrix", false,
+                "petId", &pet_id, "matrix", false,
             )?),
             None,
             "path",
@@ -3808,7 +3836,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "tagName",
             Some(&object_serializer::stringify_param(
-                &tag_name, "label", false,
+                "tagName", &tag_name, "label", false,
             )?),
             None,
             "path",
@@ -3859,7 +3887,9 @@ impl PetApi {
             if let Some(ref val) = opts.filter {
                 if let Some(serialized) = value_serializer::serialize_styled(
                     "filter",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    Some(&object_serializer::stringify_param(
+                        "filter", val, "form", true,
+                    )?),
                     None,
                     "query",
                     "String",
@@ -3878,7 +3908,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.revision {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("revision", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, true));
@@ -3887,7 +3918,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "revision",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "revision", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -3899,7 +3932,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.criteria {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("criteria", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -3908,7 +3942,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "criteria",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "criteria", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -3920,7 +3956,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.criteria_csv {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", false)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("criteriaCsv", val, "form", false)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -3929,7 +3966,12 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "criteriaCsv",
-                        Some(&object_serializer::stringify_param(val, "form", false)?),
+                        Some(&object_serializer::stringify_param(
+                            "criteriaCsv",
+                            val,
+                            "form",
+                            false,
+                        )?),
                         None,
                         "",
                         "form",
@@ -3948,7 +3990,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.fingerprint {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("fingerprint", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -3957,7 +4000,12 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "fingerprint",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "fingerprint",
+                            val,
+                            "form",
+                            true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -3973,7 +4021,12 @@ impl PetApi {
             if let Some(ref val) = opts.x_criteria {
                 if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
                     "X-Criteria",
-                    Some(&object_serializer::stringify_param(val, "simple", false)?),
+                    Some(&object_serializer::stringify_param(
+                        "X-Criteria",
+                        val,
+                        "simple",
+                        false,
+                    )?),
                     None,
                     "header",
                     "PetCriteria",
@@ -3989,7 +4042,12 @@ impl PetApi {
             if let Some(ref val) = opts.x_fingerprint {
                 if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
                     "X-Fingerprint",
-                    Some(&object_serializer::stringify_param(val, "simple", false)?),
+                    Some(&object_serializer::stringify_param(
+                        "X-Fingerprint",
+                        val,
+                        "simple",
+                        false,
+                    )?),
                     None,
                     "header",
                     "Vec<u8>",
@@ -4093,7 +4151,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -4211,7 +4269,8 @@ impl PetApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.cursor {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("cursor", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -4220,7 +4279,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "cursor",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "cursor", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -4331,7 +4392,8 @@ impl PetApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.bucket {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("bucket", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -4340,7 +4402,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "bucket",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "bucket", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -4352,7 +4416,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.limit {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("limit", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -4361,7 +4426,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "limit",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "limit", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -4373,7 +4440,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.cursor {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("cursor", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -4382,7 +4450,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "cursor",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "cursor", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -4528,7 +4598,8 @@ impl PetApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.since {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("since", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -4537,7 +4608,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "since",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "since", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -4685,7 +4758,8 @@ impl PetApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.limit {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("limit", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -4694,7 +4768,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "limit",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "limit", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -4840,7 +4916,8 @@ impl PetApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.cursor {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("cursor", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -4849,7 +4926,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "cursor",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "cursor", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -4959,7 +5038,8 @@ impl PetApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.limit {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("limit", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -4968,7 +5048,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "limit",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "limit", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -5116,7 +5198,7 @@ impl PetApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.pos {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs = object_serializer::object_query_pairs("pos", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -5125,7 +5207,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "pos",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "pos", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -5271,7 +5355,8 @@ impl PetApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.offset {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("offset", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -5280,7 +5365,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "offset",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "offset", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -5292,7 +5379,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.limit {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("limit", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -5301,7 +5389,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "limit",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "limit", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -5453,7 +5543,8 @@ impl PetApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.page {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("page", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -5462,7 +5553,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "page",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "page", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -5474,7 +5567,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.per_page {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("per_page", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -5483,7 +5577,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "per_page",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "per_page", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -5635,7 +5731,8 @@ impl PetApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.starting_after {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("starting_after", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -5644,7 +5741,12 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "starting_after",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "starting_after",
+                            val,
+                            "form",
+                            true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -5656,7 +5758,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.limit {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("limit", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -5665,7 +5768,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "limit",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "limit", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -5985,7 +6090,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -6093,7 +6198,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -6190,7 +6295,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -6220,7 +6325,8 @@ impl PetApi {
         }
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
-        let object_pairs = object_serializer::object_query_pairs(&opts.callback_uri, "form", true)?;
+        let object_pairs =
+            object_serializer::object_query_pairs("callbackUri", &opts.callback_uri, "form", true)?;
         if let Some(pairs) = object_pairs {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
@@ -6230,6 +6336,7 @@ impl PetApi {
                 &mut query_params,
                 "callbackUri",
                 Some(&object_serializer::stringify_param(
+                    "callbackUri",
                     &opts.callback_uri,
                     "form",
                     true,
@@ -6243,7 +6350,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.filter {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("filter", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -6252,7 +6360,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "filter",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "filter", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -6360,7 +6470,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -6379,7 +6489,8 @@ impl PetApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.snooze_minutes {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("snoozeMinutes", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -6388,7 +6499,12 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "snoozeMinutes",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "snoozeMinutes",
+                            val,
+                            "form",
+                            true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -6411,7 +6527,8 @@ impl PetApi {
         }
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
-        let object_pairs = object_serializer::object_query_pairs(&opts.channel, "form", true)?;
+        let object_pairs =
+            object_serializer::object_query_pairs("channel", &opts.channel, "form", true)?;
         if let Some(pairs) = object_pairs {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
@@ -6421,6 +6538,7 @@ impl PetApi {
                 &mut query_params,
                 "channel",
                 Some(&object_serializer::stringify_param(
+                    "channel",
                     &opts.channel,
                     "form",
                     true,
@@ -6566,7 +6684,8 @@ impl PetApi {
         }
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
-        let object_pairs = object_serializer::object_query_pairs(&opts.owner, "form", true)?;
+        let object_pairs =
+            object_serializer::object_query_pairs("owner", &opts.owner, "form", true)?;
         if let Some(pairs) = object_pairs {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
@@ -6576,6 +6695,7 @@ impl PetApi {
                 &mut query_params,
                 "owner",
                 Some(&object_serializer::stringify_param(
+                    "owner",
                     &opts.owner,
                     "form",
                     true,
@@ -6634,7 +6754,8 @@ impl PetApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.cursor {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("cursor", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -6643,7 +6764,9 @@ impl PetApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "cursor",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "cursor", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -6776,7 +6899,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -6881,7 +7004,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -6992,7 +7115,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -7112,7 +7235,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -7229,7 +7352,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -7417,7 +7540,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -7531,7 +7654,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -7666,7 +7789,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -7841,7 +7964,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",
@@ -8006,7 +8129,7 @@ impl PetApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "petId",
             Some(&object_serializer::stringify_param(
-                &pet_id, "simple", false,
+                "petId", &pet_id, "simple", false,
             )?),
             None,
             "path",

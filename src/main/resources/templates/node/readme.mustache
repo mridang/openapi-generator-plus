@@ -556,7 +556,7 @@ is written back as a bare JSON number. Reading it needs the `JSON.parse`
 source-text access of Node 21 and newer; a runtime without that access
 refuses an `int64` above 2^53 instead of rounding it.
 
-An integer with no `format` stays a `number` (decision D252), so an
+An integer with no `format` stays a `number`, so an
 identifier above 2^53 − 1 declared without a format is still rounded by
 `JSON.parse`. Declare such a field `format: int64` to get the exact type.
 

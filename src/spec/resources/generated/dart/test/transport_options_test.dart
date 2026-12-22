@@ -162,7 +162,13 @@ void main() {
     test('a negative max Retries is rejected', tags: ['options007'], () {
       expect(
         () => TransportOptionsBuilder().maxRetries(-1),
-        throwsArgumentError,
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            'Invalid maxRetries: must be a non-negative integer (got -1)',
+          ),
+        ),
       );
     });
 
@@ -300,7 +306,7 @@ void main() {
             isA<ArgumentError>().having(
               (e) => e.message,
               'message',
-              'Invalid maxRedirects: must not be negative (got -1)',
+              'Invalid maxRedirects: must be a non-negative integer (got -1)',
             ),
           ),
         );

@@ -1395,16 +1395,16 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "misc224"
-  test "transport default headers are not sent to another origin after a redirect" do
+  test "credential default headers are not sent to another origin after a redirect" do
     {target_url, _port} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, target_url)
 
-    transport = {{moduleName}}.TransportOptions.new(follow_redirects: true, default_headers: %{"X-Probe" => "transport"})
+    transport = {{moduleName}}.TransportOptions.new(follow_redirects: true, default_headers: %{"X-Probe-Token" => "transport"})
     client = {{moduleName}}.DefaultApiClient.new(transport)
     {{moduleName}}.DefaultApiClient.send_request(client, :get, source_url, %{}, nil)
 
     assert_receive {:captured_headers, headers}, 5000
-    refute Map.has_key?(headers, "x-probe")
+    refute Map.has_key?(headers, "x-probe-token")
   end
 
   @tag bhv: "redirects031"
@@ -1438,11 +1438,11 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects025"
-  test "strips default headers and credential named headers on a cross origin redirect" do
+  test "strips credential named headers and keeps the other default headers on a cross origin redirect" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
-    transport = {{moduleName}}.TransportOptions.new(default_headers: %{"X-Default-Token" => "d"})
+    transport = {{moduleName}}.TransportOptions.new(default_headers: %{"X-Default-Token" => "d", "X-Tenant" => "acme"})
     client = {{moduleName}}.DefaultApiClient.new(transport)
 
     {{moduleName}}.DefaultApiClient.send_request(client, :get, source_url, %{"X-Trace" => "keep"}, nil)
@@ -1451,6 +1451,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert source_headers["x-default-token"] == "d"
     assert_receive {:captured_headers, target_headers}, 5000
     refute Map.has_key?(target_headers, "x-default-token")
+    assert target_headers["x-tenant"] == "acme"
     assert target_headers["x-trace"] == "keep"
   end
 
@@ -3666,7 +3667,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert {{moduleName}}.TransportOptions.new(idle_timeout: nil).idle_timeout == nil, "nil disables it"
 
     error = assert_raise ArgumentError, fn -> {{moduleName}}.TransportOptions.new(idle_timeout: -1) end
-    assert error.message =~ "Invalid idle_timeout"
+    assert error.message =~ "Invalid idleTimeout"
 
     server =
       RawServer.start(fn server, socket, _hit, _head ->

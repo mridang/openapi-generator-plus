@@ -1547,15 +1547,6 @@ export abstract class AbstractApiClient implements ApiClient {
         url,
         fetchOptions as Parameters<typeof fetch>[1],
       );
-      /* A secret can ride in a header the fixed list does not know: one the
-       * SDK attached from an authenticator or from default headers. Those
-       * names are tracked by origin and are never sent to another origin. */
-      const attachedCredentialNames = new Set<string>(
-        [
-          ...Object.keys(this.transportOptions.defaultHeaders),
-          ...(options?.credentialHeaderNames ?? []),
-        ].map((name) => name.toLowerCase()),
-      );
       const noRedirect = options?.noRedirect === true;
       if (this.transportOptions.followRedirects && !noRedirect) {
         const maxRedirects = this.transportOptions.maxRedirects ?? 20;
@@ -1674,11 +1665,7 @@ export abstract class AbstractApiClient implements ApiClient {
 
           const redirectHeaders: Record<string, string> = {};
           for (const [k, v] of Object.entries(currentHeaders)) {
-            if (
-              crossOrigin &&
-              (SENSITIVE_HEADER_NAMES.has(k.toLowerCase()) ||
-                attachedCredentialNames.has(k.toLowerCase()))
-            ) {
+            if (crossOrigin && AbstractApiClient.isCredentialHeader(k)) {
               continue;
             }
             if (
@@ -2713,6 +2700,16 @@ export abstract class AbstractApiClient implements ApiClient {
       }
     }
     return text;
+  }
+
+  /**
+   * Whether a header must not follow a redirect to another origin: a name in
+   * SENSITIVE_HEADER_NAMES, or one that contains key, token or secret
+   * (D288), whether the call, a default or an authenticator set it.
+   */
+  private static isCredentialHeader(name: string): boolean {
+    const lower = name.toLowerCase();
+    return SENSITIVE_HEADER_NAMES.has(lower) || /key|secret|token/.test(lower);
   }
 
   /**

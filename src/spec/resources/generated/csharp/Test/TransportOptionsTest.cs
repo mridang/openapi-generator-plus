@@ -169,7 +169,14 @@ public class TransportOptionsTest
     [Trait("bhv", "options007")]
     public void ANegativeMaxRetriesIsRejected()
     {
-        Assert.Throws<ArgumentException>(() => TransportOptions.Builder().MaxRetries(-1));
+        var refused = Assert.Throws<ArgumentException>(() =>
+            TransportOptions.Builder().MaxRetries(-1)
+        );
+        Assert.StartsWith(
+            "Invalid maxRetries: must be a non-negative integer (got -1)",
+            refused.Message,
+            StringComparison.Ordinal
+        );
     }
 
     [Fact(DisplayName = "inject request id defaults to false")]
@@ -284,7 +291,7 @@ public class TransportOptionsTest
             TransportOptions.Builder().MaxRedirects(-1)
         );
         Assert.StartsWith(
-            "Invalid maxRedirects: must not be negative (got -1)",
+            "Invalid maxRedirects: must be a non-negative integer (got -1)",
             ex.Message,
             StringComparison.Ordinal
         );

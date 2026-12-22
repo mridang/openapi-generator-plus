@@ -2648,6 +2648,43 @@ func TestBaseApi_ReportsASecond401AsUnauthorizedAfterExactlyOneReplay(t *testing
 	}
 }
 
+// bhv: authintegration020
+func TestBaseApi_APerCallAuthorizationHeaderReplacesTheAuthenticatorsAndA401ToItRenewsNothing(t *testing.T) {
+	t.Parallel()
+	var mu sync.Mutex
+	var sent [][]string
+	var tokens int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/token" {
+			tokens++
+			_, _ = w.Write([]byte(`{"access_token":"tok","expires_in":3600}`))
+			return
+		}
+		sent = append(sent, r.Header.Values("Authorization"))
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	t.Cleanup(server.Close)
+	client := replayClient(t, &oauthReplayServer{Server: server})
+
+	_, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil,
+		petstore.WithHeaders(map[string]string{"authorization": "Bearer mine"}))
+	var unauthorized *apierrors.UnauthorizedException
+	if !errors.As(err, &unauthorized) {
+		t.Fatalf("expected *UnauthorizedException, got %T: %v", err, err)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(sent) != 1 || len(sent[0]) != 1 || sent[0][0] != "Bearer mine" {
+		t.Errorf("expected one request with the caller's header, got %v", sent)
+	}
+	if tokens > 1 {
+		t.Errorf("expected no renewed token, got %d token requests", tokens)
+	}
+}
+
 // bhv: authintegration001
 func TestBaseApi_AFailedReAuthenticationLeavesThe401AsItIs(t *testing.T) {
 	t.Parallel()

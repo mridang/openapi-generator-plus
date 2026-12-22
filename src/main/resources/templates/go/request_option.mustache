@@ -80,7 +80,7 @@ func WithHeaders(headers map[string]string) RequestOption {
 func WithMaxRetries(maxRetries int) RequestOption {
 	return func(s *callSettings) {
 		if maxRetries < 0 {
-			s.fail(fmt.Errorf("%w: must not be negative (got %d)", ErrInvalidMaxRetries, maxRetries))
+			s.fail(fmt.Errorf("%w: must be a non-negative integer (got %d)", ErrInvalidMaxRetries, maxRetries))
 			return
 		}
 		s.maxRetries = &maxRetries
@@ -155,12 +155,12 @@ func appendRawQuery(requestURL, rawQuery string) string {
 
 // WithIdleTimeout sets the longest the body of a stream may stay silent between
 // two reads for this call, replacing the transport's IdleTimeout. Zero turns it
-// off; a negative duration makes the call return ErrInvalidTimeout. It applies
+// off; a negative duration makes the call return ErrInvalidIdleTimeout. It applies
 // to a binary, JSON Lines or server-sent events response.
 func WithIdleTimeout(idleTimeout time.Duration) RequestOption {
 	return func(s *callSettings) {
 		if idleTimeout < 0 {
-			s.fail(fmt.Errorf("%w: idle timeout must not be negative (got %v)", ErrInvalidTimeout, idleTimeout))
+			s.fail(fmt.Errorf("%w: must be a non-negative number of milliseconds (got %d)", ErrInvalidIdleTimeout, idleTimeout.Milliseconds()))
 			return
 		}
 		s.idleTimeout = &idleTimeout

@@ -2099,6 +2099,21 @@ describe {{moduleName}}::Api::BaseApi do
     _(client.api_requests.length).must_equal 2
   end
 
+  # bhv: authintegration020
+  it 'a per call authorization header replaces the authenticators and a 401 to it renews nothing' do
+    client = ReplayApiClient.new([401, 401])
+    api = replay_api(client, client_credentials_auth)
+    options = CallOptions.new(nil, { 'authorization' => 'Bearer mine' }, nil)
+
+    assert_raises({{moduleName}}::Errors::UnauthorizedException) do
+      api.call_for_result(:GET, '/items', {}, {}, nil, ['application/json'], 'application/json', nil,
+                          nil, request_options: options)
+    end
+    _(client.api_requests.length).must_equal 1
+    sent = client.api_requests[0][:headers].select { |name, _| name.casecmp?('Authorization') }
+    _(sent.values).must_equal ['Bearer mine']
+  end
+
   # bhv: retries045
   it 'a streamed request body is sent once so after a 401 that invalidates the token it is not replayed' do
     client = ReplayApiClient.new([401])

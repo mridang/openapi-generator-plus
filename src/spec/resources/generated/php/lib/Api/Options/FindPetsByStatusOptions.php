@@ -55,7 +55,7 @@ class FindPetsByStatusOptions
         }
         if ($maxRetries !== null && $maxRetries < 0) {
             throw new \InvalidArgumentException(
-                "Invalid maxRetries: must not be negative (got $maxRetries)"
+                "Invalid maxRetries: must be a non-negative integer (got $maxRetries)"
             );
         }
         /* phpcs:ignore Generic.Files.LineLength.TooLong */

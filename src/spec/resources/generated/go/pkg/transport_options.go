@@ -49,13 +49,17 @@ var ErrInvalidContentDecoderName = errors.New("invalid content decoder name")
 // this encoding.
 type ContentDecoder func(encoded []byte) ([]byte, error)
 
+// ErrInvalidIdleTimeout is returned by Build, or by a stream call, when the idle
+// timeout is negative. Match it with errors.Is.
+var ErrInvalidIdleTimeout = errors.New("invalid idleTimeout")
+
 // ErrInvalidMaxRetries is returned by Build when the retry limit is negative.
 // Match it with errors.Is.
-var ErrInvalidMaxRetries = errors.New("invalid max retries")
+var ErrInvalidMaxRetries = errors.New("invalid maxRetries")
 
 // ErrInvalidMaxRedirects is returned by Build when the redirect limit is
 // negative. Match it with errors.Is.
-var ErrInvalidMaxRedirects = errors.New("invalid max redirects")
+var ErrInvalidMaxRedirects = errors.New("invalid maxRedirects")
 
 // DefaultMaxRetries is the number of times a failed request is retried when
 // the builder does not set MaxRetries.
@@ -484,7 +488,7 @@ func (b *TransportOptionsBuilder) Jitter(val bool) *TransportOptionsBuilder {
 // milliseconds (see TransportOptions.IdleTimeout).
 //
 // Pass nil or a pointer to 0 to disable it. Build rejects a negative value with
-// ErrInvalidTimeout.
+// ErrInvalidIdleTimeout.
 func (b *TransportOptionsBuilder) IdleTimeout(val *int) *TransportOptionsBuilder {
 	b.idleTimeout = val
 	return b
@@ -567,13 +571,13 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 		return nil, b.decoderErr
 	}
 	if b.maxRetries < 0 {
-		return nil, fmt.Errorf("%w: must not be negative (got %d)", ErrInvalidMaxRetries, b.maxRetries)
+		return nil, fmt.Errorf("%w: must be a non-negative integer (got %d)", ErrInvalidMaxRetries, b.maxRetries)
 	}
 	if b.idleTimeout != nil && *b.idleTimeout < 0 {
-		return nil, fmt.Errorf("%w: idle timeout must not be negative (got %d)", ErrInvalidTimeout, *b.idleTimeout)
+		return nil, fmt.Errorf("%w: must be a non-negative number of milliseconds (got %d)", ErrInvalidIdleTimeout, *b.idleTimeout)
 	}
 	if b.maxRedirects != nil && *b.maxRedirects < 0 {
-		return nil, fmt.Errorf("%w: must not be negative (got %d)", ErrInvalidMaxRedirects, *b.maxRedirects)
+		return nil, fmt.Errorf("%w: must be a non-negative integer (got %d)", ErrInvalidMaxRedirects, *b.maxRedirects)
 	}
 	if b.httpClient != nil || b.roundTripper != nil {
 		switch {
