@@ -69,7 +69,7 @@ if [ -z "$spec_url" ]; then
   }
 fi
 # The JVM options the Docker image runs the generator with (etc/docker-entrypoint.sh reads the same file).
-jvm_opts="@$root/etc/generator.jvmopts"
+jvm_opts=("@$root/etc/generator.jvmopts")
 work="$(mktemp -d "${TMPDIR:-/tmp}/openapi-bench-$name.XXXXXX")"
 mkdir -p "$work/logs" "$work/sdk" "$work/mock"
 echo "work dir: $work"
@@ -83,7 +83,37 @@ echo "work dir: $work"
   echo "maven build failed: $work/logs/maven.log" >&2
   exit 1
 }
-classpath="$root/target/test-classes:$root/target/classes:$(cat "$root/target/benchmark.classpath")"
+
+# The image starts from an AOT cache recorded over all twelve languages (Dockerfile), so the benchmark does
+# too. The JVM refuses a cache for a class path that holds a folder, so the classes are packed into jars. The
+# jars are kept until a class changes, and the cache for as long as the JVM accepts it for them.
+classpath=""
+for classes in test-classes classes; do
+  jar="$root/target/benchmark-$classes.jar"
+  if [ ! -s "$jar" ] || [ -n "$(find "$root/target/$classes" -newer "$jar" -print -quit)" ]; then
+    "$root/etc/ci-local.sh" java -m jdk.jartool/sun.tools.jar.Main --create --file "$jar" \
+      -C "$root/target/$classes" . >> "$work/logs/aot.log" 2>&1
+  fi
+  classpath="$classpath$jar:"
+done
+classpath="$classpath$(cat "$root/target/benchmark.classpath")"
+aot_cache="$root/target/benchmark.aot"
+aot_accepted() {
+  "$root/etc/ci-local.sh" java "${jvm_opts[@]}" -XX:AOTMode=on -XX:AOTCache="$aot_cache" -cp "$classpath" \
+    -version >> "$work/logs/aot.log" 2>&1
+}
+if [ ! -s "$aot_cache" ] || ! aot_accepted; then
+  rm -f "$aot_cache"
+  "$root/etc/ci-local.sh" java "${jvm_opts[@]}" -XX:AOTCacheOutput="$aot_cache" -Dbenchmark.skipFormatter=true \
+    -cp "$classpath" io.github.mridang.codegen.generators.BenchmarkRunner \
+    "$(paste -sd, "$root/etc/benchmarks/languages")" "$root/src/spec/resources/specs/petstore/openapi.yaml" \
+    "$work/aot-training" >> "$work/logs/aot.log" 2>&1 && aot_accepted || {
+    echo "recording the AOT cache failed: $work/logs/aot.log" >&2
+    exit 1
+  }
+  rm -rf "$work/aot-training"
+fi
+jvm_opts+=("-XX:AOTCache=$aot_cache")
 
 if [ "$mode" = snapshot ] && [ "$name" = petstore ]; then
   spec="$root/src/spec/resources/specs/petstore/openapi.yaml"
@@ -114,7 +144,7 @@ else
     *) matrix_version=3.2 ;;
   esac
   spec="$work/$name.json"
-  "$root/etc/ci-local.sh" java "$jvm_opts" -cp "$classpath" io.github.mridang.codegen.generators.ShapeMatrixGenerator \
+  "$root/etc/ci-local.sh" java "${jvm_opts[@]}" -cp "$classpath" io.github.mridang.codegen.generators.ShapeMatrixGenerator \
     "$matrix_version" "$spec" > "$work/logs/spec.log" 2>&1 || {
     echo "spec generation failed: $work/logs/spec.log" >&2
     exit 1
@@ -181,7 +211,7 @@ if [ "$mode" = snapshot ]; then
     all_results="$work/snapshot-results-all.tsv"
     log="$work/logs/all.snapshot.log"
     rc=0
-    "$root/etc/ci-local.sh" java "$jvm_opts" -Dbenchmark.skipFormatter=true -Dbenchmark.many=true \
+    "$root/etc/ci-local.sh" java "${jvm_opts[@]}" -Dbenchmark.skipFormatter=true -Dbenchmark.many=true \
       -Dbenchmark.results="$all_results" -cp "$classpath" \
       io.github.mridang.codegen.generators.BenchmarkRunner "$all_langs" "$spec" "$snapshot_out" > "$log" 2>&1 || rc=$?
     if [ ! -s "$all_results" ]; then
@@ -201,7 +231,7 @@ if [ "$mode" = snapshot ]; then
     log="$work/logs/$lang.snapshot.log"
     start=$(date +%s)
     rc=0
-    "$root/etc/ci-local.sh" java "$jvm_opts" -Dbenchmark.skipFormatter=true -cp "$classpath" \
+    "$root/etc/ci-local.sh" java "${jvm_opts[@]}" -Dbenchmark.skipFormatter=true -cp "$classpath" \
       io.github.mridang.codegen.generators.BenchmarkRunner "$lang" "$spec" "$out" > "$log" 2>&1 || rc=$?
     gen_s=$(($(date +%s) - start))
     generated=yes
@@ -475,7 +505,7 @@ for lang in $LANGUAGES; do
   # models adds a fourth argument: BenchmarkRunner then generates the models and the supporting files only.
   models_arg=""
   [ "$mode" = models ] && models_arg=models
-  "$root/etc/ci-local.sh" java "$jvm_opts" -cp "$classpath" io.github.mridang.codegen.generators.BenchmarkRunner \
+  "$root/etc/ci-local.sh" java "${jvm_opts[@]}" -cp "$classpath" io.github.mridang.codegen.generators.BenchmarkRunner \
     "$lang" "$spec" "$out" $models_arg > "$log" 2>&1 || rc=$?
   gen_s=$(($(date +%s) - start))
   grep -iE 'warn' "$log" > "$work/logs/$lang.warnings.txt" || true
