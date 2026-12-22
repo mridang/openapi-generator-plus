@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("SpecWarnings Tests")
+@org.junit.jupiter.api.parallel.Isolated("sets the strict system property, which every generation in this JVM reads")
 class SpecWarningsTest {
 
     private static final String POINTER = "#/paths/~1pets/get/responses/200/content/application~1json/schema";
@@ -333,5 +334,18 @@ class SpecWarningsTest {
         } finally {
             System.clearProperty(SpecWarnings.STRICT_PROPERTY);
         }
+    }
+
+    @Test
+    @DisplayName("a reference to a reusable path item is not dangling")
+    void aReusablePathItemIsFound() {
+        final OpenAPI openAPI = new OpenAPI().path("/found", new PathItem().$ref("#/components/pathItems/Closures"))
+            .path("/lost", new PathItem().$ref("#/components/pathItems/Missing"))
+            .components(new io.swagger.v3.oas.models.Components().addPathItem("Closures",
+                new PathItem().get(new Operation())));
+
+        assertEquals(List.of("#/paths/~1lost"), SpecWarnings.collect(openAPI).stream()
+            .filter(warning -> warning.getMessage().contains("dangling"))
+            .map(SpecWarnings.Warning::getPointer).toList());
     }
 }

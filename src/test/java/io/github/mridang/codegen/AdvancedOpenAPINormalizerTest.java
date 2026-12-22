@@ -14,6 +14,7 @@ import static io.github.mridang.codegen.rules.SpecAssertions.HttpMethod;
 import static io.github.mridang.codegen.rules.SpecAssertions.assertThat;
 
 @DisplayName("AdvancedOpenAPINormalizer Tests")
+@org.junit.jupiter.api.parallel.Isolated("sets the strict system property, which every generation in this JVM reads")
 class AdvancedOpenAPINormalizerTest {
 
     @Test

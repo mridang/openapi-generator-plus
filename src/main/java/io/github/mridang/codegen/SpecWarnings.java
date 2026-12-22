@@ -596,7 +596,14 @@ public final class SpecWarnings {
 
     @SuppressWarnings("unchecked")
     private static Map<String, Object> toMap(OpenAPI openAPI) {
-        return Json.mapper().convertValue(openAPI, Map.class);
+        Map<String, Object> root = Json.mapper().convertValue(openAPI, Map.class);
+        // The mapper writes the 3.0 form, which has no reusable path items.
+        if (root.get("components") instanceof Map<?, ?> components
+            && openAPI.getComponents().getPathItems() != null) {
+            ((Map<String, Object>) components).put("pathItems",
+                Json.mapper().convertValue(openAPI.getComponents().getPathItems(), Map.class));
+        }
+        return root;
     }
 
     @SuppressWarnings("unchecked")
