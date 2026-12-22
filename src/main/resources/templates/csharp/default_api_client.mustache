@@ -177,7 +177,8 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         if (transportOptions.Timeout is <= 0)
         {
             throw new ArgumentOutOfRangeException(
-                nameof(transportOptions), "Timeout must be greater than zero");
+                nameof(transportOptions),
+                $"Invalid timeout: must be a positive number of milliseconds (got {transportOptions.Timeout})");
         }
 
         if (transportOptions.HttpClient != null)

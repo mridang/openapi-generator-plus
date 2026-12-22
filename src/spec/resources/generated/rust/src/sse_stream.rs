@@ -133,6 +133,7 @@ impl<T: Send + 'static> SseStream<T> {
         jitter: bool,
     ) -> Result<Self, Failure> {
         let given = options.cloned().unwrap_or_default();
+        given.validate()?;
         let last_event_id = given.get_last_event_id().unwrap_or("").to_string();
         let max_event_bytes = given.get_max_event_bytes().unwrap_or(1024 * 1024);
         let info = Arc::new(Mutex::new(Info {
@@ -873,6 +874,66 @@ mod tests {
             ids.lock().expect("ids").len(),
             "asked once more, then refused the answer"
         );
+    }
+
+    #[tokio::test]
+    /* bhv: sse030 */
+    async fn a_max_reconnects_below_minus_one_is_refused_before_any_request_is_sent() {
+        for value in [-2, -5] {
+            let (opener, ids) = script(vec![Connection::Text("data: a\n\n")]);
+            let options = StreamOptions::new().max_reconnects(value);
+            let refusal = SseStream::open(
+                opener,
+                text_decoder(),
+                None,
+                Some(&options),
+                false,
+                false,
+                "GET",
+                "/events",
+                test_clock(),
+                false,
+            )
+            .await
+            .err()
+            .expect("the setting is refused");
+            assert!(refusal.is::<crate::errors::ConfigurationException>());
+            assert_eq!(
+                format!("Invalid maxReconnects: must be -1 or more (got {value})"),
+                refusal.to_string()
+            );
+            assert!(ids.lock().expect("ids").is_empty());
+        }
+    }
+
+    #[tokio::test]
+    /* bhv: sse032 */
+    async fn a_max_event_bytes_of_zero_or_below_is_refused_before_any_request_is_sent() {
+        for value in [0_usize] {
+            let (opener, ids) = script(vec![Connection::Text("data: a\n\n")]);
+            let options = StreamOptions::new().max_event_bytes(value);
+            let refusal = SseStream::open(
+                opener,
+                text_decoder(),
+                None,
+                Some(&options),
+                false,
+                false,
+                "GET",
+                "/events",
+                test_clock(),
+                false,
+            )
+            .await
+            .err()
+            .expect("the setting is refused");
+            assert!(refusal.is::<crate::errors::ConfigurationException>());
+            assert_eq!(
+                format!("Invalid maxEventBytes: must be positive (got {value})"),
+                refusal.to_string()
+            );
+            assert!(ids.lock().expect("ids").is_empty());
+        }
     }
 
     #[tokio::test]

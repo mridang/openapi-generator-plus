@@ -362,6 +362,77 @@ defmodule PetstoreClient.EventStreamTest do
     assert hd(ids(agent)) == "42"
   end
 
+  @tag bhv: "sse030"
+  test "a max reconnects below minus one is refused before any request is sent" do
+    for value <- [-2, -5, 1.5] do
+      {opener, agent} = script(["data: a\n\n"])
+
+      refusal =
+        assert_raise ArgumentError, fn -> SseStream.open(opener, [max_reconnects: value], []) end
+
+      assert refusal.message ==
+               "Invalid maxReconnects: must be -1 or more (got #{inspect(value)})"
+
+      assert ids(agent) == []
+
+      refusal =
+        assert_raise ArgumentError, fn ->
+          JsonLinesStream.open(opener, [max_reconnects: value], [])
+        end
+
+      assert refusal.message ==
+               "Invalid maxReconnects: must be -1 or more (got #{inspect(value)})"
+
+      assert ids(agent) == []
+    end
+  end
+
+  @tag bhv: "sse031"
+  test "a negative reconnect delay is refused before any request is sent" do
+    for value <- [-1, 1.5] do
+      {opener, agent} = script(["data: a\n\n"])
+
+      refusal =
+        assert_raise ArgumentError, fn -> SseStream.open(opener, [reconnect_delay: value], []) end
+
+      assert refusal.message ==
+               "Invalid reconnectDelay: must not be negative (got #{inspect(value)})"
+
+      assert ids(agent) == []
+
+      refusal =
+        assert_raise ArgumentError, fn ->
+          JsonLinesStream.open(opener, [reconnect_delay: value], [])
+        end
+
+      assert refusal.message ==
+               "Invalid reconnectDelay: must not be negative (got #{inspect(value)})"
+
+      assert ids(agent) == []
+    end
+  end
+
+  @tag bhv: "sse032"
+  test "a max event bytes of zero or below is refused before any request is sent" do
+    for value <- [0, -1, 1.5] do
+      {opener, agent} = script(["data: a\n\n"])
+
+      refusal =
+        assert_raise ArgumentError, fn -> SseStream.open(opener, [max_event_bytes: value], []) end
+
+      assert refusal.message == "Invalid maxEventBytes: must be positive (got #{inspect(value)})"
+      assert ids(agent) == []
+
+      refusal =
+        assert_raise ArgumentError, fn ->
+          JsonLinesStream.open(opener, [max_event_bytes: value], [])
+        end
+
+      assert refusal.message == "Invalid maxEventBytes: must be positive (got #{inspect(value)})"
+      assert ids(agent) == []
+    end
+  end
+
   @tag bhv: "sse014"
   test "an SSE retry field that is not digits and an id containing NUL are ignored" do
     {parser, [event]} =

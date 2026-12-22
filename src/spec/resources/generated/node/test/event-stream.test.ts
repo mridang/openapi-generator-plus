@@ -507,6 +507,43 @@ describe("the server-sent events parser and stream", () => {
     expect(wrongType.lastIds).toHaveLength(2);
   });
 
+  // bhv: sse030
+  test("a max reconnects below minus one is refused before any request is sent", async () => {
+    for (const value of [-2, -5, 1.5, Number.NaN]) {
+      const script = new Script("data: a\n\n");
+      await expect(sse(script, { maxReconnects: value })).rejects.toThrow(
+        new TypeError(
+          `Invalid maxReconnects: must be -1 or more (got ${value})`,
+        ),
+      );
+      expect(script.lastIds).toHaveLength(0);
+    }
+  });
+
+  // bhv: sse031
+  test("a negative reconnect delay is refused before any request is sent", async () => {
+    for (const value of [-1, Number.NaN]) {
+      const script = new Script("data: a\n\n");
+      await expect(sse(script, { reconnectDelay: value })).rejects.toThrow(
+        new TypeError(
+          `Invalid reconnectDelay: must not be negative (got ${value})`,
+        ),
+      );
+      expect(script.lastIds).toHaveLength(0);
+    }
+  });
+
+  // bhv: sse032
+  test("a max event bytes of zero or below is refused before any request is sent", async () => {
+    for (const value of [0, -1, 1.5, Number.NaN]) {
+      const script = new Script("data: a\n\n");
+      await expect(sse(script, { maxEventBytes: value })).rejects.toThrow(
+        new TypeError(`Invalid maxEventBytes: must be positive (got ${value})`),
+      );
+      expect(script.lastIds).toHaveLength(0);
+    }
+  });
+
   // bhv: sse014
   test("an SSE retry field that is not digits and an id containing NUL are ignored", async () => {
     const parser = new SseParser(

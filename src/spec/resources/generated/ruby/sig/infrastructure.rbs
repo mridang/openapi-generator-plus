@@ -123,6 +123,7 @@ module Petstore::Client
     def self.builder: () -> TransportOptions::Builder
     def self.follows_redirects?: (untyped) -> bool
     def self.validate_proxy!: (String?) -> void
+    def self.validate_timeout!: (untyped) -> Numeric?
     def self.validate_max_retries!: (untyped) -> Integer
     def self.validate_max_redirects!: (untyped) -> untyped
     def self.validate_idle_timeout!: (untyped) -> (Integer | Float)?
@@ -327,7 +328,7 @@ module Petstore::Client
     def inspect: () -> String
     def to_s: () -> String
     private
-    def non_negative!: (Symbol, untyped) -> Integer?
+    def at_least!: (Integer, untyped, String) -> Integer?
   end
 
   module EventStream

@@ -1216,6 +1216,14 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** No public type or signature changes. The wasm transport must call the suspending import itself, so `future.get()`, thread pools and `java.net.http` stay unavailable on that target. JSPI needs Node 25 or later, or `--experimental-wasm-jspi` on Node 24, and a browser from Chrome 137, Firefox 153 or Safari 27. The loader reads names inside Oracle's generated output, so the implementation pins the Graal version and adds a spec that detects a change. Neither exists yet. The async client in #529 is parked until a user needs it.
 
+## D304: A wrong timeout or stream setting is refused with one message, wherever it is set
+
+**Context.** [#593](https://github.com/mridang/openapi-generator-plus/issues/593) and [#584](https://github.com/mridang/openapi-generator-plus/issues/584) found the same setting checked on one path and accepted on another. Node and Ruby took any `timeout` on direct construction of the transport options, Elixir took one that is not an integer, and Ruby, Node, Go and C# had their own text for a refused per-call timeout. Seven SDKs accepted any `maxReconnects`, `reconnectDelay` and `maxEventBytes`, so a `maxReconnects` of -5 reconnected for ever.
+
+**Decision.** A setting has one rule and one message on every path. The timeout is null or a positive number of milliseconds, at least one: `Invalid timeout: must be a positive number of milliseconds (got N)` on the builder, on a public constructor and on a call. The stream settings are checked before the first request: `Invalid maxReconnects: must be -1 or more (got N)`, `Invalid reconnectDelay: must not be negative (got N)` and `Invalid maxEventBytes: must be positive (got N)`. Each is the argument error of the language. Go writes the first word in lower case and wraps `ErrInvalidTimeout` or `ErrInvalidStreamOption`; Swift and Rust raise their `ConfigurationException`.
+
+**Consequences.** A value that was accepted and silently changed the behaviour of a stream now fails before anything is sent. Ruby no longer accepts a `max_event_bytes` of 0. Swift and Rust gain one case on `ConfigurationException` for a stream setting. A Rust `Duration` cannot be negative, so Rust has no refusal for the reconnect delay.
+
 ## Decision numbers in use
 
-D293 and D304 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D305 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

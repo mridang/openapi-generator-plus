@@ -447,6 +447,51 @@ class EventStreamTest {
     }
 
     @Test
+    @Tag("sse030")
+    @DisplayName("a max reconnects below minus one is refused before any request is sent")
+    void aMaxReconnectsBelowMinusOneIsRefusedBeforeAnyRequestIsSent() {
+        for (int value : new int[] {-2, -5}) {
+            Script script = new Script("data: a\n\n");
+            IllegalArgumentException refusal =
+                    assertThrows(
+                            IllegalArgumentException.class,
+                            () -> sse(script, new StreamOptions().maxReconnects(value)));
+            assertEquals("Invalid maxReconnects: must be -1 or more (got " + value + ")", refusal.getMessage());
+            assertEquals(List.of(), script.lastIds);
+        }
+    }
+
+    @Test
+    @Tag("sse031")
+    @DisplayName("a negative reconnect delay is refused before any request is sent")
+    void aNegativeReconnectDelayIsRefusedBeforeAnyRequestIsSent() {
+        for (int value : new int[] {-1}) {
+            Script script = new Script("data: a\n\n");
+            IllegalArgumentException refusal =
+                    assertThrows(
+                            IllegalArgumentException.class,
+                            () -> sse(script, new StreamOptions().reconnectDelay(value)));
+            assertEquals("Invalid reconnectDelay: must not be negative (got " + value + ")", refusal.getMessage());
+            assertEquals(List.of(), script.lastIds);
+        }
+    }
+
+    @Test
+    @Tag("sse032")
+    @DisplayName("a max event bytes of zero or below is refused before any request is sent")
+    void aMaxEventBytesOfZeroOrBelowIsRefusedBeforeAnyRequestIsSent() {
+        for (int value : new int[] {0, -1}) {
+            Script script = new Script("data: a\n\n");
+            IllegalArgumentException refusal =
+                    assertThrows(
+                            IllegalArgumentException.class,
+                            () -> sse(script, new StreamOptions().maxEventBytes(value)));
+            assertEquals("Invalid maxEventBytes: must be positive (got " + value + ")", refusal.getMessage());
+            assertEquals(List.of(), script.lastIds);
+        }
+    }
+
+    @Test
     @Tag("sse014")
     @DisplayName("an SSE retry field that is not digits and an id containing NUL are ignored")
     void anSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored() throws IOException {

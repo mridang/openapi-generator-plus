@@ -969,6 +969,9 @@ impl BaseApi {
     where
         T: DeserializeOwned,
     {
+        if let Some(options) = options {
+            options.validate()?;
+        }
         params.call.idle_timeout = options.and_then(|o| o.get_idle_timeout());
         let max_line_bytes = options.and_then(|o| o.get_max_event_bytes()).unwrap_or(1024 * 1024);
         let method = params.method.to_string();
@@ -2697,6 +2700,29 @@ mod tests {
 
         assert!(err.to_string().contains("Invalid timeout"), "{err}");
         assert_eq!(0, client.calls());
+    }
+
+    #[tokio::test]
+    /* bhv: options070 */
+    async fn a_per_call_timeout_is_refused_with_the_message_of_the_transport_options() {
+        for timeout in [std::time::Duration::ZERO, std::time::Duration::from_micros(500)] {
+            let client = ScriptedClient::new(200);
+            let api = api_for(client.clone());
+
+            let err = api
+                .invoke_api(call_params(CallOptions {
+                    timeout: Some(timeout),
+                    ..CallOptions::default()
+                }))
+                .await
+                .expect_err("a timeout under one millisecond must be refused");
+
+            assert_eq!(
+                "Invalid timeout: must be a positive number of milliseconds (got 0)",
+                err.to_string()
+            );
+            assert_eq!(0, client.calls());
+        }
     }
 
     #[tokio::test]

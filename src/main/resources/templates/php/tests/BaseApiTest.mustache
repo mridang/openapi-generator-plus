@@ -348,6 +348,21 @@ test('a per call timeout below one millisecond is refused', function (): void {
     expect($client->capturedUrl)->toBe('');
 })->group('options057');
 
+test('a per call timeout is refused with the message of the transport options', function (): void {
+    foreach ([-1, 0] as $timeout) {
+        $client = new CapturingApiClient();
+        $api = new PetApi($client, new Configuration('http://localhost'));
+
+        expect(function () use ($api, $timeout): void {
+            $api->deletePet(7, new DeletePetOptions(timeout: $timeout));
+        })->toThrow(
+            \InvalidArgumentException::class,
+            "Invalid timeout: must be a positive number of milliseconds (got $timeout)"
+        );
+        expect($client->capturedUrl)->toBe('');
+    }
+})->group('options070');
+
 test('an unauthorized response is returned after one request when no authenticator can refresh', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();

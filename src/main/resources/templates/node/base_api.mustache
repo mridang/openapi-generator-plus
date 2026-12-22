@@ -24,12 +24,14 @@ import { systemClock, type Clock } from '../clock{{importFileExtension}}';
 import { JsonLinesStream } from '../json-lines-stream{{importFileExtension}}';
 import { Temporal } from 'temporal-polyfill';
 import { SseStream } from '../sse-stream{{importFileExtension}}';
+import { assertValidStreamOptions } from '../event-stream{{importFileExtension}}';
 import type { StreamOptions } from '../stream-options{{importFileExtension}}';
 import { Configuration } from '../configuration{{importFileExtension}}';
 import { ConstraintValidator } from '../constraint-validator{{importFileExtension}}';
 import { DefaultApiClient } from '#transport';
 import { HeaderSelector } from '../header-selector{{importFileExtension}}';
 import { ObjectSerializer, isTemporalValue } from '../object-serializer{{importFileExtension}}';
+import { assertValidTimeout } from '../transport-options{{importFileExtension}}';
 import { AllowReservedValue, EncodedPart, ExplodedObject, ValueSerializer } from '../value-serializer{{importFileExtension}}';
 import { injectTraceContext } from '../trace-context-util{{importFileExtension}}';
 
@@ -375,6 +377,7 @@ export abstract class BaseApi {
     urlTemplate = '',
     bodyType?: string
   ): Promise<JsonLinesStream<T>> {
+    assertValidStreamOptions(streamOptions);
     const result = await this.invokeCall<ByteStream>(
       true, method, path, queryParams, headerParams, body, accepts, contentType, null, auth, rawBody, undefined,
       operationName, streamOptions, errorSchemas, operationId, urlTemplate, bodyType
@@ -1272,9 +1275,7 @@ export abstract class BaseApi {
    */
   private static checkCallLimits(requestOptions: RequestOptions | undefined): void {
     const timeout = requestOptions?.timeout;
-    if (timeout !== undefined && timeout !== null && !(timeout >= 1)) {
-      throw new TypeError(`Invalid timeout: must be at least one millisecond (got ${timeout})`);
-    }
+    if (timeout !== undefined) assertValidTimeout(timeout);
     const maxRetries = requestOptions?.maxRetries;
     if (maxRetries !== undefined && (!Number.isInteger(maxRetries) || maxRetries < 0)) {
       throw new TypeError(`Invalid maxRetries: must be a non-negative integer (got ${maxRetries})`);

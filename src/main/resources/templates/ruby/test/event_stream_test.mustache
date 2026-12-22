@@ -296,6 +296,42 @@ describe '{{moduleName}}::EventStream' do
     _(wrong_type.last_ids.length).must_equal 2
   end
 
+  # bhv: sse030
+  it 'a max reconnects below minus one is refused before any request is sent' do
+    [-2, -5].each do |value|
+      connections = script("data: a\n\n")
+      refusal = assert_raises(ArgumentError) do
+        sse(connections, {{moduleName}}::StreamOptions.new(max_reconnects: value))
+      end
+      _(refusal.message).must_equal "Invalid maxReconnects: must be -1 or more (got #{value})"
+      _(connections.last_ids).must_equal []
+    end
+  end
+
+  # bhv: sse031
+  it 'a negative reconnect delay is refused before any request is sent' do
+    [-1].each do |value|
+      connections = script("data: a\n\n")
+      refusal = assert_raises(ArgumentError) do
+        sse(connections, {{moduleName}}::StreamOptions.new(reconnect_delay: value))
+      end
+      _(refusal.message).must_equal "Invalid reconnectDelay: must not be negative (got #{value})"
+      _(connections.last_ids).must_equal []
+    end
+  end
+
+  # bhv: sse032
+  it 'a max event bytes of zero or below is refused before any request is sent' do
+    [0, -1].each do |value|
+      connections = script("data: a\n\n")
+      refusal = assert_raises(ArgumentError) do
+        sse(connections, {{moduleName}}::StreamOptions.new(max_event_bytes: value))
+      end
+      _(refusal.message).must_equal "Invalid maxEventBytes: must be positive (got #{value})"
+      _(connections.last_ids).must_equal []
+    end
+  end
+
   # bhv: sse014
   it 'an SSE retry field that is not digits and an id containing NUL are ignored' do
     parser = {{moduleName}}::EventStream::SseParser.new(bytes("retry: 12x\nid: a\0b\ndata: x\n\n"), 1024, nil)

@@ -492,7 +492,7 @@ Out of scope, per the closed backlog issues #53, #70, #78, #88 and #90 (S11): ca
 - Charset: `_charsetOf` strips the quotes RFC 9110 allows around a parameter value, so `charset="windows-1252"` decodes like the unquoted form.
 - Multipart filename fallback: one underscore per code point, not per UTF-16 unit (D90).
 - OAuth2 expiry: one margin, `min(60 s, expires_in / 2)`, applied once when the expiry is stored and not again on read; a response with no `expires_in` clears the expiry (no expiry means cached until invalidated). The audit's proposal was taken as the default.
-- Timeout (D77): the message is `Invalid timeout: must be a positive number of milliseconds (got N)`. Dart still accepts `0` (existing test, no behaviour change); only negatives are refused.
+- Timeout (D77): the message is `Invalid timeout: must be a positive number of milliseconds (got N)`, on the builder and per call. Zero and negatives are refused.
 - `ApiHttpResponse` copies its headers into an unmodifiable map, so its constructor is no longer `const`.
 - uniqueItems: no sort anywhere; README states the Set's own order.
 - SKILLS "Models" sample builds the first model with its required primitive properties and reads one back.

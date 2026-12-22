@@ -5277,6 +5277,26 @@ defmodule PetstoreClient.Api.BaseApiTest do
     end
   end
 
+  @tag bhv: "options070"
+  test "a per call timeout is refused with the message of the transport options" do
+    for timeout <- [-1, 0, 0.5, "30"] do
+      call =
+        assert_raise ArgumentError, fn ->
+          PetstoreClient.Api.BaseApi.call_settings(nil, timeout: timeout)
+        end
+
+      options =
+        assert_raise ArgumentError, fn ->
+          PetstoreClient.TransportOptions.new(timeout: timeout)
+        end
+
+      assert call.message ==
+               "Invalid timeout: must be a positive number of milliseconds (got #{inspect(timeout)})"
+
+      assert options.message == call.message
+    end
+  end
+
   @tag bhv: "langelixir036"
   test "a per call timeout bounds that call and a Retry After longer than it is not waited for" do
     state = retry_state([{503, [{"retry-after", "5"}]}, 200])

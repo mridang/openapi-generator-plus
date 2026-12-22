@@ -617,6 +617,69 @@ void main() {
     );
 
     test(
+      'a max reconnects below minus one is refused before any request is sent',
+      tags: ['sse030'],
+      () async {
+        for (final value in [-2, -5]) {
+          final script = _Script(['data: a\n\n']);
+          await expectLater(
+            _sse<String>(script, StreamOptions(maxReconnects: value)),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                'Invalid maxReconnects: must be -1 or more (got $value)',
+              ),
+            ),
+          );
+          expect(script.lastIds, isEmpty);
+        }
+      },
+    );
+
+    test(
+      'a negative reconnect delay is refused before any request is sent',
+      tags: ['sse031'],
+      () async {
+        for (final value in [-1]) {
+          final script = _Script(['data: a\n\n']);
+          await expectLater(
+            _sse<String>(script, StreamOptions(reconnectDelay: value)),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                'Invalid reconnectDelay: must not be negative (got $value)',
+              ),
+            ),
+          );
+          expect(script.lastIds, isEmpty);
+        }
+      },
+    );
+
+    test(
+      'a max event bytes of zero or below is refused before any request is sent',
+      tags: ['sse032'],
+      () async {
+        for (final value in [0, -1]) {
+          final script = _Script(['data: a\n\n']);
+          await expectLater(
+            _sse<String>(script, StreamOptions(maxEventBytes: value)),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                'Invalid maxEventBytes: must be positive (got $value)',
+              ),
+            ),
+          );
+          expect(script.lastIds, isEmpty);
+        }
+      },
+    );
+
+    test(
       'an SSE retry field that is not digits and an id containing NUL are ignored',
       tags: ['sse014'],
       () async {

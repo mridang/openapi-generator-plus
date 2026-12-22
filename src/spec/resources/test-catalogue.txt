@@ -1836,6 +1836,7 @@ operations164 | A call with a missing or nil required parameter raises an argume
 operations165 | A path parameter is written into the request path using the serialization style the operation declares.
 options068 | Configuring a proxy with a SOCKS scheme fails at construction with the documented error message.
 options069 | maxResponseBytes is off by default, keeps a positive value and refuses zero or a negative value with the canonical message
+options070 | A per-call timeout is refused with the same canonical message as the timeout of the transport options
 options800 | A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. | multi
 options801 | A raw query on a call with no query parameters starts the query, and an empty raw query adds nothing.
 redirects046 | A redirect chain within the configured redirect limit is followed to its target, and a redirect past the limit raises a too-many-redirects error that carries the 3xx status and the canonical message.
@@ -3241,6 +3242,9 @@ sse020 | An SSE reconnect sends Last-Event-ID only when the last event id is not
 sse021 | The configured SSE terminator ends the stream and is not delivered
 sse022 | An SSE event named error raises the SDK API error with the response status and the data as its body and is not reconnected, and an event with any other name is an item
 sse023 | An unknown SSE field is ignored
+sse030 | A maxReconnects below -1 is refused with the canonical message before any request is sent
+sse031 | A negative reconnectDelay is refused with the canonical message before any request is sent
+sse032 | A maxEventBytes of zero or below is refused with the canonical message before any request is sent
 streaming023 | A streamed upload of unknown length is sent chunked and arrives intact
 streaming024 | A streamed upload with a known length sends Content-Length
 streaming025 | A caller supplied upload stream is never closed by the SDK

@@ -470,6 +470,50 @@ import Testing
     #expect(wrongType.lastIds.count == 2, "asked once more, then refused the answer")
   }
 
+  /* A maxReconnects below -1 is refused with the canonical message before any request is sent. */
+  // bhv: sse030
+  @Test("a max reconnects below minus one is refused before any request is sent")
+  func testAMaxReconnectsBelowMinusOneIsRefusedBeforeAnyRequestIsSent() async throws {
+    for value in [-2, -5] {
+      let script = Script([.body("data: a\n\n")])
+      let refusal = await #expect(throws: ConfigurationException.self) {
+        _ = try await self.sse(script, StreamOptions(maxReconnects: value))
+      }
+      #expect(
+        refusal?.errorDescription == "Invalid maxReconnects: must be -1 or more (got \(value))")
+      #expect(script.lastIds.isEmpty)
+    }
+  }
+
+  /* A negative reconnectDelay is refused with the canonical message before any request is sent. */
+  // bhv: sse031
+  @Test("a negative reconnect delay is refused before any request is sent")
+  func testANegativeReconnectDelayIsRefusedBeforeAnyRequestIsSent() async throws {
+    for value in [-1] {
+      let script = Script([.body("data: a\n\n")])
+      let refusal = await #expect(throws: ConfigurationException.self) {
+        _ = try await self.sse(script, StreamOptions(reconnectDelay: value))
+      }
+      #expect(
+        refusal?.errorDescription == "Invalid reconnectDelay: must not be negative (got \(value))")
+      #expect(script.lastIds.isEmpty)
+    }
+  }
+
+  /* A maxEventBytes of zero or below is refused with the canonical message before any request is sent. */
+  // bhv: sse032
+  @Test("a max event bytes of zero or below is refused before any request is sent")
+  func testAMaxEventBytesOfZeroOrBelowIsRefusedBeforeAnyRequestIsSent() async throws {
+    for value in [0, -1] {
+      let script = Script([.body("data: a\n\n")])
+      let refusal = await #expect(throws: ConfigurationException.self) {
+        _ = try await self.sse(script, StreamOptions(maxEventBytes: value))
+      }
+      #expect(refusal?.errorDescription == "Invalid maxEventBytes: must be positive (got \(value))")
+      #expect(script.lastIds.isEmpty)
+    }
+  }
+
   /* An SSE retry field that is not digits and an id containing NUL are ignored. */
   // bhv: sse014
   @Test("an SSE retry field that is not digits and an id containing NUL are ignored")

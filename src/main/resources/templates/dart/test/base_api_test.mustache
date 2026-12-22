@@ -6291,6 +6291,19 @@ void main() {
       );
     });
 
+    test('a per call timeout is refused with the message of the transport options', tags: ['options070'], () async {
+      final config = ConfigurationBuilder().baseUrl('http://127.0.0.1:1').build();
+      final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+      for (final timeout in [-1, 0]) {
+        await expectLater(
+          api.getPetTag(1, 'favorite', GetPetTagOptions(timeout: timeout)),
+          throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
+              'Invalid timeout: must be a positive number of milliseconds (got $timeout)')),
+        );
+      }
+    });
+
     test('an options object reports the values it was built with and unset fields read back as absent', tags: ['options062'], () {
       final options = GetPetTagOptions(colors: ['red']);
 
