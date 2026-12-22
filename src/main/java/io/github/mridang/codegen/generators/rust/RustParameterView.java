@@ -323,14 +323,14 @@ public final class RustParameterView {
         if (decided().partTypeOption() == null) {
             final Object type = decided().partContentType();
             return OptionalBlock.isSet(type)
-                    ? "Some(\"" + RustTexts.inString(RustTexts.text(type)) + "\".to_string())"
+                    ? "Some(\"" + RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(type)) + "\".to_string())"
                     : "None";
         }
         final List<String> allowed = new ArrayList<>();
         for (final String type : decided().partChoices()) {
-            allowed.add("\"" + RustTexts.inString(type) + "\"");
+            allowed.add("\"" + RustModelDescriptor.DESCRIPTOR.stringBody(type) + "\"");
         }
-        return "value_serializer::part_content_type(\"" + RustTexts.inString(parameter.baseName)
+        return "value_serializer::part_content_type(\"" + RustModelDescriptor.DESCRIPTOR.stringBody(parameter.baseName)
                 + "\", opts." + optionName("partTypeOption") + ".as_deref(), &[" + String.join(", ", allowed) + "])?";
     }
 
@@ -339,16 +339,16 @@ public final class RustParameterView {
         final List<String> fixed = new ArrayList<>();
         for (final Object row : RustTexts.items(decided().partHeaders())) {
             final Map<String, Object> header = RustTexts.copy(row);
-            fixed.add("(\"" + RustTexts.inString(RustTexts.text(header.get("name"))) + "\", \""
-                    + RustTexts.inString(RustTexts.text(header.get("value"))) + "\")");
+            fixed.add("(\"" + RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(header.get("name"))) + "\", \""
+                    + RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(header.get("value"))) + "\")");
         }
         final List<String> supplied = new ArrayList<>();
         for (final Object row : RustTexts.items(parameter.vendorExtensions.get("partHeaderOptions"))) {
             final Map<String, Object> entry = RustTexts.copy(row);
-            supplied.add("(\"" + RustTexts.inString(RustTexts.text(entry.get("name"))) + "\", opts."
+            supplied.add("(\"" + RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(entry.get("name"))) + "\", opts."
                     + ((CodegenParameter) Objects.requireNonNull(entry.get("param"))).paramName + ".as_deref())");
         }
-        return "value_serializer::part_headers(\"" + RustTexts.inString(parameter.baseName) + "\", &["
+        return "value_serializer::part_headers(\"" + RustModelDescriptor.DESCRIPTOR.stringBody(parameter.baseName) + "\", &["
                 + String.join(", ", fixed) + "], &[" + String.join(", ", supplied) + "])?";
     }
 

@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.node;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -130,10 +131,21 @@ class NodeOperationBlocksTest {
     @Test
     void theOperationIdLiteralPrefersTheWrittenId() {
         final CodegenOperation op = new CodegenOperation();
+        final DecidedOperationView decided = new DecidedOperationView(op, name -> null)
+                .withLiteralSpelling(NodeModelDescriptor.DESCRIPTOR::stringBody);
         op.operationId = "listItems";
-        assertEquals("'listItems'", view(op, Map.of()).get("operationIdLiteral"));
+        assertEquals("listItems", decided.opIdLiteral());
         op.operationIdOriginal = "list-items";
-        assertEquals("'list-items'", view(op, Map.of()).get("operationIdLiteral"));
+        assertEquals("list-items", decided.opIdLiteral());
+    }
+
+    @Test
+    void thePathIsEscapedForASingleQuotedLiteral() {
+        final CodegenOperation op = new CodegenOperation();
+        final DecidedOperationView decided = new DecidedOperationView(op, name -> null)
+                .withLiteralSpelling(NodeModelDescriptor.DESCRIPTOR::stringBody);
+        op.path = "/a'b`${c}\t\"";
+        assertEquals("/a\\'b`${c}\\t\"", decided.opUrlTemplate());
     }
 
     @Test

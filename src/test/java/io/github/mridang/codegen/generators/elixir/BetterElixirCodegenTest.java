@@ -43,24 +43,24 @@ class BetterElixirCodegenTest {
 
   @Test
   void quotesAndEscapesAnApiKeyNameSoItCannotBreakTheLiteral() {
-    assertThat(BetterElixirCodegen.toElixirStringLiteral("X-Api-Key")).isEqualTo("\"X-Api-Key\"");
-    assertThat(BetterElixirCodegen.toElixirStringLiteral("X-Api\"Key\\"))
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral("X-Api-Key")).isEqualTo("\"X-Api-Key\"");
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral("X-Api\"Key\\"))
         .isEqualTo("\"X-Api\\\"Key\\\\\"");
-    assertThat(BetterElixirCodegen.toElixirStringLiteral("a\nb\tc"))
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral("a\nb\tc"))
         .isEqualTo("\"a\\nb\\tc\"");
   }
 
   @Test
   void escapesTheInterpolationOpenerAndKeepsADollarLiteral() {
-    assertThat(BetterElixirCodegen.toElixirStringLiteral("#{x}")).isEqualTo("\"\\#{x}\"");
-    assertThat(BetterElixirCodegen.toElixirStringLiteral("$apiKey")).isEqualTo("\"$apiKey\"");
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral("#{x}")).isEqualTo("\"\\#{x}\"");
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral("$apiKey")).isEqualTo("\"$apiKey\"");
   }
 
   @Test
   void leavesAUrlUntouchedAndTurnsAMissingValueIntoAnEmptyLiteral() {
-    assertThat(BetterElixirCodegen.toElixirStringLiteral("https://auth.example.com/token?a=b&c=d"))
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral("https://auth.example.com/token?a=b&c=d"))
         .isEqualTo("\"https://auth.example.com/token?a=b&c=d\"");
-    assertThat(BetterElixirCodegen.toElixirStringLiteral(null)).isEqualTo("\"\"");
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral(null)).isEqualTo("\"\"");
   }
 
   @Test

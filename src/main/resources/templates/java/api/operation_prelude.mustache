@@ -87,8 +87,8 @@
         }
 {{/plainCheck}}
 {{/vendorExtensions.javaRequest.cookieChecks}}
-        String path{{#vendorExtensions.javaRequest.when.literalPath}} = "{{{path}}}";{{/vendorExtensions.javaRequest.when.literalPath}}{{#vendorExtensions.javaRequest.when.templatedPath}} =
-                "{{{path}}}"{{#vendorExtensions.javaRequest.pathValues}}{{#contentValue}}
+        String path{{#vendorExtensions.javaRequest.when.literalPath}} = "{{{vendorExtensions.decided.opUrlTemplate}}}";{{/vendorExtensions.javaRequest.when.literalPath}}{{#vendorExtensions.javaRequest.when.templatedPath}} =
+                "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.javaRequest.pathValues}}{{#contentValue}}
                         .replace(
                                 {{{pathPlaceholder}}},
                                 ValueSerializer.encodePathSegment(objectSerializer.serialize({{{paramName}}}))){{/contentValue}}{{#reservedValue}}

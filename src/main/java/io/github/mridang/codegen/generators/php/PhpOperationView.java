@@ -249,10 +249,6 @@ public final class PhpOperationView {
         out.put("returnTypes", !returns() || binary ? List.of() : List.of(returnTypeSpelling(op)));
         out.put("successMaps", OptionalBlock.when(!binary && flag("hasMultiple2xx")));
         out.put("errorMaps", OptionalBlock.when(flag("hasErrorSchemaResponses")));
-        final String original = op.operationIdOriginal;
-        out.put("specOperationId", PhpModelDescriptor.DESCRIPTOR.escapeString(
-                original == null || original.isEmpty() ? Objects.toString(op.operationId, "") : original));
-        out.put("pathLiteral", PhpModelDescriptor.DESCRIPTOR.escapeString(Objects.toString(op.path, "")));
     }
 
     /**
@@ -552,7 +548,7 @@ public final class PhpOperationView {
         final List<String> named = new ArrayList<>();
         if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
-                named.add("'" + escapePhpLiteral(String.valueOf(entry.getKey())) + "' => "
+                named.add("'" + PhpModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "' => "
                         + partEncodingExpression(asStringMap(entry.getValue())));
             }
         }
@@ -575,22 +571,17 @@ public final class PhpOperationView {
     /** The PHP array of one described part encoding, with its literals escaped. */
     private static String partEncodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
-        final String type = contentType == null ? "null" : "'" + escapePhpLiteral(contentType.toString()) + "'";
+        final String type = contentType == null ? "null" : "'" + PhpModelDescriptor.DESCRIPTOR.stringBody(contentType.toString()) + "'";
         final List<String> pairs = new ArrayList<>();
         if (described.get("headers") instanceof List) {
             for (Object row : (List<?>) described.get("headers")) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                pairs.add("'" + escapePhpLiteral(String.valueOf(header.get("name"))) + "' => '"
-                        + escapePhpLiteral(String.valueOf(header.get("value"))) + "'");
+                pairs.add("'" + PhpModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "' => '"
+                        + PhpModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "'");
             }
         }
         final String nested = described.get(PositionalParts.NESTED) == null ? ""
                 : ", 'nested' => " + nestedExpression(described.get(PositionalParts.NESTED));
         return "['contentType' => " + type + ", 'headers' => [" + String.join(", ", pairs) + "]" + nested + "]";
-    }
-
-    /** Escapes a value for a single-quoted PHP string literal. */
-    private static String escapePhpLiteral(String value) {
-        return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 }

@@ -321,17 +321,6 @@ public final class DartOperationView {
         return out;
     }
 
-    /** The operation id on the wire, escaped for a string literal. */
-    public String operationIdLiteral() {
-        final String written = op.operationIdOriginal;
-        return BetterDartCodegen.escapeDartString(written == null || written.isEmpty() ? op.operationId : written);
-    }
-
-    /** The path template, escaped for a string literal. */
-    public String urlTemplateLiteral() {
-        return BetterDartCodegen.escapeDartString(Objects.toString(op.path, ""));
-    }
-
     /** The media types the operation accepts, each with the separator that follows it. */
     public List<Map<String, String>> acceptedTypes() {
         return separated(op.produces, "mediaType");
@@ -586,7 +575,7 @@ public final class DartOperationView {
         final List<String> named = new ArrayList<>();
         if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
-                named.add("'" + escapeDartLiteral(String.valueOf(entry.getKey())) + "': "
+                named.add("'" + DartModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "': "
                         + partEncodingExpression(asStringMap(entry.getValue())));
             }
         }
@@ -610,23 +599,18 @@ public final class DartOperationView {
     /** The PartEncoding constructor call of one described part encoding, with its literals escaped. */
     private static String partEncodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
-        final String type = contentType == null ? "null" : "'" + escapeDartLiteral(contentType.toString()) + "'";
+        final String type = contentType == null ? "null" : "'" + DartModelDescriptor.DESCRIPTOR.stringBody(contentType.toString()) + "'";
         final List<String> pairs = new ArrayList<>();
         if (described.get("headers") instanceof List) {
             for (Object row : (List<?>) described.get("headers")) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                pairs.add("'" + escapeDartLiteral(String.valueOf(header.get("name"))) + "': '"
-                        + escapeDartLiteral(String.valueOf(header.get("value"))) + "'");
+                pairs.add("'" + DartModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "': '"
+                        + DartModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "'");
             }
         }
         final String nested = described.get(PositionalParts.NESTED) == null ? ""
                 : ", " + nestedExpression(described.get(PositionalParts.NESTED));
         return "PartEncoding(" + type + ", <String, String>{" + String.join(", ", pairs) + "}" + nested + ")";
-    }
-
-    /** Escapes a value for a single-quoted Dart string literal. */
-    private static String escapeDartLiteral(String value) {
-        return value.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$");
     }
 
     /** Printed when the operation sends no body. */

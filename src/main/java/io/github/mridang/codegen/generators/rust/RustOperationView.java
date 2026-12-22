@@ -443,7 +443,7 @@ public final class RustOperationView {
         final List<String> named = new ArrayList<>();
         if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
-                named.add("(\"" + escapeRustLiteral(String.valueOf(entry.getKey())) + "\", "
+                named.add("(\"" + RustModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "\", "
                         + partEncodingExpression(asStringMap(entry.getValue())) + ")");
             }
         }
@@ -458,21 +458,16 @@ public final class RustOperationView {
     /** The PartEncoding literal of one described part encoding, with its literals escaped. */
     static String partEncodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
-        final String type = contentType == null ? "None" : "Some(\"" + escapeRustLiteral(contentType.toString()) + "\")";
+        final String type = contentType == null ? "None" : "Some(\"" + RustModelDescriptor.DESCRIPTOR.stringBody(contentType.toString()) + "\")";
         final List<String> pairs = new ArrayList<>();
         if (described.get("headers") instanceof List) {
             for (Object row : (List<?>) described.get("headers")) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                pairs.add("(\"" + escapeRustLiteral(String.valueOf(header.get("name"))) + "\", \""
-                        + escapeRustLiteral(String.valueOf(header.get("value"))) + "\")");
+                pairs.add("(\"" + RustModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "\", \""
+                        + RustModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "\")");
             }
         }
         return "crate::api_client::PartEncoding { content_type: " + type + ", headers: &[" + String.join(", ", pairs) + "] }";
-    }
-
-    /** Escapes a value for a double-quoted Rust string literal. */
-    private static String escapeRustLiteral(String value) {
-        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     public boolean urlencodedBody() {
@@ -526,16 +521,6 @@ public final class RustOperationView {
 
     public boolean noBodyFlag() {
         return !form() && !is(decided().opBodyParameter());
-    }
-
-    /** The operation id as the document writes it, inside a string literal. */
-    public String operationIdInString() {
-        final String written = decided().opIdAsWritten();
-        return RustTexts.inString(is(written) ? written : op.operationId);
-    }
-
-    public String pathInString() {
-        return RustTexts.inString(op.path);
     }
 
     private boolean streamedBody() {

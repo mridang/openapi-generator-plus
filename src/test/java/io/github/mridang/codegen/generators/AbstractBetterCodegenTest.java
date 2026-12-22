@@ -254,6 +254,43 @@ class AbstractBetterCodegenTest {
         rows.add(List.of("node", "o'clock", "o\\'clock", "o'clock", "o\\'clock"));
         rows.add(List.of("python", "o'clock", "o\\'clock", "o'clock", "o\\'clock"));
         rows.add(List.of("python", "a\nb", "a\\nb", "a\\nb", "a\\nb"));
+        // Every language: a tab, both quotes, and a control character without a short escape (#594).
+        rows.add(List.of("java", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("java", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("java", "a\u0001", "a\\u0001", "a\\u0001", "a\\u0001"));
+        rows.add(List.of("kotlin", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("kotlin", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("kotlin", "a\u0001", "a\\u0001", "a\\u0001", "a\\u0001"));
+        rows.add(List.of("csharp", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("csharp", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("csharp", "a\u0001", "a\\u0001", "a\\u0001", "a\\u0001"));
+        rows.add(List.of("php", "a\tb", "a\tb", "a\\tb", "a\tb"));
+        rows.add(List.of("php", "'\"", "\\'\"", "'\\\"", "\\'\""));
+        rows.add(List.of("php", "a\u0001", "a\u0001", "a\\x01", "a\u0001"));
+        rows.add(List.of("python", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("python", "'\"", "\\'\"", "'\\\"", "\\'\""));
+        rows.add(List.of("python", "a\u0001", "a\\u0001", "a\\u0001", "a\\u0001"));
+        rows.add(List.of("ruby", "a\tb", "a\tb", "a\\tb", "a\tb"));
+        rows.add(List.of("ruby", "'\"", "\\'\"", "'\\\"", "\\'\""));
+        rows.add(List.of("ruby", "a\u0001", "a\u0001", "a\\u0001", "a\u0001"));
+        rows.add(List.of("node", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("node", "'\"", "\\'\"", "'\\\"", "\\'\""));
+        rows.add(List.of("node", "a\u0001", "a\u0001", "a\u0001", "a\u0001"));
+        rows.add(List.of("dart", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("dart", "'\"", "\\'\"", "'\\\"", "\\'\""));
+        rows.add(List.of("dart", "a\u0001", "a\u0001", "a\u0001", "a\u0001"));
+        rows.add(List.of("go", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("go", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("go", "a\u0001", "a\\x01", "a\\x01", "a\\x01"));
+        rows.add(List.of("rust", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("rust", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("rust", "a\u0001", "a\\u{0001}", "a\\u{0001}", "a\\u{0001}"));
+        rows.add(List.of("swift", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("swift", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("swift", "a\u0001", "a\\u{0001}", "a\\u{0001}", "a\\u{0001}"));
+        rows.add(List.of("elixir", "a\tb", "a\\tb", "a\\tb", "a\\tb"));
+        rows.add(List.of("elixir", "'\"", "'\\\"", "'\\\"", "\\'\""));
+        rows.add(List.of("elixir", "a\u0001", "a\u0001", "a\u0001", "a\u0001"));
         return rows;
     }
 
@@ -3745,6 +3782,39 @@ class AbstractBetterCodegenTest {
       }
     }
     assertTrue(raw.isEmpty(), "raw baseName inside a string literal, use vendorExtensions.wireLiteral: " + raw);
+  }
+
+  @Test
+  @DisplayName("a manifest value is escaped as a JSON string, whatever the language")
+  void jsonEscapingKeepsAManifestValueValid() {
+    assertEquals("a\\\"b\\\\c\\nd", AbstractBetterCodegen.jsonStringBody("a\"b\\c\nd"));
+    assertEquals("\\u0001", AbstractBetterCodegen.jsonStringBody("\u0001"));
+    assertEquals("\"a\\tb\"", AbstractBetterCodegen.toDoubleQuotedLiteral("a\tb"));
+  }
+
+  /**
+   * The rule for the inside of a string literal is the descriptor's ({@code ModelDescriptor.stringBody}), so
+   * no language package may escape a backslash itself: a copy of the rule drifts from the other literals of
+   * the same SDK (#594).
+   */
+  @Test
+  @DisplayName("no language package escapes a string literal beside the descriptor")
+  void noEscapeRuleBesideTheDescriptor() throws IOException {
+    final Pattern copy = Pattern.compile("(?:replace\\(\"\\\\\\\\\",\\s*|append\\()\"\\\\{4}\"\\)");
+    final List<String> copies = new ArrayList<>();
+    for (final String language : CODEGENS.keySet()) {
+      final Path sources = Path.of("src/main/java/io/github/mridang/codegen/generators").resolve(language);
+      assertTrue(Files.isDirectory(sources), sources.toString());
+      try (Stream<Path> files = Files.walk(sources)) {
+        for (final Path file : files.filter(f -> f.toString().endsWith(".java")).sorted().collect(Collectors.toList())) {
+          final Matcher m = copy.matcher(Files.readString(file, StandardCharsets.UTF_8));
+          while (m.find()) {
+            copies.add(file + ": " + m.group());
+          }
+        }
+      }
+    }
+    assertTrue(copies.isEmpty(), "use ModelDescriptor.stringBody or stringLiteral instead: " + copies);
   }
 
   /** Whether a template line is a comment or a docstring, where a raw wire name is prose. */

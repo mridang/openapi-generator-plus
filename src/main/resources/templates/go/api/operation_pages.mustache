@@ -41,7 +41,7 @@
 {{/vendorExtensions.go.when.deprecations}}
 func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) {{{vendorExtensions.op.pagination.paginatorType}}} {
 {{#vendorExtensions.decided.when.pagingToken}}
-{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newCursorPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.goUrlTemplateLiteral}}}",
+{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newCursorPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.decided.opUrlTemplate}}}",
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
@@ -55,7 +55,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		})
 {{/vendorExtensions.decided.when.pagingToken}}
 {{#vendorExtensions.decided.when.pagingId}}
-{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newCursorPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.goUrlTemplateLiteral}}}",
+{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newCursorPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.decided.opUrlTemplate}}}",
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
@@ -72,7 +72,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		})
 {{/vendorExtensions.decided.when.pagingId}}
 {{#vendorExtensions.decided.when.pagingOffset}}
-{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newOffsetPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.goUrlTemplateLiteral}}}",
+{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newOffsetPaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.decided.opUrlTemplate}}}",
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
@@ -84,7 +84,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		{{#vendorExtensions.go.pageFlags}}func(body {{{type}}}) *bool { return pageFlag(body.{{{property}}}) }{{/vendorExtensions.go.pageFlags}}{{{vendorExtensions.go.unflaggedNil}}})
 {{/vendorExtensions.decided.when.pagingOffset}}
 {{#vendorExtensions.decided.when.pagingPage}}
-{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newPagePaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.goUrlTemplateLiteral}}}",
+{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageBase}}}{{/vendorExtensions.decided.opSignatureArgs}}	return newPagePaginator(base.{{vendorExtensions.op.pagination.goCursorField}}, "{{{vendorExtensions.decided.opUrlTemplate}}}",
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
@@ -96,7 +96,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		{{#vendorExtensions.go.pageFlags}}func(body {{{type}}}) *bool { return pageFlag(body.{{{property}}}) }{{/vendorExtensions.go.pageFlags}}{{{vendorExtensions.go.unflaggedNil}}})
 {{/vendorExtensions.decided.when.pagingPage}}
 {{#vendorExtensions.decided.when.pagingLink}}
-	return newLinkPaginator(a.config.BaseURL(), "{{{vendorExtensions.goUrlTemplateLiteral}}}",
+	return newLinkPaginator(a.config.BaseURL(), "{{{vendorExtensions.decided.opUrlTemplate}}}",
 		func(pageURL *string) (*ApiResult[{{{returnType}}}], error) {
 			return a.fetch{{operationId}}Page(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL, callOptions...)
 		},
@@ -110,7 +110,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 {{/vendorExtensions.decided.unless.pagingItemsFromBody}}
 {{/vendorExtensions.decided.when.pagingLink}}
 {{#vendorExtensions.decided.when.pagingBody}}
-	return newNextURLPaginator(a.config.BaseURL(), "{{{vendorExtensions.goUrlTemplateLiteral}}}",
+	return newNextURLPaginator(a.config.BaseURL(), "{{{vendorExtensions.decided.opUrlTemplate}}}",
 		func(pageURL *string) (*ApiResult[{{{returnType}}}], error) {
 			return a.fetch{{operationId}}Page(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL, callOptions...)
 		},

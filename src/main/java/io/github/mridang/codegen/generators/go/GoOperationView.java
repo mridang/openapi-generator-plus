@@ -681,13 +681,13 @@ public final class GoOperationView {
     /** The partEncoding literal of one described part encoding, with its literals escaped. */
     private static String partEncodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
-        final String type = contentType == null ? "" : escapeGoLiteral(contentType.toString());
+        final String type = contentType == null ? "" : GoModelDescriptor.DESCRIPTOR.stringBody(contentType.toString());
         final List<String> pairs = new ArrayList<>();
         if (described.get("headers") instanceof List) {
             for (Object row : (List<?>) described.get("headers")) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                pairs.add("{\"" + escapeGoLiteral(String.valueOf(header.get("name"))) + "\", \""
-                        + escapeGoLiteral(String.valueOf(header.get("value"))) + "\"}");
+                pairs.add("{\"" + GoModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "\", \""
+                        + GoModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "\"}");
             }
         }
         final String nested = described.get(PositionalParts.NESTED) == null ? ""
@@ -711,7 +711,7 @@ public final class GoOperationView {
         final List<String> named = new ArrayList<>();
         if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
-                named.add("\"" + escapeGoLiteral(String.valueOf(entry.getKey())) + "\": "
+                named.add("\"" + GoModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "\": "
                         + partEncodingExpression(asStringMap(entry.getValue())));
             }
         }
@@ -730,11 +730,6 @@ public final class GoOperationView {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> asStringMap(@Nullable final Object value) {
         return value instanceof Map ? (Map<String, Object>) value : Map.of();
-    }
-
-    /** Escapes a value for a double-quoted Go string literal. */
-    private static String escapeGoLiteral(String value) {
-        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     /** One item when the operation sends no body. */

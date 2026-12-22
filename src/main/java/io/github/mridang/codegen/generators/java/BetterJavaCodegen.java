@@ -578,8 +578,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     final String lower = scheme.getName().toLowerCase(java.util.Locale.ROOT);
                     if (seen.add(lower)) {
                         final Map<String, String> e = new HashMap<>();
-                        e.put("name", escapeJavaLiteral(scheme.getName()));
-                        e.put("lowerName", escapeJavaLiteral(lower));
+                        e.put("name", JavaModelDescriptor.DESCRIPTOR.stringBody(scheme.getName()));
+                        e.put("lowerName", JavaModelDescriptor.DESCRIPTOR.stringBody(lower));
                         apiKeyHeaderNames.add(e);
                     }
                 }
@@ -746,7 +746,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .put(
                         "javaString",
                         (fragment, writer) ->
-                                writer.write(escapeForJavaString(fragment.execute())));
+                                writer.write(JavaModelDescriptor.DESCRIPTOR.stringBody(fragment.execute())));
     }
 
     /**
@@ -759,39 +759,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
      */
     static String javadocCode(String value, io.github.mridang.codegen.generators.model.DocText docText) {
         return value.contains("*/") ? docText.comment(value) : "{@code " + value + "}";
-    }
-
-    /**
-     * Escapes raw text for use inside a Java string literal: backslash, double
-     * quote and every control character.
-     *
-     * @param text the raw text
-     * @return the text escaped for a Java string literal
-     */
-    static String escapeForJavaString(@Nullable String text) {
-        if (text == null) {
-            return "";
-        }
-        final StringBuilder out = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            final char c = text.charAt(i);
-            if (c == '\\') {
-                out.append("\\\\");
-            } else if (c == '"') {
-                out.append("\\\"");
-            } else if (c == '\n') {
-                out.append("\\n");
-            } else if (c == '\r') {
-                out.append("\\r");
-            } else if (c == '\t') {
-                out.append("\\t");
-            } else if (c < 0x20 || c == 0x7F) {
-                out.append(String.format(java.util.Locale.ROOT, "\\u%04X", (int) c));
-            } else {
-                out.append(c);
-            }
-        }
-        return out.toString();
     }
 
     @Override
@@ -1095,9 +1062,9 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         ctx.put("constructorParams", constructorParams);
         ctx.put("isBearerWrapper", spec.kind() == SchemeKind.BEARER);
         ctx.put("isDigestWrapper", spec.kind() == SchemeKind.DIGEST);
-        ctx.put("schemeNameLiteral", escapeJavaLiteral(spec.schemeName()));
+        ctx.put("schemeNameLiteral", JavaModelDescriptor.DESCRIPTOR.stringBody(spec.schemeName()));
         ctx.put("superArgs", schemeSuperArgs(spec, envNameByField));
-        recordOAuth2MetadataUrl(ctx, spec.isPrimary(), BetterJavaCodegen::escapeJavaLiteral,
+        recordOAuth2MetadataUrl(ctx, spec.isPrimary(), JavaModelDescriptor.DESCRIPTOR::stringBody,
                 c -> Map.of("qualifiedClassName", c.get("package") + "." + c.get("className")));
         JavaSchemeView.attachScheme(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
@@ -1106,20 +1073,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     static String formatJavaScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "List.of()", "List.of(", ")",
                 JavaModelDescriptor.DESCRIPTOR::stringLiteral);
-    }
-
-    /**
-     * Escapes text for the body of a Java string literal.
-     *
-     * @param text raw text, possibly null
-     * @return the text with backslashes, quotes and control characters escaped
-     */
-    static String escapeJavaLiteral(@Nullable String text) {
-        if (text == null) {
-            return "";
-        }
-        return text.replace("\\", "\\\\").replace("\"", "\\\"")
-                .replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
     }
 
     /** The per-field environment variable entries {@link #baseSchemeContext} gave this scheme. */
@@ -1146,7 +1099,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                                     + ", \""
                                     + arg
                                     + "\", \""
-                                    + escapeJavaLiteral(envName)
+                                    + JavaModelDescriptor.DESCRIPTOR.stringBody(envName)
                                     + "\", environment)");
         }
         return resolved;
@@ -1345,7 +1298,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .rule("checkOperand", "exclusiveMaximum", "%{limitDouble}")
                 .rule("checkOperand", "multipleOf", "%{limitDouble}")
                 .rule("checkOperand", "", "%{limit}")
-                .literal(pattern -> "\"" + escapeForJavaString(pattern) + "\"");
+                .literal(pattern -> "\"" + JavaModelDescriptor.DESCRIPTOR.stringBody(pattern) + "\"");
     }
 
 

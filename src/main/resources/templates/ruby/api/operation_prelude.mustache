@@ -85,7 +85,7 @@
 
 {{/vendorExtensions.rubyP.requiredBlocks}}
 {{/cookieParams}}
-        path = '{{{path}}}'
+        path = '{{{vendorExtensions.decided.opUrlTemplate}}}'
 {{#pathParams}}
         path = path.gsub('{{{vendorExtensions.rubyP.placeholder}}}', {{>api/operation_path_value}})
 {{/pathParams}}

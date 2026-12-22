@@ -96,8 +96,6 @@ final class KotlinApiViews {
         out.put("paged", OptionalBlock.when(call.callPaged()));
         out.put("externalDocs", externalDocs(op.externalDocs == null ? null : op.externalDocs.getDescription(),
                 op.externalDocs == null ? null : op.externalDocs.getUrl(), op.externalDocs != null));
-        out.put("pathLiteral", literal.apply(op.path == null ? "" : op.path));
-        out.put("operationIdLiteral", literal.apply(call.callSpecOperationId()));
         pagination(out, call.callPagination());
         return out;
     }

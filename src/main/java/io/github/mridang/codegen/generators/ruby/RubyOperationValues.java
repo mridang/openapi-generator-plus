@@ -244,13 +244,13 @@ final class RubyOperationValues {
     /** The ValueSerializer.part_encoding call of one described part encoding, with its literals escaped. */
     private static String partEncodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
-        final String type = contentType == null ? "nil" : "'" + escapeRubyLiteral(contentType.toString()) + "'";
+        final String type = contentType == null ? "nil" : "'" + RubyModelDescriptor.DESCRIPTOR.stringBody(contentType.toString()) + "'";
         final List<String> pairs = new ArrayList<>();
         if (described.get("headers") instanceof List) {
             for (Object row : (List<?>) described.get("headers")) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                pairs.add("['" + escapeRubyLiteral(String.valueOf(header.get("name"))) + "', '"
-                        + escapeRubyLiteral(String.valueOf(header.get("value"))) + "']");
+                pairs.add("['" + RubyModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "', '"
+                        + RubyModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "']");
             }
         }
         final String nested = described.get(PositionalParts.NESTED) == null ? ""
@@ -272,7 +272,7 @@ final class RubyOperationValues {
         final List<String> named = new ArrayList<>();
         if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
-                named.add("'" + escapeRubyLiteral(String.valueOf(entry.getKey())) + "' => "
+                named.add("'" + RubyModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "' => "
                         + partEncodingExpression(asStringMap(entry.getValue())));
             }
         }
@@ -291,11 +291,6 @@ final class RubyOperationValues {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> asStringMap(@Nullable final Object value) {
         return value instanceof Map ? (Map<String, Object>) value : Map.of();
-    }
-
-    /** Escapes a value for a single-quoted Ruby string literal. */
-    private static String escapeRubyLiteral(String value) {
-        return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 
     private void putRequest(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call,
@@ -435,11 +430,6 @@ final class RubyOperationValues {
                     "separator", isSet(schema.get("isLast")) ? "" : ","));
         }
         view.put("errorSchemas", errors);
-        view.put("urlTemplate", BetterRubyCodegen.escapeSingleQuoted(String.valueOf(op.path)));
-        view.put("specOperationId", BetterRubyCodegen.escapeSingleQuoted(
-                op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
-                        ? String.valueOf(op.operationId)
-                        : op.operationIdOriginal));
         view.put("invokeMethod", call.callStreamsBinary() ? "invoke_api_for_stream" : "invoke_api_for_result");
         view.put("returnDoc", op.isResponseFile ? "StringIO"
                 : call.callReturns() ? (op.returnType == null ? "" : op.returnType) : "nil");
@@ -473,7 +463,7 @@ final class RubyOperationValues {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (int i = 0; i < declared.size(); i++) {
             rows.add(Map.of(
-                    "id", BetterRubyCodegen.escapeSingleQuoted(String.valueOf(((Map<?, ?>) declared.get(i)).get("schemeId"))),
+                    "id", RubyModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(((Map<?, ?>) declared.get(i)).get("schemeId"))),
                     "separator", i == declared.size() - 1 ? "" : ", "));
         }
         return rows;

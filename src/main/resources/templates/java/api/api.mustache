@@ -212,8 +212,8 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.javaOp.unless.callTypedErrors}}
                 null,
 {{/vendorExtensions.javaOp.unless.callTypedErrors}}
-                "{{{vendorExtensions.javaOp.specOperationIdLiteral}}}",
-                "{{{vendorExtensions.javaOp.pathLiteral}}}",
+                "{{{vendorExtensions.decided.opIdLiteral}}}",
+                "{{{vendorExtensions.decided.opUrlTemplate}}}",
                 {{{vendorExtensions.javaOp.rawQueryArgument}}},
                 {{{vendorExtensions.javaOp.streamItemArgument}}},
 {{#vendorExtensions.javaOp.when.callStreamsSse}}
@@ -484,8 +484,8 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#vendorExtensions.javaOp.unless.callTypedErrors}}
                 null,
 {{/vendorExtensions.javaOp.unless.callTypedErrors}}
-                "{{{vendorExtensions.javaOp.specOperationIdLiteral}}}",
-                "{{{vendorExtensions.javaOp.pathLiteral}}}",
+                "{{{vendorExtensions.decided.opIdLiteral}}}",
+                "{{{vendorExtensions.decided.opUrlTemplate}}}",
                 {{{vendorExtensions.javaOp.rawQueryArgument}}});
     }
 {{/vendorExtensions.javaOp.unless.callStreamOnly}}

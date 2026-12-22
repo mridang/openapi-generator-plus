@@ -167,8 +167,8 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
     return {{vendorExtensions.dartOp.streamInvoker}}<{{{vendorExtensions.op.streamItem}}}>(
       method: '{{httpMethod}}',
       operation: '{{classname}}.{{operationId}}',
-      operationId: '{{{vendorExtensions.dartOp.operationIdLiteral}}}',
-      urlTemplate: '{{{vendorExtensions.dartOp.urlTemplateLiteral}}}',
+      operationId: '{{{vendorExtensions.decided.opIdLiteral}}}',
+      urlTemplate: '{{{vendorExtensions.decided.opUrlTemplate}}}',
       path: path,
       queryParams: queryParams,
       headerParams: headerParams,
@@ -310,8 +310,8 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
     return {{{vendorExtensions.dartOp.invokeCall}}}(
       method: '{{httpMethod}}',
       operation: '{{classname}}.{{operationId}}',
-      operationId: '{{{vendorExtensions.dartOp.operationIdLiteral}}}',
-      urlTemplate: '{{{vendorExtensions.dartOp.urlTemplateLiteral}}}',
+      operationId: '{{{vendorExtensions.decided.opIdLiteral}}}',
+      urlTemplate: '{{{vendorExtensions.decided.opUrlTemplate}}}',
       path: path,
       queryParams: queryParams,
       headerParams: headerParams,

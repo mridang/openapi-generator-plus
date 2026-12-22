@@ -385,7 +385,11 @@ class RubyOperationValuesTest {
     void theUrlTemplateIsQuotedForRuby() {
         final CodegenOperation op = operation();
         op.path = "/pets/o'neil";
-        assertEquals("/pets/o\\'neil", decide(op, Map.of()).get("urlTemplate"));
+        final DecidedOperationView decided = new DecidedOperationView(op, name -> null)
+                .withLiteralSpelling(RubyModelDescriptor.DESCRIPTOR::stringBody);
+        assertEquals("/pets/o\\'neil", decided.opUrlTemplate());
+        op.path = "/a\tb\"c";
+        assertEquals("/a\tb\"c", decided.opUrlTemplate());
     }
 
     @Test

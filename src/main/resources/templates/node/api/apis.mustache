@@ -207,8 +207,8 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.nodeView.jsonLinesArgumentBlocks}}
       streamOptions,
 {{>api/operation_error_decoders}}      '{{nickname}}',
-      {{{vendorExtensions.nodeView.operationIdLiteral}}},
-      {{{vendorExtensions.nodeView.pathLiteral}}}{{#vendorExtensions.nodeView.bodyTypeLiterals}},
+      '{{{vendorExtensions.decided.opIdLiteral}}}',
+      '{{{vendorExtensions.decided.opUrlTemplate}}}'{{#vendorExtensions.nodeView.bodyTypeLiterals}},
       {{{.}}}{{/vendorExtensions.nodeView.bodyTypeLiterals}}
     );
   }
@@ -334,8 +334,8 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.nodeView.bufferedBlocks}}
       '{{nickname}}',
       {{{vendorExtensions.nodeView.requestOptionsArgument}}},
-{{>api/operation_error_decoders}}      {{{vendorExtensions.nodeView.operationIdLiteral}}},
-      {{{vendorExtensions.nodeView.pathLiteral}}}{{#vendorExtensions.nodeView.bodyTypeLiterals}},
+{{>api/operation_error_decoders}}      '{{{vendorExtensions.decided.opIdLiteral}}}',
+      '{{{vendorExtensions.decided.opUrlTemplate}}}'{{#vendorExtensions.nodeView.bodyTypeLiterals}},
       {{{.}}}{{/vendorExtensions.nodeView.bodyTypeLiterals}}
     );
   }
@@ -391,7 +391,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       (cursor) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsCursor}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.responsePropertyName}},
-      {{{vendorExtensions.nodeView.pathLiteral}}}
+      '{{{vendorExtensions.decided.opUrlTemplate}}}'
     );
 {{/vendorExtensions.nodeView.tokenBlocks}}
 {{#vendorExtensions.nodeView.idBlocks}}
@@ -401,7 +401,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.responsePropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-      {{{vendorExtensions.nodeView.pathLiteral}}}
+      '{{{vendorExtensions.decided.opUrlTemplate}}}'
     );
 {{/vendorExtensions.nodeView.idBlocks}}
 {{#vendorExtensions.nodeView.offsetBlocks}}
@@ -410,7 +410,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       (offset) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsOffset}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       {{{vendorExtensions.nodeView.hasMoreArgument}}}
-      {{{vendorExtensions.nodeView.pathLiteral}}}
+      '{{{vendorExtensions.decided.opUrlTemplate}}}'
     );
 {{/vendorExtensions.nodeView.offsetBlocks}}
 {{#vendorExtensions.nodeView.pageBlocks}}
@@ -419,7 +419,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       (pageNumber) => this.{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.argsPageNumber}}}),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       {{{vendorExtensions.nodeView.hasMoreArgument}}}
-      {{{vendorExtensions.nodeView.pathLiteral}}}
+      '{{{vendorExtensions.decided.opUrlTemplate}}}'
     );
 {{/vendorExtensions.nodeView.pageBlocks}}
 {{#vendorExtensions.nodeView.linkBlocks}}
@@ -427,7 +427,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       this.config.baseUrl,
       (pageUrl) => this.{{nickname}}Page({{{vendorExtensions.nodeText.argsLead}}}pageUrl),
       {{{vendorExtensions.nodeView.itemsArgument}}}
-      {{{vendorExtensions.nodeView.pathLiteral}}}
+      '{{{vendorExtensions.decided.opUrlTemplate}}}'
     );
 {{/vendorExtensions.nodeView.linkBlocks}}
 {{#vendorExtensions.nodeView.nextUrlBlocks}}
@@ -436,7 +436,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       (pageUrl) => this.{{nickname}}Page({{{vendorExtensions.nodeText.argsLead}}}pageUrl),
       (page) => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
       (page) => page.{{vendorExtensions.op.pagination.nextUrlPropertyName}},
-      {{{vendorExtensions.nodeView.pathLiteral}}}
+      '{{{vendorExtensions.decided.opUrlTemplate}}}'
     );
 {{/vendorExtensions.nodeView.nextUrlBlocks}}
   }

@@ -385,7 +385,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#cookieParams}}
 {{>api/required_guard}}
 {{/cookieParams}}
-        string path = "{{{path}}}";
+        string path = "{{{vendorExtensions.decided.opUrlTemplate}}}";
         {{#pathParams}}
         path = path.Replace(
             "{" + {{{vendorExtensions.pathNameExpression}}} + "}",
@@ -654,8 +654,8 @@ public class {{classname}} : BaseApi, I{{classname}}
                 {{{.}}}{{/vendorExtensions.cs.rawBodyArguments}},
                 cancellationToken: cancellationToken,
                 operationName: "{{classname}}.{{operationId}}",
-                operationId: "{{{vendorExtensions.cs.specIdLiteral}}}",
-                urlTemplate: "{{{vendorExtensions.cs.pathLiteral}}}"{{#vendorExtensions.cs.statusDecoders}},
+                operationId: "{{{vendorExtensions.decided.opIdLiteral}}}",
+                urlTemplate: "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.cs.statusDecoders}},
                 decodeByStatus: (status, body) =>
                 {
 {{#branches}}

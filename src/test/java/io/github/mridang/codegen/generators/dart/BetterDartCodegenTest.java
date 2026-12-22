@@ -45,13 +45,13 @@ class BetterDartCodegenTest {
 
   @Test
   void escapesQuoteDollarAndBackslashInAnApiKeyName() {
-    assertThat(BetterDartCodegen.escapeDartString("X-Api'Key$ident\\x"))
+    assertThat(DartModelDescriptor.DESCRIPTOR.stringBody("X-Api'Key$ident\\x"))
         .isEqualTo("X-Api\\'Key\\$ident\\\\x");
   }
 
   @Test
   void leavesAPlainApiKeyNameUnchanged() {
-    assertThat(BetterDartCodegen.escapeDartString("X-API-Key")).isEqualTo("X-API-Key");
+    assertThat(DartModelDescriptor.DESCRIPTOR.stringBody("X-API-Key")).isEqualTo("X-API-Key");
   }
 
   @Test

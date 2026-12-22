@@ -45,7 +45,7 @@
 
 {{/vendorExtensions.py.when.requiredFlag}}
 {{/cookieParams}}
-        path = '{{{path}}}'
+        path = '{{{vendorExtensions.decided.opUrlTemplate}}}'
 {{#pathParams}}
 {{#vendorExtensions.py.when.contentFlag}}
         path = path.replace('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', ValueSerializer.encode_content('{{{vendorExtensions.wireLiteral}}}', self._object_serializer.serialize({{paramName}}), 'path'))

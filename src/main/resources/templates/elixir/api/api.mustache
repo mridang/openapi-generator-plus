@@ -376,7 +376,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
 {{#vendorExtensions.ex.guards}}
 {{>api/required_guard}}
 {{/vendorExtensions.ex.guards}}
-    path = "{{{path}}}"
+    path = "{{{vendorExtensions.decided.opUrlTemplate}}}"
 {{#pathParams}}
     path = String.replace(path, "{{{vendorExtensions.ex.placeholder}}}", {{{vendorExtensions.elixirText.value}}})
 {{/pathParams}}
@@ -611,7 +611,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       {{{vendorExtensions.ex.contentTypeVariable}}}{{#vendorExtensions.ex.fixedContentTypes}}"{{{.}}}"{{/vendorExtensions.ex.fixedContentTypes}},
       {{{vendorExtensions.ex.responseSpec}}},
       auth,
-      Keyword.put(call, :operation, {"{{{vendorExtensions.ex.operationLiteral}}}", "{{{vendorExtensions.ex.pathLiteral}}}"}),
+      Keyword.put(call, :operation, {"{{{vendorExtensions.decided.opIdLiteral}}}", "{{{vendorExtensions.decided.opUrlTemplate}}}"}),
       {{#vendorExtensions.ex.emptyErrorMaps}}%{}{{/vendorExtensions.ex.emptyErrorMaps}}{{#vendorExtensions.ex.errorModules}}%{
 {{#exRows}}
         "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{sep}}
@@ -677,7 +677,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
-      "{{{vendorExtensions.ex.pathLiteral}}}"
+      "{{{vendorExtensions.decided.opUrlTemplate}}}"
     )
 {{/vendorExtensions.ex.when.pagingToken}}
 {{#vendorExtensions.ex.when.pagingId}}
@@ -689,7 +689,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} end,
-      "{{{vendorExtensions.ex.pathLiteral}}}"
+      "{{{vendorExtensions.decided.opUrlTemplate}}}"
     )
 {{/vendorExtensions.ex.when.pagingId}}
 {{#vendorExtensions.ex.when.pagingOffset}}
@@ -700,7 +700,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       {{{vendorExtensions.ex.hasMoreFunction}}},
-      "{{{vendorExtensions.ex.pathLiteral}}}"
+      "{{{vendorExtensions.decided.opUrlTemplate}}}"
     )
 {{/vendorExtensions.ex.when.pagingOffset}}
 {{#vendorExtensions.ex.when.pagingPage}}
@@ -711,7 +711,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       {{{vendorExtensions.ex.hasMoreFunction}}},
-      "{{{vendorExtensions.ex.pathLiteral}}}"
+      "{{{vendorExtensions.decided.opUrlTemplate}}}"
     )
 {{/vendorExtensions.ex.when.pagingPage}}
 {{#vendorExtensions.ex.when.pagingLink}}
@@ -719,7 +719,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       api.config.base_url,
       fn page_url -> {{operationId}}_page(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
       {{{vendorExtensions.ex.pagingItemsFunction}}},
-      "{{{vendorExtensions.ex.pathLiteral}}}"
+      "{{{vendorExtensions.decided.opUrlTemplate}}}"
     )
 {{/vendorExtensions.ex.when.pagingLink}}
 {{#vendorExtensions.ex.when.pagingBody}}
@@ -728,7 +728,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
       fn page_url -> {{operationId}}_page(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
       fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
       fn page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}} end,
-      "{{{vendorExtensions.ex.pathLiteral}}}"
+      "{{{vendorExtensions.decided.opUrlTemplate}}}"
     )
 {{/vendorExtensions.ex.when.pagingBody}}
   end

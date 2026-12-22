@@ -46,7 +46,7 @@
           fetch: ->(page_cursor) { {{operationId}}_with_http_info({{#vendorExtensions.rubyOp.arguments}}{{lead}}{{#cursors}}paged_options.copy_with({{vendorExtensions.op.pagination.requestParamName}}: page_cursor){{/cursors}}{{#plains}}{{argument.paramName}}{{/plains}}{{/vendorExtensions.rubyOp.arguments}}{{{vendorExtensions.rubyOp.pagedContentArg}}}) },
           items: :{{vendorExtensions.op.pagination.itemsPropertyName}}.to_proc,
           next_cursor: :{{vendorExtensions.op.pagination.responsePropertyName}}.to_proc,
-          request_path: '{{{vendorExtensions.rubyOp.urlTemplate}}}'
+          request_path: '{{{vendorExtensions.decided.opUrlTemplate}}}'
         )
 {{/vendorExtensions.rubyOp.tokenBlocks}}
 {{#vendorExtensions.rubyOp.idBlocks}}
@@ -56,7 +56,7 @@
           items: :{{vendorExtensions.op.pagination.itemsPropertyName}}.to_proc,
           next_cursor: :{{vendorExtensions.op.pagination.responsePropertyName}}.to_proc,
           has_more: :{{vendorExtensions.op.pagination.hasMorePropertyName}}.to_proc,
-          request_path: '{{{vendorExtensions.rubyOp.urlTemplate}}}'
+          request_path: '{{{vendorExtensions.decided.opUrlTemplate}}}'
         )
 {{/vendorExtensions.rubyOp.idBlocks}}
 {{#vendorExtensions.rubyOp.offsetBlocks}}
@@ -67,7 +67,7 @@
 {{#vendorExtensions.rubyOp.hasMoreBlocks}}
           has_more: :{{vendorExtensions.op.pagination.hasMorePropertyName}}.to_proc,
 {{/vendorExtensions.rubyOp.hasMoreBlocks}}
-          request_path: '{{{vendorExtensions.rubyOp.urlTemplate}}}'
+          request_path: '{{{vendorExtensions.decided.opUrlTemplate}}}'
         )
 {{/vendorExtensions.rubyOp.offsetBlocks}}
 {{#vendorExtensions.rubyOp.pageBlocks}}
@@ -78,7 +78,7 @@
 {{#vendorExtensions.rubyOp.hasMoreBlocks}}
           has_more: :{{vendorExtensions.op.pagination.hasMorePropertyName}}.to_proc,
 {{/vendorExtensions.rubyOp.hasMoreBlocks}}
-          request_path: '{{{vendorExtensions.rubyOp.urlTemplate}}}'
+          request_path: '{{{vendorExtensions.decided.opUrlTemplate}}}'
         )
 {{/vendorExtensions.rubyOp.pageBlocks}}
 {{#vendorExtensions.rubyOp.linkBlocks}}
@@ -91,7 +91,7 @@
 {{#vendorExtensions.rubyOp.propertyItemBlocks}}
           items: :{{vendorExtensions.op.pagination.itemsPropertyName}}.to_proc,
 {{/vendorExtensions.rubyOp.propertyItemBlocks}}
-          request_path: '{{{vendorExtensions.rubyOp.urlTemplate}}}'
+          request_path: '{{{vendorExtensions.decided.opUrlTemplate}}}'
         )
 {{/vendorExtensions.rubyOp.linkBlocks}}
 {{#vendorExtensions.rubyOp.nextUrlBlocks}}
@@ -105,7 +105,7 @@
           items: :{{vendorExtensions.op.pagination.itemsPropertyName}}.to_proc,
 {{/vendorExtensions.rubyOp.propertyItemBlocks}}
           next_url: :{{vendorExtensions.op.pagination.nextUrlPropertyName}}.to_proc,
-          request_path: '{{{vendorExtensions.rubyOp.urlTemplate}}}'
+          request_path: '{{{vendorExtensions.decided.opUrlTemplate}}}'
         )
 {{/vendorExtensions.rubyOp.nextUrlBlocks}}
       end

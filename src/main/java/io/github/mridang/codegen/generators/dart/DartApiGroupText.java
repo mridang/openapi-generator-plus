@@ -40,7 +40,7 @@ public final class DartApiGroupText {
                 ? List.of(BetterDartCodegen.toDartDocProse(Objects.toString(variant.get("description"), "")))
                 : List.of());
         variant.put("dartDefaultDescriptions", OptionalBlock.when(!described));
-        variant.put("dartUrl", BetterDartCodegen.escapeDartString(Objects.toString(variant.get("url"), "")));
+        variant.put("dartUrl", DartModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(variant.get("url"), "")));
         final List<Map<String, Object>> variables = rows(variant.get("serverVariables"));
         for (int i = 0; i < variables.size(); i++) {
             final Map<String, Object> variable = variables.get(i);

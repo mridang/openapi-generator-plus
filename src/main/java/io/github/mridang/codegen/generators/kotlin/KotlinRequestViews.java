@@ -299,14 +299,14 @@ final class KotlinRequestViews {
         if (option == null) {
             final Object contentType = decided.partContentType();
             return OptionalBlock.isSet(contentType)
-                    ? "\"" + BetterKotlinCodegen.escapeKotlinString(String.valueOf(contentType)) + "\"" : "null";
+                    ? "\"" + KotlinModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(contentType)) + "\"" : "null";
         }
         final StringBuilder allowed = new StringBuilder();
         for (final String type : decided.partChoices()) {
             allowed.append(allowed.length() == 0 ? "" : ", ").append('"')
-                    .append(BetterKotlinCodegen.escapeKotlinString(type)).append('"');
+                    .append(KotlinModelDescriptor.DESCRIPTOR.stringBody(type)).append('"');
         }
-        return "ValueSerializer.partContentType(\"" + BetterKotlinCodegen.escapeKotlinString(part.baseName) + "\", "
+        return "ValueSerializer.partContentType(\"" + KotlinModelDescriptor.DESCRIPTOR.stringBody(part.baseName) + "\", "
                 + access + option.getterName() + ", listOf(" + allowed + "))";
     }
 
@@ -324,9 +324,9 @@ final class KotlinRequestViews {
             return fixed.toString();
         }
         final StringBuilder out = new StringBuilder("ValueSerializer.partHeaders(\"")
-                .append(BetterKotlinCodegen.escapeKotlinString(part.baseName)).append("\", ").append(fixed);
+                .append(KotlinModelDescriptor.DESCRIPTOR.stringBody(part.baseName)).append("\", ").append(fixed);
         for (final DecidedParameter.PartHeaderOption header : supplied) {
-            out.append(", \"").append(BetterKotlinCodegen.escapeKotlinString(header.name())).append("\" to ")
+            out.append(", \"").append(KotlinModelDescriptor.DESCRIPTOR.stringBody(header.name())).append("\" to ")
                     .append(access).append(header.option().getterName());
         }
         return out.append(')').toString();
@@ -339,8 +339,8 @@ final class KotlinRequestViews {
                 final Map<?, ?> header = (Map<?, ?>) item;
                 out.add(Map.of(
                         "separator", out.isEmpty() ? "" : ", ",
-                        "name", BetterKotlinCodegen.escapeKotlinString(String.valueOf(header.get("name"))),
-                        "value", BetterKotlinCodegen.escapeKotlinString(String.valueOf(header.get("value")))));
+                        "name", KotlinModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))),
+                        "value", KotlinModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value")))));
             }
         }
         return out;

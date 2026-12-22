@@ -440,7 +440,7 @@ impl {{classname}} {
 {{/vendorExtensions.rust.when.requiredString}}
 {{/pathParams}}
 
-        let mut path = "{{{path}}}".to_string();
+        let mut path = "{{{vendorExtensions.decided.opUrlTemplate}}}".to_string();
 {{#pathParams}}
 {{#vendorExtensions.decided.when.queryContent}}
         /* content: application/json parameter: the SDK's own serializer produces
@@ -990,8 +990,8 @@ impl {{classname}} {
             operation: "{{classname}}.{{operationId}}",
             method: "{{httpMethod}}",
             path: &path,
-            operation_id: "{{{vendorExtensions.rust.operationIdInString}}}",
-            url_template: "{{{vendorExtensions.rust.pathInString}}}",
+            operation_id: "{{{vendorExtensions.decided.opIdLiteral}}}",
+            url_template: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             query_params,
             header_params,
             body: request_body,
@@ -1185,7 +1185,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.alwaysMore}}
             |_: &{{{returnType}}}| true,
 {{/vendorExtensions.rust.when.alwaysMore}}
-            "{{{vendorExtensions.rust.pathInString}}}".to_string(),
+            "{{{vendorExtensions.decided.opUrlTemplate}}}".to_string(),
         )
 {{/vendorExtensions.rust.when.cursorPaged}}
 {{#vendorExtensions.rust.when.urlPagedFlag}}
@@ -1220,7 +1220,7 @@ impl {{classname}} {
 {{#vendorExtensions.rust.when.pagingBody}}
             |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}.url_of(),
 {{/vendorExtensions.rust.when.pagingBody}}
-            "{{{vendorExtensions.rust.pathInString}}}".to_string(),
+            "{{{vendorExtensions.decided.opUrlTemplate}}}".to_string(),
         )
 {{/vendorExtensions.rust.when.urlPagedFlag}}
     }

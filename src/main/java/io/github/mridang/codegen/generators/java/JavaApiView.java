@@ -80,7 +80,7 @@ final class JavaApiView {
                     constants.add(Map.of(
                             "name", Objects.toString(row.get("name"), ""),
                             "doc", docText.comment(value),
-                            "literal", BetterJavaCodegen.escapeForJavaString(value),
+                            "literal", JavaModelDescriptor.DESCRIPTOR.stringBody(value),
                             "end", i == rows.size() - 1 ? ";" : ","));
                 }
             }

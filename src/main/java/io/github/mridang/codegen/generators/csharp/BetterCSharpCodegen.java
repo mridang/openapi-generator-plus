@@ -205,17 +205,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                                 writer.write(continueDocCommentLines(io.github.mridang.codegen.generators.model.DocText.Escape.XML.apply(fragment.execute()))))
                 .put(
                         "stringLiteral",
-                        (fragment, writer) -> writer.write(escapeStringLiteralBody(fragment.execute())));
-    }
-
-    /**
-     * Escapes text for the body of a C# regular string literal so the
-     * literal evaluates to exactly the spec's characters: backslash and
-     * double quote are escaped, and newline, carriage return, tab and the
-     * other C0 controls use their escape sequences.
-     */
-    static String escapeStringLiteralBody(String text) {
-        return text == null ? "" : CSharpModelDescriptor.DESCRIPTOR.escapeString(text);
+                        (fragment, writer) -> writer.write(CSharpModelDescriptor.DESCRIPTOR.stringBody(fragment.execute())));
     }
 
     /**
@@ -592,7 +582,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         ctx.put("superCall", superCall);
         /* D190: the declared metadata URL becomes a const on the class and a test row. */
         final String metadataUrlLiteral = Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))
-                ? escapeStringLiteralBody(String.valueOf(ctx.get("oauth2MetadataUrl")))
+                ? CSharpModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(ctx.get("oauth2MetadataUrl")))
                 : null;
         if (metadataUrlLiteral != null) {
             ctx.put("oauth2MetadataUrlLiteral", metadataUrlLiteral);
@@ -906,7 +896,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 variant.put("csWithVariables", OptionalBlock.when(variables));
                 variant.put("csWithoutVariables", OptionalBlock.when(!variables));
                 final Object url = variant.get("url");
-                variant.put("csUrlLiteral", escapeStringLiteralBody(url == null ? "" : String.valueOf(url)));
+                variant.put("csUrlLiteral", CSharpModelDescriptor.DESCRIPTOR.stringBody(url == null ? "" : String.valueOf(url)));
                 final List<Map<String, String>> parameters = new ArrayList<>();
                 final Object declared = variant.get("serverVariables");
                 if (declared instanceof List) {
@@ -922,7 +912,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                             for (final Object value : (List<?>) values) {
                                 final Map<String, Object> row = new HashMap<>((Map<String, Object>) value);
                                 row.put("csTexts", List.of(CSharpXmlText.of(row.get("value"))));
-                                row.put("csLiteral", escapeStringLiteralBody(String.valueOf(row.get("value"))));
+                                row.put("csLiteral", CSharpModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(row.get("value"))));
                                 rows.add(row);
                             }
                             variable.put("enumValues", rows);
@@ -960,7 +950,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         final Map<String, Object> result = super.postProcessSupportingFileData(objs);
         new CSharpSupportingText(
                         key -> result.containsKey(key) ? result.get(key) : additionalProperties.get(key),
-                        BetterCSharpCodegen::escapeStringLiteralBody,
+                        CSharpModelDescriptor.DESCRIPTOR::stringBody,
                         docText()::singleLine)
                 .complete(result);
         return result;
@@ -1816,13 +1806,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         private static String partEncodingExpression(Map<String, Object> described) {
             final Object contentType = described.get("contentType");
             final String type = contentType == null ? "null"
-                    : "\"" + escapeStringLiteralBody(contentType.toString()) + "\"";
+                    : "\"" + CSharpModelDescriptor.DESCRIPTOR.stringBody(contentType.toString()) + "\"";
             final List<String> pairs = new ArrayList<>();
             if (described.get("headers") instanceof List) {
                 for (Object row : (List<?>) described.get("headers")) {
                     final Map<?, ?> header = (Map<?, ?>) row;
-                    pairs.add("(\"" + escapeStringLiteralBody(String.valueOf(header.get("name"))) + "\", \""
-                            + escapeStringLiteralBody(String.valueOf(header.get("value"))) + "\")");
+                    pairs.add("(\"" + CSharpModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "\", \""
+                            + CSharpModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "\")");
                 }
             }
             final String nested = described.get(PositionalParts.NESTED) == null ? ""
@@ -1844,7 +1834,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final List<String> named = new ArrayList<>();
             if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
                 for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
-                    named.add("[\"" + escapeStringLiteralBody(String.valueOf(entry.getKey())) + "\"] = "
+                    named.add("[\"" + CSharpModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "\"] = "
                             + partEncodingExpression(asStringMap(entry.getValue())));
                 }
             }
@@ -2089,11 +2079,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
 
-        /** The operation id of the document as the body of a string literal. */
-        public String specIdLiteral() {
-            return escapeStringLiteralBody(call().callSpecOperationId());
-        }
-
         private boolean pages(String style) {
             final Object paged = call().callPagination();
             return paged instanceof Map && Boolean.TRUE.equals(((Map<?, ?>) paged).get(style));
@@ -2188,11 +2173,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The summary as documentation text. */
         public List<CSharpXmlText> summaryTexts() {
             return List.of(CSharpXmlText.of(op.summary));
-        }
-
-        /** The path template as the body of a string literal. */
-        public String pathLiteral() {
-            return escapeStringLiteralBody(op.path);
         }
     }
 
@@ -2397,7 +2377,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final String contentTypeExpression = decided().partTypeOption() != null
                     ? partTypeExpression()
                     : OptionalBlock.isSet(contentType)
-                            ? "\"" + escapeStringLiteralBody(String.valueOf(contentType)) + "\"" : "null";
+                            ? "\"" + CSharpModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(contentType)) + "\"" : "null";
             return List.of(Map.of(
                     "contentType", contentTypeExpression,
                     "headersExpression", partHeadersExpression(),
@@ -2409,9 +2389,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final StringBuilder allowed = new StringBuilder();
             for (final String type : decided().partChoices()) {
                 allowed.append(allowed.length() == 0 ? "" : ", ").append('"')
-                        .append(escapeStringLiteralBody(type)).append('"');
+                        .append(CSharpModelDescriptor.DESCRIPTOR.stringBody(type)).append('"');
             }
-            return "ValueSerializer.PartContentType(\"" + escapeStringLiteralBody(p.baseName) + "\", options."
+            return "ValueSerializer.PartContentType(\"" + CSharpModelDescriptor.DESCRIPTOR.stringBody(p.baseName) + "\", options."
                     + NamingConvention.PASCAL_CASE.apply(java.util.Objects.requireNonNull(decided().partTypeOption()).getterName())
                     + ", [" + allowed + "])";
         }
@@ -2424,8 +2404,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 for (final Object header : (List<?>) declared) {
                     final Map<?, ?> entry = (Map<?, ?>) header;
                     fixed.append(fixed.length() == 1 ? "" : ", ").append("new(\"")
-                            .append(escapeStringLiteralBody(String.valueOf(entry.get("name")))).append("\", \"")
-                            .append(escapeStringLiteralBody(String.valueOf(entry.get("value")))).append("\")");
+                            .append(CSharpModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.get("name")))).append("\", \"")
+                            .append(CSharpModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.get("value")))).append("\")");
                 }
             }
             fixed.append(']');
@@ -2434,9 +2414,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 return fixed.toString();
             }
             final StringBuilder out = new StringBuilder("ValueSerializer.PartHeaders(\"")
-                    .append(escapeStringLiteralBody(p.baseName)).append("\", ").append(fixed);
+                    .append(CSharpModelDescriptor.DESCRIPTOR.stringBody(p.baseName)).append("\", ").append(fixed);
             for (final DecidedParameter.PartHeaderOption header : supplied) {
-                out.append(", ValueSerializer.PartHeader(\"").append(escapeStringLiteralBody(header.name()))
+                out.append(", ValueSerializer.PartHeader(\"").append(CSharpModelDescriptor.DESCRIPTOR.stringBody(header.name()))
                         .append("\", options.")
                         .append(NamingConvention.PASCAL_CASE.apply(header.option().getterName())).append(')');
             }

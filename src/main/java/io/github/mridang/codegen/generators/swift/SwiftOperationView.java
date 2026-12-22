@@ -259,13 +259,13 @@ public final class SwiftOperationView {
     /** The PartEncoding literal of one described part encoding, with its literals escaped. */
     private static String partEncodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
-        final String type = contentType == null ? "nil" : "\"" + escapeSwiftLiteral(contentType.toString()) + "\"";
+        final String type = contentType == null ? "nil" : "\"" + SwiftModelDescriptor.DESCRIPTOR.stringBody(contentType.toString()) + "\"";
         final List<String> pairs = new ArrayList<>();
         if (described.get("headers") instanceof List) {
             for (Object row : (List<?>) described.get("headers")) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                pairs.add("(name: \"" + escapeSwiftLiteral(String.valueOf(header.get("name"))) + "\", value: \""
-                        + escapeSwiftLiteral(String.valueOf(header.get("value"))) + "\")");
+                pairs.add("(name: \"" + SwiftModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "\", value: \""
+                        + SwiftModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "\")");
             }
         }
         final String nested = described.get(PositionalParts.NESTED) == null ? ""
@@ -289,7 +289,7 @@ public final class SwiftOperationView {
         final List<String> named = new ArrayList<>();
         if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
-                named.add("\"" + escapeSwiftLiteral(String.valueOf(entry.getKey())) + "\": "
+                named.add("\"" + SwiftModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "\": "
                         + partEncodingExpression(asStringMap(entry.getValue())));
             }
         }
@@ -308,11 +308,6 @@ public final class SwiftOperationView {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> asStringMap(@Nullable final Object value) {
         return value instanceof Map ? (Map<String, Object>) value : Map.of();
-    }
-
-    /** Escapes a value for a double-quoted Swift string literal. */
-    private static String escapeSwiftLiteral(String value) {
-        return value.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     /** One item when the request body is always the form fields. */
@@ -441,19 +436,6 @@ public final class SwiftOperationView {
         return listOf(value).stream()
                 .map(row -> "\"" + ((Map<?, ?>) row).get("schemeId") + "\"")
                 .collect(Collectors.joining(SEPARATOR));
-    }
-
-    /** The operation id as the inside of a string literal. */
-    public String operationIdLiteral() {
-        return BetterSwiftCodegen.escapeSwiftString(
-                operation.operationIdOriginal == null || operation.operationIdOriginal.isEmpty()
-                        ? operation.operationId
-                        : operation.operationIdOriginal);
-    }
-
-    /** The path template as the inside of a string literal. */
-    public String pathLiteral() {
-        return BetterSwiftCodegen.escapeSwiftString(Objects.toString(operation.path, ""));
     }
 
     /** One item when the request body is sent as raw bytes. */

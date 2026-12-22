@@ -44,10 +44,10 @@
 {{/vendorExtensions.nodeView.guardBlocks}}
 {{/cookieParams}}
 {{#vendorExtensions.nodeView.fixedPathBlocks}}
-    const path = `{{{path}}}`;
+    const path = '{{{vendorExtensions.decided.opUrlTemplate}}}';
 {{/vendorExtensions.nodeView.fixedPathBlocks}}
 {{#vendorExtensions.nodeView.replacedPathBlocks}}
-    let path = `{{{path}}}`;
+    let path = '{{{vendorExtensions.decided.opUrlTemplate}}}';
 {{/vendorExtensions.nodeView.replacedPathBlocks}}
 {{#pathParams}}
     {{! path-double-encoding: serializeStyled already percent-encodes path

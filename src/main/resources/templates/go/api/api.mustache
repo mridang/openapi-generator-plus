@@ -196,8 +196,8 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx 
 	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "{{{vendorExtensions.goOperationIdLiteral}}}",
-		urlTemplate:  "{{{vendorExtensions.goUrlTemplateLiteral}}}",
+		operationID:  "{{{vendorExtensions.decided.opIdLiteral}}}",
+		urlTemplate:  "{{{vendorExtensions.decided.opUrlTemplate}}}",
 		call:         call,
 		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},
 		method:       "{{httpMethod}}",
@@ -286,8 +286,8 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 	{{{vendorExtensions.go.callHead}}}invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "{{{vendorExtensions.goOperationIdLiteral}}}",
-		urlTemplate:  "{{{vendorExtensions.goUrlTemplateLiteral}}}",
+		operationID:  "{{{vendorExtensions.decided.opIdLiteral}}}",
+		urlTemplate:  "{{{vendorExtensions.decided.opUrlTemplate}}}",
 		call:         call,
 		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},
 		method:       "{{httpMethod}}",

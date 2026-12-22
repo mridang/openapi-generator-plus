@@ -132,7 +132,7 @@ public final class SwiftClientView {
                     checks.add(Map.of(
                             "checkKind", Objects.toString(read.apply("checkKind"), ""),
                             "checkArgument", Objects.toString(read.apply("checkArgument"), ""),
-                            "messageLiteral", BetterSwiftCodegen.escapeSwiftString(
+                            "messageLiteral", SwiftModelDescriptor.DESCRIPTOR.stringBody(
                                     Objects.toString(read.apply("message"), ""))));
                 }
                 checked.add(Map.of("wire", Objects.toString(wire, ""), "checks", checks));
@@ -420,8 +420,8 @@ public final class SwiftClientView {
         for (final Object row : listOf(data.get("apiKeyHeaderNames"))) {
             final Map<?, ?> header = (Map<?, ?>) row;
             headers.add(Map.of(
-                    "literal", BetterSwiftCodegen.escapeSwiftString(Objects.toString(header.get("name"), "")),
-                    "lowerLiteral", BetterSwiftCodegen.escapeSwiftString(Objects.toString(header.get("nameLower"), ""))));
+                    "literal", SwiftModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(header.get("name"), "")),
+                    "lowerLiteral", SwiftModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(header.get("nameLower"), ""))));
         }
         return headers;
     }

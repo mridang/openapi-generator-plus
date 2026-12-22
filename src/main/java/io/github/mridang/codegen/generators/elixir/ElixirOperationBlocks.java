@@ -321,13 +321,13 @@ public final class ElixirOperationBlocks {
     /** The {content_type, headers} tuple of one described part encoding, with its literals escaped. */
     private static String encodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
-        final String type = contentType == null ? "nil" : "\"" + escapeElixirLiteral(contentType.toString()) + "\"";
+        final String type = contentType == null ? "nil" : "\"" + ElixirModelDescriptor.DESCRIPTOR.stringBody(contentType.toString()) + "\"";
         final List<String> pairs = new ArrayList<>();
         if (described.get("headers") instanceof List) {
             for (Object row : (List<?>) described.get("headers")) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                pairs.add("{\"" + escapeElixirLiteral(String.valueOf(header.get("name"))) + "\", \""
-                        + escapeElixirLiteral(String.valueOf(header.get("value"))) + "\"}");
+                pairs.add("{\"" + ElixirModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "\", \""
+                        + ElixirModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "\"}");
             }
         }
         final Object nested = described.get(PositionalParts.NESTED);
@@ -350,7 +350,7 @@ public final class ElixirOperationBlocks {
         final List<String> named = new ArrayList<>();
         if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
-                named.add("\"" + escapeElixirLiteral(String.valueOf(entry.getKey())) + "\" => "
+                named.add("\"" + ElixirModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "\" => "
                         + encodingExpression(asStringMap(entry.getValue())));
             }
         }
@@ -368,11 +368,6 @@ public final class ElixirOperationBlocks {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> asStringMap(@Nullable final Object value) {
         return value instanceof Map ? (Map<String, Object>) value : Map.of();
-    }
-
-    /** Escapes a value for a double-quoted Elixir string literal. */
-    private static String escapeElixirLiteral(String value) {
-        return value.replace("\\", "\\\\").replace("\"", "\\\"").replace("#{", "\\#{");
     }
 
 
@@ -443,17 +438,6 @@ public final class ElixirOperationBlocks {
         }
         return List.of(Map.of("type", text(op.returnType), "responses", rows));
     }
-
-    public String operationLiteral() {
-        final Object asWritten = view.opIdAsWritten();
-        return BetterElixirCodegen.toStringLiteralBody(
-                asWritten != null && isSet(asWritten) ? asWritten.toString() : op.operationId);
-    }
-
-    public String pathLiteral() {
-        return BetterElixirCodegen.toStringLiteralBody(op.path);
-    }
-
 
     public List<Map<String, Object>> errorModules() {
         if (!isSet(view.opHasErrorSchemaResponses())) {

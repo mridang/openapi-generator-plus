@@ -369,23 +369,23 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             if (declared instanceof List) {
                 for (final Object header : (List<?>) declared) {
                     final Map<?, ?> entry = (Map<?, ?>) header;
-                    headers.add("{\"" + toStringLiteralBody(String.valueOf(entry.get("name"))) + "\", \""
-                            + toStringLiteralBody(String.valueOf(entry.get("value"))) + "\"}");
+                    headers.add("{\"" + ElixirModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.get("name"))) + "\", \""
+                            + ElixirModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.get("value"))) + "\"}");
                 }
             }
-            final String name = toStringLiteralBody(param.baseName);
+            final String name = ElixirModelDescriptor.DESCRIPTOR.stringBody(param.baseName);
             final DecidedParameter typeOption = decided.partTypeOption();
             final String type;
             if (typeOption != null) {
                 final List<String> choices = new ArrayList<>();
                 for (final String choice : decided.partChoices()) {
-                    choices.add("\"" + toStringLiteralBody(choice) + "\"");
+                    choices.add("\"" + ElixirModelDescriptor.DESCRIPTOR.stringBody(choice) + "\"");
                 }
                 type = values + ".part_content_type(\"" + name + "\", options." + typeOption.getterName() + ", ["
                         + String.join(", ", choices) + "])";
             } else {
                 type = contentType == null || contentType.toString().isEmpty()
-                        ? "nil" : "\"" + toStringLiteralBody(contentType.toString()) + "\"";
+                        ? "nil" : "\"" + ElixirModelDescriptor.DESCRIPTOR.stringBody(contentType.toString()) + "\"";
             }
             final List<DecidedParameter.PartHeaderOption> supplied = decided.partHeaderOptions();
             final String headerList;
@@ -394,7 +394,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             } else {
                 final List<String> given = new ArrayList<>();
                 for (final DecidedParameter.PartHeaderOption header : supplied) {
-                    given.add("{\"" + toStringLiteralBody(header.name()) + "\", options."
+                    given.add("{\"" + ElixirModelDescriptor.DESCRIPTOR.stringBody(header.name()) + "\", options."
                             + header.option().getterName() + "}");
                 }
                 headerList = values + ".part_headers(\"" + name + "\", [" + String.join(", ", headers) + "], ["
@@ -459,7 +459,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
         data.put("ex", new ElixirClientBlocks(data, new ElixirClientBlocks.Spelling(
                 text -> modelDescriptor().stringLiteral(text),
-                text -> toStringLiteralBody(text),
+                text -> ElixirModelDescriptor.DESCRIPTOR.stringBody(text),
                 text -> docText().singleLine(text),
                 text -> docText().comment(text))));
         return data;
@@ -919,7 +919,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
      * {@code repositoryUrl}, {@code homepageUrl}, {@code documentationUrl} and
      * {@code issueTrackerUrl} options: the author list (each name as text and as
      * an Elixir literal), the Hex {@code links} map literal and the two docs
-     * URLs. Every spec value is written through {@link #toElixirStringLiteral}.
+     * URLs. Every spec value is written through {@link ElixirModelDescriptor}.
      */
     private void putManifestProperties() {
         final List<String> names = new ArrayList<>();
@@ -937,7 +937,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             if (!trimmed.isEmpty()) {
                 final Map<String, String> author = new HashMap<>();
                 author.put("text", trimmed);
-                author.put("literal", toElixirStringLiteral(trimmed));
+                author.put("literal", ElixirModelDescriptor.DESCRIPTOR.stringLiteral(trimmed));
                 authorList.add(author);
             }
         }
@@ -961,7 +961,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     private void addManifestLink(final List<Map<String, String>> links, final String label, final String option) {
         final String url = manifestUrlLiteral(option);
         if (url != null) {
-            links.add(Map.of("label", toElixirStringLiteral(label), "url", url));
+            links.add(Map.of("label", ElixirModelDescriptor.DESCRIPTOR.stringLiteral(label), "url", url));
         }
     }
 
@@ -971,7 +971,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         if (value == null || String.valueOf(value).trim().isEmpty()) {
             return null;
         }
-        return toElixirStringLiteral(String.valueOf(value).trim());
+        return ElixirModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(value).trim());
     }
 
     /**
@@ -1194,7 +1194,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         ctx.put("superArgs", ElixirSchemeArguments.SUPER.of(spec));
         final Object metadataUrl = ctx.get("oauth2MetadataUrl");
         if (metadataUrl != null) {
-            ctx.put("metadataUrlLiteral", toElixirStringLiteral(String.valueOf(metadataUrl)));
+            ctx.put("metadataUrlLiteral", ElixirModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(metadataUrl)));
         }
         if (!credentials.isEmpty()) {
             final String className = spec.className();
@@ -1219,8 +1219,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                     "deviceTest",
                     device && claimFirstScheme("device", spec));
             if (device) {
-                entry.put("deviceAuthorizationUrlLiteral", toElixirStringLiteral(spec.authorizationUrl()));
-                entry.put("deviceTokenUrlLiteral", toElixirStringLiteral(spec.tokenUrl()));
+                entry.put("deviceAuthorizationUrlLiteral", ElixirModelDescriptor.DESCRIPTOR.stringLiteral(spec.authorizationUrl()));
+                entry.put("deviceTokenUrlLiteral", ElixirModelDescriptor.DESCRIPTOR.stringLiteral(spec.tokenUrl()));
                 entry.put("deviceScopes", formatElixirScopes(spec.scopes()));
             }
             if (spec.isPrimary()) {
@@ -1257,22 +1257,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         ctx.put("exSuperArguments", ElixirClientBlocks.separated(arguments));
     }
 
-    /**
-     * Renders a spec value as an Elixir double-quoted string literal. The
-     * backslash, the quote and the interpolation opener are escaped, as are the
-     * line breaks and the tab, so a header name, URL or scope that carries one
-     * of them cannot break or change the meaning of the generated source.
-     */
-    static String toElixirStringLiteral(@Nullable String value) {
-        final String text = value == null ? "" : value;
-        return "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"")
-                .replace("#{", "\\#{").replace("\n", "\\n").replace("\r", "\\r")
-                .replace("\t", "\\t") + "\"";
-    }
-
     static String formatElixirScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
-                BetterElixirCodegen::toElixirStringLiteral);
+                ElixirModelDescriptor.DESCRIPTOR::stringLiteral);
     }
 
 
@@ -1326,7 +1313,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 .rule("checkCondition", "maxItems", "longer?(length(field), %{limit})")
                 .rule("checkCondition", "minProperties", "shorter?(map_size(field), %{limit})")
                 .rule("checkCondition", "", "longer?(map_size(field), %{limit})")
-                .literal(pattern -> "\"" + toStringLiteralBody(pattern) + "\"");
+                .literal(pattern -> "\"" + ElixirModelDescriptor.DESCRIPTOR.stringBody(pattern) + "\"");
     }
 
     @Override
@@ -1373,7 +1360,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 .put(
                         "elixirString",
                         (fragment, writer) ->
-                                writer.write(toStringLiteralBody(fragment.execute())));
+                                writer.write(ElixirModelDescriptor.DESCRIPTOR.stringBody(fragment.execute())));
     }
 
     /**
@@ -1387,23 +1374,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     public String escapeUnsafeCharacters(String input) {
         return super.escapeUnsafeCharacters(input).replace("#{", "\\#{");
-    }
-
-    /**
-     * Escapes spec text for the inside of a double-quoted Elixir string: the
-     * backslash, the quote, the interpolation opener and the control characters,
-     * so the literal evaluates to exactly the spec's bytes.
-     */
-    static String toStringLiteralBody(@Nullable String text) {
-        if (text == null) {
-            return "";
-        }
-        return text.replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("#{", "\\#{")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r")
-                .replace("\t", "\\t");
     }
 
     /**
@@ -1598,10 +1568,4 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 "response_headers", NamingConvention.SNAKE_CASE.apply(headers.className()) + ".ex").toString());
     }
 
-
-    /** A hash and a brace interpolate in an Elixir string literal. */
-    @Override
-    protected String scopeStringLiteral(final String name) {
-        return super.scopeStringLiteral(name).replace("#{", "\\#{");
-    }
 }

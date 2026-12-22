@@ -216,9 +216,6 @@ final class NodeOperationBlocks {
         stream(decided, view);
         paging(decided, view);
         arguments(op, decided, view);
-        view.put("operationIdLiteral", literal.apply(
-                op.operationIdOriginal == null ? text(op.operationId) : op.operationIdOriginal));
-        view.put("pathLiteral", literal.apply(text(op.path)));
         op.vendorExtensions.put(KEY, view);
     }
 

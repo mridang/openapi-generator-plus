@@ -126,9 +126,9 @@ class BetterKotlinCodegenTypeMappingTest {
      * the quote, backslash and template sigil must be escaped. */
     @Test
     void escapesApiKeyNamesForAKotlinStringLiteral() {
-        assertEquals("X-Api'Key", BetterKotlinCodegen.escapeKotlinString("X-Api'Key"));
-        assertEquals("X-\\$ident", BetterKotlinCodegen.escapeKotlinString("X-$ident"));
-        assertEquals("a\\\"b\\\\c", BetterKotlinCodegen.escapeKotlinString("a\"b\\c"));
+        assertEquals("X-Api'Key", KotlinModelDescriptor.DESCRIPTOR.stringBody("X-Api'Key"));
+        assertEquals("X-\\$ident", KotlinModelDescriptor.DESCRIPTOR.stringBody("X-$ident"));
+        assertEquals("a\\\"b\\\\c", KotlinModelDescriptor.DESCRIPTOR.stringBody("a\"b\\c"));
     }
 
     /* A schema named like a Kotlin built-in would shadow it in the models package. */

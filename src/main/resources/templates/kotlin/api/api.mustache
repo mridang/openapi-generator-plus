@@ -180,7 +180,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{/vendorExtensions.kt.errorSchemas}}
                 ),
 {{/vendorExtensions.kt.typedErrors}}
-                operationId = "{{{vendorExtensions.kt.operationIdLiteral}}}",
+                operationId = "{{{vendorExtensions.decided.opIdLiteral}}}",
                 urlTemplate = "{{{vendorExtensions.decided.opUrlTemplate}}}",
                 decoder = {{{vendorExtensions.kt.decoder}}},
 {{#vendorExtensions.kt.terminatorArgument}}
@@ -308,7 +308,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 callHeaders = callHeaders,
                 callMaxRetries = callMaxRetries,
                 callRawQuery = {{{vendorExtensions.kt.rawQueryArgument}}},
-                operationId = "{{{vendorExtensions.kt.operationIdLiteral}}}",
+                operationId = "{{{vendorExtensions.decided.opIdLiteral}}}",
                 urlTemplate = "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.kt.multipleSuccesses}},
                 decodeSuccess = { status, text ->
                     when {

@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.python;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.HashMap;
 import java.util.List;
@@ -21,7 +22,7 @@ class PythonOperationViewTest {
     private final Map<String, Object> properties = new HashMap<>();
 
     private PythonOperationView view() {
-        return new PythonOperationView(op, decorators, properties, text -> "'" + text + "'", text -> "l:" + text);
+        return new PythonOperationView(op, decorators, properties, text -> "l:" + text);
     }
 
     @Test
@@ -222,10 +223,14 @@ class PythonOperationViewTest {
     void literalsOfTheOperationIdAndPath() {
         op.operationId = "get_pet";
         op.path = "/pets";
-        assertEquals("'get_pet'", view().operationIdLiteral());
+        final DecidedOperationView decided = new DecidedOperationView(op, decorators::get)
+                .withLiteralSpelling(PythonModelDescriptor.DESCRIPTOR::stringBody);
+        assertEquals("get_pet", decided.opIdLiteral());
         op.operationIdOriginal = "getPet";
-        assertEquals("'getPet'", view().operationIdLiteral());
-        assertEquals("'/pets'", view().pathLiteral());
+        assertEquals("getPet", decided.opIdLiteral());
+        assertEquals("/pets", decided.opUrlTemplate());
+        op.path = "/a\tb\"c'd";
+        assertEquals("/a\\tb\"c\\'d", decided.opUrlTemplate());
     }
 
     @Test

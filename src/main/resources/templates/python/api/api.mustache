@@ -193,8 +193,8 @@ class {{classname}}(BaseApi):
             raw_body=True,
 {{/vendorExtensions.py.when.rawBodiesFlag}}
             operation_name='{{operationId}}',
-            operation_id={{{vendorExtensions.py.operationIdLiteral}}},
-            url_template={{{vendorExtensions.py.pathLiteral}}},
+            operation_id='{{{vendorExtensions.decided.opIdLiteral}}}',
+            url_template='{{{vendorExtensions.decided.opUrlTemplate}}}',
             request_options=options,
 {{#vendorExtensions.py.when.streamTyped}}
             item_type='{{{vendorExtensions.op.streamItem}}}',
@@ -390,8 +390,8 @@ class {{classname}}(BaseApi):
             raw_body=True,
 {{/vendorExtensions.py.when.rawBodiesFlag}}
             operation_name='{{operationId}}',
-            operation_id={{{vendorExtensions.py.operationIdLiteral}}},
-            url_template={{{vendorExtensions.py.pathLiteral}}},
+            operation_id='{{{vendorExtensions.decided.opIdLiteral}}}',
+            url_template='{{{vendorExtensions.decided.opUrlTemplate}}}',
             request_options=options,
 {{#vendorExtensions.py.when.multipleSuccessesFlag}}
             decode_success=decode_success,

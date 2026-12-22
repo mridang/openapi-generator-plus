@@ -53,7 +53,7 @@ final class RubySupportValues {
     }
 
     private static String quoted(@Nullable final Object value) {
-        return BetterRubyCodegen.escapeSingleQuoted(text(value));
+        return RubyModelDescriptor.DESCRIPTOR.stringBody(text(value));
     }
 
     private static String separator(final int index, final int size, final String between) {

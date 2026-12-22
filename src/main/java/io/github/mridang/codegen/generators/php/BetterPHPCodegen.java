@@ -184,7 +184,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                                 + schemeSpec.schemeClass()
                                 + schemeSpec.oauthSuffix()
                                 + "Authenticator";
-                credential.put("escapedClassFqcn", classFqcn.replace("\\", "\\\\"));
+                credential.put("escapedClassFqcn", PhpModelDescriptor.DESCRIPTOR.stringBody(classFqcn));
                 credentials.add(credential);
             }
         }
@@ -682,7 +682,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         final StringBuilder extras = new StringBuilder();
         final String homepage = optionText(options, "homepageUrl");
         if (homepage != null) {
-            extras.append("    \"homepage\": ").append(jsonString(homepage)).append(",\n");
+            extras.append("    \"homepage\": ").append(toDoubleQuotedLiteral(homepage)).append(",\n");
         }
         final List<String> authorLines = new ArrayList<>();
         for (final String trimmed : authorList(options.get("authors"))) {
@@ -690,11 +690,11 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             final int close = trimmed.indexOf('>', open + 1);
             if (open > 0 && close > open) {
                 authorLines.add(
-                        "{\"name\": " + jsonString(trimmed.substring(0, open).trim())
+                        "{\"name\": " + toDoubleQuotedLiteral(trimmed.substring(0, open).trim())
                                 + ", \"email\": "
-                                + jsonString(trimmed.substring(open + 1, close).trim()) + "}");
+                                + toDoubleQuotedLiteral(trimmed.substring(open + 1, close).trim()) + "}");
             } else {
-                authorLines.add("{\"name\": " + jsonString(trimmed) + "}");
+                authorLines.add("{\"name\": " + toDoubleQuotedLiteral(trimmed) + "}");
             }
         }
         if (!authorLines.isEmpty()) {
@@ -734,7 +734,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     private static void addSupport(List<String> support, String key, @Nullable String url) {
         if (url != null) {
-            support.add("\"" + key + "\": " + jsonString(url));
+            support.add("\"" + key + "\": " + toDoubleQuotedLiteral(url));
         }
     }
 
@@ -742,37 +742,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     private static String optionText(Map<String, Object> options, String key) {
         final Object value = options.get(key);
         return value != null && isNotBlank(value.toString()) ? value.toString().trim() : null;
-    }
-
-    private static String jsonString(String text) {
-        final StringBuilder json = new StringBuilder("\"");
-        for (int i = 0; i < text.length(); i++) {
-            final char c = text.charAt(i);
-            switch (c) {
-                case '"':
-                    json.append("\\\"");
-                    break;
-                case '\\':
-                    json.append("\\\\");
-                    break;
-                case '\n':
-                    json.append("\\n");
-                    break;
-                case '\r':
-                    json.append("\\r");
-                    break;
-                case '\t':
-                    json.append("\\t");
-                    break;
-                default:
-                    if (c < 0x20) {
-                        json.append(String.format("\\u%04x", (int) c));
-                    } else {
-                        json.append(c);
-                    }
-            }
-        }
-        return json.append('"').toString();
     }
 
     @Override
@@ -823,7 +792,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         }
         additionalProperties.put(CodegenConstants.API_PACKAGE, apiPackage);
 
-        additionalProperties.put("escapedInvokerPackage", invokerPackage.replace("\\", "\\\\"));
+        additionalProperties.put("escapedInvokerPackage", jsonStringBody(invokerPackage));
 
         final String invokerFolder = toSrcPath(invokerPackage);
         final String clientClassName = (String) additionalProperties.get("clientClassName");
@@ -2321,10 +2290,4 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return Map.of("api/response_headers.mustache", path);
     }
 
-
-    /** A scope is written into a single-quoted PHP literal. */
-    @Override
-    protected String scopeStringLiteral(final String name) {
-        return name.replace("\\", "\\\\").replace("'", "\\'");
-    }
 }

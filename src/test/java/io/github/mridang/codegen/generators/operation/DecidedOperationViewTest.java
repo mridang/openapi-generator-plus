@@ -148,7 +148,7 @@ class DecidedOperationViewTest {
     void writesThePathTemplateTheWayTheLanguageSpellsIt() {
         operation.path = "/pets/{id}";
 
-        assertEquals("<</pets/{id}>>", view.withCodeSpelling(path -> "<<" + path + ">>").opUrlTemplate());
+        assertEquals("<</pets/{id}>>", view.withLiteralSpelling(path -> "<<" + path + ">>").opUrlTemplate());
     }
 
     private Object read(String accessor) throws ReflectiveOperationException {
@@ -193,6 +193,14 @@ class DecidedOperationViewTest {
     assertEquals("listItems", view.callSpecOperationId());
     operation.operationIdOriginal = "list_items";
     assertEquals("list_items", view.callSpecOperationId());
+  }
+
+  @Test
+  void theOperationIdIsWrittenTheWayTheLanguageEscapesALiteral() {
+    operation.operationId = "listItems";
+    assertEquals("<listItems>", view.withLiteralSpelling(text -> "<" + text + ">").opIdLiteral());
+    operation.operationIdOriginal = "list_items";
+    assertEquals("<list_items>", view.opIdLiteral());
   }
 
   @Test

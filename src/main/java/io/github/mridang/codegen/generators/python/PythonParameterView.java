@@ -168,13 +168,13 @@ public final class PythonParameterView {
         if (option instanceof CodegenParameter) {
             final List<String> allowed = new ArrayList<>();
             for (final Object choice : partChoices()) {
-                allowed.add("'" + PythonOperationView.escapePythonLiteral(String.valueOf(choice)) + "'");
+                allowed.add("'" + PythonModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(choice)) + "'");
             }
-            return "ValueSerializer.part_content_type('" + PythonOperationView.escapePythonLiteral(parameter.baseName)
+            return "ValueSerializer.part_content_type('" + PythonModelDescriptor.DESCRIPTOR.stringBody(parameter.baseName)
                     + "', options." + ((CodegenParameter) option).paramName + ", [" + String.join(", ", allowed) + "])";
         }
         final Object type = decidedView() == null ? null : decidedView().partContentType();
-        return type == null ? "None" : "'" + PythonOperationView.escapePythonLiteral(String.valueOf(type)) + "'";
+        return type == null ? "None" : "'" + PythonModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(type)) + "'";
     }
 
     /**
@@ -187,8 +187,8 @@ public final class PythonParameterView {
         if (decided != null && decided.partHeaders() instanceof List) {
             for (final Object row : (List<?>) decided.partHeaders()) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                fixed.add("'" + PythonOperationView.escapePythonLiteral(String.valueOf(header.get("name"))) + "': '"
-                        + PythonOperationView.escapePythonLiteral(String.valueOf(header.get("value"))) + "'");
+                fixed.add("'" + PythonModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "': '"
+                        + PythonModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "'");
             }
         }
         final String fixedLiteral = "{" + String.join(", ", fixed) + "}";
@@ -199,11 +199,11 @@ public final class PythonParameterView {
         final List<String> pairs = new ArrayList<>();
         for (final Object row : (List<?>) supplied) {
             final Map<?, ?> entry = (Map<?, ?>) row;
-            pairs.add("('" + PythonOperationView.escapePythonLiteral(String.valueOf(entry.get("name")))
+            pairs.add("('" + PythonModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.get("name")))
                     + "', options."
                     + java.util.Objects.requireNonNull((CodegenParameter) entry.get("param")).paramName + ")");
         }
-        return "ValueSerializer.part_headers('" + PythonOperationView.escapePythonLiteral(parameter.baseName) + "', "
+        return "ValueSerializer.part_headers('" + PythonModelDescriptor.DESCRIPTOR.stringBody(parameter.baseName) + "', "
                 + fixedLiteral + ", [" + String.join(", ", pairs) + "])";
     }
 

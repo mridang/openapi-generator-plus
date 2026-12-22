@@ -17,7 +17,7 @@
             fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.forwardCursor}}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?{{{vendorExtensions.op.pagination.phpCursorParamType}}} => $page->{{vendorExtensions.op.pagination.responsePropertyName}},
-            '{{{vendorExtensions.phpView.pathLiteral}}}'
+            '{{{vendorExtensions.decided.opUrlTemplate}}}'
         );
 
         return $pages;
@@ -30,7 +30,7 @@
             fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.forwardCursor}}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?{{{vendorExtensions.op.pagination.phpCursorParamType}}} => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}} === false ? null : $page->{{vendorExtensions.op.pagination.responsePropertyName}},
-            '{{{vendorExtensions.phpView.pathLiteral}}}'
+            '{{{vendorExtensions.decided.opUrlTemplate}}}'
         );
 
         return $pages;
@@ -48,7 +48,7 @@
 {{#vendorExtensions.phpView.noHasMore}}
             null,
 {{/vendorExtensions.phpView.noHasMore}}
-            '{{{vendorExtensions.phpView.pathLiteral}}}'
+            '{{{vendorExtensions.decided.opUrlTemplate}}}'
         );
 
         return $pages;
@@ -66,7 +66,7 @@
 {{#vendorExtensions.phpView.noHasMore}}
             null,
 {{/vendorExtensions.phpView.noHasMore}}
-            '{{{vendorExtensions.phpView.pathLiteral}}}'
+            '{{{vendorExtensions.decided.opUrlTemplate}}}'
         );
 
         return $pages;
@@ -83,7 +83,7 @@
 {{#vendorExtensions.phpView.itemsFromProperty}}
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
 {{/vendorExtensions.phpView.itemsFromProperty}}
-            '{{{vendorExtensions.phpView.pathLiteral}}}'
+            '{{{vendorExtensions.decided.opUrlTemplate}}}'
         );
 
         return $pages;
@@ -96,7 +96,7 @@
             fn (?string $pageUrl): ApiResult => $this->{{operationId}}Page({{{vendorExtensions.phpView.leadingUrlArguments}}}$pageUrl),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?string => $page->{{vendorExtensions.op.pagination.nextUrlPropertyName}},
-            '{{{vendorExtensions.phpView.pathLiteral}}}'
+            '{{{vendorExtensions.decided.opUrlTemplate}}}'
         );
 
         return $pages;

@@ -43,7 +43,7 @@
 	}
 {{/vendorExtensions.go.requiredGuards}}
 
-	path := "{{{path}}}"
+	path := "{{{vendorExtensions.decided.opUrlTemplate}}}"
 {{#pathParams}}
 {{#vendorExtensions.go.when.contentValuesFlag}}
 	/* A parameter declared with content (not schema) is encoded through the

@@ -49,7 +49,7 @@ public final class JavaFilesView {
     }
 
     private static String literal(@Nullable Object text) {
-        return BetterJavaCodegen.escapeForJavaString(String.valueOf(text));
+        return JavaModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(text));
     }
 
     private static String unescaped(@Nullable Object text) {

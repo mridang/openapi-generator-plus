@@ -294,13 +294,13 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         putFileHeader(additionalProperties);
         putFileHeader(objs);
-        NodeTemplateBlocks.putProjectBlocks(additionalProperties, BetterNodeCodegen::toStringLiteral);
-        NodeTemplateBlocks.putProjectBlocks(objs, BetterNodeCodegen::toStringLiteral);
+        NodeTemplateBlocks.putProjectBlocks(additionalProperties, NodeModelDescriptor.DESCRIPTOR::stringLiteral);
+        NodeTemplateBlocks.putProjectBlocks(objs, NodeModelDescriptor.DESCRIPTOR::stringLiteral);
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
         final Map<String, Object> merged = new HashMap<>(additionalProperties);
         merged.putAll(data);
         final Set<String> given = new HashSet<>(merged.keySet());
-        new NodeSupportBlocks(docText(), BetterNodeCodegen::toStringLiteral, BetterNodeCodegen::doubleQuotedBodyOf).apply(merged);
+        new NodeSupportBlocks(docText(), NodeModelDescriptor.DESCRIPTOR::stringLiteral, BetterNodeCodegen::doubleQuotedBodyOf).apply(merged);
         new NodeDocumentBlocks(docText()).apply(merged);
         merged.forEach((key, value) -> {
             if (!given.contains(key)) {
@@ -338,7 +338,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         for (final String key : List.of("repositoryUrl", "homepageUrl", "authors", "issueTrackerUrl")) {
             final Object value = additionalProperties.get(key);
             if (value != null && !value.toString().isBlank()) {
-                additionalProperties.put(key + "Json", jsonEscape(value.toString().strip()));
+                additionalProperties.put(key + "Json", jsonStringBody(value.toString().strip()));
             } else {
                 additionalProperties.remove(key);
             }
@@ -511,17 +511,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Renders {@code value} as a single-quoted TypeScript string literal
-     * that evaluates to exactly that text: backslash, quote and line
-     * terminators are escaped, everything else is kept verbatim.
-     */
-    static String toStringLiteral(String value) {
-        return Objects.requireNonNull(NodeModelDescriptor.DESCRIPTOR
-                .literal(io.github.mridang.codegen.generators.model.Literal.Kind.STRING))
-                .replace("{0}", NodeModelDescriptor.DESCRIPTOR.escapeString(value));
-    }
-
-    /**
      * Types a {@code format: decimal} parameter, number- or string-shaped, as
      * decimal.js's {@code Decimal}, like the model fields, so the value is
      * exact and written in plain notation.
@@ -631,7 +620,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     protected com.google.common.collect.ImmutableMap.Builder<String, com.samskivert.mustache.Mustache.Lambda>
             addMustacheLambdas() {
         return super.addMustacheLambdas()
-                .put("tsString", (fragment, writer) -> writer.write(toStringLiteral(fragment.execute())));
+                .put("tsString", (fragment, writer) -> writer.write(NodeModelDescriptor.DESCRIPTOR.stringLiteral(fragment.execute())));
     }
 
     @Override
@@ -776,7 +765,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 writeCallText((CodegenOperation) op);
             }
         }
-        new NodeOperationBlocks(docText(), BetterNodeCodegen::toStringLiteral, Escapers.HTML::escape,
+        new NodeOperationBlocks(docText(), NodeModelDescriptor.DESCRIPTOR::stringLiteral, Escapers.HTML::escape,
                 NodeTemplateBlocks.string(additionalProperties.get("sseTerminator"))).file(objs);
         return objs;
     }
@@ -1231,13 +1220,13 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     /** The object literal of one described part encoding, with its literals escaped. */
     private static String partEncodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
-        final String type = contentType == null ? "null" : "'" + escapeNodeLiteral(contentType.toString()) + "'";
+        final String type = contentType == null ? "null" : "'" + NodeModelDescriptor.DESCRIPTOR.stringBody(contentType.toString()) + "'";
         final List<String> pairs = new ArrayList<>();
         if (described.get("headers") instanceof List) {
             for (Object row : (List<?>) described.get("headers")) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                pairs.add("['" + escapeNodeLiteral(String.valueOf(header.get("name"))) + "', '"
-                        + escapeNodeLiteral(String.valueOf(header.get("value"))) + "']");
+                pairs.add("['" + NodeModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "', '"
+                        + NodeModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "']");
             }
         }
         final String nested = described.get(PositionalParts.NESTED) == null ? ""
@@ -1257,7 +1246,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<String> named = new ArrayList<>();
         if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
-                named.add("'" + escapeNodeLiteral(String.valueOf(entry.getKey())) + "': "
+                named.add("'" + NodeModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "': "
                         + partEncodingExpression(asStringMap(entry.getValue())));
             }
         }
@@ -1275,11 +1264,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @SuppressWarnings("unchecked")
     private static Map<String, Object> asStringMap(final Object value) {
         return value instanceof Map ? (Map<String, Object>) value : Map.of();
-    }
-
-    /** Escapes a value for a single-quoted TypeScript string literal. */
-    private static String escapeNodeLiteral(String value) {
-        return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 
     /** The condition and the two decoding expressions of one of several success responses. */
@@ -1967,7 +1951,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", buildNodeSuperArgs(spec, envNames));
-        recordOAuth2MetadataUrl(ctx, spec.isPrimary(), BetterNodeCodegen::toStringLiteral,
+        recordOAuth2MetadataUrl(ctx, spec.isPrimary(), NodeModelDescriptor.DESCRIPTOR::stringLiteral,
                 c -> Map.of("className", c.get("className")));
         if (spec.isPrimary()) {
             recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
@@ -2000,9 +1984,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, Object> entry = new HashMap<>();
         entry.put("className", className);
         entry.put("deviceAuthorizationUrlLiteral",
-                toStringLiteral(Objects.toString(spec.authorizationUrl(), "")));
-        entry.put("tokenUrlLiteral", toStringLiteral(Objects.toString(spec.tokenUrl(), "")));
-        entry.put("scopeLiteral", toStringLiteral(spec.scopes() == null
+                NodeModelDescriptor.DESCRIPTOR.stringLiteral(Objects.toString(spec.authorizationUrl(), "")));
+        entry.put("tokenUrlLiteral", NodeModelDescriptor.DESCRIPTOR.stringLiteral(Objects.toString(spec.tokenUrl(), "")));
+        entry.put("scopeLiteral", NodeModelDescriptor.DESCRIPTOR.stringLiteral(spec.scopes() == null
                 ? "" : String.join(" ", spec.scopes().keySet())));
         deviceAuthorizationSchemes.add(entry);
         additionalProperties.put("deviceAuthorizationSchemes", deviceAuthorizationSchemes);
@@ -2085,48 +2069,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Wraps a value in a single-quoted TypeScript string literal, escaping the
-     * backslash, the single quote and line terminators so a legal header or
-     * query name cannot break the generated source.
-     */
-    static String quoteSingle(String value) {
-        return "'" + value.replace("\\", "\\\\").replace("'", "\\'")
-                .replace("\n", "\\n").replace("\r", "\\r") + "'";
-    }
-
-    /** The text as a JSON string body: backslash, quote and control characters escaped. */
-    static String jsonEscape(String text) {
-        final StringBuilder out = new StringBuilder();
-        for (int i = 0; i < text.length(); i++) {
-            final char c = text.charAt(i);
-            switch (c) {
-                case '"':
-                    out.append("\\\"");
-                    break;
-                case '\\':
-                    out.append("\\\\");
-                    break;
-                case '\n':
-                    out.append("\\n");
-                    break;
-                case '\r':
-                    out.append("\\r");
-                    break;
-                case '\t':
-                    out.append("\\t");
-                    break;
-                default:
-                    if (c < 0x20) {
-                        out.append(String.format(Locale.ROOT, "\\u%04x", (int) c));
-                    } else {
-                        out.append(c);
-                    }
-            }
-        }
-        return out.toString();
-    }
-
-    /**
      * Whether the scheme's authenticator reads its credentials from the environment when none is
      * passed: every scheme with a credential field, the basic, bearer and API key ones and the
      * OAuth2 and OpenID Connect ones alike.
@@ -2162,8 +2104,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * value, else the scheme's own environment variable, refused if it has a line break.
      */
     static String oauthArg(Map<String, String> envNames, String field) {
-        return "resolveOAuthCredential(" + field + ", " + quoteSingle(envName(envNames, field))
-                + ", " + quoteSingle(oauthLabel(field)) + ")";
+        return "resolveOAuthCredential(" + field + ", " + NodeModelDescriptor.DESCRIPTOR.stringLiteral(envName(envNames, field))
+                + ", " + NodeModelDescriptor.DESCRIPTOR.stringLiteral(oauthLabel(field)) + ")";
     }
 
     /**
@@ -2196,7 +2138,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     private static String schemeEnvVars(SchemeAuthSpec spec, Map<String, String> envNames) {
         final List<String> quoted = new ArrayList<>();
         for (final String field : credentialFields(spec)) {
-            quoted.add(quoteSingle(envName(envNames, field)));
+            quoted.add(NodeModelDescriptor.DESCRIPTOR.stringLiteral(envName(envNames, field)));
         }
         return String.join(", ", quoted);
     }
@@ -2207,9 +2149,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         // The key's name appears twice, once inside the label of a missing credential, so it is not a pattern.
         final String keyName = java.util.Objects.toString(spec.keyParamName(), "");
-        return List.of("host", quoteSingle(keyName),
-                "resolveCredential(apiKey, " + quoteSingle(envName(envNames, "apiKey")) + ", "
-                        + quoteSingle("API key for '" + keyName + "'") + ")",
+        return List.of("host", NodeModelDescriptor.DESCRIPTOR.stringLiteral(keyName),
+                "resolveCredential(apiKey, " + NodeModelDescriptor.DESCRIPTOR.stringLiteral(envName(envNames, "apiKey")) + ", "
+                        + NodeModelDescriptor.DESCRIPTOR.stringLiteral("API key for '" + keyName + "'") + ")",
                 "ApiKeyLocation." + spec.keyIn());
     }
 
@@ -2547,4 +2489,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         additionalProperties.put("hasAnyOptionsClasses", true);
     }
 
+    /** The scopes of a call are written into double-quoted literals. */
+    @Override
+    protected String scopeStringLiteral(final String name) {
+        return stringLiteralBody(name, '"');
+    }
 }

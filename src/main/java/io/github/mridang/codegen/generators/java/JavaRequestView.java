@@ -208,7 +208,7 @@ public final class JavaRequestView {
             } else if (OptionalBlock.isSet(d.partEncoded())) {
                 kind = OptionalBlock.isSet(d.partContentType()) ? "TypedPart" : "UntypedPart";
                 final Object param = p.vendorExtensions.get("param");
-                item.put("partContentTypeLiteral", BetterJavaCodegen.escapeForJavaString(
+                item.put("partContentTypeLiteral", JavaModelDescriptor.DESCRIPTOR.stringBody(
                         param instanceof Map ? Objects.toString(((Map<?, ?>) param).get("partContentType"), "") : ""));
                 item.put("partTypeExpression", typeExpression(p, d));
                 item.put("partHeadersExpression", headersExpression(p, d));
@@ -231,9 +231,9 @@ public final class JavaRequestView {
         final StringBuilder allowed = new StringBuilder();
         for (final String type : decided.partChoices()) {
             allowed.append(allowed.length() == 0 ? "" : ", ").append('"')
-                    .append(BetterJavaCodegen.escapeForJavaString(type)).append('"');
+                    .append(JavaModelDescriptor.DESCRIPTOR.stringBody(type)).append('"');
         }
-        return "ValueSerializer.partContentType(\"" + BetterJavaCodegen.escapeForJavaString(part.baseName)
+        return "ValueSerializer.partContentType(\"" + JavaModelDescriptor.DESCRIPTOR.stringBody(part.baseName)
                 + "\", options." + option.getterName() + "(), java.util.List.of(" + allowed + "))";
     }
 
@@ -250,9 +250,9 @@ public final class JavaRequestView {
             return fixed.toString();
         }
         final StringBuilder out = new StringBuilder("ValueSerializer.partHeaders(\"")
-                .append(BetterJavaCodegen.escapeForJavaString(part.baseName)).append("\", ").append(fixed);
+                .append(JavaModelDescriptor.DESCRIPTOR.stringBody(part.baseName)).append("\", ").append(fixed);
         for (final DecidedParameter.PartHeaderOption header : supplied) {
-            out.append(", ValueSerializer.partHeader(\"").append(BetterJavaCodegen.escapeForJavaString(header.name()))
+            out.append(", ValueSerializer.partHeader(\"").append(JavaModelDescriptor.DESCRIPTOR.stringBody(header.name()))
                     .append("\", options.").append(header.option().getterName()).append("())");
         }
         return out.append(')').toString();
@@ -264,8 +264,8 @@ public final class JavaRequestView {
             for (final Object row : (List<?>) headers) {
                 final Map<?, ?> header = (Map<?, ?>) row;
                 out.add(Map.of("lead", out.isEmpty() ? "" : ", ",
-                        "name", BetterJavaCodegen.escapeForJavaString(Objects.toString(header.get("name"), "")),
-                        "value", BetterJavaCodegen.escapeForJavaString(Objects.toString(header.get("value"), ""))));
+                        "name", JavaModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(header.get("name"), "")),
+                        "value", JavaModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(header.get("value"), ""))));
             }
         }
         return out;

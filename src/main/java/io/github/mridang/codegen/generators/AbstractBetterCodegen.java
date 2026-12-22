@@ -802,7 +802,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (!author.trim().isEmpty()) {
                     final String name = author.trim();
                     authorsList.add(Map.of(
-                            "name", escapeAuthors ? name.replace("\\", "\\\\").replace("\"", "\\\"") : name));
+                            "name", escapeAuthors ? jsonStringBody(name) : name));
                 }
             }
         }
@@ -3602,19 +3602,43 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * Renders text as a double-quoted JSON or TOML basic string: backslash,
-     * quote and CR/LF/TAB escaped, whatever the SDK language.
+     * quote and control characters escaped, whatever the SDK language.
      *
      * @param text the raw text
      * @return the quoted literal
      */
     protected static String toDoubleQuotedLiteral(String text) {
-        return "\""
-                + text.replace("\\", "\\\\")
-                        .replace("\"", "\\\"")
-                        .replace("\r", "\\r")
-                        .replace("\n", "\\n")
-                        .replace("\t", "\\t")
-                + "\"";
+        return "\"" + jsonStringBody(text) + "\"";
+    }
+
+    /**
+     * Escapes text for the inside of a JSON or TOML basic string. This is the rule of the manifest
+     * format; the literals of the SDK language are escaped by {@link ModelDescriptor#stringBody(String)}.
+     *
+     * @param text the raw text
+     * @return the text without the quotes around it
+     */
+    protected static String jsonStringBody(String text) {
+        final StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            final char c = text.charAt(i);
+            if (c == '\\') {
+                out.append("\\\\");
+            } else if (c == '"') {
+                out.append("\\\"");
+            } else if (c == '\n') {
+                out.append("\\n");
+            } else if (c == '\r') {
+                out.append("\\r");
+            } else if (c == '\t') {
+                out.append("\\t");
+            } else if (c < 0x20) {
+                out.append(String.format(Locale.ROOT, "\\u%04x", (int) c));
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
     }
 
     /**
@@ -6357,7 +6381,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get)
                 .withSignatureType(this::signatureTypeSpelling)
                 .withDocSpelling(this::docProseText, this::docBlockText)
-                .withCodeSpelling(this::urlTemplateText));
+                .withLiteralSpelling(this::stringLiteralBody));
         attachDocViews(op);
     }
 
@@ -6439,16 +6463,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String manifestDescriptionText(String description, String appName) {
         return description;
-    }
-
-    /**
-     * How the language writes the path template of an operation as a literal.
-     *
-     * @param path the path template
-     * @return the literal as it is printed
-     */
-    protected String urlTemplateText(String path) {
-        return path;
     }
 
     /**
@@ -9113,7 +9127,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the body of the literal
      */
     protected String scopeStringLiteral(final String name) {
-        return name.replace("\\", "\\\\").replace("\"", "\\\"");
+        return stringLiteralBody(name);
     }
 
     /**

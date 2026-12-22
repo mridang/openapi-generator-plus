@@ -155,41 +155,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Escapes raw spec text for the body of a Kotlin double-quoted string
-     * literal so the literal evaluates to exactly the spec's characters: the
-     * backslash, the quote, the template sigil {@code $} and the control
-     * characters newline, carriage return and tab are escaped.
-     *
-     * @param raw the unescaped text
-     * @return the literal body, without the surrounding quotes
-     */
-    static String escapeKotlinString(@Nullable String raw) {
-        if (raw == null) {
-            return "";
-        }
-        final StringBuilder sb = new StringBuilder(raw.length());
-        for (int i = 0; i < raw.length(); i++) {
-            final char c = raw.charAt(i);
-            if (c == '\\') {
-                sb.append("\\\\");
-            } else if (c == '"') {
-                sb.append("\\\"");
-            } else if (c == '$') {
-                sb.append("\\$");
-            } else if (c == '\n') {
-                sb.append("\\n");
-            } else if (c == '\r') {
-                sb.append("\\r");
-            } else if (c == '\t') {
-                sb.append("\\t");
-            } else {
-                sb.append(c);
-            }
-        }
-        return sb.toString();
-    }
-
-    /**
      * Splits an already-escaped string literal body into a concatenation of
      * short literals, one per line, so a long spec text stays under the line
      * length limit. A chunk never ends inside an escape sequence.
@@ -225,11 +190,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     @Override
-    protected String urlTemplateText(String path) {
-        return chunkKotlinString(escapeKotlinString(path));
-    }
-
-    @Override
     protected String manifestDescriptionText(String description, String appName) {
         return chunkKotlinString(description.isEmpty()
                 ? "Generated API client for " + appName
@@ -247,7 +207,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .rule("checkArgument", "pattern", "%{literal}")
                 .rule("checkArgument", "+limitDouble", "%{limitDouble}")
                 .rule("checkArgument", "", "%{limit}")
-                .literal(pattern -> "\"" + escapeKotlinString(pattern) + "\"");
+                .literal(pattern -> "\"" + KotlinModelDescriptor.DESCRIPTOR.stringBody(pattern) + "\"");
     }
 
     @Override
@@ -295,7 +255,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 .put(
                         "kotlinString",
                         (fragment, writer) ->
-                                writer.write(escapeKotlinString(fragment.execute())));
+                                writer.write(KotlinModelDescriptor.DESCRIPTOR.stringBody(fragment.execute())));
     }
 
     @Override
@@ -956,7 +916,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", KotlinSchemeArguments.SUPER.of(spec, envNames));
-        recordOAuth2MetadataUrl(ctx, spec.isPrimary(), BetterKotlinCodegen::escapeKotlinString,
+        recordOAuth2MetadataUrl(ctx, spec.isPrimary(), KotlinModelDescriptor.DESCRIPTOR::stringBody,
                 c -> Map.of("qualifiedClassName", c.get("package") + "." + c.get("className")));
         KotlinFileViews.authenticator(ctx);
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
@@ -1273,7 +1233,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     private KotlinApiViews apiViews() {
-        return new KotlinApiViews(docText()::comment, docText()::line, BetterKotlinCodegen::escapeKotlinString);
+        return new KotlinApiViews(docText()::comment, docText()::line, KotlinModelDescriptor.DESCRIPTOR::stringBody);
     }
 
     private static String bodyArgument(CodegenOperation op) {
@@ -1313,7 +1273,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final List<String> named = new java.util.ArrayList<>();
         if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
-                named.add("\"" + escapeKotlinString(String.valueOf(entry.getKey())) + "\" to "
+                named.add("\"" + KotlinModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "\" to "
                         + partEncodingExpression(asStringMap(entry.getValue())));
             }
         }
@@ -1337,13 +1297,13 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     /** The {@code ValueSerializer.partEncoding} call of one described part encoding, with its literals escaped. */
     private static String partEncodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
-        final String type = contentType == null ? "null" : "\"" + escapeKotlinString(contentType.toString()) + "\"";
+        final String type = contentType == null ? "null" : "\"" + KotlinModelDescriptor.DESCRIPTOR.stringBody(contentType.toString()) + "\"";
         final List<String> pairs = new java.util.ArrayList<>();
         if (described.get("headers") instanceof List) {
             for (Object row : (List<?>) described.get("headers")) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                pairs.add("\"" + escapeKotlinString(String.valueOf(header.get("name"))) + "\" to \""
-                        + escapeKotlinString(String.valueOf(header.get("value"))) + "\"");
+                pairs.add("\"" + KotlinModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "\" to \""
+                        + KotlinModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "\"");
             }
         }
         final String nested = described.get(PositionalParts.NESTED) == null ? ""
@@ -1527,11 +1487,5 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     protected String serverEnumValueSuffix() {
         return ".value";
-    }
-
-    /** A dollar interpolates in a Kotlin string literal. */
-    @Override
-    protected String scopeStringLiteral(final String name) {
-        return super.scopeStringLiteral(name).replace("$", "\\$");
     }
 }
