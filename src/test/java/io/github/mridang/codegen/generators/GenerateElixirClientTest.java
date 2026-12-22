@@ -318,7 +318,7 @@ class GenerateElixirClientTest {
    */
   @Test
   void oauth2ErrorsAndSchemeTestsFollowTheSpec() throws IOException {
-    final Path out = Path.of("target", "probe-schemes", "elixir-plus").toAbsolutePath();
+    final Path out = Path.of("build", "probe-schemes", "elixir-plus").toAbsolutePath();
     if (Files.exists(out)) {
       try (Stream<Path> walk = Files.walk(out)) {
         walk.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());

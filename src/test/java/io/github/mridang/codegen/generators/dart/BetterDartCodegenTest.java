@@ -205,7 +205,7 @@ class BetterDartCodegenTest {
 
   @Test
   void theLibraryExportsOnlyAuthenticatorFilesThatWereGenerated() throws java.io.IOException {
-    final Path work = Path.of("target", "dart-api-key-scheme").toAbsolutePath();
+    final Path work = Path.of("build", "dart-api-key-scheme").toAbsolutePath();
     java.nio.file.Files.createDirectories(work);
     final Path spec = work.resolve("openapi.yaml");
     java.nio.file.Files.writeString(

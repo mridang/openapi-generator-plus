@@ -13,7 +13,7 @@
 #
 # The spec URL is read from etc/benchmarks/<name>/spec.url. Everything produced lands in a fresh
 # directory under ${TMPDIR:-/tmp}, printed first; nothing is written into the repository except
-# the Maven build output under target/. Exits 1 when any generation crashed, or, in smoke mode,
+# the Gradle build output under build/. Exits 1 when any generation crashed, or, in smoke mode,
 # when any SDK fails its smoke program.
 #
 # Smoke mode starts a Prism mock of the spec (static examples) on a dedicated Docker network. Each
@@ -73,15 +73,13 @@ mkdir -p "$work/logs" "$work/sdk" "$work/mock"
 echo "work dir: $work"
 
 # The generator is the test-scope helper ClientGenerator, run through BenchmarkRunner, on the
-# classpath Maven resolves for the test scope. ci-local.sh supplies JDK 25 for both steps. It runs
+# classpath Gradle resolves for the tests. ci-local.sh supplies JDK 21 for both steps. It runs
 # before the spec is fetched or generated, because the local generators are on this classpath.
-"$root/etc/ci-local.sh" mvn -B -q test-compile dependency:build-classpath \
-  -Dmdep.outputFile=target/benchmark.classpath -Dmdep.includeScope=test \
-  > "$work/logs/maven.log" 2>&1 || {
-  echo "maven build failed: $work/logs/maven.log" >&2
+"$root/etc/ci-local.sh" gradle -q benchmarkClasspath > "$work/logs/gradle.log" 2>&1 || {
+  echo "gradle build failed: $work/logs/gradle.log" >&2
   exit 1
 }
-classpath="$root/target/test-classes:$root/target/classes:$(cat "$root/target/benchmark.classpath")"
+classpath="$(cat "$root/build/benchmark.classpath")"
 
 if [ "$mode" = snapshot ] && [ "$name" = petstore ]; then
   spec="$root/src/spec/resources/specs/petstore/openapi.yaml"

@@ -375,8 +375,8 @@ Differences from before the shared generator (all intended and harmless): a long
 ## Verify
 
 - `etc/ci-local.sh check CSharp`
-- Regenerate the golden: `mvn test -Dtest='Generate*ClientTest,FixtureVocabularyLeakTest' -DforkCount=0 -Djacoco.skip=true -DfailIfNoTests=false` (through `devbox run --`).
-- One language end to end: `mvn verify -Dgroups=csharp`
+- Regenerate the golden: `./gradlew test --tests 'Generate*ClientTest' --tests FixtureVocabularyLeakTest` (through `devbox run --`).
+- One language end to end: `./gradlew verify -Pgroups=csharp`
 - Generated client gates: `dotnet build --warnaserror`, `dotnet csharpier check .`, `dotnet format --verify-no-changes --severity warn`, `dotnet run --project PetstoreClient.Test.csproj -- -jUnit .out/reports/junit.xml`
 
 ### Batch 5
@@ -454,7 +454,7 @@ Forced or recorded: F1087: the floor moved from `net8.0` to `net10.0` (owner dec
 ## Gate lessons (what broke the gate and how to avoid it)
 
 - Generated code is verified only by the Docker specs (CSharpBuildSpec, CSharpClientSpec, CSharpStaticAnalysisSpec, CSharpFormattingSpec). Run them with `etc/ci-local.sh check CSharp` before every push, never only a quick check or the build spec; CI takes about 25 minutes and finds what a partial run missed.
-- Regeneration reads templates from `target/classes`; a stale copy keeps the old output (an old `public ObjectSerializer`). Run `mvn -q process-resources` before regenerating and diff the golden.
+- The generator reads templates from `build/resources/main`; when it is run with `java` directly, a stale copy keeps the old output (an old `public ObjectSerializer`). Run `./gradlew -q processResources` before regenerating and diff the golden.
 - Fixing one analyzer often trips another, so rerun CSharpStaticAnalysisSpec after every edit: IDE0039 (local function) then IDE0061 (block body); CA1307 on `Replace` needs `StringComparison`; `IndexOf(char) >= 0` trips CA2249, so use `Contains(char, StringComparison.Ordinal)`. Command: `etc/ci-local.sh check CSharp`.
 - CA1068 wants `CancellationToken` as the last parameter (a `refreshHeaders` callback goes before it), xUnit1051 wants the test token passed, CA2016 flags forwarding it where it is not needed. Command: `dotnet build -warnaserror` on the golden.
 - Use block bodies, never `=>` members (IDE0022), and brace every `if` (IDE0011). Do not enumerate an `IEnumerable` twice (CA1851): materialize to a `List` once.

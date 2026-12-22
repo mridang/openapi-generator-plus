@@ -1,20 +1,20 @@
-FROM maven:3.9-amazoncorretto-21 AS builder
+FROM gradle:8.12-jdk21-corretto AS builder
 
 WORKDIR /app
 
-COPY pom.xml .
+COPY build.gradle settings.gradle gradle.properties ./
 
-RUN mvn dependency:go-offline
+RUN gradle --no-daemon dependencies
 
 COPY . .
 
-RUN mvn --batch-mode --no-transfer-progress clean install --activate-profiles docker
+RUN gradle --no-daemon jar
 
 FROM openapitools/openapi-generator-cli:v7.14.0
 
 WORKDIR /local
 
-COPY --from=builder /app/target/codegen-plus.jar ./
+COPY --from=builder /app/build/libs/codegen-plus-*.jar ./codegen-plus.jar
 
 COPY ./etc/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 

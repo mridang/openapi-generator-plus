@@ -450,7 +450,7 @@ Where the id, offset and page-number runtime lives: `ofCursor(..., hasMore:)`, `
 
 - `etc/ci-local.sh check Swift`
 - `etc/ci-local.sh check --quick Swift` (no integration specs)
-- `mvn verify -Dgroups=swift`
+- `./gradlew verify -Pgroups=swift`
 - Inside a generated client: `swift build`, `swift-format lint --strict --recursive Sources Tests`, `swift test --parallel --enable-swift-testing --disable-xctest`.
 
 ## Gate lessons (what broke the gate and how to avoid it)
