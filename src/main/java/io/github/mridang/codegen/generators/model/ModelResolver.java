@@ -185,7 +185,8 @@ public final class ModelResolver {
     private static Schema<?> unwrapSoleRef(Schema<?> s) {
         if (s.get$ref() == null && s.getAllOf() != null && !s.getAllOf().isEmpty()
                 && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
-                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getItems() == null) {
+                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getItems() == null
+                && !typesExtras(s)) {
             Schema<?> only = null;
             for (Object member : s.getAllOf()) {
                 Schema<?> m = (Schema<?>) member;
@@ -201,6 +202,12 @@ public final class ModelResolver {
             return only == null ? s : only;
         }
         return s;
+    }
+
+    /** Whether a schema gives its extra properties a type, which a bare reference beside it would lose (#592). */
+    private static boolean typesExtras(Schema<?> s) {
+        return s.getAdditionalProperties() instanceof Schema
+                && ((Schema<?>) s.getAdditionalProperties()).getBooleanSchemaValue() == null;
     }
 
     /** True for a member of an {@code allOf} that declares no structure: it only annotates the reference beside it. */

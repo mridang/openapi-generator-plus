@@ -39,6 +39,34 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
     /** Rewrites one schema in place; called once per schema, never for a {@code $ref}. */
     protected abstract void visit(Schema<?> schema, Logger logger);
 
+    /**
+     * Called for a schema that is a {@code $ref}, before the walk leaves it alone. A rule that
+     * clears the reference has the schema visited and walked like any other.
+     */
+    protected void visitReference(Schema<?> schema, Logger logger) {}
+
+    /**
+     * Called for every request body before its schemas are walked.
+     *
+     * @param body the request body
+     * @param method the method of its operation, or null for a reusable request body
+     */
+    protected void visitRequestBody(RequestBody body, @Nullable PathItem.HttpMethod method) {}
+
+    /**
+     * Called for every response before its schemas are walked.
+     *
+     * @param response the response
+     * @param code its status code, or null for a reusable response
+     */
+    protected void visitResponse(ApiResponse response, @Nullable String code) {}
+
+    /** Whether the document is an OpenAPI 3.1 or 3.2 one, whose schemas are JSON Schema 2020-12. */
+    protected static boolean isJsonSchemaDocument(OpenAPI openAPI) {
+        final String version = openAPI.getOpenapi();
+        return version != null && (version.startsWith("3.1") || version.startsWith("3.2"));
+    }
+
     @Override
     @SuppressWarnings("rawtypes")
     public final void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
@@ -64,6 +92,7 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
             if (openAPI.getComponents().getRequestBodies() != null) {
                 for (RequestBody body : openAPI.getComponents().getRequestBodies().values()) {
                     if (body != null) {
+                        visitRequestBody(body, null);
                         walkContent(body.getContent(), logger);
                     }
                 }
@@ -71,36 +100,51 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
             if (openAPI.getComponents().getResponses() != null) {
                 for (ApiResponse response : openAPI.getComponents().getResponses().values()) {
                     if (response != null) {
+                        visitResponse(response, null);
                         walkContent(response.getContent(), logger);
                     }
                 }
             }
         }
+        if (openAPI.getComponents() != null && openAPI.getComponents().getPathItems() != null) {
+            // A path that refers to one is replaced by a copy of it only after the early rules ran.
+            for (PathItem item : openAPI.getComponents().getPathItems().values()) {
+                walkPathItem(item, logger);
+            }
+        }
         if (openAPI.getPaths() != null) {
             for (PathItem item : openAPI.getPaths().values()) {
-                if (item == null) {
-                    continue;
+                walkPathItem(item, logger);
+            }
+        }
+    }
+
+    private void walkPathItem(@Nullable PathItem item, Logger logger) {
+        if (item == null) {
+            return;
+        }
+        if (item.getParameters() != null) {
+            for (Parameter parameter : item.getParameters()) {
+                walkParameter(parameter, logger);
+            }
+        }
+        for (Map.Entry<PathItem.HttpMethod, Operation> entry : item.readOperationsMap().entrySet()) {
+            final Operation operation = entry.getValue();
+            if (operation.getParameters() != null) {
+                for (Parameter parameter : operation.getParameters()) {
+                    walkParameter(parameter, logger);
                 }
-                if (item.getParameters() != null) {
-                    for (Parameter parameter : item.getParameters()) {
-                        walkParameter(parameter, logger);
-                    }
-                }
-                for (Operation operation : item.readOperations()) {
-                    if (operation.getParameters() != null) {
-                        for (Parameter parameter : operation.getParameters()) {
-                            walkParameter(parameter, logger);
-                        }
-                    }
-                    if (operation.getRequestBody() != null) {
-                        walkContent(operation.getRequestBody().getContent(), logger);
-                    }
-                    if (operation.getResponses() != null) {
-                        for (ApiResponse response : operation.getResponses().values()) {
-                            if (response != null) {
-                                walkContent(response.getContent(), logger);
-                            }
-                        }
+            }
+            if (operation.getRequestBody() != null) {
+                visitRequestBody(operation.getRequestBody(), entry.getKey());
+                walkContent(operation.getRequestBody().getContent(), logger);
+            }
+            if (operation.getResponses() != null) {
+                for (Map.Entry<String, ApiResponse> coded : operation.getResponses().entrySet()) {
+                    final ApiResponse response = coded.getValue();
+                    if (response != null) {
+                        visitResponse(response, coded.getKey());
+                        walkContent(response.getContent(), logger);
                     }
                 }
             }
@@ -127,7 +171,13 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void walk(@Nullable Schema schema, Logger logger) {
-        if (schema == null || schema.get$ref() != null || !visited.add(schema)) {
+        if (schema == null) {
+            return;
+        }
+        if (schema.get$ref() != null) {
+            visitReference(schema, logger);
+        }
+        if (schema.get$ref() != null || !visited.add(schema)) {
             return;
         }
         visit(schema, logger);
