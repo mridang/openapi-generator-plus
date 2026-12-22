@@ -89,7 +89,7 @@ javadoc {
 // the output report formats here and those seem to be defined on the individual
 // task level.
 spotbugs {
-	// 4.9.3 reads Java 25 class files; the plugin default does not (the Maven build uses the same version).
+	// The version the Maven build used. It reads Java 25 classes only with the ASM version set below.
 	toolVersion = '4.9.3'
 	effort = Effort.MAX
 	reportLevel = Confidence.valueOf('LOW')
@@ -288,6 +288,8 @@ dependencies {
 	errorprone group: 'com.google.errorprone', name: 'error_prone_core', version: '2.40.0'
 	spotbugsPlugins group: 'com.h3xstream.findsecbugs', name: 'findsecbugs-plugin', version: '1.14.0'
     spotbugs group: 'com.github.spotbugs', name: 'spotbugs', version: '4.9.3'
+	// SpotBugs 4.9.3 brings ASM 9.7.1, which cannot read Java 25 classes. The Maven plugin used 9.8 too.
+    spotbugs platform('org.ow2.asm:asm-bom:9.8')
 	jacocoAgent group: 'org.jacoco', name: 'org.jacoco.agent', version: '0.8.13'
 	jacocoAnt group: 'org.jacoco', name: 'org.jacoco.ant', version: '0.8.13'
     api group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.2'
