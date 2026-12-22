@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.node;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,8 +21,7 @@ class NodeOperationBlocksTest {
     private static final List<Boolean> NO = List.of();
 
     private static NodeOperationBlocks blocks(String terminator) {
-        return new NodeOperationBlocks(new DocText(NodeModelDescriptor.DESCRIPTOR), v -> "'" + v + "'", v -> v,
-                terminator);
+        return new NodeOperationBlocks(new DocText(NodeModelDescriptor.DESCRIPTOR), v -> "'" + v + "'", terminator);
     }
 
     @SuppressWarnings("unchecked")
@@ -130,10 +130,21 @@ class NodeOperationBlocksTest {
     @Test
     void theOperationIdLiteralPrefersTheWrittenId() {
         final CodegenOperation op = new CodegenOperation();
+        final DecidedOperationView decided = new DecidedOperationView(op, name -> null)
+                .withLiteralSpelling(NodeModelDescriptor.DESCRIPTOR::stringBody);
         op.operationId = "listItems";
-        assertEquals("'listItems'", view(op, Map.of()).get("operationIdLiteral"));
+        assertEquals("listItems", decided.opIdLiteral());
         op.operationIdOriginal = "list-items";
-        assertEquals("'list-items'", view(op, Map.of()).get("operationIdLiteral"));
+        assertEquals("list-items", decided.opIdLiteral());
+    }
+
+    @Test
+    void thePathIsEscapedForASingleQuotedLiteral() {
+        final CodegenOperation op = new CodegenOperation();
+        final DecidedOperationView decided = new DecidedOperationView(op, name -> null)
+                .withLiteralSpelling(NodeModelDescriptor.DESCRIPTOR::stringBody);
+        op.path = "/a'b`${c}\t\"";
+        assertEquals("/a\\'b`${c}\\t\"", decided.opUrlTemplate());
     }
 
     @Test
@@ -148,13 +159,13 @@ class NodeOperationBlocksTest {
     }
 
     @Test
-    void thePropertyNamesOfAPaginatorAreEscapedLikeAVariable() {
+    void thePropertyNamesOfAPaginatorArePrintedAsTheyAre() {
         final Map<String, Object> view = view(new CodegenOperation(), Map.of("pagination", Map.of(
                 "isOffset", true, "hasHasMore", true, "hasMorePropertyName", "a&b",
                 "itemsPropertyName", "<x>")));
-        assertEquals(" or when its `a&amp;b` is false", view.get("hasMoreClause"));
-        assertEquals("(page) => page.a&amp;b,", view.get("hasMoreArgument"));
-        assertEquals("(page) => page.&lt;x&gt;,", view.get("itemsArgument"));
+        assertEquals(" or when its `a&b` is false", view.get("hasMoreClause"));
+        assertEquals("(page) => page.a&b,", view.get("hasMoreArgument"));
+        assertEquals("(page) => page.<x>,", view.get("itemsArgument"));
     }
 
     @Test

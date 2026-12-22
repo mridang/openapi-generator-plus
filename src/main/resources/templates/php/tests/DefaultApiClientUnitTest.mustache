@@ -1008,7 +1008,7 @@ test('api key header stripped on cross origin redirect', function (): void {
     ], null);
 
 {{#decided.clientApiKeyHeaderNames}}
-    expect($capturedHeaders)->not->toHaveKey('{{nameLower}}');
+    expect($capturedHeaders)->not->toHaveKey('{{{nameLowerLiteral}}}');
 {{/decided.clientApiKeyHeaderNames}}
 })->group('redirects011');
 {{/phpSupport.apiKeyRedirects}}

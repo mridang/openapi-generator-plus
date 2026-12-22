@@ -14,7 +14,7 @@ import org.openapitools.codegen.CodegenProperty;
 class NodeModelBlocksTest {
 
     private static final NodeModelBlocks BLOCKS =
-            new NodeModelBlocks(new DocText(NodeModelDescriptor.DESCRIPTOR), v -> v);
+            new NodeModelBlocks(new DocText(NodeModelDescriptor.DESCRIPTOR));
 
     private static final List<Boolean> YES = List.of(true);
     private static final List<Boolean> NO = List.of();

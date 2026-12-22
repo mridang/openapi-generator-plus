@@ -19,7 +19,7 @@ class {{className}}(
      * {{{.}}}
 {{/exampleDescriptions}}
 {{#exampleFallbacks}}
-     * The `{{{header.wireName}}}` response header; null when the response does not carry it.
+     * The `{{{header.headerNameDoc}}}` response header; null when the response does not carry it.
 {{/exampleFallbacks}}
      * Example: `{{{header.headerExampleDoc}}}`
      */
@@ -28,7 +28,7 @@ class {{className}}(
     /** {{{.}}} */
 {{/plainDocs}}
 {{#plainFallbacks}}
-    /** The `{{{header.wireName}}}` response header; null when the response does not carry it. */
+    /** The `{{{header.headerNameDoc}}}` response header; null when the response does not carry it. */
 {{/plainFallbacks}}
     val {{header.varName}}: {{{header.fieldType}}}? = null,
 {{/headerRows}}
@@ -54,25 +54,25 @@ class {{className}}(
             {{className}}(
 {{#headerRows}}
 {{#lineReads}}
-                {{header.varName}} = headers.getAll("{{{header.wireName}}}").takeIf { it.isNotEmpty() },
+                {{header.varName}} = headers.getAll("{{{header.wireLiteral}}}").takeIf { it.isNotEmpty() },
 {{/lineReads}}
 {{#textListReads}}
                 {{header.varName}} =
-                    headers.getAll("{{{header.wireName}}}").takeIf { it.isNotEmpty() }
+                    headers.getAll("{{{header.wireLiteral}}}").takeIf { it.isNotEmpty() }
                         ?.flatMap { it.split(',') }
                         ?.map { it.trim() },
 {{/textListReads}}
 {{#parsedListReads}}
                 {{header.varName}} =
-                    headers.getAll("{{{header.wireName}}}").takeIf { it.isNotEmpty() }
+                    headers.getAll("{{{header.wireLiteral}}}").takeIf { it.isNotEmpty() }
                         ?.flatMap { it.split(',') }
-                        ?.map { {{{.}}}("{{{header.wireName}}}", it.trim()) },
+                        ?.map { {{{.}}}("{{{header.wireLiteral}}}", it.trim()) },
 {{/parsedListReads}}
 {{#textReads}}
-                {{header.varName}} = header(headers, "{{{header.wireName}}}"),
+                {{header.varName}} = header(headers, "{{{header.wireLiteral}}}"),
 {{/textReads}}
 {{#parsedReads}}
-                {{header.varName}} = header(headers, "{{{header.wireName}}}")?.let { {{{.}}}("{{{header.wireName}}}", it) },
+                {{header.varName}} = header(headers, "{{{header.wireLiteral}}}")?.let { {{{.}}}("{{{header.wireLiteral}}}", it) },
 {{/parsedReads}}
 {{/headerRows}}
             )

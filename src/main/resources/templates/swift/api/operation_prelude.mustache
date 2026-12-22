@@ -14,7 +14,7 @@
 {{>api/param_guard}}
 {{/vendorExtensions.swiftView.cookieParameters}}
 
-        {{{vendorExtensions.swiftView.pathKeyword}}} path = "{{{path}}}"
+        {{{vendorExtensions.swiftView.pathKeyword}}} path = "{{{vendorExtensions.decided.opUrlTemplate}}}"
 {{#vendorExtensions.swiftView.pathParameters}}
         path = path.replacingOccurrences(
             of: "{" + "{{{wire}}}" + "}",
@@ -139,8 +139,8 @@
             returnType: "{{#vendorExtensions.swiftView.returns}}{{{.}}}{{/vendorExtensions.swiftView.returns}}",
             auth: {{{vendorExtensions.swiftView.authText}}},
             operation: "{{operations.classname}}.{{operationId}}",
-            operationId: "{{{vendorExtensions.swiftView.operationIdLiteral}}}",
-            urlTemplate: "{{{vendorExtensions.swiftView.pathLiteral}}}"{{#vendorExtensions.swiftView.rawBodies}},
+            operationId: "{{{vendorExtensions.decided.opIdLiteral}}}",
+            urlTemplate: "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.swiftView.rawBodies}},
             rawBody: true{{/vendorExtensions.swiftView.rawBodies}}{{#vendorExtensions.swiftView.optionsArguments}},
             timeout: {{{optionsMember}}}timeout,
             requestHeaders: {{{optionsMember}}}headers,

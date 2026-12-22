@@ -45,13 +45,4 @@ final class RustTexts {
         }
         return separated;
     }
-
-    /** Text as it stands inside a Rust string literal. */
-    static String inString(@Nullable String text) {
-        return text(text)
-                .replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\r", "\\r")
-                .replace("\n", "\\n");
-    }
 }

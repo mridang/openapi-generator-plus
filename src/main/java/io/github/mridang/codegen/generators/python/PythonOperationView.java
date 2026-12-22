@@ -23,19 +23,16 @@ public final class PythonOperationView {
     private final CodegenOperation operation;
     private final Map<String, Object> decorators;
     private final Map<String, Object> properties;
-    private final UnaryOperator<String> literal;
     private final UnaryOperator<String> singleLine;
 
     PythonOperationView(
             CodegenOperation operation,
             Map<String, Object> decorators,
             Map<String, Object> properties,
-            UnaryOperator<String> literal,
             UnaryOperator<String> singleLine) {
         this.operation = operation;
         this.decorators = decorators;
         this.properties = properties;
-        this.literal = literal;
         this.singleLine = singleLine;
     }
 
@@ -219,7 +216,7 @@ public final class PythonOperationView {
         final List<String> named = new ArrayList<>();
         if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
-                named.add("'" + escapePythonLiteral(String.valueOf(entry.getKey())) + "': "
+                named.add("'" + PythonModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "': "
                         + partEncodingExpression(asStringMap(entry.getValue())));
             }
         }
@@ -243,23 +240,18 @@ public final class PythonOperationView {
     /** The ValueSerializer.part_encoding call of one described part encoding, with its literals escaped. */
     private static String partEncodingExpression(Map<String, Object> described) {
         final Object contentType = described.get("contentType");
-        final String type = contentType == null ? "None" : "'" + escapePythonLiteral(contentType.toString()) + "'";
+        final String type = contentType == null ? "None" : "'" + PythonModelDescriptor.DESCRIPTOR.stringBody(contentType.toString()) + "'";
         final List<String> pairs = new ArrayList<>();
         if (described.get("headers") instanceof List) {
             for (Object row : (List<?>) described.get("headers")) {
                 final Map<?, ?> header = (Map<?, ?>) row;
-                pairs.add("('" + escapePythonLiteral(String.valueOf(header.get("name"))) + "', '"
-                        + escapePythonLiteral(String.valueOf(header.get("value"))) + "')");
+                pairs.add("('" + PythonModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("name"))) + "', '"
+                        + PythonModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(header.get("value"))) + "')");
             }
         }
         final String nested = described.get(PositionalParts.NESTED) == null ? ""
                 : ", " + nestedExpression(described.get(PositionalParts.NESTED));
         return "ValueSerializer.part_encoding(" + type + ", [" + String.join(", ", pairs) + "]" + nested + ")";
-    }
-
-    /** Escapes a value for a single-quoted Python string literal. */
-    static String escapePythonLiteral(String value) {
-        return value.replace("\\", "\\\\").replace("'", "\\'");
     }
 
     public boolean noBodyFlag() {
@@ -397,17 +389,6 @@ public final class PythonOperationView {
         return rows;
     }
 
-    /** The operation id of the document, as a string literal. */
-    public String operationIdLiteral() {
-        final String original = operation.operationIdOriginal;
-        return literal.apply(original == null || original.isEmpty() ? operation.operationId : original);
-    }
-
-    /** The path template of the operation, as a string literal. */
-    public String pathLiteral() {
-        return literal.apply(operation.path);
-    }
-
     public boolean exampleGaps() {
         return flag("hasOperationExamples");
     }
@@ -472,12 +453,9 @@ public final class PythonOperationView {
     /** The clause that ends an offset or page list at the flag of the page, empty when the page has none. */
     public String hasMoreClause() {
         final Object pagination = decorators.get("pagination");
-        if (!hasMore() || !(pagination instanceof Map)) {
-            return "";
-        }
-        final Object property = ((Map<?, ?>) pagination).get("hasMorePropertyName");
-        return " or when its ``" + com.samskivert.mustache.Escapers.HTML.escape(java.util.Objects.toString(property, ""))
-                + "`` is false";
+        final Object property = pagination instanceof Map ? ((Map<?, ?>) pagination).get("hasMorePropertyName") : null;
+        return io.github.mridang.codegen.generators.operation.DecidedPagination.hasMoreNote(
+                hasMore() && pagination instanceof Map, property, " or when its ``%s`` is false");
     }
 
     public boolean noHasMore() {

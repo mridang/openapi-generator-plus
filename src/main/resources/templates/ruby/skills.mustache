@@ -1,4 +1,4 @@
-# {{appNameBase}} SDK - AI Agent Reference
+# {{{appNameBaseMarkdown}}} SDK - AI Agent Reference
 
 ## Installation
 
@@ -453,7 +453,7 @@ tenant_hook = Class.new do
   end
 end.new
 
-client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePath}}}', 'token', call_hook: tenant_hook)
+client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}', 'token', call_hook: tenant_hook)
 ```
 
 For OpenTelemetry the SDK ships no adapter, and the README shows a `TelemetryCallHook` recipe that records one span, one request count and one duration per call.

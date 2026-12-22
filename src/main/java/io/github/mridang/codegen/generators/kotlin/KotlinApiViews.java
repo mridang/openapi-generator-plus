@@ -96,8 +96,6 @@ final class KotlinApiViews {
         out.put("paged", OptionalBlock.when(call.callPaged()));
         out.put("externalDocs", externalDocs(op.externalDocs == null ? null : op.externalDocs.getDescription(),
                 op.externalDocs == null ? null : op.externalDocs.getUrl(), op.externalDocs != null));
-        out.put("pathLiteral", literal.apply(op.path == null ? "" : op.path));
-        out.put("operationIdLiteral", literal.apply(call.callSpecOperationId()));
         pagination(out, call.callPagination());
         return out;
     }
@@ -254,13 +252,13 @@ final class KotlinApiViews {
     }
 
     /**
-     * The required or optional label of a parameter as doc text, HTML-escaped the way a template prints it.
+     * The required or optional label of a parameter as KDoc text.
      *
      * @param label the required or optional label, empty when there is none
      * @return the escaped label text
      */
     static String labelText(@Nullable Object label) {
-        return com.samskivert.mustache.Escapers.HTML.escape(java.util.Objects.toString(label, ""));
+        return io.github.mridang.codegen.generators.model.DocText.Escape.KDOC.apply(java.util.Objects.toString(label, ""));
     }
 
     /**

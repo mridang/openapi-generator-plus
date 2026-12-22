@@ -96,7 +96,8 @@ final class NodeFileBlocks {
 
     private static Map<String, Object> headerRow(DecidedResponseHeaders.Header header, DocText doc) {
         final Map<String, Object> row = new HashMap<>();
-        row.put("wireName", header.wireName());
+        row.put("wireLiteral", header.wireLiteral());
+        row.put("headerNameDoc", header.headerNameDoc());
         row.put("fieldName", header.fieldName());
         row.put("fieldType", header.fieldType());
         row.put("kind", header.kind());

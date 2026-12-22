@@ -190,4 +190,11 @@ class ElixirModelBlocksTest {
         model.vars = List.of(plain, shown);
         assertThat(blocks("Owner").exExampleSets()).containsExactly(Map.of("exExamples", List.of("one")));
     }
+
+    @Test
+    void anAtomIsQuotedWhenItsNameIsNotOneWord() {
+        assertThat(ElixirModelBlocks.atom("kind")).isEqualTo(":kind");
+        assertThat(ElixirModelBlocks.atom("pet-type")).isEqualTo(":\"pet-type\"");
+        assertThat(ElixirModelBlocks.atom("@a\"#{b}")).isEqualTo(":\"@a\\\"\\#{b}\"");
+    }
 }

@@ -233,7 +233,7 @@ impl HealthApi {
             )?),
             None,
             "path",
-            "ProbeHealthProbeParameter",
+            "object",
             "",
             "simple",
             false,

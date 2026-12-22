@@ -64,13 +64,13 @@ final class ValueSerializer
             return '';
         }
 
-        if (str_ends_with($schemaType, '|date') && $value instanceof \DateTimeInterface) {
+        if ($schemaType === 'date' && $value instanceof \DateTimeInterface) {
             $formatted = $value->format('Y-m-d');
 
             return $location === 'path' ? rawurlencode($formatted) : $formatted;
         }
 
-        if (self::isTimeType($schemaType) && $value instanceof \DateTimeInterface) {
+        if ($schemaType === 'time' && $value instanceof \DateTimeInterface) {
             $formatted = ObjectSerializer::formatTime($value);
 
             return $location === 'path' ? rawurlencode($formatted) : $formatted;
@@ -678,15 +678,6 @@ final class ValueSerializer
     }
 
     /**
-     * Whether a schema type tag names a `format: time` value (mapped to
-     * \DateTimeImmutable; `format: date-time` is \DateTime).
-     */
-    private static function isTimeType(string $schemaType): bool
-    {
-        return ltrim($schemaType, '\\') === \DateTimeImmutable::class;
-    }
-
-    /**
      * Picks the scalar-to-string conversion for a schema type tag: date-only
      * values are Y-m-d, time-of-day values are H:i:s with a millisecond
      * fraction only when it is non-zero, everything else is the canonical
@@ -696,12 +687,12 @@ final class ValueSerializer
      */
     private static function stringifierFor(string $schemaType): callable
     {
-        if (str_ends_with($schemaType, '|date')) {
+        if ($schemaType === 'date' || $schemaType === 'date[]') {
             return static fn (mixed $v): string => $v instanceof \DateTimeInterface
                 ? $v->format('Y-m-d')
                 : ObjectSerializer::stringify($v);
         }
-        if (self::isTimeType($schemaType)) {
+        if ($schemaType === 'time' || $schemaType === 'time[]') {
             return static fn (mixed $v): string => $v instanceof \DateTimeInterface
                 ? ObjectSerializer::formatTime($v)
                 : ObjectSerializer::stringify($v);

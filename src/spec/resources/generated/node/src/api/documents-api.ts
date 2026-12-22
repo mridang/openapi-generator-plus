@@ -87,7 +87,7 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
     options?: SearchDocumentsOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<DocumentShapes>> {
-    const path = `/search/documents`;
+    const path = '/search/documents';
     const queryParams: Record<string, unknown> = {};
     if (options?.contentTypes != null) {
       queryParams["contentTypes"] = ValueSerializer.maybeAllowReserved(
@@ -95,7 +95,7 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
           "contentTypes",
           options.contentTypes,
           "query",
-          "Array<string>",
+          "array",
           "csv",
           "form",
           false,

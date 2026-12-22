@@ -12,7 +12,7 @@ module {{moduleName}}
       # the +headers+ of the ApiResult a +_with_http_info+ call returns.
 {{#rubyHeaders}}
       # @!attribute [r] {{varName}}
-      #   @return [{{{fieldType}}}, nil] the +{{wireName}}+ header{{#descriptions}}: {{{.}}}{{/descriptions}}
+      #   @return [{{{fieldType}}}, nil] the +{{{headerNameDoc}}}+ header{{#descriptions}}: {{{.}}}{{/descriptions}}
 {{#examples}}
       #   Example: {{{.}}}
 {{/examples}}
@@ -46,13 +46,13 @@ module {{moduleName}}
           new(
 {{#rubyHeaders}}
 {{#cookieLists}}
-            {{varName}}: lines_of(headers, '{{wireName}}')&.map { |line| parse_value('{{wireName}}', '{{kind}}', '{{parser}}', line) }{{lineSeparator}}
+            {{varName}}: lines_of(headers, '{{{wireLiteral}}}')&.map { |line| parse_value('{{{wireLiteral}}}', '{{kind}}', '{{parser}}', line) }{{lineSeparator}}
 {{/cookieLists}}
 {{#splitLists}}
-            {{varName}}: headers.get('{{wireName}}')&.split(',')&.map { |item| parse_value('{{wireName}}', '{{kind}}', '{{parser}}', item.strip) }{{lineSeparator}}
+            {{varName}}: headers.get('{{{wireLiteral}}}')&.split(',')&.map { |item| parse_value('{{{wireLiteral}}}', '{{kind}}', '{{parser}}', item.strip) }{{lineSeparator}}
 {{/splitLists}}
 {{#scalars}}
-            {{varName}}: headers.get('{{wireName}}')&.then { |value| parse_value('{{wireName}}', '{{kind}}', '{{parser}}', value) }{{lineSeparator}}
+            {{varName}}: headers.get('{{{wireLiteral}}}')&.then { |value| parse_value('{{{wireLiteral}}}', '{{kind}}', '{{parser}}', value) }{{lineSeparator}}
 {{/scalars}}
 {{/rubyHeaders}}
           )

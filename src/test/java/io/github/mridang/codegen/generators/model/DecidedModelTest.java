@@ -5,6 +5,8 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -33,6 +35,58 @@ class DecidedModelTest {
         DecidedModel.Field field = tags();
         assertEquals(field.annotations(), field.withDefault("new ArrayList<>()").annotations());
         assertEquals(field.copyKind(), field.withDefault("new ArrayList<>()").copyKind());
+    }
+
+    /** A union on {@code name} whose mapping value is {@code value}, as one of the twelve languages decides it. */
+    private static DecidedModel union(ModelDescriptor language, String name, String value) {
+        Map<String, Schema<?>> tag = new LinkedHashMap<>();
+        tag.put(name, string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Cat", object(tag, name));
+        components.put("Dog", object(tag, name));
+        Schema<?> pet = oneOf(name, ref("Cat"), ref("Dog"));
+        pet.getDiscriminator().setMapping(Map.of(value, "#/components/schemas/Cat"));
+        components.put("Pet", pet);
+        return SharedModelGenerator.generate(components, language).models().get(ModelId.of("Pet"));
+    }
+
+    private static String valueOfCat(java.util.List<DecidedModel.Mapping> mapping) {
+        return mapping.stream().filter(entry -> entry.typeName().equals("Cat")).findFirst().orElseThrow().valueLiteral();
+    }
+
+    @Test
+    void theDiscriminatorIsWrittenTheWayTheLanguageEscapesALiteral() {
+        DecidedModel pet = union(java(), "a\"b\\c&='$", "x\"y&=");
+        assertEquals("a\\\"b\\\\c&='$", pet.discriminatorLiteral());
+        assertEquals("a\\\"b\\\\c&='$", pet.discriminatorLiteralDouble());
+        assertEquals("x\\\"y&=", valueOfCat(pet.discriminatorMapping()));
+        assertEquals("x\\\"y&=", valueOfCat(pet.allMapping()));
+        assertEquals("a\\\"b\\\\c&='$", pet.withFields(pet.fields()).discriminatorLiteral());
+    }
+
+    @Test
+    void theDiscriminatorEscapesTheQuoteAndTheInterpolationOfItsLanguage() {
+        ModelDescriptor dollar = javaBuilder().stringEscapesDollar(true).build();
+        assertEquals("\\$type", union(dollar, "$type", "a").discriminatorLiteral());
+        ModelDescriptor hash = javaBuilder().stringReplacement("#{", "\\#{").build();
+        assertEquals("\\#{x}", union(hash, "#{x}", "a").discriminatorLiteral());
+        ModelDescriptor single = javaBuilder().literal(Literal.Kind.STRING, "'{0}'").build();
+        DecidedModel pet = union(single, "a'b\"c", "d'e\"f");
+        assertEquals("a\\'b\"c", pet.discriminatorLiteral());
+        assertEquals("a'b\\\"c", pet.discriminatorLiteralDouble());
+        assertEquals("d\\'e\"f", valueOfCat(pet.discriminatorMapping()));
+    }
+
+    @Test
+    void aModelWithoutADiscriminatorHasAnEmptyLiteral() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("name", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(props));
+        DecidedModel pet = SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet"));
+        assertEquals("", pet.discriminatorLiteral());
+        assertEquals("", pet.discriminatorLiteralDouble());
+        assertEquals("", pet.parentDiscriminatorLiteral());
     }
 
     @Test

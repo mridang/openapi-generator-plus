@@ -332,7 +332,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
           "fallbackId",
           fallback_id,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -483,7 +483,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
           "memberId",
           member_id,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -634,7 +634,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
           "projectId",
           project_id,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -785,7 +785,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
           "rangeId",
           range_id,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -936,7 +936,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
           "upstreamId",
           upstream_id,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -1089,7 +1089,7 @@ defmodule PetstoreClient.Api.ProblemsApi do
           "lockId",
           lock_id,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false

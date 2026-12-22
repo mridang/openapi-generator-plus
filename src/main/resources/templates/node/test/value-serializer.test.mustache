@@ -421,7 +421,7 @@ describe('ValueSerializer', () => {
             'id',
             'E621E1F8-C36C-495A-93FC-0C247A3E6E5F',
             location,
-            'UUID',
+            'uuid',
             null,
             location === 'query' ? 'form' : 'simple',
             false,
@@ -432,7 +432,7 @@ describe('ValueSerializer', () => {
 
     // bhv: langnode169
     test('a malformed UUID is rejected', () => {
-      expect(() => ValueSerializer.serializeStyled('id', 'not-a-uuid', 'path', 'UUID', null, 'simple', false)).toThrow(
+      expect(() => ValueSerializer.serializeStyled('id', 'not-a-uuid', 'path', 'uuid', null, 'simple', false)).toThrow(
         new TypeError(`Parameter 'id' is not a canonical UUID: "not-a-uuid"`),
       );
     });

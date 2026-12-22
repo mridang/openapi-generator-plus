@@ -158,7 +158,7 @@ module {{moduleName}}
     ).freeze
 {{/rubyNoApiKeyHeaderBlocks}}
 {{#rubyApiKeyHeaderWords}}
-    EXTRA_SENSITIVE_HEADER_NAMES = %w[{{#words}}{{word}}{{gap}}{{/words}}].freeze
+    EXTRA_SENSITIVE_HEADER_NAMES = %w[{{#words}}{{{word}}}{{gap}}{{/words}}].freeze
 {{/rubyApiKeyHeaderWords}}
 
     # BaseApi builds the query string itself, with the per-parameter style,

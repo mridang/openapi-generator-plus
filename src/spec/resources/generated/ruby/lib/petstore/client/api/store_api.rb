@@ -231,7 +231,7 @@ module Petstore::Client
         end
 
         path = '/store/order/{orderId}'
-        path = path.gsub('{orderId}', ::Petstore::Client::ValueSerializer.serialize_styled('orderId', order_id, :path, 'Integer', nil, 'simple', false).to_s)
+        path = path.gsub('{orderId}', ::Petstore::Client::ValueSerializer.serialize_styled('orderId', order_id, :path, 'integer', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
@@ -756,14 +756,14 @@ module Petstore::Client
         end
 
         path = '/store/ledgers/{accountId}/{path}'
-        path = path.gsub('{accountId}', ::Petstore::Client::ValueSerializer.serialize_styled('accountId', account_id, :path, 'String', nil, 'simple', false).to_s)
-        path = path.gsub('{path}', ::Petstore::Client::ValueSerializer.serialize_styled('path', path_param, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{accountId}', ::Petstore::Client::ValueSerializer.serialize_styled('accountId', account_id, :path, 'string', nil, 'simple', false).to_s)
+        path = path.gsub('{path}', ::Petstore::Client::ValueSerializer.serialize_styled('path', path_param, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         unless options.nil? || options.account_id2.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'accountId', options.account_id2, 'String', nil, 'form', true,
+              'accountId', options.account_id2, 'string', nil, 'form', true,
               false
             )
           )
@@ -875,7 +875,7 @@ module Petstore::Client
         end
 
         path = '/store/memos/{memoId}'
-        path = path.gsub('{memoId}', ::Petstore::Client::ValueSerializer.serialize_styled('memoId', memo_id, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{memoId}', ::Petstore::Client::ValueSerializer.serialize_styled('memoId', memo_id, :path, 'string', nil, 'simple', false).to_s)
         if server
           server_url = server.url
           path = server_url + path if server_url.start_with?('http://', 'https://')
@@ -973,7 +973,7 @@ module Petstore::Client
         unless options.nil? || options.address4.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'address4', options.address4, 'IPAddr', nil, 'form', true,
+              'address4', options.address4, 'string', nil, 'form', true,
               false
             )
           )
@@ -981,7 +981,7 @@ module Petstore::Client
         unless options.nil? || options.delay.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'delay', options.delay, 'ISO8601::Duration', nil, 'form', true,
+              'delay', options.delay, 'string', nil, 'form', true,
               false
             )
           )
@@ -989,7 +989,7 @@ module Petstore::Client
         unless options.nil? || options.amount.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'amount', options.amount, 'BigDecimal', nil, 'form', true,
+              'amount', options.amount, 'number', nil, 'form', true,
               false
             )
           )
@@ -997,7 +997,7 @@ module Petstore::Client
         unless options.nil? || options.wait.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'wait', options.wait, 'Boolean', nil, 'form', true,
+              'wait', options.wait, 'boolean', nil, 'form', true,
               false
             )
           )
@@ -1005,14 +1005,14 @@ module Petstore::Client
         unless options.nil? || options.to_string.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'toString', options.to_string, 'Boolean', nil, 'form', true,
+              'toString', options.to_string, 'boolean', nil, 'form', true,
               false
             )
           )
         end
         # @type var header_params: Hash[String, String]
         header_params = {}
-        header_params['X-Address6'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Address6', options.x_address6, :header, 'IPAddr', nil, 'simple', false).to_s unless options.nil? || options.x_address6.nil?
+        header_params['X-Address6'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Address6', options.x_address6, :header, 'string', nil, 'simple', false).to_s unless options.nil? || options.x_address6.nil?
         request_body = nil
         invoke_api_for_result(
           :GET, path, query_params, header_params, request_body,
@@ -1063,7 +1063,7 @@ module Petstore::Client
         end
 
         path = '/store/order/{orderId}'
-        path = path.gsub('{orderId}', ::Petstore::Client::ValueSerializer.serialize_styled('orderId', order_id, :path, 'Integer', nil, 'simple', false).to_s)
+        path = path.gsub('{orderId}', ::Petstore::Client::ValueSerializer.serialize_styled('orderId', order_id, :path, 'integer', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
@@ -1134,13 +1134,13 @@ module Petstore::Client
         end
 
         path = '/store/order/by-tracking/{trackingId}'
-        path = path.gsub('{trackingId}', ::Petstore::Client::ValueSerializer.serialize_styled('trackingId', ::Petstore::Client::ObjectSerializer.validate_uuid(tracking_id), :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{trackingId}', ::Petstore::Client::ValueSerializer.serialize_styled('trackingId', ::Petstore::Client::ObjectSerializer.validate_uuid(tracking_id), :path, 'uuid', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         unless options.nil? || options.session_id.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'sessionId', ::Petstore::Client::ObjectSerializer.validate_uuid(options.session_id), 'String', nil, 'form', true,
+              'sessionId', ::Petstore::Client::ObjectSerializer.validate_uuid(options.session_id), 'uuid', nil, 'form', true,
               false
             )
           )
@@ -1148,7 +1148,7 @@ module Petstore::Client
         unless options.nil? || options.since.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'since', options.since, 'Time', nil, 'form', true,
+              'since', options.since, 'string', nil, 'form', true,
               false
             )
           )
@@ -1200,7 +1200,7 @@ module Petstore::Client
         unless options.nil? || options.as_of.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'asOf', options.as_of, 'Time', nil, 'form', true,
+              'asOf', options.as_of, 'string', nil, 'form', true,
               false
             )
           )
@@ -1442,7 +1442,7 @@ module Petstore::Client
         end
 
         path = '/store/workspaces/{quote}'
-        path = path.gsub('{quote}', ::Petstore::Client::ValueSerializer.serialize_styled('quote', quote, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{quote}', ::Petstore::Client::ValueSerializer.serialize_styled('quote', quote, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         query_params.merge!(::Petstore::Client::ValueSerializer.serialize_deep_object('window', options.window)) unless options.nil? || options.window.nil?
@@ -1488,7 +1488,7 @@ module Petstore::Client
         end
 
         path = '/store/memos/{memoId}/revisions'
-        path = path.gsub('{memoId}', ::Petstore::Client::ValueSerializer.serialize_styled('memoId', memo_id, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{memoId}', ::Petstore::Client::ValueSerializer.serialize_styled('memoId', memo_id, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
@@ -1592,14 +1592,14 @@ module Petstore::Client
         unless options.nil? || options.passphrase.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'passphrase', options.passphrase, 'SecretString', nil, 'form', true,
+              'passphrase', options.passphrase, 'string', nil, 'form', true,
               false
             )
           )
         end
         # @type var header_params: Hash[String, String]
         header_params = {}
-        header_params['X-Account-Pin'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Account-Pin', options.x_account_pin, :header, 'SecretString', nil, 'simple', false).to_s unless options.nil? || options.x_account_pin.nil?
+        header_params['X-Account-Pin'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Account-Pin', options.x_account_pin, :header, 'string', nil, 'simple', false).to_s unless options.nil? || options.x_account_pin.nil?
         request_body = nil
         invoke_api_for_result(
           :GET, path, query_params, header_params, request_body,
@@ -1639,7 +1639,7 @@ module Petstore::Client
         end
 
         path = '/store/memos/{memoId}/revisions'
-        path = path.gsub('{memoId}', ::Petstore::Client::ValueSerializer.serialize_styled('memoId', memo_id, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{memoId}', ::Petstore::Client::ValueSerializer.serialize_styled('memoId', memo_id, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
@@ -1710,7 +1710,7 @@ module Petstore::Client
         end
 
         path = '/store/memos/{memoId}/revisions'
-        path = path.gsub('{memoId}', ::Petstore::Client::ValueSerializer.serialize_styled('memoId', memo_id, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{memoId}', ::Petstore::Client::ValueSerializer.serialize_styled('memoId', memo_id, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
@@ -1919,7 +1919,7 @@ module Petstore::Client
         unless options.nil? || options.labels.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'labels', options.labels, 'Set<String>', :multi, 'form', true,
+              'labels', options.labels, 'array', :multi, 'form', true,
               false
             )
           )
@@ -1927,7 +1927,7 @@ module Petstore::Client
         unless options.nil? || options.at.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'at', options.at, 'Tod::TimeOfDay', nil, 'form', true,
+              'at', options.at, 'time', nil, 'form', true,
               false
             )
           )
@@ -2037,7 +2037,7 @@ module Petstore::Client
         query_params = {}
         # @type var header_params: Hash[String, String]
         header_params = {}
-        header_params['X-Ticket-Channel'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Ticket-Channel', options.x_ticket_channel, :header, 'String', nil, 'simple', false).to_s unless options.nil? || options.x_ticket_channel.nil?
+        header_params['X-Ticket-Channel'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Ticket-Channel', options.x_ticket_channel, :header, 'string', nil, 'simple', false).to_s unless options.nil? || options.x_ticket_channel.nil?
         # A oneOf union body resolves to a bare Ruby value (e.g. a
         # `format: byte` variant is a plain base64-bearing String), so the
         # union's own wire-form rules are re-applied here before
@@ -2130,7 +2130,7 @@ module Petstore::Client
         end
 
         path = '/store/tickets/settings/{ticketCode}'
-        path = path.gsub('{ticketCode}', ::Petstore::Client::ValueSerializer.serialize_styled('ticketCode', ticket_code, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{ticketCode}', ::Petstore::Client::ValueSerializer.serialize_styled('ticketCode', ticket_code, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
@@ -2174,7 +2174,7 @@ module Petstore::Client
         end
 
         path = '/store/memos/{memoId}/revisions'
-        path = path.gsub('{memoId}', ::Petstore::Client::ValueSerializer.serialize_styled('memoId', memo_id, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{memoId}', ::Petstore::Client::ValueSerializer.serialize_styled('memoId', memo_id, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
@@ -2259,7 +2259,7 @@ module Petstore::Client
         unless options.nil? || options.status.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'status', options.status, 'String', nil, 'form', true,
+              'status', options.status, 'string', nil, 'form', true,
               false
             )
           )

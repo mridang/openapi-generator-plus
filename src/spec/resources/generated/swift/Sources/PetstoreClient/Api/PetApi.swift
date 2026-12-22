@@ -256,7 +256,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -318,7 +318,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -392,7 +392,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -465,7 +465,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -516,7 +516,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -591,7 +591,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -666,7 +666,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -798,7 +798,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -815,7 +815,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
      * caller cannot pre-encode, so its JSON text is percent-encoded here. */
     if let options = options, let val = options.apiKey {
       let apiKeyCookieValue =
-        "\(ValueSerializer.serializeStyled("api_key", value: val, location: "cookie", schemaType: "String", collectionFormat: "", style: "form", explode: true) ?? "")"
+        "\(ValueSerializer.serializeStyled("api_key", value: val, location: "cookie", schemaType: "string", collectionFormat: "", style: "form", explode: true) ?? "")"
       if !BaseApi.isValidCookieValue(apiKeyCookieValue) {
         throw ConfigurationException.invalidArgument(
           "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
@@ -891,14 +891,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "documentId" + "}",
       with: try ValueSerializer.pathSegment(
         "documentId",
         ValueSerializer.serializeStyled(
-          "documentId", value: documentId, location: "path", schemaType: "Int64",
+          "documentId", value: documentId, location: "path", schemaType: "integer",
           collectionFormat: "", style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -1039,7 +1039,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.status {
       queryParams["status"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "status", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "status", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.filter {
@@ -1056,7 +1056,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.n2ndPage {
       queryParams["2ndPage"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "2ndPage", value: val, location: "query", schemaType: "Int", collectionFormat: "",
+          "2ndPage", value: val, location: "query", schemaType: "integer", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -1126,7 +1126,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
     if let server = server {
       let serverUrl = server.getUrl()
@@ -1197,7 +1197,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
     if let server = server {
       let serverUrl = server.getUrl()
@@ -1271,7 +1271,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -1339,7 +1339,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -1424,7 +1424,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
     if let server = server {
       let serverUrl = server.getUrl()
@@ -1498,7 +1498,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "name",
         ValueSerializer.serializeStyled(
-          "name", value: name, location: "path", schemaType: "String", collectionFormat: "",
+          "name", value: name, location: "path", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
@@ -1506,14 +1506,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       let val = options.category
       queryParams["category"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "category", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "category", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
     var headerParams: [String: String] = [:]
     headerParams["X-Correlation-Id"] = try ValueSerializer.headerValue(
       ValueSerializer.serializeStyled(
-        "X-Correlation-Id", value: options.xCorrelationId, location: "header", schemaType: "String",
+        "X-Correlation-Id", value: options.xCorrelationId, location: "header", schemaType: "string",
         collectionFormat: "", style: "simple", explode: false))
 
     let requestBody: Any? = nil
@@ -1570,7 +1570,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let val = options.note {
       queryParams["note"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "note", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "note", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     } else {
       queryParams["note"] = ""
@@ -1578,7 +1578,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let val = options.rank {
       queryParams["rank"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "rank", value: val, location: "query", schemaType: "Int64", collectionFormat: "",
+          "rank", value: val, location: "query", schemaType: "integer", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     } else {
       queryParams["rank"] = ""
@@ -1647,7 +1647,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -1716,14 +1716,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "photoId" + "}",
       with: try ValueSerializer.pathSegment(
         "photoId",
         ValueSerializer.serializeStyled(
-          "photoId", value: photoId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "photoId", value: photoId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -1793,14 +1793,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "photoId" + "}",
       with: try ValueSerializer.pathSegment(
         "photoId",
         ValueSerializer.serializeStyled(
-          "photoId", value: photoId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "photoId", value: photoId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -1870,14 +1870,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "photoId" + "}",
       with: try ValueSerializer.pathSegment(
         "photoId",
         ValueSerializer.serializeStyled(
-          "photoId", value: photoId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "photoId", value: photoId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -1956,7 +1956,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "asOf" + "}",
@@ -1970,8 +1970,8 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let val = options.days {
       queryParams["days"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "days", value: val, location: "query", schemaType: "[DateComponents]",
-          collectionFormat: "multi", style: "form", explode: true), allowReserved: false)
+          "days", value: val, location: "query", schemaType: "date[]", collectionFormat: "multi",
+          style: "form", explode: true), allowReserved: false)
     }
 
     var headerParams: [String: String] = [:]
@@ -1985,7 +1985,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
      * request (header injection). A `content:` cookie is a typed value the
      * caller cannot pre-encode, so its JSON text is percent-encoded here. */
     let sessionCookieValue =
-      "\(ValueSerializer.serializeStyled("session", value: options.session, location: "cookie", schemaType: "String", collectionFormat: "", style: "form", explode: true) ?? "")"
+      "\(ValueSerializer.serializeStyled("session", value: options.session, location: "cookie", schemaType: "string", collectionFormat: "", style: "form", explode: true) ?? "")"
     if !BaseApi.isValidCookieValue(sessionCookieValue) {
       throw ConfigurationException.invalidArgument(
         "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
@@ -2052,52 +2052,52 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "matrix", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "tagName" + "}",
       with: try ValueSerializer.pathSegment(
         "tagName",
         ValueSerializer.serializeStyled(
-          "tagName", value: tagName, location: "path", schemaType: "String", collectionFormat: "",
+          "tagName", value: tagName, location: "path", schemaType: "string", collectionFormat: "",
           style: "label", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     if let options = options, let val = options.colors {
       queryParams["colors"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "colors", value: val, location: "query", schemaType: "[String]",
-          collectionFormat: "pipes", style: "pipeDelimited", explode: false), allowReserved: false)
+          "colors", value: val, location: "query", schemaType: "array", collectionFormat: "pipes",
+          style: "pipeDelimited", explode: false), allowReserved: false)
     }
     if let options = options, let val = options.sizes {
       queryParams["sizes"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "sizes", value: val, location: "query", schemaType: "[String]", collectionFormat: "ssv",
+          "sizes", value: val, location: "query", schemaType: "array", collectionFormat: "ssv",
           style: "spaceDelimited", explode: false), allowReserved: false)
     }
     if let options = options, let val = options.filter {
       queryParams["filter"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "filter", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "filter", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.revision {
       queryParams["revision"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "revision", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "revision", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: true)
     }
     if let options = options, let val = options.criteria {
       queryParams["criteria"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "criteria", value: val, location: "query", schemaType: "PetCriteria",
-          collectionFormat: "", style: "form", explode: true), allowReserved: false)
+          "criteria", value: val, location: "query", schemaType: "object", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.criteriaCsv {
       queryParams["criteriaCsv"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "criteriaCsv", value: val, location: "query", schemaType: "PetCriteria",
-          collectionFormat: "", style: "form", explode: false), allowReserved: false)
+          "criteriaCsv", value: val, location: "query", schemaType: "object", collectionFormat: "",
+          style: "form", explode: false), allowReserved: false)
     }
     if let options = options, let val = options.criteriaDeep {
       for (k, v) in try ValueSerializer.serializeDeepObjectValue("criteriaDeep", value: val) {
@@ -2107,7 +2107,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.fingerprint {
       queryParams["fingerprint"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "fingerprint", value: val, location: "query", schemaType: "Data", collectionFormat: "",
+          "fingerprint", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -2115,14 +2115,14 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.xCriteria {
       headerParams["X-Criteria"] = try ValueSerializer.headerValue(
         ValueSerializer.serializeStyled(
-          "X-Criteria", value: val, location: "header", schemaType: "PetCriteria",
-          collectionFormat: "", style: "simple", explode: false))
+          "X-Criteria", value: val, location: "header", schemaType: "object", collectionFormat: "",
+          style: "simple", explode: false))
     }
     if let options = options, let val = options.xFingerprint {
       headerParams["X-Fingerprint"] = try ValueSerializer.headerValue(
         ValueSerializer.serializeStyled(
-          "X-Fingerprint", value: val, location: "header", schemaType: "Data", collectionFormat: "",
-          style: "simple", explode: false))
+          "X-Fingerprint", value: val, location: "header", schemaType: "string",
+          collectionFormat: "", style: "simple", explode: false))
     }
 
     let requestBody: Any? = nil
@@ -2183,7 +2183,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
     if let server = server {
       let serverUrl = server.getUrl()
@@ -2247,7 +2247,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.cursor {
       queryParams["cursor"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "cursor", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "cursor", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -2310,13 +2310,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.limit {
       queryParams["limit"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "limit", value: val, location: "query", schemaType: "Int", collectionFormat: "",
+          "limit", value: val, location: "query", schemaType: "integer", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.cursor {
       queryParams["cursor"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "cursor", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "cursor", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -2393,7 +2393,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.since {
       queryParams["since"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "since", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "since", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -2478,7 +2478,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.limit {
       queryParams["limit"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "limit", value: val, location: "query", schemaType: "Int", collectionFormat: "",
+          "limit", value: val, location: "query", schemaType: "integer", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -2552,7 +2552,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.cursor {
       queryParams["cursor"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "cursor", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "cursor", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -2616,7 +2616,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.limit {
       queryParams["limit"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "limit", value: val, location: "query", schemaType: "Int", collectionFormat: "",
+          "limit", value: val, location: "query", schemaType: "integer", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -2691,7 +2691,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.pos {
       queryParams["pos"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "pos", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "pos", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -2768,13 +2768,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.offset {
       queryParams["offset"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "offset", value: val, location: "query", schemaType: "Int", collectionFormat: "",
+          "offset", value: val, location: "query", schemaType: "integer", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.limit {
       queryParams["limit"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "limit", value: val, location: "query", schemaType: "Int", collectionFormat: "",
+          "limit", value: val, location: "query", schemaType: "integer", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -2854,13 +2854,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.page {
       queryParams["page"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "page", value: val, location: "query", schemaType: "Int", collectionFormat: "",
+          "page", value: val, location: "query", schemaType: "integer", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.perPage {
       queryParams["per_page"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "per_page", value: val, location: "query", schemaType: "Int", collectionFormat: "",
+          "per_page", value: val, location: "query", schemaType: "integer", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -2940,13 +2940,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.startingAfter {
       queryParams["starting_after"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "starting_after", value: val, location: "query", schemaType: "String",
+          "starting_after", value: val, location: "query", schemaType: "string",
           collectionFormat: "", style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.limit {
       queryParams["limit"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "limit", value: val, location: "query", schemaType: "Int", collectionFormat: "",
+          "limit", value: val, location: "query", schemaType: "integer", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -3129,7 +3129,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -3193,7 +3193,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -3253,7 +3253,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
@@ -3261,13 +3261,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       let val = options.callbackUri
       queryParams["callbackUri"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "callbackUri", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "callbackUri", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     if let val = options.filter {
       queryParams["filter"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "filter", value: val, location: "query", schemaType: "AnyCodable", collectionFormat: "",
+          "filter", value: val, location: "query", schemaType: "any", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -3339,21 +3339,21 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     if let val = options.snoozeMinutes {
       queryParams["snoozeMinutes"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "snoozeMinutes", value: val, location: "query", schemaType: "Int64", collectionFormat: "",
-          style: "form", explode: true), allowReserved: false)
+          "snoozeMinutes", value: val, location: "query", schemaType: "integer",
+          collectionFormat: "", style: "form", explode: true), allowReserved: false)
     }
     do {
       let val = options.channel
       queryParams["channel"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "channel", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "channel", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -3433,31 +3433,31 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       let val = options.owner
       queryParams["owner"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "owner", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "owner", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     if let val = options.tags {
       queryParams["tags"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "tags", value: val, location: "query", schemaType: "[String]", collectionFormat: "multi",
+          "tags", value: val, location: "query", schemaType: "array", collectionFormat: "multi",
           style: "form", explode: true), allowReserved: false)
     }
     if let val = options.ids {
       queryParams["ids"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "ids", value: val, location: "query", schemaType: "[Int64]", collectionFormat: "multi",
+          "ids", value: val, location: "query", schemaType: "array", collectionFormat: "multi",
           style: "form", explode: true), allowReserved: false)
     }
     if let val = options.owners {
       queryParams["owners"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "owners", value: val, location: "query", schemaType: "[Tag]", collectionFormat: "multi",
+          "owners", value: val, location: "query", schemaType: "array", collectionFormat: "multi",
           style: "form", explode: true), allowReserved: false)
     }
     if let val = options.cursor {
       queryParams["cursor"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "cursor", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "cursor", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -3538,7 +3538,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -3599,7 +3599,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -3661,7 +3661,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -3726,7 +3726,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -3798,7 +3798,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -3841,7 +3841,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     }
     if let val = options.aliases {
       formBody["aliases"] = ValueSerializer.serializeStyled(
-        "aliases", value: val, location: "query", schemaType: "[String]", collectionFormat: "",
+        "aliases", value: val, location: "query", schemaType: "array", collectionFormat: "",
         style: "pipeDelimited", explode: false)
     }
     if let val = options.limits {
@@ -3915,7 +3915,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -3983,7 +3983,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -4059,7 +4059,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -4155,7 +4155,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -4229,7 +4229,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "petId",
         ValueSerializer.serializeStyled(
-          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "petId", value: petId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]

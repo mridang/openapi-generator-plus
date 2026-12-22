@@ -46,7 +46,7 @@ module {{moduleName}}
 {{#rubyEnumBlocks}}
         allowed = [{{#enumValues}}{{serverTypeName}}{{enumTypeName}}::{{{constantName}}}{{rubyListSeparator}}{{/enumValues}}]
         unless allowed.include?({{snakeName}})
-          raise ArgumentError, format("Invalid value '%<value>s' for server variable '{{name}}'. Allowed values: [%<allowed>s]", value: {{snakeName}}, allowed: allowed.join(', '))
+          raise ArgumentError, format("Invalid value '%<value>s' for server variable '{{{nameLiteral}}}'. Allowed values: [%<allowed>s]", value: {{snakeName}}, allowed: allowed.join(', '))
         end
 
 {{/rubyEnumBlocks}}
@@ -59,14 +59,14 @@ module {{moduleName}}
 {{#rubyVariableBlocks}}
         values = {
 {{#serverVariables}}
-          '{{name}}' => @{{snakeName}}.to_s{{rubyLineSeparator}}
+          '{{{nameLiteral}}}' => @{{snakeName}}.to_s{{rubyLineSeparator}}
 {{/serverVariables}}
         }
         # One pass: a placeholder that a substituted value introduces is never expanded again.
-        '{{url}}'.gsub(/\{([^{}]+)\}/) { |placeholder| values.fetch(placeholder.delete_prefix('{').delete_suffix('}')) { placeholder } }
+        '{{{urlLiteral}}}'.gsub(/\{([^{}]+)\}/) { |placeholder| values.fetch(placeholder.delete_prefix('{').delete_suffix('}')) { placeholder } }
 {{/rubyVariableBlocks}}
 {{#rubyFixedUrls}}
-        '{{url}}'
+        '{{{urlLiteral}}}'
 {{/rubyFixedUrls}}
       end
     end

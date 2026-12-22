@@ -239,12 +239,6 @@ public final class JavaModelView {
     }
 
 
-    /** The property that carries the discriminator. */
-    @Nullable
-    public String typeProperty() {
-        return decided().discriminator();
-    }
-
     /** The type read when the discriminator is unknown, when there is one. */
     public List<String> discriminatorDefaults() {
         return text(decided().discriminatorDefault());
@@ -254,7 +248,7 @@ public final class JavaModelView {
     public List<Map<String, Object>> mappings() {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final DecidedModel.Mapping mapping : decided().discriminatorMapping()) {
-            out.add(Map.of("typeName", mapping.typeName(), "value", mapping.value(),
+            out.add(Map.of("typeName", mapping.typeName(), "valueLiteral", mapping.valueLiteral(),
                     "end", mapping.last() ? "" : ","));
         }
         return out;
@@ -297,7 +291,7 @@ public final class JavaModelView {
 
     /** The discriminator of the parent, when it has one. */
     public List<String> parentDiscriminators() {
-        return text(decided().parentDiscriminator());
+        return text(decided().parentDiscriminatorLiteral());
     }
 
     /** Every property of the class, with the lists that choose how it is written. */

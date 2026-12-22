@@ -54,7 +54,7 @@ type {{serverTypeName}}{{variantName}} struct {
 
 // GetUrl returns the server URL.
 func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
-	url := "{{url}}"
+	url := "{{{urlLiteral}}}"
 {{#serverVariables}}
 	value{{pascalName}} := {{#goEnums}}string(s.{{pascalName}}){{/goEnums}}{{#goPlains}}s.{{pascalName}}{{/goPlains}}
 {{#goDefaults}}
@@ -62,7 +62,7 @@ func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 		value{{pascalName}} = "{{{.}}}"
 	}
 {{/goDefaults}}
-	url = strings.ReplaceAll(url, "{" + "{{name}}" + "}", value{{pascalName}})
+	url = strings.ReplaceAll(url, "{" + "{{{nameLiteral}}}" + "}", value{{pascalName}})
 {{/serverVariables}}
 	return url
 }
@@ -80,7 +80,7 @@ func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 // It belongs to the {{{operations.decided.clientTagParentComment}}} API group.
 {{/goFile.when.tagParentsFlag}}
 {{#goFile.tagExternalDocs}}
-// See {{url}} {{{line}}}
+// See {{{url}}} {{{line}}}
 {{/goFile.tagExternalDocs}}
 type {{operations.classname}} struct {
 	*baseApi
@@ -132,7 +132,7 @@ var _ {{operations.classname}}Interface = (*{{operations.classname}})(nil)
 // {{{.}}}
 {{/vendorExtensions.go.responseSummaryComments}}
 {{#vendorExtensions.go.externalDocs}}
-// See {{url}} {{{line}}}
+// See {{{url}}} {{{line}}}
 {{/vendorExtensions.go.externalDocs}}
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
@@ -196,8 +196,8 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx 
 	params := invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "{{{vendorExtensions.goOperationIdLiteral}}}",
-		urlTemplate:  "{{{vendorExtensions.goUrlTemplateLiteral}}}",
+		operationID:  "{{{vendorExtensions.decided.opIdLiteral}}}",
+		urlTemplate:  "{{{vendorExtensions.decided.opUrlTemplate}}}",
 		call:         call,
 		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},
 		method:       "{{httpMethod}}",
@@ -286,8 +286,8 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.httpInfoName}}(ctx cont
 	{{{vendorExtensions.go.callHead}}}invokeApiParams{
 		ctx:          ctx,
 		settings:     settings,
-		operationID:  "{{{vendorExtensions.goOperationIdLiteral}}}",
-		urlTemplate:  "{{{vendorExtensions.goUrlTemplateLiteral}}}",
+		operationID:  "{{{vendorExtensions.decided.opIdLiteral}}}",
+		urlTemplate:  "{{{vendorExtensions.decided.opUrlTemplate}}}",
 		call:         call,
 		order:        []string{ {{#queryParams}}"{{{vendorExtensions.wireLiteral}}}", {{/queryParams}}{{#formParams}}"{{{vendorExtensions.wireLiteral}}}", {{/formParams}}},
 		method:       "{{httpMethod}}",

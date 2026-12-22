@@ -15,7 +15,7 @@ final class {{className}}
 {
     /**
 {{#phpHeaders.headers}}
-     * @param {{docType}}|null ${{varName}} The `{{wireName}}` header{{#descriptions}}: {{{.}}}{{/descriptions}}
+     * @param {{docType}}|null ${{varName}} The `{{{headerNameDoc}}}` header{{#descriptions}}: {{{.}}}{{/descriptions}}
 {{#examples}}
      *     Example: {{{.}}}
 {{/examples}}
@@ -45,14 +45,14 @@ final class {{className}}
     {
 {{#phpHeaders.headers}}
 {{#texts}}
-        ${{varName}} = $headers->getFirstHeader('{{wireName}}');
+        ${{varName}} = $headers->getFirstHeader('{{{wireLiteral}}}');
 {{/texts}}
 {{#scalars}}
-        $raw = $headers->getFirstHeader('{{wireName}}');
-        ${{varName}} = $raw === null ? null : {{#integers}}self::parseInt('{{wireName}}', '{{kind}}', $raw){{/integers}}{{#doubles}}self::parseFloat('{{wireName}}', $raw){{/doubles}}{{#booleans}}self::parseBool('{{wireName}}', $raw){{/booleans}}{{#dateTimes}}self::parseDateTime('{{wireName}}', $raw){{/dateTimes}};
+        $raw = $headers->getFirstHeader('{{{wireLiteral}}}');
+        ${{varName}} = $raw === null ? null : {{#integers}}self::parseInt('{{{wireLiteral}}}', '{{kind}}', $raw){{/integers}}{{#doubles}}self::parseFloat('{{{wireLiteral}}}', $raw){{/doubles}}{{#booleans}}self::parseBool('{{{wireLiteral}}}', $raw){{/booleans}}{{#dateTimes}}self::parseDateTime('{{{wireLiteral}}}', $raw){{/dateTimes}};
 {{/scalars}}
 {{#arrays}}
-        $raw = self::items($headers, '{{wireName}}');
+        $raw = self::items($headers, '{{{wireLiteral}}}');
         ${{varName}} = $raw === null ? null : array_map(
             static fn (string $item): {{itemType}} => {{{itemExpression}}},
             $raw,

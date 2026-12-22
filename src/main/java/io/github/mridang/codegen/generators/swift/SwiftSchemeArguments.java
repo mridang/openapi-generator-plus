@@ -15,7 +15,7 @@ final class SwiftSchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
             .literal(url -> SwiftModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)))
-            .keyLiteral(name -> "\"" + BetterSwiftCodegen.escapeSwiftString(name) + "\"")
+            .keyLiteral(name -> "\"" + SwiftModelDescriptor.DESCRIPTOR.stringBody(name) + "\"")
             .location(in -> "." + NamingConvention.CAMEL_CASE.apply(in != null ? in.toLowerCase(Locale.ROOT) : "header"))
             .scopes(BetterSwiftCodegen::formatSwiftScopes)
             .kind(SchemeKind.BASIC, "host: host, username: username, password: password")

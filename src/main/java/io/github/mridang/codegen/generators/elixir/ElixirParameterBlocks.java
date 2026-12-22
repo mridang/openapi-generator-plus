@@ -53,7 +53,7 @@ public final class ElixirParameterBlocks {
 
     /** The guard that refuses an empty list of an exploded parameter, none when the parameter is not exploded. */
     public String listGuard() {
-        return emptyListGuards() ? " and options." + ElixirOperationBlocks.escaped(param.paramName) + " != []" : "";
+        return emptyListGuards() ? " and options." + param.paramName + " != []" : "";
     }
 
     /** The text the description adds after the parameter name in the parameter list, none when it has none. */

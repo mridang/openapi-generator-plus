@@ -24,18 +24,18 @@ import { ServerConfiguration{{{serverVariableImport}}} } from './server-configur
 export class Servers {
 {{#serverRows}}
   /**
-   * Server {{serverIndex}}: {{serverUrl}}{{#descriptionLines}}
+   * Server {{serverIndex}}: {{{serverUrl}}}{{#descriptionLines}}
    *
    * {{{.}}}{{/descriptionLines}}
    */
 {{#variableBlocks}}  public static readonly SERVER_{{serverIndex}} = new ServerConfiguration(
-    '{{{serverUrl}}}',
+    '{{{serverUrlLiteral}}}',
     {{{descriptionValue}}},
     {
-{{#variables}}      '{{varName}}': new ServerVariable({{{defaultValue}}}, {{{descriptionValue}}}, [{{{enumValues}}}]){{separator}}
+{{#variables}}      '{{{varNameLiteral}}}': new ServerVariable({{{defaultValue}}}, {{{descriptionValue}}}, [{{{enumValues}}}]){{separator}}
 {{/variables}}    },
     {{{nameValue}}}
-  );{{/variableBlocks}}{{#plainBlocks}}  public static readonly SERVER_{{serverIndex}} = new ServerConfiguration('{{{serverUrl}}}', {{{descriptionValue}}}, {}, {{{nameValue}}});{{/plainBlocks}}
+  );{{/variableBlocks}}{{#plainBlocks}}  public static readonly SERVER_{{serverIndex}} = new ServerConfiguration('{{{serverUrlLiteral}}}', {{{descriptionValue}}}, {}, {{{nameValue}}});{{/plainBlocks}}
 
 {{/serverRows}}
   /** All server configurations in declaration order. */

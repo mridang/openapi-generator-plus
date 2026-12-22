@@ -502,7 +502,7 @@ func (a *PetApi) AddPetLabelWithHTTPInfo(ctx context.Context, petId int64, petLa
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -592,7 +592,7 @@ func (a *PetApi) AddPetLabelFormWithHTTPInfo(ctx context.Context, petId int64, o
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -692,7 +692,7 @@ func (a *PetApi) AddPetPhotosWithHTTPInfo(ctx context.Context, petId int64, opti
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -841,7 +841,7 @@ func (a *PetApi) AddPetTreatmentWithHTTPInfo(ctx context.Context, petId int64, p
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -980,7 +980,7 @@ func (a *PetApi) AppendPetNoteWithHTTPInfo(ctx context.Context, petId int64, opt
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -1081,7 +1081,7 @@ func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, op
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -1239,7 +1239,7 @@ func (a *PetApi) AttachPetImageWithHTTPInfo(ctx context.Context, petId int64, op
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -1534,7 +1534,7 @@ func (a *PetApi) DeletePetWithHTTPInfo(ctx context.Context, petId int64, options
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -1650,7 +1650,7 @@ func (a *PetApi) DownloadPetDocumentWithHTTPInfo(ctx context.Context, petId int6
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -1661,7 +1661,7 @@ func (a *PetApi) DownloadPetDocumentWithHTTPInfo(ctx context.Context, petId int6
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("documentId", documentId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("documentId", documentId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -1922,7 +1922,7 @@ func (a *PetApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts
 	}
 	if options != nil && options.BornAfter != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("bornAfter", options.BornAfter, "query", "civil.Date", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("bornAfter", options.BornAfter, "query", "date", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -1931,7 +1931,7 @@ func (a *PetApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts
 	}
 	if options != nil && options.N2ndPage != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("2ndPage", options.N2ndPage, "query", "int32", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("2ndPage", options.N2ndPage, "query", "integer", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -1942,7 +1942,7 @@ func (a *PetApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options *opts
 	headerParams := make(map[string]string)
 	if options != nil && options.ReportDate != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("Report-Date", options.ReportDate, "header", "civil.Date", "", "simple", false)
+			styledValue, styledErr := serializeStyledChecked("Report-Date", options.ReportDate, "header", "date", "", "simple", false)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -2082,7 +2082,7 @@ func (a *PetApi) GetExternalPetInfoWithHTTPInfo(ctx context.Context, petId int64
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -2231,7 +2231,7 @@ func (a *PetApi) GetMultiServerPetInfoWithHTTPInfo(ctx context.Context, petId in
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -2387,7 +2387,7 @@ func (a *PetApi) GetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, call
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -2479,7 +2479,7 @@ func (a *PetApi) GetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId in
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -2634,7 +2634,7 @@ func (a *PetApi) GetPetByIdWithHTTPInfo(ctx context.Context, petId int64, server
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -2975,7 +2975,7 @@ func (a *PetApi) GetPetByNoteWithHTTPInfo(ctx context.Context, options *opts.Get
 		queryParams["rank"] = ""
 	} else {
 		{
-			styledValue, styledErr := serializeStyledChecked("rank", options.Rank, "query", "int64", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("rank", options.Rank, "query", "integer", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -3121,7 +3121,7 @@ func (a *PetApi) GetPetPassportWithHTTPInfo(ctx context.Context, petId int64, ca
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -3274,7 +3274,7 @@ func (a *PetApi) GetPetPhotoWithHTTPInfo(ctx context.Context, petId int64, photo
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -3285,7 +3285,7 @@ func (a *PetApi) GetPetPhotoWithHTTPInfo(ctx context.Context, petId int64, photo
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("photoId", photoId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("photoId", photoId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -3382,7 +3382,7 @@ func (a *PetApi) GetPetPhotoJpegWithHTTPInfo(ctx context.Context, petId int64, p
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -3393,7 +3393,7 @@ func (a *PetApi) GetPetPhotoJpegWithHTTPInfo(ctx context.Context, petId int64, p
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("photoId", photoId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("photoId", photoId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -3490,7 +3490,7 @@ func (a *PetApi) GetPetPhotoPngWithHTTPInfo(ctx context.Context, petId int64, ph
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -3501,7 +3501,7 @@ func (a *PetApi) GetPetPhotoPngWithHTTPInfo(ctx context.Context, petId int64, ph
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("photoId", photoId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("photoId", photoId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -3607,7 +3607,7 @@ func (a *PetApi) GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asO
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -3626,7 +3626,7 @@ func (a *PetApi) GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asO
 	queryParams := make(map[string]any)
 	if options != nil && options.Days != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("days", options.Days, "query", "[]civil.Date", "multi", "form", true)
+			styledValue, styledErr := serializeStyledChecked("days", options.Days, "query", "date[]", "multi", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -3797,7 +3797,7 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "matrix", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "matrix", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -3818,7 +3818,7 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 	queryParams := make(map[string]any)
 	if options != nil && options.Colors != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("colors", options.Colors, "query", "[]string", "pipes", "pipeDelimited", false)
+			styledValue, styledErr := serializeStyledChecked("colors", options.Colors, "query", "array", "pipes", "pipeDelimited", false)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -3827,7 +3827,7 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 	}
 	if options != nil && options.Sizes != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("sizes", options.Sizes, "query", "[]string", "ssv", "spaceDelimited", false)
+			styledValue, styledErr := serializeStyledChecked("sizes", options.Sizes, "query", "array", "ssv", "spaceDelimited", false)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -3859,7 +3859,7 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 	}
 	if options != nil && options.Criteria != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("criteria", options.Criteria, "query", "PetCriteria", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("criteria", options.Criteria, "query", "object", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -3868,7 +3868,7 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 	}
 	if options != nil && options.CriteriaCsv != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("criteriaCsv", options.CriteriaCsv, "query", "PetCriteria", "", "form", false)
+			styledValue, styledErr := serializeStyledChecked("criteriaCsv", options.CriteriaCsv, "query", "object", "", "form", false)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -3886,7 +3886,7 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 	}
 	if options != nil && options.Fingerprint != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("fingerprint", options.Fingerprint, "query", "[]byte", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("fingerprint", options.Fingerprint, "query", "string", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -3897,7 +3897,7 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 	headerParams := make(map[string]string)
 	if options != nil && options.XCriteria != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("X-Criteria", options.XCriteria, "header", "PetCriteria", "", "simple", false)
+			styledValue, styledErr := serializeStyledChecked("X-Criteria", options.XCriteria, "header", "object", "", "simple", false)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -3906,7 +3906,7 @@ func (a *PetApi) GetPetTagWithHTTPInfo(ctx context.Context, petId int64, tagName
 	}
 	if options != nil && options.XFingerprint != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("X-Fingerprint", options.XFingerprint, "header", "[]byte", "", "simple", false)
+			styledValue, styledErr := serializeStyledChecked("X-Fingerprint", options.XFingerprint, "header", "string", "", "simple", false)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -4046,7 +4046,7 @@ func (a *PetApi) GetStagingPetInfoWithHTTPInfo(ctx context.Context, petId int64,
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -4340,7 +4340,7 @@ func (a *PetApi) ListPetCatalogWithHTTPInfo(ctx context.Context, options *opts.L
 	}
 	if options != nil && options.Limit != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "int32", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "integer", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -4700,7 +4700,7 @@ func (a *PetApi) fetchListPetFeedPage(ctx context.Context, options *opts.ListPet
 	queryParams := make(map[string]any)
 	if options != nil && options.Limit != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "int32", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "integer", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -5012,7 +5012,7 @@ func (a *PetApi) fetchListPetNextUrlPage(ctx context.Context, options *opts.List
 	queryParams := make(map[string]any)
 	if options != nil && options.Limit != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "int32", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "integer", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -5359,7 +5359,7 @@ func (a *PetApi) ListPetOffsetsWithHTTPInfo(ctx context.Context, options *opts.L
 	queryParams := make(map[string]any)
 	if options != nil && options.Offset != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("offset", options.Offset, "query", "int32", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("offset", options.Offset, "query", "integer", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -5368,7 +5368,7 @@ func (a *PetApi) ListPetOffsetsWithHTTPInfo(ctx context.Context, options *opts.L
 	}
 	if options != nil && options.Limit != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "int32", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "integer", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -5538,7 +5538,7 @@ func (a *PetApi) ListPetPageNumbersWithHTTPInfo(ctx context.Context, options *op
 	queryParams := make(map[string]any)
 	if options != nil && options.Page != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("page", options.Page, "query", "int32", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("page", options.Page, "query", "integer", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -5547,7 +5547,7 @@ func (a *PetApi) ListPetPageNumbersWithHTTPInfo(ctx context.Context, options *op
 	}
 	if options != nil && options.PerPage != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("per_page", options.PerPage, "query", "int32", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("per_page", options.PerPage, "query", "integer", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -5727,7 +5727,7 @@ func (a *PetApi) ListPetsAfterWithHTTPInfo(ctx context.Context, options *opts.Li
 	}
 	if options != nil && options.Limit != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "int32", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "integer", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -6041,7 +6041,7 @@ func (a *PetApi) ReadPetAsMachineWithHTTPInfo(ctx context.Context, petId int64, 
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -6180,7 +6180,7 @@ func (a *PetApi) RecordPetCatalogEntryWithHTTPInfo(ctx context.Context, petId in
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -6269,7 +6269,7 @@ func (a *PetApi) RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -6380,7 +6380,7 @@ func (a *PetApi) SchedulePetReminderWithHTTPInfo(ctx context.Context, petId int6
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -6390,7 +6390,7 @@ func (a *PetApi) SchedulePetReminderWithHTTPInfo(ctx context.Context, petId int6
 	queryParams := make(map[string]any)
 	if options != nil && options.SnoozeMinutes != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("snoozeMinutes", options.SnoozeMinutes, "query", "int64", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("snoozeMinutes", options.SnoozeMinutes, "query", "integer", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -6497,7 +6497,7 @@ func (a *PetApi) SearchPetsByOwnerWithHTTPInfo(ctx context.Context, options *opt
 	}
 	if options != nil && options.Tags != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("tags", options.Tags, "query", "[]string", "multi", "form", true)
+			styledValue, styledErr := serializeStyledChecked("tags", options.Tags, "query", "array", "multi", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -6506,7 +6506,7 @@ func (a *PetApi) SearchPetsByOwnerWithHTTPInfo(ctx context.Context, options *opt
 	}
 	if options != nil && options.Ids != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("ids", options.Ids, "query", "[]int64", "multi", "form", true)
+			styledValue, styledErr := serializeStyledChecked("ids", options.Ids, "query", "array", "multi", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -6515,7 +6515,7 @@ func (a *PetApi) SearchPetsByOwnerWithHTTPInfo(ctx context.Context, options *opt
 	}
 	if options != nil && options.Owners != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("owners", options.Owners, "query", "[]Tag", "multi", "form", true)
+			styledValue, styledErr := serializeStyledChecked("owners", options.Owners, "query", "array", "multi", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -6698,7 +6698,7 @@ func (a *PetApi) SetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, setP
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -6781,7 +6781,7 @@ func (a *PetApi) SetPetAvatarJpegWithHTTPInfo(ctx context.Context, petId int64, 
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -6865,7 +6865,7 @@ func (a *PetApi) SetPetAvatarPngWithHTTPInfo(ctx context.Context, petId int64, b
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -6949,7 +6949,7 @@ func (a *PetApi) SetPetAvatarThumbnailWithHTTPInfo(ctx context.Context, petId in
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -7044,7 +7044,7 @@ func (a *PetApi) SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64,
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -7090,7 +7090,7 @@ func (a *PetApi) SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64,
 				/* The field's Encoding Object declares style or explode: the value is
 				 * styled exactly as a query parameter, and the form encoder writes the
 				 * result (a joined string, or a list that repeats the key). */
-				styledValue, styledErr := serializeStyledChecked("aliases", *options.Aliases, "query", "[]string", "", "pipeDelimited", false)
+				styledValue, styledErr := serializeStyledChecked("aliases", *options.Aliases, "query", "array", "", "pipeDelimited", false)
 				if styledErr != nil {
 					return nil, styledErr
 				}
@@ -7242,7 +7242,7 @@ func (a *PetApi) UpdatePetWithHTTPInfo(ctx context.Context, petId int64, pet Pet
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -7396,7 +7396,7 @@ func (a *PetApi) UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -7554,7 +7554,7 @@ func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64,
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -7723,7 +7723,7 @@ func (a *PetApi) UploadPetDocumentOctetWithHTTPInfo(ctx context.Context, petId i
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -7875,7 +7875,7 @@ func (a *PetApi) UploadPetScanWithHTTPInfo(ctx context.Context, petId int64, bod
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}

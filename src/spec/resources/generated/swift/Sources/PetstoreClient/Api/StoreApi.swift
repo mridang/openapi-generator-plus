@@ -337,7 +337,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "orderId",
         ValueSerializer.serializeStyled(
-          "orderId", value: orderId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "orderId", value: orderId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -987,21 +987,21 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "accountId",
         ValueSerializer.serializeStyled(
-          "accountId", value: accountId, location: "path", schemaType: "String",
+          "accountId", value: accountId, location: "path", schemaType: "string",
           collectionFormat: "", style: "simple", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "path" + "}",
       with: try ValueSerializer.pathSegment(
         "path",
         ValueSerializer.serializeStyled(
-          "path", value: path, location: "path", schemaType: "String", collectionFormat: "",
+          "path", value: path, location: "path", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     if let options = options, let val = options.accountId2 {
       queryParams["accountId"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "accountId", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "accountId", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -1135,7 +1135,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "memoId",
         ValueSerializer.serializeStyled(
-          "memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "",
+          "memoId", value: memoId, location: "path", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false)))
     if let server = server {
       let serverUrl = server.getUrl()
@@ -1250,31 +1250,31 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.address4 {
       queryParams["address4"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "address4", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "address4", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.delay {
       queryParams["delay"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "delay", value: val, location: "query", schemaType: "Duration", collectionFormat: "",
+          "delay", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.amount {
       queryParams["amount"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "amount", value: val, location: "query", schemaType: "ExactDecimal", collectionFormat: "",
+          "amount", value: val, location: "query", schemaType: "number", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.wait {
       queryParams["wait"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "wait", value: val, location: "query", schemaType: "Bool", collectionFormat: "",
+          "wait", value: val, location: "query", schemaType: "boolean", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.toString {
       queryParams["toString"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "toString", value: val, location: "query", schemaType: "Bool", collectionFormat: "",
+          "toString", value: val, location: "query", schemaType: "boolean", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -1282,7 +1282,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.xAddress6 {
       headerParams["X-Address6"] = try ValueSerializer.headerValue(
         ValueSerializer.serializeStyled(
-          "X-Address6", value: val, location: "header", schemaType: "String", collectionFormat: "",
+          "X-Address6", value: val, location: "header", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false))
     }
 
@@ -1348,7 +1348,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "orderId",
         ValueSerializer.serializeStyled(
-          "orderId", value: orderId, location: "path", schemaType: "Int64", collectionFormat: "",
+          "orderId", value: orderId, location: "path", schemaType: "integer", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -1412,7 +1412,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "trackingId",
         ValueSerializer.serializeStyled(
-          "trackingId", value: trackingId, location: "path", schemaType: "UUID",
+          "trackingId", value: trackingId, location: "path", schemaType: "uuid",
           collectionFormat: "", style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
@@ -1420,14 +1420,14 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       let val = options.sessionId
       queryParams["sessionId"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "sessionId", value: val, location: "query", schemaType: "UUID", collectionFormat: "",
+          "sessionId", value: val, location: "query", schemaType: "uuid", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     do {
       let val = options.since
       queryParams["since"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "since", value: val, location: "query", schemaType: "Date", collectionFormat: "",
+          "since", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -1484,7 +1484,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.asOf {
       queryParams["asOf"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "asOf", value: val, location: "query", schemaType: "Date", collectionFormat: "",
+          "asOf", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -1756,7 +1756,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "quote",
         ValueSerializer.serializeStyled(
-          "quote", value: quote, location: "path", schemaType: "String", collectionFormat: "",
+          "quote", value: quote, location: "path", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
@@ -1826,7 +1826,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "memoId",
         ValueSerializer.serializeStyled(
-          "memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "",
+          "memoId", value: memoId, location: "path", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -1938,15 +1938,15 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       let val = options.passphrase
       queryParams["passphrase"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "passphrase", value: val, location: "query", schemaType: "SecretString",
-          collectionFormat: "", style: "form", explode: true), allowReserved: false)
+          "passphrase", value: val, location: "query", schemaType: "string", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
     }
 
     var headerParams: [String: String] = [:]
     if let val = options.xAccountPin {
       headerParams["X-Account-Pin"] = try ValueSerializer.headerValue(
         ValueSerializer.serializeStyled(
-          "X-Account-Pin", value: val, location: "header", schemaType: "SecretString",
+          "X-Account-Pin", value: val, location: "header", schemaType: "string",
           collectionFormat: "", style: "simple", explode: false))
     }
 
@@ -2002,7 +2002,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "memoId",
         ValueSerializer.serializeStyled(
-          "memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "",
+          "memoId", value: memoId, location: "path", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -2085,7 +2085,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "memoId",
         ValueSerializer.serializeStyled(
-          "memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "",
+          "memoId", value: memoId, location: "path", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -2368,13 +2368,13 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.labels {
       queryParams["labels"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "labels", value: val, location: "query", schemaType: "[String]",
-          collectionFormat: "multi", style: "form", explode: true), allowReserved: false)
+          "labels", value: val, location: "query", schemaType: "array", collectionFormat: "multi",
+          style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.at {
       queryParams["at"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "at", value: val, location: "query", schemaType: "DateComponents", collectionFormat: "",
+          "at", value: val, location: "query", schemaType: "time", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -2501,7 +2501,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.xTicketChannel {
       headerParams["X-Ticket-Channel"] = try ValueSerializer.headerValue(
         ValueSerializer.serializeStyled(
-          "X-Ticket-Channel", value: val, location: "header", schemaType: "String",
+          "X-Ticket-Channel", value: val, location: "header", schemaType: "string",
           collectionFormat: "", style: "simple", explode: false))
     }
 
@@ -2609,7 +2609,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "ticketCode",
         ValueSerializer.serializeStyled(
-          "ticketCode", value: ticketCode, location: "path", schemaType: "String",
+          "ticketCode", value: ticketCode, location: "path", schemaType: "string",
           collectionFormat: "", style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -2668,7 +2668,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       with: try ValueSerializer.pathSegment(
         "memoId",
         ValueSerializer.serializeStyled(
-          "memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "",
+          "memoId", value: memoId, location: "path", schemaType: "string", collectionFormat: "",
           style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -2793,7 +2793,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     if let options = options, let val = options.status {
       queryParams["status"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "status", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          "status", value: val, location: "query", schemaType: "string", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
