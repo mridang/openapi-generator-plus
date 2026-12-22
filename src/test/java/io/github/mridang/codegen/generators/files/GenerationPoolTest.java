@@ -1,0 +1,361 @@
+package io.github.mridang.codegen.generators.files;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.config.GlobalSettings;
+
+class GenerationPoolTest {
+
+    private static final Duration LIMIT = Duration.ofSeconds(60);
+
+    private GenerationPool pool;
+
+    @BeforeEach
+    void start() {
+        pool = GenerationPool.create(2);
+    }
+
+    @AfterEach
+    void stop() {
+        pool.shutdown();
+    }
+
+    private static List<Integer> range(int count) {
+        return IntStream.range(0, count).boxed().collect(Collectors.toList());
+    }
+
+    @Test
+    void theResultsComeBackInTheOrderOfTheInput() {
+        final List<Integer> input = range(500);
+        final List<Integer> out = pool.map(input, i -> {
+            if (i % 7 == 0) {
+                sleep(2);
+            }
+            return i * 2;
+        });
+        assertEquals(input.stream().map(i -> i * 2).collect(Collectors.toList()), out);
+    }
+
+    @Test
+    void anEmptyListGivesAnEmptyResult() {
+        assertEquals(List.of(), pool.map(List.of(), i -> i));
+        assertEquals(List.of(), pool.mapSettled(List.of(), i -> i));
+    }
+
+    @Test
+    void everyElementRunsOnAWorkerOfThePoolAlsoWhenTheCallsNest() {
+        final List<List<String>> names = pool.map(range(8), outer -> pool
+                .map(range(8), inner -> Thread.currentThread().getName()));
+        for (List<String> row : names) {
+            for (String name : row) {
+                assertTrue(name.startsWith(GenerationPool.THREAD_PREFIX), name);
+            }
+        }
+    }
+
+    @Test
+    void theFailureOfTheFirstFailingElementInListOrderIsThrownWhateverTheTiming() {
+        for (int round = 0; round < 20; round++) {
+            final IllegalStateException thrown = assertThrows(IllegalStateException.class, () -> pool.map(range(40), i -> {
+                if (i == 3) {
+                    sleep(30);
+                    throw new IllegalStateException("three");
+                }
+                if (i == 30) {
+                    throw new IllegalStateException("thirty");
+                }
+                return i;
+            }));
+            assertEquals("three", thrown.getMessage());
+        }
+    }
+
+    @Test
+    void aCheckedFailureIsWrappedAndAnErrorIsThrownAsItIs() {
+        final IllegalStateException wrapped = assertThrows(IllegalStateException.class, () -> pool.map(List.of(1), i -> {
+            throw sneaky(new IOException("disk"));
+        }));
+        assertInstanceOf(IOException.class, wrapped.getCause());
+        assertThrows(AssertionError.class, () -> pool.map(List.of(1), i -> {
+            throw new AssertionError("boom");
+        }));
+    }
+
+    @Test
+    void everyElementThatStartedHasEndedWhenTheFailureIsThrown() {
+        final AtomicInteger running = new AtomicInteger();
+        assertThrows(IllegalStateException.class, () -> pool.map(range(40), i -> {
+            running.incrementAndGet();
+            try {
+                sleep(1);
+                if (i == 0) {
+                    throw new IllegalStateException("zero");
+                }
+                return i;
+            } finally {
+                running.decrementAndGet();
+            }
+        }));
+        assertEquals(0, running.get());
+    }
+
+    @Test
+    void anElementAfterAFailureIsSkippedAndTheScopeIsCancelled() {
+        final AtomicInteger started = new AtomicInteger();
+        final GenerationPool single = GenerationPool.create(1);
+        try {
+            GenerationPool.isolated("go", () -> {
+                assertThrows(IllegalStateException.class, () -> single.map(range(50), i -> {
+                    started.incrementAndGet();
+                    if (i == 0) {
+                        throw new IllegalStateException("zero");
+                    }
+                    sleep(1);
+                    return i;
+                }));
+                assertTrue(GenerationPool.currentScope().isCancelled());
+                assertThrows(CancellationException.class, () -> single.map(List.of(1), i -> i));
+                return null;
+            });
+        } finally {
+            single.shutdown();
+        }
+        assertTrue(started.get() < 50, "elements after the failure should be skipped, " + started.get() + " started");
+    }
+
+    @Test
+    void theCancelFlagOfOneLanguageDoesNotReachAnother() {
+        final List<GenerationPool.Outcome<Boolean>> outcomes = pool.mapSettled(List.of("a", "b"),
+                language -> GenerationPool.isolated(language, () -> {
+                    if (language.equals("a")) {
+                        assertThrows(IllegalStateException.class, () -> pool.map(List.of(1), i -> {
+                            throw new IllegalStateException("a failed");
+                        }));
+                        return GenerationPool.currentScope().isCancelled();
+                    }
+                    sleep(100);
+                    return GenerationPool.currentScope().isCancelled();
+                }));
+        assertTrue(Boolean.TRUE.equals(outcomes.get(0).value()));
+        assertFalse(Boolean.TRUE.equals(outcomes.get(1).value()));
+    }
+
+    @Test
+    void mapSettledGivesTheValueOrTheFailureOfEveryElementAndRunsThemAll() {
+        final AtomicInteger ran = new AtomicInteger();
+        final List<GenerationPool.Outcome<Integer>> outcomes = pool.mapSettled(range(10), i -> {
+            ran.incrementAndGet();
+            if (i % 3 == 0) {
+                throw new IllegalStateException("fail " + i);
+            }
+            return i;
+        });
+        assertEquals(10, ran.get());
+        for (int i = 0; i < 10; i++) {
+            final GenerationPool.Outcome<Integer> outcome = outcomes.get(i);
+            assertFalse(outcome.skipped());
+            if (i % 3 == 0) {
+                assertTrue(outcome.failed());
+                assertEquals("fail " + i, Objects.requireNonNull(outcome.error()).getMessage());
+            } else {
+                assertFalse(outcome.failed());
+                assertEquals(i, outcome.value());
+            }
+        }
+    }
+
+    @Test
+    void twoLanguagesWithDifferentSettingsEachReadTheirOwnInEveryUnit() {
+        assertTimeoutPreemptively(LIMIT, () -> {
+            final List<GenerationPool.Outcome<Integer>> outcomes = pool.mapSettled(List.of("java", "go"),
+                    language -> GenerationPool.isolated(language, () -> {
+                        GlobalSettings.setProperty("language", language);
+                        final List<String> seen = pool.map(range(1000), i -> {
+                            final String value = GlobalSettings.getProperty("language");
+                            return i % 10 == 0 ? nested(value) : value;
+                        });
+                        return (int) seen.stream().filter(language::equals).count();
+                    }));
+            assertEquals(1000, outcomes.get(0).value());
+            assertEquals(1000, outcomes.get(1).value());
+        });
+    }
+
+    private String nested(String expected) {
+        final List<String> inner = pool.map(range(5), i -> GlobalSettings.getProperty("language"));
+        assertEquals(List.of(expected, expected, expected, expected, expected), inner);
+        return expected;
+    }
+
+    @Test
+    void aValueSetByOneLanguageIsGoneForTheNextOneOnTheSameWorkers() {
+        final GenerationPool single = GenerationPool.create(1);
+        try {
+            single.map(List.of(1), i -> GenerationPool.isolated("first", () -> {
+                GlobalSettings.setProperty("leak", "yes");
+                return single.map(range(3), j -> GlobalSettings.getProperty("leak"));
+            }));
+            final List<String> second = single.map(List.of(1), i -> GenerationPool.isolated("second", () -> {
+                return single.map(range(3), j -> GlobalSettings.getProperty("leak", "none")).get(0);
+            }));
+            assertEquals(List.of("none"), second);
+        } finally {
+            single.shutdown();
+        }
+    }
+
+    @Test
+    void theSettingsOfTheCallerAreBackAfterAnIsolatedCall() {
+        GlobalSettings.reset();
+        try {
+            GlobalSettings.setProperty("caller", "mine");
+            GenerationPool.isolated("go", () -> {
+                assertEquals(null, GlobalSettings.getProperty("caller"));
+                GlobalSettings.setProperty("caller", "other");
+                return null;
+            });
+            assertEquals("mine", GlobalSettings.getProperty("caller"));
+        } finally {
+            GlobalSettings.reset();
+        }
+    }
+
+    @Test
+    void nestedCallsFinishOnOnePoolThreadAndOnTwo() {
+        for (int threads = 1; threads <= 2; threads++) {
+            final GenerationPool small = GenerationPool.create(threads);
+            try {
+                final int total = assertTimeoutPreemptively(LIMIT, () -> small.map(range(6), a -> small.map(range(6),
+                        b -> small.map(range(6), c -> 1).stream().mapToInt(Integer::intValue).sum())
+                        .stream().mapToInt(Integer::intValue).sum()).stream().mapToInt(Integer::intValue).sum());
+                assertEquals(6 * 6 * 6, total);
+            } finally {
+                small.shutdown();
+            }
+        }
+    }
+
+    @Test
+    void aBlockingCallLetsTheOtherElementsRunOnAPoolOfOneThread() {
+        final GenerationPool single = GenerationPool.create(1);
+        try {
+            final CountDownLatch released = new CountDownLatch(1);
+            final List<Boolean> results = assertTimeoutPreemptively(LIMIT, () -> single.map(List.of(0, 1), i -> {
+                if (i == 0) {
+                    return GenerationPool.blocking(() -> await(released));
+                }
+                released.countDown();
+                return true;
+            }));
+            assertEquals(List.of(true, true), results);
+        } finally {
+            single.shutdown();
+        }
+    }
+
+    @Test
+    void aBlockingCallOnAThreadOutsideThePoolJustRuns() {
+        assertEquals("ran", GenerationPool.blocking(() -> "ran"));
+    }
+
+    @Test
+    void theSharedPoolHasOneWorkerPerProcessorUnlessThePropertySaysOtherwise() {
+        if (System.getProperty(GenerationThreads.PROPERTY) == null) {
+            assertEquals(Runtime.getRuntime().availableProcessors(), GenerationPool.shared().parallelism());
+        }
+    }
+
+    @Test
+    void aPoolOfNoThreadsIsRefused() {
+        assertThrows(IllegalArgumentException.class, () -> GenerationPool.create(0));
+    }
+
+    /**
+     * Only this class names an executor, a thread or a parallel stream. Everything else asks it for a {@code map},
+     * so the rules of the pool (ordered results, the settings of the language, the failure order) hold for all
+     * parallel code of the generator, and no call site needs thread code of its own.
+     */
+    @Test
+    void noMainSourceOutsideThePoolNamesAnExecutorAThreadOrAParallelStream() throws IOException {
+        final Pattern forbidden = Pattern.compile("\\bExecutors\\b|\\bExecutorService\\b|\\bForkJoin\\w*\\b"
+                + "|\\bThreadPoolExecutor\\b|\\bCompletableFuture\\b|\\bnew\\s+Thread\\s*\\(|\\bnew\\s+Timer\\s*\\("
+                + "|\\.parallel\\s*\\(\\)|\\bparallelStream\\s*\\(|\\bThread\\.ofVirtual\\b|\\bThread\\.ofPlatform\\b"
+                + "|\\bThread\\.startVirtualThread\\b");
+        final List<String> found = new ArrayList<>();
+        try (Stream<Path> walk = Files.walk(Path.of("src", "main", "java"))) {
+            for (Path file : walk.filter(p -> p.toString().endsWith(".java")).sorted().collect(Collectors.toList())) {
+                if (file.getFileName().toString().equals("GenerationPool.java")) {
+                    continue;
+                }
+                final String code = withoutCommentsAndStrings(Files.readString(file));
+                final var matcher = forbidden.matcher(code);
+                while (matcher.find()) {
+                    found.add(file + ": " + matcher.group());
+                }
+            }
+        } catch (UncheckedIOException e) {
+            throw e.getCause();
+        }
+        assertEquals(List.of(), found, "use GenerationPool.shared().map(...) instead");
+    }
+
+    @Test
+    void theScanSeesAForbiddenCallAndIgnoresOneInAComment() {
+        assertFalse(withoutCommentsAndStrings("a /* ForkJoinPool */ b").contains("ForkJoin"));
+        assertEquals("a \n b", withoutCommentsAndStrings("a // new Thread(x)\n b"));
+        assertEquals("x = \"\";", withoutCommentsAndStrings("x = \"Executors\";"));
+        assertTrue(withoutCommentsAndStrings("list.parallelStream()").contains("parallelStream"));
+    }
+
+    private static String withoutCommentsAndStrings(String source) {
+        return source.replaceAll("(?s)/\\*.*?\\*/", " ")
+                .replaceAll("//[^\\n]*", "")
+                .replaceAll("\"(\\\\.|[^\"\\\\\\n])*\"", "\"\"");
+    }
+
+    private static boolean await(CountDownLatch latch) {
+        try {
+            return latch.await(30, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    private static void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <E extends Throwable> RuntimeException sneaky(Throwable error) throws E {
+        throw (E) error;
+    }
+}

@@ -20,6 +20,10 @@ import java.util.function.UnaryOperator;
 public final class SecurityRequirements {
 
     private final SecuritySchemeSpecs securitySchemeSpecs;
+    private final Object heldLock = new Object();
+    private Map<String, SecurityScheme> heldSource = Map.of();
+    private Map<String, SecurityScheme> heldSnapshot = Map.of();
+    private Set<String> heldIds = Set.of();
 
     /**
      * Creates the decisions for one generator.
@@ -52,10 +56,7 @@ public final class SecurityRequirements {
         if (requirements == null) {
             return alternatives;
         }
-        final Set<String> held = new HashSet<>();
-        for (final Map<String, Object> scheme : schemeCredentials(spec)) {
-            held.add((String) scheme.get("schemeId"));
-        }
+        final Set<String> held = heldSchemes(spec);
         for (final io.swagger.v3.oas.models.security.SecurityRequirement requirement :
                 requirements) {
             if (requirement == null) {
@@ -79,6 +80,46 @@ public final class SecurityRequirements {
             }
         }
         return alternatives;
+    }
+
+    /**
+     * The ids of the schemes the client holds a credential for. Every operation of a document asks
+     * for the same set, so it is decided once and reused for as long as the document's security
+     * schemes are the same objects in the same order.
+     */
+    private Set<String> heldSchemes(final OpenAPI spec) {
+        final Map<String, SecurityScheme> schemes =
+                spec == null || spec.getComponents() == null ? null : spec.getComponents().getSecuritySchemes();
+        if (schemes == null) {
+            return Set.of();
+        }
+        synchronized (heldLock) {
+            if (heldSource != schemes || !sameEntries(heldSnapshot, schemes)) {
+                final Set<String> held = new HashSet<>();
+                for (final Map<String, Object> scheme : schemeCredentials(spec)) {
+                    held.add((String) scheme.get("schemeId"));
+                }
+                heldSource = schemes;
+                heldSnapshot = new LinkedHashMap<>(schemes);
+                heldIds = held;
+            }
+            return heldIds;
+        }
+    }
+
+    @SuppressWarnings("ReferenceEquality")
+    private static boolean sameEntries(final Map<String, SecurityScheme> a, final Map<String, SecurityScheme> b) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        final java.util.Iterator<Map.Entry<String, SecurityScheme>> left = a.entrySet().iterator();
+        for (final Map.Entry<String, SecurityScheme> right : b.entrySet()) {
+            final Map.Entry<String, SecurityScheme> entry = left.next();
+            if (!entry.getKey().equals(right.getKey()) || entry.getValue() != right.getValue()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -222,10 +263,7 @@ public final class SecurityRequirements {
         if (requirements == null) {
             return order;
         }
-        final Set<String> held = new HashSet<>();
-        for (final Map<String, Object> scheme : schemeCredentials(spec)) {
-            held.add((String) scheme.get("schemeId"));
-        }
+        final Set<String> held = heldSchemes(spec);
         final Set<String> seen = new HashSet<>();
         for (final io.swagger.v3.oas.models.security.SecurityRequirement requirement :
                 requirements) {
@@ -294,10 +332,7 @@ public final class SecurityRequirements {
         if (requirements == null) {
             return groups;
         }
-        final Set<String> held = new HashSet<>();
-        for (final Map<String, Object> scheme : schemeCredentials(spec)) {
-            held.add((String) scheme.get("schemeId"));
-        }
+        final Set<String> held = heldSchemes(spec);
         for (final io.swagger.v3.oas.models.security.SecurityRequirement requirement :
                 requirements) {
             if (requirement == null || requirement.isEmpty()) {

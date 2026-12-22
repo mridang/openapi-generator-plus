@@ -3,7 +3,9 @@ package io.github.mridang.codegen.rules;
 import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -33,9 +35,9 @@ public class HoistDefsRule implements CustomNormalizationRule {
         }
         final Map<String, Schema> components = openAPI.getComponents().getSchemas();
         final Map<String, String> moved = new LinkedHashMap<>();
-        final List<String> pending = new ArrayList<>(components.keySet());
+        final Deque<String> pending = new ArrayDeque<>(components.keySet());
         while (!pending.isEmpty()) {
-            final String owner = pending.removeFirst();
+            final String owner = pending.pollFirst();
             final Schema<?> schema = components.get(owner);
             if (schema == null) {
                 continue;

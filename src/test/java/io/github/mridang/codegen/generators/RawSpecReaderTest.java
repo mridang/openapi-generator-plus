@@ -523,4 +523,23 @@ class RawSpecReaderTest {
                         .get$ref()),
                 () -> assertNotNull(api.getComponents().getSchemas().get("Pet")));
     }
+
+    @Test
+    @DisplayName("readers of one unchanged file share a single parse, and an edit parses it again")
+    void parsesTheFileOnceForAllReaders(@TempDir final Path dir) throws IOException {
+        final Path spec = write(dir, "openapi: 3.0.3\ninfo:\n  title: T\n");
+        RawSpecReader.read(spec.toString());
+        RawSpecReader.read(spec.toString());
+        assertEquals(1, io.github.mridang.codegen.SpecDocuments.treeParses(spec));
+        write(dir, "openapi: 3.0.3\ninfo:\n  title: Edited title\n");
+        RawSpecReader.read(spec.toString());
+        assertEquals(2, io.github.mridang.codegen.SpecDocuments.treeParses(spec));
+    }
+
+    @Test
+    @DisplayName("a file that is missing or not a document gives no tree")
+    void givesNoTreeForAnUnreadableFile(@TempDir final Path dir) throws IOException {
+        assertNull(RawSpecReader.read(dir.resolve("missing.yaml").toString()));
+        assertNull(RawSpecReader.read(write(dir, "openapi: [unclosed\n").toString()));
+    }
 }

@@ -6,12 +6,13 @@ import java.nio.charset.MalformedInputException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.AbstractList;
 import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.Map;
+import java.util.RandomAccess;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -38,6 +39,8 @@ public final class LineLengthGuard {
         List<String> mark(String relativePath, List<String> lines, int index);
     }
 
+    private static final Map<String, Pattern> CLOSINGS = new ConcurrentHashMap<>();
+
     private LineLengthGuard() {
     }
 
@@ -51,18 +54,21 @@ public final class LineLengthGuard {
      * @return the lines with the mark, unchanged when the line already carries it
      */
     public static List<String> mark(LineLengthDirectives directives, List<String> lines, int index) {
-        final List<String> marked = new ArrayList<>(lines);
-        final int[] string = enclosingMultiLineString(lines, index, directives.multiLineStringOpen());
+        final Pattern open = directives.multiLineStringOpen();
+        final Scanned scanned = lines instanceof Scanned known ? known : new Scanned(lines);
+        final List<String> marked = new ArrayList<>(scanned);
+        final BitSet openings = open == null ? null : (BitSet) scanned.openings(open).clone();
+        final int[] string = enclosingMultiLineString(scanned, index, open);
         if (string.length == 2) {
             final String start = lines.get(string[0]);
             final String indent = start.substring(0, start.length() - start.stripLeading().length());
             final String disable = indent + directives.comment(directives.disable());
             if (string[0] > 0 && lines.get(string[0] - 1).equals(disable)) {
-                return marked;
+                return new Scanned(marked, open, openings);
             }
-            marked.add(string[1] + 1, indent + directives.comment(directives.enable()));
-            marked.add(string[0], disable);
-            return marked;
+            insert(marked, openings, open, string[1] + 1, indent + directives.comment(directives.enable()));
+            insert(marked, openings, open, string[0], disable);
+            return new Scanned(marked, open, openings);
         }
         final String line = lines.get(index);
         final String indent = line.substring(0, line.length() - line.stripLeading().length());
@@ -71,10 +77,73 @@ public final class LineLengthGuard {
                         ? indent + "* " + directives.ignoreNextLine()
                         : indent + directives.comment(directives.ignoreNextLine());
         if (index > 0 && lines.get(index - 1).equals(mark)) {
-            return marked;
+            return new Scanned(marked, open, openings);
         }
-        marked.add(index, mark);
-        return marked;
+        insert(marked, openings, open, index, mark);
+        return new Scanned(marked, open, openings);
+    }
+
+    /** Inserts a line and moves the recorded opening lines with it. */
+    private static void insert(List<String> marked, @Nullable BitSet openings, @Nullable Pattern open, int at, String line) {
+        marked.add(at, line);
+        if (openings == null || open == null) {
+            return;
+        }
+        for (int i = openings.previousSetBit(openings.length()); i >= at; i = openings.previousSetBit(i - 1)) {
+            openings.clear(i);
+            openings.set(i + 1);
+        }
+        openings.set(at, open.matcher(line).find());
+    }
+
+    /**
+     * The lines of a file with the lines that open a multi-line string recorded once, so that each long line
+     * of the file does not scan the file from its first line. A list made by {@link #mark} carries the record
+     * on, moved with the lines it inserted.
+     */
+    private static final class Scanned extends AbstractList<String> implements RandomAccess {
+        private final List<String> lines;
+        @Nullable private Pattern pattern;
+        @Nullable private BitSet openings;
+
+        Scanned(List<String> lines) {
+            this.lines = lines;
+        }
+
+        Scanned(List<String> lines, @Nullable Pattern pattern, @Nullable BitSet openings) {
+            this.lines = lines;
+            this.pattern = pattern;
+            this.openings = openings;
+        }
+
+        @Override
+        public String get(int index) {
+            return lines.get(index);
+        }
+
+        @Override
+        public int size() {
+            return lines.size();
+        }
+
+        @Override
+        public Object[] toArray() {
+            return lines.toArray();
+        }
+
+        BitSet openings(Pattern open) {
+            if (openings == null || pattern != open) {
+                final BitSet found = new BitSet(lines.size());
+                for (int line = 0; line < lines.size(); line++) {
+                    if (open.matcher(lines.get(line)).find()) {
+                        found.set(line);
+                    }
+                }
+                pattern = open;
+                openings = found;
+            }
+            return openings;
+        }
     }
 
     /**
@@ -90,7 +159,7 @@ public final class LineLengthGuard {
     }
 
     /**
-     * Marks the long lines of every file under a directory on {@code threads} threads. Each file is read, marked and
+     * Marks the long lines of every file under a directory, on the shared pool when {@code threads} is above 1. Each file is read, marked and
      * written on its own and the marker is a pure function of that file, so the result does not depend on the thread
      * count; the files are handed out in sorted order and a failure is reported for the first failing file in that
      * order.
@@ -98,7 +167,8 @@ public final class LineLengthGuard {
      * @param root the output directory
      * @param limit the longest line the linter accepts; nothing is done when it is zero or less
      * @param marker how a long line is marked; it must not change state shared between files
-     * @param threads the number of threads; 1 marks the files one after another on the calling thread
+     * @param threads 1 marks the files one after another on the calling thread; more marks them on the shared
+     *     {@link GenerationPool}, which has one worker per processor whatever the number
      */
     public static void enforce(Path root, int limit, Marker marker, int threads) {
         if (limit <= 0) {
@@ -116,32 +186,10 @@ public final class LineLengthGuard {
             }
             return;
         }
-        final ExecutorService pool = Executors.newFixedThreadPool(Math.min(threads, files.size()));
-        try {
-            final List<Future<?>> pending = new ArrayList<>(files.size());
-            for (Path file : files) {
-                pending.add(pool.submit(() -> markOrWrap(root, file, limit, marker)));
-            }
-            for (Future<?> done : pending) {
-                try {
-                    done.get();
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    throw new IllegalStateException("Interrupted while marking long lines in " + root, e);
-                } catch (ExecutionException e) {
-                    final Throwable cause = e.getCause();
-                    if (cause instanceof IllegalStateException illegalStateException) {
-                        throw illegalStateException;
-                    }
-                    if (cause instanceof UncheckedIOException uncheckedIOException) {
-                        throw uncheckedIOException;
-                    }
-                    throw new IllegalStateException("Cannot mark long lines in " + root, cause);
-                }
-            }
-        } finally {
-            pool.shutdownNow();
-        }
+        GenerationPool.shared().map(files, file -> {
+            markOrWrap(root, file, limit, marker);
+            return true;
+        });
     }
 
     /** Marks one file; any failure other than the two documented types is wrapped, on every thread count alike. */
@@ -169,7 +217,7 @@ public final class LineLengthGuard {
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot read " + file, e);
         }
-        List<String> current = original;
+        List<String> current = new Scanned(original);
         int i = 0;
         while (i < current.size()) {
             if (current.get(i).length() <= limit) {
@@ -181,7 +229,7 @@ public final class LineLengthGuard {
             if (marked == null) {
                 return;
             }
-            current = List.copyOf(marked);
+            current = marked instanceof Scanned ? marked : new Scanned(marked);
             i += current.size() - before + 1;
         }
         if (!current.equals(original)) {
@@ -194,27 +242,40 @@ public final class LineLengthGuard {
     }
 
     /** The first and last line of the multi-line string that holds line {@code index}, or an empty array when it is in none. */
-    private static int[] enclosingMultiLineString(List<String> lines, int index, @Nullable Pattern open) {
+    private static int[] enclosingMultiLineString(Scanned lines, int index, @Nullable Pattern open) {
         if (open == null) {
             return new int[0];
         }
-        int start = -1;
-        Pattern close = null;
-        for (int line = 0; line < lines.size(); line++) {
-            if (close == null) {
-                final java.util.regex.Matcher opening = open.matcher(lines.get(line));
-                if (line < index && opening.find()) {
-                    start = line;
-                    close = Pattern.compile("^\\s*" + Pattern.quote(opening.group(1)) + "\\b");
-                }
-            } else if (close.matcher(lines.get(line)).find()) {
-                if (line >= index) {
-                    return line == index ? new int[0] : new int[] {start, line};
-                }
-                close = null;
+        final BitSet openings = lines.openings(open);
+        int from = 0;
+        while (true) {
+            final int start = openings.nextSetBit(from);
+            if (start < 0 || start >= index) {
+                return new int[0];
             }
+            final java.util.regex.Matcher opening = open.matcher(lines.get(start));
+            opening.find();
+            final Pattern close = closing(opening.group(1));
+            int end = -1;
+            for (int line = start + 1; line < lines.size(); line++) {
+                if (close.matcher(lines.get(line)).find()) {
+                    end = line;
+                    break;
+                }
+            }
+            if (end < 0) {
+                return new int[0];
+            }
+            if (end >= index) {
+                return end == index ? new int[0] : new int[] {start, end};
+            }
+            from = end + 1;
         }
-        return new int[0];
+    }
+
+    /** The line that ends a multi-line string opened with the given delimiter. */
+    private static Pattern closing(String delimiter) {
+        return CLOSINGS.computeIfAbsent(delimiter, d -> Pattern.compile("^\\s*" + Pattern.quote(d) + "\\b"));
     }
 
     /**

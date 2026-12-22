@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -78,6 +79,12 @@ public final class PaginationDetector {
     /** The component models by class name, so a response that is a reference can be read. */
     private final Map<String, CodegenModel> models = new HashMap<>();
 
+    /** The list last captured, with its size and ends, so that the same list is not read again for each tag. */
+    @Nullable private List<ModelMap> capturedList;
+    private int capturedSize = -1;
+    @Nullable private ModelMap capturedFirst;
+    @Nullable private ModelMap capturedLast;
+
     private PaginationDetector(String mode, Map<String, Object> overrides) {
         this.mode = mode;
         this.overrides = overrides;
@@ -116,14 +123,28 @@ public final class PaginationDetector {
     }
 
     /**
-     * Remembers the component models, so a response that is a reference can be read.
+     * Remembers the component models, so a response that is a reference can be read. The generator hands
+     * over the same list for every tag, so a list that is the one captured last, with the same size and the
+     * same first and last entry, is not read again.
      *
      * @param allModels the models of the document, or null
      */
+    @SuppressWarnings("ReferenceEquality")
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "only the identity of the list is compared")
     public void capture(@Nullable List<ModelMap> allModels) {
         if (allModels == null) {
             return;
         }
+        final ModelMap first = allModels.isEmpty() ? null : allModels.get(0);
+        final ModelMap last = allModels.isEmpty() ? null : allModels.get(allModels.size() - 1);
+        if (allModels == capturedList && allModels.size() == capturedSize
+                && first == capturedFirst && last == capturedLast) {
+            return;
+        }
+        capturedList = allModels;
+        capturedSize = allModels.size();
+        capturedFirst = first;
+        capturedLast = last;
         for (ModelMap m : allModels) {
             CodegenModel model = m == null ? null : m.getModel();
             if (model != null && model.classname != null) {

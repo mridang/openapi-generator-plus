@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
 /**
@@ -26,6 +27,8 @@ import javax.annotation.Nullable;
  * the same rules produce the same hierarchy in all twelve SDKs.
  */
 public final class ErrorResponses {
+    private static final Pattern ERROR_STATUS = Pattern.compile("[45]\\d\\d|[45]XX");
+    private static final Pattern THREE_DIGITS = Pattern.compile("\\d\\d\\d");
 
     /** Stem of the base type every HTTP error derives from. */
     static final String API = "Api";
@@ -136,7 +139,7 @@ public final class ErrorResponses {
      */
     public static boolean isErrorStatus(String status) {
         final String s = normaliseStatus(status);
-        return "default".equals(s) || s.matches("[45]\\d\\d|[45]XX");
+        return "default".equals(s) || ERROR_STATUS.matcher(s).matches();
     }
 
     @SuppressFBWarnings(
@@ -160,7 +163,7 @@ public final class ErrorResponses {
      */
     public static String statusStem(String status) {
         final String s = normaliseStatus(status);
-        if (s.matches("\\d\\d\\d")) {
+        if (THREE_DIGITS.matcher(s).matches()) {
             final int code = Integer.parseInt(s);
             final String stem = STATUS_STEMS.get(code);
             if (stem != null) {
@@ -345,7 +348,7 @@ public final class ErrorResponses {
      * @return the status itself, 400 for a 4XX range, 500 for a 5XX range or the default
      */
     static int sampleStatus(String status) {
-        if (status.matches("\\d\\d\\d")) {
+        if (THREE_DIGITS.matcher(status).matches()) {
             return Integer.parseInt(status);
         }
         return "5XX".equals(status) ? 500 : 400;
@@ -398,16 +401,54 @@ public final class ErrorResponses {
             List<List<Map<String, Object>>> operations,
             Function<String, String> statusNamer,
             UnaryOperator<String> errorClassNamer) {
+        return schemasOf(statusesOf(operations), statusNamer, errorClassNamer);
+    }
+
+    /**
+     * The statuses each error schema is declared under, in the order the schemas and statuses are
+     * first seen.
+     *
+     * @param operations the rows of every operation
+     * @return the statuses by schema name
+     */
+    static Map<String, Set<String>> statusesOf(List<List<Map<String, Object>>> operations) {
         final Map<String, Set<String>> statuses = new LinkedHashMap<>();
         for (final List<Map<String, Object>> rows : operations) {
-            for (final Map<String, Object> row : rows) {
-                if (Boolean.TRUE.equals(row.get("hasSchema"))) {
-                    statuses.computeIfAbsent(
-                                    (String) row.get("schemaName"), k -> new LinkedHashSet<>())
-                            .add((String) row.get("status"));
-                }
+            addStatuses(statuses, rows);
+        }
+        return statuses;
+    }
+
+    /**
+     * Adds the schema statuses of one operation's rows to a fold started by {@link #statusesOf}.
+     *
+     * @param statuses the statuses by schema name
+     * @param rows the rows of one operation
+     * @return true when a schema or a status was not in the fold yet
+     */
+    static boolean addStatuses(Map<String, Set<String>> statuses, List<Map<String, Object>> rows) {
+        boolean changed = false;
+        for (final Map<String, Object> row : rows) {
+            if (Boolean.TRUE.equals(row.get("hasSchema"))) {
+                changed |= statuses.computeIfAbsent((String) row.get("schemaName"), k -> new LinkedHashSet<>())
+                        .add((String) row.get("status"));
             }
         }
+        return changed;
+    }
+
+    /**
+     * The distinct error schemas of a fold of statuses.
+     *
+     * @param statuses the statuses by schema name, from {@link #statusesOf}
+     * @param statusNamer maps a status class stem to the language's class name
+     * @param errorClassNamer maps a model name to the class name of its error
+     * @return the distinct error schemas
+     */
+    static List<Map<String, Object>> schemasOf(
+            Map<String, Set<String>> statuses,
+            Function<String, String> statusNamer,
+            UnaryOperator<String> errorClassNamer) {
         final List<Map<String, Object>> schemas = new ArrayList<>();
         for (final Map.Entry<String, Set<String>> e : statuses.entrySet()) {
             final List<String> stems = new ArrayList<>();

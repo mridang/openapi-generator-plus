@@ -1,5 +1,7 @@
 package io.github.mridang.codegen;
 
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -160,13 +162,13 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         if (content == null) {
             return null;
         }
-        return read(content, url, auth, options);
+        return read(content, url, localFile(url), auth, options);
     }
 
     @Override
     @Nullable public SwaggerParseResult readContents(
             final String content, final List<AuthorizationValue> auth, final ParseOptions options) {
-        return read(content, null, auth, options);
+        return read(content, null, null, auth, options);
     }
 
     /**
@@ -183,11 +185,48 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         return version != null && version.isTextual() && version.asText().trim().startsWith("3.2.");
     }
 
+    /**
+     * Whether the text may declare an OpenAPI 3.2 document, decided without parsing the whole
+     * text. Only a text that cannot be 3.2 is ruled out: one that holds no "3.2." at all, or whose
+     * top-level {@code openapi} entry is not a 3.2 version. Anything else, including a text the
+     * probe cannot read, is left to the full parse, so the answer matches {@link #isOpenApi32}.
+     *
+     * @param content the document as written
+     * @return false when the document is certainly not a 3.2 document
+     */
+    static boolean mayBeOpenApi32(final String content) {
+        if (!content.contains("3.2.")) {
+            return false;
+        }
+        try (JsonParser parser = Yaml.mapper().getFactory().createParser(content)) {
+            if (parser.nextToken() != JsonToken.START_OBJECT) {
+                return true;
+            }
+            while (parser.nextToken() == JsonToken.FIELD_NAME) {
+                final String name = parser.currentName();
+                final JsonToken value = parser.nextToken();
+                if ("openapi".equals(name)) {
+                    return value == JsonToken.VALUE_STRING
+                            && parser.getText().trim().startsWith("3.2.");
+                }
+                parser.skipChildren();
+            }
+        } catch (IOException | RuntimeException e) {
+            return true;
+        }
+        return true;
+    }
+
     @Nullable private static SwaggerParseResult read(
             final String content,
             @Nullable final String location,
+            @Nullable final Path file,
             final List<AuthorizationValue> auth,
             final ParseOptions options) {
+        if (!mayBeOpenApi32(content)) {
+            // Not 3.2: the stock reader parses the document itself, once.
+            return null;
+        }
         final JsonNode tree;
         try {
             tree = Yaml.mapper().readTree(content);
@@ -197,6 +236,10 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         }
         if (!isOpenApi32(tree)) {
             return null;
+        }
+        if (file != null) {
+            // The tree is converted in place below, so the raw reader gets a copy of the original.
+            SpecDocuments.offer(file, tree.deepCopy());
         }
         final ObjectNode root = (ObjectNode) tree;
         final String version = root.get("openapi").asText().trim();
@@ -1095,14 +1138,36 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             if (lower.startsWith("http:") || lower.startsWith("https:")) {
                 return RemoteUrl.urlToString(location, auth == null ? List.of() : auth);
             }
-            final Path path = lower.startsWith("file:")
-                    ? Paths.get(URI.create(location))
-                    : Paths.get(location);
-            if (Files.exists(path)) {
-                return Files.readString(path, StandardCharsets.UTF_8);
+            final Path path = localFile(location);
+            if (path != null) {
+                // The bytes are shared with the raw reader; the strict decoder rejects what
+                // Files.readString rejects, so a malformed file still falls to the stock reader.
+                return StandardCharsets.UTF_8
+                        .newDecoder()
+                        .decode(java.nio.ByteBuffer.wrap(SpecDocuments.bytes(path)))
+                        .toString();
             }
             return ClasspathHelper.loadFileFromClasspath(location);
         } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Returns the file a location names when it is a local file that exists, or null for a URL, a
+     * classpath resource or a missing file.
+     */
+    @Nullable private static Path localFile(final String location) {
+        try {
+            final String lower = location.toLowerCase(Locale.ROOT);
+            if (lower.startsWith("http:") || lower.startsWith("https:")) {
+                return null;
+            }
+            final Path path = lower.startsWith("file:")
+                    ? Paths.get(URI.create(location))
+                    : Paths.get(location);
+            return Files.exists(path) ? path : null;
+        } catch (RuntimeException e) {
             return null;
         }
     }

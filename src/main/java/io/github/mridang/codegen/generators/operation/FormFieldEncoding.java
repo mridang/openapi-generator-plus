@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.utils.ModelUtils;
@@ -23,6 +24,8 @@ import org.openapitools.codegen.utils.ModelUtils;
  * The decisions are stamped on the fields under the names the templates read.
  */
 public final class FormFieldEncoding {
+    private static final Pattern HEADER_NAME = Pattern.compile("[!#$%&'*+.^_`|~0-9A-Za-z-]+");
+    private static final Pattern MEDIA_TYPE = Pattern.compile("[a-z0-9!#$&^_.+*-]+/[a-z0-9!#$&^_.+*-]+");
 
     private FormFieldEncoding() {
     }
@@ -150,7 +153,7 @@ public final class FormFieldEncoding {
                     String name = entry.getKey();
                     if ("content-type".equalsIgnoreCase(name)
                             || "content-disposition".equalsIgnoreCase(name)
-                            || !name.matches("[!#$%&'*+.^_`|~0-9A-Za-z-]+")) {
+                            || !HEADER_NAME.matcher(name).matches()) {
                         continue;
                     }
                     String value = fixedHeaderValue(openAPI, entry.getValue());
@@ -210,7 +213,7 @@ public final class FormFieldEncoding {
         List<String> choices = new ArrayList<>();
         for (String entry : declared.split(",", -1)) {
             String type = entry.trim().toLowerCase(Locale.ROOT);
-            if (!type.matches("[a-z0-9!#$&^_.+*-]+/[a-z0-9!#$&^_.+*-]+") || !isHeaderValue(type)) {
+            if (!MEDIA_TYPE.matcher(type).matches() || !isHeaderValue(type)) {
                 return new ArrayList<>();
             }
             choices.add(type);
