@@ -487,6 +487,8 @@ Java is decided separately. A schema named `File` is a model and is referenced a
 
 **Decision.** A schema's `patternProperties` describe keys a client cannot name in advance, which is what the map of extra properties already holds, so the value schema of the patterns types that map: a schema with `patternProperties: {'^s[0-9]+$': {type: integer}}` exposes its extra keys as a string-keyed map of integers in every SDK, with the same checks as a typed `additionalProperties` (a value of the wrong type fails the decode). When the patterns declare different value schemas, or `additionalProperties` declares a different schema or `true`, the extras stay free-form. The key patterns and `propertyNames` are not checked, like the other validation keywords (S3), and `propertyNames` is logged as ignored (#84).
 
+The value schema of a pattern is read like any other schema of the model, so a type array, a null type or a reference with neighbours in it means what it means in `additionalProperties` (#678).
+
 **Consequences.** A pattern-keyed map needs no new public field and no template change, and an SDK reads it exactly like a typed `additionalProperties` map. A key that does not match the pattern is still kept as an extra property.
 
 ## D186: A conditional schema is one model with the properties of both branches
