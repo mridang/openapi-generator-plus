@@ -156,4 +156,42 @@ class DecidedErrorsTest {
         assertEquals(List.of("Missing", "Clash"), column(errors.schemas(), "schemaName"));
         assertEquals(List.of(false, false), column(errors.schemas(), "hasMultipleStatuses"));
     }
+
+    @Test
+    void aListGrownByOneOperationAtATimeIsTheListOfAllOfThemAtOnce() {
+        final String[][] declared = {
+            {"404", "Missing"}, {"409", "Clash"}, {"423", "Missing"}, {"500", "Broken"}, {"404", "Clash"},
+            {"default", "Problem"}, {"4XX", "Broken"}, {"409", "Missing"},
+        };
+        for (int i = 0; i < declared.length; i++) {
+            add("/p" + i, response(declared[i][0], declared[i][1]), response("410", "Also" + i % 3));
+        }
+        final DecidedErrors rebuilt =
+                new DecidedErrors(stem -> stem + "Exception", name -> "file_of_" + name, "OpenAPIException");
+        final CodegenOperation first = new CodegenOperation();
+        first.httpMethod = "GET";
+        first.path = "/p0";
+        first.responses.add(response("400", "Replaced"));
+        rebuilt.add(first);
+        // Adding an operation again with other schemas builds the whole list anew.
+        for (int i = 0; i < declared.length; i++) {
+            final CodegenOperation op = new CodegenOperation();
+            op.httpMethod = "GET";
+            op.path = "/p" + i;
+            op.responses.add(response(declared[i][0], declared[i][1]));
+            op.responses.add(response("410", "Also" + i % 3));
+            rebuilt.add(op);
+        }
+        assertEquals(rebuilt.schemas(), errors.schemas());
+        assertEquals(1, column(errors.schemas(), "isLast").stream().filter(Boolean.TRUE::equals).count());
+    }
+
+    @Test
+    void aListThatWasHandedOutKeepsItsLastEntryLast() {
+        add("/a", response("404", "Missing"));
+        final List<Map<String, Object>> handedOut = errors.schemas();
+        add("/b", response("409", "Clash"));
+        assertEquals(List.of(true), column(handedOut, "isLast"));
+        assertEquals(List.of(false, true), column(errors.schemas(), "isLast"));
+    }
 }
