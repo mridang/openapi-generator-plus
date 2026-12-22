@@ -566,6 +566,162 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("the shared model cache check compares no entry while the components do not change")
+    void sharedModelCacheCheckWalksNoComponentWhileNothingChanges() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components()
+                        .addSchemas("Phase", new io.swagger.v3.oas.models.media.StringSchema())
+                        .addSchemas("Stage", new io.swagger.v3.oas.models.media.StringSchema())));
+        final Object first = codegen.sharedModels();
+
+        for (int i = 0; i < 1000; i++) {
+            assertSame(first, codegen.sharedModels());
+        }
+
+        assertEquals(0, codegen.componentWalks());
+    }
+
+    @Test
+    @DisplayName("the shared model cache check walks once after a change, then not again")
+    void sharedModelCacheCheckWalksOnceAfterAChange() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final io.swagger.v3.oas.models.Components components = new io.swagger.v3.oas.models.Components()
+                .addSchemas("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(components));
+        codegen.sharedModels();
+
+        components.getSchemas().put("Stage", new io.swagger.v3.oas.models.media.StringSchema());
+        final Object rebuilt = codegen.sharedModels();
+        final int walks = codegen.componentWalks();
+        for (int i = 0; i < 100; i++) {
+            assertSame(rebuilt, codegen.sharedModels());
+        }
+
+        assertEquals(1, walks);
+        assertEquals(walks, codegen.componentWalks());
+    }
+
+    @Test
+    @DisplayName("the shared model result is rebuilt when a component is added")
+    void sharedModelResultIsRebuiltWhenAComponentIsAdded() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final io.swagger.v3.oas.models.Components components = new io.swagger.v3.oas.models.Components()
+                .addSchemas("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(components));
+        final Object first = codegen.sharedModels();
+
+        components.addSchemas("Stage", new io.swagger.v3.oas.models.media.StringSchema());
+
+        assertNotSame(first, codegen.sharedModels());
+    }
+
+    @Test
+    @DisplayName("the shared model result is rebuilt when a component is removed")
+    void sharedModelResultIsRebuiltWhenAComponentIsRemoved() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final io.swagger.v3.oas.models.Components components = new io.swagger.v3.oas.models.Components()
+                .addSchemas("Phase", new io.swagger.v3.oas.models.media.StringSchema())
+                .addSchemas("Stage", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(components));
+        final Object first = codegen.sharedModels();
+
+        components.getSchemas().remove("Stage");
+
+        assertNotSame(first, codegen.sharedModels());
+    }
+
+    @Test
+    @DisplayName("the shared model result is rebuilt when a component is replaced by another schema object")
+    void sharedModelResultIsRebuiltWhenAComponentIsReplaced() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final io.swagger.v3.oas.models.Components components = new io.swagger.v3.oas.models.Components()
+                .addSchemas("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(components));
+        final Object first = codegen.sharedModels();
+
+        components.getSchemas().put("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+
+        assertNotSame(first, codegen.sharedModels());
+    }
+
+    @Test
+    @DisplayName("the shared model result is rebuilt when the components are reordered")
+    void sharedModelResultIsRebuiltWhenTheComponentsAreReordered() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final io.swagger.v3.oas.models.media.Schema<?> phase = new io.swagger.v3.oas.models.media.StringSchema();
+        final io.swagger.v3.oas.models.Components components = new io.swagger.v3.oas.models.Components()
+                .addSchemas("Phase", phase)
+                .addSchemas("Stage", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(components));
+        final Object first = codegen.sharedModels();
+
+        components.getSchemas().remove("Phase");
+        components.getSchemas().put("Phase", phase);
+
+        assertNotSame(first, codegen.sharedModels());
+    }
+
+    @Test
+    @DisplayName("the shared model result is rebuilt when an entry is changed through the entry set")
+    void sharedModelResultIsRebuiltWhenAnEntryIsSetThroughTheEntrySet() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final io.swagger.v3.oas.models.Components components = new io.swagger.v3.oas.models.Components()
+                .addSchemas("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(components));
+        final Object first = codegen.sharedModels();
+
+        components.getSchemas().entrySet().iterator().next()
+                .setValue(new io.swagger.v3.oas.models.media.StringSchema());
+
+        assertNotSame(first, codegen.sharedModels());
+    }
+
+    @Test
+    @DisplayName("the shared model result is rebuilt when a key is removed through the key set")
+    void sharedModelResultIsRebuiltWhenAKeyIsRemovedThroughTheKeySet() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final io.swagger.v3.oas.models.Components components = new io.swagger.v3.oas.models.Components()
+                .addSchemas("Phase", new io.swagger.v3.oas.models.media.StringSchema())
+                .addSchemas("Stage", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(components));
+        final Object first = codegen.sharedModels();
+
+        components.getSchemas().keySet().removeIf("Stage"::equals);
+
+        assertNotSame(first, codegen.sharedModels());
+    }
+
+    @Test
+    @DisplayName("the shared model result is rebuilt when the document gets another schemas map of the same size")
+    @SuppressWarnings("rawtypes")
+    void sharedModelResultIsRebuiltWhenTheSchemasMapIsReplaced() {
+        final AbstractBetterCodegen codegen = codegen("csharp");
+        final io.swagger.v3.oas.models.Components components = new io.swagger.v3.oas.models.Components()
+                .addSchemas("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(components));
+        final Object first = codegen.sharedModels();
+
+        final java.util.Map<String, io.swagger.v3.oas.models.media.Schema> other = new java.util.LinkedHashMap<>();
+        other.put("Phase", new io.swagger.v3.oas.models.media.StringSchema());
+        components.setSchemas(other);
+
+        assertNotSame(first, codegen.sharedModels());
+    }
+
+    @Test
+    @DisplayName("a side-file template is compiled once however many files are rendered from it")
+    void aSideFileTemplateIsCompiledOnce() {
+        final AbstractBetterCodegen codegen = codegen("php");
+
+        final String first = codegen.renderOptionsTemplate("gitignore.mustache", new java.util.HashMap<>());
+        final String second = codegen.renderOptionsTemplate("gitignore.mustache", new java.util.HashMap<>());
+
+        assertEquals(first, second);
+        assertEquals(1, codegen.compiledOptionsTemplateCount());
+    }
+
+    @Test
     @DisplayName("a tuple name lookup does not walk the components once the shared result is built")
     @SuppressWarnings("rawtypes")
     void sharedTupleLookupDoesNotRescanTheComponents() {

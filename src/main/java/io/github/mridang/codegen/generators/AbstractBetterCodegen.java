@@ -13,6 +13,7 @@ import io.github.mridang.codegen.generators.files.FilePlan;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
+import com.samskivert.mustache.Template;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
@@ -1174,6 +1175,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Takes the document and makes its component schemas a counting map, so that the shared model cache is checked with one
+     * comparison; see {@link VersionedSchemas}.
+     */
+    @Override
+    public void setOpenAPI(OpenAPI openAPI) {
+        VersionedSchemas.install(openAPI);
+        super.setOpenAPI(openAPI);
+    }
+
+    /**
      * Processes the parsed OpenAPI document after it is loaded.
      * Detects all security scheme types, registers supporting
      * files for auth, generates per-scheme authenticator
@@ -1182,6 +1193,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public void processOpenAPI(OpenAPI openAPI) {
+        VersionedSchemas.install(openAPI);
         super.processOpenAPI(openAPI);
         generating = true;
         generateModelsNamedLikeTypeKeys(openAPI);
@@ -2482,18 +2494,56 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (generated == null || ownerWire == null) {
             return null;
         }
-        for (final DecidedModel model : generated.models().values()) {
-            if (model.id().key().indexOf('#') < 0 && model.typeName().equals(currentModelClassname())) {
-                for (final DecidedModel.Field field : model.fields()) {
-                    if (ownerWire.equals(field.wireName()) && field.shape() != null
-                            && field.shape().leaf().enumeration()) {
-                        return codeNames().declaredInlineEnumType(model.typeName(), field.shape().leaf().typeText());
-                    }
-                }
-                return null;
+        final DecidedModel model = inlineEnumIndex(generated).modelsByTypeName.get(currentModelClassname());
+        if (model == null) {
+            return null;
+        }
+        for (final DecidedModel.Field field : model.fields()) {
+            if (ownerWire.equals(field.wireName()) && field.shape() != null
+                    && field.shape().leaf().enumeration()) {
+                return codeNames().declaredInlineEnumType(model.typeName(), field.shape().leaf().typeText());
             }
         }
         return null;
+    }
+
+    /**
+     * What the inline enum lookups need from one shared result, found once for the result instead of by a walk over every decided
+     * model on each ask: the first model of each type name that is a component, and the inline enums of each owner type name in
+     * the result's order.
+     */
+    private static final class InlineEnumIndex {
+        private final Map<String, DecidedModel> modelsByTypeName = new HashMap<>();
+        private final Map<String, List<DecidedModel>> enumsByOwnerTypeName = new HashMap<>();
+
+        InlineEnumIndex(final SharedModelGenerator.Result generated) {
+            for (final DecidedModel model : generated.models().values()) {
+                final String key = model.id().key();
+                final int hash = key.indexOf('#');
+                if (hash < 0) {
+                    modelsByTypeName.putIfAbsent(model.typeName(), model);
+                    continue;
+                }
+                final DecidedModel owner = generated.models().get(ModelId.of(key.substring(0, hash)));
+                if (owner != null) {
+                    enumsByOwnerTypeName.computeIfAbsent(owner.typeName(), name -> new ArrayList<>()).add(model);
+                }
+            }
+        }
+    }
+
+    @Nullable
+    private SharedModelGenerator.Result inlineEnumIndexOf;
+
+    @Nullable
+    private InlineEnumIndex inlineEnumIndex;
+
+    private InlineEnumIndex inlineEnumIndex(final SharedModelGenerator.Result generated) {
+        if (inlineEnumIndexOf != generated || inlineEnumIndex == null) {
+            inlineEnumIndex = new InlineEnumIndex(generated);
+            inlineEnumIndexOf = generated;
+        }
+        return inlineEnumIndex;
     }
 
     /**
@@ -2507,18 +2557,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (generated == null || ownerWire == null) {
             return null;
         }
-        for (final DecidedModel enumeration : generated.models().values()) {
+        final List<DecidedModel> enums = inlineEnumIndex(generated).enumsByOwnerTypeName.get(currentModelClassname());
+        if (enums == null) {
+            return null;
+        }
+        for (final DecidedModel enumeration : enums) {
             final String key = enumeration.id().key();
-            final int hash = key.indexOf('#');
-            if (hash < 0) {
-                continue;
-            }
-            String location = key.substring(hash + 1);
+            String location = key.substring(key.indexOf('#') + 1);
             while (location.length() > 4 && location.endsWith("Item") && !ownerWire.endsWith("Item")) {
                 location = location.substring(0, location.length() - 4);
             }
-            final DecidedModel owner = generated.models().get(ModelId.of(key.substring(0, hash)));
-            if (owner == null || !owner.typeName().equals(currentModelClassname()) || !ownerWire.equals(location)) {
+            if (!ownerWire.equals(location)) {
                 continue;
             }
             for (final DecidedModel.Member member : enumeration.members()) {
@@ -7269,6 +7318,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public void preprocessOpenAPI(OpenAPI openAPI) {
+        VersionedSchemas.install(openAPI);
         if (openAPI != null && openAPI.getComponents() != null
                 && openAPI.getComponents().getSchemas() != null) {
             liftInlineEnumsOfComponentContainers(openAPI.getComponents().getSchemas());
@@ -9113,35 +9163,49 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         DecidedViews.docs(context, this::docProseText, this::docBlockText);
         final String templatePath = embeddedTemplateDir + "/" + templateName;
-        try (InputStream is =
-                        getClass().getClassLoader().getResourceAsStream(templatePath);
-                InputStreamReader reader =
-                        new InputStreamReader(
-                                Objects.requireNonNull(
-                                        is, "Template not found: " + templatePath),
-                                StandardCharsets.UTF_8)) {
-            return Mustache.compiler()
-                    .escapeHTML(false)
-                    .withLoader(
-                            name -> {
-                                String partialPath =
-                                        embeddedTemplateDir + "/" + name + ".mustache";
-                                InputStream partialIs =
-                                        getClass()
-                                                .getClassLoader()
-                                                .getResourceAsStream(partialPath);
-                                if (partialIs == null) {
-                                    throw new FileNotFoundException(
-                                            "Partial not found: " + partialPath);
-                                }
-                                return new InputStreamReader(
-                                        partialIs, StandardCharsets.UTF_8);
-                            })
-                    .compile(reader)
-                    .execute(context);
+        try {
+            Template template = compiledOptionsTemplates.get(templatePath);
+            if (template == null) {
+                try (InputStream is =
+                                getClass().getClassLoader().getResourceAsStream(templatePath);
+                        InputStreamReader reader =
+                                new InputStreamReader(
+                                        Objects.requireNonNull(
+                                                is, "Template not found: " + templatePath),
+                                        StandardCharsets.UTF_8)) {
+                    template = Mustache.compiler()
+                            .escapeHTML(false)
+                            .withLoader(
+                                    name -> {
+                                        String partialPath =
+                                                embeddedTemplateDir + "/" + name + ".mustache";
+                                        InputStream partialIs =
+                                                getClass()
+                                                        .getClassLoader()
+                                                        .getResourceAsStream(partialPath);
+                                        if (partialIs == null) {
+                                            throw new FileNotFoundException(
+                                                    "Partial not found: " + partialPath);
+                                        }
+                                        return new InputStreamReader(
+                                                partialIs, StandardCharsets.UTF_8);
+                                    })
+                            .compile(reader);
+                }
+                compiledOptionsTemplates.put(templatePath, template);
+            }
+            return template.execute(context);
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to render template: " + templatePath, e);
         }
+    }
+
+    /** The side-file templates compiled so far by path, so that a file per operation compiles its template once. */
+    private final Map<String, Template> compiledOptionsTemplates = new HashMap<>();
+
+    /** How many side-file templates were compiled so far, for the tests. */
+    int compiledOptionsTemplateCount() {
+        return compiledOptionsTemplates.size();
     }
 
     /**
@@ -10095,9 +10159,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // Asked once per enum property and tuple reference. A rule may add a component after the first ask, so the result is kept only
         // while every entry is the same object as when it was built.
         final Map<String, Schema> schemas = openAPI.getComponents().getSchemas();
-        if (sharedResult != null && sameComponents(schemas)) {
+        if (sharedResult != null && unchangedComponents(schemas)) {
             return sharedResult;
         }
+        final long stamp = schemas instanceof VersionedSchemas ? ((VersionedSchemas) schemas).version() : -1;
         final Map<String, Schema<?>> components = new LinkedHashMap<>();
         for (final Map.Entry<String, Schema> e : schemas.entrySet()) {
             components.put(e.getKey(), e.getValue());
@@ -10106,6 +10171,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         try {
             sharedResult = SharedModelGenerator.generate(components, descriptor, pipelineInput());
             sharedComponents = components;
+            builtFrom = schemas instanceof VersionedSchemas ? (VersionedSchemas) schemas : null;
+            builtVersion = stamp;
         } finally {
             sharedBuilding = false;
         }
@@ -10113,6 +10180,45 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             LOGGER.warn("shared model generator: {}", diagnostic);
         }
         return sharedResult;
+    }
+
+    /**
+     * The counting map the result was built from, or null when the document's schemas were not one, and its version then. While the
+     * same counting map still has that version, nothing was added, removed, replaced or reordered in it since the build.
+     */
+    @Nullable
+    private VersionedSchemas builtFrom;
+
+    private long builtVersion;
+
+    /** How many times the cache check compared the components entry by entry. */
+    private int componentWalks;
+
+    /** How many times the cache check compared the components entry by entry, for the tests. */
+    int componentWalks() {
+        return componentWalks;
+    }
+
+    /**
+     * Whether the components are still the ones the shared result was built from. An unchanged version of the counting map proves it
+     * with no walk. Otherwise (the version moved, the schemas are not a counting map, or the document holds another map) every entry
+     * is compared, and a match is recorded so that the next ask is a version comparison again.
+     */
+    @SuppressWarnings({"rawtypes", "ReferenceEquality"})
+    private boolean unchangedComponents(final Map<String, Schema> schemas) {
+        final VersionedSchemas counting = schemas instanceof VersionedSchemas ? (VersionedSchemas) schemas : null;
+        if (counting != null && counting == builtFrom && counting.version() == builtVersion
+                && schemas.size() == sharedComponents.size()) {
+            return true;
+        }
+        componentWalks++;
+        final long stamp = counting == null ? -1 : counting.version();
+        if (!sameComponents(schemas)) {
+            return false;
+        }
+        builtFrom = counting;
+        builtVersion = stamp;
+        return true;
     }
 
     /** True when {@code schemas} holds the same keys, each bound to the same schema object, as the components the result was built from. */
