@@ -73,7 +73,7 @@ class HeaderSelectorTest {
 
         @Test
         @Tag("headers015")
-        @DisplayName("returns false for nil")
+        @DisplayName("a null media type is not a JSON media type")
         fun returnsFalseForNull() {
             assertFalse(selector.isJsonMime(null))
         }
@@ -123,7 +123,7 @@ class HeaderSelectorTest {
     inner class SelectHeadersTests {
         @Test
         @Tag("headers023")
-        @DisplayName("select Headers with single accept")
+        @DisplayName("a single accept value is used as the Accept header")
         fun setsAcceptHeaderForSingleAccept() {
             val headers =
                 selector.selectHeaders(
@@ -321,7 +321,7 @@ class HeaderSelectorTest {
 
         @Test
         @Tag("headers002")
-        @DisplayName("defaults Content Type to application json when nil")
+        @DisplayName("the Content-Type defaults to application/json when none is given")
         fun defaultsContentTypeToJsonWhenNull() {
             val headers =
                 selector.selectHeaders(

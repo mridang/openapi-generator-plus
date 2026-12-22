@@ -519,7 +519,7 @@ class BaseApiTest {
 
     @Test
     @Tag("retries002")
-    @DisplayName("a bearer authenticator never replays")
+    @DisplayName("a 401 is not replayed when the authenticator cannot refresh its token")
     fun staticAuthenticatorsDoNotReplay() {
         val client = ScriptedApiClient(listOf(401, 200))
         val auth = TestAuthenticator(mapOf("Authorization" to "Bearer static"), emptyMap(), emptyMap())
@@ -560,12 +560,12 @@ class BaseApiTest {
 
     @Test
     @Tag("operations163")
-    @DisplayName("a request with no body sends no Content Type header whatever the default headers case")
+    @DisplayName("a request with no body sends no Content-Type header, whatever the case of a default header name")
     fun aRequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase() = nullBodyPostDoesNotSendContentType()
 
     @Test
     @Tag("operations013")
-    @DisplayName("null body POST does not send Content Type")
+    @DisplayName("a POST with a null body sends no Content-Type header")
     fun nullBodyPostDoesNotSendContentType() {
         val client = CapturingApiClient()
         val testApi = TestableApiWithClient(client, "http://localhost")
@@ -738,7 +738,7 @@ class BaseApiTest {
 
     @Test
     @Tag("misc211")
-    @DisplayName("a date time inside a JSON query parameter keeps its wire date time form")
+    @DisplayName("a date-time inside a JSON query parameter keeps its wire date-time form")
     fun aDateTimeInsideAJSONQueryParameterKeepsItsWireDateTimeForm() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
@@ -1519,7 +1519,7 @@ class BaseApiTest {
 
         @Test
         @Tag("errors048")
-        @DisplayName("a 418 throws Client Exception")
+        @DisplayName("a 418 response raises the generic client error")
         fun throws418() {
             assertThrows(ClientException::class.java) {
                 runBlocking { api().call("GET", "/test/status/418") }
@@ -1550,7 +1550,7 @@ class BaseApiTest {
     inner class ErrorBodyParsing {
         @Test
         @Tag("errors034")
-        @DisplayName("parses JSON error body")
+        @DisplayName("a JSON error body is parsed and kept as structured data on the error")
         fun parsesJsonErrorBody() {
             val ex =
                 assertThrows(BadRequestException::class.java) {
@@ -1565,7 +1565,7 @@ class BaseApiTest {
     inner class ExceptionHierarchy {
         @Test
         @Tag("errors033")
-        @DisplayName("not Found Error is Client Error is Api Error")
+        @DisplayName("a not-found error is a client error and an API error")
         fun notFoundIsClientException() {
             val ex =
                 assertThrowsExactly(NotFoundException::class.java) {
@@ -1578,7 +1578,7 @@ class BaseApiTest {
 
         @Test
         @Tag("errors031")
-        @DisplayName("internal Server Error Exception is a Server Exception")
+        @DisplayName("an internal server error is a server error")
         fun internalServerErrorIsServerException() {
             val ex =
                 assertThrowsExactly(InternalServerErrorException::class.java) {
@@ -1595,7 +1595,7 @@ class BaseApiTest {
     inner class SuccessDeserialization {
         @Test
         @Tag("serializationwire004")
-        @DisplayName("deserializes JSON response")
+        @DisplayName("a JSON response body is deserialized into the declared return type")
         fun deserializesJsonResponse() {
             val response =
                 runBlocking {
@@ -1627,7 +1627,7 @@ class BaseApiTest {
 
         @Test
         @Tag("operations015")
-        @DisplayName("returns nil when the return type is nil")
+        @DisplayName("a call with no return type returns null")
         fun returnsNullWhenReturnTypeIsNull() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -1658,7 +1658,7 @@ class BaseApiTest {
 
         @Test
         @Tag("authintegration010")
-        @DisplayName("forwards auth headers")
+        @DisplayName("the headers an authenticator supplies are sent with the call")
         fun forwardsAuthHeaders() {
             val auth =
                 TestAuthenticator(
@@ -1713,7 +1713,7 @@ class BaseApiTest {
 
         @Test
         @Tag("authintegration017")
-        @DisplayName("sets Cookie header from auth cookies")
+        @DisplayName("authentication cookies are sent in the Cookie header")
         fun setsCookieHeader() {
             val auth =
                 TestAuthenticator(
@@ -2404,7 +2404,7 @@ class BaseApiTest {
 
         @Test
         @Tag("serializationwire012")
-        @DisplayName("a form urlencoded body encodes a space as plus not 20")
+        @DisplayName("a form-urlencoded body encodes a space as a plus sign and never as %20")
         fun formUrlencodedBodyEncodesSpaceAsPlus() {
             // form-urlencoded-space-plus-vs-pct20: application/x-www-form-urlencoded
             // mandates '+' for a space (WHATWG/HTML form-encoding), not '%20'.
@@ -2583,7 +2583,7 @@ class BaseApiTest {
     inner class QueryParameters {
         @Test
         @Tag("serialization007")
-        @DisplayName("a literal plus sign is sent as 2 B and non ASCII text as percent encoded UTF 8 bytes")
+        @DisplayName("a literal plus sign is sent as %2B and non-ASCII text as percent-encoded UTF-8 bytes")
         fun plusAndNonAsciiQueryTextAreEncoded() {
             val client = CapturingApiClient()
             runBlocking {
@@ -2622,7 +2622,7 @@ class BaseApiTest {
 
         @Test
         @Tag("serializationwire009")
-        @DisplayName("expands array query params")
+        @DisplayName("an array query parameter is expanded into one pair per element")
         fun expandsArrayQueryParams() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2693,7 +2693,7 @@ class BaseApiTest {
 
         @Test
         @Tag("operations007")
-        @DisplayName("collapses double slash when base Url has trailing slash")
+        @DisplayName("a base URL with a trailing slash does not produce a double slash in the request URL")
         fun collapsesDoubleSlashWhenBaseUrlHasTrailingSlash() {
             // baseUrl='http://host/' + path='/v1/thing' must produce
             // 'http://host/v1/thing', not 'http://host//v1/thing' which most
@@ -2734,7 +2734,7 @@ class BaseApiTest {
 
         @Test
         @Tag("serializationwire001")
-        @DisplayName("allow Empty Value param omitted when value is null in options")
+        @DisplayName("an allowEmptyValue query parameter is omitted when its value is null")
         fun allowEmptyValueOmittedWhenOptionIsNull() {
             val client = CapturingApiClient()
             val config = Configuration.builder().baseUrl("http://localhost").build()
@@ -2752,7 +2752,7 @@ class BaseApiTest {
 
         @Test
         @Tag("options002")
-        @DisplayName("null options omits allow Empty Value param")
+        @DisplayName("null options omit an allowEmptyValue query parameter")
         fun nullOptionsOmitsAllowEmptyValueParam() {
             val client = CapturingApiClient()
             val config = Configuration.builder().baseUrl("http://localhost").build()
@@ -2770,7 +2770,7 @@ class BaseApiTest {
 
         @Test
         @Tag("operations003")
-        @DisplayName("allow Empty Value param included when value is empty string")
+        @DisplayName("an allowEmptyValue query parameter is sent when its value is an empty string")
         fun allowEmptyValueIncludedWhenEmpty() {
             val client = CapturingApiClient()
             val config = Configuration.builder().baseUrl("http://localhost").build()
@@ -3186,7 +3186,7 @@ class BaseApiTest {
 
         @Test
         @Tag("operations010")
-        @DisplayName("empty body yields null")
+        @DisplayName("an empty response body yields a null result")
         fun octetStreamEmptyBodyYieldsEmpty() {
             val client =
                 object : CapturingApiClient() {
@@ -3210,7 +3210,7 @@ class BaseApiTest {
     inner class NullBodyContentTypeTests {
         @Test
         @Tag("operations131")
-        @DisplayName("a request with no body sends no Content Type header")
+        @DisplayName("a request with no body sends no Content-Type header")
         fun postWithNullBodyOmitsContentType() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -3326,7 +3326,7 @@ class BaseApiTest {
     inner class TypedErrorBodyTests {
         @Test
         @Tag("errors029")
-        @DisplayName("get Typed Error Body deserializes the raw body into the requested type")
+        @DisplayName("the typed error body is the raw body deserialized into the requested type")
         fun deserializesRawBody() {
             val ex =
                 BadRequestException(
@@ -3344,7 +3344,7 @@ class BaseApiTest {
 
         @Test
         @Tag("errors015")
-        @DisplayName("get Typed Error Body returns null when there is no response body")
+        @DisplayName("the typed error body is null when there is no response body")
         fun returnsNullWhenThereIsNoResponseBody() {
             val ex =
                 BadRequestException(
@@ -4112,7 +4112,7 @@ class BaseApiTest {
 
     @Test
     @Tag("misc255")
-    @DisplayName("separate query parameters encode a space as 20")
+    @DisplayName("separate query parameters encode a space as %20")
     fun separateQueryParametersEncodeASpaceAs20() =
         runBlocking<Unit> {
             val client = CapturingApiClient()

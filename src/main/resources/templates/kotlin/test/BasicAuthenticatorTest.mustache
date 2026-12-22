@@ -51,7 +51,7 @@ class BasicAuthenticatorTest {
     // must never expose the stored password.
     @Test
     @Tag("authbasic005")
-    @DisplayName("password is not leaked in default to string")
+    @DisplayName("the string form of a basic authenticator never contains the password")
     fun passwordIsNotLeakedInDefaultToString() {
         val auth = BasicAuthenticator("https://api.example.com", "alice", "s3cret")
         assertFalse(auth.toString().contains("s3cret"))
@@ -59,7 +59,7 @@ class BasicAuthenticatorTest {
 
     @Test
     @Tag("authbasic006")
-    @DisplayName("redacts secret")
+    @DisplayName("the string form of a basic authenticator masks the password")
     fun redactsSecret() {
         val auth = BasicAuthenticator("https://api.example.com", "alice", "s3cret")
         val rendered = auth.toString()
@@ -69,7 +69,7 @@ class BasicAuthenticatorTest {
 
     @Test
     @Tag("authbasic004")
-    @DisplayName("non ascii credentials are encoded as utf 8")
+    @DisplayName("non-ASCII credentials are encoded as UTF-8")
     fun nonAsciiCredentialsAreEncodedAsUtf8() = runBlocking {
         val auth = BasicAuthenticator("https://api.example.com", "ünïcødé", "pässwörd")
         val headers = auth.getAuthHeaders()
@@ -312,7 +312,7 @@ class BasicAuthenticatorTest {
 
     @Test
     @Tag("authdigest700")
-    @DisplayName("the MD 5 answer to the RFC 7616 example challenge has the expected response and field order")
+    @DisplayName("the MD5 answer to the RFC 7616 example challenge has the expected response and field order")
     fun theMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder() = runBlocking {
         val auth = rfcDigest()
         assertNull(auth.authorization("GET", "/dir/index.html"))

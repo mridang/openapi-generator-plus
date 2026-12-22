@@ -17,7 +17,7 @@ class GenerateKotlinClientTest {
 
   @Test
   @ResourceLock(value = "generated-kotlin", mode = ResourceAccessMode.READ_WRITE)
-  void generate() throws IOException {
+  void theGoldenKotlinClientIsRegeneratedFromThePetstoreSpec() throws IOException {
     ClientGenerator.generateClient(
         "kotlin-plus",
         Map.of(

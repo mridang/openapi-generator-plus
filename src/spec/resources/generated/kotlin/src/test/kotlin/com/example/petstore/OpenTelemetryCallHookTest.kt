@@ -152,7 +152,7 @@ class OpenTelemetryCallHookTest {
 
     @Test
     @Tag("telemetry002")
-    @DisplayName("a 2xx response sets the method URL template server address and status code span unset")
+    @DisplayName("a 2xx response sets the method, URL template, server address and status code and leaves the span status unset")
     fun aSuccessSetsTheAttributes() {
         val telemetry = Telemetry()
         runCall(Replying(200), OpenTelemetryCallHook.create(telemetry.sdk))

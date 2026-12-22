@@ -40,7 +40,7 @@ class ComposedSchemaTest {
     inner class DryFoodTests {
         @Test
         @Tag("unions012")
-        @DisplayName("pet Food deserialize dry food")
+        @DisplayName("a oneOf value with a dry food payload decodes to its dry food variant")
         fun testDeserializeDryFood() {
             val jsonString = """{"foodType":"dry","weightKg":2.5}"""
 
@@ -53,7 +53,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions013")
-        @DisplayName("pet Food deserialize wet food")
+        @DisplayName("a oneOf value with a wet food payload decodes to its wet food variant")
         fun testDeserializeWetFood() {
             val jsonString = """{"foodType":"wet","volumeMl":400}"""
 
@@ -385,7 +385,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions006")
-        @DisplayName("any of deserializes surgery")
+        @DisplayName("an anyOf value with a surgery payload decodes to its surgery variant")
         fun testDeserializeSurgery() {
             val jsonString = """{"procedureName":"Spay","durationMinutes":45}"""
 
@@ -439,7 +439,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions008")
-        @DisplayName("any of serialize round trip")
+        @DisplayName("an anyOf value survives a serialize and deserialize round trip")
         fun testSerializeRoundTrip() {
             // Round-trip the matched anyOf member: encode a Medication and
             // decode it back, asserting the payload survives intact.
@@ -774,7 +774,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions022")
-        @DisplayName("set Pet Avatar Thumbnail array byte one Of round trips through base64")
+        @DisplayName("an array-of-byte variant of a oneOf round trips through base64")
         fun testArrayByteVariantRoundTripsThroughBase64() {
             val first = byteArrayOf(0x01)
             val second = byteArrayOf(0x02)
@@ -795,7 +795,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions023")
-        @DisplayName("set Pet Avatar Thumbnail byte one Of round trips through base64")
+        @DisplayName("a byte variant of a oneOf round trips through base64")
         fun testScalarByteVariantDecodesAndReencodesTheSameBase64() {
             val wire = "\"AQIDBA==\""
             val restored = json.decodeFromString<SetPetAvatarThumbnailRequest>(wire)

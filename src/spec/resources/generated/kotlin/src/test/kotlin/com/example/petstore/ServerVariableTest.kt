@@ -42,7 +42,7 @@ class ServerVariableTest {
 
     @Test
     @Tag("servers015")
-    @DisplayName("allows a null description")
+    @DisplayName("a null description is allowed")
     fun allowsNullDescription() {
         val variable = ServerVariable("api", null, emptyList())
         assertNull(variable.description)

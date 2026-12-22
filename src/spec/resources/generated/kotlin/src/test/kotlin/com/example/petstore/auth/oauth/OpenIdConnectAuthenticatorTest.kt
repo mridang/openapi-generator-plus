@@ -218,7 +218,7 @@ class OpenIdConnectAuthenticatorTest {
 
     @Test
     @Tag("authoidc027")
-    @DisplayName("throws when discovery returns a non 2 xx status")
+    @DisplayName("a discovery response with a non-2xx status raises an error")
     fun throwsWhenDiscoveryReturnsANon2xxStatus() {
         val client = FakeApiClient()
         // A non-2xx discovery response (e.g. a 500 HTML error page) must
@@ -240,7 +240,7 @@ class OpenIdConnectAuthenticatorTest {
 
     @Test
     @Tag("authoidc007")
-    @DisplayName("discovery 404 raises not found exception")
+    @DisplayName("a discovery response with status 404 raises the not found error")
     fun discovery404RaisesNotFoundException() {
         val client = FakeApiClient()
         client.enqueue("not found", statusCode = 404)
@@ -453,7 +453,7 @@ class OpenIdConnectAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwoauthcode014")
-    @DisplayName("get host returns configured host")
+    @DisplayName("the authenticator host is the configured host")
     fun getHostReturnsConfiguredHost() {
         val auth = createAuthenticator()
 
@@ -698,7 +698,7 @@ class OpenIdConnectAuthenticatorTest {
 
     @Test
     @Tag("authbasic006")
-    @DisplayName("redacts secret")
+    @DisplayName("the string form of an OpenID Connect authenticator masks the client secret")
     fun redactsSecret() {
         val auth = createAuthenticator()
         val rendered = auth.toString()

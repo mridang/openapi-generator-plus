@@ -833,7 +833,7 @@ class OAuth2TokenManagerTest {
 
     @Test
     @Tag("authoauthtwotokenmgr001")
-    @DisplayName("a 2 xx token response that is not JSON raises OAuth2 token error")
+    @DisplayName("a 2xx token response that is not JSON raises the OAuth2 token error")
     fun a2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError() {
         // A 2xx answer whose body is not JSON is unusable: OAuth2TokenException.
         val client = FakeApiClient()
@@ -853,7 +853,7 @@ class OAuth2TokenManagerTest {
 
     @Test
     @Tag("authoauthtwotokenmgr041")
-    @DisplayName("a 2 xx token response that is not AJSON object is refused and its body is not echoed")
+    @DisplayName("a 2xx token response that is not a JSON object is refused and its body is not echoed")
     fun a2xxTokenResponseThatIsNotAJSONObjectIsRefusedAndItsBodyIsNotEchoed() {
         // A form-encoded 2xx answer carries the token in its body; the parser's
         // own message quotes an excerpt of its input, so it must not be kept.
@@ -1027,7 +1027,7 @@ class OAuth2TokenManagerTest {
 
     @Test
     @Tag("authoauthtwotokenmgr013")
-    @DisplayName("expires in short lived token does not storm")
+    @DisplayName("a token with a very short expires_in is not refetched on every call")
     fun expiresInShortLivedTokenDoesNotStorm() {
         // Gap CM: short-lived token (expires_in < safety buffer) must produce
         // exactly ONE network request from a single getAccessToken call, with
@@ -1415,7 +1415,7 @@ class OAuth2TokenManagerTest {
 
     @Test
     @Tag("errors046")
-    @DisplayName("oauth 2 server exception message has three forms")
+    @DisplayName("an OAuth2 server exception message takes one of three forms by which fields the response carries")
     fun oauth2ServerExceptionMessageHasThreeForms() {
         // Three message forms: raw body when the answer is not an OAuth2 error
         // object, the code alone, and the code with its description.
