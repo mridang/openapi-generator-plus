@@ -283,6 +283,24 @@ public final class RustParameterView {
         return RustTexts.separated(decided().partHeaders());
     }
 
+    /**
+     * What follows the value expression of a multipart part, up to the closing parenthesis of its encoder: the
+     * declared content type and fixed headers of a static part, the checked choices of a part the caller shapes,
+     * or nothing when the part is not encoded.
+     */
+    public String partTail() {
+        if (staticEncoded()) {
+            final StringBuilder headers = new StringBuilder();
+            for (final Map<String, Object> header : partHeaders()) {
+                headers.append("(\"").append(com.samskivert.mustache.Escapers.HTML.escape(RustTexts.text(header.get("name"))))
+                        .append("\", r#\"").append(RustTexts.text(header.get("value"))).append("\"#)")
+                        .append(RustTexts.text(header.get("separator")));
+            }
+            return ", " + staticPartContentType() + ", &[" + headers + "])";
+        }
+        return dynamicEncoded() ? ", " + partContentTypeArgument() + ", " + partHeadersArgument() + ")" : "";
+    }
+
     /** Whether the caller chooses the content type or a header of an encoded part (D297, D298). */
     private boolean choosesPart() {
         return decided().partEncoded()

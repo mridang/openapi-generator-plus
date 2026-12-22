@@ -439,8 +439,7 @@ public final class ElixirOperationBlocks {
         final List<Map<String, String>> rows = new ArrayList<>();
         for (final Object entry : declared instanceof List ? (List<?>) declared : List.of()) {
             final Map<?, ?> response = (Map<?, ?>) entry;
-            rows.add(Map.of("code", escaped(response.get("statusCode")), "type", text(response.get("returnType")),
-                    "sep", isSet(response.get("isLast")) ? "" : ", "));
+            rows.add(Map.of("code", escaped(response.get("statusCode")), "type", text(response.get("returnType"))));
         }
         return List.of(Map.of("type", text(op.returnType), "responses", rows));
     }

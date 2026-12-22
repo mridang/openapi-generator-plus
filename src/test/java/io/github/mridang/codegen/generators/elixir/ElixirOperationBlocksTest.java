@@ -168,7 +168,7 @@ class ElixirOperationBlocksTest {
         decided.put("successResponses", List.of(Map.of("statusCode", "200", "returnType", "Pet", "isLast", true)));
         assertThat(blocks().singleReturns()).isNull();
         assertThat(blocks().multipleReturns()).containsExactly(Map.of("type", "Pet",
-                "responses", List.of(Map.of("code", "200", "type", "Pet", "sep", ""))));
+                "responses", List.of(Map.of("code", "200", "type", "Pet"))));
         decorate(Map.of("streamsAny", true));
         assertThat(blocks().noReturns()).isTrue();
         assertThat(blocks().multipleReturns()).isEmpty();

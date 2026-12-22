@@ -61,6 +61,11 @@ final class NodeOperationBlocks {
         return NodeTemplateBlocks.string(value);
     }
 
+    /** The text with the characters HTML-escaped, as a mustache variable would print it. */
+    private static String escaped(@Nullable Object value) {
+        return com.samskivert.mustache.Escapers.HTML.escape(text(value));
+    }
+
     /** The items, each with the text that separates it from the next one. */
     static List<Map<String, Object>> separated(List<?> items, String separator) {
         final List<Map<String, Object>> rows = new ArrayList<>();
@@ -412,11 +417,11 @@ final class NodeOperationBlocks {
                 ? "pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : requestOptions"
                 : "requestOptions");
         view.put("hasMoreArgument", on(pagination.get("hasHasMore"))
-                ? "(page) => page." + text(pagination.get("hasMorePropertyName")) + ","
+                ? "(page) => page." + escaped(pagination.get("hasMorePropertyName")) + ","
                 : "undefined,");
         view.put("itemsArgument", on(pagination.get("itemsFromBody"))
                 ? "(page) => page,"
-                : "(page) => page." + text(pagination.get("itemsPropertyName")) + ",");
+                : "(page) => page." + escaped(pagination.get("itemsPropertyName")) + ",");
         final boolean model = on(decided.get("streamIsModel"));
         final boolean typed = on(decided.get("streamTyped"));
         final String item = text(decided.get("streamItem"));
@@ -438,7 +443,7 @@ final class NodeOperationBlocks {
         view.put("linkBlocks", when(pagination.get("isLink")));
         view.put("nextUrlBlocks", when(pagination.get("isBody")));
         view.put("hasMoreClause", hasMoreClause(on(pagination.get("hasHasMore")),
-                text(pagination.get("hasMorePropertyName"))));
+                escaped(pagination.get("hasMorePropertyName"))));
     }
 
     /**

@@ -155,10 +155,6 @@ public final class RustApiView {
         variant.put("fixed", OptionalBlock.when(variables.isEmpty()));
         final boolean described = OptionalBlock.isSet(variant.get("hasDescription"));
         variant.put(
-                "descriptions",
-                OptionalBlock.of(described ? docText.comment(RustTexts.text(variant.get("description"))) : null));
-        variant.put("undescribed", OptionalBlock.when(!described));
-        variant.put(
                 "docLine",
                 described
                         ? docText.comment(RustTexts.text(variant.get("description")))

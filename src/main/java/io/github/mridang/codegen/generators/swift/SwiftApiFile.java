@@ -96,8 +96,6 @@ public final class SwiftApiFile {
                 "variantName", Objects.toString(variant.get("variantName"), ""),
                 "url", Objects.toString(variant.get("url"), ""),
                 "serverVariables", variables,
-                "descriptions", OptionalBlock.of(described ? comment.apply(String.valueOf(description)) : null),
-                "undescribed", OptionalBlock.when(!described),
                 "docLine", described
                         ? comment.apply(String.valueOf(description))
                         : "Server variant for "

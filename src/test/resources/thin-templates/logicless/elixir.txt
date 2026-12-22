@@ -209,7 +209,6 @@ loop exDeclared
 loop exDefaults
 loop exDeprecations
 loop exDescriptionDocs
-loop exDescriptionLines
 loop exDescriptions
 loop exDeviceTests
 loop exDocs

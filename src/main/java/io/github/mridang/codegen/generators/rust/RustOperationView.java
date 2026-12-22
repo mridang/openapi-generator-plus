@@ -215,8 +215,6 @@ public final class RustOperationView {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Object response : RustTexts.items(decided().opErrorResponses())) {
             final Map<String, Object> row = RustTexts.copy(response);
-            row.put("withSchema", when(is(row.get("hasSchema"))));
-            row.put("withoutSchema", when(!is(row.get("hasSchema"))));
             row.put("docLink", errorDocLink(row));
             rows.add(row);
         }

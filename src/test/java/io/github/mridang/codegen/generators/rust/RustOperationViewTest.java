@@ -138,8 +138,6 @@ class RustOperationViewTest {
         decisions.put("hasErrorResponses", true);
         decisions.put("errorResponses", List.of(Map.of("hasSchema", true), Map.of("hasSchema", false)));
         assertEquals(YES, view.when().getOrDefault("opHasErrorResponses", List.of()));
-        assertEquals(YES, view.errorResponses().get(0).get("withSchema"));
-        assertEquals(YES, view.errorResponses().get(1).get("withoutSchema"));
     }
 
     @Test

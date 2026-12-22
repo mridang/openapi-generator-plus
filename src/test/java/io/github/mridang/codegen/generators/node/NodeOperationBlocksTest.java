@@ -148,6 +148,16 @@ class NodeOperationBlocksTest {
     }
 
     @Test
+    void thePropertyNamesOfAPaginatorAreEscapedLikeAVariable() {
+        final Map<String, Object> view = view(new CodegenOperation(), Map.of("pagination", Map.of(
+                "isOffset", true, "hasHasMore", true, "hasMorePropertyName", "a&b",
+                "itemsPropertyName", "<x>")));
+        assertEquals(" or when its `a&amp;b` is false", view.get("hasMoreClause"));
+        assertEquals("(page) => page.a&amp;b,", view.get("hasMoreArgument"));
+        assertEquals("(page) => page.&lt;x&gt;,", view.get("itemsArgument"));
+    }
+
+    @Test
     void theHasMoreClauseNamesTheFlagOnlyWhenThePaginatorHasOne() {
         assertEquals(" or when its `more` is false", NodeOperationBlocks.hasMoreClause(true, "more"));
         assertEquals("", NodeOperationBlocks.hasMoreClause(false, "more"));

@@ -839,7 +839,7 @@ impl {{classname}} {
         if let Some(opts) = options {
 {{/vendorExtensions.rust.unless.opRequiredMultipartBody}}
 {{#formParams}}
-{{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{{vendorExtensions.rust.partEncoderOpener}}}{{{vendorExtensions.rust.partValueExpression}}}{{#vendorExtensions.rust.when.staticEncoded}}, {{{vendorExtensions.rust.staticPartContentType}}}, &[{{#vendorExtensions.rust.partHeaders}}("{{name}}", r#"{{{value}}}"#){{{separator}}}{{/vendorExtensions.rust.partHeaders}}]){{/vendorExtensions.rust.when.staticEncoded}}{{#vendorExtensions.rust.when.dynamicEncoded}}, {{{vendorExtensions.rust.partContentTypeArgument}}}, {{{vendorExtensions.rust.partHeadersArgument}}}){{/vendorExtensions.rust.when.dynamicEncoded}}));{{{vendorExtensions.decided.paramText.partClose}}}
+{{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{{vendorExtensions.rust.partEncoderOpener}}}{{{vendorExtensions.rust.partValueExpression}}}{{{vendorExtensions.rust.partTail}}}));{{{vendorExtensions.decided.paramText.partClose}}}
 {{/formParams}}
 {{#vendorExtensions.rust.unless.opRequiredMultipartBody}}
         }

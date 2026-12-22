@@ -170,6 +170,38 @@ class RustParameterViewTest {
     }
 
     @Test
+    void aPartThatIsNotEncodedHasNoTail() {
+        parameter.isFormParam = true;
+        assertEquals("", view().partTail());
+    }
+
+    @Test
+    void aStaticPartEndsWithItsDeclaredTypeAndFixedHeaders() {
+        parameter.isFormParam = true;
+        parameter.vendorExtensions.put("partEncoded", true);
+        assertEquals(", None, &[])", view().partTail());
+        parameter.vendorExtensions.put("partContentType", "image/png");
+        parameter.vendorExtensions.put("partHeaders", List.of(
+                Map.of("name", "X-A", "value", "1"), Map.of("name", "X&B", "value", "two")));
+        assertEquals(", Some(\"image/png\"), &[(\"X-A\", r#\"1\"#), (\"X&amp;B\", r#\"two\"#)])",
+                view().partTail());
+    }
+
+    @Test
+    void aPartTheCallerShapesEndsWithItsCheckedArguments() {
+        parameter.isFormParam = true;
+        parameter.baseName = "file";
+        parameter.vendorExtensions.put("partEncoded", true);
+        final CodegenParameter option = new CodegenParameter();
+        option.paramName = "file_type";
+        option.vendorExtensions.put("decided", DecidedParameter.of(option, "String", "get", false));
+        parameter.vendorExtensions.put("partTypeOption", option);
+        parameter.vendorExtensions.put("partChoices", List.of("image/png"));
+        assertEquals(", value_serializer::part_content_type(\"file\", opts.file_type.as_deref(), &[\"image/png\"])?, "
+                + "value_serializer::part_headers(\"file\", &[], &[])?)", view().partTail());
+    }
+
+    @Test
     void theItemsArgumentIsTheItemsOfAnArray() {
         assertEquals("None", view().itemsArgument());
         parameter.isArray = true;

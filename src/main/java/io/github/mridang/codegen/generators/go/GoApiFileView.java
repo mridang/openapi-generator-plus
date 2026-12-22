@@ -39,11 +39,6 @@ public final class GoApiFileView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this);
     }
 
-    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
-    }
-
     /** The summary of the tag as a comment, when it has one. */
     public List<String> tagSummaryComments() {
         return comment("tagSummary");

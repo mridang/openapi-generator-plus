@@ -118,15 +118,12 @@ class RustApiViewTest {
     void aVariantWithoutVariablesHasAFixedUrl() {
         final Map<?, ?> decided = variant(Map.of());
         assertEquals(YES, decided.get("fixed"));
-        assertEquals(YES, decided.get("undescribed"));
-        assertEquals(List.of(), decided.get("descriptions"));
     }
 
     @Test
     void aVariantIsDocumentedWithItsDescription() {
         final Map<?, ?> decided = variant(Map.of("hasDescription", true, "description", "Live"));
-        assertEquals(List.of("Live"), decided.get("descriptions"));
-        assertEquals(NO, decided.get("undescribed"));
+        assertEquals("Live", decided.get("docLine"));
     }
 
     @Test
