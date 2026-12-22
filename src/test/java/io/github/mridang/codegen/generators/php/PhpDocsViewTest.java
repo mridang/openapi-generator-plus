@@ -57,8 +57,37 @@ class PhpDocsViewTest {
 
     @Test
     void withoutVariablesTheTextSaysSo() {
-        assertEquals(List.of(true), view().get("noEnvVars"));
-        assertEquals(List.of(), view("credentialSchemeEnvVars", List.of(Map.of())).get("noEnvVars"));
+        assertEquals(List.of("This API declares no basic, bearer, API key, OAuth 2 or OpenID Connect scheme, so no"
+                + " variable is read."), view().get("unreadVariableLines"));
+        assertEquals(List.of(), view("credentialSchemeEnvVars", List.of(Map.of())).get("unreadVariableLines"));
+        assertEquals(List.of("This API declares no basic, bearer or API key scheme, so no variable is read."),
+                view().get("unreadVariableItems"));
+        assertEquals(List.of(), view("credentialSchemeEnvVars", List.of(Map.of())).get("unreadVariableItems"));
+    }
+
+    @Test
+    void theSchemeCredentialParagraphNamesEachParameterAndTheFirstOne() {
+        assertEquals(List.of(), view().get("schemeCredentialLines"));
+        assertEquals(List.of("Configure one optional credential per security scheme on the client, by name:"
+                + " `a`, `b` (`new Pets(a: $credential)`). Each operation uses the scheme its security requirement"
+                + " names; there is no per-call authenticator."),
+                view("hasSchemeCredentials", true, "clientClassName", "Pets",
+                        "schemeCredentials", List.of(Map.of("param", "a"), Map.of("param", "b")))
+                        .get("schemeCredentialLines"));
+    }
+
+    @Test
+    void theAuthenticationParagraphsArePrintedOnlyWhenTheirSchemeIsDeclared() {
+        assertEquals(List.of(), view().get("deviceAuthorizationLines"));
+        assertEquals(List.of(), view().get("digestAuthLines"));
+        assertEquals(List.of("HTTP Digest schemes get a DigestAuthenticator built from a username and a password:"
+                + " the first request goes without credentials, and the SDK answers the server's 401 challenge and"
+                + " replays the request once. The Negotiate scheme is not supported, because it needs a native"
+                + " Kerberos library."), view("hasDigestAuth", true).get("digestAuthLines"));
+        assertEquals(List.of("The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator:"
+                + " call requestDeviceAuthorization() to get the user code and verification URI to show to the user,"
+                + " then pollForToken() to wait for the approval."),
+                view("hasOAuth2DeviceAuthorization", true).get("deviceAuthorizationLines"));
     }
 
     @Test

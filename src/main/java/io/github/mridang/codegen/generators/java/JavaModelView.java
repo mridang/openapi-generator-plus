@@ -295,8 +295,8 @@ public final class JavaModelView {
             row.put("typeText", variant.typeText());
             row.put("name", variant.name());
             row.put("tests", when(variant.testable()));
-            row.put("anyValues", when(variant.anyType()));
-            row.put("typedValues", when(!variant.anyType()));
+            row.put("untypedVariantBlocks", when(variant.anyType()));
+            row.put("typedVariantBlocks", when(!variant.anyType()));
             row.put("heldTest", holdsTest(variant.anyType(), variant.typeText(), "actualInstance"));
             row.put("retainedTest", holdsTest(variant.anyType(), variant.typeText(), "instance"));
             out.add(row);

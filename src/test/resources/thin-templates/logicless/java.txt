@@ -159,6 +159,8 @@ template java/value_serializer.mustache
 loop decided.clientAppNameComments
 loop decided.clientDescriptionComments
 loop decided.clientVersionComments
+loop typedVariantBlocks
+loop untypedVariantBlocks
 loop vendorExtensions.javaOp.notes
 loop vendorExtensions.javaOp.externalDocumentation
 loop vendorExtensions.javaOp.firstServers
@@ -299,8 +301,6 @@ loop links
 loop docs
 loop members
 loop tests
-loop anyValues
-loop typedValues
 loop own
 loop undescribed
 loop examples
@@ -455,3 +455,7 @@ loop vendorExtensions.javaModel.nameDocLines
 loop vendorExtensions.javaModel.plainSubtypeLines
 loop vendorExtensions.javaModel.typedAnySetterLines
 loop vendorExtensions.javaModel.nullRejectionLines
+template java/models/untyped_variant_match.mustache
+template java/models/typed_variant_match.mustache
+template java/models/exclusive_untyped_return.mustache
+template java/models/exclusive_typed_return.mustache

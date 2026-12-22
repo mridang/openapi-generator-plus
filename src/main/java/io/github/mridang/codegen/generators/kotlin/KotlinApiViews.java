@@ -78,7 +78,8 @@ final class KotlinApiViews {
         out.put("produces", mediaTypes(op.produces));
         out.put("consumes", mediaTypes(op.consumes));
         out.put("mediaRanges", OptionalBlock.when(call.callMediaRanges()));
-        out.put("noMediaRanges", OptionalBlock.when(!call.callMediaRanges()));
+        out.put("exactContentTypeLines", OptionalBlock.of(!call.callMediaRanges()
+                ? "requestContentType in declaredConsumes -> requestContentType" : null));
         out.put("mediaRangePrefixes", separated(call.callMediaRangePrefixes()));
         out.put("cookies", OptionalBlock.when(op.getHasCookieParams()));
         out.put("form", OptionalBlock.when(op.getHasFormParams()));
@@ -510,7 +511,8 @@ final class KotlinApiViews {
         out.put("urlPaged", OptionalBlock.when(OptionalBlock.isSet(paged.get("isUrlPaged"))));
         out.put("rawQueryArgument", rawQueryArgument(OptionalBlock.isSet(paged.get("isUrlPaged"))));
         out.put("cursorPaged", OptionalBlock.when(!OptionalBlock.isSet(paged.get("isUrlPaged"))));
-        out.put("hasMore", OptionalBlock.when(OptionalBlock.isSet(paged.get("hasHasMore"))));
+        out.put("moreFlagPropertyNames", OptionalBlock.of(OptionalBlock.isSet(paged.get("hasHasMore"))
+                ? java.util.Objects.toString(paged.get("hasMorePropertyName"), "") : null));
         out.put("itemsFromBody", OptionalBlock.when(OptionalBlock.isSet(paged.get("itemsFromBody"))));
         out.put("itemsFromProperty", OptionalBlock.when(!OptionalBlock.isSet(paged.get("itemsFromBody"))));
         out.put("nextUrlSuffix", nextUrlSuffix(OptionalBlock.isSet(paged.get("nextUrlIsUri"))));
@@ -523,13 +525,12 @@ final class KotlinApiViews {
      * @param operations the {@code operations} map inside it
      * @return the values and lists, by the name the templates use
      */
-    Map<String, Object> group(Map<String, Object> result, Map<String, Object> operations) {
+    Map<String, Object> group(Map<String, Object> result, Map<String, Object> operations, String invokerPackage) {
         final Map<String, Object> out = new LinkedHashMap<>();
         out.put("groups", List.of(operations));
-        for (final String flag : List.of("hasBodySource", "hasBinaryStream", "hasJsonLinesStream", "hasPagedOps",
-                "hasSseStream", "hasEventStream", "hasAnySecurityNoneOp")) {
-            out.put(flag, OptionalBlock.when(OptionalBlock.isSet(result.get(flag))));
-        }
+        out.put("streamImports", streamImports(result, invokerPackage));
+        out.put("securityNoneImports", OptionalBlock.of(OptionalBlock.isSet(result.get("hasAnySecurityNoneOp"))
+                ? "import " + invokerPackage + ".auth.NoAuth" : null));
         out.put("tagSummary", prose(lookup(result, operations, "tagSummary")));
         out.put("tagDescription", prose(lookup(result, operations, "tagDescription")));
         out.put("tagParent", prose(lookup(result, operations, "tagParent")));
@@ -538,6 +539,29 @@ final class KotlinApiViews {
         out.put("tagExternalDocs", externalDocs(external.get("description"), external.get("url"), docs instanceof Map));
         out.put("serverTypeDefs", serverTypes(list(lookup(result, operations, "serverTypeDefs"))));
         return out;
+    }
+
+    /**
+     * The imports of the stream types an API class uses, in the order the class lists them.
+     *
+     * @param result the processed operations of the class, which say which types it uses
+     * @param invokerPackage the package of the client
+     * @return one import line per type the class uses
+     */
+    private static List<String> streamImports(Map<String, Object> result, String invokerPackage) {
+        final List<String> lines = new ArrayList<>();
+        for (final String[] stream : List.of(
+                new String[] {"hasBodySource", "BodySource"},
+                new String[] {"hasBinaryStream", "ByteStream"},
+                new String[] {"hasJsonLinesStream", "JsonLinesStream"},
+                new String[] {"hasPagedOps", "Paginator"},
+                new String[] {"hasSseStream", "SseStream"},
+                new String[] {"hasEventStream", "StreamOptions"})) {
+            if (OptionalBlock.isSet(result.get(stream[0]))) {
+                lines.add("import " + invokerPackage + "." + stream[1]);
+            }
+        }
+        return lines;
     }
 
     @Nullable

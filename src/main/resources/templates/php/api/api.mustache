@@ -21,9 +21,9 @@ use {{invokerPackage}}\StreamOptions;
 use {{invokerPackage}}\Configuration;
 use {{invokerPackage}}\DefaultApiClient;
 use {{invokerPackage}}\ValueSerializer;
-{{#phpFile.noAuthImports}}
-use {{invokerPackage}}\Auth\NoAuth;
-{{/phpFile.noAuthImports}}
+{{#phpFile.anonymousAuthImports}}
+use {{invokerPackage}}\{{{.}}};
+{{/phpFile.anonymousAuthImports}}
 {{#optionsImports}}
 use {{apiPackage}}\Options\{{optionsClassName}};
 {{/optionsImports}}

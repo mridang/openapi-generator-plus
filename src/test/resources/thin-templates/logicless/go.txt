@@ -163,6 +163,7 @@ template go/value_serializer.mustache
 loop arrayBody
 loop booleanParser
 loop dateTimeParser
+loop envPreferenceRunLines
 loop go.deprecationLines
 loop go.errVarLines
 loop go.fallibleCommentLines
@@ -197,7 +198,9 @@ loop goSchemeTests.bearerImportLines
 loop goSchemeTests.oauthImportLines
 loop headerParams
 loop integerParser
+loop kindPreferenceRunLines
 loop longParser
+loop modeFailureRunLines
 loop nullableTexts
 loop numberParser
 loop operations.decided.clientExternalImports
@@ -408,9 +411,6 @@ loop laterApiKeys
 loop laterBearers
 loop metadataUrls
 loop neitherFirstBasicNorFirstEnv
-loop notFirstBearers
-loop notFirstEnvSchemes
-loop notFirstOfItsKind
 loop oauths
 loop schemes
 loop unidentifiedFailures

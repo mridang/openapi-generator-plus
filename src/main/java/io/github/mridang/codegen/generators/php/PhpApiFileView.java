@@ -25,7 +25,8 @@ public final class PhpApiFileView {
         out.put("paginatorImports", OptionalBlock.when(paged));
         out.put("sseStreamImports", OptionalBlock.when(sseStream));
         out.put("streamOptionsImports", OptionalBlock.when(streamMethod));
-        out.put("noAuthImports", OptionalBlock.when(Boolean.TRUE.equals(file.get("hasAnySecurityNoneOp"))));
+        out.put("anonymousAuthImports", OptionalBlock.of(
+                Boolean.TRUE.equals(file.get("hasAnySecurityNoneOp")) ? "Auth\\NoAuth" : null));
         out.put("groups", List.of(operations));
         file.put("phpFile", out);
 

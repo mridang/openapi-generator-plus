@@ -302,8 +302,6 @@ loop rustClient.constraintTables
 loop earlierCrates
 loop coreModules
 loop modelCrates
-loop hasRustVersion
-loop hasBase64
 loop standaloneDocLines
 template rust/errors/api_error_info.mustache
 template rust/workspace/chunk_cargo_toml.mustache
@@ -451,3 +449,5 @@ loop vendorExtensions.rust.streamOnlyMethodName
 loop vendorExtensions.rust.summaryLines
 loop vendorExtensions.rust.urlPagedNoneLines
 loop vendorExtensions.rust.valueItemsLines
+loop base64CoreNames
+loop rustVersionValues

@@ -422,19 +422,19 @@ The authenticator of a basic, bearer, API key, OAuth 2 or OpenID Connect securit
 {{#credentialSchemeEnvVars}}
 - `{{className}}` reads `{{envName}}` for `{{field}}`.
 {{/credentialSchemeEnvVars}}
-{{#phpDocs.noEnvVars}}
-This API declares no basic, bearer, API key, OAuth 2 or OpenID Connect scheme, so no variable is read.
-{{/phpDocs.noEnvVars}}
+{{#phpDocs.unreadVariableLines}}
+{{{.}}}
+{{/phpDocs.unreadVariableLines}}
 
 An argument always wins over the environment, an empty variable counts as unset, and the variable is read once, when the authenticator is built. A credential that is neither passed nor in the environment throws `InvalidArgumentException` at that point, so a missing credential never waits for the first request. Pass a `\Closure` token provider (`new BearerAuthenticator($host, null, fn (): string => $vault->token())`) to supply a rotating credential; it is called for every request. The base classes `BearerAuthenticator`, `BasicAuthenticator`, `ApiKeyAuthenticator`, the OAuth 2 authenticators and `OpenIdConnectAuthenticator` read no variable: only the generated authenticator of a scheme knows its name.
-{{#phpDocs.hasOAuth2DeviceAuthorization}}
+{{#phpDocs.deviceAuthorizationLines}}
 
-The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and verification URI to show to the user, then pollForToken() to wait for the approval.
-{{/phpDocs.hasOAuth2DeviceAuthorization}}
-{{#phpDocs.hasDigestAuth}}
+{{{.}}}
+{{/phpDocs.deviceAuthorizationLines}}
+{{#phpDocs.digestAuthLines}}
 
-HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
-{{/phpDocs.hasDigestAuth}}
+{{{.}}}
+{{/phpDocs.digestAuthLines}}
 
 {{#phpDocs.hasSchemeCredentials}}
 ### Credentials per security scheme

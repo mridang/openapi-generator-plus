@@ -64,13 +64,8 @@ class GoSchemeTestsViewTest {
   @Test
   void aFlagSuppressesItsSubtest() {
     final String[][] rows = {
-      {"firstBearer", "notFirstBearers"},
-      {"firstEnvScheme", "notFirstEnvSchemes"},
       {"firstBasic", "neitherFirstBasicNorFirstEnv"},
       {"firstEnvScheme", "neitherFirstBasicNorFirstEnv"},
-      {"firstBasic", "notFirstOfItsKind"},
-      {"firstBearer", "notFirstOfItsKind"},
-      {"firstApiKey", "notFirstOfItsKind"},
       {"firstBasic", "unnamedFailures"},
       {"firstBearer", "unnamedFailures"},
       {"failsNamingId", "unnamedFailures"},
@@ -82,6 +77,34 @@ class GoSchemeTestsViewTest {
       assertThat(row(Map.of()).get(block)).isEqualTo(List.of(true));
       assertThat(row(Map.of(flag, flag.endsWith("Id") ? "id1" : (Object) true)).get(block)).isEqualTo(List.of());
     }
+  }
+
+  @Test
+  void aSchemeIsRunInTheGroupOfEachKindOnlyWhenItIsNotTheFirstOfItsKind() {
+    assertThat(row(Map.of("className", "Basic")).get("kindPreferenceRunLines"))
+        .isEqualTo(List.of("t.Run(\"Basic\", schemeBasicPrefersTheArguments)"));
+    assertThat(row(Map.of("className", "Basic", "firstBasic", true)).get("kindPreferenceRunLines"))
+        .isEqualTo(List.of());
+    assertThat(row(Map.of("className", "Bearer", "firstBearer", true)).get("kindPreferenceRunLines"))
+        .isEqualTo(List.of());
+    assertThat(row(Map.of("className", "Key", "firstApiKey", true)).get("kindPreferenceRunLines"))
+        .isEqualTo(List.of());
+  }
+
+  @Test
+  void aSchemeIsRunInTheEnvironmentGroupOnlyWhenItIsNotTheFirstEnvironmentScheme() {
+    assertThat(row(Map.of("className", "Key")).get("envPreferenceRunLines"))
+        .isEqualTo(List.of("t.Run(\"Key\", schemeKeyPrefersTheArguments)"));
+    assertThat(row(Map.of("className", "Key", "firstEnvScheme", true)).get("envPreferenceRunLines"))
+        .isEqualTo(List.of());
+  }
+
+  @Test
+  void aSchemeFailsInTheModeGroupOnlyWhenItIsNotTheFirstBearer() {
+    assertThat(row(Map.of("className", "Bearer")).get("modeFailureRunLines"))
+        .isEqualTo(List.of("t.Run(\"Bearer\", schemeBearerFailsByMode)"));
+    assertThat(row(Map.of("className", "Bearer", "firstBearer", true)).get("modeFailureRunLines"))
+        .isEqualTo(List.of());
   }
 
   @Test

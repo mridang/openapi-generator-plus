@@ -1359,7 +1359,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         result.put("hasJsonLinesStream", anyJsonLinesStream);
         result.put("hasEventStream", anySseStream || anyJsonLinesStream);
         if (result.getOperations() != null) {
-            result.put("kotlinApi", apiViews().group(result, result.getOperations()));
+            result.put("kotlinApi", apiViews().group(result, result.getOperations(), invokerPackage));
         }
         return result;
     }

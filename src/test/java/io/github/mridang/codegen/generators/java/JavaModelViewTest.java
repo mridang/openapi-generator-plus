@@ -118,6 +118,10 @@ class JavaModelViewTest {
         assertEquals("instance instanceof String", rows.get(0).get("retainedTest"));
         assertEquals("actualInstance != null", rows.get(1).get("heldTest"));
         assertEquals("instance != null", rows.get(1).get("retainedTest"));
+        assertEquals(List.of(), rows.get(0).get("untypedVariantBlocks"));
+        assertEquals(List.of(true), rows.get(0).get("typedVariantBlocks"));
+        assertEquals(List.of(true), rows.get(1).get("untypedVariantBlocks"));
+        assertEquals(List.of(), rows.get(1).get("typedVariantBlocks"));
     }
 
     @Test

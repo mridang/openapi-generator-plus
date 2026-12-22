@@ -25,10 +25,29 @@ final class PhpDocsView {
     private static final List<String> SECTIONS = List.of(
             "hasInfoBlock", "appSummary", "infoContactName", "infoContactEmail", "infoContactUrl", "licenseName",
             "licenseUrl", "infoTermsOfService", "authorsText", "repositoryUrl", "homepageUrl", "documentationUrl",
-            "issueTrackerUrl", "hasSchemeCredentials", "hasSecuritySchemeDescriptions", "hasOAuth2DeviceAuthorization",
-            "hasDigestAuth", "hasBasicAuth", "hasApiKeyAuth", "hasOAuth2ClientCredentials", "hasOAuth2AuthorizationCode",
+            "issueTrackerUrl", "hasSchemeCredentials", "hasSecuritySchemeDescriptions",
+            "hasBasicAuth", "hasApiKeyAuth", "hasOAuth2ClientCredentials", "hasOAuth2AuthorizationCode",
             "hasOAuth2Password", "hasOAuth2Implicit", "hasOpenIdConnect", "hasAnyOAuth2", "hasServers",
             "hasPagedOperation");
+
+    /** The sentence the README and the SKILLS file print when the API declares no scheme that reads a variable. */
+    private static final String NO_VARIABLE_SENTENCE = "This API declares no basic, bearer, API key, OAuth 2 or"
+            + " OpenID Connect scheme, so no variable is read.";
+
+    /** The list item the SKILLS file prints for an API that declares no basic, bearer or API key scheme. */
+    private static final String NO_VARIABLE_ITEM = "This API declares no basic, bearer or API key scheme, so no"
+            + " variable is read.";
+
+    /** The paragraph the README and the SKILLS file print when the API declares a device authorization scheme. */
+    private static final String DEVICE_AUTHORIZATION_SENTENCE = "The device authorization flow (RFC 8628) gets an"
+            + " OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and"
+            + " verification URI to show to the user, then pollForToken() to wait for the approval.";
+
+    /** The paragraph the README and the SKILLS file print when the API declares an HTTP Digest scheme. */
+    private static final String DIGEST_SENTENCE = "HTTP Digest schemes get a DigestAuthenticator built from a"
+            + " username and a password: the first request goes without credentials, and the SDK answers the"
+            + " server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because"
+            + " it needs a native Kerberos library.";
 
     private final Map<String, Object> data;
     private final DocText text;
@@ -58,7 +77,13 @@ final class PhpDocsView {
         out.put("packageLabel", OptionalBlock.isSet(name)
                 ? String.valueOf(name)
                 : "openapi/" + Objects.toString(data.get("invokerPackage"), "").toLowerCase(Locale.ROOT));
-        out.put("noEnvVars", OptionalBlock.when(!OptionalBlock.isSet(data.get("credentialSchemeEnvVars"))));
+        final boolean noVariables = !OptionalBlock.isSet(data.get("credentialSchemeEnvVars"));
+        out.put("unreadVariableLines", OptionalBlock.of(noVariables ? NO_VARIABLE_SENTENCE : null));
+        out.put("unreadVariableItems", OptionalBlock.of(noVariables ? NO_VARIABLE_ITEM : null));
+        out.put("deviceAuthorizationLines", sentence("hasOAuth2DeviceAuthorization", DEVICE_AUTHORIZATION_SENTENCE));
+        out.put("digestAuthLines", sentence("hasDigestAuth", DIGEST_SENTENCE));
+        out.put("schemeCredentialLines", OptionalBlock.of(
+                OptionalBlock.isSet(data.get("hasSchemeCredentials")) ? schemeCredentialSentence() : null));
         out.put("schemeParams", schemeParams());
         out.put("schemeDescriptions", schemeDescriptions());
         sample(out, "example", OptionalBlock.isSet(data.get("hasExampleOperation")), "exampleOperation",
@@ -75,6 +100,27 @@ final class PhpDocsView {
         out.put("firstSignature", signature(first));
         out.put("firstFields", OptionalBlock.of(firstField()));
         return out;
+    }
+
+    /** A sentence that is printed as one paragraph while its flag is set, and as nothing otherwise. */
+    private List<String> sentence(final String flag, final String paragraph) {
+        return OptionalBlock.of(OptionalBlock.isSet(data.get(flag)) ? paragraph : null);
+    }
+
+    /** The paragraph that names the credential of each scheme and the client call that takes them. */
+    private String schemeCredentialSentence() {
+        final StringBuilder params = new StringBuilder();
+        for (final Map<String, Object> row : schemeParams()) {
+            params.append('`').append(row.get("param")).append('`').append(row.get("separator"));
+        }
+        final Object rows = data.get("schemeCredentials");
+        final String firstArgument = rows instanceof List && !((List<?>) rows).isEmpty()
+                ? Objects.toString(((Map<?, ?>) ((List<?>) rows).getFirst()).get("param"), "") + ": $credential"
+                : "";
+        return "Configure one optional credential per security scheme on the client, by name: " + params
+                + " (`new " + Objects.toString(data.get("clientClassName"), "") + "(" + firstArgument
+                + ")`). Each operation uses the scheme its security requirement names; there is no per-call"
+                + " authenticator.";
     }
 
     private void sample(final Map<String, Object> out, final String kind, final boolean wanted,

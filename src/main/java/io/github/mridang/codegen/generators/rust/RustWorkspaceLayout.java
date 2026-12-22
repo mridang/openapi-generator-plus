@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.rust;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -154,7 +155,7 @@ final class RustWorkspaceLayout {
                 final Map<String, Object> ctx = context(name, shared);
                 ctx.put("modules", chunks.get(i).stream().map(s -> row("name", s)).toList());
                 ctx.put("coreModules", names(usedBy(chunks.get(i), text)));
-                ctx.put("hasBase64", base64Used(chunks.get(i), text));
+                ctx.put("base64CoreNames", OptionalBlock.of(base64Used(chunks.get(i), text) ? ctx.get("coreName") : null));
                 ctx.put("earlierCrates", needs.get(i).stream()
                         .map(j -> row("name", crateName + "_models_" + (j + 1), "dir", "models_" + (j + 1)))
                         .toList());
@@ -196,7 +197,7 @@ final class RustWorkspaceLayout {
             final Map<String, Object> ctx = new HashMap<>();
             ctx.put("crateName", name);
             ctx.put("version", version);
-            ctx.put("hasRustVersion", rustVersion.isEmpty() ? List.of() : List.of(true));
+            ctx.put("rustVersionValues", OptionalBlock.of(rustVersion.isEmpty() ? null : rustVersion));
             ctx.put("rustVersion", rustVersion);
             ctx.put("sharedTables", shared);
             ctx.put("coreName", crateName + "_core");
@@ -374,10 +375,8 @@ final class RustWorkspaceLayout {
             return used;
         }
 
-        private List<Boolean> base64Used(List<String> chunk, Map<String, String> text) {
-            return chunk.stream().anyMatch(stem -> Objects.requireNonNull(text.get(stem)).contains("super::" + BASE64))
-                    ? List.of(true)
-                    : List.of();
+        private boolean base64Used(List<String> chunk, Map<String, String> text) {
+            return chunk.stream().anyMatch(stem -> Objects.requireNonNull(text.get(stem)).contains("super::" + BASE64));
         }
 
         /**

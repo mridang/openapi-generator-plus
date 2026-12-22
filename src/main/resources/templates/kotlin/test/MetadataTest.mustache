@@ -629,9 +629,9 @@ class MetadataTest {
         val call = "client.{{property}}.{{operation.operationId}}()"
         assertTrue(quickstart.contains("runBlocking { $call }"), "the quickstart must call $call")
 {{/kotlinClient.examples}}
-{{#kotlinClient.noExamples}}
-        assertTrue(quickstart.contains("{{clientClassName}}.withToken(host, token).close()"), "the client must be closed")
-{{/kotlinClient.noExamples}}
+{{#kotlinClient.closedClientName}}
+        assertTrue(quickstart.contains("{{{.}}}.withToken(host, token).close()"), "the client must be closed")
+{{/kotlinClient.closedClientName}}
     }
 
     @Test

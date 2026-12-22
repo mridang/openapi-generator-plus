@@ -342,7 +342,17 @@ class PhpOperationViewTest {
         assertEquals("$pageUrl !== null ? null : ", view.get("rawQueryPrefix"));
         assertEquals(YES, view.get("itemsFromBody"));
         assertEquals(NO, view.get("itemsFromProperty"));
-        assertEquals(YES, view.get("noHasMore"));
+        assertEquals("null,", view.get("pagerHasMoreArgument"));
+        assertEquals("", view.get("listEndClause"));
+    }
+
+    @Test
+    void thePagerReadsTheHasMoreFieldOnlyWhenThePagesHaveOne() {
+        op.vendorExtensions.put("phpNativeReturnType", "Page");
+        decorators.put("pagination", Map.of("isLink", true, "hasHasMore", true, "hasMorePropertyName", "more"));
+        Map<?, ?> view = view();
+        assertEquals("static fn (Page $page): ?bool => $page->more,", view.get("pagerHasMoreArgument"));
+        assertEquals(" or when its `more` is false", view.get("listEndClause"));
     }
 
     @Test

@@ -76,7 +76,7 @@ final class NodeSupportBlocks {
                     "voidBlocks", OptionalBlock.when(op.returnType == null)));
         }
         data.put("exampleCalls", examples);
-        data.put("noExampleBlocks", OptionalBlock.when(!hasExample));
+        data.put("closeOnlyLines", OptionalBlock.of(hasExample ? null : "await client.close();"));
 
         final List<?> errors = on(data.get("hasErrorSchemas")) ? list(data.get("errorSchemas")) : List.of();
         data.put("firstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.getFirst()));

@@ -96,16 +96,12 @@ public class {{classname}} {
    * @return the variant, or empty when this union holds another variant
    */
   public java.util.Optional<{{{typeText}}}> as{{name}}() {
-{{#anyValues}}
-    return actualInstance != null
-        ? java.util.Optional.of(actualInstance)
-        : java.util.Optional.empty();
-{{/anyValues}}
-{{#typedValues}}
-    return actualInstance instanceof {{{typeText}}} variant
-        ? java.util.Optional.of(variant)
-        : java.util.Optional.empty();
-{{/typedValues}}
+{{#untypedVariantBlocks}}
+{{>models/exclusive_untyped_return}}
+{{/untypedVariantBlocks}}
+{{#typedVariantBlocks}}
+{{>models/exclusive_typed_return}}
+{{/typedVariantBlocks}}
   }
 {{/tests}}
 {{/vendorExtensions.javaModel.variants}}

@@ -20,6 +20,6 @@ try {
   await client.close();
 }
 {{/exampleCalls}}
-{{#noExampleBlocks}}
-await client.close();
-{{/noExampleBlocks}}
+{{#closeOnlyLines}}
+{{{.}}}
+{{/closeOnlyLines}}

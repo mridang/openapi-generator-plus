@@ -18,12 +18,12 @@
 {{#vendorExtensions.kt.offset}}
      * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the offset of the
      * first item, and each page after one is requested at the offset past the items it received. The
-     * list ends on an empty page{{#vendorExtensions.kt.hasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.kt.hasMore}}.
+     * list ends on an empty page{{#vendorExtensions.kt.moreFlagPropertyNames}} or when its `{{{.}}}` is false{{/vendorExtensions.kt.moreFlagPropertyNames}}.
 {{/vendorExtensions.kt.offset}}
 {{#vendorExtensions.kt.page}}
      * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the page number of
      * the first request, and each page after one is requested with the next page number. The list ends
-     * on an empty page{{#vendorExtensions.kt.hasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.kt.hasMore}}.
+     * on an empty page{{#vendorExtensions.kt.moreFlagPropertyNames}} or when its `{{{.}}}` is false{{/vendorExtensions.kt.moreFlagPropertyNames}}.
 {{/vendorExtensions.kt.page}}
 {{#vendorExtensions.kt.link}}
      * The page after each one is the `rel="next"` link of its `Link` header, followed only within
@@ -96,9 +96,9 @@
                 {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageOffset){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
-{{#vendorExtensions.kt.hasMore}}
-            hasMore = { page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} },
-{{/vendorExtensions.kt.hasMore}}
+{{#vendorExtensions.kt.moreFlagPropertyNames}}
+            hasMore = { page -> page.{{{.}}} },
+{{/vendorExtensions.kt.moreFlagPropertyNames}}
             requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
         )
 {{/vendorExtensions.kt.offset}}
@@ -114,9 +114,9 @@
                 {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageNumber){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
-{{#vendorExtensions.kt.hasMore}}
-            hasMore = { page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} },
-{{/vendorExtensions.kt.hasMore}}
+{{#vendorExtensions.kt.moreFlagPropertyNames}}
+            hasMore = { page -> page.{{{.}}} },
+{{/vendorExtensions.kt.moreFlagPropertyNames}}
             requestPath = "{{{vendorExtensions.decided.opUrlTemplate}}}",
         )
 {{/vendorExtensions.kt.page}}

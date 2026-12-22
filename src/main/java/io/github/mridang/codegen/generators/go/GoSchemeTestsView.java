@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 
 /**
  * What the template of the per-scheme authenticator tests prints, as prepared lists. The template
@@ -71,6 +72,18 @@ public final class GoSchemeTestsView {
         return schemes.isEmpty() ? List.of() : List.of(Map.of("schemes", schemes));
     }
 
+    /**
+     * The subtest line of a scheme in a group: the test runs the scheme's own test of a scenario.
+     *
+     * @param className the class name of the scheme, as the template prints it
+     * @param scenario the name of the scheme's test that the subtest runs
+     * @return the line without its indentation
+     */
+    private static String subtestLine(@Nullable Object className, String scenario) {
+        final String name = Objects.toString(className, "");
+        return "t.Run(\"" + name + "\", scheme" + name + scenario + ")";
+    }
+
     private Map<String, Object> row(Map<?, ?> scheme) {
         final Map<String, Object> row = new HashMap<>();
         scheme.forEach((key, value) -> row.put(String.valueOf(key), value));
@@ -92,11 +105,14 @@ public final class GoSchemeTestsView {
         row.put("firstEnvSchemes", OptionalBlock.when(firstEnvScheme));
         row.put("laterBearers", OptionalBlock.when(bearer && !firstBearer));
         row.put("laterApiKeys", OptionalBlock.when(apiKey && !firstApiKey));
-        row.put("notFirstBearers", OptionalBlock.when(!firstBearer));
         row.put("bearerBhv", (firstBearer ? "// bhv: auth004" : "") + (!firstBearer ? "// bhv: langgo116" : ""));
-        row.put("notFirstEnvSchemes", OptionalBlock.when(!firstEnvScheme));
         row.put("neitherFirstBasicNorFirstEnv", OptionalBlock.when(!firstBasic && !firstEnvScheme));
-        row.put("notFirstOfItsKind", OptionalBlock.when(!firstBasic && !firstBearer && !firstApiKey));
+        row.put("kindPreferenceRunLines", OptionalBlock.of(!firstBasic && !firstBearer && !firstApiKey
+                ? subtestLine(scheme.get("className"), "PrefersTheArguments") : null));
+        row.put("envPreferenceRunLines", OptionalBlock.of(!firstEnvScheme
+                ? subtestLine(scheme.get("className"), "PrefersTheArguments") : null));
+        row.put("modeFailureRunLines", OptionalBlock.of(!firstBearer
+                ? subtestLine(scheme.get("className"), "FailsByMode") : null));
         row.put("unnamedFailures", OptionalBlock.when(!firstBasic && !firstBearer && !isSet(failsNamingId)));
         row.put("unidentifiedFailures", OptionalBlock.when(!isSet(failsId)));
         row.put("failsIds", failsId != null && isSet(failsId) ? List.of(failsId) : List.of());

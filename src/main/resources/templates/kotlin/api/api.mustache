@@ -6,31 +6,16 @@ package {{package}}
 import {{invokerPackage}}.ApiClient
 import {{invokerPackage}}.errors.ApiException
 import {{invokerPackage}}.ApiResult
-{{#kotlinApi.hasBodySource}}
-import {{invokerPackage}}.BodySource
-{{/kotlinApi.hasBodySource}}
-{{#kotlinApi.hasBinaryStream}}
-import {{invokerPackage}}.ByteStream
-{{/kotlinApi.hasBinaryStream}}
-{{#kotlinApi.hasJsonLinesStream}}
-import {{invokerPackage}}.JsonLinesStream
-{{/kotlinApi.hasJsonLinesStream}}
-{{#kotlinApi.hasPagedOps}}
-import {{invokerPackage}}.Paginator
-{{/kotlinApi.hasPagedOps}}
-{{#kotlinApi.hasSseStream}}
-import {{invokerPackage}}.SseStream
-{{/kotlinApi.hasSseStream}}
-{{#kotlinApi.hasEventStream}}
-import {{invokerPackage}}.StreamOptions
-{{/kotlinApi.hasEventStream}}
+{{#kotlinApi.streamImports}}
+{{{.}}}
+{{/kotlinApi.streamImports}}
 import {{invokerPackage}}.Configuration
 import {{invokerPackage}}.ObjectSerializer
 import {{invokerPackage}}.ValueSerializer
 import {{invokerPackage}}.auth.Authenticator
-{{#kotlinApi.hasAnySecurityNoneOp}}
-import {{invokerPackage}}.auth.NoAuth
-{{/kotlinApi.hasAnySecurityNoneOp}}
+{{#kotlinApi.securityNoneImports}}
+{{{.}}}
+{{/kotlinApi.securityNoneImports}}
 {{#imports}}import {{import}}
 {{/imports}}
 {{#optionsImports}}

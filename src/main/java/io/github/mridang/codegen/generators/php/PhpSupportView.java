@@ -65,7 +65,8 @@ final class PhpSupportView {
                 : null));
         out.put("examples", OptionalBlock.when(OptionalBlock.isSet(data.get("generateExamples"))));
         out.put("exampleCalls", OptionalBlock.of(exampleCall()));
-        out.put("noExampleCalls", OptionalBlock.when(!OptionalBlock.isSet(data.get("hasExampleOperation"))));
+        out.put("closeOnlyLines", OptionalBlock.of(
+                !OptionalBlock.isSet(data.get("hasExampleOperation")) ? "$client->close();" : null));
         final boolean unitTests = OptionalBlock.isSet(data.get("emitUnitTests"));
         out.put("unitTests", OptionalBlock.when(unitTests));
         out.put("noUnitTestsList", unitTests ? "" : " []");

@@ -265,16 +265,12 @@ public class {{classname}} {
    */
   public java.util.Optional<{{{typeText}}}> as{{name}}() {
     for (Object instance : matchedInstances) {
-{{#anyValues}}
-      if (instance != null) {
-        return java.util.Optional.of(instance);
-      }
-{{/anyValues}}
-{{#typedValues}}
-      if (instance instanceof {{{typeText}}} variant) {
-        return java.util.Optional.of(variant);
-      }
-{{/typedValues}}
+{{#untypedVariantBlocks}}
+{{>models/untyped_variant_match}}
+{{/untypedVariantBlocks}}
+{{#typedVariantBlocks}}
+{{>models/typed_variant_match}}
+{{/typedVariantBlocks}}
     }
     return java.util.Optional.empty();
   }

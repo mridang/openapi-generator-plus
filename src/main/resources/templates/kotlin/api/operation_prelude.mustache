@@ -68,9 +68,9 @@
         val declaredConsumes = listOf({{#vendorExtensions.kt.consumes}}{{separator}}"{{{mediaType}}}"{{/vendorExtensions.kt.consumes}})
         val effectiveRequestContentType = when {
             requestContentType == null -> "{{{vendorExtensions.op.effectiveConsumes}}}"
-{{#vendorExtensions.kt.noMediaRanges}}
-            requestContentType in declaredConsumes -> requestContentType
-{{/vendorExtensions.kt.noMediaRanges}}
+{{#vendorExtensions.kt.exactContentTypeLines}}
+            {{{.}}}
+{{/vendorExtensions.kt.exactContentTypeLines}}
 {{#vendorExtensions.kt.mediaRanges}}
             /* D216: a concrete type inside a declared media range is accepted;
              * a range itself is never sent as a Content-Type. */

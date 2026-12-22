@@ -138,7 +138,7 @@ class NodeSupportBlocksTest {
         BLOCKS.tests(data);
         assertEquals(List.of(Map.of("nickname", "listPets", "clientPropertyName", "pets", "returnsBlocks", NO,
                 "voidBlocks", YES)), data.get("exampleCalls"));
-        assertEquals(NO, data.get("noExampleBlocks"));
+        assertEquals(List.of(), data.get("closeOnlyLines"));
     }
 
     @Test

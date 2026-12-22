@@ -42,12 +42,7 @@
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
             fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageOffset): ApiResult => $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.forwardOffset}}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
-{{#vendorExtensions.phpView.hasMore}}
-            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?bool => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.phpView.hasMore}}
-{{#vendorExtensions.phpView.noHasMore}}
-            null,
-{{/vendorExtensions.phpView.noHasMore}}
+            {{{vendorExtensions.phpView.pagerHasMoreArgument}}}
             '{{{vendorExtensions.decided.opUrlTemplate}}}'
         );
 
@@ -60,12 +55,7 @@
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
             fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageNumber): ApiResult => $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.forwardNumber}}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
-{{#vendorExtensions.phpView.hasMore}}
-            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?bool => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.phpView.hasMore}}
-{{#vendorExtensions.phpView.noHasMore}}
-            null,
-{{/vendorExtensions.phpView.noHasMore}}
+            {{{vendorExtensions.phpView.pagerHasMoreArgument}}}
             '{{{vendorExtensions.decided.opUrlTemplate}}}'
         );
 

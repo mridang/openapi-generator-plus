@@ -221,9 +221,9 @@
         # whose resolved value already serializes correctly.
         request_body = ::{{moduleName}}::ObjectSerializer.encode_oneof_body({{{paramName}}}, '{{{dataType}}}')
 {{/vendorExtensions.rubyOp.unionBodies}}
-{{#vendorExtensions.rubyOp.noBodies}}
-        request_body = nil
-{{/vendorExtensions.rubyOp.noBodies}}
+{{#vendorExtensions.rubyOp.nilBodyLines}}
+        {{{.}}}
+{{/vendorExtensions.rubyOp.nilBodyLines}}
 {{#vendorExtensions.rubyOp.choiceBlocks}}
         # This operation declares multiple request content-types. The optional
         # `request_content_type:` selector lets the caller choose among the declared

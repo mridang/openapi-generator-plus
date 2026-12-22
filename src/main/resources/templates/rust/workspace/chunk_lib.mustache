@@ -8,9 +8,9 @@ pub use {{{name}}}::*;
 {{#coreModules}}
 pub(crate) use {{{coreName}}}::{{{name}}};
 {{/coreModules}}
-{{#hasBase64}}
-pub(crate) use {{{coreName}}}::base64_serde;
-{{/hasBase64}}
+{{#base64CoreNames}}
+pub(crate) use {{{.}}}::base64_serde;
+{{/base64CoreNames}}
 {{#earlierCrates}}
 pub(crate) use {{{name}}}::*;
 {{/earlierCrates}}

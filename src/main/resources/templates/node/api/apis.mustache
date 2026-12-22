@@ -22,9 +22,9 @@ import type { SseStream } from '../sse-stream{{importFileExtension}}';
 import type { StreamOptions } from '../stream-options{{importFileExtension}}';
 {{/streamOptionsBlocks}}
 import type { Authenticator } from '../auth/authenticator{{importFileExtension}}';
-{{#noAuthBlocks}}
-import { NO_AUTH } from '../auth/authenticator{{importFileExtension}}';
-{{/noAuthBlocks}}
+{{#anonymousAuthBlocks}}
+import { {{{.}}} } from '../auth/authenticator{{importFileExtension}}';
+{{/anonymousAuthBlocks}}
 import { BaseApi } from './base-api{{importFileExtension}}';
 import { Configuration } from '../configuration{{importFileExtension}}';
 {{#objectSerializerBlocks}}
