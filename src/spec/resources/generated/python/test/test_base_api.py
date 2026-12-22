@@ -1299,8 +1299,12 @@ class TestSuccessDeserialization:
 
 class TestQueryParameters:
     @pytest.mark.bhv("serializationwire002")
-    async def test_appends_query_params_to_url(self, api: Any) -> None:
-        result = await api.call(
+    async def test_appends_query_params_to_url(self) -> None:
+        client = CapturingApiClient()
+        stub = StubApi(
+            api_client=client, config=Configuration(base_url="http://localhost")
+        )
+        await stub.call(
             "GET",
             "/test/echo",
             {"foo": "bar"},
@@ -1310,13 +1314,17 @@ class TestQueryParameters:
             "application/json",
             None,
         )
-        assert result is None
+        assert client.captured_url == "http://localhost/test/echo?foo=bar"
 
     @pytest.mark.bhv("serializationwire016")
     async def test_includes_empty_value_param_in_query_string_when_value_is_empty_string(
-        self, api: Any
+        self,
     ) -> None:
-        result = await api.call(
+        client = CapturingApiClient()
+        stub = StubApi(
+            api_client=client, config=Configuration(base_url="http://localhost")
+        )
+        await stub.call(
             "GET",
             "/test/echo",
             {"filter": ""},
@@ -1326,7 +1334,7 @@ class TestQueryParameters:
             "application/json",
             None,
         )
-        assert result is None
+        assert client.captured_url == "http://localhost/test/echo?filter="
 
 
 class TestQuerySerialization:
@@ -3749,6 +3757,29 @@ class ImagePngApiClient(CapturingApiClient):
         )
 
 
+class _ScriptedJsonClient(CapturingApiClient):
+    """API client that answers with the given JSON."""
+
+    def __init__(self, body: str) -> None:
+        super().__init__()
+        self._answer = body
+
+    def send_request(
+        self,
+        method: str,
+        url: str,
+        headers: dict[str, str],
+        body: Any = None,
+        no_redirect: bool = False,
+    ) -> ApiHttpResponse:
+        super().send_request(method, url, headers, body)
+        return ApiHttpResponse(
+            status_code=200,
+            body=self._answer,
+            headers=ResponseHeaders({"Content-Type": "application/json"}),
+        )
+
+
 class EmptyBinaryApiClient(CapturingApiClient):
     """API client that returns an empty application/octet-stream response."""
 
@@ -3806,7 +3837,7 @@ class TestBinaryResponse:
 
     @pytest.mark.bhv("serializationwire003")
     async def test_an_application_json_response_is_parsed_to_an_object(self) -> None:
-        client = CapturingApiClient()
+        client = _ScriptedJsonClient('{"id":1,"name":"Rex","photoUrls":[]}')
         config = Configuration(base_url="http://localhost")
         stub = StubApi(api_client=client, config=config)
         result = await stub.call(
@@ -3817,9 +3848,10 @@ class TestBinaryResponse:
             None,
             ["application/json"],
             "application/json",
-            None,
+            "Pet",
         )
-        assert result is None
+        assert result.id == 1
+        assert result.name == "Rex"
 
     @pytest.mark.bhv("operations017")
     async def test_a_text_plain_response_returns_a_string(self) -> None:
@@ -3852,8 +3884,7 @@ class TestBinaryResponse:
     @pytest.mark.bhv("serializationwire006")
     async def test_empty_binary_body_yields_null(self) -> None:
         """An empty application/octet-stream response with a bytes return type
-        must yield an empty bytes object (None is acceptable when no body, but
-        the operation must not raise)."""
+        yields None and raises nothing."""
         client = EmptyBinaryApiClient()
         config = Configuration(base_url="http://localhost")
         stub = StubApi(api_client=client, config=config)
@@ -3867,8 +3898,7 @@ class TestBinaryResponse:
             "application/octet-stream",
             "bytes",
         )
-        # Empty body short-circuits deserialization; either None or b'' is acceptable
-        assert result is None or result == b""
+        assert result is None
 
     @pytest.mark.bhv("misc216")
     async def test_a_binary_response_is_returned_as_decoded_bytes_while_the_raw_body_keeps_the_encoded_text(

@@ -1473,10 +1473,12 @@ func TestBaseApi_PassesBinaryBodyAsIs(t *testing.T) {
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
 	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
-	pet := models.NewPet("BinaryPet", []string{})
-	_, _ = api.AddPet(context.Background(), *pet, nil)
-	if client.capturedBody == nil {
-		t.Fatal("expected body to be captured for binary body test")
+	sent := []byte{0x01, 0x02, 0x03}
+	if err := api.SetPetAvatarJpeg(context.Background(), int64(1), petstore.BodyFromBytes(sent)); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got, ok := client.capturedBody.([]byte); !ok || !bytes.Equal(got, sent) {
+		t.Errorf("expected the bytes %v unchanged, got %v", sent, client.capturedBody)
 	}
 }
 

@@ -76,9 +76,13 @@ describe 'Client' do
 
   # bhv: lifecycle017
   it 'with Token takes a token provider instead of a token' do
-    client = Petstore::Client::Petstore.with_token('/api/v3', token_provider: -> { 'fresh-token' })
+    tokens = %w[one two]
+    client = Petstore::Client::Petstore.with_token('/api/v3', token_provider: -> { tokens.shift })
+    api = client.instance_variables.map { |name| client.instance_variable_get(name) }.grep(Petstore::Client::Api::BaseApi).first
+    authenticator = api.instance_variable_get(:@authenticator)
 
-    _(client).wont_be_nil
+    _(authenticator.auth_headers['Authorization']).must_equal 'Bearer one'
+    _(authenticator.auth_headers['Authorization']).must_equal 'Bearer two'
   end
 
   # bhv: lifecycle016

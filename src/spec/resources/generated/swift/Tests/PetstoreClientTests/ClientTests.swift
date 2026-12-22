@@ -247,19 +247,30 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(auth.queryParams() == ["api_key": "kéy"])
   }
 
-  /* The token convenience initializer forwards the Bearer authenticator's
-   * ConfigurationException.invalidArgument for a token that cannot be sent. */
-  @Test(arguments: ["", "   ", "tok\r\nInjected: yes"])
+  /* withToken takes a static string; a rotating token goes through a provider on the
+   * Bearer authenticator the client is built with. */
   // bhv: lifecycle017
-  func testWithTokenTakesATokenProviderInsteadOfAToken(token: String) {
-    let error = #expect(throws: ConfigurationException.self) {
-      _ = try Client(host: "/api/v3", accessToken: token)
-    }
-    guard case .invalidArgument? = error else {
-      Issue.record(
-        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
-      return
-    }
+  @Test("with Token takes a token provider instead of a token")
+  func testWithTokenTakesATokenProviderInsteadOfAToken() async throws {
+    let server = try itemServer()
+    defer { server.stop() }
+    let tokens = TokenQueue(["one", "two"])
+    let client = try Client.withAuthenticator(
+      BearerAuthenticator(host: server.origin, tokenProvider: { await tokens.next() }))
+    defer { client.close() }
+
+    _ = try await client.pet.getPetById(petId: 1)
+    _ = try await client.pet.getPetById(petId: 1)
+
+    #expect(server.requests.map { $0.header("Authorization") } == ["Bearer one", "Bearer two"])
+  }
+
+  private actor TokenQueue {
+    private var tokens: [String]
+
+    init(_ tokens: [String]) { self.tokens = tokens }
+
+    func next() -> String { tokens.removeFirst() }
   }
 
   // bhv: lifecycle039
@@ -268,8 +279,15 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     _ = try Client.withToken(host: "/api/v3", accessToken: "abc.def-123")
     _ = try Client.withToken(
       host: "/api/v3", accessToken: "abc", transportOptions: try TransportOptionsBuilder().build())
-    #expect(throws: ConfigurationException.self) {
-      _ = try Client.withToken(host: "/api/v3", accessToken: "")
+    for token in ["", "   ", "tok\r\nInjected: yes"] {
+      let error = #expect(throws: ConfigurationException.self) {
+        _ = try Client.withToken(host: "/api/v3", accessToken: token)
+      }
+      guard case .invalidArgument? = error else {
+        Issue.record(
+          "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
+        return
+      }
     }
   }
 

@@ -2550,7 +2550,7 @@ class BaseApiTest {
                     contentType = "application/octet-stream",
                 )
             }
-            assertNotNull(client.capturedBody)
+            assertArrayEquals(byteArrayOf(0x01, 0x02, 0x03), client.capturedBody as ByteArray)
         }
     }
 

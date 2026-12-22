@@ -174,10 +174,26 @@ describe("Client", () => {
     });
 
     // bhv: lifecycle017
-    test("with Token takes a token provider instead of a token", () => {
-      expect(
-        Client.withToken("/api/v3", async () => "rotating-token"),
-      ).toBeDefined();
+    test("with Token takes a token provider instead of a token", async () => {
+      const tokens = ["one", "two"];
+      const seen: Array<string | undefined> = [];
+      const stub = (async (
+        _input: string | URL | Request,
+        init?: RequestInit,
+      ): Promise<Response> => {
+        seen.push((init?.headers as Record<string, string>)["Authorization"]);
+        return new Response(null, { status: 204 });
+      }) as typeof fetch;
+      const client = Client.withToken(
+        "https://api.example.com",
+        async () => tokens.shift()!,
+        TransportOptions.builder().fetch(stub).build(),
+      );
+
+      await client.store.deleteOrder(1n);
+      await client.store.deleteOrder(1n);
+
+      expect(seen).toEqual(["Bearer one", "Bearer two"]);
     });
 
     // bhv: lifecycle013

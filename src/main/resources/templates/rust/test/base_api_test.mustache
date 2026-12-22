@@ -1601,6 +1601,22 @@ impl {{packageName}}::api_client::ApiClient for HeaderCapturingApiClient {
 }
 
 #[tokio::test]
+/* bhv: serializationwire006 */
+async fn empty_binary_body_yields_null() {
+    let client = Arc::new(BinaryResponseApiClient {
+        body: String::new(),
+        content_type: "application/octet-stream".to_string(),
+    });
+    let config = ConfigurationBuilder::new().base_url("http://localhost").build();
+    let result = PetApi::new(client, config, None)
+        .get_pet_avatar_thumbnail_with_http_info(1, None)
+        .await
+        .expect("an empty body is no error");
+    assert_eq!(result.data(), None);
+    assert_eq!(result.raw_body(), "");
+}
+
+#[tokio::test]
 /* bhv: operations014 */
 async fn passes_binary_body_as_is() {
     let client = Arc::new(CapturingApiClient::new());

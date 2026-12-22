@@ -12,6 +12,7 @@ use PetstoreClient\Auth\BearerAuthenticator;
 use PetstoreClient\Auth\HttpAwareAuthenticator;
 use PetstoreClient\Psr18ApiClient;
 use PetstoreClient\TransportOptions;
+use PetstoreClient\Test\CapturingApiClient;
 use PetstoreClient\Test\RawServer;
 use PetstoreClient\Test\RecordingCallHook;
 use PetstoreClient\Test\StubPsr18Client;
@@ -139,11 +140,26 @@ test('an injected API client is shared by every API group of a client', function
 test('with Token takes a token provider instead of a token', function (): void {
     /* The facade's withToken() takes a static string; a rotating token goes
      * through a provider on the bearer authenticator handed to withAuthenticator(). */
-    $authenticator = new BearerAuthenticator('/api/v3', null, fn (): string => 'rotating-token');
+    $tokens = new \ArrayIterator(['one', 'two']);
+    $provider = function () use ($tokens): string {
+        $token = (string) $tokens->current();
+        $tokens->next();
+        return $token;
+    };
+    $transport = new CapturingApiClient();
+    $client = Client::withAuthenticator(
+        new BearerAuthenticator('https://api.example.com', null, $provider),
+        null,
+        $transport
+    );
 
-    $client = Client::withAuthenticator($authenticator);
+    $seen = [];
+    foreach (['one', 'two'] as $ignored) {
+        $client->store->deleteOrder(1);
+        $seen[] = $transport->capturedHeaders['Authorization'] ?? null;
+    }
 
-    expect($client)->toBeInstanceOf(Client::class);
+    expect($seen)->toBe(['Bearer one', 'Bearer two']);
 })->group('lifecycle017');
 
 test('close on a client with a supplied transport leaves that transport usable', function (): void {

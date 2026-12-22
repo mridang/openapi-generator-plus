@@ -1421,20 +1421,21 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
   @tag bhv: "operations002"
   test "all headers from selector flow through", %{state: state} do
-    assert {:ok, _result} =
+    assert {:ok, result} =
              PetstoreClient.Api.BaseApi.invoke_api(
                state,
-               :get,
+               :post,
                "/test/echo",
                %{},
                %{},
-               nil,
+               %{"key" => "value"},
                ["application/json"],
                "application/json",
                "Object"
              )
 
-    # If the call succeeds, headers flowed through correctly
+    assert result["headers"]["accept"] == "application/json"
+    assert result["headers"]["content-type"] == "application/json"
   end
 
   # R5-1: a config default header wins over the operation-negotiated value.
@@ -2348,35 +2349,53 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "serializationwire016"
-  test "includes empty value param in query string when value is empty string", %{state: state} do
-    assert {:ok, _result} =
-             PetstoreClient.Api.BaseApi.invoke_api(
-               state,
-               :get,
-               "/test/echo",
-               %{"filter" => ""},
-               %{},
-               nil,
-               ["application/json"],
-               "application/json",
-               "Object"
-             )
+  test "includes empty value param in query string when value is empty string" do
+    {:ok, name} = CapturingApiClient.start()
+
+    state = %{
+      config: PetstoreClient.Configuration.new(base_url: "http://localhost"),
+      api_client: CapturingApiClient
+    }
+
+    PetstoreClient.Api.BaseApi.invoke_api(
+      state,
+      :get,
+      "/test/echo",
+      %{"filter" => ""},
+      %{},
+      nil,
+      ["application/json"],
+      "application/json",
+      nil
+    )
+
+    assert CapturingApiClient.captured_url(name) == "http://localhost/test/echo?filter="
+    Agent.stop(name)
   end
 
   @tag bhv: "serializationwire015"
-  test "handles empty query params", %{state: state} do
-    assert {:ok, _result} =
-             PetstoreClient.Api.BaseApi.invoke_api(
-               state,
-               :get,
-               "/test/echo",
-               %{},
-               %{},
-               nil,
-               ["application/json"],
-               "application/json",
-               "Object"
-             )
+  test "handles empty query params" do
+    {:ok, name} = CapturingApiClient.start()
+
+    state = %{
+      config: PetstoreClient.Configuration.new(base_url: "http://localhost"),
+      api_client: CapturingApiClient
+    }
+
+    PetstoreClient.Api.BaseApi.invoke_api(
+      state,
+      :get,
+      "/test/echo",
+      %{},
+      %{},
+      nil,
+      ["application/json"],
+      "application/json",
+      nil
+    )
+
+    assert CapturingApiClient.captured_url(name) == "http://localhost/test/echo"
+    Agent.stop(name)
   end
 
   # Empty content-type defaults to JSON

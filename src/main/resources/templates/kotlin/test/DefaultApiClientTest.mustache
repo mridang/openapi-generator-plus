@@ -1347,7 +1347,14 @@ class DefaultApiClientTest {
             val response = runBlocking {
                 client.sendRequest("POST", "$chasmUrl/test/echo", emptyMap(), formFields)
             }
-            assertNotNull(response)
+            val echoed = ObjectMapper().readTree(response.body)
+            val contentType = echoed.get("headers").get("content-type").asText()
+            assertTrue(contentType.startsWith("multipart/form-data; boundary="), contentType)
+            val sent = echoed.get("body").asText()
+            assertTrue(sent.contains("Content-Disposition: form-data; name=\"description\""), sent)
+            assertTrue(sent.contains("A test file"), sent)
+            assertTrue(sent.contains("Content-Disposition: form-data; name=\"file\""), sent)
+            assertTrue(sent.contains("file content"), sent)
         }
 
         // W-new-2: multipart field name validation must run on every branch,

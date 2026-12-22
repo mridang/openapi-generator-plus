@@ -1427,11 +1427,17 @@ import Testing
 
   // bhv: serializationwire006
   @Test("empty binary body yields null")
-  func testEmptyBinaryBodyYieldsNull() {
-    let data = Data([0x01, 0x02, 0x03])
-    let result = try? BaseApi.serializeBody(data, contentType: "application/octet-stream")
-    #expect(result != nil)
-    #expect(result! == data)
+  func testEmptyBinaryBodyYieldsNull() async throws {
+    let mockClient = MockApiClient()
+    mockClient.responseBody = ""
+    mockClient.responseHeaders = ["Content-Type": "application/octet-stream"]
+    let config = ConfigurationBuilder().baseURL("https://example.com").build()
+
+    let result = try await PetApi(apiClient: mockClient, config: config)
+      .getPetAvatarThumbnailWithHTTPInfo(petId: 1)
+
+    #expect(result.data == nil)
+    #expect(result.rawBody.isEmpty)
   }
 
   // bhv: operations016
@@ -2844,12 +2850,12 @@ import Testing
     let mockClient = MockApiClient()
     mockClient.responseBody = ""
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
-    let api = PetApi(apiClient: mockClient, config: config)
+    let sent = Data([0x01, 0x02, 0x03])
 
-    try await api.deletePet(petId: 1, options: DeletePetOptions(apiKey: "abc123"))
-    #expect(
-      mockClient.lastHeaders["Cookie"]?.contains("api_key=abc123") == true,
-      "clean cookie value must be sent, got: \(mockClient.lastHeaders["Cookie"] ?? "nil")")
+    try await PetApi(apiClient: mockClient, config: config)
+      .setPetAvatarJpeg(petId: 1, body: BodySource.of(sent))
+
+    #expect(mockClient.lastBody == sent)
   }
 
   // MARK: - Malformed 2xx response body fails loud

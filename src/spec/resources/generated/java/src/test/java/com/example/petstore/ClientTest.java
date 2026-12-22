@@ -461,9 +461,28 @@ class ClientTest {
   @Test
   @Tag("lifecycle017")
   @DisplayName("with token takes a token provider instead of a token")
-  void withTokenTakesATokenProviderInsteadOfAToken() {
-    BearerAuthenticator provided = new BearerAuthenticator("/api/v3", () -> "provided-token");
-    assertEquals("Bearer provided-token", provided.getAuthHeaders().get("Authorization"));
+  void withTokenTakesATokenProviderInsteadOfAToken() throws Exception {
+    java.util.Iterator<String> tokens = List.of("one", "two").iterator();
+    List<String> seen = new java.util.concurrent.CopyOnWriteArrayList<>();
+    HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          seen.add(exchange.getRequestHeaders().getFirst("Authorization"));
+          exchange.sendResponseHeaders(200, -1);
+          exchange.close();
+        });
+    server.start();
+    try {
+      String host = "http://localhost:" + server.getAddress().getPort();
+      try (Client client = new Client(new BearerAuthenticator(host, tokens::next))) {
+        client.store.deleteOrder(1L);
+        client.store.deleteOrder(1L);
+      }
+    } finally {
+      server.stop(0);
+    }
+    assertEquals(List.of("Bearer one", "Bearer two"), seen);
   }
 
   @Test

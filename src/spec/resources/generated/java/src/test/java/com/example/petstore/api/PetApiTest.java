@@ -562,8 +562,8 @@ class PetApiTest {
     BodySource fakeFile = BodySource.of("fake-cert-data".getBytes(StandardCharsets.UTF_8));
     ApiResponse result =
         mockApi.uploadPetCertificate(1L, new UploadPetCertificateOptions(fakeFile));
-    assertThat(result.getCode()).isEqualTo(200);
-    assertThat(result.getMessage()).isEqualTo("success");
+    assertThat(result.code).isEqualTo(200);
+    assertThat(result.message).isEqualTo("success");
   }
 
   @Test

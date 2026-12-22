@@ -1265,7 +1265,11 @@ defmodule PetstoreClient.DefaultApiClientTest do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
 
     client = PetstoreClient.DefaultApiClient.new()
-    form_data = %{"description" => "A test file", "file" => "file content"}
+
+    form_data = %{
+      "description" => "A test file",
+      "file" => PetstoreClient.BodySource.of("file content")
+    }
 
     response =
       PetstoreClient.DefaultApiClient.send_request(
@@ -1276,7 +1280,17 @@ defmodule PetstoreClient.DefaultApiClientTest do
         form_data
       )
 
-    assert %PetstoreClient.ApiHttpResponse{} = response
+    echoed = Jason.decode!(response.body)
+
+    assert String.starts_with?(
+             echoed["headers"]["content-type"],
+             "multipart/form-data; boundary="
+           )
+
+    assert echoed["body"] =~ ~s(Content-Disposition: form-data; name="description")
+    assert echoed["body"] =~ "A test file"
+    assert echoed["body"] =~ ~s(Content-Disposition: form-data; name="file")
+    assert echoed["body"] =~ "file content"
   end
 
   # W-new-2: multipart field-name validation must run on every branch (not

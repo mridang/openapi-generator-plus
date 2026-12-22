@@ -101,18 +101,31 @@ func TestClient_ConstructWithAuthenticatorAndTransportOptions(t *testing.T) {
 // bhv: lifecycle017
 func TestClient_WithTokenTakesATokenProviderInsteadOfAToken(t *testing.T) {
 	t.Parallel()
-	for _, bad := range []string{"", "   ", "\t", "tok\r\nInjected: yes", "ñoño"} {
-		client, err := petstore.NewClientWithToken("/api/v3", bad, nil)
-		if !errors.Is(err, auth.ErrInvalidBearerToken) {
-			t.Errorf("expected ErrInvalidBearerToken for %q, got %v", bad, err)
-		}
-		if client != nil {
-			t.Errorf("expected a nil client for %q", bad)
+	var seen []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen = append(seen, r.Header.Get("Authorization"))
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+	tokens := []string{"one", "two"}
+	provider := func(context.Context) (string, error) {
+		token := tokens[0]
+		tokens = tokens[1:]
+		return token, nil
+	}
+	client, err := petstore.NewClientWithTokenProvider(server.URL, provider, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	defer func() { _ = client.Close() }()
+
+	for range 2 {
+		if err := client.Store.DeleteOrder(context.Background(), int64(1)); err != nil {
+			t.Fatalf("unexpected error: %v", err)
 		}
 	}
-	client, err := petstore.NewClientWithToken("/api/v3", "test-token", nil)
-	if err != nil || client == nil {
-		t.Fatalf("expected a client for a valid token, got %v", err)
+	if want := []string{"Bearer one", "Bearer two"}; !reflect.DeepEqual(seen, want) {
+		t.Errorf("expected %v, got %v", want, seen)
 	}
 }
 
@@ -676,29 +689,19 @@ func TestClient_TheCallHookReachesEveryAPIGroupOfTheClient(t *testing.T) {
 		return reflect.ValueOf(group).Elem().FieldByName("config").Pointer()
 	}
 	want := configOf(client.Pet)
-	if configOf(client.Adoptions) != want {
-		t.Error("expected the Adoptions group to hold the configuration with the hook")
-	}
-	if configOf(client.Documents) != want {
-		t.Error("expected the Documents group to hold the configuration with the hook")
-	}
-	if configOf(client.Health) != want {
-		t.Error("expected the Health group to hold the configuration with the hook")
-	}
-	if configOf(client.Notices) != want {
-		t.Error("expected the Notices group to hold the configuration with the hook")
-	}
-	if configOf(client.Pet) != want {
-		t.Error("expected the Pet group to hold the configuration with the hook")
-	}
-	if configOf(client.Problems) != want {
-		t.Error("expected the Problems group to hold the configuration with the hook")
-	}
-	if configOf(client.Store) != want {
-		t.Error("expected the Store group to hold the configuration with the hook")
-	}
-	if configOf(client.Tasks) != want {
-		t.Error("expected the Tasks group to hold the configuration with the hook")
+	for _, group := range []any{
+		client.Adoptions,
+		client.Documents,
+		client.Health,
+		client.Notices,
+		client.Pet,
+		client.Problems,
+		client.Store,
+		client.Tasks,
+	} {
+		if configOf(group) != want {
+			t.Errorf("expected %T to hold the configuration with the hook", group)
+		}
 	}
 }
 

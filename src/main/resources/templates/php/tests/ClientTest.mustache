@@ -12,6 +12,7 @@ use {{invokerPackage}}\Auth\BearerAuthenticator;
 use {{invokerPackage}}\Auth\HttpAwareAuthenticator;
 use {{invokerPackage}}\Psr18ApiClient;
 use {{invokerPackage}}\TransportOptions;
+use {{invokerPackage}}\Test\CapturingApiClient;
 use {{invokerPackage}}\Test\RawServer;
 use {{invokerPackage}}\Test\RecordingCallHook;
 use {{invokerPackage}}\Test\StubPsr18Client;
@@ -130,11 +131,26 @@ test('an injected API client is shared by every API group of a client', function
 test('with Token takes a token provider instead of a token', function (): void {
     /* The facade's withToken() takes a static string; a rotating token goes
      * through a provider on the bearer authenticator handed to withAuthenticator(). */
-    $authenticator = new BearerAuthenticator('{{{basePath}}}', null, fn (): string => 'rotating-token');
+    $tokens = new \ArrayIterator(['one', 'two']);
+    $provider = function () use ($tokens): string {
+        $token = (string) $tokens->current();
+        $tokens->next();
+        return $token;
+    };
+    $transport = new CapturingApiClient();
+    $client = {{clientClassName}}::withAuthenticator(
+        new BearerAuthenticator('https://api.example.com', null, $provider),
+        null,
+        $transport
+    );
 
-    $client = {{clientClassName}}::withAuthenticator($authenticator);
+    $seen = [];
+    foreach (['one', 'two'] as $ignored) {
+        $client->store->deleteOrder(1);
+        $seen[] = $transport->capturedHeaders['Authorization'] ?? null;
+    }
 
-    expect($client)->toBeInstanceOf({{clientClassName}}::class);
+    expect($seen)->toBe(['Bearer one', 'Bearer two']);
 })->group('lifecycle017');
 
 test('close on a client with a supplied transport leaves that transport usable', function (): void {

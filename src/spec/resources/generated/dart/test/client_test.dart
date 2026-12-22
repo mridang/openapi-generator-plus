@@ -122,13 +122,26 @@ void main() {
     test(
       'with Token takes a token provider instead of a token',
       tags: ['lifecycle017'],
-      () {
+      () async {
+        final tokens = ['one', 'two'];
+        final seen = <String?>[];
         final client = Client.withToken(
-          host: '/api/v3',
-          tokenProvider: () => 'rotating-token',
+          host: 'https://api.example.com',
+          tokenProvider: () => tokens.removeAt(0),
+          transportOptions: TransportOptionsBuilder()
+              .httpClient(
+                MockClient((request) async {
+                  seen.add(request.headers['Authorization']);
+                  return http.Response('', 204);
+                }),
+              )
+              .build(),
         );
 
-        expect(client, isNotNull);
+        await client.store.deleteOrder(1, null);
+        await client.store.deleteOrder(1, null);
+
+        expect(seen, equals(['Bearer one', 'Bearer two']));
       },
     );
 

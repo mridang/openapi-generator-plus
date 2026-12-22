@@ -1188,19 +1188,19 @@ public class BaseApiTest {
     void appendsQueryParamsToURL() throws ApiException {
       Map<String, Object> queryParams = new HashMap<>();
       queryParams.put("foo", "bar");
-      Object result =
-          api()
-              .call(
-                  "GET",
-                  "/test/echo",
-                  queryParams,
-                  new HashMap<>(),
-                  null,
-                  new String[] {"application/json"},
-                  "application/json",
-                  null,
-                  null);
-      assertNull(result);
+      var client = new CapturingApiClient();
+      new TestableApi(client, "http://localhost")
+          .call(
+              "GET",
+              "/test/echo",
+              queryParams,
+              new HashMap<>(),
+              null,
+              new String[] {"application/json"},
+              "application/json",
+              null,
+              null);
+      assertEquals("http://localhost/test/echo?foo=bar", client.capturedUrl);
     }
 
     @Test
@@ -1209,19 +1209,19 @@ public class BaseApiTest {
     void includesEmptyValueParamInQueryStringWhenValueIsEmptyString() throws ApiException {
       Map<String, Object> queryParams = new HashMap<>();
       queryParams.put("filter", "");
-      Object result =
-          api()
-              .call(
-                  "GET",
-                  "/test/echo",
-                  queryParams,
-                  new HashMap<>(),
-                  null,
-                  new String[] {"application/json"},
-                  "application/json",
-                  null,
-                  null);
-      assertNull(result);
+      var client = new CapturingApiClient();
+      new TestableApi(client, "http://localhost")
+          .call(
+              "GET",
+              "/test/echo",
+              queryParams,
+              new HashMap<>(),
+              null,
+              new String[] {"application/json"},
+              "application/json",
+              null,
+              null);
+      assertEquals("http://localhost/test/echo?filter=", client.capturedUrl);
     }
 
     @Test
@@ -2607,7 +2607,7 @@ public class BaseApiTest {
           "application/octet-stream",
           null,
           null);
-      assertNotNull(client.capturedBody);
+      assertArrayEquals(binaryData, (byte[]) client.capturedBody);
     }
   }
 
@@ -3064,7 +3064,11 @@ public class BaseApiTest {
             @Override
             public ApiHttpResponse sendRequest(
                 String method, String url, Map<String, String> headers, @Nullable Object body) {
-              return new ApiHttpResponse(200, "hello", ApiHttpResponse.ResponseHeaders.empty());
+              return new ApiHttpResponse(
+                  200,
+                  "",
+                  ApiHttpResponse.ResponseHeaders.of(
+                      Map.of("Content-Type", java.util.List.of("application/octet-stream"))));
             }
           };
       var testApi = new TestableApi(client, "http://localhost");
@@ -3079,7 +3083,7 @@ public class BaseApiTest {
               "application/json",
               byte[].class,
               null);
-      assertArrayEquals("hello".getBytes(java.nio.charset.StandardCharsets.UTF_8), result);
+      assertNull(result);
     }
 
     @Test

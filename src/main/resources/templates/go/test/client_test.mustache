@@ -91,18 +91,31 @@ func TestClient_ConstructWithAuthenticatorAndTransportOptions(t *testing.T) {
 // bhv: lifecycle017
 func TestClient_WithTokenTakesATokenProviderInsteadOfAToken(t *testing.T) {
 	t.Parallel()
-	for _, bad := range []string{"", "   ", "\t", "tok\r\nInjected: yes", "ñoño"} {
-		client, err := {{packageName}}.New{{clientClassName}}WithToken("{{{basePath}}}", bad, nil)
-		if !errors.Is(err, auth.ErrInvalidBearerToken) {
-			t.Errorf("expected ErrInvalidBearerToken for %q, got %v", bad, err)
-		}
-		if client != nil {
-			t.Errorf("expected a nil client for %q", bad)
+	var seen []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen = append(seen, r.Header.Get("Authorization"))
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+	tokens := []string{"one", "two"}
+	provider := func(context.Context) (string, error) {
+		token := tokens[0]
+		tokens = tokens[1:]
+		return token, nil
+	}
+	client, err := {{packageName}}.New{{clientClassName}}WithTokenProvider(server.URL, provider, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	defer func() { _ = client.Close() }()
+
+	for range 2 {
+		if err := client.Store.DeleteOrder(context.Background(), int64(1)); err != nil {
+			t.Fatalf("unexpected error: %v", err)
 		}
 	}
-	client, err := {{packageName}}.New{{clientClassName}}WithToken("{{{basePath}}}", "test-token", nil)
-	if err != nil || client == nil {
-		t.Fatalf("expected a client for a valid token, got %v", err)
+	if want := []string{"Bearer one", "Bearer two"}; !reflect.DeepEqual(seen, want) {
+		t.Errorf("expected %v, got %v", want, seen)
 	}
 }
 
@@ -545,11 +558,15 @@ func TestClient_TheCallHookReachesEveryAPIGroupOfTheClient(t *testing.T) {
 		return reflect.ValueOf(group).Elem().FieldByName("config").Pointer()
 	}
 	want := configOf(client.Pet)
+	for _, group := range []any{
 {{#goClient.apiGroups}}
-	if configOf(client.{{baseName}}) != want {
-		t.Error("expected the {{baseName}} group to hold the configuration with the hook")
-	}
+		client.{{baseName}},
 {{/goClient.apiGroups}}
+	} {
+		if configOf(group) != want {
+			t.Errorf("expected %T to hold the configuration with the hook", group)
+		}
+	}
 }
 
 // A token provider takes precedence over the same token read from the environment.

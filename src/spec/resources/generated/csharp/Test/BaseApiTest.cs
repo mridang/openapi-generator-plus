@@ -3143,7 +3143,7 @@ public class BaseApiTest
             ["application/json"],
             "application/octet-stream"
         );
-        Assert.NotNull(client.CapturedBody);
+        Assert.Equal(new byte[] { 0x01, 0x02, 0x03 }, Assert.IsType<byte[]>(client.CapturedBody));
     }
 
     [Fact(DisplayName = "returns nil when the return type is nil")]
