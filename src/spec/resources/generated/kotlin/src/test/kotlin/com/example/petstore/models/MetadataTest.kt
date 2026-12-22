@@ -530,6 +530,10 @@ class MetadataTest {
         assertTrue(section.contains("### Retries"), "the configuration section must have a Retries subsection")
         assertTrue(section.contains("maxRetries(n)"), "the Retries subsection must name the maxRetries option")
         assertTrue(section.contains("`Retry-After`"), "the Retries subsection must name the Retry-After header")
+        val skills = java.io.File("SKILLS.md").readText()
+        listOf("`offset`", "`page`", "`has_more`", "`next_url`").forEach { name ->
+            assertTrue(skills.contains(name), "the skills guide must name $name")
+        }
     }
 
     @Test
@@ -688,6 +692,9 @@ class MetadataTest {
     fun theREADMECarriesAnAPIInformationSectionWithTheSpecMetadata() {
         val readme = java.io.File("README.md").readText()
         assertTrue(readme.contains("## API information"), "the README must have the API information section")
+        listOf("`offset`", "`page`", "`has_more`", "`next_url`").forEach { name ->
+            assertTrue(readme.contains(name), "the README must name $name")
+        }
     }
 
     @Test

@@ -271,6 +271,7 @@ test('the README carries an API information section with the spec metadata', fun
     $readme = (string) file_get_contents(dirname(__DIR__) . '/README.md');
 
     expect($readme)->toContain("\n## API information\n");
+    expect($readme)->toContain('`offset`', '`page`', '`has_more`', '`next_url`');
 })->group('metadata001');
 
 test('the README has a Testing your code section that names the interfaces and shows a fake', function (): void {
@@ -400,6 +401,7 @@ test('the skills guide documents the retries in its configuration section', func
 
     expect($section)->toContain("\n### Retries\n");
     expect($section)->toContain('`Retry-After`');
+    expect($skills)->toContain('`offset`', '`page`', '`has_more`', '`next_url`');
 })->group('skills002');
 
 test('builder merges single and bulk headers', function (): void {

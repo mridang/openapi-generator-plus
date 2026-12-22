@@ -515,6 +515,8 @@ Test: `AbstractBetterCodegenTest`, `BetterPHPCodegenTest`, `BetterRubyCodegenTes
 
 ### Streaming and pagination (D118-D124, owner decisions of 2026-11-21, built as D125-D129)
 
+The readme and the agent reference of every SDK print `decided.clientPagingDetection`, which `PaginationDetector.documentation` builds from the name lists the detector compares with (#640). A name added to a list reaches all 24 documents.
+
 | Id | Rule | Why / forced exceptions |
 |---|---|---|
 | D118 | One new transport method returns the status, the headers and a body that has not been read; its default implementation throws the language's unsupported error naming the transport, so an injected transport keeps working for buffered calls. Go and PHP, which cannot put a default on an interface, check a second interface at call time. The buffered `sendRequest` is unchanged. | The buffered contract cannot carry a stream (#114). Design: `docs/design/streaming.md`. Supersedes F837 in part. |

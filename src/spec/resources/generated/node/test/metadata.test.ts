@@ -51,6 +51,9 @@ describe("Metadata", () => {
         "utf-8",
       );
       expect(readme).toContain("\n## API information\n");
+      for (const name of ["`offset`", "`page`", "`has_more`", "`next_url`"]) {
+        expect(readme).toContain(name);
+      }
     });
 
     // bhv: mocking009

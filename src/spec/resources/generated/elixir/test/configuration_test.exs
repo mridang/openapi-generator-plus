@@ -293,6 +293,10 @@ defmodule PetstoreClient.ConfigurationTest do
     skills = File.read!("SKILLS.md")
 
     assert skills =~ ~r/## Configuration.*### Retries.*max_retries/s
+
+    for name <- ["`offset`", "`page`", "`has_more`", "`next_url`"] do
+      assert skills =~ name
+    end
   end
 
   defmodule SomeHook do

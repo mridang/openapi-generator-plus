@@ -474,6 +474,9 @@ import Testing
         let retries = try #require(text.range(of: "### Retries"))
         #expect(configuration.lowerBound < retries.lowerBound)
         #expect(text.contains("`0` disables"))
+        for name in ["`offset`", "`page`", "`has_more`", "`next_url`"] {
+            #expect(text.contains(name))
+        }
     }
 
     // bhv: langswift046
@@ -486,6 +489,10 @@ import Testing
     @Test("the README carries an API information section with the spec metadata")
     func testTheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata() throws {
         #expect(try readme().contains("\n## API information\n"))
+        let text = try readme()
+        for name in ["`offset`", "`page`", "`has_more`", "`next_url`"] {
+            #expect(text.contains(name))
+        }
     }
 {{#swiftProject.when.examples}}
 

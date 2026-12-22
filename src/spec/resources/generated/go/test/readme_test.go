@@ -134,6 +134,11 @@ func TestReadme_TheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata(t *te
 	if !strings.Contains(readme, "\n## API information\n") {
 		t.Errorf("expected the README to carry the API information section")
 	}
+	for _, name := range []string{"`offset`", "`page`", "`has_more`", "`next_url`"} {
+		if !strings.Contains(readme, name) {
+			t.Errorf("expected the README to name %s", name)
+		}
+	}
 }
 
 // bhv: langgo090

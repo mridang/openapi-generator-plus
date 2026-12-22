@@ -19,6 +19,7 @@ describe 'README' do
   # bhv: metadata001
   it 'the README carries an API information section with the spec metadata' do
     _(readme).must_include "\n## API information\n"
+    ['`offset`', '`page`', '`has_more`', '`next_url`'].each { |name| _(readme).must_include name }
   end
 
   # bhv: langruby068

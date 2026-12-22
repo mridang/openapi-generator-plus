@@ -364,6 +364,8 @@ class TestReadmeAndSkillsText:
         self,
     ) -> None:
         assert "\n## API information\n" in self._read("README.md")
+        for name in ("`offset`", "`page`", "`has_more`", "`next_url`"):
+            assert name in self._read("README.md")
 
     @pytest.mark.bhv("langpython090")
     def test_skills_install_command_uses_the_manifest_name(self) -> None:
@@ -513,6 +515,8 @@ class TestReadmeAndSkillsText:
         assert "### Automatic retries" in section
         assert "max_retries(0)" in section
         assert "`Retry-After`" in section
+        for name in ("`offset`", "`page`", "`has_more`", "`next_url`"):
+            assert name in self._read("SKILLS.md")
 
     @pytest.mark.bhv("langpython098")
     def test_skills_call_the_authenticator_an_abstract_base_class(self) -> None:

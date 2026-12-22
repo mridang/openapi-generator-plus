@@ -142,10 +142,13 @@ void main() {
       'the README carries an API information section with the spec metadata',
       tags: ['metadata001'],
       () {
-        expect(
-          io.File('${Directory.current.path}/README.md').readAsStringSync(),
-          contains('\n## API information\n'),
-        );
+        final readme = io.File(
+          '${Directory.current.path}/README.md',
+        ).readAsStringSync();
+        expect(readme, contains('\n## API information\n'));
+        for (final name in ['`offset`', '`page`', '`has_more`', '`next_url`']) {
+          expect(readme, contains(name));
+        }
       },
     );
     test(
@@ -237,6 +240,9 @@ void main() {
         final end = skills.indexOf('\n## ', start + 1);
         final section = skills.substring(start, end < 0 ? skills.length : end);
         expect(section, contains('### Retries'));
+        for (final name in ['`offset`', '`page`', '`has_more`', '`next_url`']) {
+          expect(skills, contains(name));
+        }
       },
     );
 
