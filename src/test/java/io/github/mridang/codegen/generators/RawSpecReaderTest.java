@@ -59,6 +59,23 @@ class RawSpecReaderTest {
     }
 
     @Test
+    @DisplayName("two documents read in turn each keep their own tree")
+    void alternatingDocumentsEachKeepTheirTree(@TempDir final Path dir) throws IOException {
+        Files.createDirectories(dir.resolve("first"));
+        Files.createDirectories(dir.resolve("second"));
+        final String first = write(dir.resolve("first"), "openapi: 3.0.3\ncomponents:\n  schemas:\n    A:\n      type: object\n").toString();
+        final String second = write(dir.resolve("second"), "openapi: 3.0.3\ncomponents:\n  schemas:\n    A:\n      type: object\n    B:\n      type: object\n").toString();
+
+        final com.fasterxml.jackson.databind.JsonNode firstTree = Objects.requireNonNull(RawSpecReader.read(first));
+        final com.fasterxml.jackson.databind.JsonNode secondTree = Objects.requireNonNull(RawSpecReader.read(second));
+
+        assertSame(firstTree, RawSpecReader.read(first));
+        assertSame(secondTree, RawSpecReader.read(second));
+        assertEquals(1, firstTree.get("components").get("schemas").size());
+        assertEquals(2, secondTree.get("components").get("schemas").size());
+    }
+
+    @Test
     @DisplayName("the components that declare items and no type are named, in OpenAPI and Swagger documents")
     void namesItemsOnlyComponents(@TempDir final Path dir) throws IOException {
         assertEquals(Set.of("User"), RawSpecReader.itemsOnlyComponents(write(dir,
@@ -434,5 +451,24 @@ class RawSpecReaderTest {
                         .getSchemas().get("Owner").getProperties().get("pets")).getItems()
                         .get$ref()),
                 () -> assertNotNull(api.getComponents().getSchemas().get("Pet")));
+    }
+
+    @Test
+    @DisplayName("readers of one unchanged file share a single parse, and an edit parses it again")
+    void parsesTheFileOnceForAllReaders(@TempDir final Path dir) throws IOException {
+        final Path spec = write(dir, "openapi: 3.0.3\ninfo:\n  title: T\n");
+        RawSpecReader.read(spec.toString());
+        RawSpecReader.read(spec.toString());
+        assertEquals(1, io.github.mridang.codegen.SpecDocuments.treeParses(spec));
+        write(dir, "openapi: 3.0.3\ninfo:\n  title: Edited title\n");
+        RawSpecReader.read(spec.toString());
+        assertEquals(2, io.github.mridang.codegen.SpecDocuments.treeParses(spec));
+    }
+
+    @Test
+    @DisplayName("a file that is missing or not a document gives no tree")
+    void givesNoTreeForAnUnreadableFile(@TempDir final Path dir) throws IOException {
+        assertNull(RawSpecReader.read(dir.resolve("missing.yaml").toString()));
+        assertNull(RawSpecReader.read(write(dir, "openapi: [unclosed\n").toString()));
     }
 }

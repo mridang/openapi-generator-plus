@@ -25,6 +25,7 @@ public final class DecidedErrors {
     private final UnaryOperator<String> modelFileName;
     private final UnaryOperator<String> schemaNamer;
     private final Map<String, List<Map<String, Object>>> rowsByOperation = new LinkedHashMap<>();
+    private final Map<String, Set<String>> statuses = new LinkedHashMap<>();
     private List<Map<String, Object>> schemas = List.of();
 
     /**
@@ -84,10 +85,7 @@ public final class DecidedErrors {
             withSchema.get(i).put("isFirst", i == 0);
             withSchema.get(i).put("isLast", i == withSchema.size() - 1);
         }
-        rowsByOperation.put(op.httpMethod + " " + op.path, rows);
-        schemas = ErrorResponses.distinctSchemas(
-                new ArrayList<>(rowsByOperation.values()), statusNamer, schemaNamer);
-        schemas.forEach(this::addFileNames);
+        refreshSchemas(op.httpMethod + " " + op.path, rows);
 
         Map<String, Object> entries = new LinkedHashMap<>();
         entries.put("errorResponses", rows);
@@ -95,6 +93,27 @@ public final class DecidedErrors {
         entries.put("errorSchemaResponses", withSchema);
         entries.put("hasErrorSchemaResponses", !withSchema.isEmpty());
         return entries;
+    }
+
+    /**
+     * Records the rows of an operation and rebuilds the schema list only when it changes: when a
+     * schema or a status is new, or when an operation is added a second time and replaces its rows.
+     * An operation whose error schemas are all known leaves the list as it is.
+     */
+    private void refreshSchemas(String key, List<Map<String, Object>> rows) {
+        final boolean replaced = rowsByOperation.put(key, rows) != null;
+        final boolean changed;
+        if (replaced) {
+            statuses.clear();
+            statuses.putAll(ErrorResponses.statusesOf(new ArrayList<>(rowsByOperation.values())));
+            changed = true;
+        } else {
+            changed = ErrorResponses.addStatuses(statuses, rows);
+        }
+        if (changed) {
+            schemas = ErrorResponses.schemasOf(statuses, statusNamer, schemaNamer);
+            schemas.forEach(this::addFileNames);
+        }
     }
 
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "the list is handed to the template engine")

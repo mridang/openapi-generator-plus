@@ -20,6 +20,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.UppercaseNames;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -131,13 +132,13 @@ public final class GoModelDescriptor {
     private static Set<String> union(Set<String> first, Set<String> second) {
         final Set<String> words = new HashSet<>(first);
         words.addAll(second);
-        return words;
+        return Collections.unmodifiableSet(words);
     }
 
     private static Set<String> typeNames() {
         final Set<String> words = new HashSet<>(RESERVED);
         words.remove("error");
-        return words;
+        return Collections.unmodifiableSet(words);
     }
 
     private static ModelDescriptor build() {

@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
+import java.util.regex.Pattern;
 
 /**
  * Finds the file parts of a multipart operation and gives them the type a language uploads a file from. A language
@@ -107,10 +108,14 @@ public final class MultipartFileParts {
         if (!op.isMultipart) {
             return;
         }
+        Pattern wordPattern = null;
         for (CodegenParameter p : parameters(op, false)) {
             boolean file = p.isBinary || p.isFile || (p.items != null && (p.items.isBinary || p.items.isFile));
             if (file && p.dataType != null && !p.dataType.contains(replacement)) {
-                p.dataType = p.dataType.replaceAll("\\b" + word + "\\b", replacement);
+                if (wordPattern == null) {
+                    wordPattern = Pattern.compile("\\b" + word + "\\b");
+                }
+                p.dataType = wordPattern.matcher(p.dataType).replaceAll(replacement);
                 p.datatypeWithEnum = p.dataType;
             }
         }
