@@ -8857,13 +8857,42 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private CodegenResponse fromPrimaryResponse(
             final String responseCode, final ApiResponse response, @Nullable final ApiResponse resolved) {
+        final ApiResponse copy = primaryFirst(resolved);
+        return super.fromResponse(responseCode, copy == null ? response : copy);
+    }
+
+    /**
+     * Types the return value of an operation from the primary media type of its success response
+     * (D261), as {@link #fromResponse} types the response itself. Upstream reads the first declared
+     * media type here too, so a response that declares a text or XML type before its JSON type gave a
+     * method the type of a body no SDK decodes for it (#816).
+     */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected void handleMethodResponse(
+            final Operation operation,
+            final Map<String, Schema> schemas,
+            final CodegenOperation op,
+            final ApiResponse methodResponse,
+            final Map<String, String> schemaMappings) {
+        final ApiResponse copy = primaryFirst(
+                org.openapitools.codegen.utils.ModelUtils.getReferencedApiResponse(openAPI, methodResponse));
+        super.handleMethodResponse(operation, schemas, op, copy == null ? methodResponse : copy, schemaMappings);
+    }
+
+    /**
+     * A copy of a response whose primary media type is declared first, or null when it already is, or
+     * when the response declares at most one media type.
+     */
+    @Nullable
+    private static ApiResponse primaryFirst(@Nullable final ApiResponse resolved) {
         if (resolved == null || resolved.getContent() == null || resolved.getContent().size() <= 1) {
-            return super.fromResponse(responseCode, response);
+            return null;
         }
         final List<String> types = new ArrayList<>(resolved.getContent().keySet());
         final int primary = MediaTypeVariants.primaryIndex(types);
         if (primary == 0) {
-            return super.fromResponse(responseCode, response);
+            return null;
         }
         final io.swagger.v3.oas.models.media.Content content =
                 new io.swagger.v3.oas.models.media.Content();
@@ -8879,7 +8908,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         copy.setLinks(resolved.getLinks());
         copy.setExtensions(resolved.getExtensions());
         copy.setContent(content);
-        return super.fromResponse(responseCode, copy);
+        return copy;
     }
 
     /**

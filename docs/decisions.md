@@ -878,6 +878,8 @@ A success response is typed from the same primary type: its schema comes from th
 
 **An operation without an `operationId` (#799).** The id is optional. An operation that declares none gets the id the generator derives from its path and method (`textPost` for `POST /text`) before any decision reads it, so its media type methods are named `textPost` and `textPostText`, and an operation with two success bodies gets its result union (`TextPostResponse`) like a named one.
 
+**The return type follows the primary type (#816).** The method's return type is read from the same primary media type as the response, so a response that declares `text/plain` or `application/xml` before `application/json` returns the JSON model from its plain method. It used to be typed from the first declared media type.
+
 ## D262: The OAuth scopes of each operation are listed in its docs
 
 **Decision.** The generated doc comment of each operation and the Operations table in the README list the OAuth scopes that its security requirement declares, per accepted scheme, as written in the spec (for example `pets:read` of `machineAuth`). An operation whose accepted schemes name no scope says none. How the declared scopes are used when a call is made is decided in D279, which replaced this decision's original "listing only, no per-operation token cache".
