@@ -4864,6 +4864,80 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert server |> RawServer.heads() |> List.last() |> request_headers() |> Map.get("transfer-encoding") == "chunked"
   end
 
+  # A file of `content` the test opened itself, as the open device.
+  defp caller_device(content) do
+    path = Path.join(System.tmp_dir!(), "upload-#{System.unique_integer([:positive])}.bin")
+    File.write!(path, content)
+    on_exit(fn -> File.rm(path) end)
+    File.open!(path, [:read, :binary])
+  end
+
+  @tag bhv: "transport061"
+  test "a caller supplied stream is left open after the request body is sent" do
+    device = caller_device("payload")
+    state = raw_state(upload_server([200]), max_retries: 0)
+
+    assert {:ok, _result} = upload_call(state, {{moduleName}}.BodySource.once(device))
+    assert_received {:uploaded, 1, "payload"}
+    assert {:ok, 0} = :file.position(device, 0)
+    assert IO.binread(device, 7) == "payload"
+  end
+
+  @tag bhv: "transport091"
+  test "the SDK leaves a caller supplied file or upload stream open after sending the request" do
+    device = caller_device("file-bytes")
+    state = raw_state(upload_server([200]), max_retries: 0)
+
+    assert {:ok, _result} =
+             put_thing(state, [{"upload", {{moduleName}}.BodySource.once(device, 10)}], "multipart/form-data")
+
+    assert_received {:uploaded, 1, body}
+    assert body =~ "file-bytes"
+    assert :ok = File.close(device)
+  end
+
+  @tag bhv: "misc098"
+  test "a caller stream used as a multipart part is read into the body and never closed by the SDK" do
+    device = caller_device("part-bytes")
+    state = raw_state(upload_server([200]), max_retries: 0)
+
+    assert {:ok, _result} =
+             put_thing(state, [{"blob", {{moduleName}}.BodySource.once(device)}], "multipart/form-data")
+
+    assert_received {:uploaded, 1, body}
+    assert body =~ "name=\"blob\""
+    assert body =~ "part-bytes"
+    assert {:ok, 0} = :file.position(device, 0)
+  end
+
+  @tag bhv: "misc101"
+  test "a body or multipart file that can no longer be read fails the call not sending empty" do
+    missing = {{moduleName}}.BodySource.of_file("/nonexistent-dir/source.bin")
+    server = upload_server([200])
+    state = raw_state(server, max_retries: 0)
+
+    assert {:error, raw} = upload_call(state, missing)
+    assert {:error, part} = put_thing(state, [{"file", missing}], "multipart/form-data")
+
+    for error <- [raw, part] do
+      assert Exception.message(error) =~ "no such file or directory"
+    end
+
+    assert RawServer.heads(server) == []
+  end
+
+  @tag bhv: "misc036"
+  test "a callers body part stays readable after the request it was sent with fails" do
+    device = caller_device("content")
+    state = raw_state(upload_server([500]), max_retries: 0)
+
+    assert {:error, _error} =
+             put_thing(state, [{"file", {{moduleName}}.BodySource.once(device)}], "multipart/form-data")
+
+    assert {:ok, 0} = :file.position(device, 0)
+    assert IO.binread(device, 7) == "content"
+  end
+
   @tag bhv: "operations900"
   test "a multipart file part is streamed from a single-use source" do
     server = upload_server([200])
