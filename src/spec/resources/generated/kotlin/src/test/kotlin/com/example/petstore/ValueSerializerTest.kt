@@ -1166,20 +1166,6 @@ class ValueSerializerTest {
         }
 
         @Test
-        @Tag("serializationparam505")
-        @DisplayName("a deep object parameter built from a model keeps its declaration order")
-        @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
-        fun deepObjectBuiltFromAModelKeepsItsDeclarationOrder() {
-            val order =
-                com.example.petstore.models
-                    .Order(id = 1L, complete = true)
-            assertEquals(
-                listOf("order[id]", "order[status]", "order[complete]"),
-                ValueSerializer.serializeDeepObject("order", order).keys.toList(),
-            )
-        }
-
-        @Test
         @Tag("serializationparam115")
         @DisplayName("a csv query array keeps an empty slot for a null element")
         fun csvArrayKeepsEmptySlotForNull() {

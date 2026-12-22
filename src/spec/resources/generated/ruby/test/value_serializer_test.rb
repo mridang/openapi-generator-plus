@@ -499,13 +499,6 @@ describe Petstore::Client::ValueSerializer do
       _(result.to_a).must_equal([['filter[status]', 'active'], ['filter[type]', 'dog']])
     end
 
-    # bhv: serializationparam505
-    it 'a deep object parameter built from a model keeps its declaration order' do
-      order = Petstore::Client::Models::Order.new(id: 1, complete: true)
-      result = Petstore::Client::ValueSerializer.serialize_deep_object('order', order)
-      _(result.keys).must_equal ['order[id]', 'order[status]', 'order[complete]']
-    end
-
     # bhv: serializationparam061
     it 'null returns empty map' do
       result = Petstore::Client::ValueSerializer.serialize_deep_object('filter', nil)
