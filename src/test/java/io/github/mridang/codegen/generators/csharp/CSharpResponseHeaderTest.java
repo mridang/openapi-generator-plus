@@ -1,7 +1,6 @@
 package io.github.mridang.codegen.generators.csharp;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import java.util.List;
@@ -43,36 +42,35 @@ class CSharpResponseHeaderTest {
         assertEquals(List.of(true), header.when().getOrDefault("valueReads", java.util.List.of()));
         assertEquals(List.of(true), header.decided().when().getOrDefault("isString", java.util.List.of()));
         assertEquals(List.of(), header.decided().unless().getOrDefault("isString", java.util.List.of()));
-        assertEquals("header0", header.scalarRead());
+        assertEquals("header0", header.valueRead());
+        assertEquals(List.of(), header.itemReads());
     }
 
     @Test
     void eachKindHasItsOwnParse() {
-        final String number = ".TryParse(header0, System.Globalization.NumberStyles.%s,"
-                + " System.Globalization.CultureInfo.InvariantCulture, out ";
         CodegenProperty property = typed("int");
         property.isInteger = true;
-        assertEquals("int" + String.format(number, "AllowLeadingSign")
-                + "int header0Value) ? header0Value : throw Invalid(\"X-Thing\", \"integer\", header0)",
-                header(property).scalarRead());
+        assertEquals(tryParse("int", "AllowLeadingSign", "integer"), header(property).valueRead());
         property = typed("long");
         property.isLong = true;
-        assertEquals("long" + String.format(number, "AllowLeadingSign")
-                + "long header0Value) ? header0Value : throw Invalid(\"X-Thing\", \"long\", header0)",
-                header(property).scalarRead());
+        assertEquals(tryParse("long", "AllowLeadingSign", "long"), header(property).valueRead());
         property = typed("double");
         property.isNumber = true;
-        assertEquals("double" + String.format(number, "Float")
-                + "double header0Value) ? header0Value : throw Invalid(\"X-Thing\", \"number\", header0)",
-                header(property).scalarRead());
+        assertEquals(tryParse("double", "Float", "number"), header(property).valueRead());
         property = typed("bool");
         property.isBoolean = true;
-        assertEquals("header0 switch { \"true\" => true, \"false\" => false,"
-                + " _ => throw Invalid(\"X-Thing\", \"boolean\", header0) }", header(property).scalarRead());
+        assertEquals("header0 switch { \"true\" => true, \"false\" => false, _ => throw Invalid(\"X-Thing\", \"boolean\", header0) }",
+                header(property).valueRead());
         property = typed("DateTimeOffset");
         property.isDateTime = true;
-        assertTrue(header(property).scalarRead().endsWith(".ObjectSerializer.ParseDateTimeOrNull(header0)"
-                + " ?? throw Invalid(\"X-Thing\", \"date-time\", header0)"));
+        assertEquals("OpenApi.ObjectSerializer.ParseDateTimeOrNull(header0)"
+                + " ?? throw Invalid(\"X-Thing\", \"date-time\", header0)", header(property).valueRead());
+    }
+
+    private static String tryParse(String type, String style, String kind) {
+        return type + ".TryParse(header0, System.Globalization.NumberStyles." + style
+                + ", System.Globalization.CultureInfo.InvariantCulture, out " + type
+                + " header0Value) ? header0Value : throw Invalid(\"X-Thing\", \"" + kind + "\", header0)";
     }
 
     @Test
@@ -84,11 +82,9 @@ class CSharpResponseHeaderTest {
         final CSharpResponseHeader header = header(property);
         assertEquals(List.of(true), header.when().getOrDefault("listReads", java.util.List.of()));
         assertEquals(List.of(), header.when().getOrDefault("valueReads", java.util.List.of()));
-        assertEquals(".Select(item => int.TryParse(item, System.Globalization.NumberStyles.AllowLeadingSign,"
+        assertEquals(List.of("int.TryParse(item, System.Globalization.NumberStyles.AllowLeadingSign,"
                 + " System.Globalization.CultureInfo.InvariantCulture, out int header0Value) ? header0Value"
-                + " : throw Invalid(\"X-Thing\", \"integer\", item))", header.itemSelect());
-        property.items = typed("string");
-        assertEquals("", header(property).itemSelect());
+                + " : throw Invalid(\"X-Thing\", \"integer\", item)"), header.itemReads());
     }
 
     @Test

@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** ConflictErrorModel is a model class generated from the OpenAPI schema. */
+/** ConflictErrorModel. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = ConflictErrorModel.Builder.class)
 public class ConflictErrorModel {

@@ -29,17 +29,10 @@ class SwiftModelViewTest {
 
     @Test
     void theDescriptionIsCommentTextOrTheDefaultSentence() {
-        model.classname = "Mode";
-        final Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = new java.util.LinkedHashMap<>();
-        components.put("Mode", io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf("on"));
-        model.vendorExtensions.put("decided", io.github.mridang.codegen.generators.model.SharedModelGenerator
-                .generate(components, SwiftModelDescriptor.DESCRIPTOR).models()
-                .get(io.github.mridang.codegen.generators.model.ModelId.of("Mode")));
-        assertEquals("Mode is an enumeration of allowed values.", view.enumDoc());
-        assertEquals("Mode is an enumeration of allowed values.", view.modelDoc());
+        model.classname = "Pet";
+        assertEquals("Pet is a model class generated from the OpenAPI schema.", view.docLine());
         model.description = "a pet";
-        assertEquals("<a pet>", view.enumDoc());
-        assertEquals("Mode <a pet>", view.modelDoc());
+        assertEquals("Pet <a pet>", view.docLine());
     }
 
     @Test

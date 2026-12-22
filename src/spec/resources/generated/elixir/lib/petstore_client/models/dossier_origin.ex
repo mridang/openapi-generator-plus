@@ -20,14 +20,10 @@ defmodule PetstoreClient.Models.DossierOrigin do
     @typedoc "One of the allowed enum atoms for DossierOrigin.system."
     @type t :: :portal | :courier
 
-    @doc """
-    Represents the value "portal".
-    """
+    @doc "Represents the value \"portal\"."
     def portal, do: :portal
 
-    @doc """
-    Represents the value "courier".
-    """
+    @doc "Represents the value \"courier\"."
     def courier, do: :courier
 
     @doc "All allowed values as atoms."

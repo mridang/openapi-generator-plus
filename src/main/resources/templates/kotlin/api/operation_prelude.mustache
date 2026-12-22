@@ -7,17 +7,17 @@
 {{#vendorExtensions.ktRequest.checks}}
 {{#present}}
         requireNotNull({{owner}}{{name}}) {
-            "{{{message}}}"
+            "{{{missingMessage}}}"
         }
 {{/present}}
 {{#nonEmpty}}
         require({{owner}}{{name}}.isNotEmpty()) {
-            "{{{message}}}"
+            "{{{missingMessage}}}"
         }
 {{/nonEmpty}}
 {{#nonEmptyIfSet}}
         require(options.{{name}}?.isNotEmpty() != false) {
-            "{{{message}}}"
+            "{{{missingMessage}}}"
         }
 {{/nonEmptyIfSet}}
 {{/vendorExtensions.ktRequest.checks}}

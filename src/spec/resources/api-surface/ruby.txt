@@ -2919,8 +2919,8 @@ Petstore::Client::Models::PetWithOwner::StatusEnum::VALUES = ["available", "pend
 Petstore::Client::Models::Phase2.all_vars()
 Petstore::Client::Models::Phase2.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::Phase2::STEADY = "steady"
-Petstore::Client::Models::Phase2::VALUES = ["*/warmup", "steady"]
-Petstore::Client::Models::Phase2::WARMUP = "*/warmup"
+Petstore::Client::Models::Phase2::VALUES = ["warmup", "steady"]
+Petstore::Client::Models::Phase2::WARMUP = "warmup"
 Petstore::Client::Models::PhaseHolder#attribute phase?: Phase2
 Petstore::Client::Models::PhaseHolder#inspect() [doc return: String]
 Petstore::Client::Models::PhaseHolder#to_s()

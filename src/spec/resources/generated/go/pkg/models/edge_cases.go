@@ -24,11 +24,8 @@ import (
 type EdgeCasesPhaseEnum string
 
 const (
-	// Represents the value "In-Stock".
-	EdgeCasesPhaseEnumInStock EdgeCasesPhaseEnum = "In-Stock"
-	// Represents the value "on-hold".
-	EdgeCasesPhaseEnumOnHold EdgeCasesPhaseEnum = "on-hold"
-	// Represents the value "OUT_OF_STOCK".
+	EdgeCasesPhaseEnumInStock    EdgeCasesPhaseEnum = "In-Stock"
+	EdgeCasesPhaseEnumOnHold     EdgeCasesPhaseEnum = "on-hold"
 	EdgeCasesPhaseEnumOUTOFSTOCK EdgeCasesPhaseEnum = "OUT_OF_STOCK"
 )
 

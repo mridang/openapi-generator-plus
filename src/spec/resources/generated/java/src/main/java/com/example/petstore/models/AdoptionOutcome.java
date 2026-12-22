@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** AdoptionOutcome is a model class generated from the OpenAPI schema. */
+/** AdoptionOutcome. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = AdoptionOutcome.Builder.class)
 public class AdoptionOutcome {
 

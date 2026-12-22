@@ -1350,11 +1350,11 @@ class DefaultApiClientUnitTest {
         @DisplayName("sensitive header names includes api key header names")
         fun sensitiveHeaderNamesIncludesApiKeyNames() {
             val names = DefaultApiClient.SENSITIVE_HEADER_NAMES
-{{#decided.clientApiKeyHeaderLiterals}}            assertTrue(
-                names.contains("{{{.}}}"),
-                "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header '{{{.}}}'"
+{{#kotlinClient.apiKeyHeaders}}            assertTrue(
+                names.contains("{{{literal}}}"),
+                "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header '{{{literal}}}'"
             )
-{{/decided.clientApiKeyHeaderLiterals}}        }
+{{/kotlinClient.apiKeyHeaders}}        }
 
         @Test
         @Tag("redirects011")

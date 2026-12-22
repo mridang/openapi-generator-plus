@@ -12,9 +12,9 @@
 /// Phase2 is an enumeration of allowed values.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum Phase2 {
-    /// Represents the value "*/warmup".
+    /// Represents the value "warmup".
     #[default]
-    #[serde(rename = "*/warmup")]
+    #[serde(rename = "warmup")]
     Warmup,
     /// Represents the value "steady".
     #[serde(rename = "steady")]
@@ -25,7 +25,7 @@ impl std::fmt::Display for Phase2 {
     /// Writes the wire value, not the variant name.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
-            Phase2::Warmup => "*/warmup",
+            Phase2::Warmup => "warmup",
             Phase2::Steady => "steady",
         })
     }
@@ -37,7 +37,7 @@ impl<'de> serde::Deserialize<'de> for Phase2 {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let value = <String as serde::Deserialize>::deserialize(deserializer)?;
         match value.as_str() {
-            "*/warmup" => Ok(Phase2::Warmup),
+            "warmup" => Ok(Phase2::Warmup),
             "steady" => Ok(Phase2::Steady),
             _ => Err(serde::de::Error::custom(format!(
                 "unknown value {value:?} for enum Phase2"

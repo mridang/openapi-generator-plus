@@ -21,7 +21,6 @@ import (
 type ConstChildAObjectEnum string
 
 const (
-	// Represents the value "thread_item".
 	ConstChildAObjectEnumThreadItem ConstChildAObjectEnum = "thread_item"
 )
 

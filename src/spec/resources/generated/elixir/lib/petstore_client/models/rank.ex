@@ -23,9 +23,7 @@ defmodule PetstoreClient.Models.Rank do
   """
   def low, do: :low
 
-  @doc """
-  Represents the value 2.
-  """
+  @doc "Represents the value 2."
   def medium, do: :medium
 
   @doc """

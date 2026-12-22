@@ -82,7 +82,7 @@ class AdoptionsApi :
         val callMaxRetries: Int? = options?.maxRetries
         val callRawQuery: String? = options?.rawQuery
         requireNotNull(adoption) {
-            "Missing the required parameter 'body' when calling AdoptionsApi.createAdoption"
+            "Missing the required parameter 'adoption' when calling AdoptionsApi.createAdoption"
         }
         var path = "/adoptions"
         val queryParams = mutableMapOf<String, Any?>()

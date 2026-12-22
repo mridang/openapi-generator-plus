@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Map;
 import javax.annotation.Nullable;
 
-/** NestedMapHolder is a model class generated from the OpenAPI schema. */
+/** NestedMapHolder. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = NestedMapHolder.Builder.class)
 public class NestedMapHolder {
 

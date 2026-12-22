@@ -9,7 +9,6 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
-import org.openapitools.codegen.CodegenParameter;
 
 /**
  * What a template may branch on about one operation. It is attached to the operation as
@@ -131,16 +130,6 @@ public final class DecidedOperationView {
     public DecidedOperationView withLiteralSpelling(UnaryOperator<String> literalBody) {
         this.literalBody = literalBody;
         return this;
-    }
-
-    /** The message that refuses a call without its first required form field, empty when it has none. */
-    public String opRequiredFormMessage() {
-        for (final CodegenParameter field : operation.formParams) {
-            if (field.required && field.vendorExtensions.get("decided") instanceof DecidedParameter decidedField) {
-                return decidedField.requiredMessage();
-            }
-        }
-        return "";
     }
 
     /** The request body parameter, or null when the operation takes none. */
@@ -641,21 +630,16 @@ public final class DecidedOperationView {
         return decided.apply("securitySchemeOrder");
     }
 
-    /**
-     * The expression that finds the credential of the call: the value for a call without credentials, the value
-     * that leaves the choice to the client, or the lookup by scheme or by requirement with the scopes it asks for.
-     *
-     * @param syntax how the language writes the lookups
-     * @return the expression on one line
-     */
-    public String callAuthenticator(AuthenticatorSyntax syntax) {
-        return syntax.expression(this, decided.apply("scopedCalls"), literalBody);
-    }
-
     /** The accepted requirements, each with the schemes it needs. */
     @Nullable
     public Object callSecurityAlternatives() {
         return decided.apply("securityAlternatives");
+    }
+
+    /** The OAuth scopes the operation asks for: no entry, or one with the schemes that name a scope. */
+    @Nullable
+    public Object opScopedCalls() {
+        return decided.apply("scopedCalls");
     }
 
     /** Whether the operation has a summary of the scopes it needs. */

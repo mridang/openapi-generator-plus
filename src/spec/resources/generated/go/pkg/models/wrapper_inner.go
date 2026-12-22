@@ -21,9 +21,7 @@ import (
 type WrapperInnerModesEnum string
 
 const (
-	// Represents the value "low".
-	WrapperInnerModesEnumLow WrapperInnerModesEnum = "low"
-	// Represents the value "high".
+	WrapperInnerModesEnumLow  WrapperInnerModesEnum = "low"
 	WrapperInnerModesEnumHigh WrapperInnerModesEnum = "high"
 )
 

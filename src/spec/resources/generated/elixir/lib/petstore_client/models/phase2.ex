@@ -18,14 +18,10 @@ defmodule PetstoreClient.Models.Phase2 do
 
   @typedoc "One of the allowed enum atoms for Phase2."
   @type t :: :warmup | :steady
-  @doc """
-  Represents the value "*/warmup".
-  """
+  @doc "Represents the value \"warmup\"."
   def warmup, do: :warmup
 
-  @doc """
-  Represents the value "steady".
-  """
+  @doc "Represents the value \"steady\"."
   def steady, do: :steady
 
   @doc "All allowed values as atoms."
@@ -36,7 +32,7 @@ defmodule PetstoreClient.Models.Phase2 do
 
   @doc "Map an atom to its wire string value."
   @spec value(t()) :: String.t()
-  def value(:warmup), do: "*/warmup"
+  def value(:warmup), do: "warmup"
   def value(:steady), do: "steady"
 
   @doc """
@@ -49,7 +45,7 @@ defmodule PetstoreClient.Models.Phase2 do
   the caller can raise instead of minting an arbitrary atom.
   """
   @spec from_value(term()) :: t() | {:error, term()}
-  def from_value("*/warmup"), do: :warmup
+  def from_value("warmup"), do: :warmup
   def from_value("steady"), do: :steady
   def from_value(value), do: {:error, value}
 end

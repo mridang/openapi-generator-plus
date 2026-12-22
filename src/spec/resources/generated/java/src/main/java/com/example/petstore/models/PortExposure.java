@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Map;
 import javax.annotation.Nullable;
 
-/** PortExposure is a model class generated from the OpenAPI schema. */
+/** PortExposure. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = PortExposure.Builder.class)
 public class PortExposure {
 

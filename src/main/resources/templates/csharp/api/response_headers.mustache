@@ -42,12 +42,12 @@ public sealed class {{className}}
 {{/decided.when.isSetCookie}}
 {{#when.listReads}}
             {{fieldName}} = headers.GetValues("{{{wireLiteral}}}") is { Count: > 0 } header{{index}}
-                ? [.. header{{index}}.SelectMany(line => line.Split(',')).Select(item => item.Trim()){{{itemSelect}}}]
+                ? [.. header{{index}}.SelectMany(line => line.Split(',')).Select(item => item.Trim()){{#itemReads}}.Select(item => {{{.}}}){{/itemReads}}]
                 : null,
 {{/when.listReads}}
 {{#when.valueReads}}
             {{fieldName}} = ResponseHeaders.FirstOf(headers.GetValues("{{{wireLiteral}}}")) is string header{{index}}
-                ? {{{scalarRead}}}
+                ? {{{valueRead}}}
                 : null,
 {{/when.valueReads}}
 {{/csHeaders}}

@@ -304,7 +304,6 @@ public final class DecidedResponseHeaders extends DecidedClient {
 
     /** One declared header, as the language writes it. */
     public static final class Header {
-        private final ResponseHeaderDialect dialect;
         private final int index;
         private final String wireName;
         private final String varName;
@@ -327,6 +326,7 @@ public final class DecidedResponseHeaders extends DecidedClient {
         private java.util.function.UnaryOperator<String> docBlock = java.util.function.UnaryOperator.identity();
         private java.util.function.UnaryOperator<String> literalBody = java.util.function.UnaryOperator.identity();
         private final boolean cookieOfStrings;
+        private final ResponseHeaderDialect dialect;
 
         @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
         Header(int index, CodegenProperty header, String description, String example,
@@ -353,16 +353,6 @@ public final class DecidedResponseHeaders extends DecidedClient {
             this.description = dialect.description(description);
             this.hasDescription = !description.isEmpty();
             this.example = example;
-        }
-
-        /** The expression that reads the value of a header with one value: its text, or the parsed value. */
-        public String scalarRead() {
-            return dialect.read(this, false);
-        }
-
-        /** The expression that reads one item of a list header: its text, or the parsed value. */
-        public String itemRead() {
-            return dialect.read(this, true);
         }
 
         /** The example of the header as the language writes it in documentation. */
@@ -486,6 +476,16 @@ public final class DecidedResponseHeaders extends DecidedClient {
         @Nullable
         public String parser() {
             return parser;
+        }
+
+        /**
+         * The expression that reads one value: the text itself for a string, else the parse of the language.
+         *
+         * @param text the expression that holds the text of the value
+         * @return the expression
+         */
+        public String read(String text) {
+            return isString() ? text : dialect.read(this, text);
         }
 
         /** The type of one value. */

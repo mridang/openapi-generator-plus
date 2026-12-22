@@ -20,17 +20,17 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
-/** Defaults is a model class generated from the OpenAPI schema. */
+/** Defaults. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Defaults.Builder.class)
 public class Defaults {
 
   /** Allowed values for the {@code mode} property. */
   public enum ModeEnum {
-    /** Represents the value {@code "low"}. */
+    /** Represents the value "low". */
     LOW("low"),
-    /** Represents the value {@code "medium"}. */
+    /** Represents the value "medium". */
     MEDIUM("medium"),
-    /** Represents the value {@code "high"}. */
+    /** Represents the value "high". */
     HIGH("high");
 
     private final String value;
@@ -79,11 +79,11 @@ public class Defaults {
 
   /** Allowed values for the {@code modes} property. */
   public enum ModesEnum {
-    /** Represents the value {@code "low"}. */
+    /** Represents the value "low". */
     LOW("low"),
-    /** Represents the value {@code "medium"}. */
+    /** Represents the value "medium". */
     MEDIUM("medium"),
-    /** Represents the value {@code "high"}. */
+    /** Represents the value "high". */
     HIGH("high");
 
     private final String value;

@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.rust;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -58,15 +59,15 @@ public final class RustEnumView {
     }
 
 
-    /** The first doc line of the enum: its description, or the sentence that stands for one. */
-    public String enumDoc() {
+    /** What the comment of the enum says: its description, or the sentence of its kind. */
+    public String docLine() {
         return OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description))
-                : decided.fallbackDoc(decided.typeName());
+                : ModelSentence.ENUMERATION.about(decided.typeName());
     }
 
-    /** The first doc line of an enum no property declares; a declared one is documented by its property. */
-    public List<String> standaloneDocs() {
-        return OptionalBlock.isSet(decided.declaringField()) ? List.of() : List.of(enumDoc());
+    /** The comment of an enum no property declares; a declared one is documented by its property. */
+    public List<String> standaloneDocLines() {
+        return OptionalBlock.isSet(decided.declaringField()) ? List.of() : List.of(docLine());
     }
 
     /** The members, each with its doc line, and the first marked as the default. */
@@ -83,8 +84,7 @@ public final class RustEnumView {
         final Map<String, Object> row = new HashMap<>();
         row.put("name", name);
         row.put("literal", literal);
-        row.put("doc", OptionalBlock.isSet(doc) ? docText.line(RustTexts.text(doc))
-                : DecidedModel.Member.fallbackDoc(literal));
+        row.put("doc", OptionalBlock.isSet(doc) ? docText.line(RustTexts.text(doc)) : docText.line(ModelSentence.aboutValue(literal)));
         row.put("defaultAttributes", OptionalBlock.when(first));
         return row;
     }

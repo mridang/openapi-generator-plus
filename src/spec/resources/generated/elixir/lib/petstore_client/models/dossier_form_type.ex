@@ -18,19 +18,13 @@ defmodule PetstoreClient.Models.DossierFormType do
 
   @typedoc "One of the allowed enum atoms for DossierFormType."
   @type t :: :dossier_form_type_unknown | :dossier_form_type_short | :dossier_form_type_long
-  @doc """
-  Represents the value "DOSSIER_FORM_TYPE_UNKNOWN".
-  """
+  @doc "Represents the value \"DOSSIER_FORM_TYPE_UNKNOWN\"."
   def dossier_form_type_unknown, do: :dossier_form_type_unknown
 
-  @doc """
-  Represents the value "DOSSIER_FORM_TYPE_SHORT".
-  """
+  @doc "Represents the value \"DOSSIER_FORM_TYPE_SHORT\"."
   def dossier_form_type_short, do: :dossier_form_type_short
 
-  @doc """
-  Represents the value "DOSSIER_FORM_TYPE_LONG".
-  """
+  @doc "Represents the value \"DOSSIER_FORM_TYPE_LONG\"."
   def dossier_form_type_long, do: :dossier_form_type_long
 
   @doc "All allowed values as atoms."

@@ -16,15 +16,15 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** Tagged is a model class generated from the OpenAPI schema. */
+/** Tagged. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Tagged.Builder.class)
 public class Tagged {
 
   /** Allowed values for the {@code modes} property. */
   public enum ModesEnum {
-    /** Represents the value {@code "low"}. */
+    /** Represents the value "low". */
     LOW("low"),
-    /** Represents the value {@code "high"}. */
+    /** Represents the value "high". */
     HIGH("high");
 
     private final String value;

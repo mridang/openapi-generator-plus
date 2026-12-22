@@ -21,12 +21,9 @@ import (
 type PetWithOwnerStatusEnum string
 
 const (
-	// Represents the value "available".
 	PetWithOwnerStatusEnumAvailable PetWithOwnerStatusEnum = "available"
-	// Represents the value "pending".
-	PetWithOwnerStatusEnumPending PetWithOwnerStatusEnum = "pending"
-	// Represents the value "sold".
-	PetWithOwnerStatusEnumSold PetWithOwnerStatusEnum = "sold"
+	PetWithOwnerStatusEnumPending   PetWithOwnerStatusEnum = "pending"
+	PetWithOwnerStatusEnumSold      PetWithOwnerStatusEnum = "sold"
 )
 
 // AllPetWithOwnerStatusEnumValues returns all allowed values.

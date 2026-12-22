@@ -20,9 +20,9 @@ import (
 type TicketMood string
 
 const (
-	// Represents the value "calm".
+	/* TicketMoodCalm represents the value "calm". */
 	TicketMoodCalm TicketMood = "calm"
-	// Represents the value "urgent".
+	/* TicketMoodUrgent represents the value "urgent". */
 	TicketMoodUrgent TicketMood = "urgent"
 )
 

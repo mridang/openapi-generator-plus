@@ -18,14 +18,10 @@ defmodule PetstoreClient.Models.DossierStepKind do
 
   @typedoc "One of the allowed enum atoms for DossierStepKind."
   @type t :: :review | :approve
-  @doc """
-  Represents the value "review".
-  """
+  @doc "Represents the value \"review\"."
   def review, do: :review
 
-  @doc """
-  Represents the value "approve".
-  """
+  @doc "Represents the value \"approve\"."
   def approve, do: :approve
 
   @doc "All allowed values as atoms."

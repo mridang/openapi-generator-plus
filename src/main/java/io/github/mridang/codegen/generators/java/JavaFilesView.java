@@ -76,8 +76,8 @@ public final class JavaFilesView {
         if (!OptionalBlock.isSet(value("hasApiKeyHeaderNames"))) {
             return List.of();
         }
-        final List<?> headers = rows("apiKeyHeaderNames");
         final List<Map<String, Object>> names = new ArrayList<>();
+        final List<?> headers = rows("apiKeyHeaderNames");
         for (final Object header : headers) {
             final Map<String, Object> row = new HashMap<>();
             ((Map<?, ?>) header).forEach((key, item) -> row.put(String.valueOf(key), item));

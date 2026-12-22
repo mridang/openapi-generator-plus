@@ -12,7 +12,7 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** ProbeHealthProbeParameter is a union type (oneOf). */
+/** ProbeHealthProbeParameter. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = ProbeHealthProbeParameter.ProbeHealthProbeParameterDeserializer.class)
 public class ProbeHealthProbeParameter {

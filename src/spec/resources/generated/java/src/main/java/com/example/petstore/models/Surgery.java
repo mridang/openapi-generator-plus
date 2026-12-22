@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** Surgery is a model class generated from the OpenAPI schema. */
+/** Surgery. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Surgery.Builder.class)
 public class Surgery {
 

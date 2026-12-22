@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** WetFood is a model class generated from the OpenAPI schema. */
+/** WetFood. */
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
     use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NONE)
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = WetFood.Builder.class)

@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Map;
 
-/** ParcelSeal is a union type (oneOf). */
+/** ParcelSeal. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = ParcelSeal.ParcelSealDeserializer.class)
 public class ParcelSeal {

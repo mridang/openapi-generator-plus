@@ -69,9 +69,9 @@ class RubyModelValuesTest {
 
     @Test
     void aDescriptionReplacesTheStockSentence() {
-        assertEquals(DOC.comment("A pet"), view(decided(pet()), "A pet").get("modelDoc"));
-        assertTrue(String.valueOf(view(decided(pet()), null).get("modelDoc")).endsWith(
-                " is a model class generated from the OpenAPI schema."));
+        assertEquals(DOC.comment("A pet"), view(decided(pet()), "A pet").get("docLine"));
+        assertTrue(((String) view(decided(pet()), null).get("docLine"))
+                .endsWith(" is a model class generated from the OpenAPI schema."));
     }
 
     @Test

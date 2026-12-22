@@ -89,8 +89,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
-        apiClassName = processed.get("operations") instanceof Map
-                ? String.valueOf(((Map<?, ?>) processed.get("operations")).get("classname")) : "";
         final Map<String, Object> operations = (Map<String, Object>) processed.get("operations");
         if (operations != null) {
             decideGroup(operations);
@@ -141,7 +139,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         }
         final DecidedOperationView view =
                 (DecidedOperationView) Objects.requireNonNull(op.vendorExtensions.get("decided"));
-        return new ElixirOperationBlocks(op, view, apiClassName, moduleName, additionalProperties,
+        return new ElixirOperationBlocks(op, view, moduleName, additionalProperties,
                 text -> docText().line(text), optionsName, optionsRequired(op),
                 Boolean.TRUE.equals(view.opHasOptionsParam()));
     }
@@ -270,8 +268,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 "argCursor", cursor.toString(), "argPage", page.toString(), "fakeParams", fakeParams.toString(),
                 "fakePathArgs", fakePathArgs.toString());
     }
-
-    private String apiClassName = "";
 
     private void spellParameterValues(CodegenOperation op) {
         if (op.bodyParam != null) {

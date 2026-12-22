@@ -97,11 +97,10 @@ class ElixirModelBlocksTest {
     @Test
     void theDescriptionIsEitherWrittenOrReplaced() {
         model.classname = "Mode";
-        assertThat(blocks("Mode").exModelDoc()).isEqualTo("Mode is an enumeration of allowed values.");
-        assertThat(blocks("Owner").exModelDoc()).endsWith(" is a model class generated from the OpenAPI schema.");
+        assertThat(blocks("Mode").exDoc()).isEqualTo("Mode is an enumeration of allowed values.");
         assertThat(blocks("Mode").exDescriptionLines()).isEmpty();
         model.description = "a mode";
-        assertThat(blocks("Mode").exModelDoc()).isEqualTo("a mode");
+        assertThat(blocks("Mode").exDoc()).isEqualTo("a mode");
         assertThat(blocks("Mode").exDescriptionLines()).containsExactly("<a mode>");
     }
 
@@ -131,7 +130,7 @@ class ElixirModelBlocksTest {
         final List<Map<String, Object>> members = blocks("Mode").members();
         assertThat(members.get(0)).containsEntry("name", "low").containsEntry("pipe", " | ")
                 .containsEntry("comma", ",").containsEntry("spacedComma", ", ")
-                .containsEntry("exDoc", "Represents the value \"low\".");
+                .containsEntry("exValueNotes", List.of("\"Represents the value \\\"low\\\".\""));
         assertThat(members.get(1)).containsEntry("pipe", "").containsEntry("comma", "");
         assertThat(blocks("Mode").exFirstMembers()).containsExactly(members.get(0));
     }

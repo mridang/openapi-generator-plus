@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.java;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import io.github.mridang.codegen.generators.model.Shape;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -92,9 +93,14 @@ public final class JavaModelView {
         return plain() && decided().object();
     }
 
-    /** The doc comment of the type: its description, or the sentence that stands for one. */
-    public String modelDoc() {
-        return descriptions().isEmpty() ? decided().fallbackDoc(model.classname) : descriptions().getFirst();
+    /** The description of an enum that has one. */
+    public List<String> description() {
+        return descriptions();
+    }
+
+    /** What the comment of an enum says: its description, or the sentence of its kind. */
+    public String enumDoc() {
+        return descriptions().isEmpty() ? ModelSentence.ENUMERATION.about(model.classname) : descriptions().getFirst();
     }
 
     /** The members of a top-level enum. */
@@ -108,9 +114,9 @@ public final class JavaModelView {
             final DecidedModel.Member member = members.get(i);
             final Map<String, Object> row = new HashMap<>();
             final String doc = member.doc();
-            row.put("doc", doc == null || doc.isEmpty()
-                    ? DecidedModel.Member.fallbackDoc(BetterJavaCodegen.javadocCode(member.literal(), docText))
-                    : docText.comment(docText.singleLine(DocText.Unescape.DOUBLE_QUOTED.apply(doc))));
+            row.put("doc", docText.comment(doc == null || doc.isEmpty()
+                    ? ModelSentence.aboutValue(member.literal())
+                    : docText.singleLine(DocText.Unescape.DOUBLE_QUOTED.apply(doc))));
             row.put("literal", member.literal());
             row.put("name", member.name());
             row.put("end", i == members.size() - 1 ? ";" : ",");
@@ -168,19 +174,29 @@ public final class JavaModelView {
         return List.of(Map.of("descriptions", descriptions(), "links", links()));
     }
 
-    /** The doc comment of a class with a link to more documentation. */
-    public List<Map<String, Object>> linkedDoc() {
-        if (deprecated() || links().isEmpty()) {
+    /** The doc comment of a described class with a link to more documentation. */
+    public List<Map<String, Object>> describedLinkedDoc() {
+        if (deprecated() || descriptions().isEmpty() || links().isEmpty()) {
             return List.of();
         }
         final Map<String, Object> doc = new HashMap<>(links().getFirst());
-        doc.put("commentText", modelDoc());
+        doc.put("commentText", descriptions().getFirst());
         return List.of(doc);
     }
 
-    /** The one-line doc comment of a class with no link. */
-    public List<String> plainDoc() {
-        return deprecated() || !links().isEmpty() ? List.of() : List.of(modelDoc());
+    /** The one-line doc comment of a described class. */
+    public List<String> describedDoc() {
+        return deprecated() || !links().isEmpty() ? List.of() : descriptions();
+    }
+
+    /** The doc comment of a class that has a link and no description. */
+    public List<Map<String, Object>> linkedDoc() {
+        return deprecated() || !descriptions().isEmpty() ? List.of() : links();
+    }
+
+    /** One item when the doc comment is only the name of the class. */
+    public boolean nameDoc() {
+        return !deprecated() && descriptions().isEmpty() && links().isEmpty();
     }
 
     private List<CodegenProperty> vars() {

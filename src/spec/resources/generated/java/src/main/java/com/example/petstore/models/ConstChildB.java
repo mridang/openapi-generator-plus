@@ -15,7 +15,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** ConstChildB is a model class generated from the OpenAPI schema. */
+/** ConstChildB. */
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
     use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NONE)
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = ConstChildB.Builder.class)
@@ -25,7 +25,7 @@ public class ConstChildB extends ConstUnion {
 
   /** Allowed values for the {@code object} property. */
   public enum ObjectEnum {
-    /** Represents the value {@code "other_item"}. */
+    /** Represents the value "other_item". */
     OTHER_ITEM("other_item");
 
     private final String value;

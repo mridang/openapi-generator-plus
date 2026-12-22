@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** TreeNode is a model class generated from the OpenAPI schema. */
+/** TreeNode. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = TreeNode.Builder.class)
 public class TreeNode {
 

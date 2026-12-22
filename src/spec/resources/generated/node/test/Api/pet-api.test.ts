@@ -2270,7 +2270,7 @@ describe("PetApi against a recording client", () => {
     );
     expect((bodyError as Error).constructor).toBe(TypeError);
     expect((bodyError as Error).message).toBe(
-      "Missing the required parameter 'body' when calling PetApi.addPet",
+      "Missing the required parameter 'pet' when calling PetApi.addPet",
     );
     expect(recorded).toHaveLength(0);
   });
@@ -2938,7 +2938,7 @@ describe("PetApi misc behaviours", () => {
     const error = await api.addPet(null as never).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(TypeError);
     expect((error as Error).message).toBe(
-      "Missing the required parameter 'body' when calling PetApi.addPet",
+      "Missing the required parameter 'pet' when calling PetApi.addPet",
     );
   });
 });

@@ -12,9 +12,9 @@ package com.example.petstore.models;
 
 /** FulfilmentState is an enumeration of allowed values. */
 public enum FulfilmentState {
-  /** Represents the value {@code "pending"}. */
+  /** Represents the value "pending". */
   PENDING("pending"),
-  /** Represents the value {@code "shipped"}. */
+  /** Represents the value "shipped". */
   SHIPPED("shipped");
 
   private final String value;

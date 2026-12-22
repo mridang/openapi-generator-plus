@@ -16,7 +16,7 @@ import (
 	"fmt"
 )
 
-// Shape is a model class generated from the OpenAPI schema.
+// Shape is a union type (oneOf).
 type Shape struct {
 	value any
 }

@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.InputStream;
 import javax.annotation.Nullable;
 
-/** AttachPetFilesRequest is a model class generated from the OpenAPI schema. */
+/** AttachPetFilesRequest. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = AttachPetFilesRequest.Builder.class)
 public class AttachPetFilesRequest {

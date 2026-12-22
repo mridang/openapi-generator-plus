@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** PostNoteRequest is a model class generated from the OpenAPI schema. */
+/** PostNoteRequest. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = PostNoteRequest.Builder.class)
 public class PostNoteRequest {
 

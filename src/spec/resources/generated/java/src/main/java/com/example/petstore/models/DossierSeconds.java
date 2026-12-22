@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.math.BigDecimal;
 import javax.annotation.Nullable;
 
-/** DossierSeconds is a union type (anyOf). */
+/** DossierSeconds. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = DossierSeconds.DossierSecondsDeserializer.class)
 public class DossierSeconds {

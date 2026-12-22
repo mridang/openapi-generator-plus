@@ -1428,17 +1428,17 @@ func TestDefaultApiClientUnit_SensitiveHeaderNamesIncludesApiKeyHeaderNames(t *t
 		}
 		return false
 	}
-	if !contains("x-api-key") {
+	if !contains("X-API-Key") {
 		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
-			"x-api-key", sensitiveHeaderAllowlist)
+			"X-API-Key", sensitiveHeaderAllowlist)
 	}
-	if !contains("x-internal-key") {
+	if !contains("X-Internal-Key") {
 		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
-			"x-internal-key", sensitiveHeaderAllowlist)
+			"X-Internal-Key", sensitiveHeaderAllowlist)
 	}
-	if !contains("x-legacy'n&key") {
+	if !contains("X-Legacy'n&Key") {
 		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
-			"x-legacy'n&key", sensitiveHeaderAllowlist)
+			"X-Legacy'n&Key", sensitiveHeaderAllowlist)
 	}
 }
 

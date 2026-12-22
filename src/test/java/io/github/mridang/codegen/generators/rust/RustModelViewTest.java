@@ -120,11 +120,12 @@ class RustModelViewTest {
     @Test
     void theModelTextIsOptional() {
         final RustModelView view = view(struct(string(null)));
-        assertEquals(model.classname + " is a model class generated from the OpenAPI schema.", view.modelDoc());
+        model.classname = "Pet";
+        assertEquals("Pet is a model class generated from the OpenAPI schema.", view.docLine());
         assertEquals(List.of(), view.externalDocs());
         model.description = "one\ntwo";
         model.externalDocumentation = new ExternalDocumentation().url("https://example.com").description("Docs");
-        assertEquals(model.classname + " one\n/// two", view.modelDoc());
+        assertEquals("Pet one\n/// two", view.docLine());
         assertEquals(List.of(Map.of("url", "https://example.com", "descriptionLine", "Docs")), view.externalDocs());
     }
 

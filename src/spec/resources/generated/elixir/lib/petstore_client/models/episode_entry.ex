@@ -22,9 +22,7 @@ defmodule PetstoreClient.Models.EpisodeEntry do
     @typedoc "One of the allowed enum atoms for EpisodeEntry.type."
     @type t :: :episode
 
-    @doc """
-    Represents the value "episode".
-    """
+    @doc "Represents the value \"episode\"."
     def episode, do: :episode
 
     @doc "All allowed values as atoms."

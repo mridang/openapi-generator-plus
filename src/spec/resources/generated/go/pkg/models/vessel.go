@@ -16,7 +16,7 @@ import (
 	"fmt"
 )
 
-// Vessel is a model class generated from the OpenAPI schema.
+// Vessel is a union type (oneOf).
 type Vessel struct {
 	value any
 }

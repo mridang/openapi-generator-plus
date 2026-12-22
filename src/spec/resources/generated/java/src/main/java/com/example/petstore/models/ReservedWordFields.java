@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** ReservedWordFields is a model class generated from the OpenAPI schema. */
+/** ReservedWordFields. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = ReservedWordFields.Builder.class)
 public class ReservedWordFields {

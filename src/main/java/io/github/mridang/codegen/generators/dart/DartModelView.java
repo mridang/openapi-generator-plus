@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.dart;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import io.github.mridang.codegen.generators.model.Shape;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -67,14 +68,20 @@ public final class DartModelView {
         return Objects.toString(value, "");
     }
 
+    private String docLine() {
+        final DecidedModel view = decided();
+        if (!has(model.description)) {
+            return ModelSentence.of(view).about(model.classname);
+        }
+        final String text = docs.comment(text(model.description));
+        return view.enumeration() ? text : model.classname + " " + text;
+    }
+
     private void describe(Map<String, Object> out) {
         out.put("descriptions", has(model.description)
                 ? List.of(docs.comment(text(model.description))) : List.of());
         out.put("undescribed", OptionalBlock.when(!has(model.description)));
-        final String fallback = decided().fallbackDoc(model.classname);
-        out.put("modelDoc", has(model.description)
-                ? model.classname + " " + docs.comment(text(model.description)) : fallback);
-        out.put("enumDoc", has(model.description) ? docs.comment(text(model.description)) : fallback);
+        out.put("docLine", docLine());
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
@@ -141,8 +148,7 @@ public final class DartModelView {
         for (final DecidedModel.Member member : view.members()) {
             final Map<String, Object> row = new HashMap<>();
             final String doc = member.doc();
-            row.put("doc", has(doc) ? docs.line(text(doc))
-                    : DecidedModel.Member.fallbackDoc(text(member.literal())));
+            row.put("doc", docs.line(has(doc) ? text(doc) : ModelSentence.aboutValue(text(member.literal()))));
             row.put("literal", text(member.literal()));
             row.put("name", text(member.name()));
             members.add(row);

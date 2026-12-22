@@ -18,7 +18,7 @@ import java.time.LocalDate;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** NativeValues is a model class generated from the OpenAPI schema. */
+/** NativeValues. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = NativeValues.Builder.class)
 public class NativeValues {
 

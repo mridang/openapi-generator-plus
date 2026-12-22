@@ -2,20 +2,20 @@
 {{#stringCheck}}
         if ({{paramName}} == null || {{paramName}}.isEmpty()) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/stringCheck}}
 {{#plainCheck}}
         if ({{paramName}} == null) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/plainCheck}}
 {{/vendorExtensions.javaRequest.pathChecks}}
 {{#vendorExtensions.javaRequest.bodyChecks}}
         if ({{paramName}} == null) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/vendorExtensions.javaRequest.bodyChecks}}
 {{! A required Options object that is null reports the first required field, so each required check below tests the Options object itself. Objects.isNull rather than a plain comparison keeps SpotBugs from flagging the repeats as redundant. }}
@@ -23,25 +23,25 @@
 {{#nullableStringCheck}}
         if (java.util.Objects.isNull(options) || (options.{{vendorExtensions.decided.getterName}}() != null && options.{{vendorExtensions.decided.getterName}}().isEmpty())) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/nullableStringCheck}}
 {{#nullableCheck}}
         if (java.util.Objects.isNull(options)) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/nullableCheck}}
 {{#stringCheck}}
         if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null || options.{{vendorExtensions.decided.getterName}}().isEmpty()) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/stringCheck}}
 {{#plainCheck}}
         if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/plainCheck}}
 {{/vendorExtensions.javaRequest.queryChecks}}
@@ -49,13 +49,13 @@
 {{#stringCheck}}
         if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null || options.{{vendorExtensions.decided.getterName}}().isEmpty()) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/stringCheck}}
 {{#plainCheck}}
         if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/plainCheck}}
 {{/vendorExtensions.javaRequest.headerChecks}}
@@ -63,13 +63,13 @@
 {{#stringCheck}}
         if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null || options.{{vendorExtensions.decided.getterName}}().isEmpty()) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/stringCheck}}
 {{#plainCheck}}
         if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/plainCheck}}
 {{/vendorExtensions.javaRequest.formChecks}}
@@ -77,13 +77,13 @@
 {{#stringCheck}}
         if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null || options.{{vendorExtensions.decided.getterName}}().isEmpty()) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/stringCheck}}
 {{#plainCheck}}
         if ({{{vendorExtensions.decided.paramText.optionsNullCheck}}}options.{{vendorExtensions.decided.getterName}}() == null) {
             throw new IllegalArgumentException(
-                    "{{{vendorExtensions.decided.requiredMessage}}}");
+                    "{{{vendorExtensions.missingMessage}}}");
         }
 {{/plainCheck}}
 {{/vendorExtensions.javaRequest.cookieChecks}}

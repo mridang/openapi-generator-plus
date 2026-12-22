@@ -21,8 +21,8 @@ import kotlinx.serialization.UseSerializers
 enum class Phase2(
     val value: String,
 ) {
-    @SerialName("*/warmup")
-    WARMUP("*/warmup"),
+    @SerialName("warmup")
+    WARMUP("warmup"),
 
     @SerialName("steady")
     STEADY("steady"),

@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** TracingConfiguration2 is a model class generated from the OpenAPI schema. */
+/** TracingConfiguration2. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = TracingConfiguration2.Builder.class)
 public class TracingConfiguration2 {

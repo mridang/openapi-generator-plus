@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** NoticeAcknowledgement is a model class generated from the OpenAPI schema. */
+/** NoticeAcknowledgement. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = NoticeAcknowledgement.Builder.class)
 public class NoticeAcknowledgement {

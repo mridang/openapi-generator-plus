@@ -20,17 +20,17 @@ import (
 type Bucket int
 
 const (
-	// Represents the value 0.
+	/* BucketNumber0 represents the value 0. */
 	BucketNumber0 Bucket = 0
-	// Represents the value 1.
+	/* BucketNumber1 represents the value 1. */
 	BucketNumber1 Bucket = 1
-	// Represents the value 2.
+	/* BucketNumber2 represents the value 2. */
 	BucketNumber2 Bucket = 2
-	// Represents the value 4.
+	/* BucketNumber4 represents the value 4. */
 	BucketNumber4 Bucket = 4
-	// Represents the value 8.
+	/* BucketNumber8 represents the value 8. */
 	BucketNumber8 Bucket = 8
-	// Represents the value 12.
+	/* BucketNumber12 represents the value 12. */
 	BucketNumber12 Bucket = 12
 )
 

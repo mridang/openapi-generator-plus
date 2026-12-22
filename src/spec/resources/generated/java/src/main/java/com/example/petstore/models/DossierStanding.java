@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** DossierStanding is a model class generated from the OpenAPI schema. */
+/** DossierStanding. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = DossierStanding.Builder.class)
 public class DossierStanding {
 

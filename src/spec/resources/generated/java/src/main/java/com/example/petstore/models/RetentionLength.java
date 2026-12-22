@@ -12,7 +12,7 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** RetentionLength is a union type (oneOf). */
+/** RetentionLength. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = RetentionLength.RetentionLengthDeserializer.class)
 public class RetentionLength {

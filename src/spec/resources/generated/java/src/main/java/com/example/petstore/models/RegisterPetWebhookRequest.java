@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.net.URI;
 import javax.annotation.Nullable;
 
-/** RegisterPetWebhookRequest is a model class generated from the OpenAPI schema. */
+/** RegisterPetWebhookRequest. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = RegisterPetWebhookRequest.Builder.class)
 public class RegisterPetWebhookRequest {

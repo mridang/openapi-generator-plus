@@ -279,6 +279,8 @@ loop vendorExtensions.javaModel.description
 loop vendorExtensions.javaModel.members
 loop vendorExtensions.javaModel.nestedEnums
 loop vendorExtensions.javaModel.deprecatedDoc
+loop vendorExtensions.javaModel.describedLinkedDoc
+loop vendorExtensions.javaModel.describedDoc
 loop vendorExtensions.javaModel.linkedDoc
 loop vendorExtensions.javaModel.elements
 loop vendorExtensions.javaModel.discriminatorDefaults
@@ -400,8 +402,6 @@ template java/test/SecretStringTest.mustache
 loop vendorExtensions.javaOp.positionalBody
 loop nestedClasses
 loop httpInfoCalled
-loop decided.clientApiKeyHeaderLiterals
-loop vendorExtensions.javaModel.plainDoc
 loop decidedSlot.slotLines.optionsImport
 loop decidedSlot.slotLines.pageOptionsDeclaration
 loop fieldLines.markSetOnCopy

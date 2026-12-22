@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** Memo is a model class generated from the OpenAPI schema. */
+/** Memo. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Memo.Builder.class)
 public class Memo {
 

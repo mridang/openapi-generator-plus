@@ -14,14 +14,14 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** JournalEntry is a union type (anyOf). */
+/** JournalEntry. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = JournalEntry.JournalEntryDeserializer.class)
 public class JournalEntry {
 
   /** Allowed values for the {@code type} property. */
   public enum TypeEnum {
-    /** Represents the value {@code "entry"}. */
+    /** Represents the value "entry". */
     ENTRY("entry");
 
     private final String value;

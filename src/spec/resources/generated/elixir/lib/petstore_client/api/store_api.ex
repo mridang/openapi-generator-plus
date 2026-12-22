@@ -1476,7 +1476,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(account) do
       raise ArgumentError,
-            "Missing the required parameter 'body' when calling StoreApi.create_account"
+            "Missing the required parameter 'account' when calling StoreApi.create_account"
     end
 
     path = "/store/account"
@@ -5674,7 +5674,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(memo) do
       raise ArgumentError,
-            "Missing the required parameter 'body' when calling StoreApi.patch_memo"
+            "Missing the required parameter 'memo' when calling StoreApi.patch_memo"
     end
 
     path = "/store/memos/{memoId}/revisions"
@@ -6333,7 +6333,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(allowance) do
       raise ArgumentError,
-            "Missing the required parameter 'body' when calling StoreApi.submit_allowance"
+            "Missing the required parameter 'allowance' when calling StoreApi.submit_allowance"
     end
 
     path = "/store/allowance"
@@ -6477,7 +6477,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(submit_ticket) do
       raise ArgumentError,
-            "Missing the required parameter 'body' when calling StoreApi.submit_ticket"
+            "Missing the required parameter 'submit_ticket' when calling StoreApi.submit_ticket"
     end
 
     path = "/store/tickets"

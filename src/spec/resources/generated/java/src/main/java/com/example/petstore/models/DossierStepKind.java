@@ -12,9 +12,9 @@ package com.example.petstore.models;
 
 /** DossierStepKind is an enumeration of allowed values. */
 public enum DossierStepKind {
-  /** Represents the value {@code "review"}. */
+  /** Represents the value "review". */
   REVIEW("review"),
-  /** Represents the value {@code "approve"}. */
+  /** Represents the value "approve". */
   APPROVE("approve");
 
   private final String value;

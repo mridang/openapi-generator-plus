@@ -12,7 +12,7 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** IdOrCode is a union type (oneOf). */
+/** IdOrCode. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = IdOrCode.IdOrCodeDeserializer.class)
 public class IdOrCode {

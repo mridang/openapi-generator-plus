@@ -49,7 +49,7 @@ module Petstore::Client
       def create_adoption_with_http_info(adoption, options = nil)
         if adoption.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling AdoptionsApi.create_adoption"
+                "Missing the required parameter 'adoption' when calling AdoptionsApi.create_adoption"
         end
 
         path = '/adoptions'

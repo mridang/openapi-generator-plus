@@ -16,13 +16,13 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** DocumentShapes is a model class generated from the OpenAPI schema. */
+/** DocumentShapes. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = DocumentShapes.Builder.class)
 public class DocumentShapes {
 
   /** Allowed values for the {@code signers} property. */
   public enum SignersEnum {
-    /** Represents the value {@code "email"}. */
+    /** Represents the value "email". */
     EMAIL("email");
 
     private final String value;
@@ -71,9 +71,9 @@ public class DocumentShapes {
 
   /** Allowed values for the {@code mode} property. */
   public enum ModeEnum {
-    /** Represents the value {@code "on"}. */
+    /** Represents the value "on". */
     ON("on"),
-    /** Represents the value {@code "off"}. */
+    /** Represents the value "off". */
     OFF("off");
 
     private final String value;
@@ -122,13 +122,13 @@ public class DocumentShapes {
 
   /** Allowed values for the {@code direction} property. */
   public enum DirectionEnum {
-    /** Represents the value {@code "ASC"}. */
+    /** Represents the value "ASC". */
     ASC("ASC"),
-    /** Represents the value {@code "DESC"}. */
+    /** Represents the value "DESC". */
     DESC("DESC"),
-    /** Represents the value {@code "asc"}. */
+    /** Represents the value "asc". */
     ASC2("asc"),
-    /** Represents the value {@code "desc"}. */
+    /** Represents the value "desc". */
     DESC2("desc");
 
     private final String value;

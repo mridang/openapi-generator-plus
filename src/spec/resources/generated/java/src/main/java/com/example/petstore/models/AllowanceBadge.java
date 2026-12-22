@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** AllowanceBadge is a model class generated from the OpenAPI schema. */
+/** AllowanceBadge. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = AllowanceBadge.Builder.class)
 public class AllowanceBadge {
 

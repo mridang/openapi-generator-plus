@@ -1,5 +1,5 @@
 {{#emptyGuards}}
         guard {{{emptyGuardCondition}}} else {
-            throw ConfigurationException.invalidArgument("{{{requiredMessage}}}")
+            throw ConfigurationException.invalidArgument("{{{missingMessage}}}")
         }
 {{/emptyGuards}}

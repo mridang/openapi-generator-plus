@@ -20,19 +20,13 @@ defmodule PetstoreClient.Models.PackageRoots do
     @typedoc "One of the allowed enum atoms for PackageRoots.kind."
     @type t :: :alpha | :beta | :node
 
-    @doc """
-    Represents the value "alpha".
-    """
+    @doc "Represents the value \"alpha\"."
     def alpha, do: :alpha
 
-    @doc """
-    Represents the value "beta".
-    """
+    @doc "Represents the value \"beta\"."
     def beta, do: :beta
 
-    @doc """
-    Represents the value "node".
-    """
+    @doc "Represents the value \"node\"."
     def node, do: :node
 
     @doc "All allowed values as atoms."
@@ -65,9 +59,7 @@ defmodule PetstoreClient.Models.PackageRoots do
     @typedoc "One of the allowed enum atoms for PackageRoots.ui:control."
     @type t :: :input
 
-    @doc """
-    Represents the value "input".
-    """
+    @doc "Represents the value \"input\"."
     def input, do: :input
 
     @doc "All allowed values as atoms."

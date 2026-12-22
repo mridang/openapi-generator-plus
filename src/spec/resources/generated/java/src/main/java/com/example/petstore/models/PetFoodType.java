@@ -12,9 +12,9 @@ package com.example.petstore.models;
 
 /** PetFoodType is an enumeration of allowed values. */
 public enum PetFoodType {
-  /** Represents the value {@code "dry"}. */
+  /** Represents the value "dry". */
   DRY("dry"),
-  /** Represents the value {@code "wet"}. */
+  /** Represents the value "wet". */
   WET("wet");
 
   private final String value;

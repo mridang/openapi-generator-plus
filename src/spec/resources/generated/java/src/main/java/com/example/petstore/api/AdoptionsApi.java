@@ -149,7 +149,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       Adoption adoption, @Nullable CreateAdoptionOptions options) {
     if (adoption == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'body' when calling AdoptionsApi.createAdoption");
+          "Missing the required parameter 'adoption' when calling AdoptionsApi.createAdoption");
     }
     String path = "/adoptions";
     Map<String, Object> queryParams = new LinkedHashMap<>();

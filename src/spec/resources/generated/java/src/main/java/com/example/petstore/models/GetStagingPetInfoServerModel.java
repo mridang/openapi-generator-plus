@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** GetStagingPetInfoServerModel is a model class generated from the OpenAPI schema. */
+/** GetStagingPetInfoServerModel. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = GetStagingPetInfoServerModel.Builder.class)
 public class GetStagingPetInfoServerModel {

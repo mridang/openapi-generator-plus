@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
-/** AllowanceTier is a model class generated from the OpenAPI schema. */
+/** AllowanceTier. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = AllowanceTier.Builder.class)
 public class AllowanceTier {
 

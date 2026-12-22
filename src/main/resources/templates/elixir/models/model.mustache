@@ -18,9 +18,14 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @typedoc "One of the allowed enum atoms for {{classname}}."
   @type t :: {{#members}}:"{{name}}"{{pipe}}{{/members}}
 {{#members}}
+{{#exDocs}}
   @doc """
-  {{{exDoc}}}
+  {{{.}}}
   """
+{{/exDocs}}
+{{#exValueNotes}}
+  @doc {{{.}}}
+{{/exValueNotes}}
   def {{name}}, do: :"{{name}}"
 
 {{/members}}
@@ -57,7 +62,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDeprecations}}
   @moduledoc deprecated: "This schema is deprecated."
   {{/exDeprecations}}
-  @moduledoc "{{{exModelDoc}}}"
+  @moduledoc "{{{exDoc}}}"
 
   @typedoc "A value of any of the oneOf variants."
   @type t :: term()
@@ -283,7 +288,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDeprecations}}
   @moduledoc deprecated: "This schema is deprecated."
   {{/exDeprecations}}
-  @moduledoc "{{{exModelDoc}}}"
+  @moduledoc "{{{exDoc}}}"
 
   @typedoc "A value of any of the anyOf variants."
   @type t :: term()
@@ -439,7 +444,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @moduledoc deprecated: "This schema is deprecated."
   {{/exDeprecations}}
   @moduledoc """
-  {{{exModelDoc}}}
+  {{{exDoc}}}
 {{#exExampleSets}}{{#exExamples}}
 
   ## {{{decidedDoc.docSummary}}}
@@ -475,9 +480,14 @@ defmodule {{moduleName}}.Models.{{classname}} do
     @type t :: {{#members}}:"{{name}}"{{pipe}}{{/members}}
 {{#members}}
 
+{{#exDocs}}
     @doc """
-    {{{exDoc}}}
+    {{{.}}}
     """
+{{/exDocs}}
+{{#exValueNotes}}
+    @doc {{{.}}}
+{{/exValueNotes}}
     def {{name}}, do: :"{{name}}"
 {{/members}}
 

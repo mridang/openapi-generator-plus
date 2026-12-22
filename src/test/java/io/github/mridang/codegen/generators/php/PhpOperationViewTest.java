@@ -267,7 +267,6 @@ class PhpOperationViewTest {
     void onlyARequiredStringThatIsNoUuidIsGuarded() {
         CodegenParameter id = parameter("id", true);
         id.vendorExtensions.put("phpStringTyped", true);
-        id.baseName = "id-x";
         CodegenParameter uuid = parameter("uuid", true);
         uuid.isUuid = true;
         uuid.vendorExtensions.put("phpStringTyped", true);
@@ -275,17 +274,15 @@ class PhpOperationViewTest {
         op.pathParams.add(uuid);
         CodegenParameter query = parameter("q", true);
         query.vendorExtensions.put("phpStringTyped", true);
-        query.baseName = "q.wire";
-        query.vendorExtensions.put("decided", DecidedParameter.of(query, "string", "q", false));
+        query.vendorExtensions.put("missingMessage", "no q");
+        id.vendorExtensions.put("missingMessage", "no id");
         op.queryParams.add(query);
         op.headerParams.add(parameter("n", true));
         op.headerParams.add(parameter("o", false));
         Map<?, ?> view = view();
-        assertEquals(List.of(Map.of("variable", "$id",
-                "message", "Missing the required parameter 'id-x' when calling ")), view.get("emptyGuards"));
+        assertEquals(List.of(Map.of("variable", "$id", "missingMessage", "no id")), view.get("emptyGuards"));
         assertEquals(List.of(
-                Map.of("guards", List.of(Map.of("variable", "$options->q", 
-                        "message", "Missing the required parameter 'q.wire' when calling "))),
+                Map.of("guards", List.of(Map.of("variable", "$options->q", "missingMessage", "no q"))),
                 Map.of("guards", List.of())), view.get("optionGuards"));
     }
 

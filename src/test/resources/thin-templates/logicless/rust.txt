@@ -303,6 +303,7 @@ loop coreModules
 loop modelCrates
 loop hasRustVersion
 loop hasBase64
+loop standaloneDocLines
 template rust/errors/api_error_info.mustache
 template rust/workspace/chunk_cargo_toml.mustache
 template rust/workspace/chunk_lib.mustache
@@ -310,8 +311,6 @@ template rust/workspace/core_cargo_toml.mustache
 template rust/workspace/core_lib.mustache
 template rust/workspace/root_cargo_toml.mustache
 template rust/workspace/root_models_mod.mustache
-loop decided.clientApiKeyHeaderLiterals
-loop standaloneDocs
 loop decidedSlot.slotLines.baseOptionsLine
 loop decidedSlot.slotLines.cloneLine
 loop decidedSlot.slotLines.declare

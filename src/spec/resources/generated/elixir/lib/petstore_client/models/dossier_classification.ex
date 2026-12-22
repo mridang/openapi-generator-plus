@@ -20,14 +20,10 @@ defmodule PetstoreClient.Models.DossierClassification do
     @typedoc "One of the allowed enum atoms for DossierClassification.$template."
     @type t :: :confidential | :open
 
-    @doc """
-    Represents the value "confidential".
-    """
+    @doc "Represents the value \"confidential\"."
     def confidential, do: :confidential
 
-    @doc """
-    Represents the value "open".
-    """
+    @doc "Represents the value \"open\"."
     def open, do: :open
 
     @doc "All allowed values as atoms."

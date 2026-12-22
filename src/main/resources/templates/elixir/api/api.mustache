@@ -352,7 +352,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # order that the client holds; nil when it holds none of them, which
     # leaves the call to the client-level authenticator. There is no per-call
     # credential.
-    auth = {{{vendorExtensions.ex.authenticatorCall}}}
+    auth = {{moduleName}}.Api.BaseApi.{{{vendorExtensions.ex.authenticatorCall}}}
 {{/vendorExtensions.ex.when.opHasSecuritySchemes}}
 {{#vendorExtensions.ex.when.noAuths}}
     # Operation declared `security: []` — no auth applied even if the client

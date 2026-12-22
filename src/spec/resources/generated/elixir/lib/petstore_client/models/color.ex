@@ -18,19 +18,13 @@ defmodule PetstoreClient.Models.Color do
 
   @typedoc "One of the allowed enum atoms for Color."
   @type t :: :red | :green | :blue
-  @doc """
-  Represents the value "red".
-  """
+  @doc "Represents the value \"red\"."
   def red, do: :red
 
-  @doc """
-  Represents the value "green".
-  """
+  @doc "Represents the value \"green\"."
   def green, do: :green
 
-  @doc """
-  Represents the value "blue".
-  """
+  @doc "Represents the value \"blue\"."
   def blue, do: :blue
 
   @doc "All allowed values as atoms."

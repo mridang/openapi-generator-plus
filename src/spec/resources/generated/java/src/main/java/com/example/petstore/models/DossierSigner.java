@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** DossierSigner is a model class generated from the OpenAPI schema. */
+/** DossierSigner. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = DossierSigner.Builder.class)
 public class DossierSigner {
 

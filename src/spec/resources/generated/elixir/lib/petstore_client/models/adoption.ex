@@ -20,19 +20,13 @@ defmodule PetstoreClient.Models.Adoption do
     @typedoc "One of the allowed enum atoms for Adoption.status."
     @type t :: :pending | :approved | :rejected
 
-    @doc """
-    Represents the value "pending".
-    """
+    @doc "Represents the value \"pending\"."
     def pending, do: :pending
 
-    @doc """
-    Represents the value "approved".
-    """
+    @doc "Represents the value \"approved\"."
     def approved, do: :approved
 
-    @doc """
-    Represents the value "rejected".
-    """
+    @doc "Represents the value \"rejected\"."
     def rejected, do: :rejected
 
     @doc "All allowed values as atoms."
@@ -65,14 +59,10 @@ defmodule PetstoreClient.Models.Adoption do
     @typedoc "One of the allowed enum atoms for Adoption.class."
     @type t :: :economy | :business
 
-    @doc """
-    Represents the value "economy".
-    """
+    @doc "Represents the value \"economy\"."
     def economy, do: :economy
 
-    @doc """
-    Represents the value "business".
-    """
+    @doc "Represents the value \"business\"."
     def business, do: :business
 
     @doc "All allowed values as atoms."

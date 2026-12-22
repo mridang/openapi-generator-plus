@@ -267,7 +267,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
     if is_nil(adoption) do
       raise ArgumentError,
-            "Missing the required parameter 'body' when calling AdoptionsApi.create_adoption"
+            "Missing the required parameter 'adoption' when calling AdoptionsApi.create_adoption"
     end
 
     path = "/adoptions"

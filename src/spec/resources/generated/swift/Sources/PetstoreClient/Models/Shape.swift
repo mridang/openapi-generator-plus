@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// Shape is a model class generated from the OpenAPI schema.
+/// Shape is a union type (oneOf).
 public struct Shape: Codable, @unchecked Sendable {
   private let _value: Any
 

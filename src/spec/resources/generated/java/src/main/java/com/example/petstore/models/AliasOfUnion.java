@@ -12,7 +12,7 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** AliasOfUnion is a union type (oneOf). */
+/** AliasOfUnion. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = AliasOfUnion.AliasOfUnionDeserializer.class)
 public class AliasOfUnion {

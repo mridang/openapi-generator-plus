@@ -20,14 +20,10 @@ defmodule PetstoreClient.Models.DossierStep do
     @typedoc "One of the allowed enum atoms for DossierStep.effect."
     @type t :: :attach | :detach
 
-    @doc """
-    Represents the value "attach".
-    """
+    @doc "Represents the value \"attach\"."
     def attach, do: :attach
 
-    @doc """
-    Represents the value "detach".
-    """
+    @doc "Represents the value \"detach\"."
     def detach, do: :detach
 
     @doc "All allowed values as atoms."

@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** DossierParcel is a model class generated from the OpenAPI schema. */
+/** DossierParcel. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = DossierParcel.Builder.class)
 public class DossierParcel {
 

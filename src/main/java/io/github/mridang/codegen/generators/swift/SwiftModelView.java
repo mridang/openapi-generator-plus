@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.swift;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -84,16 +85,13 @@ public final class SwiftModelView {
         return model.classname;
     }
 
-    /** The first doc line of the type: its name and its description, or the sentence that stands for one. */
-    public String modelDoc() {
-        return OptionalBlock.isSet(model.description) ? model.classname + " " + comment.apply(model.description)
-                : required().fallbackDoc(model.classname);
-    }
-
-    /** The first doc line of an enumeration: its description, or the sentence that stands for one. */
-    public String enumDoc() {
-        return OptionalBlock.isSet(model.description) ? comment.apply(model.description)
-                : required().fallbackDoc(model.classname);
+    /** What the comment of the type says: its description, or the sentence of its kind. */
+    public String docLine() {
+        if (!OptionalBlock.isSet(model.description)) {
+            return (oneOfs().isEmpty() ? ModelSentence.of(decided()) : ModelSentence.ONE_OF).about(model.classname);
+        }
+        final String text = comment.apply(model.description);
+        return enumerations().isEmpty() ? model.classname + " " + text : text;
     }
 
     /** One item when the schema is deprecated. */

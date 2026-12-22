@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** PetNotePage is a model class generated from the OpenAPI schema. */
+/** PetNotePage. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = PetNotePage.Builder.class)
 public class PetNotePage {
 

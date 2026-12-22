@@ -557,7 +557,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
   public ApiResult<Pet> addPetWithHttpInfo(Pet pet, @Nullable AddPetOptions options) {
     if (pet == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'body' when calling PetApi.addPet");
+          "Missing the required parameter 'pet' when calling PetApi.addPet");
     }
     String path = "/pet";
     Map<String, Object> queryParams = new LinkedHashMap<>();
@@ -659,7 +659,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     }
     if (petLabel == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'body' when calling PetApi.addPetLabel");
+          "Missing the required parameter 'petLabel' when calling PetApi.addPetLabel");
     }
     String path =
         "/pet/{petId}/label"
@@ -921,7 +921,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     }
     if (petTreatment == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'body' when calling PetApi.addPetTreatment");
+          "Missing the required parameter 'petTreatment' when calling PetApi.addPetTreatment");
     }
     String path =
         "/pet/{petId}/treatment"
@@ -1295,7 +1295,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
       Adoption adoption, @Nullable CreateAdoptionOptions options) {
     if (adoption == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'body' when calling PetApi.createAdoption");
+          "Missing the required parameter 'adoption' when calling PetApi.createAdoption");
     }
     String path = "/adoptions";
     Map<String, Object> queryParams = new LinkedHashMap<>();
@@ -4820,7 +4820,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
       PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options) {
     if (postNoteRequest == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'body' when calling PetApi.postNote");
+          "Missing the required parameter 'postNoteRequest' when calling PetApi.postNote");
     }
     String path = "/notes";
     Map<String, Object> queryParams = new LinkedHashMap<>();
@@ -4908,7 +4908,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
       PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options) {
     if (postNoteRequest == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'body' when calling PetApi.postNoteXml");
+          "Missing the required parameter 'postNoteRequest' when calling PetApi.postNoteXml");
     }
     String path = "/notes";
     Map<String, Object> queryParams = new LinkedHashMap<>();
@@ -5142,7 +5142,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
     if (petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
         == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'body' when calling PetApi.recordPetCatalogEntry");
+          "Missing the required parameter"
+              + " 'petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields'"
+              + " when calling PetApi.recordPetCatalogEntry");
     }
     String path =
         "/pet/{petId}/catalog-entries"
@@ -5557,7 +5559,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     }
     if (setPetAvatarRequest == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'body' when calling PetApi.setPetAvatar");
+          "Missing the required parameter 'setPetAvatarRequest' when calling PetApi.setPetAvatar");
     }
     String path =
         "/pet/{petId}/avatar"
@@ -5898,7 +5900,8 @@ public class PetApi extends BaseApi implements PetApiInterface {
     }
     if (setPetAvatarThumbnailRequest == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'body' when calling PetApi.setPetAvatarThumbnail");
+          "Missing the required parameter 'setPetAvatarThumbnailRequest' when calling"
+              + " PetApi.setPetAvatarThumbnail");
     }
     String path =
         "/pet/{petId}/avatar/thumbnail"
@@ -6133,7 +6136,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     }
     if (pet == null) {
       throw new IllegalArgumentException(
-          "Missing the required parameter 'body' when calling PetApi.updatePet");
+          "Missing the required parameter 'pet' when calling PetApi.updatePet");
     }
     String path =
         "/pet/{petId}"

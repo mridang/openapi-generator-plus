@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Map;
 
-/** TicketProof is a union type (oneOf). */
+/** TicketProof. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = TicketProof.TicketProofDeserializer.class)
 public class TicketProof {

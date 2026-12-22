@@ -5,6 +5,7 @@ import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -83,15 +84,10 @@ public final class GoModelView {
         return !decided.positional() && decided.inclusiveUnion();
     }
 
-    /** The description of the model as a comment, when it has one. */
-    public List<String> descriptions() {
-        return OptionalBlock.of(isSet(model.description) ? doc.comment(model.description) : null);
-    }
-
-    /** The first comment of the type: its name and its description, or the sentence that stands for one. */
-    public String modelDoc() {
+    /** What the comment of the model says: its description after its name, or the sentence of its kind. */
+    public String docLine() {
         return isSet(model.description) ? model.classname + " " + doc.comment(model.description)
-                : decided.fallbackDoc(model.classname);
+                : (bases() ? ModelSentence.ONE_OF : ModelSentence.of(decided)).about(model.classname);
     }
 
     /** The comment lines that say what the model does with keys it does not declare, in the order they are printed. */
@@ -292,13 +288,20 @@ public final class GoModelView {
         private final String name;
         private final String literal;
         private final List<String> docs;
+        private final String valueNote;
 
         Member(String name, String literal, @javax.annotation.Nullable String text, DocText doc) {
             this.name = name;
             this.literal = literal;
-            this.docs = List.of(isSet(text)
-                    ? doc.line(DocText.Unescape.DOUBLE_QUOTED.apply(Objects.requireNonNull(text)))
-                    : DecidedModel.Member.fallbackDoc(literal));
+            this.docs = OptionalBlock.of(isSet(text)
+                    ? doc.line(DocText.Unescape.DOUBLE_QUOTED.apply(Objects.requireNonNull(text))) : null);
+            final String sentence = ModelSentence.aboutValue(DocText.Escape.BLOCK_END.apply(literal));
+            this.valueNote = Character.toLowerCase(sentence.charAt(0)) + sentence.substring(1);
+        }
+
+        /** What the block comment of a member without a description says after its name. */
+        public String valueNote() {
+            return valueNote;
         }
 
         public String name() {
@@ -309,9 +312,14 @@ public final class GoModelView {
             return literal;
         }
 
-        /** The description of the member as one line of a comment, or the sentence that stands for it. */
+        /** The description of the member as one line of a comment, when it has one. */
         public List<String> docs() {
             return java.util.Collections.unmodifiableList(docs);
+        }
+
+        /** One item when the member has no description, for the generated sentence. */
+        public List<Boolean> undocumented() {
+            return OptionalBlock.when(docs.isEmpty());
         }
     }
 

@@ -1006,7 +1006,7 @@ class StoreApi(BaseApi):
         """
         if account is None:
             raise ValueError(
-                "Missing the required parameter 'body' when calling StoreApi.create_account"
+                "Missing the required parameter 'account' when calling StoreApi.create_account"
             )
 
         path = "/store/account"
@@ -3074,7 +3074,7 @@ class StoreApi(BaseApi):
 
         if memo is None:
             raise ValueError(
-                "Missing the required parameter 'body' when calling StoreApi.patch_memo"
+                "Missing the required parameter 'memo' when calling StoreApi.patch_memo"
             )
 
         path = "/store/memos/{memoId}/revisions"
@@ -3431,7 +3431,7 @@ class StoreApi(BaseApi):
         """
         if allowance is None:
             raise ValueError(
-                "Missing the required parameter 'body' when calling StoreApi.submit_allowance"
+                "Missing the required parameter 'allowance' when calling StoreApi.submit_allowance"
             )
 
         path = "/store/allowance"
@@ -3506,7 +3506,7 @@ class StoreApi(BaseApi):
         """
         if submit_ticket is None:
             raise ValueError(
-                "Missing the required parameter 'body' when calling StoreApi.submit_ticket"
+                "Missing the required parameter 'submit_ticket' when calling StoreApi.submit_ticket"
             )
 
         path = "/store/tickets"

@@ -1420,12 +1420,12 @@ func TestDefaultApiClientUnit_SensitiveHeaderNamesIncludesApiKeyHeaderNames(t *t
 		}
 		return false
 	}
-	{{#decided.clientApiKeyHeaderLiterals}}
-	if !contains("{{{.}}}") {
+	{{#decided.clientApiKeyHeaderNames}}
+	if !contains("{{{nameLiteral}}}") {
 		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
-			"{{{.}}}", sensitiveHeaderAllowlist)
+			"{{{nameLiteral}}}", sensitiveHeaderAllowlist)
 	}
-	{{/decided.clientApiKeyHeaderLiterals}}
+	{{/decided.clientApiKeyHeaderNames}}
 }
 
 // Gap 3.1: a caller-provided, spec-declared API-key header must be stripped

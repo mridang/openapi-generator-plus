@@ -210,6 +210,7 @@ loop exDeprecations
 loop exDescriptionDocs
 loop exDescriptions
 loop exDeviceTests
+loop exDocs
 loop exEnforcedFields
 loop exEnvironments
 loop exExampleSets
@@ -277,10 +278,9 @@ loop vendorExtensions.ex.pageOptions
 loop vendorExtensions.ex.plainBodies
 loop vendorExtensions.ex.produces
 loop vendorExtensions.ex.singleFileParameters
-loop schemes
-loop scopes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template elixir/secret_string.mustache
 template elixir/test/secret_string_test.mustache
 loop vendorExtensions.ex.orderedBodies
+loop exValueNotes

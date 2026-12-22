@@ -290,4 +290,3 @@ template python/secret_string.mustache
 template python/test/test_secret_string.mustache
 loop vendorExtensions.py.orderedTable
 loop vendorExtensions.py.extensionLines
-loop decided.clientApiKeyHeaderLiterals

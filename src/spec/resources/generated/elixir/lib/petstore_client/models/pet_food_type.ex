@@ -18,14 +18,10 @@ defmodule PetstoreClient.Models.PetFoodType do
 
   @typedoc "One of the allowed enum atoms for PetFoodType."
   @type t :: :dry | :wet
-  @doc """
-  Represents the value "dry".
-  """
+  @doc "Represents the value \"dry\"."
   def dry, do: :dry
 
-  @doc """
-  Represents the value "wet".
-  """
+  @doc "Represents the value \"wet\"."
   def wet, do: :wet
 
   @doc "All allowed values as atoms."

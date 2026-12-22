@@ -16,17 +16,17 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** DossierLifetime is a model class generated from the OpenAPI schema. */
+/** DossierLifetime. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = DossierLifetime.Builder.class)
 public class DossierLifetime {
 
   /** Allowed values for the {@code channels} property. */
   public enum ChannelsEnum {
-    /** Represents the value {@code "portal"}. */
+    /** Represents the value "portal". */
     PORTAL("portal"),
-    /** Represents the value {@code "event"}. */
+    /** Represents the value "event". */
     EVENT("event"),
-    /** Represents the value {@code "courier"}. */
+    /** Represents the value "courier". */
     COURIER("courier");
 
     private final String value;

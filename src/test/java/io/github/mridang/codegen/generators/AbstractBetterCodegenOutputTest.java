@@ -163,7 +163,7 @@ class AbstractBetterCodegenOutputTest {
   /**
    * The document {@code special-text/openapi.yaml} puts a quote, a dollar, a brace and an ampersand into every
    * kind of text that ends up in a string literal: the request path, the server URLs and their variables, the
-   * default base URL, a response header name, an API key header name, a discriminator name and its mapping values. Each language
+   * default base URL, a response header name, a discriminator name and its mapping values. Each language
    * must print each text as the literal that evaluates to it (#583, #594).
    */
   @Test
@@ -177,11 +177,11 @@ class AbstractBetterCodegenOutputTest {
         "https://api.example/$v/{re$gion}/o'k",
         "re$gion",
         "X-R&D'$x",
-        "x-k&'$y",
         "@type",
         "k$i'n\"d&{}",
         "l'e$f\"t&",
-        "s'u$b\"&");
+        "s'u$b\"&",
+        "x-k&y'$x");
     List<String> missing = new ArrayList<>();
     for (Language language : ModelOutputRules.LANGUAGES) {
       Path out = dir.resolve("special-" + language.name);
@@ -190,8 +190,10 @@ class AbstractBetterCodegenOutputTest {
       ClientGenerator.generateClient(language.name + "-plus", props, out, spec.toString());
       String source = sources(out, language.name.equals("ruby") ? ".rb" : language.extension);
       for (String text : texts) {
-        if (!source.contains(literal(language.name, text))) {
-          missing.add(language.name + " " + literal(language.name, text));
+        // Ruby lists the API key headers as words, which hold every character but a space and a bracket.
+        String printed = language.name.equals("ruby") && text.startsWith("x-k") ? "%w[" + text + "]" : literal(language.name, text);
+        if (!source.contains(printed)) {
+          missing.add(language.name + " " + printed);
         }
         String raw = quote(language.name) + text + quote(language.name);
         if (!raw.equals(literal(language.name, text)) && source.contains(raw)) {

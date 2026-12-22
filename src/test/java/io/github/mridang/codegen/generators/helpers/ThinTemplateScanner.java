@@ -71,6 +71,7 @@ public final class ThinTemplateScanner {
           "decided.");
   private static final Set<String> FLAG_BLOCKS = Set.of("clientWhen", "clientUnless", "when", "unless", "opt");
   private static final Set<String> SCOPES = Set.of("decided", "vendorExtensions.decided");
+
   private final Set<String> decided;
   private final Set<String> decidedLists;
   private final Set<String> names;
@@ -210,32 +211,47 @@ public final class ThinTemplateScanner {
   }
 
   /**
-   * The tags of a template in order, each as the text between its braces, read the way JMustache reads them: a tag
-   * that meets an opening brace before it closes was text, and the search starts again at that brace. Only a
-   * comment may hold one. So a brace run of the generated language (a Go {@code {{}, x}}, an Elixir tuple of
-   * tuples, a Rust {@code format!} escape) hides no tag that follows it. A tag that opens with a third brace keeps
-   * that brace as its first character.
+   * One tag of a template.
+   *
+   * @param kind the sigil of the tag, or {@code v} for a value written with two or three braces
+   * @param name what the tag names, without the white space around it
    */
-  static List<String> tags(String template) {
-    final List<String> tags = new ArrayList<>();
+  record Tag(char kind, String name) {}
+
+  /**
+   * The tags of a template in order, read as the template engine reads them: a tag that meets an
+   * opening brace before it closes is text, and the search starts again at that brace. Code of the
+   * generated language such as {@code [][]byte{{}, x}} is therefore no tag. A comment is the one tag
+   * that may hold an opening brace.
+   */
+  static List<Tag> tags(String template) {
+    final List<Tag> tags = new ArrayList<>();
     int at = template.indexOf("{{");
     while (at >= 0) {
-      final int start = at + 2;
-      final boolean comment = template.startsWith("!", start);
-      final boolean triple = template.startsWith("{", start);
-      final int close = template.indexOf("}}", start);
-      final int brace = comment ? -1 : template.indexOf('{', triple ? start + 1 : start);
-      if (brace >= 0 && (close < 0 || brace < close)) {
-        at = template.indexOf("{{", brace);
-        continue;
-      }
+      final boolean triple = template.startsWith("{", at + 2);
+      final int body = at + (triple ? 3 : 2);
+      final int close = template.indexOf(triple ? "}}}" : "}}", body);
+      final int brace = template.indexOf('{', body);
+      final boolean comment = template.startsWith("!", body);
       if (close < 0) {
-        break;
+        at = brace < 0 ? -1 : template.indexOf("{{", brace);
+      } else if (!comment && brace >= 0 && brace < close) {
+        at = template.startsWith("{", brace + 1) ? brace : template.indexOf("{{", brace + 1);
+      } else {
+        tags.add(tag(template.substring(body, close).strip(), triple));
+        at = template.indexOf("{{", close + (triple ? 3 : 2));
       }
-      tags.add(template.substring(start, close).strip());
-      at = template.indexOf("{{", close + (triple ? 3 : 2));
     }
     return tags;
+  }
+
+  private static Tag tag(String text, boolean triple) {
+    final char sigil = text.isEmpty() || triple ? VALUE : text.charAt(0);
+    return switch (sigil) {
+      case '#', '^', '/', '>', '!', '=' -> new Tag(sigil, text.substring(1).strip());
+      case '&' -> new Tag(VALUE, text.substring(1).strip());
+      default -> new Tag(VALUE, text);
+    };
   }
 
   @Nullable
@@ -243,25 +259,22 @@ public final class ThinTemplateScanner {
     final Node root = new Node('#', "");
     final Deque<Node> open = new ArrayDeque<>();
     open.push(root);
-    for (final String tag : tags(template)) {
+    for (final Tag tag : tags(template)) {
       final Node top = java.util.Objects.requireNonNull(open.peek());
-      final char sigil = tag.isEmpty() ? VALUE : tag.charAt(0);
-      final String name = "#^/>!&={".indexOf(sigil) < 0 ? tag : tag.substring(1).strip();
-      switch (sigil) {
+      switch (tag.kind()) {
         case '#', '^' -> {
-          final Node section = new Node(sigil, name);
+          final Node section = new Node(tag.kind(), tag.name());
           top.children.add(section);
           open.push(section);
         }
         case '/' -> {
-          if (open.size() < 2 || !top.name.equals(name)) {
+          if (open.size() < 2 || !top.name.equals(tag.name())) {
             return null;
           }
           open.pop();
         }
-        case '>' -> top.children.add(new Node('>', name));
         case '!', '=' -> {}
-        default -> top.children.add(new Node(VALUE, name));
+        default -> top.children.add(new Node(tag.kind(), tag.name()));
       }
     }
     return open.size() == 1 ? root : null;

@@ -23,9 +23,7 @@ defmodule PetstoreClient.Models.Stage do
   """
   def on_hold, do: :on_hold
 
-  @doc """
-  Represents the value "active".
-  """
+  @doc "Represents the value \"active\"."
   def active, do: :active
 
   @doc """

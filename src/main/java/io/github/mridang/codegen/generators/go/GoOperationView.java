@@ -603,7 +603,7 @@ public final class GoOperationView {
     private static Map<String, Object> guard(CodegenParameter p, boolean nullableText, boolean text,
             boolean file, boolean array) {
         final Map<String, Object> guard = new HashMap<>();
-        guard.put("wireLiteral", Objects.toString(p.vendorExtensions.get("wireLiteral"), ""));
+        guard.put("missingName", Objects.toString(p.vendorExtensions.get("missingName"), ""));
         guard.put("field", p.nameInPascalCase);
         guard.put("nullableTexts", OptionalBlock.when(nullableText));
         guard.put("texts", OptionalBlock.when(text));

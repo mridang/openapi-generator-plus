@@ -20,9 +20,7 @@ defmodule PetstoreClient.Models.ConstChildB do
     @typedoc "One of the allowed enum atoms for ConstChildB.object."
     @type t :: :other_item
 
-    @doc """
-    Represents the value "other_item".
-    """
+    @doc "Represents the value \"other_item\"."
     def other_item, do: :other_item
 
     @doc "All allowed values as atoms."

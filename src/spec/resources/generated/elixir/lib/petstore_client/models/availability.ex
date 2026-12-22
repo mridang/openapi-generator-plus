@@ -18,39 +18,25 @@ defmodule PetstoreClient.Models.Availability do
 
   @typedoc "One of the allowed enum atoms for Availability."
   @type t :: :available | :sold | :on_hold | :oclock | :a_b | :eq | :x
-  @doc """
-  Represents the value "Available".
-  """
+  @doc "Represents the value \"Available\"."
   def available, do: :available
 
-  @doc """
-  Represents the value "Sold".
-  """
+  @doc "Represents the value \"Sold\"."
   def sold, do: :sold
 
-  @doc """
-  Represents the value "on-hold".
-  """
+  @doc "Represents the value \"on-hold\"."
   def on_hold, do: :on_hold
 
-  @doc """
-  Represents the value "o'clock".
-  """
+  @doc "Represents the value \"o'clock\"."
   def oclock, do: :oclock
 
-  @doc """
-  Represents the value "a\\\\b".
-  """
+  @doc "Represents the value \"a\\\\b\"."
   def a_b, do: :a_b
 
-  @doc """
-  Represents the value "$eq".
-  """
+  @doc "Represents the value \"$eq\"."
   def eq, do: :eq
 
-  @doc """
-  Represents the value "\\\#{x}".
-  """
+  @doc "Represents the value \"\\\#{x}\"."
   def x, do: :x
 
   @doc "All allowed values as atoms."

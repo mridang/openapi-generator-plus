@@ -21,12 +21,9 @@ import (
 type PackageRootsKindEnum string
 
 const (
-	// Represents the value "alpha".
 	PackageRootsKindEnumAlpha PackageRootsKindEnum = "alpha"
-	// Represents the value "beta".
-	PackageRootsKindEnumBeta PackageRootsKindEnum = "beta"
-	// Represents the value "node".
-	PackageRootsKindEnumNode PackageRootsKindEnum = "node"
+	PackageRootsKindEnumBeta  PackageRootsKindEnum = "beta"
+	PackageRootsKindEnumNode  PackageRootsKindEnum = "node"
 )
 
 // AllPackageRootsKindEnumValues returns all allowed values.
@@ -86,7 +83,6 @@ func (v PackageRootsKindEnum) MarshalJSON() ([]byte, error) {
 type PackageRootsUiControlEnum string
 
 const (
-	// Represents the value "input".
 	PackageRootsUiControlEnumInput PackageRootsUiControlEnum = "input"
 )
 

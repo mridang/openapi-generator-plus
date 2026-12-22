@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** ParcelList is a model class generated from the OpenAPI schema. */
+/** ParcelList. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = ParcelList.Builder.class)
 public class ParcelList {
 

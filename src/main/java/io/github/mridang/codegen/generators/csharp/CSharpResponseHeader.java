@@ -41,13 +41,13 @@ public final class CSharpResponseHeader {
     }
 
     /** The expression that reads the one value of the header. */
-    public String scalarRead() {
-        return header.scalarRead();
+    public String valueRead() {
+        return header.read("header" + header.index());
     }
 
-    /** The step that parses each trimmed item of a list, or nothing for a list of strings. */
-    public String itemSelect() {
-        return header.isString() ? "" : ".Select(item => " + header.itemRead() + ")";
+    /** The expression that parses an item of a list, when an item is more than its text. */
+    public List<String> itemReads() {
+        return OptionalBlock.of(header.isString() ? null : header.read("item"));
     }
 
     /** The declared description, when there is one. */
@@ -81,4 +81,11 @@ public final class CSharpResponseHeader {
     public boolean valueReads() {
         return !header.isSetCookie() && !header.isArray();
     }
+
+
+
+
+
+
+
 }

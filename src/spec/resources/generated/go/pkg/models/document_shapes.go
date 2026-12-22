@@ -21,7 +21,6 @@ import (
 type DocumentShapesSignersEnum string
 
 const (
-	// Represents the value "email".
 	DocumentShapesSignersEnumEmail DocumentShapesSignersEnum = "email"
 )
 
@@ -80,9 +79,7 @@ func (v DocumentShapesSignersEnum) MarshalJSON() ([]byte, error) {
 type DocumentShapesModeEnum string
 
 const (
-	// Represents the value "on".
-	DocumentShapesModeEnumOn DocumentShapesModeEnum = "on"
-	// Represents the value "off".
+	DocumentShapesModeEnumOn  DocumentShapesModeEnum = "on"
 	DocumentShapesModeEnumOff DocumentShapesModeEnum = "off"
 )
 
@@ -142,13 +139,9 @@ func (v DocumentShapesModeEnum) MarshalJSON() ([]byte, error) {
 type DocumentShapesDirectionEnum string
 
 const (
-	// Represents the value "ASC".
-	DocumentShapesDirectionEnumASC DocumentShapesDirectionEnum = "ASC"
-	// Represents the value "DESC".
-	DocumentShapesDirectionEnumDESC DocumentShapesDirectionEnum = "DESC"
-	// Represents the value "asc".
-	DocumentShapesDirectionEnumAsc2 DocumentShapesDirectionEnum = "asc"
-	// Represents the value "desc".
+	DocumentShapesDirectionEnumASC   DocumentShapesDirectionEnum = "ASC"
+	DocumentShapesDirectionEnumDESC  DocumentShapesDirectionEnum = "DESC"
+	DocumentShapesDirectionEnumAsc2  DocumentShapesDirectionEnum = "asc"
 	DocumentShapesDirectionEnumDesc2 DocumentShapesDirectionEnum = "desc"
 )
 

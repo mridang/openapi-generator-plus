@@ -15,15 +15,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** Workspace is a model class generated from the OpenAPI schema. */
+/** Workspace. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Workspace.Builder.class)
 public class Workspace {
 
   /** Allowed values for the {@code outcome} property. */
   public enum OutcomeEnum {
-    /** Represents the value {@code "reserved_name"}. */
+    /** Represents the value "reserved_name". */
     RESERVED_NAME("reserved_name"),
-    /** Represents the value {@code "invalid_profile"}. */
+    /** Represents the value "invalid_profile". */
     INVALID_PROFILE("invalid_profile");
 
     private final String value;

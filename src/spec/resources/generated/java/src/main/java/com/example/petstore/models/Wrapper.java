@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** Wrapper is a model class generated from the OpenAPI schema. */
+/** Wrapper. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Wrapper.Builder.class)
 public class Wrapper {
 

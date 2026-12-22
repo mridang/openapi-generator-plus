@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** StateConflict is a model class generated from the OpenAPI schema. */
+/** StateConflict. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = StateConflict.Builder.class)
 public class StateConflict {
 

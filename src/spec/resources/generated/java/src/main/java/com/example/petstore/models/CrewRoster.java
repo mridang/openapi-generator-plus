@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** CrewRoster is a model class generated from the OpenAPI schema. */
+/** CrewRoster. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = CrewRoster.Builder.class)
 public class CrewRoster {
 

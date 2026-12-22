@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
-/** BinaryVault is a model class generated from the OpenAPI schema. */
+/** BinaryVault. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = BinaryVault.Builder.class)
 public class BinaryVault {
 

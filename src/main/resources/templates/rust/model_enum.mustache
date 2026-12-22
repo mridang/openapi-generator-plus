@@ -9,9 +9,9 @@
 {{#declaringFields}}
 /// Typed enum for {{classname}}.{{.}}.
 {{/declaringFields}}
-{{#standaloneDocs}}
+{{#standaloneDocLines}}
 /// {{{.}}}
-{{/standaloneDocs}}
+{{/standaloneDocLines}}
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum {{typeName}} {
 {{#members}}

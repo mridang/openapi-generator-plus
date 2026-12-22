@@ -15,7 +15,7 @@ import java.net.URI;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** PetNextUrlPage is a model class generated from the OpenAPI schema. */
+/** PetNextUrlPage. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = PetNextUrlPage.Builder.class)
 public class PetNextUrlPage {
 

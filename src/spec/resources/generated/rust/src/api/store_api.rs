@@ -1704,7 +1704,7 @@ impl StoreApi {
             .authenticator_for_alternatives(&[&["petStoreBasic"], &["petStoreBearer"]]);
         let auth: Option<&dyn Authenticator> = credential.as_deref();
         if account_id.is_empty() {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'accountId' when calling StoreApi.get_ledger_entry".to_string())));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_ledger_entry", "accountId"))));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
@@ -1716,12 +1716,7 @@ impl StoreApi {
             ));
         }
         if path_param.is_empty() {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    "Missing the required parameter 'path' when calling StoreApi.get_ledger_entry"
-                        .to_string(),
-                ),
-            ));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_ledger_entry", "path"))));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
@@ -1998,8 +1993,10 @@ impl StoreApi {
         if memo_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    "Missing the required parameter 'memoId' when calling StoreApi.get_memo"
-                        .to_string(),
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.get_memo",
+                        "memoId"
+                    ),
                 ),
             ));
         }
@@ -2582,7 +2579,7 @@ impl StoreApi {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'sessionId' when calling StoreApi.get_order_by_tracking_id".to_string()))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_order_by_tracking_id", "sessionId")))
         })?;
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
@@ -2611,7 +2608,7 @@ impl StoreApi {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'since' when calling StoreApi.get_order_by_tracking_id".to_string()))
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_order_by_tracking_id", "since")))
         })?;
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
@@ -3205,8 +3202,10 @@ impl StoreApi {
         if quote.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    "Missing the required parameter 'quote' when calling StoreApi.get_workspace"
-                        .to_string(),
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.get_workspace",
+                        "quote"
+                    ),
                 ),
             ));
         }
@@ -3245,8 +3244,10 @@ impl StoreApi {
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
             Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    "Missing the required parameter 'window' when calling StoreApi.get_workspace"
-                        .to_string(),
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.get_workspace",
+                        "window"
+                    ),
                 ),
             )
         })?;
@@ -3344,8 +3345,10 @@ impl StoreApi {
         if memo_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    "Missing the required parameter 'memoId' when calling StoreApi.head_memo"
-                        .to_string(),
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.head_memo",
+                        "memoId"
+                    ),
                 ),
             ));
         }
@@ -3563,7 +3566,14 @@ impl StoreApi {
          * missing Options is a programming error and is rejected up front,
          * matching the required-param validation the other SDKs perform. */
         let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
-            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'passphrase' when calling StoreApi.lookup_account".to_string()))
+            Box::new(
+                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.lookup_account",
+                        "passphrase"
+                    ),
+                ),
+            )
         })?;
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
@@ -3688,8 +3698,10 @@ impl StoreApi {
         if memo_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    "Missing the required parameter 'memoId' when calling StoreApi.options_memo"
-                        .to_string(),
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.options_memo",
+                        "memoId"
+                    ),
                 ),
             ));
         }
@@ -3844,8 +3856,10 @@ impl StoreApi {
         if memo_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    "Missing the required parameter 'memoId' when calling StoreApi.patch_memo"
-                        .to_string(),
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.patch_memo",
+                        "memoId"
+                    ),
                 ),
             ));
         }
@@ -4740,7 +4754,7 @@ impl StoreApi {
     ) -> Result<ApiResult<TicketSettings>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if ticket_code.is_empty() {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument("Missing the required parameter 'ticketCode' when calling StoreApi.tickets_settings".to_string())));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.tickets_settings", "ticketCode"))));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
@@ -4861,8 +4875,10 @@ impl StoreApi {
         if memo_id.is_empty() {
             return Err(Box::new(
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    "Missing the required parameter 'memoId' when calling StoreApi.trace_memo"
-                        .to_string(),
+                    format!(
+                        "Missing the required parameter '{}' when calling StoreApi.trace_memo",
+                        "memoId"
+                    ),
                 ),
             ));
         }

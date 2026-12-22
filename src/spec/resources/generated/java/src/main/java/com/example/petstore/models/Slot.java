@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** Slot is a model class generated from the OpenAPI schema. */
+/** Slot. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Slot.Builder.class)
 public class Slot {
 

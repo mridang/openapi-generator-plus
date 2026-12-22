@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** AddPetPhotosRequest is a model class generated from the OpenAPI schema. */
+/** AddPetPhotosRequest. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = AddPetPhotosRequest.Builder.class)
 public class AddPetPhotosRequest {

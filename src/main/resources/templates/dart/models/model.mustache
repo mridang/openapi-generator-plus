@@ -13,11 +13,11 @@
 {{/vendorExtensions.importGroups}}
 
 {{#vendorExtensions.dartModel.enumerations}}
-/// {{{enumDoc}}}
+/// {{{docLine}}}
 {{>models/enum_body}}
 {{/vendorExtensions.dartModel.enumerations}}
 {{#vendorExtensions.dartModel.objects}}
-/// {{{modelDoc}}}
+/// {{{docLine}}}
 {{#externalLinks}}
 /// See <{{{url}}}> {{{text}}}
 {{/externalLinks}}
@@ -322,7 +322,7 @@
 }
 {{/vendorExtensions.dartModel.objects}}
 {{#vendorExtensions.dartModel.valueOneOfs}}
-/// {{{modelDoc}}}
+/// {{{docLine}}}
 {{#deprecations}}
 @Deprecated('This schema is deprecated.')
 {{/deprecations}}
@@ -402,7 +402,7 @@ class {{classname}} {
 }
 {{/vendorExtensions.dartModel.valueOneOfs}}
 {{#vendorExtensions.dartModel.oneOfs}}
-/// {{{modelDoc}}}
+/// {{{docLine}}}
 {{#deprecations}}
 @Deprecated('This schema is deprecated.')
 {{/deprecations}}
@@ -517,7 +517,7 @@ class {{classname}} {
 }
 {{/vendorExtensions.dartModel.oneOfs}}
 {{#vendorExtensions.dartModel.valueAnyOfs}}
-/// {{{modelDoc}}}
+/// {{{docLine}}}
 {{#deprecations}}
 @Deprecated('This schema is deprecated.')
 {{/deprecations}}
@@ -597,7 +597,7 @@ class {{classname}} {
 }
 {{/vendorExtensions.dartModel.valueAnyOfs}}
 {{#vendorExtensions.dartModel.anyOfs}}
-/// {{{modelDoc}}}
+/// {{{docLine}}}
 {{#deprecations}}
 @Deprecated('This schema is deprecated.')
 {{/deprecations}}

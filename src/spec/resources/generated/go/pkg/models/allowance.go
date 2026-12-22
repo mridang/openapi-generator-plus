@@ -21,11 +21,8 @@ import (
 type AllowanceGradeEnum int
 
 const (
-	// Represents the value 1.
 	AllowanceGradeEnumNumber1 AllowanceGradeEnum = 1
-	// Represents the value 2.
 	AllowanceGradeEnumNumber2 AllowanceGradeEnum = 2
-	// Represents the value 3.
 	AllowanceGradeEnumNumber3 AllowanceGradeEnum = 3
 )
 
@@ -86,12 +83,9 @@ func (v AllowanceGradeEnum) MarshalJSON() ([]byte, error) {
 type AllowanceOffsetEnum int
 
 const (
-	// Represents the value -1.
 	AllowanceOffsetEnumNumberMinus1 AllowanceOffsetEnum = -1
-	// Represents the value 0.
-	AllowanceOffsetEnumNumber0 AllowanceOffsetEnum = 0
-	// Represents the value 1.
-	AllowanceOffsetEnumNumber1 AllowanceOffsetEnum = 1
+	AllowanceOffsetEnumNumber0      AllowanceOffsetEnum = 0
+	AllowanceOffsetEnumNumber1      AllowanceOffsetEnum = 1
 )
 
 // AllAllowanceOffsetEnumValues returns all allowed values.
@@ -151,11 +145,8 @@ func (v AllowanceOffsetEnum) MarshalJSON() ([]byte, error) {
 type AllowanceWeightEnum float64
 
 const (
-	// Represents the value 0.5.
 	AllowanceWeightEnumNumber0Dot5 AllowanceWeightEnum = 0.5
-	// Represents the value 1.0.
 	AllowanceWeightEnumNumber1Dot0 AllowanceWeightEnum = 1.0
-	// Represents the value 2.5.
 	AllowanceWeightEnumNumber2Dot5 AllowanceWeightEnum = 2.5
 )
 
@@ -216,7 +207,6 @@ func (v AllowanceWeightEnum) MarshalJSON() ([]byte, error) {
 type AllowanceConfirmedEnum bool
 
 const (
-	// Represents the value true.
 	AllowanceConfirmedEnumTrue AllowanceConfirmedEnum = true
 )
 

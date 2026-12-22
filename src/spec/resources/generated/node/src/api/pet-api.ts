@@ -856,7 +856,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   ): Promise<ApiResult<Pet>> {
     if (pet == null) {
       throw new TypeError(
-        "Missing the required parameter 'body' when calling PetApi.addPet",
+        "Missing the required parameter 'pet' when calling PetApi.addPet",
       );
     }
     const path = "/pet";
@@ -918,7 +918,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     if (petLabel == null) {
       throw new TypeError(
-        "Missing the required parameter 'body' when calling PetApi.addPetLabel",
+        "Missing the required parameter 'petLabel' when calling PetApi.addPetLabel",
       );
     }
     let path = "/pet/{petId}/label";
@@ -1199,7 +1199,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     if (petTreatment == null) {
       throw new TypeError(
-        "Missing the required parameter 'body' when calling PetApi.addPetTreatment",
+        "Missing the required parameter 'petTreatment' when calling PetApi.addPetTreatment",
       );
     }
     let path = "/pet/{petId}/treatment";
@@ -1576,7 +1576,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   ): Promise<ApiResult<Adoption>> {
     if (adoption == null) {
       throw new TypeError(
-        "Missing the required parameter 'body' when calling PetApi.createAdoption",
+        "Missing the required parameter 'adoption' when calling PetApi.createAdoption",
       );
     }
     const path = "/adoptions";
@@ -4687,7 +4687,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   ): Promise<ApiResult<void>> {
     if (postNoteRequest == null) {
       throw new TypeError(
-        "Missing the required parameter 'body' when calling PetApi.postNote",
+        "Missing the required parameter 'postNoteRequest' when calling PetApi.postNote",
       );
     }
     const path = "/notes";
@@ -4738,7 +4738,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   ): Promise<ApiResult<void>> {
     if (postNoteRequest == null) {
       throw new TypeError(
-        "Missing the required parameter 'body' when calling PetApi.postNoteXml",
+        "Missing the required parameter 'postNoteRequest' when calling PetApi.postNoteXml",
       );
     }
     const path = "/notes";
@@ -4888,7 +4888,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
       null
     ) {
       throw new TypeError(
-        "Missing the required parameter 'body' when calling PetApi.recordPetCatalogEntry",
+        "Missing the required parameter 'petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields' when calling PetApi.recordPetCatalogEntry",
       );
     }
     let path = "/pet/{petId}/catalog-entries";
@@ -5367,7 +5367,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     if (setPetAvatarRequest == null) {
       throw new TypeError(
-        "Missing the required parameter 'body' when calling PetApi.setPetAvatar",
+        "Missing the required parameter 'setPetAvatarRequest' when calling PetApi.setPetAvatar",
       );
     }
     let path = "/pet/{petId}/avatar";
@@ -5594,7 +5594,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     if (setPetAvatarThumbnailRequest == null) {
       throw new TypeError(
-        "Missing the required parameter 'body' when calling PetApi.setPetAvatarThumbnail",
+        "Missing the required parameter 'setPetAvatarThumbnailRequest' when calling PetApi.setPetAvatarThumbnail",
       );
     }
     let path = "/pet/{petId}/avatar/thumbnail";
@@ -5862,7 +5862,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     if (pet == null) {
       throw new TypeError(
-        "Missing the required parameter 'body' when calling PetApi.updatePet",
+        "Missing the required parameter 'pet' when calling PetApi.updatePet",
       );
     }
     let path = "/pet/{petId}";

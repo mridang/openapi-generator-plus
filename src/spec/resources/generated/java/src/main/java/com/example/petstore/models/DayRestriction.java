@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** DayRestriction is a model class generated from the OpenAPI schema. */
+/** DayRestriction. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = DayRestriction.Builder.class)
 public class DayRestriction {
 

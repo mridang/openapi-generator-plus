@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** Shipment is a model class generated from the OpenAPI schema. */
+/** Shipment. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Shipment.Builder.class)
 public class Shipment {
 

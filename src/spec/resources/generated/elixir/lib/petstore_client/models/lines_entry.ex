@@ -20,9 +20,7 @@ defmodule PetstoreClient.Models.LinesEntry do
     @typedoc "One of the allowed enum atoms for LinesEntry.type."
     @type t :: :entry
 
-    @doc """
-    Represents the value "entry".
-    """
+    @doc "Represents the value \"entry\"."
     def entry, do: :entry
 
     @doc "All allowed values as atoms."

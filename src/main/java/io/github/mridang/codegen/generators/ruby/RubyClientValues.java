@@ -4,6 +4,7 @@ import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -30,11 +31,12 @@ final class RubyClientValues {
         data.put("rubyApiKeyHeaders", headers);
         data.put("rubyApiKeyHeaderBlocks", OptionalBlock.when(!headers.isEmpty()));
         data.put("rubyNoApiKeyHeaderBlocks", OptionalBlock.when(headers.isEmpty()));
-        final List<String> literals = new ArrayList<>();
+        final List<String> lowered = new ArrayList<>();
         for (final Object header : headers) {
-            literals.add("'" + ((Map<?, ?>) header).get("nameLowerLiteral") + "'");
+            lowered.add(String.valueOf(((Map<?, ?>) header).get("name")).toLowerCase(Locale.ROOT));
         }
-        data.put("rubyApiKeyHeaderList", OptionalBlock.of(literals.isEmpty() ? null : String.join(", ", literals)));
+        data.put("rubyApiKeyHeaderArrays",
+                OptionalBlock.of(headers.isEmpty() ? null : RubySupportValues.wordArray(lowered)));
         final List<?> errors = list(read.apply("errorSchemas"));
         data.put("rubyFirstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.getFirst()));
         putExample(data, read);

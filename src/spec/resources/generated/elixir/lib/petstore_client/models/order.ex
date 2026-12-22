@@ -20,19 +20,13 @@ defmodule PetstoreClient.Models.Order do
     @typedoc "One of the allowed enum atoms for Order.status."
     @type t :: :placed | :approved | :delivered
 
-    @doc """
-    Represents the value "placed".
-    """
+    @doc "Represents the value \"placed\"."
     def placed, do: :placed
 
-    @doc """
-    Represents the value "approved".
-    """
+    @doc "Represents the value \"approved\"."
     def approved, do: :approved
 
-    @doc """
-    Represents the value "delivered".
-    """
+    @doc "Represents the value \"delivered\"."
     def delivered, do: :delivered
 
     @doc "All allowed values as atoms."

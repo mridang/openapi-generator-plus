@@ -4,9 +4,9 @@ import static io.github.mridang.codegen.generators.ruby.RubyClientValues.list;
 import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.auth.AuthenticatorCall;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
-import io.github.mridang.codegen.generators.operation.AuthenticatorSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
@@ -27,6 +27,10 @@ import org.openapitools.codegen.CodegenParameter;
  * a choice is two such lists of which one is empty, and a separator sits on its row.
  */
 final class RubyOperationValues {
+
+    private static final AuthenticatorCall AUTHENTICATOR = new AuthenticatorCall("scheme_authenticator(%s%s)",
+            "requirement_authenticator(%s%s)", ", scopes: { %s }", "%s => [%s]",
+            RubyModelDescriptor.DESCRIPTOR::stringLiteral, "'");
 
     private final DocText doc;
 
@@ -439,11 +443,8 @@ final class RubyOperationValues {
     private static void putAuthenticator(final Map<String, Object> view, final DecidedOperationView call,
             final Map<?, ?> properties) {
         final String module = Objects.toString(properties.get("moduleName"), "");
-        view.put("authenticatorArgument", call.callAuthenticator(AuthenticatorSyntax.quoted("'")
-                .unnamed("::" + module + "::Api::BaseApi::NO_AUTH", "nil")
-                .scheme("scheme_authenticator(", "")
-                .requirement("requirement_authenticator(", "")
-                .scopes(", scopes: { ", " => ", " }")));
+        view.put("authenticatorArgument", call.callNamesSchemes() ? AUTHENTICATOR.of(call)
+                : call.callAnonymous() ? "::" + module + "::Api::BaseApi::NO_AUTH" : "nil");
     }
 
     private static void putSuccess(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call) {

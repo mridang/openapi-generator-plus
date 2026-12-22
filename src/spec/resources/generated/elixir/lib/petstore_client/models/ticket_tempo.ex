@@ -18,14 +18,10 @@ defmodule PetstoreClient.Models.TicketTempo do
 
   @typedoc "One of the allowed enum atoms for TicketTempo."
   @type t :: :number_1 | :number_2
-  @doc """
-  Represents the value 1.
-  """
+  @doc "Represents the value 1."
   def number_1, do: :number_1
 
-  @doc """
-  Represents the value 2.
-  """
+  @doc "Represents the value 2."
   def number_2, do: :number_2
 
   @doc "All allowed values as atoms."

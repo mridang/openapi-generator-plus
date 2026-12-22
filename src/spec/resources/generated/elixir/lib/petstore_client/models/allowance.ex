@@ -20,19 +20,13 @@ defmodule PetstoreClient.Models.Allowance do
     @typedoc "One of the allowed enum atoms for Allowance.grade."
     @type t :: :number_1 | :number_2 | :number_3
 
-    @doc """
-    Represents the value 1.
-    """
+    @doc "Represents the value 1."
     def number_1, do: :number_1
 
-    @doc """
-    Represents the value 2.
-    """
+    @doc "Represents the value 2."
     def number_2, do: :number_2
 
-    @doc """
-    Represents the value 3.
-    """
+    @doc "Represents the value 3."
     def number_3, do: :number_3
 
     @doc "All allowed values as atoms."
@@ -65,19 +59,13 @@ defmodule PetstoreClient.Models.Allowance do
     @typedoc "One of the allowed enum atoms for Allowance.offset."
     @type t :: :number_minus_1 | :number_0 | :number_1
 
-    @doc """
-    Represents the value -1.
-    """
+    @doc "Represents the value -1."
     def number_minus_1, do: :number_minus_1
 
-    @doc """
-    Represents the value 0.
-    """
+    @doc "Represents the value 0."
     def number_0, do: :number_0
 
-    @doc """
-    Represents the value 1.
-    """
+    @doc "Represents the value 1."
     def number_1, do: :number_1
 
     @doc "All allowed values as atoms."
@@ -110,19 +98,13 @@ defmodule PetstoreClient.Models.Allowance do
     @typedoc "One of the allowed enum atoms for Allowance.weight."
     @type t :: :number_0_dot_5 | :number_1_dot_0 | :number_2_dot_5
 
-    @doc """
-    Represents the value 0.5.
-    """
+    @doc "Represents the value 0.5."
     def number_0_dot_5, do: :number_0_dot_5
 
-    @doc """
-    Represents the value 1.0.
-    """
+    @doc "Represents the value 1.0."
     def number_1_dot_0, do: :number_1_dot_0
 
-    @doc """
-    Represents the value 2.5.
-    """
+    @doc "Represents the value 2.5."
     def number_2_dot_5, do: :number_2_dot_5
 
     @doc "All allowed values as atoms."
@@ -155,9 +137,7 @@ defmodule PetstoreClient.Models.Allowance do
     @typedoc "One of the allowed enum atoms for Allowance.confirmed."
     @type t :: :_true
 
-    @doc """
-    Represents the value true.
-    """
+    @doc "Represents the value true."
     def _true, do: :_true
 
     @doc "All allowed values as atoms."

@@ -506,10 +506,7 @@ public class DecidedClient {
     return PaginationDetector.documentation();
   }
 
-  /**
-   * The lower-case names of the headers that carry an API key, each as the inside of a string literal of the
-   * language. This is the one list the set of sensitive headers of every SDK prints (#603).
-   */
+  /** The lower-case names of the headers that carry an API key, each as the inside of a string literal. */
   public List<Object> clientApiKeyHeaderLiterals() {
     final List<Object> names = new ArrayList<>();
     final Object entries = data.get("apiKeyHeaderNames");

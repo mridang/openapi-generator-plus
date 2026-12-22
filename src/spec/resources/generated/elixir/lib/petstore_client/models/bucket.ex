@@ -18,34 +18,22 @@ defmodule PetstoreClient.Models.Bucket do
 
   @typedoc "One of the allowed enum atoms for Bucket."
   @type t :: :number_0 | :number_1 | :number_2 | :number_4 | :number_8 | :number_12
-  @doc """
-  Represents the value 0.
-  """
+  @doc "Represents the value 0."
   def number_0, do: :number_0
 
-  @doc """
-  Represents the value 1.
-  """
+  @doc "Represents the value 1."
   def number_1, do: :number_1
 
-  @doc """
-  Represents the value 2.
-  """
+  @doc "Represents the value 2."
   def number_2, do: :number_2
 
-  @doc """
-  Represents the value 4.
-  """
+  @doc "Represents the value 4."
   def number_4, do: :number_4
 
-  @doc """
-  Represents the value 8.
-  """
+  @doc "Represents the value 8."
   def number_8, do: :number_8
 
-  @doc """
-  Represents the value 12.
-  """
+  @doc "Represents the value 12."
   def number_12, do: :number_12
 
   @doc "All allowed values as atoms."

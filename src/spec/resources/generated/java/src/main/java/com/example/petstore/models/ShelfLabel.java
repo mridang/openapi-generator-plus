@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** ShelfLabel is a model class generated from the OpenAPI schema. */
+/** ShelfLabel. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = ShelfLabel.Builder.class)
 public class ShelfLabel {
 

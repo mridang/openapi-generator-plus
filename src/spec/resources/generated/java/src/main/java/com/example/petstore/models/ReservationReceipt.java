@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.OffsetDateTime;
 import javax.annotation.Nullable;
 
-/** ReservationReceipt is a model class generated from the OpenAPI schema. */
+/** ReservationReceipt. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = ReservationReceipt.Builder.class)
 public class ReservationReceipt {

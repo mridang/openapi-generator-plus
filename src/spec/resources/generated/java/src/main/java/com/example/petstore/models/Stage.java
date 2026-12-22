@@ -14,7 +14,7 @@ package com.example.petstore.models;
 public enum Stage {
   /** Waiting. */
   ON_HOLD("paused"),
-  /** Represents the value {@code "active"}. */
+  /** Represents the value "active". */
   ACTIVE("active"),
   /** Running. */
   ACTIVE2("live");

@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** StrictTag is a model class generated from the OpenAPI schema. */
+/** StrictTag. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = StrictTag.Builder.class)
 public class StrictTag {
 

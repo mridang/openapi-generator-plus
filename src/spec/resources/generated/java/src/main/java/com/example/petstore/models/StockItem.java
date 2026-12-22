@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** StockItem is a model class generated from the OpenAPI schema. */
+/** StockItem. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = StockItem.Builder.class)
 public class StockItem {
 

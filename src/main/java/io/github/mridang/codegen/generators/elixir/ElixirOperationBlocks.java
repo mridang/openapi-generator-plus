@@ -2,8 +2,8 @@ package io.github.mridang.codegen.generators.elixir;
 
 import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
+import io.github.mridang.codegen.generators.auth.AuthenticatorCall;
 import io.github.mridang.codegen.generators.OptionalBlock;
-import io.github.mridang.codegen.generators.operation.AuthenticatorSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -22,6 +22,9 @@ import org.openapitools.codegen.CodegenParameter;
  */
 public final class ElixirOperationBlocks {
 
+    private static final AuthenticatorCall AUTHENTICATOR = new AuthenticatorCall("scheme_auth(api, [%s]%s)",
+            "requirement_auth(api, [%s]%s)", ", %{ %s }", "%s => [%s]", ElixirModelDescriptor.DESCRIPTOR::stringLiteral, "\"");
+
     /** The keys a stream operation takes on top of the per-call settings, as the signature lists them. */
     private static final String SSE_KEYS = ", :max_reconnects, :reconnect_delay, :last_event_id";
     /** The same keys as the options documentation names them. */
@@ -31,7 +34,6 @@ public final class ElixirOperationBlocks {
     private final DecidedOperationView view;
     private final Map<?, ?> decorators;
     private final Map<?, ?> pagination;
-    private final String classname;
     private final Map<String, Object> properties;
     private final UnaryOperator<String> docLine;
     @Nullable
@@ -41,7 +43,7 @@ public final class ElixirOperationBlocks {
     private final String optionsModule;
     private final String moduleName;
 
-    ElixirOperationBlocks(CodegenOperation op, DecidedOperationView view, String classname, String moduleName,
+    ElixirOperationBlocks(CodegenOperation op, DecidedOperationView view, String moduleName,
             Map<String, Object> properties, UnaryOperator<String> docLine,
             @Nullable String optionsName, boolean optionsRequired, boolean hasOptionsParams) {
         this.op = op;
@@ -50,7 +52,6 @@ public final class ElixirOperationBlocks {
         this.decorators = ops instanceof Map ? (Map<?, ?>) ops : Map.of();
         final Object paging = decorators.get("pagination");
         this.pagination = paging instanceof Map ? (Map<?, ?>) paging : Map.of();
-        this.classname = classname;
         this.properties = properties;
         this.docLine = docLine;
         this.optionsName = optionsName;
@@ -211,13 +212,9 @@ public final class ElixirOperationBlocks {
     }
 
 
-    /** The lookup of the credential of an operation that names schemes, with the scopes it asks for. */
+    /** The lookup of the authenticator of an operation that names the schemes it accepts. */
     public String authenticatorCall() {
-        final String module = text(moduleName) + ".Api.BaseApi.";
-        return view.callAuthenticator(AuthenticatorSyntax.quoted("\"")
-                .scheme(module + "scheme_auth(api, [", "]")
-                .requirement(module + "requirement_auth(api, [", "]")
-                .scopes(", %{ ", " => ", " }"));
+        return AUTHENTICATOR.of(view);
     }
 
     public boolean noAuths() {
@@ -241,7 +238,7 @@ public final class ElixirOperationBlocks {
         final List<Guard> guards = new ArrayList<>();
         for (final CodegenParameter param : ordered) {
             if (param.required) {
-                guards.add(new Guard(param, text(op.operationId), classname));
+                guards.add(new Guard(param));
             }
         }
         return guards;
@@ -656,19 +653,14 @@ public final class ElixirOperationBlocks {
     /** One refusal of a missing required parameter. */
     public static final class Guard {
         private final CodegenParameter param;
-        private final String operationId;
-        private final String classname;
 
-        Guard(CodegenParameter param, String operationId, String classname) {
+        Guard(CodegenParameter param) {
             this.param = param;
-            this.operationId = operationId;
-            this.classname = classname;
         }
 
-        /** The message of the refusal, as the inside of a string literal. */
-        public String message() {
-            return ElixirModelDescriptor.DESCRIPTOR.stringBody(
-                    DecidedParameter.requiredText(param, classname + "." + operationId));
+        /** The refusal of a call without the parameter, as the inside of a string literal. */
+        public String missingMessage() {
+            return text(param.vendorExtensions.get("missingMessage"));
         }
 
         public boolean exQueryComments() {

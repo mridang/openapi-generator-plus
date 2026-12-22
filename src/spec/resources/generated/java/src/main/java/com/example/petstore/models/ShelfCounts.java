@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
-/** ShelfCounts is a model class generated from the OpenAPI schema. */
+/** ShelfCounts. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = ShelfCounts.Builder.class)
 public class ShelfCounts {
 

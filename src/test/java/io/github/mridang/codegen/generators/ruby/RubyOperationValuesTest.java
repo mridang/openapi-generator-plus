@@ -24,10 +24,6 @@ import org.openapitools.codegen.CodegenProperty;
 
 class RubyOperationValuesTest {
 
-    private static final List<Map<String, Object>> SCOPED_CALLS = List.of(Map.of("schemes", List.of(
-            Map.of("schemeLiteral", "a", "scopes", List.of(Map.of("literal", "r"), Map.of("literal", "w"))),
-            Map.of("schemeLiteral", "b", "scopes", List.of(Map.of("literal", "x"))))));
-
     private static final DocText DOC = new DocText(RubyModelDescriptor.DESCRIPTOR);
     private static final RubyOperationValues VALUES = new RubyOperationValues(DOC);
     private static final List<Boolean> YES = List.of(true);
@@ -315,8 +311,7 @@ class RubyOperationValuesTest {
 
     @Test
     void anOperationWithoutSchemesUsesTheDefaultAuthenticator() {
-        assertEquals("nil",
-                decide(operation(), Map.of(), Map.of("moduleName", "Petstore")).get("authenticatorArgument"));
+        assertEquals("nil", decide(operation(), Map.of(), Map.of("moduleName", "Petstore")).get("authenticatorArgument"));
     }
 
     @Test
@@ -357,26 +352,26 @@ class RubyOperationValuesTest {
     }
 
     @Test
-    void anOperationThatNamesSchemesLooksThemUpInOrder() {
-        final Map<String, Object> decorators = new HashMap<>(Map.of("hasSecuritySchemes", true,
-                "securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))));
-        assertEquals("scheme_authenticator('a', 'b')", decide(operation(), decorators).get("authenticatorArgument"));
-        decorators.put("scopedCalls", SCOPED_CALLS);
-        assertEquals("scheme_authenticator('a', 'b', scopes: { 'a' => ['r', 'w'], 'b' => ['x'] })",
-                decide(operation(), decorators).get("authenticatorArgument"));
+    void anOperationThatNamesSchemesListsThemInOrder() {
+        final Map<?, ?> view = decide(operation(), Map.of("hasSecuritySchemes", true,
+                "securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b'c"))));
+        assertEquals("scheme_authenticator('a', 'b\\'c')", view.get("authenticatorArgument"));
+        assertEquals("scheme_authenticator('a', scopes: { 'a' => ['r', 'w'] })", decide(operation(), Map.of(
+                "hasSecuritySchemes", true, "securitySchemeOrder", List.of(Map.of("schemeId", "a")), "scopedCalls",
+                List.of(Map.of("schemes", List.of(Map.of("schemeLiteral", "a", "scopes", List.of(Map.of("literal", "r"), Map.of("literal", "w")))))))).get("authenticatorArgument"));
     }
 
     @Test
-    void anOperationThatCombinesSchemesLooksUpItsRequirements() {
-        final Map<String, Object> decorators = new HashMap<>(Map.of("hasSecuritySchemes", true, "hasAllOfGroup", true,
+    void anOperationThatCombinesSchemesListsItsRequirements() {
+        final Map<?, ?> view = decide(operation(), Map.of("hasSecuritySchemes", true, "hasAllOfGroup", true,
                 "securityAlternatives", List.of(
                         Map.of("schemeIds", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))),
                         Map.of("schemeIds", List.of(Map.of("schemeId", "c"))))));
-        assertEquals("requirement_authenticator(['a', 'b'], ['c'])",
-                decide(operation(), decorators).get("authenticatorArgument"));
-        decorators.put("scopedCalls", SCOPED_CALLS);
-        assertEquals("requirement_authenticator(['a', 'b'], ['c'], scopes: { 'a' => ['r', 'w'], 'b' => ['x'] })",
-                decide(operation(), decorators).get("authenticatorArgument"));
+        assertEquals("requirement_authenticator(['a', 'b'], ['c'])", view.get("authenticatorArgument"));
+        assertEquals("requirement_authenticator(['a'], scopes: { 'a' => ['r', 'w'] })", decide(operation(), Map.of(
+                "hasSecuritySchemes", true, "hasAllOfGroup", true, "securityAlternatives",
+                List.of(Map.of("schemeIds", List.of(Map.of("schemeId", "a")))), "scopedCalls",
+                List.of(Map.of("schemes", List.of(Map.of("schemeLiteral", "a", "scopes", List.of(Map.of("literal", "r"), Map.of("literal", "w")))))))).get("authenticatorArgument"));
     }
 
     @Test

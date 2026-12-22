@@ -12,7 +12,7 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** SlotChoice is a union type (oneOf). */
+/** SlotChoice. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = SlotChoice.SlotChoiceDeserializer.class)
 public class SlotChoice {

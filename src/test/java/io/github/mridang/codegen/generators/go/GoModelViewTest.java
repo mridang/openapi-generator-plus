@@ -3,6 +3,11 @@ package io.github.mridang.codegen.generators.go;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.ProbeGenerator;
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.swagger.v3.oas.models.media.Schema;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -130,13 +135,31 @@ class GoModelViewTest {
     }
   }
 
+  private static DecidedModel decidedOf(final Schema<?> schema) {
+    return java.util.Objects.requireNonNull(SharedModelGenerator
+        .generate(Map.of("Pet", schema), new BetterGoCodegen().modelDescriptor()).models().get(ModelId.of("Pet")));
+  }
+
   @Test
-  void aMemberWithoutADescriptionIsDocumentedOnALineItsValueCannotEnd() {
+  void theCommentOfAnUndescribedModelIsTheGeneratedSentenceOfItsKind() {
+    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+    model.classname = "Pet";
     final io.github.mridang.codegen.generators.model.DocText doc =
         new io.github.mridang.codegen.generators.model.DocText(new BetterGoCodegen().modelDescriptor());
-    assertThat(new GoModelView.Member("Any", "\"*/*\"", null, doc).docs())
-        .containsExactly("Represents the value \"*/*\".");
-    assertThat(new GoModelView.Member("Any", "\"*/*\"", "Every type.", doc).docs()).containsExactly("Every type.");
+    assertThat(new GoModelView(model, decidedOf(ModelFixtures.object(Map.of("a", ModelFixtures.plainString()))), doc).docLine())
+        .isEqualTo("Pet is a model class generated from the OpenAPI schema.");
+    assertThat(new GoModelView(model, decidedOf(ModelFixtures.enumOf("a")), doc).docLine())
+        .isEqualTo("Pet is an enumeration of allowed values.");
+    model.description = "A pet.";
+    assertThat(new GoModelView(model, decidedOf(ModelFixtures.object(Map.of("a", ModelFixtures.plainString()))), doc).docLine()).isEqualTo("Pet " + doc.comment("A pet."));
+  }
+
+  @Test
+  void theNoteOfAMemberCannotEndItsBlockComment() {
+    final io.github.mridang.codegen.generators.model.DocText doc =
+        new io.github.mridang.codegen.generators.model.DocText(new BetterGoCodegen().modelDescriptor());
+    assertThat(new GoModelView.Member("Any", "\"*/*\"", null, doc).valueNote())
+        .isEqualTo("represents the value \"*\\/*\".");
   }
 
   @Test
@@ -144,7 +167,7 @@ class GoModelViewTest {
     assertThat(render(work, "colour.go")).contains("// Colour A colour.")
         .doesNotContain("is an enumeration of allowed values");
     assertThat(render(work, "size.go")).contains("// Size is an enumeration of allowed values.")
-        .contains("\t// Represents the value ");
+        .contains("represents the value");
   }
 
   @Test

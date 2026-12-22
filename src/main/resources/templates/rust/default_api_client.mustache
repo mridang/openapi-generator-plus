@@ -2767,12 +2767,12 @@ mod tests {
     /* bhv: transport056 */
     fn sensitive_header_names_includes_api_key_header_names() {
         let names: Vec<&str> = SENSITIVE_HEADER_NAMES.to_vec();
-{{#decided.clientApiKeyHeaderNames}}        assert!(
-            names.contains(&"{{{nameLowerLiteral}}}"),
-            "expected spec apiKey header '{{{nameLowerLiteral}}}' in {:?}",
+{{#decided.clientApiKeyHeaderLiterals}}        assert!(
+            names.contains(&"{{{.}}}"),
+            "expected spec apiKey header '{{{.}}}' in {:?}",
             names
         );
-{{/decided.clientApiKeyHeaderNames}}    }
+{{/decided.clientApiKeyHeaderLiterals}}    }
 {{/decided.clientWhen.hasApiKeyHeaderNames}}
     #[test]
     /* bhv: misc095 */

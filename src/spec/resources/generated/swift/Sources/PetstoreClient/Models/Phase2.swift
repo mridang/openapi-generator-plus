@@ -11,7 +11,7 @@ import Foundation
 
 /// Phase2 is an enumeration of allowed values.
 public enum Phase2: String, Codable, Sendable, CaseIterable, CustomStringConvertible {
-  case warmup = "*/warmup"
+  case warmup = "warmup"
   case steady = "steady"
 
   /// The wire value (`"active"`, `2`), not the case name, so interpolating

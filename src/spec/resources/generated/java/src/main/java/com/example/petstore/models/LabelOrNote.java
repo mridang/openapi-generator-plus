@@ -12,7 +12,7 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** LabelOrNote is a union type (oneOf). */
+/** LabelOrNote. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = LabelOrNote.LabelOrNoteDeserializer.class)
 public class LabelOrNote {

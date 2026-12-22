@@ -159,7 +159,7 @@ class AdoptionsApi(BaseApi):
         """
         if adoption is None:
             raise ValueError(
-                "Missing the required parameter 'body' when calling AdoptionsApi.create_adoption"
+                "Missing the required parameter 'adoption' when calling AdoptionsApi.create_adoption"
             )
 
         path = "/adoptions"

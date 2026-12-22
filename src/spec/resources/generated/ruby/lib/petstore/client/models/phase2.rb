@@ -21,7 +21,7 @@ module Petstore::Client
   module Models
     # Phase2 is an enumeration of allowed values.
     class Phase2
-      WARMUP = '*/warmup'
+      WARMUP = 'warmup'
       STEADY = 'steady'
 
       # Frozen set of all allowed values, used for validation.

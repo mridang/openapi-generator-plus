@@ -18,14 +18,10 @@ defmodule PetstoreClient.Models.TicketMood do
 
   @typedoc "One of the allowed enum atoms for TicketMood."
   @type t :: :calm | :urgent
-  @doc """
-  Represents the value "calm".
-  """
+  @doc "Represents the value \"calm\"."
   def calm, do: :calm
 
-  @doc """
-  Represents the value "urgent".
-  """
+  @doc "Represents the value \"urgent\"."
   def urgent, do: :urgent
 
   @doc "All allowed values as atoms."

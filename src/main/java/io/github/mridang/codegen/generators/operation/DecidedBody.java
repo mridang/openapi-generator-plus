@@ -27,11 +27,13 @@ public final class DecidedBody {
     private final Kind kind;
     private final boolean requiredButEmpty;
     private final boolean requiredMultipart;
+    private final String firstRequiredField;
 
-    private DecidedBody(Kind kind, boolean requiredButEmpty, boolean requiredMultipart) {
+    private DecidedBody(Kind kind, boolean requiredButEmpty, boolean requiredMultipart, String firstRequiredField) {
         this.kind = kind;
         this.requiredButEmpty = requiredButEmpty;
         this.requiredMultipart = requiredMultipart;
+        this.firstRequiredField = firstRequiredField;
     }
 
     /**
@@ -42,9 +44,19 @@ public final class DecidedBody {
      * @return the decided body
      */
     public static DecidedBody of(CodegenOperation op, String effectiveConsumes) {
-        boolean anyRequired = op.formParams != null && op.formParams.stream().anyMatch(field -> field.required);
+        String firstRequired = "";
+        boolean anyRequired = false;
+        if (op.formParams != null) {
+            for (CodegenParameter field : op.formParams) {
+                if (field.required) {
+                    firstRequired = field.baseName;
+                    anyRequired = true;
+                    break;
+                }
+            }
+        }
         return new DecidedBody(kindOf(op, effectiveConsumes), isRequiredButEmpty(op),
-                op.isMultipart && anyRequired);
+                op.isMultipart && anyRequired, firstRequired);
     }
 
     private static Kind kindOf(CodegenOperation op, String effectiveConsumes) {
@@ -180,4 +192,8 @@ public final class DecidedBody {
         return requiredMultipart;
     }
 
+    /** The wire name of the first required form field, or the empty string when none is required. */
+    public String firstRequiredField() {
+        return firstRequiredField;
+    }
 }

@@ -23,19 +23,13 @@ defmodule PetstoreClient.Models.Pet do
     @typedoc "One of the allowed enum atoms for Pet.status."
     @type t :: :available | :pending | :sold
 
-    @doc """
-    Represents the value "available".
-    """
+    @doc "Represents the value \"available\"."
     def available, do: :available
 
-    @doc """
-    Represents the value "pending".
-    """
+    @doc "Represents the value \"pending\"."
     def pending, do: :pending
 
-    @doc """
-    Represents the value "sold".
-    """
+    @doc "Represents the value \"sold\"."
     def sold, do: :sold
 
     @doc "All allowed values as atoms."

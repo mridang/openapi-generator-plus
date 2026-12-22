@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** ModelThread is a model class generated from the OpenAPI schema. */
+/** ModelThread. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = ModelThread.Builder.class)
 public class ModelThread {
 

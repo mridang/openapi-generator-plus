@@ -40,7 +40,8 @@ final class KotlinClientViews {
             out.put(flag, OptionalBlock.when(OptionalBlock.isSet(data.get(flag))));
         }
         schemes(out, data, singleLine);
-        final List<Map<?, ?>> headers = rows(data.get("apiKeyHeaderNames"));
+        final List<Map<String, Object>> headers = apiKeyHeaders(rows(data.get("apiKeyHeaderNames")));
+        out.put("apiKeyHeaders", headers);
         out.put("firstApiKeyHeaders", headers.isEmpty() ? List.of() : List.of(headers.getFirst()));
         out.put("sensitiveWordTests", sensitiveWordTests(
                 io.github.mridang.codegen.generators.SensitiveValues.SENSITIVE_HEADER_WORDS));
@@ -190,6 +191,14 @@ final class KotlinClientViews {
             tests.add("lower.contains(\"" + word + "\")");
         }
         return String.join(" || ", tests);
+    }
+
+    private static List<Map<String, Object>> apiKeyHeaders(List<Map<?, ?>> headers) {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final Map<?, ?> header : headers) {
+            out.add(Map.of("literal", java.util.Objects.toString(header.get("nameLowerLiteral"), ""), "nameLiteral", java.util.Objects.toString(header.get("nameLiteral"), "")));
+        }
+        return out;
     }
 
     static List<Map<String, Object>> servers(List<Map<?, ?>> configs) {

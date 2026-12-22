@@ -2184,8 +2184,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             };
                         })
                 .fields((item, list) -> list ? "array" : item)
-                .docTypes((item, list) -> list ? "list<" + item + ">" : item)
-                .reads(header -> "$raw", "trim($item)", BetterPHPCodegen::headerRead);
+                .reads(BetterPHPCodegen::parsedHeader)
+                .docTypes((item, list) -> list ? "list<" + item + ">" : item);
     }
 
     /**
@@ -2206,9 +2206,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             row.put("descriptions", OptionalBlock.of(header.hasDescription() ? text.comment(header.description()) : null));
             row.put("examples", OptionalBlock.of(header.hasExample() ? text.comment(header.example()) : null));
             row.put("texts", OptionalBlock.when(plain));
-            row.put("scalars", OptionalBlock.of(!array && !plain ? header.scalarRead() : null));
+            row.put("scalars", OptionalBlock.of(!array && !plain ? header.read("$raw") : null));
             row.put("arrays", OptionalBlock.of(array
-                    ? Map.of("itemType", header.itemType(), "itemRead", header.itemRead()) : null));
+                    ? Map.of("itemType", header.itemType(), "itemExpression", header.read("trim($item)")) : null));
             rows.add(row);
         }
         final Map<String, Object> out = new HashMap<>();
@@ -2223,15 +2223,16 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /** The call of the class's helper that parses the text of one header value. */
-    private static String headerRead(final DecidedResponseHeaders.Header header, final String text) {
-        final String name = "'" + header.wireLiteral() + "', ";
-        if (header.isInteger() || header.isLong()) {
-            return "self::parseInt(" + name + "'" + header.kind() + "', " + text + ")";
-        }
+    private static String parsedHeader(final DecidedResponseHeaders.Header header, final String text) {
+        final String wire = "'" + header.wireLiteral() + "', ";
         if (header.isNumber()) {
-            return "self::parseFloat(" + name + text + ")";
+            return "self::parseFloat(" + wire + text + ")";
         }
-        return (header.isBoolean() ? "self::parseBool(" : "self::parseDateTime(") + name + text + ")";
+        if (header.isBoolean()) {
+            return "self::parseBool(" + wire + text + ")";
+        }
+        return header.isDateTime() ? "self::parseDateTime(" + wire + text + ")"
+                : "self::parseInt(" + wire + "'" + header.kind() + "', " + text + ")";
     }
 
     @Override

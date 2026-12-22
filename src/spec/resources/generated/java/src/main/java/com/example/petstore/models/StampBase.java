@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** StampBase is a model class generated from the OpenAPI schema. */
+/** StampBase. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = StampBase.Builder.class)
 public class StampBase {
 

@@ -22,9 +22,7 @@ defmodule PetstoreClient.Models.TrackEntry do
     @typedoc "One of the allowed enum atoms for TrackEntry.type."
     @type t :: :track
 
-    @doc """
-    Represents the value "track".
-    """
+    @doc "Represents the value \"track\"."
     def track, do: :track
 
     @doc "All allowed values as atoms."
@@ -53,9 +51,7 @@ defmodule PetstoreClient.Models.TrackEntry do
     @typedoc "One of the allowed enum atoms for TrackEntry.medium."
     @type t :: :audio
 
-    @doc """
-    Represents the value "audio".
-    """
+    @doc "Represents the value \"audio\"."
     def audio, do: :audio
 
     @doc "All allowed values as atoms."

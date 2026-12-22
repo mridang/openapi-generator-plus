@@ -12,9 +12,9 @@ package com.example.petstore.models;
 
 /** TicketMood is an enumeration of allowed values. */
 public enum TicketMood {
-  /** Represents the value {@code "calm"}. */
+  /** Represents the value "calm". */
   CALM("calm"),
-  /** Represents the value {@code "urgent"}. */
+  /** Represents the value "urgent". */
   URGENT("urgent");
 
   private final String value;

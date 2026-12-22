@@ -15,13 +15,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** TextEntry is a model class generated from the OpenAPI schema. */
+/** TextEntry. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = TextEntry.Builder.class)
 public class TextEntry {
 
   /** Allowed values for the {@code type} property. */
   public enum TypeEnum {
-    /** Represents the value {@code "entry"}. */
+    /** Represents the value "entry". */
     ENTRY("entry");
 
     private final String value;

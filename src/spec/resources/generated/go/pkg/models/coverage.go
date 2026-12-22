@@ -20,13 +20,13 @@ import (
 type Coverage string
 
 const (
-	// Represents the value "basic".
+	/* CoverageBasic represents the value "basic". */
 	CoverageBasic Coverage = "basic"
-	// Represents the value "try".
+	/* CoverageTry represents the value "try". */
 	CoverageTry Coverage = "try"
-	// Represents the value "class".
+	/* CoverageClass represents the value "class". */
 	CoverageClass Coverage = "class"
-	// Represents the value "gold\ufeff".
+	/* CoverageGold represents the value "gold\ufeff". */
 	CoverageGold Coverage = "gold\ufeff"
 )
 

@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** WorkspaceChannels is a union type (anyOf). */
+/** WorkspaceChannels. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = WorkspaceChannels.WorkspaceChannelsDeserializer.class)
 public class WorkspaceChannels {

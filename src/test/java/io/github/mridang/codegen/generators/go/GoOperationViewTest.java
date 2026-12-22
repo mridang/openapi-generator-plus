@@ -241,16 +241,16 @@ class GoOperationViewTest {
   void aRequiredArrayOrFileFormFieldIsGuardedAgainstBeingUnset() {
     final CodegenParameter list = param("Tags", true);
     list.isArray = true;
-    list.vendorExtensions.put("wireLiteral", "tag-list");
     final CodegenParameter file = param("Photo", true);
     file.isFile = true;
     final CodegenParameter optional = param("Notes", false);
     optional.isArray = true;
     op.formParams = new ArrayList<>(List.of(list, file, optional));
+    list.vendorExtensions.put("missingName", "tag-list");
     final List<Map<String, Object>> guards = view().requiredGuards();
     assertEquals(2, guards.size());
+    assertEquals("tag-list", guards.get(0).get("missingName"));
     assertEquals("Tags", guards.get(0).get("field"));
-    assertEquals("tag-list", guards.get(0).get("wireLiteral"));
     assertEquals(ON, guards.get(0).get("arrays"));
     assertEquals(OFF, guards.get(0).get("files"));
     assertEquals("Photo", guards.get(1).get("field"));

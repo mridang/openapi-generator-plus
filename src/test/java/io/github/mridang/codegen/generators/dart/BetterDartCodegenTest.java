@@ -416,9 +416,9 @@ class BetterDartCodegenTest {
   @Test
   void aStandardHeaderNameInTheStripSetIsNotRepeated() {
     final Map<String, Object> authorization = new HashMap<>();
-    authorization.put("nameLower", "authorization");
+    authorization.put("name", "Authorization");
     final Map<String, Object> apiKey = new HashMap<>();
-    apiKey.put("nameLower", "x-api-key");
+    apiKey.put("name", "X-Api-Key");
 
     final List<Map<String, Object>> kept =
         BetterDartCodegen.withoutStandardHeaderNames(List.of(authorization, apiKey));
@@ -1069,8 +1069,7 @@ class BetterDartCodegenTest {
 
   private static Map<String, Object> check(final List<String> missing, final List<String> nulls,
       final List<String> empties) {
-    return Map.of("name", "day",
-        "message", "Missing the required parameter 'day' when calling DaysApi.find", "missing", missing, "nulls", nulls, "empties", empties);
+    return Map.of("name", "day", "missingMessage", "no day", "missing", missing, "nulls", nulls, "empties", empties);
   }
 
   @Test
@@ -1114,13 +1113,14 @@ class BetterDartCodegenTest {
     parameter.dataType = "String";
     parameter.style = "form";
     parameter.vendorExtensions.put("wireLiteral", "day");
+    parameter.vendorExtensions.put("missingMessage", "no day");
     parameter.isQueryParam = true;
     shape.accept(parameter);
     parameter.vendorExtensions.put("decided", DecidedParameter.of(parameter, "String", "Day", false));
     final CodegenOperation op = new CodegenOperation();
     op.queryParams.add(parameter);
     BetterDartCodegen.decideParameterValues(op);
-    BetterDartCodegen.decideRequiredChecks(op, "DaysApi.find");
+    BetterDartCodegen.decideRequiredChecks(op);
     return parameter;
   }
 

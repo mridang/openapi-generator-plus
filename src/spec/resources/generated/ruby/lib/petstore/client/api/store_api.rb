@@ -181,7 +181,7 @@ module Petstore::Client
       def create_account_with_http_info(account, options = nil)
         if account.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling StoreApi.create_account"
+                "Missing the required parameter 'account' when calling StoreApi.create_account"
         end
 
         path = '/store/account'
@@ -1708,7 +1708,7 @@ module Petstore::Client
 
         if memo.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling StoreApi.patch_memo"
+                "Missing the required parameter 'memo' when calling StoreApi.patch_memo"
         end
 
         path = '/store/memos/{memoId}/revisions'
@@ -1965,7 +1965,7 @@ module Petstore::Client
       def submit_allowance_with_http_info(allowance, options = nil)
         if allowance.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling StoreApi.submit_allowance"
+                "Missing the required parameter 'allowance' when calling StoreApi.submit_allowance"
         end
 
         path = '/store/allowance'
@@ -2031,7 +2031,7 @@ module Petstore::Client
       def submit_ticket_with_http_info(submit_ticket, options = nil)
         if submit_ticket.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling StoreApi.submit_ticket"
+                "Missing the required parameter 'submit_ticket' when calling StoreApi.submit_ticket"
         end
 
         path = '/store/tickets'

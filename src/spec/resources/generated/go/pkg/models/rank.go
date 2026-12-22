@@ -22,7 +22,7 @@ type Rank int
 const (
 	// The lowest rank.
 	RankLOW Rank = 1
-	// Represents the value 2.
+	/* RankMEDIUM represents the value 2. */
 	RankMEDIUM Rank = 2
 	// The highest rank.
 	RankHIGH Rank = 3

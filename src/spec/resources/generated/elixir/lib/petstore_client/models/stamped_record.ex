@@ -20,9 +20,7 @@ defmodule PetstoreClient.Models.StampedRecord do
     @typedoc "One of the allowed enum atoms for StampedRecord.object."
     @type t :: :stamp
 
-    @doc """
-    Represents the value "stamp".
-    """
+    @doc "Represents the value \"stamp\"."
     def stamp, do: :stamp
 
     @doc "All allowed values as atoms."

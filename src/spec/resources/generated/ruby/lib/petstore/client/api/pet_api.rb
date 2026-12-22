@@ -208,7 +208,7 @@ module Petstore::Client
       def add_pet_with_http_info(pet, options = nil)
         if pet.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling PetApi.add_pet"
+                "Missing the required parameter 'pet' when calling PetApi.add_pet"
         end
 
         path = '/pet'
@@ -259,7 +259,7 @@ module Petstore::Client
 
         if pet_label.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling PetApi.add_pet_label"
+                "Missing the required parameter 'pet_label' when calling PetApi.add_pet_label"
         end
 
         path = '/pet/{petId}/label'
@@ -441,7 +441,7 @@ module Petstore::Client
 
         if pet_treatment.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling PetApi.add_pet_treatment"
+                "Missing the required parameter 'pet_treatment' when calling PetApi.add_pet_treatment"
         end
 
         path = '/pet/{petId}/treatment'
@@ -659,7 +659,7 @@ module Petstore::Client
       def create_adoption_with_http_info(adoption, options = nil)
         if adoption.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling PetApi.create_adoption"
+                "Missing the required parameter 'adoption' when calling PetApi.create_adoption"
         end
 
         path = '/adoptions'
@@ -2644,7 +2644,7 @@ module Petstore::Client
       def post_note_with_http_info(post_note_request, options = nil)
         if post_note_request.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling PetApi.post_note"
+                "Missing the required parameter 'post_note_request' when calling PetApi.post_note"
         end
 
         path = '/notes'
@@ -2686,7 +2686,7 @@ module Petstore::Client
       def post_note_xml_with_http_info(post_note_request, options = nil)
         if post_note_request.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling PetApi.post_note_xml"
+                "Missing the required parameter 'post_note_request' when calling PetApi.post_note_xml"
         end
 
         path = '/notes'
@@ -2789,7 +2789,7 @@ module Petstore::Client
 
         if pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling PetApi.record_pet_catalog_entry"
+                "Missing the required parameter 'pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields' when calling PetApi.record_pet_catalog_entry"
         end
 
         path = '/pet/{petId}/catalog-entries'
@@ -3103,7 +3103,7 @@ module Petstore::Client
 
         if set_pet_avatar_request.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling PetApi.set_pet_avatar"
+                "Missing the required parameter 'set_pet_avatar_request' when calling PetApi.set_pet_avatar"
         end
 
         path = '/pet/{petId}/avatar'
@@ -3261,7 +3261,7 @@ module Petstore::Client
 
         if set_pet_avatar_thumbnail_request.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling PetApi.set_pet_avatar_thumbnail"
+                "Missing the required parameter 'set_pet_avatar_thumbnail_request' when calling PetApi.set_pet_avatar_thumbnail"
         end
 
         path = '/pet/{petId}/avatar/thumbnail'
@@ -3415,7 +3415,7 @@ module Petstore::Client
 
         if pet.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling PetApi.update_pet"
+                "Missing the required parameter 'pet' when calling PetApi.update_pet"
         end
 
         path = '/pet/{petId}'

@@ -12,7 +12,7 @@
 use super::Car;
 use super::Truck;
 
-/// Vehicle is a model class generated from the OpenAPI schema.
+/// Vehicle is a union type (oneOf).
 /* Discriminated oneOf — variant structs carry the discriminator
  * field themselves (initialised by their `new()`), so we use
  * `untagged` for `Serialize` and let each variant's own rename'd

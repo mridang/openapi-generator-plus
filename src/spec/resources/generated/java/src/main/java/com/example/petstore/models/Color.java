@@ -12,11 +12,11 @@ package com.example.petstore.models;
 
 /** A standalone, reusable colour enumeration. */
 public enum Color {
-  /** Represents the value {@code "red"}. */
+  /** Represents the value "red". */
   RED("red"),
-  /** Represents the value {@code "green"}. */
+  /** Represents the value "green". */
   GREEN("green"),
-  /** Represents the value {@code "blue"}. */
+  /** Represents the value "blue". */
   BLUE("blue");
 
   private final String value;

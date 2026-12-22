@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** Audit is a model class generated from the OpenAPI schema. */
+/** Audit. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Audit.Builder.class)
 public class Audit {
 

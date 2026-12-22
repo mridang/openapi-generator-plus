@@ -12,13 +12,13 @@ package com.example.petstore.models;
 
 /** String enum whose values sanitise to an empty or colliding identifier. */
 public enum Separator {
-  /** Represents the value {@code " "}. */
+  /** Represents the value " ". */
   SPACE_1(" "),
-  /** Represents the value {@code "@@"}. */
+  /** Represents the value "@@". */
   VALUE_0040_0040("@@"),
-  /** Represents the value {@code "a-b"}. */
+  /** Represents the value "a-b". */
   A_B("a-b"),
-  /** Represents the value {@code "a_b"}. */
+  /** Represents the value "a_b". */
   A_B_2("a_b");
 
   private final String value;

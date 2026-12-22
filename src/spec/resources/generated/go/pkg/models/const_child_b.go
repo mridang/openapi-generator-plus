@@ -21,7 +21,6 @@ import (
 type ConstChildBObjectEnum string
 
 const (
-	// Represents the value "other_item".
 	ConstChildBObjectEnumOtherItem ConstChildBObjectEnum = "other_item"
 )
 

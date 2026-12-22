@@ -51,16 +51,16 @@ class RustEnumViewTest {
     @Test
     void anUndescribedEnumGetsTheStockText() {
         final RustEnumView view = view(enumOf("on"));
-        assertEquals("Status is an enumeration of allowed values.", view.enumDoc());
-        assertEquals(List.of("Status is an enumeration of allowed values."), view.standaloneDocs());
+        assertEquals("Status is an enumeration of allowed values.", view.docLine());
+        assertEquals(List.of(view.docLine()), view.standaloneDocLines());
     }
 
     @Test
     void aDescribedEnumIsDocumentedWithItsDescription() {
         model.description = "one\ntwo";
         final RustEnumView view = view(enumOf("on"));
-        assertEquals("one\n/// two", view.enumDoc());
-        assertEquals(List.of("one\n/// two"), view.standaloneDocs());
+        assertEquals("one\n/// two", view.docLine());
+        assertEquals(List.of("one\n/// two"), view.standaloneDocLines());
     }
 
     @Test

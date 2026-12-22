@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** SlotChoice2 is a union type (anyOf). */
+/** SlotChoice2. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = SlotChoice2.SlotChoice2Deserializer.class)
 public class SlotChoice2 {

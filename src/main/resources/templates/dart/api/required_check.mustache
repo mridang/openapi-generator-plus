@@ -2,7 +2,7 @@
 
 {{#missing}}
     if ({{{.}}} == null) {
-      throw ArgumentError("{{{message}}}");
+      throw ArgumentError("{{{missingMessage}}}");
     }
 {{/missing}}
 {{#nulls}}
@@ -10,7 +10,7 @@
 {{/nulls}}
 {{#empties}}
     if ({{{.}}} == '') {
-      throw ArgumentError("{{{message}}}");
+      throw ArgumentError("{{{missingMessage}}}");
     }
 {{/empties}}
 {{/vendorExtensions.dartRequiredChecks}}

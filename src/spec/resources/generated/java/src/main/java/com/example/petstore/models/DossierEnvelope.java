@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** DossierEnvelope is a union type (anyOf). */
+/** DossierEnvelope. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = DossierEnvelope.DossierEnvelopeDeserializer.class)
 public class DossierEnvelope {

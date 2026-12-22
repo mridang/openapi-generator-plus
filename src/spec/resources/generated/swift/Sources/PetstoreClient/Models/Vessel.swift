@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// Vessel is a model class generated from the OpenAPI schema.
+/// Vessel is a union type (oneOf).
 public struct Vessel: Codable, @unchecked Sendable {
   private let _value: Any
 

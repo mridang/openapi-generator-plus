@@ -18,14 +18,10 @@ defmodule PetstoreClient.Models.DossierMode do
 
   @typedoc "One of the allowed enum atoms for DossierMode."
   @type t :: :default | :strict
-  @doc """
-  Represents the value "default".
-  """
+  @doc "Represents the value \"default\"."
   def default, do: :default
 
-  @doc """
-  Represents the value "strict".
-  """
+  @doc "Represents the value \"strict\"."
   def strict, do: :strict
 
   @doc "All allowed values as atoms."

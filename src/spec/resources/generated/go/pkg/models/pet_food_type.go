@@ -20,9 +20,9 @@ import (
 type PetFoodType string
 
 const (
-	// Represents the value "dry".
+	/* PetFoodTypeDry represents the value "dry". */
 	PetFoodTypeDry PetFoodType = "dry"
-	// Represents the value "wet".
+	/* PetFoodTypeWet represents the value "wet". */
 	PetFoodTypeWet PetFoodType = "wet"
 )
 

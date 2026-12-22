@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** DefaultsMeasure is a union type (anyOf). */
+/** DefaultsMeasure. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = DefaultsMeasure.DefaultsMeasureDeserializer.class)
 public class DefaultsMeasure {

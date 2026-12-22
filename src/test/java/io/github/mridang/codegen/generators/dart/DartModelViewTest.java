@@ -19,7 +19,6 @@ import io.swagger.v3.oas.models.media.Schema;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
@@ -50,16 +49,20 @@ class DartModelViewTest {
     return rows.get(0);
   }
 
+  private static CodegenModel named(String name) {
+    CodegenModel model = new CodegenModel();
+    model.classname = name;
+    return model;
+  }
+
   @Test
   void anEnumPrintsItsMembersAndOnlyItsOwnDeclaration() {
-    DartModelView view = view(decide(props("Status", enumOf("on", "off")), "Status"), new CodegenModel());
+    DartModelView view = view(decide(props("Status", enumOf("on", "off")), "Status"), named("Status"));
     Map<String, Object> declared = only(view.enumerations());
     assertThat((List<?>) declared.get("members")).hasSize(2);
     assertThat(declared)
         .containsEntry("toStringExpression", "value")
-        .containsEntry("enumDoc", "null is an enumeration of allowed values.");
-    assertThat((List<?>) declared.get("members")).first().asInstanceOf(InstanceOfAssertFactories.MAP)
-        .containsEntry("doc", "Represents the value 'on'.");
+        .containsEntry("docLine", "Status is an enumeration of allowed values.");
     assertThat(view.objects()).isEmpty();
     assertThat(view.tuples()).isEmpty();
     assertThat(view.oneOfs()).isEmpty();
@@ -70,9 +73,11 @@ class DartModelViewTest {
   @Test
   void aDescribedModelPrintsItsDescription() {
     CodegenModel model = new CodegenModel();
+    model.classname = "Pet";
     model.description = "A pet";
     Map<String, Object> declared = only(view(decide(props("Pet", object(props("name", string(null)))), "Pet"), model).objects());
-    assertThat(declared).containsEntry("modelDoc", "null A pet");
+    assertThat(declared).containsEntry("descriptions", List.of("A pet")).containsEntry("undescribed", List.of())
+        .containsEntry("docLine", "Pet A pet");
   }
 
   @Test

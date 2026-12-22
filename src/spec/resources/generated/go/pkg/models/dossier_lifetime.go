@@ -21,11 +21,8 @@ import (
 type DossierLifetimeChannelsEnum string
 
 const (
-	// Represents the value "portal".
-	DossierLifetimeChannelsEnumPortal DossierLifetimeChannelsEnum = "portal"
-	// Represents the value "event".
-	DossierLifetimeChannelsEnumEvent DossierLifetimeChannelsEnum = "event"
-	// Represents the value "courier".
+	DossierLifetimeChannelsEnumPortal  DossierLifetimeChannelsEnum = "portal"
+	DossierLifetimeChannelsEnumEvent   DossierLifetimeChannelsEnum = "event"
 	DossierLifetimeChannelsEnumCourier DossierLifetimeChannelsEnum = "courier"
 )
 

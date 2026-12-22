@@ -1098,7 +1098,7 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
-  @DisplayName("only a required Options field is checked, and the message names the operation")
+  @DisplayName("only a required Options field is checked")
   void requiredOptionText() {
     final CodegenParameter limit = new CodegenParameter();
     limit.isHeaderParam = true;
@@ -1107,8 +1107,7 @@ class BetterCSharpCodegenTest {
     limit.dataType = "string";
     limit.vendorExtensions.put("decided",
         io.github.mridang.codegen.generators.operation.DecidedParameter.of(limit, "string", "Limit", false));
-    final BetterCSharpCodegen.ParameterText text =
-        new BetterCSharpCodegen.ParameterText(limit, "ThingsApi.ListThings");
+    final BetterCSharpCodegen.ParameterText text = new BetterCSharpCodegen.ParameterText(limit);
 
     assertEquals(false, text.requiredChecks());
     assertEquals(List.of(), text.when().getOrDefault("nullOptionsChecks", java.util.List.of()));
@@ -1119,7 +1118,6 @@ class BetterCSharpCodegenTest {
     limit.vendorExtensions.put("guardsEmpty", true);
     assertEquals(List.of(true), text.when().getOrDefault("emptyTextChecks", java.util.List.of()));
     assertEquals(List.of(), text.when().getOrDefault("emptyNullableChecks", java.util.List.of()));
-    assertEquals("ThingsApi.ListThings", text.callName());
   }
 
   @Test

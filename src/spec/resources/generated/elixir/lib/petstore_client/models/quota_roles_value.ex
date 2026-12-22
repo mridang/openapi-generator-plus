@@ -18,14 +18,10 @@ defmodule PetstoreClient.Models.QuotaRolesValue do
 
   @typedoc "One of the allowed enum atoms for QuotaRolesValue."
   @type t :: :admin | :guest
-  @doc """
-  Represents the value "admin".
-  """
+  @doc "Represents the value \"admin\"."
   def admin, do: :admin
 
-  @doc """
-  Represents the value "guest".
-  """
+  @doc "Represents the value \"guest\"."
   def guest, do: :guest
 
   @doc "All allowed values as atoms."

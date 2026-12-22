@@ -14,7 +14,7 @@ package com.example.petstore.models;
 public enum Rank {
   /** The lowest rank. */
   LOW(1),
-  /** Represents the value {@code 2}. */
+  /** Represents the value 2. */
   MEDIUM(2),
   /** The highest rank. */
   HIGH(3);

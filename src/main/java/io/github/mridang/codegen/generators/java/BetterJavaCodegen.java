@@ -557,6 +557,9 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         });
     }
 
+    /**
+     * Hands the templates the security schemes that a client can be created with.
+     */
     @Override
     public void processOpenAPI(OpenAPI openAPI) {
         super.processOpenAPI(openAPI);

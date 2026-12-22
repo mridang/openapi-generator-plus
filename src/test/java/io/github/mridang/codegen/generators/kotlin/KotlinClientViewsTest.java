@@ -116,8 +116,9 @@ class KotlinClientViewsTest {
     void theFirstApiKeyHeaderKeepsItsDeclaredName() {
         final Map<String, Object> out = view(Map.of(
                 "apiKeyHeaderNames",
-                List.of(Map.of("nameLiteral", "X-Key"), Map.of("nameLiteral", "B"))));
-        assertEquals(List.of(Map.of("nameLiteral", "X-Key")), out.get("firstApiKeyHeaders"));
+                List.of(Map.of("nameLiteral", "X-Key", "nameLowerLiteral", "x-key"),
+                        Map.of("nameLiteral", "B", "nameLowerLiteral", "b"))));
+        assertEquals(List.of(Map.of("literal", "x-key", "nameLiteral", "X-Key")), out.get("firstApiKeyHeaders"));
     }
 
     @Test

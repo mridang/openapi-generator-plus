@@ -18,14 +18,10 @@ defmodule PetstoreClient.Models.FulfilmentState do
 
   @typedoc "One of the allowed enum atoms for FulfilmentState."
   @type t :: :pending | :shipped
-  @doc """
-  Represents the value "pending".
-  """
+  @doc "Represents the value \"pending\"."
   def pending, do: :pending
 
-  @doc """
-  Represents the value "shipped".
-  """
+  @doc "Represents the value \"shipped\"."
   def shipped, do: :shipped
 
   @doc "All allowed values as atoms."

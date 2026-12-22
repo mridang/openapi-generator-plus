@@ -17,6 +17,30 @@ import org.openapitools.codegen.CodegenProperty;
 
 class DecidedParameterTest {
 
+    private static String missing(final boolean body, final String wire, final String variable) {
+        final CodegenParameter param = new CodegenParameter();
+        param.isBodyParam = body;
+        param.baseName = wire;
+        param.paramName = variable;
+        return DecidedParameter.missingMessage(param, "PetApi.getPet");
+    }
+
+    @Test
+    void aMissingParameterIsNamedAsTheDocumentNamesIt() {
+        assertEquals("Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPet",
+                missing(false, "X-Correlation-Id", "xCorrelationId"));
+        assertEquals("Missing the required parameter 'petId' when calling PetApi.getPet",
+                missing(false, "petId", "pet_id"));
+        assertEquals("Missing the required parameter 'file' when calling PetApi.getPet",
+                missing(false, "file", "_file"));
+    }
+
+    @Test
+    void aMissingBodyIsNamedAsTheArgumentOfTheMethod() {
+        assertEquals("Missing the required parameter 'pet_label' when calling PetApi.getPet",
+                missing(true, "PetLabel", "pet_label"));
+    }
+
     @Test
     void deepObjectWinsOverEveryOtherQueryKind() {
         CodegenParameter param = query();
@@ -389,37 +413,5 @@ class DecidedParameterTest {
         assertEquals("array", DecidedParameter.schemaTagOf(listOf(i -> i.isString = true)));
         assertEquals("array", DecidedParameter.schemaTagOf(listOf(i -> i.isArray = true)));
         assertEquals("array", DecidedParameter.schemaTagOf(typed(p -> p.isArray = true)));
-    }
-
-    @Test
-    void theRefusalNamesTheParameterAsTheDocumentDoes() {
-        CodegenParameter header = new CodegenParameter();
-        header.baseName = "X-Correlation-Id";
-        header.paramName = "x_correlation_id";
-        header.vendorExtensions.put("op", java.util.Map.of(DecidedParameter.CALL_NAME, "PetApi.get_pet"));
-        assertEquals("Missing the required parameter 'X-Correlation-Id' when calling PetApi.get_pet",
-                DecidedParameter.of(header, null, "x", false).requiredMessage());
-        CodegenParameter reserved = new CodegenParameter();
-        reserved.isPathParam = true;
-        reserved.baseName = "file";
-        reserved.paramName = "_file";
-        assertEquals("Missing the required parameter 'file' when calling A.b",
-                DecidedParameter.requiredText(reserved, "A.b"));
-        CodegenParameter body = new CodegenParameter();
-        body.isBodyParam = true;
-        body.baseName = "Pet";
-        body.paramName = "pet";
-        assertEquals("Missing the required parameter 'body' when calling A.b",
-                DecidedParameter.requiredText(body, "A.b"));
-    }
-
-    @Test
-    void theRefusalIsTheInsideOfADoubleQuotedLiteral() {
-        CodegenParameter query = new CodegenParameter();
-        query.baseName = "a\"b$c";
-        assertEquals("Missing the required parameter 'a\\\"b$c' when calling ",
-                DecidedParameter.of(query, null, "x", false)
-                        .withQuotedLiteral(text -> text.replace("\"", "\\\""))
-                        .requiredMessage());
     }
 }

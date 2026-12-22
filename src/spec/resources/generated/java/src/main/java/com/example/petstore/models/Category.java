@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** Category is a model class generated from the OpenAPI schema. */
+/** Category. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Category.Builder.class)
 public class Category {
 

@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
-/** DossierRecord is a model class generated from the OpenAPI schema. */
+/** DossierRecord. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = DossierRecord.Builder.class)
 public class DossierRecord {
 

@@ -34,6 +34,7 @@ class DecidedResponseHeadersTest {
                                 default -> Value.text("text");
                             };
                         })
+                .reads((header, text) -> "parse(" + header.wireLiteral() + ", " + header.kind() + ", " + text + ")")
                 .fields((item, list) -> list ? item + "[]" : item);
     }
 
@@ -74,6 +75,15 @@ class DecidedResponseHeadersTest {
 
     private static Header only(SetCookie setCookie, CodegenProperty header) {
         return decide(setCookie, response(true, header)).headers().get(0);
+    }
+
+    @Test
+    void aValueIsReadByTheExpressionOfItsKindAndAStringIsItsText() {
+        for (final Kind kind : Kind.values()) {
+            final String expected = kind == Kind.STRING ? "text" : "parse(X'A, " + kind.key() + ", text)";
+            assertEquals(expected, only(SetCookie.NONE, scalar("X'A", kind)).read("text"));
+            assertEquals(expected, only(SetCookie.NONE, list("X'A", kind)).read("text"));
+        }
     }
 
     @Test
@@ -291,21 +301,5 @@ class DecidedResponseHeadersTest {
         assertEquals(0, header.when().getOrDefault("isString", List.of()).size());
         assertEquals(0, header.unless().getOrDefault("isArray", List.of()).size());
         assertEquals(1, header.unless().getOrDefault("isString", List.of()).size());
-    }
-
-    @Test
-    void aValueIsReadFromItsTextByTheReadOfItsLanguage() {
-        CodegenOperation op = new CodegenOperation();
-        op.responses = new ArrayList<>(List.of(response(true,
-                scalar("X-Text", Kind.STRING), scalar("X-A'B", Kind.INTEGER), list("X-On", Kind.BOOLEAN))));
-        List<Header> headers = DecidedResponseHeaders.of(op, "Read", dialect(SetCookie.NONE)
-                        .reads(header -> "raw" + header.index(), "item",
-                                (header, text) -> header.kind() + "('" + header.wireLiteral() + "', " + text + ")"))
-                .withLiteralSpelling(text -> text.replace("'", "\\'"))
-                .headers();
-        assertEquals("raw0", headers.get(0).scalarRead());
-        assertEquals("item", headers.get(0).itemRead());
-        assertEquals("integer('X-A\\'B', raw1)", headers.get(1).scalarRead());
-        assertEquals("boolean('X-On', item)", headers.get(2).itemRead());
     }
 }

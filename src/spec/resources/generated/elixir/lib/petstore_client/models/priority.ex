@@ -18,19 +18,13 @@ defmodule PetstoreClient.Models.Priority do
 
   @typedoc "One of the allowed enum atoms for Priority."
   @type t :: :number_1 | :number_2 | :number_3
-  @doc """
-  Represents the value 1.
-  """
+  @doc "Represents the value 1."
   def number_1, do: :number_1
 
-  @doc """
-  Represents the value 2.
-  """
+  @doc "Represents the value 2."
   def number_2, do: :number_2
 
-  @doc """
-  Represents the value 3.
-  """
+  @doc "Represents the value 3."
   def number_3, do: :number_3
 
   @doc "All allowed values as atoms."

@@ -16,15 +16,15 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** DossierStep is a model class generated from the OpenAPI schema. */
+/** DossierStep. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = DossierStep.Builder.class)
 public class DossierStep {
 
   /** Allowed values for the {@code effect} property. */
   public enum EffectEnum {
-    /** Represents the value {@code "attach"}. */
+    /** Represents the value "attach". */
     ATTACH("attach"),
-    /** Represents the value {@code "detach"}. */
+    /** Represents the value "detach". */
     DETACH("detach");
 
     private final String value;

@@ -1206,7 +1206,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 && OptionalBlock.isSet(decidedOperationView.callHasOptions())
                 && OptionalBlock.isSet(decidedOperationView.callOptionsRequired());
         op.vendorExtensions.put("kotlinOptionsAccess", passed ? "." : "?.");
-        op.vendorExtensions.put("ktRequest", KotlinRequestViews.of(op, classname));
+        op.vendorExtensions.put("ktRequest", KotlinRequestViews.of(op));
     }
 
     /**

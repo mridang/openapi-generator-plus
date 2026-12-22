@@ -20,19 +20,13 @@ defmodule PetstoreClient.Models.Defaults do
     @typedoc "One of the allowed enum atoms for Defaults.mode."
     @type t :: :low | :medium | :high
 
-    @doc """
-    Represents the value "low".
-    """
+    @doc "Represents the value \"low\"."
     def low, do: :low
 
-    @doc """
-    Represents the value "medium".
-    """
+    @doc "Represents the value \"medium\"."
     def medium, do: :medium
 
-    @doc """
-    Represents the value "high".
-    """
+    @doc "Represents the value \"high\"."
     def high, do: :high
 
     @doc "All allowed values as atoms."

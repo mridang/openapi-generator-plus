@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.InputStream;
 import javax.annotation.Nullable;
 
-/** UploadPetCertificateRequest is a model class generated from the OpenAPI schema. */
+/** UploadPetCertificateRequest. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = UploadPetCertificateRequest.Builder.class)
 public class UploadPetCertificateRequest {

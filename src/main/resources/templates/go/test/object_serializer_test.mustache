@@ -5569,7 +5569,7 @@ func TestObjectSerializer_AMemberWithADescriptionCarriesItAsAOneLineDocCommentDi
 // bhv: enums010
 func TestObjectSerializer_AMemberWithoutADescriptionKeepsTheCommentItHasToday(t *testing.T) {
 	t.Parallel()
-	if !strings.Contains(enumModelSource(t, "rank"), "\t// Represents the value 2.\n\tRankMEDIUM ") {
+	if !strings.Contains(enumModelSource(t, "rank"), "\t/* RankMEDIUM represents the value 2. */\n\tRankMEDIUM ") {
 		t.Errorf("expected the generic comment to stay on the undescribed member")
 	}
 }

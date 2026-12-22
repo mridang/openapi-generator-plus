@@ -11,13 +11,23 @@
  */
 @Deprecated
 {{/vendorExtensions.javaModel.deprecatedDoc}}
-{{#vendorExtensions.javaModel.linkedDoc}}
+{{#vendorExtensions.javaModel.describedLinkedDoc}}
 /**
  * {{{commentText}}}
  *
  * @see <a href="{{{url}}}">{{{text}}}</a>
  */
-{{/vendorExtensions.javaModel.linkedDoc}}
-{{#vendorExtensions.javaModel.plainDoc}}
+{{/vendorExtensions.javaModel.describedLinkedDoc}}
+{{#vendorExtensions.javaModel.describedDoc}}
 /** {{{.}}} */
-{{/vendorExtensions.javaModel.plainDoc}}
+{{/vendorExtensions.javaModel.describedDoc}}
+{{#vendorExtensions.javaModel.linkedDoc}}
+/**
+ * {{classname}}.
+ *
+ * @see <a href="{{{url}}}">{{{text}}}</a>
+ */
+{{/vendorExtensions.javaModel.linkedDoc}}
+{{#vendorExtensions.javaModel.when.nameDoc}}
+/** {{classname}}. */
+{{/vendorExtensions.javaModel.when.nameDoc}}

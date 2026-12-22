@@ -19,17 +19,17 @@ import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
 
-/** Allowance is a model class generated from the OpenAPI schema. */
+/** Allowance. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Allowance.Builder.class)
 public class Allowance {
 
   /** Allowed values for the {@code grade} property. */
   public enum GradeEnum {
-    /** Represents the value {@code 1}. */
+    /** Represents the value 1. */
     NUMBER_1(1),
-    /** Represents the value {@code 2}. */
+    /** Represents the value 2. */
     NUMBER_2(2),
-    /** Represents the value {@code 3}. */
+    /** Represents the value 3. */
     NUMBER_3(3);
 
     private final int value;
@@ -78,11 +78,11 @@ public class Allowance {
 
   /** Allowed values for the {@code offset} property. */
   public enum OffsetEnum {
-    /** Represents the value {@code -1}. */
+    /** Represents the value -1. */
     NUMBER_MINUS_1(-1),
-    /** Represents the value {@code 0}. */
+    /** Represents the value 0. */
     NUMBER_0(0),
-    /** Represents the value {@code 1}. */
+    /** Represents the value 1. */
     NUMBER_1(1);
 
     private final int value;
@@ -131,11 +131,11 @@ public class Allowance {
 
   /** Allowed values for the {@code weight} property. */
   public enum WeightEnum {
-    /** Represents the value {@code 0.5D}. */
+    /** Represents the value 0.5D. */
     NUMBER_0_DOT_5(0.5D),
-    /** Represents the value {@code 1.0D}. */
+    /** Represents the value 1.0D. */
     NUMBER_1_DOT_0(1.0D),
-    /** Represents the value {@code 2.5D}. */
+    /** Represents the value 2.5D. */
     NUMBER_2_DOT_5(2.5D);
 
     private final double value;
@@ -184,7 +184,7 @@ public class Allowance {
 
   /** Allowed values for the {@code confirmed} property. */
   public enum ConfirmedEnum {
-    /** Represents the value {@code true}. */
+    /** Represents the value true. */
     TRUE_VALUE(true);
 
     private final boolean value;

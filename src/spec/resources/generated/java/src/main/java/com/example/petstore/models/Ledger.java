@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** Ledger is a model class generated from the OpenAPI schema. */
+/** Ledger. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Ledger.Builder.class)
 public class Ledger {
 

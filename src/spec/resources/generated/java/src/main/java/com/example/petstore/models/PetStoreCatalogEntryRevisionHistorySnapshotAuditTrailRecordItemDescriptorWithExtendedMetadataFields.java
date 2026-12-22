@@ -14,8 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
 /**
- * PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
- * is a model class generated from the OpenAPI schema.
+ * PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.
  */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder =

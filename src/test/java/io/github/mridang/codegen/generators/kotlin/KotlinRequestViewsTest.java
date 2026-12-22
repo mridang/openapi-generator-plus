@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenOperation;
-import org.openapitools.codegen.CodegenParameter;
 
 class KotlinRequestViewsTest {
 
@@ -26,14 +25,14 @@ class KotlinRequestViewsTest {
 
     @Test
     void aPathWithoutParametersIsFixed() {
-        final Map<String, Object> out = KotlinRequestViews.of(operation(), "ThingApi");
+        final Map<String, Object> out = KotlinRequestViews.of(operation());
         assertEquals(List.of(Map.of("path", "/things")), out.get("fixedPaths"));
         assertEquals(List.of(), out.get("templatedPaths"));
     }
 
     @Test
     void anOperationWithoutParametersChecksAndWritesNothing() {
-        final Map<String, Object> out = KotlinRequestViews.of(operation(), "ThingApi");
+        final Map<String, Object> out = KotlinRequestViews.of(operation());
         for (final String list : List.of("checks", "paths", "queries", "headers", "cookies", "forms")) {
             assertEquals(List.of(), out.get(list), list);
         }
@@ -264,21 +263,5 @@ class KotlinRequestViewsTest {
     void aReservedPathValueClosesItsWrapperOnlyWhenItAllowsReservedCharacters() {
         assertEquals(")", KotlinRequestViews.reservedClose(true));
         assertEquals("", KotlinRequestViews.reservedClose(false));
-    }
-
-    @Test
-    void aCheckNamesTheParameterAsTheDocumentDoes() {
-        final CodegenParameter path = new CodegenParameter();
-        path.paramName = "_file";
-        path.baseName = "file$";
-        path.required = true;
-        path.vendorExtensions.put("decided", DecidedParameter.of(path, "String", "File", false));
-        final CodegenOperation op = operation();
-        op.operationId = "read";
-        op.pathParams.add(path);
-        final Map<?, ?> check = (Map<?, ?>) ((List<?>) java.util.Objects.requireNonNull(
-                KotlinRequestViews.of(op, "ThingApi").get("checks"))).get(0);
-        assertEquals("_file", check.get("name"));
-        assertEquals("Missing the required parameter 'file\\$' when calling ThingApi.read", check.get("message"));
     }
 }

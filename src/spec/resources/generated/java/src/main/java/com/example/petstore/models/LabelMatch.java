@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** LabelMatch is a model class generated from the OpenAPI schema. */
+/** LabelMatch. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = LabelMatch.Builder.class)
 public class LabelMatch {
 

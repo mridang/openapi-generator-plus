@@ -21,7 +21,6 @@ import (
 type TrackEntryTypeEnum string
 
 const (
-	// Represents the value "track".
 	TrackEntryTypeEnumTrack TrackEntryTypeEnum = "track"
 )
 
@@ -80,7 +79,6 @@ func (v TrackEntryTypeEnum) MarshalJSON() ([]byte, error) {
 type TrackEntryMediumEnum string
 
 const (
-	// Represents the value "audio".
 	TrackEntryMediumEnumAudio TrackEntryMediumEnum = "audio"
 )
 

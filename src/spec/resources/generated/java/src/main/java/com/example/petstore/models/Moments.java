@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.OffsetDateTime;
 import javax.annotation.Nullable;
 
-/** Moments is a model class generated from the OpenAPI schema. */
+/** Moments. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Moments.Builder.class)
 public class Moments {
 

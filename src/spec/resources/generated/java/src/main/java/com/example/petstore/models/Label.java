@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** Label is a model class generated from the OpenAPI schema. */
+/** Label. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Label.Builder.class)
 public class Label {
 

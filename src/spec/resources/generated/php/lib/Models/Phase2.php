@@ -21,6 +21,6 @@ namespace PetstoreClient\Models;
  */
 enum Phase2: string
 {
-    case WARMUP = '*/warmup';
+    case WARMUP = 'warmup';
     case STEADY = 'steady';
 }

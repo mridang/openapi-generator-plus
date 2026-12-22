@@ -12,17 +12,17 @@ package com.example.petstore.models;
 
 /** Bucket is an enumeration of allowed values. */
 public enum Bucket {
-  /** Represents the value {@code 0}. */
+  /** Represents the value 0. */
   NUMBER_0(0),
-  /** Represents the value {@code 1}. */
+  /** Represents the value 1. */
   NUMBER_1(1),
-  /** Represents the value {@code 2}. */
+  /** Represents the value 2. */
   NUMBER_2(2),
-  /** Represents the value {@code 4}. */
+  /** Represents the value 4. */
   NUMBER_4(4),
-  /** Represents the value {@code 8}. */
+  /** Represents the value 8. */
   NUMBER_8(8),
-  /** Represents the value {@code 12}. */
+  /** Represents the value 12. */
   NUMBER_12(12);
 
   private final int value;

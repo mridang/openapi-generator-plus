@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
-/** Quota is a model class generated from the OpenAPI schema. */
+/** Quota. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Quota.Builder.class)
 public class Quota {
 

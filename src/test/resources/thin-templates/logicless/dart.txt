@@ -307,7 +307,6 @@ loop tupleFields
 loop fillsDefault
 loop formParams
 loop freeForms
-loop groups
 loop guarded
 loop headerParams
 loop headers
@@ -354,7 +353,6 @@ loop returning
 loop samples
 loop schemaBodies
 loop schemes
-loop scopes
 loop serverTypeDefs
 loop serverVariables
 loop cookieLines
@@ -431,6 +429,5 @@ loop dumps
 loop equalities
 loop hashes
 loop toJsonOverrides
-loop decided.clientApiKeyHeaderLiterals
 loop openKeyScopes
 loop spaced

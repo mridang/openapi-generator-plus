@@ -2356,7 +2356,7 @@ mod tests {
     /* bhv: serializationobject095 */
     fn invalid_json_structure_throws_serialization_exception() {
         let result: Result<Option<serde_json::Value>, SerializationException> =
-            object_serializer::deserialize(b"not valid json");
+            object_serializer::deserialize(b"not valid json {{{");
         assert!(result.is_err(), "expected error for invalid JSON");
     }
 

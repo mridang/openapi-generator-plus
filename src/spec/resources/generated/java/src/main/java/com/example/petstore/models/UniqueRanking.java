@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Set;
 import javax.annotation.Nullable;
 
-/** UniqueRanking is a model class generated from the OpenAPI schema. */
+/** UniqueRanking. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = UniqueRanking.Builder.class)
 public class UniqueRanking {
 

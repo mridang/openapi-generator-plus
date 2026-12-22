@@ -54,7 +54,7 @@ final class {{className}}
 {{#arrays}}
         $raw = self::items($headers, '{{{wireLiteral}}}');
         ${{varName}} = $raw === null ? null : array_map(
-            static fn (string $item): {{itemType}} => {{{itemRead}}},
+            static fn (string $item): {{itemType}} => {{{itemExpression}}},
             $raw,
         );
 {{/arrays}}

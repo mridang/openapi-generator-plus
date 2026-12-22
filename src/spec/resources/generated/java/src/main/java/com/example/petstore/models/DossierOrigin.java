@@ -15,15 +15,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** DossierOrigin is a model class generated from the OpenAPI schema. */
+/** DossierOrigin. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = DossierOrigin.Builder.class)
 public class DossierOrigin {
 
   /** Allowed values for the {@code system} property. */
   public enum SystemEnum {
-    /** Represents the value {@code "portal"}. */
+    /** Represents the value "portal". */
     PORTAL("portal"),
-    /** Represents the value {@code "courier"}. */
+    /** Represents the value "courier". */
     COURIER("courier");
 
     private final String value;

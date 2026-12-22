@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** Roster is a model class generated from the OpenAPI schema. */
+/** Roster. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Roster.Builder.class)
 public class Roster {
 

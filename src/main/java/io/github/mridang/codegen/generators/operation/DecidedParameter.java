@@ -4,7 +4,6 @@ import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
@@ -48,13 +47,9 @@ public final class DecidedParameter {
         }
     }
 
-    /** The key under which the operation's decorators hold the class and the method of the call. */
-    public static final String CALL_NAME = "callName";
-
     private final CodegenParameter parameter;
     private io.github.mridang.codegen.generators.PresenceSyntax syntax =
             new io.github.mridang.codegen.generators.PresenceSyntax();
-    private UnaryOperator<String> quoted = UnaryOperator.identity();
     private final Query query;
     private final boolean stringTyped;
     private final String getterName;
@@ -87,6 +82,29 @@ public final class DecidedParameter {
         return new DecidedParameter(parameter, stringType, getterName, openApi32);
     }
 
+    /**
+     * The name a message gives a parameter: the one the document writes, which is the same in every language.
+     * A request body has no name in the document, so it goes by the name of the method's argument.
+     *
+     * @param parameter the parameter
+     * @return the name
+     */
+    public static String missingName(CodegenParameter parameter) {
+        final String name = parameter.isBodyParam ? parameter.paramName : parameter.baseName;
+        return name == null ? Objects.toString(parameter.paramName, "") : name;
+    }
+
+    /**
+     * The refusal of a call without a required parameter (FD-15).
+     *
+     * @param parameter the parameter
+     * @param call the class and the operation as the language names them
+     * @return the message
+     */
+    public static String missingMessage(CodegenParameter parameter, String call) {
+        return "Missing the required parameter '" + missingName(parameter) + "' when calling " + call;
+    }
+
     private static boolean flag(CodegenParameter parameter, String key) {
         return parameter.vendorExtensions != null && Boolean.TRUE.equals(parameter.vendorExtensions.get(key));
     }
@@ -102,38 +120,6 @@ public final class DecidedParameter {
     public DecidedParameter withSyntax(io.github.mridang.codegen.generators.PresenceSyntax forms) {
         this.syntax = forms;
         return this;
-    }
-
-    /**
-     * Gives the parameter the way the language writes text inside a double-quoted string literal.
-     *
-     * @param literalBody how a text becomes the inside of the literal
-     * @return this parameter
-     */
-    public DecidedParameter withQuotedLiteral(UnaryOperator<String> literalBody) {
-        this.quoted = literalBody;
-        return this;
-    }
-
-    /**
-     * The message that refuses a call without a required parameter (FD-15). It names the parameter as the document
-     * does, which is the one name all twelve SDKs share and a reader finds in the API description. A request body
-     * has no name in the document, so it is called the body.
-     *
-     * @param parameter the parameter that is missing
-     * @param call the class and the method of the call
-     * @return the message, not escaped
-     */
-    public static String requiredText(CodegenParameter parameter, String call) {
-        return "Missing the required parameter '" + (parameter.isBodyParam ? "body" : parameter.baseName)
-                + "' when calling " + call;
-    }
-
-    /** The message that refuses a call without this parameter, as the inside of a double-quoted literal. */
-    public String requiredMessage() {
-        final Object operation = parameter.vendorExtensions.get("op");
-        final Object call = operation instanceof Map ? ((Map<?, ?>) operation).get(CALL_NAME) : null;
-        return quoted.apply(requiredText(parameter, Objects.toString(call, "")));
     }
 
     /** Each form as a block of one line, or none when the form is empty. */

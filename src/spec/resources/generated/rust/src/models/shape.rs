@@ -12,7 +12,7 @@
 use super::Circle;
 use super::Square;
 
-/// Shape is a model class generated from the OpenAPI schema.
+/// Shape is a union type (oneOf).
 /* Discriminated oneOf — variant structs carry the discriminator
  * field themselves (initialised by their `new()`), so we use
  * `untagged` for `Serialize` and let each variant's own rename'd

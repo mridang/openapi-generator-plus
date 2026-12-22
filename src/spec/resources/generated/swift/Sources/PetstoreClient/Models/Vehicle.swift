@@ -9,7 +9,7 @@
 
 import Foundation
 
-/// Vehicle is a model class generated from the OpenAPI schema.
+/// Vehicle is a union type (oneOf).
 public struct Vehicle: Codable, @unchecked Sendable {
   private let _value: Any
 

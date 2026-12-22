@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import javax.annotation.Nullable;
 
-/** Measurement is a model class generated from the OpenAPI schema. */
+/** Measurement. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Measurement.Builder.class)
 public class Measurement {
 

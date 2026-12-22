@@ -21,10 +21,8 @@ import (
 type DossierClassificationTemplateEnum string
 
 const (
-	// Represents the value "confidential".
 	DossierClassificationTemplateEnumConfidential DossierClassificationTemplateEnum = "confidential"
-	// Represents the value "open".
-	DossierClassificationTemplateEnumOpen DossierClassificationTemplateEnum = "open"
+	DossierClassificationTemplateEnumOpen         DossierClassificationTemplateEnum = "open"
 )
 
 // AllDossierClassificationTemplateEnumValues returns all allowed values.

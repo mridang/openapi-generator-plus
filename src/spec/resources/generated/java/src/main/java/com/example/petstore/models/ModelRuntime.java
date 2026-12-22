@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** ModelRuntime is a model class generated from the OpenAPI schema. */
+/** ModelRuntime. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = ModelRuntime.Builder.class)
 public class ModelRuntime {
 

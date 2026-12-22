@@ -20,14 +20,10 @@ defmodule PetstoreClient.Models.DocumentShapes do
     @typedoc "One of the allowed enum atoms for DocumentShapes.mode."
     @type t :: :on | :off
 
-    @doc """
-    Represents the value "on".
-    """
+    @doc "Represents the value \"on\"."
     def on, do: :on
 
-    @doc """
-    Represents the value "off".
-    """
+    @doc "Represents the value \"off\"."
     def off, do: :off
 
     @doc "All allowed values as atoms."
@@ -58,24 +54,16 @@ defmodule PetstoreClient.Models.DocumentShapes do
     @typedoc "One of the allowed enum atoms for DocumentShapes.direction."
     @type t :: :asc | :desc | :asc2 | :desc2
 
-    @doc """
-    Represents the value "ASC".
-    """
+    @doc "Represents the value \"ASC\"."
     def asc, do: :asc
 
-    @doc """
-    Represents the value "DESC".
-    """
+    @doc "Represents the value \"DESC\"."
     def desc, do: :desc
 
-    @doc """
-    Represents the value "asc".
-    """
+    @doc "Represents the value \"asc\"."
     def asc2, do: :asc2
 
-    @doc """
-    Represents the value "desc".
-    """
+    @doc "Represents the value \"desc\"."
     def desc2, do: :desc2
 
     @doc "All allowed values as atoms."

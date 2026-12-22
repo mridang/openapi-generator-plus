@@ -23,7 +23,7 @@ paths:
           content: { application/json: { schema: { $ref: "#/components/schemas/Thing" } } }
 components:
   securitySchemes:
-    tenantKey: { type: apiKey, in: header, name: "X-K&'$Y" }
+    special: { type: apiKey, in: header, name: "X-K&Y'$x" }
   schemas:
     Left: { type: object, required: ["@type"], properties: { "@type": { type: string }, a: { type: string } } }
     Right: { type: object, required: ["@type"], properties: { "@type": { type: string }, b: { type: string } } }

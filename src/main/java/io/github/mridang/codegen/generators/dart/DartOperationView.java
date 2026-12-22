@@ -1,8 +1,8 @@
 package io.github.mridang.codegen.generators.dart;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.auth.AuthenticatorCall;
 import io.github.mridang.codegen.generators.model.DocText;
-import io.github.mridang.codegen.generators.operation.AuthenticatorSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -24,6 +24,10 @@ import org.openapitools.codegen.CodegenParameter;
  */
 @edu.umd.cs.findbugs.annotations.SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "a template view, read when the template asks")
 public final class DartOperationView {
+
+    private static final AuthenticatorCall AUTHENTICATOR = new AuthenticatorCall("schemeAuthenticator(const [%s]%s)",
+            "requirementAuthenticator(const <List<String>>[%s]%s)", ", scopes: const { %s }", "%s: [%s]",
+            DartModelDescriptor.DESCRIPTOR::stringLiteral, "'");
 
     private final CodegenOperation op;
     private final Map<String, Object> options;
@@ -491,11 +495,7 @@ public final class DartOperationView {
 
     /** The lookup of the credential of a secured operation, with the scopes it asks for. */
     public String authenticatorCall() {
-        return ((DecidedOperationView) Objects.requireNonNull(op.vendorExtensions.get("decided")))
-                .callAuthenticator(AuthenticatorSyntax.quoted("'")
-                        .scheme("schemeAuthenticator(const [", "]")
-                        .requirement("requirementAuthenticator(const <List<String>>[", "]")
-                        .scopes(", scopes: const { ", ": ", " }"));
+        return AUTHENTICATOR.of(decided());
     }
 
     /** Printed when the operation has servers of its own to choose from. */

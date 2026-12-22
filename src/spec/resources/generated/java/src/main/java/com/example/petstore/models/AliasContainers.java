@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 
-/** AliasContainers is a model class generated from the OpenAPI schema. */
+/** AliasContainers. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = AliasContainers.Builder.class)
 public class AliasContainers {
 

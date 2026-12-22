@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** ResponseTooLarge is a model class generated from the OpenAPI schema. */
+/** ResponseTooLarge. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = ResponseTooLarge.Builder.class)
 public class ResponseTooLarge {
 

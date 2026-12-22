@@ -21,9 +21,7 @@ import (
 type SubmitTicketReplyChannelsEnum string
 
 const (
-	// Represents the value "text".
-	SubmitTicketReplyChannelsEnumText SubmitTicketReplyChannelsEnum = "text"
-	// Represents the value "audio".
+	SubmitTicketReplyChannelsEnumText  SubmitTicketReplyChannelsEnum = "text"
 	SubmitTicketReplyChannelsEnumAudio SubmitTicketReplyChannelsEnum = "audio"
 )
 

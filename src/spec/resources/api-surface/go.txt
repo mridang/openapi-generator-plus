@@ -109,7 +109,7 @@ const petstore/pkg/models.PetWithOwnerStatusEnumAvailable petstore/pkg/models.Pe
 const petstore/pkg/models.PetWithOwnerStatusEnumPending petstore/pkg/models.PetWithOwnerStatusEnum = "pending"
 const petstore/pkg/models.PetWithOwnerStatusEnumSold petstore/pkg/models.PetWithOwnerStatusEnum = "sold"
 const petstore/pkg/models.Phase2Steady petstore/pkg/models.Phase2 = "steady"
-const petstore/pkg/models.Phase2Warmup petstore/pkg/models.Phase2 = "*/warmup"
+const petstore/pkg/models.Phase2Warmup petstore/pkg/models.Phase2 = "warmup"
 const petstore/pkg/models.PriorityNumber1 petstore/pkg/models.Priority = 1
 const petstore/pkg/models.PriorityNumber2 petstore/pkg/models.Priority = 2
 const petstore/pkg/models.PriorityNumber3 petstore/pkg/models.Priority = 3

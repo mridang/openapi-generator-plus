@@ -24,11 +24,11 @@ public class Adoption {
 
   /** Allowed values for the {@code status} property. */
   public enum StatusEnum {
-    /** Represents the value {@code "pending"}. */
+    /** Represents the value "pending". */
     PENDING("pending"),
-    /** Represents the value {@code "approved"}. */
+    /** Represents the value "approved". */
     APPROVED("approved"),
-    /** Represents the value {@code "rejected"}. */
+    /** Represents the value "rejected". */
     REJECTED("rejected");
 
     private final String value;
@@ -77,9 +77,9 @@ public class Adoption {
 
   /** Allowed values for the {@code classValue} property. */
   public enum ClassEnum {
-    /** Represents the value {@code "economy"}. */
+    /** Represents the value "economy". */
     ECONOMY("economy"),
-    /** Represents the value {@code "business"}. */
+    /** Represents the value "business". */
     BUSINESS("business");
 
     private final String value;

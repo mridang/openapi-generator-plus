@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** UnexpectedFailure is a model class generated from the OpenAPI schema. */
+/** UnexpectedFailure. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = UnexpectedFailure.Builder.class)
 public class UnexpectedFailure {

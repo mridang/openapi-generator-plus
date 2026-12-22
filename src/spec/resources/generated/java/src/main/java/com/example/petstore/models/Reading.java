@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** Reading is a model class generated from the OpenAPI schema. */
+/** Reading. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Reading.Builder.class)
 public class Reading {
 

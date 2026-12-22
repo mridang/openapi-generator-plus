@@ -1,47 +1,47 @@
 {{#pathParams}}
 {{#vendorExtensions.py.when.requiredFlag}}
         if {{paramName}} is None{{{vendorExtensions.py.emptyCheck}}}:
-            raise ValueError("{{{vendorExtensions.decided.requiredMessage}}}")
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
 
 {{/vendorExtensions.py.when.requiredFlag}}
 {{/pathParams}}
 {{#vendorExtensions.py.bodies}}
 {{#vendorExtensions.py.when.requiredFlag}}
         if {{paramName}} is None:
-            raise ValueError("{{{vendorExtensions.decided.requiredMessage}}}")
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
 
 {{/vendorExtensions.py.when.requiredFlag}}
 {{/vendorExtensions.py.bodies}}
 {{#queryParams}}
 {{#vendorExtensions.py.when.requiredNullableChecks}}
         if options is None{{{vendorExtensions.py.optionEmptyCheck}}}:
-            raise ValueError("{{{vendorExtensions.decided.requiredMessage}}}")
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
 
 {{/vendorExtensions.py.when.requiredNullableChecks}}
 {{#vendorExtensions.py.when.requiredValueChecks}}
         if options is None or options.{{paramName}} is None{{{vendorExtensions.py.optionEmptyCheck}}}:
-            raise ValueError("{{{vendorExtensions.decided.requiredMessage}}}")
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
 
 {{/vendorExtensions.py.when.requiredValueChecks}}
 {{/queryParams}}
 {{#headerParams}}
 {{#vendorExtensions.py.when.requiredFlag}}
         if options is None or options.{{paramName}} is None{{{vendorExtensions.py.optionEmptyCheck}}}:
-            raise ValueError("{{{vendorExtensions.decided.requiredMessage}}}")
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
 
 {{/vendorExtensions.py.when.requiredFlag}}
 {{/headerParams}}
 {{#formParams}}
 {{#vendorExtensions.py.when.requiredFlag}}
         if options is None or options.{{paramName}} is None{{{vendorExtensions.py.optionEmptyCheck}}}:
-            raise ValueError("{{{vendorExtensions.decided.requiredMessage}}}")
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
 
 {{/vendorExtensions.py.when.requiredFlag}}
 {{/formParams}}
 {{#cookieParams}}
 {{#vendorExtensions.py.when.requiredFlag}}
         if options is None or options.{{paramName}} is None{{{vendorExtensions.py.optionEmptyCheck}}}:
-            raise ValueError("{{{vendorExtensions.decided.requiredMessage}}}")
+            raise ValueError("{{{vendorExtensions.missingMessage}}}")
 
 {{/vendorExtensions.py.when.requiredFlag}}
 {{/cookieParams}}
