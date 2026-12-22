@@ -325,7 +325,7 @@ public final class SwiftClientView {
     /** The operations of the first group, when there is one. */
     public List<Object> firstGroups() {
         final List<Object> groups = groups();
-        return groups.isEmpty() ? List.of() : List.of(groups.get(0));
+        return groups.isEmpty() ? List.of() : List.of(groups.getFirst());
     }
 
     /** The first operation of the first group, as the error handling example calls it. */
@@ -333,7 +333,7 @@ public final class SwiftClientView {
         for (final Object group : firstGroups()) {
             final List<?> operations = listOf(((Map<?, ?>) group).get("operation"));
             if (!operations.isEmpty()) {
-                final CodegenOperation operation = (CodegenOperation) operations.get(0);
+                final CodegenOperation operation = (CodegenOperation) operations.getFirst();
                 final DecidedOperationView call =
                         (DecidedOperationView) Objects.requireNonNull(operation.vendorExtensions.get("decided"));
                 return List.of(Map.of(
@@ -348,7 +348,7 @@ public final class SwiftClientView {
     /** The first model of the document, when there is one. */
     public List<Object> firstModels() {
         final List<?> models = listOf(data.get("models"));
-        return models.isEmpty() ? List.of() : OptionalBlock.of(((Map<?, ?>) models.get(0)).get("model"));
+        return models.isEmpty() ? List.of() : OptionalBlock.of(((Map<?, ?>) models.getFirst()).get("model"));
     }
 
     /** What the README says each operation needs to be called with. */
@@ -390,7 +390,7 @@ public final class SwiftClientView {
     /** The first credential the client takes, when it takes any. */
     public List<Object> firstClientSchemes() {
         final List<?> schemes = listOf(data.get("clientSchemes"));
-        return schemes.isEmpty() ? List.of() : OptionalBlock.of(schemes.get(0));
+        return schemes.isEmpty() ? List.of() : OptionalBlock.of(schemes.getFirst());
     }
 
     /** The generated scheme authenticators, as the client tests exercise them. */
@@ -402,7 +402,7 @@ public final class SwiftClientView {
             wrappers.add(Map.of(
                     "className", Objects.toString(entry.get("className"), ""),
                     "envVars", variables,
-                    "firstEnvVars", variables.isEmpty() ? List.of() : OptionalBlock.of(variables.get(0)),
+                    "firstEnvVars", variables.isEmpty() ? List.of() : OptionalBlock.of(variables.getFirst()),
                     "metadataUrlTests", OptionalBlock.of(OptionalBlock.isSet(entry.get("metadataUrlTest"))
                             ? literalOf(entry.get("oauth2MetadataUrl"))
                             : null),
@@ -438,7 +438,7 @@ public final class SwiftClientView {
             return List.of();
         }
         final Map<String, Object> schema = new HashMap<>();
-        ((Map<?, ?>) schemas.get(0)).forEach((key, value) -> schema.put(String.valueOf(key), value));
+        ((Map<?, ?>) schemas.getFirst()).forEach((key, value) -> schema.put(String.valueOf(key), value));
         schema.put("familyParents", OptionalBlock.when(OptionalBlock.isSet(schema.get("parentIsFamily"))));
         return List.of(schema);
     }

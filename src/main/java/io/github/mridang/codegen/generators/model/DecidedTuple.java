@@ -11,23 +11,18 @@ import java.util.Objects;
  */
 public final class DecidedTuple {
 
-    /** One position of a tuple. */
-    public static final class Item {
-        private final int number;
-        private final String typeText;
-        private final String sample;
-        private final boolean last;
-
-        Item(int number, String typeText, String sample, boolean last) {
-            this.number = number;
-            this.typeText = Objects.requireNonNull(typeText, "typeText");
-            this.sample = Objects.requireNonNull(sample, "sample");
-            this.last = last;
-        }
-
-        /** The one-based position. */
-        public int number() {
-            return number;
+    /**
+     * One position of a tuple.
+     *
+     * @param number the one-based position
+     * @param typeText the printed type of the item
+     * @param sample a sample value of the item in the language, from the descriptor's sample literals
+     * @param last true for the last position
+     */
+    public record Item(int number, String typeText, String sample, boolean last) {
+        public Item {
+            Objects.requireNonNull(typeText, "typeText");
+            Objects.requireNonNull(sample, "sample");
         }
 
         /** The zero-based position. */
@@ -35,20 +30,6 @@ public final class DecidedTuple {
             return number - 1;
         }
 
-        /** The printed type of the item. */
-        public String typeText() {
-            return typeText;
-        }
-
-        /** A sample value of the item in the language, from the descriptor's sample literals. */
-        public String sample() {
-            return sample;
-        }
-
-        /** True for the last position. */
-        public boolean last() {
-            return last;
-        }
     }
 
     private final String component;

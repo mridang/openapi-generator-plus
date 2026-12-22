@@ -634,7 +634,7 @@ class ClientTest {
 {{/streamOnly}}
 {{#buffered}}
         assertTrue("{{operation.operationId}}" in {{group.clientPropertyName}}Listed)
-        assertTrue("{{operation.operationId}}WithHttpInfo" in {{group.clientPropertyName}}Listed)
+        assertTrue("{{operation.vendorExtensions.op.httpInfoName}}" in {{group.clientPropertyName}}Listed)
 {{/buffered}}
 {{/methods}}
 {{/kotlinClient.groupMethods}}

@@ -97,15 +97,15 @@ public final class DocumentCopier {
         if (known != null) {
             return known;
         }
-        if (value instanceof JsonNode) {
-            final Object node = ((JsonNode) value).deepCopy();
+        if (value instanceof JsonNode jsonNode) {
+            final Object node = jsonNode.deepCopy();
             copies.put(value, node);
             return node;
         }
-        if (value instanceof Date) {
-            final Object date = ((Date) value).clone();
-            copies.put(value, date);
-            return date;
+        if (value instanceof Date date) {
+            final Object copy = date.clone();
+            copies.put(value, copy);
+            return copy;
         }
         if (type.isArray()) {
             return copyArray(value, where);
@@ -178,8 +178,8 @@ public final class DocumentCopier {
                     final Object value = field.get(from);
                     field.set(to, field.getType().isPrimitive() ? value : copyOf(value, where + "." + field.getName()));
                 } catch (ReflectiveOperationException | RuntimeException e) {
-                    if (e instanceof IllegalStateException) {
-                        throw (IllegalStateException) e;
+                    if (e instanceof IllegalStateException illegalStateException) {
+                        throw illegalStateException;
                     }
                     throw new IllegalStateException("Cannot copy the field " + type.getName() + "." + field.getName()
                             + " at " + where, e);

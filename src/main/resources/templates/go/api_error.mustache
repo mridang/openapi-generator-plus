@@ -125,7 +125,7 @@ func (h ResponseHeaders) Values(name string) []string {
 
 // ApiException is the base error for all API (transport-level) errors, including
 // the HTTP status code, response headers, and response body. It satisfies the
-// branded {{errorPrefix}}Exception root, so every error this SDK returns shares a
+// branded {{rootErrorClassName}} root, so every error this SDK returns shares a
 // common ancestor.
 //
 // Its state is immutable: fields are unexported and set once at construction
@@ -274,7 +274,7 @@ func (e *ApiException) Unwrap() error {
 }
 
 // is{{errorPrefix}}Exception brands ApiException, and every type embedding it, as a
-// {{errorPrefix}}Exception.
+// {{rootErrorClassName}}.
 func (e *ApiException) is{{errorPrefix}}Exception() {}
 
 // maxRenderedBodyBytes is the most response-body bytes Error shows; the whole

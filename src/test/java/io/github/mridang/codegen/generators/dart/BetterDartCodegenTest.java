@@ -208,15 +208,28 @@ class BetterDartCodegenTest {
     final Path work = Path.of("build", "dart-api-key-scheme").toAbsolutePath();
     java.nio.file.Files.createDirectories(work);
     final Path spec = work.resolve("openapi.yaml");
-    java.nio.file.Files.writeString(
-        spec,
-        "openapi: 3.1.0\n"
-            + "info:\n  title: Keyed\n  version: '1'\n"
-            + "paths:\n  /ping:\n    get:\n      operationId: ping\n"
-            + "      security: [{api_key: []}]\n"
-            + "      responses:\n        '200':\n          description: ok\n"
-            + "components:\n  securitySchemes:\n    api_key:\n      type: apiKey\n"
-            + "      in: header\n      name: X-Key\n");
+        java.nio.file.Files.writeString(
+                spec,
+                """
+        openapi: 3.1.0
+        info:
+          title: Keyed
+          version: '1'
+        paths:
+          /ping:
+            get:
+              operationId: ping
+              security: [{api_key: []}]
+              responses:
+                '200':
+                  description: ok
+        components:
+          securitySchemes:
+            api_key:
+              type: apiKey
+              in: header
+              name: X-Key
+        """);
     final Path out = work.resolve("out");
     io.github.mridang.codegen.generators.ProbeGenerator.generate(
         "dart-plus", Map.of("packageName", "keyed", "skipFormatter", "true"), out, spec.toString());
@@ -421,19 +434,34 @@ class BetterDartCodegenTest {
   void anInlineEnumArrayCopiedIntoAnAllOfModelKeepsTheNameOfItsOwnModel(@TempDir final Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.0.0\n"
-            + "info:\n  title: Modes\n  version: '1'\n"
-            + "paths: {}\n"
-            + "components:\n  schemas:\n"
-            + "    Tagged:\n      type: object\n      properties:\n        modes:\n"
-            + "          type: array\n          items:\n            type: string\n"
-            + "            enum: [low, high]\n"
-            + "    Wrapper:\n      type: object\n      properties:\n        inner:\n"
-            + "          allOf:\n            - $ref: '#/components/schemas/Tagged'\n"
-            + "            - type: object\n              properties:\n"
-            + "                extra: {type: string}\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.0.0
+        info:
+          title: Modes
+          version: '1'
+        paths: {}
+        components:
+          schemas:
+            Tagged:
+              type: object
+              properties:
+                modes:
+                  type: array
+                  items:
+                    type: string
+                    enum: [low, high]
+            Wrapper:
+              type: object
+              properties:
+                inner:
+                  allOf:
+                    - $ref: '#/components/schemas/Tagged'
+                    - type: object
+                      properties:
+                        extra: {type: string}
+        """);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate(
         "dart-plus", Map.of("packageName", "modes", "skipFormatter", "true"), out, spec.toString());
@@ -446,21 +474,43 @@ class BetterDartCodegenTest {
   void anOptionsTypeImportsTheFileOfAModelThatSharesItsNameWithAnInlineEnum(@TempDir final Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.0.3\n"
-            + "info:\n  title: Types\n  version: '1'\n"
-            + "paths:\n  /types:\n    get:\n      operationId: listTypes\n      parameters:\n"
-            + "        - name: origins\n          in: query\n          schema:\n"
-            + "            type: array\n            items:\n"
-            + "              $ref: '#/components/schemas/OriginEnum'\n"
-            + "      responses:\n        '200':\n          description: ok\n          content:\n"
-            + "            application/json:\n              schema:\n"
-            + "                $ref: '#/components/schemas/FindingType'\n"
-            + "components:\n  schemas:\n"
-            + "    OriginEnum:\n      type: string\n      enum: [a, b]\n"
-            + "    FindingType:\n      type: object\n      properties:\n        origin:\n"
-            + "          type: string\n          enum: [x, y]\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.0.3
+        info:
+          title: Types
+          version: '1'
+        paths:
+          /types:
+            get:
+              operationId: listTypes
+              parameters:
+                - name: origins
+                  in: query
+                  schema:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OriginEnum'
+              responses:
+                '200':
+                  description: ok
+                  content:
+                    application/json:
+                      schema:
+                        $ref: '#/components/schemas/FindingType'
+        components:
+          schemas:
+            OriginEnum:
+              type: string
+              enum: [a, b]
+            FindingType:
+              type: object
+              properties:
+                origin:
+                  type: string
+                  enum: [x, y]
+        """);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate(
         "dart-plus", Map.of("packageName", "types", "skipFormatter", "true"), out, spec.toString());
@@ -473,16 +523,25 @@ class BetterDartCodegenTest {
   void aOneOfWithAStringVariantDecodesItBeforeTheMapGuard(@TempDir final Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.0.0\n"
-            + "info:\n  title: Labels\n  version: '1'\n"
-            + "paths: {}\n"
-            + "components:\n  schemas:\n"
-            + "    LabelOrNote:\n      oneOf:\n"
-            + "        - type: string\n"
-            + "        - $ref: '#/components/schemas/Note'\n"
-            + "    Note:\n      type: object\n      properties:\n        text: {type: string}\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.0.0
+        info:
+          title: Labels
+          version: '1'
+        paths: {}
+        components:
+          schemas:
+            LabelOrNote:
+              oneOf:
+                - type: string
+                - $ref: '#/components/schemas/Note'
+            Note:
+              type: object
+              properties:
+                text: {type: string}
+        """);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate(
         "dart-plus", Map.of("packageName", "labels", "skipFormatter", "true"), out, spec.toString());
@@ -499,22 +558,41 @@ class BetterDartCodegenTest {
   void anApiDecodesEnumAndTupleResponsesAndImportsTheModelBehindACollidingClassName(@TempDir final Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.1.0\n"
-            + "info:\n  title: Labels\n  version: '1'\n"
-            + "paths:\n"
-            + "  /flag:\n    get:\n      operationId: enum\n      responses:\n        '200':\n          description: ok\n"
-            + "          content:\n            application/json:\n              schema: {$ref: '#/components/schemas/Flag'}\n"
-            + "  /pair:\n    get:\n      operationId: pair\n      responses:\n        '200':\n          description: ok\n"
-            + "          content:\n            application/json:\n              schema: {$ref: '#/components/schemas/Pair'}\n"
-            + "components:\n  schemas:\n"
-            + "    Flag: {type: boolean, enum: [true]}\n"
-            + "    Pair: {type: array, prefixItems: [{type: string}, {type: integer}], items: false}\n"
-            + "    gap_widget: {type: object, properties: {id: {type: string}}}\n"
-            + "    GapWidget: {type: object, properties: {id: {type: integer}}}\n"
-            + "    Loose: {oneOf: [{}, {$ref: '#/components/schemas/GapWidget'}]}\n"
-            + "    Holder: {type: object, properties: {lower: {$ref: '#/components/schemas/gap_widget'}}}\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.1.0
+        info:
+          title: Labels
+          version: '1'
+        paths:
+          /flag:
+            get:
+              operationId: enum
+              responses:
+                '200':
+                  description: ok
+                  content:
+                    application/json:
+                      schema: {$ref: '#/components/schemas/Flag'}
+          /pair:
+            get:
+              operationId: pair
+              responses:
+                '200':
+                  description: ok
+                  content:
+                    application/json:
+                      schema: {$ref: '#/components/schemas/Pair'}
+        components:
+          schemas:
+            Flag: {type: boolean, enum: [true]}
+            Pair: {type: array, prefixItems: [{type: string}, {type: integer}], items: false}
+            gap_widget: {type: object, properties: {id: {type: string}}}
+            GapWidget: {type: object, properties: {id: {type: integer}}}
+            Loose: {oneOf: [{}, {$ref: '#/components/schemas/GapWidget'}]}
+            Holder: {type: object, properties: {lower: {$ref: '#/components/schemas/gap_widget'}}}
+        """);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate(
         "dart-plus", Map.of("packageName", "labels", "skipFormatter", "true"), out, spec.toString());
@@ -532,20 +610,33 @@ class BetterDartCodegenTest {
   void aOneOfWithADiscriminatorButNoMappingDeclaresNoPrivateConstructor(@TempDir final Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.1.0\n"
-            + "info:\n  title: Shapes\n  version: '1'\n"
-            + "paths: {}\n"
-            + "components:\n  schemas:\n"
-            + "    Shape:\n      oneOf:\n"
-            + "        - $ref: '#/components/schemas/Circle'\n"
-            + "        - $ref: '#/components/schemas/Square'\n"
-            + "      discriminator:\n        propertyName: kind\n"
-            + "    Circle:\n      type: object\n      required: [kind]\n"
-            + "      properties:\n        kind: {type: string}\n"
-            + "    Square:\n      type: object\n      required: [kind]\n"
-            + "      properties:\n        kind: {type: string}\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.1.0
+        info:
+          title: Shapes
+          version: '1'
+        paths: {}
+        components:
+          schemas:
+            Shape:
+              oneOf:
+                - $ref: '#/components/schemas/Circle'
+                - $ref: '#/components/schemas/Square'
+              discriminator:
+                propertyName: kind
+            Circle:
+              type: object
+              required: [kind]
+              properties:
+                kind: {type: string}
+            Square:
+              type: object
+              required: [kind]
+              properties:
+                kind: {type: string}
+        """);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate(
         "dart-plus", Map.of("packageName", "shapes", "skipFormatter", "true"), out, spec.toString());
@@ -557,22 +648,38 @@ class BetterDartCodegenTest {
   void aListOfMapsIsWrittenThroughEachMapsValuesAndNotByCallingToJsonOnTheMap(@TempDir final Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.1.0\n"
-            + "info:\n  title: Rows\n  version: '1'\n"
-            + "paths: {}\n"
-            + "components:\n  schemas:\n"
-            + "    Cell:\n      type: object\n      required: [v]\n"
-            + "      properties:\n        v: {type: string}\n"
-            + "    Listing:\n      type: object\n      required: [data]\n"
-            + "      properties:\n"
-            + "        data:\n          type: array\n          items:\n"
-            + "            type: object\n            additionalProperties:\n"
-            + "              $ref: '#/components/schemas/Cell'\n"
-            + "        extra:\n          type: array\n          items:\n"
-            + "            type: object\n            additionalProperties:\n"
-            + "              $ref: '#/components/schemas/Cell'\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.1.0
+        info:
+          title: Rows
+          version: '1'
+        paths: {}
+        components:
+          schemas:
+            Cell:
+              type: object
+              required: [v]
+              properties:
+                v: {type: string}
+            Listing:
+              type: object
+              required: [data]
+              properties:
+                data:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      $ref: '#/components/schemas/Cell'
+                extra:
+                  type: array
+                  items:
+                    type: object
+                    additionalProperties:
+                      $ref: '#/components/schemas/Cell'
+        """);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate(
         "dart-plus", Map.of("packageName", "rows", "skipFormatter", "true"), out, spec.toString());
@@ -587,22 +694,38 @@ class BetterDartCodegenTest {
   void aListOfNullableModelsIsEncodedThroughANullSafeCallOnEachItem(@TempDir final Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.1.0\n"
-            + "info:\n  title: Tags\n  version: '1'\n"
-            + "paths: {}\n"
-            + "components:\n  schemas:\n"
-            + "    Tag:\n      type: object\n      required: [name]\n"
-            + "      properties:\n        name: {type: string}\n"
-            + "    Board:\n      type: object\n      required: [tags]\n"
-            + "      properties:\n"
-            + "        tags:\n          type: array\n          items:\n"
-            + "            anyOf:\n              - $ref: '#/components/schemas/Tag'\n"
-            + "              - type: 'null'\n"
-            + "        extra:\n          type: array\n          items:\n"
-            + "            anyOf:\n              - $ref: '#/components/schemas/Tag'\n"
-            + "              - type: 'null'\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.1.0
+        info:
+          title: Tags
+          version: '1'
+        paths: {}
+        components:
+          schemas:
+            Tag:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string}
+            Board:
+              type: object
+              required: [tags]
+              properties:
+                tags:
+                  type: array
+                  items:
+                    anyOf:
+                      - $ref: '#/components/schemas/Tag'
+                      - type: 'null'
+                extra:
+                  type: array
+                  items:
+                    anyOf:
+                      - $ref: '#/components/schemas/Tag'
+                      - type: 'null'
+        """);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate(
         "dart-plus", Map.of("packageName", "tags", "skipFormatter", "true"), out, spec.toString());

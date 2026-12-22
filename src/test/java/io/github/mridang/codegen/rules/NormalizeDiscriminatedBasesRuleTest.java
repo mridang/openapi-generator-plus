@@ -15,9 +15,16 @@ import org.junit.jupiter.api.Test;
 
 class NormalizeDiscriminatedBasesRuleTest extends BaseRuleTest<NormalizeDiscriminatedBasesRule> {
 
-    private static final String CHILD = "    Weekly:\n      allOf:\n"
-            + "        - {$ref: '#/components/schemas/Restriction'}\n        - type: object\n"
-            + "          required: [day, id, extra]\n          properties:\n            extra: {type: string}\n";
+    private static final String CHILD =
+            """
+                                            Weekly:
+                                              allOf:
+                                                - {$ref: '#/components/schemas/Restriction'}
+                                                - type: object
+                                                  required: [day, id, extra]
+                                                  properties:
+                                                    extra: {type: string}
+                                        """;
 
     @SuppressWarnings("rawtypes")
     private Map<String, Schema> run(String typeSchema, String discriminator) {
@@ -52,9 +59,18 @@ class NormalizeDiscriminatedBasesRuleTest extends BaseRuleTest<NormalizeDiscrimi
     @Test
     @DisplayName("a mapped discriminator on an enum property is kept")
     void aMappedEnumDiscriminatorIsKept() {
-        assertNotNull(get(run("{type: string, enum: [weekly]}",
-                "      discriminator:\n        propertyName: type\n        mapping:\n"
-                        + "          weekly: '#/components/schemas/Weekly'\n"), "Restriction").getDiscriminator());
+        assertNotNull(
+                get(
+                                run(
+                                        "{type: string, enum: [weekly]}",
+                                        """
+                      discriminator:
+                        propertyName: type
+                        mapping:
+                          weekly: '#/components/schemas/Weekly'
+                """),
+                                "Restriction")
+                        .getDiscriminator());
     }
 
     @Test

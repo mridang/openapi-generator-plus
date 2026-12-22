@@ -13,46 +13,47 @@ import org.junit.jupiter.api.io.TempDir;
 
 class RustWorkspaceLayoutTest {
 
-  private static final String SPEC = String.join("\n",
-      "openapi: 3.0.3",
-      "info: {title: Split, version: '1'}",
-      "paths:",
-      "  /owners:",
-      "    get:",
-      "      operationId: listOwners",
-      "      responses:",
-      "        '200':",
-      "          description: ok",
-      "          content:",
-      "            application/json:",
-      "              schema: {$ref: '#/components/schemas/Owner'}",
-      "        '404':",
-      "          description: none",
-      "          content:",
-      "            application/json:",
-      "              schema: {$ref: '#/components/schemas/Problem'}",
-      "components:",
-      "  schemas:",
-      "    Owner:",
-      "      type: object",
-      "      properties:",
-      "        name: {type: string}",
-      "        since: {type: string, format: date-time}",
-      "        pet: {$ref: '#/components/schemas/Pet'}",
-      "    Pet:",
-      "      type: object",
-      "      properties:",
-      "        id: {type: string, format: uuid}",
-      "        toy: {$ref: '#/components/schemas/Toy'}",
-      "    Toy:",
-      "      type: object",
-      "      properties:",
-      "        label: {type: string}",
-      "    Problem:",
-      "      type: object",
-      "      properties:",
-      "        detail: {type: string}",
-      "");
+    private static final String SPEC =
+            """
+                                     openapi: 3.0.3
+                                     info: {title: Split, version: '1'}
+                                     paths:
+                                       /owners:
+                                         get:
+                                           operationId: listOwners
+                                           responses:
+                                             '200':
+                                               description: ok
+                                               content:
+                                                 application/json:
+                                                   schema: {$ref: '#/components/schemas/Owner'}
+                                             '404':
+                                               description: none
+                                               content:
+                                                 application/json:
+                                                   schema: {$ref: '#/components/schemas/Problem'}
+                                     components:
+                                       schemas:
+                                         Owner:
+                                           type: object
+                                           properties:
+                                             name: {type: string}
+                                             since: {type: string, format: date-time}
+                                             pet: {$ref: '#/components/schemas/Pet'}
+                                         Pet:
+                                           type: object
+                                           properties:
+                                             id: {type: string, format: uuid}
+                                             toy: {$ref: '#/components/schemas/Toy'}
+                                         Toy:
+                                           type: object
+                                           properties:
+                                             label: {type: string}
+                                         Problem:
+                                           type: object
+                                           properties:
+                                             detail: {type: string}
+                                     """;
 
   private static Path generate(Path work, Map<String, String> options) throws IOException {
     final Path spec = work.resolve("spec.yaml");

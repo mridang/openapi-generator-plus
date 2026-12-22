@@ -113,7 +113,7 @@ final class PetApiTests {
     // MARK: - Transport failures
 
     /* A request that gets no HTTP response (connection refused) is a
-       NetworkException: an ApiException with status 0 in the {{errorPrefix}}Exception hierarchy. */
+       NetworkException: an ApiException with status 0 in the {{rootErrorClassName}} hierarchy. */
     // bhv: transport087
     @Test("a connection that cannot be established raises the SD ks network error")
     func testAConnectionThatCannotBeEstablishedRaisesTheSDKsNetworkError() async throws {
@@ -125,9 +125,9 @@ final class PetApiTests {
         guard let error else { return }
         #expect(!(error is NetworkTimeoutException))
         /* Compile-time proof that a NetworkException is an ApiException and an
-           {{errorPrefix}}Exception. */
+           {{rootErrorClassName}}. */
         let apiError: ApiException = error
-        let _: any {{errorPrefix}}Exception = error
+        let _: any {{rootErrorClassName}} = error
         #expect(apiError.statusCode == 0)
     }
 

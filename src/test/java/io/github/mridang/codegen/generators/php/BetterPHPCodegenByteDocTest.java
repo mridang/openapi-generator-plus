@@ -18,21 +18,20 @@ import org.junit.jupiter.api.io.TempDir;
 class BetterPHPCodegenByteDocTest {
 
     private static final String SPEC =
-            String.join(
-                    "\n",
-                    "openapi: 3.0.3",
-                    "info: {title: Bytes, version: '1'}",
-                    "paths: {}",
-                    "components:",
-                    "  schemas:",
-                    "    Blob:",
-                    "      type: object",
-                    "      properties:",
-                    "        seal: {type: string, format: byte}",
-                    "        shards: {type: array, items: {type: string, format: byte}}",
-                    "        labels: {type: object, additionalProperties: {type: string, format: byte}}",
-                    "        note: {type: string}",
-                    "");
+            """
+            openapi: 3.0.3
+            info: {title: Bytes, version: '1'}
+            paths: {}
+            components:
+              schemas:
+                Blob:
+                  type: object
+                  properties:
+                    seal: {type: string, format: byte}
+                    shards: {type: array, items: {type: string, format: byte}}
+                    labels: {type: object, additionalProperties: {type: string, format: byte}}
+                    note: {type: string}
+            """;
 
     @Test
     void undescribedByteProperties(@TempDir Path tmp) throws IOException {

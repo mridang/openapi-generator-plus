@@ -4,31 +4,31 @@ declare(strict_types=1);
 
 use {{invokerPackage}}\ObjectSerializer;
 use {{invokerPackage}}\Errors\SerializationException;
-use {{invokerPackage}}\Models\Account;
-use {{invokerPackage}}\Models\Availability;
-use {{invokerPackage}}\Models\BinaryVault;
-use {{invokerPackage}}\Models\Category;
-use {{invokerPackage}}\Models\Defaults;
-use {{invokerPackage}}\Models\DefaultsModeEnum;
-use {{invokerPackage}}\Models\EdgeCases;
-use {{invokerPackage}}\Models\GeoPoint;
-use {{invokerPackage}}\Models\Letter;
-use {{invokerPackage}}\Models\Metadata;
-use {{invokerPackage}}\Models\NativeValues;
-use {{invokerPackage}}\Models\NestedMapHolder;
-use {{invokerPackage}}\Models\Order;
-use {{invokerPackage}}\Models\OrderStatusEnum;
-use {{invokerPackage}}\Models\Pet;
-use {{invokerPackage}}\Models\PetPassport;
-use {{invokerPackage}}\Models\PhotoMetadataLocation;
-use {{invokerPackage}}\Models\Priority;
-use {{invokerPackage}}\Models\RequiredNullable;
-use {{invokerPackage}}\Models\SetPetAvatarRequest;
-use {{invokerPackage}}\Models\StrictTag;
-use {{invokerPackage}}\Models\StockItem;
-use {{invokerPackage}}\Models\Swatch;
-use {{invokerPackage}}\Models\Tag;
-use {{invokerPackage}}\Models\TreeNode;
+use {{modelPackage}}\Account;
+use {{modelPackage}}\Availability;
+use {{modelPackage}}\BinaryVault;
+use {{modelPackage}}\Category;
+use {{modelPackage}}\Defaults;
+use {{modelPackage}}\DefaultsModeEnum;
+use {{modelPackage}}\EdgeCases;
+use {{modelPackage}}\GeoPoint;
+use {{modelPackage}}\Letter;
+use {{modelPackage}}\Metadata;
+use {{modelPackage}}\NativeValues;
+use {{modelPackage}}\NestedMapHolder;
+use {{modelPackage}}\Order;
+use {{modelPackage}}\OrderStatusEnum;
+use {{modelPackage}}\Pet;
+use {{modelPackage}}\PetPassport;
+use {{modelPackage}}\PhotoMetadataLocation;
+use {{modelPackage}}\Priority;
+use {{modelPackage}}\RequiredNullable;
+use {{modelPackage}}\SetPetAvatarRequest;
+use {{modelPackage}}\StrictTag;
+use {{modelPackage}}\StockItem;
+use {{modelPackage}}\Swatch;
+use {{modelPackage}}\Tag;
+use {{modelPackage}}\TreeNode;
 
 test('a geo point tuple round-trips through a JSON array with its elements in order', function (): void {
     $point = new GeoPoint(1.5, -2.25, 'north');
@@ -519,7 +519,7 @@ test('truncated JSON raises Serialization Error', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{', Category::class))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\SerializationException::class);
-            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('serializationobject170');
 
@@ -527,7 +527,7 @@ test('invalid json structure throws Serialization Exception', function (): void 
     expect(fn () => ObjectSerializer::deserialize('"hello"', Category::class))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\SerializationException::class);
-            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('serializationobject095');
 
@@ -535,7 +535,7 @@ test('wrong primitive type throws Serialization Exception', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"id":"not-a-number","name":"Dogs"}', Category::class))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\SerializationException::class);
-            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('serializationobject180');
 
@@ -545,7 +545,7 @@ test('malformed date time throws Serialization Exception', function (): void {
     expect(fn () => ObjectSerializer::deserialize('{"shipDate":"not-a-date"}', \{{modelPackage}}\Order::class))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\SerializationException::class);
-            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('serializationobject102');
 
@@ -596,7 +596,7 @@ test('unknown enum value raises Serialization Error', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize($json, Pet::class))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\SerializationException::class);
-            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('serializationobject172');
 
@@ -688,12 +688,12 @@ test('handles null', function (): void {
 test('mutually recursive models decode from nested JSON', function (): void {
     $json = '{"name":"Eng","lead":{"name":"Ann","department":{"name":"Eng"}}}';
 
-    $department = ObjectSerializer::deserialize($json, \{{invokerPackage}}\Models\Department::class);
+    $department = ObjectSerializer::deserialize($json, \{{modelPackage}}\Department::class);
 
-    expect($department)->toBeInstanceOf(\{{invokerPackage}}\Models\Department::class);
-    assert($department instanceof \{{invokerPackage}}\Models\Department);
-    expect($department->lead)->toBeInstanceOf(\{{invokerPackage}}\Models\Employee::class);
-    expect($department->lead?->department)->toBeInstanceOf(\{{invokerPackage}}\Models\Department::class);
+    expect($department)->toBeInstanceOf(\{{modelPackage}}\Department::class);
+    assert($department instanceof \{{modelPackage}}\Department);
+    expect($department->lead)->toBeInstanceOf(\{{modelPackage}}\Employee::class);
+    expect($department->lead?->department)->toBeInstanceOf(\{{modelPackage}}\Department::class);
     expect($department->lead?->department?->name)->toBe('Eng');
     expect(json_decode(ObjectSerializer::serialize($department), true))->toBe(json_decode($json, true));
 })->group('serializationobject189');
@@ -817,7 +817,7 @@ test('applies defaults only for absent fields preserving explicit null', functio
     expect($defaults->label)->toBe('untitled');
 
     // A default of a format the language types apart from its string is the typed value.
-    $formats = ObjectSerializer::serialize(ObjectSerializer::deserialize('{}', \{{invokerPackage}}\Models\FormatDefaults::class));
+    $formats = ObjectSerializer::serialize(ObjectSerializer::deserialize('{}', \{{modelPackage}}\FormatDefaults::class));
     expect($formats)->toContain('"identifier":"3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f"');
     expect($formats)->toContain('"alarm":"08:30:15"');
     expect($formats)->toContain('"interval":"5400s"');
@@ -830,7 +830,7 @@ test('applies defaults only for absent fields preserving explicit null', functio
 })->group('serializationobject025');
 
 test('a number valued enum decodes its fractional member', function (): void {
-    $flags = ObjectSerializer::deserialize('{"flag":true,"ratio":2.5}', \{{invokerPackage}}\Models\EnumFlags::class);
+    $flags = ObjectSerializer::deserialize('{"flag":true,"ratio":2.5}', \{{modelPackage}}\EnumFlags::class);
     expect(ObjectSerializer::serialize($flags))->toContain('"ratio":2.5');
 })->group('serializationobject851');
 
@@ -1287,7 +1287,7 @@ test('a malformed time or duration string is refused with a serialization error 
     expect(fn () => ObjectSerializer::deserialize('"PT1H"', 'DateInterval'))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\SerializationException::class);
-            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('serialization045');
 
@@ -1344,7 +1344,7 @@ test('deserialize throws when a required field is missing', function (): void {
     expect(fn (): mixed => ObjectSerializer::deserialize($json, Pet::class))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\SerializationException::class);
-            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('serializationobject063');
 
@@ -1407,7 +1407,7 @@ test('a null is kept only where a property is declared nullable and a value deco
 test('dry subtype serialize auto emits discriminator', function (): void {
     /* The generated DryFood model defaults foodType to "dry", so a caller
      * that omits it still gets the discriminator on the wire. */
-    $dry = new \{{invokerPackage}}\Models\DryFood(2.5);
+    $dry = new \{{modelPackage}}\DryFood(2.5);
     $json = ObjectSerializer::serialize($dry);
     $data = json_decode($json, true);
     \assert(is_array($data));
@@ -1416,7 +1416,7 @@ test('dry subtype serialize auto emits discriminator', function (): void {
 })->group('serializationobject072');
 
 test('wet subtype serialize auto emits discriminator', function (): void {
-    $wet = new \{{invokerPackage}}\Models\WetFood(350);
+    $wet = new \{{modelPackage}}\WetFood(350);
     $json = ObjectSerializer::serialize($wet);
     $data = json_decode($json, true);
     \assert(is_array($data));
@@ -1427,10 +1427,10 @@ test('deserialize parent routes to subtype by discriminator', function (): void 
     /* ObjectSerializer::deserialize() hands a oneOf parent to its static
      * build(), which routes foodType="dry" to a DryFood instance. */
     $json = '{"foodType":"dry","weightKg":2.5}';
-    $food = ObjectSerializer::deserialize($json, \{{invokerPackage}}\Models\PetFood::class);
-    expect($food)->toBeInstanceOf(\{{invokerPackage}}\Models\PetFood::class);
-    /** @var \{{invokerPackage}}\Models\PetFood $food */
-    expect($food->getActualInstance())->toBeInstanceOf(\{{invokerPackage}}\Models\DryFood::class);
+    $food = ObjectSerializer::deserialize($json, \{{modelPackage}}\PetFood::class);
+    expect($food)->toBeInstanceOf(\{{modelPackage}}\PetFood::class);
+    /** @var \{{modelPackage}}\PetFood $food */
+    expect($food->getActualInstance())->toBeInstanceOf(\{{modelPackage}}\DryFood::class);
 })->group('serializationobject055');
 
 // -- Gap AU-residual: missing discriminator must throw, not wrap raw dict --
@@ -1448,7 +1448,7 @@ test('deserialize parent routes to subtype by discriminator', function (): void 
 
 test('from Json throws when the discriminator property is missing', function (): void {
     $json = '{"weightKg":5.0}'; // no "foodType" discriminator property
-    expect(fn (): mixed => ObjectSerializer::deserialize($json, \{{invokerPackage}}\Models\PetFood::class))
+    expect(fn (): mixed => ObjectSerializer::deserialize($json, \{{modelPackage}}\PetFood::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 })->group('serializationobject085');
 
@@ -2462,12 +2462,12 @@ test('a model container leaf given as an object deserializes into the model', fu
 // the finding. No runtime attribute assertion is possible here.
 
 test('a union whose discriminator maps no value matches its variants by shape', function (): void {
-    $members = ObjectSerializer::deserialize('{"foodType":"dry","weightKg":2.5}', \{{invokerPackage}}\Models\TitledDiscriminatedMembers::class);
+    $members = ObjectSerializer::deserialize('{"foodType":"dry","weightKg":2.5}', \{{modelPackage}}\TitledDiscriminatedMembers::class);
     expect($members?->isDryFood())->toBeTrue();
 })->group('unions048');
 
 test('an empty object sent to a union decodes as the variant built from it', function (): void {
-    $tracing = ObjectSerializer::deserialize('{}', \{{invokerPackage}}\Models\TracingConfiguration::class);
+    $tracing = ObjectSerializer::deserialize('{}', \{{modelPackage}}\TracingConfiguration::class);
     expect($tracing?->isTracingConfiguration2())->toBeTrue();
 })->group('unions049');
 
@@ -2475,7 +2475,7 @@ test('a discriminator value not listed in the mapping fails to deserialize', fun
     /* The public entry point owns the error contract: the native
      * \InvalidArgumentException raised by the composed model's build() must
      * reach the caller wrapped as the SDK's SerializationException. */
-    expect(fn (): mixed => ObjectSerializer::deserialize($json, \{{invokerPackage}}\Models\PetFood::class))
+    expect(fn (): mixed => ObjectSerializer::deserialize($json, \{{modelPackage}}\PetFood::class))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\{{invokerPackage}}\Errors\SerializationException::class);
             expect($e->getPrevious())->toBeInstanceOf(\InvalidArgumentException::class);
@@ -2487,12 +2487,12 @@ test('a discriminator value not listed in the mapping fails to deserialize', fun
 ]);
 
 test('a discriminator mapping entry that names a schema outside the union is ignored', function (): void {
-    expect(fn (): mixed => ObjectSerializer::deserialize('{"foodType":"medication","drugName":"Amoxicillin"}', \{{invokerPackage}}\Models\PetFood::class))
+    expect(fn (): mixed => ObjectSerializer::deserialize('{"foodType":"medication","drugName":"Amoxicillin"}', \{{modelPackage}}\PetFood::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 })->group('unions702');
 
 test('an unknown missing or empty discriminator fails with the SDKs serialization error', function (string $json): void {
-    expect(fn (): mixed => ObjectSerializer::deserialize($json, \{{invokerPackage}}\Models\PetFood::class))
+    expect(fn (): mixed => ObjectSerializer::deserialize($json, \{{modelPackage}}\PetFood::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 })->group('unions033')->with([
     'unknown value' => ['{"foodType":"raw","calories":300}'],
@@ -3058,9 +3058,9 @@ test('a decimal field is the languages exact decimal type and never a binary flo
 
     $food = ObjectSerializer::deserialize(
         '{"foodType":"dry","weightKg":1.5,"pricePerKg":12.345678901234567890123}',
-        \{{invokerPackage}}\Models\PetFood::class
+        \{{modelPackage}}\PetFood::class
     );
-    assert($food instanceof \{{invokerPackage}}\Models\PetFood);
+    assert($food instanceof \{{modelPackage}}\PetFood);
 
     expect($food->asDryFood()?->pricePerKg?->toString())->toBe('12.345678901234567890123');
 })->group('serializationobject413');
@@ -3073,73 +3073,73 @@ function enumModelSource(string $name): string
 }
 
 test('a string enum member named by an array of names exposes that name and keeps its wire value', function (): void {
-    expect(\{{invokerPackage}}\Models\Tier::SMALL->value)->toBe('s');
-    expect(\{{invokerPackage}}\Models\Tier::MEDIUM->value)->toBe('m');
-    expect(\{{invokerPackage}}\Models\Tier::LARGE->value)->toBe('l');
-    $item = ObjectSerializer::deserialize('{"rank":1,"tier":"m"}', \{{invokerPackage}}\Models\Subscription::class);
-    \assert($item instanceof \{{invokerPackage}}\Models\Subscription);
-    expect($item->tier)->toBe(\{{invokerPackage}}\Models\Tier::MEDIUM);
+    expect(\{{modelPackage}}\Tier::SMALL->value)->toBe('s');
+    expect(\{{modelPackage}}\Tier::MEDIUM->value)->toBe('m');
+    expect(\{{modelPackage}}\Tier::LARGE->value)->toBe('l');
+    $item = ObjectSerializer::deserialize('{"rank":1,"tier":"m"}', \{{modelPackage}}\Subscription::class);
+    \assert($item instanceof \{{modelPackage}}\Subscription);
+    expect($item->tier)->toBe(\{{modelPackage}}\Tier::MEDIUM);
 })->group('enums001');
 
 test('an integer enum member named by an array of names exposes that name and keeps its number', function (): void {
-    expect(\{{invokerPackage}}\Models\Rank::LOW->value)->toBe(1);
-    expect(\{{invokerPackage}}\Models\Rank::MEDIUM->value)->toBe(2);
-    expect(\{{invokerPackage}}\Models\Rank::HIGH->value)->toBe(3);
-    $item = ObjectSerializer::deserialize('{"rank":3}', \{{invokerPackage}}\Models\Subscription::class);
-    \assert($item instanceof \{{invokerPackage}}\Models\Subscription);
-    expect($item->rank)->toBe(\{{invokerPackage}}\Models\Rank::HIGH);
+    expect(\{{modelPackage}}\Rank::LOW->value)->toBe(1);
+    expect(\{{modelPackage}}\Rank::MEDIUM->value)->toBe(2);
+    expect(\{{modelPackage}}\Rank::HIGH->value)->toBe(3);
+    $item = ObjectSerializer::deserialize('{"rank":3}', \{{modelPackage}}\Subscription::class);
+    \assert($item instanceof \{{modelPackage}}\Subscription);
+    expect($item->rank)->toBe(\{{modelPackage}}\Rank::HIGH);
     expect(ObjectSerializer::serialize($item))->toContain('"rank":3');
 })->group('enums002');
 
 test('an enum keyed by wire value names the listed members and derives the rest', function (): void {
-    $paused = ObjectSerializer::deserialize('{"rank":1,"stage":"paused"}', \{{invokerPackage}}\Models\Subscription::class);
-    \assert($paused instanceof \{{invokerPackage}}\Models\Subscription);
-    $active = ObjectSerializer::deserialize('{"rank":1,"stage":"active"}', \{{invokerPackage}}\Models\Subscription::class);
-    \assert($active instanceof \{{invokerPackage}}\Models\Subscription);
-    expect($paused->stage)->toBe(\{{invokerPackage}}\Models\Stage::ON_HOLD);
-    expect($active->stage)->toBe(\{{invokerPackage}}\Models\Stage::ACTIVE);
+    $paused = ObjectSerializer::deserialize('{"rank":1,"stage":"paused"}', \{{modelPackage}}\Subscription::class);
+    \assert($paused instanceof \{{modelPackage}}\Subscription);
+    $active = ObjectSerializer::deserialize('{"rank":1,"stage":"active"}', \{{modelPackage}}\Subscription::class);
+    \assert($active instanceof \{{modelPackage}}\Subscription);
+    expect($paused->stage)->toBe(\{{modelPackage}}\Stage::ON_HOLD);
+    expect($active->stage)->toBe(\{{modelPackage}}\Stage::ACTIVE);
 })->group('enums003');
 
 test('a supplied enum name that is not a legal identifier is cleaned like a derived name', function (): void {
-    expect(\{{invokerPackage}}\Models\Stage::ON_HOLD->value)->toBe('paused');
+    expect(\{{modelPackage}}\Stage::ON_HOLD->value)->toBe('paused');
 })->group('enums004');
 
 test('two members whose names collide after casing keep distinct names and their own wire values', function (): void {
-    expect(\{{invokerPackage}}\Models\Stage::ACTIVE->value)->toBe('active');
-    expect(\{{invokerPackage}}\Models\Stage::ACTIVE2->value)->toBe('live');
-    $item = ObjectSerializer::deserialize('{"rank":1,"stage":"live"}', \{{invokerPackage}}\Models\Subscription::class);
-    \assert($item instanceof \{{invokerPackage}}\Models\Subscription);
-    expect($item->stage)->toBe(\{{invokerPackage}}\Models\Stage::ACTIVE2);
+    expect(\{{modelPackage}}\Stage::ACTIVE->value)->toBe('active');
+    expect(\{{modelPackage}}\Stage::ACTIVE2->value)->toBe('live');
+    $item = ObjectSerializer::deserialize('{"rank":1,"stage":"live"}', \{{modelPackage}}\Subscription::class);
+    \assert($item instanceof \{{modelPackage}}\Subscription);
+    expect($item->stage)->toBe(\{{modelPackage}}\Stage::ACTIVE2);
 })->group('enums005');
 
 test('an inline property enum takes its member names from its own keys', function (): void {
-    expect(\{{invokerPackage}}\Models\SubscriptionIntervalEnum::MONTHLY->value)->toBe('month');
-    expect(\{{invokerPackage}}\Models\SubscriptionIntervalEnum::YEARLY->value)->toBe('year');
+    expect(\{{modelPackage}}\SubscriptionIntervalEnum::MONTHLY->value)->toBe('month');
+    expect(\{{modelPackage}}\SubscriptionIntervalEnum::YEARLY->value)->toBe('year');
 })->group('enums006');
 
 test('a default on a referenced enum property starts at the member with the supplied name', function (): void {
-    expect((new \{{invokerPackage}}\Models\Subscription(\{{invokerPackage}}\Models\Rank::LOW))->tier)->toBe(\{{invokerPackage}}\Models\Tier::MEDIUM);
-    $item = ObjectSerializer::deserialize('{"rank":1}', \{{invokerPackage}}\Models\Subscription::class);
-    \assert($item instanceof \{{invokerPackage}}\Models\Subscription);
-    expect($item->tier)->toBe(\{{invokerPackage}}\Models\Tier::MEDIUM);
+    expect((new \{{modelPackage}}\Subscription(\{{modelPackage}}\Rank::LOW))->tier)->toBe(\{{modelPackage}}\Tier::MEDIUM);
+    $item = ObjectSerializer::deserialize('{"rank":1}', \{{modelPackage}}\Subscription::class);
+    \assert($item instanceof \{{modelPackage}}\Subscription);
+    expect($item->tier)->toBe(\{{modelPackage}}\Tier::MEDIUM);
 })->group('enums007');
 
 test('a referenced enum property with a default starts at that member when it is absent', function (): void {
-    expect((new \{{invokerPackage}}\Models\Defaults())->swatch)->toBe(\{{invokerPackage}}\Models\Swatch::GREEN);
-    $item = ObjectSerializer::deserialize('{}', \{{invokerPackage}}\Models\Defaults::class);
-    \assert($item instanceof \{{invokerPackage}}\Models\Defaults);
-    expect($item->swatch)->toBe(\{{invokerPackage}}\Models\Swatch::GREEN);
+    expect((new \{{modelPackage}}\Defaults())->swatch)->toBe(\{{modelPackage}}\Swatch::GREEN);
+    $item = ObjectSerializer::deserialize('{}', \{{modelPackage}}\Defaults::class);
+    \assert($item instanceof \{{modelPackage}}\Defaults);
+    expect($item->swatch)->toBe(\{{modelPackage}}\Swatch::GREEN);
 })->group('enums013');
 
 test('encoding writes the wire value and decoding rejects a name with a serialization error', function (): void {
-    expect(ObjectSerializer::serialize(\{{invokerPackage}}\Models\Tier::MEDIUM))->toBe('"m"');
-    expect(fn () => ObjectSerializer::deserialize('{"rank":1,"tier":"Medium"}', \{{invokerPackage}}\Models\Subscription::class))
+    expect(ObjectSerializer::serialize(\{{modelPackage}}\Tier::MEDIUM))->toBe('"m"');
+    expect(fn () => ObjectSerializer::deserialize('{"rank":1,"tier":"Medium"}', \{{modelPackage}}\Subscription::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class, 'Medium');
 })->group('enums008');
 
 test('an enum value the spec does not list fails decoding and the message names it', function (): void {
     try {
-        ObjectSerializer::deserialize('{"rank":1,"tier":"xl"}', \{{invokerPackage}}\Models\Subscription::class);
+        ObjectSerializer::deserialize('{"rank":1,"tier":"xl"}', \{{modelPackage}}\Subscription::class);
         throw new \LogicException('an unknown enum value must not decode');
     } catch (\{{invokerPackage}}\Errors\SerializationException $error) {
         expect($error->getMessage())->toContain('xl');
@@ -3163,7 +3163,7 @@ test('a description with comment terminators or interpolation sigils still compi
 test('additional properties with numeric names are written as members beside the named fields', function (): void {
     $beside = ObjectSerializer::deserialize(
         '{"createdAt":"2024-01-01T00:00:00+00:00","404":"missing","7":"seven"}',
-        \{{invokerPackage}}\Models\Metadata::class
+        \{{modelPackage}}\Metadata::class
     );
     /** @var \stdClass $besideData */
     $besideData = json_decode(ObjectSerializer::serialize($beside));
@@ -3171,7 +3171,7 @@ test('additional properties with numeric names are written as members beside the
     expect($besideData->{'404'})->toBe('missing');
     expect($besideData->{'7'})->toBe('seven');
 
-    $alone = ObjectSerializer::deserialize('{"0":"x","1":"y"}', \{{invokerPackage}}\Models\Metadata::class);
+    $alone = ObjectSerializer::deserialize('{"0":"x","1":"y"}', \{{modelPackage}}\Metadata::class);
     /** @var \stdClass $aloneData */
     $aloneData = json_decode(ObjectSerializer::serialize($alone));
     expect($aloneData)->toBeInstanceOf(\stdClass::class);
@@ -3182,7 +3182,7 @@ test('additional properties with numeric names are written as members beside the
 test('a wire key named additional properties is kept as an extra rather than clashing with them', function (): void {
     $metadata = ObjectSerializer::deserialize(
         '{"createdAt":"2024-01-01T00:00:00Z","additional_properties":"x"}',
-        \{{invokerPackage}}\Models\Metadata::class
+        \{{modelPackage}}\Metadata::class
     );
 
     expect($metadata?->additionalProperties->toArray())->toBe(['additional_properties' => 'x']);
@@ -3191,7 +3191,7 @@ test('a wire key named additional properties is kept as an extra rather than cla
 test('a snake case input key at the top level of an object is captured as an undeclared extra', function (): void {
     $metadata = ObjectSerializer::deserialize(
         '{"createdAt":"2024-01-01T00:00:00Z","created_at":"x"}',
-        \{{invokerPackage}}\Models\Metadata::class
+        \{{modelPackage}}\Metadata::class
     );
 
     expect($metadata?->additionalProperties->toArray())->toBe(['created_at' => 'x']);
@@ -3209,8 +3209,8 @@ test('a snake case input key inside a list element is captured as an undeclared 
 
 test('an undeclared key whose value is a dictionary survives a serialize and deserialize round trip', function (): void {
     $json = '{"extra":{"k":{"n":1}}}';
-    $freeform = ObjectSerializer::deserialize($json, \{{invokerPackage}}\Models\Freeform::class);
-    $again = ObjectSerializer::deserialize(ObjectSerializer::serialize($freeform), \{{invokerPackage}}\Models\Freeform::class);
+    $freeform = ObjectSerializer::deserialize($json, \{{modelPackage}}\Freeform::class);
+    $again = ObjectSerializer::deserialize(ObjectSerializer::serialize($freeform), \{{modelPackage}}\Freeform::class);
 
     expect($again?->additionalProperties->toArray())->toBe(['extra' => ['k' => ['n' => 1]]]);
 })->group('misc290');
@@ -3310,18 +3310,18 @@ test('serializing a bare string value yields a quoted JSON string', function ():
 })->group('misc115');
 
 test('an integer with no format is 64 bit so a value above 2 31 decodes exactly into its field', function (): void {
-    $ledger = ObjectSerializer::deserialize('{"entryId":3000000000}', \{{invokerPackage}}\Models\Ledger::class);
-    \assert($ledger instanceof \{{invokerPackage}}\Models\Ledger);
+    $ledger = ObjectSerializer::deserialize('{"entryId":3000000000}', \{{modelPackage}}\Ledger::class);
+    \assert($ledger instanceof \{{modelPackage}}\Ledger);
 
     expect($ledger->entryId)->toBe(3000000000);
 })->group('serialization131');
 
 test('an int32 field accepts exactly its range and refuses overflow and fractions', function (): void {
-    $counters = ObjectSerializer::deserialize('{"a":2147483647}', \{{invokerPackage}}\Models\Counters::class);
-    \assert($counters instanceof \{{invokerPackage}}\Models\Counters);
+    $counters = ObjectSerializer::deserialize('{"a":2147483647}', \{{modelPackage}}\Counters::class);
+    \assert($counters instanceof \{{modelPackage}}\Counters);
 
     expect($counters->additionalProperties->toArray())->toBe(['a' => 2147483647]);
-    expect(fn () => ObjectSerializer::deserialize('{"a":2147483648}', \{{invokerPackage}}\Models\Counters::class))
+    expect(fn () => ObjectSerializer::deserialize('{"a":2147483648}', \{{modelPackage}}\Counters::class))
         ->toThrow(\{{invokerPackage}}\Errors\SerializationException::class);
 })->group('misc116');
 
@@ -3793,7 +3793,7 @@ test('every model round-trips random schema-valid values through JSON', function
     $schemas = roundTripSchema(json_decode($document, true, 512, JSON_THROW_ON_ERROR));
     $models = [
 {{#phpSupport.roundTripClasses}}
-        '{{.}}' => \{{invokerPackage}}\Models\{{.}}::class,
+        '{{.}}' => \{{modelPackage}}\{{.}}::class,
 {{/phpSupport.roundTripClasses}}
     ];
     foreach ($models as $name => $class) {

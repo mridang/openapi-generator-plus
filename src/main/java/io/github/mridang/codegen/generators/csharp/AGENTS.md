@@ -39,6 +39,7 @@ This generator (`csharp-plus`, class `BetterCSharpCodegen`) emits a NuGet packag
 | Cleanup | `IDisposable.Dispose()` on `Client` and `DefaultApiClient`, not `close()` | `using` requires the contract. See T2-11 below |
 | Async | `...Async` methods returning `Task`, plus a sync `GetAuthHeaders` beside `GetAuthHeadersAsync` | TAP naming convention for value-wrapped async |
 | Names | PascalCase members, camelCase parameters, `[JsonPropertyName]` keeps the wire name, keywords are not escaped in PascalCase | `Class` is a legal identifier; `_Class` would trip CA1707 |
+| Method names | `vendorExtensions.cs.asyncName`, `streamAsyncName`, `pagesAsyncName` and `plainMethodName` (`OperationText`) are decided in Java; `vendorExtensions.op.httpInfoName` ends in `WithHttpInfoAsync` | The `Async` suffix is the C# idiom. Templates print the value and never glue it. |
 | Exceptions | `(message, innerException)` constructor on every exception, `serializationerror.cause` is `InnerException` | CA1032 and the .NET base class carry the cause |
 | Union wrappers | No `ActualInstance`: the deserialized value is the variant (polymorphic base class) | Same as java |
 | Types | `decimal` for bare `number`, `DateOnly`, `DateTimeOffset`, `TimeOnly`, `TimeSpan`, `Guid`, `Uri`, `HashSet<T>` for `uniqueItems`, `byte[]` for `format: byte`, `BodySource` for a raw `format: binary` request body and `ByteStream` (a `Stream`) for a binary response (D119, D121) | BCL has each type; `decimal` keeps full precision (D83) |

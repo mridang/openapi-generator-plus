@@ -16,30 +16,31 @@ import org.junit.jupiter.api.Test;
 @SuppressWarnings("rawtypes")
 class HoistNestedAllOfObjectsRuleTest extends BaseRuleTest<HoistNestedAllOfObjectsRule> {
 
-    private static final String NESTED = String.join("\n",
-            "    Listing:",
-            "      allOf:",
-            "        - allOf:",
-            "            - type: object",
-            "              properties:",
-            "                page_size: {type: integer}",
-            "            - type: object",
-            "              properties:",
-            "                registrants:",
-            "                  type: array",
-            "                  items:",
-            "                    allOf:",
-            "                      - type: object",
-            "                        properties:",
-            "                          id: {type: string}",
-            "                      - type: object",
-            "                        properties:",
-            "                          email: {type: string}",
-            "                owner:",
-            "                  type: object",
-            "                  properties:",
-            "                    name: {type: string}",
-            "");
+    private static final String NESTED =
+            """
+                                             Listing:
+                                               allOf:
+                                                 - allOf:
+                                                     - type: object
+                                                       properties:
+                                                         page_size: {type: integer}
+                                                     - type: object
+                                                       properties:
+                                                         registrants:
+                                                           type: array
+                                                           items:
+                                                             allOf:
+                                                               - type: object
+                                                                 properties:
+                                                                   id: {type: string}
+                                                               - type: object
+                                                                 properties:
+                                                                   email: {type: string}
+                                                         owner:
+                                                           type: object
+                                                           properties:
+                                                             name: {type: string}
+                                         """;
 
     private Map<String, Schema> run(String schemas) {
         final OpenAPI api = new OpenAPIV3Parser().readContents(
@@ -80,18 +81,20 @@ class HoistNestedAllOfObjectsRuleTest extends BaseRuleTest<HoistNestedAllOfObjec
     @Test
     @DisplayName("a property of a direct allOf member is left for the stock inliner")
     void aDirectMemberIsLeftAlone() {
-        final Map<String, Schema> schemas = run(String.join("\n",
-                "    Plain:",
-                "      allOf:",
-                "        - type: object",
-                "          properties:",
-                "            rows:",
-                "              type: array",
-                "              items:",
-                "                type: object",
-                "                properties:",
-                "                  id: {type: string}",
-                ""));
+        final Map<String, Schema> schemas =
+                run(
+                        """
+                                                    Plain:
+                                                      allOf:
+                                                        - type: object
+                                                          properties:
+                                                            rows:
+                                                              type: array
+                                                              items:
+                                                                type: object
+                                                                properties:
+                                                                  id: {type: string}
+                                                """);
 
         assertEquals(1, schemas.size());
         final Schema<?> direct = (Schema<?>) Objects.requireNonNull(Objects.requireNonNull(schemas.get("Plain")).getAllOf()).get(0);

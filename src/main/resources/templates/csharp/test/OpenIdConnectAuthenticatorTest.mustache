@@ -294,7 +294,7 @@ public class OpenIdConnectAuthenticatorTest
         auth.SetApiClient(client);
 
         var ex = await Assert.ThrowsAsync<SerializationException>(() => auth.BuildAuthorizationUrlAsync());
-        Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+        Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
     }
 
     [Fact(DisplayName = "discovery 404 raises not found exception")]
@@ -456,7 +456,7 @@ public class OpenIdConnectAuthenticatorTest
         var ex = await Assert.ThrowsAnyAsync<{{packageName}}.Errors.ServerException>(
             () => auth.BuildAuthorizationUrlAsync());
         Assert.Equal(500, ex.StatusCode);
-        Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+        Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
     }
 
     [Fact(DisplayName = "a discovery response without a usable max age is cached for the default lifetime")]

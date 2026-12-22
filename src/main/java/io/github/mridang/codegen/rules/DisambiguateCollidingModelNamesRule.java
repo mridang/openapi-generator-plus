@@ -79,7 +79,7 @@ public class DisambiguateCollidingModelNamesRule implements CustomNormalizationR
                 components.put(fresh, components.remove(key));
                 moved.put(COMPONENT_PREFIX + key, COMPONENT_PREFIX + fresh);
                 logger.debug("Renamed the inline component '{}' to '{}' so it does not overwrite '{}'.",
-                        key, fresh, group.get(0));
+                        key, fresh, group.getFirst());
             }
         }
         if (moved.isEmpty()) {

@@ -77,6 +77,8 @@ import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenProperty;
+import org.openapitools.codegen.DefaultCodegen;
+import org.openapitools.codegen.model.EnumVarMap;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.CodegenServer;
@@ -1229,16 +1231,36 @@ class AbstractBetterCodegenTest {
   @DisplayName("a discriminator defaultMapping reaches the generated union whatever ran before the spec was read")
   void aDefaultMappingReachesTheGeneratedUnion(@TempDir final Path dir) throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
-        + "components:\n  schemas:\n"
-        + "    Letter:\n      type: object\n      properties:\n        kind: {type: string}\n"
-        + "    Packet:\n      type: object\n      properties:\n        kind: {type: string}\n"
-        + "    Parcel:\n      oneOf:\n        - $ref: '#/components/schemas/Letter'\n"
-        + "        - $ref: '#/components/schemas/Packet'\n      discriminator:\n"
-        + "        propertyName: kind\n        mapping:\n          letter: '#/components/schemas/Letter'\n"
-        + "          packet: '#/components/schemas/Packet'\n"
-        + "        defaultMapping: '#/components/schemas/Letter'\n",
-        StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                            openapi: 3.1.0
+                            info:
+                              title: Probe
+                              version: '1'
+                            paths: {}
+                            components:
+                              schemas:
+                                Letter:
+                                  type: object
+                                  properties:
+                                    kind: {type: string}
+                                Packet:
+                                  type: object
+                                  properties:
+                                    kind: {type: string}
+                                Parcel:
+                                  oneOf:
+                                    - $ref: '#/components/schemas/Letter'
+                                    - $ref: '#/components/schemas/Packet'
+                                  discriminator:
+                                    propertyName: kind
+                                    mapping:
+                                      letter: '#/components/schemas/Letter'
+                                      packet: '#/components/schemas/Packet'
+                                    defaultMapping: '#/components/schemas/Letter'
+                            """,
+                StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("go-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
@@ -1253,10 +1275,22 @@ class AbstractBetterCodegenTest {
   @DisplayName("a Go union of two scalar variants marshals the first instead of merging them as objects")
   void aGoUnionOfScalarVariantsDoesNotMergeThem(@TempDir final Path dir) throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
-        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
-        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
-        StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                            openapi: 3.1.0
+                            info:
+                              title: Probe
+                              version: '1'
+                            paths: {}
+                            components:
+                              schemas:
+                                Seconds:
+                                  anyOf:
+                                    - {type: number, minimum: 30}
+                                    - {type: number, maximum: 86400}
+                            """,
+                StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("go-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
@@ -1271,10 +1305,22 @@ class AbstractBetterCodegenTest {
   @DisplayName("a C# union of two scalar variants writes the first instead of an empty object")
   void aCSharpUnionOfScalarVariantsIsWrittenWhole(@TempDir final Path dir) throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
-        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
-        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
-        StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                            openapi: 3.1.0
+                            info:
+                              title: Probe
+                              version: '1'
+                            paths: {}
+                            components:
+                              schemas:
+                                Seconds:
+                                  anyOf:
+                                    - {type: number, minimum: 30}
+                                    - {type: number, maximum: 86400}
+                            """,
+                StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("csharp-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
@@ -1291,10 +1337,22 @@ class AbstractBetterCodegenTest {
   @DisplayName("an Elixir union of two scalar variants is written as the first variant")
   void anElixirUnionOfScalarVariantsIsWrittenWhole(@TempDir final Path dir) throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
-        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
-        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
-        StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                            openapi: 3.1.0
+                            info:
+                              title: Probe
+                              version: '1'
+                            paths: {}
+                            components:
+                              schemas:
+                                Seconds:
+                                  anyOf:
+                                    - {type: number, minimum: 30}
+                                    - {type: number, maximum: 86400}
+                            """,
+                StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("elixir-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
@@ -1309,10 +1367,22 @@ class AbstractBetterCodegenTest {
   @DisplayName("a Node union keeps a decimal variant whole instead of merging it as an object")
   void aNodeUnionKeepsADecimalVariantWhole(@TempDir final Path dir) throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
-        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
-        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
-        StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                            openapi: 3.1.0
+                            info:
+                              title: Probe
+                              version: '1'
+                            paths: {}
+                            components:
+                              schemas:
+                                Seconds:
+                                  anyOf:
+                                    - {type: number, minimum: 30}
+                                    - {type: number, maximum: 86400}
+                            """,
+                StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
@@ -1327,10 +1397,22 @@ class AbstractBetterCodegenTest {
   @DisplayName("a Node union with a decimal variant decodes a JSON number as that decimal")
   void aNodeUnionDecodesANumberAsItsDecimalVariant(@TempDir final Path dir) throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
-        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
-        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
-        StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                            openapi: 3.1.0
+                            info:
+                              title: Probe
+                              version: '1'
+                            paths: {}
+                            components:
+                              schemas:
+                                Seconds:
+                                  anyOf:
+                                    - {type: number, minimum: 30}
+                                    - {type: number, maximum: 86400}
+                            """,
+                StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
@@ -1347,10 +1429,22 @@ class AbstractBetterCodegenTest {
   @DisplayName("a Kotlin union resolves its variant serializers through the module of the Json that codes it")
   void aKotlinUnionResolvesItsVariantSerializersThroughTheModule(@TempDir final Path dir) throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
-        + "components:\n  schemas:\n    Seconds:\n      anyOf:\n"
-        + "        - {type: number, minimum: 30}\n        - {type: number, maximum: 86400}\n",
-        StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                            openapi: 3.1.0
+                            info:
+                              title: Probe
+                              version: '1'
+                            paths: {}
+                            components:
+                              schemas:
+                                Seconds:
+                                  anyOf:
+                                    - {type: number, minimum: 30}
+                                    - {type: number, maximum: 86400}
+                            """,
+                StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
@@ -1367,10 +1461,24 @@ class AbstractBetterCodegenTest {
   // Only C# can clash here: the camel-cased Swift and Dart field never equals the PascalCase type.
   void propertyNamedLikeItsModelIsRenamedWhereForbidden(@TempDir final Path dir) throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
-        + "components:\n  schemas:\n    AccessToken:\n      type: object\n      properties:\n"
-        + "        access_token:\n          type: string\n      required: [access_token]\n",
-        StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                            openapi: 3.1.0
+                            info:
+                              title: Probe
+                              version: '1'
+                            paths: {}
+                            components:
+                              schemas:
+                                AccessToken:
+                                  type: object
+                                  properties:
+                                    access_token:
+                                      type: string
+                                  required: [access_token]
+                            """,
+                StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("csharp-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
@@ -1387,9 +1495,23 @@ class AbstractBetterCodegenTest {
   @DisplayName("a language that allows a property named like its model keeps the name")
   void propertyNamedLikeItsModelIsKeptWhereAllowed(@TempDir final Path dir) throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
-        + "components:\n  schemas:\n    AccessToken:\n      type: object\n      properties:\n"
-        + "        access_token:\n          type: string\n", StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                            openapi: 3.1.0
+                            info:
+                              title: Probe
+                              version: '1'
+                            paths: {}
+                            components:
+                              schemas:
+                                AccessToken:
+                                  type: object
+                                  properties:
+                                    access_token:
+                                      type: string
+                            """,
+                StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("go-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
@@ -1550,21 +1672,48 @@ class AbstractBetterCodegenTest {
     final Path work = Path.of("build", "probe-sdk-own-names").toAbsolutePath();
     Files.createDirectories(work);
     final Path spec = work.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.1.0\n"
-            + "info:\n  title: Clash\n  version: '1'\n"
-            + "paths:\n  /items:\n    get:\n      operationId: listItems\n"
-            + "      responses:\n        '200':\n          description: ok\n"
-            + "          content:\n            application/json:\n              schema:\n"
-            + "                $ref: '#/components/schemas/Item'\n"
-            + "        '409':\n          description: conflict\n"
-            + "          content:\n            application/json:\n              schema:\n"
-            + "                $ref: '#/components/schemas/ConflictError'\n"
-            + "components:\n  schemas:\n"
-            + "    Item:\n      type: object\n      properties:\n        id:\n          type: string\n"
-            + "    ClientError:\n      type: object\n      properties:\n        reason:\n          type: string\n"
-            + "    ConflictError:\n      type: object\n      properties:\n        reason:\n          type: string\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.1.0
+        info:
+          title: Clash
+          version: '1'
+        paths:
+          /items:
+            get:
+              operationId: listItems
+              responses:
+                '200':
+                  description: ok
+                  content:
+                    application/json:
+                      schema:
+                        $ref: '#/components/schemas/Item'
+                '409':
+                  description: conflict
+                  content:
+                    application/json:
+                      schema:
+                        $ref: '#/components/schemas/ConflictError'
+        components:
+          schemas:
+            Item:
+              type: object
+              properties:
+                id:
+                  type: string
+            ClientError:
+              type: object
+              properties:
+                reason:
+                  type: string
+            ConflictError:
+              type: object
+              properties:
+                reason:
+                  type: string
+        """);
     for (final String generator : ProbeGenerator.ALL_GENERATORS) {
       final Path out = work.resolve(generator);
       ProbeGenerator.generate(
@@ -1599,22 +1748,50 @@ class AbstractBetterCodegenTest {
     final Path work = Path.of("build", "probe-error-suffix").toAbsolutePath();
     Files.createDirectories(work);
     final Path spec = work.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.1.0\n"
-            + "info:\n  title: Suffix\n  version: '1'\n"
-            + "paths:\n  /foos:\n    get:\n      operationId: listFoos\n"
-            + "      responses:\n        '200':\n          description: ok\n"
-            + "          content:\n            application/json:\n              schema:\n"
-            + "                type: array\n                items:\n                  $ref: '#/components/schemas/Item'\n"
-            + "        '404':\n          description: missing\n"
-            + "          content:\n            application/json:\n              schema:\n"
-            + "                $ref: '#/components/schemas/Foo'\n"
-            + "components:\n  schemas:\n"
-            + "    Item:\n      type: object\n      properties:\n        id:\n          type: string\n"
-            + "    Foo:\n      type: object\n      properties:\n        error:\n"
-            + "          $ref: '#/components/schemas/FooError'\n"
-            + "    FooError:\n      type: object\n      properties:\n        reason:\n          type: string\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.1.0
+        info:
+          title: Suffix
+          version: '1'
+        paths:
+          /foos:
+            get:
+              operationId: listFoos
+              responses:
+                '200':
+                  description: ok
+                  content:
+                    application/json:
+                      schema:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Item'
+                '404':
+                  description: missing
+                  content:
+                    application/json:
+                      schema:
+                        $ref: '#/components/schemas/Foo'
+        components:
+          schemas:
+            Item:
+              type: object
+              properties:
+                id:
+                  type: string
+            Foo:
+              type: object
+              properties:
+                error:
+                  $ref: '#/components/schemas/FooError'
+            FooError:
+              type: object
+              properties:
+                reason:
+                  type: string
+        """);
     for (final String generator : ProbeGenerator.ALL_GENERATORS) {
       final Path out = work.resolve(generator);
       ProbeGenerator.generate(
@@ -1657,12 +1834,21 @@ class AbstractBetterCodegenTest {
     final Path work = Path.of("build", "probe-no-security").toAbsolutePath();
     Files.createDirectories(work);
     final Path spec = work.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.0.3\n"
-            + "info:\n  title: Bare\n  version: '1'\n"
-            + "paths:\n  /ping:\n    get:\n      operationId: ping\n"
-            + "      responses:\n        '200':\n          description: ok\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.0.3
+        info:
+          title: Bare
+          version: '1'
+        paths:
+          /ping:
+            get:
+              operationId: ping
+              responses:
+                '200':
+                  description: ok
+        """);
     for (final String generator : ProbeGenerator.ALL_GENERATORS) {
       final Path out = work.resolve(generator);
       ProbeGenerator.generate(
@@ -1690,12 +1876,21 @@ class AbstractBetterCodegenTest {
     final Path work = Path.of("build", "probe-no-paths").toAbsolutePath();
     Files.createDirectories(work);
     final Path spec = work.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.1.0\n"
-            + "info:\n  title: Bare\n  version: '1'\n"
-            + "components:\n  schemas:\n    Gadget:\n      type: object\n"
-            + "      properties:\n        code:\n          type: string\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.1.0
+        info:
+          title: Bare
+          version: '1'
+        components:
+          schemas:
+            Gadget:
+              type: object
+              properties:
+                code:
+                  type: string
+        """);
     for (final String generator : ProbeGenerator.ALL_GENERATORS) {
       final Path out = work.resolve(generator);
       ProbeGenerator.generate(
@@ -1710,6 +1905,69 @@ class AbstractBetterCodegenTest {
                     && Files.isRegularFile(f)),
             generator + " must generate the Gadget model");
       }
+    }
+  }
+
+  @Test
+  @DisplayName("every SDK gets the whole root error class name, and it follows the errorPrefix option")
+  void theRootErrorClassNameIsOneValueInEveryLanguage() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.processOpts();
+      assertEquals("OpenAPIException", codegen.additionalProperties().get("rootErrorClassName"), language);
+      assertEquals("OpenAPI", codegen.additionalProperties().get("errorPrefix"), language);
+    }
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.additionalProperties().put("errorPrefix", "zitadel");
+      codegen.processOpts();
+      assertEquals("ZitadelException", codegen.additionalProperties().get("rootErrorClassName"), language);
+    }
+  }
+
+  @Test
+  @DisplayName("the HTTP-info method of an operation is one decided name, spelled as its language spells it")
+  void theHttpInfoNameIsDecidedInEveryLanguage() {
+    final Map<String, String> expected = new java.util.TreeMap<>(Map.ofEntries(
+        Map.entry("java", "getPetWithHttpInfo"),
+        Map.entry("kotlin", "getPetWithHttpInfo"),
+        Map.entry("php", "getPetWithHttpInfo"),
+        Map.entry("dart", "getPetWithHttpInfo"),
+        Map.entry("node", "getPetWithHttpInfo"),
+        Map.entry("csharp", "getPetWithHttpInfoAsync"),
+        Map.entry("go", "getPetWithHTTPInfo"),
+        Map.entry("swift", "getPetWithHTTPInfo"),
+        Map.entry("python", "getPet_with_http_info"),
+        Map.entry("ruby", "getPet_with_http_info"),
+        Map.entry("rust", "getPet_with_http_info"),
+        Map.entry("elixir", "getPet_with_http_info")));
+    for (final String language : CODEGENS.keySet()) {
+      final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+      op.operationId = "getPet";
+      op.nickname = "getPet";
+      codegen(language).populateOperationDecorators(op);
+      @SuppressWarnings("unchecked")
+      final Map<String, Object> deco =
+          Objects.requireNonNull((Map<String, Object>) op.vendorExtensions.get("op"));
+      assertEquals(expected.get(language), deco.get("httpInfoName"), language);
+    }
+    assertEquals(expected.keySet(), CODEGENS.keySet());
+  }
+
+  @Test
+  @DisplayName("the HTTP-info method of node follows the nickname, and only dart drops an escape underscore")
+  void theHttpInfoNameFollowsTheNicknameInNodeAndDartDropsTheEscape() {
+    for (final String language : CODEGENS.keySet()) {
+      final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+      op.operationId = "enum_";
+      op.nickname = "kind";
+      codegen(language).populateOperationDecorators(op);
+      @SuppressWarnings("unchecked")
+      final Map<String, Object> deco =
+          Objects.requireNonNull((Map<String, Object>) op.vendorExtensions.get("op"));
+      final String name = String.valueOf(deco.get("httpInfoName"));
+      assertEquals("node".equals(language), name.startsWith("kind"), language);
+      assertEquals("dart".equals(language), name.startsWith("enumWith"), language);
     }
   }
 
@@ -1875,12 +2133,21 @@ class AbstractBetterCodegenTest {
     final Path work = Path.of("build", "probe-no-servers").toAbsolutePath();
     Files.createDirectories(work);
     final Path spec = work.resolve("openapi.yaml");
-    Files.writeString(
-        spec,
-        "openapi: 3.1.0\n"
-            + "info:\n  title: Bare\n  version: '1'\n"
-            + "paths:\n  /ping:\n    get:\n      operationId: ping\n"
-            + "      responses:\n        '200':\n          description: ok\n");
+        Files.writeString(
+                spec,
+                """
+        openapi: 3.1.0
+        info:
+          title: Bare
+          version: '1'
+        paths:
+          /ping:
+            get:
+              operationId: ping
+              responses:
+                '200':
+                  description: ok
+        """);
     for (final String generator : ProbeGenerator.ALL_GENERATORS) {
       final Path out = work.resolve(generator);
       ProbeGenerator.generate(
@@ -2312,7 +2579,7 @@ class AbstractBetterCodegenTest {
       nullableValues.setAdditionalProperties(new StringSchema().nullable(true));
       final CodegenModel nullableModel = codegen.fromModel("Nullable", nullableValues);
       final Object nullableNode = nullableModel.vendorExtensions.get("additionalPropertiesValue");
-      assertTrue(nullableNode instanceof CodegenProperty && ((CodegenProperty) nullableNode).isNullable,
+      assertTrue(nullableNode instanceof CodegenProperty codegenProperty && codegenProperty.isNullable,
           language);
       for (final String name : List.of("Untyped", "Empty")) {
         final CodegenModel free = codegen.fromModel(name, name.equals("Empty") ? empty : untyped);
@@ -2683,16 +2950,16 @@ class AbstractBetterCodegenTest {
 
     /* The enum member names and descriptions an author supplies (issues 149 and 150). */
 
-    private static List<Map<String, Object>> enumVars(
+    private static List<EnumVarMap> enumVars(
             String language, List<Object> values, Map<String, Object> extensions, String datatype) {
         final AbstractBetterCodegen codegen = codegen(language);
-        final List<Map<String, Object>> vars = codegen.buildEnumVars(values, datatype);
+        final List<EnumVarMap> vars = codegen.buildEnumVars(values, datatype);
         codegen.postProcessEnumVars(vars);
         codegen.updateEnumVarsWithExtensions(vars, extensions, datatype);
         return vars;
     }
 
-    private static List<String> names(List<Map<String, Object>> vars) {
+    private static List<String> names(List<EnumVarMap> vars) {
         return vars.stream().map(v -> String.valueOf(v.get("name"))).collect(Collectors.toList());
     }
 
@@ -2718,7 +2985,7 @@ class AbstractBetterCodegenTest {
     void everyDescriptionSpellingApplies() {
         for (final String key :
                 List.of("x-enum-descriptions", "x-enumDescriptions", "x-enumdescriptions")) {
-            final List<Map<String, Object>> vars =
+            final List<EnumVarMap> vars =
                     enumVars("java", List.of("s", "m"), ext(key, List.of("One.", "Two.")), "String");
             assertEquals("One.", vars.get(0).get("enumDescription"), key);
             assertEquals("Two.", vars.get(1).get("enumDescription"), key);
@@ -2740,7 +3007,7 @@ class AbstractBetterCodegenTest {
     void integerObjectKeyMatches() {
         final Map<String, Object> names = new java.util.LinkedHashMap<>();
         names.put("2", "Mid");
-        final List<Map<String, Object>> vars =
+        final List<EnumVarMap> vars =
                 enumVars("java", List.of(1, 2, 3), ext("x-enumNames", names), "Integer");
         assertEquals("MID", vars.get(1).get("name"));
         assertEquals("2", vars.get(1).get("wire"));
@@ -2808,7 +3075,7 @@ class AbstractBetterCodegenTest {
     @Test
     @DisplayName("two supplied names equal after casing are made distinct and keep their wires")
     void collidingSuppliedNamesGetSuffixes() {
-        final List<Map<String, Object>> vars =
+        final List<EnumVarMap> vars =
                 enumVars("java", List.of("p", "q"), ext("x-enumNames", List.of("Active", "active")), "String");
         assertEquals(List.of("ACTIVE", "ACTIVE2"), names(vars));
         assertEquals("q", vars.get(1).get("wire"));
@@ -2831,7 +3098,7 @@ class AbstractBetterCodegenTest {
     @DisplayName("without any key the members and entries are exactly the derived ones")
     void noKeysChangesNothing() {
         for (final String lang : CODEGENS.keySet()) {
-            final List<Map<String, Object>> vars =
+            final List<EnumVarMap> vars =
                     enumVars(lang, List.of("on-hold", "b"), new HashMap<>(), "String");
             assertEquals(codegen(lang).toEnumVarName("on-hold", "String"), vars.get(0).get("name"), lang);
             assertFalse(vars.get(0).containsKey("enumDescription"), lang);
@@ -2851,7 +3118,7 @@ class AbstractBetterCodegenTest {
         schema.addExtension("x-enumnames", names);
         for (final String lang : CODEGENS.keySet()) {
             final AbstractBetterCodegen codegen = codegen(lang);
-            final List<Map<String, Object>> vars =
+            final List<EnumVarMap> vars =
                     enumVars(lang, List.of("paused", "active", "live"), names("x-enumnames", names), "String");
             for (final Map<String, Object> var : vars) {
                 if (var.get("wire") == null) {
@@ -3113,14 +3380,18 @@ class AbstractBetterCodegenTest {
     @SuppressWarnings("unchecked")
     void responseSummaryReachesOperation(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.2.0\n"
-                + "paths:\n"
-                + "  /items:\n"
-                + "    get:\n"
-                + "      responses:\n"
-                + "        '200':\n"
-                + "          summary: Items listed\n"
-                + "          description: OK\n");
+        Files.writeString(
+                spec,
+                """
+                                openapi: 3.2.0
+                                paths:
+                                  /items:
+                                    get:
+                                      responses:
+                                        '200':
+                                          summary: Items listed
+                                          description: OK
+                                """);
         final AbstractBetterCodegen codegen = codegen("java");
         codegen.setInputSpec(spec.toString());
         codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI());
@@ -3214,21 +3485,24 @@ class AbstractBetterCodegenTest {
     @Test
     @DisplayName("the style and explode of a form field's Encoding Object become its style (D165)")
     void formEncodingStyleAndExplodeBecomeTheFieldStyle() {
-        final Map<String, CodegenParameter> params = formParameters(String.join("\n",
-                "          application/x-www-form-urlencoded:",
-                "            schema:",
-                "              type: object",
-                "              properties:",
-                "                piped: {type: array, items: {type: string}}",
-                "                joined: {type: array, items: {type: string}}",
-                "                deep: {type: object}",
-                "                plain: {type: array, items: {type: string}}",
-                "                reserved: {type: string}",
-                "            encoding:",
-                "              reserved: {allowReserved: true}",
-                "              piped: {style: pipeDelimited}",
-                "              joined: {explode: false}",
-                "              deep: {style: deepObject}"));
+        final Map<String, CodegenParameter> params =
+                formParameters(
+                        """
+                                  application/x-www-form-urlencoded:
+                                    schema:
+                                      type: object
+                                      properties:
+                                        piped: {type: array, items: {type: string}}
+                                        joined: {type: array, items: {type: string}}
+                                        deep: {type: object}
+                                        plain: {type: array, items: {type: string}}
+                                        reserved: {type: string}
+                                    encoding:
+                                      reserved: {allowReserved: true}
+                                      piped: {style: pipeDelimited}
+                                      joined: {explode: false}
+                                      deep: {style: deepObject}\
+                        """);
         final CodegenParameter piped = Objects.requireNonNull(params.get("piped"));
         final CodegenParameter joined = Objects.requireNonNull(params.get("joined"));
         assertAll(
@@ -3247,24 +3521,27 @@ class AbstractBetterCodegenTest {
     @DisplayName("a multipart part's Encoding Object gives its Content-Type and fixed part headers (D166)")
     @SuppressWarnings("unchecked")
     void multipartEncodingGivesThePartContentTypeAndHeaders() {
-        final Map<String, CodegenParameter> params = formParameters(String.join("\n",
-                "          multipart/form-data:",
-                "            schema:",
-                "              type: object",
-                "              properties:",
-                "                note: {type: string}",
-                "                image: {type: string, format: binary}",
-                "                free: {type: string}",
-                "            encoding:",
-                "              note:",
-                "                contentType: text/markdown",
-                "                headers:",
-                "                  X-Format: {schema: {type: string, default: commonmark}}",
-                "                  X-Level: {schema: {type: integer, enum: [2]}}",
-                "                  X-Open: {schema: {type: string}}",
-                "                  Content-Type: {schema: {type: string, default: text/plain}}",
-                "              image: {contentType: 'image/png, image/jpeg'}",
-                "              free: {contentType: 'text/*'}"));
+        final Map<String, CodegenParameter> params =
+                formParameters(
+                        """
+                                  multipart/form-data:
+                                    schema:
+                                      type: object
+                                      properties:
+                                        note: {type: string}
+                                        image: {type: string, format: binary}
+                                        free: {type: string}
+                                    encoding:
+                                      note:
+                                        contentType: text/markdown
+                                        headers:
+                                          X-Format: {schema: {type: string, default: commonmark}}
+                                          X-Level: {schema: {type: integer, enum: [2]}}
+                                          X-Open: {schema: {type: string}}
+                                          Content-Type: {schema: {type: string, default: text/plain}}
+                                      image: {contentType: 'image/png, image/jpeg'}
+                                      free: {contentType: 'text/*'}\
+                        """);
         final CodegenParameter note = Objects.requireNonNull(params.get("note"));
         final List<Map<String, Object>> headers =
                 (List<Map<String, Object>>) note.vendorExtensions.get("partHeaders");
@@ -3286,31 +3563,34 @@ class AbstractBetterCodegenTest {
     @DisplayName("the headers of the success responses become typed response header rows (D168)")
     @SuppressWarnings("unchecked")
     void successResponseHeadersBecomeTypedRows() {
-        final io.swagger.v3.oas.models.OpenAPI api = parseYaml(String.join("\n",
-                "openapi: 3.1.0",
-                "info: {title: t, version: '1'}",
-                "paths:",
-                "  /items:",
-                "    get:",
-                "      operationId: readItem",
-                "      responses:",
-                "        '200':",
-                "          description: ok",
-                "          headers:",
-                "            X-Count: {description: How many, schema: {type: integer, format: int32}}",
-                "            X-Tags: {schema: {type: array, items: {type: string}}}",
-                "            Content-Type: {schema: {type: string}}",
-                "        '201':",
-                "          description: made",
-                "          headers:",
-                "            x-count: {schema: {type: string}}",
-                "            X-Done: {schema: {type: boolean}}",
-                "            X-Until: {schema: {type: string, format: date-time}}",
-                "            X-Day: {schema: {type: string, format: date}}",
-                "        '404':",
-                "          description: missing",
-                "          headers:",
-                "            X-Error: {schema: {type: string}}"));
+        final io.swagger.v3.oas.models.OpenAPI api =
+                parseYaml(
+                        """
+                                                               openapi: 3.1.0
+                                                               info: {title: t, version: '1'}
+                                                               paths:
+                                                                 /items:
+                                                                   get:
+                                                                     operationId: readItem
+                                                                     responses:
+                                                                       '200':
+                                                                         description: ok
+                                                                         headers:
+                                                                           X-Count: {description: How many, schema: {type: integer, format: int32}}
+                                                                           X-Tags: {schema: {type: array, items: {type: string}}}
+                                                                           Content-Type: {schema: {type: string}}
+                                                                       '201':
+                                                                         description: made
+                                                                         headers:
+                                                                           x-count: {schema: {type: string}}
+                                                                           X-Done: {schema: {type: boolean}}
+                                                                           X-Until: {schema: {type: string, format: date-time}}
+                                                                           X-Day: {schema: {type: string, format: date}}
+                                                                       '404':
+                                                                         description: missing
+                                                                         headers:
+                                                                           X-Error: {schema: {type: string}}\
+                                                               """);
         final AbstractBetterCodegen codegen = codegen("java");
         codegen.setOpenAPI(api);
         final io.swagger.v3.oas.models.Operation operation =
@@ -3387,33 +3667,36 @@ class AbstractBetterCodegenTest {
     @DisplayName("examples of a parameter, the request body, the responses and their headers, and the listed extensions reach the operation (D169, D170)")
     @SuppressWarnings("unchecked")
     void examplesAndListedExtensionsReachTheOperation() {
-        final io.swagger.v3.oas.models.OpenAPI api = parseYaml(String.join("\n",
-                "openapi: 3.1.0",
-                "info: {title: t, version: '1'}",
-                "paths:",
-                "  /items/{id}:",
-                "    put:",
-                "      operationId: putItem",
-                "      x-audience: internal",
-                "      x-other: hidden",
-                "      parameters:",
-                "        - {name: id, in: path, required: true, example: i1, schema: {type: string}}",
-                "      requestBody:",
-                "        content:",
-                "          application/json:",
-                "            schema: {type: object}",
-                "            examples:",
-                "              small: {summary: A small one, value: {a: 1}}",
-                "              stored: {summary: Kept elsewhere, externalValue: 'https://example.com/i.json'}",
-                "      responses:",
-                "        '200':",
-                "          description: ok",
-                "          headers:",
-                "            X-Count: {description: How many, example: 3, schema: {type: integer}}",
-                "          content:",
-                "            text/plain:",
-                "              schema: {type: string}",
-                "              example: done"));
+        final io.swagger.v3.oas.models.OpenAPI api =
+                parseYaml(
+                        """
+                                                               openapi: 3.1.0
+                                                               info: {title: t, version: '1'}
+                                                               paths:
+                                                                 /items/{id}:
+                                                                   put:
+                                                                     operationId: putItem
+                                                                     x-audience: internal
+                                                                     x-other: hidden
+                                                                     parameters:
+                                                                       - {name: id, in: path, required: true, example: i1, schema: {type: string}}
+                                                                     requestBody:
+                                                                       content:
+                                                                         application/json:
+                                                                           schema: {type: object}
+                                                                           examples:
+                                                                             small: {summary: A small one, value: {a: 1}}
+                                                                             stored: {summary: Kept elsewhere, externalValue: 'https://example.com/i.json'}
+                                                                     responses:
+                                                                       '200':
+                                                                         description: ok
+                                                                         headers:
+                                                                           X-Count: {description: How many, example: 3, schema: {type: integer}}
+                                                                         content:
+                                                                           text/plain:
+                                                                             schema: {type: string}
+                                                                             example: done\
+                                                               """);
         final AbstractBetterCodegen codegen = codegen("java");
         codegen.additionalProperties().put("exposedExtensions", "x-audience, x-missing");
         codegen.setOpenAPI(api);
@@ -3448,16 +3731,19 @@ class AbstractBetterCodegenTest {
     @Test
     @DisplayName("a security scheme that references another becomes a copy of it, keeping its own description")
     void aSecuritySchemeReferenceBecomesACopyOfItsTarget() {
-        final io.swagger.v3.oas.models.OpenAPI api = parseYaml(String.join("\n",
-                "openapi: 3.1.0",
-                "info: {title: t, version: '1'}",
-                "paths: {}",
-                "components:",
-                "  securitySchemes:",
-                "    Key: {type: apiKey, in: header, name: X-Key, description: The key}",
-                "    Alias: {$ref: '#/components/securitySchemes/Key', description: Same key}",
-                "    Chain: {$ref: '#/components/securitySchemes/Alias'}",
-                "    Loop: {$ref: '#/components/securitySchemes/Loop'}"));
+        final io.swagger.v3.oas.models.OpenAPI api =
+                parseYaml(
+                        """
+                                                               openapi: 3.1.0
+                                                               info: {title: t, version: '1'}
+                                                               paths: {}
+                                                               components:
+                                                                 securitySchemes:
+                                                                   Key: {type: apiKey, in: header, name: X-Key, description: The key}
+                                                                   Alias: {$ref: '#/components/securitySchemes/Key', description: Same key}
+                                                                   Chain: {$ref: '#/components/securitySchemes/Alias'}
+                                                                   Loop: {$ref: '#/components/securitySchemes/Loop'}\
+                                                               """);
         AbstractBetterCodegen.inlineSecuritySchemeReferences(api);
         final Map<String, io.swagger.v3.oas.models.security.SecurityScheme> schemes =
                 Objects.requireNonNull(api.getComponents().getSecuritySchemes());
@@ -5160,18 +5446,20 @@ class AbstractBetterCodegenTest {
     @Test
     @DisplayName("a descriptor language lists a union's variants in the order the oneOf declares them")
     void aDescriptorLanguageListsUnionVariantsInDeclaredOrder() {
-        final String spec = String.join("\n",
-            "openapi: 3.0.3",
-            "info: {title: t, version: '1'}",
-            "paths: {}",
-            "components:",
-            "  schemas:",
-            "    Zebra: {type: object, properties: {stripes: {type: integer}}}",
-            "    Ant: {type: object, properties: {legs: {type: integer}}}",
-            "    Animal:",
-            "      oneOf:",
-            "        - $ref: '#/components/schemas/Zebra'",
-            "        - $ref: '#/components/schemas/Ant'");
+        final String spec =
+                """
+                            openapi: 3.0.3
+                            info: {title: t, version: '1'}
+                            paths: {}
+                            components:
+                              schemas:
+                                Zebra: {type: object, properties: {stripes: {type: integer}}}
+                                Ant: {type: object, properties: {legs: {type: integer}}}
+                                Animal:
+                                  oneOf:
+                                    - $ref: '#/components/schemas/Zebra'
+                                    - $ref: '#/components/schemas/Ant'\
+                            """;
         final OpenAPI openAPI = new OpenAPIV3Parser().readContents(spec, null, null).getOpenAPI();
         final BetterPythonCodegen python = new BetterPythonCodegen();
         python.setOpenAPI(openAPI);
@@ -5209,24 +5497,27 @@ class AbstractBetterCodegenTest {
   @DisplayName("an array default of inline enum members or of several calls stays a whole list")
   void anArrayDefaultOfMembersOrCallsStaysAWholeList(@TempDir final Path dir) throws IOException {
     final Path spec = dir.resolve("spec.yaml");
-    Files.writeString(spec, String.join("\n",
-        "openapi: 3.0.3",
-        "info: {title: t, version: '1'}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Holder:",
-        "      type: object",
-        "      properties:",
-        "        modes:",
-        "          type: array",
-        "          items: {type: string, enum: [low, high]}",
-        "          default: [low, high]",
-        "        dates:",
-        "          type: array",
-        "          items: {type: string, format: date}",
-        "          default: ['2024-01-02', '2024-03-04']",
-        ""), StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                            openapi: 3.0.3
+                            info: {title: t, version: '1'}
+                            paths: {}
+                            components:
+                              schemas:
+                                Holder:
+                                  type: object
+                                  properties:
+                                    modes:
+                                      type: array
+                                      items: {type: string, enum: [low, high]}
+                                      default: [low, high]
+                                    dates:
+                                      type: array
+                                      items: {type: string, format: date}
+                                      default: ['2024-01-02', '2024-03-04']
+                            """,
+                StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, spec.toString());
     final Path holder;
@@ -5332,75 +5623,83 @@ class AbstractBetterCodegenTest {
   @Test
   @DisplayName("a schema named after a reserved word is written with its body, not as an empty file")
   void aSchemaNamedAfterAReservedWordIsWrittenWithItsBody(@TempDir final Path dir) throws IOException {
-    Path out = generateJava(dir, "escaped-name", String.join("\n",
-        "openapi: 3.0.3",
-        "info:",
-        "  title: Escaped Name",
-        "  version: 1.0.0",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Holder:",
-        "      type: object",
-        "      properties:",
-        "        option:",
-        "          $ref: '#/components/schemas/default'",
-        "    default:",
-        "      type: object",
-        "      required: [type]",
-        "      properties:",
-        "        type:",
-        "          type: string",
-        "          enum: [standard]",
-        ""));
+        Path out =
+                generateJava(
+                        dir,
+                        "escaped-name",
+                        """
+                                                 openapi: 3.0.3
+                                                 info:
+                                                   title: Escaped Name
+                                                   version: 1.0.0
+                                                 paths: {}
+                                                 components:
+                                                   schemas:
+                                                     Holder:
+                                                       type: object
+                                                       properties:
+                                                         option:
+                                                           $ref: '#/components/schemas/default'
+                                                     default:
+                                                       type: object
+                                                       required: [type]
+                                                       properties:
+                                                         type:
+                                                           type: string
+                                                           enum: [standard]
+                                                 """);
     assertTrue(generatedFile(out, "ModelDefault.java").contains("public class ModelDefault"));
   }
 
   @Test
   @DisplayName("a oneOf model used only by a form body is still written, so its subtypes can extend it")
   void aOneOfParentUsedOnlyByAFormBodyIsStillWritten(@TempDir final Path dir) throws IOException {
-    Path out = generateJava(dir, "form-parent", String.join("\n",
-        "openapi: 3.0.3",
-        "info:",
-        "  title: Form Parent",
-        "  version: 1.0.0",
-        "paths:",
-        "  /voices:",
-        "    post:",
-        "      requestBody:",
-        "        content:",
-        "          multipart/form-data:",
-        "            schema:",
-        "              $ref: '#/components/schemas/CreateVoice'",
-        "      responses:",
-        "        '200':",
-        "          description: ok",
-        "components:",
-        "  schemas:",
-        "    CreateVoice:",
-        "      oneOf:",
-        "        - $ref: '#/components/schemas/Prompt'",
-        "        - $ref: '#/components/schemas/Consent'",
-        "      discriminator:",
-        "        propertyName: type",
-        "        mapping:",
-        "          prompt: '#/components/schemas/Prompt'",
-        "          audio_sample: '#/components/schemas/Consent'",
-        "    Prompt:",
-        "      type: object",
-        "      required: [type]",
-        "      properties:",
-        "        type:",
-        "          type: string",
-        "          enum: [prompt]",
-        "    Consent:",
-        "      type: object",
-        "      required: [type]",
-        "      properties:",
-        "        type:",
-        "          type: string",
-        "          enum: [audio_sample]",
-        ""));
+        Path out =
+                generateJava(
+                        dir,
+                        "form-parent",
+                        """
+                                                openapi: 3.0.3
+                                                info:
+                                                  title: Form Parent
+                                                  version: 1.0.0
+                                                paths:
+                                                  /voices:
+                                                    post:
+                                                      requestBody:
+                                                        content:
+                                                          multipart/form-data:
+                                                            schema:
+                                                              $ref: '#/components/schemas/CreateVoice'
+                                                      responses:
+                                                        '200':
+                                                          description: ok
+                                                components:
+                                                  schemas:
+                                                    CreateVoice:
+                                                      oneOf:
+                                                        - $ref: '#/components/schemas/Prompt'
+                                                        - $ref: '#/components/schemas/Consent'
+                                                      discriminator:
+                                                        propertyName: type
+                                                        mapping:
+                                                          prompt: '#/components/schemas/Prompt'
+                                                          audio_sample: '#/components/schemas/Consent'
+                                                    Prompt:
+                                                      type: object
+                                                      required: [type]
+                                                      properties:
+                                                        type:
+                                                          type: string
+                                                          enum: [prompt]
+                                                    Consent:
+                                                      type: object
+                                                      required: [type]
+                                                      properties:
+                                                        type:
+                                                          type: string
+                                                          enum: [audio_sample]
+                                                """);
     assertTrue(generatedFile(out, "CreateVoice.java").contains("public abstract class CreateVoice"));
   }
 
@@ -5465,22 +5764,21 @@ class AbstractBetterCodegenTest {
   @Test
   void theEqualsOfAModelWithNoFieldsBindsNoUnusedVariable(@TempDir final Path dir)
       throws IOException {
-    Path out =
-        generateJava(
-            dir,
-            "empty-model",
-            String.join(
-                "\n",
-                "openapi: 3.1.0",
-                "info:",
-                "  title: Empty",
-                "  version: 1.0.0",
-                "paths: {}",
-                "components:",
-                "  schemas:",
-                "    Described:",
-                "      allOf: [{type: object}, {type: object}]",
-                ""));
+        Path out =
+                generateJava(
+                        dir,
+                        "empty-model",
+                        """
+            openapi: 3.1.0
+            info:
+              title: Empty
+              version: 1.0.0
+            paths: {}
+            components:
+              schemas:
+                Described:
+                  allOf: [{type: object}, {type: object}]
+            """);
     assertTrue(generatedFile(out, "Described.java").contains("if (!(o instanceof Described)) {"));
   }
 
@@ -5541,76 +5839,75 @@ class AbstractBetterCodegenTest {
     assertAll(checks);
   }
 
+    /** The success union an operation id with a slash synthesises, its array and its object variant. */
+    private static final String SLASH_OPERATION_ID_SPEC =
+            """
+                                                        openapi: 3.0.3
+                                                        info: {title: Repro, version: '1'}
+                                                        paths:
+                                                          /stats:
+                                                            get:
+                                                              operationId: repos/getStats
+                                                              responses:
+                                                                '200': {description: ok, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Item'}}}}}
+                                                                '202': {description: acc, content: {application/json: {schema: {type: object}}}}
+                                                        components:
+                                                          schemas:
+                                                            Item:
+                                                              type: object
+                                                              properties:
+                                                                total: {type: integer}
+                                                        """;
 
-  /** The success union an operation id with a slash synthesises, its array and its object variant. */
-  private static final String SLASH_OPERATION_ID_SPEC = String.join(
-      "\n",
-      "openapi: 3.0.3",
-      "info: {title: Repro, version: '1'}",
-      "paths:",
-      "  /stats:",
-      "    get:",
-      "      operationId: repos/getStats",
-      "      responses:",
-      "        '200': {description: ok, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Item'}}}}}",
-      "        '202': {description: acc, content: {application/json: {schema: {type: object}}}}",
-      "components:",
-      "  schemas:",
-      "    Item:",
-      "      type: object",
-      "      properties:",
-      "        total: {type: integer}",
-      "");
+    /** A query parameter that is an enum reference with a default beside it. */
+    private static final String ENUM_WITH_DEFAULT_PARAMETER_SPEC =
+            """
+                                                                 openapi: 3.0.3
+                                                                 info: {title: Repro, version: '1'}
+                                                                 paths:
+                                                                   /tests:
+                                                                     get:
+                                                                       operationId: listTests
+                                                                       parameters:
+                                                                         - name: region
+                                                                           in: query
+                                                                           schema:
+                                                                             allOf:
+                                                                               - $ref: '#/components/schemas/observatory_region'
+                                                                               - {default: us-central1, type: string}
+                                                                       responses:
+                                                                         '200': {description: ok}
+                                                                 components:
+                                                                   schemas:
+                                                                     observatory_region:
+                                                                       type: string
+                                                                       enum: [asia-east1, us-central1]
+                                                                 """;
 
-  /** A query parameter that is an enum reference with a default beside it. */
-  private static final String ENUM_WITH_DEFAULT_PARAMETER_SPEC = String.join(
-      "\n",
-      "openapi: 3.0.3",
-      "info: {title: Repro, version: '1'}",
-      "paths:",
-      "  /tests:",
-      "    get:",
-      "      operationId: listTests",
-      "      parameters:",
-      "        - name: region",
-      "          in: query",
-      "          schema:",
-      "            allOf:",
-      "              - $ref: '#/components/schemas/observatory_region'",
-      "              - {default: us-central1, type: string}",
-      "      responses:",
-      "        '200': {description: ok}",
-      "components:",
-      "  schemas:",
-      "    observatory_region:",
-      "      type: string",
-      "      enum: [asia-east1, us-central1]",
-      "");
-
-  /** A path parameter that references a schema which only wraps a string alias. */
-  private static final String ALIAS_OF_ALIAS_PARAMETER_SPEC = String.join(
-      "\n",
-      "openapi: 3.0.3",
-      "info: {title: Repro, version: '1'}",
-      "paths:",
-      "  /accounts/{account_id}:",
-      "    get:",
-      "      operationId: accountsDetails",
-      "      parameters:",
-      "        - name: account_id",
-      "          in: path",
-      "          required: true",
-      "          schema: {$ref: '#/components/schemas/account_identifier'}",
-      "      responses:",
-      "        '200': {description: ok}",
-      "components:",
-      "  schemas:",
-      "    common_identifier: {type: string, maxLength: 32}",
-      "    account_identifier:",
-      "      description: Account identifier tag.",
-      "      allOf:",
-      "        - $ref: '#/components/schemas/common_identifier'",
-      "");
+    /** A path parameter that references a schema which only wraps a string alias. */
+    private static final String ALIAS_OF_ALIAS_PARAMETER_SPEC =
+            """
+                                                              openapi: 3.0.3
+                                                              info: {title: Repro, version: '1'}
+                                                              paths:
+                                                                /accounts/{account_id}:
+                                                                  get:
+                                                                    operationId: accountsDetails
+                                                                    parameters:
+                                                                      - name: account_id
+                                                                        in: path
+                                                                        required: true
+                                                                        schema: {$ref: '#/components/schemas/account_identifier'}
+                                                                    responses:
+                                                                      '200': {description: ok}
+                                                              components:
+                                                                schemas:
+                                                                  common_identifier: {type: string, maxLength: 32}
+                                                                  account_identifier:
+                                                                    description: Account identifier tag.
+                                                                    allOf:
+                                                                      - $ref: '#/components/schemas/common_identifier'
+                                                              """;
 
   @Test
   @DisplayName("every SDK generates an operation whose id has a slash and whose 2xx responses differ")
@@ -5654,23 +5951,22 @@ class AbstractBetterCodegenTest {
     }
   }
 
-
-  /** A request body whose media type carries a parameter with quotes, as in JSON:API extensions. */
-  private static final String QUOTED_MEDIA_TYPE_PARAMETER_SPEC = String.join(
-      "\n",
-      "openapi: 3.0.3",
-      "info: {title: Repro, version: '1'}",
-      "paths:",
-      "  /atomic:",
-      "    post:",
-      "      operationId: postAtomic",
-      "      requestBody:",
-      "        content:",
-      "          'application/vnd.api+json;ext=\"https://jsonapi.org/ext/atomic\"':",
-      "            schema: {type: object, properties: {name: {type: string}}}",
-      "      responses:",
-      "        '204': {description: Done}",
-      "");
+    /** A request body whose media type carries a parameter with quotes, as in JSON:API extensions. */
+    private static final String QUOTED_MEDIA_TYPE_PARAMETER_SPEC =
+            """
+                                                                 openapi: 3.0.3
+                                                                 info: {title: Repro, version: '1'}
+                                                                 paths:
+                                                                   /atomic:
+                                                                     post:
+                                                                       operationId: postAtomic
+                                                                       requestBody:
+                                                                         content:
+                                                                           'application/vnd.api+json;ext="https://jsonapi.org/ext/atomic"':
+                                                                             schema: {type: object, properties: {name: {type: string}}}
+                                                                       responses:
+                                                                         '204': {description: Done}
+                                                                 """;
 
   @Test
   @DisplayName("every SDK writes a request media type with a quoted parameter without HTML entities")
@@ -5689,29 +5985,29 @@ class AbstractBetterCodegenTest {
     }
   }
 
-  /** A response with an integer header that has no format, inline and as a referenced header. */
-  private static final String UNFORMATTED_INTEGER_HEADER_SPEC = String.join(
-      "\n",
-      "openapi: 3.0.3",
-      "info: {title: Repro, version: '1'}",
-      "paths:",
-      "  /limits:",
-      "    get:",
-      "      operationId: getLimits",
-      "      responses:",
-      "        '200':",
-      "          description: ok",
-      "          headers:",
-      "            X-Plain: {schema: {type: integer}}",
-      "            X-Shared: {$ref: '#/components/headers/Limit'}",
-      "            X-Wide: {schema: {type: integer, format: int64}}",
-      "          content:",
-      "            application/json:",
-      "              schema: {type: string}",
-      "components:",
-      "  headers:",
-      "    Limit: {schema: {type: integer}}",
-      "");
+    /** A response with an integer header that has no format, inline and as a referenced header. */
+    private static final String UNFORMATTED_INTEGER_HEADER_SPEC =
+            """
+                                                                openapi: 3.0.3
+                                                                info: {title: Repro, version: '1'}
+                                                                paths:
+                                                                  /limits:
+                                                                    get:
+                                                                      operationId: getLimits
+                                                                      responses:
+                                                                        '200':
+                                                                          description: ok
+                                                                          headers:
+                                                                            X-Plain: {schema: {type: integer}}
+                                                                            X-Shared: {$ref: '#/components/headers/Limit'}
+                                                                            X-Wide: {schema: {type: integer, format: int64}}
+                                                                          content:
+                                                                            application/json:
+                                                                              schema: {type: string}
+                                                                components:
+                                                                  headers:
+                                                                    Limit: {schema: {type: integer}}
+                                                                """;
 
   @Test
   @DisplayName("a response header with an unformatted integer is a 32-bit integer and a declared int64 stays 64-bit")
@@ -5804,5 +6100,13 @@ class AbstractBetterCodegenTest {
         assertEquals(
                 List.of(Map.of("className", "A", "oauth2MetadataUrlLiteral", "https://x/'a'")),
                 codegen.additionalProperties().get("oauth2MetadataUrlSchemes"));
+    }
+
+    @Test
+    void theUpstreamPropertyCacheIsStillThere() throws NoSuchFieldException {
+        /* It is cleared by reflection, and a missing field is ignored there, so an upstream rename
+           would silently bring back property names settled inside another model. */
+        assertTrue(Map.class.isAssignableFrom(
+                DefaultCodegen.class.getDeclaredField("schemaCodegenPropertyCache").getType()));
     }
 }

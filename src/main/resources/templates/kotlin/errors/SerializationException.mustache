@@ -16,9 +16,9 @@ import {{invokerPackage}}.ResponseHeaders
  * leaves them empty.
  *
  * Catchable by callers alongside the typed [ApiException] hierarchy; both
- * share the branded [{{errorPrefix}}Exception] root.
+ * share the branded [{{rootErrorClassName}}] root.
  */
-class SerializationException : {{errorPrefix}}Exception {
+class SerializationException : {{rootErrorClassName}} {
     /** The HTTP status code of the response whose body could not be decoded, or 0 when there is none. */
     var statusCode: Int = 0
         internal set

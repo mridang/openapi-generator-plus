@@ -3,7 +3,7 @@
 # allowed only after they pass locally on that commit.
 #
 #   etc/ci-local.sh gradle <args>     run the Gradle wrapper with the project JDK (any checkout or worktree)
-#   etc/ci-local.sh java <args>       run java with the project JDK 21 (for the benchmark runner)
+#   etc/ci-local.sh java <args>       run java with the project JDK 25 (for the benchmark runner)
 #   etc/ci-local.sh check [Lang ...]  spotless, spotbugs, unit tests, the integration specs
 #                                     (all, or only the given spec prefixes such as Go Ruby),
 #                                     and a clean tree after regeneration; records a green
@@ -20,17 +20,17 @@ root="$(git rev-parse --show-toplevel)"
 marks="$(git rev-parse --git-common-dir)/parity-green"
 
 resolve_jdk() {
-  if "${JAVA_HOME:+$JAVA_HOME/bin/}java" -version 2>&1 | grep -q '"21'; then
+  if "${JAVA_HOME:+$JAVA_HOME/bin/}java" -version 2>&1 | grep -q '"25'; then
     [ -z "${JAVA_HOME:-}" ] || export PATH="$JAVA_HOME/bin:$PATH"
     return
   fi
   local jdk="" d
-  for d in /nix/store/*-zulu-ca-jdk-21*/Library/Java/JavaVirtualMachines/*/Contents/Home /nix/store/*-zulu-ca-jdk-21*/lib/openjdk \
-    /nix/store/*-openjdk-21*/lib/openjdk; do
+  for d in /nix/store/*-zulu-ca-jdk-25*/Library/Java/JavaVirtualMachines/*/Contents/Home /nix/store/*-zulu-ca-jdk-25*/lib/openjdk \
+    /nix/store/*-openjdk-25*/lib/openjdk; do
     [ -x "$d/bin/java" ] && jdk="$d"
   done
   if [ -z "$jdk" ]; then
-    echo "ci-local: no JDK 21 found (JAVA_HOME, PATH or /nix/store)" >&2
+    echo "ci-local: no JDK 25 found (JAVA_HOME, PATH or /nix/store)" >&2
     exit 2
   fi
   export JAVA_HOME="$jdk"

@@ -1,7 +1,7 @@
 This directory benchmarks the generator on real-world OpenAPI documents: each spec is generated into all twelve SDKs and every generated SDK is compiled, so a spec that breaks the generator or one language shows up without anyone redoing the setup by hand.
 
 Run one spec with `etc/benchmarks/run.sh <name>`, or `etc/benchmarks/run.sh <name> generate` to stop after generation.
-The script needs Docker and a JDK 21 (`etc/ci-local.sh` finds it the same way the specs do).
+The script needs Docker and a JDK 25 (`etc/ci-local.sh` finds it the same way the specs do).
 It prints a table with, per language, whether generation and compilation succeeded, how long each took, and the first error line; it exits non-zero when a generator crashed.
 The spec and every generated SDK stay in a fresh temporary directory whose path it prints, with the logs and any warnings under `logs/`; nothing is committed.
 

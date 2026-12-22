@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import {{invokerPackage}}.errors.SerializationException
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception
+import {{invokerPackage}}.errors.{{rootErrorClassName}}
 
 // File-scoped fixture for the StrictModuleTests (M7): a unevaluatedProperties:false
 // model that carries a @Contextual field. Declared at file scope because Kotlin
@@ -288,7 +288,7 @@ class ObjectSerializerTest {
             val ex = assertThrowsExactly({{invokerPackage}}.errors.SerializationException::class.java) {
                 serializer.deserialize<{{modelPackage}}.Category>("{")
             }
-            assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+            assertInstanceOf({{rootErrorClassName}}::class.java, ex)
             // The kotlinx-serialization failure is kept as the cause.
             assertTrue(
                 ex.cause is kotlinx.serialization.SerializationException,
@@ -303,7 +303,7 @@ class ObjectSerializerTest {
             val ex = assertThrowsExactly({{invokerPackage}}.errors.SerializationException::class.java) {
                 serializer.deserialize<{{modelPackage}}.Category>("{\"id\":\"not-a-number\",\"name\":123}")
             }
-            assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+            assertInstanceOf({{rootErrorClassName}}::class.java, ex)
         }
 
         @Test
@@ -316,7 +316,7 @@ class ObjectSerializerTest {
             val ex = assertThrowsExactly({{invokerPackage}}.errors.SerializationException::class.java) {
                 serializer.deserialize<{{modelPackage}}.Pet>("{\"name\":\"x\",\"photoUrls\":[],\"status\":\"banana\"}")
             }
-            assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+            assertInstanceOf({{rootErrorClassName}}::class.java, ex)
         }
 
         @Test
@@ -335,7 +335,7 @@ class ObjectSerializerTest {
             val ex = assertThrowsExactly({{invokerPackage}}.errors.SerializationException::class.java) {
                 serializer.deserialize<{{modelPackage}}.Order>("{\"status\":\"banana\"}")
             }
-            assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+            assertInstanceOf({{rootErrorClassName}}::class.java, ex)
         }
 
         @Test
@@ -355,7 +355,7 @@ class ObjectSerializerTest {
             val ex = assertThrowsExactly({{invokerPackage}}.errors.SerializationException::class.java) {
                 serializer.deserialize<{{modelPackage}}.Pet>("{\"id\":1}")
             }
-            assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+            assertInstanceOf({{rootErrorClassName}}::class.java, ex)
         }
 
         @Test
@@ -365,7 +365,7 @@ class ObjectSerializerTest {
             val ex = assertThrowsExactly({{invokerPackage}}.errors.SerializationException::class.java) {
                 serializer.deserialize<{{modelPackage}}.Order>("{\"shipDate\":\"not-a-date\"}")
             }
-            assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+            assertInstanceOf({{rootErrorClassName}}::class.java, ex)
         }
 
         @Test
@@ -2395,7 +2395,7 @@ class ObjectSerializerTest {
             val ex = assertThrowsExactly({{invokerPackage}}.errors.SerializationException::class.java) {
                 serializer.deserialize<{{modelPackage}}.EdgeCases>("{\"phase\":\"sold-out\"}")
             }
-            assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+            assertInstanceOf({{rootErrorClassName}}::class.java, ex)
         }
 
         @Test
@@ -2811,7 +2811,7 @@ class ObjectSerializerTest {
                 val ex = assertThrowsExactly({{invokerPackage}}.errors.SerializationException::class.java) {
                     serializer.deserialize<{{modelPackage}}.EdgeCases>("{\"retryAfter\":\"$wire\"}")
                 }
-                assertTrue(ex is {{errorPrefix}}Exception, "must extend the SDK root, was: $ex")
+                assertTrue(ex is {{rootErrorClassName}}, "must extend the SDK root, was: $ex")
             }
         }
 
@@ -2822,7 +2822,7 @@ class ObjectSerializerTest {
             val ex = assertThrowsExactly({{invokerPackage}}.errors.SerializationException::class.java) {
                 serializer.deserialize<{{modelPackage}}.EdgeCases>("{\"retryAfter\":\"PT1H\"}")
             }
-            assertTrue(ex is {{errorPrefix}}Exception, "must extend the SDK root, was: $ex")
+            assertTrue(ex is {{rootErrorClassName}}, "must extend the SDK root, was: $ex")
         }
     }
 

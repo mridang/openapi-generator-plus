@@ -1112,7 +1112,7 @@ class BaseApi
                     $effectiveAuth->invalidateAccessToken();
                     try {
                         $retryAuthHeaders = $effectiveAuth->getAuthHeaders(CancellationScope::current());
-                    } catch (\{{invokerPackage}}\Errors\{{errorPrefix}}Exception) {
+                    } catch (\{{invokerPackage}}\Errors\{{rootErrorClassName}}) {
                         $retryAuthHeaders = null;
                     }
                     if ($retryAuthHeaders !== null) {
@@ -1228,7 +1228,7 @@ class BaseApi
             $effectiveAuth->invalidateAccessToken();
             try {
                 $retryAuthHeaders = $effectiveAuth->getAuthHeaders(CancellationScope::current());
-            } catch (\{{invokerPackage}}\Errors\{{errorPrefix}}Exception) {
+            } catch (\{{invokerPackage}}\Errors\{{rootErrorClassName}}) {
                 $retryAuthHeaders = null;
             }
             if ($retryAuthHeaders !== null) {

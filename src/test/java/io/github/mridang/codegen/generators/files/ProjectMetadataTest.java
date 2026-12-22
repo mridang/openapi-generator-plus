@@ -36,8 +36,17 @@ class ProjectMetadataTest {
     @DisplayName("a license identifier the parsed model dropped is read from the document")
     void licenseIdentifierFallsBackToTheDocument(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: T\n  license:\n    name: Apache 2.0\n"
-                + "    identifier: Apache-2.0\n", StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                                openapi: 3.1.0
+                                info:
+                                  title: T
+                                  license:
+                                    name: Apache 2.0
+                                    identifier: Apache-2.0
+                                """,
+                StandardCharsets.UTF_8);
         metadata(spec.toString()).putLicense(new License().name("Apache 2.0"), false, false);
         assertEquals("Apache-2.0", props.get("licenseId"));
     }

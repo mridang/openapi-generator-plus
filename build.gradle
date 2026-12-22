@@ -17,13 +17,18 @@ plugins {
 group = 'io.github.mridang'
 version = project.findProperty("version") ?: "0.0.0"
 
+// The one place that sets the OpenAPI Generator version: the Dockerfile gets its CLI jar from here too.
+ext {
+    openapiGeneratorVersion = '7.28.0'
+}
+
 repositories {
     mavenCentral()
 }
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
     withSourcesJar()
     withJavadocJar()
@@ -44,7 +49,7 @@ sourceSets {
 // a change in openapi-generator could fix.
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
-	options.release = 11
+	options.release = 25
 	options.compilerArgs.addAll(['-Xlint:all', '-Xlint:-path', '-Xlint:-this-escape', '-Werror'])
 	options.fork = true
 	options.forkOptions.memoryInitialSize = '128m'
@@ -127,11 +132,11 @@ jacocoTestReport {
 	reports {
 		csv {
 			required = true
-			destination = file("$buildDir/reports/jacoco/test/jacoco.csv")
+			outputLocation = layout.buildDirectory.file('reports/jacoco/test/jacoco.csv')
 		}
 		xml {
 			required = true
-			destination = file("$buildDir/reports/jacoco/test/jacoco.xml")
+			outputLocation = layout.buildDirectory.file('reports/jacoco/test/jacoco.xml')
 		}
 		html {
 			required = true
@@ -155,10 +160,14 @@ tasks.withType(Test).configureEach {
 	// tools that read the XML reports. The HTML report keeps the output.
 	reports.junitXml.includeSystemOutLog = false
 	reports.junitXml.includeSystemErrLog = false
+	// A tag can match no unit test, which Gradle 9 reports as a failure.
+	failOnNoDiscoveredTests = !project.hasProperty('groups')
 	outputs.upToDateWhen { false }
 	outputs.doNotCacheIf('the tests rewrite the committed goldens') { true }
 	systemProperty 'java.awt.headless', 'true'
-	jvmArgs '--enable-native-access=ALL-UNNAMED'
+	// JNA and Truffle use native access, and Guava and Truffle use sun.misc.Unsafe. Without these
+	// options a JDK from 24 on prints a warning for each.
+	jvmArgs '--enable-native-access=ALL-UNNAMED', '--sun-misc-unsafe-memory-access=allow'
 	jvmArgs(['api', 'code', 'file', 'parser', 'tree', 'util']
 		.collect { "--add-exports=jdk.compiler/com.sun.tools.javac.${it}=ALL-UNNAMED".toString() })
 	def commandLineProperties = gradle.startParameter.systemPropertiesArgs
@@ -182,7 +191,7 @@ test {
 	reports {
 		junitXml {
 			required = true
-			destination = file("$buildDir/reports/tests/test")
+			outputLocation = layout.buildDirectory.dir('reports/tests/test')
 		}
 		html {
 			required = true
@@ -211,7 +220,7 @@ tasks.register('integrationTest', Test) {
 	reports {
 		junitXml {
 			required = true
-			destination = file("$buildDir/reports/tests/integrationTest")
+			outputLocation = layout.buildDirectory.dir('reports/tests/integrationTest')
 		}
 		html {
 			required = true
@@ -253,7 +262,25 @@ spotless {
 	}
 }
 
+// The CLI jar comes first on the class path of the Docker image, so it must be the version the code is
+// compiled with.
+configurations {
+	openapiGeneratorCli {
+		canBeConsumed = false
+		transitive = false
+	}
+}
+
+tasks.register('copyOpenapiGeneratorCli', Copy) {
+	group = 'build'
+	description = 'Copies the OpenAPI Generator CLI jar to build/cli.'
+	from configurations.openapiGeneratorCli
+	into layout.buildDirectory.dir('cli')
+	rename { 'openapi-generator-cli.jar' }
+}
+
 dependencies {
+    openapiGeneratorCli group: 'org.openapitools', name: 'openapi-generator-cli', version: openapiGeneratorVersion
     errorprone group: 'com.uber.nullaway', name: 'nullaway', version: '0.12.7'
 	errorprone group: 'com.google.errorprone', name: 'error_prone_core', version: '2.40.0'
 	spotbugsPlugins group: 'com.h3xstream.findsecbugs', name: 'findsecbugs-plugin', version: '1.14.0'
@@ -261,8 +288,8 @@ dependencies {
 	jacocoAgent group: 'org.jacoco', name: 'org.jacoco.agent', version: '0.8.13'
 	jacocoAnt group: 'org.jacoco', name: 'org.jacoco.ant', version: '0.8.13'
     api group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.2'
-    api group: 'org.openapitools', name: 'openapi-generator', version: '7.22.0'
-    api group: 'org.openapitools', name: 'openapi-generator-core', version: '7.22.0'
+    api group: 'org.openapitools', name: 'openapi-generator', version: openapiGeneratorVersion
+    api group: 'org.openapitools', name: 'openapi-generator-core', version: openapiGeneratorVersion
     api group: 'org.graalvm.polyglot', name: 'polyglot', version: '24.2.2'
     api group: 'org.graalvm.polyglot', name: 'js', version: '24.2.2'
     compileOnly group: 'jakarta.annotation', name: 'jakarta.annotation-api', version: '3.0.0'
@@ -283,15 +310,24 @@ configurations {
 	testImplementation.extendsFrom compileOnly
 }
 
-// Gradle picks the highest version of a transitive dependency. These are the versions that
-// openapi-generator 7.22.0 is resolved with by Maven, and slf4j 2 would not find logback 1.2.
+// Gradle picks the highest version of a transitive dependency, and the Jackson modules raise each
+// other to it. These are the versions that Maven resolves openapi-generator 7.28.0 with, and slf4j 2
+// would not find logback 1.2.
 // javax.validation has the same classes as jakarta.validation-api 2.0.2. None of this is published.
 [configurations.compileClasspath, configurations.runtimeClasspath,
  configurations.testCompileClasspath, configurations.testRuntimeClasspath].each {
 	it.exclude group: 'javax.validation', module: 'validation-api'
-	it.resolutionStrategy.force 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.19.0',
-		'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.19.2',
+	it.resolutionStrategy.force 'com.fasterxml.jackson.core:jackson-annotations:2.22',
+		'com.fasterxml.jackson.core:jackson-core:2.21.8',
+		'com.fasterxml.jackson.core:jackson-databind:2.21.8',
+		'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.0',
+		'com.fasterxml.jackson.datatype:jackson-datatype-guava:2.21.8',
+		'com.fasterxml.jackson.datatype:jackson-datatype-joda:2.21.8',
+		'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.22.1',
+		'com.google.errorprone:error_prone_annotations:2.40.0',
+		'commons-io:commons-io:2.20.0',
 		'net.java.dev.jna:jna:5.12.1',
+		'org.apache.commons:commons-lang3:3.18.0',
 		'org.slf4j:slf4j-api:1.7.36',
 		'org.yaml:snakeyaml:2.4'
 }

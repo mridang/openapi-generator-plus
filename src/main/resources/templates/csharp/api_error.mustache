@@ -8,7 +8,7 @@ namespace {{packageName}}.Errors;
 /// <summary>
 /// Exception thrown when an API call fails.
 /// </summary>
-public class ApiException : {{errorPrefix}}Exception
+public class ApiException : {{rootErrorClassName}}
 {
     public int StatusCode { get; }
     public string? ResponseBody { get; private set; }

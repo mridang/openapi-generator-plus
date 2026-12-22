@@ -249,52 +249,52 @@ class BetterRustCodegenTest {
         assertThat(objs).doesNotContainKey("petGroup");
     }
 
-    private static final String HEALTH_PING_SPEC = String.join(
-            "\n",
-            "openapi: 3.0.3",
-            "info:",
-            "  title: Probe",
-            "  version: 1.0.0",
-            "paths:",
-            "  /ping:",
-            "    get:",
-            "      operationId: ping",
-            "      tags: [Health]",
-            "      responses:",
-            "        '200':",
-            "          description: ok",
-            "          content:",
-            "            text/plain:",
-            "              schema:",
-            "                type: string",
-            "");
+  private static final String HEALTH_PING_SPEC =
+      """
+                                                   openapi: 3.0.3
+                                                   info:
+                                                     title: Probe
+                                                     version: 1.0.0
+                                                   paths:
+                                                     /ping:
+                                                       get:
+                                                         operationId: ping
+                                                         tags: [Health]
+                                                         responses:
+                                                           '200':
+                                                             description: ok
+                                                             content:
+                                                               text/plain:
+                                                                 schema:
+                                                                   type: string
+                                                   """;
 
-    private static final String HEALTH_MODEL_SPEC = String.join(
-            "\n",
-            "openapi: 3.0.3",
-            "info:",
-            "  title: Probe",
-            "  version: 1.0.0",
-            "paths:",
-            "  /pet:",
-            "    get:",
-            "      operationId: getPet",
-            "      tags: [Health]",
-            "      responses:",
-            "        '200':",
-            "          description: ok",
-            "          content:",
-            "            application/json:",
-            "              schema:",
-            "                $ref: '#/components/schemas/Pet'",
-            "components:",
-            "  schemas:",
-            "    Pet:",
-            "      type: object",
-            "      properties:",
-            "        name:",
-            "          type: string",
-            "");
+  private static final String HEALTH_MODEL_SPEC =
+      """
+                                                    openapi: 3.0.3
+                                                    info:
+                                                      title: Probe
+                                                      version: 1.0.0
+                                                    paths:
+                                                      /pet:
+                                                        get:
+                                                          operationId: getPet
+                                                          tags: [Health]
+                                                          responses:
+                                                            '200':
+                                                              description: ok
+                                                              content:
+                                                                application/json:
+                                                                  schema:
+                                                                    $ref: '#/components/schemas/Pet'
+                                                    components:
+                                                      schemas:
+                                                        Pet:
+                                                          type: object
+                                                          properties:
+                                                            name:
+                                                              type: string
+                                                    """;
 
     @Test
     void anApiImportsOnlyTheSerializersAndModelsItsOperationsUse() throws IOException {
@@ -313,45 +313,45 @@ class BetterRustCodegenTest {
         return Files.readString(out.resolve("src/api/health_api.rs"), StandardCharsets.UTF_8);
     }
 
-  private static final String SIBLING_SPEC = String.join(
-      "\n",
-      "openapi: 3.0.3",
-      "info:",
-      "  title: Probe",
-      "  version: 1.0.0",
-      "paths:",
-      "  /pet:",
-      "    get:",
-      "      operationId: getPet",
-      "      tags: [Health]",
-      "      responses:",
-      "        '200':",
-      "          description: ok",
-      "          content:",
-      "            application/json:",
-      "              schema:",
-      "                $ref: '#/components/schemas/Pet'",
-      "components:",
-      "  schemas:",
-      "    Owner:",
-      "      type: object",
-      "      properties:",
-      "        name:",
-      "          type: string",
-      "    Message:",
-      "      type: object",
-      "      properties:",
-      "        text:",
-      "          type: string",
-      "    Pet:",
-      "      type: object",
-      "      properties:",
-      "        owner:",
-      "          $ref: '#/components/schemas/Owner'",
-      "        kind:",
-      "          type: string",
-      "          enum: [Message, other]",
-      "");
+  private static final String SIBLING_SPEC =
+      """
+                                             openapi: 3.0.3
+                                             info:
+                                               title: Probe
+                                               version: 1.0.0
+                                             paths:
+                                               /pet:
+                                                 get:
+                                                   operationId: getPet
+                                                   tags: [Health]
+                                                   responses:
+                                                     '200':
+                                                       description: ok
+                                                       content:
+                                                         application/json:
+                                                           schema:
+                                                             $ref: '#/components/schemas/Pet'
+                                             components:
+                                               schemas:
+                                                 Owner:
+                                                   type: object
+                                                   properties:
+                                                     name:
+                                                       type: string
+                                                 Message:
+                                                   type: object
+                                                   properties:
+                                                     text:
+                                                       type: string
+                                                 Pet:
+                                                   type: object
+                                                   properties:
+                                                     owner:
+                                                       $ref: '#/components/schemas/Owner'
+                                                     kind:
+                                                       type: string
+                                                       enum: [Message, other]
+                                             """;
 
   @Test
   @DisplayName("a model imports the siblings its types name, never itself and never a sibling named only by an enum variant")
@@ -395,21 +395,21 @@ class BetterRustCodegenTest {
   /** A uri property with a default names the default once in its serde attribute, so the struct compiles. */
   @Test
   void aUriPropertyWithADefaultNamesTheDefaultOnce() throws IOException {
-    final String spec = String.join(
-        "\n",
-        "openapi: 3.0.3",
-        "info: {title: t, version: '1'}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Settings:",
-        "      type: object",
-        "      properties:",
-        "        logo:",
-        "          type: string",
-        "          format: uri",
-        "          default: https://example.com/logo.png",
-        "");
+    final String spec =
+        """
+                        openapi: 3.0.3
+                        info: {title: t, version: '1'}
+                        paths: {}
+                        components:
+                          schemas:
+                            Settings:
+                              type: object
+                              properties:
+                                logo:
+                                  type: string
+                                  format: uri
+                                  default: https://example.com/logo.png
+                        """;
     final Path out = Path.of("build", "rust-uri-default").toAbsolutePath();
     final Path file = Files.createTempFile("rust-uri-default", ".yaml");
     Files.writeString(file, spec, StandardCharsets.UTF_8);
@@ -418,122 +418,123 @@ class BetterRustCodegenTest {
     final String attribute = model.substring(model.lastIndexOf("#[serde(", model.indexOf("pub logo:")), model.indexOf("pub logo:"));
     assertThat(Pattern.compile("\\bdefault\\b(?!\\s*=)").matcher(attribute).results().count()).isZero();
   }
+
   /** A spec with one schema per model decision the templates print. */
-  private static final String MODEL_SPEC = String.join(
-      "\n",
-      "openapi: 3.1.0",
-      "info: {title: t, version: '1'}",
-      "paths: {}",
-      "components:",
-      "  schemas:",
-      "    Availability:",
-      "      type: string",
-      "      enum: [Available, on-hold]",
-      "    Label:",
-      "      type: object",
-      "      required: [text]",
-      "      properties:",
-      "        text: {type: string}",
-      "    Measurement:",
-      "      type: object",
-      "      properties:",
-      "        value: {type: number}",
-      "    Result:",
-      "      type: object",
-      "      properties:",
-      "        text: {type: string}",
-      "    String:",
-      "      type: object",
-      "      properties:",
-      "        text: {type: string}",
-      "    Settings:",
-      "      type: object",
-      "      properties:",
-      "        type: {type: string, default: basic}",
-      "        availability: {$ref: '#/components/schemas/Availability', default: on-hold}",
-      "        ratio: {type: number, default: 2}",
-      "        flags: {type: integer, enum: [1, 2]}",
-      "        modes:",
-      "          type: array",
-      "          items: {type: string, enum: [low, high]}",
-      "          default: [low, high]",
-      "        level:",
-      "          oneOf:",
-      "            - {type: string}",
-      "            - {type: integer, format: int64}",
-      "          default: 7",
-      "        labels:",
-      "          type: array",
-      "          uniqueItems: true",
-      "          items: {$ref: '#/components/schemas/Label'}",
-      "        measurements:",
-      "          type: array",
-      "          uniqueItems: true",
-      "          items: {$ref: '#/components/schemas/Measurement'}",
-      "        result: {$ref: '#/components/schemas/Result'}",
-      "    Address:",
-      "      type: object",
-      "      required: [ip]",
-      "      properties:",
-      "        ip: {type: string, format: ipv4}",
-      "    Either:",
-      "      oneOf:",
-      "        - {$ref: '#/components/schemas/Label'}",
-      "        - {$ref: '#/components/schemas/Measurement'}",
-      "    Outcome:",
-      "      type: object",
-      "      required: [either]",
-      "      properties:",
-      "        either: {$ref: '#/components/schemas/Either'}",
-      "    FilterExpression:",
-      "      oneOf:",
-      "        - {$ref: '#/components/schemas/FilterNot'}",
-      "        - {type: string}",
-      "    FilterNot:",
-      "      type: object",
-      "      required: [not]",
-      "      properties:",
-      "        not: {$ref: '#/components/schemas/FilterExpression'}",
-      "    Method:",
-      "      type: object",
-      "      required: [type]",
-      "      properties:",
-      "        type: {type: string}",
-      "        fallback: {$ref: '#/components/schemas/Method'}",
-      "      discriminator:",
-      "        propertyName: type",
-      "        mapping:",
-      "          email: '#/components/schemas/EmailMethod'",
-      "    EmailMethod:",
-      "      allOf:",
-      "        - {$ref: '#/components/schemas/Method'}",
-      "        - type: object",
-      "          properties:",
-      "            address: {type: string}",
-      "    Calm:",
-      "      type: object",
-      "      properties:",
-      "        text: {type: string}",
-      "    Mood:",
-      "      type: string",
-      "      enum: [calm, loud]",
-      "    Picker:",
-      "      type: object",
-      "      properties:",
-      "        mode:",
-      "          oneOf:",
-      "            - {$ref: '#/components/schemas/Mood'}",
-      "            - {$ref: '#/components/schemas/Label'}",
-      "          default: calm",
-      "    Holder:",
-      "      type: object",
-      "      properties:",
-      "        signers:",
-      "          type: array",
-      "          items:",
-      "            type: array",
-      "            items: {type: string, enum: [email]}",
-      "");
+  private static final String MODEL_SPEC =
+      """
+                                           openapi: 3.1.0
+                                           info: {title: t, version: '1'}
+                                           paths: {}
+                                           components:
+                                             schemas:
+                                               Availability:
+                                                 type: string
+                                                 enum: [Available, on-hold]
+                                               Label:
+                                                 type: object
+                                                 required: [text]
+                                                 properties:
+                                                   text: {type: string}
+                                               Measurement:
+                                                 type: object
+                                                 properties:
+                                                   value: {type: number}
+                                               Result:
+                                                 type: object
+                                                 properties:
+                                                   text: {type: string}
+                                               String:
+                                                 type: object
+                                                 properties:
+                                                   text: {type: string}
+                                               Settings:
+                                                 type: object
+                                                 properties:
+                                                   type: {type: string, default: basic}
+                                                   availability: {$ref: '#/components/schemas/Availability', default: on-hold}
+                                                   ratio: {type: number, default: 2}
+                                                   flags: {type: integer, enum: [1, 2]}
+                                                   modes:
+                                                     type: array
+                                                     items: {type: string, enum: [low, high]}
+                                                     default: [low, high]
+                                                   level:
+                                                     oneOf:
+                                                       - {type: string}
+                                                       - {type: integer, format: int64}
+                                                     default: 7
+                                                   labels:
+                                                     type: array
+                                                     uniqueItems: true
+                                                     items: {$ref: '#/components/schemas/Label'}
+                                                   measurements:
+                                                     type: array
+                                                     uniqueItems: true
+                                                     items: {$ref: '#/components/schemas/Measurement'}
+                                                   result: {$ref: '#/components/schemas/Result'}
+                                               Address:
+                                                 type: object
+                                                 required: [ip]
+                                                 properties:
+                                                   ip: {type: string, format: ipv4}
+                                               Either:
+                                                 oneOf:
+                                                   - {$ref: '#/components/schemas/Label'}
+                                                   - {$ref: '#/components/schemas/Measurement'}
+                                               Outcome:
+                                                 type: object
+                                                 required: [either]
+                                                 properties:
+                                                   either: {$ref: '#/components/schemas/Either'}
+                                               FilterExpression:
+                                                 oneOf:
+                                                   - {$ref: '#/components/schemas/FilterNot'}
+                                                   - {type: string}
+                                               FilterNot:
+                                                 type: object
+                                                 required: [not]
+                                                 properties:
+                                                   not: {$ref: '#/components/schemas/FilterExpression'}
+                                               Method:
+                                                 type: object
+                                                 required: [type]
+                                                 properties:
+                                                   type: {type: string}
+                                                   fallback: {$ref: '#/components/schemas/Method'}
+                                                 discriminator:
+                                                   propertyName: type
+                                                   mapping:
+                                                     email: '#/components/schemas/EmailMethod'
+                                               EmailMethod:
+                                                 allOf:
+                                                   - {$ref: '#/components/schemas/Method'}
+                                                   - type: object
+                                                     properties:
+                                                       address: {type: string}
+                                               Calm:
+                                                 type: object
+                                                 properties:
+                                                   text: {type: string}
+                                               Mood:
+                                                 type: string
+                                                 enum: [calm, loud]
+                                               Picker:
+                                                 type: object
+                                                 properties:
+                                                   mode:
+                                                     oneOf:
+                                                       - {$ref: '#/components/schemas/Mood'}
+                                                       - {$ref: '#/components/schemas/Label'}
+                                                     default: calm
+                                               Holder:
+                                                 type: object
+                                                 properties:
+                                                   signers:
+                                                     type: array
+                                                     items:
+                                                       type: array
+                                                       items: {type: string, enum: [email]}
+                                           """;
 
   private static String model(final String file) throws IOException {
     final Path out = Path.of("build", "rust-models", file).toAbsolutePath();

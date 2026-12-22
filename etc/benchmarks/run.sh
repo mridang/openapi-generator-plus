@@ -77,7 +77,7 @@ mkdir -p "$work/logs" "$work/sdk" "$work/mock"
 echo "work dir: $work"
 
 # The generator is the test-scope helper ClientGenerator, run through BenchmarkRunner, on the
-# classpath Gradle resolves for the tests. ci-local.sh supplies JDK 21 for both steps. It runs
+# classpath Gradle resolves for the tests. ci-local.sh supplies JDK 25 for both steps. It runs
 # before the spec is fetched or generated, because the local generators are on this classpath.
 "$root/etc/ci-local.sh" gradle -q benchmarkClasspath > "$work/logs/gradle.log" 2>&1 || {
   echo "gradle build failed: $work/logs/gradle.log" >&2
