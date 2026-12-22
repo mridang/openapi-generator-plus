@@ -151,6 +151,10 @@ tasks.withType(Test).configureEach {
 	testLogging {
 		events "passed", "skipped", "failed"
 	}
+	// The generators log every file they write, over 1 GB in a full run, which is too much for the
+	// tools that read the XML reports. The HTML report keeps the output.
+	reports.junitXml.includeSystemOutLog = false
+	reports.junitXml.includeSystemErrLog = false
 	outputs.upToDateWhen { false }
 	outputs.doNotCacheIf('the tests rewrite the committed goldens') { true }
 	systemProperty 'java.awt.headless', 'true'
