@@ -1493,6 +1493,20 @@ public class BaseApiTest {
         }
 
         @Test
+        @Tag("options070")
+        @DisplayName("a per call timeout is refused with the message of the transport options")
+        void perCallTimeoutIsRefusedWithTheMessageOfTheTransportOptions() {
+            for (int timeout : new int[] {-1, 0}) {
+                IllegalArgumentException error =
+                        assertThrows(
+                                IllegalArgumentException.class, () -> new GetInventoryOptions().timeout(timeout));
+                assertEquals(
+                        "Invalid timeout: must be a positive number of milliseconds (got " + timeout + ")",
+                        error.getMessage());
+            }
+        }
+
+        @Test
         @Tag("misc050")
         @DisplayName("per call options override the options object and unset ones fall through to its value")
         void perCallOptionsOverrideTheOptionsObjectAndUnsetOnesFallThroughToItsValue() {

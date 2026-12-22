@@ -1285,7 +1285,7 @@ public class BaseApiTest
         Assert.StartsWith(text, configured.Message, StringComparison.Ordinal);
 
         var api = new TestableApi(new CapturingApiClient(), "http://localhost");
-        var called = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(
+        var called = await Assert.ThrowsAsync<ArgumentException>(
             () => api.EventsAsync([], new StreamOptions { IdleTimeout = -1 }));
         Assert.StartsWith(text, called.Message, StringComparison.Ordinal);
     }

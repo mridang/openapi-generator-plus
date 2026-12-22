@@ -78,6 +78,20 @@ function assertFetchCompatible(options: {
 }
 
 /**
+ * Reject a timeout that is not a positive number of milliseconds. The
+ * constructor, the builder and each call share this check, so a value one of
+ * them refuses is refused by all, with the same message.
+ *
+ * @param timeout the timeout in milliseconds, or null for no timeout
+ * @throws TypeError if the value is below one millisecond or not a finite number
+ */
+export function assertValidTimeout(timeout: number | null): void {
+  if (timeout !== null && !(Number.isFinite(timeout) && timeout >= 1)) {
+    throw new TypeError(`Invalid timeout: must be a positive number of milliseconds (got ${timeout})`);
+  }
+}
+
+/**
  * Reject a retry count that is not a non-negative integer.
  *
  * @param maxRetries the number of retries after the first attempt
@@ -95,7 +109,7 @@ function assertValidMaxRetries(maxRetries: number): void {
  * @param idleTimeout the longest silence in a streamed body in milliseconds
  * @throws TypeError if the value is negative or not a number
  */
-function assertValidIdleTimeout(idleTimeout: number | null): void {
+export function assertValidIdleTimeout(idleTimeout: number | null): void {
   if (idleTimeout !== null && !(idleTimeout >= 0)) {
     throw new TypeError(`Invalid idleTimeout: must be a non-negative number of milliseconds (got ${idleTimeout})`);
   }
@@ -352,11 +366,12 @@ export class TransportOptions {
 
   /**
    * Create transport options directly. Prefer {@link TransportOptions.builder}; the
-   * constructor applies the same proxy validation, so an invalid proxy URL is
-   * rejected up front however the instance is created.
+   * constructor applies the same validation, so an invalid proxy URL, timeout
+   * or limit is rejected up front however the instance is created.
    *
    * @param options every transport setting
-   * @throws TypeError if the proxy URL cannot be parsed or is not an http(s) URL with a host
+   * @throws TypeError if the proxy URL cannot be parsed or is not an http(s) URL with a host,
+   *   or if the timeout or a limit is out of range
    */
   constructor(options: {
     verifySsl: boolean;
@@ -384,6 +399,7 @@ export class TransportOptions {
         'A fetchOptions redirect of follow conflicts with the SDK redirect handling: remove it and use followRedirects and maxRedirects instead.'
       );
     }
+    assertValidTimeout(options.timeout);
     assertValidMaxRetries(options.maxRetries ?? 2);
     assertValidIdleTimeout(options.idleTimeout === undefined ? 60000 : options.idleTimeout);
     if (options.maxRedirects != null) assertValidMaxRedirects(options.maxRedirects);
@@ -537,13 +553,10 @@ export class TransportOptionsBuilder {
    *
    * @param timeout timeout in milliseconds, or null for no timeout
    * @returns this builder
+   * @throws TypeError if the value is below one millisecond or not a finite number
    */
   timeout(timeout: number | null): this {
-    if (timeout !== null && !(timeout > 0)) {
-      throw new TypeError(
-        `Invalid timeout: must be a positive number of milliseconds (got ${timeout})`
-      );
-    }
+    assertValidTimeout(timeout);
     this._timeout = timeout;
     return this;
   }

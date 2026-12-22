@@ -2,6 +2,7 @@
 
 import base64
 import binascii
+import ipaddress
 import json
 import re
 import secrets
@@ -66,7 +67,11 @@ def _decode_id_token(id_token: str) -> Dict[str, object]:
 
 
 def _is_secure_endpoint(url: str) -> bool:
-    """True for an https URL, or an http URL on a loopback host."""
+    """True for an https URL, or an http URL on a loopback host.
+
+    The loopback hosts are ``localhost``, the addresses of ``127.0.0.0/8`` and
+    ``::1``. A public name such as ``127.example.com`` is not one of them.
+    """
     try:
         parsed = urlparse(url)
         host = parsed.hostname
@@ -74,7 +79,14 @@ def _is_secure_endpoint(url: str) -> bool:
         return False
     if parsed.scheme == 'https':
         return True
-    return parsed.scheme == 'http' and host in ('localhost', '127.0.0.1', '::1')
+    if parsed.scheme != 'http' or host is None:
+        return False
+    if host in ('localhost', '::1'):
+        return True
+    try:
+        return ipaddress.IPv4Address(host).is_loopback
+    except ValueError:
+        return False
 
 
 class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
@@ -128,7 +140,7 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         self._discovery_expiry: float = 0.0
         self._discovered_endpoints: Optional[Tuple[str, str]] = None
         self._discovery_lock = threading.Lock()
-        # The issuer named by the last discovery document, None when it named none.
+        # The issuer named by the last discovery document, None before the first.
         self._discovered_issuer: Optional[str] = None
         # The nonce of the last authorization URL built, until the exchange uses it.
         self._pending_nonce: Optional[str] = None
@@ -180,6 +192,10 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
                 'Ensure the {{clientClassName}} constructor calls set_api_client() '
                 'on HttpAwareAuthenticator before making API requests.'
             )
+        # The document names the endpoints that later receive the client secret,
+        # so it is only fetched over https or from a loopback host.
+        if not _is_secure_endpoint(self._openid_connect_url):
+            raise ValueError('OIDC discovery URL must use https')
         headers: Dict[str, str] = {'Accept': 'application/json'}
         # no_redirect also leaves out the transport's default headers, so an
         # Authorization or API-key header meant for the API never reaches the
@@ -220,7 +236,9 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
             raise SerializationException(
                 "OIDC discovery document is missing 'token_endpoint'"
             )
-        self._validate_discovery(discovery, authorization_endpoint, token_endpoint)
+        issuer = self._validate_discovery(
+            discovery, authorization_endpoint, token_endpoint
+        )
         # The session (tokens and the exchanged flag) lives in the token manager,
         # which outlives discovery: a document that names the same endpoints keeps
         # the delegate, and one that names new endpoints gets a delegate built
@@ -250,8 +268,7 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
                 pkce_verifier=self._delegate.pkce_verifier,
             )
         self._discovered_endpoints = endpoints
-        issuer = discovery.get('issuer')
-        self._discovered_issuer = issuer if isinstance(issuer, str) else None
+        self._discovered_issuer = issuer
         self._delegate.set_api_client(self._api_client)
         self._discovery_expiry = self._clock.monotonic() + _parse_max_age(
             getattr(response, 'headers', None)
@@ -260,31 +277,41 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
 
     def _validate_discovery(
         self, discovery: Mapping[str, object], authorization_endpoint: object, token_endpoint: object
-    ) -> None:
+    ) -> str:
         """Check the discovery document against the URL it was fetched from.
 
-        OpenID Connect Discovery 1.0 section 4.3 and RFC 8414 section 3.3: an
-        issuer the document states must equal the discovery URL minus its
-        well-known suffix. The endpoints must be https, except on a loopback
-        host (RFC 8252 section 8.3), so credentials never cross in clear text.
+        OpenID Connect Discovery 1.0 section 4.3 and RFC 8414 section 3.3: the
+        document names an issuer, which must equal the discovery URL minus its
+        well-known suffix; a discovery URL of another shape has no issuer to
+        compare. The endpoints must be https, except on a loopback host (RFC
+        8252 section 8.3), so credentials never cross in clear text.
+
+        Returns:
+            The issuer the document names.
 
         Raises:
-            SerializationException: If the issuer does not match or an
-                endpoint is not a secure URL.
+            SerializationException: If the issuer is missing or does not match,
+                or an endpoint is not a secure URL.
         """
         issuer = discovery.get('issuer')
-        if isinstance(issuer, str):
-            expected = self._openid_connect_url.removesuffix('/.well-known/openid-configuration')
-            if issuer.rstrip('/') != expected.rstrip('/'):
-                raise SerializationException(
-                    'OIDC discovery issuer does not match the discovery URL'
-                )
+        well_known = '/.well-known/openid-configuration'
+        expected = self._openid_connect_url.removesuffix(well_known)
+        if not isinstance(issuer, str) or (
+            self._openid_connect_url.endswith(well_known)
+            and issuer.rstrip('/') != expected.rstrip('/')
+        ):
+            raise SerializationException(
+                'OIDC discovery document issuer does not match the discovery URL'
+            )
         for field, endpoint in (
             ('authorization_endpoint', authorization_endpoint),
             ('token_endpoint', token_endpoint),
         ):
             if not _is_secure_endpoint(str(endpoint)):
-                raise SerializationException(f"OIDC discovery '{field}' must use https")
+                raise SerializationException(
+                    f"OIDC discovery document '{field}' must be an https URL"
+                )
+        return issuer
 
     def build_authorization_url(self, state: Optional[str] = None) -> str:
         """Build the authorization URL using the discovered authorization endpoint.

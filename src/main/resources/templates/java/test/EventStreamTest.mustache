@@ -453,6 +453,98 @@ class EventStreamTest {
     }
 
     @Test
+    @Tag("sse030")
+    @DisplayName("a max reconnects below minus one is refused before any request is sent")
+    void maxReconnectsBelowMinusOneIsRefusedBeforeAnyRequestIsSent() {
+        for (int value : new int[] {-2, -5}) {
+            Script script = new Script("data: a\n\n");
+            IllegalArgumentException refusal =
+                    assertThrows(
+                            IllegalArgumentException.class,
+                            () -> sse(script, new StreamOptions().maxReconnects(value)));
+            assertEquals("Invalid maxReconnects: must be -1 or more (got " + value + ")", refusal.getMessage());
+            assertEquals(List.of(), script.lastIds);
+        }
+    }
+
+    @Test
+    @Tag("sse031")
+    @DisplayName("a negative reconnect delay is refused before any request is sent")
+    void negativeReconnectDelayIsRefusedBeforeAnyRequestIsSent() {
+        for (int value : new int[] {-1}) {
+            Script script = new Script("data: a\n\n");
+            IllegalArgumentException refusal =
+                    assertThrows(
+                            IllegalArgumentException.class,
+                            () -> sse(script, new StreamOptions().reconnectDelay(value)));
+            assertEquals("Invalid reconnectDelay: must not be negative (got " + value + ")", refusal.getMessage());
+            assertEquals(List.of(), script.lastIds);
+        }
+    }
+
+    @Test
+    @Tag("sse032")
+    @DisplayName("a max event bytes of zero or below is refused before any request is sent")
+    void maxEventBytesOfZeroOrBelowIsRefusedBeforeAnyRequestIsSent() {
+        for (int value : new int[] {0, -1}) {
+            Script script = new Script("data: a\n\n");
+            IllegalArgumentException refusal =
+                    assertThrows(
+                            IllegalArgumentException.class,
+                            () -> sse(script, new StreamOptions().maxEventBytes(value)));
+            assertEquals("Invalid maxEventBytes: must be positive (got " + value + ")", refusal.getMessage());
+            assertEquals(List.of(), script.lastIds);
+        }
+    }
+
+    @Test
+    @Tag("sse033")
+    @DisplayName("an event stream reconnect reads the retry after header by the same grammar")
+    void eventStreamReconnectReadsTheRetryAfterHeaderByTheSameGrammar() {
+        Map<String, Long> waited = Map.of("1.5", 1501L, "Sunday, 06-Nov-94 08:49:47 GMT", 1L, "1e1", 3L);
+        waited.forEach((value, millis) -> {
+            Script script =
+                    new Script(
+                            "data: a\n\n",
+                            new ApiException(
+                                    503,
+                                    "busy",
+                                    ApiHttpResponse.ResponseHeaders.of(Map.of("retry-after", List.of(value))),
+                                    "{}"),
+                            new ByteStream(
+                                    204,
+                                    ApiHttpResponse.ResponseHeaders.empty(),
+                                    new ByteArrayInputStream(new byte[0])));
+            WaitCountingClock clock = new WaitCountingClock();
+            SseStream<String> stream =
+                    SseStream.open(
+                            script, null, null, fast(), false, false, clock, false, "GET", "/events");
+            assertEquals(List.of("a"), dataOf(stream));
+            assertEquals(millis, clock.waited.toMillis(), value);
+        });
+    }
+
+    /** A clock that never waits: it adds up the waits it is asked for. */
+    private static final class WaitCountingClock implements Clock {
+        private java.time.Duration waited = java.time.Duration.ZERO;
+
+        @Override
+        public java.time.Instant instant() {
+            return java.time.Instant.parse("2026-01-01T00:00:00Z").plus(waited);
+        }
+
+        @Override
+        public long nanoTime() {
+            return waited.toNanos();
+        }
+
+        @Override
+        public void sleep(java.time.Duration duration) {
+            waited = waited.plus(duration);
+        }
+    }
+
+    @Test
     @Tag("sse014")
     @DisplayName("an SSE retry field that is not digits and an id containing NUL are ignored")
     void anSSERetryFieldThatIsNotDigitsAndAnIdContainingNULAreIgnored() throws IOException {

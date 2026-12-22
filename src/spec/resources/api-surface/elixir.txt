@@ -1433,6 +1433,7 @@ def PetstoreClient.EventStream.request_options/3 (keyword(), [{String.t(), Strin
 def PetstoreClient.EventStream.rest/1 (lines()) :: binary() | nil
 def PetstoreClient.EventStream.retry/1 (parser()) :: non_neg_integer() | nil
 def PetstoreClient.EventStream.split/2 (lines(), binary()) :: {lines(), [binary() | {:error, Exception.t()}]}
+def PetstoreClient.EventStream.validate_options!/1 (keyword()) :: :ok
 def PetstoreClient.HeaderSelector.json_mime?/1 (String.t() | nil) :: boolean()
 def PetstoreClient.HeaderSelector.select_headers/3 ([String.t()] | nil, String.t(), boolean()) :: %{optional(String.t()) => String.t()}
 def PetstoreClient.JsonLinesStream.close/1 (t()) :: :ok

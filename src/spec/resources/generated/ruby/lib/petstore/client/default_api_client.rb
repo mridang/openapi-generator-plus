@@ -79,6 +79,17 @@ module Petstore::Client
     # The longest wait a +Retry-After+ header may ask for, in seconds.
     RETRY_AFTER_CAP_S = 60.0
 
+    # The three forms of an HTTP date (RFC 9110 section 5.6.7): an IMF-fixdate, an
+    # RFC 850 date and an asctime date.
+    HTTP_MONTH = /(?<month>Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/
+    HTTP_TIME = /(?<hour>[01][0-9]|2[0-3]):(?<minute>[0-5][0-9]):(?<second>[0-5][0-9])/
+    HTTP_DATES = [
+      /\A(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (?<day>[0-9]{2}) #{HTTP_MONTH} (?<year>[0-9]{4}) #{HTTP_TIME} GMT\z/,
+      /\A(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?<day>[0-9]{2})-#{HTTP_MONTH}-(?<year>[0-9]{2}) #{HTTP_TIME} GMT\z/,
+      /\A(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) #{HTTP_MONTH} (?<day>[ 0-9][0-9]) #{HTTP_TIME} (?<year>[0-9]{4})\z/
+    ].freeze
+    private_constant :HTTP_MONTH, :HTTP_TIME, :HTTP_DATES
+
     # The Content-Encoding values a streamed body is decoded from as it
     # arrives; a stream call advertises only these.
     STREAM_ENCODINGS = 'gzip, deflate'
@@ -343,6 +354,45 @@ module Petstore::Client
       encodings += ', zstd' if defined?(Zstd)
       encodings
     end
+
+    # The seconds a +Retry-After+ value asks to wait, capped: digits with an
+    # optional fraction, or an HTTP date in one of its three forms. +nil+ when
+    # the header is absent or anything else.
+    #
+    # @api private
+    # @param value [String, nil] the header value
+    # @param now [Time] the current wall-clock time
+    # @return [Float, nil]
+    def self.retry_after_seconds(value, now)
+      text = value.to_s.strip
+      return text.to_f.clamp(0.0, RETRY_AFTER_CAP_S) if text.match?(/\A[0-9]+(?:\.[0-9]+)?\z/)
+
+      date = http_date(text, now)
+      date && (date - now).to_f.clamp(0.0, RETRY_AFTER_CAP_S)
+    end
+
+    # The time an HTTP date names, or +nil+ when +text+ is not one. The
+    # two-digit year of an RFC 850 date is the latest one that is at most 50
+    # years ahead of +now+.
+    #
+    # @api private
+    def self.http_date(text, now)
+      date = HTTP_DATES.lazy.filter_map { |form| form.match(text) }.first
+      return nil if date.nil?
+
+      year = date[:year].to_i
+      if date[:year].to_s.length == 2
+        limit = now.getutc.year + 50
+        year = limit - ((limit - year) % 100)
+      end
+      day = date[:day].to_i
+      time = Time.utc(year, date[:month], day, date[:hour].to_i, date[:minute].to_i, date[:second].to_i)
+      # A day the month does not have rolls over into the next one.
+      time.day == day ? time : nil
+    rescue ArgumentError
+      nil
+    end
+    private_class_method :http_date
 
     private
 
@@ -800,7 +850,7 @@ module Petstore::Client
     # header of +response+ when it carries a usable one, else an exponential
     # backoff with jitter.
     def retry_delay(attempt, response)
-      asked = response && retry_after(ResponseHeaders.wrap(response.headers))
+      asked = response && self.class.retry_after_seconds(ResponseHeaders.wrap(response.headers)&.get('retry-after'), @clock.now)
       return asked if asked
 
       backoff = [RETRY_BASE_DELAY_S * (2**attempt), RETRY_MAX_DELAY_S].min.to_f
@@ -811,29 +861,6 @@ module Petstore::Client
     # 0.0 when the +jitter+ transport option is off.
     def jitter_sample
       @transport_options.jitter ? rand : 0.0
-    end
-
-    # The wait a +Retry-After+ header asks for (delta-seconds or an HTTP date),
-    # capped, or +nil+ when there is none or it cannot be read.
-    def retry_after(headers)
-      value = headers.get('retry-after')
-      return nil if value.nil?
-
-      text = value.to_s.strip
-      seconds = if text.match?(/\A\d+(?:\.\d+)?\z/)
-                  text.to_f
-                else
-                  http_date_wait(text)
-                end
-      seconds&.clamp(0.0, RETRY_AFTER_CAP_S)
-    end
-
-    # Seconds from now until the HTTP date +text+ (negative once it is past),
-    # or +nil+ when +text+ is not an HTTP date.
-    def http_date_wait(text)
-      Time.httpdate(text) - @clock.now
-    rescue ArgumentError
-      nil
     end
 
     # Wait +seconds+ between two attempts.

@@ -133,6 +133,7 @@ impl<T: Send + 'static> SseStream<T> {
         jitter: bool,
     ) -> Result<Self, Failure> {
         let given = options.cloned().unwrap_or_default();
+        given.validate()?;
         let last_event_id = given.get_last_event_id().unwrap_or("").to_string();
         let max_event_bytes = given.get_max_event_bytes().unwrap_or(1024 * 1024);
         let info = Arc::new(Mutex::new(Info {
@@ -887,6 +888,139 @@ mod tests {
             ids.lock().expect("ids").len(),
             "asked once more, then refused the answer"
         );
+    }
+
+    #[tokio::test]
+    /* bhv: sse030 */
+    async fn a_max_reconnects_below_minus_one_is_refused_before_any_request_is_sent() {
+        for value in [-2, -5] {
+            let (opener, ids) = script(vec![Connection::Text("data: a\n\n")]);
+            let options = StreamOptions::new().max_reconnects(value);
+            let opened = SseStream::open(
+                opener,
+                text_decoder(),
+                None,
+                Some(&options),
+                false,
+                false,
+                "GET",
+                "/events",
+                test_clock(),
+                false,
+            )
+            .await;
+            let Err(refusal) = opened else {
+                panic!("the setting is refused");
+            };
+            assert!(refusal.is::<crate::errors::ConfigurationException>());
+            assert_eq!(
+                format!("Invalid maxReconnects: must be -1 or more (got {value})"),
+                refusal.to_string()
+            );
+            assert!(ids.lock().expect("ids").is_empty());
+        }
+    }
+
+    #[tokio::test]
+    /* bhv: sse032 */
+    async fn a_max_event_bytes_of_zero_or_below_is_refused_before_any_request_is_sent() {
+        for value in [0_usize] {
+            let (opener, ids) = script(vec![Connection::Text("data: a\n\n")]);
+            let options = StreamOptions::new().max_event_bytes(value);
+            let opened = SseStream::open(
+                opener,
+                text_decoder(),
+                None,
+                Some(&options),
+                false,
+                false,
+                "GET",
+                "/events",
+                test_clock(),
+                false,
+            )
+            .await;
+            let Err(refusal) = opened else {
+                panic!("the setting is refused");
+            };
+            assert!(refusal.is::<crate::errors::ConfigurationException>());
+            assert_eq!(
+                format!("Invalid maxEventBytes: must be positive (got {value})"),
+                refusal.to_string()
+            );
+            assert!(ids.lock().expect("ids").is_empty());
+        }
+    }
+
+    /* A clock that never waits: it adds up the waits it is asked for. */
+    #[derive(Default)]
+    struct WaitCountingClock {
+        waited: Mutex<Duration>,
+    }
+
+    impl Clock for WaitCountingClock {
+        fn now(&self) -> SystemTime {
+            SystemTime::now()
+        }
+
+        fn instant(&self) -> Instant {
+            Instant::now()
+        }
+
+        fn sleep(&self, duration: Duration) -> Pin<Box<dyn Future<Output = ()> + Send + 'static>> {
+            *self.waited.lock().expect("waited") += duration;
+            Box::pin(std::future::ready(()))
+        }
+    }
+
+    fn busy(retry_after: &str) -> Failure {
+        let headers = ResponseHeaders::from(HashMap::from([(
+            "retry-after".to_string(),
+            retry_after.to_string(),
+        )]));
+        Box::new(ApiException::new(
+            503,
+            "busy".to_string(),
+            Some(headers),
+            Some("{}".to_string()),
+        ))
+    }
+
+    #[tokio::test]
+    /* bhv: sse033 */
+    async fn an_event_stream_reconnect_reads_the_retry_after_header_by_the_same_grammar() {
+        let rows: [(fn() -> Failure, u64); 3] = [
+            (|| busy("1.5"), 1501),
+            (|| busy("Sunday, 06-Nov-94 08:49:47 GMT"), 1),
+            (|| busy("1e1"), 3),
+        ];
+        for (failure, millis) in rows {
+            let (opener, _) = script(vec![
+                Connection::Text("data: a\n\n"),
+                Connection::Failure(failure),
+                Connection::NoContent,
+            ]);
+            let clock = Arc::new(WaitCountingClock::default());
+            let stream = SseStream::open(
+                opener,
+                text_decoder(),
+                None,
+                Some(&fast()),
+                false,
+                false,
+                "GET",
+                "/events",
+                clock.clone(),
+                false,
+            )
+            .await
+            .expect("opens");
+            assert_eq!(vec!["a"], data_of(stream).await.expect("ends"));
+            assert_eq!(
+                Duration::from_millis(millis),
+                *clock.waited.lock().expect("waited")
+            );
+        }
     }
 
     #[tokio::test]

@@ -176,11 +176,24 @@ describe {{moduleName}}::TransportOptions do
   it 'rejects a non positive timeout with the canonical message' do
     assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.timeout(-1) }
     err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.timeout(-5) }
-    _(err.message).must_equal 'Invalid timeout: must be at least one millisecond (got -5)'
+    _(err.message).must_equal 'Invalid timeout: must be a positive number of milliseconds (got -5)'
     err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.timeout(0) }
-    _(err.message).must_equal 'Invalid timeout: must be at least one millisecond (got 0)'
+    _(err.message).must_equal 'Invalid timeout: must be a positive number of milliseconds (got 0)'
     err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.timeout(0.5) }
-    _(err.message).must_equal 'Invalid timeout: must be at least one millisecond (got 0.5)'
+    _(err.message).must_equal 'Invalid timeout: must be a positive number of milliseconds (got 0.5)'
+    timeouts = [-1, 0, 0.5, Float::NAN, Float::INFINITY, '30'] #: Array[untyped]
+    timeouts.each do |timeout|
+      expected = "Invalid timeout: must be a positive number of milliseconds (got #{timeout.inspect})"
+      err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.timeout(timeout) }
+      _(err.message).must_equal expected
+      err = assert_raises(ArgumentError) do
+        {{moduleName}}::TransportOptions.new(
+          verify_ssl: true, ca_cert_path: nil, proxy: nil, timeout: timeout, follow_redirects: true,
+          max_redirects: nil, user_agent: nil, default_headers: {}, inject_request_id: false
+        )
+      end
+      _(err.message).must_equal expected
+    end
   end
 
   # bhv: options045
@@ -199,7 +212,14 @@ describe {{moduleName}}::TransportOptions do
   # bhv: options047
   it 'a negative timeout is rejected at configuration' do
     err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.timeout(-1) }
-    _(err.message).must_equal 'Invalid timeout: must be at least one millisecond (got -1)'
+    _(err.message).must_equal 'Invalid timeout: must be a positive number of milliseconds (got -1)'
+    err = assert_raises(ArgumentError) do
+      {{moduleName}}::TransportOptions.new(
+        verify_ssl: true, ca_cert_path: nil, proxy: nil, timeout: -1, follow_redirects: true,
+        max_redirects: nil, user_agent: nil, default_headers: {}, inject_request_id: false
+      )
+    end
+    _(err.message).must_equal 'Invalid timeout: must be a positive number of milliseconds (got -1)'
   end
 
   # bhv: options051

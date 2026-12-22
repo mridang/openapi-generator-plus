@@ -33,6 +33,7 @@ class SchemeRecordingClient
       status_code: 200,
       body: {
         'access_token' => 'scheme_tok', 'expires_in' => 3600,
+        'issuer' => 'https://auth.example.com',
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token'
       }.to_json,

@@ -47,6 +47,10 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
   case invalidMaxRedirects(Int)
   /// The idle timeout is negative.
   case invalidIdleTimeout(Int)
+  /// A stream setting is out of range: `maxReconnects` below -1, a negative
+  /// `reconnectDelay` or a `maxEventBytes` that is not positive. The value is
+  /// the complete message.
+  case invalidStreamOption(String)
   /// A content decoder name is not an HTTP token, or is `identity`.
   case invalidContentDecoderName(String)
   /// An argument is malformed: bad credentials, a missing required
@@ -86,6 +90,8 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
       return "Invalid maxRedirects: must be a non-negative integer (got \(value))"
     case .invalidIdleTimeout(let value):
       return "Invalid idleTimeout: must be a non-negative number of milliseconds (got \(value))"
+    case .invalidStreamOption(let message):
+      return message
     case .invalidContentDecoderName(let name):
       return
         "Invalid content decoder name: must be an HTTP token other than identity (got '\(name)')"

@@ -41,6 +41,27 @@ public struct StreamOptions: Sendable, Equatable {
     }
 }
 
+extension StreamOptions {
+    /// Refuses a setting that is out of range, before any request is built.
+    func validate() throws {
+        if let idle = idleTimeout, idle < 0 {
+            throw ConfigurationException.invalidIdleTimeout(idle)
+        }
+        if let limit = maxReconnects, limit < -1 {
+            throw ConfigurationException.invalidStreamOption(
+                "Invalid maxReconnects: must be -1 or more (got \(limit))")
+        }
+        if let delay = reconnectDelay, delay < 0 {
+            throw ConfigurationException.invalidStreamOption(
+                "Invalid reconnectDelay: must not be negative (got \(delay))")
+        }
+        if let limit = maxEventBytes, limit <= 0 {
+            throw ConfigurationException.invalidStreamOption(
+                "Invalid maxEventBytes: must be positive (got \(limit))")
+        }
+    }
+}
+
 extension StreamOptions: CustomStringConvertible, CustomDebugStringConvertible {
     /// The settings by name; the last event id is left out.
     public var description: String {

@@ -142,6 +142,7 @@ module Petstore::Client
       self.class.validate_proxy!(proxy)
       self.class.validate_max_redirects!(max_redirects)
       self.class.validate_connection!(connection, verify_ssl, ca_cert_path, proxy)
+      self.class.validate_timeout!(timeout)
       @verify_ssl = verify_ssl
       @ca_cert_path = ca_cert_path
       @proxy = proxy
@@ -183,6 +184,21 @@ module Petstore::Client
       end
       raise ArgumentError, mask_userinfo("Invalid proxy URL (must use http or https scheme): #{val}") unless uri.scheme && %w[http https].include?(uri.scheme.downcase)
       raise ArgumentError, mask_userinfo("Invalid proxy URL (missing host): #{val}") unless uri.host && !uri.host.empty?
+    end
+
+    # Validate a timeout: +nil+ (no timeout) or a positive number of
+    # milliseconds. Direct construction, the builder and each call share this
+    # check, so a value one of them refuses is refused by all.
+    # @api private
+    # @param val [Numeric, nil] the timeout in milliseconds
+    # @return [Numeric, nil] +val+
+    # @raise [ArgumentError] if it is below one millisecond or not a finite number
+    def self.validate_timeout!(val)
+      return nil if val.nil?
+
+      raise ArgumentError, "Invalid timeout: must be a positive number of milliseconds (got #{val.inspect})" unless val.is_a?(Numeric) && val.finite? && val >= 1
+
+      val
     end
 
     # Validate a retry count, so the check holds for direct construction as
@@ -439,10 +455,9 @@ module Petstore::Client
       # Set the end-to-end request timeout in milliseconds.
       # @param val [Numeric, nil] timeout in milliseconds, or +nil+ for no timeout
       # @return [self]
+      # @raise [ArgumentError] if it is below one millisecond or not a finite number
       def timeout(val)
-        raise ArgumentError, "Invalid timeout: must be at least one millisecond (got #{val})" if val && (!val.is_a?(Numeric) || val < 1)
-
-        @timeout = val
+        @timeout = TransportOptions.validate_timeout!(val)
         self
       end
 

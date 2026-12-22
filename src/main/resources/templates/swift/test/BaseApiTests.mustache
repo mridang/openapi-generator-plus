@@ -3169,6 +3169,24 @@ import Testing
         #expect(mockClient.lastURL.isEmpty)
     }
 
+    /* A per-call timeout is refused with the text the transport options use. */
+    // bhv: options070
+    @Test("a per call timeout is refused with the message of the transport options")
+    func testAPerCallTimeoutIsRefusedWithTheMessageOfTheTransportOptions() async throws {
+        for timeout in [-1, 0] {
+            let mockClient = MockApiClient()
+            let config = ConfigurationBuilder().baseURL("https://example.com").build()
+            let api = StoreApi(apiClient: mockClient, config: config)
+
+            let error = await #expect(throws: ConfigurationException.self) {
+                _ = try await api.getInventory(options: GetInventoryOptions(timeout: timeout))
+            }
+            #expect(
+                error?.errorDescription == "Invalid timeout: must be a positive number of milliseconds (got \(timeout))")
+            #expect(mockClient.lastURL.isEmpty)
+        }
+    }
+
     // MARK: - Behaviour catalogue: Accept header and retry refusal
 
     /* The Accept header lists media types without quality weights. */

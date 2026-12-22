@@ -323,6 +323,85 @@ defmodule {{moduleName}}.EventStreamTest do
     assert hd(ids(agent)) == "42"
   end
 
+  @tag bhv: "sse030"
+  test "a max reconnects below minus one is refused before any request is sent" do
+    for value <- [-2, -5, 1.5] do
+      {opener, agent} = script(["data: a\n\n"])
+
+      refusal = assert_raise ArgumentError, fn -> SseStream.open(opener, [max_reconnects: value], []) end
+      assert refusal.message == "Invalid maxReconnects: must be -1 or more (got #{inspect(value)})"
+      assert ids(agent) == []
+
+      refusal = assert_raise ArgumentError, fn -> JsonLinesStream.open(opener, [max_reconnects: value], []) end
+      assert refusal.message == "Invalid maxReconnects: must be -1 or more (got #{inspect(value)})"
+      assert ids(agent) == []
+    end
+  end
+
+  @tag bhv: "sse031"
+  test "a negative reconnect delay is refused before any request is sent" do
+    for value <- [-1, 1.5] do
+      {opener, agent} = script(["data: a\n\n"])
+
+      refusal = assert_raise ArgumentError, fn -> SseStream.open(opener, [reconnect_delay: value], []) end
+      assert refusal.message == "Invalid reconnectDelay: must not be negative (got #{inspect(value)})"
+      assert ids(agent) == []
+
+      refusal = assert_raise ArgumentError, fn -> JsonLinesStream.open(opener, [reconnect_delay: value], []) end
+      assert refusal.message == "Invalid reconnectDelay: must not be negative (got #{inspect(value)})"
+      assert ids(agent) == []
+    end
+  end
+
+  @tag bhv: "sse032"
+  test "a max event bytes of zero or below is refused before any request is sent" do
+    for value <- [0, -1, 1.5] do
+      {opener, agent} = script(["data: a\n\n"])
+
+      refusal = assert_raise ArgumentError, fn -> SseStream.open(opener, [max_event_bytes: value], []) end
+      assert refusal.message == "Invalid maxEventBytes: must be positive (got #{inspect(value)})"
+      assert ids(agent) == []
+
+      refusal = assert_raise ArgumentError, fn -> JsonLinesStream.open(opener, [max_event_bytes: value], []) end
+      assert refusal.message == "Invalid maxEventBytes: must be positive (got #{inspect(value)})"
+      assert ids(agent) == []
+    end
+  end
+
+  defmodule WaitCountingClock do
+    @moduledoc false
+    # A clock that never waits: it adds up, in the calling process, the waits it is asked for.
+    @behaviour {{moduleName}}.Clock
+
+    def waited, do: Process.get(__MODULE__, 0)
+
+    @impl true
+    def now, do: ~U[2024-01-01 00:00:00Z]
+
+    @impl true
+    def monotonic_ms, do: waited()
+
+    @impl true
+    def sleep(milliseconds) do
+      Process.put(__MODULE__, waited() + milliseconds)
+      :ok
+    end
+  end
+
+  @tag bhv: "sse033"
+  test "an event stream reconnect reads the retry after header by the same grammar" do
+    client = %{transport_options: {{moduleName}}.TransportOptions.new(clock: WaitCountingClock, jitter: false)}
+
+    for {value, millis} <- [{"1.5", 1501}, {"Sunday, 06-Nov-94 08:49:47 GMT", 1}, {"1e1", 3}] do
+      Process.delete(WaitCountingClock)
+      busy = ApiException.exception(message: "busy", status_code: 503, response_headers: %{"retry-after" => value}, response_body: "{}")
+      {stream, _agent} = sse(["data: a\n\n", busy, no_content()], [reconnect_delay: 1], api_client: client)
+
+      assert data_of(stream) == ["a"]
+      assert {value, WaitCountingClock.waited()} == {value, millis}
+    end
+  end
+
   @tag bhv: "sse014"
   test "an SSE retry field that is not digits and an id containing NUL are ignored" do
     {parser, [event]} = EventStream.parse(EventStream.new_parser(1024), "retry: 12x\nid: a\0b\ndata: x\n\n")

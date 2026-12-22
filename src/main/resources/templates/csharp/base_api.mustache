@@ -565,7 +565,8 @@ public abstract class BaseApi
         ArgumentNullException.ThrowIfNull(headerParams);
         if (timeout is <= 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(timeout), "Timeout must be greater than zero");
+            throw new ArgumentOutOfRangeException(
+                nameof(timeout), $"Invalid timeout: must be a positive number of milliseconds (got {timeout})");
         }
         if (maxRetries is < 0)
         {

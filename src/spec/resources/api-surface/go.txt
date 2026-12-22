@@ -5107,6 +5107,7 @@ var petstore/pkg/auth.ErrInvalidBearerToken error
 var petstore/pkg/auth.ErrMissingCredential error
 var petstore/pkg/auth/oauth.ErrAccessTokenNotSet error
 var petstore/pkg/auth/oauth.ErrApiClientNotInjected error
+var petstore/pkg/auth/oauth.ErrInsecureDiscoveryURL error
 var petstore/pkg/auth/oauth.ErrAuthCodeEmpty error
 var petstore/pkg/auth/oauth.ErrAuthCodeNotExchanged error
 var petstore/pkg/auth/oauth.ErrDeviceTokenNotPolled error

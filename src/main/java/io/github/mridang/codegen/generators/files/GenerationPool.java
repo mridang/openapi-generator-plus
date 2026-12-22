@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.ForkJoinTask;
 import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -155,6 +156,42 @@ public final class GenerationPool {
     }
 
     /**
+     * Starts a call on the pool and returns at once, so the caller goes on with work that does not touch what the
+     * call reads. The call runs with the settings and the scope of the caller.
+     *
+     * @param action the call
+     * @param <T> the result type
+     * @return waits for the call, then gives its result or throws its failure
+     */
+    public <T> Supplier<T> start(Supplier<T> action) {
+        final Scope scope = currentScope();
+        final Properties settings = SETTINGS.get();
+        final AtomicInteger noFailure = new AtomicInteger(Integer.MAX_VALUE);
+        final Supplier<Outcome<T>> call = () -> unit(action, 0, Supplier::get, scope, settings, noFailure, false);
+        final Supplier<Outcome<T>> ended;
+        if (scope.serial) {
+            final Outcome<T> now = call.get();
+            ended = () -> now;
+        } else {
+            final ForkJoinTask<Outcome<T>> task = pool.submit(call::get);
+            ended = task::join;
+        }
+        return () -> resultOf(ended.get());
+    }
+
+    /** The result of a call that ended, or its failure, thrown. */
+    @SuppressFBWarnings(
+            value = "THROWS_METHOD_THROWS_RUNTIMEEXCEPTION",
+            justification = "A failed call is rethrown to the caller as the exception a serial run would have thrown")
+    private static <T> T resultOf(Outcome<T> outcome) {
+        final Throwable error = outcome.error();
+        if (error != null) {
+            throw rethrow(error);
+        }
+        return outcome.result();
+    }
+
+    /**
      * Runs a call that waits on something outside the pool, such as a process or a semaphore, so that the pool
      * starts a spare worker for the time and the cores stay busy. On a thread that is not a worker the call runs
      * as it is.
@@ -201,6 +238,25 @@ public final class GenerationPool {
     }
 
     /**
+     * Runs a call as one that asked for one thread: every list it hands to a pool, and every call it starts, runs
+     * on the calling thread, one after another in list order. The result is the reference a run on several
+     * threads must equal. Other runs in the JVM are not affected.
+     *
+     * @param action the call
+     * @param <T> the result type
+     * @return what the call returned
+     */
+    public static <T> T serially(Supplier<T> action) {
+        final Scope saved = CURRENT.get();
+        CURRENT.set(new Scope(saved == null ? MAIN : saved.name(), true));
+        try {
+            return action.get();
+        } finally {
+            restore(saved);
+        }
+    }
+
+    /**
      * The scope of the calling thread: the language it runs for, or the default scope on a thread that runs for
      * none.
      *
@@ -219,6 +275,13 @@ public final class GenerationPool {
         }
         final Properties settings = SETTINGS.get();
         final AtomicInteger firstFailure = new AtomicInteger(Integer.MAX_VALUE);
+        if (scope.serial) {
+            final List<Outcome<R>> outcomes = new ArrayList<>(items.size());
+            for (int i = 0; i < items.size(); i++) {
+                outcomes.add(unit(items.get(i), i, function, scope, settings, firstFailure, cancelling));
+            }
+            return Collections.unmodifiableList(outcomes);
+        }
         final Supplier<List<Outcome<R>>> stream = () -> IntStream.range(0, items.size())
                 .parallel()
                 .<Outcome<R>>mapToObj(index -> unit(items.get(index), index, function, scope, settings, firstFailure, cancelling))
@@ -322,8 +385,16 @@ public final class GenerationPool {
 
         private final AtomicBoolean cancelled = new AtomicBoolean();
 
+        /** Whether the units run on the thread that asks for them, see {@link GenerationPool#serially}. */
+        private final boolean serial;
+
         private Scope(String name) {
+            this(name, false);
+        }
+
+        private Scope(String name, boolean serial) {
             this.name = name;
+            this.serial = serial;
         }
 
         /**
@@ -386,6 +457,12 @@ public final class GenerationPool {
          * @return the value, null for a failure or a skip
          */
         @Nullable public R value() {
+            return value;
+        }
+
+        /** The value of a call that did not fail, which is whatever its own type allows, null included. */
+        @SuppressWarnings("NullAway")
+        private R result() {
             return value;
         }
 

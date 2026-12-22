@@ -3507,6 +3507,19 @@ describe("BaseApi per-call request options", () => {
     ).rejects.toThrow(/Invalid timeout/);
   });
 
+  // bhv: options070
+  test("a per call timeout is refused with the message of the transport options", async () => {
+    for (const timeout of [-1, 0, 0.5]) {
+      const client = new RecordingApiClient();
+      await expect(send(client, { timeout })).rejects.toThrow(
+        new TypeError(
+          `Invalid timeout: must be a positive number of milliseconds (got ${timeout})`,
+        ),
+      );
+      expect(client.url).toBe("");
+    }
+  });
+
   // bhv: transport002
   test("the timeout reaches the transport for this call only", async () => {
     const client = new RecordingApiClient();

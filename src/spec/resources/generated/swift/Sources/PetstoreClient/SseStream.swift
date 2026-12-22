@@ -101,6 +101,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
     singleUseBody: Bool = false, method: String, path: String,
     clock: any SDKClock = SystemClock(), jitter: Bool = true
   ) async throws -> SseStream<T> {
+    try options?.validate()
     let lastEventId = options?.lastEventId ?? ""
     let first = try await connect(opener, lastEventId, method, path)
     return SseStream<T>(

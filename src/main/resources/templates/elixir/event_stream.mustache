@@ -212,6 +212,28 @@ defmodule {{moduleName}}.EventStream do
     trunc(doubled * (1.0 - 0.25 * jitter))
   end
 
+  @doc """
+  Checks the stream settings of a call before its first request: `:max_reconnects` is -1 or more,
+  `:reconnect_delay` is not negative and `:max_event_bytes` is positive, each a whole number. A
+  `nil` keeps the default. An invalid one raises `ArgumentError`.
+  """
+  @spec validate_options!(keyword()) :: :ok
+  def validate_options!(opts) do
+    at_least!(opts, :max_reconnects, -1, "maxReconnects: must be -1 or more")
+    at_least!(opts, :reconnect_delay, 0, "reconnectDelay: must not be negative")
+    at_least!(opts, :max_event_bytes, 1, "maxEventBytes: must be positive")
+  end
+
+  defp at_least!(opts, key, lowest, rule) do
+    value = Keyword.get(opts, key)
+
+    unless is_nil(value) or (is_integer(value) and value >= lowest) do
+      raise ArgumentError, "Invalid #{rule} (got #{inspect(value)})"
+    end
+
+    :ok
+  end
+
   @request_keys [:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :idle_timeout, :server, :content_type]
 
   @doc """

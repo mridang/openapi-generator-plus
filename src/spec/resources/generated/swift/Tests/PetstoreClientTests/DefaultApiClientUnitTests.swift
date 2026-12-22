@@ -2817,8 +2817,10 @@ import Testing
     var discoveryHeaders: [String: String] = [:]
     let (client, origin) = try makeClient(transport: transport) { request in
       discoveryHeaders = request.allHTTPHeaderFields ?? [:]
+      let issuer = (request.url?.absoluteString ?? "")
+        .replacingOccurrences(of: "/.well-known/openid-configuration", with: "")
       let document = """
-        {"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}
+        {"issuer":"\(issuer)","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}
         """
       return (Data(document.utf8), 200, ["Content-Type": "application/json"])
     }
@@ -3148,6 +3150,50 @@ import Testing
   @Test("falls back to the backoff when retry after is not understood")
   func testFallsBackToTheBackoffWhenRetryAfterIsNotUnderstood() {
     #expect(DefaultApiClient.retryDelay(attempt: 2, retryAfter: "soon", jitter: 0) == 2)
+  }
+
+  /* The clock stands at Sun, 06 Nov 1994 08:49:37 GMT. The two-digit year 01 is 2001, seven years ahead, and not 1901. */
+  // bhv: retries052
+  @Test(
+    "the retry after header is read by one grammar and any other value falls back to the backoff")
+  func testTheRetryAfterHeaderIsReadByOneGrammarAndAnyOtherValueFallsBackToTheBackoff() {
+    let now = Date(timeIntervalSince1970: 784_111_777)
+    let waits: [(String, TimeInterval)] = [
+      ("0", 0),
+      ("7", 7),
+      ("1.5", 1.5),
+      ("99999999999999999999", 60),
+      ("Sun, 06 Nov 1994 08:49:47 GMT", 10),
+      ("Sunday, 06-Nov-94 08:49:47 GMT", 10),
+      ("Sun Nov  6 08:49:47 1994", 10),
+      ("Sun, 06 Nov 1994 08:49:00 GMT", 0),
+      ("Sunday, 06-Nov-01 08:49:47 GMT", 60),
+    ]
+    for (value, seconds) in waits {
+      #expect(DefaultApiClient.parseRetryAfter(value, now: now) == seconds, "\(value)")
+    }
+    let unreadable = [
+      "1e1",
+      "+5",
+      "-1",
+      "1.",
+      ".5",
+      "Infinity",
+      "NaN",
+      "0x10",
+      "tomorrow",
+      "1994-11-06T08:49:47Z",
+      "Sun, 06 Nov 1994 08:49:47 +0000",
+      "sun, 06 nov 1994 08:49:47 gmt",
+      "Sun, 06 Nov 1994 24:00:00 GMT",
+      "Thu, 31 Feb 2094 08:49:47 GMT",
+    ]
+    for value in unreadable {
+      #expect(DefaultApiClient.parseRetryAfter(value, now: now) == nil, "\(value)")
+      #expect(
+        DefaultApiClient.retryDelay(attempt: 0, retryAfter: value, now: now, jitter: 0) == 0.5,
+        "\(value)")
+    }
   }
 
   // A malformed or non-HTTP request URL is a caller mistake:

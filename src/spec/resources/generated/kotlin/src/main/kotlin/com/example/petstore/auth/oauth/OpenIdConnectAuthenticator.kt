@@ -35,6 +35,16 @@ import kotlin.time.Instant
 /** Longest discovery cache lifetime honoured (one year). */
 private const val MAX_DISCOVERY_MAX_AGE_SECONDS: Long = 31_536_000L
 
+/**
+ * The hosts clear text is allowed to: `localhost`, the addresses of `127.0.0.0/8` and `::1`. The whole
+ * host is matched, so a public name such as `127.example.com` is not one of them.
+ */
+private val LOOPBACK_HOST =
+    Regex(
+        "localhost|127(?:\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|\\[::1]",
+        RegexOption.IGNORE_CASE,
+    )
+
 /** Clock skew allowed when checking the expiry of an id_token. */
 private const val ID_TOKEN_CLOCK_SKEW_SECONDS: Long = 60L
 
@@ -152,6 +162,7 @@ open class OpenIdConnectAuthenticator(
 
         /* Discovery is an HTTP call like any other: a transport failure
          * propagates unchanged as NetworkException / NetworkTimeoutException. */
+        require(isSecureOrLoopback(openIdConnectUrl)) { "OIDC discovery URL must use https" }
         val headers = mapOf("Accept" to "application/json")
         /* The discovery document lives on the identity provider's host: sent as a no-redirect
          * request, it neither carries the transport's default headers (an API Authorization or
@@ -184,21 +195,25 @@ open class OpenIdConnectAuthenticator(
         val authorizationEndpoint = requireEndpoint(discovery, "authorization_endpoint")
         val tokenEndpoint = requireEndpoint(discovery, "token_endpoint")
 
-        /* OpenID Connect Discovery 1.0 section 4.3 / RFC 8414 section 3.3: the issuer in the
-         * document must be identical to the URL the document was discovered under, and the
-         * endpoints must not downgrade to cleartext (client secret, code and refresh token
-         * travel to them, so clear text is allowed only to a loopback host). */
-        val expectedIssuer = openIdConnectUrl.removeSuffix("/.well-known/openid-configuration").trimEnd('/')
+        /* OpenID Connect Discovery 1.0 section 4.3 / RFC 8414 section 3.3: the document must name
+         * an issuer, identical to the URL the document was discovered under (a discovery URL of
+         * another shape has no issuer to compare), and the endpoints must not downgrade to
+         * cleartext (client secret, code and refresh token travel to them, so clear text is
+         * allowed only to a loopback host). */
+        val wellKnown = "/.well-known/openid-configuration"
         val issuer =
             (discovery["issuer"] as? kotlinx.serialization.json.JsonPrimitive)
                 ?.takeIf { it.isString }
                 ?.content
-        if (issuer == null || issuer.trimEnd('/') != expectedIssuer) {
-            throw SerializationException("OIDC discovery issuer does not match the discovery URL")
+        val comparable = openIdConnectUrl.endsWith(wellKnown)
+        if (issuer == null ||
+            (comparable && issuer.trimEnd('/') != openIdConnectUrl.removeSuffix(wellKnown).trimEnd('/'))
+        ) {
+            throw SerializationException("OIDC discovery document issuer does not match the discovery URL")
         }
         for ((field, endpoint) in listOf("authorization_endpoint" to authorizationEndpoint, "token_endpoint" to tokenEndpoint)) {
             if (!isSecureOrLoopback(endpoint)) {
-                throw SerializationException("OIDC discovery '$field' must use https")
+                throw SerializationException("OIDC discovery document '$field' must be an https URL")
             }
         }
 
@@ -260,8 +275,8 @@ open class OpenIdConnectAuthenticator(
     }
 
     /**
-     * Whether a discovered endpoint may carry the client secret and the code: https, or
-     * clear text to a loopback host (RFC 8252 section 8.3), as the other eleven SDKs allow.
+     * Whether a URL may name the endpoints or carry the client secret and the code: https, or
+     * clear text to a loopback host (RFC 8252 section 8.3).
      */
     private fun isSecureOrLoopback(url: String): Boolean {
         if (url.startsWith("https://", ignoreCase = true)) {
@@ -272,12 +287,13 @@ open class OpenIdConnectAuthenticator(
         }
         val host =
             try {
-                java.net.URI(url).host
+                java.net.URI
+                    .create(url)
+                    .host
             } catch (_: IllegalArgumentException) {
                 null
             }
-        return host != null &&
-            (host.equals("localhost", ignoreCase = true) || host == "127.0.0.1" || host == "[::1]")
+        return host != null && LOOPBACK_HOST.matches(host)
     }
 
     /**
