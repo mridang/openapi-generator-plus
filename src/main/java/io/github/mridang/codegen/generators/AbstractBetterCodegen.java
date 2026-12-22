@@ -1970,6 +1970,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return className + "Interface";
     }
 
+    /** The name of the contract type of the client class, decided by {@link #processOpts()}. */
+    protected final String clientInterfaceName() {
+        return (String) Objects.requireNonNull(additionalProperties.get("clientInterfaceName"));
+    }
+
     /**
      * Returns the SDK's root error type name: the {@code errorPrefix} option
      * followed by {@code suffix}. Only valid once {@link #processOpts()} has

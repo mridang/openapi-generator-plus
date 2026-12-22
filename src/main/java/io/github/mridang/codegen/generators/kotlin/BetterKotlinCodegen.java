@@ -653,7 +653,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         filePlan.add(
                         "client_interface.mustache",
                         invokerFolder,
-                        interfaceName(clientClassName) + ".kt");
+                        clientInterfaceName() + ".kt");
 
         final String testFolder =
                 Path.of("src", "test", "kotlin", invokerPackage.replace(".", "/")).toString();

@@ -795,7 +795,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         filePlan.add(
                         "client_interface.mustache",
                         invokerFolder,
-                        interfaceName(clientClassName) + ".java");
+                        clientInterfaceName() + ".java");
 
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
             final String testFolder =

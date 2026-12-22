@@ -793,7 +793,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         filePlan.add(
                         "client_interface.mustache",
                         invokerFolder,
-                        interfaceName(clientClassName) + ".php");
+                        clientInterfaceName() + ".php");
 
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
             // Spec-independent pure-unit tests. These reference only supporting

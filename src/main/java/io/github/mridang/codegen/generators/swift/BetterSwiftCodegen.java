@@ -515,7 +515,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         filePlan.add("client.mustache", srcDir, clientClassName + ".swift");
         filePlan.add(
-                        "client_protocol.mustache", srcDir, interfaceName(clientClassName) + ".swift");
+                        "client_protocol.mustache", srcDir, clientInterfaceName() + ".swift");
 
         final String testDir = Path.of("Tests", packageName + "Tests").toString();
         filePlan.when(FileCondition.UNIT_TESTS, () -> {

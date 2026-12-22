@@ -372,7 +372,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         filePlan.add(
                         "client.mustache", invokerFolder, clientClassName + ".cs");
         filePlan.add(
-                        "client_interface.mustache", invokerFolder, interfaceName(clientClassName) + ".cs");
+                        "client_interface.mustache", invokerFolder, clientInterfaceName() + ".cs");
 
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
             filePlan.add(
