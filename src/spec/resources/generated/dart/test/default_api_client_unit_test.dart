@@ -7181,11 +7181,13 @@ void main() {
           await expectLater(
             reader.moveNext(),
             throwsA(
-              isA<NetworkTimeoutException>().having(
-                (e) => e.statusCode,
-                'statusCode',
-                0,
-              ),
+              isA<NetworkTimeoutException>()
+                  .having(
+                    (e) => e.message,
+                    'message',
+                    'The response body was silent for 300 ms',
+                  )
+                  .having((e) => e.statusCode, 'statusCode', 0),
             ),
           );
           expect(

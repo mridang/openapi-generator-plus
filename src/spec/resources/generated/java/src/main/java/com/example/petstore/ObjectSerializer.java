@@ -678,7 +678,7 @@ public final class ObjectSerializer {
         value the other SDKs reject. This module fails loudly instead,
         matching python (allow_nan=False), go, node, etc. */
         .addModule(nonFiniteNumberModule())
-        /* format: byte and format: uri are validated on decode, so a
+        /* format: byte, uuid and uri are validated on decode, so a
         malformed value fails here instead of being accepted. */
         .addModule(strictFormatModule())
         /* A null element in an array or map of models fails the decode
@@ -695,6 +695,20 @@ public final class ObjectSerializer {
   private static final java.util.regex.Pattern STANDARD_BASE64 =
       java.util.regex.Pattern.compile(
           "(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?");
+
+  /**
+   * The text of a {@code type: string} with {@code format: decimal}: an optional minus sign, ASCII
+   * digits and an optional fraction, the same grammar in every SDK (D96).
+   */
+  private static final java.util.regex.Pattern PLAIN_DECIMAL =
+      java.util.regex.Pattern.compile("-?[0-9]+(?:\\.[0-9]+)?");
+
+  /**
+   * The one text form of a {@code format: uuid}: 8-4-4-4-12 hexadecimal digits in either case
+   * (D67). Jackson's own reader also takes base64 text, surrounding whitespace and an empty string.
+   */
+  private static final java.util.regex.Pattern CANONICAL_UUID =
+      java.util.regex.Pattern.compile("[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}");
 
   /**
    * Writes a {@code type: string} with {@code format: decimal} as a JSON string in plain notation,
@@ -729,11 +743,10 @@ public final class ObjectSerializer {
             context.handleUnexpectedToken(java.math.BigDecimal.class, parser);
       }
       String text = parser.getText();
-      try {
-        return new java.math.BigDecimal(text);
-      } catch (NumberFormatException e) {
-        throw context.weirdStringException(text, java.math.BigDecimal.class, "not a decimal");
+      if (!PLAIN_DECIMAL.matcher(text).matches()) {
+        throw context.weirdStringException(text, java.math.BigDecimal.class, "not a plain decimal");
       }
+      return new java.math.BigDecimal(text);
     }
   }
 
@@ -853,8 +866,9 @@ public final class ObjectSerializer {
 
   /**
    * Build a Jackson module that decodes {@code format: byte} strictly (the standard base64 alphabet
-   * with padding, nothing else) and accepts a {@code format: uri} value only when it is an absolute
-   * URI. The JSON string is kept verbatim, so a decoded URI re-encodes to the same text.
+   * with padding, nothing else), accepts a {@code format: uuid} value only in its hyphenated form
+   * and a {@code format: uri} value only when it is an absolute URI. The JSON string is kept
+   * verbatim, so a decoded URI re-encodes to the same text.
    *
    * @return the strict-format module
    */
@@ -875,6 +889,23 @@ public final class ObjectSerializer {
                   text, byte[].class, "not RFC 4648 standard base64 with padding");
             }
             return java.util.Base64.getDecoder().decode(text);
+          }
+        });
+    module.addDeserializer(
+        java.util.UUID.class,
+        new JsonDeserializer<java.util.UUID>() {
+          @Override
+          public java.util.UUID deserialize(JsonParser parser, DeserializationContext context)
+              throws IOException {
+            if (!parser.hasToken(JsonToken.VALUE_STRING)) {
+              return (java.util.UUID) context.handleUnexpectedToken(java.util.UUID.class, parser);
+            }
+            String text = parser.getText();
+            if (!CANONICAL_UUID.matcher(text).matches()) {
+              throw context.weirdStringException(
+                  text, java.util.UUID.class, "not a UUID of 8-4-4-4-12 hexadecimal digits");
+            }
+            return java.util.UUID.fromString(text);
           }
         });
     module.addDeserializer(

@@ -471,13 +471,36 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return proto === Object.prototype || proto === null;
 }
 
-/** A copy of a plain object with its keys in ascending order. */
+/** A copy of a plain object with its keys in ascending code point order. */
 function withSortedKeys(value: Record<string, unknown>): Record<string, unknown> {
   const sorted: Record<string, unknown> = {};
-  for (const key of Object.keys(value).sort()) {
+  for (const key of Object.keys(value).sort(compareCodePoints)) {
     sorted[key] = value[key];
   }
   return sorted;
+}
+
+/**
+ * A model that declares `additionalProperties` holds the undeclared keys beside the declared
+ * ones, in the order the caller added them. Return a copy that lists the declared keys first and
+ * the others after them in ascending order; any other value is returned untouched.
+ */
+function withSortedExtras(value: object): object {
+  const declared = (value.constructor as { __additionalPropertiesDeclaredKeys?: ReadonlySet<string> } | undefined)
+    ?.__additionalPropertiesDeclaredKeys;
+  if (!declared) {
+    return value;
+  }
+  const keys = Object.keys(value);
+  const extras = keys.filter((key) => !declared.has(key));
+  if (extras.length === 0) {
+    return value;
+  }
+  const copy = Object.create(Object.getPrototypeOf(value) as object) as object;
+  for (const key of [...keys.filter((name) => declared.has(name)), ...extras.sort(compareCodePoints)]) {
+    Object.defineProperty(copy, key, Object.getOwnPropertyDescriptor(value, key) as PropertyDescriptor);
+  }
+  return copy;
 }
 
 function isNestedModelClass(ctor: unknown): ctor is new (data: unknown) => object {
@@ -938,6 +961,33 @@ export function decodeInt64Field(obj: unknown, wireName: string): unknown {
 }
 
 /**
+ * Check an int32 or unformatted integer field of a wire object against its source text.
+ * JSON.parse reads `1.0` and `1e2` as whole numbers and rounds one beyond 2^53, so the double
+ * alone cannot tell them from an integer written in digits (D54). A value that is not a whole
+ * number is returned as it arrived, so the model's own validation names the field.
+ *
+ * @param obj the wire object that holds the field
+ * @param wireName the field's wire name
+ * @returns the raw value
+ * @throws SerializationException when a whole number is not written in plain digits or is
+ *   outside the 64-bit range
+ */
+export function decodeIntegerField(obj: unknown, wireName: string): unknown {
+  if (obj === null || typeof obj !== 'object') {
+    return undefined;
+  }
+  const raw = (obj as Record<string, unknown>)[wireName];
+  if (typeof raw !== 'number' || !Number.isInteger(raw)) {
+    return raw;
+  }
+  const text = recordedSource(obj, wireName) ?? String(raw);
+  if (int64FromText(text) === undefined) {
+    throw new SerializationException(`${wireName} must be an integer within [-2^63, 2^63-1], got ${text}`);
+  }
+  return raw;
+}
+
+/**
  * Decode one field of a wire object through `read` with the number source text the
  * JSON.parse reviver recorded for it (#270), so an int64 field, or an array or map of them,
  * reads its exact digits. Used by the model `@Transform` of a field that holds a bigint.
@@ -1276,6 +1326,7 @@ export class ObjectSerializer {
         if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
           value = withAdditionalPropertiesKey(value as object);
           value = withWireNames(value as object);
+          value = withSortedExtras(value as object);
         }
         if (value !== null && typeof value === 'object') {
           const holder = this as unknown as object;
@@ -1287,10 +1338,17 @@ export class ObjectSerializer {
         /**
          * Map keys are written in ascending order, so equal data always gives
          * identical output (serialization012). A plain object whose keys are all
-         * model property names is a request-body literal shaped like a model (or
-         * the merged fields of an anyOf) and keeps its order.
+         * model property names is a request-body literal shaped like a model and
+         * keeps its order, unless a model holds it: there it is a map. The merged
+         * fields of an anyOf keep their order everywhere.
          */
-        if (isPlainObject(value) && !Object.keys(value).every((key) => modelPropertyNames().has(key))) {
+        const held = this[_key] as unknown;
+        const merged = held !== null && typeof held === 'object' && '__isAnyOfComposite' in held;
+        if (
+          isPlainObject(value) &&
+          !merged &&
+          (underModel.has(value) || !Object.keys(value).every((key) => modelPropertyNames().has(key)))
+        ) {
           const sorted = withSortedKeys(value);
           if (underModel.has(value)) underModel.add(sorted);
           value = sorted;
@@ -1993,9 +2051,10 @@ export class ObjectSerializer {
    * Date. The error names the expected and received types only, never the
    * value.
    *
-   * `int32` (also used for a format-less integer) must be an integer inside
-   * [-2^31, 2^31-1]. `int64` must be an integer; values beyond 2^53 cannot be
-   * checked because JSON.parse has already rounded them.
+   * `int32` must be an integer inside [-2^31, 2^31-1] and `int64` (a format-less
+   * integer) one inside [-2^63, 2^63-1]. Both are checked against the number's
+   * source text, because JSON.parse reads `1.0` and `1e2` as whole numbers and
+   * rounds a value beyond 2^53.
    *
    * A `null` element is rejected for an integer or boolean leaf unless the
    * element schema is nullable (`nullable`).
@@ -2080,11 +2139,12 @@ export class ObjectSerializer {
       }
       return value as T;
     }
+    const isInteger = Number.isInteger(value) && int64FromText(pendingNumberSource ?? String(value)) !== undefined;
     const valid =
       kind === 'int32'
-        ? Number.isInteger(value) && (value as number) >= -2147483648 && (value as number) <= 2147483647
+        ? isInteger && (value as number) >= -2147483648 && (value as number) <= 2147483647
         : kind === 'int64'
-          ? Number.isInteger(value)
+          ? isInteger
           : kind === 'double'
             ? typeof value === 'number' && Number.isFinite(value)
             : kind === 'boolean'

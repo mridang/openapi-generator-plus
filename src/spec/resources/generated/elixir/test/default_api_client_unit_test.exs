@@ -4583,6 +4583,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
         Enum.to_list(response.body)
       end
 
+    assert error.message == "The response body was silent for 300 ms"
     assert error.status_code == 0
 
     assert System.monotonic_time(:millisecond) - started < 5_000,

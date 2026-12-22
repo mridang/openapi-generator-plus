@@ -44,6 +44,13 @@ class SwiftModelViewTest {
     }
 
     @Test
+    void anUndeclaredInt32IsReadThroughTheBoundedReader() {
+        assertEquals("decodeInt32(forKey: key)", SwiftModelView.additionalDecodeCall(true, false, "Int"));
+        assertEquals("decodeInt32Nullable(forKey: key)", SwiftModelView.additionalDecodeCall(true, true, "Int?"));
+        assertEquals("decode(String.self, forKey: key)", SwiftModelView.additionalDecodeCall(false, false, "String"));
+    }
+
+    @Test
     void additionalPropertiesAreUntypedUnlessASchemaTypesThem() {
         assertEquals("AnyCodable", SwiftModelView.additional(true, null).get("type"));
         assertEquals("Int?", SwiftModelView.additional(true, "Int?").get("type"));

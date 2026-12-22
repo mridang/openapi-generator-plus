@@ -677,8 +677,12 @@ The constraints `pattern`, `minLength`, `maxLength`, `minimum`, `maximum`,
 the generated models only where the C# model layer does it natively:
 System.Text.Json enforces required members, integer ranges and wire types,
 and nothing else. The SDK does not check the remaining keywords before the
-request is sent. `uniqueItems` arrays are modelled as `HashSet<T>` and sent in
-the set's natural enumeration order, not sorted.
+request is sent.
+
+A `uniqueItems` array is held in a `HashSet<T>` and written in a defined
+order, whatever order its members were added in: strings in code point order
+and numbers in numeric order, so equal sets always give the same bytes. Do not
+rely on the order of any other kind of member.
 
 Constraint validation can be turned on with the `ValidateConstraints` configuration option, which is off by default. The SDK then checks every request body against the `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`, `minProperties` and `maxProperties` keywords of its schema and of the models it holds before the request is sent, and refuses a body that breaks one with an argument error such as `Invalid request body: label must be at least 2 characters long`. Responses are never checked, and a pattern the regular expression engine cannot compile is not enforced.
 

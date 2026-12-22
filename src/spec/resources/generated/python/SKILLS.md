@@ -361,10 +361,10 @@ An operation whose success response is binary (an octet stream, an image, `type:
 ```python file
 from pathlib import Path
 
-from pydantic import StrictInt
+from petstore_client._types import Int64
 from petstore_client.client import Client
 
-async def save_to(client: Client, pet_id: StrictInt, document_id: StrictInt, target: Path) -> None:
+async def save_to(client: Client, pet_id: Int64, document_id: Int64, target: Path) -> None:
     stream = await client.pet.download_pet_document(pet_id, document_id)
     async with stream:
         print(stream.status_code)

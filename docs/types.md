@@ -22,9 +22,9 @@ A cell with a name in backticks is the type as it appears in the generated code.
 | `string` `password` | `SecretString` (SDK type) | `SecretString` (SDK type) | `SecretString` (SDK type) | `string` | `PasswordStr` | `String` | `string` | `String` | `string` | `String` | `String` | `String.t()` |
 | `string` `ipv4` | `String` (checked) | `String` (checked) | `System.Net.IPAddress` | `string` (checked) | `Ipv4Address` (an `ipaddress.IPv4Address`) | `IPAddr` | `string` (checked) | `String` (checked) | `netip.Addr` | `std::net::Ipv4Addr` | `String` (checked) | `:inet.ip4_address()` |
 | `string` `ipv6` | `String` (checked) | `String` (checked) | `System.Net.IPAddress` | `string` (checked) | `Ipv6Address` (an `ipaddress.IPv6Address`) | `IPAddr` | `string` (checked) | `String` (checked) | `netip.Addr` | `std::net::Ipv6Addr` | `String` (checked) | `:inet.ip6_address()` |
-| `integer` `int32` | `Integer` | `Int` | `int` | `int` | `StrictInt` | `Integer` | `number` | `int` | `int32` | `i32` | `Int` | `integer()` |
-| `integer` `int64` | `Long` | `Long` | `long` | `int` | `StrictInt` | `Integer` | `bigint` | `int` | `int64` | `i64` | `Int64` | `integer()` |
-| `integer`, no format | `Long` | `Long` | `long` | `int` | `StrictInt` | `Integer` | `number` (D252) | `int` | `int64` | `i64` | `Int64` | `integer()` |
+| `integer` `int32` | `Integer` | `Int` | `int` | `int` | `Int32` | `Integer` | `number` | `int` | `int32` | `i32` | `Int` | `integer()` |
+| `integer` `int64` | `Long` | `Long` | `long` | `int` | `Int64` | `Integer` | `bigint` | `int` | `int64` | `i64` | `Int64` | `integer()` |
+| `integer`, no format | `Long` | `Long` | `long` | `int` | `Int64` | `Integer` | `number` (D252) | `int` | `int64` | `i64` | `Int64` | `integer()` |
 | `number` `float` | `Float` | `Float` | `float` | `float` | `LaxFloat` | `Float` | `number` | `double` | `float32` | `f32` | `Float` | `float()` |
 | `number` `double` | `Double` | `Double` | `double` | `float` | `LaxFloat` | `Float` | `number` | `double` | `float64` | `f64` | `Double` | `float()` |
 | `number`, no format | `BigDecimal` | `BigDecimal` | `decimal` | `float` | `JsonNumber` (a `Decimal`) | `BigDecimal` | `Decimal` (decimal.js) | `double` | `float64` | `f64` | `Double` | `float()` |
@@ -102,7 +102,7 @@ A bare `type: number` with no format is exact in Java, Kotlin (`BigDecimal`), C#
 
 An `enum` of objects or arrays is not an enum type: the schema keeps its declared type (D276). An array whose items reference a component that declares `items` and no `type` has untyped items, because JSON Schema does not make that component an array (D277).
 
-Arrays, sets and maps use the language's own collection type, except in PHP where they use the `php-ds` types (`\Ds\Vector`, `\Ds\Set`, `\Ds\Map`), and in Go, where a set is an SDK type (`models.Set[T]`) because Go has no set. `uniqueItems` arrays are written in each language's natural collection order, which is not sorted and not specified.
+Arrays, sets and maps use the language's own collection type, except in PHP where they use the `php-ds` types (`\Ds\Vector`, `\Ds\Set`, `\Ds\Map`), and in Go, where a set is an SDK type (`models.Set[T]`) because Go has no set. A `uniqueItems` array is written in a defined order: strings in code point order and numbers in numeric order.
 
 A schema whose `additionalProperties` declares a value type uses that type for the extra keys: `Metadata` with `additionalProperties: {type: string}` exposes a map of strings, a model value gives a map of that model, and an array or map value keeps its element type. The `T` in the `object` with `additionalProperties` row is that value type. A `null` extra is rejected unless the value schema is nullable. `patternProperties` type the same map when their patterns share one value schema (D185); the key patterns are not checked. A free-form `additionalProperties` (`true`, an empty schema or no `type`) keeps the any-type listed below, so every JSON value is accepted and returned as it arrived.
 

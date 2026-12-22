@@ -149,7 +149,7 @@ class SetPetPreferencesRequest {
       json['aliases'] = wireListOrNull(aliases, aliases);
     }
     if (limits != null) {
-      json['limits'] = limits;
+      json['limits'] = wireValue(limits);
     }
     if (labels != null) {
       json['labels'] = wireListOrNull(labels, labels);

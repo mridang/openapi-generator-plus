@@ -54,7 +54,7 @@ class ConstUnion {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is ConstChildA || v is ConstChildB || false)) {
       throw SerializationException(
         'Cannot serialize ConstUnion: ${v.runtimeType} is not a variant of ConstUnion',

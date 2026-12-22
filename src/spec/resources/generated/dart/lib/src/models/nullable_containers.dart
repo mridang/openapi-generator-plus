@@ -76,15 +76,15 @@ class NullableContainers {
       json['labels'] = null;
     }
     if (labels != null) {
-      json['labels'] = labels;
+      json['labels'] = wireValue(labels);
     }
     if (tags != null) {
       json['tags'] = wireListOrNull(tags, tags);
     }
     if (aliases != null) {
-      json['aliases'] = aliases;
+      json['aliases'] = wireValue(aliases);
     }
-    json['counters'] = counters;
+    json['counters'] = wireValue(counters);
     return json;
   }
 

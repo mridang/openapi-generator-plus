@@ -2200,6 +2200,10 @@ public static class ObjectSerializerTest
         [InlineData("{\"id\":\"550e8400e29b41d4a716446655440000\"}")]
         [InlineData("{\"id\":\"{550e8400-e29b-41d4-a716-446655440000}\"}")]
         [InlineData("{\"id\":\"550e8400-e29b-41d4-a716\"}")]
+        [InlineData("{\"id\":\"urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301\"}")]
+        [InlineData("{\"id\":\"\"}")]
+        [InlineData("{\"id\":\" 3f2504e0-4f89-11d3-9a0c-0305e82c3301 \"}")]
+        [InlineData("{\"id\":\"3f2504e0-4f89-11d3-9a0c-0305e82c3301\\n\"}")]
         [InlineData("{\"id\":12}")]
         public void MalformedUUIDStringRaisesSerializationExceptionOnDecode(string json)
         {
@@ -2885,6 +2889,11 @@ public static class ObjectSerializerTest
             Assert.Equal(12.50m, decoded!.Ledger);
             Assert.Equal("{\"ledger\":\"12.50\"}", _serializer.Serialize(decoded));
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<NativeValues>("{\"ledger\":12.50}"));
+            foreach (string text in new[] { "1e2", "+1.5", ".5", "5.", " 1.5", "1_000", "1.5\\n" })
+            {
+                Assert.Throws<SerializationException>(
+                    () => _serializer.Deserialize<NativeValues>("{\"ledger\":\"" + text + "\"}"));
+            }
         }
 
         [Fact(DisplayName = "a number the native decimal cannot hold fails with the serialization error never rounded")]
@@ -3921,6 +3930,11 @@ public static class ObjectSerializerTest
             string json = _serializer.Serialize(new Dictionary<string, int> { ["b"] = 1, ["a"] = 2 });
 
             Assert.Equal("{\"a\":2,\"b\":1}", json);
+            Metadata metadata = new() { AdditionalProperties = new() { ["y"] = "1", ["x"] = "2" } };
+            Assert.Equal("{\"x\":\"2\",\"y\":\"1\"}", _serializer.Serialize(metadata));
+            Assert.Equal(["y", "x"], metadata.AdditionalProperties.Keys);
+            Allowance allowance = new() { Limits = new() { ["b"] = 2, ["a"] = 1 } };
+            Assert.Contains("\"limits\":{\"a\":1,\"b\":2}", _serializer.Serialize(allowance), StringComparison.Ordinal);
         }
 
         [Fact(DisplayName = "an unset optional property or a null map entry is left out of the serialized output")]
@@ -3999,6 +4013,36 @@ public static class ObjectSerializerTest
         {
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<int>("1.0"));
             Assert.Throws<SerializationException>(() => _serializer.Deserialize<int>("1e2"));
+            Assert.Throws<SerializationException>(() => _serializer.Deserialize<Order>("{\"quantity\":1.0}"));
+            Assert.Throws<SerializationException>(() => _serializer.Deserialize<Ledger>("{\"entryId\":1.0}"));
+        }
+
+        [Theory(DisplayName = "an integer outside the 64 bit range is refused in a field and in an array")]
+        [Trait("bhv", "serialization870")]
+        [InlineData("{\"entryId\":9223372036854775808}")]
+        [InlineData("{\"entryId\":1,\"entryIds\":[9223372036854775808]}")]
+        public void AnIntegerOutsideThe64BitRangeIsRefusedInAFieldAndInAnArray(string json)
+        {
+            Assert.Throws<SerializationException>(() => _serializer.Deserialize<Ledger>(json));
+            Assert.Throws<SerializationException>(() => _serializer.Deserialize<Order>("{\"id\":9223372036854775808}"));
+        }
+
+        [Theory(DisplayName = "a number token that is not JSON such as a leading plus or a bare point is refused")]
+        [Trait("bhv", "serialization871")]
+        [InlineData("+1.5")]
+        [InlineData(".5")]
+        [InlineData("5.")]
+        [InlineData("007")]
+        public void ANumberTokenThatIsNotJSONSuchAsALeadingPlusOrABarePointIsRefused(string token)
+        {
+            Assert.Throws<SerializationException>(() => _serializer.Deserialize<Defaults>("{\"ratio\":" + token + "}"));
+        }
+
+        [Fact(DisplayName = "a float literal beyond the 32 bit range is refused")]
+        [Trait("bhv", "serialization872")]
+        public void AFloatLiteralBeyondThe32BitRangeIsRefused()
+        {
+            Assert.Throws<SerializationException>(() => _serializer.Deserialize<Defaults>("{\"scale\":1e40}"));
         }
 
         [Fact(DisplayName = "each leaf of an integer map or nested integer array must be a plain integer in range")]
@@ -4498,6 +4542,7 @@ public static class ObjectSerializerTest
             foreach (var wire in new[] { "2147483648", "-2147483649", "1.5" })
             {
                 Assert.Throws<SerializationException>(() => _serializer.Deserialize<int?>(wire));
+                Assert.Throws<SerializationException>(() => _serializer.Deserialize<Counters>("{\"x\":" + wire + "}"));
             }
         }
 

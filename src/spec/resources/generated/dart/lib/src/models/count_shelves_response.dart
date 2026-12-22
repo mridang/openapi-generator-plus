@@ -42,7 +42,7 @@ class CountShelvesResponse {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is ShelfCounts || v is Map<String, ShelfSlot> || false)) {
       throw SerializationException(
         'Cannot serialize CountShelvesResponse: ${v.runtimeType} is not a variant of CountShelvesResponse',

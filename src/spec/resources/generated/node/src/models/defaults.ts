@@ -16,8 +16,10 @@ import { Decimal } from "../brand.js";
 import {
   ObjectSerializer,
   decodeInt64Field,
+  decodeIntegerField,
   decodePlainNumber,
   decodePlainNumberArray,
+  decodeWithSource,
   plainDate,
   reattachAdditionalProperties,
 } from "../object-serializer.js";
@@ -86,6 +88,10 @@ export class Defaults {
   ]);
 
   @Expose({ name: "retries" })
+  /* JSON.parse turns 1.0 and 1e2 into whole numbers: decode reads the source text, so only plain digits are an integer. */
+  @Transform(({ obj }) => decodeIntegerField(obj, "retries"), {
+    toClassOnly: true,
+  })
   readonly retries?: number = 3;
   @Expose({ name: "mode" })
   readonly mode?: DefaultsModeEnum = DefaultsModeEnum.Medium;
@@ -118,6 +124,16 @@ export class Defaults {
   @Expose({ name: "tags" })
   readonly tags?: Array<string> = ["alpha", "beta"];
   @Expose({ name: "limits" })
+  /* An array, set or map of integers: each element is read from its exact digits. */
+  @Transform(
+    ({ obj }) =>
+      decodeWithSource(obj, "limits", (x: unknown) =>
+        ObjectSerializer.deserializeMap(x, (x: unknown) =>
+          ObjectSerializer.deserializeLeaf<number>(x, "int32"),
+        ),
+      ),
+    { toClassOnly: true },
+  )
   readonly limits?: { [key: string]: number } = { low: 1, high: 9 };
   @Expose({ name: "since" })
   readonly since?: string = "2024-01-02";

@@ -1111,6 +1111,25 @@ pub mod canonical_uuid {
     }
 }
 
+/// Decode adapter for a `format: float` property, or a container of them. serde_json
+/// narrows a literal beyond the 32-bit range (`1e40`) to infinity without an error,
+/// and a value that is not finite could not be written back, so it is refused.
+pub mod finite_float {
+    use serde::{Deserialize, Deserializer, Serialize};
+
+    pub fn deserialize<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+    where
+        D: Deserializer<'de>,
+        T: Deserialize<'de> + Serialize,
+    {
+        let value = T::deserialize(deserializer)?;
+        value.serialize(super::FiniteFloatCheck).map_err(|_| {
+            serde::de::Error::custom("a number is outside the range of a 32-bit float")
+        })?;
+        Ok(value)
+    }
+}
+
 /// Decode adapter for a property that is both required and nullable. The key
 /// must be present (an absent key is a decode error, unlike a plain optional
 /// field), and an explicit `null` is a legal value that decodes to `None`.
@@ -1462,6 +1481,13 @@ mod tests {
         }
         let json = object_serializer::serialize(&Extras(map)).expect("serializes");
         assert_eq!(json, r#"{"alpha":2,"beta":4,"kappa":6,"mid":1,"omega":5,"zeta":0}"#);
+        let metadata: crate::models::Metadata =
+            object_serializer::deserialize(br#"{"y":"1","x":"2"}"#).expect("decodes").expect("a body");
+        assert_eq!(object_serializer::serialize(&metadata).expect("serializes"), r#"{"x":"2","y":"1"}"#);
+        let allowance: crate::models::Allowance =
+            object_serializer::deserialize(br#"{"limits":{"b":2,"a":1}}"#).expect("decodes").expect("a body");
+        let json = object_serializer::serialize(&allowance).expect("serializes");
+        assert!(json.contains(r#""limits":{"a":1,"b":2}"#), "{json}");
     }
 
     /* F1090: a typed map property (required or optional) is written in
@@ -2476,18 +2502,6 @@ mod tests {
     }
 
     #[test]
-    /* bhv: serializationobject103 */
-    fn malformed_uuid_string_raises_serialization_exception_on_decode() {
-        /* The `uuid` crate validates the input via serde, so a non-UUID
-         * string must surface as a SerializationException rather than silently
-         * producing a placeholder value. */
-        let payload = br#""not-a-uuid""#;
-        let result: Result<Option<uuid::Uuid>, SerializationException> =
-            object_serializer::deserialize(payload);
-        assert!(result.is_err(), "expected error for invalid UUID string");
-    }
-
-    #[test]
     /* bhv: serializationobject148 */
     fn serialize_writes_a_uuid_field_in_lowercase() {
         /* Verifies a Uuid embedded as a field in a JSON object survives a
@@ -3065,6 +3079,38 @@ mod tests {
     fn an_integer_field_refuses_any_number_written_with_a_fraction_or_an_exponent_even_when_whole() {
         assert!(deserialize::<i32>(b"1.0").is_err(), "a whole value with a fraction is refused");
         assert!(deserialize::<i32>(b"1e2").is_err(), "an exponent is refused");
+        assert!(deserialize::<crate::models::Ledger>(br#"{"entryId":1.0}"#).is_err());
+        assert!(deserialize::<crate::models::Ledger>(br#"{"entryId":1e2}"#).is_err());
+    }
+
+    #[test]
+    /* bhv: serialization870 */
+    fn an_integer_outside_the_64_bit_range_is_refused_in_a_field_and_in_an_array() {
+        use crate::models::{Ledger, Order};
+        assert!(deserialize::<Order>(br#"{"id":9223372036854775808}"#).is_err());
+        assert!(deserialize::<Ledger>(br#"{"entryId":9223372036854775808}"#).is_err());
+        assert!(deserialize::<Ledger>(br#"{"entryId":1,"entryIds":[9223372036854775808]}"#).is_err());
+    }
+
+    #[test]
+    /* bhv: serialization871 */
+    fn a_number_token_that_is_not_json_such_as_a_leading_plus_or_a_bare_point_is_refused() {
+        for token in ["+1.5", ".5", "5.", "007"] {
+            let body = [r#"{"ratio":"#, token, "}"].concat();
+            assert!(deserialize::<crate::models::Defaults>(body.as_bytes()).is_err(), "{token}");
+        }
+    }
+
+    #[test]
+    /* bhv: serialization872 */
+    fn a_float_literal_beyond_the_32_bit_range_is_refused() {
+        use crate::models::Defaults;
+        for body in [r#"{"scale":1e40}"#, r#"{"scale":-3.5e38}"#] {
+            assert!(deserialize::<Defaults>(body.as_bytes()).is_err(), "{body}");
+        }
+        let kept = deserialize::<Defaults>(br#"{"scale":2.5}"#).expect("decodes").expect("a body");
+        assert_eq!(kept.scale, Some(2.5));
+        assert!(deserialize::<Defaults>(b"{}").is_ok(), "an absent float is not an error");
     }
 
     #[test]

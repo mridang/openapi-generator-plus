@@ -1301,6 +1301,10 @@ fn a_decimal_string_field_decodes_a_quoted_number_and_rejects_a_bare_json_number
     assert_eq!(values.ledger, Some(rust_decimal::Decimal::new(1250, 2)));
     assert_eq!(serde_json::to_string(&values).expect("encode"), json);
     assert!(native_values(r#"{"ledger":12.50}"#).is_err());
+    for text in ["1e2", "+1.5", ".5", "5.", " 1.5", "1_000", "1.5\\n"] {
+        let body = [r#"{"ledger":""#, text, r#""}"#].concat();
+        assert!(native_values(&body).is_err(), "{text:?}");
+    }
 }
 
 #[test]
@@ -1574,7 +1578,7 @@ fn a_free_form_json_object_is_written_with_its_members_and_their_values_unchange
 }
 
 use {{packageName}}::json_value::JsonValue;
-use {{packageName}}::models::{BinaryVault, Category, Counters, Defaults, Ledger, Metadata, Rank, StrictTag};
+use {{packageName}}::models::{BinaryVault, Category, Counters, Defaults, Ledger, Metadata, Order, Rank, StrictTag};
 
 #[test]
 /* bhv: misc102 */
@@ -1675,6 +1679,24 @@ fn a_uuid_not_in_canonical_form_is_refused_with_a_type_error_when_built_or_as_a_
         order.tracking_id.map(|id| id.to_string()).as_deref(),
         Some("550e8400-e29b-41d4-a716-446655440000")
     );
+}
+
+#[test]
+/* bhv: serializationobject103 */
+fn malformed_uuid_string_raises_serialization_exception_on_decode() {
+    assert!(serde_json::from_str::<uuid::Uuid>(r#""not-a-uuid""#).is_err());
+    for form in [
+        "not-a-uuid",
+        "{3f2504e0-4f89-11d3-9a0c-0305e82c3301}",
+        "3f2504e04f8911d39a0c0305e82c3301",
+        "urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+        "",
+        " 3f2504e0-4f89-11d3-9a0c-0305e82c3301 ",
+        "3f2504e0-4f89-11d3-9a0c-0305e82c3301\\n",
+    ] {
+        let body = [r#"{"trackingId":""#, form, r#""}"#].concat();
+        assert!(serde_json::from_str::<Order>(&body).is_err(), "{form:?}");
+    }
 }
 
 #[test]

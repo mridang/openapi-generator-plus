@@ -54,7 +54,7 @@ class SlotChoice {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is TextChoice || v is NumberChoice || false)) {
       throw SerializationException(
         'Cannot serialize SlotChoice: ${v.runtimeType} is not a variant of SlotChoice',

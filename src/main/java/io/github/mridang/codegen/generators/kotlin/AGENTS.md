@@ -108,11 +108,11 @@ Why: kotlin's `explicitNulls` and `encodeDefaults` are Json-wide, so the behavio
 Where: `models/model.mustache` (constructor property line), `object_serializer.mustache`.
 Test: `ObjectSerializerTest.requiredNullablePropertyKeepsItsKey`.
 
-### uniqueItems order is unspecified; do not sort (S6, 2026-11-16) - implemented
-Rule: sets go on the wire in the language's natural collection order (`LinkedHashSet` insertion order), documented in the README. Kotlin must not sort them.
-Why: this supersedes D69, which proposed ascending scalar order. The sort (`sortScalarSets`, `SCALAR_ORDER`) is removed from `object_serializer.mustache`; the README says the order is unspecified.
-Where: `object_serializer.mustache`, `BetterKotlinCodegen.getUniqueItemsSetType`.
-Test: generated `ObjectSerializerTest` (`scalarSetKeepsItsInsertionOrderOnTheWire`).
+### uniqueItems arrays are written sorted (S6)
+Rule: a set of strings is written in code point order and a set of numbers in numeric order, whatever order the members were added in; the README says so and promises nothing for other members.
+Why: equal sets must give equal bytes in all twelve; the rule and its history are in S6 of the shared file.
+Where: `sortedSetItems` (a bare set) and `sortedMembers` (a set in a model) in `object_serializer.mustache`, `readme.mustache`.
+Test: catalogue ids `misc111` and `serializationobject015`.
 
 ### Cancellation is coroutine cancellation (S7, 2026-11-16) - implemented
 Rule: no new parameter. Cancelling the calling coroutine aborts the request and raises `CancellationException`, never the timeout error; `NetworkTimeoutException` is only for the SDK's timeout. D202: `TransportOptions.builder().cancellationToken(Job)` is the client-level cancellation; `DefaultApiClient.withClientCancellation` runs each call in a child scope the job's cancellation cancels, and raises `CancellationException("The call was cancelled")`; an open stream body follows the job (`StreamBody.followToken`), so cancelling it aborts the connection and the next read raises the same error.

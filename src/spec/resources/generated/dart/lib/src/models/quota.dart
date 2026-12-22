@@ -63,7 +63,7 @@ class Quota {
       );
     }
     if (roles != null) {
-      json['roles'] = roles;
+      json['roles'] = wireValue(roles);
     }
     return json;
   }

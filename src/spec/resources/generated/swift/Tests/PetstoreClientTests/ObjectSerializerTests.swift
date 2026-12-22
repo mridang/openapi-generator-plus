@@ -567,6 +567,11 @@ import Testing
     #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.deserialize("{\"retries\":1.5}", as: Defaults.self)
     }
+    for wire in ["2147483648", "-2147483649", "1.5"] {
+      #expect(throws: SerializationException.self, "\(wire)") {
+        _ = try ObjectSerializer.deserialize("{\"x\":\(wire)}", as: Counters.self)
+      }
+    }
   }
 
   /* Model keys are written in the order the schema declares them, never sorted. */
@@ -768,6 +773,11 @@ import Testing
     #expect(try ObjectSerializer.serialize(value) == "{\"ledger\":\"12.50\"}")
     #expect(throws: SerializationException.self) {
       _ = try ObjectSerializer.deserialize("{\"ledger\":12.5}", as: NativeValues.self)
+    }
+    for text in ["1e2", "+1.5", ".5", "5.", " 1.5", "1_000", "1.5\\n"] {
+      #expect(throws: SerializationException.self, "\(text)") {
+        _ = try ObjectSerializer.deserialize("{\"ledger\":\"\(text)\"}", as: NativeValues.self)
+      }
     }
   }
 
@@ -2097,6 +2107,45 @@ import Testing
         == "Failed to deserialize JSON: a number with a fraction or an exponent cannot be decoded into an integer field"
     )
     #expect(error?.cause is DecodingError)
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("{\"entryId\":\(literal)}", as: Ledger.self)
+    }
+  }
+
+  /* An int64 field and each element of an int64 array refuse a value beyond 64 bits. */
+  // bhv: serialization870
+  @Test("an integer outside the 64 bit range is refused in a field and in an array")
+  func testAnIntegerOutsideThe64BitRangeIsRefusedInAFieldAndInAnArray() {
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("{\"id\":9223372036854775808}", as: Order.self)
+    }
+    for body in [
+      "{\"entryId\":9223372036854775808}", "{\"entryId\":1,\"entryIds\":[9223372036854775808]}",
+    ] {
+      #expect(throws: SerializationException.self, "\(body)") {
+        _ = try ObjectSerializer.deserialize(body, as: Ledger.self)
+      }
+    }
+  }
+
+  /* A number written in a form JSON does not have is a malformed payload. */
+  // bhv: serialization871
+  @Test("a number token that is not JSON such as a leading plus or a bare point is refused")
+  func testANumberTokenThatIsNotJSONSuchAsALeadingPlusOrABarePointIsRefused() {
+    for token in ["+1.5", ".5", "5.", "007"] {
+      #expect(throws: SerializationException.self, "\(token)") {
+        _ = try ObjectSerializer.deserialize("{\"ratio\":\(token)}", as: Defaults.self)
+      }
+    }
+  }
+
+  /* A Float field refuses a literal that would overflow to infinity. */
+  // bhv: serialization872
+  @Test("a float literal beyond the 32 bit range is refused")
+  func testAFloatLiteralBeyondThe32BitRangeIsRefused() {
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("{\"scale\":1e40}", as: Defaults.self)
+    }
   }
 
   /* An int64 above 2^53 is decoded exactly: a Double would drop the low digits. */
@@ -2372,6 +2421,19 @@ import Testing
     let json = "{\"id\":\"not-a-uuid\"}"
     #expect(throws: (any Error).self) {
       try ObjectSerializer.deserialize(json, as: Holder.self)
+    }
+    let forms = [
+      "{3f2504e0-4f89-11d3-9a0c-0305e82c3301}",
+      "3f2504e04f8911d39a0c0305e82c3301",
+      "urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+      "",
+      " 3f2504e0-4f89-11d3-9a0c-0305e82c3301 ",
+      "3f2504e0-4f89-11d3-9a0c-0305e82c3301\\n",
+    ]
+    for form in forms {
+      #expect(throws: SerializationException.self, "\(form)") {
+        _ = try ObjectSerializer.deserialize("{\"trackingId\":\"\(form)\"}", as: Order.self)
+      }
     }
   }
 
@@ -3007,6 +3069,10 @@ import Testing
       try ObjectSerializer.serialize(typed) == "{\"a\":\"3\",\"m\":\"1\",\"q\":\"4\",\"z\":\"2\"}")
     let untyped: Any = ["m": 1, "z": 2, "a": 3, "q": 4] as [String: Any]
     #expect(try ObjectSerializer.serialize(untyped) == "{\"a\":3,\"m\":1,\"q\":4,\"z\":2}")
+    let metadata = Metadata(additionalProperties: ["y": "1", "x": "2"])
+    #expect(try ObjectSerializer.serialize(metadata) == "{\"x\":\"2\",\"y\":\"1\"}")
+    let allowance = try ObjectSerializer.serialize(Allowance(limits: ["b": 2, "a": 1]))
+    #expect(allowance.contains("\"limits\":{\"a\":1,\"b\":2}"))
   }
 
   // MARK: - setPetAvatarThumbnail byte oneOf round-trips through base64

@@ -573,10 +573,11 @@ these keywords, so a value outside a constraint is sent as given and the
 server rejects it. If you want fast-fail validation before the network round
 trip, plug in a JSON Schema validator crate.
 
-`uniqueItems` arrays are modelled as `HashSet`, which has no collection order
-of its own. The SDK does not promise any particular order for them on the
-wire; when every member is a number, string or boolean it writes them in
-ascending order only so that repeated runs produce the same bytes.
+A `uniqueItems` array is held in a `HashSet` (a `Vec` when its members have no
+hash) and written in a defined order, whatever order its members were added
+in: strings in code point order and numbers in numeric order, so equal sets
+always give the same bytes. Do not rely on the order of any other kind of
+member.
 
 Constraint validation can be turned on with the `validate_constraints` configuration option, which is off by default. The SDK then checks every request body against the `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`, `minProperties` and `maxProperties` keywords of its schema and of the models it holds before the request is sent, and refuses a body that breaks one with an argument error such as `Invalid request body: label must be at least 2 characters long`. Responses are never checked, and a pattern the regular expression engine cannot compile is not enforced.
 

@@ -309,6 +309,7 @@ loop byteScalars
 loop byteLists
 loop byteBlocks
 loop uuidBlocks
+loop int32Blocks
 loop nullableBlocks
 loop types
 loop samples

@@ -10,6 +10,9 @@
 import { Expose, Transform, Type } from "class-transformer";
 import { Temporal } from "temporal-polyfill";
 import {
+  ObjectSerializer,
+  decodeIntegerField,
+  decodeWithSource,
   durationFromProtoJson,
   durationToProtoJson,
   isTemporalValue,
@@ -103,6 +106,10 @@ export class SetPetPreferencesRequest {
   )
   readonly reminder?: Date;
   @Expose({ name: "intervalDays" })
+  /* JSON.parse turns 1.0 and 1e2 into whole numbers: decode reads the source text, so only plain digits are an integer. */
+  @Transform(({ obj }) => decodeIntegerField(obj, "intervalDays"), {
+    toClassOnly: true,
+  })
   readonly intervalDays?: number;
   @Expose({ name: "ratio" })
   readonly ratio?: number;
@@ -132,6 +139,16 @@ export class SetPetPreferencesRequest {
   @Expose({ name: "aliases" })
   readonly aliases?: Array<string>;
   @Expose({ name: "limits" })
+  /* An array, set or map of integers: each element is read from its exact digits. */
+  @Transform(
+    ({ obj }) =>
+      decodeWithSource(obj, "limits", (x: unknown) =>
+        ObjectSerializer.deserializeMap(x, (x: unknown) =>
+          ObjectSerializer.deserializeLeaf<number>(x, "int32"),
+        ),
+      ),
+    { toClassOnly: true },
+  )
   readonly limits?: { [key: string]: number };
   @Expose({ name: "labels" })
   readonly labels?: Array<string>;

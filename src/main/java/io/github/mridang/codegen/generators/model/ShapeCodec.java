@@ -166,6 +166,7 @@ public final class ShapeCodec {
             case "duration" -> shape.duration();
             case "bytes" -> shape.bytes();
             case "secret" -> shape.secret();
+            case "any" -> shape.any();
             default -> throw new IllegalArgumentException("Unknown shape flag " + name);
         };
     }

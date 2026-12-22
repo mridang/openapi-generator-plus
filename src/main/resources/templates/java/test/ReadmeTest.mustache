@@ -60,13 +60,13 @@ class ReadmeTest {
 
     @Test
     @Tag("langjava039")
-    @DisplayName("the README schema constraints section says unique items are not sorted")
-    void theREADMESchemaConstraintsSectionSaysUniqueItemsAreNotSorted()
+    @DisplayName("the README schema constraints section states the order of a unique items array")
+    void theREADMESchemaConstraintsSectionStatesTheOrderOfAUniqueItemsArray()
             throws IOException {
         String readme = flattened();
         assertTrue(readme.contains("`multipleOf`, `minItems` and `maxItems` are validated by the server."));
-        assertTrue(readme.contains("`uniqueItems` arrays are held in a `java.util.Set`"));
-        assertTrue(readme.contains("the SDK does not sort them"));
+        assertTrue(readme.contains("A `uniqueItems` array is held in a `java.util.Set`"));
+        assertTrue(readme.contains("strings in code point order and numbers in numeric order"));
     }
 
     @Test

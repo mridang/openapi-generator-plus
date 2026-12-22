@@ -67,7 +67,7 @@ class AllowanceTier {
       json['name'] = name;
     }
     if (meta != null) {
-      json['meta'] = meta;
+      json['meta'] = wireValue(meta);
     }
     if (serial != null) {
       json['serial'] = serial;
@@ -79,7 +79,7 @@ class AllowanceTier {
       json['tags'] = wireListOrNull(tags, tags);
     }
     if (extras != null) {
-      json['extras'] = extras;
+      json['extras'] = wireValue(extras);
     }
     return json;
   }

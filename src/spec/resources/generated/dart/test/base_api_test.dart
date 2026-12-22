@@ -7789,6 +7789,11 @@ void main() {
             throwsA(isA<SerializationException>()),
             reason: leaf,
           );
+          expect(
+            () => Counters.fromJson({'x': jsonDecode(leaf)}),
+            throwsA(isA<SerializationException>()),
+            reason: leaf,
+          );
         }
       },
     );
