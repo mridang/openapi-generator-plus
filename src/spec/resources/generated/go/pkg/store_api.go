@@ -1950,7 +1950,7 @@ func (a *StoreApi) GetLedgerEntryWithHTTPInfo(ctx context.Context, accountId str
 	if err := requirePathParam("accountId", accountId); err != nil {
 		return nil, fmt.Errorf("%w when calling StoreApi.GetLedgerEntry", err)
 	}
-	if err := requirePathParam("pathParam", pathParam); err != nil {
+	if err := requirePathParam("path", pathParam); err != nil {
 		return nil, fmt.Errorf("%w when calling StoreApi.GetLedgerEntry", err)
 	}
 

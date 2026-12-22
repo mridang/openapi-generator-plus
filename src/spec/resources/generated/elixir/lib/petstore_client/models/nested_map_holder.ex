@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.NestedMapHolder do
   @moduledoc """
-  Model for NestedMapHolder.
+  NestedMapHolder is a model class generated from the OpenAPI schema.
 
   """
 

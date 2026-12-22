@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries do
   @moduledoc """
-  Model for PetStoreCatalogEntryBatchOfRevisionHistoryEntries.
+  PetStoreCatalogEntryBatchOfRevisionHistoryEntries is a model class generated from the OpenAPI schema.
 
   """
 

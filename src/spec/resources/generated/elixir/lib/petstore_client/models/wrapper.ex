@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Wrapper do
   @moduledoc """
-  Model for Wrapper.
+  Wrapper is a model class generated from the OpenAPI schema.
 
   """
 

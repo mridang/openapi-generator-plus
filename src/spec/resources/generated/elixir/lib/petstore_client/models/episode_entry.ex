@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.EpisodeEntry do
   @moduledoc """
-  Model for EpisodeEntry.
+  EpisodeEntry is a model class generated from the OpenAPI schema.
 
   **Deprecated field** `legacy_code` — this property is deprecated.
 
@@ -22,7 +22,7 @@ defmodule PetstoreClient.Models.EpisodeEntry do
     @typedoc "One of the allowed enum atoms for EpisodeEntry.type."
     @type t :: :episode
 
-    @doc "Enum value `episode`"
+    @doc "Represents the value \"episode\"."
     def episode, do: :episode
 
     @doc "All allowed values as atoms."

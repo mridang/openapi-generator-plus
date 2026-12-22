@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Sparse do
   @moduledoc """
-  Model for Sparse.
+  Sparse is a model class generated from the OpenAPI schema.
 
   """
 

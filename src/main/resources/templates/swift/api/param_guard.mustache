@@ -1,5 +1,5 @@
 {{#emptyGuards}}
         guard {{{emptyGuardCondition}}} else {
-            throw ConfigurationException.invalidArgument("Missing the required parameter '{{{name}}}' when calling {{operations.classname}}.{{operationId}}")
+            throw ConfigurationException.invalidArgument("{{{missingMessage}}}")
         }
 {{/emptyGuards}}

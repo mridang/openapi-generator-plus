@@ -22,9 +22,9 @@ public class DossierClassification {
 
   /** Allowed values for the {@code template} property. */
   public enum TemplateEnum {
-    /** The {@code "confidential"} value. */
+    /** Represents the value "confidential". */
     CONFIDENTIAL("confidential"),
-    /** The {@code "open"} value. */
+    /** Represents the value "open". */
     OPEN("open");
 
     private final String value;

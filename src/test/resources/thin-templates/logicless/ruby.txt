@@ -181,7 +181,7 @@ loop rubyDeviceBlocks
 loop rubyApiKeyHeaders
 loop rubyApiKeyHeaderBlocks
 loop rubyNoApiKeyHeaderBlocks
-loop rubyApiKeyHeaderWords
+loop rubyApiKeyHeaderArrays
 loop rubyFirstErrorSchemas
 loop rubyReturningExamples
 loop rubySilentExamples
@@ -224,8 +224,6 @@ loop formParams
 loop vendorExtensions.decided.callErrorResponses
 loop schemaBodies
 loop descriptions
-loop schemes
-loop alternatives
 loop optionals
 loop cursors
 loop plains
@@ -240,8 +238,6 @@ loop vendorExtensions.rubyOp.choiceBlocks
 loop vendorExtensions.rubyOp.consumes
 loop vendorExtensions.rubyOp.produces
 loop vendorExtensions.rubyOp.prefixes
-loop vendorExtensions.rubyOp.schemeAuths
-loop vendorExtensions.rubyOp.requirementAuths
 loop vendorExtensions.rubyOp.rawBodies
 loop vendorExtensions.rubyOp.recordSeparators
 loop vendorExtensions.rubyOp.typedErrorBlocks
@@ -324,8 +320,6 @@ loop instanceTypes
 loop vendorExtensions.rubyM.defaultedFiles
 loop vendorExtensions.rubyM.parentFiles
 loop vendorExtensions.rubyM.enumerations
-loop vendorExtensions.rubyM.descriptions
-loop vendorExtensions.rubyM.undescribed
 loop vendorExtensions.rubyM.deprecations
 loop vendorExtensions.rubyM.links
 loop vendorExtensions.rubyM.exclusiveUnions
@@ -444,9 +438,6 @@ loop operations
 loop urls
 loop streams
 loop calls
-loop words
-loop scopes
-loop vendorExtensions.op.scopedCalls
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template ruby/secret_string.mustache

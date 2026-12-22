@@ -296,11 +296,15 @@ public final class PhpOperationView {
         return out;
     }
 
+    private static String missingMessage(final CodegenParameter p) {
+        return Objects.toString(p.vendorExtensions.get("missingMessage"), "");
+    }
+
     private void request(Map<String, Object> out) {
         final List<Map<String, String>> guards = new ArrayList<>();
         for (final CodegenParameter p : op.pathParams) {
             if (guarded(p)) {
-                guards.add(Map.of("variable", "$" + p.paramName, "name", Objects.toString(p.paramName, "")));
+                guards.add(Map.of("variable", "$" + p.paramName, "missingMessage", missingMessage(p)));
             }
         }
         final List<Map<String, Object>> optionGuards = new ArrayList<>();
@@ -311,7 +315,7 @@ public final class PhpOperationView {
                 if (p.required) {
                     optionGuards.add(Map.of("guards", OptionalBlock.of(guarded(p)
                             ? Map.of("variable", "$options->" + p.paramName,
-                                    "name", Objects.toString(p.vendorExtensions.get("wireLiteralDouble"), ""))
+                                    "missingMessage", missingMessage(p))
                             : null)));
                 }
             }

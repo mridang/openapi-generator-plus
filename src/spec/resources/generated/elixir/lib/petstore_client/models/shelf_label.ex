@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ShelfLabel do
   @moduledoc """
-  Model for ShelfLabel.
+  ShelfLabel is a model class generated from the OpenAPI schema.
 
   """
 

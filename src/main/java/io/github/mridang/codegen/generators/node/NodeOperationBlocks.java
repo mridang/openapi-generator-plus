@@ -290,7 +290,8 @@ final class NodeOperationBlocks {
             params.forEach(NodeOperationBlocks::parameter);
         }
         view.put("bodyGuards", op.bodyParam != null && op.bodyParam.required
-                ? List.of(Map.of("name", op.bodyParam.paramName)) : List.of());
+                ? List.of(Map.of("name", op.bodyParam.paramName, "missingMessage",
+                        java.util.Objects.toString(op.bodyParam.vendorExtensions.get("missingMessage"), ""))) : List.of());
         view.put("fixedPathBlocks", unless(op.pathParams));
         view.put("replacedPathBlocks", when(op.pathParams));
         view.put("serverBlocks", when(op.servers));

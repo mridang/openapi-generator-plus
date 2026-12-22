@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ConstChildA do
   @moduledoc """
-  Model for ConstChildA.
+  ConstChildA is a model class generated from the OpenAPI schema.
 
   """
 
@@ -20,7 +20,7 @@ defmodule PetstoreClient.Models.ConstChildA do
     @typedoc "One of the allowed enum atoms for ConstChildA.object."
     @type t :: :thread_item
 
-    @doc "Enum value `thread_item`"
+    @doc "Represents the value \"thread_item\"."
     def thread_item, do: :thread_item
 
     @doc "All allowed values as atoms."

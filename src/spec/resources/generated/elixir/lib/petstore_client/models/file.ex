@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.File do
   @moduledoc """
-  Model for File.
+  File is a model class generated from the OpenAPI schema.
 
   """
 

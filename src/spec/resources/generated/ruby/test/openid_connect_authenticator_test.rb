@@ -86,6 +86,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     {
       status: 200,
       body: {
+        'issuer' => 'https://auth.example.com',
         'authorization_endpoint' => 'https://auth.example.com/authorize',
         'token_endpoint' => 'https://auth.example.com/token'
       }
@@ -360,7 +361,8 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
 
   # bhv: authoidc032
   it 'a discovered endpoint that is not https is rejected' do
-    client = FakeOidcClient.new([{ status: 200, body: { 'authorization_endpoint' => 'http://auth.example.com/authorize',
+    client = FakeOidcClient.new([{ status: 200, body: { 'issuer' => 'https://auth.example.com',
+                                                        'authorization_endpoint' => 'http://auth.example.com/authorize',
                                                         'token_endpoint' => 'https://auth.example.com/token' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -370,12 +372,13 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     )
     auth.api_client = client
     err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
-    _(err.message).must_equal 'OIDC discovery authorization_endpoint must use https'
+    _(err.message).must_equal "OIDC discovery document 'authorization_endpoint' must be an https URL"
   end
 
   # bhv: authoidc005
   it 'discovery rejects a clear text endpoint unless it is loopback' do
-    client = FakeOidcClient.new([{ status: 200, body: { 'authorization_endpoint' => 'https://auth.example.com/authorize',
+    client = FakeOidcClient.new([{ status: 200, body: { 'issuer' => 'https://auth.example.com',
+                                                        'authorization_endpoint' => 'https://auth.example.com/authorize',
                                                         'token_endpoint' => 'http://auth.example.com/token' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -385,12 +388,13 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     )
     auth.api_client = client
     err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
-    _(err.message).must_equal 'OIDC discovery token_endpoint must use https'
+    _(err.message).must_equal "OIDC discovery document 'token_endpoint' must be an https URL"
   end
 
   # bhv: authoidc026
   it 'throws when discovery missing token endpoint' do
-    client = FakeOidcClient.new([{ status: 200, body: { 'authorization_endpoint' => 'https://auth.example.com/authorize' } }])
+    client = FakeOidcClient.new([{ status: 200, body: { 'issuer' => 'https://auth.example.com',
+                                                        'authorization_endpoint' => 'https://auth.example.com/authorize' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
       'https://auth.example.com/.well-known/openid-configuration',
@@ -494,10 +498,10 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     _(auth.to_s).must_include '***'
   end
 
-  def oidc_authenticator(client)
+  def oidc_authenticator(client, discovery_url = 'https://auth.example.com/.well-known/openid-configuration')
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
-      'https://auth.example.com/.well-known/openid-configuration',
+      discovery_url,
       'my_client_id', 'my_client_secret',
       'https://app.example.com/callback', %w[openid]
     )
@@ -546,6 +550,62 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     auth.build_authorization_url
     auth.build_authorization_url
     _(discovery_requests(client).length).must_equal 1
+    _(auth.instance_variable_get(:@discovery_expiry)).must_be :<=, Time.now + 31_536_000
+  end
+
+  # bhv: authoidc050
+  it 'a discovery document without an issuer is rejected' do
+    endpoints = discovery_response[:body].except('issuer')
+    [endpoints, endpoints.merge('issuer' => nil), endpoints.merge('issuer' => 7)].each do |document|
+      auth = oidc_authenticator(FakeOidcClient.new([{ status: 200, body: document }]))
+
+      err = assert_raises(Petstore::Client::Errors::SerializationException) { auth.build_authorization_url }
+      _(err.message).must_equal 'OIDC discovery document issuer does not match the discovery URL'
+    end
+  end
+
+  # bhv: authoidc051
+  it 'a clear text discovery url on a host that is not loopback is refused before any request is sent' do
+    ['auth.example.com', 'idp.localhost', '127.example.com', '127.0.0.1.example.com', '192.168.1.10'].each do |host|
+      client = FakeOidcClient.new([discovery_response])
+      auth = oidc_authenticator(client, "http://#{host}/.well-known/openid-configuration")
+
+      err = assert_raises(ArgumentError) { auth.build_authorization_url }
+      _(err.message).must_equal 'OIDC discovery URL must use https'
+      _(client.requests).must_be_empty
+    end
+
+    document = discovery_response[:body].merge('issuer' => 'http://127.0.0.2:8080')
+    loopback = oidc_authenticator(FakeOidcClient.new([{ status: 200, body: document }]),
+                                  'http://127.0.0.2:8080/.well-known/openid-configuration')
+    _(loopback.build_authorization_url).must_match(%r{\Ahttps://auth\.example\.com/authorize\?})
+  end
+
+  # bhv: authoidc052
+  it 'a clear text endpoint is accepted on a loopback host only' do
+    accepted = ['localhost', '127.0.0.1', '127.0.0.2', '[::1]']
+    refused = ['idp.localhost', '127.example.com', '127.0.0.1.example.com', '192.168.1.10']
+    (accepted + refused).each do |host|
+      document = discovery_response[:body].merge('token_endpoint' => "http://#{host}/token")
+      auth = oidc_authenticator(FakeOidcClient.new([{ status: 200, body: document }]))
+
+      if accepted.include?(host)
+        _(auth.build_authorization_url).must_match(%r{\Ahttps://auth\.example\.com/authorize\?}, host)
+      else
+        err = assert_raises(Petstore::Client::Errors::SerializationException, host) { auth.build_authorization_url }
+        _(err.message).must_equal "OIDC discovery document 'token_endpoint' must be an https URL"
+      end
+    end
+  end
+
+  # bhv: authoidc053
+  it 'a max age too long for an integer is read as the one year ceiling' do
+    client = FakeOidcClient.new([discovery_response.merge(headers: { 'cache-control' => 'max-age=99999999999999999999' })])
+    auth = oidc_authenticator(client)
+    before = Time.now
+
+    auth.build_authorization_url
+    _(auth.instance_variable_get(:@discovery_expiry)).must_be :>=, before + 31_536_000
     _(auth.instance_variable_get(:@discovery_expiry)).must_be :<=, Time.now + 31_536_000
   end
 
@@ -610,7 +670,8 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
 
   # bhv: auth029
   it 'after the cached discovery document expires later calls use the newly fetched endpoints' do
-    moved = { status: 200, body: { 'authorization_endpoint' => 'https://auth.example.com/v2/authorize',
+    moved = { status: 200, body: { 'issuer' => 'https://auth.example.com',
+                                   'authorization_endpoint' => 'https://auth.example.com/v2/authorize',
                                    'token_endpoint' => 'https://auth.example.com/v2/token' } }
     client = FakeOidcClient.new([discovery_response.merge(headers: { 'cache-control' => 'max-age=0' }), moved])
     auth = oidc_authenticator(client)
@@ -622,7 +683,8 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   # bhv: authoidc020
   it 'rediscovery after max age expiry keeps the exchanged session' do
     moved = { status: 200, headers: { 'cache-control' => 'max-age=3600' },
-              body: { 'authorization_endpoint' => 'https://auth.example.com/v2/authorize',
+              body: { 'issuer' => 'https://auth.example.com',
+                      'authorization_endpoint' => 'https://auth.example.com/v2/authorize',
                       'token_endpoint' => 'https://auth.example.com/v2/token' } }
     client = FakeOidcClient.new([discovery_response.merge(headers: { 'cache-control' => 'max-age=0' }),
                                  token_response, moved])

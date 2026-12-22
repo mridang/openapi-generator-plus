@@ -147,7 +147,7 @@ class Configuration private constructor(
      */
     override fun toString(): String {
         val headers = defaultHeaders.entries.joinToString(", ", "{", "}") { (name, value) ->
-            "$name=" + if (DefaultApiClient.isSensitiveHeader(name)) "***" else value
+            "$name=" + if (DefaultApiClient.isSensitiveHeader(name)) "{{secretPlaceholder}}" else value
         }
         return "Configuration(baseUrl=$baseUrl, defaultHeaders=$headers)"
     }

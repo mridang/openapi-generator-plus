@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace {{invokerPackage}}\Test;
 
 use {{invokerPackage}}\ResponseHeaders;
+use {{invokerPackage}}\AbstractApiClient;
 use {{invokerPackage}}\Auth\ApiKeyLocation;
 use {{invokerPackage}}\BodySource;
 use {{invokerPackage}}\ByteStream;
@@ -1003,7 +1004,7 @@ test('api key header stripped on cross origin redirect', function (): void {
 
     $client->sendRequest('GET', 'https://api.example.com/start', [
 {{#decided.clientApiKeyHeaderNames}}
-        '{{name}}' => 'secret-key',
+        '{{{nameLiteral}}}' => 'secret-key',
 {{/decided.clientApiKeyHeaderNames}}
     ], null);
 
@@ -2567,6 +2568,45 @@ test('falls back to the backoff when Retry After is not understood', function ()
 
     expect($client->pauses)->toBe([0.5]);
 })->group('retries029');
+
+/* The clock stands at Sun, 06 Nov 1994 08:49:37 GMT. The two-digit year 01 is 2001, seven years ahead, and not 1901. */
+test('the retry after header is read by one grammar and any other value falls back to the backoff', function (string $value, ?float $seconds): void {
+    $now = (new \DateTimeImmutable('1994-11-06T08:49:37Z'))->getTimestamp();
+
+    expect(AbstractApiClient::retryAfterSeconds($value, $now))->toBe($seconds);
+    if ($seconds !== null) {
+        return;
+    }
+    /** @var \ArrayObject<int, string> $log */
+    $log = new \ArrayObject();
+    $client = retryTestClient([[503, ['Retry-After' => $value]], 200], null, $log);
+    $client->sendWithRetries('GET', 'http://example.com/limited', static fn (): array => [], null);
+    expect($client->pauses)->toBe([0.5]);
+})->group('retries052')->with([
+    ['0', 0.0],
+    ['7', 7.0],
+    ['1.5', 1.5],
+    ['99999999999999999999', 60.0],
+    ['Sun, 06 Nov 1994 08:49:47 GMT', 10.0],
+    ['Sunday, 06-Nov-94 08:49:47 GMT', 10.0],
+    ['Sun Nov  6 08:49:47 1994', 10.0],
+    ['Sun, 06 Nov 1994 08:49:00 GMT', 0.0],
+    ['Sunday, 06-Nov-01 08:49:47 GMT', 60.0],
+    ['1e1', null],
+    ['+5', null],
+    ['-1', null],
+    ['1.', null],
+    ['.5', null],
+    ['Infinity', null],
+    ['NaN', null],
+    ['0x10', null],
+    ['tomorrow', null],
+    ['1994-11-06T08:49:47Z', null],
+    ['Sun, 06 Nov 1994 08:49:47 +0000', null],
+    ['sun, 06 nov 1994 08:49:47 gmt', null],
+    ['Sun, 06 Nov 1994 24:00:00 GMT', null],
+    ['Thu, 31 Feb 2094 08:49:47 GMT', null],
+]);
 
 test('the retries never extend the end to end timeout', function (): void {
     /** @var \ArrayObject<int, string> $log */

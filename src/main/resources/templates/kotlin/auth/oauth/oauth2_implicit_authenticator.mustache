@@ -117,5 +117,5 @@ open class OAuth2ImplicitAuthenticator(
     override fun toString(): String =
         "${this::class.simpleName}(host=$host, clientId=$clientId, " +
             "authorizationUrl=$authorizationUrl, scopes=$scopes, " +
-            "accessToken=${if (accessToken == null) "null" else "***"})"
+            "accessToken=${if (accessToken == null) "null" else "{{secretPlaceholder}}"})"
 }

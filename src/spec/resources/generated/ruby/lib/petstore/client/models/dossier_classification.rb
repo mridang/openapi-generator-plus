@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for DossierClassification.
+    # DossierClassification is a model class generated from the OpenAPI schema.
     class DossierClassification < Dry::Struct
       # Allowed values of the template property.
       class TemplateEnum

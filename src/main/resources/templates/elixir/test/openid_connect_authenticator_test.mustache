@@ -54,10 +54,12 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
   end
 
-  defp create_authenticator do
+  @discovery_url "https://auth.example.com/.well-known/openid-configuration"
+
+  defp create_authenticator(discovery_url \\ @discovery_url) do
     {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.new(
       "https://api.example.com",
-      "https://auth.example.com/.well-known/openid-configuration",
+      discovery_url,
       "my-client-id",
       "my-client-secret",
       "https://app.example.com/callback",
@@ -379,7 +381,7 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       fake_client = FakeApiClient.new([
         %{{moduleName}}.ApiHttpResponse{
           status_code: 200,
-          body: Jason.encode!(%{"authorization_endpoint" => "https://auth.example.com/authorize"})
+          body: Jason.encode!(%{"issuer" => "https://auth.example.com", "authorization_endpoint" => "https://auth.example.com/authorize"})
         }
       ])
 
@@ -446,10 +448,80 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticatorTest do
         fake_client = FakeApiClient.new([%{{moduleName}}.ApiHttpResponse{status_code: 200, body: Jason.encode!(doc)}])
         auth = {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(create_authenticator(), fake_client)
 
-        assert_raise {{moduleName}}.Errors.SerializationException, ~r/'issuer' does not match/, fn ->
+        assert_raise {{moduleName}}.Errors.SerializationException, ~r/issuer does not match/, fn ->
           {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
         end
       end
+    end
+
+    # Builds an authorization URL from a client that serves the document, and
+    # returns the client too, so a test can count its requests.
+    defp build_from(document, discovery_url \\ @discovery_url) do
+      client = FakeApiClient.new([%{{moduleName}}.ApiHttpResponse{status_code: 200, body: Jason.encode!(document)}])
+      auth = {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(create_authenticator(discovery_url), client)
+      {client, fn -> {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth) end}
+    end
+
+    @endpoints %{
+      "authorization_endpoint" => "https://auth.example.com/authorize",
+      "token_endpoint" => "https://auth.example.com/token"
+    }
+
+    @tag bhv: "authoidc050"
+    test "a discovery document without an issuer is rejected" do
+      for issuer <- [%{}, %{"issuer" => nil}, %{"issuer" => 7}] do
+        {_client, build} = build_from(Map.merge(@endpoints, issuer))
+
+        error = assert_raise {{moduleName}}.Errors.SerializationException, build
+        assert Exception.message(error) =~ "OIDC discovery document issuer does not match the discovery URL"
+      end
+    end
+
+    @tag bhv: "authoidc051"
+    test "a clear text discovery url on a host that is not loopback is refused before any request is sent" do
+      for host <- ["auth.example.com", "idp.localhost", "127.example.com", "127.0.0.1.example.com", "192.168.1.10"] do
+        {client, build} = build_from(@endpoints, "http://#{host}/.well-known/openid-configuration")
+
+        assert_raise ArgumentError, "OIDC discovery URL must use https", build
+        assert FakeApiClient.get_count(client) == 0
+      end
+
+      document = Map.put(@endpoints, "issuer", "http://127.0.0.2:8080")
+      {_client, build} = build_from(document, "http://127.0.0.2:8080/.well-known/openid-configuration")
+      assert String.starts_with?(build.(), "https://auth.example.com/authorize?")
+    end
+
+    @tag bhv: "authoidc052"
+    test "a clear text endpoint is accepted on a loopback host only" do
+      document = Map.put(@endpoints, "issuer", "https://auth.example.com")
+
+      for host <- ["localhost", "127.0.0.1", "127.0.0.2", "[::1]"] do
+        {_client, build} = build_from(%{document | "token_endpoint" => "http://#{host}/token"})
+        assert String.starts_with?(build.(), "https://auth.example.com/authorize?")
+      end
+
+      for host <- ["idp.localhost", "127.example.com", "127.0.0.1.example.com", "192.168.1.10"] do
+        {_client, build} = build_from(%{document | "token_endpoint" => "http://#{host}/token"})
+        error = assert_raise {{moduleName}}.Errors.SerializationException, build
+        assert Exception.message(error) =~ "OIDC discovery document 'token_endpoint' must be an https URL"
+      end
+    end
+
+    @tag bhv: "authoidc053"
+    test "a max age too long for an integer is read as the one year ceiling" do
+      discovery = %{{moduleName}}.ApiHttpResponse{
+        status_code: 200,
+        headers: %{"Cache-Control" => "max-age=99999999999999999999"},
+        body: Jason.encode!(Map.put(@endpoints, "issuer", "https://auth.example.com"))
+      }
+
+      auth = {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(create_authenticator(), FakeApiClient.new([discovery]))
+      before = System.monotonic_time(:millisecond)
+      {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
+
+      {_delegate, expiry} = Agent.get(auth.discovery_cache, & &1.discovery)
+      assert expiry >= before + 31_536_000 * 1000
+      assert expiry <= System.monotonic_time(:millisecond) + 31_536_000 * 1000
     end
 
     @tag bhv: "authoidc007"
@@ -841,7 +913,7 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticatorTest do
       auth = create_authenticator()
       auth = {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(auth, fake_client)
 
-      assert_raise {{moduleName}}.Errors.SerializationException, ~r/'issuer' does not match/, fn ->
+      assert_raise {{moduleName}}.Errors.SerializationException, ~r/issuer does not match/, fn ->
         {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth)
       end
     end

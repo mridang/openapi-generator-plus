@@ -637,7 +637,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
     if is_nil(adoption_id) or adoption_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'adoption_id' when calling AdoptionsApi.get_adoption"
+            "Missing the required parameter 'adoptionId' when calling AdoptionsApi.get_adoption"
     end
 
     path = "/adoptions/{adoptionId}"
@@ -829,7 +829,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
     if is_nil(adoption_id) or adoption_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'adoption_id' when calling AdoptionsApi.upload_adoption_contract"
+            "Missing the required parameter 'adoptionId' when calling AdoptionsApi.upload_adoption_contract"
     end
 
     if is_nil(body) do

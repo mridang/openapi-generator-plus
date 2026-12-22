@@ -4,6 +4,7 @@ import static io.github.mridang.codegen.generators.ruby.RubyClientValues.list;
 import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.auth.AuthenticatorCall;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
@@ -26,6 +27,10 @@ import org.openapitools.codegen.CodegenParameter;
  * a choice is two such lists of which one is empty, and a separator sits on its row.
  */
 final class RubyOperationValues {
+
+    private static final AuthenticatorCall AUTHENTICATOR = new AuthenticatorCall("scheme_authenticator(%s%s)",
+            "requirement_authenticator(%s%s)", ", scopes: { %s }", "%s => [%s]",
+            RubyModelDescriptor.DESCRIPTOR::stringLiteral, "'");
 
     private final DocText doc;
 
@@ -437,36 +442,9 @@ final class RubyOperationValues {
 
     private static void putAuthenticator(final Map<String, Object> view, final DecidedOperationView call,
             final Map<?, ?> properties) {
-        final boolean named = call.callNamesSchemes();
         final String module = Objects.toString(properties.get("moduleName"), "");
-        view.put("anonymousAuthArg", named ? "" : call.callAnonymous()
-                ? "::" + module + "::Api::BaseApi::NO_AUTH" : "nil");
-        List<Map<String, Object>> single = List.of();
-        List<Map<String, Object>> combined = List.of();
-        if (named && !call.callCombinesSchemes()) {
-            single = List.of(Map.of("schemes", schemes(call.callSchemeOrder())));
-        } else if (named) {
-            final List<?> declared = list(call.callSecurityAlternatives());
-            final List<Map<String, Object>> alternatives = new ArrayList<>();
-            for (int i = 0; i < declared.size(); i++) {
-                alternatives.add(Map.of("schemes", schemes(((Map<?, ?>) declared.get(i)).get("schemeIds")),
-                        "separator", i == declared.size() - 1 ? "" : ", "));
-            }
-            combined = List.of(Map.of("alternatives", alternatives));
-        }
-        view.put("schemeAuths", single);
-        view.put("requirementAuths", combined);
-    }
-
-    private static List<Map<String, Object>> schemes(@Nullable final Object value) {
-        final List<?> declared = list(value);
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        for (int i = 0; i < declared.size(); i++) {
-            rows.add(Map.of(
-                    "id", RubyModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(((Map<?, ?>) declared.get(i)).get("schemeId"))),
-                    "separator", i == declared.size() - 1 ? "" : ", "));
-        }
-        return rows;
+        view.put("authenticatorArgument", call.callNamesSchemes() ? AUTHENTICATOR.of(call)
+                : call.callAnonymous() ? "::" + module + "::Api::BaseApi::NO_AUTH" : "nil");
     }
 
     private static void putSuccess(final Map<String, Object> view, final CodegenOperation op, final DecidedOperationView call) {

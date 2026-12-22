@@ -14,7 +14,7 @@ use std::fmt;
 /// Error returned when the SDK is configured or called with an invalid value,
 /// or called in the wrong order: a proxy URL that does not parse or is not
 /// http(s), a CA certificate file that cannot be read or parsed, a zero or
-/// negative timeout or response size limit, a content decoder name that is not
+/// negative timeout or response size limit, a stream setting out of range, a content decoder name that is not
 /// an HTTP token, a server variable outside its enum, a raw query that is not URL query text, a malformed argument (bad
 /// credentials, a missing required parameter, a header or cookie value that
 /// would corrupt the HTTP message, a malformed request URL), or a call made in
@@ -35,6 +35,9 @@ pub enum ConfigurationException {
     InvalidTimeout(i64),
     /// The response size limit (`max_response_bytes`) is zero.
     InvalidMaxResponseBytes(u64),
+    /// A stream setting is out of range: `max_reconnects` below -1 or a
+    /// `max_event_bytes` of zero. Holds the full message.
+    InvalidStreamOption(String),
     /// A content decoder name is not an HTTP token, or is `identity`. Holds the
     /// name as it was registered.
     InvalidContentDecoderName(String),
@@ -72,6 +75,7 @@ impl fmt::Display for ConfigurationException {
                 "Invalid maxResponseBytes: must be a positive number of bytes (got {})",
                 bytes
             ),
+            Self::InvalidStreamOption(reason) => f.write_str(reason),
             Self::InvalidContentDecoderName(name) => write!(
                 f,
                 "Invalid content decoder name: must be an HTTP token other than identity (got '{}')",

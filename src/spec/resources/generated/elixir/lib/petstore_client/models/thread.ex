@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Thread do
   @moduledoc """
-  Model for Thread.
+  Thread is a model class generated from the OpenAPI schema.
 
   """
 

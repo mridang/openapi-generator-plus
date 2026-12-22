@@ -51,7 +51,6 @@ public final class DartSupportViews {
             UnaryOperator<String> singleLine) {
         final DecidedClient client = (DecidedClient) Objects.requireNonNull(data.get("decided"));
         data.put("dartDigest", OptionalBlock.when(OptionalBlock.isSet(client.clientHasDigestAuth())));
-        data.put("dartApiKeyHeaderLines", apiKeyHeaderLines(client.clientApiKeyHeaderNames()));
         data.put("dartApiKeyHeaderTests", OptionalBlock.isSet(client.clientHasApiKeyHeaderNames())
                 ? List.of(Map.of("headers", list(client.clientApiKeyHeaderNames())))
                 : List.of());
@@ -370,17 +369,6 @@ public final class DartSupportViews {
         final Object authors = data.get("authors");
         data.put("dartAuthors", authors instanceof List ? authors
                 : OptionalBlock.isSet(authors) ? List.of(text(authors)) : List.of());
-    }
-
-    static List<String> apiKeyHeaderLines(@Nullable Object names) {
-        final List<String> out = new ArrayList<>();
-        for (final Object row : list(names)) {
-            final String name = DartOperationView.field(row, "nameLower");
-            if (!name.isEmpty()) {
-                out.add(DartModelDescriptor.DESCRIPTOR.stringBody(name));
-            }
-        }
-        return out;
     }
 
     static List<Object> firstApiGroups(@Nullable Object apiInfo) {

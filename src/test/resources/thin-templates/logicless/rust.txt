@@ -169,7 +169,6 @@ loop defaultAttributes
 loop deprecations
 loop descriptions
 loop allMapping
-loop docs
 loop enumValues
 loop enumerated
 loop envParams
@@ -248,9 +247,7 @@ loop rustOptions.requiredFields
 loop schemes
 loop server
 loop serverVariables
-loop standaloneDescriptions
 loop undescribed
-loop undocumented
 loop urls
 loop variables
 loop variants
@@ -306,6 +303,7 @@ loop coreModules
 loop modelCrates
 loop hasRustVersion
 loop hasBase64
+loop standaloneDocLines
 template rust/errors/api_error_info.mustache
 template rust/workspace/chunk_cargo_toml.mustache
 template rust/workspace/chunk_lib.mustache

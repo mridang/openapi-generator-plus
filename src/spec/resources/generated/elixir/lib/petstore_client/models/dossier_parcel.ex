@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierParcel do
   @moduledoc """
-  Model for DossierParcel.
+  DossierParcel is a model class generated from the OpenAPI schema.
 
   """
 

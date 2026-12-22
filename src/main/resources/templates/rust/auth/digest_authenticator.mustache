@@ -94,7 +94,7 @@ impl std::fmt::Debug for DigestAuthenticator {
         f.debug_struct("DigestAuthenticator")
             .field("host", &self.host)
             .field("username", &self.username)
-            .field("password", &"***")
+            .field("password", &"{{secretPlaceholder}}")
             .finish()
     }
 }

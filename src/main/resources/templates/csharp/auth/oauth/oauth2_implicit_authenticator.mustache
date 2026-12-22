@@ -129,7 +129,7 @@ public class OAuth2ImplicitAuthenticator : BaseAuthenticator, IHttpAwareAuthenti
     /// </summary>
     public override string ToString()
     {
-        string token = _accessToken is null ? "null" : "***";
+        string token = _accessToken is null ? "null" : "{{secretPlaceholder}}";
         return $"{GetType().Name}(Host={_host}, ClientId={_clientId}, "
             + $"AuthorizationUrl={_authorizationUrl}, Scopes=[{string.Join(", ", _scopes)}], "
             + $"AccessToken={token})";

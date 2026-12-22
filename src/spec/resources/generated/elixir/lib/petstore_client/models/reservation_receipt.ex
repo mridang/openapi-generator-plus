@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ReservationReceipt do
   @moduledoc """
-  Model for ReservationReceipt.
+  ReservationReceipt is a model class generated from the OpenAPI schema.
 
   """
 

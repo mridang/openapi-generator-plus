@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for Allowance.
+    # Allowance is a model class generated from the OpenAPI schema.
     class Allowance < Dry::Struct
       # Allowed values of the grade property.
       class GradeEnum

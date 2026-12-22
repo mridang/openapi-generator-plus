@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Union type for DossierEnvelope.
+    # DossierEnvelope is a union type (anyOf).
     module DossierEnvelope
       # Composite returned by DossierEnvelope.build when an anyOf payload
       # satisfies MORE THAN ONE variant at once.

@@ -4,8 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.samskivert.mustache.Mustache;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 class ThinTemplateScannerTest {
@@ -148,6 +155,73 @@ class ThinTemplateScannerTest {
   @Test
   void aTemplateThatCannotBeParsedIsCounted() {
     assertEquals(Map.of("unparseable", 1), SCANNER.scan("{{#vars}}never closed"));
+  }
+
+  @Test
+  void aBraceRunOfTheGeneratedLanguageIsNoTag() {
+    final String section = "\n{{#undecided}}x{{/undecided}}";
+    for (final String code :
+        List.of(
+            "deserialize(b\"not valid json {{{\");",
+            "[][]byte{{}, []byte(\"payload\")}",
+            "{:reply, {{:ok, state.access_token}, state}}",
+            "format!(r#\"{{\"a\":\"{}\"}}\"#, x)",
+            "{{{{")) {
+      assertEquals(Map.of("section:undecided", 1), scan(code + section), code);
+    }
+  }
+
+  @Test
+  void aCommentMayHoldAnOpeningBrace() {
+    assertTrue(ThinTemplateScanner.tags("{{! a {brace} }}").stream().allMatch(tag -> tag.kind() == '!'));
+  }
+
+  @Test
+  void everyTemplateIsReadAsTheEngineReadsIt() throws IOException {
+    final Path root = Path.of("src/main/resources/templates");
+    try (Stream<Path> files = Files.walk(root)) {
+      for (final Path file : files.filter(p -> p.toString().endsWith(".mustache")).sorted().toList()) {
+        final String text = Files.readString(file, StandardCharsets.UTF_8);
+        final List<ThinTemplateScanner.Tag> read =
+            ThinTemplateScanner.tags(text).stream().filter(tag -> "v#^>".indexOf(tag.kind()) >= 0).toList();
+        assertEquals(engineTags(text), read, file.toString());
+      }
+    }
+  }
+
+  private static List<ThinTemplateScanner.Tag> engineTags(String text) {
+    final List<ThinTemplateScanner.Tag> tags = new ArrayList<>();
+    Mustache.compiler()
+        .compile(text)
+        .visit(
+            new Mustache.Visitor() {
+              @Override
+              public void visitText(String literal) {}
+
+              @Override
+              public void visitVariable(String name) {
+                tags.add(new ThinTemplateScanner.Tag('v', name));
+              }
+
+              @Override
+              public boolean visitInclude(String name) {
+                tags.add(new ThinTemplateScanner.Tag('>', name));
+                return false;
+              }
+
+              @Override
+              public boolean visitSection(String name) {
+                tags.add(new ThinTemplateScanner.Tag('#', name));
+                return true;
+              }
+
+              @Override
+              public boolean visitInvertedSection(String name) {
+                tags.add(new ThinTemplateScanner.Tag('^', name));
+                return true;
+              }
+            });
+    return tags;
   }
 
   @Test

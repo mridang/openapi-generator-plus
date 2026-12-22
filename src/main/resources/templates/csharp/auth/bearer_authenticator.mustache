@@ -124,6 +124,6 @@ public class BearerAuthenticator : BaseAuthenticator
     /// </summary>
     public override string ToString()
     {
-        return $"{GetType().Name}(Host={_host}, Token=***)";
+        return $"{GetType().Name}(Host={_host}, Token={{secretPlaceholder}})";
     }
 }

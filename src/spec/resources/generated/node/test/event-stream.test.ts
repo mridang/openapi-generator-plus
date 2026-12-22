@@ -23,6 +23,7 @@ import {
   NetworkException,
   SerializationException,
 } from "../src/errors/index.js";
+import { FakeClock } from "./fake-clock.js";
 
 /** A stream over canned bytes, delivered in the given pieces. */
 function sourceOf(
@@ -526,6 +527,77 @@ describe("the server-sent events parser and stream", () => {
       SerializationException,
     );
     expect(wrongType.lastIds).toHaveLength(2);
+  });
+
+  // bhv: sse030
+  test("a max reconnects below minus one is refused before any request is sent", async () => {
+    for (const value of [-2, -5, 1.5, Number.NaN]) {
+      const script = new Script("data: a\n\n");
+      await expect(sse(script, { maxReconnects: value })).rejects.toThrow(
+        new TypeError(
+          `Invalid maxReconnects: must be -1 or more (got ${value})`,
+        ),
+      );
+      expect(script.lastIds).toHaveLength(0);
+    }
+  });
+
+  // bhv: sse031
+  test("a negative reconnect delay is refused before any request is sent", async () => {
+    for (const value of [-1, Number.NaN]) {
+      const script = new Script("data: a\n\n");
+      await expect(sse(script, { reconnectDelay: value })).rejects.toThrow(
+        new TypeError(
+          `Invalid reconnectDelay: must not be negative (got ${value})`,
+        ),
+      );
+      expect(script.lastIds).toHaveLength(0);
+    }
+  });
+
+  // bhv: sse032
+  test("a max event bytes of zero or below is refused before any request is sent", async () => {
+    for (const value of [0, -1, 1.5, Number.NaN]) {
+      const script = new Script("data: a\n\n");
+      await expect(sse(script, { maxEventBytes: value })).rejects.toThrow(
+        new TypeError(`Invalid maxEventBytes: must be positive (got ${value})`),
+      );
+      expect(script.lastIds).toHaveLength(0);
+    }
+  });
+
+  // bhv: sse033
+  test("an event stream reconnect reads the retry after header by the same grammar", async () => {
+    const waited: Array<[string, number]> = [
+      ["1.5", 1501],
+      ["Sunday, 06-Nov-94 08:49:47 GMT", 1],
+      ["1e1", 3],
+    ];
+    for (const [value, millis] of waited) {
+      const busy = new ApiException(
+        503,
+        "busy",
+        new ResponseHeaders({ "retry-after": value }),
+        "{}",
+      );
+      const clock = new FakeClock();
+      const stream = await SseStream.open<string>(
+        new Script("data: a\n\n", busy, noContent()).opener,
+        null,
+        null,
+        fast,
+        false,
+        false,
+        "GET",
+        "/events",
+        undefined,
+        clock,
+        false,
+      );
+
+      expect(await dataOf(stream)).toEqual(["a"]);
+      expect([value, clock.monotonic()]).toEqual([value, millis]);
+    }
   });
 
   // bhv: sse014

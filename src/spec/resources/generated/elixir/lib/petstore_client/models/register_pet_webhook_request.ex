@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.RegisterPetWebhookRequest do
   @moduledoc """
-  Model for RegisterPetWebhookRequest.
+  RegisterPetWebhookRequest is a model class generated from the OpenAPI schema.
 
   """
 

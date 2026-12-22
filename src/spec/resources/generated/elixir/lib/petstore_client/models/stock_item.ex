@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.StockItem do
   @moduledoc """
-  Model for StockItem.
+  StockItem is a model class generated from the OpenAPI schema.
 
   """
 

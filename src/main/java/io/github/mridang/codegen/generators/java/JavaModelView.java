@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.java;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import io.github.mridang.codegen.generators.model.Shape;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -97,9 +98,9 @@ public final class JavaModelView {
         return descriptions();
     }
 
-    /** One item when the model has no description. */
-    public boolean undescribed() {
-        return descriptions().isEmpty();
+    /** What the comment of an enum says: its description, or the sentence of its kind. */
+    public String enumDoc() {
+        return descriptions().isEmpty() ? ModelSentence.ENUMERATION.about(model.classname) : descriptions().getFirst();
     }
 
     /** The members of a top-level enum. */
@@ -113,10 +114,9 @@ public final class JavaModelView {
             final DecidedModel.Member member = members.get(i);
             final Map<String, Object> row = new HashMap<>();
             final String doc = member.doc();
-            row.put("docs", doc == null || doc.isEmpty()
-                    ? List.of()
-                    : List.of(docText.comment(docText.singleLine(DocText.Unescape.DOUBLE_QUOTED.apply(doc)))));
-            row.put("undocumented", when(doc == null || doc.isEmpty()));
+            row.put("doc", docText.comment(doc == null || doc.isEmpty()
+                    ? ModelSentence.aboutValue(member.literal())
+                    : docText.singleLine(DocText.Unescape.DOUBLE_QUOTED.apply(doc))));
             row.put("literal", member.literal());
             row.put("name", member.name());
             row.put("end", i == members.size() - 1 ? ";" : ",");

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierRecord do
   @moduledoc """
-  Model for DossierRecord.
+  DossierRecord is a model class generated from the OpenAPI schema.
 
   """
 

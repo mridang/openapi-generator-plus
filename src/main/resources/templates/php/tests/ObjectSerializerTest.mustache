@@ -1979,7 +1979,7 @@ test('a models string form shows the contents of its list map and byte fields', 
 
     $text = (string) new Account(password: new \{{invokerPackage}}\{{secretTypeName}}('hunter2'), username: 'ada');
 
-    expect($text)->toContain('password=***');
+    expect($text)->toContain('password={{secretPlaceholder}}');
     expect($text)->not->toContain('hunter2');
 })->group('misc113');
 
@@ -2581,7 +2581,7 @@ test('a password format property is masked in to String and kept on the wire', f
     $account = new Account('ada', 7, new \{{invokerPackage}}\{{secretTypeName}}('hunter2'));
 
     expect(print_r($account, true))->not->toContain('hunter2');
-    expect(print_r($account, true))->toContain('***');
+    expect(print_r($account, true))->toContain('{{secretPlaceholder}}');
     expect(print_r($account, true))->toContain('ada');
     expect($account->password?->{{secretAccessor}}())->toBe('hunter2');
 })->group('serializationobject007');

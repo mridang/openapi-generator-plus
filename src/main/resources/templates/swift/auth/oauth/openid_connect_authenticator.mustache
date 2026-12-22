@@ -28,7 +28,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
     private var discoveryExpiry: TimeInterval = -.infinity
     private var discoveryInFlight: {{builtin.Task}}<OAuth2AuthorizationCodeAuthenticator, Error>?
     private let lock = NSLock()
-    /// The issuer named by the last discovery document, or nil when it named none.
+    /// The issuer named by the last discovery document, or nil before the first.
     private var discoveredIssuer: String?
     /// The nonce of the last authorization URL built, until the code exchange uses it.
     private var pendingNonce: String?
@@ -230,6 +230,12 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
             return client
         }
 
+        /* The document names the endpoints that later receive the client secret,
+         * so it is only fetched over https or from a loopback host. */
+        guard Self.isSecureOrLoopback(openIDConnectURL) else {
+            throw ConfigurationException.invalidArgument("OIDC discovery URL must use https")
+        }
+
         /* Discovery is an HTTP call like any other: a transport failure is
          * already a NetworkException or NetworkTimeoutException and passes through. */
         let headers = ["Accept": "application/json"]
@@ -299,17 +305,20 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
             throw SerializationException(message: "OIDC discovery document is missing 'token_endpoint'")
         }
 
-        /* OpenID Connect Discovery 1.0 section 4.3: the issuer must equal the
-         * URL the document was fetched from, minus the well-known suffix, which
-         * is the defence against a document served for another issuer. A
-         * document that carries no issuer is not rejected here. */
+        /* OpenID Connect Discovery 1.0 section 4.3: the document must name an
+         * issuer, equal to the URL the document was fetched from, minus the
+         * well-known suffix, which is the defence against a document served for
+         * another issuer. A discovery URL of another shape has no issuer to
+         * compare. */
         let wellKnown = "/.well-known/openid-configuration"
-        if let issuer = discovery.issuer, openIDConnectURL.hasSuffix(wellKnown) {
-            let expected = Self.withoutTrailingSlashes(String(openIDConnectURL.dropLast(wellKnown.count)))
-            if Self.withoutTrailingSlashes(issuer) != expected {
-                throw SerializationException(
-                    message: "OIDC discovery issuer '\(issuer)' does not match '\(expected)'")
-            }
+        let expected =
+            openIDConnectURL.hasSuffix(wellKnown)
+            ? Self.withoutTrailingSlashes(String(openIDConnectURL.dropLast(wellKnown.count))) : nil
+        guard let issuer = discovery.issuer,
+            expected == nil || Self.withoutTrailingSlashes(issuer) == expected
+        else {
+            throw SerializationException(
+                message: "OIDC discovery document issuer does not match the discovery URL")
         }
         /* The authorization code and the client secret travel to these
          * endpoints: refuse clear text unless the host is a loopback address
@@ -355,7 +364,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
             }
             self.delegate = current
             self.discoveredEndpoints = endpoints
-            self.discoveredIssuer = discovery.issuer
+            self.discoveredIssuer = issuer
             self.discoveryExpiry = client.clock.uptime().timeInterval + TimeInterval(maxAge)
             return current
         }
@@ -374,18 +383,31 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
     /// Rejects a discovered endpoint that is not https, unless it is http on a
     /// loopback host.
     static func requireSecureEndpoint(_ name: String, _ endpoint: String) throws {
-        let components = URLComponents(string: endpoint)
+        guard isSecureOrLoopback(endpoint) else {
+            throw SerializationException(message: "OIDC discovery document '\(name)' must be an https URL")
+        }
+    }
+
+    /// Whether a URL is https, or http on a loopback host: `localhost`, an
+    /// address of 127.0.0.0/8 or `::1`. A public name such as `127.example.com`
+    /// is not one.
+    static func isSecureOrLoopback(_ url: String) -> Bool {
+        let components = URLComponents(string: url)
         let scheme = components?.scheme?.lowercased() ?? ""
         let host = (components?.host ?? "").lowercased()
         if scheme == "https" {
-            return
+            return true
         }
-        let loopback = host == "localhost" || host == "::1" || host == "[::1]" || host.hasPrefix("127.")
-        if scheme == "http" && loopback {
-            return
+        return scheme == "http"
+            && (host == "localhost" || host == "::1" || host == "[::1]" || isIPv4Loopback(host))
+    }
+
+    private static func isIPv4Loopback(_ host: String) -> Bool {
+        let parts = host.split(separator: ".", omittingEmptySubsequences: false)
+        let numbers = parts.compactMap { part in
+            part.allSatisfy { ("0"..."9").contains($0) } ? UInt8(part) : nil
         }
-        throw SerializationException(
-            message: "OIDC discovery document '\(name)' must be an https URL (got '\(endpoint)')")
+        return parts.count == 4 && numbers.count == 4 && numbers.first == 127
     }
 
     /// Longest time a discovery document is cached: one year. A larger
@@ -426,7 +448,7 @@ extension OpenIdConnectAuthenticator: CustomStringConvertible, CustomDebugString
     /// A description that redacts the client secret so it never leaks through
     /// string interpolation, logging, or debugging output.
     public var description: String {
-        "\(type(of: self))(host: \(_host), openIDConnectURL: \(openIDConnectURL), clientID: \(clientID), clientSecret: ***, redirectURI: \(redirectURI), scopes: \(scopes))"
+        "\(type(of: self))(host: \(_host), openIDConnectURL: \(openIDConnectURL), clientID: \(clientID), clientSecret: {{secretPlaceholder}}, redirectURI: \(redirectURI), scopes: \(scopes))"
     }
 
     /// A debug description that redacts the client secret so it never leaks

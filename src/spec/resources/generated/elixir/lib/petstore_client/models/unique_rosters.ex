@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.UniqueRosters do
   @moduledoc """
-  Model for UniqueRosters.
+  UniqueRosters is a model class generated from the OpenAPI schema.
 
   """
 

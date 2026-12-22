@@ -21,6 +21,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -1170,5 +1171,54 @@ func TestStoreApi_APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod(t 
 	}
 	if want := []string{"PATCH", "HEAD", "OPTIONS", "TRACE"}; strings.Join(got, ",") != strings.Join(want, ",") {
 		t.Errorf("expected methods %v, got %v", want, got)
+	}
+}
+
+/* refusedStreamOption calls an event stream operation and a JSON Lines one with a
+ * stream setting and expects both to be refused with want before a request is sent. */
+func refusedStreamOption(t *testing.T, option petstore.RequestOption, want string) {
+	t.Helper()
+	var requests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		requests.Add(1)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+	config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
+	api := petstore.NewStoreApi(petstore.NewDefaultApiClient(nil), config, nil, petstore.Credentials{})
+	_, events := api.WatchNoticesStream(context.Background(), option)
+	_, lines := api.ExportOrdersStream(context.Background(), option)
+	for _, err := range []error{events, lines} {
+		if !errors.Is(err, petstore.ErrInvalidStreamOption) || err.Error() != want {
+			t.Errorf("expected %q behind ErrInvalidStreamOption, got %v", want, err)
+		}
+	}
+	if sent := requests.Load(); sent != 0 {
+		t.Errorf("expected no request, got %d", sent)
+	}
+}
+
+// bhv: sse030
+func TestStoreApi_AMaxReconnectsBelowMinusOneIsRefusedBeforeAnyRequestIsSent(t *testing.T) {
+	t.Parallel()
+	for _, value := range []int{-2, -5} {
+		refusedStreamOption(t, petstore.WithMaxReconnects(value),
+			fmt.Sprintf("invalid maxReconnects: must be -1 or more (got %d)", value))
+	}
+}
+
+// bhv: sse031
+func TestStoreApi_ANegativeReconnectDelayIsRefusedBeforeAnyRequestIsSent(t *testing.T) {
+	t.Parallel()
+	refusedStreamOption(t, petstore.WithReconnectDelay(-time.Millisecond),
+		"invalid reconnectDelay: must not be negative (got -1ms)")
+}
+
+// bhv: sse032
+func TestStoreApi_AMaxEventBytesOfZeroOrBelowIsRefusedBeforeAnyRequestIsSent(t *testing.T) {
+	t.Parallel()
+	for _, value := range []int{0, -1} {
+		refusedStreamOption(t, petstore.WithMaxEventBytes(value),
+			fmt.Sprintf("invalid maxEventBytes: must be positive (got %d)", value))
 	}
 }

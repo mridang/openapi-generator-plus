@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Union type for DossierSeconds.
+    # DossierSeconds is a union type (anyOf).
     module DossierSeconds
       # Composite returned by DossierSeconds.build when an anyOf payload
       # satisfies MORE THAN ONE variant at once.
