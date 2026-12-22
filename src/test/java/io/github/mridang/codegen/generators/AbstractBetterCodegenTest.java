@@ -6111,6 +6111,22 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("the names outside the models come from one object per generator")
+    void theCodeNamesAreBuiltOncePerGenerator() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        org.junit.jupiter.api.Assertions.assertSame(codegen.codeNames(), codegen.codeNames());
+        org.junit.jupiter.api.Assertions.assertNotSame(codegen.codeNames(), codegen("java").codeNames());
+    }
+
+    @Test
+    @DisplayName("the property cache of the parent class is looked up once")
+    void thePropertyCacheFieldIsLookedUpOnce() {
+        final java.lang.reflect.Field field = AbstractBetterCodegen.propertyCacheField();
+        assertEquals("schemaCodegenPropertyCache", java.util.Objects.requireNonNull(field).getName());
+        org.junit.jupiter.api.Assertions.assertSame(field, AbstractBetterCodegen.propertyCacheField());
+    }
+
+    @Test
     @DisplayName("the class names of the models are collected once per list and again when it grew")
     void theModelClassNamesAreCollectedOncePerList() {
         final AbstractBetterCodegen codegen = codegen("java");

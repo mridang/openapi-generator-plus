@@ -4291,12 +4291,32 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * fresh each time.
      */
     private void forgetCachedProperties() {
+        final java.lang.reflect.Field cache = propertyCacheField();
+        if (cache == null) {
+            return;
+        }
         try {
-            final java.lang.reflect.Field cache = DefaultCodegen.class.getDeclaredField("schemaCodegenPropertyCache");
-            cache.setAccessible(true);
             ((Map<?, ?>) cache.get(this)).clear();
         } catch (ReflectiveOperationException | RuntimeException e) {
             // A parent class without the cache needs no clearing.
+        }
+    }
+
+    /** The cache field of the parent class, looked up once per JVM because it is read for every property. */
+    @Nullable private static final java.lang.reflect.Field PROPERTY_CACHE_FIELD = findPropertyCacheField();
+
+    /** The field the parent class keeps its built properties in, or null when it has none. */
+    @Nullable static java.lang.reflect.Field propertyCacheField() {
+        return PROPERTY_CACHE_FIELD;
+    }
+
+    @Nullable private static java.lang.reflect.Field findPropertyCacheField() {
+        try {
+            final java.lang.reflect.Field cache = DefaultCodegen.class.getDeclaredField("schemaCodegenPropertyCache");
+            cache.setAccessible(true);
+            return cache;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
         }
     }
 
@@ -10407,10 +10427,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     private PipelineInput pipelineInput;
 
-    /** The names outside the models, decided by the shared generator. */
+    /**
+     * The names outside the models, decided by the shared generator. It is asked for with every name, so one
+     * instance serves the run: the descriptor is a constant, and the sanitiser and the input are read on use.
+     * The field has no initialiser, because the constructor of the parent class may ask before it would run.
+     */
     protected final CodeNames codeNames() {
-        return new CodeNames(modelDescriptor(), this::sanitizeName, this::pipelineInput);
+        CodeNames names = codeNames;
+        if (names == null) {
+            names = new CodeNames(modelDescriptor(), this::sanitizeName, this::pipelineInput);
+            codeNames = names;
+        }
+        return names;
     }
+
+    @Nullable
+    private CodeNames codeNames;
 
     @Nullable
     private SharedModelGenerator.Result sharedResult;
