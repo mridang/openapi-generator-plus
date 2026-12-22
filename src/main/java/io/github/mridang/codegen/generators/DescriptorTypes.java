@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import io.swagger.v3.oas.models.media.Schema;
 import org.openapitools.codegen.utils.ModelUtils;
@@ -20,6 +21,9 @@ import org.openapitools.codegen.utils.ModelUtils;
  * descriptor, so the language registers none of them in its constructor (catalogue row 29).
  */
 public final class DescriptorTypes {
+
+    /** A type name with no package, generics or symbols. */
+    private static final Pattern BARE_NAME = Pattern.compile("[A-Za-z][A-Za-z0-9]*");
 
     /** The openapi-generator type names each scalar kind stands for. */
     private static final Map<ScalarKind, List<String>> SOURCE_NAMES = sourceNames();
@@ -138,7 +142,7 @@ public final class DescriptorTypes {
      */
     public static boolean wrapsUnionDefault(ModelDescriptor d, String branchType) {
         if (d.unionDefaultBareNames()) {
-            return branchType.matches("[A-Za-z][A-Za-z0-9]*");
+            return BARE_NAME.matcher(branchType).matches();
         }
         if (d.unionDefaultScalars().isEmpty()) {
             return true;

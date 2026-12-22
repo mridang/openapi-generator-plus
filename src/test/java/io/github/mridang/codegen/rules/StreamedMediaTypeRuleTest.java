@@ -93,6 +93,30 @@ class StreamedMediaTypeRuleTest {
     }
 
     @Test
+    @DisplayName("a response that offers events and JSON Lines keeps the framing declared first, with a warning")
+    void oneFramingIsKept() {
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 application/jsonl:
+                                                   x-oai-itemSchema: {$ref: '#/components/schemas/Order'}
+                                                 application/json-seq:
+                                                   x-oai-itemSchema: {$ref: '#/components/schemas/Order'}
+                                                 text/event-stream:
+                                                   x-oai-itemSchema: {$ref: '#/components/schemas/Order'}
+                                     """);
+
+        final List<String> out = warnings(openAPI);
+
+        assertEquals(1, out.size());
+        assertTrue(out.get(0).contains("server-sent events"));
+        assertEquals("#/components/schemas/Order", media(openAPI, "application/jsonl").getSchema().get$ref());
+        assertEquals("#/components/schemas/Order", media(openAPI, "application/json-seq").getSchema().get$ref());
+        final io.swagger.v3.oas.models.PathItem path = nn(nn(openAPI.getPaths()).get("/x"));
+        assertFalse(nn(nn(nn(path.getGet()).getResponses().get("200")).getContent()).containsKey("text/event-stream"));
+    }
+
+    @Test
     @DisplayName("a streamed response in a reusable path item gets its item schema")
     void aReusablePathItemIsRead() {
         final OpenAPI openAPI =

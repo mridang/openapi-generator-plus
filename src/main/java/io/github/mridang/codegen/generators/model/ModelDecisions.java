@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
 /**
@@ -19,6 +20,12 @@ import javax.annotation.Nullable;
  * template and no language class computes any of these again.
  */
 public final class ModelDecisions {
+
+    /** A character that is not part of a word. */
+    private static final Pattern NOT_A_WORD_CHARACTER = Pattern.compile("[^A-Za-z0-9_]");
+
+    /** The symbols in front of the first letter of a name. */
+    private static final Pattern LEADING_SYMBOLS = Pattern.compile("^[^\\p{L}\\p{N}]+(?=\\p{L})");
 
     /** The base name of a variant whose type text has no letter or digit, as the codegen names it. */
     private static final String EMPTY_VARIANT = "Value";
@@ -319,7 +326,7 @@ public final class ModelDecisions {
         String pattern = descriptor.inlineEnumName();
         // Punctuation in a wire name (ui:control) separates words like an underscore does, so the casing
         // splits there; left in, the name would keep an underscore after the casing (Ui_control).
-        location = location.replaceAll("[^A-Za-z0-9_]", "_");
+        location = NOT_A_WORD_CHARACTER.matcher(location).replaceAll("_");
         String whole = pattern == null ? location : pattern.replace("{0}", location);
         return NamePipeline.apply(whole, CasingKind.TYPE, descriptor, key);
     }
@@ -381,7 +388,7 @@ public final class ModelDecisions {
      * variable in Elixir, is not a class name in RBS and is refused by ktlint.
      */
     private static String withoutLeadingSymbols(String location) {
-        return location.replaceFirst("^[^\\p{L}\\p{N}]+(?=\\p{L})", "");
+        return LEADING_SYMBOLS.matcher(location).replaceFirst("");
     }
 
     private static String capitalize(String s) {

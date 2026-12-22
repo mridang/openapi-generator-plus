@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
 /**
@@ -15,6 +16,9 @@ import javax.annotation.Nullable;
  * generator, so a template prints it and branches only on {@link #kind()}.
  */
 public final class DecidedModel {
+
+    /** A run of white space. */
+    private static final Pattern WHITE_SPACE = Pattern.compile("\\s+");
 
     /** True when the shape's item has the property: a list's element or a map's value. */
     private static boolean itemIs(Shape shape, java.util.function.Predicate<Shape> property) {
@@ -1314,7 +1318,7 @@ public final class DecidedModel {
 
         /** The type text with no whitespace. */
         public String compactTypeText() {
-            return typeText.replaceAll("\\s+", "");
+            return WHITE_SPACE.matcher(typeText).replaceAll("");
         }
 
         void distinct(String text) {
