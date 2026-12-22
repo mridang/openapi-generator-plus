@@ -90,6 +90,8 @@ class _RecordingApiClient:
         headers: Dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.calls += 1
         self.headers = headers
@@ -677,6 +679,8 @@ class TestPetApi:
                 headers: dict,
                 body: Any = None,
                 no_redirect: bool = False,
+                *,
+                no_default_headers: bool = False,
             ) -> ApiHttpResponse:
                 self.captured_url = url
                 return ApiHttpResponse(
@@ -1569,6 +1573,8 @@ class TestPetApiErrorHandling:
                 headers: dict,
                 body: Any = None,
                 no_redirect: bool = False,
+                *,
+                no_default_headers: bool = False,
             ) -> ApiHttpResponse:
                 self.captured_url = url
                 return ApiHttpResponse(

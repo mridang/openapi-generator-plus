@@ -107,6 +107,8 @@ class CapturingApiClient:
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.captured_url = url
         self.captured_headers = headers
@@ -539,6 +541,8 @@ class _FailingApiClient(ApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         if self._error is not None:
             raise self._error
@@ -662,6 +666,8 @@ class _BlockingApiClient(ApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.release.wait(5)
         return ApiHttpResponse(status_code=200, body="{}", headers=ResponseHeaders({}))
@@ -765,6 +771,8 @@ class _ScriptedApiClient(ApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.sent.append(dict(headers))
         return (
@@ -793,6 +801,8 @@ class _DeadlineCapturingClient(DefaultApiClient):
         no_redirect: bool = False,
         handle: Any = None,
         deadline: Optional[float] = None,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.deadline = deadline
         return ApiHttpResponse(
@@ -1021,6 +1031,8 @@ class TestPerCallOptions:
                 no_redirect: bool = False,
                 handle: Any = None,
                 deadline: Any = None,
+                *,
+                no_default_headers: bool = False,
             ) -> ApiHttpResponse:
                 seen["handle"] = handle
                 seen["headers"] = dict(headers)
@@ -1879,6 +1891,7 @@ class TestAuthInjection:
                 headers: dict[str, str],
                 body: Any = None,
                 no_redirect: bool = False,
+                *,
                 no_default_headers: bool = False,
             ) -> ApiHttpResponse:
                 started.set()
@@ -2980,6 +2993,8 @@ class PlainTextApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -2999,6 +3014,8 @@ class MalformedJsonApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3018,6 +3035,8 @@ class VendorJsonApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3040,6 +3059,8 @@ class TestContentTypeDeserialization:
                 headers: dict[str, str],
                 body: Any = None,
                 no_redirect: bool = False,
+                *,
+                no_default_headers: bool = False,
             ) -> ApiHttpResponse:
                 super().send_request(method, url, headers, body)
                 return ApiHttpResponse(
@@ -3190,6 +3211,8 @@ class ByteJsonApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3754,6 +3777,8 @@ class BinaryOctetStreamApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3777,6 +3802,8 @@ class ImagePngApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3800,6 +3827,8 @@ class _ScriptedJsonClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -3819,6 +3848,8 @@ class EmptyBinaryApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -4088,6 +4119,8 @@ class JsonReplyApiClient(CapturingApiClient):
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         super().send_request(method, url, headers, body)
         return ApiHttpResponse(
@@ -6509,6 +6542,8 @@ class _ScriptedStreamingClient:
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         return ApiHttpResponse(
             status_code=200,
@@ -6549,6 +6584,8 @@ class _BufferedOnlyClient:
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.sent_url = url
         return ApiHttpResponse(
@@ -6823,6 +6860,8 @@ class _EventStreamClient:
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         raise NotImplementedError
 
@@ -7850,6 +7889,8 @@ class _CountingApiClient:
         headers: dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.sends += 1
         self.body = body

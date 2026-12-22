@@ -300,9 +300,9 @@ test('a retryable answer after a redirect starts the call again from its first U
 })->group('retries061');
 
 test('a retry after a wait sends the authentication headers the authenticator gives then', function (): void {
-    $tokens = ['t1', 't2'];
-    $auth = new BearerAuthenticator('https://api.example.com', null, static function () use (&$tokens): string {
-        return array_shift($tokens);
+    $asked = 0;
+    $auth = new BearerAuthenticator('https://api.example.com', null, static function () use (&$asked): string {
+        return 't' . ++$asked;
     });
     $seen = [];
     $responses = [new MockResponse('', ['http_code' => 503]), new MockResponse('{}', ['http_code' => 200])];

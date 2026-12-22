@@ -1107,6 +1107,7 @@ class DefaultApiClient:
         no_redirect: bool = False,
         handle: Optional[RequestHandle] = None,
         deadline: Optional[float] = None,
+        *,
         no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         """Send an HTTP request and return the response.

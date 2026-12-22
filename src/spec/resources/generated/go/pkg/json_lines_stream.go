@@ -154,7 +154,7 @@ func (s *JsonLinesStream[T]) next() (item T, ok bool, err error) {
 		if strings.TrimSpace(line) == "" {
 			continue
 		}
-		if isJSONNull(line) {
+		if isJSONNull([]byte(line)) {
 			s.done = true
 			return zero, false, s.serializationFailure(fmt.Sprintf("Line %d of the JSON Lines response does not decode: the item is null", number), nil)
 		}
@@ -268,7 +268,7 @@ func (s *JsonLinesStream[T]) finishPart() (decoded T, found bool, err error) {
 	if !wasOpen || strings.TrimSpace(body) == "" {
 		return zero, false, nil
 	}
-	if isJSONNull(body) {
+	if isJSONNull([]byte(body)) {
 		s.done = true
 		return zero, false, s.serializationFailure(fmt.Sprintf("Part %d of the multipart response does not decode: the item is null", s.partNumber.Load()), nil)
 	}
@@ -357,7 +357,7 @@ func (s *JsonLinesStream[T]) decodeRecord(text string, number int64) (decoded T,
 	if strings.TrimSpace(text) == "" {
 		return zero, false, nil
 	}
-	if isJSONNull(text) {
+	if isJSONNull([]byte(text)) {
 		s.done = true
 		return zero, false, s.serializationFailure(fmt.Sprintf("Record %d of the JSON sequence response does not decode: the item is null", number), nil)
 	}
@@ -371,12 +371,6 @@ func (s *JsonLinesStream[T]) decodeRecord(text string, number int64) (decoded T,
 
 func (s *JsonLinesStream[T]) missingSeparator() error {
 	return s.serializationFailure("Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)", nil)
-}
-
-// isJSONNull reports whether an item is the JSON null. A stream item is never
-// absent, so a null is refused whatever the item schema says.
-func isJSONNull(text string) bool {
-	return strings.TrimSpace(text) == "null"
 }
 
 func (s *JsonLinesStream[T]) serializationFailure(message string, cause error) error {

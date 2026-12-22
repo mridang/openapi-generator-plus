@@ -7859,35 +7859,39 @@ async fn a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_
 
 #[tokio::test]
 /* bhv: pagination035 */
-async fn white_space_around_a_next_url_is_trimmed_line_breaks_included() {
-    let server = RawServer::serve(|conn| {
-        if query_of(&conn.head).get("p").is_some() {
-            reply(
-                conn,
-                200,
-                &["{\"items\":[", pet_json("last").as_str(), "]}"].concat(),
-                &[],
-            );
-        } else {
-            let body = [
-                "{\"items\":[",
-                pet_json("first").as_str(),
-                "],\"next_url\":\" \\r\\n/pet/next?p=1\\n \"}",
-            ]
-            .concat();
-            reply(conn, 200, &body, &[]);
-        }
-    });
+async fn white_space_around_a_next_link_is_trimmed_line_breaks_included() {
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let seen = asked.clone();
+    let pages: petstore::Paginator<String, (), Vec<String>> = petstore::Paginator::of_next_url(
+        "http://localhost/items".to_string(),
+        move |url: Option<String>| {
+            let item = if url.is_none() { "i0" } else { "i1" };
+            seen.lock().unwrap().push(url);
+            Box::pin(async move {
+                Ok(petstore::ApiResult::new(
+                    200,
+                    Some(vec![item.to_string()]),
+                    String::new(),
+                    petstore::ResponseHeaders::default(),
+                ))
+            })
+        },
+        |body: &Vec<String>| body.clone(),
+        |body: &Vec<String>| (body[0] == "i0").then(|| " \r\n/items?page=2\n ".to_string()),
+        "/items".to_string(),
+    );
 
-    let names = names_of(paged_api(&server, 0).list_pet_next_url_pages(None).items()).await;
-
-    assert_eq!(vec!["first", "last"], names);
-    let pages: Vec<Option<String>> = server
-        .heads()
-        .iter()
-        .map(|head| query_of(head).get("p").cloned())
+    let items: Vec<String> = futures_util::StreamExt::collect::<Vec<_>>(pages.items())
+        .await
+        .into_iter()
+        .map(|item| item.expect("a page"))
         .collect();
-    assert_eq!(vec![None, Some("1".to_string())], pages);
+
+    assert_eq!(vec!["i0", "i1"], items);
+    assert_eq!(
+        vec![None, Some("http://localhost/items?page=2".to_string())],
+        *asked.lock().unwrap()
+    );
 }
 
 #[tokio::test]

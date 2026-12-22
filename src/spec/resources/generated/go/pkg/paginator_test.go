@@ -987,18 +987,32 @@ func TestPaginator_AVendorExtensionOnAnOperationIsReadAsAHintAndTheOverrideOptio
 // bhv: pagination035
 func TestPaginator_WhiteSpaceAroundANextLinkIsTrimmedLineBreaksIncluded(t *testing.T) {
 	t.Parallel()
-	server := servePaged(t, func(r pagedRequest, n int) pagedReply {
-		if r.param("p") == "1" {
-			return okReply(`{"items":[` + petJSON("f1") + `]}`)
+	var asked []string
+	fetch := func(url *string) (*ApiResult[[]string], error) {
+		if url == nil {
+			asked = append(asked, "")
+			return &ApiResult[[]string]{Data: &[]string{"i0"}}, nil
 		}
-		return okReply(`{"items":[` + petJSON("f0") + `],"next_url":" \r\n/pet/next?p=1\n "}`)
-	})
+		asked = append(asked, *url)
+		return &ApiResult[[]string]{Data: &[]string{"i1"}}, nil
+	}
+	next := func(*ApiResult[[]string]) (string, bool) {
+		return " \r\n/items?page=2\n ", len(asked) == 1
+	}
 
-	names, err := petNames(petApiFor(t, server, 0, nil).ListPetNextUrlPages(context.Background(), nil).Items())
+	var items []string
+	for item, err := range newNextURLPaginator("http://localhost/items", "/items", fetch, func(body []string) []string { return body }, next).Items() {
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		items = append(items, item)
+	}
 
-	wantNames(t, names, err, "f0", "f1")
-	if got := server.request(1).path; got != "/pet/next" {
-		t.Errorf("expected the trimmed link path, got %q", got)
+	if want := []string{"i0", "i1"}; !reflect.DeepEqual(items, want) {
+		t.Errorf("expected the items %v, got %v", want, items)
+	}
+	if want := []string{"", "http://localhost/items?page=2"}; !reflect.DeepEqual(asked, want) {
+		t.Errorf("expected the requests %v, got %v", want, asked)
 	}
 }
 

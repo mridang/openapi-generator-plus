@@ -33,6 +33,7 @@ class ApiClient(Protocol):
         headers: Dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
         no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         """Send an HTTP request and return the response.

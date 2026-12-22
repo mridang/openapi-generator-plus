@@ -40,6 +40,7 @@ class _ScriptedApiClient:
         headers: Dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
         no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.requests.append(

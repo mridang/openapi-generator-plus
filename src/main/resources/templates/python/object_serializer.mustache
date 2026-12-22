@@ -585,8 +585,11 @@ class ObjectSerializer:
         The typed-adapter path already rejects a ``null`` element, so the
         element-wise path of a nested container (``List[List[Int32]]``)
         must too, instead of letting ``null`` through untouched.
+        A timestamp keeps its null, as a text element does (serialization065).
         """
         if item is None:
+            if klass in ('datetime', 'AwareDatetime'):
+                return None
             raise ValueError(f'a null element is not allowed in {klass}')
         return self._deserialize(item, klass)
 

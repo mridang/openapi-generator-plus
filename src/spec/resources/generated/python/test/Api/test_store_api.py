@@ -193,6 +193,8 @@ class _RecordingApiClient:
         headers: Dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.headers = headers
         self.body = body
@@ -781,6 +783,8 @@ class _MethodRecordingApiClient:
         headers: Dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         self.methods.append(method)
         self.urls.append(url)
