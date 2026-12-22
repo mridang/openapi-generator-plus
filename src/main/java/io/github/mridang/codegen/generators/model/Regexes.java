@@ -27,10 +27,11 @@ public final class Regexes {
             return known;
         }
         final Pattern compiled = Pattern.compile(regex);
-        if (COMPILED.size() < LIMIT) {
-            COMPILED.putIfAbsent(regex, compiled);
+        if (COMPILED.size() >= LIMIT) {
+            return compiled;
         }
-        return compiled;
+        final Pattern raced = COMPILED.putIfAbsent(regex, compiled);
+        return raced != null ? raced : compiled;
     }
 
     /** {@code text.replaceAll(regex, replacement)}. */
