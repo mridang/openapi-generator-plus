@@ -64,7 +64,7 @@ final class KotlinClientViews {
     }
 
     private static String escape(@Nullable Object value) {
-        return BetterKotlinCodegen.escapeKotlinString(value == null ? "" : value.toString());
+        return KotlinModelDescriptor.DESCRIPTOR.stringBody(value == null ? "" : value.toString());
     }
 
     /**

@@ -280,7 +280,9 @@ final class CSharpSupportingText {
 
     private void putPackage(Map<String, Object> out) {
         final Object appName = lookup.apply("appName");
-        out.put("csTitle", OptionalBlock.isSet(appName) ? appName : lookup.apply("packageName"));
+        final boolean titled = OptionalBlock.isSet(appName);
+        out.put("csTitleJson", titled ? lookup.apply("appNameJson") : lookup.apply("packageName"));
+        out.put("csTitleMarkdown", titled ? lookup.apply("appNameMarkdown") : lookup.apply("packageName"));
         out.put("csLicenseXml", licenseXml());
         out.put("csAuthors", when("authors"));
         out.put("csHomepages", when("homepageUrl"));

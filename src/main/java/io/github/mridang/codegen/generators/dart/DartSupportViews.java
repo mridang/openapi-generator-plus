@@ -321,8 +321,8 @@ public final class DartSupportViews {
 
     /** Sorts one check of a property into the one list that prints its condition. */
     static void constraintCheck(Map<String, Object> check, boolean decimal) {
-        check.put("messageLiteral", BetterDartCodegen.escapeDartString(text(check.get("message"))));
-        check.put("patternLiteral", BetterDartCodegen.escapeDartString(text(check.get("pattern"))));
+        check.put("messageLiteral", DartModelDescriptor.DESCRIPTOR.stringBody(text(check.get("message"))));
+        check.put("patternLiteral", DartModelDescriptor.DESCRIPTOR.stringBody(text(check.get("pattern"))));
         final boolean pattern = check.containsKey("isPattern");
         final boolean multiple = !pattern && check.containsKey("isMultipleOf");
         check.put("dartPatterns", OptionalBlock.when(pattern));
@@ -377,7 +377,7 @@ public final class DartSupportViews {
         for (final Object row : list(names)) {
             final String name = DartOperationView.field(row, "nameLower");
             if (!name.isEmpty()) {
-                out.add(BetterDartCodegen.escapeDartString(name));
+                out.add(DartModelDescriptor.DESCRIPTOR.stringBody(name));
             }
         }
         return out;
@@ -415,9 +415,9 @@ public final class DartSupportViews {
             row.put("index", text(server.get("serverIndex")));
             row.put("url", text(server.get("serverUrl")));
             row.put("docs", OptionalBlock.isSet(description) ? List.of(docs.comment(text(description))) : List.of());
-            row.put("urlLiteral", BetterDartCodegen.escapeDartString(text(server.get("serverUrl"))));
-            row.put("descriptionLiteral", BetterDartCodegen.escapeDartString(text(description)));
-            row.put("nameLiteral", BetterDartCodegen.escapeDartString(text(server.get("serverName"))));
+            row.put("urlLiteral", DartModelDescriptor.DESCRIPTOR.stringBody(text(server.get("serverUrl"))));
+            row.put("descriptionLiteral", DartModelDescriptor.DESCRIPTOR.stringBody(text(description)));
+            row.put("nameLiteral", DartModelDescriptor.DESCRIPTOR.stringBody(text(server.get("serverName"))));
             final boolean hasVariables = OptionalBlock.isSet(server.get("hasVariables"));
             row.put("noVariablesLiteral", hasVariables ? "" : "{}");
             row.put("variableBlocks", hasVariables
@@ -433,15 +433,15 @@ public final class DartSupportViews {
         for (final Object declared : list(variables)) {
             final Map<?, ?> variable = map(declared);
             final Map<String, Object> row = new HashMap<>();
-            row.put("nameLiteral", BetterDartCodegen.escapeDartString(text(variable.get("varName"))));
-            row.put("defaultLiteral", BetterDartCodegen.escapeDartString(text(variable.get("varDefault"))));
-            row.put("descriptionLiteral", BetterDartCodegen.escapeDartString(text(variable.get("varDescription"))));
+            row.put("nameLiteral", DartModelDescriptor.DESCRIPTOR.stringBody(text(variable.get("varName"))));
+            row.put("defaultLiteral", DartModelDescriptor.DESCRIPTOR.stringBody(text(variable.get("varDefault"))));
+            row.put("descriptionLiteral", DartModelDescriptor.DESCRIPTOR.stringBody(text(variable.get("varDescription"))));
             final List<Map<String, String>> values = new ArrayList<>();
             if (OptionalBlock.isSet(variable.get("hasEnumValues"))) {
                 final List<?> declaredValues = list(variable.get("varEnumValues"));
                 for (int i = 0; i < declaredValues.size(); i++) {
                     values.add(Map.of(
-                            "literal", BetterDartCodegen.escapeDartString(text(declaredValues.get(i))),
+                            "literal", DartModelDescriptor.DESCRIPTOR.stringBody(text(declaredValues.get(i))),
                             "separator", i == declaredValues.size() - 1 ? "" : ", "));
                 }
             }

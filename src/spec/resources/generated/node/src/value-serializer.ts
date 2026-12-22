@@ -212,7 +212,7 @@ export class ValueSerializer {
    *
    * A `uniqueItems` array arrives as a Set and is expanded exactly like an
    * array (in the Set's iteration order). A `format: uuid` value (schema
-   * type `UUID`) must have the 8-4-4-4-12 hex shape in any letter case and
+   * type `uuid`, or `uuid[]` for a list) must have the 8-4-4-4-12 hex shape in any letter case and
    * is written lowercase (RFC 9562 section 4); anything else is rejected
    * before the request is sent.
    *
@@ -228,7 +228,7 @@ export class ValueSerializer {
     paramName: string,
   ): unknown {
     const expanded = value instanceof Set ? [...value] : value;
-    if (!/\bUUID\b/.test(schemaType ?? "")) {
+    if (schemaType !== "uuid" && schemaType !== "uuid[]") {
       return expanded;
     }
     const canonical = (v: unknown): unknown => {

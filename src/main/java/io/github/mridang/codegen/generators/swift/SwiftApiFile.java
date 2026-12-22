@@ -81,6 +81,7 @@ public final class SwiftApiFile {
             final Map<?, ?> variable = (Map<?, ?>) declared.get(i);
             variables.add(Map.of(
                     "name", Objects.toString(variable.get("name"), ""),
+                    "nameLiteral", Objects.toString(variable.get("nameLiteral"), ""),
                     "camelName", Objects.toString(variable.get("camelName"), ""),
                     "variableType", Objects.toString(variable.get("variableType"), ""),
                     "variableValueSuffix", Objects.toString(variable.get("variableValueSuffix"), ""),
@@ -94,12 +95,12 @@ public final class SwiftApiFile {
         return Map.of(
                 "serverTypeName", Objects.toString(typeName, ""),
                 "variantName", Objects.toString(variant.get("variantName"), ""),
-                "url", Objects.toString(variant.get("url"), ""),
+                "urlLiteral", Objects.toString(variant.get("urlLiteral"), ""),
                 "serverVariables", variables,
                 "docLine", described
                         ? comment.apply(String.valueOf(description))
                         : "Server variant for "
-                                + com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(typeName, "")) + ".",
+                                + Objects.toString(typeName, "") + ".",
                 "templatedUrls", OptionalBlock.when(!variables.isEmpty()),
                 "fixedUrls", OptionalBlock.when(variables.isEmpty()));
     }

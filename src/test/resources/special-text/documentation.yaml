@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: "Cats & Dogs <API> `x`='y'"
+  version: 1.0.0
+  description: "Info & <b> \"q\" 'a' `c`=d"
+  termsOfService: "https://x.example/tos?a=1&b=2"
+  contact: { name: "Con & <T> 'n'", url: "https://x.example/c?a=1&b=2", email: "a&b@x.example" }
+  license: { name: "Lic & <B> \"q\" 'l'", url: "https://x.example/l?a=1&b=2" }
+externalDocs: { description: "Ext & <d> 'e'", url: "https://x.example/e?a=1&b=2" }
+tags:
+  - { name: "us&ers", description: "Tag & <d> `t`=1 'q'", externalDocs: { description: "TagExt & <d>", url: "https://x.example/t?a=1&b=2" } }
+servers:
+  - url: "https://api.example/{region}/o?a=1&b=2"
+    description: "Srv & <d> 's' `x`=1"
+    variables: { region: { default: "e&u", description: "Var & <d>", enum: ["e&u", "u'<s"] } }
+security: [{ "key1": [] }]
+paths:
+  "/users/{id}/a&b='c'":
+    get:
+      operationId: listUsers
+      summary: "Sum & <d> 's' `x`=1"
+      description: "Desc & <d> 's' `x`=1"
+      externalDocs: { description: "OpExt & <d>", url: "https://x.example/o?a=1&b=2" }
+      tags: ["us&ers"]
+      servers:
+        - url: "https://alt.example/{zone}/x?a=1&b=2"
+          description: "Alt & <d> 's'"
+          variables: { "zone": { default: "a&b", enum: ["a&b", "c<d"], description: "Zn & <d>" } }
+        - { url: "https://fixed.example/x?a=1&b=2" }
+      parameters:
+        - { name: id, in: path, required: true, description: "Pid & <d>", example: "ex&<1>'q'", schema: { type: string } }
+        - { name: "q&<1>='x'", in: query, description: "Q & <d>", schema: { type: string, default: "d&<1>'\"`=" } }
+        - { name: "Hd-A&B'c", in: header, required: true, schema: { type: array, items: { type: string, format: uuid } } }
+        - { name: offset, in: query, schema: { type: integer } }
+        - { name: limit, in: query, schema: { type: integer } }
+        - { name: "en&um", in: query, schema: { type: string, enum: ["a&b", "c<'d\"`="] } }
+      responses:
+        "200":
+          description: "Ok & <d>"
+          headers:
+            "X-R&D's": { description: "Hdr & <d>", example: "h&<1>", schema: { type: integer, format: int32 } }
+          content: { application/json: { schema: { $ref: "#/components/schemas/Page" }, example: { a: "b&<c>'d" } } }
+        "404": { description: "Nf & <d>", content: { application/json: { schema: { $ref: "#/components/schemas/Err" } } } }
+    post:
+      operationId: sendUser
+      deprecated: true
+      tags: ["us&ers"]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      security: [{ oa: ["read&<x>'y"] }]
+      requestBody:
+        description: "Body & <d>"
+        content:
+          multipart/form-data:
+            schema: { type: object, required: ["f&'x"], properties: { "f&'x": { type: string, description: "F & <d>" }, "j&'x": { $ref: "#/components/schemas/Left" } } }
+            encoding: { "j&'x": { contentType: "application/json; a='b&c'", headers: { "X-P&'q": { schema: { type: string, enum: ["v&'w"] } } } } }
+      responses: { "204": { description: "none & <d>" } }
+components:
+  securitySchemes:
+    "key1": { type: apiKey, in: header, name: "K&<1>'x", description: "Key & <d>" }
+    oa: { type: oauth2, description: "Oa & <d>", flows: { clientCredentials: { tokenUrl: "https://x.example/tok?a=1&b='2'", scopes: { "read&<x>'y": "Scope & <d>" } } } }
+  schemas:
+    Err: { type: object, properties: { "m&'x": { type: string, description: "M & <d>" } } }
+    Page: { type: object, description: "Pg & <d>", externalDocs: { url: "https://x.example/m?a=1&b=2", description: "MExt & <d>" }, properties: { items: { type: array, items: { $ref: "#/components/schemas/Left" } }, hasMore: { type: boolean }, "wi&'re": { type: string, pattern: "^a&<'\"b`=$", default: "p&<'\"`=", example: "pe&<'x" }, "class": { type: string }, "e&n": { type: string, description: "En & <d>", enum: ["a&'b", "c<d`="], default: "a&'b" } } }
+    Left: { type: object, title: "Lt & <d>", required: ["@type"], properties: { "@type": { type: string }, a: { type: string, deprecated: true } } }
+    Right: { type: object, required: ["@type"], properties: { "@type": { type: string }, b: { type: string } } }
+    Enu: { type: string, description: "Enm & <d>", enum: ["x&'y", "z<w`="], x-enum-descriptions: ["Ed & <d>", "E2 'q'"] }
+    Thing:
+      description: "Thg & <d>"
+      oneOf: [{ $ref: "#/components/schemas/Left" }, { $ref: "#/components/schemas/Right" }]
+      discriminator: { propertyName: "@type", mapping: { "l&'e": "#/components/schemas/Left" } }
+    Base:
+      type: object
+      required: ["k&'d"]
+      properties: { "k&'d": { type: string } }
+      discriminator: { propertyName: "k&'d", mapping: { "s&'b": "#/components/schemas/Sub" } }
+    Sub: { allOf: [{ $ref: "#/components/schemas/Base" }, { type: object, properties: { d: { type: string } } }] }

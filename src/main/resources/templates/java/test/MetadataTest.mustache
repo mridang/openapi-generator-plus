@@ -442,8 +442,8 @@ class MetadataTest {
                 Pattern.compile("<license>\\s*<name>(.*?)</name>\\s*<url>(.*?)</url>")
                         .matcher(contents);
         assertThat(matcher.find()).as("pom.xml must declare a license name and url").isTrue();
-        assertThat(matcher.group(1)).isEqualTo("{{licenseId}}");
-        assertThat(matcher.group(2)).isEqualTo("{{licenseUrl}}");
+        assertThat(matcher.group(1)).isEqualTo("{{{licenseIdLiteral}}}");
+        assertThat(matcher.group(2)).isEqualTo("{{{licenseUrlLiteral}}}");
     }
 
     @Test

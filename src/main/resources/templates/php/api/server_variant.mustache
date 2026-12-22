@@ -28,16 +28,16 @@ final class {{serverTypeName}}{{variantName}} extends {{serverTypeName}}
     public function getUrl(): string
     {
 {{#phpVariant.templated}}
-        $url = '{{url}}';
+        $url = '{{{urlLiteral}}}';
 {{#replaced}}
-        $url = str_replace('{' . '{{name}}' . '}', $this->{{camelName}}{{variableValueSuffix}}, $url);
+        $url = str_replace('{' . '{{{nameLiteral}}}' . '}', $this->{{camelName}}{{variableValueSuffix}}, $url);
 {{/replaced}}
 {{#returned}}
-        return str_replace('{' . '{{name}}' . '}', $this->{{camelName}}{{variableValueSuffix}}, $url);
+        return str_replace('{' . '{{{nameLiteral}}}' . '}', $this->{{camelName}}{{variableValueSuffix}}, $url);
 {{/returned}}
 {{/phpVariant.templated}}
 {{#phpVariant.fixed}}
-        return '{{url}}';
+        return '{{{urlLiteral}}}';
 {{/phpVariant.fixed}}
     }
 }

@@ -302,7 +302,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                         op,
                         decorators instanceof Map ? (Map<String, Object>) decorators : Map.of(),
                         additionalProperties,
-                        text -> modelDescriptor().stringLiteral(text),
                         text -> docText().singleLine(text)));
         final List<CodegenParameter> parameters = new ArrayList<>();
         for (final List<CodegenParameter> list : List.of(
@@ -508,7 +507,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             final Map<String, Object> scheme = (Map<String, Object>) entry;
             scheme.put(
                     "schemeLiteral",
-                    pythonStringBody(Objects.requireNonNull((String) scheme.get("schemeId"))));
+                    PythonModelDescriptor.DESCRIPTOR.stringBody(Objects.requireNonNull((String) scheme.get("schemeId")), '"'));
         }
         final Object alternatives = ((Map<String, Object>) decorator).get("securityAlternatives");
         if (alternatives instanceof List) {
@@ -521,8 +520,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                     final Map<String, Object> scheme = (Map<String, Object>) entry;
                     scheme.put(
                             "schemeLiteral",
-                            pythonStringBody(
-                                    Objects.requireNonNull((String) scheme.get("schemeId"))));
+                            PythonModelDescriptor.DESCRIPTOR.stringBody(
+                                    Objects.requireNonNull((String) scheme.get("schemeId")), '"'));
                 }
             }
         }
@@ -578,7 +577,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 paramName = paramName + "_";
             }
             entry.put("paramName", paramName);
-            entry.put("schemeLiteral", pythonStringBody(schemeId));
+            entry.put("schemeLiteral", PythonModelDescriptor.DESCRIPTOR.stringBody(schemeId, '"'));
             entry.put("moduleName", NamingConvention.SNAKE_CASE.apply(String.valueOf(scheme.get("className"))));
             out.add(entry);
         }
@@ -1125,10 +1124,10 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         entry.put("className", className);
         entry.put("module", packageName + ".auth.oauth." + NamingConvention.SNAKE_CASE.apply(className));
         entry.put("deviceAuthorizationUrlLiteral",
-                pythonStringBody(Objects.toString(spec.authorizationUrl(), "")));
-        entry.put("tokenUrlLiteral", pythonStringBody(Objects.toString(spec.tokenUrl(), "")));
-        entry.put("scopeLiteral", pythonStringBody(spec.scopes() == null
-                ? "" : String.join(" ", spec.scopes().keySet())));
+                PythonModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(spec.authorizationUrl(), ""), '"'));
+        entry.put("tokenUrlLiteral", PythonModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(spec.tokenUrl(), ""), '"'));
+        entry.put("scopeLiteral", PythonModelDescriptor.DESCRIPTOR.stringBody(spec.scopes() == null
+                ? "" : String.join(" ", spec.scopes().keySet()), '"'));
         deviceAuthorizationSchemes.add(entry);
         additionalProperties.put("deviceAuthorizationSchemes", deviceAuthorizationSchemes);
     }
@@ -1248,46 +1247,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return params;
     }
 
-    /**
-     * Escapes text for the inside of a double-quoted Python string literal, so
-     * an apiKey scheme name holding a quote, a backslash or a control
-     * character cannot break the generated authenticator wrapper.
-     *
-     * @param text the raw text
-     * @return the text with backslashes, quotes and control characters escaped
-     */
-    static String pythonStringBody(final String text) {
-        final StringBuilder out = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            final char c = text.charAt(i);
-            if (c == '\\') {
-                out.append("\\\\");
-            } else if (c == '"') {
-                out.append("\\\"");
-            } else if (c == '\n') {
-                out.append("\\n");
-            } else if (c == '\r') {
-                out.append("\\r");
-            } else if (c == '\t') {
-                out.append("\\t");
-            } else if (c < 0x20) {
-                out.append("\\x");
-                if (c < 0x10) {
-                    out.append('0');
-                }
-                out.append(Integer.toHexString(c));
-            } else {
-                out.append(c);
-            }
-        }
-        return out.toString();
-    }
-
     @SuppressWarnings("StringConcatenationMissingWhitespace")
 
     static String formatPythonScopes(@Nullable Map<String, String> scopes) {
         return ScopeLiterals.list(scopes, "[]", "[", "]",
-                scope -> "\"" + pythonStringBody(scope) + "\"");
+                scope -> "\"" + PythonModelDescriptor.DESCRIPTOR.stringBody(scope, '"') + "\"");
     }
 
     @Override
@@ -1539,5 +1503,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected String serverEnumValueSuffix() {
         return ".value";
+    }
+
+    /** The scopes of a call are written into double-quoted literals. */
+    @Override
+    protected String scopeStringLiteral(final String name) {
+        return stringLiteralBody(name, '"');
     }
 }

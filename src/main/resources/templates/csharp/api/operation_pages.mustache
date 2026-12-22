@@ -63,7 +63,7 @@
                 {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.cs.forwardedArguments}}{{{separator}}}{{{text}}}{{/vendorExtensions.cs.forwardedArguments}}{{{vendorExtensions.cs.cancellationLead}}}pageToken),
             page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
             page => page.{{vendorExtensions.op.pagination.responsePropertyName}},
-            "{{{vendorExtensions.cs.pathLiteral}}}",
+            "{{{vendorExtensions.decided.opUrlTemplate}}}",
             cancellationToken
         );
 {{/vendorExtensions.cs.when.tokenPages}}
@@ -75,7 +75,7 @@
             page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
             page => page.{{vendorExtensions.op.pagination.responsePropertyName}},
             page => page.{{vendorExtensions.op.pagination.hasMorePropertyName}} != false,
-            "{{{vendorExtensions.cs.pathLiteral}}}",
+            "{{{vendorExtensions.decided.opUrlTemplate}}}",
             cancellationToken
         );
 {{/vendorExtensions.cs.when.idPages}}
@@ -87,7 +87,7 @@
             page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
             {{{vendorExtensions.cs.hasMoreArgument}}},
             (sent, count) => (sent ?? 0) + count,
-            "{{{vendorExtensions.cs.pathLiteral}}}",
+            "{{{vendorExtensions.decided.opUrlTemplate}}}",
             cancellationToken
         );
 {{/vendorExtensions.cs.when.offsetPages}}
@@ -99,7 +99,7 @@
             page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
             {{{vendorExtensions.cs.hasMoreArgument}}},
             (sent, _) => (sent ?? 1) + 1,
-            "{{{vendorExtensions.cs.pathLiteral}}}",
+            "{{{vendorExtensions.decided.opUrlTemplate}}}",
             cancellationToken
         );
 {{/vendorExtensions.cs.when.numberedPages}}
@@ -109,7 +109,7 @@
             (pageUrl, pageToken) =>
                 {{operationId}}PageAsync({{#vendorExtensions.decided.callSignature}}{{paramName}}, {{/vendorExtensions.decided.callSignature}}pageUrl, pageToken),
             page => page{{#vendorExtensions.cs.when.itemsMembers}}.{{vendorExtensions.op.pagination.itemsPropertyName}}{{/vendorExtensions.cs.when.itemsMembers}},
-            "{{{vendorExtensions.cs.pathLiteral}}}",
+            "{{{vendorExtensions.decided.opUrlTemplate}}}",
             cancellationToken
         );
 {{/vendorExtensions.cs.when.linkPages}}
@@ -120,7 +120,7 @@
                 {{operationId}}PageAsync({{#vendorExtensions.decided.callSignature}}{{paramName}}, {{/vendorExtensions.decided.callSignature}}pageUrl, pageToken),
             page => page.{{vendorExtensions.op.pagination.itemsPropertyName}},
             page => page.{{vendorExtensions.op.pagination.nextUrlPropertyName}}{{{vendorExtensions.cs.nextUrlSuffix}}},
-            "{{{vendorExtensions.cs.pathLiteral}}}",
+            "{{{vendorExtensions.decided.opUrlTemplate}}}",
             cancellationToken
         );
 {{/vendorExtensions.cs.when.nextUrlPages}}

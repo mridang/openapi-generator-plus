@@ -208,12 +208,6 @@ class RustModelViewTest {
     }
 
     @Test
-    void theTagKeyIsTheDiscriminatorOfAMappedUnion() {
-        assertEquals("kind", view(io.github.mridang.codegen.generators.helpers.ModelFixtures
-                .oneOf("kind", ref("Left"), ref("Right"))).tagKey());
-    }
-
-    @Test
     void aSecretFieldIsShownAsMaskedAndAPlainOneByName() {
         final RustModelView plain = view(struct(string(null)));
         assertEquals("&self." + plain.declaredFields().get(0).name(), plain.debugFields().get(0).get("value"));

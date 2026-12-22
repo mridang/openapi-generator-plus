@@ -182,8 +182,14 @@ class JavaOperationViewTest {
     void literalsOfTheOperationAreEscaped() {
         operation.path = "/a\"b";
         operation.operationIdOriginal = "get\\it";
-        assertEquals("/a\\\"b", view.pathLiteral());
-        assertEquals("get\\\\it", view.specOperationIdLiteral());
+        final DecidedOperationView decided = new DecidedOperationView(operation, decorators::get)
+                .withLiteralSpelling(JavaModelDescriptor.DESCRIPTOR::stringBody);
+        assertEquals("/a\\\"b", decided.opUrlTemplate());
+        assertEquals("get\\\\it", decided.opIdLiteral());
+        operation.path = "/a\tb";
+        assertEquals("/a\\tb", decided.opUrlTemplate());
+        operation.path = "/a'b";
+        assertEquals("/a'b", decided.opUrlTemplate());
     }
 
     @Test

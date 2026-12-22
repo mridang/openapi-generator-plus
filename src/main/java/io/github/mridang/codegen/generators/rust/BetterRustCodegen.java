@@ -822,12 +822,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .put(
                         "rustString",
                         (fragment, writer) ->
-                                writer.write(
-                                        fragment.execute()
-                                                .replace("\\", "\\\\")
-                                                .replace("\"", "\\\"")
-                                                .replace("\r", "\\r")
-                                                .replace("\n", "\\n")));
+                                writer.write(RustModelDescriptor.DESCRIPTOR.stringBody(fragment.execute())));
     }
 
     /**

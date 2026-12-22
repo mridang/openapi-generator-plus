@@ -43,13 +43,13 @@ class BetterCSharpCodegenTest {
 
   @Test
   void escapesQuoteAndBackslashInAnApiKeyName() {
-    assertThat(BetterCSharpCodegen.escapeStringLiteralBody("X-Api\"Key\\x"))
+    assertThat(CSharpModelDescriptor.DESCRIPTOR.stringBody("X-Api\"Key\\x"))
         .isEqualTo("X-Api\\\"Key\\\\x");
   }
 
   @Test
   void leavesAPlainApiKeyNameUnchanged() {
-    assertThat(BetterCSharpCodegen.escapeStringLiteralBody("X-API-Key")).isEqualTo("X-API-Key");
+    assertThat(CSharpModelDescriptor.DESCRIPTOR.stringBody("X-API-Key")).isEqualTo("X-API-Key");
   }
 
   private static CodegenParameter contentParameter(final String mediaType) {

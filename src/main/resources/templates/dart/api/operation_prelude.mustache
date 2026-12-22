@@ -35,7 +35,7 @@
 {{#formParams}}{{>api/required_check}}{{/formParams}}
 {{#cookieParams}}{{>api/required_check}}{{/cookieParams}}
 
-    var path = '{{{path}}}';
+    var path = '{{{vendorExtensions.decided.opUrlTemplate}}}';
 {{#pathParams}}
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping

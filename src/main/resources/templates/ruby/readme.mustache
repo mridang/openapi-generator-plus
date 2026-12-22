@@ -1,6 +1,6 @@
-# {{appNameBase}} SDK
+# {{{appNameBaseMarkdown}}} SDK
 
-Auto-generated Ruby SDK client for the {{appName}} API.
+Auto-generated Ruby SDK client for the {{{appNameMarkdown}}} API.
 
 {{#rubyInfoBlocks}}
 ## API information
@@ -218,7 +218,7 @@ tenant_hook = Class.new do
   end
 end.new
 
-client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePath}}}', 'token', call_hook: tenant_hook)
+client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}', 'token', call_hook: tenant_hook)
 ```
 
 **OpenTelemetry.** This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTelemetry gem: the Ruby OpenTelemetry metrics API is not stable yet, so the same hook is shown as a recipe instead. It records one span per call, named with the operation id, of kind client, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (the status code as text for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). It also records the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, the call's `duration` in seconds) with the same attributes, under an instrumentation scope named after the gem and carrying its version. It injects the `traceparent` header itself, so the span sent to the server is the client span. Add `opentelemetry-api` and `opentelemetry-metrics-api` to your own `Gemfile`; without an OpenTelemetry SDK it does nothing.
@@ -228,7 +228,7 @@ client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePath}}}', 'token
 ```
 
 ```rb
-client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePath}}}', 'token', call_hook: TelemetryCallHook.new)
+client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}', 'token', call_hook: TelemetryCallHook.new)
 ```
 
 ### Operations and OAuth scopes
@@ -375,7 +375,7 @@ Fails when a dependency has a known vulnerability (`bundle-audit check --update`
 
 - Name: `{{gemName}}`
 - Version: `{{gemVersion}}`
-- License: {{licenseId}}
+- License: {{{licenseIdMarkdown}}}
 {{#rubyRepositoryLinks}}
 - Repository: {{{.}}}
 {{/rubyRepositoryLinks}}
@@ -507,7 +507,7 @@ through a local HTTP-CONNECT bridge or configure it at the OS level.
 
 ### `LICENSE` file is not auto-emitted
 
-The package manifest declares {{licenseId}}, but no `LICENSE` / `LICENSE.md` file
+The package manifest declares {{{licenseIdMarkdown}}}, but no `LICENSE` / `LICENSE.md` file
 is generated alongside the sources. Drop the appropriate license text
 into the generated tree as part of your release pipeline before
 publishing to a registry — most registries warn or block on a missing

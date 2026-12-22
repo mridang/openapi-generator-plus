@@ -147,7 +147,7 @@ public final class Configuration {
      */
     public static final class Builder {
 
-        private String                    baseUrl        = "{{{basePath}}}";
+        private String                    baseUrl        = "{{{basePathLiteral}}}";
         private final Map<String, String> defaultHeaders = new HashMap<>();
         @Nullable private CallHook        callHook;
         private boolean                   validateConstraints;

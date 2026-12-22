@@ -151,12 +151,14 @@ public class DecidedClient {
 
   /**
    * The description of the package as plain text on one line: the description of the document as it is written there,
-   * or one sentence with the name of the application when the document has none.
+   * or one sentence with the name of the application when the document has none. The name is the title as the document
+   * has it ({@code appNameLine}), because the generator core stores {@code appName} already escaped.
    */
   public String clientPackageDescription() {
     final String description = text("unescapedAppDescription").strip();
+    final String title = text("appNameLine");
     return description.isEmpty() || description.startsWith(STOCK_DESCRIPTION)
-        ? "Generated API client for " + text("appName")
+        ? "Generated API client for " + (title.isEmpty() ? text("appName") : title)
         : description.replaceAll("\\s+", " ");
   }
 

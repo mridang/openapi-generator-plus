@@ -418,7 +418,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
                  "status",
                  options.status,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -448,7 +448,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
                  "bornAfter",
                  options.born_after,
                  :query,
-                 "Date.t()",
+                 "date",
                  nil,
                  "form",
                  true
@@ -470,7 +470,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
                  "2ndPage",
                  options.n2nd_page,
                  :query,
-                 "integer()",
+                 "integer",
                  nil,
                  "form",
                  true
@@ -493,7 +493,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
             "Report-Date",
             options.report_date,
             :header,
-            "Date.t()",
+            "date",
             nil,
             "simple",
             false
@@ -646,7 +646,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
           "adoptionId",
           PetstoreClient.ObjectSerializer.encode_uuid_param(adoption_id),
           :path,
-          "String.t()",
+          "uuid",
           nil,
           "simple",
           false
@@ -666,7 +666,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
                  "maxFee",
                  options.max_fee,
                  :query,
-                 "float()",
+                 "number",
                  nil,
                  "form",
                  true
@@ -688,7 +688,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
                  "minFee",
                  options.min_fee,
                  :query,
-                 "float()",
+                 "number",
                  nil,
                  "form",
                  true
@@ -843,7 +843,7 @@ defmodule PetstoreClient.Api.AdoptionsApi do
           "adoptionId",
           PetstoreClient.ObjectSerializer.encode_uuid_param(adoption_id),
           :path,
-          "String.t()",
+          "uuid",
           nil,
           "simple",
           false

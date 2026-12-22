@@ -61,9 +61,9 @@ public sealed class {{serverTypeName}}{{variantName}}({{#csParameters}}{{{separa
     {
         get
         {
-            string url = "{{{csUrlLiteral}}}";
+            string url = "{{{urlLiteral}}}";
 {{#serverVariables}}
-            url = url.Replace("{" + "{{name}}" + "}", {{pascalName}}{{variableValueSuffix}}, StringComparison.Ordinal);
+            url = url.Replace("{" + "{{{nameLiteral}}}" + "}", {{pascalName}}{{variableValueSuffix}}, StringComparison.Ordinal);
 {{/serverVariables}}
             return url;
         }
@@ -74,7 +74,7 @@ public sealed class {{serverTypeName}}{{variantName}}({{#csParameters}}{{{separa
 public sealed class {{serverTypeName}}{{variantName}} : {{serverTypeName}}
 {
     /// <inheritdoc />
-    public override string Url => "{{{csUrlLiteral}}}";
+    public override string Url => "{{{urlLiteral}}}";
 }
 {{/csWithoutVariables}}
 {{/variants}}
@@ -93,7 +93,7 @@ public sealed class {{serverTypeName}}{{variantName}} : {{serverTypeName}}
 {{/csTagParents}}
 /// </summary>
 {{#csTagLinks}}
-/// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+/// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
 {{/csTagLinks}}
 public class {{classname}} : BaseApi, I{{classname}}
 {
@@ -207,7 +207,7 @@ public class {{classname}} : BaseApi, I{{classname}}
     /// <returns><![CDATA[{{{returnType}}}]]></returns>
     {{/vendorExtensions.cs.when.callReturns}}
 {{#vendorExtensions.cs.externalLinks}}
-    /// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+    /// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
 {{/vendorExtensions.cs.externalLinks}}
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>{{#vendorExtensions.cs.errorDocs}}
     /// <exception cref="{{{cref}}}">Thrown on HTTP {{{status}}}{{#schemas}} with a <see cref="{{{.}}}"/> body{{/schemas}}.</exception>{{/vendorExtensions.cs.errorDocs}}
@@ -385,7 +385,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#cookieParams}}
 {{>api/required_guard}}
 {{/cookieParams}}
-        string path = "{{{path}}}";
+        string path = "{{{vendorExtensions.decided.opUrlTemplate}}}";
         {{#pathParams}}
         path = path.Replace(
             "{" + {{{vendorExtensions.pathNameExpression}}} + "}",
@@ -394,11 +394,11 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/vendorExtensions.cs.when.jsonContents}}
 {{#vendorExtensions.cs.when.reservedPaths}}
             ValueSerializer.AllowReservedInPath(
-                (string)ValueSerializer.SerializeStyled({{{vendorExtensions.pathNameExpression}}}, {{paramName}}, "path", "{{{dataType}}}", null, "{{{vendorExtensions.cs.styleText}}}", {{isExplode}})!
+                (string)ValueSerializer.SerializeStyled({{{vendorExtensions.pathNameExpression}}}, {{paramName}}, "path", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{{vendorExtensions.cs.styleText}}}", {{isExplode}})!
             ),
 {{/vendorExtensions.cs.when.reservedPaths}}
 {{#vendorExtensions.cs.when.styledPaths}}
-            (string)ValueSerializer.SerializeStyled({{{vendorExtensions.pathNameExpression}}}, {{paramName}}, "path", "{{{dataType}}}", null, "{{{vendorExtensions.cs.styleText}}}", {{isExplode}})!,
+            (string)ValueSerializer.SerializeStyled({{{vendorExtensions.pathNameExpression}}}, {{paramName}}, "path", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{{vendorExtensions.cs.styleText}}}", {{isExplode}})!,
 {{/vendorExtensions.cs.when.styledPaths}}
             StringComparison.Ordinal
         );
@@ -452,7 +452,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{{vendorExtensions.wireLiteral}}}",
                     options.{{vendorExtensions.pascalName}},
                     "query",
-                    "{{{dataType}}}",
+                    "{{{vendorExtensions.decided.schemaTag}}}",
                     {{{vendorExtensions.cs.collectionFormatArgument}}},
                     "{{style}}",
                     {{isExplode}}
@@ -469,7 +469,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{{vendorExtensions.wireLiteral}}}",
                     options.{{vendorExtensions.pascalName}},
                     "query",
-                    "{{{dataType}}}",
+                    "{{{vendorExtensions.decided.schemaTag}}}",
                     {{{vendorExtensions.cs.collectionFormatArgument}}},
                     "{{style}}",
                     {{isExplode}}
@@ -486,7 +486,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{{vendorExtensions.wireLiteral}}}",
                     options.{{vendorExtensions.pascalName}},
                     "query",
-                    "{{{dataType}}}",
+                    "{{{vendorExtensions.decided.schemaTag}}}",
                     {{{vendorExtensions.cs.collectionFormatArgument}}},
                     "{{style}}",
                     {{isExplode}}
@@ -508,7 +508,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{{vendorExtensions.wireLiteral}}}",
                     options.{{vendorExtensions.pascalName}},
                     "header",
-                    "{{{dataType}}}",
+                    "{{{vendorExtensions.decided.schemaTag}}}",
                     null,
                     "{{{vendorExtensions.cs.styleText}}}",
                     {{isExplode}}
@@ -553,7 +553,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{{vendorExtensions.wireLiteral}}}",
                     options.{{vendorExtensions.pascalName}},
                     "cookie",
-                    "{{{dataType}}}",
+                    "{{{vendorExtensions.decided.schemaTag}}}",
                     null,
                     "{{{vendorExtensions.cs.styleText}}}",
                     {{isExplode}}
@@ -651,8 +651,8 @@ public class {{classname}} : BaseApi, I{{classname}}
                 {{{.}}}{{/vendorExtensions.cs.rawBodyArguments}},
                 cancellationToken: cancellationToken,
                 operationName: "{{classname}}.{{operationId}}",
-                operationId: "{{{vendorExtensions.cs.specIdLiteral}}}",
-                urlTemplate: "{{{vendorExtensions.cs.pathLiteral}}}"{{#vendorExtensions.cs.statusDecoders}},
+                operationId: "{{{vendorExtensions.decided.opIdLiteral}}}",
+                urlTemplate: "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.cs.statusDecoders}},
                 decodeByStatus: (status, body) =>
                 {
 {{#branches}}

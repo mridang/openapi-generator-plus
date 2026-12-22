@@ -113,7 +113,7 @@ module Petstore::Client
         unless options.nil? || options.status.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'status', options.status, 'String', nil, 'form', true,
+              'status', options.status, 'string', nil, 'form', true,
               false
             )
           )
@@ -122,7 +122,7 @@ module Petstore::Client
         unless options.nil? || options.born_after.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'bornAfter', options.born_after, 'Date', nil, 'form', true,
+              'bornAfter', options.born_after, 'date', nil, 'form', true,
               false
             )
           )
@@ -130,14 +130,14 @@ module Petstore::Client
         unless options.nil? || options.n2nd_page.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              '2ndPage', options.n2nd_page, 'Integer', nil, 'form', true,
+              '2ndPage', options.n2nd_page, 'integer', nil, 'form', true,
               false
             )
           )
         end
         # @type var header_params: Hash[String, String]
         header_params = {}
-        header_params['Report-Date'] = ::Petstore::Client::ValueSerializer.serialize_styled('Report-Date', options.report_date, :header, 'Date', nil, 'simple', false).to_s unless options.nil? || options.report_date.nil?
+        header_params['Report-Date'] = ::Petstore::Client::ValueSerializer.serialize_styled('Report-Date', options.report_date, :header, 'date', nil, 'simple', false).to_s unless options.nil? || options.report_date.nil?
         request_body = nil
         invoke_api_for_result(
           :GET, path, query_params, header_params, request_body,
@@ -192,13 +192,13 @@ module Petstore::Client
         end
 
         path = '/adoptions/{adoptionId}'
-        path = path.gsub('{adoptionId}', ::Petstore::Client::ValueSerializer.serialize_styled('adoptionId', ::Petstore::Client::ObjectSerializer.validate_uuid(adoption_id), :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{adoptionId}', ::Petstore::Client::ValueSerializer.serialize_styled('adoptionId', ::Petstore::Client::ObjectSerializer.validate_uuid(adoption_id), :path, 'uuid', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         unless options.nil? || options.max_fee.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'maxFee', options.max_fee, 'BigDecimal', nil, 'form', true,
+              'maxFee', options.max_fee, 'number', nil, 'form', true,
               false
             )
           )
@@ -206,7 +206,7 @@ module Petstore::Client
         unless options.nil? || options.min_fee.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
-              'minFee', options.min_fee, 'BigDecimal', nil, 'form', true,
+              'minFee', options.min_fee, 'number', nil, 'form', true,
               false
             )
           )
@@ -258,7 +258,7 @@ module Petstore::Client
         end
 
         path = '/adoptions/{adoptionId}/contract'
-        path = path.gsub('{adoptionId}', ::Petstore::Client::ValueSerializer.serialize_styled('adoptionId', ::Petstore::Client::ObjectSerializer.validate_uuid(adoption_id), :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{adoptionId}', ::Petstore::Client::ValueSerializer.serialize_styled('adoptionId', ::Petstore::Client::ObjectSerializer.validate_uuid(adoption_id), :path, 'uuid', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
