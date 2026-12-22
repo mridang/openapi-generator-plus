@@ -1317,8 +1317,8 @@ internal class ObjectSerializer(
             val match =
                 rfc3339DateTime.matchEntire(text)
                     ?: throw java.time.format.DateTimeParseException("not an RFC 3339 date-time", text, 0)
-            val (date, time, fraction, offset) = match.destructured
-            return OffsetDateTime.parse("${date}T$time${fraction.take(10)}${offset.uppercase()}")
+            val groups = match.groupValues
+            return OffsetDateTime.parse("${groups[1]}T${groups[2]}${groups[3].take(10)}${groups[4].uppercase()}")
         }
 
         // Reads a `format: date` value: exactly YYYY-MM-DD, naming a real calendar day.

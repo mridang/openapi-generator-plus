@@ -464,7 +464,7 @@ class ComposedSchemaTest {
     @DisplayName(
         "a oneof with no discriminator decodes as the first declared variant that can read the"
             + " payload")
-    void aOneofWithNoDiscriminatorDecodesAsTheFirstDeclaredVariantThatCanReadThePayload(
+    void oneofWithNoDiscriminatorDecodesAsTheFirstDeclaredVariantThatCanReadThePayload(
         String json, String text) {
       SlotChoice choice = Objects.requireNonNull(serializer.deserialize(json, SlotChoice.class));
       assertThat(choice.isTextChoice()).isTrue();
@@ -475,7 +475,7 @@ class ComposedSchemaTest {
     @org.junit.jupiter.params.provider.ValueSource(strings = {"\"YWJj\"", "[]"})
     @Tag("unions051")
     @DisplayName("a base64 string or an empty array is refused by a union with no byte variant")
-    void aBase64StringOrAnEmptyArrayIsRefusedByAUnionWithNoByteVariant(String json) {
+    void base64StringOrAnEmptyArrayIsRefusedByAUnionWithNoByteVariant(String json) {
       assertThatThrownBy(() -> serializer.deserialize(json, SlotChoice.class))
           .isExactlyInstanceOf(SerializationException.class);
       assertThatThrownBy(() -> serializer.deserialize(json, PET_TREATMENT_TYPE))

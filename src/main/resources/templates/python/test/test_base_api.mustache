@@ -10,7 +10,7 @@ import time
 from dataclasses import dataclass, field
 from email.utils import formatdate
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Callable, Iterator, Optional, Union
+from typing import Any, Callable, Dict, Iterator, Optional, Union
 from urllib.parse import parse_qsl, urlsplit
 
 from urllib3._collections import HTTPHeaderDict
@@ -207,7 +207,7 @@ class TestExceptionDispatch:
     async def test_a_query_parameter_whose_value_is_empty_or_unset_produces_no_query_entry_at_all(self) -> None:
         client = CapturingApiClient()
         api = StubApi(api_client=client, config=Configuration(base_url='http://localhost'))
-        query = {'unset': None, 'tags': [], 'q': ''}
+        query: Dict[str, Any] = {'unset': None, 'tags': [], 'q': ''}
 
         await api.call('GET', '/test/echo', query, {}, None, ['application/json'], 'application/json', None)
 

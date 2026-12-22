@@ -86,7 +86,7 @@ class FormatDefaults implements \Ds\Hashable, \Stringable
     public function __construct(
         ?\Symfony\Component\Uid\Uuid $identifier = null,
         string $homepage = 'https://example.com/start',
-        \DateTimeImmutable $alarm = new \DateTimeImmutable('08:30:15'),
+        \DateTimeImmutable $alarm = new \DateTimeImmutable('1970-01-01 08:30:15 UTC'),
         \DateInterval $interval = new \DateInterval('PT1H30M'),
         string $token = "\x68\x65\x6c\x6c\x6f",
         string $gateway = '192.0.2.1',

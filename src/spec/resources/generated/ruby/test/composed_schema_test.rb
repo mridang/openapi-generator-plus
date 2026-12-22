@@ -227,7 +227,7 @@ describe 'Composed Schema' do
 
     # bhv: unions051
     it 'a base64 string or an empty array is refused by a union with no byte variant' do
-      %w["YWJj" []].product(%w[SlotChoice PetTreatment]).each do |json, union|
+      ['"YWJj"', '[]'].product(%w[SlotChoice PetTreatment]).each do |json, union|
         _ { Petstore::Client::ObjectSerializer.deserialize(json, union) }
           .must_raise Petstore::Client::Errors::SerializationException
       end

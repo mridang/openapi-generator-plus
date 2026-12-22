@@ -558,15 +558,25 @@ class ObjectSerializerTest {
     void dateTimeThatIsNotRFC3339IsRejected() {
       assertDateTimeRejected("{\"shipDate\":true}");
       for (String text :
-          new String[] {
-            "2024-01-01T10:00:00", "2024-01-02", "01/02/2024 10:00", "tomorrow",
-            "10:00", "1700000000", "2024-02-30T03:04:05Z", "2024-01-02T24:00:00Z",
-            "2016-12-31T23:59:60Z", "2024-01-02T03:04Z", "2024-01-02T03:04:05+0100",
-                "2024-01-02T03:04:05+01",
-            "2024-01-02T03:04:05+25:00", "2024-01-02 03:04:05Z", "2024-01-02T03:04:05,123Z",
-                "-2024-01-02T03:04:05Z",
-            " 2024-01-02T03:04:05Z", "2024-01-02T03:04:05Z\\n"
-          }) {
+          java.util.List.of(
+              "2024-01-01T10:00:00",
+              "2024-01-02",
+              "01/02/2024 10:00",
+              "tomorrow",
+              "10:00",
+              "1700000000",
+              "2024-02-30T03:04:05Z",
+              "2024-01-02T24:00:00Z",
+              "2016-12-31T23:59:60Z",
+              "2024-01-02T03:04Z",
+              "2024-01-02T03:04:05+0100",
+              "2024-01-02T03:04:05+01",
+              "2024-01-02T03:04:05+25:00",
+              "2024-01-02 03:04:05Z",
+              "2024-01-02T03:04:05,123Z",
+              "-2024-01-02T03:04:05Z",
+              " 2024-01-02T03:04:05Z",
+              "2024-01-02T03:04:05Z\\n")) {
         assertDateTimeRejected("{\"shipDate\":\"" + text + "\"}");
         assertThrows(
             SerializationException.class,
@@ -3188,7 +3198,7 @@ class ObjectSerializerTest {
     @Tag("serializationobject012")
     @Test
     @DisplayName("a tuple property with a missing or an extra or a mistyped item is refused")
-    void aTuplePropertyWithAMissingOrAnExtraOrAMistypedItemIsRefused() {
+    void tuplePropertyWithAMissingOrAnExtraOrAMistypedItemIsRefused() {
       for (String location :
           new String[] {"[1.5,2.5]", "[1.5,2.5,\"x\",true]", "[\"a\",2.5,\"x\"]"}) {
         assertThrowsExactly(
@@ -4066,7 +4076,7 @@ class ObjectSerializerTest {
     @Test
     @Tag("serializationobject401")
     @DisplayName("a date value that is not an exact YYYY MM DD calendar day is rejected")
-    void aDateValueThatIsNotAnExactYYYYMMDDCalendarDayIsRejected() {
+    void dateValueThatIsNotAnExactYYYYMMDDCalendarDayIsRejected() {
       String[] texts = {
         "2024-02-30", "2024-1-5", "2024-01-15T10:00:00Z", "20240115",
         "monday", "15", "-2024-01-15", "2024-01-15\\n"
@@ -4085,7 +4095,7 @@ class ObjectSerializerTest {
     @Test
     @Tag("serialization132")
     @DisplayName("a time value that is not an exact HH MM SS time of day is rejected")
-    void aTimeValueThatIsNotAnExactHHMMSSTimeOfDayIsRejected() {
+    void timeValueThatIsNotAnExactHHMMSSTimeOfDayIsRejected() {
       assertAllRejected(
           com.example.petstore.models.EdgeCases.class,
           "cutoff",
@@ -4111,7 +4121,7 @@ class ObjectSerializerTest {
     @Test
     @Tag("serialization133")
     @DisplayName("a trailing line feed is not accepted after a byte uuid duration or uri value")
-    void aTrailingLineFeedIsNotAcceptedAfterAByteUuidDurationOrUriValue() {
+    void trailingLineFeedIsNotAcceptedAfterAByteUuidDurationOrUriValue() {
       assertAllRejected(
           com.example.petstore.models.PetPassport.class, "thumbnail", false, "AQID\\n");
       assertAllRejected(
@@ -4132,7 +4142,7 @@ class ObjectSerializerTest {
     @DisplayName(
         "a duration with a tenth fraction digit or with a fraction at the protobuf bound is"
             + " rejected")
-    void aDurationWithATenthFractionDigitOrWithAFractionAtTheProtobufBoundIsRejected() {
+    void durationWithATenthFractionDigitOrWithAFractionAtTheProtobufBoundIsRejected() {
       assertAllRejected(
           com.example.petstore.models.NativeValues.class,
           "wait",

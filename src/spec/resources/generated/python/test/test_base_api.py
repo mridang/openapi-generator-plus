@@ -18,7 +18,7 @@ import time
 from dataclasses import dataclass, field
 from email.utils import formatdate
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Callable, Iterator, Optional, Union
+from typing import Any, Callable, Dict, Iterator, Optional, Union
 from urllib.parse import parse_qsl, urlsplit
 
 from urllib3._collections import HTTPHeaderDict
@@ -343,7 +343,7 @@ class TestExceptionDispatch:
         api = StubApi(
             api_client=client, config=Configuration(base_url="http://localhost")
         )
-        query = {"unset": None, "tags": [], "q": ""}
+        query: Dict[str, Any] = {"unset": None, "tags": [], "q": ""}
 
         await api.call(
             "GET",

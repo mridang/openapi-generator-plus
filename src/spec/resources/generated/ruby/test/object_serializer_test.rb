@@ -265,10 +265,12 @@ describe Petstore::Client::ObjectSerializer do
         '2024-01-02T03:04:05+25:00', '2024-01-02 03:04:05Z', '2024-01-02T03:04:05,123Z', '-2024-01-02T03:04:05Z',
         ' 2024-01-02T03:04:05Z', '2024-01-02T03:04:05Z\n'
       ].each_case do |text|
-        ["{\"shipDate\":\"#{text}\"}", "{\"stamps\":[\"#{text}\"]}"].zip(%w[Order Defaults]) do |json, model|
-          _ { Petstore::Client::ObjectSerializer.deserialize(json, model) }
-            .must_raise(Petstore::Client::Errors::SerializationException)
-        end
+        single = "{\"shipDate\":\"#{text}\"}"
+        _ { Petstore::Client::ObjectSerializer.deserialize(single, 'Order') }
+          .must_raise(Petstore::Client::Errors::SerializationException)
+        list = "{\"stamps\":[\"#{text}\"]}"
+        _ { Petstore::Client::ObjectSerializer.deserialize(list, 'Defaults') }
+          .must_raise(Petstore::Client::Errors::SerializationException)
       end
     end
 
@@ -3235,15 +3237,10 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
       '2024-02-30', '2024-1-5', '2024-01-15T10:00:00Z', '20240115',
       'monday', '15', '-2024-01-15', '2024-01-15\n'
     ].each_case do |text|
-      json = "{\"since\":\"#{text}\"}"
-      _ { Petstore::Client::ObjectSerializer.deserialize(json, 'NativeValues') }.must_raise(Petstore::Client::Errors::SerializationException)
-    end
-    [
-      '2024-02-30', '2024-1-5', '2024-01-15T10:00:00Z', '20240115',
-      'monday', '15', '-2024-01-15', '2024-01-15\n'
-    ].each_case do |text|
-      json = "{\"dates\":[\"#{text}\"]}"
-      _ { Petstore::Client::ObjectSerializer.deserialize(json, 'Defaults') }.must_raise(Petstore::Client::Errors::SerializationException)
+      single = "{\"since\":\"#{text}\"}"
+      _ { Petstore::Client::ObjectSerializer.deserialize(single, 'NativeValues') }.must_raise(Petstore::Client::Errors::SerializationException)
+      list = "{\"dates\":[\"#{text}\"]}"
+      _ { Petstore::Client::ObjectSerializer.deserialize(list, 'Defaults') }.must_raise(Petstore::Client::Errors::SerializationException)
     end
   end
 

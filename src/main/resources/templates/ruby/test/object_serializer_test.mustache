@@ -265,10 +265,12 @@ describe {{moduleName}}::ObjectSerializer do
         '2024-01-02T03:04:05+25:00', '2024-01-02 03:04:05Z', '2024-01-02T03:04:05,123Z', '-2024-01-02T03:04:05Z',
         ' 2024-01-02T03:04:05Z', '2024-01-02T03:04:05Z\n'
       ].each_case do |text|
-        ['{"shipDate":"' + text + '"}', '{"stamps":["' + text + '"]}'].zip(%w[Order Defaults]) do |json, model|
-          _ { {{moduleName}}::ObjectSerializer.deserialize(json, model) }
-            .must_raise({{moduleName}}::Errors::SerializationException)
-        end
+        single = '{"shipDate":"' + text + '"}'
+        _ { {{moduleName}}::ObjectSerializer.deserialize(single, 'Order') }
+          .must_raise({{moduleName}}::Errors::SerializationException)
+        list = '{"stamps":["' + text + '"]}'
+        _ { {{moduleName}}::ObjectSerializer.deserialize(list, 'Defaults') }
+          .must_raise({{moduleName}}::Errors::SerializationException)
       end
     end
 
@@ -3242,15 +3244,10 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
       '2024-02-30', '2024-1-5', '2024-01-15T10:00:00Z', '20240115',
       'monday', '15', '-2024-01-15', '2024-01-15\n'
     ].each_case do |text|
-      json = '{"since":"' + text + '"}'
-      _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'NativeValues') }.must_raise({{moduleName}}::Errors::SerializationException)
-    end
-    [
-      '2024-02-30', '2024-1-5', '2024-01-15T10:00:00Z', '20240115',
-      'monday', '15', '-2024-01-15', '2024-01-15\n'
-    ].each_case do |text|
-      json = '{"dates":["' + text + '"]}'
-      _ { {{moduleName}}::ObjectSerializer.deserialize(json, 'Defaults') }.must_raise({{moduleName}}::Errors::SerializationException)
+      single = '{"since":"' + text + '"}'
+      _ { {{moduleName}}::ObjectSerializer.deserialize(single, 'NativeValues') }.must_raise({{moduleName}}::Errors::SerializationException)
+      list = '{"dates":["' + text + '"]}'
+      _ { {{moduleName}}::ObjectSerializer.deserialize(list, 'Defaults') }.must_raise({{moduleName}}::Errors::SerializationException)
     end
   end
 
