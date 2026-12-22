@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import io.swagger.v3.core.util.Yaml;
 import java.io.IOException;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -169,7 +168,7 @@ final class ExternalObjects {
         final String content = reader.read(location);
         final JsonNode tree;
         try {
-            tree = content == null ? null : Yaml.mapper().readTree(content);
+            tree = content == null ? null : SpecDocuments.yaml().readTree(content);
         } catch (IOException e) {
             return MissingNode.getInstance();
         }

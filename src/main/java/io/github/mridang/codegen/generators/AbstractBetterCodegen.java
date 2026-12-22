@@ -122,6 +122,7 @@ import org.openapitools.codegen.utils.ModelUtils;
 import org.openapitools.codegen.utils.URLPathUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
+import io.github.mridang.codegen.SpecDocuments;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ImportPlanner;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
@@ -228,31 +229,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return descriptor.enumClause(kind);
     }
 
-    /** The swagger-parser system property that caps the code points of one YAML document. */
-    static final String MAX_YAML_CODE_POINTS = "maxYamlCodePoints";
-
-    /**
-     * The cap the generator raises the limit to when the user has not set one: SnakeYAML's
-     * default of 3 MB rejects large real specs such as the OpenAI API description (about 4 MB).
-     */
-    static final String MAX_YAML_CODE_POINTS_VALUE = "50000000";
-
     static {
-        raiseYamlCodePointLimit();
-    }
-
-    /**
-     * Raises the YAML code-point limit swagger-parser reads, unless the user set one already.
-     * swagger-parser copies the property into a static options object once, when its
-     * DeserializationUtils class loads, so a spec parsed before this class loads would freeze the
-     * 3 MB default. The live options object is therefore raised too, not only the property.
-     */
-    static void raiseYamlCodePointLimit() {
-        if (System.getProperty(MAX_YAML_CODE_POINTS) == null) {
-            System.setProperty(MAX_YAML_CODE_POINTS, MAX_YAML_CODE_POINTS_VALUE);
-            io.swagger.v3.parser.util.DeserializationUtils.getOptions()
-                    .setMaxYamlCodePoints(Integer.valueOf(MAX_YAML_CODE_POINTS_VALUE));
-        }
+        // The parser refuses a document over 3 MB otherwise, before the generator reads it itself.
+        SpecDocuments.raiseYamlCodePointLimit();
     }
 
     /** Default {@code errorPrefix}: the root error is OpenAPIException. */

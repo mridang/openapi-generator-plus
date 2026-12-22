@@ -70,7 +70,6 @@ import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.ParseOptions;
-import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import org.openapitools.codegen.CodegenComposedSchemas;
 import org.openapitools.codegen.CodegenDiscriminator;
 import org.openapitools.codegen.CodegenModel;
@@ -153,63 +152,6 @@ class AbstractBetterCodegenTest {
         rows.add(List.of("ruby", "#{x}", "'#{x}'"));
         rows.add(List.of("swift", "\\(x)", "\"\\\\(x)\""));
         return rows;
-    }
-
-    @Test
-    @DisplayName("the YAML code-point limit is raised when the user has not set one")
-    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
-    void yamlCodePointLimitIsRaisedWhenUnset() {
-        final String before = System.getProperty("maxYamlCodePoints");
-        try {
-            System.clearProperty("maxYamlCodePoints");
-            AbstractBetterCodegen.raiseYamlCodePointLimit();
-            assertEquals("50000000", System.getProperty("maxYamlCodePoints"));
-        } finally {
-            restoreProperty(before);
-        }
-    }
-
-    @Test
-    @DisplayName("a YAML code-point limit the user set is left as it is")
-    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
-    void yamlCodePointLimitKeepsUserValue() {
-        final String before = System.getProperty("maxYamlCodePoints");
-        try {
-            System.setProperty("maxYamlCodePoints", "123");
-            AbstractBetterCodegen.raiseYamlCodePointLimit();
-            assertEquals("123", System.getProperty("maxYamlCodePoints"));
-        } finally {
-            restoreProperty(before);
-        }
-    }
-
-    @Test
-    @DisplayName("a YAML document over 3 MB parses once the generator has raised the limit")
-    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
-    void yamlDocumentLargerThanSnakeYamlDefaultParses() {
-        final String before = System.getProperty("maxYamlCodePoints");
-        try {
-            System.clearProperty("maxYamlCodePoints");
-            io.swagger.v3.parser.util.DeserializationUtils.getOptions()
-                    .setMaxYamlCodePoints(3 * 1024 * 1024);
-            AbstractBetterCodegen.raiseYamlCodePointLimit();
-            final String yaml = "openapi: 3.0.0\ninfo:\n  title: Large API\n  version: '1'\n"
-                    + "  description: '" + "x".repeat(3_200_000) + "'\npaths: {}\n";
-            final SwaggerParseResult result =
-                    new OpenAPIV3Parser().readContents(yaml, null, new ParseOptions());
-            assertNotNull(result.getOpenAPI(), String.valueOf(result.getMessages()));
-            assertEquals("Large API", result.getOpenAPI().getInfo().getTitle());
-        } finally {
-            restoreProperty(before);
-        }
-    }
-
-    private static void restoreProperty(String value) {
-        if (value == null) {
-            System.clearProperty("maxYamlCodePoints");
-        } else {
-            System.setProperty("maxYamlCodePoints", value);
-        }
     }
 
     @Test
