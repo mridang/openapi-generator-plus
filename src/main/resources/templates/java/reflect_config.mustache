@@ -1,6 +1,6 @@
 [
 {{#javaFiles.reflected}}  {
-    "name": "{{invokerPackage}}.models.{{classname}}",
+    "name": "{{modelPackage}}.{{classname}}",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
@@ -9,7 +9,7 @@
     "allPublicMethods": true
   }{{#nestedClasses}},
   {
-    "name": "{{invokerPackage}}.models.{{classname}}{{suffix}}",
+    "name": "{{modelPackage}}.{{classname}}{{suffix}}",
 {{{members}}}  }{{/nestedClasses}}{{end}}{{/javaFiles.reflected}}  {
     "name": "org.brotli.dec.BrotliInputStream",
     "allPublicConstructors": true,

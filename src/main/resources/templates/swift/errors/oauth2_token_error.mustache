@@ -7,7 +7,7 @@ import Foundation
 /// represents any non-2xx answer) so callers can recover differently —
 /// typically a malformed-server-response bug needs operator attention rather
 /// than a client-side retry.
-public enum OAuth2TokenException: {{errorPrefix}}Exception, Equatable {
+public enum OAuth2TokenException: {{rootErrorClassName}}, Equatable {
     /// The token endpoint's 2xx body has a missing or empty `access_token`.
     case missingAccessToken(String)
     /// The token endpoint's 2xx body is not UTF-8 or not a token JSON object.

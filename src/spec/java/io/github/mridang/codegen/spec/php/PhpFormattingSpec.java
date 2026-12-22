@@ -59,9 +59,11 @@ public class PhpFormattingSpec extends AbstractFormattingSpec implements PhpSpec
     assertThat(src)
         .as("php PetApi.php should list plural examples under their parameter")
         .contains(
-            "triple quotes.\n"
-                + "     * @example 1 Small breed ID\n"
-                + "     * @example 42 Large breed ID\n");
+            """
+            triple quotes.
+                 * @example 1 Small breed ID
+                 * @example 42 Large breed ID
+            """);
   }
 
   /** F893: the examples of an optional (options-object) parameter are kept in the API reference. */

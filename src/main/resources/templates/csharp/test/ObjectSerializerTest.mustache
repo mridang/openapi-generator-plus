@@ -734,7 +734,7 @@ public static class ObjectSerializerTest
         public void TruncatedJSONRaisesSerializationError()
         {
             var ex = Assert.Throws<SerializationException>(() => _serializer.Deserialize<Category>("{"));
-            Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+            Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         }
 
         [Fact(DisplayName = "invalid json structure throws serialization exception")]
@@ -742,7 +742,7 @@ public static class ObjectSerializerTest
         public void InvalidJsonStructureThrowsSerializationException()
         {
             var ex = Assert.Throws<SerializationException>(() => _serializer.Deserialize<Category>("\"hello\""));
-            Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+            Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         }
 
         [Fact(DisplayName = "wrong primitive type throws serialization exception")]
@@ -751,7 +751,7 @@ public static class ObjectSerializerTest
         {
             var ex = Assert.Throws<SerializationException>(
                 () => _serializer.Deserialize<Category>("{\"id\":\"not-a-number\",\"name\":\"Dogs\"}"));
-            Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+            Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         }
 
         [Fact(DisplayName = "malformed date time throws serialization exception")]
@@ -762,7 +762,7 @@ public static class ObjectSerializerTest
             // RFC 3339 timestamp must fail with the SDK's SerializationException.
             var ex = Assert.Throws<SerializationException>(
                 () => _serializer.Deserialize<Order>("{\"shipDate\":\"not-a-date\"}"));
-            Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+            Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         }
 
         [Fact(DisplayName = "incomplete JSON object raises serialization error")]
@@ -1285,7 +1285,7 @@ public static class ObjectSerializerTest
             var json = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[\"https://example.com/fido.jpg\"],\"status\":\"banana\"}";
             var ex = Assert.Throws<SerializationException>(
                 () => _serializer.Deserialize<Pet>(json));
-            Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+            Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         }
 
         [Fact(DisplayName = "from json throws when a required field is absent")]
@@ -1296,7 +1296,7 @@ public static class ObjectSerializerTest
             var json = "{\"id\":1,\"photoUrls\":[\"https://example.com/fido.jpg\"]}";
             var ex = Assert.Throws<SerializationException>(
                 () => _serializer.Deserialize<Pet>(json));
-            Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+            Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         }
 
         [Fact(DisplayName = "deserialize throws when a required field is missing")]
@@ -1963,7 +1963,7 @@ public static class ObjectSerializerTest
             // Neither a raw FormatException/OverflowException nor a silently
             // wrapped tick count: the caller sees the SDK's own error.
             var ex = Assert.Throws<SerializationException>(() => _serializer.Deserialize<TimeSpan>(json));
-            Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+            Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         }
 
         [Fact(DisplayName = "a time string in hours minutes and seconds form parses into a time value with those fields")]
@@ -2808,7 +2808,7 @@ public static class ObjectSerializerTest
         {
             var ex = Assert.Throws<SerializationException>(
                 () => _serializer.Deserialize<NativeValues>("{\"" + field + "\":\"" + text + "\"}"));
-            Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+            Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         }
 
         [Theory(DisplayName = "every absolute URI of the shared corpus round trips byte for byte through a uri field")]
@@ -3130,7 +3130,7 @@ public static class ObjectSerializerTest
         {
             var ex = Assert.Throws<SerializationException>(
                 () => _serializer.Deserialize<PetPassport>("{\"thumbnail\":\"!!!!\"}"));
-            Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+            Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
         }
 
         [Fact(DisplayName = "deep JSON within the depth cap decodes but past it is rejected")]

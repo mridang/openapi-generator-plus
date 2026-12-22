@@ -26,11 +26,13 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 public class NodeExamplesSpec extends AbstractExamplesSpec implements NodeSpec {
 
   private static final String TSCONFIG =
-      "{\n"
-          + "  \"extends\": \"../../tsconfig.examples.json\",\n"
-          + "  \"compilerOptions\": { \"noEmit\": true, \"rootDir\": \".\" },\n"
-          + "  \"include\": [\"*.ts\"]\n"
-          + "}\n";
+      """
+      {
+        "extends": "../../tsconfig.examples.json",
+        "compilerOptions": { "noEmit": true, "rootDir": "." },
+        "include": ["*.ts"]
+      }
+      """;
 
   @Override
   protected String getFenceLanguage() {

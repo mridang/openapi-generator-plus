@@ -734,20 +734,14 @@ public final class DecidedOperationView {
         @Override
         @Nullable
         public Object get(String name) {
-            switch (name) {
-                case "argPath":
-                    return argPath();
-                case "argBody":
-                    return argBody();
-                case "argOptions":
-                    return argOptions();
-                case "argServer":
-                    return argServer();
-                case "argUntypedMixed":
-                    return argUntypedMixed();
-                default:
-                    return values.get(name);
-            }
+            return switch (name) {
+                case "argPath" -> argPath();
+                case "argBody" -> argBody();
+                case "argOptions" -> argOptions();
+                case "argServer" -> argServer();
+                case "argUntypedMixed" -> argUntypedMixed();
+                default -> values.get(name);
+            };
         }
 
         /** Whether the argument is a path parameter. */

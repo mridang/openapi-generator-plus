@@ -3,7 +3,7 @@
 package {{invokerPackage}};
 
 import {{invokerPackage}}.errors.ApiException;
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception;
+import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -850,7 +850,7 @@ public class BaseApiTest {
                                             null));
             assertInstanceOf(ClientException.class, ex);
             assertInstanceOf(ApiException.class, ex);
-            assertInstanceOf({{errorPrefix}}Exception.class, ex);
+            assertInstanceOf({{rootErrorClassName}}.class, ex);
         }
 
         @Test
@@ -873,7 +873,7 @@ public class BaseApiTest {
                                             null));
             assertInstanceOf(ServerException.class, ex);
             assertInstanceOf(ApiException.class, ex);
-            assertInstanceOf({{errorPrefix}}Exception.class, ex);
+            assertInstanceOf({{rootErrorClassName}}.class, ex);
         }
     }
 
@@ -2009,7 +2009,7 @@ public class BaseApiTest {
             var schemeAuth =
                     new TestAuthenticator(Map.of("X-Credential", "scheme-cred"), Map.of(), Map.of());
             var config = new Configuration("http://localhost", Map.of());
-            var pet = new {{invokerPackage}}.models.Pet("rex", java.util.Set.of("https://x.invalid/rex"));
+            var pet = new {{modelPackage}}.Pet("rex", java.util.Set.of("https://x.invalid/rex"));
             var withScheme = new PetApi(client, config, clientAuth, Map.of("petStoreBearer", schemeAuth));
             try {
                 withScheme.addPet(pet);
@@ -2042,7 +2042,7 @@ public class BaseApiTest {
             var petApi = new PetApi(
                     client, config, null,
                     Map.of("apiKeyHeader", apiKeyAuth, "petStoreBasic", basicAuth, "petStoreBearer", bearerAuth));
-            var pet = new {{invokerPackage}}.models.Pet("rex", java.util.Set.of("https://x.invalid/rex"));
+            var pet = new {{modelPackage}}.Pet("rex", java.util.Set.of("https://x.invalid/rex"));
             try {
                 petApi.addPet(pet);
             } catch (Exception ignored) {
@@ -2071,7 +2071,7 @@ public class BaseApiTest {
                     client, config, null,
                     Map.of("petStoreBearer", bearerAuth, "apiKeyHeader", apiKeyAuth));
             try {
-                petApi.addPet(new {{invokerPackage}}.models.Pet("rex", java.util.Set.of("https://x.invalid/rex")));
+                petApi.addPet(new {{modelPackage}}.Pet("rex", java.util.Set.of("https://x.invalid/rex")));
             } catch (Exception ignored) {
                 // Response shape is irrelevant; only the outbound headers are asserted.
             }
@@ -4114,7 +4114,7 @@ public class BaseApiTest {
     void eachAPIGroupOfAClientHoldsTheDefaultAndSchemeCredentialsItWasBuiltWith() {
         var client = new CapturingApiClient();
         var config = new Configuration("http://localhost", Map.of());
-        var pet = new {{invokerPackage}}.models.Pet("rex", java.util.Set.of("https://x.invalid/rex"));
+        var pet = new {{modelPackage}}.Pet("rex", java.util.Set.of("https://x.invalid/rex"));
         var fallback = new TestAuthenticator(Map.of("X-Credential", "default-cred"), Map.of(), Map.of());
         var scheme = new TestAuthenticator(Map.of("X-Credential", "scheme-cred"), Map.of(), Map.of());
         var group = new PetApi(client, config, fallback, Map.of("petStoreBearer", scheme));
@@ -5233,12 +5233,12 @@ public class BaseApiTest {
         @DisplayName("the repeated-cursor failure is a PaginationError and is not a network error or an API error")
         void repeatedCursorFailureIsAPaginationErrorAndIsNotANetworkErrorOrAnAPIError() {
             assertEquals(
-                    {{invokerPackage}}.errors.{{errorPrefix}}Exception.class,
+                    {{invokerPackage}}.errors.{{rootErrorClassName}}.class,
                     {{invokerPackage}}.errors.PaginationException.class.getSuperclass());
             try (PagedServer server = new PagedServer((request, number) ->
                     Reply.ok("{\"items\":[],\"next_cursor\":\"c1\"}"))) {
                 Throwable failure = assertThrows(
-                        {{errorPrefix}}Exception.class,
+                        {{rootErrorClassName}}.class,
                         () -> names(petApi(server).listPetCatalogPages(
                                 new {{apiPackage}}.options.ListPetCatalogOptions().cursor("c1"))));
                 assertInstanceOf({{invokerPackage}}.errors.PaginationException.class, failure);

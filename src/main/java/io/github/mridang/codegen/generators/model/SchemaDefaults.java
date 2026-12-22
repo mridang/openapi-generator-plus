@@ -338,8 +338,8 @@ public final class SchemaDefaults {
     /** Converts a parsed JSON default (a Jackson node or plain Java value) to plain Java values. */
     @Nullable
     static Object plainDefault(@Nullable final Object value) {
-        if (value instanceof com.fasterxml.jackson.databind.JsonNode) {
-            return plainJson((com.fasterxml.jackson.databind.JsonNode) value);
+        if (value instanceof com.fasterxml.jackson.databind.JsonNode jsonNode) {
+            return plainJson(jsonNode);
         }
         return value;
     }
@@ -424,10 +424,9 @@ public final class SchemaDefaults {
         }
         if (ModelUtils.isMapSchema(resolved)) {
             final Object additional = resolved.getAdditionalProperties();
-            if (!(value instanceof Map) || !(additional instanceof Schema)) {
+            if (!(value instanceof Map) || !(additional instanceof Schema<?> values)) {
                 return null;
             }
-            final Schema values = (Schema) additional;
             final List<Map.Entry<String, String>> entries = new ArrayList<>();
             final CodegenProperty valuesProp = prop == null ? null : prop.additionalProperties;
             for (final Map.Entry<Object, Object> entry : ((Map<Object, Object>) value).entrySet()) {
@@ -520,12 +519,11 @@ public final class SchemaDefaults {
     @SuppressWarnings({"rawtypes", "unchecked"})
     private String inlineEnumLiteral(
             final Schema resolved, @Nullable final Object value, @Nullable final CodegenProperty prop) {
-        if (prop == null || !(value instanceof String)
+        if (prop == null || !(value instanceof String wire)
                 || !resolved.getEnum().contains(value) || prop.allowableValues == null
                 || !(prop.allowableValues.get("enumVars") instanceof List)) {
             return null;
         }
-        final String wire = (String) value;
         for (final Object entry : (List<Object>) prop.allowableValues.get("enumVars")) {
             if (entry instanceof Map && wire.equals(((Map<String, Object>) entry).get("wire"))) {
                 Object name = host.declaredInlineEnumMember(defaultOwnerWire, wire);
@@ -634,13 +632,13 @@ public final class SchemaDefaults {
                 return null;
             }
             final Object tag = ((Map<?, ?>) value).get(discriminator.getPropertyName());
-            if (!(tag instanceof String)) {
+            if (!(tag instanceof String string)) {
                 return null;
             }
             final String mapped = discriminator.getMapping() == null
                     ? null : discriminator.getMapping().get(tag);
             final String target = mapped == null
-                    ? (String) tag : ModelUtils.getSimpleRef(mapped);
+                    ? string : ModelUtils.getSimpleRef(mapped);
             for (int index = 0; index < variants.size(); index++) {
                 final Schema variant = variants.get(index);
                 if (variant.get$ref() != null
@@ -785,8 +783,8 @@ public final class SchemaDefaults {
     private static String referencedName(final Schema schema) {
         String ref = schema.get$ref();
         if (ref == null && schema.getAllOf() != null && schema.getAllOf().size() == 1
-                && schema.getAllOf().get(0) instanceof Schema) {
-            ref = ((Schema) schema.getAllOf().get(0)).get$ref();
+                && schema.getAllOf().getFirst() instanceof Schema) {
+            ref = ((Schema) schema.getAllOf().getFirst()).get$ref();
         }
         return ref == null ? null : ModelUtils.getSimpleRef(ref);
     }
@@ -807,12 +805,12 @@ public final class SchemaDefaults {
             return unionLiteral(target, value, host.toModelName(name));
         }
         if (target.getEnum() != null && !target.getEnum().isEmpty()) {
-            if (!ModelUtils.isStringSchema(target) || !(value instanceof String)
+            if (!ModelUtils.isStringSchema(target) || !(value instanceof String string)
                     || !target.getEnum().contains(value)) {
                 return null;
             }
             return formatEnumDefault(
-                    host.toModelName(name), host.enumMemberName(target, (String) value));
+                    host.toModelName(name), host.enumMemberName(target, string));
         }
         if (ModelUtils.isComposedSchema(target) || ModelUtils.isMapSchema(target)
                 || target.getProperties() == null || target.getProperties().isEmpty()) {
@@ -904,15 +902,15 @@ public final class SchemaDefaults {
     private String dateDefault(final Schema schema, final Object value) {
         final boolean dateTime = ModelUtils.isDateTimeSchema(schema);
         final String wire;
-        if (value instanceof java.util.Date) {
-            final java.time.Instant instant = ((java.util.Date) value).toInstant();
+        if (value instanceof java.util.Date date) {
+            final java.time.Instant instant = date.toInstant();
             wire = dateTime
                     ? instant.atOffset(java.time.ZoneOffset.UTC).toString()
                     : instant.atOffset(java.time.ZoneOffset.UTC).toLocalDate().toString();
         } else if (value instanceof java.time.OffsetDateTime) {
             wire = value.toString();
-        } else if (value instanceof String) {
-            wire = (String) value;
+        } else if (value instanceof String string) {
+            wire = string;
         } else {
             return null;
         }

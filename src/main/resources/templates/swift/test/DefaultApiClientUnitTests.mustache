@@ -1595,6 +1595,26 @@ import FoundationNetworking
         #expect(await server.waitForClientGone(), "the connection was aborted")
     }
 
+    /* The listener reads the token from another thread, which can answer only while the token's lock is free. */
+    // bhv: cancellationtoken001
+    @Test("a listener added to a cancelled token runs outside its lock")
+    func testAListenerAddedToACancelledTokenRunsOutsideItsLock() {
+        let token = CancellationToken()
+        token.cancel()
+        let answered = CallCounter()
+        token.onCancel {
+            let read = DispatchSemaphore(value: 0)
+            DispatchQueue.global().async {
+                _ = token.isCancelled
+                read.signal()
+            }
+            if read.wait(timeout: .now() + 5) == .success {
+                _ = answered.next()
+            }
+        }
+        #expect(answered.count == 1)
+    }
+
     /* The string form of a stream and of its response shows the status and the bytes delivered, never credentials, the query or the data. */
     // bhv: streaming022
     @Test("the string form of a stream hides credentials the query and the data")

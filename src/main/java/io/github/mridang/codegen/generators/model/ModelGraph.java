@@ -103,10 +103,9 @@ public final class ModelGraph {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof ModelGraph)) {
+        if (!(o instanceof ModelGraph g)) {
             return false;
         }
-        ModelGraph g = (ModelGraph) o;
         return g.models.equals(models) && g.diagnostics.equals(diagnostics);
     }
 

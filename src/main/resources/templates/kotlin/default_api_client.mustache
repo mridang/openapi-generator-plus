@@ -3,7 +3,7 @@
 package {{invokerPackage}}
 
 import {{invokerPackage}}.errors.ApiException
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception
+import {{invokerPackage}}.errors.{{rootErrorClassName}}
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.pluginOrNull
 import io.ktor.client.plugins.timeout
@@ -785,7 +785,7 @@ class DefaultApiClient internal constructor(
             is kotlinx.coroutines.CancellationException -> e
             is java.nio.channels.UnresolvedAddressException -> NetworkException(redactUrlsInMessage(e.toString()), e)
             is IllegalArgumentException -> e
-            is {{errorPrefix}}Exception -> e
+            is {{rootErrorClassName}} -> e
             else ->
                 if (isTimeoutCause(e)) {
                     NetworkTimeoutException(redactUrlsInMessage(e.toString()), e)

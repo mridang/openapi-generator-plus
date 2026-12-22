@@ -44,6 +44,6 @@ public final class DropStructuredEnumRule extends SchemaWalkingRule {
     private static boolean isStructured(Object value) {
         return value instanceof Map
                 || value instanceof Collection
-                || (value instanceof JsonNode && ((JsonNode) value).isContainerNode());
+                || (value instanceof JsonNode jsonNode && jsonNode.isContainerNode());
     }
 }

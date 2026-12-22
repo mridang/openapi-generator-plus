@@ -279,7 +279,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         data.put("swiftAppleRuntimeAliases", appleRuntimeAliases(generated == null
                 ? List.of()
                 : generated.models().values().stream().map(DecidedModel::typeName)
-                        .collect(Collectors.toList())));
+                        .toList()));
         data.put("swiftClient", new SwiftClientView(
                 data, text -> modelDescriptor().stringLiteral(text), text -> docText().line(text),
                 text -> docText().singleLine(text)));
@@ -308,7 +308,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .distinct()
                 .sorted()
                 .map(name -> Map.of("name", name))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     /**
@@ -489,6 +489,11 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             /* The package declares examples/ as the executable target Quickstart. */
             filePlan.add("examples/quickstart.mustache", "examples", "quickstart.swift");
         });
+    }
+
+    @Override
+    protected String httpInfoSuffix() {
+        return "WithHTTPInfo";
     }
 
     @Override
@@ -870,23 +875,31 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         /* A header read as a string is a String whatever its format (a uuid, a date), so the value is
          * assignable; a date-time is a Date. The description arrives escaped for a string literal; a doc
          * comment wants it as written, one `///` line per line. */
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES, (kind, declared) -> {
-                    switch (kind) {
-                        case STRING:
-                            return ResponseHeaderDialect.Value.text("String");
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of("Date", ResponseHeaderDialect.Parser.DATE_TIME, null);
-                        default:
-                            return ResponseHeaderDialect.Value.of(
-                                    declared,
-                                    "ExactDecimal".equals(declared)
-                                            ? ResponseHeaderDialect.Parser.DECIMAL
-                                            : ResponseHeaderDialect.Parser.NONE,
-                                    null);
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.LINES,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case STRING -> ResponseHeaderDialect.Value.text("String");
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "Date",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                null);
+                                default ->
+                                        ResponseHeaderDialect.Value.of(
+                                                declared,
+                                                "ExactDecimal".equals(declared)
+                                                        ? ResponseHeaderDialect.Parser.DECIMAL
+                                                        : ResponseHeaderDialect.Parser.NONE,
+                                                null);
+                            };
+                        })
                 .fields((item, list) -> list ? "[" + item + "]" : item)
-                .descriptions(text -> text.replace("\\\"", "\"").replace("\r", "").replace("\n", "\n    /// "));
+                .descriptions(
+                        text ->
+                                text.replace("\\\"", "\"")
+                                        .replace("\r", "")
+                                        .replace("\n", "\n    /// "));
     }
 
 

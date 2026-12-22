@@ -21,20 +21,20 @@ public interface I{{classname}}
 {{#vendorExtensions.cs.when.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.when.deprecations}}
-    {{builtin.Task}}<{{{returnType}}}> {{operationId}}StreamAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}{{{vendorExtensions.cs.streamOptionsParam}}}CancellationToken cancellationToken = default);
+    {{builtin.Task}}<{{{returnType}}}> {{vendorExtensions.cs.streamAsyncName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}{{{vendorExtensions.cs.streamOptionsParam}}}CancellationToken cancellationToken = default);
 {{/vendorExtensions.cs.when.callStreamOnly}}
 {{#vendorExtensions.cs.unless.callStreamOnly}}
     /// <summary>The <c>{{operationId}}</c> operation.</summary>
 {{#vendorExtensions.cs.when.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.when.deprecations}}
-    {{builtin.Task}}{{{vendorExtensions.cs.taskArguments}}} {{operationId}}Async({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default);
+    {{builtin.Task}}{{{vendorExtensions.cs.taskArguments}}} {{vendorExtensions.cs.asyncName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default);
 
     /// <summary>The <c>{{operationId}}</c> operation with its status code, headers and body.</summary>
 {{#vendorExtensions.cs.when.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.when.deprecations}}
-    {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{operationId}}WithHttpInfoAsync({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default);
+    {{builtin.Task}}<ApiResult<{{{vendorExtensions.decided.callReturnOrObject}}}>> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.cs.arguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.arguments}}{{{vendorExtensions.cs.contentTypeParam}}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default);
 {{#vendorExtensions.cs.when.callPaged}}
 {{>api/operation_pages_interface}}
 {{/vendorExtensions.cs.when.callPaged}}

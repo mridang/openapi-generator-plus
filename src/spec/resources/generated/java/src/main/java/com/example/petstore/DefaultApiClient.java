@@ -1330,7 +1330,7 @@ public final class DefaultApiClient implements ApiClient {
     final int maxRetries;
 
     /** Streams the SDK opened for a body source; closed when the call is over. */
-    final List<InputStream> openedBody;
+    final OpenedStreams openedBody;
 
     PreparedCall(
         String method,
@@ -1344,7 +1344,7 @@ public final class DefaultApiClient implements ApiClient {
         boolean replayable,
         boolean singleUseBody,
         int maxRetries,
-        List<InputStream> openedBody) {
+        OpenedStreams openedBody) {
       this.method = method;
       this.url = url;
       this.noRedirect = noRedirect;
@@ -1361,11 +1361,14 @@ public final class DefaultApiClient implements ApiClient {
 
     /** Closes the streams the SDK opened for the body; the caller's own stream is never one. */
     void closeOpenedBody() {
-      synchronized (openedBody) {
+      openedBody.lock.lock();
+      try {
         for (InputStream opened : openedBody) {
           closeStream(opened);
         }
         openedBody.clear();
+      } finally {
+        openedBody.lock.unlock();
       }
     }
   }
@@ -1413,7 +1416,7 @@ public final class DefaultApiClient implements ApiClient {
         (body instanceof BodySource source && !source.isReplayable())
             || (body instanceof Map<?, ?> && !replayable)
             || (body instanceof ObjectSerializer.OrderedParts && !replayable);
-    final List<InputStream> openedBody = new java.util.ArrayList<>();
+    final OpenedStreams openedBody = new OpenedStreams();
 
     HttpRequest.BodyPublisher bodyPublisher;
     if (body instanceof BodySource source) {
@@ -1952,8 +1955,7 @@ public final class DefaultApiClient implements ApiClient {
    * redirect opens the source again; every stream the SDK opened is recorded in {@code opened} and
    * closed when the call ends, and a stream the caller passed is never closed.
    */
-  private static HttpRequest.BodyPublisher publisherOf(
-      BodySource source, List<InputStream> opened) {
+  private static HttpRequest.BodyPublisher publisherOf(BodySource source, OpenedStreams opened) {
     final java.util.OptionalLong length;
     try {
       length = source.length();
@@ -1970,7 +1972,8 @@ public final class DefaultApiClient implements ApiClient {
     HttpRequest.BodyPublisher publisher =
         HttpRequest.BodyPublishers.ofInputStream(
             () -> {
-              synchronized (opened) {
+              opened.lock.lock();
+              try {
                 for (InputStream previous : opened) {
                   closeStream(previous);
                 }
@@ -1984,6 +1987,8 @@ public final class DefaultApiClient implements ApiClient {
                 } catch (IOException e) {
                   throw new java.io.UncheckedIOException(e);
                 }
+              } finally {
+                opened.lock.unlock();
               }
             });
     return length.isPresent()
@@ -2535,7 +2540,7 @@ public final class DefaultApiClient implements ApiClient {
    * @return a body publisher for the multipart content
    */
   private HttpRequest.BodyPublisher buildMultipartBody(
-      Map<?, ?> formFields, String boundary, List<InputStream> opened) {
+      Map<?, ?> formFields, String boundary, OpenedStreams opened) {
     var segments = new java.util.ArrayList<Object>();
 
     for (Map.Entry<?, ?> entry : formFields.entrySet()) {
@@ -2570,7 +2575,7 @@ public final class DefaultApiClient implements ApiClient {
    * memory.
    */
   private HttpRequest.BodyPublisher finishMultipart(
-      List<Object> segments, String boundary, List<InputStream> opened) {
+      List<Object> segments, String boundary, OpenedStreams opened) {
     segments.add(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
 
     if (segments.stream().anyMatch(BodySource.class::isInstance)) {
@@ -2599,7 +2604,7 @@ public final class DefaultApiClient implements ApiClient {
    * length, which sends Content-Length; otherwise the body is chunked.
    */
   private static HttpRequest.BodyPublisher streamedMultipart(
-      List<Object> segments, List<InputStream> opened) {
+      List<Object> segments, OpenedStreams opened) {
     long total = 0L;
     boolean known = true;
     for (Object segment : segments) {
@@ -2617,25 +2622,51 @@ public final class DefaultApiClient implements ApiClient {
     HttpRequest.BodyPublisher publisher =
         HttpRequest.BodyPublishers.ofInputStream(
             () -> {
-              synchronized (opened) {
+              opened.lock.lock();
+              try {
                 for (InputStream previous : opened) {
                   closeStream(previous);
                 }
                 opened.clear();
                 return new PartStreams(segments, opened);
+              } finally {
+                opened.lock.unlock();
               }
             });
     return known ? HttpRequest.BodyPublishers.fromPublisher(publisher, total) : publisher;
   }
 
+  /**
+   * The streams the SDK opened for a body. The lock guards the list and is held while a stream is
+   * opened or closed, so a virtual thread that waits for it parks instead of pinning a carrier.
+   */
+  static final class OpenedStreams implements Iterable<InputStream> {
+    final java.util.concurrent.locks.ReentrantLock lock =
+        new java.util.concurrent.locks.ReentrantLock();
+    private final List<InputStream> streams = new java.util.ArrayList<>();
+
+    void add(InputStream stream) {
+      streams.add(stream);
+    }
+
+    void clear() {
+      streams.clear();
+    }
+
+    @Override
+    public java.util.Iterator<InputStream> iterator() {
+      return streams.iterator();
+    }
+  }
+
   /** The segments of a multipart body read one after another; a source opens when reached. */
   private static final class PartStreams extends InputStream {
     private final List<Object> segments;
-    private final List<InputStream> opened;
+    private final OpenedStreams opened;
     private int next;
     private @Nullable InputStream current;
 
-    PartStreams(List<Object> segments, List<InputStream> opened) {
+    PartStreams(List<Object> segments, OpenedStreams opened) {
       this.segments = segments;
       this.opened = opened;
     }
@@ -2704,7 +2735,7 @@ public final class DefaultApiClient implements ApiClient {
    * @return a body publisher for the multipart content
    */
   private HttpRequest.BodyPublisher buildOrderedMultipartBody(
-      List<?> parts, String boundary, List<InputStream> opened) {
+      List<?> parts, String boundary, OpenedStreams opened) {
     var segments = new java.util.ArrayList<Object>();
     for (Object part : parts) {
       addUnnamedPart(segments, boundary, part);

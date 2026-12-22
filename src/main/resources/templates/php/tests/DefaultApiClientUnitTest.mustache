@@ -1585,7 +1585,7 @@ test('calling send after close throws the invalid state error', function (): voi
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\LogicException::class);
             expect($e->getMessage())->toBe('client closed');
-            expect($e)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('lifecycle023');
 
@@ -1608,7 +1608,7 @@ test('non existent ca Cert Path throws Argument Error at construction', function
     expect(fn (): mixed => new DefaultApiClient($transport))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\InvalidArgumentException::class);
-            expect($e)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('errors041');
 

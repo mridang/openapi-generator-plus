@@ -340,3 +340,44 @@ elixir | models713 | Elixir values are immutable and the SDK returns no copy of 
 elixir | models717 | An Elixir struct field that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
 rust | sse031 | The Rust reconnect delay is a std::time::Duration, which is unsigned, so a negative delay cannot be written and there is no value to refuse
 swift | *unnumbered | the proxy and CA refusal messages are Swift-only wording that the other SDKs do not have, so the test that pins their text has no counterpart in the other languages
+kotlin | authoauthtwotokenmgr801 | getAccessToken is a suspend function and its callers wait on a kotlinx Mutex, which suspends the coroutine, so no thread, virtual or not, is held while a token request runs; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
+kotlin | authoauthtwotokenmgr802 | a waiting caller suspends its coroutine on the kotlinx Mutex of the token manager, so no thread waits and there is no thread state to observe
+kotlin | authoidc042 | a waiting caller suspends its coroutine on the kotlinx discovery Mutex, so no thread waits and there is no thread state to observe
+csharp | authoauthtwotokenmgr801 | .NET has no virtual threads: callers await one shared Task and the lock guards only the state swap, never the token request; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
+csharp | authoauthtwotokenmgr802 | a waiting caller awaits the shared refresh Task and holds no thread; the lock is released before the token request is awaited, so there is no parked thread to observe
+csharp | authoidc042 | a waiting caller awaits the shared discovery Task and holds no thread; the lock is released before discovery is awaited, so there is no parked thread to observe
+php | authoauthtwotokenmgr801 | PHP has no virtual threads and runs one call at a time in one process, so no two callers can ask for a token at the same time
+php | authoauthtwotokenmgr802 | PHP runs one call at a time in one process and the token manager has no lock, so no caller ever waits for the token request of another
+php | authoidc042 | PHP runs one call at a time in one process and the authenticator has no lock, so no caller ever waits for the discovery request of another
+python | authoauthtwotokenmgr801 | Python has no virtual threads, so there is no carrier thread a waiting caller could pin; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
+python | authoauthtwotokenmgr802 | a waiting caller blocks its own operating system thread on a threading.Lock; Python has neither virtual threads nor a separate monitor to pin one, so there is no parked state to tell from a blocked one
+python | authoidc042 | a waiting caller blocks its own operating system thread on the discovery threading.Lock; Python has neither virtual threads nor a separate monitor to pin one, so there is no parked state to tell from a blocked one
+ruby | authoauthtwotokenmgr801 | Ruby has no virtual threads, so there is no carrier thread a waiting caller could pin; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
+ruby | authoauthtwotokenmgr802 | a waiting caller sleeps on a Mutex, the only lock the token manager uses; Ruby has no virtual threads to pin, so there is no parked state to tell from a blocked one
+ruby | authoidc042 | a waiting caller sleeps on the discovery Mutex, the only lock around discovery; Ruby has no virtual threads to pin, so there is no parked state to tell from a blocked one
+node | authoauthtwotokenmgr801 | Node runs JavaScript on one thread and has no virtual threads: callers await one shared Promise; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
+node | authoauthtwotokenmgr802 | a waiting caller awaits the shared refresh Promise on the event loop, so no thread waits and there is no thread state to observe
+node | authoidc042 | a waiting caller awaits the shared discovery Promise on the event loop, so no thread waits and there is no thread state to observe
+dart | authoauthtwotokenmgr801 | a Dart isolate runs on one thread and has no virtual threads: callers await one shared Future; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
+dart | authoauthtwotokenmgr802 | a waiting caller awaits the shared refresh Future on the event loop, so no thread waits and there is no thread state to observe
+dart | authoidc042 | a waiting caller awaits the shared discovery Future on the event loop, so no thread waits and there is no thread state to observe
+go | authoauthtwotokenmgr801 | Go has goroutines and no virtual threads: a goroutine that waits on a sync.Mutex is parked by the runtime and never pins its thread; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
+go | authoauthtwotokenmgr802 | a waiting goroutine is parked by the runtime on the sync.Mutex of the token manager and releases its thread; Go has no second kind of lock that would pin it
+go | authoidc042 | a waiting goroutine is parked by the runtime on the sync.Mutex of the authenticator and releases its thread; Go has no second kind of lock that would pin it
+rust | authoauthtwotokenmgr801 | Rust has no virtual threads: callers are async tasks that await a tokio Mutex, which yields the worker thread; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
+rust | authoauthtwotokenmgr802 | a waiting task awaits the tokio Mutex of the token manager and yields its worker thread, so no thread waits and there is no thread state to observe
+rust | authoidc042 | a waiting task awaits the tokio discovery Mutex and yields its worker thread, so no thread waits and there is no thread state to observe
+swift | authoauthtwotokenmgr801 | Swift has no virtual threads: callers await one shared Task and the NSLock guards only the state swap, never the token request; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
+swift | authoauthtwotokenmgr802 | a waiting caller suspends on the shared refresh Task after the NSLock is released, so no thread waits and there is no thread state to observe
+swift | authoidc042 | a waiting caller suspends on the shared discovery Task after the NSLock is released, so no thread waits and there is no thread state to observe
+elixir | authoauthtwotokenmgr801 | Elixir has no virtual threads: callers are BEAM processes that the scheduler suspends while the token Agent serves one of them; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027
+elixir | authoauthtwotokenmgr802 | a waiting caller is a BEAM process suspended until the token Agent replies, so it holds no scheduler thread and there is no thread state to observe
+elixir | authoidc042 | a waiting caller is a BEAM process that waits for its turn in :global.trans, so it holds no scheduler thread and there is no thread state to observe
+kotlin | cancellationtoken001 | the cancellation token is a kotlinx.coroutines Job and the SDK registers with its invokeOnCompletion, so the SDK has no token class or token lock of its own
+csharp | cancellationtoken001 | the cancellation token is the System.Threading.CancellationToken of .NET and the SDK registers with its Register, so the SDK has no token class or token lock of its own
+php | cancellationtoken001 | the PHP CancellationToken is a flag that the transport polls: it takes no listeners and has no lock
+node | cancellationtoken001 | the cancellation token is a standard AbortSignal and the SDK registers with its addEventListener, so the SDK has no token class or token lock of its own
+dart | cancellationtoken001 | the Dart CancellationToken has no lock: an isolate runs on one thread, so a listener added to a cancelled token cannot run inside one
+go | cancellationtoken001 | cancellation is a standard context.Context and the SDK registers with context.AfterFunc, so the SDK has no token class or token lock of its own
+rust | cancellationtoken001 | the cancellation token is the tokio_util CancellationToken, which the SDK awaits: it takes no listeners, and the SDK has no token lock of its own
+elixir | cancellationtoken001 | the Elixir CancellationToken is an :atomics flag that a waiting call polls: it takes no listeners and has no lock

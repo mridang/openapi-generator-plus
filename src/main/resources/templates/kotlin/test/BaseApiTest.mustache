@@ -1441,7 +1441,7 @@ class BaseApiTest {
             }
             assertInstanceOf(ClientException::class.java, ex)
             assertInstanceOf(ApiException::class.java, ex)
-            assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+            assertInstanceOf({{rootErrorClassName}}::class.java, ex)
         }
 
         @Test
@@ -1453,7 +1453,7 @@ class BaseApiTest {
             }
             assertInstanceOf(ServerException::class.java, ex)
             assertInstanceOf(ApiException::class.java, ex)
-            assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+            assertInstanceOf({{rootErrorClassName}}::class.java, ex)
         }
     }
 
@@ -4751,10 +4751,10 @@ class BaseApiTest {
         @Tag("pagination031")
         @DisplayName("a repeated cursor failure is a pagination error and is not a network error or an API error")
         fun aRepeatedCursorFailureIsAPaginationErrorAndIsNotANetworkErrorOrAnAPIError() {
-            assertEquals({{invokerPackage}}.errors.{{errorPrefix}}Exception::class.java, PaginationException::class.java.superclass)
+            assertEquals({{invokerPackage}}.errors.{{rootErrorClassName}}::class.java, PaginationException::class.java.superclass)
             PagedServer { _, _ -> Reply.ok("{\"items\":[],\"next_cursor\":\"c1\"}") }.use { server ->
                 val failure =
-                    assertThrows({{errorPrefix}}Exception::class.java) {
+                    assertThrows({{rootErrorClassName}}::class.java) {
                         runBlocking { names(petApi(server).listPetCatalogPages(ListPetCatalogOptions(cursor = "c1")).items()) }
                     }
                 assertTrue(failure is PaginationException)

@@ -12,7 +12,7 @@ namespace {{packageName}}.Errors;
 /* CA1032: the parameterless constructor is unused. */
 /* IDE0290: primary-constructor form makes the XML doc less natural. */
 /* CA1032/IDE0290 are silenced project-wide in .editorconfig. */
-public sealed class OAuth2TokenException : {{errorPrefix}}Exception
+public sealed class OAuth2TokenException : {{rootErrorClassName}}
 {
     /// <summary>Creates a new <see cref="OAuth2TokenException"/> with the given message.</summary>
     public OAuth2TokenException(string message) : base(message) { }

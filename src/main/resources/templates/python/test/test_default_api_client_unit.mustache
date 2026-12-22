@@ -2018,7 +2018,7 @@ class TestUseAfterClose:
 
     @pytest.mark.bhv("lifecycle023")
     def test_calling_send_after_close_throws_the_invalid_state_error(self) -> None:
-        from {{packageName}}.errors import {{errorPrefix}}Exception
+        from {{packageName}}.errors import {{rootErrorClassName}}
 
         class _Pool:
 
@@ -2041,7 +2041,7 @@ class TestUseAfterClose:
         assert str(excinfo.value) == (
             "ApiClient has been closed and can no longer send requests"
         )
-        assert not isinstance(excinfo.value, {{errorPrefix}}Exception)
+        assert not isinstance(excinfo.value, {{rootErrorClassName}})
         # The request must never have been issued against the closed client.
         assert pool.calls == 0
 
@@ -2238,12 +2238,12 @@ class TestNetworkErrors:
     def test_malformed_request_url_raises_argument_error(self) -> None:
         # A request URL urllib3 cannot parse is a caller mistake: ValueError,
         # never a NetworkException.
-        from {{packageName}}.errors import {{errorPrefix}}Exception
+        from {{packageName}}.errors import {{rootErrorClassName}}
 
         client = DefaultApiClient()
         with pytest.raises(ValueError) as excinfo:
             client.send_request("GET", "http://[bad", {}, None)
-        assert not isinstance(excinfo.value, {{errorPrefix}}Exception)
+        assert not isinstance(excinfo.value, {{rootErrorClassName}})
 
     @pytest.mark.bhv("transport086")
     def test_a_request_that_exceeds_its_timeout_fails_with_the_network_timeout_error_within_the_budget(self) -> None:
@@ -2397,13 +2397,13 @@ class TestCaCertPathFailsFast:
 
     @pytest.mark.bhv("errors041")
     def test_non_existent_ca_cert_path_throws_argument_error_at_construction(self) -> None:
-        from {{packageName}}.errors import {{errorPrefix}}Exception
+        from {{packageName}}.errors import {{rootErrorClassName}}
 
         transport = TransportOptions.builder().ca_cert_path("/nonexistent/ca.pem").build()
         with pytest.raises(ValueError) as excinfo:
             DefaultApiClient(transport)
         assert type(excinfo.value) is ValueError
-        assert not isinstance(excinfo.value, {{errorPrefix}}Exception)
+        assert not isinstance(excinfo.value, {{rootErrorClassName}})
 
 
     @pytest.mark.bhv("lifecycle041")
@@ -3397,12 +3397,12 @@ class TestTransportBehaviours:
                 self.calls.append((method, url, kwargs))
                 raise urllib3.exceptions.ProtocolError('stop')
 
-        from {{packageName}}.errors import {{errorPrefix}}Exception
+        from {{packageName}}.errors import {{rootErrorClassName}}
 
         pool = _RecordingPool()
         client = DefaultApiClient(pool_manager=pool)
 
-        with pytest.raises({{errorPrefix}}Exception):
+        with pytest.raises({{rootErrorClassName}}):
             client.send_request('GET', 'https://api.example.test/v1/items?limit=2', {'X-Caller': 'a'})
 
         method, url, kwargs = pool.calls[0]
@@ -3626,6 +3626,16 @@ class TestClientLevelCancellation:
         finally:
             listener.close()
         assert len(accepted) == 1
+
+    @pytest.mark.bhv("cancellationtoken001")
+    def test_a_listener_added_to_a_cancelled_token_runs_outside_its_lock(self) -> None:
+        from {{packageName}}.cancellation_token import CancellationToken
+
+        token = CancellationToken()
+        token.cancel()
+        held: list[bool] = []
+        token.on_cancel(lambda: held.append(token._lock.locked()))
+        assert held == [False]
 
 def _streaming_client(**options: Any) -> DefaultApiClient:
     builder = TransportOptions.builder()

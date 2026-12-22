@@ -983,7 +983,7 @@ func TestPaginator_ARepeatedCursorFailureIsAPaginationErrorAndIsNotANetworkError
 	_, err := petNames(petApiFor(t, server, 0, nil).ListPetCatalogPages(context.Background(), &opts.ListPetCatalogOptions{Cursor: pagedPtr("c1")}).Items())
 
 	var repeated *pkgerrors.PaginationException
-	var root pkgerrors.{{errorPrefix}}Exception
+	var root pkgerrors.{{rootErrorClassName}}
 	var api *pkgerrors.ApiException
 	var network *pkgerrors.NetworkException
 	if !errors.As(err, &repeated) || !errors.As(err, &root) {

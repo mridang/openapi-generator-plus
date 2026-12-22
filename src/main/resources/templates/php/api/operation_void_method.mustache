@@ -1,6 +1,6 @@
     public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): void
     {
-        $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.arguments}}}{{>api/content_type_forward}});
+        $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.arguments}}}{{>api/content_type_forward}});
     }
 
     /**
@@ -11,7 +11,7 @@
 {{>api/operation_doc_throws}}
 {{>api/operation_doc_deprecated}}
      */
-    public function {{operationId}}WithHttpInfo({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult
+    public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult
     {
 {{>api/operation_prelude}}        /** @var ApiResult<null> $result */
         $result = $this->invokeApiForResult(

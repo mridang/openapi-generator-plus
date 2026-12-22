@@ -176,7 +176,7 @@ test('invalid proxy URL throws error', function (): void {
     expect($caught)->not->toBeNull();
     assert($caught instanceof \Throwable);
     expect($caught::class)->toBe(\InvalidArgumentException::class);
-    expect($caught)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+    expect($caught)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
 })->group('options024');
 
 test('null proxy url is accepted', function (): void {

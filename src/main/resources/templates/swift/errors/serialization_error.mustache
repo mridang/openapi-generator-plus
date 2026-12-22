@@ -11,7 +11,7 @@ import Foundation
 /// also carries the response (status, headers and raw body) and the request
 /// (method and path without the query string), so the caller can see what the
 /// server sent. They are nil for any other serialization failure.
-public struct SerializationException: {{errorPrefix}}Exception, LocalizedError {
+public struct SerializationException: {{rootErrorClassName}}, LocalizedError {
     /// The detail message.
     public let message: String
     /// The underlying cause, if any.

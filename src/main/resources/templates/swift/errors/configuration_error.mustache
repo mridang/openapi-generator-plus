@@ -13,7 +13,7 @@ import Foundation
 ///
 /// This is a programming error, not an API failure, so it conforms to plain
 /// `Error` and is deliberately not part of the SDK error hierarchy rooted at
-/// ``{{errorPrefix}}Exception``.
+/// ``{{rootErrorClassName}}``.
 public enum ConfigurationException: Error, LocalizedError, Equatable {
     /// The proxy URL does not parse, is not http(s), has no host, or the
     /// platform cannot route through a proxy. The value is the complete

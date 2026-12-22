@@ -11,7 +11,7 @@ if sys.version_info >= (3, 11):
 else:
     import tomli as tomllib
 
-from {{packageName}}.errors import {{errorPrefix}}Exception
+from {{packageName}}.errors import {{rootErrorClassName}}
 from {{packageName}}.transport_options import TransportOptions
 
 
@@ -147,7 +147,7 @@ class TestTransportOptions:
         with pytest.raises(ValueError) as exc_info:
             TransportOptions.builder().timeout(0)
         assert type(exc_info.value) is ValueError
-        assert not isinstance(exc_info.value, {{errorPrefix}}Exception)
+        assert not isinstance(exc_info.value, {{rootErrorClassName}})
 
     @pytest.mark.bhv("options045")
     def test_a_negative_max_redirects_is_rejected_at_configuration(self) -> None:
@@ -196,7 +196,7 @@ class TestTransportOptions:
         with pytest.raises(ValueError) as exc_info:
             TransportOptions.builder().proxy('not-a-url').build()
         assert type(exc_info.value) is ValueError
-        assert not isinstance(exc_info.value, {{errorPrefix}}Exception)
+        assert not isinstance(exc_info.value, {{rootErrorClassName}})
 
     @pytest.mark.bhv("options046")
     def test_constructing_transport_options_directly_with_a_non_http_proxy_scheme_is_rejected(self) -> None:

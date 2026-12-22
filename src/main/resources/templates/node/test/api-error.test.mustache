@@ -6,7 +6,7 @@ import { ResponseHeaders } from '../src/response-headers{{importFileExtension}}'
 import * as errors from '../src/errors/index{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
 import {
-  {{errorPrefix}}Exception,
+  {{rootErrorClassName}},
   ClientException,
   BadRequestException,
   ConflictException,
@@ -141,7 +141,7 @@ describe('ApiError', () => {
     // bhv: errors018
     test('a typed error is an API error and the branded root of the SDK error family', () => {
       const err = new ApiException(500, 'boom');
-      expect(err).toBeInstanceOf({{errorPrefix}}Exception);
+      expect(err).toBeInstanceOf({{rootErrorClassName}});
       expect(err).toBeInstanceOf(Error);
     });
   });
@@ -158,7 +158,7 @@ describe('ApiError', () => {
         new OAuth2ServerException(400, 'invalid_grant', null, null, '{}'),
       ];
       for (const err of raised) {
-        expect(err).toBeInstanceOf({{errorPrefix}}Exception);
+        expect(err).toBeInstanceOf({{rootErrorClassName}});
       }
     });
 
@@ -170,12 +170,12 @@ describe('ApiError', () => {
     });
 
     // The full extends chain a BadRequestException must satisfy:
-    //   BadRequestException -> ClientException -> ApiException -> {{errorPrefix}}Exception -> Error
+    //   BadRequestException -> ClientException -> ApiException -> {{rootErrorClassName}} -> Error
     // bhv: errors076
     test('an error the SDK did not raise is not classified as one of its own even when wrapped', () => {
       const wrapped = new Error('outer', { cause: new ApiException(500, 'inner') });
       expect(wrapped).not.toBeInstanceOf(ApiException);
-      expect(wrapped).not.toBeInstanceOf({{errorPrefix}}Exception);
+      expect(wrapped).not.toBeInstanceOf({{rootErrorClassName}});
     });
 
     // bhv: errors080
@@ -183,7 +183,7 @@ describe('ApiError', () => {
       try {
         throw ApiException.fromResponse(404, new ResponseHeaders(), null);
       } catch (e) {
-        expect(e).toBeInstanceOf({{errorPrefix}}Exception);
+        expect(e).toBeInstanceOf({{rootErrorClassName}});
         expect(e).toBeInstanceOf(ClientException);
         expect((e as ApiException).statusCode).toBe(404);
       }
@@ -194,7 +194,7 @@ describe('ApiError', () => {
       const err = new BadRequestException('bad input');
       expect(err).toBeInstanceOf(ClientException);
       expect(err).toBeInstanceOf(ApiException);
-      expect(err).toBeInstanceOf({{errorPrefix}}Exception);
+      expect(err).toBeInstanceOf({{rootErrorClassName}});
       expect(err).toBeInstanceOf(Error);
       expect(err.statusCode).toBe(400);
       expect(err.name).toBe('BadRequestException');
@@ -219,7 +219,7 @@ describe('ApiError', () => {
 
     // bhv: errors025
     test('serialization Exception is a Open APIException', () => {
-      expect(new SerializationException('bad input')).toBeInstanceOf({{errorPrefix}}Exception);
+      expect(new SerializationException('bad input')).toBeInstanceOf({{rootErrorClassName}});
     });
 
     // bhv: errors006
@@ -263,7 +263,7 @@ describe('ApiError', () => {
       const err = new NetworkTimeoutException('timed out', { cause });
       expect(err).toBeInstanceOf(NetworkException);
       expect(err).toBeInstanceOf(ApiException);
-      expect(err).toBeInstanceOf({{errorPrefix}}Exception);
+      expect(err).toBeInstanceOf({{rootErrorClassName}});
       expect(err.statusCode).toBe(0);
       expect(err.cause).toBe(cause);
       expect(err.name).toBe('NetworkTimeoutException');
@@ -372,7 +372,7 @@ describe('ApiError', () => {
 
   describe('error tree', () => {
     const tree = [
-      '{{errorPrefix}}Exception',
+      '{{rootErrorClassName}}',
       'ApiException',
       'ClientException',
       'ServerException',
@@ -416,11 +416,11 @@ describe('ApiError', () => {
     test('the OAuth2 errors are rooted at the branded base not at Api Error', () => {
       const server = new OAuth2ServerException(400, 'invalid_grant', null, null, '{}');
       const token = new OAuth2TokenException('no access_token');
-      expect(server).toBeInstanceOf({{errorPrefix}}Exception);
-      expect(token).toBeInstanceOf({{errorPrefix}}Exception);
+      expect(server).toBeInstanceOf({{rootErrorClassName}});
+      expect(token).toBeInstanceOf({{rootErrorClassName}});
       expect(server).not.toBeInstanceOf(ApiException);
       expect(token).not.toBeInstanceOf(ApiException);
-      expect(new SerializationException('boom')).toBeInstanceOf({{errorPrefix}}Exception);
+      expect(new SerializationException('boom')).toBeInstanceOf({{rootErrorClassName}});
     });
   });
 
@@ -485,7 +485,7 @@ describe('ApiError', () => {
         }
       }
       expect(caught).toBeInstanceOf(NotFoundException);
-      expect(caught).toBeInstanceOf({{errorPrefix}}Exception);
+      expect(caught).toBeInstanceOf({{rootErrorClassName}});
     });
 
     // bhv: errors053
@@ -640,7 +640,7 @@ describe('ApiError', () => {
     ] as const) {
         const err = ApiException.fromResponse(status, new ResponseHeaders({ 'x-request-id': 'abc' }), '{"code":7}');
         expect(err.constructor).toBe(expected);
-        expect(err).toBeInstanceOf({{errorPrefix}}Exception);
+        expect(err).toBeInstanceOf({{rootErrorClassName}});
         expect(err.statusCode).toBe(status);
         expect(err.responseHeaders?.get('x-request-id')).toBe('abc');
         expect(err.responseBody).toBe('{"code":7}');
@@ -976,7 +976,7 @@ describe('ApiError misc behaviours', () => {
   // bhv: misc022
   test('a server error is an SDK root error whose cause is the API error it wraps', () => {
     const err = ApiException.fromResponse(503, new ResponseHeaders(), '{}');
-    expect(err).toBeInstanceOf({{errorPrefix}}Exception);
+    expect(err).toBeInstanceOf({{rootErrorClassName}});
     expect(err).toBeInstanceOf(ServerException);
   });
 
@@ -998,7 +998,7 @@ describe('ApiError misc status mapping', () => {
   // bhv: misc283
   test('the packages root module re exports every error type in the error tree', () => {
     for (const cls of [
-      {{errorPrefix}}Exception, ClientException, BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException,
+      {{rootErrorClassName}}, ClientException, BadRequestException, ConflictException, ForbiddenException, InternalServerErrorException,
       NetworkException, NetworkTimeoutException, NotFoundException, OAuth2ServerException, OAuth2TokenException, SerializationException,
       ServerException, UnauthorizedException, TooManyRequestsException, PaymentRequiredException, MethodNotAllowedException,
       RequestTimeoutException, GoneException, PayloadTooLargeException, UnsupportedMediaTypeException, LockedException,

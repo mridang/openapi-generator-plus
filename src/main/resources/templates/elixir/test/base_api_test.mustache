@@ -1164,7 +1164,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
         {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/echo", %{}, %{}, nil, ["application/json"], "application/json", nil, auth)
       end
 
-    refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(error)
+    refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(error)
   end
 
   # Cookie injection via authenticator
@@ -1254,7 +1254,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
         {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/echo", %{}, %{}, nil, ["application/json"], "application/json", nil, auth)
       end
 
-    refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+    refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
   end
 
   # F840: RFC 6265 cookie values go out raw when every character is a legal
@@ -5835,7 +5835,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert %{{moduleName}}.Errors.PaginationException{} = error
     refute {{moduleName}}.Errors.NetworkException.network_error?(error)
     refute {{moduleName}}.Errors.ApiException.api_error?(error)
-    assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(error)
+    assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(error)
     assert {{moduleName}}.Errors.PaginationException in {{moduleName}}.errors()
   end
 
