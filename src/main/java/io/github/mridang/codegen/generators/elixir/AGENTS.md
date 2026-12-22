@@ -250,8 +250,8 @@ Rule: a generated line longer than 120 characters in `lib/` or `test/` is marked
 ## Verify
 
 - `etc/ci-local.sh check Elixir`
-- `mvn verify -Dgroups=elixir` for the four spec classes end to end.
-- Regenerate the golden with `mvn test -Dtest='Generate*ClientTest,FixtureVocabularyLeakTest' -DforkCount=0 -Djacoco.skip=true -DfailIfNoTests=false`, then commit all twelve goldens current.
+- `./gradlew verify -Pgroups=elixir` for the four spec classes end to end.
+- Regenerate the golden with `./gradlew test --tests 'Generate*ClientTest' --tests FixtureVocabularyLeakTest`, then commit all twelve goldens current.
 - Save build output to a file and grep it; never pipe it into `tail`.
 
 ## Decisions taken in batch 6
@@ -461,7 +461,7 @@ Rule: a struct is built with `%Model{}`, which never validates a type or an enum
 
 ## Gate lessons (what broke the gate and how to avoid it)
 
-- Generated code is verified only by the Docker specs, so a template edit is unproven until `etc/ci-local.sh check Elixir` is green (ElixirFormattingSpec, ElixirLintingSpec, ElixirClientSpec). `ElixirClientSpec` must exist and run in Maven: its absence once hid Elixir from CI for months. Check that every language has the same Spec set.
+- Generated code is verified only by the Docker specs, so a template edit is unproven until `etc/ci-local.sh check Elixir` is green (ElixirFormattingSpec, ElixirLintingSpec, ElixirClientSpec). `ElixirClientSpec` must exist and run in Gradle: its absence once hid Elixir from CI for months. Check that every language has the same Spec set.
 - Credo `--strict` runs under `timeout -k 30 900` in ElixirLintingSpec. A hang at 0 percent CPU or a timeout is infrastructure: rerun solo before touching code. Never use `credo:disable-for-this-file`. Credo bans negated if/else (`if x not in [...], do: a, else: b`; invert the condition), prefers sigils over escaped-quote strings, enforces an arity limit after adding parameters, and wants test helper modules defined before use.
 - Never pipe into `in` (`x |> in(list)` does not compile) and keep remote calls out of guards (`String.starts_with?`); pattern-match or use `when x in [...]`. Enum function names start lowercase (`{{value}}`, not `{{name}}`).
 - Dialyzer is the slowest step: update every `@spec` when a type widens (`invoke_api/10`), write fully qualified typespecs (`PetstoreClient.Models.Pet.t()`), and use `MapSet.t()` for uniqueItems. Re-raise with `__STACKTRACE__`, never discard a variable silently under `--warnings-as-errors`.
