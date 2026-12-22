@@ -53,9 +53,9 @@ public final class SpecPreChecks {
         new DropScalarPropertiesRule().apply(openAPI, Collections.emptyMap(), logger);
         new UnwrapAnnotatedInlineSchemaRule().apply(openAPI, Collections.emptyMap(), logger);
         new NormalizeDiscriminatedBasesRule().apply(openAPI, Collections.emptyMap(), logger);
-        // The stock normaliser drops prefixItems, and only a component or its property is read back
-        // from the document as written, so every other tuple becomes its object model here (#679).
-        NormalizePrefixItemsRule.nested().apply(openAPI, Collections.emptyMap(), logger);
+        // The stock normaliser builds a new array schema without the prefixItems, so every tuple
+        // becomes its object model here, before the inliner names the inline ones (#679).
+        new NormalizePrefixItemsRule().apply(openAPI, Collections.emptyMap(), logger);
         StreamedMediaTypeRule.check(openAPI, logger);
         WarnUnsupportedKeywordsRule.check(openAPI, logger);
         openAPI.addExtension(DONE, true);

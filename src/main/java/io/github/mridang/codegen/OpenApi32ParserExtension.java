@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.swagger.v3.core.util.Json;
-import io.swagger.v3.core.util.Yaml;
 import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
 import io.swagger.v3.parser.OpenAPIV3Parser;
@@ -222,7 +221,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         if (!content.contains("3.2.")) {
             return false;
         }
-        try (JsonParser parser = Yaml.mapper().getFactory().createParser(content)) {
+        try (JsonParser parser = SpecDocuments.yaml().getFactory().createParser(content)) {
             if (parser.nextToken() != JsonToken.START_OBJECT) {
                 return true;
             }
@@ -253,7 +252,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         }
         final JsonNode tree;
         try {
-            tree = Yaml.mapper().readTree(content);
+            tree = SpecDocuments.yaml().readTree(content);
         } catch (IOException | RuntimeException e) {
             // Not YAML or JSON: the stock reader reports the syntax error.
             return null;

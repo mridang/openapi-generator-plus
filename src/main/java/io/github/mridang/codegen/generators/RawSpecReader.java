@@ -4,10 +4,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.github.mridang.codegen.DocumentCopier;
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecDocuments;
+import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import io.swagger.v3.core.util.Json;
-import io.swagger.v3.core.util.Yaml;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
@@ -26,6 +27,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
+import org.openapitools.codegen.utils.ModelUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -241,15 +243,33 @@ public final class RawSpecReader {
     }
 
     /**
+     * Takes back the component schemas written as {@code prefixItems} tuples that the parsed model
+     * lost, each rewritten into the typed object model that {@code NormalizePrefixItemsRule} produces
+     * (D188, #85). The generator's own normalisers keep every tuple. A normaliser class the caller
+     * names runs the stock rewrite alone, which turns a 3.1 array into an array schema without it. A
+     * component that still is a tuple stays as it is, because its inline positions have been named.
+     *
+     * @param schemas the component schemas of the parsed model, changed in place
+     * @param location the path or URL of the specification, or null
+     */
+    @SuppressWarnings("rawtypes")
+    public static void restoreTupleComponents(
+            final Map<String, Schema> schemas, @Nullable final String location) {
+        for (final Map.Entry<String, Schema<?>> tuple : tupleComponents(location).entrySet()) {
+            if (!NormalizePrefixItemsRule.isTuple(schemas.get(tuple.getKey()))) {
+                schemas.put(tuple.getKey(), tuple.getValue());
+            }
+        }
+    }
+
+    /**
      * Returns the component schemas written as {@code prefixItems} tuples, each rewritten into the
-     * typed object model that {@code NormalizePrefixItemsRule} produces (D188, #85). The generator's
-     * normaliser turns a 3.1 array into an array schema before the codegen runs and drops the tuple,
-     * so the codegen takes the tuple components back from the document as written.
+     * typed object model that {@code NormalizePrefixItemsRule} produces.
      *
      * @param location the path or URL of the specification, or null
      * @return the rewritten schemas keyed by component name, empty when there are none
      */
-    public static Map<String, Schema<?>> tupleComponents(@Nullable final String location) {
+    static Map<String, Schema<?>> tupleComponents(@Nullable final String location) {
         final Map<String, Schema<?>> tuples = new LinkedHashMap<>();
         final JsonNode root = read(location);
         final JsonNode schemas = root == null ? null : root.path("components").path("schemas");
@@ -315,9 +335,9 @@ public final class RawSpecReader {
     /**
      * Hoists every tuple declared inline in a component's property (D188, #85) into a component
      * named after the owner and the property (for example {@code Letter} and {@code route} give
-     * {@code LetterRoute}), then points that property at the new component. The property is read
-     * from the document as written, because the normaliser drops a {@code prefixItems} that sits
-     * inside a property. A tuple whose name is taken, or whose owner or property the parsed model
+     * {@code LetterRoute}), then points that property at the new component. The tuple the inliner made
+     * a component of is copied, because its own inline positions have been named; a tuple the parsed
+     * model lost is read from the document as written. A tuple whose name is taken, or whose owner or property the parsed model
      * does not carry, is left as a plain list and reported at debug level.
      *
      * @param schemas the component schemas of the parsed model, changed in place
@@ -361,9 +381,14 @@ public final class RawSpecReader {
                 if (!components.has(inlined)) {
                     replaced.add(inlined);
                 }
-                final ObjectNode copy = ((ObjectNode) property.getValue()).deepCopy();
-                OpenApi32ParserExtension.rewritePrefixItems(copy);
-                schemas.put(name, Json.mapper().convertValue(copy, Schema.class));
+                final Schema<?> parsed = parsedTuple(schemas, ownerSchema.getProperties().get(property.getKey()));
+                if (parsed == null) {
+                    final ObjectNode copy = ((ObjectNode) property.getValue()).deepCopy();
+                    OpenApi32ParserExtension.rewritePrefixItems(copy);
+                    schemas.put(name, Json.mapper().convertValue(copy, Schema.class));
+                } else {
+                    schemas.put(name, DocumentCopier.copy(parsed));
+                }
                 ownerSchema.getProperties().put(
                         property.getKey(), new Schema<>().$ref("#/components/schemas/" + name));
             }
@@ -375,6 +400,16 @@ public final class RawSpecReader {
                 schemas.remove(inlined);
             }
         }
+    }
+
+    /** The tuple component a property of the parsed model refers to, or null when it refers to none. */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    private static Schema<?> parsedTuple(
+            final Map<String, Schema> schemas, @Nullable final Schema<?> property) {
+        final Schema<?> target = property == null || property.get$ref() == null
+                ? null : schemas.get(ModelUtils.getSimpleRef(property.get$ref()));
+        return NormalizePrefixItemsRule.isTuple(target) ? target : null;
     }
 
     /**
