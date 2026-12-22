@@ -265,8 +265,8 @@ spotless {
 	}
 }
 
-// The CLI jar comes first on the class path of the Docker image, so it must be the version the code is
-// compiled with.
+// The CLI jar holds the upstream classes the Docker image runs against, so it must be the version the code
+// is compiled with.
 configurations {
 	openapiGeneratorCli {
 		canBeConsumed = false

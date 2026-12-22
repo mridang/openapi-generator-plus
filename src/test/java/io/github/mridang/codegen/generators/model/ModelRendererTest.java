@@ -29,6 +29,11 @@ import io.github.mridang.codegen.generators.python.PythonModelDescriptor;
 import io.github.mridang.codegen.generators.ruby.RubyModelDescriptor;
 import io.github.mridang.codegen.generators.rust.RustModelDescriptor;
 import io.github.mridang.codegen.generators.swift.SwiftModelDescriptor;
+import io.github.mridang.codegen.generators.files.GenerationPool;
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Path;
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullAway")
@@ -392,6 +397,39 @@ class ModelRendererTest {
             entries.add(m.value() + "=" + m.typeName() + (m.last() ? "." : ""));
         }
         assertEquals(Arrays.asList("Cat=Cat", "hound=Dog", "puppy=Dog."), entries);
+    }
+
+    @Test
+    void aDocumentLargerThanOnePartRendersEachModelInCanonicalOrder() {
+        Model[] models = new Model[1300];
+        for (int i = 0; i < models.length; i++) {
+            models[i] = object("Model" + (models.length - i), field("id", STRING, Presence.REQUIRED, null));
+        }
+        ModelGraph g = graph(models);
+        Map<ModelId, DecidedModel> out = ModelRenderer.render(g, ModelDecisions.decide(g, java()), java());
+        assertEquals(new ArrayList<>(g.models().keySet()), new ArrayList<>(out.keySet()));
+        out.forEach((id, view) -> {
+            assertEquals(id, view.id());
+            assertEquals(id.key(), view.typeName());
+            assertEquals(1, view.fields().size());
+        });
+    }
+
+    @Test
+    void everyDiscriminatedUnionOfADocumentNamesTheFilesOfItsOwnVariants() {
+        UnionModel pet = new UnionModel(ModelId.of("Pet"), null, Arrays.asList(
+                new Model.Variant("Dog", "dog", new TypeNode.Ref(ModelId.of("Dog")))), "kind", false,
+                Map.of("dog", ModelId.of("Dog")));
+        UnionModel car = new UnionModel(ModelId.of("Vehicle"), null, Arrays.asList(
+                new Model.Variant("Car", "car", new TypeNode.Ref(ModelId.of("Car")))), "kind", false,
+                Map.of("car", ModelId.of("Car")));
+        ModelGraph g = graph(object("Dog"), object("Car"), pet, car);
+        Map<ModelId, DecidedModel> out = ModelRenderer.render(g, ModelDecisions.decide(g, java()), java());
+        for (String[] pair : new String[][] {{"Pet", "Dog"}, {"Vehicle", "Car"}}) {
+            assertEquals(java.util.Objects.requireNonNull(out.get(ModelId.of(pair[1]))).fileName(),
+                    java.util.Objects.requireNonNull(out.get(ModelId.of(pair[0])))
+                            .discriminatorMapping().get(0).fileName());
+        }
     }
 
     @Test
@@ -1072,5 +1110,37 @@ class ModelRendererTest {
         DecidedModel d = render(graph(price), java(), ModelId.of("Price"));
 
         assertTrue(d.typeRefs().stream().anyMatch(ref -> ref.identifiers().contains("BigDecimal")));
+    }
+
+    @Test
+    void theModelsRenderedOnThePoolAreTheOnesASerialRunRenders(@TempDir Path dir) throws IOException {
+        assertRendersAsASerialRun(ModelResolver.resolve(ModelFixtures.matrixComponents(dir)), go());
+    }
+
+    /** Java nests an inline enum in its model, so the text of a field depends on the model being rendered. */
+    @Test
+    void theNestedEnumsRenderedOnThePoolAreTheOnesASerialRunRenders() {
+        final Map<String, io.swagger.v3.oas.models.media.Schema<?>> components = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < 1500; i++) {
+            final Map<String, io.swagger.v3.oas.models.media.Schema<?>> fields = new java.util.LinkedHashMap<>();
+            fields.put("status", ModelFixtures.enumOf("open", "closed" + i));
+            fields.put("states", ModelFixtures.array(ModelFixtures.enumOf("on", "off")));
+            fields.put("next", ModelFixtures.ref("Ticket" + (i - i % 10 + (i + 1) % 10)));
+            components.put("Ticket" + i, ModelFixtures.object(fields, "status"));
+        }
+        assertRendersAsASerialRun(ModelResolver.resolve(components, JAVA), JAVA);
+    }
+
+    private static final ModelDescriptor JAVA =
+            io.github.mridang.codegen.generators.java.JavaModelDescriptor.DESCRIPTOR;
+
+    private static void assertRendersAsASerialRun(ModelGraph g, ModelDescriptor d) {
+        assertTrue(g.models().size() > 2048, "models: " + g.models().size());
+        final ModelDecisions decisions = ModelDecisions.decide(g, d);
+        final String serial =
+                GenerationPool.serially(() -> ModelFixtures.describe(ModelRenderer.render(g, decisions, d)));
+        for (int run = 0; run < 5; run++) {
+            assertEquals(serial, ModelFixtures.describe(ModelRenderer.render(g, decisions, d)));
+        }
     }
 }

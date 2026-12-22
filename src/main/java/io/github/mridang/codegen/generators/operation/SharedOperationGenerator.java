@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.operation;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.generators.model.CodeNames;
+import io.github.mridang.codegen.generators.model.SpecProse;
 import io.github.mridang.codegen.generators.model.TypeRef;
 import io.github.mridang.codegen.generators.operation.DecidedOperation.Argument;
 import io.swagger.v3.oas.models.Operation;
@@ -21,7 +22,7 @@ import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
-import org.apache.commons.text.StringEscapeUtils;
+
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
@@ -86,7 +87,7 @@ public final class SharedOperationGenerator {
      */
     @Nullable
     public static String docText(@Nullable String text) {
-        return StringEscapeUtils.unescapeHtml4(text);
+        return text == null ? null : SpecProse.unescape(text);
     }
 
     /**
