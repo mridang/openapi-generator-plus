@@ -175,6 +175,7 @@ loop exampleDocs
 loop exampleFallbacks
 loop examples
 loop extraImports
+loop fileOptIns
 loop floatParsers
 loop fractionalPatterns
 loop guards

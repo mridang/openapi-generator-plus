@@ -130,9 +130,9 @@ class RustSchemeViewTest {
 
     @Test
     void theDeadCodeAllowanceIsPrintedOnlyWhileTheHelpersAreUnused() {
-        assertEquals("    #[allow(dead_code)]\n", view.allowDeadCode());
+        assertEquals(List.of(true), view.deadCodeAllowances());
         on("commonBhvOnce");
-        assertEquals("", view.allowDeadCode());
+        assertEquals(List.of(), view.deadCodeAllowances());
     }
 
     @Test

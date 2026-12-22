@@ -165,6 +165,7 @@ loop decided.clientRoundTripSchemaChunks
 loop decided.clientSecuritySchemeEnvVars
 loop decided.clientServerConfigs
 loop declaringFields
+loop defaultAttributes
 loop deprecations
 loop descriptions
 loop allMapping
@@ -188,6 +189,7 @@ loop nestedItems
 loop opening
 loop operation
 loop options
+loop optionsModuleDeclarations
 loop pathParams
 loop perSchemeAuthModules
 loop perSchemeOAuthModules
@@ -196,6 +198,7 @@ loop properties
 loop queryParams
 loop reexported
 loop restEnvParams
+loop rust.deadCodeAllowances
 loop rust.parameters
 loop rustApi.groups
 loop rustApi.serverTypes

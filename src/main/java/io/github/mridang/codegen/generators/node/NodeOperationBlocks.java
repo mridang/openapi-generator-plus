@@ -200,7 +200,6 @@ final class NodeOperationBlocks {
         list(decided.get("responseSummaries")).forEach(summary -> summaries.add(doc.line(text(summary))));
         view.put("responseSummaryLines", summaries);
         view.put("deprecatedBlocks", OptionalBlock.when(op.isDeprecated));
-        view.put("deprecationLine", deprecationLine(op.isDeprecated));
         view.put("returnsBlocks", OptionalBlock.when(op.returnType != null));
         view.put("voidBlocks", OptionalBlock.when(op.returnType == null));
         view.put("returnTypeLines", NodeTemplateBlocks.text(op.returnType, UnaryOperator.identity()));
@@ -279,17 +278,6 @@ final class NodeOperationBlocks {
         }
         row.put("exampleLines", examples);
         return row;
-    }
-
-    /**
-     * The text that opens an operation declaration in the API interface: the deprecation doc line
-     * when the operation is deprecated, then the two-space indent of the member.
-     *
-     * @param deprecated whether the operation is deprecated
-     * @return the doc line with its line break and the indent, or only the indent
-     */
-    static String deprecationLine(boolean deprecated) {
-        return (deprecated ? "  /** @deprecated This operation is deprecated. */\n" : "") + "  ";
     }
 
     /**

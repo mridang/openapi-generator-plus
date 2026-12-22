@@ -351,10 +351,10 @@ class SwiftOperationViewTest {
 
     @Test
     void theRawBodyArgumentIsWrittenOnlyForABinaryBody() {
-        assertEquals("", view.rawBodyArgument());
+        assertEquals(List.of(), view.rawBodies());
         operation.bodyParam = new CodegenParameter();
         operation.bodyParam.isBinary = true;
-        assertEquals(",\n            rawBody: true", view.rawBodyArgument());
+        assertEquals(List.of(true), view.rawBodies());
     }
 
     @Test

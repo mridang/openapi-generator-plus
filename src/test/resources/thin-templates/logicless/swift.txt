@@ -116,6 +116,7 @@ loop unknownKeyLines
 loop vendorExtensions.decided.opErrorResponses
 loop schemaBodies
 loop operations.operation
+loop vendorExtensions.swiftView.rawBodies
 loop vendorExtensions.swiftView.signature
 loop vendorExtensions.swiftView.requiredSignature
 loop vendorExtensions.swiftView.returns

@@ -483,9 +483,9 @@ public final class SwiftOperationView {
         return bodyItems() ? "{ $0 }" : "{ $0." + propertyItems().get(0) + " }";
     }
 
-    /** The raw body argument, with its line, when the body is sent as raw bytes; nothing otherwise. */
-    public String rawBodyArgument() {
-        return rawBodiesFlag() ? ",\n            rawBody: true" : "";
+    /** One item when the body is sent as raw bytes, so the call names the raw body argument; none otherwise. */
+    public List<Boolean> rawBodies() {
+        return OptionalBlock.when(rawBodiesFlag());
     }
 
     /** The raw query argument: the query of a page request when the request goes to a page, then the options' raw query. */

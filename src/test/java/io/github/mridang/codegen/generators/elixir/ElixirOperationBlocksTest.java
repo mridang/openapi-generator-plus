@@ -365,10 +365,10 @@ class ElixirOperationBlocksTest {
     }
 
     @Test
-    void theJsonLinesDecoderNamesTheRecordSeparatorOnlyWhenItReadsRecords() {
-        assertThat(blocks().jsonLinesDecoder()).isEqualTo("nil");
+    void theRecordSeparatorOfAJsonLinesStreamIsPrintedOnlyWhenItReadsRecords() {
+        assertThat(blocks().when().getOrDefault("opStreamRecordSeparated", List.of())).isEmpty();
         decided.put("streamRecordSeparated", true);
-        assertThat(blocks().jsonLinesDecoder()).isEqualTo("nil,\n      record_separated: true");
+        assertThat(blocks().when().getOrDefault("opStreamRecordSeparated", List.of())).containsExactly(true);
     }
 
     @Test
@@ -425,14 +425,16 @@ class ElixirOperationBlocksTest {
     }
 
     @Test
-    void theErrorMapHoldsOneEntryPerStatusThatHasASchema() {
-        assertThat(blocks().errorModulesLiteral()).isEqualTo("%{}");
+    void theErrorMapIsEmptyOnlyWhenNoStatusHasASchema() {
+        assertThat(blocks().emptyErrorMaps()).containsExactly(true);
         decided.put("hasErrorSchemaResponses", true);
         decided.put("errorSchemaResponses", List.of(
                 Map.of("status", "400", "schemaClassName", "Bad", "isLast", false),
                 Map.of("status", "500", "schemaClassName", "Boom", "isLast", true)));
-        assertThat(blocks().errorModulesLiteral())
-                .isEqualTo("%{\n        \"400\" => Sdk.Errors.Bad,\n        \"500\" => Sdk.Errors.Boom\n      }");
+        assertThat(blocks().emptyErrorMaps()).isEmpty();
+        assertThat(blocks().errorModules()).containsExactly(Map.of("exRows", List.of(
+                Map.of("status", "400", "schemaClassName", "Bad", "sep", ","),
+                Map.of("status", "500", "schemaClassName", "Boom", "sep", ""))));
     }
 
     @Test

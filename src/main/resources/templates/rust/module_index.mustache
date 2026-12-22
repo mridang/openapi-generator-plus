@@ -5,4 +5,6 @@
 {{#reexported}}pub use {{name}}::*;
 {{/reexported}}
 {{/modules}}
-{{{optionsModuleDeclaration}}}
+{{#optionsModuleDeclarations}}
+pub mod options;
+{{/optionsModuleDeclarations}}

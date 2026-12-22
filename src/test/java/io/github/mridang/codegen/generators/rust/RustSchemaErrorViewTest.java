@@ -57,15 +57,13 @@ class RustSchemaErrorViewTest {
     void aParentUnderAFamilyIsReachedThroughTheFamilyError() {
         schema.put("parentClassName", "NotFoundException");
         schema.put("parentUnderClient", true);
-        assertEquals("ClientException::try_from(base.clone())\n            .ok()\n"
-                + "            .and_then(|client_error| NotFoundException::try_from(client_error).ok())",
-                view.statusErrorConversion());
+        assertEquals("", view.statusErrorConversion());
+        assertEquals(YES, view.when().getOrDefault("parentUnderClient", List.of()));
         schema.clear();
         schema.put("parentClassName", "NotFoundException");
         schema.put("parentUnderServer", true);
-        assertEquals("ServerException::try_from(base.clone())\n            .ok()\n"
-                + "            .and_then(|server_error| NotFoundException::try_from(server_error).ok())",
-                view.statusErrorConversion());
+        assertEquals("", view.statusErrorConversion());
+        assertEquals(YES, view.when().getOrDefault("parentUnderServer", List.of()));
     }
 
     @Test

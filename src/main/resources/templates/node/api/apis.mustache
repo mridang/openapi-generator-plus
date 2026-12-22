@@ -113,13 +113,25 @@ export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 export interface {{classname}}Interface {
 {{#operation}}
 {{#vendorExtensions.nodeView.streamOnlyBlocks}}
-{{{vendorExtensions.nodeView.deprecationLine}}}{{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}>;
+{{#vendorExtensions.nodeView.deprecatedBlocks}}
+  /** @deprecated This operation is deprecated. */
+{{/vendorExtensions.nodeView.deprecatedBlocks}}
+  {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{returnType}}}>;
 {{/vendorExtensions.nodeView.streamOnlyBlocks}}
 {{#vendorExtensions.nodeView.requestBlocks}}
-{{{vendorExtensions.nodeView.deprecationLine}}}{{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}>;
-{{{vendorExtensions.nodeView.deprecationLine}}}{{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>>;
+{{#vendorExtensions.nodeView.deprecatedBlocks}}
+  /** @deprecated This operation is deprecated. */
+{{/vendorExtensions.nodeView.deprecatedBlocks}}
+  {{nickname}}({{{vendorExtensions.nodeText.signature}}}): Promise<{{{vendorExtensions.nodeText.result}}}>;
+{{#vendorExtensions.nodeView.deprecatedBlocks}}
+  /** @deprecated This operation is deprecated. */
+{{/vendorExtensions.nodeView.deprecatedBlocks}}
+  {{nickname}}WithHttpInfo({{{vendorExtensions.nodeText.signature}}}): Promise<ApiResult<{{{vendorExtensions.nodeText.result}}}>>;
 {{#vendorExtensions.nodeView.pagesBlocks}}
-{{{vendorExtensions.nodeView.deprecationLine}}}{{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}};
+{{#vendorExtensions.nodeView.deprecatedBlocks}}
+  /** @deprecated This operation is deprecated. */
+{{/vendorExtensions.nodeView.deprecatedBlocks}}
+  {{vendorExtensions.op.pagesMethodName}}({{{vendorExtensions.nodeText.signature}}}): {{{vendorExtensions.op.pagination.paginatorType}}};
 {{/vendorExtensions.nodeView.pagesBlocks}}
 {{/vendorExtensions.nodeView.requestBlocks}}
 {{/operation}}

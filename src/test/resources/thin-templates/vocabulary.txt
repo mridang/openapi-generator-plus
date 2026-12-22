@@ -10,6 +10,11 @@ separator -last
 separator -index
 
 # Standard collections the templates iterate: a loop, not a decision.
+collection defaultAttributes
+collection elixirView.appsTestsDirectories
+collection elixirView.testsDirectories
+collection exRows
+collection fileOptIns
 collection later
 collection operations
 collection apiInfo
@@ -19,6 +24,9 @@ collection models
 collection equalities
 collection hashes
 collection dumps
+collection optionsModuleDeclarations
+collection pySdk.httpSigningExports
+collection rust.deadCodeAllowances
 collection swiftAppleRuntimeAliases
 collection model
 collection unknownKeyLines
@@ -197,6 +205,8 @@ collection fallbacks
 collection fieldConstructors
 collection externalLinks
 collection lines
+collection vendorExtensions.ex.emptyErrorMaps
+collection vendorExtensions.ex.errorModules
 collection vendorExtensions.importGroups
 collection modelFields
 collection tupleFields
@@ -304,6 +314,7 @@ collection vendorExtensions.dartQueryLeads
 collection vendorExtensions.dartRequiredChecks
 collection vendorExtensions.dartStyledCookies
 collection vendorExtensions.dartUnguarded
+collection vendorExtensions.swiftView.rawBodies
 collection writeOnlyNotes
 
 # Text taken from the spec or the project information block, printed or tested for presence.
