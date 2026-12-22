@@ -835,35 +835,28 @@ class ShapeMatrixGeneratorTest {
         name.equals(styled) || name.startsWith(styled + "_r"),
         () -> label + " is named " + name + ", which is not its style " + styled);
     switch (row.slot()) {
-      case PROPERTY_REQUIRED:
-      case PROPERTY_OPTIONAL:
-      case PROPERTY_READ_ONLY:
-      case PROPERTY_WRITE_ONLY:
-        assertTrue(parsedRoot.at("/properties").has(name), label + " has no property " + name);
-        break;
-      case QUERY_REQUIRED:
-      case QUERY_OPTIONAL:
-      case PATH_PARAMETER:
-      case HEADER_PARAMETER:
-      case COOKIE_PARAMETER:
-      case QUERYSTRING_PARAMETER:
-        assertEquals(name, parsedRoot.at("/parameters/0/name").asText(), label + " parameter");
-        break;
-      case REQUEST_BODY_JSON:
-      case REQUEST_BODY_FORM:
-      case REQUEST_BODY_MULTIPART:
-      case RESPONSE_BODY:
-      case WEBHOOK_PAYLOAD:
-      case STREAMED_ITEM:
-      case QUERY_METHOD:
-      case ADDITIONAL_OPERATION:
-        assertEquals(name, parsedRoot.at("/operationId").asText(), label + " operationId");
-        break;
-      default:
-        assertTrue(
-            fixture.parsed().at("/components/schemas").has(name),
-            label + " has no component " + name);
-        break;
+      case PROPERTY_REQUIRED, PROPERTY_OPTIONAL, PROPERTY_READ_ONLY, PROPERTY_WRITE_ONLY ->
+          assertTrue(parsedRoot.at("/properties").has(name), label + " has no property " + name);
+      case QUERY_REQUIRED,
+          QUERY_OPTIONAL,
+          PATH_PARAMETER,
+          HEADER_PARAMETER,
+          COOKIE_PARAMETER,
+          QUERYSTRING_PARAMETER ->
+          assertEquals(name, parsedRoot.at("/parameters/0/name").asText(), label + " parameter");
+      case REQUEST_BODY_JSON,
+          REQUEST_BODY_FORM,
+          REQUEST_BODY_MULTIPART,
+          RESPONSE_BODY,
+          WEBHOOK_PAYLOAD,
+          STREAMED_ITEM,
+          QUERY_METHOD,
+          ADDITIONAL_OPERATION ->
+          assertEquals(name, parsedRoot.at("/operationId").asText(), label + " operationId");
+      default ->
+          assertTrue(
+              fixture.parsed().at("/components/schemas").has(name),
+              label + " has no component " + name);
     }
   }
 
@@ -880,142 +873,132 @@ class ShapeMatrixGeneratorTest {
     String feature = parsedPointers(placement)[1];
     String name = placement.name();
     switch (row.slot()) {
-      case COMPONENT_ROOT:
-        assertEquals(root, feature, label + " is not its own component");
-        break;
-      case PROPERTY_REQUIRED:
+      case COMPONENT_ROOT -> assertEquals(root, feature, label + " is not its own component");
+      case PROPERTY_REQUIRED -> {
         assertTrue(requiredNames(parsedRoot).contains(name), label + " is not required");
         assertEquals(root + ShapeMatrixGenerator.pointer("properties", name), feature, label);
-        break;
-      case PROPERTY_OPTIONAL:
+      }
+      case PROPERTY_OPTIONAL -> {
         assertFalse(requiredNames(parsedRoot).contains(name), label + " is required");
         assertEquals(root + ShapeMatrixGenerator.pointer("properties", name), feature, label);
-        break;
-      case PROPERTY_READ_ONLY:
-      case PROPERTY_WRITE_ONLY:
-        assertEquals(root + ShapeMatrixGenerator.pointer("properties", name), feature, label);
-        break;
-      case ARRAY_ITEM:
+      }
+      case PROPERTY_READ_ONLY, PROPERTY_WRITE_ONLY ->
+          assertEquals(root + ShapeMatrixGenerator.pointer("properties", name), feature, label);
+      case ARRAY_ITEM -> {
         assertEquals("array", parsedRoot.path("type").asText(), label);
         assertEquals(root + "/items", feature, label);
-        break;
-      case NESTED_ARRAY_ITEM:
+      }
+      case NESTED_ARRAY_ITEM -> {
         assertEquals("array", parsedRoot.at("/items/type").asText(), label);
         assertEquals(root + "/items/items", feature, label);
-        break;
-      case MAP_VALUE:
+      }
+      case MAP_VALUE -> {
         assertEquals("object", parsedRoot.path("type").asText(), label);
         assertEquals(root + "/additionalProperties", feature, label);
-        break;
-      case NESTED_MAP_VALUE:
+      }
+      case NESTED_MAP_VALUE -> {
         assertEquals("object", parsedRoot.at("/additionalProperties/type").asText(), label);
         assertEquals(root + "/additionalProperties/additionalProperties", feature, label);
-        break;
-      case ONE_OF_INLINE:
+      }
+      case ONE_OF_INLINE -> {
         assertTrue(parsedRoot.path("oneOf").isArray(), label);
         assertEquals(root + "/oneOf/0", feature, label);
-        break;
-      case ONE_OF_REFERENCED:
+      }
+      case ONE_OF_REFERENCED -> {
         assertEquals(
             ShapeMatrixDimensions.SCHEMA_REF + name,
             parsedRoot.at("/oneOf/0/$ref").asText(),
             label);
         assertEquals(ShapeMatrixGenerator.pointer("components", "schemas", name), feature, label);
-        break;
-      case ANY_OF_INLINE:
+      }
+      case ANY_OF_INLINE -> {
         assertTrue(parsedRoot.path("anyOf").isArray(), label);
         assertEquals(root + "/anyOf/0", feature, label);
-        break;
-      case ANY_OF_REFERENCED:
+      }
+      case ANY_OF_REFERENCED -> {
         assertEquals(
             ShapeMatrixDimensions.SCHEMA_REF + name,
             parsedRoot.at("/anyOf/0/$ref").asText(),
             label);
         assertEquals(ShapeMatrixGenerator.pointer("components", "schemas", name), feature, label);
-        break;
-      case ALL_OF_INLINE:
+      }
+      case ALL_OF_INLINE -> {
         assertTrue(parsedRoot.path("allOf").isArray(), label);
         assertEquals(root + "/allOf/0", feature, label);
-        break;
-      case ALL_OF_REFERENCED:
+      }
+      case ALL_OF_REFERENCED -> {
         assertEquals(
             ShapeMatrixDimensions.SCHEMA_REF + name,
             parsedRoot.at("/allOf/0/$ref").asText(),
             label);
         assertEquals(ShapeMatrixGenerator.pointer("components", "schemas", name), feature, label);
-        break;
-      case DISCRIMINATOR_CHILD:
+      }
+      case DISCRIMINATOR_CHILD -> {
         assertEquals(
             ShapeMatrixDimensions.SCHEMA_REF + "AnchorCatA",
             parsedRoot.at("/allOf/0/$ref").asText(),
             label);
         assertEquals(root + "/allOf/1", feature, label);
-        break;
-      case QUERY_REQUIRED:
+      }
+      case QUERY_REQUIRED -> {
         assertParameter(parsedRoot, "query", true, label);
         assertEquals(root + "/parameters/0/schema", feature, label);
-        break;
-      case QUERY_OPTIONAL:
+      }
+      case QUERY_OPTIONAL -> {
         assertParameter(parsedRoot, "query", false, label);
         assertEquals(root + "/parameters/0/schema", feature, label);
-        break;
-      case PATH_PARAMETER:
+      }
+      case PATH_PARAMETER -> {
         assertParameter(parsedRoot, "path", true, label);
         assertEquals(root + "/parameters/0/schema", feature, label);
-        break;
-      case HEADER_PARAMETER:
+      }
+      case HEADER_PARAMETER -> {
         assertParameter(parsedRoot, "header", false, label);
         assertEquals(root + "/parameters/0/schema", feature, label);
-        break;
-      case COOKIE_PARAMETER:
+      }
+      case COOKIE_PARAMETER -> {
         assertParameter(parsedRoot, "cookie", false, label);
         assertEquals(root + "/parameters/0/schema", feature, label);
-        break;
-      case QUERYSTRING_PARAMETER:
-        assertEquals(root + "/parameters/0/schema", feature, label);
-        break;
-      case REQUEST_BODY_JSON:
-        assertBodySchema(parsedRoot, "application/json", root, feature, label);
-        break;
-      case REQUEST_BODY_FORM:
-        assertBodySchema(parsedRoot, "application/x-www-form-urlencoded", root, feature, label);
-        break;
-      case REQUEST_BODY_MULTIPART:
-        assertBodySchema(parsedRoot, "multipart/form-data", root, feature, label);
-        break;
-      case RESPONSE_BODY:
+      }
+      case QUERYSTRING_PARAMETER -> assertEquals(root + "/parameters/0/schema", feature, label);
+      case REQUEST_BODY_JSON ->
+          assertBodySchema(parsedRoot, "application/json", root, feature, label);
+      case REQUEST_BODY_FORM ->
+          assertBodySchema(parsedRoot, "application/x-www-form-urlencoded", root, feature, label);
+      case REQUEST_BODY_MULTIPART ->
+          assertBodySchema(parsedRoot, "multipart/form-data", root, feature, label);
+      case RESPONSE_BODY -> {
         assertTrue(parsedRoot.at("/responses/200/content").has("application/json"), label);
         assertEquals(
             root + ShapeMatrixGenerator.pointer(
                 "responses", "200", "content", "application/json", "schema"),
             feature,
             label);
-        break;
-      case WEBHOOK_PAYLOAD:
+      }
+      case WEBHOOK_PAYLOAD -> {
         assertTrue(root.startsWith("/webhooks/"), label);
         assertBodySchema(parsedRoot, "application/json", root, feature, label);
-        break;
-      case STREAMED_ITEM:
-        assertEquals(
-            root + ShapeMatrixGenerator.pointer(
-                "responses", "200", "content", "text/event-stream", "schema"),
-            feature,
-            label);
-        break;
-      case QUERY_METHOD:
+      }
+      case STREAMED_ITEM ->
+          assertEquals(
+              root
+                  + ShapeMatrixGenerator.pointer(
+                      "responses", "200", "content", "text/event-stream", "schema"),
+              feature,
+              label);
+      case QUERY_METHOD -> {
         assertTrue(root.endsWith(" QUERY/post"), label);
         assertBodySchema(parsedRoot, "application/json", root, feature, label);
-        break;
-      case ADDITIONAL_OPERATION:
+      }
+      case ADDITIONAL_OPERATION -> {
         assertTrue(root.endsWith(" REPORT/post"), label);
         assertEquals(
             root + ShapeMatrixGenerator.pointer(
                 "responses", "200", "content", "application/json", "schema"),
             feature,
             label);
-        break;
-      default:
-        throw new AssertionError(label + " has no shape check for " + row.slot());
+      }
+      default -> throw new AssertionError(label + " has no shape check for " + row.slot());
     }
   }
 
@@ -1085,18 +1068,14 @@ class ShapeMatrixGeneratorTest {
   private static String[] parsedPointers(Placement placement) {
     String root = placement.rootPointer();
     String feature = placement.featurePointer();
-    switch (placement.row().slot()) {
-      case QUERY_METHOD:
-        return relocated(root, "/query", " QUERY", feature);
-      case ADDITIONAL_OPERATION:
-        return relocated(root, "/additionalOperations/REPORT", " REPORT", feature);
-      case QUERYSTRING_PARAMETER:
-        return new String[] {root, root + "/parameters/0/schema"};
-      case STREAMED_ITEM:
-        return new String[] {root, feature.replace("/itemSchema", "/schema")};
-      default:
-        return new String[] {root, feature};
-    }
+    return switch (placement.row().slot()) {
+      case QUERY_METHOD -> relocated(root, "/query", " QUERY", feature);
+      case ADDITIONAL_OPERATION ->
+          relocated(root, "/additionalOperations/REPORT", " REPORT", feature);
+      case QUERYSTRING_PARAMETER -> new String[] {root, root + "/parameters/0/schema"};
+      case STREAMED_ITEM -> new String[] {root, feature.replace("/itemSchema", "/schema")};
+      default -> new String[] {root, feature};
+    };
   }
 
   /** The parsed root and feature of an operation that the extension moves under a method key. */
@@ -1119,24 +1098,16 @@ class ShapeMatrixGeneratorTest {
   private static void assertConstructOf(Placement placement, JsonNode written) {
     String root = placement.rootPointer();
     switch (placement.row().slot()) {
-      case QUERY_METHOD:
-        assertTrue(root.endsWith("/query"), root);
-        break;
-      case ADDITIONAL_OPERATION:
-        assertTrue(root.contains("/additionalOperations/REPORT"), root);
-        break;
-      case QUERYSTRING_PARAMETER:
-        assertEquals("querystring", written.at(root + "/parameters/0/in").asText(), root);
-        break;
-      case COOKIE_PARAMETER:
-        assertEquals("cookie", written.at(root + "/parameters/0/style").asText(), root);
-        break;
-      case STREAMED_ITEM:
-        assertTrue(placement.featurePointer().endsWith("/itemSchema"), root);
-        break;
-      default:
+      case QUERY_METHOD -> assertTrue(root.endsWith("/query"), root);
+      case ADDITIONAL_OPERATION -> assertTrue(root.contains("/additionalOperations/REPORT"), root);
+      case QUERYSTRING_PARAMETER ->
+          assertEquals("querystring", written.at(root + "/parameters/0/in").asText(), root);
+      case COOKIE_PARAMETER ->
+          assertEquals("cookie", written.at(root + "/parameters/0/style").asText(), root);
+      case STREAMED_ITEM -> assertTrue(placement.featurePointer().endsWith("/itemSchema"), root);
+      default -> {
         // Every other slot is a 3.1 construct; the placement checks cover it.
-        break;
+      }
     }
   }
 

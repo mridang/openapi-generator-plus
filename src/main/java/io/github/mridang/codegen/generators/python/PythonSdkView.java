@@ -107,7 +107,7 @@ public final class PythonSdkView {
     /** The first declared error schema, as no item or one. */
     public List<?> firstErrorSchemas() {
         final List<?> schemas = list("errorSchemas");
-        return has("hasErrorSchemas") && !schemas.isEmpty() ? List.of(schemas.get(0)) : List.of();
+        return has("hasErrorSchemas") && !schemas.isEmpty() ? List.of(schemas.getFirst()) : List.of();
     }
 
     private String text(String key) {
@@ -336,12 +336,12 @@ public final class PythonSdkView {
         row.put("vendorExtensions", operation.vendorExtensions);
         row.put("pyOperation", List.of(operation));
         final Object call = operation.vendorExtensions.get("decided");
-        final boolean streamOnly = call instanceof DecidedOperationView && ((DecidedOperationView) call).callStreamOnly();
+        final boolean streamOnly = call instanceof DecidedOperationView decidedOperationView && decidedOperationView.callStreamOnly();
         row.put("pyStreamOnly", OptionalBlock.when(streamOnly));
         row.put("streamSuffix", streamOnly ? "_stream" : "");
         row.put("pyNotStreamOnly", OptionalBlock.when(!streamOnly));
         final boolean scoped =
-                call instanceof DecidedOperationView && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());
+                call instanceof DecidedOperationView decidedOperationView && OptionalBlock.isSet(decidedOperationView.callScopeSummary());
         final Object opView = operation.vendorExtensions.get("op");
         row.put("scopeOrNone", scoped && opView instanceof Map
                 ? String.valueOf(((Map<?, ?>) opView).get("scopeSummary")) : "none");
@@ -411,15 +411,15 @@ public final class PythonSdkView {
         final List<String> out = new ArrayList<>();
         for (final Object item : list("roundTripModels")) {
             final Object model = ((Map<?, ?>) item).get("model");
-            if (model instanceof CodegenModel
-                    && !OptionalBlock.isSet(((CodegenModel) model).vendorExtensions.get("isTuple"))) {
-                out.add(((CodegenModel) model).classname);
+            if (model instanceof CodegenModel codegenModel
+                    && !OptionalBlock.isSet(codegenModel.vendorExtensions.get("isTuple"))) {
+                out.add(codegenModel.classname);
             }
         }
         return out;
     }
 
     private static <T> List<T> first(List<T> items) {
-        return items.isEmpty() ? List.of() : List.of(items.get(0));
+        return items.isEmpty() ? List.of() : List.of(items.getFirst());
     }
 }

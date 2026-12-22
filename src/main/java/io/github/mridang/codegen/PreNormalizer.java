@@ -1,19 +1,19 @@
 package io.github.mridang.codegen;
 
+import io.github.mridang.codegen.rules.KeepTitledSchemasApartRule;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Function;
-import org.openapitools.codegen.OpenAPINormalizer;
 
 /**
  * The stock normaliser with {@link SpecPreChecks} run first, so the checks see the document
  * before the stock OpenAPI 3.1 rewrite drops keywords from array schemas. Every generator
  * selects it unless the caller names another normaliser class.
  */
-public class PreNormalizer extends OpenAPINormalizer {
+public class PreNormalizer extends StableOpenAPINormalizer {
 
     /**
      * Constructs the normaliser.
@@ -41,6 +41,7 @@ public class PreNormalizer extends OpenAPINormalizer {
                 .apply(this.openAPI, java.util.Collections.emptyMap(), LOGGER);
         super.normalize();
         SpecWarnings.report(this.openAPI, LOGGER);
+        KeepTitledSchemasApartRule.mark(this.openAPI, LOGGER);
     }
 
     @Override

@@ -372,28 +372,13 @@ public final class ModelDescriptor {
     }
 
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
-    public static final class FieldCell {
-        private final String type;
-        private final String marker;
-        private final IfIndirect ifIndirect;
-
-        public FieldCell(String type, String marker, IfIndirect ifIndirect) {
-            this.type = Objects.requireNonNull(type, "type");
-            this.marker = marker == null ? "" : marker;
-            this.ifIndirect = Objects.requireNonNull(ifIndirect, "ifIndirect");
+    public record FieldCell(String type, String marker, IfIndirect ifIndirect) {
+        public FieldCell {
+            Objects.requireNonNull(type, "type");
+            marker = marker == null ? "" : marker;
+            Objects.requireNonNull(ifIndirect, "ifIndirect");
         }
 
-        public String type() {
-            return type;
-        }
-
-        public String marker() {
-            return marker;
-        }
-
-        public IfIndirect ifIndirect() {
-            return ifIndirect;
-        }
     }
 
     private final String language;

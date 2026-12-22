@@ -137,31 +137,24 @@ public final class SchemeArguments {
         final String reference = bar < 0 ? placeholder : placeholder.substring(0, bar);
         final int colon = reference.indexOf(':');
         final String field = colon < 0 ? "" : reference.substring(colon + 1);
-        switch (colon < 0 ? reference : reference.substring(0, colon)) {
-            case "tokenUrl":
-                return literal.apply(spec.tokenUrl());
-            case "authorizationUrl":
-                return literal.apply(spec.authorizationUrl());
-            case "openIdConnectUrl":
-                return literal.apply(spec.openIdConnectUrl());
-            case "refreshUrl":
+        return switch (colon < 0 ? reference : reference.substring(0, colon)) {
+            case "tokenUrl" -> literal.apply(spec.tokenUrl());
+            case "authorizationUrl" -> literal.apply(spec.authorizationUrl());
+            case "openIdConnectUrl" -> literal.apply(spec.openIdConnectUrl());
+            case "refreshUrl" -> {
                 if (spec.refreshUrl() != null) {
-                    return literal.apply(spec.refreshUrl());
+                    yield literal.apply(spec.refreshUrl());
                 }
-                return bar < 0 ? null : placeholder.substring(bar + 1);
-            case "keyParamName":
-                return keyLiteral.apply(spec.keyParamName());
-            case "location":
-                return location.apply(spec.keyIn());
-            case "scopes":
-                return scopes.apply(spec.scopes());
-            case "credential":
-                return credential.apply(field, envNames);
-            case "env":
-                return env.apply(field, envNames);
-            default:
-                throw new IllegalArgumentException("Unknown placeholder {" + placeholder + "}");
-        }
+                yield bar < 0 ? null : placeholder.substring(bar + 1);
+            }
+            case "keyParamName" -> keyLiteral.apply(spec.keyParamName());
+            case "location" -> location.apply(spec.keyIn());
+            case "scopes" -> scopes.apply(spec.scopes());
+            case "credential" -> credential.apply(field, envNames);
+            case "env" -> env.apply(field, envNames);
+            default ->
+                    throw new IllegalArgumentException("Unknown placeholder {" + placeholder + "}");
+        };
     }
 
     /** Builds a {@link SchemeArguments}. A function that a table never uses may be left unset. */

@@ -348,10 +348,24 @@ class ModelResolverTest {
 
     @Test
     void integerWidenedByTheNormalizerIsAnUnformattedInteger() {
-        OpenAPI api = new OpenAPIV3Parser().readContents("openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths: {}\n"
-                + "components:\n  schemas:\n    Pet:\n      type: object\n      properties:\n"
-                + "        count: {type: integer}\n        declared: {type: integer, format: int64}\n",
-                null, null).getOpenAPI();
+        OpenAPI api =
+                new OpenAPIV3Parser()
+                        .readContents(
+                                """
+                                                         openapi: 3.0.3
+                                                         info: {title: t, version: '1'}
+                                                         paths: {}
+                                                         components:
+                                                           schemas:
+                                                             Pet:
+                                                               type: object
+                                                               properties:
+                                                                 count: {type: integer}
+                                                                 declared: {type: integer, format: int64}
+                                                         """,
+                                null,
+                                null)
+                        .getOpenAPI();
         new NormalizeIntegerWidthRule().apply(api, Map.of(), LoggerFactory.getLogger(ModelResolverTest.class));
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         api.getComponents().getSchemas().forEach((name, schema) -> c.put(name, schema));

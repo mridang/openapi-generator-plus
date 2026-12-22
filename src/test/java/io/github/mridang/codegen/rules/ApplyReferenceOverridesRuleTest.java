@@ -18,38 +18,43 @@ import org.junit.jupiter.api.Test;
 
 class ApplyReferenceOverridesRuleTest extends BaseRuleTest<ApplyReferenceOverridesRule> {
 
-    private static final String SPEC = "openapi: 3.1.0\ninfo: {title: t, version: '1'}\npaths:\n"
-            + "  /items/{id}:\n"
-            + "    parameters:\n"
-            + "      - $ref: '#/components/parameters/Id'\n"
-            + "        description: The item to read\n"
-            + "    get:\n"
-            + "      operationId: getItem\n"
-            + "      parameters:\n"
-            + "        - $ref: '#/components/parameters/Limit'\n"
-            + "        - $ref: '#/components/parameters/Alias'\n"
-            + "          description: How many to read here\n"
-            + "      responses:\n"
-            + "        '200':\n"
-            + "          $ref: '#/components/responses/Found'\n"
-            + "          description: The item that was read\n"
-            + "        '404':\n"
-            + "          description: Missing\n"
-            + "          content:\n"
-            + "            application/json:\n"
-            + "              examples:\n"
-            + "                gone:\n"
-            + "                  $ref: '#/components/examples/Gone'\n"
-            + "                  summary: An item that is gone\n"
-            + "components:\n"
-            + "  parameters:\n"
-            + "    Id: {name: id, in: path, required: true, description: An id, schema: {type: string}}\n"
-            + "    Limit: {name: limit, in: query, description: A limit, schema: {type: integer}}\n"
-            + "    Alias: {$ref: '#/components/parameters/Limit'}\n"
-            + "  responses:\n"
-            + "    Found: {description: Found it}\n"
-            + "  examples:\n"
-            + "    Gone: {summary: Gone, value: {id: x}}\n";
+    private static final String SPEC =
+            """
+                                       openapi: 3.1.0
+                                       info: {title: t, version: '1'}
+                                       paths:
+                                         /items/{id}:
+                                           parameters:
+                                             - $ref: '#/components/parameters/Id'
+                                               description: The item to read
+                                           get:
+                                             operationId: getItem
+                                             parameters:
+                                               - $ref: '#/components/parameters/Limit'
+                                               - $ref: '#/components/parameters/Alias'
+                                                 description: How many to read here
+                                             responses:
+                                               '200':
+                                                 $ref: '#/components/responses/Found'
+                                                 description: The item that was read
+                                               '404':
+                                                 description: Missing
+                                                 content:
+                                                   application/json:
+                                                     examples:
+                                                       gone:
+                                                         $ref: '#/components/examples/Gone'
+                                                         summary: An item that is gone
+                                       components:
+                                         parameters:
+                                           Id: {name: id, in: path, required: true, description: An id, schema: {type: string}}
+                                           Limit: {name: limit, in: query, description: A limit, schema: {type: integer}}
+                                           Alias: {$ref: '#/components/parameters/Limit'}
+                                         responses:
+                                           Found: {description: Found it}
+                                         examples:
+                                           Gone: {summary: Gone, value: {id: x}}
+                                       """;
 
     private OpenAPI run() {
         final OpenAPI api = new OpenAPIV3Parser().readContents(SPEC, null, null).getOpenAPI();

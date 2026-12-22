@@ -93,9 +93,9 @@ public final class QueryStringEncoding {
         Object explode = encoding.get("explode");
         if (style == null && explode == null) {
             Object type = encoding.get("contentType");
-            return type instanceof String && encoding.get("allowReserved") == null
-                    && !((String) type).contains(",") && !((String) type).contains("*")
-                    && MediaTypeVariants.isJson((String) type) ? JSON : null;
+            return type instanceof String text && encoding.get("allowReserved") == null
+                    && !text.contains(",") && !text.contains("*")
+                    && MediaTypeVariants.isJson(text) ? JSON : null;
         }
         String name = style == null ? "form" : String.valueOf(style);
         boolean repeats = explode == null ? "form".equals(name) : Boolean.TRUE.equals(explode);

@@ -245,7 +245,7 @@ public final class EnumPropertyDefaults {
         }
         if (wire == null && p != null && p.getEnum() != null && p.getEnum().size() == 1) {
             // The parser turns a const into a one-value enum, so that value is the const's default.
-            wire = p.getEnum().get(0);
+            wire = p.getEnum().getFirst();
         }
         if (wire != null) {
             property.vendorExtensions.put("enumDefaultWire", String.valueOf(wire));

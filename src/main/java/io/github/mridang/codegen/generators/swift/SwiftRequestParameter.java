@@ -379,7 +379,7 @@ public final class SwiftRequestParameter {
     @Nullable
     private CodegenParameter partTypeOption() {
         final Object option = parameter.vendorExtensions.get("partTypeOption");
-        return option instanceof CodegenParameter ? (CodegenParameter) option : null;
+        return option instanceof CodegenParameter codegenParameter ? codegenParameter : null;
     }
 
     /** The headers the caller supplies (D298): each row holds the header name and the Options field of its value. */

@@ -500,15 +500,15 @@ public final class SpecWarnings {
             if (entry instanceof Map) {
                 Object pointer = ((Map<?, ?>) entry).get("pointer");
                 Object message = ((Map<?, ?>) entry).get("message");
-                if (pointer instanceof String && message instanceof String) {
-                    warnings.add(new Warning((String) pointer, (String) message));
+                if (pointer instanceof String at && message instanceof String text) {
+                    warnings.add(new Warning(at, text));
                 }
             }
         }
     }
 
     private static void checkDialect(@Nullable Object dialect, String pointer, List<Warning> warnings) {
-        if (dialect instanceof String && !isSupportedDialect((String) dialect)) {
+        if (dialect instanceof String string && !isSupportedDialect(string)) {
             warnings.add(new Warning(pointer, "the JSON Schema dialect '" + dialect
                 + "' is not supported; the schemas are read as the OpenAPI dialect"
                 + " (JSON Schema 2020-12)"));
@@ -577,7 +577,7 @@ public final class SpecWarnings {
     private static void failWhenStrict(List<?> warnings, boolean strict) {
         if (strict && !warnings.isEmpty()) {
             throw new IllegalStateException("The specification has " + warnings.size()
-                + " warning(s) and " + STRICT_PROPERTY + " is set: " + warnings.get(0));
+                + " warning(s) and " + STRICT_PROPERTY + " is set: " + warnings.getFirst());
         }
     }
 
@@ -606,8 +606,8 @@ public final class SpecWarnings {
             Map<String, Object> map = (Map<String, Object>) node;
             if (!nameKeyed) {
                 Object ref = map.get("$ref");
-                if (ref instanceof String) {
-                    checkRef(root, (String) ref, pointer, warnings);
+                if (ref instanceof String string) {
+                    checkRef(root, string, pointer, warnings);
                 }
                 for (String key : map.keySet()) {
                     if (UNSUPPORTED.containsKey(key)) {

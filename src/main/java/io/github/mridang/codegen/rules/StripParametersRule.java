@@ -8,7 +8,6 @@ import io.swagger.v3.oas.models.parameters.Parameter;
 import org.slf4j.Logger;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Implements a custom rule to remove specified parameters from all API
@@ -33,7 +32,7 @@ public class StripParametersRule implements CustomNormalizationRule {
         List<String> paramsToRemove = Arrays.stream(paramsToRemoveString.split("\\|"))
             .map(String::trim)
             .map(String::toLowerCase)
-            .collect(Collectors.toList());
+            .toList();
 
         logger.info("Starting STRIP_PARAMS rule. Will remove: {}", paramsToRemove);
 

@@ -29,7 +29,8 @@ class PreNormalizerTest {
                                 null,
                                 null)
                         .getOpenAPI();
-        new PreNormalizer(api, Map.of()).normalize();
+        // The generator sets this rule for every document from OpenAPI 3.1 on.
+        new PreNormalizer(api, Map.of("NORMALIZE_31SPEC", "true")).normalize();
         return api;
     }
 
@@ -38,9 +39,13 @@ class PreNormalizerTest {
     void aOneOfOfConstantsComponentBecomesAnEnum() {
         final OpenAPI api =
                 normalise(
-                        "    ActionTypes:\n      type: string\n      oneOf:\n"
-                                + "        - {const: A, title: A}\n"
-                                + "        - {const: B, title: B}\n");
+                        """
+                            ActionTypes:
+                              type: string
+                              oneOf:
+                                - {const: A, title: A}
+                                - {const: B, title: B}
+                        """);
         final Schema<?> actions =
                 Objects.requireNonNull(api.getComponents().getSchemas().get("ActionTypes"));
 
@@ -81,5 +86,62 @@ class PreNormalizerTest {
 
         assertThrows(IllegalStateException.class,
                 () -> SpecWarnings.failWhenStrict(api, true, LoggerFactory.getLogger(PreNormalizerTest.class)));
+    }
+
+    @Test
+    @DisplayName("a map keeps the nullable union its value is written as")
+    void aMapKeepsItsNullableUnionValue() {
+        final OpenAPI api =
+                normalise(
+                        """
+                            Counts:
+                              type: object
+                              additionalProperties:
+                                anyOf:
+                                  - {type: integer}
+                                  - {type: 'null'}
+                        """);
+        final Schema<?> counts =
+                Objects.requireNonNull(api.getComponents().getSchemas().get("Counts"));
+        final Schema<?> value = (Schema<?>) Objects.requireNonNull(counts.getAdditionalProperties());
+
+        assertEquals(1, Objects.requireNonNull(value.getAnyOf()).size());
+    }
+
+    @Test
+    @DisplayName("an untyped property is the empty schema")
+    void anUntypedPropertyIsTheEmptySchema() {
+        final OpenAPI api =
+                normalise(
+                        """
+                            Box:
+                              type: object
+                              properties:
+                                anything: {description: Any JSON value}
+                        """);
+        final Schema<?> box =
+                Objects.requireNonNull(api.getComponents().getSchemas().get("Box"));
+
+        assertEquals(new Schema<>(), box.getProperties().get("anything"));
+    }
+
+    @Test
+    @DisplayName("a string that is a oneOf of references keeps its oneOf")
+    void aStringKeepsItsOneOf() {
+        final OpenAPI api =
+                normalise(
+                        """
+                            Verdict:
+                              type: string
+                              oneOf:
+                                - {$ref: '#/components/schemas/Yes'}
+                                - {$ref: '#/components/schemas/No'}
+                            Yes: {type: string, description: Passed}
+                            No: {type: string, description: Failed}
+                        """);
+        final Schema<?> verdict =
+                Objects.requireNonNull(api.getComponents().getSchemas().get("Verdict"));
+
+        assertEquals(2, Objects.requireNonNull(verdict.getOneOf()).size());
     }
 }
