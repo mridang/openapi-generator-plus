@@ -136,13 +136,18 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
     def send_request(%__MODULE__{test: test}, _method, _url, _headers, _body) do
       send(test, {:token_request, self()})
 
-      receive do
-        :answer -> :ok
-      end
+      session =
+        receive do
+          {:answer, session} -> session
+        end
 
       %{{moduleName}}.ApiHttpResponse{
         status_code: 200,
-        body: Jason.encode!(%{"access_token" => "slow-tok", "refresh_token" => "slow-ref"})
+        body:
+          Jason.encode!(%{
+            "access_token" => session <> "-tok",
+            "refresh_token" => session <> "-ref"
+          })
       }
     end
   end
@@ -493,12 +498,41 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
 
       # An Agent call gives up after 5000 ms unless it is told otherwise.
       Process.sleep(5_500)
-      send(agent, :answer)
+      send(agent, {:answer, "slow"})
 
       assert Task.await(fetch) == "slow-tok"
       results = Task.await_many(waiting)
       assert length(results) == length(calls)
       assert Enum.at(results, 1) == "slow-ref"
+    end
+
+    @tag bhv: "authoauthtwotokenmgr048"
+    test "an exchange waits for a refresh in flight and its session is kept" do
+      alias {{moduleName}}.Auth.OAuth.OAuth2TokenManager
+
+      {:ok, manager} = OAuth2TokenManager.start_link()
+      OAuth2TokenManager.set_api_client(manager, %HeldApiClient{test: self()})
+      url = "http://localhost:8080/oauth/token"
+      params = %{"grant_type" => "client_credentials"}
+
+      refresh = Task.async(fn -> OAuth2TokenManager.get_access_token(manager, url, params) end)
+      assert_receive {:token_request, first}
+
+      login =
+        Task.async(fn ->
+          OAuth2TokenManager.exchange(manager, url, %{"grant_type" => "authorization_code"})
+        end)
+
+      refute_receive {:token_request, _}, 50
+      send(first, {:answer, "old"})
+      assert Task.await(refresh) == "old-tok"
+
+      assert_receive {:token_request, second}
+      send(second, {:answer, "new"})
+      assert Task.await(login) == "new-tok"
+
+      assert OAuth2TokenManager.get_access_token(manager, url, params) == "new-tok"
+      assert OAuth2TokenManager.refresh_token(manager) == "new-ref"
     end
 
     @tag bhv: "authoauthtwotokenmgr013"

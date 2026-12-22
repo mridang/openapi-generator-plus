@@ -455,6 +455,60 @@ class TestOAuth2TokenManager:
             "all callers must observe the same token"
         )
 
+    @pytest.mark.bhv("authoauthtwotokenmgr048")
+    def test_an_exchange_waits_for_a_refresh_in_flight_and_its_session_is_kept(
+        self,
+    ) -> None:
+        arrived = threading.Event()
+        release = threading.Event()
+        grants: List[str] = []
+
+        def answer(
+            _method: str,
+            _url: str,
+            _headers: Dict[str, str],
+            body: Any,
+            **_kwargs: object,
+        ) -> ApiHttpResponse:
+            session = "new" if "authorization_code" in str(body) else "old"
+            grants.append(session)
+            if session == "old":
+                arrived.set()
+                assert release.wait(10)
+            return ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "access_token": f"{session}-session",
+                        "refresh_token": f"{session}-refresh",
+                    }
+                ),
+                headers=ResponseHeaders({"content-type": "application/json"}),
+            )
+
+        manager = OAuth2TokenManager()
+        manager.set_api_client(_ScriptedApiClient(answer))
+        url = "https://auth.example.com/token"
+        params = {"grant_type": "client_credentials"}
+
+        refresh = threading.Thread(target=manager.get_access_token, args=(url, params))
+        refresh.start()
+        assert arrived.wait(10)
+        login = threading.Thread(
+            target=manager.exchange, args=(url, {"grant_type": "authorization_code"})
+        )
+        login.start()
+        time.sleep(0.05)
+        assert grants == ["old"], "the exchange must wait for the refresh"
+
+        release.set()
+        refresh.join(10)
+        login.join(10)
+
+        assert grants == ["old", "new"]
+        assert manager.get_access_token(url, params) == "new-session"
+        assert manager.refresh_token == "new-refresh"
+
     @pytest.mark.bhv("authoauthtwotokenmgr013")
     def test_expires_in_short_lived_token_does_not_storm(self) -> None:
         # Gap CM: a short-lived token (expires_in < 30s safety buffer) must
