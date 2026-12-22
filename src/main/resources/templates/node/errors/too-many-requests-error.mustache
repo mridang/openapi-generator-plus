@@ -1,6 +1,6 @@
 {{>api_info}}
 
-import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
+import { readRetryAfter, type ResponseHeaders } from '../response-headers{{importFileExtension}}';
 import { ApiException } from './api-exception{{importFileExtension}}';
 import type { ApiErrorOptions } from './api-exception{{importFileExtension}}';
 import { ClientException } from './client-exception{{importFileExtension}}';
@@ -31,19 +31,12 @@ export class TooManyRequestsException<T = unknown> extends ClientException<T> {
    * negative, rounded up). `null` when the header is absent or unparseable.
    */
   get retryAfter(): number | null {
-    if (this.responseHeaders == null) {
+    const raw = this.responseHeaders?.get('retry-after');
+    const waitMs = readRetryAfter(raw, this.clock.now());
+    if (waitMs === null) {
       return null;
     }
-    const raw = this.responseHeaders.get('retry-after');
-    if (raw === undefined) {
-      return null;
-    }
-    const value = raw.trim();
-    if (/^\d+(\.\d+)?$/.test(value)) {
-      return Number(value);
-    }
-    const seconds = Math.ceil((Date.parse(value) - this.clock.now()) / 1000);
-    return Number.isFinite(seconds) ? Math.max(seconds, 0) : null;
+    return raw!.includes(':') ? Math.max(Math.ceil(waitMs / 1000), 0) : Number(raw);
   }
 }
 

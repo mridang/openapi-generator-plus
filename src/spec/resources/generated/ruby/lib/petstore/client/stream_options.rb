@@ -43,16 +43,15 @@ module Petstore::Client
     # @param reconnect_delay [Integer, nil] the first reconnect wait, in milliseconds
     # @param last_event_id [String, nil] the Last-Event-ID of the first request
     # @param max_event_bytes [Integer, nil] the longest line or event, in bytes
-    # @raise [ArgumentError] if a number is negative (+max_reconnects+ may be +-1+)
+    # @raise [ArgumentError] if +idle_timeout+ or +reconnect_delay+ is negative, +max_reconnects+ is below
+    #   +-1+ or +max_event_bytes+ is not positive
     def initialize(idle_timeout: nil, max_reconnects: nil, reconnect_delay: nil, last_event_id: nil,
                    max_event_bytes: nil)
       @idle_timeout = TransportOptions.validate_idle_timeout!(idle_timeout)
-      @max_reconnects = max_reconnects
-      @reconnect_delay = non_negative!(:reconnect_delay, reconnect_delay)
+      @max_reconnects = at_least!(-1, max_reconnects, 'maxReconnects: must be -1 or more')
+      @reconnect_delay = at_least!(0, reconnect_delay, 'reconnectDelay: must not be negative')
       @last_event_id = last_event_id
-      @max_event_bytes = non_negative!(:max_event_bytes, max_event_bytes)
-      raise ArgumentError, "Invalid max_reconnects: must be -1 or a non-negative integer (got #{max_reconnects.inspect})" if max_reconnects && (!max_reconnects.is_a?(Integer) || max_reconnects < -1)
-
+      @max_event_bytes = at_least!(1, max_event_bytes, 'maxEventBytes: must be positive')
       freeze
     end
 
@@ -68,11 +67,11 @@ module Petstore::Client
 
     private
 
-    def non_negative!(name, value)
+    def at_least!(lowest, value, rule)
       return nil if value.nil?
-      return value if value.is_a?(Integer) && value >= 0
+      return value if value.is_a?(Integer) && value >= lowest
 
-      raise ArgumentError, "Invalid #{name}: must be a non-negative integer (got #{value.inspect})"
+      raise ArgumentError, "Invalid #{rule} (got #{value.inspect})"
     end
   end
 end

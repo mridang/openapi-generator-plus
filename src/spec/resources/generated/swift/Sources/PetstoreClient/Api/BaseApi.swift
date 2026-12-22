@@ -780,24 +780,6 @@ public class BaseApi: @unchecked Sendable {
   /// The longest a JSON Lines line or an event may be unless the call says otherwise.
   private static let defaultMaxEventBytes = 1_048_576
 
-  /// Checks the settings of a stream call before any request is built.
-  private static func validate(_ options: StreamOptions?) throws {
-    guard let options = options else { return }
-    if let idle = options.idleTimeout, idle < 0 {
-      throw ConfigurationException.invalidArgument("idleTimeout must not be negative: \(idle)")
-    }
-    if let reconnects = options.maxReconnects, reconnects < -1 {
-      throw ConfigurationException.invalidArgument(
-        "maxReconnects must be -1 (unlimited) or more: \(reconnects)")
-    }
-    if let delay = options.reconnectDelay, delay < 0 {
-      throw ConfigurationException.invalidArgument("reconnectDelay must not be negative: \(delay)")
-    }
-    if let limit = options.maxEventBytes, limit <= 0 {
-      throw ConfigurationException.invalidArgument("maxEventBytes must be positive: \(limit)")
-    }
-  }
-
   /// Decodes the text of one JSON Lines line or one event payload as the
   /// schema type `T`; an empty or malformed text is a ``SerializationException``.
   static func decodeStreamItem<T: Decodable>(_ text: String, as type: T.Type) throws -> T {
@@ -829,7 +811,7 @@ public class BaseApi: @unchecked Sendable {
     _ params: InvokeAPIParams, streamOptions: StreamOptions?, recordSeparated: Bool = false,
     decode: @escaping @Sendable (String) throws -> T
   ) async throws -> JsonLinesStream<T> {
-    try Self.validate(streamOptions)
+    try streamOptions?.validate()
     var call = params
     call.idleTimeout = streamOptions?.idleTimeout
     call.acceptCompression = true
@@ -870,7 +852,7 @@ public class BaseApi: @unchecked Sendable {
     _ params: InvokeAPIParams, streamOptions: StreamOptions?, terminator: String? = nil,
     decode: (@Sendable (String) throws -> T)?
   ) async throws -> SseStream<T> {
-    try Self.validate(streamOptions)
+    try streamOptions?.validate()
     var base = params
     base.idleTimeout = streamOptions?.idleTimeout
     if !hasHeader("Cache-Control", in: params) {

@@ -1923,7 +1923,7 @@ public sealed class ClientTest : IDisposable
     {
         var transport = new ScriptedApiClient();
         transport.Enqueue(
-            "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                 + "\"token_endpoint\":\"https://auth.example.com/token\"}"
         );
         var auth = new SsoAuthAuthenticator(

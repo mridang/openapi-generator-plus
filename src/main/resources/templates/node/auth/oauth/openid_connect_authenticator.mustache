@@ -43,7 +43,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
   private readonly tokenManager = new OAuth2TokenManager();
   /* The PKCE verifier of the last authorization URL outlives rediscovery too. */
   private readonly pkce: PkceState = { verifier: null };
-  /* The issuer named by the last discovery document, null when it named none. */
+  /* The issuer named by the last discovery document, null before the first. */
   private discoveredIssuer: string | null = null;
   /* The nonce of the last authorization URL built, until the exchange uses it. */
   private pendingNonce: string | null = null;
@@ -183,7 +183,6 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
       throw new SerializationException('OIDC discovery document is not a JSON object');
     }
     const discovery = parsed as Record<string, unknown>;
-    this.requireMatchingIssuer(discovery);
     /* Reject a malformed/partial discovery document before building the
      * delegate: an absent/null/empty authorization_endpoint or
      * token_endpoint would otherwise be passed through as `undefined` and
@@ -197,12 +196,13 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     if (typeof tokenEndpoint !== 'string' || tokenEndpoint.length === 0) {
       throw new SerializationException("OIDC discovery document is missing 'token_endpoint'");
     }
+    const issuer = this.requireMatchingIssuer(discovery);
     for (const [field, endpoint] of [
       ['authorization_endpoint', authorizationEndpoint],
       ['token_endpoint', tokenEndpoint]
     ]) {
       if (!OpenIdConnectAuthenticator.isSecureOrLoopback(endpoint)) {
-        throw new SerializationException(`OIDC discovery document field must be an https URL: ${field}`);
+        throw new SerializationException(`OIDC discovery document '${field}' must be an https URL`);
       }
     }
     const delegate = new OAuth2AuthorizationCodeAuthenticator(
@@ -219,7 +219,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     );
     delegate.setApiClient(this.apiClient);
     this.delegate = delegate;
-    this.discoveredIssuer = typeof discovery.issuer === 'string' ? discovery.issuer : null;
+    this.discoveredIssuer = issuer;
     this.discoveryExpiry =
       this.now() +
       OpenIdConnectAuthenticator.parseMaxAge(response.headers) * 1000;
@@ -230,26 +230,32 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
    * Reject a discovery document whose `issuer` differs from the discovery URL
    * without its `/.well-known/openid-configuration` suffix (OpenID Connect
    * Discovery 1.0 section 4.3), compared without a trailing slash. A document
-   * without a string issuer, or a discovery URL of another shape, is not
-   * checked.
+   * without a string issuer is rejected too, since the issuer is required; a
+   * discovery URL of another shape has no issuer to compare.
    *
-   * @throws SerializationException if the issuer does not match
+   * @returns the issuer the document names
+   * @throws SerializationException if the issuer is missing or does not match
    */
-  private requireMatchingIssuer(discovery: Record<string, unknown>): void {
+  private requireMatchingIssuer(discovery: Record<string, unknown>): string {
     const suffix = '/.well-known/openid-configuration';
     const issuer = discovery.issuer;
-    if (typeof issuer !== 'string' || !this.openIdConnectUrl.endsWith(suffix)) {
-      return;
-    }
-    const expected = this.openIdConnectUrl.slice(0, this.openIdConnectUrl.length - suffix.length);
-    if (issuer.replace(/\/$/, '') !== expected.replace(/\/$/, '')) {
+    const expected = this.openIdConnectUrl.endsWith(suffix)
+      ? this.openIdConnectUrl.slice(0, this.openIdConnectUrl.length - suffix.length)
+      : null;
+    if (
+      typeof issuer !== 'string' ||
+      (expected !== null && issuer.replace(/\/$/, '') !== expected.replace(/\/$/, ''))
+    ) {
       throw new SerializationException('OIDC discovery document issuer does not match the discovery URL');
     }
+    return issuer;
   }
 
   /**
    * An https URL, or an http URL whose host is a loopback address (RFC 8252
-   * section 8.3); anything unparseable is refused.
+   * section 8.3): `localhost`, an address of `127.0.0.0/8` or `::1`. The URL
+   * parser has already checked the numbers of an address, and a public name
+   * such as `127.example.com` is not one. Anything unparseable is refused.
    */
   private static isSecureOrLoopback(url: string): boolean {
     let parsed: URL;
@@ -261,10 +267,7 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     if (parsed.protocol === 'https:') {
       return true;
     }
-    return (
-      parsed.protocol === 'http:' &&
-      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1' || parsed.hostname === '[::1]')
-    );
+    return parsed.protocol === 'http:' && /^(?:localhost|127(?:\.\d+){3}|\[::1\])$/.test(parsed.hostname);
   }
 
   /**
@@ -280,10 +283,8 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     }
     const match = OpenIdConnectAuthenticator.MAX_AGE_PATTERN.exec(value);
     if (match) {
-      const seconds = Number.parseInt(match[1], 10);
-      return Number.isFinite(seconds)
-        ? Math.min(seconds, OpenIdConnectAuthenticator.MAX_DISCOVERY_MAX_AGE_SECONDS)
-        : OpenIdConnectAuthenticator.DEFAULT_DISCOVERY_MAX_AGE_SECONDS;
+      /* The pattern matched only digits: a run too long for a number is Infinity, beyond the ceiling. */
+      return Math.min(Number(match[1]), OpenIdConnectAuthenticator.MAX_DISCOVERY_MAX_AGE_SECONDS);
     }
     return OpenIdConnectAuthenticator.DEFAULT_DISCOVERY_MAX_AGE_SECONDS;
   }

@@ -1114,6 +1114,7 @@ describe("scheme authenticators the spec declares", () => {
           return {
             statusCode: 200,
             body: JSON.stringify({
+              issuer: "https://auth.example.com",
               authorization_endpoint: "https://sso.example.com/authorize",
               token_endpoint: "https://sso.example.com/token",
             }),
@@ -1159,6 +1160,7 @@ describe("scheme authenticators the spec declares", () => {
         });
         return new Response(
           JSON.stringify({
+            issuer: "https://auth.example.com",
             authorization_endpoint: "https://sso.example.com/authorize",
             token_endpoint: "https://sso.example.com/token",
           }),

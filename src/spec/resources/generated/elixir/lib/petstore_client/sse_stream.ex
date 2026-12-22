@@ -71,6 +71,8 @@ defmodule PetstoreClient.SseStream do
   @spec open((keyword() -> {:ok, map()} | {:error, Exception.t()}), keyword(), keyword()) ::
           {:ok, t()} | {:error, Exception.t()}
   def open(opener, opts, settings) do
+    EventStream.validate_options!(opts)
+
     config = %{
       opener: opener,
       opts: opts,

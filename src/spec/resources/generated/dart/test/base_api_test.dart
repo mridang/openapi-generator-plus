@@ -21,6 +21,7 @@ import 'package:petstore_client/src/api/base_api.dart';
 
 import 'fake_clock.dart';
 import 'package:petstore_client/src/object_serializer.dart' show deserialize;
+import 'package:petstore_client/src/retry_after.dart';
 import 'package:petstore_client/src/value_serializer.dart'
     show AllowReservedValue, EncodedPart, maybeAllowReserved;
 
@@ -5707,6 +5708,68 @@ void main() {
       },
     );
 
+    /* The clock stands at Sun, 06 Nov 1994 08:49:37 GMT. The two-digit year 01 is 2001, seven years ahead, and not 1901. */
+    test(
+      'the retry after header is read by one grammar and any other value falls back to the backoff',
+      tags: ['retries052'],
+      () async {
+        final now = DateTime.utc(1994, 11, 6, 8, 49, 37);
+        Duration? waitOf(String value) =>
+            retryAfterOf(ResponseHeaders.fromMap({'retry-after': value}), now);
+        const waits = {
+          '0': 0,
+          '7': 7000,
+          '1.5': 1500,
+          '99999999999999999999': 60000,
+          'Sun, 06 Nov 1994 08:49:47 GMT': 10000,
+          'Sunday, 06-Nov-94 08:49:47 GMT': 10000,
+          'Sun Nov  6 08:49:47 1994': 10000,
+          'Sun, 06 Nov 1994 08:49:00 GMT': 0,
+          'Sunday, 06-Nov-01 08:49:47 GMT': 60000,
+        };
+        waits.forEach((value, millis) {
+          expect(
+            waitOf(value),
+            equals(Duration(milliseconds: millis)),
+            reason: value,
+          );
+        });
+        for (final value in [
+          '1e1',
+          '+5',
+          '-1',
+          '1.',
+          '.5',
+          'Infinity',
+          'NaN',
+          '0x10',
+          'tomorrow',
+          '1994-11-06T08:49:47Z',
+          'Sun, 06 Nov 1994 08:49:47 +0000',
+          'sun, 06 nov 1994 08:49:47 gmt',
+          'Sun, 06 Nov 1994 24:00:00 GMT',
+          'Thu, 31 Feb 2094 08:49:47 GMT',
+        ]) {
+          expect(waitOf(value), isNull, reason: value);
+          final api = _RecordingApi(
+            _ScriptedApiClient([
+              _reply(
+                503,
+                headers: ResponseHeaders.fromMap({'retry-after': value}),
+              ),
+              _reply(200),
+            ]),
+          );
+          await api.invokeApi(method: 'GET', path: '/x');
+          expect(
+            api.waits.single.inMilliseconds,
+            inInclusiveRange(375, 500),
+            reason: value,
+          );
+        }
+      },
+    );
+
     test(
       'an unparseable Retry After header is ignored and the retry uses the normal backoff delay',
       tags: ['misc228'],
@@ -8156,6 +8219,30 @@ void main() {
           api.getPetTag(1, 'favorite', GetPetTagOptions(timeout: 0)),
           throwsArgumentError,
         );
+      },
+    );
+
+    test(
+      'a per call timeout is refused with the message of the transport options',
+      tags: ['options070'],
+      () async {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://127.0.0.1:1')
+            .build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+        for (final timeout in [-1, 0]) {
+          await expectLater(
+            api.getPetTag(1, 'favorite', GetPetTagOptions(timeout: timeout)),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                'Invalid timeout: must be a positive number of milliseconds (got $timeout)',
+              ),
+            ),
+          );
+        }
       },
     );
 

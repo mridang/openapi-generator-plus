@@ -680,7 +680,7 @@ public abstract class BaseApi
         {
             throw new ArgumentOutOfRangeException(
                 nameof(timeout),
-                "Timeout must be greater than zero"
+                $"Invalid timeout: must be a positive number of milliseconds (got {timeout})"
             );
         }
         if (maxRetries is < 0)

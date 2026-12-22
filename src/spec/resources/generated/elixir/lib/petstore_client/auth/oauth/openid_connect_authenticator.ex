@@ -324,6 +324,12 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
   defp fetch_discovery(%__MODULE__{api_client: nil}, _previous), do: raise_client_not_injected()
 
   defp fetch_discovery(%__MODULE__{} = self, previous) do
+    # The document names the endpoints that later receive the client secret, so
+    # it is only fetched over https or from a loopback host.
+    unless secure_or_loopback?(self.openid_connect_url) do
+      raise ArgumentError, "OIDC discovery URL must use https"
+    end
+
     headers = %{"Accept" => "application/json"}
 
     response =
@@ -413,8 +419,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
       PetstoreClient.Clock.for_client(self.api_client).monotonic_ms() +
         min(parse_max_age(Map.get(response, :headers)), @max_discovery_max_age_seconds) * 1000
 
-    issuer = if is_binary(discovery["issuer"]), do: discovery["issuer"], else: nil
-    Agent.update(self.discovery_cache, &Map.put(&1, :issuer, issuer))
+    Agent.update(self.discovery_cache, &Map.put(&1, :issuer, discovery["issuer"]))
     %{self | delegate: delegate, discovery_expiry: expiry}
   end
 
@@ -488,18 +493,18 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
 
   @well_known_suffix "/.well-known/openid-configuration"
 
-  # OpenID Connect Discovery 1.0 section 4.3: the issuer must be identical to
-  # the discovery URL with the well-known suffix removed (the mix-up defence).
-  # A discovery URL that does not end in the suffix has no issuer to compare.
+  # OpenID Connect Discovery 1.0 section 4.3: the document must name an issuer,
+  # identical to the discovery URL with the well-known suffix removed (the mix-up
+  # defence). A discovery URL of another shape has no issuer to compare.
   defp verify_issuer!(url, issuer) do
-    if String.ends_with?(url, @well_known_suffix) do
-      expected = String.replace_suffix(url, @well_known_suffix, "")
+    expected = String.replace_suffix(url, @well_known_suffix, "")
+    comparable = String.ends_with?(url, @well_known_suffix)
 
-      unless is_binary(issuer) and
-               String.trim_trailing(issuer, "/") == String.trim_trailing(expected, "/") do
-        raise PetstoreClient.Errors.SerializationException,
-          message: "OIDC discovery document 'issuer' does not match the discovery URL"
-      end
+    unless is_binary(issuer) and
+             (not comparable or
+                String.trim_trailing(issuer, "/") == String.trim_trailing(expected, "/")) do
+      raise PetstoreClient.Errors.SerializationException,
+        message: "OIDC discovery document issuer does not match the discovery URL"
     end
 
     :ok
@@ -508,18 +513,28 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
   # The client secret, the code and the refresh token go to these endpoints, so
   # they must be https. A loopback host is allowed (RFC 8252 section 8.3).
   defp require_secure_endpoint!(endpoint, name) do
-    case URI.parse(endpoint) do
-      %URI{scheme: "https"} ->
-        :ok
+    unless secure_or_loopback?(endpoint) do
+      raise PetstoreClient.Errors.SerializationException,
+        message: "OIDC discovery document '#{name}' must be an https URL"
+    end
 
-      %URI{scheme: "http", host: host} when host in ["localhost", "127.0.0.1", "[::1]", "::1"] ->
-        :ok
+    :ok
+  end
 
-      _ ->
-        raise PetstoreClient.Errors.SerializationException,
-          message: "OIDC discovery document '#{name}' must be an https URL"
+  # An https URL, or an http URL whose host is `localhost`, an address of
+  # 127.0.0.0/8 or `::1`. A public name such as `127.example.com` is not one.
+  defp secure_or_loopback?(url) do
+    case URI.parse(url) do
+      %URI{scheme: "https"} -> true
+      %URI{scheme: "http", host: host} when is_binary(host) -> loopback?(String.downcase(host))
+      _ -> false
     end
   end
+
+  defp loopback?(host) when host in ["localhost", "[::1]", "::1"], do: true
+
+  defp loopback?(host),
+    do: match?({:ok, {127, _, _, _}}, :inet.parse_ipv4strict_address(String.to_charlist(host)))
 
   defp keep_token_manager(delegate, nil), do: delegate
 

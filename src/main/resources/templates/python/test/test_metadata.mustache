@@ -557,6 +557,15 @@ class TestOptionsPerCallSettings:
         with pytest.raises(ValueError, match='timeout'):
             self._options()(timeout=timeout)
 
+    @pytest.mark.parametrize('timeout', [-1, 0, 0.5])
+    @pytest.mark.bhv("options070")
+    def test_a_per_call_timeout_is_refused_with_the_message_of_the_transport_options(self, timeout: Any) -> None:
+        with pytest.raises(ValueError) as exc_info:
+            self._options()(timeout=timeout)
+        assert str(exc_info.value) == (
+            f'Invalid timeout: must be a positive number of milliseconds (got {timeout})'
+        )
+
     @pytest.mark.parametrize('max_retries', [-1, True, 1.5])
     @pytest.mark.bhv("misc053")
     def test_a_per_call_retry_budget_of_zero_is_accepted_and_a_negative_or_fractional_budget_is_refused(self, max_retries: Any) -> None:

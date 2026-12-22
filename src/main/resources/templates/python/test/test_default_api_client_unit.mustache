@@ -20,6 +20,7 @@ from {{packageName}}.default_api_client import (
     _decode_with_charset,
     _guess_content_type,
     _is_retryable_status,
+    _retry_after_seconds,
     _retry_delay,
     _sanitize_multipart_field_name,
     _sanitize_multipart_filename,
@@ -3245,6 +3246,44 @@ class TestRetryPolicy:
     @pytest.mark.bhv("retries029")
     def test_falls_back_to_the_backoff_when_retry_after_is_not_understood(self, header: str) -> None:
         assert _retry_delay(1, header, now=0.0, jitter=0.0) == 1.0
+
+    # The clock stands at Sun, 06 Nov 1994 08:49:37 GMT.
+    # The two-digit year 01 is 2001, seven years ahead, and not 1901.
+    @pytest.mark.parametrize(
+        ("header", "expected"),
+        [
+            ("0", 0.0),
+            ("7", 7.0),
+            ("1.5", 1.5),
+            ("99999999999999999999", 60.0),
+            ("Sun, 06 Nov 1994 08:49:47 GMT", 10.0),
+            ("Sunday, 06-Nov-94 08:49:47 GMT", 10.0),
+            ("Sun Nov  6 08:49:47 1994", 10.0),
+            ("Sun, 06 Nov 1994 08:49:00 GMT", 0.0),
+            ("Sunday, 06-Nov-01 08:49:47 GMT", 60.0),
+            ("1e1", None),
+            ("+5", None),
+            ("-1", None),
+            ("1.", None),
+            (".5", None),
+            ("Infinity", None),
+            ("NaN", None),
+            ("0x10", None),
+            ("tomorrow", None),
+            ("1994-11-06T08:49:47Z", None),
+            ("Sun, 06 Nov 1994 08:49:47 +0000", None),
+            ("sun, 06 nov 1994 08:49:47 gmt", None),
+            ("Sun, 06 Nov 1994 24:00:00 GMT", None),
+            ("Thu, 31 Feb 2094 08:49:47 GMT", None),
+        ],
+    )
+    @pytest.mark.bhv("retries052")
+    def test_the_retry_after_header_is_read_by_one_grammar_and_any_other_value_falls_back_to_the_backoff(
+        self, header: str, expected: Optional[float]
+    ) -> None:
+        now = 784_111_777.0
+        assert _retry_after_seconds(header, now=now) == expected
+        assert _retry_delay(0, header, now=now, jitter=0.0) == (0.5 if expected is None else expected)
 
     @pytest.mark.bhv("langpython083")
     def test_an_exhausted_deadline_times_out_without_sending(self) -> None:
