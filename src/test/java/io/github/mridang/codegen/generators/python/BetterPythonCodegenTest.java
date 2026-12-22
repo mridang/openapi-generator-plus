@@ -74,7 +74,7 @@ class BetterPythonCodegenTest {
     }
 
     @Test
-    void anOrdinaryNameIsUnchanged() {
+    void anOrdinaryApiKeyNameIsLeftUnescaped() {
         assertEquals("X-API-Key", PythonModelDescriptor.DESCRIPTOR.stringBody("X-API-Key", '\"'));
     }
 
