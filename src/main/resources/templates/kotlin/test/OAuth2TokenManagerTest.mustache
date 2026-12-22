@@ -228,6 +228,35 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
+    @Tag("langkotlin055")
+    @DisplayName("an invalidate during a refresh never separates the new token from its expiry")
+    fun anInvalidateDuringARefreshNeverSeparatesTheNewTokenFromItsExpiry() =
+        runBlocking {
+            val time = FakeClock()
+            val client = FakeApiClient()
+            val manager = OAuth2TokenManager()
+            manager.apiClient = client
+            val params = mapOf("grant_type" to "client_credentials")
+            var refreshing = true
+            // The expiry of a new token is the one time a refresh reads the clock, so what
+            // another coroutine does in the middle of the write is done here.
+            client.testClock =
+                object : Clock by time {
+                    override fun now() = time.now().also { if (refreshing) manager.invalidateAccessToken() }
+                }
+            client.enqueue("""{"access_token":"first","expires_in":60}""")
+            client.enqueue("""{"access_token":"second","expires_in":60}""")
+
+            assertEquals("first", manager.getAccessToken("https://auth.example.com/token", params))
+            refreshing = false
+            assertEquals("first", manager.getAccessToken("https://auth.example.com/token", params))
+            assertEquals(1, client.urls.size)
+
+            time.advance(31.seconds)
+            assertEquals("second", manager.getAccessToken("https://auth.example.com/token", params))
+        }
+
+    @Test
     @Tag("authoauthtwotokenmgr035")
     @DisplayName("token request is a form post accepting json")
     fun tokenRequestIsAFormPostAcceptingJson() {
