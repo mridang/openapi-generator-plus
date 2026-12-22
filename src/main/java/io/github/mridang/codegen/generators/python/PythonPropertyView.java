@@ -49,11 +49,6 @@ public final class PythonPropertyView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this);
     }
 
-    /** The flags of this view, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
-    }
-
     private static boolean defaulted(DecidedModel.Field field) {
         return OptionalBlock.isSet(field.defaultText());
     }

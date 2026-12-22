@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.ruby;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
@@ -549,18 +550,48 @@ class RubyOperationValuesTest {
         final CodegenParameter bytes = new CodegenParameter();
         bytes.isPathParam = true;
         bytes.isByteArray = true;
-        assertEquals("::Opigen::Client::ObjectSerializer.encode_base64_param(tag)",
-                parameter(bytes).get("pathValue"));
+        assertEquals("::Opigen::Client::ValueSerializer.serialize_styled('tag', "
+                + "::Opigen::Client::ObjectSerializer.encode_base64_param(tag), :path, '', nil, '', false).to_s",
+                parameter(bytes).get("pathExpression"));
 
         final CodegenParameter uuid = new CodegenParameter();
         uuid.isPathParam = true;
         uuid.isUuid = true;
-        assertEquals("::Opigen::Client::ObjectSerializer.validate_uuid(tag)",
-                parameter(uuid).get("pathValue"));
+        assertEquals("::Opigen::Client::ValueSerializer.serialize_styled('tag', "
+                + "::Opigen::Client::ObjectSerializer.validate_uuid(tag), :path, '', nil, '', false).to_s",
+                parameter(uuid).get("pathExpression"));
 
         final CodegenParameter plain = new CodegenParameter();
         plain.isPathParam = true;
-        assertEquals("tag", parameter(plain).get("pathValue"));
+        assertEquals("::Opigen::Client::ValueSerializer.serialize_styled('tag', tag, :path, '', nil, '', "
+                + "false).to_s", parameter(plain).get("pathExpression"));
+    }
+
+    @Test
+    void aStyledPathValueKeepsItsStyleAndItsReservedCharactersWhenTheSpecAllowsThem() {
+        final CodegenParameter reserved = new CodegenParameter();
+        reserved.isPathParam = true;
+        reserved.style = "label";
+        reserved.dataType = "Integer";
+        reserved.isExplode = true;
+        reserved.paramName = "tag";
+        reserved.vendorExtensions.put("wireLiteral", "tag");
+        reserved.vendorExtensions.put("allowReserved", true);
+        reserved.vendorExtensions.put("decided", DecidedParameter.of(reserved, "String", "tag", true));
+        assertEquals("::Opigen::Client::ValueSerializer.allow_reserved_in_path("
+                + "::Opigen::Client::ValueSerializer.serialize_styled('tag', tag, :path, 'Integer', nil, 'label', "
+                + "true).to_s)", VALUES.parameter(reserved, "Opigen::Client").get("pathExpression"));
+    }
+
+    @Test
+    void aContentPathValueIsSerializedAndPercentEncoded() {
+        final CodegenParameter content = new CodegenParameter();
+        content.isPathParam = true;
+        final LinkedHashMap<String, CodegenMediaType> media = new LinkedHashMap<>();
+        media.put("application/json", new CodegenMediaType(new CodegenProperty(), new LinkedHashMap<>(), new HashMap<>()));
+        content.setContent(media);
+        assertEquals("::Opigen::Client::ValueSerializer.encode_path_segment("
+                + "::Opigen::Client::ObjectSerializer.serialize(tag))", parameter(content).get("pathExpression"));
     }
 
     @Test
@@ -580,7 +611,7 @@ class RubyOperationValuesTest {
         parameter.required = true;
         assertEquals("options&.tag", parameter(parameter).get("valueExpression"));
         assertEquals(YES, parameter(parameter).get("requiredPlainForms"));
-        assertEquals(NO, parameter(parameter).get("parts"));
+        assertEquals(parameter(parameter).get("valueExpression"), parameter(parameter).get("formValueExpression"));
     }
 
     @Test
@@ -592,22 +623,45 @@ class RubyOperationValuesTest {
     }
 
     @Test
-    void anUntypedPartWritesItsDeclaredContentTypeOrNil() {
-        assertEquals(NO, parameter(new CodegenParameter()).get("parts"));
-        assertEquals("'image/png'", partOf(parameter(partParameter("image/png"))).get("untypedContentType"));
-        assertEquals("nil", partOf(parameter(partParameter(null))).get("untypedContentType"));
+    void aFormFieldThatIsNotAPartIsItsValueAndAReservedOneIsWrapped() {
+        assertEquals(parameter(new CodegenParameter()).get("valueExpression"),
+                parameter(new CodegenParameter()).get("formValueExpression"));
+        final CodegenParameter reserved = new CodegenParameter();
+        reserved.isFormParam = true;
+        reserved.vendorExtensions.put("allowReserved", true);
+        final String expression = String.valueOf(parameter(reserved).get("formValueExpression"));
+        assertEquals("::Opigen::Client::ValueSerializer.maybe_allow_reserved("
+                + parameter(reserved).get("valueExpression") + ", true)", expression);
     }
 
     @Test
-    void aTypedPartIsNotUntypedWhateverItsContentType() {
+    void anUntypedPartWritesItsDeclaredContentTypeOrNil() {
+        assertEquals("::Opigen::Client::ValueSerializer.encoded_part(options.tag, 'image/png', [], nil)",
+                parameter(partParameter("image/png")).get("formValueExpression"));
+        assertEquals("::Opigen::Client::ValueSerializer.encoded_part(options.tag, nil, [], nil)",
+                parameter(partParameter(null)).get("formValueExpression"));
+    }
+
+    @Test
+    void aTypedPartChoosesItsContentTypeFromTheOptions() {
         final CodegenParameter typed = partParameter("image/png");
         final CodegenParameter option = new CodegenParameter();
         option.paramName = "kind";
         option.vendorExtensions.put("decided", DecidedParameter.of(option, "String", "kind", false));
         typed.vendorExtensions.put("partTypeOption", option);
-        final Map<?, ?> part = partOf(parameter(typed));
-        assertEquals(YES, part.get("typed"));
-        assertEquals(NO, part.get("untyped"));
+        final String expression = String.valueOf(parameter(typed).get("formValueExpression"));
+        assertTrue(expression.contains("::Opigen::Client::ValueSerializer.part_content_type('image', options&."),
+                expression);
+        assertTrue(!expression.contains("'image/png'"), expression);
+    }
+
+    @Test
+    void aPartWithHeadersListsThem() {
+        final CodegenParameter part = partParameter("image/png");
+        part.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1"),
+                Map.of("name", "X-B", "value", "2")));
+        assertEquals("::Opigen::Client::ValueSerializer.encoded_part(options.tag, 'image/png', "
+                + "[['X-A', '1'], ['X-B', '2']], nil)", parameter(part).get("formValueExpression"));
     }
 
     private static CodegenParameter partParameter(@Nullable final String contentType) {
@@ -620,10 +674,6 @@ class RubyOperationValuesTest {
             part.vendorExtensions.put("partContentType", contentType);
         }
         return part;
-    }
-
-    private static Map<?, ?> partOf(final Map<String, Object> view) {
-        return (Map<?, ?>) Objects.requireNonNull(((List<?>) Objects.requireNonNull(view.get("parts"))).get(0));
     }
 
     @Test

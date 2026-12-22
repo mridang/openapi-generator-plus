@@ -66,6 +66,32 @@ class CSharpSupportingTextTest {
   }
 
   @Test
+  @DisplayName("a scope row names the scopes of a scoped operation, nothing when it has no summary, none when unscoped")
+  void scopeRows() {
+    final CodegenOperation scoped = scopedOperation("listPets", "read:pets", true);
+    final CodegenOperation bare = scopedOperation("getPet", null, true);
+    final CodegenOperation open = scopedOperation("ping", "ignored", false);
+    final Map<String, Object> data = Map.of("apiInfo", Map.of("apis", List.of(Map.of("operations",
+        Map.of("classname", "PetApi", "operation", List.of(scoped, bare, open))))));
+    final List<?> rows = (List<?>) Objects.requireNonNull(complete(data).get("csScopeRows"));
+    assertEquals(List.of("read:pets", "", "none"),
+        rows.stream().map(row -> ((Map<?, ?>) row).get("scopeText")).collect(java.util.stream.Collectors.toList()));
+    assertEquals("listPets", ((Map<?, ?>) rows.get(0)).get("operationId"));
+  }
+
+  private static CodegenOperation scopedOperation(String id, @javax.annotation.Nullable String summary, boolean scoped) {
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = id;
+    final Map<String, Object> deco = new HashMap<>();
+    deco.put("scopeSummary", summary);
+    deco.put("hasScopeSummary", scoped);
+    op.vendorExtensions.put("op", deco);
+    op.vendorExtensions.put("decided",
+        new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, deco::get));
+    return op;
+  }
+
+  @Test
   @DisplayName("every API group of the client is one row")
   void apiGroups() {
     final Map<String, Object> group = Map.of("classname", "PetApi");

@@ -121,16 +121,6 @@ public final class SwiftResponseHeader {
         return header.isNumber() && header.isDecimal();
     }
 
-    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
-    public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
-    }
-
-    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
-    }
-
     /**
      * The closure body that parses the text of one value, in the order its steps apply: the boolean,
      * the integral type, the exact decimal, the floating point type and the date. Nothing for text.
@@ -160,10 +150,4 @@ public final class SwiftResponseHeader {
     public String floatingValues() {
         return header.isNumber() && !header.isDecimal() ? header.itemDataType() : null;
     }
-
-    /** The values of this view by name, as blocks of one item or none. */
-    public java.util.Map<String, List<Object>> opt() {
-        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
-    }
-
 }

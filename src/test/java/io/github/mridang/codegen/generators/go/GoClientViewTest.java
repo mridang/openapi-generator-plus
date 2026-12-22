@@ -143,5 +143,9 @@ class GoClientViewTest {
     final Map<String, Object> model = view(Map.of("roundTripModels", List.of(row))).roundTripModels().get(0);
     assertThat(model.get("classname")).isEqualTo("Pet");
     assertThat(model.get("comparison")).isEqualTo("first.Equal(second)");
+    final Map<String, Object> levelRow = new HashMap<>(Map.of("classname", "Level", "isEnum", true));
+    levelRow.put("decided", io.github.mridang.codegen.generators.files.DecidedClient.row(root, levelRow));
+    assertThat(view(Map.of("roundTripModels", List.of(levelRow))).roundTripModels().get(0).get("comparison"))
+        .isEqualTo("*first == *second");
   }
 }

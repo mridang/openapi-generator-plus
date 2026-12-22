@@ -31,6 +31,34 @@ class GoParameterViewTest {
   }
 
   @Test
+  void aPathValueKeepingReservedCharactersIsWrappedInTheAllowReservedCall() {
+    p.paramName = "x";
+    p.baseName = "x";
+    p.isPathParam = true;
+    p.vendorExtensions.put("allowReserved", true);
+    p.vendorExtensions.put("decided", DecidedParameter.of(p, "string", "getX", true));
+    final GoParameterView view = new GoParameterView(p);
+    assertEquals("allowReservedInPath(", view.pathOpen());
+    assertEquals(")", view.pathClose());
+    assertEquals("", view.formOpen());
+    assertEquals("", view.formClose());
+  }
+
+  @Test
+  void aFormFieldKeepingReservedCharactersIsWrappedInTheMaybeAllowReservedCall() {
+    p.paramName = "x";
+    p.baseName = "x";
+    p.isFormParam = true;
+    p.vendorExtensions.put("allowReserved", true);
+    p.vendorExtensions.put("decided", DecidedParameter.of(p, "string", "getX", false));
+    final GoParameterView view = new GoParameterView(p);
+    assertEquals("maybeAllowReserved(", view.formOpen());
+    assertEquals(", true)", view.formClose());
+    assertEquals("", view.pathOpen());
+    assertEquals("", view.pathClose());
+  }
+
+  @Test
   void aDeepObjectNeedsANilCheckOnlyWhenItsValueMayBeAbsent() {
     p.required = true;
     p.isNullable = false;

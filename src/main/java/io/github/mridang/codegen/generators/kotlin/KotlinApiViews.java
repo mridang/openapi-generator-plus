@@ -60,10 +60,9 @@ final class KotlinApiViews {
         out.put("requestContentParameter", requestContentParameter(selects));
         out.put("requestContentNamed", requestContentNamed(selects));
         out.put("callEnd", callEnd(call.callReturns()));
-        out.put("binaryInvokers", OptionalBlock.when(call.callStreamsBinary()));
-        out.put("typedInvokers", OptionalBlock.of(!call.callStreamsBinary() && call.callReturns()
+        out.put("invoker", invoker(call.callStreamsBinary(), call.callReturns()));
+        out.put("typeArguments", OptionalBlock.of(!call.callStreamsBinary() && call.callReturns()
                 ? java.util.Objects.toString(op.returnType, "") : null));
-        out.put("unitInvokers", OptionalBlock.when(!call.callStreamsBinary() && !call.callReturns()));
         out.put("contentTypeParameter", contentTypeParameter(selects));
         out.put("contentTypeCallArgument", contentTypeCallArgument(selects));
         out.put("named", OptionalBlock.when(!call.callStreamsBinary()));
@@ -121,6 +120,21 @@ final class KotlinApiViews {
         return hasOptions
                 ? "options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery"
                 : "the per-call timeout, headers, maxRetries and rawQuery";
+    }
+
+    /**
+     * The call head of an operation: the stream call for a binary stream, the unit call for an operation
+     * that returns nothing and the plain result call, whose type argument the template prints, otherwise.
+     *
+     * @param streamsBinary whether the operation streams binary content
+     * @param returns whether the operation returns a value
+     * @return the name of the invoker
+     */
+    static String invoker(boolean streamsBinary, boolean returns) {
+        if (streamsBinary) {
+            return "invokeApiForStream";
+        }
+        return returns ? "invokeApiForResult" : "invokeApiForResult<Unit>";
     }
 
     /**

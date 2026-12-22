@@ -694,11 +694,6 @@ public final class SwiftOperationView {
                 : null;
     }
 
-    /** The values of this view by name, as blocks of one item or none. */
-    public java.util.Map<String, List<Object>> opt() {
-        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
-    }
-
     /** The closure that decodes one item of a stream: the text, the typed item or the tuple box, or none. */
     public String streamDecoder() {
         if (untypedStreams()) {

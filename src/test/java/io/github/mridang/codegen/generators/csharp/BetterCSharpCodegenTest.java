@@ -776,7 +776,9 @@ class BetterCSharpCodegenTest {
         operationTextWith(scheme, scoped).authArgument());
     assertEquals("ResolveRequirementAuth(new List<string> { \"key\", \"app\" }, new List<string> { \"token\" })",
         operationTextWith(combined, alternatives).authArgument());
-    assertEquals("null,\n                rawBody: true", operationTextWith(raw, new HashMap<>()).authArgument());
+    assertEquals("null", operationTextWith(raw, new HashMap<>()).authArgument());
+    assertEquals(List.of("rawBody: true"), operationTextWith(raw, new HashMap<>()).rawBodyArguments());
+    assertEquals(List.of(), operationTextWith(scheme, new HashMap<>()).rawBodyArguments());
   }
 
   @Test
@@ -802,13 +804,13 @@ class BetterCSharpCodegenTest {
     sse.vendorExtensions.put("decided",
         new io.github.mridang.codegen.generators.operation.DecidedOperationView(sse, sseDeco::get));
 
-    assertEquals("", operationTextWith(
+    assertEquals(List.of(), operationTextWith(
         new org.openapitools.codegen.CodegenOperation(), new HashMap<>()).streamArguments());
-    assertEquals(",\n                terminator: \"done\"",
+    assertEquals(List.of("terminator: \"done\""),
         new BetterCSharpCodegen.OperationText(sse, "done").streamArguments());
-    assertEquals(",\n                text: true,\n                streamOptions: streamOptions",
+    assertEquals(List.of("text: true", "streamOptions: streamOptions"),
         streamingText(Map.of("streamOnly", true)).streamArguments());
-    assertEquals(",\n                streamOptions: streamOptions,\n                recordSeparated: true",
+    assertEquals(List.of("streamOptions: streamOptions", "recordSeparated: true"),
         streamingText(Map.of("streamOnly", true, "streamTyped", true,
             "streamRecordSeparated", true)).streamArguments());
   }
@@ -1616,7 +1618,7 @@ class BetterCSharpCodegenTest {
         org.junit.jupiter.api.Assertions.assertTrue(java.util.Objects.requireNonNull(f.get("Secret")).redacted());
         java.util.List<BetterCSharpCodegen.PropertyText> first = propertyTexts(nn(f.get("Name")), nn(f.get("Tags")), nn(f.get("Secret")));
         java.util.List<BetterCSharpCodegen.PropertyText> second = propertyTexts(nn(f.get("Secret")), nn(f.get("Name")), nn(f.get("Tags")));
-        String join = "\n                    && ";
+        java.util.List<Boolean> join = java.util.List.of(true);
         org.junit.jupiter.api.Assertions.assertEquals(
                 java.util.List.of("", ", ", ", ", ""),
                 java.util.List.of(first.get(0).describeSeparator(), first.get(1).describeSeparator(),
@@ -1629,9 +1631,9 @@ class BetterCSharpCodegenTest {
                 java.util.List.of(first.get(0).describeValue(), first.get(1).describeValue(),
                         first.get(2).describeValue(), second.get(0).describeValue()));
         org.junit.jupiter.api.Assertions.assertEquals(
-                java.util.List.of(join, join, "", join),
-                java.util.List.of(first.get(0).equalityJoin(), first.get(1).equalityJoin(),
-                        first.get(2).equalityJoin(), second.get(0).equalityJoin()));
+                java.util.List.of(join, join, java.util.List.<Boolean>of(), join),
+                java.util.List.of(first.get(0).equalityJoins(), first.get(1).equalityJoins(),
+                        first.get(2).equalityJoins(), second.get(0).equalityJoins()));
         org.junit.jupiter.api.Assertions.assertEquals(
                 "global::Acme.ObjectSerializer.StructuralEquals(this.Tags, other.Tags)",
                 first.get(1).equalityTerm());

@@ -187,8 +187,8 @@ class {{classname}}(BaseApi):
             header_params,
             body,
             [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
-            {{{vendorExtensions.py.contentTypeArgument}}}{{#vendorExtensions.py.when.fixedContentTypeFlag}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.when.fixedContentTypeFlag}},
-            {{{vendorExtensions.py.anonymousText}}}{{#vendorExtensions.py.when.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.combinedSchemes}}{{#vendorExtensions.py.when.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.singleSchemes}}{{{vendorExtensions.py.unnamedSchemesText}}},
+            {{{vendorExtensions.py.contentTypeArgument}}},
+            {{{vendorExtensions.py.authenticatorArgument}}},
 {{#vendorExtensions.py.when.rawBodiesFlag}}
             raw_body=True,
 {{/vendorExtensions.py.when.rawBodiesFlag}}
@@ -381,11 +381,11 @@ class {{classname}}(BaseApi):
             header_params,
             body,
             [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
-            {{{vendorExtensions.py.contentTypeArgument}}}{{#vendorExtensions.py.when.fixedContentTypeFlag}}'{{{vendorExtensions.op.effectiveConsumes}}}'{{/vendorExtensions.py.when.fixedContentTypeFlag}},
+            {{{vendorExtensions.py.contentTypeArgument}}},
 {{#vendorExtensions.py.when.decoded}}
-            {{#vendorExtensions.py.when.returningFlag}}'{{{returnType}}}'{{/vendorExtensions.py.when.returningFlag}}{{{vendorExtensions.py.returningNothingText}}},
+            {{{vendorExtensions.py.returnTypeArgument}}},
 {{/vendorExtensions.py.when.decoded}}
-            {{{vendorExtensions.py.anonymousText}}}{{#vendorExtensions.py.when.combinedSchemes}}self._requirement_authenticator({{#vendorExtensions.py.securityAlternatives}}({{#schemeIds}}"{{{schemeLiteral}}}",{{{separator}}}{{/schemeIds}}){{{separator}}}{{/vendorExtensions.py.securityAlternatives}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.combinedSchemes}}{{#vendorExtensions.py.when.singleSchemes}}self._scheme_authenticator({{#vendorExtensions.py.schemeOrder}}"{{{schemeLiteral}}}"{{{separator}}}{{/vendorExtensions.py.schemeOrder}}{{#vendorExtensions.op.scopedCalls}}, scopes={ {{#schemes}}"{{{schemeLiteral}}}": ({{#scopes}}"{{{literal}}}",{{/scopes}}), {{/schemes}} }{{/vendorExtensions.op.scopedCalls}}){{/vendorExtensions.py.when.singleSchemes}}{{{vendorExtensions.py.unnamedSchemesText}}},
+            {{{vendorExtensions.py.authenticatorArgument}}},
 {{#vendorExtensions.py.when.rawBodiesFlag}}
             raw_body=True,
 {{/vendorExtensions.py.when.rawBodiesFlag}}

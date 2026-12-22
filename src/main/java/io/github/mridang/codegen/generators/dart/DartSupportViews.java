@@ -254,12 +254,12 @@ public final class DartSupportViews {
     }
 
     /**
-     * The text that follows an API group in the client's constructor: a comma and a line break indented to
-     * the next group, a semicolon after the last group that has a place in the list, and nothing otherwise.
+     * The text that follows an API group in the client's constructor: a comma before the next group, a
+     * semicolon after the last group that has a place in the list, and nothing otherwise.
      */
     static String groupTerminator(int index, int count) {
         if (index < count - 1) {
-            return ",\n       ";
+            return ",";
         }
         return index == count - 1 ? ";" : "";
     }

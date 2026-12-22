@@ -89,24 +89,26 @@ class PythonOperationViewTest {
     void theWordsOfAStreamAndOfAnAnonymousCallAreDecided() {
         assertEquals("", view().sseText());
         assertEquals("", view().jsonLinesText());
-        assertEquals("", view().anonymousText());
-        assertEquals("None", view().unnamedSchemesText());
-        assertEquals("", view().contentTypeArgument());
+        assertEquals("None", view().authenticatorArgument());
+        op.vendorExtensions.put("hasMultipleConsumes", false);
+        decorators.put("effectiveConsumes", "application/json");
+        assertEquals("'application/json'", view().contentTypeArgument());
         decorators.put("streamsSse", true);
+        decorators.put("streamsJsonLines", true);
         decorators.put("securityNone", true);
+        assertEquals("JSON Lines items", view().jsonLinesText());
         assertEquals("server-sent events", view().sseText());
-        assertEquals("NO_AUTH", view().anonymousText());
-        assertEquals("", view().unnamedSchemesText());
+        assertEquals("NO_AUTH", view().authenticatorArgument());
+        op.vendorExtensions.put("hasMultipleConsumes", true);
+        assertEquals("content_type", view().contentTypeArgument());
     }
 
     @Test
     void aReturnTypeChoosesTheReturningBlocks() {
-        assertEquals(YES, view().when().getOrDefault("returningNothingFlag", java.util.List.of()));
-        assertEquals("None", view().returningNothingText());
+        assertEquals("None", view().returnTypeArgument());
         op.returnType = "Pet";
         assertEquals(YES, view().when().getOrDefault("returningFlag", java.util.List.of()));
-        assertEquals(NO, view().when().getOrDefault("returningNothingFlag", java.util.List.of()));
-        assertEquals("", view().returningNothingText());
+        assertEquals("'Pet'", view().returnTypeArgument());
     }
 
     @Test
@@ -178,7 +180,8 @@ class PythonOperationViewTest {
 
     @Test
     void theContentTypeIsChosenOrFixed() {
-        assertEquals(YES, view().when().getOrDefault("fixedContentTypeFlag", java.util.List.of()));
+        decorators.put("effectiveConsumes", "text/plain");
+        assertEquals("'text/plain'", view().contentTypeArgument());
         op.vendorExtensions.put("hasMultipleConsumes", true);
         assertEquals(YES, view().when().getOrDefault("contentTypeChoice", java.util.List.of()));
         assertEquals(YES, view().when().getOrDefault("exactMediaTypes", java.util.List.of()));
@@ -190,24 +193,29 @@ class PythonOperationViewTest {
 
     @Test
     void theAuthenticatorIsOneOfFourForms() {
-        assertEquals(YES, view().when().getOrDefault("unnamedSchemes", java.util.List.of()));
+        assertEquals("None", view().authenticatorArgument());
         decorators.put("hasSecuritySchemes", true);
-        decorators.put("securitySchemeOrder", List.of(Map.of("schemeLiteral", "a")));
-        assertEquals(YES, view().when().getOrDefault("singleSchemes", java.util.List.of()));
-        assertEquals("a", view().schemeOrder().get(0).get("schemeLiteral"));
+        decorators.put("securitySchemeOrder", List.of(Map.of("schemeLiteral", "a"), Map.of("schemeLiteral", "b")));
+        assertEquals("self._scheme_authenticator(\"a\", \"b\")", view().authenticatorArgument());
         decorators.put("hasAllOfGroup", true);
         decorators.put(
                 "securityAlternatives",
-                List.of(Map.of("schemeIds", List.of(Map.of("schemeLiteral", "a"), Map.of("schemeLiteral", "b")))));
-        assertEquals(YES, view().when().getOrDefault("combinedSchemes", java.util.List.of()));
-        assertEquals(
-                List.of(Map.of("schemeLiteral", "a", "separator", " "), Map.of("schemeLiteral", "b", "separator", "")),
-                view().securityAlternatives().get(0).get("schemeIds"));
+                List.of(Map.of("schemeIds", List.of(Map.of("schemeLiteral", "a"), Map.of("schemeLiteral", "b"))),
+                        Map.of("schemeIds", List.of(Map.of("schemeLiteral", "c")))));
+        assertEquals("self._requirement_authenticator((\"a\", \"b\",), (\"c\",))", view().authenticatorArgument());
         decorators.put("securityNone", true);
-        assertEquals(YES, view().when().getOrDefault("anonymous", java.util.List.of()));
-        assertEquals(NO, view().when().getOrDefault("combinedSchemes", java.util.List.of()));
-        assertEquals(NO, view().when().getOrDefault("singleSchemes", java.util.List.of()));
-        assertEquals(NO, view().when().getOrDefault("unnamedSchemes", java.util.List.of()));
+        assertEquals("NO_AUTH", view().authenticatorArgument());
+    }
+
+    @Test
+    void theScopesAnOperationAsksForFollowTheSchemes() {
+        decorators.put("hasSecuritySchemes", true);
+        decorators.put("securitySchemeOrder", List.of(Map.of("schemeLiteral", "a")));
+        decorators.put("scopedCalls", List.of(Map.of("schemes", List.of(
+                Map.of("schemeLiteral", "a", "scopes", List.of(Map.of("literal", "r"), Map.of("literal", "w"))),
+                Map.of("schemeLiteral", "b", "scopes", List.of())))));
+        assertEquals("self._scheme_authenticator(\"a\", scopes={ \"a\": (\"r\",\"w\",), \"b\": (),  })",
+                view().authenticatorArgument());
     }
 
     @Test

@@ -340,6 +340,13 @@ class PhpOperationViewTest {
     }
 
     @Test
+    void anOperationThatIsNotPagedByUrlHasNoRawQueryPrefix() {
+        assertEquals("", view().get("rawQueryPrefix"));
+        decorators.put("pagination", Map.of("isToken", true));
+        assertEquals("", view().get("rawQueryPrefix"));
+    }
+
+    @Test
     void onlyAnOperationWithAPagesMethodIsPaged() {
         op.returnType = "Pet";
         assertEquals(NO, view().get("paged"));
