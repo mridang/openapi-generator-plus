@@ -198,4 +198,18 @@ class PythonPropertyViewTest {
                 with(fieldOf(schema)).deprecatedArgText());
         assertEquals("", with(field()).deprecatedArgText());
     }
+
+    @Test
+    void theDeprecatedNoteIsOneLineOnlyForADeprecatedField() {
+        assertEquals(List.of(), with(field()).deprecatedNoteLines());
+        final Schema<?> schema = string(null);
+        schema.setDeprecated(true);
+        assertEquals(List.of(true), with(fieldOf(schema)).deprecatedNoteLines());
+    }
+
+    @Test
+    void theWriteNullLineIsWrittenExactlyWhenTheFieldWritesNull() {
+        assertEquals(List.of(), view().writesNullLines());
+        assertEquals(view().writesNull(), !view().writesNullLines().isEmpty());
+    }
 }

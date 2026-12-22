@@ -5,6 +5,6 @@ with {{clientClassName}}.with_token(host, token) as client:
     result = await client.{{#pySdk.exampleGroups}}{{clientPropertyName}}{{/pySdk.exampleGroups}}.{{#pySdk.exampleOperations}}{{operationId}}(){{/pySdk.exampleOperations}}
     print(result)
 {{/decided.clientWhen.hasExampleOperation}}
-{{#pySdk.when.noExampleCall}}
+{{#pySdk.exampleCallAbsentPass}}
     pass
-{{/pySdk.when.noExampleCall}}
+{{/pySdk.exampleCallAbsentPass}}

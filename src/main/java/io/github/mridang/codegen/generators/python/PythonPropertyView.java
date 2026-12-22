@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.model.DecidedModel;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import org.openapitools.codegen.CodegenProperty;
@@ -157,6 +158,19 @@ public final class PythonPropertyView {
 
     public boolean writesNull() {
         return when(DecidedModel.Field::writesNull);
+    }
+
+    /** The comment that marks a deprecated property, as one item or none. */
+    public List<Boolean> deprecatedNoteLines() {
+        return OptionalBlock.when(deprecations());
+    }
+
+    /** The statement that writes a required nullable field as an explicit null, as one line or none. */
+    public List<String> writesNullLines() {
+        return OptionalBlock.of(writesNull()
+                ? "data.setdefault('" + Objects.toString(property.vendorExtensions.get("wireLiteral"), "")
+                        + "' if info.by_alias else " + nameLiteral() + ", None)"
+                : null);
     }
 
     /** The attribute name of the field, as a string literal. */

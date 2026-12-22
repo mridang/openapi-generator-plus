@@ -981,7 +981,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final UnaryOperator<String> memberDoc =
                 text -> docText().line(toRstText(DocText.Unescape.DOUBLE_QUOTED.apply(text)));
         model.vendorExtensions.put(
-                "py", new PythonModelView(model, memberDoc, text -> docText().singleLine(text)));
+                "py", new PythonModelView(model, memberDoc, text -> docText().singleLine(text), modelPackage));
         for (final CodegenProperty property : model.vars) {
             property.vendorExtensions.put(
                     "py",

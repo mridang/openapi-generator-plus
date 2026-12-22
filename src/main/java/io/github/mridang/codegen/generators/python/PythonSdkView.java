@@ -69,10 +69,6 @@ public final class PythonSdkView {
         return OptionalBlock.of(data.get("exampleOperationGroup"));
     }
 
-    public boolean noExampleCall() {
-        return !has("hasExampleOperation");
-    }
-
 
     private boolean noApiKeyHeaders() {
         return !has("hasApiKeyHeaderNames");
@@ -134,6 +130,112 @@ public final class PythonSdkView {
     /** One item when the package lists the export of the HTTP signing configuration, none otherwise. */
     public List<Boolean> httpSigningExports() {
         return OptionalBlock.when(has("hasHttpSignatureMethods"));
+    }
+
+    /** The import line of the HTTP signing configuration, as no item or one. */
+    public List<String> httpSigningImportLines() {
+        return has("hasHttpSignatureMethods")
+                ? List.of("from " + text("packageName")
+                        + ".signing import HttpSigningConfiguration as HttpSigningConfiguration")
+                : List.of();
+    }
+
+    /** The import line of the basic authenticator in the auth package, as no item or one. */
+    public List<String> basicAuthImportLines() {
+        return has("hasBasicAuth")
+                ? List.of("from " + text("packageName")
+                        + ".auth.basic_authenticator import BasicAuthenticator as BasicAuthenticator")
+                : List.of();
+    }
+
+    /** The import line of the digest authenticator in the auth package, as no item or one. */
+    public List<String> digestAuthImportLines() {
+        return has("hasDigestAuth")
+                ? List.of("from " + text("packageName")
+                        + ".auth.digest_authenticator import DigestAuthenticator as DigestAuthenticator")
+                : List.of();
+    }
+
+    /** The import line of the digest authenticator that the tests of that authenticator need, as no item or one. */
+    public List<String> digestAuthenticatorImportLines() {
+        return has("hasDigestAuth")
+                ? List.of("from " + text("packageName") + ".auth.digest_authenticator import DigestAuthenticator")
+                : List.of();
+    }
+
+    /** The export of the basic authenticator from the auth package, as one item or none. */
+    public List<Boolean> basicAuthExportLines() {
+        return OptionalBlock.when(has("hasBasicAuth"));
+    }
+
+    /** The export of the digest authenticator from the auth package, as one item or none. */
+    public List<Boolean> digestAuthExportLines() {
+        return OptionalBlock.when(has("hasDigestAuth"));
+    }
+
+    /** The import of the challenge authenticator of the base API, as one item or none. */
+    public List<Boolean> challengeImportLines() {
+        return OptionalBlock.when(has("hasDigestAuth"));
+    }
+
+    /** The coverage plugin that the test requirements of the manifest add, as one item or none. */
+    public List<Boolean> coverageRequirementLines() {
+        return OptionalBlock.when(has("generateTests"));
+    }
+
+    /** The authors line of the manifest, as no item or one. */
+    public List<String> authorsLines() {
+        if (!has("hasAuthors")) {
+            return List.of();
+        }
+        final StringBuilder authors = new StringBuilder("authors = [");
+        for (final Map<String, Object> author : authorNames()) {
+            authors.append("{ name = \"").append(Objects.toString(author.get("name"), "")).append("\" }")
+                    .append(Objects.toString(author.get("separator"), ""));
+        }
+        return List.of(authors.append(']').toString());
+    }
+
+    /** The authors line of the readme, as no item or one. */
+    public List<String> authorsDocLines() {
+        if (!has("hasAuthors")) {
+            return List.of();
+        }
+        final StringBuilder authors = new StringBuilder("- Authors: ");
+        for (final Map<String, Object> author : authorNames()) {
+            authors.append(Objects.toString(author.get("name"), ""))
+                    .append(Objects.toString(author.get("separator"), ""));
+        }
+        return List.of(authors.toString());
+    }
+
+    /** The paragraph on the device authorization flow of the readme, as one item or none. */
+    public List<Boolean> deviceAuthorizationParagraphs() {
+        return OptionalBlock.when(has("hasOAuth2DeviceAuthorization"));
+    }
+
+    /** The paragraph on HTTP Digest of the readme, as one item or none. */
+    public List<Boolean> digestParagraphs() {
+        return OptionalBlock.when(has("hasDigestAuth"));
+    }
+
+    /** The assertion on the quickstart call of the metadata test, as no item or one. */
+    public List<String> exampleCallAssertions() {
+        if (!has("hasExampleOperation")) {
+            return List.of();
+        }
+        return List.of("assert 'await client." + nestedText(data.get("exampleOperationGroup"), "clientPropertyName")
+                + "." + nestedText(data.get("exampleOperation"), "operationId") + "(' in quickstart");
+    }
+
+    /** The pass statement of a usage example that has no example call, as one item or none. */
+    public List<Boolean> exampleCallAbsentPass() {
+        return OptionalBlock.when(!has("hasExampleOperation"));
+    }
+
+    /** The text of a key of a map, or empty text when the value is not a map or has no such key. */
+    private static String nestedText(@Nullable Object value, String key) {
+        return value instanceof Map ? Objects.toString(((Map<?, ?>) value).get(key), "") : "";
     }
 
 

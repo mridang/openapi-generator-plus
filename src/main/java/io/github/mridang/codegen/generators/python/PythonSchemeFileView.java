@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * What the logicless templates that write one file per security scheme or per error schema read, as
@@ -41,6 +42,38 @@ public final class PythonSchemeFileView {
     }
 
 
+
+    /** The import of the parent of an error schema when the parent is not the SDK's own base, as one line or none. */
+    public List<String> parentImportLines() {
+        return OptionalBlock.of(OptionalBlock.isSet(context.get("parentIsApi")) ? null
+                : "from " + text("packageName") + ".errors." + text("parentFilename") + " import "
+                        + text("parentClassName"));
+    }
+
+    /** The status code parameter of an error schema whose parent is a family base, as one item or none. */
+    public List<Boolean> statusCodeParameter() {
+        return OptionalBlock.when(OptionalBlock.isSet(context.get("parentIsFamily")));
+    }
+
+    /** The status code argument of an error schema whose parent is a family base, as one item or none. */
+    public List<Boolean> statusCodeArgument() {
+        return OptionalBlock.when(OptionalBlock.isSet(context.get("parentIsFamily")));
+    }
+
+    /** The name of a deprecated security scheme, as one item or none. */
+    public List<Object> deprecatedSchemeNames() {
+        return OptionalBlock.of(OptionalBlock.isSet(context.get("schemeDeprecated")) ? context.get("schemeName") : null);
+    }
+
+    /** The token provider parameter of a bearer scheme, as one item or none. */
+    public List<Boolean> tokenProviderArgument() {
+        return OptionalBlock.when(OptionalBlock.isSet(context.get("isBearer")));
+    }
+
+    /** The text of a value of the context, or empty text when it has none. */
+    private String text(String key) {
+        return Objects.toString(context.get(key), "");
+    }
 
     /** The constructor parameters, each marked by whether an environment variable can supply it. */
     public List<Map<String, Object>> parameters() {

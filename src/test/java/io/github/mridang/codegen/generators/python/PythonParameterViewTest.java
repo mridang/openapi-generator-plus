@@ -196,4 +196,33 @@ class PythonParameterViewTest {
         assertEquals("# A \\\\N and \\\"\\\"\\\"", row.get("descriptionLine"));
         assertEquals("# >>> C:\\\\Users\\\\me\\\\", row.get("valueLine"));
     }
+
+    @Test
+    void thePathLinesFollowTheirBlocks() {
+        final PythonParameterView plain = of(new CodegenParameter());
+        assertEquals(List.of(), plain.pathContentLines());
+        assertEquals(List.of(), plain.pathReservedLines());
+        assertEquals(1, plain.pathPlainLines().size());
+        assertEquals(true, plain.pathPlainLines().get(0).startsWith("path = path.replace("));
+        assertEquals(plain.contentFlag(), !plain.pathContentLines().isEmpty());
+        assertEquals(plain.pathReserved(), !plain.pathReservedLines().isEmpty());
+    }
+
+    @Test
+    void theCookieLinesFollowTheirBlocks() {
+        final PythonParameterView plain = of(new CodegenParameter());
+        assertEquals(List.of(), plain.cookieContentLines());
+        assertEquals(1, plain.cookieStyledLines().size());
+        assertEquals(true, plain.cookieStyledLines().get(0).startsWith("cookie_value = str("));
+        assertEquals(plain.contentFlag(), !plain.cookieContentLines().isEmpty());
+    }
+
+    @Test
+    void thePartSuffixIsWrittenOnlyForAnEncodedPart() {
+        assertEquals("", of(new CodegenParameter()).partEncodedSuffix());
+        assertEquals("", of(formPart(false, "text/plain")).partEncodedSuffix());
+        final String suffix = of(formPart(true, "text/plain")).partEncodedSuffix();
+        assertEquals(true, suffix.startsWith(", "));
+        assertEquals(true, suffix.endsWith(")"));
+    }
 }

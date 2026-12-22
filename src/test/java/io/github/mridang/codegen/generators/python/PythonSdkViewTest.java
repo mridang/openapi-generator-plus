@@ -282,4 +282,72 @@ class PythonSdkViewTest {
         data.put("hasHttpSignatureMethods", true);
         assertEquals(List.of(true), view.httpSigningExports());
     }
+
+    @Test
+    void theAuthImportLinesNamePackageOnlyWhenTheAuthIsDeclared() {
+        data.put("packageName", "pkg");
+        assertEquals(List.of(), view.httpSigningImportLines());
+        assertEquals(List.of(), view.basicAuthImportLines());
+        assertEquals(List.of(), view.digestAuthImportLines());
+        assertEquals(List.of(), view.digestAuthenticatorImportLines());
+        assertEquals(NO, view.basicAuthExportLines());
+        assertEquals(NO, view.digestAuthExportLines());
+        assertEquals(NO, view.challengeImportLines());
+        data.put("hasHttpSignatureMethods", true);
+        data.put("hasBasicAuth", true);
+        data.put("hasDigestAuth", true);
+        assertEquals(List.of("from pkg.signing import HttpSigningConfiguration as HttpSigningConfiguration"),
+                view.httpSigningImportLines());
+        assertEquals(List.of("from pkg.auth.basic_authenticator import BasicAuthenticator as BasicAuthenticator"),
+                view.basicAuthImportLines());
+        assertEquals(List.of("from pkg.auth.digest_authenticator import DigestAuthenticator as DigestAuthenticator"),
+                view.digestAuthImportLines());
+        assertEquals(List.of("from pkg.auth.digest_authenticator import DigestAuthenticator"),
+                view.digestAuthenticatorImportLines());
+        assertEquals(YES, view.basicAuthExportLines());
+        assertEquals(YES, view.digestAuthExportLines());
+        assertEquals(YES, view.challengeImportLines());
+    }
+
+    @Test
+    void theCoverageRequirementFollowsGenerateTests() {
+        assertEquals(NO, view.coverageRequirementLines());
+        data.put("generateTests", true);
+        assertEquals(YES, view.coverageRequirementLines());
+    }
+
+    @Test
+    void theAuthorsAreWrittenOnlyWhenDeclared() {
+        assertEquals(List.of(), view.authorsLines());
+        assertEquals(List.of(), view.authorsDocLines());
+        data.put("hasAuthors", true);
+        data.put("authorNames", List.of(Map.of("name", "Ada", "separator", "")));
+        assertEquals(1, view.authorsLines().size());
+        assertEquals(true, view.authorsLines().get(0).startsWith("authors = ["));
+        assertEquals(1, view.authorsDocLines().size());
+        assertEquals(true, view.authorsDocLines().get(0).startsWith("- Authors: "));
+    }
+
+    @Test
+    void theReadmeParagraphsFollowTheirFlags() {
+        assertEquals(NO, view.deviceAuthorizationParagraphs());
+        assertEquals(NO, view.digestParagraphs());
+        data.put("hasOAuth2DeviceAuthorization", true);
+        data.put("hasDigestAuth", true);
+        assertEquals(YES, view.deviceAuthorizationParagraphs());
+        assertEquals(YES, view.digestParagraphs());
+    }
+
+    @Test
+    void theExampleCallIsAssertedOnlyWhenThereIsOne() {
+        assertEquals(YES, view.exampleCallAbsentPass());
+        assertEquals(List.of(), view.exampleCallAssertions());
+        data.put("hasExampleOperation", true);
+        data.put("exampleOperationGroup", Map.of("clientPropertyName", "pets"));
+        data.put("exampleOperation", Map.of("operationId", "list"));
+        assertEquals(NO, view.exampleCallAbsentPass());
+        assertEquals(1, view.exampleCallAssertions().size());
+        assertEquals(true, view.exampleCallAssertions().get(0).startsWith("assert 'await client."));
+        assertEquals(true, view.exampleCallAssertions().get(0).endsWith("' in quickstart"));
+    }
 }

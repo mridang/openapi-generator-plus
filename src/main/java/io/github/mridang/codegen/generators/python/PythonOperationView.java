@@ -186,9 +186,12 @@ public final class PythonOperationView {
         return operation.bodyParam != null && operation.bodyParam.isBinary;
     }
 
-    /** What is sent as the body of a call without form fields. */
-    public List<String> bodyNames() {
-        return OptionalBlock.of(operation.bodyParam == null ? null : operation.bodyParam.paramName);
+    /** The body assignment of a call without form fields, as one line: the body parameter, or None when there is none. */
+    public List<String> bodyAssignmentLines() {
+        if (operation.getHasFormParams()) {
+            return List.of();
+        }
+        return List.of("body = " + (operation.bodyParam == null ? "None" : operation.bodyParam.paramName));
     }
 
     /**
@@ -255,13 +258,9 @@ public final class PythonOperationView {
         return "ValueSerializer.part_encoding(" + type + ", [" + String.join(", ", pairs) + "]" + nested + ")";
     }
 
-    public boolean noBodyFlag() {
-        return operation.bodyParam == null;
-    }
-
-    /** The body argument of an operation with no body, or none. */
-    public String noBodyText() {
-        return noBodyFlag() ? "None" : "";
+    /** The block that writes the form fields of a call, as one item or none. */
+    public List<Boolean> formBodyBlocks() {
+        return when(operation.getHasFormParams());
     }
 
     /** The link to the external documentation, as no item or one. */
@@ -279,6 +278,125 @@ public final class PythonOperationView {
 
     public boolean serverSelected() {
         return operation.servers != null && !operation.servers.isEmpty();
+    }
+
+    /** The server argument of a call on a server that the operation selects, as one item or none. */
+    public List<Boolean> serverArgument() {
+        return when(serverSelected());
+    }
+
+    /** The request content type parameter of a call with more than one declared type, as one item or none. */
+    public List<Boolean> contentTypeParameter() {
+        return when(contentTypeChoice());
+    }
+
+    /** The request content type argument of a call with more than one declared type, as one item or none. */
+    public List<Boolean> requestContentTypeArgument() {
+        return when(contentTypeChoice());
+    }
+
+    /** The docstring line that documents the request content type of a call with more than one declared type. */
+    public List<String> contentTypeDocLines() {
+        if (!contentTypeChoice()) {
+            return List.of();
+        }
+        final StringBuilder types = new StringBuilder();
+        for (final Map<String, Object> consumed : consumes()) {
+            types.append("``").append(text(consumed, "mediaType")).append("``").append(text(consumed, "separator"));
+        }
+        return List.of(":param request_content_type: overrides the request Content-Type header. Must be one of the"
+                + " declared request content types (" + types + "); defaults to the first declared type when omitted.");
+    }
+
+    /** The return type of a call that returns a value, as one item or none. */
+    public List<String> returnDocTypes() {
+        return returnsValue() ? List.of(operation.returnType) : List.of();
+    }
+
+    /** The return type argument of a call that decodes its body, as one item or none. */
+    public List<String> decodedReturnTypeArgument() {
+        return OptionalBlock.of(decoded() ? returnTypeArgument() : null);
+    }
+
+    /** The decode-success argument of a call that decodes its body by status code, as one item or none. */
+    public List<Boolean> decodeSuccessArgument() {
+        return when(multipleSuccessesFlag());
+    }
+
+    /** The raw body argument of a call whose body is raw binary, as one item or none. */
+    public List<Boolean> rawBodyArgument() {
+        return when(rawBodiesFlag());
+    }
+
+    /** The item type argument of a typed stream, as one item or none. */
+    public List<String> streamItemArgument() {
+        return OptionalBlock.of(streamTyped() ? Objects.toString(decorators.get("streamItem"), "") : null);
+    }
+
+    /** The record separator argument of a record separated stream, as one item or none. */
+    public List<Boolean> recordSeparatedArgument() {
+        return when(recordSeparatedFlag());
+    }
+
+    /** The terminator argument of a server-sent events stream, as one item or none. */
+    public List<String> sseTerminatorArgument() {
+        return OptionalBlock.of(sseTerminatorsFlag() ? Objects.toString(properties.get("sseTerminator"), "") : null);
+    }
+
+    /** The import of the typed error classes that a call with typed errors needs, as one item or none. */
+    public List<Boolean> typedErrorImport() {
+        return when(typedErrors());
+    }
+
+    /** The scope note of a call that has one, as one item or none. */
+    public List<String> scopeNoteLines() {
+        return OptionalBlock.of(scopeNotesFlag() ? text(decorators, "scopesNote") : null);
+    }
+
+    /** The copy of the options that a call with required options passes to its pages, as one item or none. */
+    public List<Boolean> pageOptionsRequired() {
+        return when(optionsRequired());
+    }
+
+    /** The default of the options that a call with optional options passes to its pages, as one item or none. */
+    public List<String> pageOptionsDefault() {
+        return OptionalBlock.of(optionsDefaulted() ? text(decorators, "optionsClassName") : null);
+    }
+
+    /** The lambda that reads the has-more flag of a page, as one item or none. */
+    public List<String> pageHasMoreLambda() {
+        return OptionalBlock.of(hasMore() ? "lambda page: page." + paginationText("hasMorePropertyName") + "," : null);
+    }
+
+    /** The None that stands for a page with no has-more flag, as one item or none. */
+    public List<Boolean> absentHasMoreArgument() {
+        return when(noHasMore());
+    }
+
+    /** The lambda that takes a page as its items, as one item or none. */
+    public List<Boolean> itemsFromBodyArgument() {
+        return when(itemsFromBody());
+    }
+
+    /** The lambda that reads the items of a page from its items property, as one item or none. */
+    public List<String> itemsFromPropertyLambda() {
+        return OptionalBlock.of(itemsFromProperty() ? "lambda page: page." + paginationText("itemsPropertyName") + "," : null);
+    }
+
+    /** The blank line before the examples of an operation, as one item or none. */
+    public List<Boolean> exampleSpacing() {
+        return when(exampleGaps());
+    }
+
+    /** The blank line before the extensions of an operation, as one item or none. */
+    public List<Boolean> extensionSpacing() {
+        return when(extensionGaps());
+    }
+
+    /** The value of a key of the pagination of the operation, or empty text when it has none. */
+    private String paginationText(String key) {
+        final Object pagination = decorators.get("pagination");
+        return pagination instanceof Map ? Objects.toString(((Map<?, ?>) pagination).get(key), "") : "";
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */

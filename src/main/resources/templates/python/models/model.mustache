@@ -408,9 +408,9 @@ from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
 {{#vendorExtensions.typeImports}}
 {{{.}}}
 {{/vendorExtensions.typeImports}}
-{{#vendorExtensions.py.when.composedBases}}
-from {{modelPackage}}.{{parentFile}} import {{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.py.parents}}{{{vendorExtensions.py.noParentText}}}
-{{/vendorExtensions.py.when.composedBases}}
+{{#vendorExtensions.py.composedBaseLines}}
+{{{.}}}
+{{/vendorExtensions.py.composedBaseLines}}
 {{! A bare number default is built as a Decimal; ruff prunes it when unused. }}
 from decimal import Decimal
 {{! An inline enum class of this model is an Enum; ruff prunes the import when there is none. }}
@@ -469,9 +469,9 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
     # >>> {{{value}}}
 {{/vendorExtensions.py.examples}}
 {{#vendorExtensions.py.fields}}
-{{#vendorExtensions.py.when.deprecations}}
+{{#vendorExtensions.py.deprecatedNoteLines}}
     # .. deprecated:: This property is deprecated.
-{{/vendorExtensions.py.when.deprecations}}
+{{/vendorExtensions.py.deprecatedNoteLines}}
     {{name}}: {{{typeText}}} = Field({{{vendorExtensions.py.defaultArgText}}}alias='{{{vendorExtensions.wireLiteral}}}'{{#vendorExtensions.py.descriptions}}, description="{{{.}}}"{{/vendorExtensions.py.descriptions}}{{{vendorExtensions.py.jsonSchemaExtraText}}}{{#vendorExtensions.py.annotationLines}}, {{{.}}}{{/vendorExtensions.py.annotationLines}}{{{vendorExtensions.py.deprecatedArgText}}})
 {{/vendorExtensions.py.fields}}
 {{/vars}}
@@ -578,9 +578,9 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
                     data[key] = value
 {{#vendorExtensions.py.when.nullWriters}}
 {{#vars}}
-{{#vendorExtensions.py.when.writesNull}}
-        data.setdefault('{{{vendorExtensions.wireLiteral}}}' if info.by_alias else {{{vendorExtensions.py.nameLiteral}}}, None)
-{{/vendorExtensions.py.when.writesNull}}
+{{#vendorExtensions.py.writesNullLines}}
+        {{{.}}}
+{{/vendorExtensions.py.writesNullLines}}
 {{/vars}}
 {{/vendorExtensions.py.when.nullWriters}}
         return data
@@ -600,9 +600,9 @@ class {{classname}}({{#vendorExtensions.py.parents}}{{{.}}}{{/vendorExtensions.p
         """
         data = handler(self)
 {{#vars}}
-{{#vendorExtensions.py.when.writesNull}}
-        data.setdefault('{{{vendorExtensions.wireLiteral}}}' if info.by_alias else {{{vendorExtensions.py.nameLiteral}}}, None)
-{{/vendorExtensions.py.when.writesNull}}
+{{#vendorExtensions.py.writesNullLines}}
+        {{{.}}}
+{{/vendorExtensions.py.writesNullLines}}
 {{/vars}}
         return data
 {{/vendorExtensions.py.when.nullWriters}}

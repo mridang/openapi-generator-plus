@@ -69,4 +69,34 @@ class PythonSchemeFileViewTest {
         context.put("superArgs", List.of("host"));
         assertEquals(List.of(Map.of("text", "host", "separator", "")), view.superArguments());
     }
+
+    @Test
+    void theParentImportIsWrittenOnlyForAFamilyParent() {
+        context.put("packageName", "pkg");
+        context.put("parentFilename", "parent");
+        context.put("parentClassName", "Parent");
+        assertEquals(List.of("from pkg.errors.parent import Parent"), view.parentImportLines());
+        context.put("parentIsApi", true);
+        assertEquals(List.of(), view.parentImportLines());
+    }
+
+    @Test
+    void theSchemeNameIsPrintedOnlyWhenDeprecated() {
+        context.put("schemeName", "oauth");
+        assertEquals(List.of(), view.deprecatedSchemeNames());
+        context.put("schemeDeprecated", true);
+        assertEquals(List.of("oauth"), view.deprecatedSchemeNames());
+    }
+
+    @Test
+    void theStatusCodeAndTokenProviderFollowTheirFlags() {
+        assertEquals(NO, view.statusCodeParameter());
+        assertEquals(NO, view.statusCodeArgument());
+        assertEquals(NO, view.tokenProviderArgument());
+        context.put("parentIsFamily", true);
+        context.put("isBearer", true);
+        assertEquals(YES, view.statusCodeParameter());
+        assertEquals(YES, view.statusCodeArgument());
+        assertEquals(YES, view.tokenProviderArgument());
+    }
 }

@@ -4,9 +4,9 @@ from typing import Any
 import pytest
 
 from {{packageName}}.auth.basic_authenticator import BasicAuthenticator
-{{#decided.clientWhen.hasDigestAuth}}
-from {{packageName}}.auth.digest_authenticator import DigestAuthenticator
-{{/decided.clientWhen.hasDigestAuth}}
+{{#pySdk.digestAuthenticatorImportLines}}
+{{{.}}}
+{{/pySdk.digestAuthenticatorImportLines}}
 from {{packageName}}.auth.bearer_authenticator import BearerAuthenticator
 from {{packageName}}.auth.api_key_authenticator import ApiKeyAuthenticator
 from {{packageName}}.auth.api_key_location import ApiKeyLocation

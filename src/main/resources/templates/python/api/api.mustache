@@ -15,9 +15,9 @@ from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
 from .base_api import BaseApi, _is_valid_cookie_value
-{{#pyFile.when.hasAnySecurityNoneOp}}
+{{#pyFile.authNoneImport}}
 from .base_api import NO_AUTH
-{{/pyFile.when.hasAnySecurityNoneOp}}
+{{/pyFile.authNoneImport}}
 from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
 from ..errors import ApiException
@@ -82,9 +82,9 @@ class {{apiInterfaceName}}(Protocol):
 {{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.py.when.contentTypeChoice}}
+{{#vendorExtensions.py.contentTypeParameter}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.py.when.contentTypeChoice}}
+{{/vendorExtensions.py.contentTypeParameter}}
     ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
         """The ``{{operationId}}`` operation."""
         ...
@@ -94,9 +94,9 @@ class {{apiInterfaceName}}(Protocol):
 {{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.py.when.contentTypeChoice}}
+{{#vendorExtensions.py.contentTypeParameter}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.py.when.contentTypeChoice}}
+{{/vendorExtensions.py.contentTypeParameter}}
     ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
         """The ``{{operationId}}`` operation with its status code, headers and body."""
         ...
@@ -118,20 +118,20 @@ class {{apiInterfaceName}}(Protocol):
 
 class {{classname}}(BaseApi):
     r"""{{classname}} provides methods for the {{baseName}} API group.
-{{#pyFile.when.tagSummary}}
-    {{{decided.clientTagSummaryLine}}}
-{{/pyFile.when.tagSummary}}
-{{#pyFile.when.tagDescription}}
-    {{{decided.clientTagDescriptionLine}}}
-{{/pyFile.when.tagDescription}}
+{{#pyFile.tagSummaryLines}}
+    {{{.}}}
+{{/pyFile.tagSummaryLines}}
+{{#pyFile.tagDescriptionLines}}
+    {{{.}}}
+{{/pyFile.tagDescriptionLines}}
 {{#pyFile.tagParents}}
     It belongs to the {{{.}}} API group.
 {{/pyFile.tagParents}}
-{{#pyFile.opt.tagLinks}}
+{{#pyFile.tagLinks}}
 
     .. seealso::
         `{{{decided.clientTagDocsLine}}} <{{{url}}}>`_
-{{/pyFile.opt.tagLinks}}
+{{/pyFile.tagLinks}}
     """
 
     def __init__(
@@ -153,9 +153,9 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.py.notes}}
         {{{.}}}
 {{/vendorExtensions.py.notes}}
-{{#vendorExtensions.py.when.scopeNotesFlag}}
-        {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.py.when.scopeNotesFlag}}
+{{#vendorExtensions.py.scopeNoteLines}}
+        {{{.}}}
+{{/vendorExtensions.py.scopeNoteLines}}
 {{#vendorExtensions.py.responseSummaries}}
         {{{.}}}
 {{/vendorExtensions.py.responseSummaries}}
@@ -176,10 +176,10 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.py.when.deprecations}}
         """
 {{>api/operation_prelude}}
-{{#vendorExtensions.py.when.typedErrors}}
+{{#vendorExtensions.py.typedErrorImport}}
         from .. import errors as _errors
 
-{{/vendorExtensions.py.when.typedErrors}}
+{{/vendorExtensions.py.typedErrorImport}}
         return await self._invoke_api_for_{{vendorExtensions.py.streamInvoker}}(
             '{{httpMethod}}',
             path,
@@ -189,22 +189,22 @@ class {{classname}}(BaseApi):
             [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
             {{{vendorExtensions.py.contentTypeArgument}}},
             {{{vendorExtensions.py.authenticatorArgument}}},
-{{#vendorExtensions.py.when.rawBodiesFlag}}
+{{#vendorExtensions.py.rawBodyArgument}}
             raw_body=True,
-{{/vendorExtensions.py.when.rawBodiesFlag}}
+{{/vendorExtensions.py.rawBodyArgument}}
             operation_name='{{operationId}}',
             operation_id='{{{vendorExtensions.decided.opIdLiteral}}}',
             url_template='{{{vendorExtensions.decided.opUrlTemplate}}}',
             request_options=options,
-{{#vendorExtensions.py.when.streamTyped}}
-            item_type='{{{vendorExtensions.op.streamItem}}}',
-{{/vendorExtensions.py.when.streamTyped}}
-{{#vendorExtensions.py.when.recordSeparatedFlag}}
+{{#vendorExtensions.py.streamItemArgument}}
+            item_type='{{{.}}}',
+{{/vendorExtensions.py.streamItemArgument}}
+{{#vendorExtensions.py.recordSeparatedArgument}}
             record_separated=True,
-{{/vendorExtensions.py.when.recordSeparatedFlag}}
-{{#vendorExtensions.py.when.sseTerminatorsFlag}}
-            terminator='{{{sseTerminator}}}',
-{{/vendorExtensions.py.when.sseTerminatorsFlag}}
+{{/vendorExtensions.py.recordSeparatedArgument}}
+{{#vendorExtensions.py.sseTerminatorArgument}}
+            terminator='{{{.}}}',
+{{/vendorExtensions.py.sseTerminatorArgument}}
             stream_options=stream_options,
 {{#vendorExtensions.py.when.typedErrors}}
             error_schemas={
@@ -222,17 +222,17 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.py.when.contentTypeChoice}}
+{{#vendorExtensions.py.contentTypeParameter}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.py.when.contentTypeChoice}}
+{{/vendorExtensions.py.contentTypeParameter}}
     ) -> {{{vendorExtensions.decided.callReturnOrNone}}}:
         """{{{vendorExtensions.decided.opSummaryDoc}}}
 {{#vendorExtensions.py.notes}}
         {{{.}}}
 {{/vendorExtensions.py.notes}}
-{{#vendorExtensions.py.when.scopeNotesFlag}}
-        {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.py.when.scopeNotesFlag}}
+{{#vendorExtensions.py.scopeNoteLines}}
+        {{{.}}}
+{{/vendorExtensions.py.scopeNoteLines}}
 {{#vendorExtensions.py.responseSummaries}}
         {{{.}}}
 {{/vendorExtensions.py.responseSummaries}}
@@ -253,12 +253,12 @@ class {{classname}}(BaseApi):
 {{/vendorExtensions.py.examples}}
 {{/vendorExtensions.py.bodies}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-{{#vendorExtensions.py.when.contentTypeChoice}}
-        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types ({{#vendorExtensions.py.consumes}}``{{{mediaType}}}``{{{separator}}}{{/vendorExtensions.py.consumes}}); defaults to the first declared type when omitted.
-{{/vendorExtensions.py.when.contentTypeChoice}}
-{{#vendorExtensions.py.when.returningFlag}}
-        :return: {{{returnType}}}
-{{/vendorExtensions.py.when.returningFlag}}
+{{#vendorExtensions.py.contentTypeDocLines}}
+        {{{.}}}
+{{/vendorExtensions.py.contentTypeDocLines}}
+{{#vendorExtensions.py.returnDocTypes}}
+        :return: {{{.}}}
+{{/vendorExtensions.py.returnDocTypes}}
         :raises ApiException: if fails to make API call
 {{>api/operation_doc_raises}}{{>api/operation_doc_examples}}{{#vendorExtensions.py.when.deprecations}}
 
@@ -275,12 +275,12 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.decided.callSignatureNoServer}}
             {{{decidedSlot.slotText.forward}}},
 {{/vendorExtensions.decided.callSignatureNoServer}}
-{{#vendorExtensions.py.when.serverSelected}}
+{{#vendorExtensions.py.serverArgument}}
             server=server,
-{{/vendorExtensions.py.when.serverSelected}}
-{{#vendorExtensions.py.when.contentTypeChoice}}
+{{/vendorExtensions.py.serverArgument}}
+{{#vendorExtensions.py.requestContentTypeArgument}}
             request_content_type=request_content_type,
-{{/vendorExtensions.py.when.contentTypeChoice}}
+{{/vendorExtensions.py.requestContentTypeArgument}}
         )
 
 {{#vendorExtensions.py.when.returningFlag}}
@@ -303,17 +303,17 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.decided.callSignature}}
         {{{decidedSlot.slotText.parameter}}},
 {{/vendorExtensions.decided.callSignature}}
-{{#vendorExtensions.py.when.contentTypeChoice}}
+{{#vendorExtensions.py.contentTypeParameter}}
         request_content_type: Optional[str] = None,
-{{/vendorExtensions.py.when.contentTypeChoice}}
+{{/vendorExtensions.py.contentTypeParameter}}
     ) -> 'ApiResult[{{{vendorExtensions.decided.callReturnOrNone}}}]':
         """{{{vendorExtensions.decided.opSummaryDoc}}} (with HTTP info)
 {{#vendorExtensions.py.notes}}
         {{{.}}}
 {{/vendorExtensions.py.notes}}
-{{#vendorExtensions.py.when.scopeNotesFlag}}
-        {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.py.when.scopeNotesFlag}}
+{{#vendorExtensions.py.scopeNoteLines}}
+        {{{.}}}
+{{/vendorExtensions.py.scopeNoteLines}}
 {{#vendorExtensions.py.responseSummaries}}
         {{{.}}}
 {{/vendorExtensions.py.responseSummaries}}
@@ -324,9 +324,9 @@ class {{classname}}(BaseApi):
         :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}
 {{/vendorExtensions.py.bodies}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-{{#vendorExtensions.py.when.contentTypeChoice}}
-        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types ({{#vendorExtensions.py.consumes}}``{{{mediaType}}}``{{{separator}}}{{/vendorExtensions.py.consumes}}); defaults to the first declared type when omitted.
-{{/vendorExtensions.py.when.contentTypeChoice}}
+{{#vendorExtensions.py.contentTypeDocLines}}
+        {{{.}}}
+{{/vendorExtensions.py.contentTypeDocLines}}
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
 {{>api/operation_doc_raises}}{{#vendorExtensions.py.when.deprecations}}
@@ -340,9 +340,9 @@ class {{classname}}(BaseApi):
 {{#vendorExtensions.decided.callSignatureNoServer}}
             {{{decidedSlot.slotText.forward}}},
 {{/vendorExtensions.decided.callSignatureNoServer}}
-{{#vendorExtensions.py.when.contentTypeChoice}}
+{{#vendorExtensions.py.requestContentTypeArgument}}
             request_content_type=request_content_type,
-{{/vendorExtensions.py.when.contentTypeChoice}}
+{{/vendorExtensions.py.requestContentTypeArgument}}
         )
 
     async def _{{operationId}}_page(
@@ -370,10 +370,10 @@ class {{classname}}(BaseApi):
             return self._object_serializer.deserialize(body, '{{{vendorExtensions.op.successUnionType}}}')
 
 {{/vendorExtensions.py.when.multipleSuccessesFlag}}
-{{#vendorExtensions.py.when.typedErrors}}
+{{#vendorExtensions.py.typedErrorImport}}
         from .. import errors as _errors
 
-{{/vendorExtensions.py.when.typedErrors}}
+{{/vendorExtensions.py.typedErrorImport}}
         return await self._invoke_api_for_{{vendorExtensions.py.resultInvoker}}(
             '{{httpMethod}}',
             path,
@@ -382,20 +382,20 @@ class {{classname}}(BaseApi):
             body,
             [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
             {{{vendorExtensions.py.contentTypeArgument}}},
-{{#vendorExtensions.py.when.decoded}}
-            {{{vendorExtensions.py.returnTypeArgument}}},
-{{/vendorExtensions.py.when.decoded}}
+{{#vendorExtensions.py.decodedReturnTypeArgument}}
+            {{{.}}},
+{{/vendorExtensions.py.decodedReturnTypeArgument}}
             {{{vendorExtensions.py.authenticatorArgument}}},
-{{#vendorExtensions.py.when.rawBodiesFlag}}
+{{#vendorExtensions.py.rawBodyArgument}}
             raw_body=True,
-{{/vendorExtensions.py.when.rawBodiesFlag}}
+{{/vendorExtensions.py.rawBodyArgument}}
             operation_name='{{operationId}}',
             operation_id='{{{vendorExtensions.decided.opIdLiteral}}}',
             url_template='{{{vendorExtensions.decided.opUrlTemplate}}}',
             request_options=options,
-{{#vendorExtensions.py.when.multipleSuccessesFlag}}
+{{#vendorExtensions.py.decodeSuccessArgument}}
             decode_success=decode_success,
-{{/vendorExtensions.py.when.multipleSuccessesFlag}}
+{{/vendorExtensions.py.decodeSuccessArgument}}
 {{#vendorExtensions.py.when.typedErrors}}
             error_schemas={
 {{#vendorExtensions.op.errorSchemaResponses}}

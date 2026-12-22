@@ -131,18 +131,141 @@ class PythonOperationViewTest {
     @Test
     void theBodyIsAnOptionalBlockAndAnArgument() {
         assertEquals(List.of(), view().bodies());
-        assertEquals(List.of(true), view().when().getOrDefault("noBodyFlag", java.util.List.of()));
-        assertEquals("None", view().noBodyText());
-        assertEquals(List.of(), view().bodyNames());
-        assertEquals(NO, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
+        assertEquals(List.of("body = None"), view().bodyAssignmentLines());
+        assertEquals(NO, view().rawBodyArgument());
         op.bodyParam = new CodegenParameter();
         op.bodyParam.paramName = "pet";
         op.bodyParam.isBinary = true;
         assertEquals(List.of(op.bodyParam), view().bodies());
-        assertEquals(List.of("pet"), view().bodyNames());
-        assertEquals(List.of(), view().when().getOrDefault("noBodyFlag", java.util.List.of()));
-        assertEquals(YES, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
-        assertEquals("", view().noBodyText());
+        assertEquals(List.of("body = pet"), view().bodyAssignmentLines());
+        assertEquals(YES, view().rawBodyArgument());
+        op.formParams.add(new CodegenParameter());
+        assertEquals(List.of(), view().bodyAssignmentLines());
+        assertEquals(YES, view().formBodyBlocks());
+    }
+
+    @Test
+    void theRawBodyArgumentIsPrintedOnlyForABinaryBody() {
+        assertEquals(NO, view().rawBodyArgument());
+        op.bodyParam = new CodegenParameter();
+        op.bodyParam.isBinary = true;
+        assertEquals(YES, view().rawBodyArgument());
+    }
+
+    @Test
+    void theRequestContentTypeIsPrintedOnlyWithAChoice() {
+        assertEquals(NO, view().contentTypeParameter());
+        assertEquals(NO, view().requestContentTypeArgument());
+        assertEquals(List.of(), view().contentTypeDocLines());
+        op.vendorExtensions.put("hasMultipleConsumes", true);
+        op.consumes = List.of(Map.of("mediaType", "a"), Map.of("mediaType", "b"));
+        assertEquals(YES, view().contentTypeParameter());
+        assertEquals(YES, view().requestContentTypeArgument());
+        assertEquals(1, view().contentTypeDocLines().size());
+        assertEquals(true, view().contentTypeDocLines().get(0).startsWith(":param request_content_type:"));
+    }
+
+    @Test
+    void theServerArgumentIsPrintedOnlyWhenAServerIsSelected() {
+        op.servers = List.of();
+        assertEquals(NO, view().serverArgument());
+        op.servers = List.of(new CodegenServer());
+        assertEquals(YES, view().serverArgument());
+    }
+
+    @Test
+    void theReturnDocTypeIsPrintedOnlyWhenThereIsAReturnType() {
+        assertEquals(List.of(), view().returnDocTypes());
+        op.returnType = "Pet";
+        assertEquals(List.of("Pet"), view().returnDocTypes());
+    }
+
+    @Test
+    void theDecodedReturnTypeIsPassedOnlyWhenTheBodyIsDecoded() {
+        assertEquals(List.of("None"), view().decodedReturnTypeArgument());
+        decorators.put("streamsBinary", true);
+        assertEquals(List.of(), view().decodedReturnTypeArgument());
+    }
+
+    @Test
+    void theSuccessDecodingIsPassedOnlyForSeveralSuccesses() {
+        assertEquals(NO, view().decodeSuccessArgument());
+        decorators.put("hasMultiple2xx", true);
+        assertEquals(YES, view().decodeSuccessArgument());
+    }
+
+    @Test
+    void theStreamItemAndSeparatorArgumentsFollowTheStreamFlags() {
+        assertEquals(List.of(), view().streamItemArgument());
+        assertEquals(NO, view().recordSeparatedArgument());
+        decorators.put("streamTyped", true);
+        decorators.put("streamItem", "Pet");
+        decorators.put("streamRecordSeparated", true);
+        assertEquals(List.of("Pet"), view().streamItemArgument());
+        assertEquals(YES, view().recordSeparatedArgument());
+    }
+
+    @Test
+    void theSseTerminatorIsPassedOnlyWhenTheStreamHasOne() {
+        assertEquals(List.of(), view().sseTerminatorArgument());
+        decorators.put("streamsSse", true);
+        properties.put("hasSseTerminator", true);
+        properties.put("sseTerminator", "data: end");
+        assertEquals(List.of("data: end"), view().sseTerminatorArgument());
+    }
+
+    @Test
+    void theTypedErrorImportFollowsTheErrorSchemas() {
+        assertEquals(NO, view().typedErrorImport());
+        decorators.put("hasErrorSchemaResponses", true);
+        assertEquals(YES, view().typedErrorImport());
+    }
+
+    @Test
+    void theScopeNoteIsOneLineOnlyWhenTheOperationHasScopes() {
+        assertEquals(List.of(), view().scopeNoteLines());
+        decorators.put("hasScopeSummary", true);
+        decorators.put("scopesNote", "Needs read");
+        assertEquals(List.of("Needs read"), view().scopeNoteLines());
+    }
+
+    @Test
+    void theRequiredAndDefaultedOptionsAreTheSameBlocksAsBefore() {
+        decorators.put("optionsClassName", "ListOptions");
+        assertEquals(List.of("ListOptions"), view().pageOptionsDefault());
+        assertEquals(NO, view().pageOptionsRequired());
+        decorators.put("optionsParamRequired", true);
+        assertEquals(YES, view().pageOptionsRequired());
+        assertEquals(List.of(), view().pageOptionsDefault());
+    }
+
+    @Test
+    void thePageLambdasNameTheirPropertyOnlyWhenPaged() {
+        assertEquals(List.of(), view().pageHasMoreLambda());
+        assertEquals(YES, view().absentHasMoreArgument());
+        assertEquals(NO, view().itemsFromBodyArgument());
+        decorators.put("pagination", Map.of("hasHasMore", true, "hasMorePropertyName", "more",
+                "itemsPropertyName", "items"));
+        assertEquals(List.of("lambda page: page.more,"), view().pageHasMoreLambda());
+        assertEquals(NO, view().absentHasMoreArgument());
+        assertEquals(List.of("lambda page: page.items,"), view().itemsFromPropertyLambda());
+    }
+
+    @Test
+    void thePageItemsComeFromTheBodyOnlyWhenSaidSo() {
+        decorators.put("pagination", Map.of("itemsFromBody", true));
+        assertEquals(YES, view().itemsFromBodyArgument());
+        assertEquals(List.of(), view().itemsFromPropertyLambda());
+    }
+
+    @Test
+    void theExampleAndExtensionSpacingFollowTheirGaps() {
+        assertEquals(NO, view().exampleSpacing());
+        assertEquals(NO, view().extensionSpacing());
+        decorators.put("hasOperationExamples", true);
+        decorators.put("hasExposedExtensions", true);
+        assertEquals(YES, view().exampleSpacing());
+        assertEquals(YES, view().extensionSpacing());
     }
 
     @Test

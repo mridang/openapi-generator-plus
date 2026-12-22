@@ -58,9 +58,9 @@ from ..errors import ApiException, ErrorFactory, NetworkException, NetworkTimeou
 from ..errors.serialization_exception import SerializationException
 from ..auth.authenticator import Authenticator
 from ..auth.http_aware_authenticator import HttpAwareAuthenticator
-{{#decided.clientWhen.hasDigestAuth}}
+{{#pySdk.challengeImportLines}}
 from ..auth.digest_authenticator import ChallengeAuthenticator
-{{/decided.clientWhen.hasDigestAuth}}
+{{/pySdk.challengeImportLines}}
 
 T = TypeVar('T')
 _P = ParamSpec('_P')
