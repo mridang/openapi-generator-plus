@@ -11044,12 +11044,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     nullToEmpty(op.bodyParams), nullToEmpty(op.requiredParams), nullToEmpty(op.optionalParams))) {
                 for (final CodegenParameter param : params) {
                     applyWireLiteralToParameter(param);
+                    applyMissingMessage(param, call(objs, op));
                 }
             }
             if (op.bodyParam != null) {
                 applyWireLiteralToParameter(op.bodyParam);
+                applyMissingMessage(op.bodyParam, call(objs, op));
             }
         }
+    }
+
+    private static String call(final OperationsMap objs, final CodegenOperation op) {
+        return objs.getOperations().get("classname") + "." + op.operationId;
+    }
+
+    /** Publishes what the refusal of a missing required parameter says, for a double-quoted literal. */
+    private void applyMissingMessage(final CodegenParameter param, final String call) {
+        param.vendorExtensions.put("missingName",
+                modelDescriptor().stringBody(DecidedParameter.missingName(param), '"'));
+        param.vendorExtensions.put("missingMessage",
+                modelDescriptor().stringBody(DecidedParameter.missingMessage(param, call), '"'));
     }
 
     /** Computes a parameter's wire names, and those of the items a template opens from it. */

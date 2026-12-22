@@ -1385,7 +1385,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     }
     if (pathParam == null || pathParam === "") {
       throw new TypeError(
-        "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry",
+        "Missing the required parameter 'path' when calling StoreApi.getLedgerEntry",
       );
     }
     let path = '/store/ledgers/{accountId}/{path}';

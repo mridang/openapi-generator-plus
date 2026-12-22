@@ -1,45 +1,45 @@
 {{#pathParams}}
 {{#vendorExtensions.nodeView.guardBlocks}}
     if ({{paramName}} == null{{#vendorExtensions.nodeView.emptyTextBlocks}} || {{paramName}} === ''{{/vendorExtensions.nodeView.emptyTextBlocks}}) {
-      throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
+      throw new TypeError("{{{vendorExtensions.missingMessage}}}");
     }
 {{/vendorExtensions.nodeView.guardBlocks}}
 {{/pathParams}}
 {{#vendorExtensions.nodeView.bodyGuards}}
     if ({{name}} == null) {
-      throw new TypeError("Missing the required parameter '{{name}}' when calling {{classname}}.{{nickname}}");
+      throw new TypeError("{{{missingMessage}}}");
     }
 {{/vendorExtensions.nodeView.bodyGuards}}
 {{#queryParams}}
 {{#vendorExtensions.nodeView.nullableGuardBlocks}}
     if (options?.{{paramName}} === '') {
-      throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
+      throw new TypeError("{{{vendorExtensions.missingMessage}}}");
     }
 {{/vendorExtensions.nodeView.nullableGuardBlocks}}
 {{#vendorExtensions.nodeView.guardBlocks}}
     if (options?.{{paramName}} == null{{#vendorExtensions.nodeView.emptyTextBlocks}} || options.{{paramName}} === ''{{/vendorExtensions.nodeView.emptyTextBlocks}}) {
-      throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
+      throw new TypeError("{{{vendorExtensions.missingMessage}}}");
     }
 {{/vendorExtensions.nodeView.guardBlocks}}
 {{/queryParams}}
 {{#headerParams}}
 {{#vendorExtensions.nodeView.guardBlocks}}
     if (options?.{{paramName}} == null{{#vendorExtensions.nodeView.emptyTextBlocks}} || options.{{paramName}} === ''{{/vendorExtensions.nodeView.emptyTextBlocks}}) {
-      throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
+      throw new TypeError("{{{vendorExtensions.missingMessage}}}");
     }
 {{/vendorExtensions.nodeView.guardBlocks}}
 {{/headerParams}}
 {{#formParams}}
 {{#vendorExtensions.nodeView.guardBlocks}}
     if (options?.{{paramName}} == null{{#vendorExtensions.nodeView.emptyTextBlocks}} || options.{{paramName}} === ''{{/vendorExtensions.nodeView.emptyTextBlocks}}) {
-      throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
+      throw new TypeError("{{{vendorExtensions.missingMessage}}}");
     }
 {{/vendorExtensions.nodeView.guardBlocks}}
 {{/formParams}}
 {{#cookieParams}}
 {{#vendorExtensions.nodeView.guardBlocks}}
     if (options?.{{paramName}} == null{{#vendorExtensions.nodeView.emptyTextBlocks}} || options.{{paramName}} === ''{{/vendorExtensions.nodeView.emptyTextBlocks}}) {
-      throw new TypeError("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{nickname}}");
+      throw new TypeError("{{{vendorExtensions.missingMessage}}}");
     }
 {{/vendorExtensions.nodeView.guardBlocks}}
 {{/cookieParams}}

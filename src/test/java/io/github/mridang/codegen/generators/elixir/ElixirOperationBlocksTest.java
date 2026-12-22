@@ -23,7 +23,7 @@ class ElixirOperationBlocksTest {
     }
 
     private ElixirOperationBlocks blocks(@javax.annotation.Nullable String optionsName, boolean required) {
-        return new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get), "PetApi", "Sdk",
+        return new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get), "Sdk",
                 properties, text -> "<" + text + ">", optionsName, required, true);
     }
 
@@ -227,13 +227,16 @@ class ElixirOperationBlocksTest {
         op.bodyParam = body;
         op.queryParams = List.of(query);
         op.headerParams = List.of(parameter("h", false));
+        for (final CodegenParameter param : List.of(path, body, query)) {
+            param.vendorExtensions.put("missingMessage", "no " + param.paramName);
+        }
         final List<ElixirOperationBlocks.Guard> guards = blocks().guards();
-        assertThat(guards).extracting(ElixirOperationBlocks.Guard::name).containsExactly("id", "pet", "q");
+        assertThat(guards).extracting(ElixirOperationBlocks.Guard::missingMessage)
+                .containsExactly("no id", "no pet", "no q");
         assertThat(guards.get(0).condition()).isEqualTo("is_nil(id) or id == \"\"");
         assertThat(guards.get(1).condition()).isEqualTo("is_nil(pet)");
         assertThat(guards.get(2).condition()).isEqualTo("is_nil(options) or is_nil(options.q) or options.q == \"\"");
         assertThat(guards.get(2).when().getOrDefault("exQueryComments", java.util.List.of())).containsExactly(true);
-        assertThat(guards.get(2).apiModule()).isEqualTo("PetApi");
     }
 
     @Test
@@ -397,7 +400,7 @@ class ElixirOperationBlocksTest {
         decorate(Map.of("streamItem", "Pet"));
         decided.put("streamTyped", true);
         final ElixirOperationBlocks special = new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get),
-                "PetApi", "A&B", properties, text -> "<" + text + ">", "options", false, true);
+                "A&B", properties, text -> "<" + text + ">", "options", false, true);
         assertThat(special.typedDataDecoder())
                 .isEqualTo("fn data -> A&B.ObjectSerializer.deserialize(data, \"Pet\") end");
     }
@@ -406,7 +409,7 @@ class ElixirOperationBlocksTest {
     void theOptionalParametersAreNamedOnlyWhenTheOperationHasThem() {
         assertThat(blocks().optionalParamsDoc()).isEqualTo(", the optional parameters (query, header, form, cookie)");
         final ElixirOperationBlocks none = new ElixirOperationBlocks(op, new DecidedOperationView(op, decided::get),
-                "PetApi", "Sdk", properties, text -> "<" + text + ">", "options", false, false);
+                "Sdk", properties, text -> "<" + text + ">", "options", false, false);
         assertThat(none.optionalParamsDoc()).isEmpty();
     }
 

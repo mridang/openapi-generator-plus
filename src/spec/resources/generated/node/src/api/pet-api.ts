@@ -2506,7 +2506,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     if (options?.xCorrelationId == null || options.xCorrelationId === "") {
       throw new TypeError(
-        "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName",
+        "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName",
       );
     }
     let path = '/pet/byName/{name}';
@@ -4967,7 +4967,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     }
     if (options?.url == null || options.url === "") {
       throw new TypeError(
-        "Missing the required parameter 'url' when calling PetApi.registerPetWebhook",
+        "Missing the required parameter 'Url' when calling PetApi.registerPetWebhook",
       );
     }
     let path = '/pet/{petId}/webhooks';

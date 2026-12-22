@@ -4116,6 +4116,23 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("no template names the missing parameter of a call by itself")
+  void theMissingParameterMessageIsDecidedInJava() throws IOException {
+    final Pattern worded = Pattern.compile("Missing the required parameter '\\{\\{|Missing the required parameter '\\{}'[^\"]*\", \"(?!\\{\\{\\{vendorExtensions\\.(?:missingName|op\\.firstRequiredFormParamLiteral)}}})");
+    final List<String> found = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")).sorted().collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          if (worded.matcher(line).find()) {
+            found.add(file + " " + line.strip());
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), found, "print missingMessage or missingName");
+  }
+
+  @Test
   @DisplayName("a manifest value is escaped as a JSON string, whatever the language")
   void jsonEscapingKeepsAManifestValueValid() {
     assertEquals("a\\\"b\\\\c\\nd", AbstractBetterCodegen.jsonStringBody("a\"b\\c\nd"));

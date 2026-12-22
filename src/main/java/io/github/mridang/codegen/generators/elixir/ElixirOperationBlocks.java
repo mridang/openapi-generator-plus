@@ -34,7 +34,6 @@ public final class ElixirOperationBlocks {
     private final DecidedOperationView view;
     private final Map<?, ?> decorators;
     private final Map<?, ?> pagination;
-    private final String classname;
     private final Map<String, Object> properties;
     private final UnaryOperator<String> docLine;
     @Nullable
@@ -44,7 +43,7 @@ public final class ElixirOperationBlocks {
     private final String optionsModule;
     private final String moduleName;
 
-    ElixirOperationBlocks(CodegenOperation op, DecidedOperationView view, String classname, String moduleName,
+    ElixirOperationBlocks(CodegenOperation op, DecidedOperationView view, String moduleName,
             Map<String, Object> properties, UnaryOperator<String> docLine,
             @Nullable String optionsName, boolean optionsRequired, boolean hasOptionsParams) {
         this.op = op;
@@ -53,7 +52,6 @@ public final class ElixirOperationBlocks {
         this.decorators = ops instanceof Map ? (Map<?, ?>) ops : Map.of();
         final Object paging = decorators.get("pagination");
         this.pagination = paging instanceof Map ? (Map<?, ?>) paging : Map.of();
-        this.classname = classname;
         this.properties = properties;
         this.docLine = docLine;
         this.optionsName = optionsName;
@@ -240,7 +238,7 @@ public final class ElixirOperationBlocks {
         final List<Guard> guards = new ArrayList<>();
         for (final CodegenParameter param : ordered) {
             if (param.required) {
-                guards.add(new Guard(param, text(op.operationId), classname));
+                guards.add(new Guard(param));
             }
         }
         return guards;
@@ -655,25 +653,14 @@ public final class ElixirOperationBlocks {
     /** One refusal of a missing required parameter. */
     public static final class Guard {
         private final CodegenParameter param;
-        private final String operationId;
-        private final String classname;
 
-        Guard(CodegenParameter param, String operationId, String classname) {
+        Guard(CodegenParameter param) {
             this.param = param;
-            this.operationId = operationId;
-            this.classname = classname;
         }
 
-        public String name() {
-            return param.paramName;
-        }
-
-        public String operationId() {
-            return operationId;
-        }
-
-        public String apiModule() {
-            return classname;
+        /** The refusal of a call without the parameter, as the inside of a string literal. */
+        public String missingMessage() {
+            return text(param.vendorExtensions.get("missingMessage"));
         }
 
         public boolean exQueryComments() {

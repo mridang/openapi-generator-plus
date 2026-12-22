@@ -1412,7 +1412,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         op.vendorExtensions.put("cs", new OperationText(op, sseTerminator));
         for (final List<CodegenParameter> params : List.of(
                 op.pathParams, op.queryParams, op.headerParams, op.cookieParams, op.formParams)) {
-            params.forEach(p -> p.vendorExtensions.put("cs", new ParameterText(p, apiClass + "." + op.operationId)));
+            params.forEach(p -> p.vendorExtensions.put("cs", new ParameterText(p)));
         }
         if (op.bodyParam != null) {
             op.bodyParam.vendorExtensions.put("cs", new ParameterText(op.bodyParam));
@@ -2210,15 +2210,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      */
     public static final class ParameterText {
         private final CodegenParameter p;
-        private final String call;
 
         ParameterText(CodegenParameter p) {
-            this(p, "");
-        }
-
-        ParameterText(CodegenParameter p, String call) {
             this.p = p;
-            this.call = call;
         }
 
         /** The description as documentation text. */
@@ -2234,11 +2228,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         /** The text a deprecated parameter adds to its documentation, or none. */
         public String deprecatedSuffix() {
             return p.isDeprecated ? " (deprecated)" : "";
-        }
-
-        /** The operation the parameter belongs to, as the message about a missing value names it. */
-        public String callName() {
-            return call;
         }
 
         /** The check that reports a null Options object through this field. */
