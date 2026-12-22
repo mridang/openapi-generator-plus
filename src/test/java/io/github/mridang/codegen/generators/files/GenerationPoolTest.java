@@ -61,6 +61,27 @@ class GenerationPoolTest {
     }
 
     @Test
+    void aStartedCallRunsWithTheSettingsOfItsCallerAndGivesItsResultLater() {
+        GlobalSettings.setProperty("started.probe", "caller");
+        try {
+            final java.util.function.Supplier<String> started = pool.start(
+                    () -> Thread.currentThread().getName() + " " + GlobalSettings.getProperty("started.probe"));
+            assertTrue(started.get().startsWith(GenerationPool.THREAD_PREFIX), started.get());
+            assertTrue(started.get().endsWith(" caller"), started.get());
+        } finally {
+            GlobalSettings.clearProperty("started.probe");
+        }
+    }
+
+    @Test
+    void theFailureOfAStartedCallIsThrownWhereItIsWaitedFor() {
+        final java.util.function.Supplier<String> started = pool.start(() -> {
+            throw new IllegalStateException("late");
+        });
+        assertEquals("late", assertThrows(IllegalStateException.class, started::get).getMessage());
+    }
+
+    @Test
     void anEmptyListGivesAnEmptyResult() {
         assertEquals(List.of(), pool.map(List.of(), i -> i));
         assertEquals(List.of(), pool.mapSettled(List.of(), i -> i));

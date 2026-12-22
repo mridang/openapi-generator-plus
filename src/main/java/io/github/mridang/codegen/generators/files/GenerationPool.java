@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ForkJoinPool;
+import java.util.concurrent.ForkJoinTask;
 import java.util.concurrent.ForkJoinWorkerThread;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -152,6 +153,33 @@ public final class GenerationPool {
      */
     public <T, R> List<Outcome<R>> mapSettled(List<T> items, Function<? super T, ? extends R> function) {
         return run(items, function, currentScope(), false);
+    }
+
+    /**
+     * Starts a call on the pool and returns at once, so the caller goes on with work that does not touch what the
+     * call reads. The call runs with the settings and the scope of the caller.
+     *
+     * @param action the call
+     * @param <T> the result type
+     * @return waits for the call, then gives its result or throws its failure
+     */
+    @SuppressFBWarnings(
+            value = "THROWS_METHOD_THROWS_RUNTIMEEXCEPTION",
+            justification = "A failed call is rethrown to the caller as the exception a serial run would have thrown")
+    public <T> Supplier<T> start(Supplier<T> action) {
+        final Scope scope = currentScope();
+        final Properties settings = SETTINGS.get();
+        final AtomicInteger noFailure = new AtomicInteger(Integer.MAX_VALUE);
+        final ForkJoinTask<Outcome<T>> task = pool.submit(
+                () -> unit(action, 0, Supplier::get, scope, settings, noFailure, false));
+        return () -> {
+            final Outcome<T> outcome = task.join();
+            final Throwable error = outcome.error();
+            if (error != null) {
+                throw rethrow(error);
+            }
+            return outcome.result();
+        };
     }
 
     /**
@@ -386,6 +414,12 @@ public final class GenerationPool {
          * @return the value, null for a failure or a skip
          */
         @Nullable public R value() {
+            return value;
+        }
+
+        /** The value of a call that did not fail, which is whatever its own type allows, null included. */
+        @SuppressWarnings("NullAway")
+        private R result() {
             return value;
         }
 

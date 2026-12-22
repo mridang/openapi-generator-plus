@@ -77,6 +77,7 @@ import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.net.URI;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import java.util.Locale;
@@ -104,7 +105,6 @@ import org.openapitools.codegen.CodegenServer;
 import org.openapitools.codegen.CodegenServerVariable;
 import org.openapitools.codegen.CodegenType;
 import org.openapitools.codegen.DefaultCodegen;
-import org.openapitools.codegen.api.TemplatingEngineAdapter;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
@@ -116,7 +116,6 @@ import org.openapitools.codegen.meta.features.ParameterFeature;
 import org.openapitools.codegen.meta.features.SchemaSupportFeature;
 import org.openapitools.codegen.meta.features.SecurityFeature;
 import org.openapitools.codegen.meta.features.WireFormatFeature;
-import org.openapitools.codegen.templating.MustacheEngineAdapter;
 import org.openapitools.codegen.utils.ModelUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
@@ -129,7 +128,8 @@ import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.DecidedViews;
 import io.github.mridang.codegen.generators.files.BlankLines;
-import io.github.mridang.codegen.generators.files.ParallelModelEngine;
+import io.github.mridang.codegen.generators.files.PendingFiles;
+import io.github.mridang.codegen.generators.files.SharedData;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
@@ -381,6 +381,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             justification = "The descriptor hook returns constant data and the constructor cannot be finalised early")
     protected AbstractBetterCodegen() {
         super();
+        additionalProperties = new SharedData(additionalProperties);
         typeMapping.clear();
         importMapping.clear();
         hideGenerationTimestamp = true;
@@ -4083,7 +4084,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** The class name of each schema name as {@link #toModelName} answers it; cleared when the numbering is reassigned. */
-    private final Map<String, String> modelNameMemo = new HashMap<>();
+    private final Map<String, String> modelNameMemo = new ConcurrentHashMap<>();
 
     /**
      * The class name of each schema key of the document, made unique without regard to case. Two
@@ -4235,7 +4236,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** The class name of each schema name before numbering, kept because the name is asked for per model. */
-    private final Map<String, String> baseModelNames = new HashMap<>();
+    private final Map<String, String> baseModelNames = new ConcurrentHashMap<>();
 
     /**
      * Converts a property name to a language-appropriate
@@ -9972,7 +9973,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public void postProcessFile(File file, String fileType) {
         super.postProcessFile(file, fileType);
-        if (file == null || !file.exists()) {
+        if (file == null || pendingFiles.holds(file) || !file.exists()) {
             return;
         }
 
@@ -9980,7 +9981,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             cleanInPlace(file);
         }
 
-        // Gap 27: Move type-signature files to their target directory
+        moveSignature(file);
+    }
+
+    /** Moves a type-signature file to its target directory (Gap 27); any other file stays where it is. */
+    private void moveSignature(final File file) {
         if (this instanceof WithTypeSignatureSupport) {
             final WithTypeSignatureSupport ts = (WithTypeSignatureSupport) this;
             if (file.getName().endsWith(ts.getSignatureFileExtension())) {
@@ -10018,6 +10023,29 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         return clean;
+    }
+
+    /** The files that are rendered and written while the generation goes on. */
+    private final PendingFiles pendingFiles = new PendingFiles();
+
+    /**
+     * Adds a file whose data is complete to the ones {@link #startPendingFiles} starts.
+     *
+     * @param file the file
+     * @param writer renders the text, cleans it and writes the file
+     */
+    public final void addPendingFile(final File file, final PendingFiles.Writer writer) {
+        pendingFiles.add(file, writer).forEach(this::moveSignature);
+    }
+
+    /** Starts the files added by {@link #addPendingFile} and does not wait for them. */
+    public final void startPendingFiles() {
+        pendingFiles.startAll();
+    }
+
+    /** Waits until every file added by {@link #addPendingFile} is written. */
+    public final void finishPendingFiles() {
+        pendingFiles.writeAll().forEach(this::moveSignature);
     }
 
     /** Writes a rendered text to a file of its own, once, and finishes the file as upstream does its own. */
@@ -10770,16 +10798,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Takes the engine upstream chose and, when it is the stock Mustache one, puts in its place the engine
-     * that renders the model files in parallel.
-     */
-    @Override
-    public void setTemplatingEngine(final TemplatingEngineAdapter engine) {
-        super.setTemplatingEngine(engine.getClass() == MustacheEngineAdapter.class
-                ? new ParallelModelEngine(((MustacheEngineAdapter) engine).getCompiler()) : engine);
-    }
-
-    /**
      * The upstream escaping with a short cut. Upstream escapes a text as a Java literal and unescapes it
      * again before it replaces anything, which gives a text without a backslash back as it was; so for such
      * a text only the replacements are left to do.
@@ -10802,26 +10820,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return super.escapeTextWhileAllowingNewLines(input);
         }
         return escapeUnsafeCharacters(input.replace('\t', ' ').replace("\"", "\\\""));
-    }
-
-    /**
-     * Announces the model files upstream writes next to the engine. An alias gets no file, and the models
-     * package is the one value upstream adds to the data of each model only when its file is due.
-     */
-    private void expectModelFiles(final Collection<ModelsMap> models) {
-        if (!(getTemplatingEngine() instanceof ParallelModelEngine)) {
-            return;
-        }
-        final List<ModelsMap> files = new ArrayList<>();
-        for (final ModelsMap model : models) {
-            final List<ModelMap> entries = model.getModels();
-            if (entries != null && !entries.isEmpty() && entries.get(0).getModel() != null
-                    && !entries.get(0).getModel().isAlias) {
-                model.put("modelPackage", modelPackage());
-                files.add(model);
-            }
-        }
-        ((ParallelModelEngine) getTemplatingEngine()).expect(files);
     }
 
     /**
@@ -10969,7 +10967,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         noteDocumentationFlags(result);
         planModelFileImports(result);
-        expectModelFiles(result.values());
         return result;
     }
 
