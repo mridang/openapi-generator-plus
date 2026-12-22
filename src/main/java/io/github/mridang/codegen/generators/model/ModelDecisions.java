@@ -402,27 +402,23 @@ public final class ModelDecisions {
 
     /** True when a value of the type can be hashed, given the models {@code set} holds. */
     static boolean hashable(TypeNode t, ModelDescriptor descriptor, Set<ModelId> set) {
-        if (t instanceof TypeNode.Scalar scalar) {
-            // A number with no format is declared as the language's number, whatever it is parsed as.
-            TypeNode.ScalarKind kind = scalar.origin() == TypeNode.Origin.UNFORMATTED_NUMBER
-                    && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)
-                            ? TypeNode.ScalarKind.NUMBER : scalar.kind();
-            return !descriptor.unhashableScalars().contains(kind);
-        }
-        if (t instanceof TypeNode.Ref ref) {
-            return set.contains(ref.target());
-        }
-        if (t instanceof TypeNode.ListOf list) {
-            boolean item = hashable(list.item(), descriptor, set);
+        return switch (t) {
+            case TypeNode.Scalar scalar -> {
+                // A number with no format is declared as the language's number, whatever it is parsed as.
+                TypeNode.ScalarKind kind = scalar.origin() == TypeNode.Origin.UNFORMATTED_NUMBER
+                        && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)
+                                ? TypeNode.ScalarKind.NUMBER : scalar.kind();
+                yield !descriptor.unhashableScalars().contains(kind);
+            }
+            case TypeNode.Ref ref -> set.contains(ref.target());
             // A set of an unhashable item is printed as a list, so only its item decides then.
-            return item && !(list.unique() && descriptor.unhashableContainers().contains(ModelDescriptor.Container.SET));
-        }
-        if (t instanceof TypeNode.MapOf mapOf) {
-            return !descriptor.unhashableContainers().contains(ModelDescriptor.Container.MAP)
-                    && hashable(mapOf.value(), descriptor, set);
-        }
-        return !(t instanceof TypeNode.Tuple tuple)
-                || tuple.items().stream().allMatch(item -> hashable(item, descriptor, set));
+            case TypeNode.ListOf list -> hashable(list.item(), descriptor, set)
+                    && !(list.unique() && descriptor.unhashableContainers().contains(ModelDescriptor.Container.SET));
+            case TypeNode.MapOf map -> !descriptor.unhashableContainers().contains(ModelDescriptor.Container.MAP)
+                    && hashable(map.value(), descriptor, set);
+            case TypeNode.Tuple tuple ->
+                    tuple.items().stream().allMatch(item -> hashable(item, descriptor, set));
+        };
     }
 
     /**
@@ -469,42 +465,22 @@ public final class ModelDecisions {
     }
 
     private static boolean supported(Model m, Set<ModelId> set) {
-        if (m instanceof ObjectModel o) {
-            for (Model.Field f : o.fields()) {
-                if (!typeSupported(f.type(), set)) {
-                    return false;
-                }
-            }
-            return o.additionalProperties() == null || typeSupported(o.additionalProperties(), set);
-        }
-        if (m instanceof UnionModel unionModel) {
-            for (Model.Variant v : unionModel.variants()) {
-                if (!typeSupported(v.type(), set)) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return switch (m) {
+            case ObjectModel o -> o.fields().stream().allMatch(f -> typeSupported(f.type(), set))
+                    && (o.additionalProperties() == null || typeSupported(o.additionalProperties(), set));
+            case UnionModel u -> u.variants().stream().allMatch(v -> typeSupported(v.type(), set));
+            case EnumModel _ -> true;
+        };
     }
 
     private static boolean typeSupported(TypeNode t, Set<ModelId> set) {
-        if (t instanceof TypeNode.Ref ref) {
-            return set.contains(ref.target());
-        }
-        if (t instanceof TypeNode.ListOf listOf) {
-            return typeSupported(listOf.item(), set);
-        }
-        if (t instanceof TypeNode.MapOf mapOf) {
-            return typeSupported(mapOf.value(), set);
-        }
-        if (t instanceof TypeNode.Tuple tuple) {
-            for (TypeNode item : tuple.items()) {
-                if (!typeSupported(item, set)) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return switch (t) {
+            case TypeNode.Ref ref -> set.contains(ref.target());
+            case TypeNode.ListOf list -> typeSupported(list.item(), set);
+            case TypeNode.MapOf map -> typeSupported(map.value(), set);
+            case TypeNode.Tuple tuple -> tuple.items().stream().allMatch(item -> typeSupported(item, set));
+            case TypeNode.Scalar _ -> true;
+        };
     }
 
     /**

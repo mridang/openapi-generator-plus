@@ -138,16 +138,12 @@ public final class OperationTypes {
     }
 
     private static boolean carriesBinary(TypeNode node) {
-        if (node instanceof TypeNode.Scalar scalar) {
-            return scalar.kind() == TypeNode.ScalarKind.BINARY;
-        }
-        if (node instanceof TypeNode.ListOf listOf) {
-            return carriesBinary(listOf.item());
-        }
-        if (node instanceof TypeNode.MapOf mapOf) {
-            return carriesBinary(mapOf.value());
-        }
-        return false;
+        return switch (node) {
+            case TypeNode.Scalar scalar -> scalar.kind() == TypeNode.ScalarKind.BINARY;
+            case TypeNode.ListOf list -> carriesBinary(list.item());
+            case TypeNode.MapOf map -> carriesBinary(map.value());
+            case TypeNode.Ref _, TypeNode.Tuple _ -> false;
+        };
     }
 
     private Resolved resolve(@Nullable Schema<?> schema, boolean header) {
@@ -176,22 +172,12 @@ public final class OperationTypes {
 
     /** Whether every model a type names is a model of the graph, through containers and tuples. */
     private boolean declared(TypeNode t) {
-        if (t instanceof TypeNode.Ref ref) {
-            return models.declares(ref.target());
-        }
-        if (t instanceof TypeNode.ListOf listOf) {
-            return declared(listOf.item());
-        }
-        if (t instanceof TypeNode.MapOf mapOf) {
-            return declared(mapOf.value());
-        }
-        if (t instanceof TypeNode.Tuple tuple) {
-            for (TypeNode item : tuple.items()) {
-                if (!declared(item)) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        return switch (t) {
+            case TypeNode.Ref ref -> models.declares(ref.target());
+            case TypeNode.ListOf list -> declared(list.item());
+            case TypeNode.MapOf map -> declared(map.value());
+            case TypeNode.Tuple tuple -> tuple.items().stream().allMatch(this::declared);
+            case TypeNode.Scalar _ -> true;
+        };
     }
 }

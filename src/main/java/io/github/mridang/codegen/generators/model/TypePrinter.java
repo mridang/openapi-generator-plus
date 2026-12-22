@@ -1,8 +1,8 @@
 package io.github.mridang.codegen.generators.model;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Prints a type node with one {@link ModelDescriptor}: scalars by their text, containers and tuples by
@@ -23,40 +23,35 @@ final class TypePrinter {
 
     /** The printed type, without any presence cell. */
     String text(TypeNode t) {
-        if (t instanceof TypeNode.Scalar s) {
-            String unformatted = descriptor.unformattedInteger();
-            return s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null
-                    ? unformatted : descriptor.scalarText(s.kind());
-        }
-        if (t instanceof TypeNode.ListOf l) {
-            String set = descriptor.setPattern();
-            return (l.unique() && set != null ? set : descriptor.listPattern()).replace(HOLE, text(l.item()));
-        }
-        if (t instanceof TypeNode.MapOf mapOf) {
-            TypeNode value = mapOf.value();
-            if (mapOf.freeForm() && descriptor.declaredFreeFormObject() != null) {
-                return descriptor.declaredFreeFormObject();
+        return switch (t) {
+            case TypeNode.Scalar scalar -> {
+                String unformatted = descriptor.unformattedInteger();
+                yield scalar.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null
+                        ? unformatted : descriptor.scalarText(scalar.kind());
             }
-            return descriptor.mapPattern().replace(HOLE, text(value));
-        }
-        if (t instanceof TypeNode.Tuple tuple) {
-            List<TypeNode> items = tuple.items();
-            String pattern = items.size() == 1 && descriptor.singleTuplePattern() != null
-                    ? descriptor.singleTuplePattern() : descriptor.tuplePattern();
-            if (pattern == null) {
-                throw new IllegalStateException(descriptor.language() + " declares no tuple syntax");
+            case TypeNode.ListOf list -> {
+                String set = descriptor.setPattern();
+                yield (list.unique() && set != null ? set : descriptor.listPattern()).replace(HOLE, text(list.item()));
             }
-            List<String> printed = new ArrayList<>();
-            for (TypeNode item : items) {
-                printed.add(text(item));
+            case TypeNode.MapOf map when map.freeForm() && descriptor.declaredFreeFormObject() != null ->
+                    descriptor.declaredFreeFormObject();
+            case TypeNode.MapOf map -> descriptor.mapPattern().replace(HOLE, text(map.value()));
+            case TypeNode.Tuple tuple -> {
+                List<TypeNode> items = tuple.items();
+                String pattern = items.size() == 1 && descriptor.singleTuplePattern() != null
+                        ? descriptor.singleTuplePattern() : descriptor.tuplePattern();
+                if (pattern == null) {
+                    throw new IllegalStateException(descriptor.language() + " declares no tuple syntax");
+                }
+                yield pattern.replace(HOLE, items.stream().map(this::text).collect(Collectors.joining(", ")));
             }
-            return pattern.replace(HOLE, String.join(", ", printed));
-        }
-        ModelId target = ((TypeNode.Ref) t).target();
-        String name = typeNames.get(target);
-        if (name == null) {
-            throw new IllegalStateException("no type name for " + target);
-        }
-        return name;
+            case TypeNode.Ref ref -> {
+                String name = typeNames.get(ref.target());
+                if (name == null) {
+                    throw new IllegalStateException("no type name for " + ref.target());
+                }
+                yield name;
+            }
+        };
     }
 }

@@ -31,12 +31,10 @@ public final class ModelInvariants {
             Model m = e.getValue();
             checkName(id, decisions.typeName(id), "type", d, out);
             checkName(id, decisions.fileName(id), "file", d, out);
-            if (m instanceof ObjectModel objectModel) {
-                checkObject(graph, decisions, d, objectModel, out);
-            } else if (m instanceof EnumModel enumModel) {
-                checkEnum(decisions, d, enumModel, out);
-            } else if (m instanceof UnionModel unionModel) {
-                checkUnion(decisions, d, unionModel, out);
+            switch (m) {
+                case ObjectModel object -> checkObject(graph, decisions, d, object, out);
+                case EnumModel enumeration -> checkEnum(decisions, d, enumeration, out);
+                case UnionModel union -> checkUnion(decisions, d, union, out);
             }
             checkCapabilities(decisions, d, m, out);
         }
@@ -389,16 +387,12 @@ public final class ModelInvariants {
     }
 
     private static void collect(TypeNode t, List<ModelId> out) {
-        if (t instanceof TypeNode.Ref ref) {
-            out.add(ref.target());
-        } else if (t instanceof TypeNode.ListOf listOf) {
-            collect(listOf.item(), out);
-        } else if (t instanceof TypeNode.MapOf mapOf) {
-            collect(mapOf.value(), out);
-        } else if (t instanceof TypeNode.Tuple tuple) {
-            for (TypeNode item : tuple.items()) {
-                collect(item, out);
-            }
+        switch (t) {
+            case TypeNode.Ref ref -> out.add(ref.target());
+            case TypeNode.ListOf list -> collect(list.item(), out);
+            case TypeNode.MapOf map -> collect(map.value(), out);
+            case TypeNode.Tuple tuple -> tuple.items().forEach(item -> collect(item, out));
+            case TypeNode.Scalar _ -> {}
         }
     }
 }

@@ -228,16 +228,12 @@ public final class ModelRenderer {
 
     /** The models a type refers to, through its containers. */
     private static List<ModelId> refsOf(TypeNode t) {
-        if (t instanceof TypeNode.Ref ref) {
-            return Collections.singletonList(ref.target());
-        }
-        if (t instanceof TypeNode.ListOf listOf) {
-            return refsOf(listOf.item());
-        }
-        if (t instanceof TypeNode.MapOf mapOf) {
-            return refsOf(mapOf.value());
-        }
-        return Collections.emptyList();
+        return switch (t) {
+            case TypeNode.Ref ref -> Collections.singletonList(ref.target());
+            case TypeNode.ListOf list -> refsOf(list.item());
+            case TypeNode.MapOf map -> refsOf(map.value());
+            case TypeNode.Scalar _, TypeNode.Tuple _ -> Collections.emptyList();
+        };
     }
 
     private DecidedModel model(ModelId id, Model m) {
@@ -442,16 +438,13 @@ public final class ModelRenderer {
     }
 
     private boolean namesModel(TypeNode t) {
-        if (t instanceof TypeNode.Ref ref) {
-            return ref.target().key().indexOf('#') < 0;
-        }
-        if (t instanceof TypeNode.ListOf listOf) {
-            return namesModel(listOf.item());
-        }
-        if (t instanceof TypeNode.MapOf mapOf) {
-            return namesModel(mapOf.value());
-        }
-        return t instanceof TypeNode.Tuple tuple && tuple.items().stream().anyMatch(this::namesModel);
+        return switch (t) {
+            case TypeNode.Ref ref -> ref.target().key().indexOf('#') < 0;
+            case TypeNode.ListOf list -> namesModel(list.item());
+            case TypeNode.MapOf map -> namesModel(map.value());
+            case TypeNode.Tuple tuple -> tuple.items().stream().anyMatch(this::namesModel);
+            case TypeNode.Scalar _ -> false;
+        };
     }
 
     /** The mappings of a base that select a model composing it, so decoding one yields a subtype. */
@@ -503,15 +496,11 @@ public final class ModelRenderer {
     }
 
     private void addReferences(Map<String, String> files, ModelId owner, TypeNode t) {
-        if (t instanceof TypeNode.ListOf listOf) {
-            addReferences(files, owner, listOf.item());
-        } else if (t instanceof TypeNode.MapOf mapOf) {
-            addReferences(files, owner, mapOf.value());
-        } else if (t instanceof TypeNode.Ref ref) {
-            ModelId target = ref.target();
-            if (!isInlineEnum(target)) {
-                addModel(files, owner, target);
-            }
+        switch (t) {
+            case TypeNode.ListOf list -> addReferences(files, owner, list.item());
+            case TypeNode.MapOf map -> addReferences(files, owner, map.value());
+            case TypeNode.Ref ref when !isInlineEnum(ref.target()) -> addModel(files, owner, ref.target());
+            case TypeNode.Ref _, TypeNode.Scalar _, TypeNode.Tuple _ -> {}
         }
     }
 
@@ -1205,30 +1194,35 @@ public final class ModelRenderer {
     }
 
     private Shape shapeOf(TypeNode t, boolean nullable) {
-        if (t instanceof TypeNode.Scalar scalar) {
-            Shape shape = Shape.scalar(scalar, typeText(t), nullable);
-            return descriptor.declaresScalar(TypeNode.ScalarKind.PASSWORD) ? shape.asSecret() : shape;
-        }
-        if (t instanceof TypeNode.ListOf list) {
-            Shape item = shape(list.item(), list.nullableItem());
-            return setFallsBack(list) ? Shape.uniqueAsList(item, typeText(t), nullable)
-                    : Shape.list(item, list.unique(), typeText(t), nullable);
-        }
-        if (t instanceof TypeNode.MapOf map) {
-            return Shape.map(shape(map.value(), map.nullableValue()), map.freeForm(), typeText(t), nullable);
-        }
-        if (!(t instanceof TypeNode.Ref ref)) {
-            return Shape.tuple(typeText(t), nullable);
-        }
+        return switch (t) {
+            case TypeNode.Scalar scalar -> {
+                Shape shape = Shape.scalar(scalar, typeText(t), nullable);
+                yield descriptor.declaresScalar(TypeNode.ScalarKind.PASSWORD) ? shape.asSecret() : shape;
+            }
+            case TypeNode.ListOf list -> {
+                Shape item = shape(list.item(), list.nullableItem());
+                yield setFallsBack(list) ? Shape.uniqueAsList(item, typeText(t), nullable)
+                        : Shape.list(item, list.unique(), typeText(t), nullable);
+            }
+            case TypeNode.MapOf map ->
+                    Shape.map(shape(map.value(), map.nullableValue()), map.freeForm(), typeText(t), nullable);
+            case TypeNode.Tuple _ -> Shape.tuple(typeText(t), nullable);
+            case TypeNode.Ref ref -> referenceShape(ref, nullable);
+        };
+    }
+
+    private Shape referenceShape(TypeNode.Ref ref, boolean nullable) {
         ModelId target = ref.target();
         Model model = graph.models().get(target);
         if (model instanceof ObjectModel objectModel && objectModel.positional()) {
-            return Shape.tuple(typeText(t), nullable, objectModel.fields().size());
+            return Shape.tuple(typeText(ref), nullable, objectModel.fields().size());
         }
         List<String> variantTypes = new ArrayList<>();
+        String raw = null;
         Shape.Kind kind = Shape.Kind.OBJECT;
-        if (model instanceof EnumModel) {
+        if (model instanceof EnumModel enumModel) {
             kind = Shape.Kind.ENUM;
+            raw = rawTypeText(enumModel.rawKind());
         } else if (model instanceof UnionModel unionModel) {
             kind = Shape.Kind.UNION;
             for (Model.Variant v : unionModel.variants()) {
@@ -1238,8 +1232,7 @@ public final class ModelRenderer {
                 }
             }
         }
-        String raw = model instanceof EnumModel enumModel ? rawTypeText(enumModel.rawKind()) : null;
-        return Shape.reference(kind, typeText(t), nullable, classBacked().contains(target), variantTypes)
+        return Shape.reference(kind, typeText(ref), nullable, classBacked().contains(target), variantTypes)
                 .backedBy(raw);
     }
 
@@ -1699,44 +1692,51 @@ public final class ModelRenderer {
 
     /** The printed type of a type node, without any presence cell. */
     String typeText(TypeNode t) {
-        if (t instanceof TypeNode.Scalar s) {
-            String unformatted = descriptor.unformattedInteger();
-            if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
-                return unformatted;
+        return switch (t) {
+            case TypeNode.Scalar scalar -> scalarTypeText(scalar);
+            case TypeNode.ListOf list -> {
+                String pattern = printsAsSet(list)
+                        ? Objects.requireNonNull(descriptor.setPattern()) : descriptor.listPattern();
+                yield pattern.replace(HOLE, nullableItem(nestedTypeText(list.item()), list.nullableItem()));
             }
-            if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
-                return descriptor.operationScalarText(TypeNode.ScalarKind.NUMBER);
-            }
-            if (s.format() != null && descriptor.formats().containsKey(s.format())) {
-                return descriptor.formats().get(s.format());
-            }
-            return descriptor.scalarText(s.kind());
+            case TypeNode.MapOf map when map.freeForm() && descriptor.declaredFreeFormObject() != null ->
+                    descriptor.declaredFreeFormObject();
+            case TypeNode.MapOf map -> descriptor.mapPattern()
+                    .replace(HOLE, nullableItem(nestedTypeText(map.value()), map.nullableValue()));
+            case TypeNode.Tuple tuple -> tupleTypeText(tuple);
+            case TypeNode.Ref ref -> referenceTypeText(ref.target());
+        };
+    }
+
+    private String scalarTypeText(TypeNode.Scalar s) {
+        String unformatted = descriptor.unformattedInteger();
+        if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
+            return unformatted;
         }
-        if (t instanceof TypeNode.ListOf list) {
-            String pattern = printsAsSet(list)
-                    ? Objects.requireNonNull(descriptor.setPattern()) : descriptor.listPattern();
-            return pattern.replace(HOLE, nullableItem(nestedTypeText(list.item()), list.nullableItem()));
+        if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
+            return descriptor.operationScalarText(TypeNode.ScalarKind.NUMBER);
         }
-        if (t instanceof TypeNode.MapOf map) {
-            if (map.freeForm() && descriptor.declaredFreeFormObject() != null) {
-                return descriptor.declaredFreeFormObject();
-            }
-            return descriptor.mapPattern().replace(HOLE, nullableItem(nestedTypeText(map.value()), map.nullableValue()));
+        if (s.format() != null && descriptor.formats().containsKey(s.format())) {
+            return descriptor.formats().get(s.format());
         }
-        if (t instanceof TypeNode.Tuple tuple) {
-            List<TypeNode> items = tuple.items();
-            String pattern = items.size() == 1 && descriptor.singleTuplePattern() != null
-                    ? descriptor.singleTuplePattern() : descriptor.tuplePattern();
-            if (pattern == null) {
-                throw new IllegalStateException(descriptor.language() + " declares no tuple syntax");
-            }
-            List<String> printed = new ArrayList<>();
-            for (TypeNode item : items) {
-                printed.add(typeText(item));
-            }
-            return pattern.replace(HOLE, String.join(", ", printed));
+        return descriptor.scalarText(s.kind());
+    }
+
+    private String tupleTypeText(TypeNode.Tuple tuple) {
+        List<TypeNode> items = tuple.items();
+        String pattern = items.size() == 1 && descriptor.singleTuplePattern() != null
+                ? descriptor.singleTuplePattern() : descriptor.tuplePattern();
+        if (pattern == null) {
+            throw new IllegalStateException(descriptor.language() + " declares no tuple syntax");
         }
-        ModelId target = ((TypeNode.Ref) t).target();
+        List<String> printed = new ArrayList<>();
+        for (TypeNode item : items) {
+            printed.add(typeText(item));
+        }
+        return pattern.replace(HOLE, String.join(", ", printed));
+    }
+
+    private String referenceTypeText(ModelId target) {
         ModelId owner = decisions.nestedOwner(target);
         if (owner != null && (descriptor.qualifiesOwnNestedTypes() || !java.util.Objects.equals(owner, current))) {
             return decisions.typeName(owner) + descriptor.nestingSeparator() + decisions.typeName(target);
@@ -1802,50 +1802,48 @@ public final class ModelRenderer {
      * items without them, and a reference by the language's reference pattern when it declares types.
      */
     String operationTypeText(TypeNode t) {
-        if (t instanceof TypeNode.Scalar s) {
-            String unformatted = descriptor.unformattedInteger();
-            if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
-                return unformatted;
+        return switch (t) {
+            case TypeNode.Scalar scalar -> operationScalarText(scalar);
+            case TypeNode.ListOf list -> {
+                String setPattern = descriptor.setPattern();
+                boolean set = list.unique() && setPattern != null && !descriptor.setsOnlyInModels();
+                if (descriptor.erasesContainerItems()) {
+                    yield set ? descriptor.setName() : descriptor.listName();
+                }
+                String pattern = set && setPattern != null ? setPattern : descriptor.listPattern();
+                yield pattern.replace(HOLE, operationTypeText(list.item()));
             }
-            if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && headerPosition) {
-                return descriptor.operationScalarText(TypeNode.ScalarKind.INT32);
+            case TypeNode.MapOf map when map.freeForm() -> descriptor.freeFormObjectText();
+            case TypeNode.MapOf _ when descriptor.erasesContainerItems() -> descriptor.mapName();
+            case TypeNode.MapOf map -> descriptor.mapPattern().replace(HOLE, operationTypeText(map.value()));
+            case TypeNode.Tuple _ -> typeText(t);
+            case TypeNode.Ref ref -> {
+                String name = decisions.typeName(ref.target());
+                if (descriptor.qualifiedBuiltins().containsKey(name) && descriptor.qualifiedReference() != null) {
+                    yield decisions.layout(descriptor.qualifiedReference()).replace(HOLE, name);
+                }
+                yield descriptor.declaresTypes() ? qualify(name) : name;
             }
-            if (s.kind() == TypeNode.ScalarKind.DECIMAL && s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER) {
-                // A number with no format is the language's number type (its floating-point type when it has none).
-                return descriptor.operationScalarText(TypeNode.ScalarKind.NUMBER);
-            }
-            if (s.kind() == TypeNode.ScalarKind.DECIMAL && s.wire() == TypeNode.Wire.JSON_NUMBER) {
-                TypeNode.ScalarKind declared = descriptor.formatScalar("number", "decimal");
-                return descriptor.scalarText(declared != null ? declared : TypeNode.ScalarKind.DECIMAL);
-            }
-            return descriptor.operationScalarText(s.kind());
+        };
+    }
+
+    private String operationScalarText(TypeNode.Scalar s) {
+        String unformatted = descriptor.unformattedInteger();
+        if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
+            return unformatted;
         }
-        if (t instanceof TypeNode.ListOf list) {
-            String setPattern = descriptor.setPattern();
-            boolean set = list.unique() && setPattern != null && !descriptor.setsOnlyInModels();
-            if (descriptor.erasesContainerItems()) {
-                return set ? descriptor.setName() : descriptor.listName();
-            }
-            String pattern = set && setPattern != null ? setPattern : descriptor.listPattern();
-            return pattern.replace(HOLE, operationTypeText(list.item()));
+        if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && headerPosition) {
+            return descriptor.operationScalarText(TypeNode.ScalarKind.INT32);
         }
-        if (t instanceof TypeNode.MapOf mapOf) {
-            if (mapOf.freeForm()) {
-                return descriptor.freeFormObjectText();
-            }
-            if (descriptor.erasesContainerItems()) {
-                return descriptor.mapName();
-            }
-            return descriptor.mapPattern().replace(HOLE, operationTypeText(mapOf.value()));
+        if (s.kind() == TypeNode.ScalarKind.DECIMAL && s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER) {
+            // A number with no format is the language's number type (its floating-point type when it has none).
+            return descriptor.operationScalarText(TypeNode.ScalarKind.NUMBER);
         }
-        if (t instanceof TypeNode.Tuple) {
-            return typeText(t);
+        if (s.kind() == TypeNode.ScalarKind.DECIMAL && s.wire() == TypeNode.Wire.JSON_NUMBER) {
+            TypeNode.ScalarKind declared = descriptor.formatScalar("number", "decimal");
+            return descriptor.scalarText(declared != null ? declared : TypeNode.ScalarKind.DECIMAL);
         }
-        String name = decisions.typeName(((TypeNode.Ref) t).target());
-        if (descriptor.qualifiedBuiltins().containsKey(name) && descriptor.qualifiedReference() != null) {
-            return decisions.layout(descriptor.qualifiedReference()).replace(HOLE, name);
-        }
-        return descriptor.declaresTypes() ? qualify(name) : name;
+        return descriptor.operationScalarText(s.kind());
     }
 
     /** The structured reference of a type node as an operation prints it, see {@link #operationTypeText}. */
@@ -1866,16 +1864,12 @@ public final class ModelRenderer {
 
     /** Every model a type names, through containers and tuples, in the order it names them. */
     private static void collectModels(TypeNode t, List<ModelId> out) {
-        if (t instanceof TypeNode.Ref ref) {
-            out.add(ref.target());
-        } else if (t instanceof TypeNode.ListOf listOf) {
-            collectModels(listOf.item(), out);
-        } else if (t instanceof TypeNode.MapOf mapOf) {
-            collectModels(mapOf.value(), out);
-        } else if (t instanceof TypeNode.Tuple tuple) {
-            for (TypeNode item : tuple.items()) {
-                collectModels(item, out);
-            }
+        switch (t) {
+            case TypeNode.Ref ref -> out.add(ref.target());
+            case TypeNode.ListOf list -> collectModels(list.item(), out);
+            case TypeNode.MapOf map -> collectModels(map.value(), out);
+            case TypeNode.Tuple tuple -> tuple.items().forEach(item -> collectModels(item, out));
+            case TypeNode.Scalar _ -> {}
         }
     }
 
