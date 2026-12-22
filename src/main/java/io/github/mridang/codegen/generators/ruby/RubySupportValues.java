@@ -23,7 +23,7 @@ import org.openapitools.codegen.CodegenModel;
  */
 final class RubySupportValues {
 
-    private static final Pattern PLAIN_WORD = Pattern.compile("[\\w.:/-]+");
+    private static final Pattern PLAIN_WORD = Pattern.compile("[^\\s\\[\\]\\\\]+");
 
     private static final List<String> CHECK_KINDS = List.of("MinLength", "MaxLength", "Pattern", "Minimum", "Maximum",
             "ExclusiveMinimum", "ExclusiveMaximum", "MultipleOf", "MinItems", "MaxItems", "MinProperties",
@@ -179,7 +179,7 @@ final class RubySupportValues {
 
     /**
      * The Ruby array of the words: the `%w[]` form when every word is plain, and quoted strings
-     * otherwise, because `%w[]` splits at white space and ends at a closing bracket.
+     * otherwise, because `%w[]` splits at white space, reads a backslash and ends at a closing bracket.
      *
      * @param words the words as the document writes them
      * @return the array literal
