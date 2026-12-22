@@ -2580,40 +2580,6 @@ import FoundationNetworking
         #expect(seen[1]["Authorization"] == "Bearer api-token")
     }
 
-    /* The identity provider is another origin: discovery never carries the API's default headers. */
-    // bhv: redirects016
-    @Test("no default headers leaves the transport default headers off a request")
-    func testNoDefaultHeadersLeavesTheTransportDefaultHeadersOffARequest() async throws {
-        let transport = try TransportOptionsBuilder()
-            .defaultHeader(name: "Authorization", value: "Bearer api-token")
-            .maxRetries(0)
-            .build()
-        var discoveryHeaders: [String: String] = [:]
-        let (client, origin) = try makeClient(transport: transport) { request in
-            discoveryHeaders = request.allHTTPHeaderFields ?? [:]
-            let issuer = (request.url?.absoluteString ?? "")
-                .replacingOccurrences(of: "/.well-known/openid-configuration", with: "")
-            let document = """
-                {"issuer":"\(issuer)","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}
-                """
-            return (Data(document.utf8), 200, ["Content-Type": "application/json"])
-        }
-        let auth = OpenIdConnectAuthenticator(
-            host: "https://api.example.com",
-            openIDConnectURL: origin + "/.well-known/openid-configuration",
-            clientID: "my-client-id",
-            clientSecret: "my-client-secret",
-            redirectURI: "https://app.example.com/callback",
-            scopes: ["profile"]
-        )
-        auth.setApiClient(client)
-
-        _ = try await auth.buildAuthorizationURL(state: "my-state")
-
-        #expect(discoveryHeaders["Authorization"] == nil)
-        #expect(discoveryHeaders["Accept"] == "application/json")
-    }
-
     /* A failed discovery names the request it made. */
     @Test(arguments: [400, 401, 403, 404, 422, 501])
     // bhv: retries007

@@ -31,8 +31,8 @@ test('a composite authenticator applies the headers query parameters and cookies
 
 test('a composite authenticator takes its host from its first member', function (): void {
     $auth = new CompositeAuthenticator([
-        new \PetstoreClient\Auth\BearerAuthenticator('https://first.example.com', 'a'),
-        new \PetstoreClient\Auth\BearerAuthenticator('https://second.example.com', 'b'),
+        new TestAuthenticator(host: 'https://first.example.com'),
+        new TestAuthenticator(host: 'https://second.example.com'),
     ]);
 
     expect($auth->getHost())->toBe('https://first.example.com');

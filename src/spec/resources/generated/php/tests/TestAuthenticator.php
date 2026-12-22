@@ -17,13 +17,14 @@ class TestAuthenticator implements Authenticator
     public function __construct(
         private readonly array $headers = [],
         private readonly array $queryParams = [],
-        private readonly array $cookies = []
+        private readonly array $cookies = [],
+        private readonly string $host = ''
     ) {
     }
 
     public function getHost(): string
     {
-        return '';
+        return $this->host;
     }
 
     public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
