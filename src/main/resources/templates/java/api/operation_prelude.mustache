@@ -87,17 +87,17 @@
         }
 {{/plainCheck}}
 {{/vendorExtensions.javaRequest.cookieChecks}}
-        String path{{#vendorExtensions.javaRequest.when.literalPath}} = "{{{path}}}";{{/vendorExtensions.javaRequest.when.literalPath}}{{#vendorExtensions.javaRequest.when.templatedPath}} =
-                "{{{path}}}"{{#vendorExtensions.javaRequest.pathValues}}{{#contentValue}}
+        String path{{#vendorExtensions.javaRequest.when.literalPath}} = "{{{vendorExtensions.decided.opUrlTemplate}}}";{{/vendorExtensions.javaRequest.when.literalPath}}{{#vendorExtensions.javaRequest.when.templatedPath}} =
+                "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.javaRequest.pathValues}}{{#contentValue}}
                         .replace(
                                 {{{pathPlaceholder}}},
                                 ValueSerializer.encodePathSegment(objectSerializer.serialize({{{paramName}}}))){{/contentValue}}{{#reservedValue}}
                         .replace(
                                 {{{pathPlaceholder}}},
-                                ValueSerializer.allowReservedInPath((String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}}))){{/reservedValue}}{{#styledValue}}
+                                ValueSerializer.allowReservedInPath((String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}))){{/reservedValue}}{{#styledValue}}
                         .replace(
                                 {{{pathPlaceholder}}},
-                                (String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{dataType}}}", null, "{{style}}", {{isExplode}})){{/styledValue}}{{/vendorExtensions.javaRequest.pathValues}};{{/vendorExtensions.javaRequest.when.templatedPath}}
+                                (String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", {{{paramName}}}, "path", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}})){{/styledValue}}{{/vendorExtensions.javaRequest.pathValues}};{{/vendorExtensions.javaRequest.when.templatedPath}}
 {{#vendorExtensions.javaOp.firstServers}}
         if (server != null) {
             String serverUrl = server.getUrl();
@@ -129,24 +129,24 @@
         if (options.{{vendorExtensions.decided.getterName}}() == null) {
             queryParams.put("{{{vendorExtensions.wireLiteral}}}", "");
         } else {
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", "{{collectionFormat}}", "{{style}}", {{isExplode}}), {{vendorExtensions.decided.allowReserved}});
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{vendorExtensions.decided.schemaTag}}}", "{{collectionFormat}}", "{{style}}", {{isExplode}}), {{vendorExtensions.decided.allowReserved}});
         }
 {{/nullableQueryFormatted}}
 {{#nullableQuery}}
         if (options.{{vendorExtensions.decided.getterName}}() == null) {
             queryParams.put("{{{vendorExtensions.wireLiteral}}}", "");
         } else {
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.allowReserved}});
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.allowReserved}});
         }
 {{/nullableQuery}}
 {{#styledQueryFormatted}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", "{{collectionFormat}}", "{{style}}", {{isExplode}}), {{vendorExtensions.decided.allowReserved}});
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{vendorExtensions.decided.schemaTag}}}", "{{collectionFormat}}", "{{style}}", {{isExplode}}), {{vendorExtensions.decided.allowReserved}});
         }
 {{/styledQueryFormatted}}
 {{#styledQuery}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
-            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.allowReserved}});
+            ValueSerializer.putQuery(queryParams, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.allowReserved}});
         }
 {{/styledQuery}}
 {{/vendorExtensions.javaRequest.queryValues}}
@@ -161,7 +161,7 @@
 {{#styledHeader}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
             headerParams.put(
-                    "{{{vendorExtensions.wireLiteral}}}", (String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "header", "{{{dataType}}}", null, "{{style}}", {{isExplode}}));
+                    "{{{vendorExtensions.wireLiteral}}}", (String) ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "header", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}));
         }
 {{/styledHeader}}
 {{/vendorExtensions.javaRequest.headerValues}}
@@ -201,7 +201,7 @@
 {{#styledCookie}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
             String {{{cookieValueName}}} = String.valueOf(
-                    ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "cookie", "{{{dataType}}}", null, "{{style}}", {{isExplode}}));
+                    ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "cookie", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}));
             /* RFC 6265 — the value is sent exactly as given when every character is a
              * legal cookie-octet (a value the caller percent-encoded stays as written),
              * and is refused before any request otherwise: the SDK never encodes a
@@ -232,7 +232,7 @@
         Map<String, Object> formBody = new LinkedHashMap<>();
 {{#vendorExtensions.javaRequest.formValues}}
 {{#requiredStyledField}}
-        ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.formAllowReserved}});
+        ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.formAllowReserved}});
 {{/requiredStyledField}}
 {{#requiredTypedPart}}
         formBody.put("{{{vendorExtensions.wireLiteral}}}", ValueSerializer.encodedPart(options.{{vendorExtensions.decided.getterName}}(), "{{{partContentTypeLiteral}}}", {{{partHeadersExpression}}}, {{{partNestedLiteral}}}));
@@ -248,7 +248,7 @@
 {{/requiredPlainField}}
 {{#optionalStyledField}}
         if ({{{vendorExtensions.decided.paramText.optionsGuard}}}options.{{vendorExtensions.decided.getterName}}() != null) {
-            ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.formAllowReserved}});
+            ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.decided.getterName}}(), "query", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{style}}", {{isExplode}}), {{vendorExtensions.decided.formAllowReserved}});
         }
 {{/optionalStyledField}}
 {{#optionalTypedPart}}

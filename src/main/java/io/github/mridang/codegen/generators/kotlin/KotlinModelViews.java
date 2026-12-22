@@ -56,6 +56,7 @@ final class KotlinModelViews {
         out.put("ktMembers", enumeration ? members(view) : List.of());
         out.put("ktNestedEnums", nestedEnums(view));
         variants(out, exclusive || inclusive ? view.variants() : List.of());
+        out.put("ktDiscriminatorDoc", comment.apply(view.discriminator() == null ? "" : view.discriminator()));
         out.put("ktMappings", mapped || base ? mappings(view) : List.of());
         out.put("ktUnionMappings", mapped ? unionMappings(view) : List.of());
         final String fallback = mapped || base ? view.discriminatorDefault() : null;
@@ -172,7 +173,7 @@ final class KotlinModelViews {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final DecidedModel.Mapping mapping : view.allMapping()) {
             final Map<String, Object> row = new LinkedHashMap<>();
-            row.put("value", mapping.value());
+            row.put("valueLiteral", mapping.valueLiteral());
             row.put("mapping", mapping);
             row.put("ktModelMappings", mapping.plain() ? List.of() : List.of(mapping));
             row.put("ktPlainMappings", mapping.plain() ? List.of(mapping) : List.of());

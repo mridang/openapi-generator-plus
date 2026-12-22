@@ -2,7 +2,7 @@
         if ({{{probe}}} != null) {
 {{/guards}}
 {{#styled}}
-{{indent}}ValueSerializer.putQuery(formBody, "{{{wire}}}", ValueSerializer.serializeStyled("{{{wire}}}", {{{value}}}, "query", "{{{dataType}}}", null, "{{{style}}}", {{explode}}), {{reserved}})
+{{indent}}ValueSerializer.putQuery(formBody, "{{{wire}}}", ValueSerializer.serializeStyled("{{{wire}}}", {{{value}}}, "query", "{{{schemaTag}}}", null, "{{{style}}}", {{explode}}), {{reserved}})
 {{/styled}}
 {{#encoded}}
 {{indent}}formBody["{{{wire}}}"] =

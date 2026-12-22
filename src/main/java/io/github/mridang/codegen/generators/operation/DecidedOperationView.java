@@ -26,7 +26,7 @@ public final class DecidedOperationView {
     private UnaryOperator<String> signatureType = UnaryOperator.identity();
     private UnaryOperator<String> docProse = UnaryOperator.identity();
     private UnaryOperator<String> docBlock = UnaryOperator.identity();
-    private UnaryOperator<String> urlTemplate = UnaryOperator.identity();
+    private UnaryOperator<String> literalBody = UnaryOperator.identity();
 
     /**
      * Creates the view.
@@ -110,19 +110,25 @@ public final class DecidedOperationView {
         return this;
     }
 
-    /** The path template of the operation as a literal of the language. */
+    /** The path template of the operation, as the inside of a string literal of the language. */
     public String opUrlTemplate() {
-        return urlTemplate.apply(operation.path == null ? "" : operation.path);
+        return literalBody.apply(operation.path == null ? "" : operation.path);
+    }
+
+    /** The operation id as the document wrote it, as the inside of a string literal of the language. */
+    public String opIdLiteral() {
+        final String id = callSpecOperationId();
+        return literalBody.apply(id == null ? "" : id);
     }
 
     /**
-     * Gives the view the way the language writes the path template.
+     * Gives the view the way the language escapes text for the inside of a string literal.
      *
-     * @param urlTemplate how a path template becomes a literal
+     * @param literalBody how a text becomes the inside of a literal
      * @return this view
      */
-    public DecidedOperationView withCodeSpelling(UnaryOperator<String> urlTemplate) {
-        this.urlTemplate = urlTemplate;
+    public DecidedOperationView withLiteralSpelling(UnaryOperator<String> literalBody) {
+        this.literalBody = literalBody;
         return this;
     }
 

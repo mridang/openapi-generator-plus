@@ -54,8 +54,7 @@ public final class RustSchemaErrorView {
     }
 
     private String familyChain(String family, String binding) {
-        final String parent = com.samskivert.mustache.Escapers.HTML.escape(
-                java.util.Objects.toString(schema.get("parentClassName"), ""));
+        final String parent = java.util.Objects.toString(schema.get("parentClassName"), "");
         return family + "Exception::try_from(base.clone())\n            .ok()\n            .and_then(|" + binding
                 + "| " + parent + "::try_from(" + binding + ").ok())";
     }

@@ -135,7 +135,7 @@ class HealthApi :
             "/health/probe/{probe}"
                 .replace(
                     "{" + "probe" + "}",
-                    ValueSerializer.serializeStyled("probe", probe, "path", "ProbeHealthProbeParameter", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("probe", probe, "path", "object", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()

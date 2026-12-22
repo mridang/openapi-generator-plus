@@ -89,7 +89,7 @@ class ProblemsApi :
             "/fallbacks/{fallbackId}"
                 .replace(
                     "{" + "fallbackId" + "}",
-                    ValueSerializer.serializeStyled("fallbackId", fallbackId, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("fallbackId", fallbackId, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -165,7 +165,7 @@ class ProblemsApi :
             "/members/{memberId}"
                 .replace(
                     "{" + "memberId" + "}",
-                    ValueSerializer.serializeStyled("memberId", memberId, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("memberId", memberId, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -241,7 +241,7 @@ class ProblemsApi :
             "/projects/{projectId}"
                 .replace(
                     "{" + "projectId" + "}",
-                    ValueSerializer.serializeStyled("projectId", projectId, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("projectId", projectId, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -317,7 +317,7 @@ class ProblemsApi :
             "/ranges/{rangeId}"
                 .replace(
                     "{" + "rangeId" + "}",
-                    ValueSerializer.serializeStyled("rangeId", rangeId, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("rangeId", rangeId, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -393,7 +393,7 @@ class ProblemsApi :
             "/upstreams/{upstreamId}"
                 .replace(
                     "{" + "upstreamId" + "}",
-                    ValueSerializer.serializeStyled("upstreamId", upstreamId, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("upstreamId", upstreamId, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -470,7 +470,7 @@ class ProblemsApi :
             "/locks/{lockId}"
                 .replace(
                     "{" + "lockId" + "}",
-                    ValueSerializer.serializeStyled("lockId", lockId, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("lockId", lockId, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()

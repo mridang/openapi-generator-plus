@@ -374,7 +374,7 @@ class StoreApi :
             "/store/order/{orderId}"
                 .replace(
                     "{" + "orderId" + "}",
-                    ValueSerializer.serializeStyled("orderId", orderId, "path", "Long", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("orderId", orderId, "path", "integer", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -1001,14 +1001,14 @@ class StoreApi :
             "/store/ledgers/{accountId}/{path}"
                 .replace(
                     "{" + "accountId" + "}",
-                    ValueSerializer.serializeStyled("accountId", accountId, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("accountId", accountId, "path", "string", null, "simple", false) as String,
                 ).replace(
                     "{" + "path" + "}",
-                    ValueSerializer.serializeStyled("path", pathParam, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("path", pathParam, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.accountId2 != null) {
-            ValueSerializer.putQuery(queryParams, "accountId", ValueSerializer.serializeStyled("accountId", options!!.accountId2, "query", "String", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "accountId", ValueSerializer.serializeStyled("accountId", options!!.accountId2, "query", "string", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -1134,7 +1134,7 @@ class StoreApi :
             "/store/memos/{memoId}"
                 .replace(
                     "{" + "memoId" + "}",
-                    ValueSerializer.serializeStyled("memoId", memoId, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("memoId", memoId, "path", "string", null, "simple", false) as String,
                 )
         if (server != null) {
             val serverUrl = server.getUrl()
@@ -1240,23 +1240,23 @@ class StoreApi :
         var path = "/store/native-values"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.address4 != null) {
-            ValueSerializer.putQuery(queryParams, "address4", ValueSerializer.serializeStyled("address4", options!!.address4, "query", "String", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "address4", ValueSerializer.serializeStyled("address4", options!!.address4, "query", "string", null, "form", true), false)
         }
         if (options?.delay != null) {
-            ValueSerializer.putQuery(queryParams, "delay", ValueSerializer.serializeStyled("delay", options!!.delay, "query", "Duration", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "delay", ValueSerializer.serializeStyled("delay", options!!.delay, "query", "string", null, "form", true), false)
         }
         if (options?.amount != null) {
-            ValueSerializer.putQuery(queryParams, "amount", ValueSerializer.serializeStyled("amount", options!!.amount, "query", "BigDecimal", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "amount", ValueSerializer.serializeStyled("amount", options!!.amount, "query", "number", null, "form", true), false)
         }
         if (options?.wait != null) {
-            ValueSerializer.putQuery(queryParams, "wait", ValueSerializer.serializeStyled("wait", options!!.wait, "query", "Boolean", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "wait", ValueSerializer.serializeStyled("wait", options!!.wait, "query", "boolean", null, "form", true), false)
         }
         if (options?.toString != null) {
-            ValueSerializer.putQuery(queryParams, "toString", ValueSerializer.serializeStyled("toString", options!!.toString, "query", "Boolean", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "toString", ValueSerializer.serializeStyled("toString", options!!.toString, "query", "boolean", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         if (options?.xAddress6 != null) {
-            headerParams["X-Address6"] = ValueSerializer.serializeStyled("X-Address6", options!!.xAddress6, "header", "String", null, "simple", false) as String
+            headerParams["X-Address6"] = ValueSerializer.serializeStyled("X-Address6", options!!.xAddress6, "header", "string", null, "simple", false) as String
         }
         return invokeApiForResult<
             NativeValues,
@@ -1320,7 +1320,7 @@ class StoreApi :
             "/store/order/{orderId}"
                 .replace(
                     "{" + "orderId" + "}",
-                    ValueSerializer.serializeStyled("orderId", orderId, "path", "Long", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("orderId", orderId, "path", "integer", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -1390,11 +1390,11 @@ class StoreApi :
             "/store/order/by-tracking/{trackingId}"
                 .replace(
                     "{" + "trackingId" + "}",
-                    ValueSerializer.serializeStyled("trackingId", trackingId, "path", "Uuid", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("trackingId", trackingId, "path", "uuid", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
-        ValueSerializer.putQuery(queryParams, "sessionId", ValueSerializer.serializeStyled("sessionId", options.sessionId, "query", "Uuid", null, "form", true), false)
-        ValueSerializer.putQuery(queryParams, "since", ValueSerializer.serializeStyled("since", options.since, "query", "OffsetDateTime", null, "form", true), false)
+        ValueSerializer.putQuery(queryParams, "sessionId", ValueSerializer.serializeStyled("sessionId", options.sessionId, "query", "uuid", null, "form", true), false)
+        ValueSerializer.putQuery(queryParams, "since", ValueSerializer.serializeStyled("since", options.since, "query", "string", null, "form", true), false)
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
             Order,
@@ -1444,7 +1444,7 @@ class StoreApi :
         var path = "/store/stock-item"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.asOf != null) {
-            ValueSerializer.putQuery(queryParams, "asOf", ValueSerializer.serializeStyled("asOf", options!!.asOf, "query", "OffsetDateTime", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "asOf", ValueSerializer.serializeStyled("asOf", options!!.asOf, "query", "string", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -1708,7 +1708,7 @@ class StoreApi :
             "/store/workspaces/{quote}"
                 .replace(
                     "{" + "quote" + "}",
-                    ValueSerializer.serializeStyled("quote", quote, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("quote", quote, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         queryParams.putAll(ValueSerializer.serializeDeepObject("window", options.window))
@@ -1774,7 +1774,7 @@ class StoreApi :
             "/store/memos/{memoId}/revisions"
                 .replace(
                     "{" + "memoId" + "}",
-                    ValueSerializer.serializeStyled("memoId", memoId, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("memoId", memoId, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -1874,10 +1874,10 @@ class StoreApi :
         }
         var path = "/store/account/lookup"
         val queryParams = mutableMapOf<String, Any?>()
-        ValueSerializer.putQuery(queryParams, "passphrase", ValueSerializer.serializeStyled("passphrase", options.passphrase, "query", "SecretString", null, "form", true), false)
+        ValueSerializer.putQuery(queryParams, "passphrase", ValueSerializer.serializeStyled("passphrase", options.passphrase, "query", "string", null, "form", true), false)
         val headerParams = mutableMapOf<String, String>()
         if (options.xAccountPin != null) {
-            headerParams["X-Account-Pin"] = ValueSerializer.serializeStyled("X-Account-Pin", options.xAccountPin, "header", "SecretString", null, "simple", false) as String
+            headerParams["X-Account-Pin"] = ValueSerializer.serializeStyled("X-Account-Pin", options.xAccountPin, "header", "string", null, "simple", false) as String
         }
         return invokeApiForResult<
             Account,
@@ -1937,7 +1937,7 @@ class StoreApi :
             "/store/memos/{memoId}/revisions"
                 .replace(
                     "{" + "memoId" + "}",
-                    ValueSerializer.serializeStyled("memoId", memoId, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("memoId", memoId, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -2018,7 +2018,7 @@ class StoreApi :
             "/store/memos/{memoId}/revisions"
                 .replace(
                     "{" + "memoId" + "}",
-                    ValueSerializer.serializeStyled("memoId", memoId, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("memoId", memoId, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -2246,10 +2246,10 @@ class StoreApi :
             queryParams["q"] = objectSerializer.serialize(options!!.q)
         }
         if (options?.labels != null) {
-            ValueSerializer.putQuery(queryParams, "labels", ValueSerializer.serializeStyled("labels", options!!.labels, "query", "Set<String>", "multi", "form", true), false)
+            ValueSerializer.putQuery(queryParams, "labels", ValueSerializer.serializeStyled("labels", options!!.labels, "query", "array", "multi", "form", true), false)
         }
         if (options?.at != null) {
-            ValueSerializer.putQuery(queryParams, "at", ValueSerializer.serializeStyled("at", options!!.at, "query", "LocalTime", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "at", ValueSerializer.serializeStyled("at", options!!.at, "query", "time", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         if (options?.xFilter != null) {
@@ -2372,7 +2372,7 @@ class StoreApi :
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
         if (options?.xTicketChannel != null) {
-            headerParams["X-Ticket-Channel"] = ValueSerializer.serializeStyled("X-Ticket-Channel", options!!.xTicketChannel, "header", "String", null, "simple", false) as String
+            headerParams["X-Ticket-Channel"] = ValueSerializer.serializeStyled("X-Ticket-Channel", options!!.xTicketChannel, "header", "string", null, "simple", false) as String
         }
         return invokeApiForResult<
             SubmitTicket,
@@ -2494,7 +2494,7 @@ class StoreApi :
             "/store/tickets/settings/{ticketCode}"
                 .replace(
                     "{" + "ticketCode" + "}",
-                    ValueSerializer.serializeStyled("ticketCode", ticketCode, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("ticketCode", ticketCode, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -2556,7 +2556,7 @@ class StoreApi :
             "/store/memos/{memoId}/revisions"
                 .replace(
                     "{" + "memoId" + "}",
-                    ValueSerializer.serializeStyled("memoId", memoId, "path", "String", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("memoId", memoId, "path", "string", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
@@ -2675,7 +2675,7 @@ class StoreApi :
         var path = "/store/orders/events"
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.status != null) {
-            ValueSerializer.putQuery(queryParams, "status", ValueSerializer.serializeStyled("status", options!!.status, "query", "String", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "status", ValueSerializer.serializeStyled("status", options!!.status, "query", "string", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForSse<Order>(

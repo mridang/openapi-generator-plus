@@ -859,7 +859,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'pet' when calling PetApi.addPet",
       );
     }
-    const path = `/pet`;
+    const path = '/pet';
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -921,7 +921,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petLabel' when calling PetApi.addPetLabel",
       );
     }
-    let path = `/pet/{petId}/label`;
+    let path = '/pet/{petId}/label';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -929,7 +929,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -997,7 +997,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'label' when calling PetApi.addPetLabelForm",
       );
     }
-    let path = `/pet/{petId}/label`;
+    let path = '/pet/{petId}/label';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -1005,7 +1005,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -1101,7 +1101,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'metadata' when calling PetApi.addPetPhotos",
       );
     }
-    let path = `/pet/{petId}/photos`;
+    let path = '/pet/{petId}/photos';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -1109,7 +1109,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -1202,7 +1202,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petTreatment' when calling PetApi.addPetTreatment",
       );
     }
-    let path = `/pet/{petId}/treatment`;
+    let path = '/pet/{petId}/treatment';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -1210,7 +1210,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -1271,7 +1271,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petId' when calling PetApi.appendPetNote",
       );
     }
-    let path = `/pet/{petId}/notes/append`;
+    let path = '/pet/{petId}/notes/append';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -1279,7 +1279,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -1371,7 +1371,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'file' when calling PetApi.attachPetFiles",
       );
     }
-    let path = `/pet/{petId}/attachments`;
+    let path = '/pet/{petId}/attachments';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -1379,7 +1379,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -1475,7 +1475,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'image' when calling PetApi.attachPetImage",
       );
     }
-    let path = `/pet/{petId}/images`;
+    let path = '/pet/{petId}/images';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -1483,7 +1483,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -1579,7 +1579,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'adoption' when calling PetApi.createAdoption",
       );
     }
-    const path = `/adoptions`;
+    const path = '/adoptions';
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -1639,7 +1639,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petId' when calling PetApi.deletePet",
       );
     }
-    let path = `/pet/{petId}`;
+    let path = '/pet/{petId}';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -1647,7 +1647,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -1755,7 +1755,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'documentId' when calling PetApi.downloadPetDocument",
       );
     }
-    let path = `/pet/{petId}/documents/{documentId}`;
+    let path = '/pet/{petId}/documents/{documentId}';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -1763,7 +1763,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -1776,7 +1776,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "documentId",
           documentId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -1846,7 +1846,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'bornOn' when calling PetApi.findPetsBornOn",
       );
     }
-    let path = `/pet/born-on/{bornOn}`;
+    let path = '/pet/born-on/{bornOn}';
     path = path.replace(
       `{${"bornOn"}}`,
       () =>
@@ -1854,7 +1854,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "bornOn",
           ValueSerializer.stringifyDate(bornOn),
           "path",
-          "string",
+          "date",
           null,
           "simple",
           false,
@@ -1933,7 +1933,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>> {
-    const path = `/pet/findByStatus`;
+    const path = '/pet/findByStatus';
     const queryParams: Record<string, unknown> = {};
     if (options?.status != null) {
       queryParams["status"] = ValueSerializer.maybeAllowReserved(
@@ -1962,7 +1962,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "bornAfter",
           ValueSerializer.stringifyDate(options.bornAfter),
           "query",
-          "string",
+          "date",
           null,
           "form",
           true,
@@ -1976,7 +1976,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "2ndPage",
           options.n2ndPage,
           "query",
-          "number",
+          "integer",
           null,
           "form",
           true,
@@ -1990,7 +1990,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Report-Date",
         ValueSerializer.stringifyDate(options.reportDate),
         "header",
-        "string",
+        "date",
         null,
         "simple",
         false,
@@ -2063,7 +2063,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petId' when calling PetApi.getExternalPetInfo",
       );
     }
-    let path = `/pet/{petId}/external`;
+    let path = '/pet/{petId}/external';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -2071,7 +2071,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -2151,7 +2151,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petId' when calling PetApi.getMultiServerPetInfo",
       );
     }
-    let path = `/pet/{petId}/multi`;
+    let path = '/pet/{petId}/multi';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -2159,7 +2159,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -2238,7 +2238,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petId' when calling PetApi.getPetAvatar",
       );
     }
-    let path = `/pet/{petId}/avatar`;
+    let path = '/pet/{petId}/avatar';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -2246,7 +2246,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -2317,7 +2317,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petId' when calling PetApi.getPetAvatarThumbnail",
       );
     }
-    let path = `/pet/{petId}/avatar/thumbnail`;
+    let path = '/pet/{petId}/avatar/thumbnail';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -2325,7 +2325,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -2409,7 +2409,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petId' when calling PetApi.getPetById",
       );
     }
-    let path = `/pet/{petId}`;
+    let path = '/pet/{petId}';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -2417,7 +2417,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -2509,7 +2509,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName",
       );
     }
-    let path = `/pet/byName/{name}`;
+    let path = '/pet/byName/{name}';
     path = path.replace(
       `{${"name"}}`,
       () =>
@@ -2616,7 +2616,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'note' when calling PetApi.getPetByNote",
       );
     }
-    const path = `/pet/byNote`;
+    const path = '/pet/byNote';
     const queryParams: Record<string, unknown> = {};
     if (options?.note == null) {
       queryParams["note"] = "";
@@ -2642,7 +2642,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "rank",
           options.rank,
           "query",
-          "number",
+          "integer",
           null,
           "form",
           true,
@@ -2718,7 +2718,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petId' when calling PetApi.getPetPassport",
       );
     }
-    let path = `/pet/{petId}/passport`;
+    let path = '/pet/{petId}/passport';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -2726,7 +2726,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -2810,7 +2810,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'photoId' when calling PetApi.getPetPhoto",
       );
     }
-    let path = `/pet/{petId}/photos/{photoId}`;
+    let path = '/pet/{petId}/photos/{photoId}';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -2818,7 +2818,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -2831,7 +2831,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "photoId",
           photoId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -2913,7 +2913,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'photoId' when calling PetApi.getPetPhotoJpeg",
       );
     }
-    let path = `/pet/{petId}/photos/{photoId}`;
+    let path = '/pet/{petId}/photos/{photoId}';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -2921,7 +2921,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -2934,7 +2934,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "photoId",
           photoId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -3016,7 +3016,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'photoId' when calling PetApi.getPetPhotoPng",
       );
     }
-    let path = `/pet/{petId}/photos/{photoId}`;
+    let path = '/pet/{petId}/photos/{photoId}';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -3024,7 +3024,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -3037,7 +3037,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "photoId",
           photoId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -3133,7 +3133,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'session' when calling PetApi.getPetSummary",
       );
     }
-    let path = `/pet/{petId}/summary/{asOf}`;
+    let path = '/pet/{petId}/summary/{asOf}';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -3141,7 +3141,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -3154,7 +3154,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "asOf",
           ValueSerializer.stringifyDate(asOf),
           "path",
-          "string",
+          "date",
           null,
           "matrix",
           false,
@@ -3167,7 +3167,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "days",
           ValueSerializer.stringifyDates(options.days),
           "query",
-          "Array<string>",
+          "date[]",
           "multi",
           "form",
           true,
@@ -3284,7 +3284,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'tagName' when calling PetApi.getPetTag",
       );
     }
-    let path = `/pet/{petId}/tag/{tagName}`;
+    let path = '/pet/{petId}/tag/{tagName}';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -3292,7 +3292,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "matrix",
           false,
@@ -3318,7 +3318,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "colors",
           options.colors,
           "query",
-          "Array<string>",
+          "array",
           "pipes",
           "pipeDelimited",
           false,
@@ -3332,7 +3332,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "sizes",
           options.sizes,
           "query",
-          "Array<string>",
+          "array",
           "ssv",
           "spaceDelimited",
           false,
@@ -3374,7 +3374,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "criteria",
           options.criteria,
           "query",
-          "PetCriteria",
+          "object",
           null,
           "form",
           true,
@@ -3388,7 +3388,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "criteriaCsv",
           options.criteriaCsv,
           "query",
-          "PetCriteria",
+          "object",
           null,
           "form",
           false,
@@ -3409,7 +3409,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "fingerprint",
           options.fingerprint,
           "query",
-          "Uint8Array",
+          "string",
           null,
           "form",
           true,
@@ -3423,7 +3423,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "X-Criteria",
         options.xCriteria,
         "header",
-        "PetCriteria",
+        "object",
         null,
         "simple",
         false,
@@ -3434,7 +3434,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "X-Fingerprint",
         options.xFingerprint,
         "header",
-        "Uint8Array",
+        "string",
         null,
         "simple",
         false,
@@ -3507,7 +3507,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petId' when calling PetApi.getStagingPetInfo",
       );
     }
-    let path = `/pet/{petId}/staging`;
+    let path = '/pet/{petId}/staging';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -3515,7 +3515,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -3587,7 +3587,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: ListPetArchiveOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetArchivePage>> {
-    const path = `/pet/archive`;
+    const path = '/pet/archive';
     const queryParams: Record<string, unknown> = {};
     if (options?.cursor != null) {
       queryParams["cursor"] = ValueSerializer.maybeAllowReserved(
@@ -3666,7 +3666,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: ListPetCatalogOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetCatalogPage>> {
-    const path = `/pet/catalog`;
+    const path = '/pet/catalog';
     const queryParams: Record<string, unknown> = {};
     if (options?.bucket != null) {
       queryParams["bucket"] = ValueSerializer.maybeAllowReserved(
@@ -3688,7 +3688,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "limit",
           options.limit,
           "query",
-          "number",
+          "integer",
           null,
           "form",
           true,
@@ -3802,7 +3802,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: ListPetEventsOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetEventPage>> {
-    const path = `/pet/events`;
+    const path = '/pet/events';
     const queryParams: Record<string, unknown> = {};
     if (options?.since != null) {
       queryParams["since"] = ValueSerializer.maybeAllowReserved(
@@ -3919,7 +3919,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     requestOptions?: RequestOptions,
     pageUrl?: string,
   ): Promise<ApiResult<Array<Pet>>> {
-    const path = `/pet/feed`;
+    const path = '/pet/feed';
     const queryParams: Record<string, unknown> = {};
     if (options?.limit != null) {
       queryParams["limit"] = ValueSerializer.maybeAllowReserved(
@@ -3927,7 +3927,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "limit",
           options.limit,
           "query",
-          "number",
+          "integer",
           null,
           "form",
           true,
@@ -4028,7 +4028,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: ListPetMatchesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetMatchPage>> {
-    const path = `/pet/matches`;
+    const path = '/pet/matches';
     const queryParams: Record<string, unknown> = {};
     if (options?.cursor != null) {
       queryParams["cursor"] = ValueSerializer.maybeAllowReserved(
@@ -4114,7 +4114,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     requestOptions?: RequestOptions,
     pageUrl?: string,
   ): Promise<ApiResult<PetNextUrlPage>> {
-    const path = `/pet/next`;
+    const path = '/pet/next';
     const queryParams: Record<string, unknown> = {};
     if (options?.limit != null) {
       queryParams["limit"] = ValueSerializer.maybeAllowReserved(
@@ -4122,7 +4122,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "limit",
           options.limit,
           "query",
-          "number",
+          "integer",
           null,
           "form",
           true,
@@ -4224,7 +4224,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: ListPetNotesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetNotePage>> {
-    const path = `/pet/notes`;
+    const path = '/pet/notes';
     const queryParams: Record<string, unknown> = {};
     if (options?.pos != null) {
       queryParams["pos"] = ValueSerializer.maybeAllowReserved(
@@ -4333,7 +4333,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: ListPetOffsetsOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetOffsetPage>> {
-    const path = `/pet/offsets`;
+    const path = '/pet/offsets';
     const queryParams: Record<string, unknown> = {};
     if (options?.offset != null) {
       queryParams["offset"] = ValueSerializer.maybeAllowReserved(
@@ -4341,7 +4341,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "offset",
           options.offset,
           "query",
-          "number",
+          "integer",
           null,
           "form",
           true,
@@ -4355,7 +4355,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "limit",
           options.limit,
           "query",
-          "number",
+          "integer",
           null,
           "form",
           true,
@@ -4456,7 +4456,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: ListPetPageNumbersOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetPageNumberPage>> {
-    const path = `/pet/pages`;
+    const path = '/pet/pages';
     const queryParams: Record<string, unknown> = {};
     if (options?.page != null) {
       queryParams["page"] = ValueSerializer.maybeAllowReserved(
@@ -4464,7 +4464,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "page",
           options.page,
           "query",
-          "number",
+          "integer",
           null,
           "form",
           true,
@@ -4478,7 +4478,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "per_page",
           options.perPage,
           "query",
-          "number",
+          "integer",
           null,
           "form",
           true,
@@ -4579,7 +4579,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
     options?: ListPetsAfterOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetAfterPage>> {
-    const path = `/pet/after`;
+    const path = '/pet/after';
     const queryParams: Record<string, unknown> = {};
     if (options?.startingAfter != null) {
       queryParams["starting_after"] = ValueSerializer.maybeAllowReserved(
@@ -4601,7 +4601,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "limit",
           options.limit,
           "query",
-          "number",
+          "integer",
           null,
           "form",
           true,
@@ -4689,7 +4689,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'postNoteRequest' when calling PetApi.postNote",
       );
     }
-    const path = `/notes`;
+    const path = '/notes';
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -4740,7 +4740,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'postNoteRequest' when calling PetApi.postNoteXml",
       );
     }
-    const path = `/notes`;
+    const path = '/notes';
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -4812,7 +4812,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petId' when calling PetApi.readPetAsMachine",
       );
     }
-    let path = `/pet/{petId}/machine-read`;
+    let path = '/pet/{petId}/machine-read';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -4820,7 +4820,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -4890,7 +4890,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields' when calling PetApi.recordPetCatalogEntry",
       );
     }
-    let path = `/pet/{petId}/catalog-entries`;
+    let path = '/pet/{petId}/catalog-entries';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -4898,7 +4898,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -4970,7 +4970,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'url' when calling PetApi.registerPetWebhook",
       );
     }
-    let path = `/pet/{petId}/webhooks`;
+    let path = '/pet/{petId}/webhooks';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -4978,7 +4978,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -4991,7 +4991,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "callbackUri",
           options.callbackUri,
           "query",
-          "URI",
+          "string",
           null,
           "form",
           true,
@@ -5005,7 +5005,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "filter",
           options.filter,
           "query",
-          "unknown",
+          "any",
           null,
           "form",
           true,
@@ -5086,7 +5086,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'channel' when calling PetApi.schedulePetReminder",
       );
     }
-    let path = `/pet/{petId}/reminder`;
+    let path = '/pet/{petId}/reminder';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -5094,7 +5094,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -5107,7 +5107,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "snoozeMinutes",
           options.snoozeMinutes,
           "query",
-          "number",
+          "integer",
           null,
           "form",
           true,
@@ -5203,7 +5203,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner",
       );
     }
-    const path = `/pet/search`;
+    const path = '/pet/search';
     const queryParams: Record<string, unknown> = {};
     if (options?.owner != null) {
       queryParams["owner"] = ValueSerializer.maybeAllowReserved(
@@ -5225,7 +5225,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "tags",
           options.tags,
           "query",
-          "Array<string>",
+          "array",
           "multi",
           "form",
           true,
@@ -5239,7 +5239,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "ids",
           options.ids,
           "query",
-          "Array<bigint>",
+          "array",
           "multi",
           "form",
           true,
@@ -5253,7 +5253,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "owners",
           options.owners,
           "query",
-          "Array<Tag>",
+          "array",
           "multi",
           "form",
           true,
@@ -5369,7 +5369,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'setPetAvatarRequest' when calling PetApi.setPetAvatar",
       );
     }
-    let path = `/pet/{petId}/avatar`;
+    let path = '/pet/{petId}/avatar';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -5377,7 +5377,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -5444,7 +5444,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'body' when calling PetApi.setPetAvatarJpeg",
       );
     }
-    let path = `/pet/{petId}/avatar`;
+    let path = '/pet/{petId}/avatar';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -5452,7 +5452,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -5518,7 +5518,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'body' when calling PetApi.setPetAvatarPng",
       );
     }
-    let path = `/pet/{petId}/avatar`;
+    let path = '/pet/{petId}/avatar';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -5526,7 +5526,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -5596,7 +5596,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'setPetAvatarThumbnailRequest' when calling PetApi.setPetAvatarThumbnail",
       );
     }
-    let path = `/pet/{petId}/avatar/thumbnail`;
+    let path = '/pet/{petId}/avatar/thumbnail';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -5604,7 +5604,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -5702,7 +5702,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'nickname' when calling PetApi.setPetPreferences",
       );
     }
-    let path = `/pet/{petId}/preferences`;
+    let path = '/pet/{petId}/preferences';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -5710,7 +5710,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -5768,7 +5768,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "aliases",
           options.aliases,
           "query",
-          "Array<string>",
+          "array",
           null,
           "pipeDelimited",
           false,
@@ -5864,7 +5864,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'pet' when calling PetApi.updatePet",
       );
     }
-    let path = `/pet/{petId}`;
+    let path = '/pet/{petId}';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -5872,7 +5872,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -5959,7 +5959,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'file' when calling PetApi.uploadPetCertificate",
       );
     }
-    let path = `/pet/{petId}/certificate`;
+    let path = '/pet/{petId}/certificate';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -5967,7 +5967,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -6063,7 +6063,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'file' when calling PetApi.uploadPetDocument",
       );
     }
-    let path = `/pet/{petId}/documents`;
+    let path = '/pet/{petId}/documents';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -6071,7 +6071,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -6179,7 +6179,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'body' when calling PetApi.uploadPetDocumentOctet",
       );
     }
-    let path = `/pet/{petId}/documents`;
+    let path = '/pet/{petId}/documents';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -6187,7 +6187,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,
@@ -6275,7 +6275,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'body' when calling PetApi.uploadPetScan",
       );
     }
-    let path = `/pet/{petId}/scan`;
+    let path = '/pet/{petId}/scan';
     path = path.replace(
       `{${"petId"}}`,
       () =>
@@ -6283,7 +6283,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "bigint",
+          "integer",
           null,
           "simple",
           false,

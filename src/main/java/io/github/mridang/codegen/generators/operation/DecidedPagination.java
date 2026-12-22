@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import java.util.Objects;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -11,6 +12,18 @@ import javax.annotation.Nullable;
  * the text of the paginator type it prints.
  */
 public final class DecidedPagination {
+
+    /**
+     * The clause that ends an offset or page list at the flag of its page, empty when the page has none.
+     *
+     * @param present whether the page has the flag
+     * @param property the name of the flag as the documentation shows it
+     * @param sentence the clause in the comment syntax of the language, with {@code %s} for the name
+     * @return the clause
+     */
+    public static String hasMoreNote(boolean present, @Nullable Object property, String sentence) {
+        return present ? sentence.replace("%s", Objects.toString(property, "")) : "";
+    }
 
     /** How the next page of a list is asked for. */
     public enum Style {

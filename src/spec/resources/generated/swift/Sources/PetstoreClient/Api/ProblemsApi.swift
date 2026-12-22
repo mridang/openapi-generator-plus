@@ -59,7 +59,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     path = path.replacingOccurrences(
       of: "{" + "fallbackId" + "}",
       with:
-        "\(ValueSerializer.serializeStyled("fallbackId", value: fallbackId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
+        "\(ValueSerializer.serializeStyled("fallbackId", value: fallbackId, location: "path", schemaType: "string", collectionFormat: "", style: "simple", explode: false) ?? "")"
     )
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -129,7 +129,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     path = path.replacingOccurrences(
       of: "{" + "memberId" + "}",
       with:
-        "\(ValueSerializer.serializeStyled("memberId", value: memberId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
+        "\(ValueSerializer.serializeStyled("memberId", value: memberId, location: "path", schemaType: "string", collectionFormat: "", style: "simple", explode: false) ?? "")"
     )
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -199,7 +199,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     path = path.replacingOccurrences(
       of: "{" + "projectId" + "}",
       with:
-        "\(ValueSerializer.serializeStyled("projectId", value: projectId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
+        "\(ValueSerializer.serializeStyled("projectId", value: projectId, location: "path", schemaType: "string", collectionFormat: "", style: "simple", explode: false) ?? "")"
     )
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -268,7 +268,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     path = path.replacingOccurrences(
       of: "{" + "rangeId" + "}",
       with:
-        "\(ValueSerializer.serializeStyled("rangeId", value: rangeId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
+        "\(ValueSerializer.serializeStyled("rangeId", value: rangeId, location: "path", schemaType: "string", collectionFormat: "", style: "simple", explode: false) ?? "")"
     )
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -338,7 +338,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     path = path.replacingOccurrences(
       of: "{" + "upstreamId" + "}",
       with:
-        "\(ValueSerializer.serializeStyled("upstreamId", value: upstreamId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
+        "\(ValueSerializer.serializeStyled("upstreamId", value: upstreamId, location: "path", schemaType: "string", collectionFormat: "", style: "simple", explode: false) ?? "")"
     )
 
     let queryParams: OrderedParams<Any?> = [:]
@@ -409,7 +409,7 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     path = path.replacingOccurrences(
       of: "{" + "lockId" + "}",
       with:
-        "\(ValueSerializer.serializeStyled("lockId", value: lockId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
+        "\(ValueSerializer.serializeStyled("lockId", value: lockId, location: "path", schemaType: "string", collectionFormat: "", style: "simple", explode: false) ?? "")"
     )
 
     let queryParams: OrderedParams<Any?> = [:]

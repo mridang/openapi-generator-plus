@@ -74,8 +74,8 @@ class BetterJavaCodegenTest {
     /* An apiKey header name goes into a Java string literal, so quotes and backslashes are escaped. */
     @Test
     void apiKeyHeaderNamesAreEscapedForJavaLiterals() {
-        assertEquals("X-Api\\\"Key\\\\", BetterJavaCodegen.escapeJavaLiteral("X-Api\"Key\\"));
-        assertEquals("X-Api'Key$", BetterJavaCodegen.escapeJavaLiteral("X-Api'Key$"));
+        assertEquals("X-Api\\\"Key\\\\", JavaModelDescriptor.DESCRIPTOR.stringBody("X-Api\"Key\\"));
+        assertEquals("X-Api'Key$", JavaModelDescriptor.DESCRIPTOR.stringBody("X-Api'Key$"));
     }
 
     /* A schema named like a java.lang type is prefixed so it cannot shadow it (F173). */
@@ -163,8 +163,8 @@ class BetterJavaCodegenTest {
     /* An apiKey scheme name holding quotes or backslashes must stay one literal. */
     @Test
     void apiKeyNameIsEscapedForJavaLiteral() {
-        assertEquals("X-Api\\\"Key\\\\", BetterJavaCodegen.escapeJavaLiteral("X-Api\"Key\\"));
-        assertEquals("X-Api'Key$", BetterJavaCodegen.escapeJavaLiteral("X-Api'Key$"));
+        assertEquals("X-Api\\\"Key\\\\", JavaModelDescriptor.DESCRIPTOR.stringBody("X-Api\"Key\\"));
+        assertEquals("X-Api'Key$", JavaModelDescriptor.DESCRIPTOR.stringBody("X-Api'Key$"));
     }
 
     @Test

@@ -171,13 +171,6 @@ public final class GoModelView {
         return types;
     }
 
-    /** The wire name of the property that selects the variant of a union. */
-    public String discriminatorProperty() {
-        return Objects.toString(decided.discriminator(), "");
-    }
-
-
-
     /** The variant a missing or unlisted discriminator value selects, when there is one. */
     public List<String> defaultVariants() {
         final String fallback = decided.discriminatorDefault();

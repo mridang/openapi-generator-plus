@@ -45,16 +45,16 @@
 
 {{/vendorExtensions.py.when.requiredFlag}}
 {{/cookieParams}}
-        path = '{{{path}}}'
+        path = '{{{vendorExtensions.decided.opUrlTemplate}}}'
 {{#pathParams}}
 {{#vendorExtensions.py.when.contentFlag}}
         path = path.replace('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', ValueSerializer.encode_content('{{{vendorExtensions.wireLiteral}}}', self._object_serializer.serialize({{paramName}}), 'path'))
 {{/vendorExtensions.py.when.contentFlag}}
 {{#vendorExtensions.py.when.pathReserved}}
-        path = path.replace('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', ValueSerializer.allow_reserved_in_path(str(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', {{paramName}}, 'path', '{{dataType}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}))))
+        path = path.replace('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', ValueSerializer.allow_reserved_in_path(str(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', {{paramName}}, 'path', '{{{vendorExtensions.decided.schemaTag}}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}))))
 {{/vendorExtensions.py.when.pathReserved}}
 {{#vendorExtensions.py.when.pathPlain}}
-        path = path.replace('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', str(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', {{paramName}}, 'path', '{{dataType}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}})))
+        path = path.replace('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', str(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', {{paramName}}, 'path', '{{{vendorExtensions.decided.schemaTag}}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}})))
 {{/vendorExtensions.py.when.pathPlain}}
 {{/pathParams}}
 {{#vendorExtensions.py.when.serverSelected}}
@@ -81,15 +81,15 @@
         if options is not None and options.{{paramName}} is None:
             query_params['{{{vendorExtensions.wireLiteral}}}'] = ''
         else:
-            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{{vendorExtensions.py.collectionFormatArgument}}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{{vendorExtensions.py.reservedText}}})))
+            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.py.collectionFormatArgument}}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{{vendorExtensions.py.reservedText}}})))
 {{/vendorExtensions.py.when.requiredNullableFlag}}
 {{#vendorExtensions.py.when.styledAllowEmpty}}
         if options is not None and options.{{paramName}} is not None:
-            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{{vendorExtensions.py.collectionFormatArgument}}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{{vendorExtensions.py.reservedText}}})))
+            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.py.collectionFormatArgument}}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{{vendorExtensions.py.reservedText}}})))
 {{/vendorExtensions.py.when.styledAllowEmpty}}
 {{#vendorExtensions.py.when.styled}}
         if options is not None and options.{{paramName}} is not None:
-            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', {{{vendorExtensions.py.collectionFormatArgument}}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{{vendorExtensions.py.reservedText}}})))
+            query_params.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.py.collectionFormatArgument}}}, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{{vendorExtensions.py.reservedText}}})))
 {{/vendorExtensions.py.when.styled}}
 {{/queryParams}}
         header_params: Dict[str, str] = {}
@@ -100,7 +100,7 @@
 {{/vendorExtensions.py.when.contentFlag}}
 {{#vendorExtensions.py.when.styledValue}}
         if options is not None and options.{{paramName}} is not None:
-            header_params['{{{vendorExtensions.wireLiteral}}}'] = str(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'header', '{{dataType}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}))
+            header_params['{{{vendorExtensions.wireLiteral}}}'] = str(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'header', '{{{vendorExtensions.decided.schemaTag}}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}))
 {{/vendorExtensions.py.when.styledValue}}
 {{/headerParams}}
 {{#vendorExtensions.py.when.getHasCookieParams}}
@@ -125,7 +125,7 @@
             cookie_value = ValueSerializer.encode_content("{{{vendorExtensions.wireLiteralDouble}}}", self._object_serializer.serialize(options.{{paramName}}), "cookie")
 {{/vendorExtensions.py.when.contentFlag}}
 {{#vendorExtensions.py.when.styledValue}}
-            cookie_value = str(ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteralDouble}}}", options.{{paramName}}, "cookie", "{{dataType}}", None, "{{style}}", {{vendorExtensions.isExplodeStrCap}}))
+            cookie_value = str(ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteralDouble}}}", options.{{paramName}}, "cookie", "{{{vendorExtensions.decided.schemaTag}}}", None, "{{style}}", {{vendorExtensions.isExplodeStrCap}}))
 {{/vendorExtensions.py.when.styledValue}}
             if not _is_valid_cookie_value(cookie_value):
                 raise ValueError(
@@ -144,7 +144,7 @@
 {{#vendorExtensions.py.when.formStyledFlag}}
         if options is not None and options.{{paramName}} is not None:
             # The Encoding Object sets style or explode: the field is written with the query rules.
-            body.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{dataType}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{{vendorExtensions.py.formReservedText}}})))
+            body.update(ValueSerializer.query_entries('{{{vendorExtensions.wireLiteral}}}', ValueSerializer.maybe_allow_reserved(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, 'query', '{{{vendorExtensions.decided.schemaTag}}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}), {{{vendorExtensions.py.formReservedText}}})))
 {{/vendorExtensions.py.when.formStyledFlag}}
 {{#vendorExtensions.py.when.formField}}
         {{{vendorExtensions.decided.paramText.formGuard}}}

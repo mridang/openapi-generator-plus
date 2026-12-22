@@ -8,7 +8,7 @@ final class JavaSchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
             .literal(url -> JavaModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)))
-            .keyLiteral(name -> "\"" + BetterJavaCodegen.escapeJavaLiteral(name) + "\"")
+            .keyLiteral(name -> "\"" + JavaModelDescriptor.DESCRIPTOR.stringBody(name) + "\"")
             .scopes(BetterJavaCodegen::formatJavaScopes)
             .kind(SchemeKind.BASIC, "host", "username", "password")
             .kind(SchemeKind.DIGEST, "host", "username", "password")

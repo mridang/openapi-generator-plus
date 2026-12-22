@@ -60,7 +60,7 @@ export class Configuration {
       validateConstraints: boolean;
     }>
   ) {
-    this.baseUrl = options?.baseUrl ?? '{{{basePath}}}';
+    this.baseUrl = options?.baseUrl ?? '{{{basePathLiteral}}}';
     this.defaultHeaders = Object.freeze({ ...(options?.defaultHeaders ?? {}) });
     this.callHook = options?.callHook;
     this.validateConstraints = options?.validateConstraints ?? false;
@@ -110,7 +110,7 @@ export class Configuration {
  * Builder for creating immutable {@link Configuration} instances.
  */
 export class ConfigurationBuilder {
-  private _baseUrl: string = '{{{basePath}}}';
+  private _baseUrl: string = '{{{basePathLiteral}}}';
   private _defaultHeaders: Record<string, string> = {};
   private _callHook: CallHook | undefined;
   private _validateConstraints = false;

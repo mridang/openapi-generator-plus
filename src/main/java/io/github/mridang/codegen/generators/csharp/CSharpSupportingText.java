@@ -285,7 +285,9 @@ final class CSharpSupportingText {
     private void putPackage(Map<String, Object> out) {
         final Object appName = lookup.apply("appName");
         final Object description = lookup.apply("appDescription");
-        out.put("csTitle", OptionalBlock.isSet(appName) ? appName : lookup.apply("packageName"));
+        final boolean titled = OptionalBlock.isSet(appName);
+        out.put("csTitleJson", titled ? lookup.apply("appNameJson") : lookup.apply("packageName"));
+        out.put("csTitleMarkdown", titled ? lookup.apply("appNameMarkdown") : lookup.apply("packageName"));
         out.put("csAppNames", OptionalBlock.of(appName));
         out.put("csDescribed", when("appDescription"));
         out.put("csUndescribed", unless("appDescription"));

@@ -39,15 +39,15 @@ use crate::server_configuration::{ServerConfiguration, ServerVariable};
 {{/descriptions}}
 pub fn server_{{serverIndex}}() -> ServerConfiguration {
     ServerConfiguration::new(
-        "{{{serverUrl}}}".to_string(),
+        "{{{serverUrlLiteral}}}".to_string(),
         "{{{descriptionInString}}}".to_string(),
         {{#withVariables}}{
             let mut vars = HashMap::new();
 {{#variables}}
             vars.insert(
-                "{{{varName}}}".to_string(),
+                "{{{varNameLiteral}}}".to_string(),
                 ServerVariable::new(
-                    "{{{varDefault}}}".to_string(),
+                    "{{{varDefaultLiteral}}}".to_string(),
                     "{{{descriptionInString}}}".to_string(),
                     {{{valuesLiteral}}},
                 ),

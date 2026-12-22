@@ -100,7 +100,7 @@ public final class ElixirModelBlocks {
     }
 
     private String classname() {
-        return com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(model.classname, ""));
+        return Objects.toString(model.classname, "");
     }
 
     public List<Map<String, Object>> exExternalDocs() {
@@ -215,7 +215,14 @@ public final class ElixirModelBlocks {
 
     @javax.annotation.Nullable
     public String exDiscriminators() {
-        return view().discriminator();
+        final String name = view().discriminator();
+        return name == null ? null : atom(name);
+    }
+
+    /** The atom that spells {@code name}: bare when Elixir reads the name as one word, quoted otherwise. */
+    static String atom(final String name) {
+        return name.matches("[A-Za-z_][A-Za-z0-9_]*") ? ":" + name
+                : ":" + ElixirModelDescriptor.DESCRIPTOR.stringLiteral(name);
     }
 
     /** The values of this view by name, as blocks of one item or none. */
@@ -255,7 +262,7 @@ public final class ElixirModelBlocks {
         for (int i = 0; i < mappings.size(); i++) {
             final boolean last = i == mappings.size() - 1;
             final Map<String, Object> row = new HashMap<>();
-            put(row, "value", mappings.get(i).value());
+            put(row, "valueLiteral", mappings.get(i).valueLiteral());
             /* A variant that is no model is the atom of its type text, such as :"map()". */
             put(row, "atom", mappings.get(i).plain()
                     ? ":\"" + mappings.get(i).typeName() + "\""

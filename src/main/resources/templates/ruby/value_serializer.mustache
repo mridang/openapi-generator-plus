@@ -337,7 +337,7 @@ module {{moduleName}}
       # A +format: date+ parameter is written as YYYY-MM-DD even when the caller
       # passes a DateTime or Time (a DateTime is a Date, so the type check does
       # not stop it).
-      value = date_only(value) if ['Date', 'Array<Date>'].include?(schema_type)
+      value = date_only(value) if ['date', 'date[]'].include?(schema_type)
       # Path parameters are required components of the URL — accepting an
       # empty string would silently produce a malformed URL like
       # `/resource//details`, which most servers route to 404 instead of

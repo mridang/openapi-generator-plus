@@ -16,7 +16,7 @@ export class {{className}} {
    * {{{.}}}
 {{/descriptions}}
 {{#bareBlocks}}
-   * The `{{{wireName}}}` response header.
+   * The `{{{headerNameDoc}}}` response header.
 {{/bareBlocks}}
    * Example: {{{exampleLine}}}
    */
@@ -25,7 +25,7 @@ export class {{className}} {
   /** {{{.}}} */
 {{/describedDocs}}
 {{#bareDocs}}
-  /** The `{{{wireName}}}` response header. */
+  /** The `{{{headerNameDoc}}}` response header. */
 {{/bareDocs}}
   readonly {{fieldName}}: {{fieldType}} | undefined;
 {{/headerRows}}
@@ -35,38 +35,38 @@ export class {{className}} {
 {{#parsedCookieBlocks}}
     {
       /* Each Set-Cookie line is one item: a cookie's Expires holds a comma, so a line is never split. */
-      const lines = headers.getAll('{{{wireName}}}');
+      const lines = headers.getAll('{{{wireLiteral}}}');
       this.{{fieldName}} = lines.length === 0
         ? undefined
-        : lines.map((value) => {{parser}}('{{{wireName}}}', '{{kind}}', value));
+        : lines.map((value) => {{parser}}('{{{wireLiteral}}}', '{{kind}}', value));
     }
 {{/parsedCookieBlocks}}
 {{#textCookieBlocks}}
     {
       /* Each Set-Cookie line is one item: a cookie's Expires holds a comma, so a line is never split. */
-      const lines = headers.getAll('{{{wireName}}}');
+      const lines = headers.getAll('{{{wireLiteral}}}');
       this.{{fieldName}} = lines.length === 0
         ? undefined
         : lines.map((value) => value);
     }
 {{/textCookieBlocks}}
 {{#parsedListBlocks}}
-    this.{{fieldName}} = readHeader(headers, '{{{wireName}}}', (value) =>
-      value.split(',').map((item) => {{parser}}('{{{wireName}}}', '{{kind}}', item.trim()))
+    this.{{fieldName}} = readHeader(headers, '{{{wireLiteral}}}', (value) =>
+      value.split(',').map((item) => {{parser}}('{{{wireLiteral}}}', '{{kind}}', item.trim()))
     );
 {{/parsedListBlocks}}
 {{#textListBlocks}}
-    this.{{fieldName}} = readHeader(headers, '{{{wireName}}}', (value) =>
+    this.{{fieldName}} = readHeader(headers, '{{{wireLiteral}}}', (value) =>
       value.split(',').map((item) => item.trim())
     );
 {{/textListBlocks}}
 {{#parsedScalarBlocks}}
-    this.{{fieldName}} = readHeader(headers, '{{{wireName}}}', (value) =>
-      {{parser}}('{{{wireName}}}', '{{kind}}', value)
+    this.{{fieldName}} = readHeader(headers, '{{{wireLiteral}}}', (value) =>
+      {{parser}}('{{{wireLiteral}}}', '{{kind}}', value)
     );
 {{/parsedScalarBlocks}}
 {{#textScalarBlocks}}
-    this.{{fieldName}} = readHeader(headers, '{{{wireName}}}', (value) =>
+    this.{{fieldName}} = readHeader(headers, '{{{wireLiteral}}}', (value) =>
       value
     );
 {{/textScalarBlocks}}

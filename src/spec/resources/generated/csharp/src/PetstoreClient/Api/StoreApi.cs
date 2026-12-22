@@ -548,7 +548,7 @@ public class StoreApi : BaseApi, IStoreApi
                     nameof(orderId),
                     orderId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -1902,7 +1902,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "address4",
                     options.Address4,
                     "query",
-                    "System.Net.IPAddress",
+                    "string",
                     null,
                     "form",
                     true
@@ -1917,7 +1917,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "delay",
                     options.Delay,
                     "query",
-                    "TimeSpan",
+                    "string",
                     null,
                     "form",
                     true
@@ -1932,7 +1932,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "amount",
                     options.Amount,
                     "query",
-                    "decimal",
+                    "number",
                     null,
                     "form",
                     true
@@ -1947,7 +1947,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "wait",
                     options.Wait,
                     "query",
-                    "bool",
+                    "boolean",
                     null,
                     "form",
                     true
@@ -1962,7 +1962,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "toString",
                     options.ToStringValue,
                     "query",
-                    "bool",
+                    "boolean",
                     null,
                     "form",
                     true
@@ -1978,7 +1978,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "X-Address6",
                     options.XAddress6,
                     "header",
-                    "System.Net.IPAddress",
+                    "string",
                     null,
                     "simple",
                     false
@@ -2078,7 +2078,7 @@ public class StoreApi : BaseApi, IStoreApi
                     nameof(orderId),
                     orderId,
                     "path",
-                    "long",
+                    "integer",
                     null,
                     "simple",
                     false
@@ -2201,7 +2201,7 @@ public class StoreApi : BaseApi, IStoreApi
                     nameof(trackingId),
                     trackingId,
                     "path",
-                    "Guid",
+                    "uuid",
                     null,
                     "simple",
                     false
@@ -2217,7 +2217,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "sessionId",
                     options.SessionId,
                     "query",
-                    "Guid",
+                    "uuid",
                     null,
                     "form",
                     true
@@ -2232,7 +2232,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "since",
                     options.Since,
                     "query",
-                    "DateTimeOffset",
+                    "string",
                     null,
                     "form",
                     true
@@ -2326,7 +2326,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "asOf",
                     options.AsOf,
                     "query",
-                    "DateTimeOffset",
+                    "string",
                     null,
                     "form",
                     true
@@ -3075,7 +3075,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "passphrase",
                     options.Passphrase,
                     "query",
-                    "SecretString",
+                    "string",
                     null,
                     "form",
                     true
@@ -3091,7 +3091,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "X-Account-Pin",
                     options.XAccountPin,
                     "header",
-                    "SecretString",
+                    "string",
                     null,
                     "simple",
                     false
@@ -3719,7 +3719,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "labels",
                     options.Labels,
                     "query",
-                    "HashSet<string>",
+                    "array",
                     "multi",
                     "form",
                     true
@@ -3734,7 +3734,7 @@ public class StoreApi : BaseApi, IStoreApi
                     "at",
                     options.At,
                     "query",
-                    "TimeOnly",
+                    "time",
                     null,
                     "form",
                     true

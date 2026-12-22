@@ -1321,6 +1321,10 @@ class ValueSerializerTest {
   void dateTimeGivenForADateFormatParameterIsWrittenAsItsCalendarDateOnly() {
     java.time.OffsetDateTime at = java.time.OffsetDateTime.parse("2024-05-06T07:08:09Z");
     assertEquals("2024-05-06", ValueSerializer.serialize(at, "query", "date", null));
+    assertEquals("2024-05-06", ValueSerializer.serialize(List.of(at), "query", "date[]", null));
+    assertEquals(
+        "2024-05-06",
+        ValueSerializer.serializeStyled("d", List.of(at), "path", "date[]", null, "simple", false));
   }
 
   @Test

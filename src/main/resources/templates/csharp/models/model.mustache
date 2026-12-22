@@ -79,7 +79,7 @@ namespace {{packageName}}.Models;
 /// <remarks>Deprecated.</remarks>
 {{/vendorExtensions.cs.when.deprecations}}
 {{#vendorExtensions.cs.externalLinks}}
-/// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+/// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
 {{/vendorExtensions.cs.externalLinks}}
 {{#vendorExtensions.cs.when.deprecations}}
 [Obsolete("This schema is deprecated.")]
@@ -97,12 +97,12 @@ public abstract record {{classname}}
             {{#vendorExtensions.cs.discriminatorDefaults}}
             /* defaultMapping (D187): a missing or unlisted value is the default variant. */
             string? found = doc.RootElement.ValueKind == JsonValueKind.Object
-                && doc.RootElement.TryGetProperty("{{vendorExtensions.decided.discriminator}}", out JsonElement probe)
+                && doc.RootElement.TryGetProperty("{{{vendorExtensions.decided.discriminatorLiteral}}}", out JsonElement probe)
                 && probe.ValueKind == JsonValueKind.String ? probe.GetString() : null;
             bool listed = found switch
             {
                 {{#vendorExtensions.decided.variants}}
-                "{{discriminatorValue}}" => true,
+                "{{{discriminatorValueLiteral}}}" => true,
                 {{/vendorExtensions.decided.variants}}
                 _ => false,
             };
@@ -111,29 +111,29 @@ public abstract record {{classname}}
                 return JsonSerializer.Deserialize<{{vendorExtensions.discriminatorDefault}}>(raw, options);
             }
             {{/vendorExtensions.cs.discriminatorDefaults}}
-            if (doc.RootElement.TryGetProperty("{{vendorExtensions.decided.discriminator}}", out JsonElement disc))
+            if (doc.RootElement.TryGetProperty("{{{vendorExtensions.decided.discriminatorLiteral}}}", out JsonElement disc))
             {
                 if (disc.ValueKind == JsonValueKind.Null)
                 {
                     throw new JsonException(
-                        "Missing discriminator property '{{vendorExtensions.decided.discriminator}}'");
+                        "Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}'");
                 }
                 if (disc.ValueKind != JsonValueKind.String)
                 {
                     throw new JsonException(
-                        $"Discriminator property '{{vendorExtensions.decided.discriminator}}' of {{classname}} must be a string, got {disc.ValueKind}");
+                        $"Discriminator property '{{{vendorExtensions.cs.discriminatorInterpolated}}}' of {{classname}} must be a string, got {disc.ValueKind}");
                 }
                 string? discValue = disc.GetString();
                 return discValue switch
                 {
                     {{#vendorExtensions.cs.derivedVariants}}
-                    "{{discriminatorValue}}" => JsonSerializer.Deserialize<{{{typeText}}}>(raw, options),
+                    "{{{discriminatorValueLiteral}}}" => JsonSerializer.Deserialize<{{{typeText}}}>(raw, options),
                     {{/vendorExtensions.cs.derivedVariants}}
                     _ => throw new JsonException(
                         $"Unknown discriminator value for {{classname}}: '{discValue}'")
                 };
             }
-            throw new JsonException("Missing discriminator property '{{vendorExtensions.decided.discriminator}}'");
+            throw new JsonException("Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}'");
         }
 
         public override void Write(Utf8JsonWriter writer, {{classname}} value, JsonSerializerOptions options)
@@ -267,7 +267,7 @@ namespace {{packageName}}.Models;
 /// <remarks>Deprecated.</remarks>
 {{/vendorExtensions.cs.when.deprecations}}
 {{#vendorExtensions.cs.externalLinks}}
-/// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+/// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
 {{/vendorExtensions.cs.externalLinks}}
 {{#vendorExtensions.cs.when.deprecations}}
 [Obsolete("This schema is deprecated.")]
@@ -432,7 +432,7 @@ namespace {{packageName}}.Models;
 [Obsolete("This schema is deprecated.")]
 {{/vendorExtensions.cs.when.deprecations}}
 {{#vendorExtensions.cs.externalLinks}}
-/// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+/// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
 {{/vendorExtensions.cs.externalLinks}}
 {{#vendorExtensions.decided.when.closed}}
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
@@ -593,7 +593,7 @@ public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorEx
 [Obsolete("This schema is deprecated.")]
 {{/vendorExtensions.cs.when.deprecations}}
 {{#vendorExtensions.cs.externalLinks}}
-/// <seealso href="{{url}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+/// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
 {{/vendorExtensions.cs.externalLinks}}
 {{#vendorExtensions.decided.when.closed}}
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]

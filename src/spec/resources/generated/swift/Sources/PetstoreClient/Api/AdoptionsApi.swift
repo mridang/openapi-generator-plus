@@ -127,7 +127,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
       queryParams["status"] = ValueSerializer.allowEmptyQuery(
         ValueSerializer.maybeAllowReserved(
           ValueSerializer.serializeStyled(
-            "status", value: val, location: "query", schemaType: "String", collectionFormat: "",
+            "status", value: val, location: "query", schemaType: "string", collectionFormat: "",
             style: "form", explode: true), allowReserved: false))
     }
     if let options = options, let val = options.filter {
@@ -144,7 +144,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     if let options = options, let val = options.n2ndPage {
       queryParams["2ndPage"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "2ndPage", value: val, location: "query", schemaType: "Int", collectionFormat: "",
+          "2ndPage", value: val, location: "query", schemaType: "integer", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -217,20 +217,20 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     path = path.replacingOccurrences(
       of: "{" + "adoptionId" + "}",
       with:
-        "\(ValueSerializer.serializeStyled("adoptionId", value: adoptionId, location: "path", schemaType: "UUID", collectionFormat: "", style: "simple", explode: false) ?? "")"
+        "\(ValueSerializer.serializeStyled("adoptionId", value: adoptionId, location: "path", schemaType: "uuid", collectionFormat: "", style: "simple", explode: false) ?? "")"
     )
 
     var queryParams: OrderedParams<Any?> = [:]
     if let options = options, let val = options.maxFee {
       queryParams["maxFee"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "maxFee", value: val, location: "query", schemaType: "Double", collectionFormat: "",
+          "maxFee", value: val, location: "query", schemaType: "number", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
     if let options = options, let val = options.minFee {
       queryParams["minFee"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(
-          "minFee", value: val, location: "query", schemaType: "Double", collectionFormat: "",
+          "minFee", value: val, location: "query", schemaType: "number", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
 
@@ -291,7 +291,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     path = path.replacingOccurrences(
       of: "{" + "adoptionId" + "}",
       with:
-        "\(ValueSerializer.serializeStyled("adoptionId", value: adoptionId, location: "path", schemaType: "UUID", collectionFormat: "", style: "simple", explode: false) ?? "")"
+        "\(ValueSerializer.serializeStyled("adoptionId", value: adoptionId, location: "path", schemaType: "uuid", collectionFormat: "", style: "simple", explode: false) ?? "")"
     )
 
     let queryParams: OrderedParams<Any?> = [:]

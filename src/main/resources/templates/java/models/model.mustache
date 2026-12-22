@@ -140,12 +140,12 @@ public record {{classname}}(
 @JsonTypeInfo(
     use = JsonTypeInfo.Id.NAME,
     include = JsonTypeInfo.As.EXISTING_PROPERTY,
-    property = "{{vendorExtensions.javaModel.typeProperty}}",
+    property = "{{{vendorExtensions.decided.discriminatorLiteral}}}",
     visible = true{{#vendorExtensions.javaModel.discriminatorDefaults}},
     defaultImpl = {{.}}.class{{/vendorExtensions.javaModel.discriminatorDefaults}})
 @JsonSubTypes({
 {{#vendorExtensions.javaModel.mappings}}
-  @JsonSubTypes.Type(value = {{typeName}}.class, name = "{{value}}"){{end}}
+  @JsonSubTypes.Type(value = {{typeName}}.class, name = "{{{valueLiteral}}}"){{end}}
 {{/vendorExtensions.javaModel.mappings}}
 })
 public abstract class {{classname}} {
@@ -583,12 +583,12 @@ public class {{classname}} {
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
     use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
     include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
-    property = "{{vendorExtensions.javaModel.typeProperty}}",
+    property = "{{{vendorExtensions.decided.discriminatorLiteral}}}",
     visible = true{{#vendorExtensions.javaModel.discriminatorDefaults}},
     defaultImpl = {{.}}.class{{/vendorExtensions.javaModel.discriminatorDefaults}})
 @com.fasterxml.jackson.annotation.JsonSubTypes({
 {{#vendorExtensions.javaModel.mappings}}
-  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = {{typeName}}.class, name = "{{value}}"){{end}}
+  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = {{typeName}}.class, name = "{{{valueLiteral}}}"){{end}}
 {{/vendorExtensions.javaModel.mappings}}
 })
 public abstract class {{classname}} {
@@ -602,7 +602,7 @@ public abstract class {{classname}} {
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
     use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
     include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
-    property = "{{.}}",
+    property = "{{{.}}}",
     visible = true,
     defaultImpl = {{classname}}.class)
 {{/vendorExtensions.javaModel.parentDiscriminators}}

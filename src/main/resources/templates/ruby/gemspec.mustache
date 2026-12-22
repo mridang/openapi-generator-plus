@@ -14,12 +14,12 @@ Gem::Specification.new do |s|
   s.authors     = [{{#rubyAuthors}}'{{{name}}}'{{separator}}{{/rubyAuthors}}]
 {{/rubyAuthorBlocks}}
 {{#rubyFallbackAuthors}}
-  s.authors     = ['{{.}}']
+  s.authors     = ['{{{.}}}']
 {{/rubyFallbackAuthors}}
 {{#rubyEmails}}
-  s.email       = '{{.}}'
+  s.email       = '{{{.}}}'
 {{/rubyEmails}}
-  s.summary     = '{{appNameBase}} Ruby Gem'
+  s.summary     = '{{{rubySummary}}}'
   s.description = '{{#rubyDescriptionLines}}{{{.}}}{{/rubyDescriptionLines}}'
   s.license     = '{{rubyLicense}}'
   s.required_ruby_version = '>= 4.0'
