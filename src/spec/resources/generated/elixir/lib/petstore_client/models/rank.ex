@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Rank do
   @moduledoc """
-  Enumeration of allowed values for Rank.
+  Rank is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:low`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -23,7 +23,7 @@ defmodule PetstoreClient.Models.Rank do
   """
   def low, do: :low
 
-  @doc "Enum value `medium`"
+  @doc "Represents the value 2."
   def medium, do: :medium
 
   @doc """

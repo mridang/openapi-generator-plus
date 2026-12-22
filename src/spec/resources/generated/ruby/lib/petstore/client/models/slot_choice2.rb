@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Union type for SlotChoice2.
+    # SlotChoice2 is a union type (anyOf).
     module SlotChoice2
       # Composite returned by SlotChoice2.build when an anyOf payload
       # satisfies MORE THAN ONE variant at once.

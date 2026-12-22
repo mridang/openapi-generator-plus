@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedModel.Field;
 import io.github.mridang.codegen.generators.model.DecidedModel.Member;
 import io.github.mridang.codegen.generators.model.DecidedModel.Variant;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -70,12 +71,9 @@ public final class ElixirModelBlocks {
         return OptionalBlock.when(decided != null && decided.notedDeprecated());
     }
 
-    public List<String> exDescriptions() {
-        return OptionalBlock.of(model.description);
-    }
-
-    public boolean exUndescribed() {
-        return model.description == null;
+    /** What the moduledoc of a model says: its description, or the sentence of its kind. */
+    public String exDoc() {
+        return model.description == null ? ModelSentence.of(decided).about(classname()) : model.description;
     }
 
     public List<String> exDescriptionLines() {
@@ -85,7 +83,7 @@ public final class ElixirModelBlocks {
 
     /** The first line of the moduledoc of an enumeration: its description, or the sentence that stands for it. */
     public String exEnumerationDocLine() {
-        return docLine("Enumeration of allowed values for " + classname() + ".");
+        return docLine(ModelSentence.ENUMERATION.about(classname()));
     }
 
     /** The first line of the moduledoc of a tuple model: its description, or the sentence that stands for it. */
@@ -152,7 +150,8 @@ public final class ElixirModelBlocks {
             row.put("spacedComma", last ? "" : ", ");
             row.put("exDocs", OptionalBlock.isSet(member.doc()) ? OptionalBlock.of(member.docLine())
                     : Collections.emptyList());
-            row.put("exUndocumented", OptionalBlock.when(!OptionalBlock.isSet(member.doc())));
+            row.put("exValueNotes", OptionalBlock.of(OptionalBlock.isSet(member.doc()) ? null
+                    : ElixirModelDescriptor.DESCRIPTOR.stringLiteral(ModelSentence.aboutValue(member.literal()))));
             rows.add(row);
         }
         return rows;

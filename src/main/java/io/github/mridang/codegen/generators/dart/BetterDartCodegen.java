@@ -152,7 +152,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<Map<String, Object>> kept = new ArrayList<>();
         for (final Object header : headers) {
             final Map<String, Object> entry = (Map<String, Object>) header;
-            if (!STRIP_SET_STANDARD_HEADERS.contains(entry.get("nameLower"))) {
+            if (!STRIP_SET_STANDARD_HEADERS.contains(DartOperationView.field(entry, "name").toLowerCase(Locale.ROOT))) {
                 kept.add(entry);
             }
         }
@@ -1108,7 +1108,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     markResponseDecoders(op, opDeco);
                     decideEmptyTextGuards(op, "String");
                     decideParameterValues(op);
-                    decideRequiredChecks(op, operations.get("classname") + "." + op.operationId);
+                    decideRequiredChecks(op);
                     opDeco.put("optionsSafeAccess",
                             Boolean.TRUE.equals(opDeco.get("optionsParamRequired")) ? "" : "?");
                     op.vendorExtensions.put("op", opDeco);
@@ -1178,24 +1178,23 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * itself be absent.
      *
      * @param op the operation
-     * @param method the class and the method the refusal names
      */
-    static void decideRequiredChecks(final CodegenOperation op, final String method) {
+    static void decideRequiredChecks(final CodegenOperation op) {
         for (final CodegenParameter p : op.pathParams) {
             p.vendorExtensions.put("dartRequiredChecks", p.required && guardsEmpty(p)
-                    ? List.of(requiredCheck(p, method, List.of(), List.of(), List.of(p.paramName)))
+                    ? List.of(requiredCheck(p, List.of(), List.of(), List.of(p.paramName)))
                     : List.of());
         }
         for (final List<CodegenParameter> params : List.of(op.queryParams, op.headerParams, op.cookieParams)) {
             for (final CodegenParameter p : params) {
                 final DecidedParameter decided = decided(p);
                 final boolean nullChecked = !(p.isQueryParam && decided.queryRequiredNullable());
-                p.vendorExtensions.put("dartRequiredChecks", requiredChecks(p, method,
+                p.vendorExtensions.put("dartRequiredChecks", requiredChecks(p,
                         !Boolean.TRUE.equals(decided.paramOptionsRequired()), nullChecked));
             }
         }
         for (final CodegenParameter p : op.formParams) {
-            p.vendorExtensions.put("dartRequiredChecks", requiredChecks(p, method,
+            p.vendorExtensions.put("dartRequiredChecks", requiredChecks(p,
                     Boolean.TRUE.equals(decided(p).optionsMayBeAbsent()), true));
         }
     }
@@ -1204,21 +1203,22 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * The checks of a parameter read from the Options object: a refusal when the object may be absent,
      * a null check when it may not, and a refusal of empty text for a required string.
      */
-    private static List<Map<String, Object>> requiredChecks(final CodegenParameter p, final String method,
+    private static List<Map<String, Object>> requiredChecks(final CodegenParameter p,
             final boolean optionsAbsent, final boolean nullChecked) {
         if (!p.required) {
             return List.of();
         }
         final String field = (optionsAbsent ? "options?." : "options.") + p.paramName;
-        return List.of(requiredCheck(p, method,
+        return List.of(requiredCheck(p,
                 optionsAbsent ? List.of(field) : List.of(),
                 !optionsAbsent && nullChecked ? List.of(field) : List.of(),
                 guardsEmpty(p) ? List.of(field) : List.of()));
     }
 
-    private static Map<String, Object> requiredCheck(final CodegenParameter p, final String method,
+    private static Map<String, Object> requiredCheck(final CodegenParameter p,
             final List<String> missing, final List<String> nulls, final List<String> empties) {
-        return Map.of("name", p.paramName, "method", method, "missing", missing, "nulls", nulls, "empties", empties);
+        return Map.of("name", p.paramName, "missingMessage",
+                Objects.toString(p.vendorExtensions.get("missingMessage"), ""), "missing", missing, "nulls", nulls, "empties", empties);
     }
 
     private static boolean guardsEmpty(final CodegenParameter p) {

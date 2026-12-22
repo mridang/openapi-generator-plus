@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Account do
   @moduledoc """
-  Model for Account.
+  Account is a model class generated from the OpenAPI schema.
 
   **Read-only field** `id` — set by the server; it is sent and received like any other field.
 

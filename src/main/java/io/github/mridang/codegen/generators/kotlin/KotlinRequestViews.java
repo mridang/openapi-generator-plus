@@ -25,13 +25,11 @@ final class KotlinRequestViews {
      * The view of the request of one operation.
      *
      * @param op the operation, after its parameters carry their decisions and option reads
-     * @param classname the API class the operation is declared in
      * @return the lists the prelude loops over, by name
      */
-    static Map<String, Object> of(CodegenOperation op, String classname) {
-        final String call = classname + "." + op.operationId;
+    static Map<String, Object> of(CodegenOperation op) {
         final Map<String, Object> out = new LinkedHashMap<>();
-        out.put("checks", checks(op, call));
+        out.put("checks", checks(op));
         final List<Map<String, Object>> path = List.of(Map.of("path", op.path == null ? "" : op.path));
         out.put("fixedPaths", op.pathParams.isEmpty() ? path : List.of());
         out.put("templatedPaths", op.pathParams.isEmpty() ? List.of() : path);
@@ -59,15 +57,15 @@ final class KotlinRequestViews {
         return (DecidedParameter) Objects.requireNonNull(param.vendorExtensions.get("decided"));
     }
 
-    private static List<Map<String, Object>> checks(CodegenOperation op, String call) {
+    private static List<Map<String, Object>> checks(CodegenOperation op) {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final CodegenParameter param : op.pathParams) {
             if (param.required) {
-                out.add(required(decisions(param), param.paramName, "", call));
+                out.add(required(param, ""));
             }
         }
         if (op.bodyParam != null && op.bodyParam.required) {
-            out.add(check(op.bodyParam.paramName, "", call, true, false, false));
+            out.add(check(op.bodyParam, "", true, false, false));
         }
         for (final CodegenParameter param : op.queryParams) {
             if (!param.required) {
@@ -75,28 +73,28 @@ final class KotlinRequestViews {
             }
             final DecidedParameter decided = decisions(param);
             if (!decided.queryRequiredNullable()) {
-                out.add(required(decided, param.paramName, "options.", call));
+                out.add(required(param, "options."));
             } else if (decided.stringTyped()) {
-                out.add(check(param.paramName, "options.", call, false, false, true));
+                out.add(check(param, "options.", false, false, true));
             }
         }
         Stream.of(op.headerParams, op.formParams, op.cookieParams)
                 .flatMap(List::stream)
                 .filter(param -> param.required)
-                .forEach(param -> out.add(required(decisions(param), param.paramName, "options.", call)));
+                .forEach(param -> out.add(required(param, "options.")));
         return out;
     }
 
-    private static Map<String, Object> required(DecidedParameter decided, String name, String owner, String call) {
-        return check(name, owner, call, true, decided.stringTyped(), false);
+    private static Map<String, Object> required(CodegenParameter param, String owner) {
+        return check(param, owner, true, decisions(param).stringTyped(), false);
     }
 
     private static Map<String, Object> check(
-            String name, String owner, String call, boolean present, boolean nonEmpty, boolean nonEmptyIfSet) {
+            CodegenParameter param, String owner, boolean present, boolean nonEmpty, boolean nonEmptyIfSet) {
         final Map<String, Object> row = new LinkedHashMap<>();
-        row.put("name", name);
+        row.put("name", param.paramName);
         row.put("owner", owner);
-        row.put("call", call);
+        row.put("missingMessage", String.valueOf(param.vendorExtensions.get("missingMessage")));
         row.put("present", OptionalBlock.when(present));
         row.put("nonEmpty", OptionalBlock.when(nonEmpty));
         row.put("nonEmptyIfSet", OptionalBlock.when(nonEmptyIfSet));

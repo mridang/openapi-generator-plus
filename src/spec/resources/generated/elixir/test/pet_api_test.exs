@@ -2248,7 +2248,7 @@ defmodule PetstoreClient.Api.PetApiTest do
 
     for missing <- [nil, ""] do
       assert_raise ArgumentError,
-                   ~r/Missing the required parameter 'x_correlation_id' when calling PetApi\.get_pet_by_name/,
+                   ~r/Missing the required parameter 'X-Correlation-Id' when calling PetApi\.get_pet_by_name/,
                    fn ->
                      PetstoreClient.Api.PetApi.get_pet_by_name_with_http_info(
                        api,
@@ -3847,7 +3847,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     api = PetstoreClient.Api.PetApi.new(PathCapturingApiClient, config)
 
     assert_raise ArgumentError,
-                 ~r/Missing the required parameter 'pet_id' when calling PetApi\.get_pet_summary/,
+                 ~r/Missing the required parameter 'petId' when calling PetApi\.get_pet_summary/,
                  fn ->
                    PetstoreClient.Api.PetApi.get_pet_summary_with_http_info(
                      api,
@@ -3893,7 +3893,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     options = %PetstoreClient.Api.Options.GetPetSummaryOptions{session: "abc"}
 
     assert_raise ArgumentError,
-                 ~r/Missing the required parameter 'pet_id' when calling PetApi\.get_pet_summary/,
+                 ~r/Missing the required parameter 'petId' when calling PetApi\.get_pet_summary/,
                  fn ->
                    PetstoreClient.Api.PetApi.get_pet_summary_with_http_info(
                      api,

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.IPAM do
   @moduledoc """
-  Model for IPAM.
+  IPAM is a model class generated from the OpenAPI schema.
 
   """
 

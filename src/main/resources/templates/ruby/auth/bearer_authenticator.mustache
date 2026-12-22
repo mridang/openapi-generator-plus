@@ -37,7 +37,7 @@ module {{moduleName}}
       # Redact the token from the default object representation so logging or
       # inspecting an authenticator never leaks the credential.
       def inspect
-        "#<#{self.class.name} host=#{@host.inspect} token=\"***\">"
+        "#<#{self.class.name} host=#{@host.inspect} token=\"{{secretPlaceholder}}\">"
       end
       alias to_s inspect
 

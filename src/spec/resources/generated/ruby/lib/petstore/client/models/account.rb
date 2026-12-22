@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for Account.
+    # Account is a model class generated from the OpenAPI schema.
     # @see https://example.com/docs/account Account <docs> & "notes" it's here
     class Account < Dry::Struct
       # Attribute mapping from ruby-style variable name to JSON key.

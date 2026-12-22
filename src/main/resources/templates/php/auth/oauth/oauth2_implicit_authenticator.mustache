@@ -162,7 +162,7 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator implements HttpAware
             'clientId' => $this->clientId,
             'authorizationUrl' => $this->authorizationUrl,
             'scopes' => $this->scopes,
-            'accessToken' => $this->accessToken === null ? null : '***',
+            'accessToken' => $this->accessToken === null ? null : '{{secretPlaceholder}}',
         ];
     }
 }

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Memo do
   @moduledoc """
-  Model for Memo.
+  Memo is a model class generated from the OpenAPI schema.
 
   """
 

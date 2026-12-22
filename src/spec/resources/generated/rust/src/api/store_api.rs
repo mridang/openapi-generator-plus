@@ -1687,7 +1687,7 @@ impl StoreApi {
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if account_id.is_empty() {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_ledger_entry", "account_id"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_ledger_entry", "accountId"))));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
@@ -1699,7 +1699,7 @@ impl StoreApi {
             ));
         }
         if path_param.is_empty() {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_ledger_entry", "path_param"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_ledger_entry", "path"))));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
@@ -1977,7 +1977,7 @@ impl StoreApi {
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                     format!(
                         "Missing the required parameter '{}' when calling StoreApi.get_memo",
-                        "memo_id"
+                        "memoId"
                     ),
                 ),
             ));
@@ -3320,7 +3320,7 @@ impl StoreApi {
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                     format!(
                         "Missing the required parameter '{}' when calling StoreApi.head_memo",
-                        "memo_id"
+                        "memoId"
                     ),
                 ),
             ));
@@ -3673,7 +3673,7 @@ impl StoreApi {
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                     format!(
                         "Missing the required parameter '{}' when calling StoreApi.options_memo",
-                        "memo_id"
+                        "memoId"
                     ),
                 ),
             ));
@@ -3827,7 +3827,7 @@ impl StoreApi {
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                     format!(
                         "Missing the required parameter '{}' when calling StoreApi.patch_memo",
-                        "memo_id"
+                        "memoId"
                     ),
                 ),
             ));
@@ -4705,7 +4705,7 @@ impl StoreApi {
     ) -> Result<ApiResult<TicketSettings>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("application/json");
         if ticket_code.is_empty() {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.tickets_settings", "ticket_code"))));
+            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.tickets_settings", "ticketCode"))));
         }
         /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
          * URL parser would collapse it and silently re-route the request. */
@@ -4828,7 +4828,7 @@ impl StoreApi {
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                     format!(
                         "Missing the required parameter '{}' when calling StoreApi.trace_memo",
-                        "memo_id"
+                        "memoId"
                     ),
                 ),
             ));

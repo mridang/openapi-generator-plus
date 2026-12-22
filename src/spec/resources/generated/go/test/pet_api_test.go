@@ -1902,7 +1902,7 @@ func TestPetApi_GetPetByNameRefusesAnEmptyRequiredHeaderBeforeSending(t *testing
 	if !errors.Is(err, petstore.ErrMissingRequiredParameter) {
 		t.Fatalf("expected ErrMissingRequiredParameter for the header, got %v", err)
 	}
-	if !strings.HasSuffix(err.Error(), "'xCorrelationId' when calling PetApi.GetPetByName") {
+	if !strings.HasSuffix(err.Error(), "'X-Correlation-Id' when calling PetApi.GetPetByName") {
 		t.Errorf("unexpected message %q", err.Error())
 	}
 

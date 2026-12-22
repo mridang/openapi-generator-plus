@@ -75,7 +75,7 @@ final class Configuration
         $headers = [];
         foreach ($this->defaultHeaders as $name => $value) {
             $sensitive = preg_match('/^({{#sensitiveHeaderNames}}{{name}}{{pipe}}{{/sensitiveHeaderNames}})$|{{#sensitiveHeaderWords}}{{word}}{{pipe}}{{/sensitiveHeaderWords}}/i', $name) === 1;
-            $headers[$name] = $sensitive ? '***' : $value;
+            $headers[$name] = $sensitive ? '{{secretPlaceholder}}' : $value;
         }
         return [
             'baseUrl' => $this->baseUrl,

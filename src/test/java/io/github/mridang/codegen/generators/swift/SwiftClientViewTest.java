@@ -18,13 +18,6 @@ class SwiftClientViewTest {
     }
 
     @Test
-    void apiKeyHeaderNamesAreEscaped() {
-        data.put("apiKeyHeaderNames", List.of(Map.of("name", "X-\"Key\"", "nameLower", "x-\"key\"")));
-        assertEquals(
-                List.of(Map.of("literal", "X-\\\"Key\\\"", "lowerLiteral", "x-\\\"key\\\"")), view.apiKeyHeaders());
-    }
-
-    @Test
     void theServersAreSeparatedByCommas() {
         data.put("serverConfigs", List.of(Map.of("serverIndex", 0), Map.of("serverIndex", 1)));
         assertEquals(", ", view.serverConfigs().get(0).get("separator"));

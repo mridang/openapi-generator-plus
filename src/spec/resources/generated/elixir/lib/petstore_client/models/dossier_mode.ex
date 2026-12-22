@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierMode do
   @moduledoc """
-  Enumeration of allowed values for DossierMode.
+  DossierMode is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:default`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -18,10 +18,10 @@ defmodule PetstoreClient.Models.DossierMode do
 
   @typedoc "One of the allowed enum atoms for DossierMode."
   @type t :: :default | :strict
-  @doc "Enum value `default`"
+  @doc "Represents the value \"default\"."
   def default, do: :default
 
-  @doc "Enum value `strict`"
+  @doc "Represents the value \"strict\"."
   def strict, do: :strict
 
   @doc "All allowed values as atoms."

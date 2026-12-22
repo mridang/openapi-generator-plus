@@ -126,7 +126,7 @@ extension OAuth2ImplicitAuthenticator: CustomStringConvertible, CustomDebugStrin
     /// string interpolation, logging, or debugging output. The token is
     /// masked as `***` once set and shown as `nil` before the redirect.
     public var description: String {
-        let accessToken = self.accessToken.isEmpty ? "nil" : "***"
+        let accessToken = self.accessToken.isEmpty ? "nil" : "{{secretPlaceholder}}"
         return "\(type(of: self))(host: \(_host), clientID: \(clientID), authorizationURL: \(authorizationURL), scopes: \(scopes), accessToken: \(accessToken))"
     }
 

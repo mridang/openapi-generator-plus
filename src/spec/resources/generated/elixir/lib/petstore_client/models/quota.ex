@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Quota do
   @moduledoc """
-  Model for Quota.
+  Quota is a model class generated from the OpenAPI schema.
 
   """
 

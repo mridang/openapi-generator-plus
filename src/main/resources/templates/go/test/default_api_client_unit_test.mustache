@@ -1421,12 +1421,12 @@ func TestDefaultApiClientUnit_SensitiveHeaderNamesIncludesApiKeyHeaderNames(t *t
 		}
 		return false
 	}
-	{{#goClient.apiKeyHeaders}}
-	if !contains("{{{.}}}") {
+	{{#decided.clientApiKeyHeaderNames}}
+	if !contains("{{{nameLiteral}}}") {
 		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
-			"{{{.}}}", sensitiveHeaderAllowlist)
+			"{{{nameLiteral}}}", sensitiveHeaderAllowlist)
 	}
-	{{/goClient.apiKeyHeaders}}
+	{{/decided.clientApiKeyHeaderNames}}
 }
 
 // Gap 3.1: a caller-provided, spec-declared API-key header must be stripped
@@ -1437,7 +1437,7 @@ func TestDefaultApiClientUnit_ApiKeyHeaderStrippedOnCrossOriginRedirect(t *testi
 	t.Parallel()
 	// Use the first spec-declared API-key header for the assertion.
 	apiKeyHeader := []string{
-		{{#goClient.apiKeyHeaders}}"{{{.}}}", {{/goClient.apiKeyHeaders}}
+		{{#decided.clientApiKeyHeaderNames}}"{{{nameLiteral}}}", {{/decided.clientApiKeyHeaderNames}}
 	}[0]
 
 	var receivedKey string

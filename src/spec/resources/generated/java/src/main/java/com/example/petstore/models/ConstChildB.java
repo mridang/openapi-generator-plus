@@ -25,7 +25,7 @@ public class ConstChildB extends ConstUnion {
 
   /** Allowed values for the {@code object} property. */
   public enum ObjectEnum {
-    /** The {@code "other_item"} value. */
+    /** Represents the value "other_item". */
     OTHER_ITEM("other_item");
 
     private final String value;

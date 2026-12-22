@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.AllowanceTier do
   @moduledoc """
-  Model for AllowanceTier.
+  AllowanceTier is a model class generated from the OpenAPI schema.
 
   """
 

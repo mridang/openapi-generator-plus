@@ -268,10 +268,10 @@ export class DigestAuthenticator extends BaseAuthenticator implements ChallengeA
   /* Redact the password from the default string/inspect representation so
    * logging or inspecting the authenticator never leaks the credential. */
   [Symbol.for('nodejs.util.inspect.custom')](): string {
-    return `${this.constructor.name}(host=${this.host}, username=${this.username}, password=***)`;
+    return `${this.constructor.name}(host=${this.host}, username=${this.username}, password={{secretPlaceholder}})`;
   }
 
   toJSON(): Record<string, string> {
-    return { host: this.host, username: this.username, password: '***' };
+    return { host: this.host, username: this.username, password: '{{secretPlaceholder}}' };
   }
 }

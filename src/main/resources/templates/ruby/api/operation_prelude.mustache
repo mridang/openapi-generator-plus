@@ -2,13 +2,13 @@
 {{#vendorExtensions.rubyP.requiredBlocks}}
         if {{{paramName}}}.nil?
           raise ArgumentError,
-                "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+                "{{{vendorExtensions.missingMessage}}}"
         end
 {{#vendorExtensions.rubyP.requiredStringBlocks}}
 
         if {{{paramName}}} == ''
           raise ArgumentError,
-                "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+                "{{{vendorExtensions.missingMessage}}}"
         end
 {{/vendorExtensions.rubyP.requiredStringBlocks}}
 
@@ -17,7 +17,7 @@
 {{#vendorExtensions.rubyOp.requiredBodies}}
         if {{{paramName}}}.nil?
           raise ArgumentError,
-                "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+                "{{{vendorExtensions.missingMessage}}}"
         end
 
 {{/vendorExtensions.rubyOp.requiredBodies}}
@@ -25,13 +25,13 @@
 {{#vendorExtensions.rubyP.requiredBlocks}}
         if options.nil?{{#vendorExtensions.rubyP.valueMissingBlocks}} || options.{{paramName}}.nil?{{/vendorExtensions.rubyP.valueMissingBlocks}}
           raise ArgumentError,
-                "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+                "{{{vendorExtensions.missingMessage}}}"
         end
 {{#vendorExtensions.rubyP.requiredStringBlocks}}
 
         if options.{{paramName}} == ''
           raise ArgumentError,
-                "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+                "{{{vendorExtensions.missingMessage}}}"
         end
 {{/vendorExtensions.rubyP.requiredStringBlocks}}
 
@@ -41,13 +41,13 @@
 {{#vendorExtensions.rubyP.requiredBlocks}}
         if options.nil? || options.{{paramName}}.nil?
           raise ArgumentError,
-                "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+                "{{{vendorExtensions.missingMessage}}}"
         end
 {{#vendorExtensions.rubyP.requiredStringBlocks}}
 
         if options.{{paramName}} == ''
           raise ArgumentError,
-                "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+                "{{{vendorExtensions.missingMessage}}}"
         end
 {{/vendorExtensions.rubyP.requiredStringBlocks}}
 
@@ -57,13 +57,13 @@
 {{#vendorExtensions.rubyP.requiredBlocks}}
         if options.nil? || options.{{paramName}}.nil?
           raise ArgumentError,
-                "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+                "{{{vendorExtensions.missingMessage}}}"
         end
 {{#vendorExtensions.rubyP.requiredStringBlocks}}
 
         if options.{{paramName}} == ''
           raise ArgumentError,
-                "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+                "{{{vendorExtensions.missingMessage}}}"
         end
 {{/vendorExtensions.rubyP.requiredStringBlocks}}
 
@@ -73,13 +73,13 @@
 {{#vendorExtensions.rubyP.requiredBlocks}}
         if options.nil? || options.{{paramName}}.nil?
           raise ArgumentError,
-                "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+                "{{{vendorExtensions.missingMessage}}}"
         end
 {{#vendorExtensions.rubyP.requiredStringBlocks}}
 
         if options.{{paramName}} == ''
           raise ArgumentError,
-                "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
+                "{{{vendorExtensions.missingMessage}}}"
         end
 {{/vendorExtensions.rubyP.requiredStringBlocks}}
 

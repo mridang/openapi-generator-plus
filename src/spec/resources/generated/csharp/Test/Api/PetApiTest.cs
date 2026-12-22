@@ -3321,7 +3321,7 @@ public class PetApiTest
         );
 
         Assert.StartsWith(
-            "Missing the required parameter 'xCorrelationId' when calling PetApi.GetPetByName",
+            "Missing the required parameter 'X-Correlation-Id' when calling PetApi.GetPetByName",
             ex.Message,
             StringComparison.Ordinal
         );

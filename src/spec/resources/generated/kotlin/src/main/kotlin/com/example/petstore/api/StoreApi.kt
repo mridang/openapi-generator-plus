@@ -992,10 +992,10 @@ class StoreApi :
             "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry"
         }
         requireNotNull(pathParam) {
-            "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry"
+            "Missing the required parameter 'path' when calling StoreApi.getLedgerEntry"
         }
         require(pathParam.isNotEmpty()) {
-            "Missing the required parameter 'pathParam' when calling StoreApi.getLedgerEntry"
+            "Missing the required parameter 'path' when calling StoreApi.getLedgerEntry"
         }
         var path =
             "/store/ledgers/{accountId}/{path}"

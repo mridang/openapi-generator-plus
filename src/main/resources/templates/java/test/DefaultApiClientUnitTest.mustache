@@ -2422,8 +2422,8 @@ class DefaultApiClientUnitTest {
   @DisplayName("sensitive header names includes api key header names")
   void sensitiveHeaderNamesIncludesApiKeyHeaderNames() {
 {{#names}}    assertTrue(
-        DefaultApiClient.SENSITIVE_HEADER_NAMES.contains("{{{lowerName}}}"),
-        "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header '{{{lowerName}}}'");
+        DefaultApiClient.SENSITIVE_HEADER_NAMES.contains("{{{nameLowerLiteral}}}"),
+        "expected SENSITIVE_HEADER_NAMES to contain harvested apiKey header '{{{nameLowerLiteral}}}'");
 {{/names}}  }
 
   @Test
@@ -2434,7 +2434,7 @@ class DefaultApiClientUnitTest {
     // manual redirect loop follows a cross-origin 307. Use the first harvested
     // apiKey header name for the assertion.
     String apiKeyHeader = List.of(
-{{#names}}        "{{{name}}}"{{end}}
+{{#names}}        "{{{nameLiteral}}}"{{end}}
 {{/names}}    ).get(0);
 
     final java.util.concurrent.atomic.AtomicReference<String> seenApiKey =

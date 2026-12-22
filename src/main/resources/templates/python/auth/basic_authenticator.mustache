@@ -52,10 +52,10 @@ class BasicAuthenticator(BaseAuthenticator):
     def __repr__(self) -> str:
         """Redacts the password so it never leaks into logs or tracebacks.
 
-        The password is shown as the literal ``***`` while non-sensitive
+        The password is shown as the literal ``{{secretPlaceholder}}`` while non-sensitive
         fields remain visible to keep the representation useful for debugging.
         """
         return (
             f"{type(self).__name__}(host={self.host!r}, "
-            f"username={self.username!r}, password='***')"
+            f"username={self.username!r}, password='{{secretPlaceholder}}')"
         )

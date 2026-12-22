@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Runtime do
   @moduledoc """
-  Model for Runtime.
+  Runtime is a model class generated from the OpenAPI schema.
 
   """
 

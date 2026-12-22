@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ResponseTooLarge do
   @moduledoc """
-  Model for ResponseTooLarge.
+  ResponseTooLarge is a model class generated from the OpenAPI schema.
 
   """
 

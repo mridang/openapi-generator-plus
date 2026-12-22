@@ -690,7 +690,7 @@ class TestPetApi:
             api_client=client, config=Configuration(base_url="http://localhost")
         )
 
-        with pytest.raises(ValueError, match="Missing the required parameter 'as_of'"):
+        with pytest.raises(ValueError, match="Missing the required parameter 'asOf'"):
             await api.get_pet_summary(
                 7, cast(Any, None), GetPetSummaryOptions(session="s")
             )
@@ -988,7 +988,7 @@ class TestPetApi:
         )
         with pytest.raises(
             ValueError,
-            match="Missing the required parameter 'x_correlation_id' when calling PetApi.get_pet_by_name",
+            match="Missing the required parameter 'X-Correlation-Id' when calling PetApi.get_pet_by_name",
         ):
             await api.get_pet_by_name(
                 "Fido", GetPetByNameOptions(category="c", x_correlation_id="")

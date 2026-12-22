@@ -35,9 +35,9 @@ export const SENSITIVE_HEADER_NAMES: ReadonlySet<string> = new Set<string>([
 {{#sensitiveHeaderNames}}
   '{{name}}',
 {{/sensitiveHeaderNames}}
-{{#decided.clientApiKeyHeaderNames}}
-  '{{{nameLowerLiteral}}}',
-{{/decided.clientApiKeyHeaderNames}}
+{{#decided.clientApiKeyHeaderLiterals}}
+  '{{{.}}}',
+{{/decided.clientApiKeyHeaderLiterals}}
 ]);
 
 /** What one read of a response body settles with: a chunk, or the end of the body. */

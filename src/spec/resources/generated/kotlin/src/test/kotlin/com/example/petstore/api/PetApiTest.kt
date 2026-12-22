@@ -1992,7 +1992,7 @@ class PetApiTest {
                     runBlocking { api.getPetByName("Rex", GetPetByNameOptions(category = "c", xCorrelationId = "")) }
                 }
             assertEquals(
-                "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName",
+                "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName",
                 header.message,
             )
 

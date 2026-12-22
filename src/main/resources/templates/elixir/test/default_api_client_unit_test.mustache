@@ -1062,7 +1062,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
   # sent in a custom header (e.g. X-API-Key) is stripped on the hop too.
   @tag bhv: "redirects011"
   test "api key header stripped on cross origin redirect" do
-    api_key_header_names = [{{#ex.apiKeyHeaderNames}}"{{name}}"{{spacedComma}}{{/ex.apiKeyHeaderNames}}]
+    api_key_header_names = [{{#ex.apiKeyHeaderNames}}"{{{nameLiteral}}}"{{spacedComma}}{{/ex.apiKeyHeaderNames}}]
     api_key_header = List.first(api_key_header_names)
 
     {target_url, _} = start_header_capture_server()

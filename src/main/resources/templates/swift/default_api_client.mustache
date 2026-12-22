@@ -2498,8 +2498,8 @@ extension DefaultApiClient {
     static let sensitiveRedirectHeaders: [String] = [
 {{#sensitiveHeaderNames}}
         "{{name}}",
-{{/sensitiveHeaderNames}}{{#swiftClient.apiKeyHeaders}}
-        "{{{literal}}}",{{/swiftClient.apiKeyHeaders}}
+{{/sensitiveHeaderNames}}{{#decided.clientApiKeyHeaderLiterals}}
+        "{{{.}}}",{{/decided.clientApiKeyHeaderLiterals}}
     ]
 
     /// Whether a header must not leave the origin on a redirect: one named in

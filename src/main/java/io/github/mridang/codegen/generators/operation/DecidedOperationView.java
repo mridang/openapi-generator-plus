@@ -641,6 +641,12 @@ public final class DecidedOperationView {
         return decided.apply("securityAlternatives");
     }
 
+    /** The OAuth scopes the operation asks for: no entry, or one with the schemes that name a scope. */
+    @Nullable
+    public Object opScopedCalls() {
+        return decided.apply("scopedCalls");
+    }
+
     /** Whether the operation has a summary of the scopes it needs. */
     @Nullable
     public Object callScopeSummary() {

@@ -117,7 +117,7 @@ extension ApiKeyAuthenticator: CustomStringConvertible, CustomDebugStringConvert
     /// A string representation that redacts the API key so credentials never
     /// leak into logs or stack traces (matching the other SDKs).
     public var description: String {
-        "\(type(of: self))(host: \(_host), keyParamName: \(keyParamName), apiKey: ***, location: \(location))"
+        "\(type(of: self))(host: \(_host), keyParamName: \(keyParamName), apiKey: {{secretPlaceholder}}, location: \(location))"
     }
 
     /// A debug string representation that redacts the API key so credentials

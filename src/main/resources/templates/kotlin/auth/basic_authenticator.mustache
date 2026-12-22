@@ -95,5 +95,5 @@ open class BasicAuthenticator internal constructor(
      * @return a redacted string representation
      */
     override fun toString(): String =
-        "${this::class.simpleName}(host=$host, username=$username, password=***)"
+        "${this::class.simpleName}(host=$host, username=$username, password={{secretPlaceholder}})"
 }

@@ -101,7 +101,7 @@ extension BearerAuthenticator: CustomStringConvertible, CustomDebugStringConvert
     /// A string representation that redacts the token so credentials never
     /// leak into logs or stack traces (matching the other SDKs).
     public var description: String {
-        "\(type(of: self))(host: \(_host), token: ***)"
+        "\(type(of: self))(host: \(_host), token: {{secretPlaceholder}})"
     }
 
     /// A debug string representation that redacts the token so credentials

@@ -17,6 +17,30 @@ import org.openapitools.codegen.CodegenProperty;
 
 class DecidedParameterTest {
 
+    private static String missing(final boolean body, final String wire, final String variable) {
+        final CodegenParameter param = new CodegenParameter();
+        param.isBodyParam = body;
+        param.baseName = wire;
+        param.paramName = variable;
+        return DecidedParameter.missingMessage(param, "PetApi.getPet");
+    }
+
+    @Test
+    void aMissingParameterIsNamedAsTheDocumentNamesIt() {
+        assertEquals("Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPet",
+                missing(false, "X-Correlation-Id", "xCorrelationId"));
+        assertEquals("Missing the required parameter 'petId' when calling PetApi.getPet",
+                missing(false, "petId", "pet_id"));
+        assertEquals("Missing the required parameter 'file' when calling PetApi.getPet",
+                missing(false, "file", "_file"));
+    }
+
+    @Test
+    void aMissingBodyIsNamedAsTheArgumentOfTheMethod() {
+        assertEquals("Missing the required parameter 'pet_label' when calling PetApi.getPet",
+                missing(true, "PetLabel", "pet_label"));
+    }
+
     @Test
     void deepObjectWinsOverEveryOtherQueryKind() {
         CodegenParameter param = query();
