@@ -3364,7 +3364,7 @@ public class BaseApiTest
             )
         );
 
-        Assert.Equal(new string?[] { "Bearer mine" }, client.Authorizations);
+        Assert.Equal("Bearer mine", Assert.Single(client.Authorizations));
         Assert.Equal(0, auth.Invalidations);
     }
 

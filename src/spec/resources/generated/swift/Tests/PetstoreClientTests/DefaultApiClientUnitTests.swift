@@ -1482,10 +1482,7 @@ import Testing
     #expect(try TransportOptionsBuilder().idleTimeout(2500).build().idleTimeout == 2500)
     #expect(try TransportOptionsBuilder().idleTimeout(0).build().idleTimeout == nil)
     #expect(try TransportOptionsBuilder().idleTimeout(nil).build().idleTimeout == nil)
-    #expect(
-      throws: ConfigurationException.invalidArgument(
-        "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)")
-    ) {
+    #expect(throws: ConfigurationException.invalidIdleTimeout(-1)) {
       try TransportOptionsBuilder().idleTimeout(-1).build()
     }
     let server = try RawServer { connection, _, _ in

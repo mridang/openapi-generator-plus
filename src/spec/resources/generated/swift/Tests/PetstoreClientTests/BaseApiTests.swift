@@ -3098,10 +3098,7 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    await #expect(
-      throws: ConfigurationException.invalidArgument(
-        "Invalid maxRetries: must be a non-negative integer (got -1)")
-    ) {
+    await #expect(throws: ConfigurationException.invalidMaxRetries(-1)) {
       _ = try await api.addPet(
         pet: Pet(name: "test", photoUrls: []), options: AddPetOptions(maxRetries: -1))
     }
@@ -3133,10 +3130,7 @@ import Testing
     await #expect(throws: ConfigurationException.invalidTimeout(0)) {
       _ = try await api.getInventory(options: GetInventoryOptions(timeout: 0))
     }
-    await #expect(
-      throws: ConfigurationException.invalidArgument(
-        "Invalid maxRetries: must be a non-negative integer (got -1)")
-    ) {
+    await #expect(throws: ConfigurationException.invalidMaxRetries(-1)) {
       _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: -1))
     }
     #expect(mockClient.lastURL.isEmpty)
@@ -3152,10 +3146,7 @@ import Testing
     await #expect(throws: ConfigurationException.invalidTimeout(0)) {
       _ = try await api.getInventory(options: GetInventoryOptions(timeout: 0))
     }
-    await #expect(
-      throws: ConfigurationException.invalidArgument(
-        "Invalid maxRetries: must be a non-negative integer (got -1)")
-    ) {
+    await #expect(throws: ConfigurationException.invalidMaxRetries(-1)) {
       _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: -1))
     }
     #expect(mockClient.lastURL.isEmpty)
@@ -3807,8 +3798,10 @@ import Testing
   // bhv: options071
   @Test("a negative idle timeout is refused on the options and for one stream call")
   func testANegativeIdleTimeoutIsRefusedOnTheOptionsAndForOneStreamCall() async throws {
-    let refused = ConfigurationException.invalidArgument(
-      "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)")
+    let refused = ConfigurationException.invalidIdleTimeout(-1)
+    #expect(
+      refused.errorDescription
+        == "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)")
     #expect(throws: refused) {
       try TransportOptionsBuilder().idleTimeout(-1).build()
     }

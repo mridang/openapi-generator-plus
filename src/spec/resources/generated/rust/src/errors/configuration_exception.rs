@@ -35,6 +35,8 @@ pub enum ConfigurationException {
     InvalidTimeout(i64),
     /// The response size limit (`max_response_bytes`) is zero.
     InvalidMaxResponseBytes(u64),
+    /// The idle timeout is negative.
+    InvalidIdleTimeout(i64),
     /// A content decoder name is not an HTTP token, or is `identity`. Holds the
     /// name as it was registered.
     InvalidContentDecoderName(String),
@@ -71,6 +73,11 @@ impl fmt::Display for ConfigurationException {
                 f,
                 "Invalid maxResponseBytes: must be a positive number of bytes (got {})",
                 bytes
+            ),
+            Self::InvalidIdleTimeout(ms) => write!(
+                f,
+                "Invalid idleTimeout: must be a non-negative number of milliseconds (got {})",
+                ms
             ),
             Self::InvalidContentDecoderName(name) => write!(
                 f,

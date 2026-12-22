@@ -41,6 +41,12 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
   case invalidRawQuery
   /// The response size limit is not a positive number of bytes.
   case invalidMaxResponseBytes(Int)
+  /// The retry limit is negative.
+  case invalidMaxRetries(Int)
+  /// The redirect limit is negative.
+  case invalidMaxRedirects(Int)
+  /// The idle timeout is negative.
+  case invalidIdleTimeout(Int)
   /// A content decoder name is not an HTTP token, or is `identity`.
   case invalidContentDecoderName(String)
   /// An argument is malformed: bad credentials, a missing required
@@ -74,6 +80,12 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
       return "Invalid raw query: must hold only URL query characters and complete percent-encodings"
     case .invalidMaxResponseBytes(let value):
       return "Invalid maxResponseBytes: must be a positive number of bytes (got \(value))"
+    case .invalidMaxRetries(let value):
+      return "Invalid maxRetries: must be a non-negative integer (got \(value))"
+    case .invalidMaxRedirects(let value):
+      return "Invalid maxRedirects: must be a non-negative integer (got \(value))"
+    case .invalidIdleTimeout(let value):
+      return "Invalid idleTimeout: must be a non-negative number of milliseconds (got \(value))"
     case .invalidContentDecoderName(let name):
       return
         "Invalid content decoder name: must be an HTTP token other than identity (got '\(name)')"

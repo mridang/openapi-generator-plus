@@ -486,8 +486,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
       }
     }
     if let idle = idleTimeout, idle < 0 {
-      throw ConfigurationException.invalidArgument(
-        "Invalid idleTimeout: must be a non-negative number of milliseconds (got \(idle))")
+      throw ConfigurationException.invalidIdleTimeout(idle)
     }
     let idleMillis = idleTimeout ?? transportOptions.idleTimeout
     let idle: TimeInterval? = idleMillis.flatMap { $0 > 0 ? TimeInterval($0) / 1000.0 : nil }

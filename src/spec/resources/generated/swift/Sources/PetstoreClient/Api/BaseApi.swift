@@ -308,8 +308,7 @@ public class BaseApi: @unchecked Sendable {
       throw ConfigurationException.invalidTimeout(timeout)
     }
     if let maxRetries = maxRetries, maxRetries < 0 {
-      throw ConfigurationException.invalidArgument(
-        "Invalid maxRetries: must be a non-negative integer (got \(maxRetries))")
+      throw ConfigurationException.invalidMaxRetries(maxRetries)
     }
     if let rawQuery = rawQuery, !isRawQuery(rawQuery) {
       throw ConfigurationException.invalidRawQuery
@@ -792,8 +791,7 @@ public class BaseApi: @unchecked Sendable {
   private static func validate(_ options: StreamOptions?) throws {
     guard let options = options else { return }
     if let idle = options.idleTimeout, idle < 0 {
-      throw ConfigurationException.invalidArgument(
-        "Invalid idleTimeout: must be a non-negative number of milliseconds (got \(idle))")
+      throw ConfigurationException.invalidIdleTimeout(idle)
     }
     if let reconnects = options.maxReconnects, reconnects < -1 {
       throw ConfigurationException.invalidArgument(

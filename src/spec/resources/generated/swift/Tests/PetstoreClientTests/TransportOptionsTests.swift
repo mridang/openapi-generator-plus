@@ -115,9 +115,9 @@ import Testing
   @Test("a negative max retries is rejected")
   func testANegativeMaxRetriesIsRejected() throws {
     #expect(
-      throws: ConfigurationException.invalidArgument(
-        "Invalid maxRetries: must be a non-negative integer (got -1)")
-    ) {
+      ConfigurationException.invalidMaxRetries(-1).errorDescription
+        == "Invalid maxRetries: must be a non-negative integer (got -1)")
+    #expect(throws: ConfigurationException.invalidMaxRetries(-1)) {
       try TransportOptionsBuilder().maxRetries(-1).build()
     }
   }
@@ -126,9 +126,9 @@ import Testing
   @Test("a negative max redirects is rejected at configuration")
   func testANegativeMaxRedirectsIsRejectedAtConfiguration() throws {
     #expect(
-      throws: ConfigurationException.invalidArgument(
-        "Invalid maxRedirects: must be a non-negative integer (got -1)")
-    ) {
+      ConfigurationException.invalidMaxRedirects(-1).errorDescription
+        == "Invalid maxRedirects: must be a non-negative integer (got -1)")
+    #expect(throws: ConfigurationException.invalidMaxRedirects(-1)) {
       try TransportOptionsBuilder().maxRedirects(-1).build()
     }
   }

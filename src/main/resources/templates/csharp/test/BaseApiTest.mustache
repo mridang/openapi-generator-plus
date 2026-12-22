@@ -2424,7 +2424,7 @@ public class BaseApiTest
             new TestableApi(client, "http://localhost").CallWithHeadersAsync(
                 new Dictionary<string, string> { ["Authorization"] = "Bearer mine" }, auth));
 
-        Assert.Equal(new string?[] { "Bearer mine" }, client.Authorizations);
+        Assert.Equal("Bearer mine", Assert.Single(client.Authorizations));
         Assert.Equal(0, auth.Invalidations);
     }
 {{#csDigests}}
