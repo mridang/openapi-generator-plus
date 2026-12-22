@@ -170,7 +170,6 @@ public final class JavaRequestView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this);
     }
 
-
     /**
      * The cookie parameters, each under the way its value is written, with the names of the variables
      * the block declares and the {@code name=value} pair it adds to the Cookie header.
@@ -200,7 +199,6 @@ public final class JavaRequestView {
     public boolean formFlag() {
         return operation.getHasFormParams();
     }
-
 
     /** The form fields, each under the way it is put into the form, with the literals of an encoded part. */
     public List<Map<String, Object>> formValues() {

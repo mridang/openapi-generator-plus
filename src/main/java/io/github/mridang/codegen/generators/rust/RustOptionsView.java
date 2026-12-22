@@ -42,9 +42,14 @@ public final class RustOptionsView {
         return OptionalBlock.of(is("hasBodySourceParams") ? "use crate::body_source::BodySource;" : null);
     }
 
+    /** A struct without a required field derives Default, and its constructor takes no argument. */
+    public boolean withDefault() {
+        return !is("hasRequiredParams");
+    }
+
     /** The derive of the struct: a struct with a required field cannot derive Default. */
     public String deriveAttribute() {
-        return is("hasRequiredParams") ? "#[derive(Debug, Clone)]" : "#[derive(Debug, Clone, Default)]";
+        return withDefault() ? "#[derive(Debug, Clone, Default)]" : "#[derive(Debug, Clone)]";
     }
 
     /** The flags of this view and the shared views it reads, by name, printed when they are set. */

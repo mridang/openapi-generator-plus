@@ -380,5 +380,4 @@ public final class SwiftModelView {
                 "discriminatorFallback", defaulted ? " ?? \"\"" : "",
                 "undefaulted", when(!defaulted)));
     }
-
 }

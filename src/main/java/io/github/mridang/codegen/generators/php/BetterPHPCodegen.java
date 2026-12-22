@@ -2244,5 +2244,4 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         registerExtraManifestFile(path);
         return Map.of("api/response_headers.mustache", path);
     }
-
 }

@@ -465,5 +465,4 @@ public final class SwiftFieldView {
     public List<Boolean> optionalWrites() {
         return encodes(Writer.ORDERED, false);
     }
-
 }

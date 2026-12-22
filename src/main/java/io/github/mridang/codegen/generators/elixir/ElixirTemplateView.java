@@ -71,7 +71,4 @@ public final class ElixirTemplateView {
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(properties);
     }
-
-
-
 }

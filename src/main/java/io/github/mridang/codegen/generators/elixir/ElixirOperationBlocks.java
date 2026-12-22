@@ -74,7 +74,6 @@ public final class ElixirOperationBlocks {
         return io.github.mridang.codegen.generators.DecidedFlags.when(op, view, this);
     }
 
-
     /** The exposed specification extensions of the operation, none when it has none. */
     public List<?> exOpExposedExtensions() {
         return listOf(view.opExposedExtensions());
@@ -88,9 +87,6 @@ public final class ElixirOperationBlocks {
     private static List<?> listOf(@javax.annotation.Nullable Object value) {
         return value instanceof List ? (List<?>) value : List.of();
     }
-
-
-
 
     /** The name of the function that raises on an error: the operation id and a bang. */
     public String bangName() {
@@ -169,8 +165,6 @@ public final class ElixirOperationBlocks {
         return texts instanceof Map ? text(((Map<?, ?>) texts).get(name)) : "";
     }
 
-
-
     public List<Object> bodyParameters() {
         final Object body = view.opBodyParameter();
         return OptionalBlock.of(isSet(body) ? body : null);
@@ -205,11 +199,9 @@ public final class ElixirOperationBlocks {
         return String.valueOf(decorators.get("effectiveConsumes"));
     }
 
-
     public List<String> fixedContentTypes() {
         return OptionalBlock.of(isSet(view.opHasMultipleConsumes()) ? null : consumes());
     }
-
 
     public List<Map<String, Object>> operationExamples() {
         final List<Map<String, Object>> rows = new ArrayList<>();
@@ -224,8 +216,6 @@ public final class ElixirOperationBlocks {
         }
         return rows;
     }
-
-
 
     public List<Map<String, Object>> errorResponses() {
         final List<Map<String, Object>> rows = new ArrayList<>();
@@ -259,9 +249,6 @@ public final class ElixirOperationBlocks {
         return text(op.returnType) + (isSet(view.opReturns()) ? "" : "nil");
     }
 
-
-
-
     public boolean binaryStreams() {
         return isSet(decorators.get("streamsAny"));
     }
@@ -269,7 +256,6 @@ public final class ElixirOperationBlocks {
     public String callOptions() {
         return isSet(view.opOptionsArgOptional()) || isSet(view.opOptionsParamRequired()) ? "options" : "nil";
     }
-
 
     /** The lookup of the authenticator of an operation that names the schemes it accepts. */
     public String authenticatorCall() {
@@ -302,7 +288,6 @@ public final class ElixirOperationBlocks {
         }
         return guards;
     }
-
 
     private boolean formBody() {
         return view.opFormFields();
@@ -411,8 +396,6 @@ public final class ElixirOperationBlocks {
         return value instanceof Map ? (Map<String, Object>) value : Map.of();
     }
 
-
-
     public List<Map<String, Object>> mediaRanges() {
         if (!isSet(view.opHasMediaRangeConsumes())) {
             return List.of();
@@ -495,19 +478,11 @@ public final class ElixirOperationBlocks {
         return List.of(Map.of("exRows", rows));
     }
 
-
-
-
-
-
-
     /** The property that says another page follows, when the operation pages by one. */
     @javax.annotation.Nullable
     public String hasMoreProperties() {
         return isSet(view.pagingHasHasMore()) ? text(pagination.get("hasMorePropertyName")) : null;
     }
-
-
 
     @javax.annotation.Nullable
     public String itemsProperties() {
@@ -522,8 +497,6 @@ public final class ElixirOperationBlocks {
         return List.of(Map.of("name", optionsName,
                 "exDefaults", OptionalBlock.of(optionsRequired ? null : optionsModule)));
     }
-
-
 
     public List<String> typedItems() {
         return OptionalBlock.of(isSet(view.opStreamTyped()) ? text(decorators.get("streamItem")) : null);
@@ -571,8 +544,6 @@ public final class ElixirOperationBlocks {
         final List<String> ends = terminators();
         return ends.isEmpty() ? "" : "\"" + ends.getFirst() + "\"";
     }
-
-
 
     public List<String> terminators() {
         return OptionalBlock.of(isSet(properties.get("hasSseTerminator")) ? text(properties.get("sseTerminator")) : null);
@@ -730,7 +701,6 @@ public final class ElixirOperationBlocks {
         public java.util.Map<String, List<Boolean>> when() {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this);
         }
-
 
         /** One item when the parameter is an argument of the function itself. */
         public List<Boolean> exArguments() {

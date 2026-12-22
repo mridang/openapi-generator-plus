@@ -811,14 +811,4 @@ public final class GoOperationView {
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(op, this);
     }
-
-
-
-
-
-
-
-
-
-
 }

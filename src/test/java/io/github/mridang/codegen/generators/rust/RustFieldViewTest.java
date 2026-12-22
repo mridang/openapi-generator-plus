@@ -401,5 +401,4 @@ class RustFieldViewTest {
     void aRequiredFieldDoesNotStartEmpty() {
         assertEquals(NO, view(string(null), true).emptyFieldBlock());
     }
-
 }

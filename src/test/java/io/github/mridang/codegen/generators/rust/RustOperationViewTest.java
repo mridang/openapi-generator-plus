@@ -546,7 +546,6 @@ class RustOperationViewTest {
                 RustOperationView.nestedPartExpression(java.util.Map.of("named", named), "item", null));
     }
 
-
     @Test
     void theOperationDocLinesAreOnlyPrintedWhenSet() {
         assertEquals(List.of(), view.summaryLines());

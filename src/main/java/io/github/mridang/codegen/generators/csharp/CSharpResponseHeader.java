@@ -89,11 +89,4 @@ public final class CSharpResponseHeader {
     public boolean valueReads() {
         return !header.isSetCookie() && !header.isArray();
     }
-
-
-
-
-
-
-
 }

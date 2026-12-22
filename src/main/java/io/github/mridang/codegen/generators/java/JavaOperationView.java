@@ -62,7 +62,6 @@ public final class JavaOperationView {
         return op instanceof Map ? (Map<?, ?>) op : Map.of();
     }
 
-
     private static boolean some(@Nullable List<?> list) {
         return list != null && !list.isEmpty();
     }
@@ -307,7 +306,6 @@ public final class JavaOperationView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(call(), operation, this);
     }
 
-
     /** The annotation line of a deprecated operation, or no item when it is not deprecated. */
     public List<String> deprecationLines() {
         return line(operation.isDeprecated, "@Deprecated");
@@ -413,7 +411,6 @@ public final class JavaOperationView {
         return operation.bodyParam == null ? List.of() : List.of(new DocumentedParameter(operation.bodyParam));
     }
 
-
     private boolean selectsContentType() {
         return OptionalBlock.isSet(call().callContentTypeChoice());
     }
@@ -508,16 +505,10 @@ public final class JavaOperationView {
         return out;
     }
 
-
-
-
-
     /** One item when the operation keeps the type of its decoded result. */
     public boolean resultTypeReferences() {
         return call().callReturns() && !call().callStreamsBinary() && !call().callStreamOnly();
     }
-
-
 
     /** The request body parameter, when the operation sends it as it is. */
     List<CodegenParameter> directBody() {
@@ -622,7 +613,6 @@ public final class JavaOperationView {
                 "if (!declaredContentTypes.contains(requestContentType)) {");
     }
 
-
     /** One item when a requirement of the operation needs several schemes at once. */
     public boolean requirementAuthFlag() {
         return !call().callAnonymous() && call().callNamesSchemes() && call().callCombinesSchemes();
@@ -638,9 +628,6 @@ public final class JavaOperationView {
         return !call().callAnonymous() && !call().callNamesSchemes();
     }
 
-
-
-
     /** One item when the options object must be given. */
     public boolean mandatoryOptions() {
         return !call().callOptionsOptional() && call().callOptionsRequired();
@@ -650,8 +637,6 @@ public final class JavaOperationView {
     public boolean optionalBodyOnly() {
         return OptionalBlock.isSet(operation.vendorExtensions.get("hasOptionalBodyOnly"));
     }
-
-
 
     /** The error responses with a class of their own, each with the separator that follows it. */
     public List<Map<String, Object>> errorFactories() {
@@ -663,8 +648,6 @@ public final class JavaOperationView {
         }
         return out;
     }
-
-
 
     /** The argument that passes the result type: the kept type of a decoded value, or null when it holds nothing. */
     private String resultTypeArgument() {
@@ -696,7 +679,6 @@ public final class JavaOperationView {
         }
         return out;
     }
-
 
     /** One item when the next page is a URL the answer names. */
     public boolean urlPagedFlag() {

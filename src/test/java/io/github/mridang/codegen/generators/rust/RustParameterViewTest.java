@@ -365,7 +365,6 @@ class RustParameterViewTest {
         assertEquals("\"a\\\"#b\"", RustParameterView.rawLiteral("a\"#b"));
     }
 
-
     @Test
     void aQueryValueIsPlainUnlessItIsSentAsContent() {
         assertEquals(List.of(true), view().when().getOrDefault("plainQueryValue", java.util.List.of()));

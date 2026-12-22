@@ -83,7 +83,6 @@ public final class ElixirClientBlocks {
         return groups.isEmpty() ? groups : groups.subList(0, 1);
     }
 
-
     public List<Map<String, Object>> clientSchemes() {
         return separated(list(data.get("clientSchemes")));
     }
@@ -92,7 +91,6 @@ public final class ElixirClientBlocks {
         final List<Map<String, Object>> schemes = clientSchemes();
         return schemes.isEmpty() ? schemes : schemes.subList(0, 1);
     }
-
 
     public List<Map<String, Object>> apiKeyHeaderNames() {
         return separated(list(data.get("apiKeyHeaderNames")));
@@ -108,18 +106,6 @@ public final class ElixirClientBlocks {
                 : schemas.subList(0, 1);
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
     public List<Map<String, Object>> securitySchemeDescriptions() {
         final List<Map<String, Object>> rows = separated(list(data.get("securitySchemeDescriptions")));
         for (final Map<String, Object> row : rows) {
@@ -128,12 +114,10 @@ public final class ElixirClientBlocks {
         return rows;
     }
 
-
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this, data);
     }
-
 
     public List<?> securitySchemeEnvVars() {
         return list(data.get("securitySchemeEnvVars"));
@@ -208,8 +192,6 @@ public final class ElixirClientBlocks {
                 : Collections.emptyList();
     }
 
-
-
     public List<Map<String, Object>> exampleCalls() {
         return callOf("exampleOperation", "exampleOperationGroup");
     }
@@ -225,21 +207,17 @@ public final class ElixirClientBlocks {
         return Collections.emptyList();
     }
 
-
     public List<Map<String, Object>> binaryStreamCalls() {
         return callOf("binaryStreamOperation", "binaryStreamGroup");
     }
-
 
     public List<Map<String, Object>> jsonLinesStreamCalls() {
         return callOf("jsonLinesStreamOperation", "jsonLinesStreamGroup");
     }
 
-
     public List<Map<String, Object>> sseStreamCalls() {
         return callOf("sseStreamOperation", "sseStreamGroup");
     }
-
 
     public List<Map<String, Object>> pagedCalls() {
         return callOf("pagedOperation", "pagedGroup");
@@ -276,7 +254,6 @@ public final class ElixirClientBlocks {
         return list(data.get("roundTripModels"));
     }
 
-
     public List<Map<String, Object>> constraintModels() {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Object item : list(data.get("constraintModels"))) {
@@ -303,10 +280,6 @@ public final class ElixirClientBlocks {
         }
         return rows;
     }
-
-
-
-
 
     public List<Map<String, Object>> serverConfigs() {
         final List<Map<String, Object>> rows = separated(list(data.get("serverConfigs")));
@@ -346,7 +319,6 @@ public final class ElixirClientBlocks {
     public String manifestDescriptionLiteral() {
         return spelling.literal.apply(decided().clientManifestDescription());
     }
-
 
     public List<Map<String, Object>> authorNames() {
         return separated(list(data.get("authorList")));
@@ -423,7 +395,6 @@ public final class ElixirClientBlocks {
     public List<String> homepageUrlLiterals() {
         return text(data.get("homepageUrlLiteral"));
     }
-
 
     public List<String> summaries() {
         return text(data.get("appSummary"));

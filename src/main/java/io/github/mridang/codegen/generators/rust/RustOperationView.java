@@ -256,9 +256,13 @@ public final class RustOperationView {
         return returns();
     }
 
+    public boolean returnsNothing() {
+        return !returns();
+    }
+
     /** The statement that discards the result, printed only when the operation returns nothing. */
     public List<String> returnsNothingLines() {
-        return OptionalBlock.of(returns() ? null : "result?;");
+        return OptionalBlock.of(returnsNothing() ? "result?;" : null);
     }
 
     /** The None argument an example of an operation with several request content types is given after its body. */
