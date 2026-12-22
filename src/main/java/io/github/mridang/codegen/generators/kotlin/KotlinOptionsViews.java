@@ -34,7 +34,7 @@ final class KotlinOptionsViews {
                 }
             }
         }
-        context.put("fileOptIn", fileOptIn(OptionalBlock.isSet(context.get("usesUuid"))));
+        context.put("fileOptIns", OptionalBlock.when(OptionalBlock.isSet(context.get("usesUuid"))));
         context.put("copies", OptionalBlock.when(OptionalBlock.isSet(context.get("hasCopy"))));
     }
 
@@ -79,16 +79,6 @@ final class KotlinOptionsViews {
             return "null";
         }
         return string ? "\"" + value + "\"" : String.valueOf(value);
-    }
-
-    /**
-     * The line that opts the file into the uuid API, with its own line break, when the options use a uuid.
-     *
-     * @param usesUuid whether an option is a uuid
-     * @return the opt-in line, or nothing
-     */
-    static String fileOptIn(boolean usesUuid) {
-        return usesUuid ? "@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)\n" : "";
     }
 
     /**

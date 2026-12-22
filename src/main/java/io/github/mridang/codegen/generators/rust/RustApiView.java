@@ -131,7 +131,7 @@ public final class RustApiView {
             final Map<String, Object> type = RustTexts.copy(typeDef);
             final List<Map<String, Object>> variants = new ArrayList<>();
             for (final Object variantRow : RustTexts.items(type.get("variants"))) {
-                variants.add(variant(RustTexts.copy(variantRow)));
+                variants.add(variant(RustTexts.copy(variantRow), type.get("serverTypeName")));
             }
             type.put("variants", variants);
             types.add(type);
@@ -139,7 +139,7 @@ public final class RustApiView {
         return types;
     }
 
-    private Map<String, Object> variant(Map<String, Object> variant) {
+    private Map<String, Object> variant(Map<String, Object> variant, @javax.annotation.Nullable Object typeName) {
         final List<Map<String, Object>> variables = new ArrayList<>();
         for (final Object variableRow : RustTexts.items(variant.get("serverVariables"))) {
             final Map<String, Object> variable = RustTexts.copy(variableRow);
@@ -155,9 +155,11 @@ public final class RustApiView {
         variant.put("fixed", OptionalBlock.when(variables.isEmpty()));
         final boolean described = OptionalBlock.isSet(variant.get("hasDescription"));
         variant.put(
-                "descriptions",
-                OptionalBlock.of(described ? docText.comment(RustTexts.text(variant.get("description"))) : null));
-        variant.put("undescribed", OptionalBlock.when(!described));
+                "docLine",
+                described
+                        ? docText.comment(RustTexts.text(variant.get("description")))
+                        : "Server variant for " + com.samskivert.mustache.Escapers.HTML.escape(RustTexts.text(typeName))
+                                + ".");
         return variant;
     }
 }

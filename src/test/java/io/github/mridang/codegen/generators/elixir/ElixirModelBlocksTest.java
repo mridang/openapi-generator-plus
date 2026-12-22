@@ -105,6 +105,19 @@ class ElixirModelBlocksTest {
     }
 
     @Test
+    void theFirstDocLineIsTheDescriptionOrTheSentenceThatStandsForIt() {
+        model.classname = "Mode";
+        assertThat(blocks("Mode").exEnumerationDocLine()).isEqualTo("Enumeration of allowed values for Mode.");
+        model.classname = "Owner";
+        assertThat(blocks("Owner").exTupleDocLine())
+                .isEqualTo("Tuple model for Owner: a JSON array of exactly 3 elements, held as an Elixir tuple of"
+                        + " the same arity.");
+        model.description = "a mode";
+        assertThat(blocks("Mode").exEnumerationDocLine()).isEqualTo("<a mode>");
+        assertThat(blocks("Owner").exTupleDocLine()).isEqualTo("<a mode>");
+    }
+
+    @Test
     void externalDocumentationIsABlockOnlyWhenDeclared() {
         assertThat(blocks("Mode").exExternalDocs()).isEmpty();
         model.externalDocumentation = new ExternalDocumentation().url("u");

@@ -158,7 +158,6 @@ loop checks
 loop classes
 loop content
 loop copies
-loop cursorPaged
 loop dateTimeParsers
 loop decided.annotationLines
 loop decimalParsers
@@ -175,6 +174,7 @@ loop exampleDocs
 loop exampleFallbacks
 loop examples
 loop extraImports
+loop fileOptIns
 loop floatParsers
 loop fractionalPatterns
 loop guards
@@ -378,14 +378,12 @@ loop roundTripModels
 loop roundTripSchemaChunks
 loop rows
 loop schemaBodies
-loop schemes
 loop server
 loop streamOnly
 loop styled
 loop styledAllowEmpty
 loop textListReads
 loop textReads
-loop urlPaged
 loop urls
 loop validated
 loop values
@@ -448,7 +446,6 @@ loop vendorExtensions.ktRequest.paths
 loop vendorExtensions.ktRequest.queries
 loop vendorExtensions.ktRequest.templatedPaths
 loop vendorExtensions.op.successVariants
-loop scopes
 loop kotlinInfo.constraintParts
 loop partModels
 loop sensitiveHeaderNames

@@ -57,7 +57,10 @@ __all__ = [
     'SerializationException',
     'OAuth2ServerException',
     'OAuth2TokenException',
-    {{{pySdk.httpSigningExportLine}}}{{#pySdk.modelExports}}'{{classname}}',{{#pyMore}}
+{{#pySdk.httpSigningExports}}
+    'HttpSigningConfiguration',
+{{/pySdk.httpSigningExports}}
+    {{#pySdk.modelExports}}'{{classname}}',{{#pyMore}}
     {{/pyMore}}{{/pySdk.modelExports}}
 ]
 

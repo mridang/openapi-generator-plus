@@ -9,7 +9,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @moduledoc deprecated: "This schema is deprecated."
   {{/exDeprecations}}
   @moduledoc """
-  {{#exDescriptionLines}}{{{.}}}{{/exDescriptionLines}}{{#when.exUndescribed}}Enumeration of allowed values for {{classname}}.{{/when.exUndescribed}}
+  {{{exEnumerationDocLine}}}
 
   Values are exposed as atoms (e.g. `:{{#exFirstMembers}}{{name}}{{/exFirstMembers}}`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -385,7 +385,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @moduledoc deprecated: "This schema is deprecated."
   {{/exDeprecations}}
   @moduledoc """
-  {{#exDescriptionLines}}{{{.}}}{{/exDescriptionLines}}{{#when.exUndescribed}}Tuple model for {{classname}}: a JSON array of exactly {{arity}} elements, held as an Elixir tuple of the same arity.{{/when.exUndescribed}}
+  {{{exTupleDocLine}}}
   """
 
   @typedoc "A JSON array of exactly {{arity}} elements, held as a tuple."
