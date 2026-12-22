@@ -539,8 +539,8 @@ import Testing
         .body("data: a\n\n"),
         .failure(
           ApiException(
-            statusCode: 503, message: "busy", responseHeaders: ["retry-after": value],
-            responseBody: "{}")),
+            statusCode: 503, message: "busy", responseBody: "{}",
+            responseHeaders: ["retry-after": value])),
         .stream(noContent()),
       ])
       let clock = WaitCountingClock()
