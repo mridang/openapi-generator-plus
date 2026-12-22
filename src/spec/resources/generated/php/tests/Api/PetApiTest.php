@@ -1469,7 +1469,8 @@ test('uploading a multipart mock sends the parts and returns the result', functi
 
     $result = $api->uploadPetCertificate(1, new UploadPetCertificateOptions($file));
 
-    expect($result)->not->toBeNull();
+    expect($result->code)->toBe(200);
+    expect($result->message)->toBe('upload successful');
     unlink($tmpFile);
 })->group('operations089');
 

@@ -2567,7 +2567,8 @@ public class PetApiTest
             new UploadPetCertificateOptions { File = fileData }
         );
 
-        Assert.NotNull(result);
+        Assert.Equal(200, result.Code);
+        Assert.Equal("success", result.Message);
     }
 
     private sealed class BodyCapturingApiClient : IApiClient

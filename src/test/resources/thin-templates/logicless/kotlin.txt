@@ -455,3 +455,4 @@ loop vendorExtensions.kotlinOrdered
 loop nestedArguments
 loop argument.decidedSlot.slotLines.optionsImport
 loop argument.decidedSlot.slotLines.pageOptions
+loop decided.clientSecuritySchemeEnvVars

@@ -42,6 +42,16 @@ describe Petstore::Client::CallHook do
     _(skipped).must_equal ['start last', 'finish last']
   end
 
+  # bhv: hooks024
+  it 'a hook sees the headers as edited by the hooks before it' do
+    first = RecordingCallHook.new { |headers| headers['X-First'] = '1' }
+    second = RecordingCallHook.new
+
+    Petstore::Client::CallHook.chain(first, second).start(info, {})
+
+    _(second.seen_headers).must_equal [{ 'X-First' => '1' }]
+  end
+
   # bhv: langruby022
   it 'every observer in a call hook chain runs even when one of them fails' do
     after = RecordingCallHook.new('after')

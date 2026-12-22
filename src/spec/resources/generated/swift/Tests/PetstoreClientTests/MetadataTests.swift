@@ -82,16 +82,10 @@ import Testing
   // bhv: models004
   @Test("deserializes additional string properties")
   func testDeserializesAdditionalStringProperties() throws {
-    // Metadata may contain additional properties beyond the defined schema fields.
-    // This test verifies that unknown fields are handled gracefully during
-    // deserialization (either ignored or captured depending on schema config).
-    let jsonData = Data(
-      "{\"createdAt\":\"2024-01-15T10:30:00+00:00\",\"customField\":\"customValue\",\"count\":\"42\"}"
-        .utf8)
+    let jsonData = Data("{\"createdAt\":\"2024-01-01T00:00:00Z\",\"customField\":\"hello\"}".utf8)
 
-    // Use ObjectSerializer, which captures unknown keys into the typed bucket
-    let metadata = try ObjectSerializer.deserialize(jsonData, as: Metadata.self)
-    #expect(metadata != nil)
+    let metadata = try #require(try ObjectSerializer.deserialize(jsonData, as: Metadata.self))
+    #expect(metadata.additionalProperties["customField"] == "hello")
   }
 
   /* A key the schema does not declare is captured into additionalProperties. */
@@ -242,13 +236,13 @@ import Testing
   // bhv: models011
   @Test("test round trip preserves additional properties")
   func testTestRoundTripPreservesAdditionalProperties() throws {
-    // Use ObjectSerializer for consistent date encoding/decoding
-    let jsonData = Data("{\"createdAt\":\"2024-01-15T10:30:00+00:00\"}".utf8)
+    let original = Metadata(additionalProperties: ["customField": "hello", "anotherField": "world"])
 
-    let metadata = try ObjectSerializer.deserialize(jsonData, as: Metadata.self)
+    let data = try ObjectSerializer.serialize(original)
+    let restored = try #require(try ObjectSerializer.deserialize(data, as: Metadata.self))
 
-    let data = try JSONEncoder().encode(metadata)
-    #expect(!(data.isEmpty))
+    #expect(restored.additionalProperties["customField"] == "hello")
+    #expect(restored.additionalProperties["anotherField"] == "world")
   }
 
   // bhv: models007
@@ -489,9 +483,8 @@ import Testing
     "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET",
     "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI",
   ])
-  // bhv: langswift044
-  func testTheREADMENamesTheEnvironmentVariableOfEveryAuthenticationScheme(variable: String) throws
-  {
+  // bhv: readme001
+  func testTheREADMENamesTheEnvironmentVariableOfEveryCredential(variable: String) throws {
     #expect(try readme().contains("`\(variable)`"))
   }
 
@@ -583,7 +576,7 @@ import Testing
     return fences
   }
 
-  // bhv: langswift086
+  // bhv: examples001
   @Test("a generated SDK ships a quickstart example that builds a client and calls one operation")
   func testAGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation() throws {
     let quickstart = try rootFile("examples/quickstart.swift")
@@ -593,7 +586,7 @@ import Testing
     #expect(quickstart.contains("client.close()"))
   }
 
-  // bhv: langswift087
+  // bhv: examples002
   @Test(
     "the quickstart reads the host and token from the environment and holds no literal credential")
   func testTheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential() throws {
@@ -606,7 +599,7 @@ import Testing
     #expect(!quickstart.contains("your-token"))
   }
 
-  // bhv: langswift088
+  // bhv: examples003
   @Test("the README usage fence and the quickstart hold the same statements line for line")
   func testTheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine() throws {
     let quickstart = try rootFile("examples/quickstart.swift")
@@ -627,7 +620,7 @@ import Testing
     }
   }
 
-  // bhv: langswift089
+  // bhv: examples004
   @Test("every fence in the README and SKILLS tagged with the SDK language declares its kind")
   func testEveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind() throws {
     for name in ["README.md", "SKILLS.md"] {
@@ -637,7 +630,7 @@ import Testing
     }
   }
 
-  // bhv: langswift090
+  // bhv: examples005
   @Test("no fence tagged with the SDK language holds a placeholder line")
   func testNoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine() throws {
     let models: [String] = [
@@ -705,7 +698,7 @@ import Testing
     }
   }
 
-  // bhv: langswift091
+  // bhv: examples006
   @Test("the SDK makefile has an examples target that builds every file under examples")
   func testTheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples() throws {
     let makefile = try rootFile("Makefile")

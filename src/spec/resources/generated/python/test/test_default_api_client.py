@@ -1283,7 +1283,17 @@ class TestMultipartBody:
         response = client.send_request(
             "POST", chasm_http_url + "/test/echo", {}, form_data
         )
-        assert response is not None
+        echoed = json.loads(response.body)
+        assert echoed["headers"]["content-type"].startswith(
+            "multipart/form-data; boundary="
+        )
+        for expected in (
+            'Content-Disposition: form-data; name="description"',
+            "A test file",
+            'Content-Disposition: form-data; name="file"',
+            "file content",
+        ):
+            assert expected in echoed["body"]
 
     @pytest.mark.bhv("serializationwire026")
     def test_multipart_field_name_with_crlf_rejected_on_string_value(

@@ -15,6 +15,7 @@ use PetstoreClient\ServerConfiguration;
 use PetstoreClient\Servers;
 use PetstoreClient\ServerVariable;
 use PetstoreClient\TransportOptions;
+use PetstoreClient\Test\CapturingApiClient;
 use PetstoreClient\Test\RawServer;
 use PetstoreClient\Test\RecordingCallHook;
 use PetstoreClient\Test\StubPsr18Client;
@@ -142,11 +143,26 @@ test('an injected API client is shared by every API group of a client', function
 test('with Token takes a token provider instead of a token', function (): void {
     /* The facade's withToken() takes a static string; a rotating token goes
      * through a provider on the bearer authenticator handed to withAuthenticator(). */
-    $authenticator = new BearerAuthenticator('/api/v3', null, fn (): string => 'rotating-token');
+    $tokens = new \ArrayIterator(['one', 'two']);
+    $provider = function () use ($tokens): string {
+        $token = (string) $tokens->current();
+        $tokens->next();
+        return $token;
+    };
+    $transport = new CapturingApiClient();
+    $client = Client::withAuthenticator(
+        new BearerAuthenticator('https://api.example.com', null, $provider),
+        null,
+        $transport
+    );
 
-    $client = Client::withAuthenticator($authenticator);
+    $seen = [];
+    foreach (['one', 'two'] as $ignored) {
+        $client->store->deleteOrder(1);
+        $seen[] = $transport->capturedHeaders['Authorization'] ?? null;
+    }
 
-    expect($client)->toBeInstanceOf(Client::class);
+    expect($seen)->toBe(['Bearer one', 'Bearer two']);
 })->group('lifecycle017');
 
 test('close on a client with a supplied transport leaves that transport usable', function (): void {
@@ -880,7 +896,7 @@ test('a fake client built from fake groups never opens a connection and closing 
     expect($fake->closed)->toBe(2);
 })->group('mocking008');
 
-test('a call hook given to the client is passed to every API group', function (): void {
+test('the call hook reaches every API group of the client', function (): void {
     $hook = new RecordingCallHook();
     $client = new Client($this->authenticator, null, null, callHook: $hook);
 
@@ -917,7 +933,7 @@ test('a call hook given to the client is passed to every API group', function ()
         }
     }
     expect($configs)->not->toBe([]);
-})->group('langphp057');
+})->group('hooks023');
 
 test('closing the SDK client does not close an HTTP client or session the caller supplied', function (): void {
     [$transport, $counts] = newRecordingTransport();

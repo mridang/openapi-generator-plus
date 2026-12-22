@@ -1,5 +1,6 @@
 {{>api_info}}
 
+using {{packageName}};
 using {{packageName}}.Auth;
 using Xunit;
 
@@ -152,11 +153,28 @@ public class BearerAuthenticatorTest
     [Trait("bhv", "lifecycle017")]
     public async {{builtin.Task}} WithTokenTakesATokenProviderInsteadOfAToken()
     {
-        var auth = new BearerAuthenticator("https://api.example.com", _ => {{builtin.Task}}.FromResult("from-provider"));
+        using var handler = new AuthorizationHandler();
+        var tokens = new Queue<string>(["one", "two"]);
+        using var client = new {{clientClassName}}(
+            new BearerAuthenticator("https://api.example.com", _ => {{builtin.Task}}.FromResult(tokens.Dequeue())),
+            TransportOptions.Builder().HttpMessageHandler(handler).Build());
 
-        var headers = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+        await client.Store.DeleteOrderAsync(1, cancellationToken: TestContext.Current.CancellationToken);
+        await client.Store.DeleteOrderAsync(1, cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Equal("Bearer from-provider", headers["Authorization"]);
+        Assert.Equal(["Bearer one", "Bearer two"], handler.Seen);
+    }
+
+    private sealed class AuthorizationHandler : HttpMessageHandler
+    {
+        public List<string?> Seen { get; } = [];
+
+        protected override {{builtin.Task}}<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Seen.Add(request.Headers.Authorization?.ToString());
+            return {{builtin.Task}}.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.NoContent));
+        }
     }
 
     [Fact(DisplayName = "an empty or control character key or token is refused however it is supplied")]

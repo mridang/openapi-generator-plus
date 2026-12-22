@@ -822,8 +822,8 @@ defmodule {{moduleName}}.ClientTest do
     assert function_exported?({{moduleName}}.{{clientClassName}}, :close, 1)
   end
 
-  @tag bhv: "langelixir024"
-  test "a call hook set on the client reaches the configuration of every API module" do
+  @tag bhv: "hooks023"
+  test "the call hook reaches every API group of the client" do
     authenticator = {{moduleName}}.Auth.BearerAuthenticator.new("{{{basePathLiteral}}}", "test-token")
     hook = {{moduleName}}.CallHook.chain([])
 

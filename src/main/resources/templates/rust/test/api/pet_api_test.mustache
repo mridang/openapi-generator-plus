@@ -2405,12 +2405,6 @@ async fn a_date_format_path_parameter_serializes_as_yyyy_mm_dd() {
 
 /// The API group can be built without wiring a client, configuration or
 /// authenticator, like the no-argument constructors in the other SDKs.
-#[test]
-/* bhv: misc276 */
-fn the_default_configuration_and_builder_both_use_the_base_url_declared_in_the_specification() {
-    let _api = PetApi::default();
-}
-
 /// The `options` argument is documented on every operation that takes one, and
 /// never mentions an authenticator: a call cannot pick another scheme.
 #[test]

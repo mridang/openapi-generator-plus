@@ -312,10 +312,13 @@ final class _SplitLinesClient extends http.BaseClient {
       ioRequest.maxRedirects = request.maxRedirects;
       ioRequest.contentLength = request.contentLength ?? -1;
       ioRequest.persistentConnection = request.persistentConnection;
+      /* finalize() sets the Content-Type of a multipart request, boundary included, so it runs
+       * before the headers are copied. */
+      final body = request.finalize();
       request.headers.forEach((name, value) {
         ioRequest.headers.set(name, value);
       });
-      await ioRequest.addStream(request.finalize());
+      await ioRequest.addStream(body);
       final response = await ioRequest.close();
       final headers = <String, String>{};
       final split = <String, List<String>>{};

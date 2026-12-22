@@ -12,6 +12,49 @@ defmodule PetstoreClient.ReadmeTest do
     assert section =~ "@behaviour"
   end
 
+  @tag bhv: "readme001"
+  test "the README names the environment variable of every credential" do
+    readme = File.read!("README.md")
+
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET`"
+    assert readme =~ "`SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI`"
+  end
+
   @tag bhv: "metadata001"
   test "the README carries an API information section with the spec metadata" do
     assert File.read!("README.md") =~ "\n## API information\n"
@@ -29,7 +72,7 @@ defmodule PetstoreClient.ReadmeTest do
     |> Enum.map(fn [_, info, body] -> {info, body} end)
   end
 
-  @tag bhv: "langswift086"
+  @tag bhv: "examples001"
   test "a generated SDK ships a quickstart example that builds a client and calls one operation" do
     quickstart = File.read!("examples/quickstart.ex")
 
@@ -38,7 +81,7 @@ defmodule PetstoreClient.ReadmeTest do
     assert quickstart =~ "PetstoreClient.Client.close(client)"
   end
 
-  @tag bhv: "langswift087"
+  @tag bhv: "examples002"
   test "the quickstart reads the host and token from the environment and holds no literal credential" do
     quickstart = File.read!("examples/quickstart.ex")
     readme = File.read!("README.md")
@@ -51,7 +94,7 @@ defmodule PetstoreClient.ReadmeTest do
     refute quickstart =~ "your-token"
   end
 
-  @tag bhv: "langswift088"
+  @tag bhv: "examples003"
   test "the README usage fence and the quickstart hold the same statements line for line" do
     quickstart = File.read!("examples/quickstart.ex")
     [_, rest] = String.split(File.read!("README.md"), "\n## Usage\n", parts: 2)
@@ -68,14 +111,14 @@ defmodule PetstoreClient.ReadmeTest do
     end)
   end
 
-  @tag bhv: "langswift089"
+  @tag bhv: "examples004"
   test "every fence in the README and SKILLS tagged with the SDK language declares its kind" do
     for name <- ["README.md", "SKILLS.md"], {info, _} <- elixir_fences(File.read!(name)) do
       assert info in ["elixir file", "elixir statements"], "#{name}: #{info}"
     end
   end
 
-  @tag bhv: "langswift090"
+  @tag bhv: "examples005"
   test "no fence tagged with the SDK language holds a placeholder line" do
     for name <- ["README.md", "SKILLS.md"],
         {_, body} <- elixir_fences(File.read!(name)),
@@ -91,7 +134,7 @@ defmodule PetstoreClient.ReadmeTest do
     end
   end
 
-  @tag bhv: "langswift091"
+  @tag bhv: "examples006"
   test "the SDK Makefile has an examples target that builds every file under examples" do
     makefile = File.read!("Makefile")
 

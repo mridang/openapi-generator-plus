@@ -1251,7 +1251,8 @@ class TestPetApiErrorHandling:
     async def test_uploading_a_multipart_mock_sends_the_parts_and_returns_the_result(self) -> None:
         api, server = _create_mock_server(200, 'application/json', '{"code":200,"type":"","message":"success"}')
         result = await api.upload_pet_certificate(1, UploadPetCertificateOptions(file=BodySource.of(b'fake-cert-data')))
-        assert result is not None
+        assert result.code == 200
+        assert result.message == 'success'
 
     @pytest.mark.bhv("operations900")
     async def test_a_multipart_file_part_is_streamed_from_a_single_use_source(self) -> None:

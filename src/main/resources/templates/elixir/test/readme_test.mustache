@@ -15,6 +15,15 @@ defmodule {{moduleName}}.ReadmeTest do
     assert section =~ "@behaviour"
   end
 
+  @tag bhv: "readme001"
+  test "the README names the environment variable of every credential" do
+    readme = File.read!("README.md")
+
+{{#decided.clientSecuritySchemeEnvVars}}
+    assert readme =~ "`{{envName}}`"
+{{/decided.clientSecuritySchemeEnvVars}}
+  end
+
   @tag bhv: "metadata001"
   test "the README carries an API information section with the spec metadata" do
     assert File.read!("README.md") =~ "\n## API information\n"
@@ -33,7 +42,7 @@ defmodule {{moduleName}}.ReadmeTest do
     |> Enum.map(fn [_, info, body] -> {info, body} end)
   end
 
-  @tag bhv: "langswift086"
+  @tag bhv: "examples001"
   test "a generated SDK ships a quickstart example that builds a client and calls one operation" do
     quickstart = File.read!("examples/quickstart.ex")
 
@@ -44,7 +53,7 @@ defmodule {{moduleName}}.ReadmeTest do
     assert quickstart =~ "{{moduleName}}.{{clientClassName}}.close(client)"
   end
 
-  @tag bhv: "langswift087"
+  @tag bhv: "examples002"
   test "the quickstart reads the host and token from the environment and holds no literal credential" do
     quickstart = File.read!("examples/quickstart.ex")
     readme = File.read!("README.md")
@@ -57,7 +66,7 @@ defmodule {{moduleName}}.ReadmeTest do
     refute quickstart =~ "your-token"
   end
 
-  @tag bhv: "langswift088"
+  @tag bhv: "examples003"
   test "the README usage fence and the quickstart hold the same statements line for line" do
     quickstart = File.read!("examples/quickstart.ex")
     [_, rest] = String.split(File.read!("README.md"), "\n## Usage\n", parts: 2)
@@ -72,14 +81,14 @@ defmodule {{moduleName}}.ReadmeTest do
     end)
   end
 
-  @tag bhv: "langswift089"
+  @tag bhv: "examples004"
   test "every fence in the README and SKILLS tagged with the SDK language declares its kind" do
     for name <- ["README.md", "SKILLS.md"], {info, _} <- elixir_fences(File.read!(name)) do
       assert info in ["elixir file", "elixir statements"], "#{name}: #{info}"
     end
   end
 
-  @tag bhv: "langswift090"
+  @tag bhv: "examples005"
   test "no fence tagged with the SDK language holds a placeholder line" do
     for name <- ["README.md", "SKILLS.md"], {_, body} <- elixir_fences(File.read!(name)), line <- String.split(body, "\n") do
       trimmed = String.trim(line)
@@ -90,7 +99,7 @@ defmodule {{moduleName}}.ReadmeTest do
     end
   end
 
-  @tag bhv: "langswift091"
+  @tag bhv: "examples006"
   test "the SDK Makefile has an examples target that builds every file under examples" do
     makefile = File.read!("Makefile")
 

@@ -45,8 +45,8 @@ describe 'Metadata' do
     json = '{"createdAt":"2024-01-01T00:00:00+00:00","customField":"hello"}'
     metadata = {{moduleName}}::ObjectSerializer.deserialize(json, 'Metadata')
 
-    _(metadata).wont_be_nil
     _(metadata).must_be_kind_of({{moduleName}}::Models::Metadata)
+    _(metadata.additional_properties['customField']).must_equal 'hello'
   end
 
   # bhv: serialization067
@@ -223,12 +223,13 @@ describe 'Metadata', 'round-trip and constants' do
   # bhv: models011
   it 'test round trip preserves additional properties' do
     metadata = {{moduleName}}::Models::Metadata.new(
-      created_at: Time.new(2024, 1, 1, 0, 0, 0, '+00:00')
+      additional_properties: { 'customField' => 'hello', 'anotherField' => 'world' }
     )
     json = {{moduleName}}::ObjectSerializer.serialize(metadata)
-    data = JSON.parse(json)
+    restored = {{moduleName}}::ObjectSerializer.deserialize(json, 'Metadata')
 
-    _(data['createdAt']).wont_be_nil
+    _(restored.additional_properties['customField']).must_equal 'hello'
+    _(restored.additional_properties['anotherField']).must_equal 'world'
   end
 
   # bhv: models005

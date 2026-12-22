@@ -835,7 +835,7 @@ func TestModel_AModelDecodedThroughJSONV2MatchesKeysExactlySoAMisCasedKeyIsNotFi
 }
 
 // The zero value of a Nullable is unset and holds no value (D289).
-// bhv: models710
+// bhv: langgo135
 func TestNullable_ZeroValueIsUnsetAndHoldsNothing(t *testing.T) {
 	t.Parallel()
 	var field models.Nullable[string]
@@ -872,7 +872,7 @@ func TestNullable_NewNullableHoldsTheValue(t *testing.T) {
 }
 
 // Ptr returns a copy, so changing it leaves the field as it was.
-// bhv: models713
+// bhv: langgo136
 func TestNullable_PtrReturnsACopyOfTheValue(t *testing.T) {
 	t.Parallel()
 	field := models.NewNullable("x")
@@ -922,7 +922,7 @@ func TestNullable_UnmarshalsNullAsNull(t *testing.T) {
 }
 
 // A key that is not in the JSON leaves the field unset, so the default applies.
-// bhv: models717
+// bhv: langgo137
 func TestNullable_AnAbsentKeyStaysUnset(t *testing.T) {
 	t.Parallel()
 	var holder struct {

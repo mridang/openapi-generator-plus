@@ -91,18 +91,31 @@ func TestClient_ConstructWithAuthenticatorAndTransportOptions(t *testing.T) {
 // bhv: lifecycle017
 func TestClient_WithTokenTakesATokenProviderInsteadOfAToken(t *testing.T) {
 	t.Parallel()
-	for _, bad := range []string{"", "   ", "\t", "tok\r\nInjected: yes", "ñoño"} {
-		client, err := {{packageName}}.New{{clientClassName}}WithToken("{{{basePathLiteral}}}", bad, nil)
-		if !errors.Is(err, auth.ErrInvalidBearerToken) {
-			t.Errorf("expected ErrInvalidBearerToken for %q, got %v", bad, err)
-		}
-		if client != nil {
-			t.Errorf("expected a nil client for %q", bad)
+	var seen []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen = append(seen, r.Header.Get("Authorization"))
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer server.Close()
+	tokens := []string{"one", "two"}
+	provider := func(context.Context) (string, error) {
+		token := tokens[0]
+		tokens = tokens[1:]
+		return token, nil
+	}
+	client, err := {{packageName}}.New{{clientClassName}}WithTokenProvider(server.URL, provider, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	defer func() { _ = client.Close() }()
+
+	for range 2 {
+		if err := client.Store.DeleteOrder(context.Background(), int64(1)); err != nil {
+			t.Fatalf("unexpected error: %v", err)
 		}
 	}
-	client, err := {{packageName}}.New{{clientClassName}}WithToken("{{{basePathLiteral}}}", "test-token", nil)
-	if err != nil || client == nil {
-		t.Fatalf("expected a client for a valid token, got %v", err)
+	if want := []string{"Bearer one", "Bearer two"}; !reflect.DeepEqual(seen, want) {
+		t.Errorf("expected %v, got %v", want, seen)
 	}
 }
 
@@ -521,6 +534,35 @@ func TestClient_AHookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTran
 	if got := seen.Load(); got != "supplied" {
 		t.Errorf("expected the hook header on the request, got %v", got)
 	}
+}
+
+// The groups share one configuration, so the hook that fires for one is held by all of them.
+// bhv: hooks023
+func TestClient_TheCallHookReachesEveryAPIGroupOfTheClient(t *testing.T) {
+	t.Parallel()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer server.Close()
+	hook := &hookRecorder{}
+	client := {{packageName}}.New{{clientClassName}}(mustBearer(t, server.URL, "test-token"), nil, {{packageName}}.WithCallHook(hook))
+	defer func() { _ = client.Close() }()
+
+	if _, err := client.Pet.GetPetById(context.Background(), int64(1), nil); err == nil {
+		t.Fatal("expected the 404 to be an error")
+	}
+	if starts, finishes := hook.counts(); starts != 1 || finishes != 1 {
+		t.Errorf("expected one start and one finish, got %d and %d", starts, finishes)
+	}
+	configOf := func(group any) uintptr {
+		return reflect.ValueOf(group).Elem().FieldByName("config").Pointer()
+	}
+	want := configOf(client.Pet)
+{{#goClient.apiGroups}}
+	if configOf(client.{{baseName}}) != want {
+		t.Error("expected every api group to hold the configuration with the hook")
+	}
+{{/goClient.apiGroups}}
 }
 
 // A token provider takes precedence over the same token read from the environment.

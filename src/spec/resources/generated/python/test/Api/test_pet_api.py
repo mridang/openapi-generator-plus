@@ -1609,7 +1609,8 @@ class TestPetApiErrorHandling:
         result = await api.upload_pet_certificate(
             1, UploadPetCertificateOptions(file=BodySource.of(b"fake-cert-data"))
         )
-        assert result is not None
+        assert result.code == 200
+        assert result.message == "success"
 
     @pytest.mark.bhv("operations900")
     async def test_a_multipart_file_part_is_streamed_from_a_single_use_source(

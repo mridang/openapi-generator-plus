@@ -203,15 +203,12 @@ func TestMetadata_ASchemaNamedWithDotsAHyphenAndAnAccentIsOneModel(t *testing.T)
 // bhv: models004
 func TestMetadata_DeserializesAdditionalStringProperties(t *testing.T) {
 	t.Parallel()
-	// Metadata may contain additional properties beyond the defined schema fields.
-	// This test verifies that unknown fields are handled gracefully during
-	// deserialization (either ignored or captured depending on schema config).
-	jsonData := []byte(`{"createdAt":"2024-01-15T10:30:00+00:00","customField":"customValue","count":"42"}`)
-
 	var metadata models.Metadata
-	err := json.Unmarshal(jsonData, &metadata)
-	if err != nil {
+	if err := json.Unmarshal([]byte(`{"createdAt":"2024-01-01T00:00:00Z","customField":"hello"}`), &metadata); err != nil {
 		t.Fatalf("failed to deserialize Metadata with additional properties: %v", err)
+	}
+	if got := metadata.AdditionalProperties["customField"]; got != "hello" {
+		t.Errorf("expected customField to be hello, got %q", got)
 	}
 }
 
@@ -440,19 +437,20 @@ func TestMetadata_FileHeaderPrintsTheInfoDescriptionWithoutBackslashEscapedQuote
 // bhv: models011
 func TestMetadata_TestRoundTripPreservesAdditionalProperties(t *testing.T) {
 	t.Parallel()
-	jsonData := []byte(`{"createdAt":"2024-01-15T10:30:00+00:00"}`)
+	original := models.Metadata{AdditionalProperties: map[string]string{"customField": "hello", "anotherField": "world"}}
 
-	var metadata models.Metadata
-	if err := json.Unmarshal(jsonData, &metadata); err != nil {
-		t.Fatalf("failed to deserialize: %v", err)
-	}
-
-	data, err := json.Marshal(metadata)
+	data, err := json.Marshal(original)
 	if err != nil {
 		t.Fatalf("failed to serialize: %v", err)
 	}
-	if len(data) == 0 {
-		t.Fatal("expected non-empty serialized data after round-trip")
+	var restored models.Metadata
+	if err := json.Unmarshal(data, &restored); err != nil {
+		t.Fatalf("failed to deserialize: %v", err)
+	}
+	for name, want := range original.AdditionalProperties {
+		if got := restored.AdditionalProperties[name]; got != want {
+			t.Errorf("expected %s to be %s after the round trip, got %q", name, want, got)
+		}
 	}
 }
 

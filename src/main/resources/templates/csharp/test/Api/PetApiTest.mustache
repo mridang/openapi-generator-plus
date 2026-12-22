@@ -2046,7 +2046,8 @@ public class PetApiTest
         var fileData = BodySource.Of(new byte[] { 0x25, 0x50, 0x44, 0x46 });
         var result = await mockApi.UploadPetCertificateAsync(1L, new UploadPetCertificateOptions { File = fileData });
 
-        Assert.NotNull(result);
+        Assert.Equal(200, result.Code);
+        Assert.Equal("success", result.Message);
     }
 
     private sealed class BodyCapturingApiClient : IApiClient

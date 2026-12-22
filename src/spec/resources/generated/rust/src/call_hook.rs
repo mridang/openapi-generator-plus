@@ -577,8 +577,8 @@ mod tests {
     }
 
     #[test]
-    /* bhv: langrust084 */
-    fn headers_edited_by_one_hook_are_handed_on_to_the_next_hook() {
+    /* bhv: hooks024 */
+    fn a_hook_sees_the_headers_as_edited_by_the_hooks_before_it() {
         struct Setter;
         impl CallHook for Setter {
             fn start(

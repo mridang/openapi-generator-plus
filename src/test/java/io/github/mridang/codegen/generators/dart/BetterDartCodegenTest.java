@@ -1304,4 +1304,23 @@ class BetterDartCodegenTest {
   void serverSelectorPlacement() {
     org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.OPTIONS_MOVED_AFTER, new BetterDartCodegen().serverPlacement());
   }
+
+  @Test
+  void anHttpSchemeReadsTheCredentialFieldsItsAuthenticatorTakes() {
+    final SecurityScheme basic = httpScheme("basic");
+    final SecurityScheme digest = httpScheme("Digest");
+    final SecurityScheme bearer = httpScheme("bearer");
+
+    for (final SecurityScheme scheme : List.of(basic, digest)) {
+      assertThat(BetterDartCodegen.readsEnvironment(scheme, "username")).isTrue();
+      assertThat(BetterDartCodegen.readsEnvironment(scheme, "password")).isTrue();
+      assertThat(BetterDartCodegen.readsEnvironment(scheme, "token")).isFalse();
+    }
+    assertThat(BetterDartCodegen.readsEnvironment(bearer, "token")).isTrue();
+    assertThat(BetterDartCodegen.readsEnvironment(bearer, "username")).isFalse();
+  }
+
+  private static SecurityScheme httpScheme(final String name) {
+    return new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme(name);
+  }
 }

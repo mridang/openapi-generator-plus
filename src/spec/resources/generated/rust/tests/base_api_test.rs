@@ -2055,6 +2055,24 @@ impl petstore::api_client::ApiClient for HeaderCapturingApiClient {
 }
 
 #[tokio::test]
+/* bhv: serializationwire006 */
+async fn empty_binary_body_yields_null() {
+    let client = Arc::new(BinaryResponseApiClient {
+        body: String::new(),
+        content_type: "application/octet-stream".to_string(),
+    });
+    let config = ConfigurationBuilder::new()
+        .base_url("http://localhost")
+        .build();
+    let result = PetApi::new(client, config, None)
+        .get_pet_avatar_thumbnail_with_http_info(1, None)
+        .await
+        .expect("an empty body is no error");
+    assert_eq!(result.data(), None);
+    assert_eq!(result.raw_body(), "");
+}
+
+#[tokio::test]
 /* bhv: operations014 */
 async fn passes_binary_body_as_is() {
     let client = Arc::new(CapturingApiClient::new());
@@ -6378,6 +6396,107 @@ async fn a_caller_supplied_stream_is_left_open_after_the_request_body_is_sent() 
     assert!(
         !handle.closed.load(std::sync::atomic::Ordering::SeqCst),
         "the caller's handle is still open"
+    );
+}
+
+/// Sends `source` as the `file` part of a multipart body and returns the outcome with the bodies
+/// the server received.
+async fn upload_part(source: BodySource) -> (Result<u16, String>, Vec<Vec<u8>>) {
+    let received = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let server = upload_server(200, &received);
+    let transport = TransportOptions::builder()
+        .max_retries(0)
+        .build()
+        .expect("valid transport options");
+    let body = petstore::api_client::RequestBody::Multipart(vec![(
+        "file".to_string(),
+        petstore::api_client::MultipartValue::File(source),
+    )]);
+    let outcome = DefaultApiClient::new(Some(transport))
+        .send_request("POST", &server.url("/upload"), &HashMap::new(), Some(&body))
+        .await
+        .map(|response| response.status_code())
+        .map_err(|error| error.to_string());
+    let bodies = received.lock().unwrap().clone();
+    (outcome, bodies)
+}
+
+/// A stream that reads the file the caller opened and still holds.
+fn reading(
+    file: Arc<std::fs::File>,
+) -> impl futures_util::Stream<Item = std::io::Result<bytes::Bytes>> + Send + 'static {
+    futures_util::stream::unfold(file, |file| async move {
+        let mut piece = vec![0u8; 4];
+        match std::io::Read::read(&mut file.as_ref(), &mut piece) {
+            Ok(0) => None,
+            Ok(count) => {
+                piece.truncate(count);
+                Some((Ok(bytes::Bytes::from(piece)), file))
+            }
+            Err(failure) => Some((Err(failure), file)),
+        }
+    })
+}
+
+/// A file of `content` the test opened itself; its path is removed at once, the handle stays open.
+fn caller_file(name: &str, content: &[u8]) -> Arc<std::fs::File> {
+    let path = std::env::temp_dir().join(format!("{name}-{}.bin", std::process::id()));
+    std::fs::write(&path, content).expect("a scratch file");
+    let file = std::fs::File::open(&path).expect("the scratch file opens");
+    std::fs::remove_file(&path).expect("remove the scratch file");
+    Arc::new(file)
+}
+
+fn read_again(file: &std::fs::File) -> Vec<u8> {
+    let mut reader = file;
+    std::io::Seek::rewind(&mut reader).expect("the caller's file is still open");
+    let mut content = Vec::new();
+    std::io::Read::read_to_end(&mut reader, &mut content)
+        .expect("the caller's file is still readable");
+    content
+}
+
+#[tokio::test]
+/* bhv: transport091 */
+async fn the_sdk_leaves_a_caller_supplied_file_or_upload_stream_open_after_sending_the_request() {
+    let received = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let server = upload_server(200, &received);
+    let file = caller_file("caller-upload", b"file-bytes");
+
+    raw_server_api(&server, 0)
+        .set_pet_avatar_jpeg(1, BodySource::once(reading(file.clone())), None)
+        .await
+        .expect("the upload succeeds");
+
+    assert_eq!(vec![b"file-bytes".to_vec()], *received.lock().unwrap());
+    assert_eq!(b"file-bytes".to_vec(), read_again(&file));
+}
+
+#[tokio::test]
+/* bhv: misc098 */
+async fn a_caller_stream_used_as_a_multipart_part_is_read_into_the_body_and_never_closed_by_the_sdk(
+) {
+    let file = caller_file("caller-part", b"part-bytes");
+
+    let (outcome, bodies) = upload_part(BodySource::once(reading(file.clone()))).await;
+
+    assert_eq!(Ok(200), outcome);
+    let body = String::from_utf8_lossy(&bodies[0]).into_owned();
+    assert!(body.contains(r#"name="file""#), "{body}");
+    assert!(body.contains("part-bytes"), "{body}");
+    assert_eq!(b"part-bytes".to_vec(), read_again(&file));
+}
+
+#[tokio::test]
+/* bhv: misc101 */
+async fn a_body_or_multipart_file_that_can_no_longer_be_read_fails_the_call_not_sending_empty() {
+    let (outcome, bodies) = upload_part(BodySource::from_path("/nonexistent-dir/source.bin")).await;
+
+    assert!(outcome.is_err(), "{outcome:?}");
+    // The part's headers may be on the wire before the file is opened; a finished body never is.
+    assert!(
+        !bodies.iter().any(|body| body.ends_with(b"--\r\n")),
+        "{bodies:?}"
     );
 }
 

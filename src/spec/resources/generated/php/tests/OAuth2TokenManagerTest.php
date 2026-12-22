@@ -1010,15 +1010,9 @@ test('a token error keeps a valid error code when its optional fields are malfor
         expect($error->description)->toBeNull();
         expect($error->uri)->toBeNull();
     }
-})->group('errors082');
 
-test('a non string error value is not taken as an error code', function (): void {
-    $client = new MockTokenApiClient();
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $client->enqueueResponse(new ApiHttpResponse(400, (string) json_encode(['error' => 7]), new ResponseHeaders(['Content-Type' => 'application/json'])));
-
-    $manager = new OAuth2TokenManager();
-    $manager->setApiClient($client);
 
     try {
         $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']);
@@ -1026,7 +1020,7 @@ test('a non string error value is not taken as an error code', function (): void
     } catch (OAuth2ServerException $error) {
         expect($error->errorCode)->toBeNull();
     }
-})->group('langphp065');
+})->group('errors082');
 
 test('a synchronous header call on a credential that needs an async step raises an error', function (): void {
     $manager = new OAuth2TokenManager();

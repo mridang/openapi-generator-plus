@@ -61,7 +61,7 @@ describe 'README' do
     end
   end
 
-  # bhv: langjava042
+  # bhv: readme001
   it 'the README names the environment variable of every credential' do
     _(readme).must_include '| `adminBasic` | `USERNAME` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` |'
     _(readme).must_include '| `adminBasic` | `PASSWORD` | `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` |'
@@ -156,7 +156,7 @@ describe 'README' do
     root_file('examples/quickstart.rb')
   end
 
-  # bhv: langswift086
+  # bhv: examples001
   it 'a generated SDK ships a quickstart example that builds a client and calls one operation' do
     _(quickstart).must_include "require 'petstore_client'"
     _(quickstart).must_include 'Petstore::Client::Petstore.with_token(host, token)'
@@ -164,7 +164,7 @@ describe 'README' do
     _(quickstart).must_include 'client.close'
   end
 
-  # bhv: langswift087
+  # bhv: examples002
   it 'the quickstart reads the host and token from the environment and holds no literal credential' do
     %w[SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN].each do |name|
       _(quickstart).must_include "ENV.fetch('#{name}')"
@@ -173,7 +173,7 @@ describe 'README' do
     _(quickstart).wont_include 'your-token'
   end
 
-  # bhv: langswift088
+  # bhv: examples003
   it 'the README usage fence and the quickstart hold the same statements line for line' do
     usage = readme.split("\n## Usage\n", 2).last.to_s.split("\n## ", 2).first.to_s
     fence = ruby_fences(usage).first
@@ -189,7 +189,7 @@ describe 'README' do
     end
   end
 
-  # bhv: langswift089
+  # bhv: examples004
   it 'every fence in the README and SKILLS tagged with the SDK language declares its kind' do
     %w[README.md SKILLS.md].each do |name|
       ruby_fences(root_file(name)).map(&:first).each do |info|
@@ -198,7 +198,7 @@ describe 'README' do
     end
   end
 
-  # bhv: langswift090
+  # bhv: examples005
   it 'no fence tagged with the SDK language holds a placeholder line' do
     %w[README.md SKILLS.md].each do |name|
       ruby_fences(root_file(name)).map(&:last).each do |body|
@@ -212,7 +212,7 @@ describe 'README' do
     end
   end
 
-  # bhv: langswift091
+  # bhv: examples006
   it 'the SDK Makefile has an examples target that builds every file under examples' do
     makefile = root_file('Makefile')
     _(makefile).must_include "\nexamples: install\n"

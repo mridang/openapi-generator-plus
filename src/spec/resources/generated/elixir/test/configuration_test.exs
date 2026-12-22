@@ -316,7 +316,13 @@ defmodule PetstoreClient.ConfigurationTest do
     config = PetstoreClient.Configuration.new(call_hook: {SomeHook, %{password: "hunter2"}})
 
     assert config.call_hook == {SomeHook, %{password: "hunter2"}}
-    shown = inspect(config)
+  end
+
+  @tag bhv: "hooks022"
+  test "the string form of a configuration does not print the call hook" do
+    shown =
+      inspect(PetstoreClient.Configuration.new(call_hook: {SomeHook, %{password: "hunter2"}}))
+
     refute shown =~ "hunter2"
     refute shown =~ "SomeHook"
     assert shown =~ "call_hook: :set"
