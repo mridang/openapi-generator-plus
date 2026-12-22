@@ -724,11 +724,11 @@ internal object ValueSerializer {
             kotlinx.serialization.json.Json
                 .parseToJsonElement(serializer.serialize(value))
         for ((name, item) in (fields as? kotlinx.serialization.json.JsonObject).orEmpty()) {
+            val unset = item is kotlinx.serialization.json.JsonNull || (item is kotlinx.serialization.json.JsonArray && item.isEmpty())
+            if (unset) continue
             val form = forms[name]
             val written: Any =
                 when {
-                    item is kotlinx.serialization.json.JsonNull -> continue
-                    item is kotlinx.serialization.json.JsonArray && item.isEmpty() -> continue
                     form == "json" -> item.toString()
                     item is kotlinx.serialization.json.JsonArray -> {
                         val texts = item.map { queryStringText(paramName, name, it) }
