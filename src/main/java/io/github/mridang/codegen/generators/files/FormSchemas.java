@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.utils.ModelUtils;
 
@@ -28,6 +29,9 @@ import org.openapitools.codegen.utils.ModelUtils;
  */
 @SuppressWarnings("rawtypes")
 public final class FormSchemas {
+
+    /** The media types of a form, in any letter case. */
+    private static final Set<String> FORM_TYPES = formTypes();
 
     private final OpenAPI openAPI;
 
@@ -42,6 +46,13 @@ public final class FormSchemas {
     private FormSchemas(OpenAPI openAPI) {
         this.openAPI = openAPI;
         this.components = ModelUtils.getSchemas(openAPI);
+    }
+
+    private static Set<String> formTypes() {
+        final Set<String> types = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        types.add("application/x-www-form-urlencoded");
+        types.add("multipart/form-data");
+        return types;
     }
 
     /**
@@ -124,8 +135,7 @@ public final class FormSchemas {
         }
         if (schema.get$ref() != null) {
             final String name = ModelUtils.getSimpleRef(schema.get$ref());
-            if ("application/x-www-form-urlencoded".equalsIgnoreCase(mediaType)
-                    || "multipart/form-data".equalsIgnoreCase(mediaType)) {
+            if (mediaType != null && FORM_TYPES.contains(mediaType)) {
                 inForms.add(name);
             } else {
                 elsewhere.add(name);

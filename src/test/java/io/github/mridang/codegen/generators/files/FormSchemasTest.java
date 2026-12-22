@@ -36,7 +36,7 @@ class FormSchemasTest {
                         post:
                           requestBody:
                             content:
-                              application/x-www-form-urlencoded: {schema: {$ref: '#/components/schemas/Done'}}
+                              Application/X-WWW-Form-Urlencoded: {schema: {$ref: '#/components/schemas/Done'}}
                           responses: {'204': {description: ok}}
             components:
               requestBodies:
