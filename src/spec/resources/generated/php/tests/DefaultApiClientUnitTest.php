@@ -1009,12 +1009,12 @@ test('api key header stripped on cross origin redirect', function (): void {
     $client->sendRequest('GET', 'https://api.example.com/start', [
         'X-API-Key' => 'secret-key',
         'X-Internal-Key' => 'secret-key',
-        'X-Legacy-Key' => 'secret-key',
+        'X-Legacy\'n&Key' => 'secret-key',
     ], null);
 
     expect($capturedHeaders)->not->toHaveKey('x-api-key');
     expect($capturedHeaders)->not->toHaveKey('x-internal-key');
-    expect($capturedHeaders)->not->toHaveKey('x-legacy-key');
+    expect($capturedHeaders)->not->toHaveKey('x-legacy\'n&key');
 })->group('redirects011');
 
 test('strips default headers and credential named headers on a cross origin redirect', function (): void {

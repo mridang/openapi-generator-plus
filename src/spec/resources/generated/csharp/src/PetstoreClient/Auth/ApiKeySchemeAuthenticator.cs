@@ -27,7 +27,7 @@ public sealed class ApiKeySchemeAuthenticator : ApiKeyAuthenticator
     public ApiKeySchemeAuthenticator(string host, string? apiKey = null)
         : base(
             host,
-            "X-Legacy-Key",
+            "X-Legacy'n&Key",
             ResolveCredential(apiKey, "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY"),
             ApiKeyLocation.Header
         ) { }

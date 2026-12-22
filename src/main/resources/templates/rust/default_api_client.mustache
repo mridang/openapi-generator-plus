@@ -39,8 +39,8 @@ use bytes::Bytes;
 pub const SENSITIVE_HEADER_NAMES: &[&str] = &[
 {{#sensitiveHeaderNames}}
     "{{name}}",
-{{/sensitiveHeaderNames}}{{#decided.clientApiKeyHeaderNames}}
-    "{{{nameLowerLiteral}}}",{{/decided.clientApiKeyHeaderNames}}
+{{/sensitiveHeaderNames}}{{#decided.clientApiKeyHeaderLiterals}}
+    "{{{.}}}",{{/decided.clientApiKeyHeaderLiterals}}
 ];
 
 /// Default implementation of [`ApiClient`] using reqwest.

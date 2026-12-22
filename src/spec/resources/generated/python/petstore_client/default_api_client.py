@@ -1594,7 +1594,7 @@ class DefaultApiClient:
     # to avoid leaking bearer tokens / cookies / proxy credentials to an
     # attacker-controlled host. Names are compared case-insensitively.
     #
-    # The spec-declared API-key header names (X-API-Key, X-Internal-Key, X-Legacy-Key)
+    # The spec-declared API-key header names (X-API-Key, X-Internal-Key, X-Legacy'n&Key)
     # are merged in at codegen time so an API key sent in a custom header
     # (e.g. ``X-API-Key``) is also treated as a credential and stripped on
     # a cross-origin hop, matching the canonical SDKs.
@@ -1608,7 +1608,7 @@ class DefaultApiClient:
             "www-authenticate",
             "x-api-key",
             "x-internal-key",
-            "x-legacy-key",
+            "x-legacy'n&key",
         ]
     )
 

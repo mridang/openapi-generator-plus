@@ -660,7 +660,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         entry.put("authorizationUrl", java.util.Objects.toString(spec.authorizationUrl(), ""));
         entry.put("scopesLiteral", formatCSharpScopes(spec.scopes()));
         final String keyIn = java.util.Objects.toString(spec.keyIn(), "header").toLowerCase(Locale.ROOT);
-        entry.put("apiKeyName", java.util.Objects.toString(spec.keyParamName(), ""));
+        entry.put("apiKeyNameLiteral", stringLiteralBody(java.util.Objects.toString(spec.keyParamName(), "")));
         entry.put("isHeaderKey", "header".equals(keyIn));
         entry.put("isQueryKey", "query".equals(keyIn));
         entry.put("isCookieKey", "cookie".equals(keyIn));

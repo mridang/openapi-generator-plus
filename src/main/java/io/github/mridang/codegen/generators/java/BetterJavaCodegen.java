@@ -554,39 +554,9 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         });
     }
 
-    /**
-     * Harvests API-key header names from the spec's {@code securitySchemes}
-     * (type=apiKey, in=header) and exposes them as
-     * {@code apiKeyHeaderNames} for {@code DefaultApiClient.java} so they
-     * are added to the sensitive-header allowlist stripped on cross-origin
-     * redirects (Bucket 3.1).
-     */
     @Override
     public void processOpenAPI(OpenAPI openAPI) {
         super.processOpenAPI(openAPI);
-        final List<Map<String, String>> apiKeyHeaderNames = new ArrayList<>();
-        final Set<String> seen = new HashSet<>();
-        if (openAPI.getComponents() != null
-                && openAPI.getComponents().getSecuritySchemes() != null) {
-            for (Map.Entry<String, SecurityScheme> entry :
-                    openAPI.getComponents().getSecuritySchemes().entrySet()) {
-                final SecurityScheme scheme = entry.getValue();
-                if (scheme.getType() == SecurityScheme.Type.APIKEY
-                        && scheme.getIn() == SecurityScheme.In.HEADER
-                        && scheme.getName() != null
-                        && !scheme.getName().isEmpty()) {
-                    final String lower = scheme.getName().toLowerCase(java.util.Locale.ROOT);
-                    if (seen.add(lower)) {
-                        final Map<String, String> e = new HashMap<>();
-                        e.put("name", JavaModelDescriptor.DESCRIPTOR.stringBody(scheme.getName()));
-                        e.put("lowerName", JavaModelDescriptor.DESCRIPTOR.stringBody(lower));
-                        apiKeyHeaderNames.add(e);
-                    }
-                }
-            }
-        }
-        additionalProperties.put("apiKeyHeaderNames", apiKeyHeaderNames);
-        additionalProperties.put("hasApiKeyHeaderNames", !apiKeyHeaderNames.isEmpty());
         additionalProperties.put("clientSchemes", javaClientSchemes(openAPI));
     }
 

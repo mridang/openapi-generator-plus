@@ -1429,17 +1429,17 @@ func TestDefaultApiClientUnit_SensitiveHeaderNamesIncludesApiKeyHeaderNames(t *t
 		}
 		return false
 	}
-	if !contains("X-API-Key") {
+	if !contains("x-api-key") {
 		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
-			"X-API-Key", sensitiveHeaderAllowlist)
+			"x-api-key", sensitiveHeaderAllowlist)
 	}
-	if !contains("X-Internal-Key") {
+	if !contains("x-internal-key") {
 		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
-			"X-Internal-Key", sensitiveHeaderAllowlist)
+			"x-internal-key", sensitiveHeaderAllowlist)
 	}
-	if !contains("X-Legacy-Key") {
+	if !contains("x-legacy'n&key") {
 		t.Errorf("expected spec-declared API-key header %q to be in sensitiveHeaderAllowlist, got %v",
-			"X-Legacy-Key", sensitiveHeaderAllowlist)
+			"x-legacy'n&key", sensitiveHeaderAllowlist)
 	}
 }
 
@@ -1451,7 +1451,7 @@ func TestDefaultApiClientUnit_ApiKeyHeaderStrippedOnCrossOriginRedirect(t *testi
 	t.Parallel()
 	// Use the first spec-declared API-key header for the assertion.
 	apiKeyHeader := []string{
-		"X-API-Key", "X-Internal-Key", "X-Legacy-Key",
+		"X-API-Key", "X-Internal-Key", "X-Legacy'n&Key",
 	}[0]
 
 	var receivedKey string

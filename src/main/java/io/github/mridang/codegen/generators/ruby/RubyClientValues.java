@@ -30,15 +30,11 @@ final class RubyClientValues {
         data.put("rubyApiKeyHeaders", headers);
         data.put("rubyApiKeyHeaderBlocks", OptionalBlock.when(!headers.isEmpty()));
         data.put("rubyNoApiKeyHeaderBlocks", OptionalBlock.when(headers.isEmpty()));
-        final List<String> lowered = new ArrayList<>();
+        final List<String> literals = new ArrayList<>();
         for (final Object header : headers) {
-            lowered.add(String.valueOf(((Map<?, ?>) header).get("nameLower")));
+            literals.add("'" + ((Map<?, ?>) header).get("nameLowerLiteral") + "'");
         }
-        final List<Map<String, Object>> words = new ArrayList<>();
-        for (int i = 0; i < lowered.size(); i++) {
-            words.add(Map.of("word", lowered.get(i), "gap", i == lowered.size() - 1 ? "" : " "));
-        }
-        data.put("rubyApiKeyHeaderWords", OptionalBlock.of(words.isEmpty() ? null : Map.of("words", words)));
+        data.put("rubyApiKeyHeaderList", OptionalBlock.of(literals.isEmpty() ? null : String.join(", ", literals)));
         final List<?> errors = list(read.apply("errorSchemas"));
         data.put("rubyFirstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.getFirst()));
         putExample(data, read);

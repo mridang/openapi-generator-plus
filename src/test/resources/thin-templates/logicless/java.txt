@@ -321,7 +321,6 @@ loop arrayText
 loop structuralText
 loop redactedText
 loop directText
-loop javaFiles.apiKeyHeaders
 loop javaFiles.apiKeyHeaderSets
 loop javaFiles.descriptions
 loop javaFiles.homepages
@@ -404,3 +403,4 @@ template java/test/SecretStringTest.mustache
 loop vendorExtensions.javaOp.positionalBody
 loop nestedClasses
 loop httpInfoCalled
+loop decided.clientApiKeyHeaderLiterals

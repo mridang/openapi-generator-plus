@@ -640,13 +640,13 @@ public sealed class SchemeAuthenticatorTest
 
             Assert.Single(Carried(auth));
 {{#csHeaderKeys}}
-            Assert.Equal(ExplicitValue("apiKey"), auth.GetAuthHeaders()["{{apiKeyName}}"]);
+            Assert.Equal(ExplicitValue("apiKey"), auth.GetAuthHeaders()["{{{apiKeyNameLiteral}}}"]);
 {{/csHeaderKeys}}
 {{#csQueryKeys}}
-            Assert.Equal(ExplicitValue("apiKey"), auth.GetQueryParams()["{{apiKeyName}}"]);
+            Assert.Equal(ExplicitValue("apiKey"), auth.GetQueryParams()["{{{apiKeyNameLiteral}}}"]);
 {{/csQueryKeys}}
 {{#csCookieKeys}}
-            Assert.Equal(ExplicitValue("apiKey"), auth.GetCookieParams()["{{apiKeyName}}"]);
+            Assert.Equal(ExplicitValue("apiKey"), auth.GetCookieParams()["{{{apiKeyNameLiteral}}}"]);
 {{/csCookieKeys}}
         }
 {{/csApiKeys}}

@@ -71,13 +71,6 @@ class BetterJavaCodegenTest {
         assertEquals("ModelError", codegen.toModelName("Error"));
     }
 
-    /* An apiKey header name goes into a Java string literal, so quotes and backslashes are escaped. */
-    @Test
-    void apiKeyHeaderNamesAreEscapedForJavaLiterals() {
-        assertEquals("X-Api\\\"Key\\\\", JavaModelDescriptor.DESCRIPTOR.stringBody("X-Api\"Key\\"));
-        assertEquals("X-Api'Key$", JavaModelDescriptor.DESCRIPTOR.stringBody("X-Api'Key$"));
-    }
-
     /* A schema named like a java.lang type is prefixed so it cannot shadow it (F173). */
     @Test
     void javaLangNamedModelsArePrefixed() {
@@ -134,7 +127,7 @@ class BetterJavaCodegenTest {
         assertEquals(1, harvested.size(),
                 "only apiKey schemes with in=header must be harvested");
         assertEquals("X-Api-Key", harvested.get(0).get("name"));
-        assertEquals("x-api-key", harvested.get(0).get("lowerName"),
+        assertEquals("x-api-key", harvested.get(0).get("nameLowerLiteral"),
                 "lowercased mirror must be emitted for the runtime sensitive-header set");
         Boolean flag = (Boolean) codegen.additionalProperties().get("hasApiKeyHeaderNames");
         assertNotNull(flag);

@@ -123,7 +123,7 @@ describe 'scheme authenticators' do
       klass.new('https://api.example.com', 'wrapper-key').auth_headers.keys
     end
 {{#rubyApiKeyHeaders}}
-    _(emitted).must_include '{{name}}'
+    _(emitted).must_include '{{{nameLiteral}}}'
 {{/rubyApiKeyHeaders}}
   end
 {{/rubyApiKeyHeaderBlocks}}

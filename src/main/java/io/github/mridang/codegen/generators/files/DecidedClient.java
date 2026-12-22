@@ -500,12 +500,15 @@ public class DecidedClient {
     return flagged("ownImportFlags");
   }
 
-  /** The lower-case names of the headers that carry an API key. */
+  /**
+   * The lower-case names of the headers that carry an API key, each as the inside of a string literal of the
+   * language. This is the one list the set of sensitive headers of every SDK prints (#603).
+   */
   public List<Object> clientApiKeyHeaderLiterals() {
     final List<Object> names = new ArrayList<>();
     final Object entries = data.get("apiKeyHeaderNames");
     for (final Object entry : entries instanceof List ? (List<?>) entries : List.of()) {
-      final Object lowered = entry instanceof Map ? ((Map<?, ?>) entry).get("nameLower") : null;
+      final Object lowered = entry instanceof Map ? ((Map<?, ?>) entry).get("nameLowerLiteral") : null;
       if (lowered != null && !lowered.toString().isEmpty()) {
         names.add(lowered);
       }

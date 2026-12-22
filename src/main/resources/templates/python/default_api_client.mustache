@@ -1539,9 +1539,9 @@ class DefaultApiClient:
         {{#sensitiveHeaderNames}}
         '{{name}}',
         {{/sensitiveHeaderNames}}
-        {{#pySdk.apiKeyHeaderLiterals}}
-        {{{.}}},
-        {{/pySdk.apiKeyHeaderLiterals}}
+        {{#decided.clientApiKeyHeaderLiterals}}
+        '{{{.}}}',
+        {{/decided.clientApiKeyHeaderLiterals}}
     ])
 
     # Body-related headers that must be cleared when the follow-up has

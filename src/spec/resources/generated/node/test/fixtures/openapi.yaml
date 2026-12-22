@@ -3649,7 +3649,8 @@ components:
     api_key:
       type: apiKey
       in: header
-      name: X-Legacy-Key
+      # A header name is an HTTP token, which may hold a quote and an ampersand (#603).
+      name: X-Legacy'n&Key
     machineAuth:
       type: oauth2
       # OpenAPI 3.2 fields swagger-models has no field for (D190, #91): read from the raw document.

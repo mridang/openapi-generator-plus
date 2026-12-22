@@ -86,7 +86,6 @@ collection copies
 collection dartAnyOAuth2
 collection dartApiGroups
 collection dartApiKeyAuth
-collection dartApiKeyHeaderLines
 collection dartApiKeyHeaderTests
 collection dartApis
 collection dartAuthFields
@@ -768,7 +767,6 @@ collection decided.clientErrorSchemas
 collection decided.clientServerConfigs
 collection familyParents
 collection goClient.apiGroups
-collection goClient.apiKeyHeaders
 collection goClient.constraintModels
 collection goClient.descriptions
 collection goClient.exampleOperations
@@ -1007,7 +1005,6 @@ collection arrayText
 collection structuralText
 collection redactedText
 collection directText
-collection javaFiles.apiKeyHeaders
 collection javaFiles.apiKeyHeaderSets
 collection javaFiles.descriptions
 collection javaFiles.homepages
@@ -1219,7 +1216,6 @@ collection ktWritesNulls
 collection ktWrittenEquality
 collection buffered
 collection cursorPaged
-collection kotlinClient.apiKeyHeaders
 collection kotlinClient.appSummary
 collection kotlinClient.authors
 collection kotlinClient.binaryStreams
@@ -1762,7 +1758,6 @@ collection vendorExtensions.py.validatedUnions
 collection vendorExtensions.py.variants
 collection vendorExtensions.py.writesNull
 collection vendorExtensions.typeImports
-collection pySdk.apiKeyHeaderLiterals
 collection pySdk.apiKeyHeaderNames
 collection pySdk.exampleGroups
 collection pySdk.exampleOperations
@@ -2152,7 +2147,6 @@ collection rubyDeviceBlocks
 collection rubyApiKeyHeaders
 collection rubyApiKeyHeaderBlocks
 collection rubyNoApiKeyHeaderBlocks
-collection rubyApiKeyHeaderWords
 collection rubyFirstErrorSchemas
 collection rubyReturningExamples
 collection rubySilentExamples
@@ -2370,7 +2364,6 @@ collection rubySseExamples
 collection rubySummaries
 collection rubyTerms
 collection streams
-collection words
 collection vendorExtensions.decided.opErrorResponses
 collection vendorExtensions.swiftView.signature
 collection vendorExtensions.swiftView.requiredSignature
@@ -2458,7 +2451,6 @@ collection tupleSlots
 collection tupleTypes
 collection undefaulted
 collection swiftClient.petGroups
-collection swiftClient.apiKeyHeaders
 collection swiftClient.protocolParts
 collection swiftClient.serverConfigs
 collection swiftClient.firstErrorSchemas
@@ -2564,3 +2556,4 @@ collection hasBase64
 collection httpInfoCalled
 collection httpInfoCalls
 collection toJsonOverrides
+collection rubyApiKeyHeaderList

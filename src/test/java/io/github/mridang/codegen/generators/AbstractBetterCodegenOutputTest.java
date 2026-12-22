@@ -153,7 +153,7 @@ class AbstractBetterCodegenOutputTest {
   /**
    * The document {@code special-text/openapi.yaml} puts a quote, a dollar, a brace and an ampersand into every
    * kind of text that ends up in a string literal: the request path, the server URLs and their variables, the
-   * default base URL, a response header name, a discriminator name and its mapping values. Each language
+   * default base URL, a response header name, an API key header name, a discriminator name and its mapping values. Each language
    * must print each text as the literal that evaluates to it (#583, #594).
    */
   @Test
@@ -167,6 +167,7 @@ class AbstractBetterCodegenOutputTest {
         "https://api.example/$v/{re$gion}/o'k",
         "re$gion",
         "X-R&D'$x",
+        "x-k&'$y",
         "@type",
         "k$i'n\"d&{}",
         "l'e$f\"t&",

@@ -20,7 +20,7 @@ module Petstore::Client
       def initialize(host, api_key = nil, env: ENV)
         super(
           host,
-          'X-Legacy-Key',
+          'X-Legacy\'n&Key',
           api_key,
           ApiKeyLocation::HEADER,
           env: env,

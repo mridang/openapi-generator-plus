@@ -31,7 +31,7 @@ final class ApiKeySchemeAuthenticator extends ApiKeyAuthenticator
     ) {
         parent::__construct(
             $host,
-            'X-Legacy-Key',
+            'X-Legacy\'n&Key',
             $apiKey,
             ApiKeyLocation::HEADER
         );

@@ -181,7 +181,6 @@ loop rubyDeviceBlocks
 loop rubyApiKeyHeaders
 loop rubyApiKeyHeaderBlocks
 loop rubyNoApiKeyHeaderBlocks
-loop rubyApiKeyHeaderWords
 loop rubyFirstErrorSchemas
 loop rubyReturningExamples
 loop rubySilentExamples
@@ -442,7 +441,6 @@ loop operations
 loop urls
 loop streams
 loop calls
-loop words
 loop scopes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
@@ -450,3 +448,4 @@ template ruby/secret_string.mustache
 template ruby/test/secret_string_test.mustache
 loop vendorExtensions.rubyOp.orderedTable
 loop httpInfoCalls
+loop rubyApiKeyHeaderList

@@ -56,7 +56,7 @@ export const SENSITIVE_HEADER_NAMES: ReadonlySet<string> = new Set<string>([
   "www-authenticate",
   "x-api-key",
   "x-internal-key",
-  "x-legacy-key",
+  "x-legacy'n&key",
 ]);
 
 /** What one read of a response body settles with: a chunk, or the end of the body. */

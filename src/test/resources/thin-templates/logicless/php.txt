@@ -549,3 +549,4 @@ template php/tests/SecretStringTest.mustache
 template php/ordered_parts.mustache
 loop vendorExtensions.phpView.orderedTable
 loop valuesBlock
+loop decided.clientApiKeyHeaderLiterals

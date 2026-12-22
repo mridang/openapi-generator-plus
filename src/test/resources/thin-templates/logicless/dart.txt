@@ -173,7 +173,6 @@ loop credentialSchemes
 loop dartAnyOAuth2
 loop dartApiGroups
 loop dartApiKeyAuth
-loop dartApiKeyHeaderLines
 loop dartApiKeyHeaderTests
 loop dartApis
 loop dartAuthFields
@@ -433,3 +432,4 @@ loop dumps
 loop equalities
 loop hashes
 loop toJsonOverrides
+loop decided.clientApiKeyHeaderLiterals

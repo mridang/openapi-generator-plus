@@ -197,7 +197,6 @@ loop kotlinApi.tagDescription
 loop kotlinApi.tagExternalDocs
 loop kotlinApi.tagParent
 loop kotlinApi.tagSummary
-loop kotlinClient.apiKeyHeaders
 loop kotlinClient.appSummary
 loop kotlinClient.authors
 loop kotlinClient.binaryStreams
@@ -453,3 +452,4 @@ template kotlin/secret_string.mustache
 template kotlin/test/SecretStringTest.mustache
 loop vendorExtensions.kotlinOrdered
 loop nestedArguments
+loop decided.clientApiKeyHeaderLiterals

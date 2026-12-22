@@ -268,7 +268,6 @@ loop decided.clientErrorSchemas
 loop decided.clientServerConfigs
 loop familyParents
 loop goClient.apiGroups
-loop goClient.apiKeyHeaders
 loop goClient.constraintModels
 loop goClient.descriptions
 loop goClient.exampleOperations
@@ -378,3 +377,4 @@ template go/secret_string.mustache
 template go/test/secret_string_test.mustache
 loop vendorExtensions.go.orderedTable
 loop vendorExtensions.go.checkedParts
+loop decided.clientApiKeyHeaderLiterals
