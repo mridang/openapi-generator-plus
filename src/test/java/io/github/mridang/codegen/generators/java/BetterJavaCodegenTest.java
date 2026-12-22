@@ -953,7 +953,7 @@ class BetterJavaCodegenTest {
   }
 
     @Test
-    void serverSelectorPlacement() {
+    void theServerSelectorIsMovedBeforeTheOptions() {
       org.junit.jupiter.api.Assertions.assertEquals(ServerPlacement.MOVED_BEFORE_OPTIONS, new BetterJavaCodegen().serverPlacement());
     }
 

@@ -116,7 +116,7 @@ class ConfigurationTest {
 
   @Test
   @Tag("config010")
-  @DisplayName("builder sets all fields")
+  @DisplayName("the builder carries every field it was given onto the built object")
   void builderSetsAllFields() {
     Configuration config =
         Configuration.builder()
@@ -182,7 +182,7 @@ class ConfigurationTest {
 
   @Test
   @Tag("config001")
-  @DisplayName("base url overrides server")
+  @DisplayName("a base URL set on the builder takes precedence over a chosen server")
   void baseUrlOverridesServer() {
     ServerConfiguration server = new ServerConfiguration("https://api.example.com", null, Map.of());
 
@@ -234,7 +234,7 @@ class ConfigurationTest {
 
   @Test
   @Tag("config017")
-  @DisplayName("configuration is immutable")
+  @DisplayName("a built configuration cannot be modified")
   void configurationIsImmutable() {
     Configuration config = Configuration.builder().defaultHeader("X-Key", "value").build();
 
@@ -245,7 +245,7 @@ class ConfigurationTest {
 
   @Test
   @Tag("config006")
-  @DisplayName("builder produces independent instances")
+  @DisplayName("two objects built from one builder are separate instances")
   void builderProducesIndependentInstances() {
     Configuration.Builder builder = Configuration.builder().baseUrl("https://example.com");
     Configuration first = builder.build();
@@ -257,7 +257,7 @@ class ConfigurationTest {
 
   @Test
   @Tag("config003")
-  @DisplayName("builder is fluent")
+  @DisplayName("every builder setter returns the same builder so calls chain")
   void builderIsFluent() {
     Configuration.Builder builder = Configuration.builder();
 

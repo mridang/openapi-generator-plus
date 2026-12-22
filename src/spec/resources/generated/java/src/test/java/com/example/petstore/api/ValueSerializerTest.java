@@ -163,7 +163,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam034")
-    @DisplayName("empty string preserved")
+    @DisplayName("an empty string value is written as an empty string")
     void emptyStringPreserved() {
       assertEquals("", ValueSerializer.serialize("", "path", "string", null));
       assertEquals("", ValueSerializer.serialize("", "query", "string", null));
@@ -178,28 +178,28 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam092")
-    @DisplayName("a space is encoded as 20")
+    @DisplayName("a space in a path value is encoded as %20")
     void spaceIsEncodedAs20() {
       assertEquals("a%20b", ValueSerializer.serialize("a b", "path", "string", null));
     }
 
     @Test
     @Tag("serializationparam091")
-    @DisplayName("slash encoded")
+    @DisplayName("a slash in a path value is percent-encoded")
     void slashEncoded() {
       assertEquals("a%2Fb", ValueSerializer.serialize("a/b", "path", "string", null));
     }
 
     @Test
     @Tag("serializationparam079")
-    @DisplayName("question mark encoded")
+    @DisplayName("a question mark in a path value is percent-encoded")
     void questionMarkEncoded() {
       assertEquals("a%3Fb", ValueSerializer.serialize("a?b", "path", "string", null));
     }
 
     @Test
     @Tag("serializationparam043")
-    @DisplayName("hash encoded")
+    @DisplayName("a hash sign in a path value is percent-encoded")
     void hashEncoded() {
       assertEquals("a%23b", ValueSerializer.serialize("a#b", "path", "string", null));
     }
@@ -277,7 +277,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam059")
-    @DisplayName("matrix style encodes value")
+    @DisplayName("a matrix-style path value is written with its prefix and percent-encoded")
     void matrixStyleEncodesValue() {
       assertEquals(
           ";id=a%20b",
@@ -350,7 +350,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam083")
-    @DisplayName("serialize Value expands a Set like a List")
+    @DisplayName("a set parameter is expanded like a list")
     void serializeValueExpandsASetLikeAList() {
       assertEquals(
           Arrays.asList("red", "green"),
@@ -363,7 +363,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam067")
-    @DisplayName("null returns nil")
+    @DisplayName("a null parameter value serializes to null")
     void nullReturnsNil() {
       assertNull(ValueSerializer.serialize(null, "query", "string", null));
     }
@@ -694,7 +694,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam053")
-    @DisplayName("label style encodes value")
+    @DisplayName("a label-style path value is written with its prefix and percent-encoded")
     void labelStyleEncodesValue() {
       assertEquals(
           ".a%2Fb",
@@ -905,7 +905,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam003")
-    @DisplayName("allow reserved still percent encodes non ascii")
+    @DisplayName("an allowReserved value still percent-encodes non-ASCII characters")
     void allowReservedStillPercentEncodesNonAscii() {
       assertEquals("%C3%A9/%C3%BC", ValueSerializer.encodeQueryAllowingReserved("é/ü"));
     }
@@ -921,7 +921,8 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam060")
-    @DisplayName("maybe Allow Reserved wraps only when allow Reserved is true")
+    @DisplayName(
+        "a value is marked allow-reserved only when the parameter allows reserved characters")
     void maybeAllowReservedWrapsOnlyWhenAllowReservedIsTrue() {
       assertEquals("plain", ValueSerializer.maybeAllowReserved("plain", false));
       ValueSerializer.AllowReservedValue wrapped =
@@ -1017,7 +1018,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam089")
-    @DisplayName("simple style encodes value")
+    @DisplayName("a simple-style path value is percent-encoded")
     void simpleStyleEncodesValue() {
       assertEquals(
           "x%20y%2Fz",
@@ -1194,7 +1195,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam061")
-    @DisplayName("null returns empty map")
+    @DisplayName("a null deep object parameter serializes to no pairs")
     void nullReturnsEmptyMap() {
       var result = ValueSerializer.serializeDeepObject("filter", null);
       assertTrue(result.isEmpty());
@@ -1616,7 +1617,7 @@ class ValueSerializerTest {
 
   @Test
   @Tag("misc255")
-  @DisplayName("separate query parameters encode a space as 20")
+  @DisplayName("separate query parameters encode a space as %20")
   void separateQueryParametersEncodeASpaceAs20() throws Exception {
     assertTrue(wireQuery("q", "a b", false).endsWith("?q=a%20b"));
   }

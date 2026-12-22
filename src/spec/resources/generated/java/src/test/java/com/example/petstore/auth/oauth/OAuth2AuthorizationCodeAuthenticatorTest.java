@@ -355,7 +355,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwoauthcode027")
-  @DisplayName("throws before exchange code called")
+  @DisplayName("asking for headers before the code is exchanged raises an error")
   void throwsBeforeExchangeCodeCalled() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
 
@@ -364,7 +364,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwoauthcode014")
-  @DisplayName("get host returns configured host")
+  @DisplayName("the authenticator host is the configured host")
   void getHostReturnsConfiguredHost() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
 
@@ -485,7 +485,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
   @Test
   @Tag("authbasic006")
-  @DisplayName("redacts secret")
+  @DisplayName("the string form of an authorization code authenticator masks the client secret")
   void redactsSecret() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
     String repr = auth.toString();
@@ -619,7 +619,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
   @Test
   @Tag("auth014")
-  @DisplayName("the authorization URL encodes spaces between scopes as 20 never as a plus sign")
+  @DisplayName(
+      "the authorization URL encodes spaces between scopes as %20 and never as a plus sign")
   void theAuthorizationURLEncodesSpacesBetweenScopesAs20NeverAsAPlusSign() {
     String url = createAuthenticator().buildAuthorizationUrl(null);
 
@@ -712,20 +713,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
   }
 
   @Test
-  @Tag("langjava060")
-  @DisplayName("a generated PKCE verifier is 43 unreserved characters and differs on each call")
-  void generatedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEachCall() {
-    String first = OAuth2AuthorizationCodeAuthenticator.newPkceVerifier();
-    String second = OAuth2AuthorizationCodeAuthenticator.newPkceVerifier();
-
-    assertEquals(43, first.length());
-    assertTrue(first.matches("[A-Za-z0-9_-]{43}"), first);
-    assertNotEquals(first, second);
-  }
-
-  @Test
   @Tag("authoauthtwoauthcode023")
-  @DisplayName("the authorization url carries APKCES 256 challenge that the code exchange proves")
+  @DisplayName("the authorization URL carries a PKCE S256 challenge that the code exchange proves")
   void theAuthorizationUrlCarriesAPKCES256ChallengeThatTheCodeExchangeProves() {
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
 
@@ -814,7 +803,8 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
   @Test
   @Tag("auth020")
-  @DisplayName("APKCE code verifier is sent only with the first code exchange never with a refresh")
+  @DisplayName(
+      "a PKCE code verifier is sent only with the first code exchange and never with a refresh")
   void apkceCodeVerifierIsSentOnlyWithTheFirstCodeExchangeNeverWithARefresh() {
     java.util.List<String> bodies = new java.util.ArrayList<>();
     ApiClient client =

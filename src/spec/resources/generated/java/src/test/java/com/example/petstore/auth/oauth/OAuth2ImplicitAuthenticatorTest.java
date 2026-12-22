@@ -181,7 +181,7 @@ class OAuth2ImplicitAuthenticatorTest {
 
   @Test
   @Tag("authoauthtwoauthcode014")
-  @DisplayName("get host returns configured host")
+  @DisplayName("the authenticator host is the configured host")
   void getHostReturnsConfiguredHost() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
 
@@ -194,7 +194,7 @@ class OAuth2ImplicitAuthenticatorTest {
    */
   @Test
   @Tag("authbasic006")
-  @DisplayName("redacts secret")
+  @DisplayName("the string form of an implicit authenticator masks the access token")
   void redactsSecret() {
     OAuth2ImplicitAuthenticator auth = createAuthenticator();
     auth.setAccessToken("implicit-tok");
@@ -251,7 +251,8 @@ class OAuth2ImplicitAuthenticatorTest {
   @Test
   @Tag("auth049")
   @DisplayName(
-      "the implicit flow builds an exact authorize URL with response type token and 20 scopes")
+      "the implicit flow builds an exact authorize URL with response type token and scopes"
+          + " separated by %20")
   void theImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAnd20Scopes() {
     String url = createAuthenticator().buildAuthorizationUrl(null);
     assertTrue(url.startsWith("https://auth.example.com/authorize?"), url);

@@ -128,21 +128,22 @@ class EventStreamTest {
 
   @Test
   @Tag("streaming002")
-  @DisplayName("AJSON lines stream yields one decoded item per line and skips blank lines")
+  @DisplayName("a JSON Lines stream yields one decoded item per line and skips blank lines")
   void ajsonLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines() {
     assertEquals(List.of("a", "b", "c"), lines("a\n\n  \nb\nc\n"));
   }
 
   @Test
   @Tag("streaming003")
-  @DisplayName("AJSON lines stream accepts CRLF line ends and a last line without a newline")
+  @DisplayName("a JSON Lines stream accepts CRLF line ends and a last line without a newline")
   void ajsonLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline() {
     assertEquals(List.of("a", "b", "c"), lines("a\r\nb\r\nc"));
   }
 
   @Test
   @Tag("streaming004")
-  @DisplayName("AJSON lines line that does not decode raises a serialization error naming its line")
+  @DisplayName(
+      "a JSON Lines line that does not decode raises a serialization error naming its line")
   void ajsonLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine() {
     JsonLinesStream<Integer> stream =
         new JsonLinesStream<>(
@@ -439,7 +440,8 @@ class EventStreamTest {
   @Test
   @Tag("sse009")
   @DisplayName(
-      "an SSEGET stream stops after five failed reconnects by default and raises the last failure")
+      "an SSE GET stream stops after five consecutive failed reconnects by default and raises the"
+          + " last failure")
   void anSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure() {
     Script script = new Script("");
     SseStream<String> stream = sse(script, fast());
@@ -461,7 +463,9 @@ class EventStreamTest {
 
   @Test
   @Tag("sse011")
-  @DisplayName("an SSE stream does not reconnect after a 204 a 4 xx or a non event stream response")
+  @DisplayName(
+      "an SSE stream does not reconnect after a 204, a 4xx status or a response that is not"
+          + " text/event-stream")
   void anSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse() {
     Script none =
         new Script(

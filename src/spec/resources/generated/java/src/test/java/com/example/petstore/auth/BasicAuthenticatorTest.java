@@ -43,7 +43,7 @@ class BasicAuthenticatorTest {
 
   @Test
   @Tag("authbasic004")
-  @DisplayName("non ascii credentials are encoded as utf 8")
+  @DisplayName("non-ASCII credentials are encoded as UTF-8")
   void nonAsciiCredentialsAreEncodedAsUtf8() {
     BasicAuthenticator auth =
         new BasicAuthenticator("https://api.example.com", "ünïcødé", "pässwörd");
@@ -80,7 +80,7 @@ class BasicAuthenticatorTest {
 
   @Test
   @Tag("authbasic005")
-  @DisplayName("password is not leaked in default to string")
+  @DisplayName("the string form of a basic authenticator never contains the password")
   void passwordIsNotLeakedInDefaultToString() {
     // authenticator-secret-in-default-string-repr: the default toString()
     // must never expose the stored password.
@@ -94,7 +94,7 @@ class BasicAuthenticatorTest {
    */
   @Test
   @Tag("authbasic006")
-  @DisplayName("redacts secret")
+  @DisplayName("the string form of a basic authenticator masks the password")
   void redactsSecret() {
     BasicAuthenticator auth = new BasicAuthenticator("https://api.example.com", "alice", "s3cret");
     String repr = auth.toString();
@@ -175,7 +175,7 @@ class BasicAuthenticatorTest {
   @Test
   @Tag("authdigest700")
   @DisplayName(
-      "the MD 5 answer to the RFC 7616 example challenge has the expected response and field order")
+      "the MD5 answer to the RFC 7616 example challenge has the expected response and field order")
   void theMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder() {
     DigestAuthenticator auth = rfcDigest();
     assertNull(auth.authorization("GET", "/dir/index.html"));

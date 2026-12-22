@@ -72,7 +72,7 @@ class ReadmeTest {
 
   @Test
   @Tag("options044")
-  @DisplayName("README names the builder setter that rejects ASOCKS proxy")
+  @DisplayName("the README names the builder setter that rejects a SOCKS proxy")
   void readmeNamesTheBuilderSetterThatRejectsASOCKSProxy() throws IOException {
     String readme = flattened();
     assertTrue(

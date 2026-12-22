@@ -273,7 +273,7 @@ class JavaOperationViewTest {
     }
 
     @Test
-    void settingsAndOptionsCases() {
+    void anOperationIsGivenTheSettingsOrOptionsCaseOfItsDeclaredParameters() {
         assertEquals(YES, view.unless().getOrDefault("callPassesSettings", List.of()));
         assertEquals(NO, view.when().getOrDefault("rawQueryReset", java.util.List.of()));
         decorators.put("optionsParamRequired", true);

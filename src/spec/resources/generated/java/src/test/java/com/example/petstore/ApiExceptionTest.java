@@ -270,7 +270,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors086")
-  @DisplayName("a message truncates a body only above 1 ki b and the full body stays on the error")
+  @DisplayName("a message truncates a body only above 1 KiB and the full body stays on the error")
   void messageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheError() {
     String longBody = "x".repeat(1030);
     ApiException capped =
@@ -313,7 +313,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors015")
-  @DisplayName("get typed error body returns null when there is no response body")
+  @DisplayName("the typed error body is null when there is no response body")
   void getTypedErrorBodyReturnsNullWhenThereIsNoResponseBody() {
     ApiException ex = ApiException.fromResponse(500, ApiHttpResponse.ResponseHeaders.empty(), null);
 
@@ -698,7 +698,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors010")
-  @DisplayName("from response keeps a scalar json body as the error body")
+  @DisplayName("an error built from a response keeps a scalar JSON body as its error body")
   void fromResponseKeepsAScalarJsonBodyAsTheErrorBody() {
     assertEquals(
         "denied",
@@ -712,7 +712,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors017")
-  @DisplayName("get typed error body throws serialization exception for malformed JSON")
+  @DisplayName("reading the typed error body raises a serialization error for malformed JSON")
   void getTypedErrorBodyThrowsSerializationExceptionForMalformedJSON() {
     ApiException ex =
         ApiException.fromResponse(
@@ -820,7 +820,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors012")
-  @DisplayName("from response without a request keeps the plain message")
+  @DisplayName("an error built from a response with no request keeps the plain message")
   void fromResponseWithoutARequestKeepsThePlainMessage() {
     ApiException ex = ApiException.fromResponse(500, ApiHttpResponse.ResponseHeaders.empty(), "");
 
@@ -849,7 +849,9 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors046")
-  @DisplayName("oauth 2 server exception message has three forms")
+  @DisplayName(
+      "an OAuth2 server exception message takes one of three forms by which fields the response"
+          + " carries")
   void oauth2ServerExceptionMessageHasThreeForms() {
     com.example.petstore.errors.OAuth2ServerException raw =
         new com.example.petstore.errors.OAuth2ServerException(
@@ -1090,7 +1092,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors065")
-  @DisplayName("the error text cuts a long response body at 1 ki b and counts the bytes left out")
+  @DisplayName("the error text cuts a long response body at 1 KiB and counts the bytes left out")
   void theErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut() {
     String longBody = "a".repeat(3000);
     ApiException ex =
@@ -1106,7 +1108,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors025")
-  @DisplayName("serialization exception is a open API exception")
+  @DisplayName("a serialization error is an OpenAPI error")
   void serializationExceptionIsAOpenAPIException() {
     assertInstanceOf(OpenAPIException.class, new SerializationException("bad"));
   }
@@ -1189,7 +1191,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors011")
-  @DisplayName("from response names the request in the message and the fields")
+  @DisplayName("an error built from a response names the request in its message and fields")
   void fromResponseNamesTheRequestInTheMessageAndTheFields() {
     ApiException ex = ApiException.fromResponse("POST", "/pets", 500, null, null);
     String rendered = ex.toString();
@@ -1198,7 +1200,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors008")
-  @DisplayName("ABOM prefixed error body is parsed")
+  @DisplayName("an error body that starts with a BOM is parsed")
   void abomPrefixedErrorBodyIsParsed() {
     ApiException ex = ApiException.fromResponse(400, null, "﻿{\"code\":7}");
     assertNotNull(ex.getErrorBody());
@@ -1206,7 +1208,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors016")
-  @DisplayName("get typed error body returns null for an empty response body")
+  @DisplayName("the typed error body is null for an empty response body")
   void getTypedErrorBodyReturnsNullForAnEmptyResponseBody() {
     ApiException ex = ApiException.fromResponse(400, null, "");
     assertNull(ex.getTypedErrorBody(Map.class));
@@ -1214,7 +1216,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors028")
-  @DisplayName("get typed error body returns null for empty body")
+  @DisplayName("the typed error body is null for an empty body")
   void getTypedErrorBodyReturnsNullForEmptyBody() {
     ApiException ex = ApiException.fromResponse(400, null, null);
     assertNull(ex.getTypedErrorBody(Map.class));
@@ -1298,7 +1300,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors095")
-  @DisplayName("a typed error for a 4 xx or 5 xx status is found by its status class family check")
+  @DisplayName("a typed error for a 4xx or 5xx status is found by its status class family check")
   void typedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyCheck() {
     ApiException notFound =
         ApiException.fromResponse(404, ApiHttpResponse.ResponseHeaders.empty(), "{}");
@@ -1326,7 +1328,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors097")
-  @DisplayName("an unrecognised 4 xx status raises the generic client error")
+  @DisplayName("an unrecognised 4xx status raises the generic client error")
   void anUnrecognised4xxStatusRaisesTheGenericClientError() {
     assertEquals(
         ClientException.class,
@@ -1410,8 +1412,8 @@ class ApiExceptionTest {
   @Test
   @Tag("misc023")
   @DisplayName(
-      "a 5 xx status with no specific class is a generic server error other statuses a generic"
-          + " error")
+      "a 5xx status with no specific class is a generic server error and any other status is a"
+          + " generic error")
   void a5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError() {
     assertEquals(
         ServerException.class,
@@ -1452,7 +1454,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("misc284")
-  @DisplayName("a typed error status such as 400 404 409 422 or 500 raises that typed error")
+  @DisplayName("a typed error status such as 400, 404, 409, 422 or 500 raises that typed error")
   void typedErrorStatusSuchAs400404409422Or500RaisesThatTypedError() {
     assertTrue(
         ApiException.fromResponse(400, ApiHttpResponse.ResponseHeaders.empty(), "")

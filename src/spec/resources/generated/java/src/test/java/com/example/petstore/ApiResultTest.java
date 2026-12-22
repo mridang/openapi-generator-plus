@@ -40,7 +40,7 @@ class ApiResultTest {
 
   @Test
   @Tag("results001")
-  @DisplayName("allows nil data for empty responses")
+  @DisplayName("an API result allows null data for an empty response")
   void allowsNilDataForEmptyResponses() {
     // data is @Nullable — void responses carry a null payload but still
     // expose status, raw body, and headers.
@@ -55,7 +55,7 @@ class ApiResultTest {
 
   @Test
   @Tag("results002")
-  @DisplayName("exposes headers")
+  @DisplayName("an API result exposes the response headers it was built with")
   void exposesHeaders() {
     ApiResult<String> result =
         new ApiResult<>(

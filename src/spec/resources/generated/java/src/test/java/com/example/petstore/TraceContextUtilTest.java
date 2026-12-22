@@ -47,7 +47,7 @@ class TraceContextUtilTest {
 
   @Test
   @Tag("tracing007")
-  @DisplayName("no op without tracer")
+  @DisplayName("adding trace context does nothing when no tracer is active")
   void noOpWithoutTracer() {
     GlobalOpenTelemetry.resetForTest();
     try {
@@ -102,7 +102,7 @@ class TraceContextUtilTest {
 
   @Test
   @Tag("tracing010")
-  @DisplayName("preserves Authorization header")
+  @DisplayName("adding trace context preserves the Authorization header")
   void preservesAuthorizationHeader() {
     GlobalOpenTelemetry.resetForTest();
     try {
@@ -117,7 +117,7 @@ class TraceContextUtilTest {
 
   @Test
   @Tag("tracing011")
-  @DisplayName("preserves Content Type header")
+  @DisplayName("adding trace context preserves the Content-Type header")
   void preservesContentTypeHeader() {
     GlobalOpenTelemetry.resetForTest();
     try {
@@ -147,7 +147,7 @@ class TraceContextUtilTest {
 
   @Test
   @Tag("tracing009")
-  @DisplayName("preserves all existing headers")
+  @DisplayName("adding trace context preserves all existing headers")
   void preservesAllExistingHeaders() {
     GlobalOpenTelemetry.resetForTest();
     try {
