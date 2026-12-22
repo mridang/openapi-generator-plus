@@ -2,8 +2,8 @@ package io.github.mridang.codegen.generators;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecDocuments;
 import io.swagger.v3.core.util.Json;
@@ -16,11 +16,8 @@ import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.responses.ApiResponse;
-import java.io.File;
-import java.io.IOException;
 import java.net.URI;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -37,8 +34,7 @@ import org.slf4j.LoggerFactory;
  * <p>swagger-models 2.2 has no field for the OpenAPI 3.2 Response Object {@code summary}, and
  * swagger-parser 2.1 drops the OpenAPI 3.1 License Object {@code identifier}. The generator reads
  * the raw tree of the specification file for those values, once per generation, and hands them to
- * the templates through the shared generator. A reference that is not followed (a response or a
- * license held in {@code components} and reached through {@code $ref}) is not read.
+ * the templates through the shared generator. A reference to another document is not followed.
  */
 public final class RawSpecReader {
 
@@ -54,59 +50,83 @@ public final class RawSpecReader {
     /**
      * Returns the response summaries of every operation, keyed by {@code "METHOD path"} with the
      * path exactly as it is written in the document. Each value maps the response status code
-     * (or {@code default}) to its summary, in document order. Responses without a non-blank
-     * summary are left out, and an operation with none is left out.
+     * (or {@code default}) to its summary, in document order. A response or a path item that is a
+     * reference into this document has the summaries of its target, and a summary beside the
+     * reference overrides the target's (#581). Responses without a non-blank summary are left out,
+     * and an operation with none is left out.
      *
-     * @param location the path of the specification file, or null
+     * @param location the path or URL of the specification, or null
      * @return the summaries, empty when the location is null, unreadable or has no paths
      */
     public static Map<String, Map<String, String>> responseSummaries(@Nullable final String location) {
         final Map<String, Map<String, String>> summaries = new LinkedHashMap<>();
         final JsonNode root = read(location);
         final JsonNode paths = root == null ? null : root.get("paths");
-        if (paths == null || !paths.isObject()) {
+        if (root == null || paths == null || !paths.isObject()) {
             return summaries;
         }
-        final Iterator<Map.Entry<String, JsonNode>> pathItems = paths.properties().iterator();
-        while (pathItems.hasNext()) {
-            final Map.Entry<String, JsonNode> pathItem = pathItems.next();
-            if (!pathItem.getValue().isObject()) {
-                continue;
-            }
-            for (final String field : OPERATION_FIELDS) {
-                final JsonNode operation = pathItem.getValue().get(field);
-                if (operation == null || !operation.isObject()) {
-                    continue;
+        final String base = OpenApi32ParserExtension.baseLocation(root, location);
+        for (final Map.Entry<String, JsonNode> entry : paths.properties()) {
+            final JsonNode pathItem = entry.getValue();
+            // The fields beside a path item's reference win over the ones of its target.
+            for (final JsonNode item : List.of(target(root, pathItem, base, false), pathItem)) {
+                for (final String field : OPERATION_FIELDS) {
+                    putSummaries(summaries, field + " " + entry.getKey(), root, item.path(field), base);
                 }
-                final Map<String, String> byCode = summariesOf(operation.get("responses"));
-                if (!byCode.isEmpty()) {
-                    summaries.put(
-                            field.toUpperCase(Locale.ROOT) + " " + pathItem.getKey(), byCode);
-                }
-            }
-            final JsonNode additional = pathItem.getValue().get("additionalOperations");
-            if (additional != null && additional.isObject()) {
-                final Iterator<Map.Entry<String, JsonNode>> methods = additional.properties().iterator();
-                while (methods.hasNext()) {
-                    final Map.Entry<String, JsonNode> method = methods.next();
-                    final Map<String, String> byCode = method.getValue().isObject()
-                            ? summariesOf(method.getValue().get("responses"))
-                            : Map.of();
-                    if (!byCode.isEmpty()) {
-                        summaries.put(method.getKey().toUpperCase(Locale.ROOT) + " "
-                                + pathItem.getKey(), byCode);
-                    }
+                for (final Map.Entry<String, JsonNode> method : item.path("additionalOperations").properties()) {
+                    putSummaries(summaries, method.getKey() + " " + entry.getKey(), root, method.getValue(), base);
                 }
             }
         }
         return summaries;
     }
 
+    /** Adds the summaries of one operation under {@code "METHOD path"}, or nothing when it has none. */
+    private static void putSummaries(final Map<String, Map<String, String>> summaries, final String key,
+            final JsonNode root, final JsonNode operation, @Nullable final String base) {
+        final Map<String, String> byCode = new LinkedHashMap<>();
+        for (final Map.Entry<String, JsonNode> response : operation.path("responses").properties()) {
+            final String own = text(response.getValue().get("summary"));
+            final String summary = own != null ? own : text(target(root, response.getValue(), base, true).get("summary"));
+            if (summary != null) {
+                byCode.put(response.getKey(), summary);
+            }
+        }
+        if (!byCode.isEmpty()) {
+            final int method = key.indexOf(' ');
+            summaries.put(key.substring(0, method).toUpperCase(Locale.ROOT) + key.substring(method), byCode);
+        }
+    }
+
+    /**
+     * Follows a node's {@code $ref} into the same document, through a chain of references. With
+     * {@code keepSummary} the chain ends at the first reference with a summary beside it, since
+     * that summary overrides the one of the target. A node with no reference is returned as it is, and one that refers to
+     * nothing in this document gives a missing node.
+     */
+    private static JsonNode target(final JsonNode root, final JsonNode node, @Nullable final String base,
+            final boolean keepSummary) {
+        JsonNode current = node;
+        for (int hops = 0; hops < 32 && current.path("$ref").isTextual(); hops++) {
+            if (keepSummary && hops > 0 && text(current.get("summary")) != null) {
+                return current;
+            }
+            final String reference = current.get("$ref").asText();
+            final String local = reference.startsWith("#") || base == null ? reference
+                    : OpenApi32ParserExtension.resolveReference(reference, OpenApi32ParserExtension.locationUri(base));
+            if (local == null || !local.startsWith("#/")) {
+                return MissingNode.getInstance();
+            }
+            current = root.at(OpenApi32ParserExtension.localPointer(local));
+        }
+        return current;
+    }
+
     /**
      * Returns {@code info.version} as the document writes it, or null when the document has none
      * or it is not a string (a bare {@code 1.10} is read as a number, so it is not trusted).
      *
-     * @param location the path of the specification file, or null
+     * @param location the path or URL of the specification, or null
      * @return the version text, trimmed; null when absent or not a string
      */
     @Nullable public static String infoVersion(@Nullable final String location) {
@@ -123,7 +143,7 @@ public final class RawSpecReader {
      * Returns the SPDX identifier that {@code info.license.identifier} declares, or null when the
      * document declares none or the location cannot be read.
      *
-     * @param location the path of the specification file, or null
+     * @param location the path or URL of the specification, or null
      * @return the identifier, trimmed, or null
      */
     @Nullable public static String licenseIdentifier(@Nullable final String location) {
@@ -143,7 +163,7 @@ public final class RawSpecReader {
      * last segment of a {@code $ref} value, or the value itself when it is a bare schema name).
      * swagger-models 2.2 has no field for it (OpenAPI 3.2, #87).
      *
-     * @param location the path of the specification file, or null
+     * @param location the path or URL of the specification, or null
      * @return the default schema name per component, in document order
      */
     public static Map<String, String> discriminatorDefaults(@Nullable final String location) {
@@ -231,7 +251,7 @@ public final class RawSpecReader {
      * normaliser turns a 3.1 array into an array schema before the codegen runs and drops the tuple,
      * so the codegen takes the tuple components back from the document as written.
      *
-     * @param location the path of the specification file, or null
+     * @param location the path or URL of the specification, or null
      * @return the rewritten schemas keyed by component name, empty when there are none
      */
     public static Map<String, Schema<?>> tupleComponents(@Nullable final String location) {
@@ -259,7 +279,7 @@ public final class RawSpecReader {
      * declare {@code items} and no {@code type}. The parser gives such a schema the type
      * {@code array}, so only the document as written tells the two apart (#412).
      *
-     * @param location the path of the specification file, or null
+     * @param location the path or URL of the specification, or null
      * @return the component schema keys, empty when the document cannot be read
      */
     public static Set<String> itemsOnlyComponents(@Nullable final String location) {
@@ -282,7 +302,7 @@ public final class RawSpecReader {
      * Returns the keys of the component schemas as the document written them, before the inliner
      * adds any (#305). A key the document wrote is never renamed to make room for a generated one.
      *
-     * @param location the path of the specification file, or null
+     * @param location the path or URL of the specification, or null
      * @return the component schema keys, empty when the document cannot be read
      */
     public static Set<String> componentNames(@Nullable final String location) {
@@ -306,7 +326,7 @@ public final class RawSpecReader {
      * does not carry, is left as a plain list and reported at debug level.
      *
      * @param schemas the component schemas of the parsed model, changed in place
-     * @param location the path of the specification file, or null
+     * @param location the path or URL of the specification, or null
      */
     @SuppressWarnings("rawtypes")
     public static void hoistInlineTuples(
@@ -370,7 +390,7 @@ public final class RawSpecReader {
      * the parsed model are walked side by side, so a location the model does not have is skipped.
      *
      * @param openAPI the parsed document, changed in place
-     * @param location the path of the specification file, or null
+     * @param location the path or URL of the specification, or null
      * @return the number of references restored, zero when the location is null or unreadable
      */
     @SuppressWarnings("rawtypes")
@@ -556,7 +576,7 @@ public final class RawSpecReader {
      * components.securitySchemes}, in document order. A scheme held behind a {@code $ref} is not
      * read.
      *
-     * @param location the path of the specification file, or null
+     * @param location the path or URL of the specification, or null
      * @return the fields per scheme name, empty when the location is null or unreadable
      */
     public static Map<String, RawSecurityScheme> securitySchemes(@Nullable final String location) {
@@ -594,36 +614,14 @@ public final class RawSpecReader {
         return node != null && node.isTextual() && !node.asText().isBlank() ? node.asText().trim() : null;
     }
 
-    @SuppressFBWarnings(
-            value = "PATH_TRAVERSAL_IN",
-            justification = "The location is the input specification the generator was asked to read")
     @Nullable static JsonNode read(@Nullable final String location) {
         if (location == null) {
             return null;
         }
-        final JsonNode tree = SpecDocuments.tree(new File(location).toPath());
+        final JsonNode tree = SpecDocuments.treeAt(location);
         if (tree == null) {
             LOGGER.debug("Cannot read {} as the raw specification", location);
         }
         return tree;
-    }
-
-    private static Map<String, String> summariesOf(@Nullable final JsonNode responses) {
-        final Map<String, String> byCode = new LinkedHashMap<>();
-        if (responses == null || !responses.isObject()) {
-            return byCode;
-        }
-        final Iterator<Map.Entry<String, JsonNode>> codes = responses.properties().iterator();
-        while (codes.hasNext()) {
-            final Map.Entry<String, JsonNode> response = codes.next();
-            if (!response.getValue().isObject()) {
-                continue;
-            }
-            final JsonNode summary = response.getValue().get("summary");
-            if (summary != null && summary.isTextual() && !summary.asText().isBlank()) {
-                byCode.put(response.getKey(), summary.asText().trim());
-            }
-        }
-        return byCode;
     }
 }

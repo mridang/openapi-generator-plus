@@ -50,7 +50,7 @@ public final class GenerateArguments {
         value("template-dir", "t", configure(c -> { }, (c, v) -> c.setTemplateDir(v)));
         value("engine", "e", configure(c -> { }, (c, v) -> c.setTemplatingEngineName(v)));
         value("library", "l", configure(c -> { }, (c, v) -> c.setLibrary(v)));
-        value("auth", "a", configure(c -> { }, (c, v) -> c.setAuth(v)));
+        value("auth", "a", GenerateArguments::authorise);
         value("api-name-suffix", null, configure(c -> { }, (c, v) -> c.setApiNameSuffix(v)));
         value("api-package", null, configure(c -> { }, (c, v) -> c.setApiPackage(v)));
         value("artifact-id", null, configure(c -> { }, (c, v) -> c.setArtifactId(v)));
@@ -321,6 +321,14 @@ public final class GenerateArguments {
     }
 
     /** A step that sets one option on the configurator of every language. */
+    /** The languages parse the document with the authorisation, and the run reads it as written with it. */
+    private static void authorise(Parsed parsed, String value) {
+        if (!value.isEmpty()) {
+            parsed.customizers.add(configurator -> configurator.setAuth(value));
+            parsed.options.auth(value);
+        }
+    }
+
     private static BiConsumer<Parsed, String> configure(Consumer<CodegenConfigurator> plain,
             BiConsumer<CodegenConfigurator, String> withValue) {
         return (p, v) -> p.customizers.add(configurator -> {

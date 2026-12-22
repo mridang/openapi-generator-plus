@@ -166,19 +166,45 @@ class RawSpecReaderTest {
         assertTrue(RawSpecReader.responseSummaries(spec.toString()).isEmpty());
     }
 
+    private static final String REFERENCED_SUMMARIES = "openapi: 3.2.0\n"
+            + "$self: https://api.example.com/openapi.yaml\n"
+            + "paths:\n"
+            + "  /items:\n"
+            + "    get:\n"
+            + "      responses:\n"
+            + "        '200': {summary: The items, description: ok}\n"
+            + "        '404': {$ref: '#/components/responses/Missing'}\n"
+            + "        '410': {$ref: '#/components/responses/Gone'}\n"
+            + "        '418': {$ref: 'https://api.example.com/openapi.yaml#/components/responses/Missing'}\n"
+            + "        '429': {$ref: '#/components/responses/Missing', summary: Too many requests}\n"
+            + "        '500': {$ref: '#/components/responses/Nowhere'}\n"
+            + "        '502': {$ref: 'other.yaml#/components/responses/Missing'}\n"
+            + "  /orders: {$ref: '#/components/pathItems/Orders'}\n"
+            + "components:\n"
+            + "  responses:\n"
+            + "    Missing: {summary: Nothing was found}\n"
+            + "    Gone: {$ref: '#/components/responses/Missing', summary: It was removed}\n"
+            + "  pathItems:\n"
+            + "    Orders:\n"
+            + "      get: {responses: {'200': {summary: The orders}}}\n"
+            + "      additionalOperations: {LINK: {responses: {'204': {summary: Linked}}}}\n";
+
     @Test
-    @DisplayName("a response reached through a reference is not read")
-    void referencedResponseIsNotRead(@TempDir final Path dir) throws IOException {
-        final Path spec =
-                write(dir,
-                        "openapi: 3.2.0\n"
-                                + "paths:\n"
-                                + "  /items:\n"
-                                + "    get:\n"
-                                + "      responses:\n"
-                                + "        '200':\n"
-                                + "          $ref: '#/components/responses/Ok'\n");
-        assertTrue(RawSpecReader.responseSummaries(spec.toString()).isEmpty());
+    @DisplayName("a referenced response has its target's summary, and a summary beside the reference wins")
+    void referencedSummariesAreRead(@TempDir final Path dir) throws IOException {
+        final Map<String, Map<String, String>> summaries =
+                RawSpecReader.responseSummaries(write(dir, REFERENCED_SUMMARIES).toString());
+        assertEquals(Map.of("200", "The items", "404", "Nothing was found", "410", "It was removed",
+                "418", "Nothing was found", "429", "Too many requests"), summaries.get("GET /items"));
+    }
+
+    @Test
+    @DisplayName("the operations of a referenced path item have their summaries")
+    void referencedPathItemSummariesAreRead(@TempDir final Path dir) throws IOException {
+        final Map<String, Map<String, String>> summaries =
+                RawSpecReader.responseSummaries(write(dir, REFERENCED_SUMMARIES).toString());
+        assertEquals(Map.of("200", "The orders"), summaries.get("GET /orders"));
+        assertEquals(Map.of("204", "Linked"), summaries.get("LINK /orders"));
     }
 
     @Test
