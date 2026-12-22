@@ -226,7 +226,7 @@
         }
 {{/vendorExtensions.javaRequest.when.getHasCookieParams}}
 {{#vendorExtensions.javaOp.positionalBody}}
-        ObjectSerializer.OrderedParts {{{vendorExtensions.javaOp.orderedName}}} = ValueSerializer.orderedParts({{argName}}, java.util.List.of({{{prefixText}}}), {{{itemText}}});
+        {{invokerPackage}}.ObjectSerializer.OrderedParts {{{vendorExtensions.javaOp.orderedName}}} = ValueSerializer.orderedParts({{argName}}, java.util.List.of({{{prefixText}}}), {{{itemText}}});
 {{/vendorExtensions.javaOp.positionalBody}}
 {{#vendorExtensions.javaRequest.when.formFlag}}
         Map<String, Object> formBody = new LinkedHashMap<>();

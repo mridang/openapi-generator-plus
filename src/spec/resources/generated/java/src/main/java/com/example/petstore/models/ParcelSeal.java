@@ -18,25 +18,18 @@ import java.util.Map;
     using = ParcelSeal.ParcelSealDeserializer.class)
 public class ParcelSeal {
 
-  /* Variant type tokens for the union, in schema declaration order (the
-   * first variant that decodes wins). TypeReference (not Class.class) is
-   * used so that primitive/array/generic variants — e.g. String, byte[],
-   * List<String> — are representable; List<String>.class is not legal Java. */
-  private static final java.util.List<com.fasterxml.jackson.core.type.TypeReference<?>>
-      ONE_OF_SCHEMAS =
-          java.util.List.of(
-              new com.fasterxml.jackson.core.type.TypeReference<ParcelSealKeyed>() {},
-              new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
-
   /* The variant each value of the discriminator selects, and the one a missing or unlisted value selects. */
   private static final java.util.Map<String, com.fasterxml.jackson.core.type.TypeReference<?>>
       ONE_OF_MAPPING =
           java.util.Map.ofEntries(
               java.util.Map.entry(
+                  "bare",
+                  new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}),
+              java.util.Map.entry(
                   "keyed",
                   new com.fasterxml.jackson.core.type.TypeReference<ParcelSealKeyed>() {}));
 
-  @Nullable
+  @javax.annotation.Nullable
   private static final com.fasterxml.jackson.core.type.TypeReference<?> ONE_OF_DEFAULT = null;
 
   private Object actualInstance;

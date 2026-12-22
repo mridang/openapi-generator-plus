@@ -381,7 +381,10 @@ public final class ModelRenderer {
         }
         if (wrapped != null) {
             List<DecidedModel.Mapping> selected = mapping(((UnionModel) m).discriminatorMapping(), variants);
-            view.dispatching(wrapped, selected, defaultVariant);
+            if (defaultVariant == null && defaultTarget != null) {
+                defaultVariant = plainVariantType(defaultTarget, variants);
+            }
+            view.dispatching(wrapped, DecidedModel.merged(selected, plainMapping(m, variants)), defaultVariant);
             defaultVariant = null;
         }
         boolean backed = rawType == null || descriptor.backedEnumType(rawType);
@@ -1383,6 +1386,17 @@ public final class ModelRenderer {
             }
         }
         return out;
+    }
+
+    /** The type of the variant that stands for a schema that is no generated model; null when the union has none. */
+    @Nullable
+    private static String plainVariantType(String schema, List<DecidedModel.Variant> variants) {
+        for (DecidedModel.Variant v : variants) {
+            if (!v.reference() && schema.equals(v.wireName())) {
+                return v.typeText();
+            }
+        }
+        return null;
     }
 
     /** The variant that holds the model named {@code type}, boxed or not; null when the union has none. */

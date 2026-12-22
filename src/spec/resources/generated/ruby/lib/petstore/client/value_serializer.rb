@@ -572,7 +572,7 @@ module Petstore::Client
       return entries unless fields.is_a?(Hash)
 
       fields.each do |name, item|
-        next if item.nil? || item == []
+        next if item.nil? || (item.is_a?(Array) && item.empty?)
 
         entries[name] = maybe_allow_reserved(query_string_value(param_name, name, item, forms[name]), reserved.include?(name))
       end

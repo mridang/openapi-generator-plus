@@ -396,8 +396,8 @@ public final class ShapeMatrixGenerator {
     nestedShapes(em);
     realSpecShapes(em);
     nameCoincidences(em);
-    jsonSchemaShapes(em);
     streamAndUnionShapes(em);
+    jsonSchemaShapes(em);
     if (document32) {
       referencedComponents(em);
       constructShapes(em);

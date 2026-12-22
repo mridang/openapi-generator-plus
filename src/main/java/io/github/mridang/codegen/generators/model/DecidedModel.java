@@ -1441,11 +1441,16 @@ public final class DecidedModel {
      * plain variants of {@link #plainMapping()}, with the last entry flagged.
      */
     public List<Mapping> allMapping() {
+        return merged(discriminatorMapping, plainMapping);
+    }
+
+    /** The values of both lists in order of value, with the last entry flagged; the first list wins a tie. */
+    static List<Mapping> merged(List<Mapping> models, List<Mapping> plain) {
         final java.util.TreeMap<String, Mapping> byValue = new java.util.TreeMap<>();
-        for (Mapping entry : discriminatorMapping) {
+        for (Mapping entry : models) {
             byValue.put(entry.value(), entry);
         }
-        for (Mapping entry : plainMapping) {
+        for (Mapping entry : plain) {
             byValue.putIfAbsent(entry.value(), entry);
         }
         final List<Mapping> out = new ArrayList<>();
