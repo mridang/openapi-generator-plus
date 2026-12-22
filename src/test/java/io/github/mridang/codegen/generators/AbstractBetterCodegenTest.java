@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.operation.ErrorResponses;
@@ -86,6 +87,15 @@ import org.openapitools.codegen.CodegenServerVariable;
  * {@link AbstractBetterCodegen} computes once for all twelve languages.
  */
 class AbstractBetterCodegenTest {
+
+    @Test
+    @DisplayName("a language's reserved words are read-only, so the static constant holding them cannot change")
+    void loadedReservedWordsAreReadOnly() {
+        final Set<String> words = AbstractBetterCodegen.loadReservedWords("/reserved-words/go.txt");
+
+        assertTrue(words.contains("func"));
+        assertThrows(UnsupportedOperationException.class, () -> words.add("extra"));
+    }
 
     private static final Map<String, Supplier<AbstractBetterCodegen>> CODEGENS =
             Map.ofEntries(

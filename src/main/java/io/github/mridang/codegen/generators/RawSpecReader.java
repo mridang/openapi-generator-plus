@@ -602,16 +602,17 @@ public final class RawSpecReader {
         }
         try {
             final File file = new File(location);
-            final String key = file.getAbsolutePath() + '|' + file.lastModified() + '|' + file.length();
-            final Cached cached = lastRead.get();
-            if (cached != null && cached.key.equals(key)) {
+            final String path = file.getAbsolutePath();
+            final String stamp = file.lastModified() + "|" + file.length();
+            final Cached cached = readTrees.get(path);
+            if (cached != null && cached.stamp.equals(stamp)) {
                 final JsonNode kept = cached.tree.get();
                 if (kept != null) {
                     return kept;
                 }
             }
             final JsonNode tree = Yaml.mapper().readTree(file);
-            lastRead.set(new Cached(key, new java.lang.ref.SoftReference<>(tree)));
+            readTrees.put(path, new Cached(stamp, new java.lang.ref.SoftReference<>(tree)));
             return tree;
         } catch (IOException e) {
             LOGGER.debug("Cannot read {} as the raw specification: {}", location, e.getMessage());
@@ -620,19 +621,20 @@ public final class RawSpecReader {
     }
 
     /**
-     * The tree of the document read last. A generation asks for the raw document about ten times, and parsing a large
-     * specification each time costs as much as the other readers together; every reader only reads the tree (a change
-     * is made on a copy). The key holds the file's path, change time and size, so an edited file is read again.
+     * The tree of each document read, by absolute path. A generation asks for the raw document about ten times, and
+     * parsing a large specification each time costs as much as the other readers together; every reader only reads the
+     * tree (a change is made on a copy). Each path keeps one entry, so two specifications read in turn each stay cached,
+     * and an edited file (a change in its time or size) is read again.
      */
-    private static final java.util.concurrent.atomic.AtomicReference<Cached> lastRead =
-            new java.util.concurrent.atomic.AtomicReference<>();
+    private static final java.util.concurrent.ConcurrentMap<String, Cached> readTrees =
+            new java.util.concurrent.ConcurrentHashMap<>();
 
     private static final class Cached {
-        private final String key;
+        private final String stamp;
         private final java.lang.ref.SoftReference<JsonNode> tree;
 
-        Cached(final String key, final java.lang.ref.SoftReference<JsonNode> tree) {
-            this.key = key;
+        Cached(final String stamp, final java.lang.ref.SoftReference<JsonNode> tree) {
+            this.stamp = stamp;
             this.tree = tree;
         }
     }

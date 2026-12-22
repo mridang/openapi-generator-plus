@@ -136,6 +136,17 @@ A file is done when petstore and matrix output are byte-identical (`etc/benchmar
 - If `docker ps` hangs, the Docker VMM has a wedged vCPU: container creation stalls and a restart of the daemon does not clear it. Stop, say so, and let the owner restart Docker; do not queue more runs behind it.
 - Read the newest log of the current run and check its mtime. A stale log from an earlier run once showed a green result for a gate that had not run.
 
+## Running two generator instances at once
+
+A parallel run builds one generator instance per spec, and each instance runs on one thread. Apart from the formatter slots and the cache of raw documents, which are safe to share, the generator keeps no state that two instances share, so the rules below are the whole contract for a caller.
+
+- Use one generator instance per spec per thread. An instance holds the state of one run, and it is not safe to use from two threads at once.
+- Give each instance its own absolute output folder. The default folder, `generated-code/<lang>`, is relative to the working directory, so two instances that keep it write into the same files.
+- Configure and generate on the same thread. The settings in `GlobalSettings` belong to the thread that set them, so a value set on one thread is not seen on another.
+- Call `GlobalSettings.reset()` on that thread after each generation. A pooled thread then starts the next job without the values left by the last one.
+- Pass a small `generationThreads` option in a parallel run. Each instance starts its own line-length pool, and the default is one thread per processor for every instance.
+- Expect the formatter containers to be shared. All instances use the same formatter cache volume, and `-Dformatter.parallelism` caps the formatter containers for the whole JVM, not for each instance.
+
 ## Layout
 
 | Path | What lives there | Edit it to change |
@@ -486,7 +497,7 @@ Test: `AbstractBetterCodegenTest`, `BetterPHPCodegenTest`, `BetterRubyCodegenTes
 | D108 | A token provider passed by the caller outranks an environment variable (auth038); the environment only fills a credential that was not passed. A token and a provider together stay refused. Python is the one SDK that may keep native constraint enforcement (S3), so misc091 was removed from the catalogue and is a python-only `langpython` row; langphp019 was removed because redirects001 refuses an https to http redirect. | Explicit configuration beats ambient configuration; the old order made a set variable silently disable a provider. |
 | D109 | An explicitly passed empty credential is refused (auth023, auth042) and an empty environment variable counts as unset (misc068); the two are never mixed. Clearing a proxy is done with no value, never an empty string, which options031 rejects (misc056). | A blank value from a mis-templated config should fail loudly, not silently fall back. |
 | D110 | (Superseded by D299, which makes the crate compile for the web.) The Rust `wasm32-unknown-unknown` browser target is not supported: the crate is built on reqwest with a Tokio runtime and no build or test targets the browser. Documented in the Rust page, the Rust AGENTS.md and the generated Rust README; no code. | Owner decision of 2026-11-20. Go keeps its `wasip1` build (a different target) and Dart keeps its web build. |
-| D111 | No sync/async variants: each SDK follows its language. Async-only: node, python, dart, rust, swift, kotlin, csharp. Blocking-only: java, php, ruby, go, elixir. Documented per language page; no code. | Owner decision of 2026-11-20. Two entry points per operation would double the public surface of every SDK. |
+| D111 | No sync/async variants: each SDK follows its language. Async-only: node, python, dart, rust, swift, kotlin, csharp. Blocking-only: java, php, ruby, go, elixir. Documented per language page; no code. | Owner decision of 2026-11-20. Two entry points per operation would double the public surface of every SDK. D303 (2026-12-22) keeps java blocking on a WebAssembly JS host too, and the wasm route is JSPI, planned in #525. |
 | D112 | The three-state optional (absent, `null`, value) stays declined: an optional and nullable property keeps the language's own optional type and absent and `null` encode the same (F834). Documented per language page; no code. | Owner decision of 2026-11-20. Revisit only with a design that is identical in all twelve. |
 | D113 | An unformatted `type: integer` is 64-bit in all twelve languages: `NormalizeIntegerWidthRule` writes `format: int64` on it before generation. Supersedes the 32-bit half of D54. Test: serialization131. | Owner decision of 2026-11-20 (#159); a server identifier above 2^31 must decode everywhere. |
 | D114 | Go operations take `ctx context.Context` as their first argument (S7 already did; #146 answered); the per-call options carry no context, and the `otelhook` adapter records its metrics in the same `ctx`. | Go convention. Test: BhvTelemetry008 asserts the exemplar names the caller's span. |
