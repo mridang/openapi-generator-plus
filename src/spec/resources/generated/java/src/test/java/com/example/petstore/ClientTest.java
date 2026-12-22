@@ -343,6 +343,26 @@ class ClientTest {
   }
 
   @Test
+  @Tag("hooks023")
+  @DisplayName("the call hook reaches every API group of the client")
+  void theCallHookReachesEveryAPIGroupOfTheClient() throws ReflectiveOperationException {
+    CallHook hook = (info, headers) -> null;
+    java.lang.reflect.Field held =
+        com.example.petstore.api.BaseApi.class.getDeclaredField("config");
+    held.setAccessible(true);
+    try (Client client = Client.builder("/api/v3").callHook(hook).build()) {
+      assertSame(hook, ((Configuration) held.get(client.adoptions)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.documents)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.health)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.notices)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.pet)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.problems)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.store)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.tasks)).getCallHook());
+    }
+  }
+
+  @Test
   @Tag("langjava057")
   @DisplayName("the project manifest declares a description")
   void theProjectManifestDeclaresADescription() throws Exception {

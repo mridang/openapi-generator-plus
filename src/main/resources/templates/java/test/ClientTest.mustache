@@ -275,6 +275,21 @@ class ClientTest {
     }
 
     @Test
+    @Tag("hooks023")
+    @DisplayName("the call hook reaches every API group of the client")
+    void theCallHookReachesEveryAPIGroupOfTheClient() throws ReflectiveOperationException {
+        CallHook hook = (info, headers) -> null;
+        java.lang.reflect.Field held = {{apiPackage}}.BaseApi.class.getDeclaredField("config");
+        held.setAccessible(true);
+        try ({{clientClassName}} client =
+                {{clientClassName}}.builder("{{{basePath}}}").callHook(hook).build()) {
+{{#javaFiles.groups}}
+            assertSame(hook, ((Configuration) held.get(client.{{clientPropertyName}})).getCallHook());
+{{/javaFiles.groups}}
+        }
+    }
+
+    @Test
     @Tag("langjava057")
     @DisplayName("the project manifest declares a description")
     void theProjectManifestDeclaresADescription() throws Exception {

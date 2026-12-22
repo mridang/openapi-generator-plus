@@ -523,6 +523,35 @@ func TestClient_AHookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTran
 	}
 }
 
+// The groups share one configuration, so the hook that fires for one is held by all of them.
+// bhv: hooks023
+func TestClient_TheCallHookReachesEveryAPIGroupOfTheClient(t *testing.T) {
+	t.Parallel()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer server.Close()
+	hook := &hookRecorder{}
+	client := {{packageName}}.New{{clientClassName}}(mustBearer(t, server.URL, "test-token"), nil, {{packageName}}.WithCallHook(hook))
+	defer func() { _ = client.Close() }()
+
+	if _, err := client.Pet.GetPetById(context.Background(), int64(1), nil); err == nil {
+		t.Fatal("expected the 404 to be an error")
+	}
+	if starts, finishes := hook.counts(); starts != 1 || finishes != 1 {
+		t.Errorf("expected one start and one finish, got %d and %d", starts, finishes)
+	}
+	configOf := func(group any) uintptr {
+		return reflect.ValueOf(group).Elem().FieldByName("config").Pointer()
+	}
+	want := configOf(client.Pet)
+{{#goClient.apiGroups}}
+	if configOf(client.{{baseName}}) != want {
+		t.Error("expected the {{baseName}} group to hold the configuration with the hook")
+	}
+{{/goClient.apiGroups}}
+}
+
 // A token provider takes precedence over the same token read from the environment.
 // bhv: auth038
 func TestClient_APassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken(t *testing.T) {

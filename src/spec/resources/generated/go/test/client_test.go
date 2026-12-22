@@ -654,6 +654,54 @@ func TestClient_AHookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTran
 	}
 }
 
+// The groups share one configuration, so the hook that fires for one is held by all of them.
+// bhv: hooks023
+func TestClient_TheCallHookReachesEveryAPIGroupOfTheClient(t *testing.T) {
+	t.Parallel()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer server.Close()
+	hook := &hookRecorder{}
+	client := petstore.NewClient(mustBearer(t, server.URL, "test-token"), nil, petstore.WithCallHook(hook))
+	defer func() { _ = client.Close() }()
+
+	if _, err := client.Pet.GetPetById(context.Background(), int64(1), nil); err == nil {
+		t.Fatal("expected the 404 to be an error")
+	}
+	if starts, finishes := hook.counts(); starts != 1 || finishes != 1 {
+		t.Errorf("expected one start and one finish, got %d and %d", starts, finishes)
+	}
+	configOf := func(group any) uintptr {
+		return reflect.ValueOf(group).Elem().FieldByName("config").Pointer()
+	}
+	want := configOf(client.Pet)
+	if configOf(client.Adoptions) != want {
+		t.Error("expected the Adoptions group to hold the configuration with the hook")
+	}
+	if configOf(client.Documents) != want {
+		t.Error("expected the Documents group to hold the configuration with the hook")
+	}
+	if configOf(client.Health) != want {
+		t.Error("expected the Health group to hold the configuration with the hook")
+	}
+	if configOf(client.Notices) != want {
+		t.Error("expected the Notices group to hold the configuration with the hook")
+	}
+	if configOf(client.Pet) != want {
+		t.Error("expected the Pet group to hold the configuration with the hook")
+	}
+	if configOf(client.Problems) != want {
+		t.Error("expected the Problems group to hold the configuration with the hook")
+	}
+	if configOf(client.Store) != want {
+		t.Error("expected the Store group to hold the configuration with the hook")
+	}
+	if configOf(client.Tasks) != want {
+		t.Error("expected the Tasks group to hold the configuration with the hook")
+	}
+}
+
 // A token provider takes precedence over the same token read from the environment.
 // bhv: auth038
 func TestClient_APassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken(t *testing.T) {

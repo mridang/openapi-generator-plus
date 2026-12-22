@@ -325,9 +325,9 @@ import Testing
     }
 
     /* A hook is code, not data: the string forms of a configuration never show it. */
-    // bhv: langswift018
-    @Test("the string forms of a configuration do not reveal the call hook")
-    func testTheStringFormsOfAConfigurationDoNotRevealTheCallHook() {
+    // bhv: hooks022
+    @Test("the string form of a configuration does not print the call hook")
+    func testTheStringFormOfAConfigurationDoesNotPrintTheCallHook() {
         let config = ConfigurationBuilder().callHook(NoopHook()).build()
         #expect(!String(describing: config).contains("NoopHook"))
         #expect(!String(reflecting: config).contains("NoopHook"))

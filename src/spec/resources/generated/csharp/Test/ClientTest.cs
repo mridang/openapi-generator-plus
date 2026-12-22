@@ -433,6 +433,27 @@ public sealed class ClientTest : IDisposable
         Assert.Equal("yes", handler.LastHookHeader);
     }
 
+    [Fact(DisplayName = "the call hook reaches every API group of the client")]
+    [Trait("bhv", "hooks023")]
+    public void TheCallHookReachesEveryAPIGroupOfTheClient()
+    {
+        var hook = new CountingHook();
+        using var client = new Client(_authenticator, null, hook);
+        var held = typeof(BaseApi).GetProperty(
+            "Config",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance
+        )!;
+
+        Assert.Same(hook, ((Configuration)held.GetValue(client.Adoptions)!).CallHook);
+        Assert.Same(hook, ((Configuration)held.GetValue(client.Documents)!).CallHook);
+        Assert.Same(hook, ((Configuration)held.GetValue(client.Health)!).CallHook);
+        Assert.Same(hook, ((Configuration)held.GetValue(client.Notices)!).CallHook);
+        Assert.Same(hook, ((Configuration)held.GetValue(client.Pet)!).CallHook);
+        Assert.Same(hook, ((Configuration)held.GetValue(client.Problems)!).CallHook);
+        Assert.Same(hook, ((Configuration)held.GetValue(client.Store)!).CallHook);
+        Assert.Same(hook, ((Configuration)held.GetValue(client.Tasks)!).CallHook);
+    }
+
     private sealed class RecordingHandler : HttpMessageHandler
     {
         public int Requests { get; private set; }

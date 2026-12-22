@@ -913,11 +913,24 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
 
     // MARK: - Call hook
 
-    /* A hook given to the client reaches every API object and fires with the
-       URLSession the caller supplied. */
+    /* Every API object holds the hook the client was given. */
+    // bhv: hooks023
+    @Test("the call hook reaches every API group of the client")
+    func testTheCallHookReachesEveryAPIGroupOfTheClient() throws {
+        let hook = ClientHook()
+        let client = try {{clientClassName}}(
+            authenticator: try BearerAuthenticator(host: "{{{basePath}}}", token: "t"), callHook: hook)
+        defer { client.close() }
+
+{{#swiftClient.groups}}
+        #expect((client.{{clientPropertyName}}.config.callHook as? ClientHook) === hook)
+{{/swiftClient.groups}}
+    }
+
+    /* A hook given to the client fires with the URLSession the caller supplied. */
     // bhv: langswift078
-    @Test("a hook given to the client fires with a supplied transport and reaches every API")
-    func testAHookGivenToTheClientFiresWithASuppliedTransportAndReachesEveryAPI() async throws {
+    @Test("a hook given to the client fires with a supplied transport")
+    func testAHookGivenToTheClientFiresWithASuppliedTransport() async throws {
         let server = try itemServer()
         defer { server.stop() }
         let host = server.origin
@@ -934,9 +947,6 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         #expect(request.header("X-Hook") == "from-client")
         #expect(hook.starts == 1)
         #expect(hook.finishes == 1)
-{{#swiftClient.groups}}
-        #expect(client.{{clientPropertyName}}.config.callHook != nil)
-{{/swiftClient.groups}}
     }
 
     // bhv: langswift077

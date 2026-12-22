@@ -377,7 +377,7 @@ describe 'Client' do
     client.instance_variables.map { |name| client.instance_variable_get(name) }.grep(Petstore::Client::Api::BaseApi)
   end
 
-  # bhv: langrust086
+  # bhv: hooks023
   it 'the call hook reaches every API group of the client' do
     hook = RecordingCallHook.new
     authenticator = Petstore::Client::Auth::BearerAuthenticator.new('/api/v3', 'test-token')

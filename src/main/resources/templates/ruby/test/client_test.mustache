@@ -365,7 +365,7 @@ describe 'Client' do
     client.instance_variables.map { |name| client.instance_variable_get(name) }.grep({{moduleName}}::Api::BaseApi)
   end
 
-  # bhv: langrust086
+  # bhv: hooks023
   it 'the call hook reaches every API group of the client' do
     hook = RecordingCallHook.new
     authenticator = {{moduleName}}::Auth::BearerAuthenticator.new('{{{basePath}}}', 'test-token')

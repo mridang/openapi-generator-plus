@@ -877,7 +877,7 @@ test('a fake client built from fake groups never opens a connection and closing 
     expect($fake->closed)->toBe(2);
 })->group('mocking008');
 
-test('a call hook given to the client is passed to every API group', function (): void {
+test('the call hook reaches every API group of the client', function (): void {
     $hook = new RecordingCallHook();
     $client = new Client($this->authenticator, null, null, callHook: $hook);
 
@@ -914,7 +914,7 @@ test('a call hook given to the client is passed to every API group', function ()
         }
     }
     expect($configs)->not->toBe([]);
-})->group('langphp057');
+})->group('hooks023');
 
 test('closing the SDK client does not close an HTTP client or session the caller supplied', function (): void {
     [$transport, $counts] = newRecordingTransport();

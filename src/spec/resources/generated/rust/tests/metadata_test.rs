@@ -825,6 +825,57 @@ fn a_model_sent_as_a_multipart_part_uses_its_wire_property_names_and_the_sdk_dat
 }
 
 #[test]
+/* bhv: readme001 */
+fn the_readme_names_the_environment_variable_of_every_credential() {
+    let readme_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md");
+    let readme = std::fs::read_to_string(&readme_path).expect("failed to read README.md");
+    for name in [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI",
+    ] {
+        assert!(
+            readme.contains(&format!("`{name}`")),
+            "the README names {name}"
+        );
+    }
+}
+
+#[test]
 /* bhv: metadata001 */
 fn the_readme_carries_an_api_information_section_with_the_spec_metadata() {
     let readme_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("README.md");
@@ -870,7 +921,7 @@ fn rust_fences(text: &str) -> Vec<(String, String)> {
 }
 
 #[test]
-/* bhv: langswift086 */
+/* bhv: examples001 */
 fn a_generated_sdk_ships_a_quickstart_example_that_builds_a_client_and_calls_one_operation() {
     let quickstart = read_root_file("examples/quickstart.rs");
 
@@ -882,7 +933,7 @@ fn a_generated_sdk_ships_a_quickstart_example_that_builds_a_client_and_calls_one
 }
 
 #[test]
-/* bhv: langswift087 */
+/* bhv: examples002 */
 fn the_quickstart_reads_the_host_and_token_from_the_environment_and_holds_no_literal_credential() {
     let quickstart = read_root_file("examples/quickstart.rs");
     let readme = read_root_file("README.md");
@@ -901,7 +952,7 @@ fn the_quickstart_reads_the_host_and_token_from_the_environment_and_holds_no_lit
 }
 
 #[test]
-/* bhv: langswift088 */
+/* bhv: examples003 */
 fn the_readme_usage_fence_and_the_quickstart_hold_the_same_statements_line_for_line() {
     let quickstart = read_root_file("examples/quickstart.rs");
     let readme = read_root_file("README.md");
@@ -925,7 +976,7 @@ fn the_readme_usage_fence_and_the_quickstart_hold_the_same_statements_line_for_l
 }
 
 #[test]
-/* bhv: langswift089 */
+/* bhv: examples004 */
 fn every_fence_in_the_readme_and_skills_tagged_with_the_sdk_language_declares_its_kind() {
     for name in ["README.md", "SKILLS.md"] {
         let fences = rust_fences(&read_root_file(name));
@@ -940,7 +991,7 @@ fn every_fence_in_the_readme_and_skills_tagged_with_the_sdk_language_declares_it
 }
 
 #[test]
-/* bhv: langswift090 */
+/* bhv: examples005 */
 fn no_fence_tagged_with_the_sdk_language_holds_a_placeholder_line() {
     let declaration = regex::Regex::new(r"(?m)^pub (?:struct|enum) (\w+)").expect("valid pattern");
     /* A bare `<Name>`; a generic argument follows an identifier and a turbofish `::`. */
@@ -984,7 +1035,7 @@ fn no_fence_tagged_with_the_sdk_language_holds_a_placeholder_line() {
 }
 
 #[test]
-/* bhv: langswift091 */
+/* bhv: examples006 */
 fn the_sdk_makefile_has_an_examples_target_that_builds_every_file_under_examples() {
     let makefile = read_root_file("Makefile");
 

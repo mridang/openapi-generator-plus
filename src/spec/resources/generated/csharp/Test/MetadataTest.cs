@@ -369,6 +369,60 @@ public class MetadataTest
         Assert.Contains("## API information", readme, StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "the README names the environment variable of every credential")]
+    [Trait("bhv", "readme001")]
+    public void TheREADMENamesTheEnvironmentVariableOfEveryCredential()
+    {
+        var readme = global::System.IO.File.ReadAllText(
+            Path.Combine(ProjectRoot().FullName, "README.md")
+        );
+
+        string[] variables =
+        [
+            "SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI",
+        ];
+        Assert.All(
+            variables,
+            name => Assert.Contains($"`{name}`", readme, StringComparison.Ordinal)
+        );
+    }
+
     [Fact(DisplayName = "README names the builder setter that rejects ASOCKS proxy")]
     [Trait("bhv", "options044")]
     public void READMENamesTheBuilderSetterThatRejectsASOCKSProxy()
@@ -829,7 +883,7 @@ public class MetadataTest
     [Fact(
         DisplayName = "a generated SDK ships a quickstart example that builds a client and calls one operation"
     )]
-    [Trait("bhv", "langswift086")]
+    [Trait("bhv", "examples001")]
     public void AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation()
     {
         var quickstart = Quickstart();
@@ -849,7 +903,7 @@ public class MetadataTest
     [Fact(
         DisplayName = "the quickstart reads the host and token from the environment and holds no literal credential"
     )]
-    [Trait("bhv", "langswift087")]
+    [Trait("bhv", "examples002")]
     public void TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential()
     {
         var quickstart = Quickstart();
@@ -876,7 +930,7 @@ public class MetadataTest
     [Fact(
         DisplayName = "the README usage fence and the quickstart hold the same statements line for line"
     )]
-    [Trait("bhv", "langswift088")]
+    [Trait("bhv", "examples003")]
     public void TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine()
     {
         /* The quickstart is formatted by CSharpier and the README is not, so the
@@ -910,7 +964,7 @@ public class MetadataTest
     [Fact(
         DisplayName = "every fence in the README and SKILLS tagged with the SDK language declares its kind"
     )]
-    [Trait("bhv", "langswift089")]
+    [Trait("bhv", "examples004")]
     public void EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind()
     {
         foreach (var name in new[] { "README.md", "SKILLS.md" })
@@ -923,7 +977,7 @@ public class MetadataTest
     }
 
     [Fact(DisplayName = "no fence tagged with the SDK language holds a placeholder line")]
-    [Trait("bhv", "langswift090")]
+    [Trait("bhv", "examples005")]
     public void NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine()
     {
         foreach (var name in new[] { "README.md", "SKILLS.md" })
@@ -957,7 +1011,7 @@ public class MetadataTest
     [Fact(
         DisplayName = "the SDK makefile has an examples target that builds every file under examples"
     )]
-    [Trait("bhv", "langswift091")]
+    [Trait("bhv", "examples006")]
     public void TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples()
     {
         var makefile = ReadRootFile("Makefile");

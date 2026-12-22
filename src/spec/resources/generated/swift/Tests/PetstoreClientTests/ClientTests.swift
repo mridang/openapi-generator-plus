@@ -1647,11 +1647,29 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
 
   // MARK: - Call hook
 
-  /* A hook given to the client reaches every API object and fires with the
-     URLSession the caller supplied. */
+  /* Every API object holds the hook the client was given. */
+  // bhv: hooks023
+  @Test("the call hook reaches every API group of the client")
+  func testTheCallHookReachesEveryAPIGroupOfTheClient() throws {
+    let hook = ClientHook()
+    let client = try Client(
+      authenticator: try BearerAuthenticator(host: "/api/v3", token: "t"), callHook: hook)
+    defer { client.close() }
+
+    #expect((client.adoptions.config.callHook as? ClientHook) === hook)
+    #expect((client.documents.config.callHook as? ClientHook) === hook)
+    #expect((client.health.config.callHook as? ClientHook) === hook)
+    #expect((client.notices.config.callHook as? ClientHook) === hook)
+    #expect((client.pet.config.callHook as? ClientHook) === hook)
+    #expect((client.problems.config.callHook as? ClientHook) === hook)
+    #expect((client.store.config.callHook as? ClientHook) === hook)
+    #expect((client.tasks.config.callHook as? ClientHook) === hook)
+  }
+
+  /* A hook given to the client fires with the URLSession the caller supplied. */
   // bhv: langswift078
-  @Test("a hook given to the client fires with a supplied transport and reaches every API")
-  func testAHookGivenToTheClientFiresWithASuppliedTransportAndReachesEveryAPI() async throws {
+  @Test("a hook given to the client fires with a supplied transport")
+  func testAHookGivenToTheClientFiresWithASuppliedTransport() async throws {
     let server = try itemServer()
     defer { server.stop() }
     let host = server.origin
@@ -1669,14 +1687,6 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(request.header("X-Hook") == "from-client")
     #expect(hook.starts == 1)
     #expect(hook.finishes == 1)
-    #expect(client.adoptions.config.callHook != nil)
-    #expect(client.documents.config.callHook != nil)
-    #expect(client.health.config.callHook != nil)
-    #expect(client.notices.config.callHook != nil)
-    #expect(client.pet.config.callHook != nil)
-    #expect(client.problems.config.callHook != nil)
-    #expect(client.store.config.callHook != nil)
-    #expect(client.tasks.config.callHook != nil)
   }
 
   // bhv: langswift077

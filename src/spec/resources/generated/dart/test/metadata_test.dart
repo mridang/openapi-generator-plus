@@ -139,6 +139,57 @@ void main() {
       );
     });
     test(
+      'the README names the environment variable of every credential',
+      tags: ['readme001'],
+      () {
+        final readme = io.File(
+          '${Directory.current.path}/README.md',
+        ).readAsStringSync();
+        for (final name in [
+          'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET',
+          'SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI',
+        ]) {
+          expect(readme, contains('`$name`'));
+        }
+      },
+    );
+
+    test(
       'the README carries an API information section with the spec metadata',
       tags: ['metadata001'],
       () {
@@ -804,7 +855,7 @@ void main() {
 
     test(
       'a generated SDK ships a quickstart example that builds a client and calls one operation',
-      tags: ['langswift086'],
+      tags: ['examples001'],
       () {
         expect(
           quickstart,
@@ -821,7 +872,7 @@ void main() {
 
     test(
       'the quickstart reads the host and token from the environment and holds no literal credential',
-      tags: ['langswift087'],
+      tags: ['examples002'],
       () {
         final readme = rootFile('README.md');
 
@@ -838,7 +889,7 @@ void main() {
 
     test(
       'the README usage fence and the quickstart hold the same statements line for line',
-      tags: ['langswift088'],
+      tags: ['examples003'],
       () {
         final readme = rootFile('README.md');
         final usage = readme.substring(readme.indexOf('\n## Usage\n'));
@@ -864,7 +915,7 @@ void main() {
 
     test(
       'every fence in the README and SKILLS tagged with the SDK language declares its kind',
-      tags: ['langswift089'],
+      tags: ['examples004'],
       () {
         for (final name in ['README.md', 'SKILLS.md']) {
           final fences = dartFences(rootFile(name));
@@ -884,7 +935,7 @@ void main() {
 
     test(
       'no fence tagged with the SDK language holds a placeholder line',
-      tags: ['langswift090'],
+      tags: ['examples005'],
       () {
         final models = <String>{
           for (final file in Directory(
@@ -922,7 +973,7 @@ void main() {
 
     test(
       'the SDK Makefile has an examples target that builds every file under examples',
-      tags: ['langswift091'],
+      tags: ['examples006'],
       () {
         final makefile = rootFile('Makefile');
 

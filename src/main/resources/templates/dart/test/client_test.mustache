@@ -670,7 +670,7 @@ void main() {
       expect(hook.finishes, equals(1));
     });
 
-    test('the client passes its call hook to every API group', tags: ['langdart028'], () async {
+    test('the call hook reaches every API group of the client', tags: ['hooks023'], () async {
       final hook = _CountingHook();
       final client = {{clientClassName}}.withToken(
         host: 'https://api.example.com',

@@ -737,6 +737,19 @@ class ClientTest {
     }
 
     @Test
+    @Tag("hooks023")
+    @DisplayName("the call hook reaches every API group of the client")
+    fun theCallHookReachesEveryAPIGroupOfTheClient() {
+        val hook = CallHook { _, _ -> null }
+        val held = {{apiPackage}}.BaseApi::class.java.getDeclaredField("config").apply { isAccessible = true }
+        {{clientClassName}}(authenticator, TransportOptions.builder().build(), hook).use { client ->
+{{#kotlinClient.groups}}
+            assertSame(hook, (held.get(client.{{clientPropertyName}}) as Configuration).callHook)
+{{/kotlinClient.groups}}
+        }
+    }
+
+    @Test
     @Tag("langkotlin016")
     @DisplayName("the factory helpers pass the configured call hook on to the client they build")
     fun theFactoryHelpersPassTheConfiguredCallHookOnToTheClientTheyBuild() {

@@ -1021,8 +1021,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /** Reports whether the authenticator of {@code scheme} reads {@code field} from the environment. */
     @SuppressFBWarnings(
             value = "IMPROPER_UNICODE",
-            justification = "Comparing with ASCII-only HTTP scheme constants (basic/bearer)")
-    private static boolean readsEnvironment(final SecurityScheme scheme, final String field) {
+            justification = "Comparing with ASCII-only HTTP scheme constants (basic/digest/bearer)")
+    static boolean readsEnvironment(final SecurityScheme scheme, final String field) {
         if (scheme.getType() == SecurityScheme.Type.APIKEY) {
             return "apiKey".equals(field);
         }
@@ -1036,7 +1036,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             return false;
         }
         final String kind = scheme.getScheme().toLowerCase(Locale.ROOT);
-        return ("basic".equals(kind) && ("username".equals(field) || "password".equals(field)))
+        return (("basic".equals(kind) || "digest".equals(kind))
+                        && ("username".equals(field) || "password".equals(field)))
                 || ("bearer".equals(kind) && "token".equals(field));
     }
 

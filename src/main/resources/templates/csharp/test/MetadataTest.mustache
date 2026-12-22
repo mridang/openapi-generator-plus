@@ -296,6 +296,21 @@ public class MetadataTest
         Assert.Contains("## API information", readme, StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "the README names the environment variable of every credential")]
+    [Trait("bhv", "readme001")]
+    public void TheREADMENamesTheEnvironmentVariableOfEveryCredential()
+    {
+        var readme = {{builtin.File}}.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
+
+        string[] variables =
+        [
+{{#decided.clientSecuritySchemeEnvVars}}
+            "{{envName}}",
+{{/decided.clientSecuritySchemeEnvVars}}
+        ];
+        Assert.All(variables, name => Assert.Contains($"`{name}`", readme, StringComparison.Ordinal));
+    }
+
     [Fact(DisplayName = "README names the builder setter that rejects ASOCKS proxy")]
     [Trait("bhv", "options044")]
     public void READMENamesTheBuilderSetterThatRejectsASOCKSProxy()
@@ -658,7 +673,7 @@ public class MetadataTest
         string.Concat(text.Where(character => !char.IsWhiteSpace(character)));
 
     [Fact(DisplayName = "a generated SDK ships a quickstart example that builds a client and calls one operation")]
-    [Trait("bhv", "langswift086")]
+    [Trait("bhv", "examples001")]
     public void AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation()
     {
         var quickstart = Quickstart();
@@ -673,7 +688,7 @@ public class MetadataTest
     }
 
     [Fact(DisplayName = "the quickstart reads the host and token from the environment and holds no literal credential")]
-    [Trait("bhv", "langswift087")]
+    [Trait("bhv", "examples002")]
     public void TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential()
     {
         var quickstart = Quickstart();
@@ -688,7 +703,7 @@ public class MetadataTest
     }
 
     [Fact(DisplayName = "the README usage fence and the quickstart hold the same statements line for line")]
-    [Trait("bhv", "langswift088")]
+    [Trait("bhv", "examples003")]
     public void TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine()
     {
         /* The quickstart is formatted by CSharpier and the README is not, so the
@@ -720,7 +735,7 @@ public class MetadataTest
     }
 
     [Fact(DisplayName = "every fence in the README and SKILLS tagged with the SDK language declares its kind")]
-    [Trait("bhv", "langswift089")]
+    [Trait("bhv", "examples004")]
     public void EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind()
     {
         foreach (var name in new[] { "README.md", "SKILLS.md" })
@@ -733,7 +748,7 @@ public class MetadataTest
     }
 
     [Fact(DisplayName = "no fence tagged with the SDK language holds a placeholder line")]
-    [Trait("bhv", "langswift090")]
+    [Trait("bhv", "examples005")]
     public void NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine()
     {
         foreach (var name in new[] { "README.md", "SKILLS.md" })
@@ -753,7 +768,7 @@ public class MetadataTest
     }
 
     [Fact(DisplayName = "the SDK makefile has an examples target that builds every file under examples")]
-    [Trait("bhv", "langswift091")]
+    [Trait("bhv", "examples006")]
     public void TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples()
     {
         var makefile = ReadRootFile("Makefile");

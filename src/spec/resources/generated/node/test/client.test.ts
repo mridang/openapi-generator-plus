@@ -120,8 +120,8 @@ describe("Client", () => {
     expect(Client.withAuthenticator(authenticator, transport)).toBeDefined();
   });
 
-  // bhv: langnode038
-  test("the client options hand the call hook to every API object", async () => {
+  // bhv: hooks023
+  test("the call hook reaches every API group of the client", async () => {
     const stub = (async () =>
       new Response('{"id":1,"name":"x","photoUrls":[]}', {
         status: 200,
@@ -1253,6 +1253,56 @@ describe("generated documentation", () => {
     );
   });
 
+  // bhv: readme001
+  test("the README names the environment variable of every credential", () => {
+    const readme = fs.readFileSync(
+      path.join(process.cwd(), "README.md"),
+      "utf8",
+    );
+
+    for (const name of [
+      "SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI",
+    ]) {
+      expect(readme).toContain(`\`${name}\``);
+    }
+  });
+
   // bhv: langnode044
   test("the generated README documents schema constraints unique Items order and cancellation", () => {
     const readme = fs.readFileSync(
@@ -1350,7 +1400,7 @@ describe("generated documentation", () => {
     }));
   const quickstart = rootFile("examples/quickstart.ts");
 
-  // bhv: langswift086
+  // bhv: examples001
   test("a generated SDK ships a quickstart example that builds a client and calls one operation", () => {
     expect(quickstart).toContain("petstore-client");
     expect(quickstart).toContain("Client.withToken(host, token)");
@@ -1358,7 +1408,7 @@ describe("generated documentation", () => {
     expect(quickstart).toContain("await client.close();");
   });
 
-  // bhv: langswift087
+  // bhv: examples002
   test("the quickstart reads the host and token from the environment and holds no literal credential", () => {
     const readme = rootFile("README.md");
 
@@ -1372,7 +1422,7 @@ describe("generated documentation", () => {
     expect(quickstart).not.toContain("your-token");
   });
 
-  // bhv: langswift088
+  // bhv: examples003
   test("the README usage fence and the quickstart hold the same statements line for line", () => {
     const readme = rootFile("README.md");
     const usage = readme.slice(readme.indexOf("\n## Usage\n"));
@@ -1391,7 +1441,7 @@ describe("generated documentation", () => {
     }
   });
 
-  // bhv: langswift089
+  // bhv: examples004
   test("every fence in the README and SKILLS tagged with the SDK language declares its kind", () => {
     for (const name of ["README.md", "SKILLS.md"]) {
       for (const { info } of typescriptFences(rootFile(name))) {
@@ -1403,7 +1453,7 @@ describe("generated documentation", () => {
     }
   });
 
-  // bhv: langswift090
+  // bhv: examples005
   test("no fence tagged with the SDK language holds a placeholder line", () => {
     const exported = new Set(Object.keys(entryPoint));
     const found: string[] = [];
@@ -1429,7 +1479,7 @@ describe("generated documentation", () => {
     expect(found).toEqual([]);
   });
 
-  // bhv: langswift091
+  // bhv: examples006
   test("the SDK Makefile has an examples target that builds every file under examples", () => {
     const makefile = rootFile("Makefile");
 

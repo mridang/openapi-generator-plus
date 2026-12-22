@@ -378,6 +378,13 @@ class TestReadmeAndSkillsText:
         sample = skills[skills.index('## Models'):skills.index('## Binary')]
         assert 'Required fields must be passed to the constructor' in sample
 
+    @pytest.mark.bhv("readme001")
+    def test_the_readme_names_the_environment_variable_of_every_credential(self) -> None:
+        readme = self._read('README.md')
+{{#decided.clientSecuritySchemeEnvVars}}
+        assert '`{{envName}}`' in readme
+{{/decided.clientSecuritySchemeEnvVars}}
+
     @pytest.mark.bhv("langpython096")
     def test_readme_and_skills_name_the_credential_of_each_security_scheme(self) -> None:
         for name in [{{#pySdk.schemes}}'{{paramName}}', {{/pySdk.schemes}}]:
@@ -452,7 +459,7 @@ class TestReadmeAndSkillsText:
         pattern = re.compile(r'^```(python[^\n]*)\n(.*?)^```', re.S | re.M)
         return [(match.group(1), match.group(2)) for match in pattern.finditer(text)]
 
-    @pytest.mark.bhv("langswift086")
+    @pytest.mark.bhv("examples001")
     def test_the_quickstart_builds_a_client_calls_an_operation_and_closes_it(self) -> None:
         quickstart = self._read('examples/quickstart.py')
         assert 'asyncio.run(main())' in quickstart
@@ -462,7 +469,7 @@ class TestReadmeAndSkillsText:
         assert 'await client.{{#pySdk.exampleGroups}}{{clientPropertyName}}{{/pySdk.exampleGroups}}.{{#pySdk.exampleOperations}}{{operationId}}{{/pySdk.exampleOperations}}(' in quickstart
 {{/decided.clientWhen.hasExampleOperation}}
 
-    @pytest.mark.bhv("langswift087")
+    @pytest.mark.bhv("examples002")
     def test_the_quickstart_reads_the_host_and_the_token_from_the_environment(self) -> None:
         quickstart = self._read('examples/quickstart.py')
         readme = self._read('README.md')
@@ -471,7 +478,7 @@ class TestReadmeAndSkillsText:
             assert name in readme
         assert 'your-token' not in quickstart
 
-    @pytest.mark.bhv("langswift088")
+    @pytest.mark.bhv("examples003")
     def test_the_usage_fence_and_the_quickstart_hold_the_same_statements(self) -> None:
         readme = self._read('README.md')
         quickstart = self._read('examples/quickstart.py')
@@ -487,13 +494,13 @@ class TestReadmeAndSkillsText:
             assert found >= 0, stripped
             position = found + len(stripped)
 
-    @pytest.mark.bhv("langswift089")
+    @pytest.mark.bhv("examples004")
     def test_every_python_fence_declares_its_kind(self) -> None:
         for name in ('README.md', 'SKILLS.md'):
             for info, _ in self._fences(self._read(name)):
                 assert info in ('python file', 'python statements'), (name, info)
 
-    @pytest.mark.bhv("langswift090")
+    @pytest.mark.bhv("examples005")
     def test_no_python_fence_holds_a_placeholder_or_a_model_built_from_nothing(self) -> None:
         for name in ('README.md', 'SKILLS.md'):
             for _, body in self._fences(self._read(name)):
@@ -503,7 +510,7 @@ class TestReadmeAndSkillsText:
                     assert not (stripped.startswith('<') and stripped.endswith('>')), (name, line)
                     assert 'model_construct(' not in line, (name, line)
 
-    @pytest.mark.bhv("langswift091")
+    @pytest.mark.bhv("examples006")
     def test_the_makefile_has_an_examples_target_that_checks_the_examples_directory(self) -> None:
         makefile = self._read('Makefile')
         assert '\nexamples: install\n' in makefile

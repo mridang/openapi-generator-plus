@@ -592,6 +592,7 @@ void main() {
         expect(ApiKeyHeaderAuthenticator, isNotNull);
         expect(ApiKeyQueryAuthenticator, isNotNull);
         expect(ApiKeySchemeAuthenticator, isNotNull);
+        expect(ArchiveDigestAuthenticator, isNotNull);
         expect(BrowserAuthImplicitAuthenticator, isNotNull);
         expect(DeviceAuthDeviceAuthorizationAuthenticator, isNotNull);
         expect(InternalApiKeyAuthenticator, isNotNull);
@@ -1474,8 +1475,8 @@ void main() {
     );
 
     test(
-      'the client passes its call hook to every API group',
-      tags: ['langdart028'],
+      'the call hook reaches every API group of the client',
+      tags: ['hooks023'],
       () async {
         final hook = _CountingHook();
         final client = Client.withToken(

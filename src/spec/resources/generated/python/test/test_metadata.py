@@ -442,6 +442,54 @@ class TestReadmeAndSkillsText:
         sample = skills[skills.index("## Models") : skills.index("## Binary")]
         assert "Required fields must be passed to the constructor" in sample
 
+    @pytest.mark.bhv("readme001")
+    def test_the_readme_names_the_environment_variable_of_every_credential(
+        self,
+    ) -> None:
+        readme = self._read("README.md")
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI`" in readme
+        assert (
+            "`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID`" in readme
+        )
+        assert (
+            "`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET`"
+            in readme
+        )
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET`" in readme
+        assert "`SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI`" in readme
+
     @pytest.mark.bhv("langpython096")
     def test_readme_and_skills_name_the_credential_of_each_security_scheme(
         self,
@@ -556,7 +604,7 @@ class TestReadmeAndSkillsText:
         pattern = re.compile(r"^```(python[^\n]*)\n(.*?)^```", re.S | re.M)
         return [(match.group(1), match.group(2)) for match in pattern.finditer(text)]
 
-    @pytest.mark.bhv("langswift086")
+    @pytest.mark.bhv("examples001")
     def test_the_quickstart_builds_a_client_calls_an_operation_and_closes_it(
         self,
     ) -> None:
@@ -566,7 +614,7 @@ class TestReadmeAndSkillsText:
         assert " as client:" in quickstart
         assert "await client.documents.search_documents(" in quickstart
 
-    @pytest.mark.bhv("langswift087")
+    @pytest.mark.bhv("examples002")
     def test_the_quickstart_reads_the_host_and_the_token_from_the_environment(
         self,
     ) -> None:
@@ -580,7 +628,7 @@ class TestReadmeAndSkillsText:
             assert name in readme
         assert "your-token" not in quickstart
 
-    @pytest.mark.bhv("langswift088")
+    @pytest.mark.bhv("examples003")
     def test_the_usage_fence_and_the_quickstart_hold_the_same_statements(self) -> None:
         readme = self._read("README.md")
         quickstart = self._read("examples/quickstart.py")
@@ -596,13 +644,13 @@ class TestReadmeAndSkillsText:
             assert found >= 0, stripped
             position = found + len(stripped)
 
-    @pytest.mark.bhv("langswift089")
+    @pytest.mark.bhv("examples004")
     def test_every_python_fence_declares_its_kind(self) -> None:
         for name in ("README.md", "SKILLS.md"):
             for info, _ in self._fences(self._read(name)):
                 assert info in ("python file", "python statements"), (name, info)
 
-    @pytest.mark.bhv("langswift090")
+    @pytest.mark.bhv("examples005")
     def test_no_python_fence_holds_a_placeholder_or_a_model_built_from_nothing(
         self,
     ) -> None:
@@ -617,7 +665,7 @@ class TestReadmeAndSkillsText:
                     )
                     assert "model_construct(" not in line, (name, line)
 
-    @pytest.mark.bhv("langswift091")
+    @pytest.mark.bhv("examples006")
     def test_the_makefile_has_an_examples_target_that_checks_the_examples_directory(
         self,
     ) -> None:
