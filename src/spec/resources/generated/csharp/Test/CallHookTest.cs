@@ -77,6 +77,33 @@ public class CallHookTest
         Assert.Equal(["X-a", "X-b", "X-c"], headers.Keys);
     }
 
+    private sealed class Reader : ICallHook
+    {
+        public Dictionary<string, string> Seen { get; } = [];
+
+        public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers)
+        {
+            foreach (var (name, value) in headers)
+            {
+                Seen[name] = value;
+            }
+            return null;
+        }
+    }
+
+    [Fact(DisplayName = "a hook sees the headers as edited by the hooks before it")]
+    [Trait("bhv", "hooks024")]
+    public void AHookSeesTheHeadersAsEditedByTheHooksBeforeIt()
+    {
+        var reader = new Reader();
+
+        _ = ICallHook
+            .Chain(new Probe("a", []), reader)
+            .Start(Info, new Dictionary<string, string>());
+
+        Assert.Equal(new Dictionary<string, string> { ["X-a"] = "a" }, reader.Seen);
+    }
+
     [Fact(DisplayName = "a chain of hooks that observe nothing returns no observer")]
     [Trait("bhv", "langcsharp051")]
     public void AChainOfHooksThatObserveNothingReturnsNoObserver()
@@ -92,7 +119,7 @@ public class CallHookTest
     [Fact(
         DisplayName = "an error from a later hook reaches the caller and finishes the observers already started"
     )]
-    [Trait("bhv", "hooks022")]
+    [Trait("bhv", "hooks025")]
     public void AnErrorFromALaterHookReachesTheCallerAndFinishesTheObserversAlreadyStarted()
     {
         var log = new List<string>();

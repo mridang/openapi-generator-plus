@@ -104,7 +104,29 @@ import Testing
     }
   }
 
-  // bhv: hooks022
+  /// Keeps the headers it was started with.
+  private final class ReadingHook: CallHook, @unchecked Sendable {
+    var seen: [String: String] = [:]
+
+    func start(info: CallInfo, headers: inout [String: String]) throws -> (any CallObserver)? {
+      seen = headers
+      return nil
+    }
+  }
+
+  // bhv: hooks024
+  @Test("a hook sees the headers as edited by the hooks before it")
+  func testAHookSeesTheHeadersAsEditedByTheHooksBeforeIt() throws {
+    let reader = ReadingHook()
+    var headers: [String: String] = [:]
+
+    _ = try CallHooks.chain(LoggingHook("a", log: Log()), reader).start(
+      info: info, headers: &headers)
+
+    #expect(reader.seen == ["X-Order": "a"])
+  }
+
+  // bhv: hooks025
   @Test(
     "a later hook that refuses the call finishes the observers already started and the caller gets its error"
   )

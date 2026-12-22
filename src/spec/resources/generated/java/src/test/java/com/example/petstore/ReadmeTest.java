@@ -128,7 +128,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langjava042")
+  @Tag("readme001")
   @DisplayName("the README names the environment variable of every credential")
   void theREADMENamesTheEnvironmentVariableOfEveryCredential() throws IOException {
     String readme = readme();
@@ -207,7 +207,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langswift086")
+  @Tag("examples001")
   @DisplayName(
       "a generated SDK ships a quickstart example that builds a client and calls one operation")
   void generatedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation()
@@ -220,7 +220,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langswift087")
+  @Tag("examples002")
   @DisplayName(
       "the quickstart reads the host and token from the environment and holds no literal"
           + " credential")
@@ -239,7 +239,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langswift088")
+  @Tag("examples003")
   @DisplayName("the README usage fence and the quickstart hold the same statements line for line")
   void theREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine() throws IOException {
     String readme = readme();
@@ -261,7 +261,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langswift089")
+  @Tag("examples004")
   @DisplayName(
       "every fence in the README and SKILLS tagged with the SDK language declares its kind")
   void everyFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind() throws IOException {
@@ -275,7 +275,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langswift090")
+  @Tag("examples005")
   @DisplayName("no fence tagged with the SDK language holds a placeholder line")
   void noFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine() throws IOException {
     Pattern fromNothing = Pattern.compile("new [A-Z][A-Za-z0-9]*\\(\\)(?! \\{)");
@@ -292,7 +292,7 @@ class ReadmeTest {
   }
 
   @Test
-  @Tag("langswift091")
+  @Tag("examples006")
   @DisplayName("the SDK makefile has an examples target that builds every file under examples")
   void theSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples() throws IOException {
     String makefile = read("Makefile");

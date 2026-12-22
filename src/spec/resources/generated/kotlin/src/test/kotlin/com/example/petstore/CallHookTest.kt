@@ -54,7 +54,7 @@ class CallHookTest {
     }
 
     @Test
-    @Tag("hooks022")
+    @Tag("hooks025")
     @DisplayName("a later hook that refuses the call finishes the observers already started and the caller gets its error")
     fun aLaterHookThatRefusesTheCallFinishesTheObserversAlreadyStartedAndTheCallerGetsItsError() {
         val log = mutableListOf<String>()
@@ -91,9 +91,9 @@ class CallHookTest {
     }
 
     @Test
-    @Tag("langkotlin011")
-    @DisplayName("a hook sees the request as edited by the hooks that ran before it")
-    fun aHookSeesTheRequestAsEditedByTheHooksThatRanBeforeIt() {
+    @Tag("hooks024")
+    @DisplayName("a hook sees the headers as edited by the hooks before it")
+    fun aHookSeesTheHeadersAsEditedByTheHooksBeforeIt() {
         val first =
             CallHook { _, headers ->
                 headers["X-Step"] = "one"

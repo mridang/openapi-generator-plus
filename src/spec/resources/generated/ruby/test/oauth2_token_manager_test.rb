@@ -996,7 +996,8 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
   # bhv: errors082
   it 'a token error keeps a valid error code when its optional fields are malformed' do
     client = FakeTokenClient.new([
-                                   { status: 400, body: { 'error' => 'invalid_grant', 'error_description' => 42, 'error_uri' => ['https://x'] } }
+                                   { status: 400, body: { 'error' => 'invalid_grant', 'error_description' => 42, 'error_uri' => ['https://x'] } },
+                                   { status: 400, body: { 'error' => 7 } }
                                  ])
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
@@ -1007,18 +1008,11 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     _(error.code).must_equal 'invalid_grant'
     _(error.description).must_be_nil
     _(error.uri).must_be_nil
-  end
 
-  # bhv: langphp065
-  it 'a non string error value is not taken as an error code' do
-    client = FakeTokenClient.new([{ status: 400, body: { 'error' => 7 } }])
-    manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
-    manager.api_client = client
-
-    error = assert_raises(Petstore::Client::Errors::OAuth2ServerException) do
+    non_string = assert_raises(Petstore::Client::Errors::OAuth2ServerException) do
       manager.get_access_token('https://auth.example.com/token', {})
     end
-    _(error.code).must_be_nil
+    _(non_string.code).must_be_nil
   end
 end
 

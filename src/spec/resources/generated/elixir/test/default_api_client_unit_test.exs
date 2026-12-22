@@ -4357,6 +4357,28 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert PetstoreClient.ResponseHeaders.get(response.headers, "content-encoding") == nil
   end
 
+  # br has no decoder in the :test environment: the optional :brotli NIF is
+  # declared only: :prod because it compiles from C source. A registered decoder
+  # outranks a built-in one, so this holds where the NIF is loaded too.
+  @tag bhv: "transport004"
+  test "a br response is decoded with the SDK codec where available or a registered br decoder" do
+    base_url =
+      start_server(200, "application/json", String.reverse("{\"ok\":true}"), [
+        {"Content-Encoding", "br"}
+      ])
+
+    client =
+      DefaultApiClient.new(
+        PetstoreClient.TransportOptions.new(content_decoders: [{"br", &String.reverse/1}])
+      )
+
+    response = DefaultApiClient.send_request(client, :get, "#{base_url}/items/blob", %{}, nil)
+
+    assert response.status_code == 200
+    assert response.body == "{\"ok\":true}"
+    assert PetstoreClient.ResponseHeaders.get(response.headers, "content-encoding") == nil
+  end
+
   @tag bhv: "transport075"
   test "a zstd body whose frame does not declare its size is decoded whatever the expansion ratio" do
     # A streaming compressor writes no content size in the frame header.
@@ -4464,29 +4486,25 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     assert Task.await(capped, 30_000).limit == 1024
 
-    # br is checked while it decodes too (issue #186). The optional :brotli NIF
-    # is declared only: :prod (see bhv transport 004), so this part runs only
-    # where a consumer has added it.
-    if Code.ensure_loaded?(:brotli) do
-      {:ok, br} = apply(:brotli, :encode, [:binary.copy(<<0>>, 64 * 1_048_576)])
-      br_url = start_server(200, "application/octet-stream", br, [{"Content-Encoding", "br"}])
+    # A br body is limited by its decoded size as well, whichever decoder it goes through.
+    br_url = start_server(200, "application/octet-stream", "br", [{"Content-Encoding", "br"}])
+    expand = fn encoded -> :binary.copy(encoded, 1024) end
 
-      br_capped =
-        Task.async(fn ->
-          Process.flag(:max_heap_size, %{
-            size: 8_000_000,
-            kill: true,
-            error_logger: false,
-            include_shared_binaries: true
-          })
+    br_client =
+      DefaultApiClient.new(
+        PetstoreClient.TransportOptions.new(
+          max_response_bytes: 1024,
+          max_retries: 0,
+          content_decoders: [{"br", expand}]
+        )
+      )
 
-          assert_raise PetstoreClient.Errors.ResponseTooLargeException, fn ->
-            DefaultApiClient.send_request(client, :get, "#{br_url}/items/blob", %{}, nil)
-          end
-        end)
+    br_error =
+      assert_raise PetstoreClient.Errors.ResponseTooLargeException, fn ->
+        DefaultApiClient.send_request(br_client, :get, "#{br_url}/items/blob", %{}, nil)
+      end
 
-      assert Task.await(br_capped, 30_000).limit == 1024
-    end
+    assert br_error.limit == 1024
   end
 
   @tag bhv: "streaming001"

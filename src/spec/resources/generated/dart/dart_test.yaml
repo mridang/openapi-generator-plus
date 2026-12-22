@@ -1462,6 +1462,16 @@ tags:
   hooks020:
   hooks021:
   hooks022:
+  hooks023:
+  hooks024:
+  hooks025:
+  readme001:
+  examples001:
+  examples002:
+  examples003:
+  examples004:
+  examples005:
+  examples006:
   telemetry001:
   telemetry002:
   telemetry003:
@@ -1971,8 +1981,6 @@ tags:
   langdart024:
   langdart025:
   langdart026:
-  langdart027:
-  langdart028:
   langdart029:
   langdart030:
   langdart031:
@@ -1982,7 +1990,6 @@ tags:
   langdart035:
   langdart036:
   langdart037:
-  langdart038:
   langdart039:
   langdart040:
   langdart041:
@@ -2029,12 +2036,6 @@ tags:
   langdart084:
   langdart085:
   langdart086:
-  langswift086:
-  langswift087:
-  langswift088:
-  langswift089:
-  langswift090:
-  langswift091:
   langswift092:
   serialization131:
   serialization850:

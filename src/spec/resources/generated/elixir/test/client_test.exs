@@ -1477,8 +1477,8 @@ defmodule PetstoreClient.ClientTest do
     assert function_exported?(PetstoreClient.Client, :close, 1)
   end
 
-  @tag bhv: "langelixir024"
-  test "a call hook set on the client reaches the configuration of every API module" do
+  @tag bhv: "hooks023"
+  test "the call hook reaches every API group of the client" do
     authenticator = PetstoreClient.Auth.BearerAuthenticator.new("/api/v3", "test-token")
     hook = PetstoreClient.CallHook.chain([])
 

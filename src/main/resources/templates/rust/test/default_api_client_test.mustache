@@ -953,17 +953,29 @@ async fn close_releases_underlying_client() {
 /* bhv: serializationwire027 */
 async fn sends_multipart_form_data() {
     let chasm_url = testcontainers_helper::chasm_http_url();
-    let form_data = serde_json::json!({
-        "description": "A test file",
-        "file": "file content"
-    });
-    let body = serde_json::to_vec(&form_data).expect("failed to serialize");
-    let request_body = {{packageName}}::api_client::RequestBody::Bytes(body);
-    let client = DefaultApiClient::new(None);
-    let headers = HashMap::new();
-    let _resp = client
-        .send_request("POST", &format!("{}/test/echo", chasm_url), &headers, Some(&request_body))
-        .await;
+    let body = {{packageName}}::api_client::RequestBody::Multipart(vec![
+        ("description".to_string(), {{packageName}}::api_client::MultipartValue::Text("A test file".to_string())),
+        (
+            "file".to_string(),
+            {{packageName}}::api_client::MultipartValue::File({{packageName}}::body_source::BodySource::from_bytes(
+                b"file content".to_vec(),
+            )),
+        ),
+    ]);
+
+    let resp = DefaultApiClient::new(None)
+        .send_request("POST", &format!("{}/test/echo", chasm_url), &HashMap::new(), Some(&body))
+        .await
+        .expect("the echo answers");
+
+    let echoed: serde_json::Value = serde_json::from_str(resp.body()).expect("a JSON envelope");
+    let content_type = echoed["headers"]["content-type"].as_str().expect("a content type");
+    assert!(content_type.starts_with("multipart/form-data; boundary="), "{content_type}");
+    let sent = echoed["body"].as_str().expect("the echoed body");
+    assert!(sent.contains("Content-Disposition: form-data; name=\"description\""), "{sent}");
+    assert!(sent.contains("A test file"), "{sent}");
+    assert!(sent.contains("Content-Disposition: form-data; name=\"file\""), "{sent}");
+    assert!(sent.contains("file content"), "{sent}");
 }
 
 // Decompression tests target the local chasm harness rather than a real

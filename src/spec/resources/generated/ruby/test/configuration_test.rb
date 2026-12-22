@@ -360,8 +360,8 @@ describe Petstore::Client::Configuration do
     _(error.message).must_equal 'call_hook must respond to start'
   end
 
-  # bhv: langruby032
-  it 'inspecting a configuration does not print the call hook' do
+  # bhv: hooks022
+  it 'the string form of a configuration does not print the call hook' do
     hook = RecordingCallHook.new('secret-hook-name')
     config = Petstore::Client::Configuration.builder.call_hook(hook).build
 

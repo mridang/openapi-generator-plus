@@ -63,6 +63,27 @@ class CallHookTest {
   }
 
   @Test
+  @Tag("hooks024")
+  @DisplayName("a hook sees the headers as edited by the hooks before it")
+  void hookSeesTheHeadersAsEditedByTheHooksBeforeIt() {
+    CallHook first =
+        (info, headers) -> {
+          headers.put("X-First", "1");
+          return null;
+        };
+    Map<String, String> seen = new HashMap<>();
+    CallHook second =
+        (info, headers) -> {
+          seen.putAll(headers);
+          return null;
+        };
+
+    CallHook.chain(first, second).start(INFO, new HashMap<>());
+
+    assertEquals(Map.of("X-First", "1"), seen);
+  }
+
+  @Test
   @Tag("hooks020")
   @DisplayName(
       "chained hooks start in order finish their observers in reverse and skip a no op hook")
@@ -90,27 +111,10 @@ class CallHookTest {
       assertEquals(List.of("start a", "finish a"), events);
       assertNull(CallHook.chain(silent).start(INFO, new HashMap<>()));
     }
-    {
-      CallHook first =
-          (info, headers) -> {
-            headers.put("X-First", "1");
-            return null;
-          };
-      Map<String, String> seen = new HashMap<>();
-      CallHook second =
-          (info, headers) -> {
-            seen.putAll(headers);
-            return null;
-          };
-
-      CallHook.chain(first, second).start(INFO, new HashMap<>());
-
-      assertEquals("1", seen.get("X-First"));
-    }
   }
 
   @Test
-  @Tag("hooks022")
+  @Tag("hooks025")
   @DisplayName(
       "a later hook that refuses the call finishes the observers already started and the caller"
           + " gets its error")

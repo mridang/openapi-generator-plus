@@ -42,7 +42,7 @@ describe Petstore::Client::CallHook do
     _(skipped).must_equal ['start last', 'finish last']
   end
 
-  # bhv: hooks022
+  # bhv: hooks025
   it 'a later hook that refuses the call finishes the observers already started and the caller gets its error' do
     log = [] # : Array[String]
     first = RecordingCallHook.new('first', log)
@@ -57,6 +57,16 @@ describe Petstore::Client::CallHook do
     told = first.outcomes.fetch(0)
     _([told.status_code, told.headers, told.error]).must_equal [0, nil, refusal]
     _(told.duration.to_seconds).must_equal 0
+  end
+
+  # bhv: hooks024
+  it 'a hook sees the headers as edited by the hooks before it' do
+    first = RecordingCallHook.new { |headers| headers['X-First'] = '1' }
+    second = RecordingCallHook.new
+
+    Petstore::Client::CallHook.chain(first, second).start(info, {})
+
+    _(second.seen_headers).must_equal [{ 'X-First' => '1' }]
   end
 
   # bhv: langruby022

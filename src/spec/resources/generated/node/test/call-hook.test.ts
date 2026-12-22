@@ -62,7 +62,7 @@ describe("chain", () => {
     ]);
   });
 
-  // bhv: hooks022
+  // bhv: hooks025
   test("a later hook that refuses the call finishes the observers already started and the caller gets its error", () => {
     const order: string[] = [];
     const told: CallOutcome[] = [];
@@ -97,8 +97,8 @@ describe("chain", () => {
     expect(told[0]!.duration.total("milliseconds")).toBe(0);
   });
 
-  // bhv: langnode034
-  test("every hook sees the same headers so a later hook sees an earlier hooks edit", () => {
+  // bhv: hooks024
+  test("a hook sees the headers as edited by the hooks before it", () => {
     const first: CallHook = {
       start: (_info, headers) => void (headers["X-Step"] = "one"),
     };

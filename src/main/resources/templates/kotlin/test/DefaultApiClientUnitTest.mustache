@@ -5243,6 +5243,68 @@ class DefaultApiClientUnitTest {
         assertTrue(String(bodyBytes!!, Charsets.ISO_8859_1).contains("file-content"))
     }
 
+    /** A stream the caller owns, which records whether anything closed it. */
+    private class CallerStream(
+        content: String,
+    ) : java.io.ByteArrayInputStream(content.toByteArray()) {
+        var closed = false
+
+        override fun close() {
+            closed = true
+        }
+    }
+
+    private fun uploadedBody(body: Any): String {
+        var sent = ByteArray(0)
+        val client = mockClient(requestCapture = { request -> sent = runBlocking { request.body.toByteArray() } })
+        runBlocking { DefaultApiClient(client).sendRequest("POST", "http://localhost/upload", emptyMap(), body) }
+        return String(sent, Charsets.ISO_8859_1)
+    }
+
+    @Test
+    @Tag("transport061")
+    @DisplayName("a caller supplied stream is left open after the request body is sent")
+    fun aCallerSuppliedStreamIsLeftOpenAfterTheRequestBodyIsSent() {
+        val stream = CallerStream("payload")
+        assertEquals("payload", uploadedBody(BodySource.once(stream)))
+        assertFalse(stream.closed, "the caller owns the stream; the SDK must not close it")
+    }
+
+    @Test
+    @Tag("transport091")
+    @DisplayName("the SDK leaves a caller supplied file or upload stream open after sending the request")
+    fun theSDKLeavesACallerSuppliedFileOrUploadStreamOpenAfterSendingTheRequest(
+        @org.junit.jupiter.api.io.TempDir folder: java.nio.file.Path,
+    ) {
+        val path = java.nio.file.Files.write(folder.resolve("upload.bin"), "file-bytes".toByteArray())
+        java.io.FileInputStream(path.toFile()).use { file ->
+            assertTrue(uploadedBody(mapOf("upload" to BodySource.once(file))).contains("file-bytes"))
+            assertTrue(file.channel.isOpen, "the caller owns the file; the SDK must not close it")
+        }
+    }
+
+    @Test
+    @Tag("misc098")
+    @DisplayName("a caller stream used as a multipart part is read into the body and never closed by the SDK")
+    fun aCallerStreamUsedAsAMultipartPartIsReadIntoTheBodyAndNeverClosedByTheSDK() {
+        val stream = CallerStream("part-bytes")
+        val body = uploadedBody(mapOf("blob" to BodySource.once(stream)))
+        assertTrue(body.contains("name=\"blob\""), body)
+        assertTrue(body.contains("part-bytes"), body)
+        assertFalse(stream.closed, "the caller owns the stream; the SDK must not close it")
+    }
+
+    @Test
+    @Tag("misc101")
+    @DisplayName("a body or multipart file that can no longer be read fails the call not sending empty")
+    fun aBodyOrMultipartFileThatCanNoLongerBeReadFailsTheCallNotSendingEmpty() {
+        val missing = BodySource.ofFile(java.nio.file.Path.of("does-not-exist", "source.bin"))
+        for (body in listOf(missing, mapOf("file" to missing))) {
+            val error = assertThrows(IllegalArgumentException::class.java) { uploadedBody(body) }
+            assertEquals("Failed to read request body file", error.message)
+        }
+    }
+
     @Test
     @Tag("misc266")
     @DisplayName("default headers the caller supplies replace the SDK user agent and request id on the wire")

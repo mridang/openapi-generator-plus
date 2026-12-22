@@ -1334,7 +1334,8 @@ void main() {
             1,
             UploadPetCertificateOptions(file: BodySource.of([1, 2, 3])),
           );
-          expect(result, isNotNull);
+          expect(result.code, equals(200));
+          expect(result.message, equals('success'));
         } finally {
           await server.close();
         }

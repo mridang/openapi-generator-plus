@@ -1433,7 +1433,25 @@ public class DefaultApiClientTest
             formData
         );
 
-        Assert.NotNull(response);
+        using var echoed = JsonDocument.Parse(response.Body);
+        Assert.StartsWith(
+            "multipart/form-data; boundary=",
+            echoed.RootElement.GetProperty("headers").GetProperty("content-type").GetString(),
+            StringComparison.Ordinal
+        );
+        var sent = echoed.RootElement.GetProperty("body").GetString();
+        Assert.Contains(
+            "Content-Disposition: form-data; name=\"description\"",
+            sent,
+            StringComparison.Ordinal
+        );
+        Assert.Contains("A test file", sent, StringComparison.Ordinal);
+        Assert.Contains(
+            "Content-Disposition: form-data; name=\"file\"",
+            sent,
+            StringComparison.Ordinal
+        );
+        Assert.Contains("file content", sent, StringComparison.Ordinal);
     }
 
     /// <summary>

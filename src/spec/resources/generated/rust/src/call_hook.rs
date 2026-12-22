@@ -541,7 +541,7 @@ mod tests {
     }
 
     #[test]
-    /* bhv: hooks022 */
+    /* bhv: hooks025 */
     fn a_later_hook_that_refuses_the_call_finishes_the_observers_already_started_and_the_caller_gets_its_error(
     ) {
         let events = Arc::new(Mutex::new(Vec::new()));
@@ -582,8 +582,8 @@ mod tests {
     }
 
     #[test]
-    /* bhv: langrust084 */
-    fn headers_edited_by_one_hook_are_handed_on_to_the_next_hook() {
+    /* bhv: hooks024 */
+    fn a_hook_sees_the_headers_as_edited_by_the_hooks_before_it() {
         struct Setter;
         impl CallHook for Setter {
             fn start(

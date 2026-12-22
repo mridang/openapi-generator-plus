@@ -53,7 +53,7 @@ test('a later hook that refuses the call finishes the observers already started 
     expect($first->outcomes[0]->headers)->toBeNull();
     expect($first->outcomes[0]->error)->toBe($refusal);
     expect($first->outcomes[0]->duration)->toEqual(new PreciseDuration());
-})->group('hooks022');
+})->group('hooks025');
 
 test('a hook that returns no observer is skipped while the other hooks still finish', function (): void {
     /** @var \ArrayObject<int, string> $log */
@@ -77,7 +77,7 @@ test('the chain returns no observer when no hook returns one', function (): void
     expect($observer)->toBeNull();
 })->group('langphp069');
 
-test('headers edited by one hook are handed on to the next hook', function (): void {
+test('a hook sees the headers as edited by the hooks before it', function (): void {
     $addOne = new RecordingCallHook(edit: static fn (array $headers): array => $headers + ['X-One' => '1']);
     $addTwo = new RecordingCallHook(edit: static fn (array $headers): array => $headers + ['X-Two' => '2']);
     $headers = ['X-Base' => 'b'];
@@ -86,4 +86,4 @@ test('headers edited by one hook are handed on to the next hook', function (): v
 
     expect($headers)->toBe(['X-Base' => 'b', 'X-One' => '1', 'X-Two' => '2']);
     expect($addTwo->headersSeen[0])->toBe(['X-Base' => 'b', 'X-One' => '1']);
-})->group('langrust084');
+})->group('hooks024');

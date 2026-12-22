@@ -12,6 +12,7 @@ defmodule PetstoreClient.CallHookTest do
     @impl true
     def start(_info, headers, opts) do
       send(opts.pid, {:started, opts.name})
+      if opts[:report_headers], do: send(opts.pid, {:seen, headers})
 
       if opts[:start_raises], do: raise(opts.start_raises)
 
@@ -75,7 +76,7 @@ defmodule PetstoreClient.CallHookTest do
     assert events() == [finished: :b, finished: :a]
   end
 
-  @tag bhv: "hooks022"
+  @tag bhv: "hooks025"
   test "a later hook that refuses the call finishes the observers already started and the caller gets its error" do
     refusal = RuntimeError.exception("refused")
 
@@ -100,6 +101,15 @@ defmodule PetstoreClient.CallHookTest do
                      }}
 
     assert events() == [started: :a, started: :b, started: :refusing, finished: :b, finished: :a]
+  end
+
+  @tag bhv: "hooks024"
+  test "a hook sees the headers as edited by the hooks before it" do
+    chained = PetstoreClient.CallHook.chain([hook(:a), hook(:b, %{report_headers: true})])
+
+    PetstoreClient.CallHook.start_one(chained, info(), %{})
+
+    assert_received {:seen, %{"X-Order" => "a"}}
   end
 
   @tag bhv: "langelixir042"

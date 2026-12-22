@@ -62,7 +62,7 @@ CallInfo _info() => CallInfo.of(
 
 void main() {
   group('chainCallHooks', () {
-    test('a later hook that refuses the call finishes the observers already started and the caller gets its error', tags: ['hooks022'], () {
+    test('a later hook that refuses the call finishes the observers already started and the caller gets its error', tags: ['hooks025'], () {
       final log = <String>[];
       final outcomes = <CallOutcome>[];
       final refusal = StateError('refused');
@@ -124,15 +124,24 @@ void main() {
       expect(log, equals(['start a', 'start b', 'finish b', 'finish a']));
     });
 
-    test('each observer receives a header map that carries the edits made by the observers before it', tags: ['langdart027'], () {
-      final headers = <String, String>{};
-      final hook = chainCallHooks([_Setter('X-One', '1'), _Setter('X-Two', '2')]);
+    test('a hook sees the headers as edited by the hooks before it', tags: ['hooks024'], () {
+      final reader = _Reader();
 
-      hook.start(_info(), headers);
+      chainCallHooks([_Setter('X-One', '1'), reader]).start(_info(), <String, String>{});
 
-      expect(headers, equals({'X-One': '1', 'X-Two': '2'}));
+      expect(reader.seen, equals({'X-One': '1'}));
     });
   });
+}
+
+class _Reader implements CallHook {
+  final Map<String, String> seen = {};
+
+  @override
+  CallObserver? start(CallInfo info, Map<String, String> headers) {
+    seen.addAll(headers);
+    return null;
+  }
 }
 
 class _ThrowingStep implements CallHook {

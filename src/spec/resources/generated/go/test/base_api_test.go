@@ -1473,10 +1473,12 @@ func TestBaseApi_PassesBinaryBodyAsIs(t *testing.T) {
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
 	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
-	pet := models.NewPet("BinaryPet", []string{})
-	_, _ = api.AddPet(context.Background(), *pet, nil)
-	if client.capturedBody == nil {
-		t.Fatal("expected body to be captured for binary body test")
+	sent := []byte{0x01, 0x02, 0x03}
+	if err := api.SetPetAvatarJpeg(context.Background(), int64(1), petstore.BodyFromBytes(sent)); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got, ok := client.capturedBody.([]byte); !ok || !bytes.Equal(got, sent) {
+		t.Errorf("expected the bytes %v unchanged, got %v", sent, client.capturedBody)
 	}
 }
 
@@ -1979,9 +1981,16 @@ func TestBaseApi_EmptyBodyYieldsNull(t *testing.T) {
 	}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
 	api := petstore.NewPetApi(client, config, nil, petstore.Credentials{})
-	err := api.DeletePet(context.Background(), int64(1), nil)
-	// DeletePet is void -- empty body should succeed
-	_ = err
+	if err := api.DeletePet(context.Background(), int64(1), nil); err != nil {
+		t.Fatalf("expected an empty body to be no error for a void operation, got: %v", err)
+	}
+	result, err := api.GetPetAvatarThumbnailWithHTTPInfo(context.Background(), int64(1))
+	if err != nil {
+		t.Fatalf("expected an empty body to be no error, got: %v", err)
+	}
+	if result.Data != nil || result.RawBody != "" {
+		t.Errorf("expected no data for an empty body, got %v", result)
+	}
 }
 
 // ── NullBodyContentTypeTests ──

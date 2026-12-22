@@ -453,7 +453,7 @@ func TestConfiguration_AConfigurationBuiltThroughTheBuilderReturnsTheBaseURLSetO
 }
 
 // bhv: langgo030
-func TestConfiguration_ConfigurationCallHookIsHeldByTheConfigurationAndNeverPrinted(t *testing.T) {
+func TestConfiguration_ConfigurationCallHookIsHeldByTheConfigurationAndUnsetByDefault(t *testing.T) {
 	t.Parallel()
 	hook := petstore.CallHookFunc(func(ctx context.Context, info petstore.CallInfo, headers map[string]string) (petstore.CallObserver, error) {
 		return nil, nil
@@ -463,11 +463,21 @@ func TestConfiguration_ConfigurationCallHookIsHeldByTheConfigurationAndNeverPrin
 	if config.CallHook() == nil {
 		t.Fatal("expected the hook to be held by the configuration")
 	}
-	if strings.Contains(fmt.Sprintf("%v %#v", config, config), "CallHook") {
-		t.Errorf("expected the printed form not to name the hook, got %v", config)
-	}
 	if petstore.NewConfigurationBuilder().Build().CallHook() != nil {
 		t.Error("expected no hook unless one is set")
+	}
+}
+
+// bhv: hooks022
+func TestConfiguration_TheStringFormOfAConfigurationDoesNotPrintTheCallHook(t *testing.T) {
+	t.Parallel()
+	hook := petstore.CallHookFunc(func(ctx context.Context, info petstore.CallInfo, headers map[string]string) (petstore.CallObserver, error) {
+		return nil, nil
+	})
+	config := petstore.NewConfigurationBuilder().CallHook(hook).Build()
+
+	if shown := fmt.Sprintf("%v %+v %#v", config, config, config); strings.Contains(shown, "CallHook") {
+		t.Errorf("expected the printed form not to name the hook, got %s", shown)
 	}
 }
 

@@ -135,12 +135,14 @@ defmodule PetstoreClient.Models.MetadataTest do
     @tag bhv: "models011"
     test "test round trip preserves additional properties" do
       metadata = %PetstoreClient.Models.Metadata{
-        created_at: "2024-01-01T00:00:00+00:00"
+        additional_properties: %{"customField" => "hello", "anotherField" => "world"}
       }
 
       json = PetstoreClient.ObjectSerializer.serialize(metadata)
-      data = Jason.decode!(json)
-      assert data["createdAt"] != nil
+      restored = PetstoreClient.ObjectSerializer.deserialize(json, "Metadata")
+
+      assert restored.additional_properties["customField"] == "hello"
+      assert restored.additional_properties["anotherField"] == "world"
     end
 
     @tag bhv: "models001"
