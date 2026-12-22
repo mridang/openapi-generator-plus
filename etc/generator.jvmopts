@@ -1,0 +1,10 @@
+# The JVM options of the generator, read as a java argument file by etc/docker-entrypoint.sh and
+# etc/benchmarks/run.sh, so that the image and the benchmark always run with the same ones.
+
+# The upstream name caches (camelize, underscore, escape: 200 entries for 5 s; sanitizeName: 500 entries
+# for 10 s) are far smaller than the names of a large document (7,000 schemas), so every lookup misses
+# and the name is computed again. They are sized by system properties that are read when the upstream
+# class loads, before any code of this generator runs, so they can only be set on the command line.
+# The cached values are pure functions of the name, so the size changes the time and never the output.
+-Dorg.openapitools.codegen.utils.namecache.cachesize=65536
+-Dorg.openapitools.codegen.utils.namecache.expireafter.seconds=3600

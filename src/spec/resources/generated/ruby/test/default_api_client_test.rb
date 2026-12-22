@@ -1169,10 +1169,15 @@ describe Petstore::Client::DefaultApiClient do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       client = Petstore::Client::DefaultApiClient.new
-      form_data = { 'description' => 'A test file', 'file' => 'file content' }
+      form_data = { 'description' => 'A test file', 'file' => Petstore::Client::BodySource.of('file content') }
       response = client.send_request(:POST, "#{chasm_url}/test/echo", {}, form_data)
 
-      _(response).wont_be_nil
+      echoed = JSON.parse(response.body)
+      _(echoed['headers']['content-type']).must_match(%r{\Amultipart/form-data; boundary=})
+      _(echoed['body']).must_include 'Content-Disposition: form-data; name="description"'
+      _(echoed['body']).must_include 'A test file'
+      _(echoed['body']).must_include 'Content-Disposition: form-data; name="file"'
+      _(echoed['body']).must_include 'file content'
     end
 
     # W-new-2: multipart field-name validation must run on every branch (not

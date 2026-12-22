@@ -1,7 +1,10 @@
 {{>api_info}}
 
+mod raw_server;
+
 use std::future::Future;
 
+use raw_server::RawServer;
 use {{packageName}}::{{clientClassName}};
 use {{packageName}}::{{clientClassName}}Trait;
 use {{packageName}}::ApiResult;
@@ -77,17 +80,28 @@ fn construct_with_authenticator_and_transport_options() {
 /// Gap AC and bearer-no-empty-token-guard: `with_token` forwards the Bearer
 /// constructor's `ConfigurationException::InvalidArgument` for a CR/LF, non-ASCII,
 /// empty or whitespace-only token instead of panicking.
-#[test]
+#[tokio::test]
 /* bhv: lifecycle017 */
-fn with_token_takes_a_token_provider_instead_of_a_token() {
-    for token in ["tok\r\nInjected: yes", "ñoño", "", "   "] {
-        match {{clientClassName}}::with_token(Some("{{{basePathLiteral}}}"), Some(token), None) {
-            Err(ConfigurationException::InvalidArgument(_)) => {}
-            Err(other) => panic!("expected InvalidArgument for {:?}, got {:?}", token, other),
-            Ok(_) => panic!("expected InvalidArgument for {:?}, got a client", token),
-        }
-    }
-    assert!({{clientClassName}}::with_token(Some("{{{basePathLiteral}}}"), Some("test-token"), None).is_ok());
+async fn with_token_takes_a_token_provider_instead_of_a_token() {
+    let server = RawServer::serve(|conn| {
+        let _ = conn.head(204, &[]);
+    });
+    let asked = std::sync::atomic::AtomicUsize::new(0);
+    let provider: TokenProvider = std::sync::Arc::new(move || {
+        Ok(["one", "two"][asked.fetch_add(1, std::sync::atomic::Ordering::SeqCst)].to_string())
+    });
+    let client = {{clientClassName}}::with_token_provider(Some(&server.url("")), provider, None).expect("a client");
+
+    client.store.delete_order(1, None).await.expect("the first call");
+    client.store.delete_order(1, None).await.expect("the second call");
+
+    let sent: Vec<String> = server
+        .heads()
+        .iter()
+        .flat_map(|head| head.lines().map(str::to_ascii_lowercase).collect::<Vec<_>>())
+        .filter(|line| line.starts_with("authorization:"))
+        .collect();
+    assert_eq!(sent, ["authorization: bearer one", "authorization: bearer two"]);
 }
 
 /// RFC 7230 §3.2.6 — ApiKeyAuthenticator's Header location rejects anything
@@ -409,10 +423,17 @@ fn the_client_provides_a_generated_wrapper_class_for_every_security_scheme_the_s
 #[test]
 /* bhv: lifecycle039 */
 fn a_client_with_no_host_or_an_empty_token_is_refused_at_construction() {
-    let no_host = {{clientClassName}}::with_token(None, Some("token"), None);
-    assert!(no_host.is_err(), "a client without a host must not be built");
-    let empty_token = {{clientClassName}}::with_token(Some("http://localhost"), Some(""), None);
-    assert!(empty_token.is_err(), "an empty token must not build a client");
+    with_environment(None, None, || {
+        let no_host = {{clientClassName}}::with_token(None, Some("token"), None);
+        assert!(no_host.is_err(), "a client without a host must not be built");
+    });
+    for token in ["", "   ", "tok\r\nInjected: yes", "ñoño"] {
+        match {{clientClassName}}::with_token(Some("http://localhost"), Some(token), None) {
+            Err(ConfigurationException::InvalidArgument(_)) => {}
+            Err(other) => panic!("expected InvalidArgument for {token:?}, got {other:?}"),
+            Ok(_) => panic!("expected InvalidArgument for {token:?}, got a client"),
+        }
+    }
     let valid = {{clientClassName}}::with_token(Some("http://localhost"), Some("token"), None);
     assert!(valid.is_ok(), "a host and a token build a client");
 }
@@ -615,7 +636,7 @@ fn a_fake_client_built_from_fake_groups_never_opens_a_connection_and_closing_it_
 
 /* The hook set on the client reaches every API group. */
 #[tokio::test]
-/* bhv: langrust086 */
+/* bhv: hooks023 */
 async fn the_call_hook_reaches_every_api_group_of_the_client() {
     use std::collections::HashMap;
     use std::sync::{Arc, Mutex};

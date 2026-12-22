@@ -1907,6 +1907,7 @@ async fn a_token_error_keeps_a_valid_error_code_when_its_optional_fields_are_mal
             Some("Expired"),
             None,
         ),
+        (r#"{"error":7}"#, None, None, None),
     ];
     for (body, code, description, uri) in cases {
         let client = Arc::new(FakeApiClient::new());

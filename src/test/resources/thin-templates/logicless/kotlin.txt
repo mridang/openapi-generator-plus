@@ -453,3 +453,4 @@ template kotlin/secret_string.mustache
 template kotlin/test/SecretStringTest.mustache
 loop vendorExtensions.kotlinOrdered
 loop nestedArguments
+loop decided.clientSecuritySchemeEnvVars

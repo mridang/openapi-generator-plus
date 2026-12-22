@@ -40,6 +40,13 @@ fn a_default_constructed_or_built_configuration_uses_the_base_url_from_the_spec(
 }
 
 #[test]
+/* bhv: misc276 */
+fn the_default_configuration_and_builder_both_use_the_base_url_declared_in_the_specification() {
+    assert_eq!(Configuration::default().base_url(), "/api/v3");
+    assert_eq!(Configuration::builder().build().base_url(), "/api/v3");
+}
+
+#[test]
 /* bhv: config019 */
 fn the_default_configuration_factory_returns_the_spec_base_url() {
     let config = Configuration::builder().build();
@@ -426,7 +433,7 @@ fn builder_sets_all_fields() {
 /// internals.
 #[test]
 /* bhv: langrust087 */
-fn configuration_carries_its_call_hook_and_its_debug_output_omits_it() {
+fn configuration_carries_its_call_hook_and_has_none_by_default() {
     use std::sync::Arc;
 
     struct SecretHook;
@@ -448,6 +455,27 @@ fn configuration_carries_its_call_hook_and_its_debug_output_omits_it() {
         &hook,
         config.call_hook().expect("a hook is set")
     ));
+}
+
+#[test]
+/* bhv: hooks022 */
+fn the_string_form_of_a_configuration_does_not_print_the_call_hook() {
+    use std::sync::Arc;
+
+    struct SecretHook;
+    impl CallHook for SecretHook {
+        fn start(
+            &self,
+            _info: &CallInfo,
+            _headers: &mut HashMap<String, String>,
+        ) -> Option<Box<dyn CallObserver>> {
+            None
+        }
+    }
+    let config = ConfigurationBuilder::new()
+        .call_hook(Arc::new(SecretHook))
+        .build();
+
     let shown = format!("{:?}", config);
     assert!(shown.contains("<hook>"), "{shown}");
     assert!(!shown.contains("SecretHook"), "{shown}");

@@ -1,9 +1,11 @@
 package io.github.mridang.codegen.spec.parity;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
@@ -17,7 +19,8 @@ import org.slf4j.LoggerFactory;
  * Compares the test suites of the languages that ran against the behaviour catalogue, by id.
  * Every test carries a behaviour id in its metadata (see {@link TestIdIndex}); each language must cover
  * every catalogue behaviour exactly once (a {@code multi} behaviour any number of times), unless
- * the exceptions file excuses it. The comparison covers only the languages present, so a subset
+ * the exceptions file excuses it. A test that the runner skipped does not cover its behaviour, so
+ * the reason of a skip has to be written in the exceptions file. The comparison covers only the languages present, so a subset
  * run is judged against the same catalogue.
  */
 public final class ParityIdComparison {
@@ -71,7 +74,7 @@ public final class ParityIdComparison {
       if (summary.total() == 0) {
         problems.add(language + ": the reports hold zero tests");
       }
-      check(language, summary.names(), summary.ids(), catalogue, exceptions, problems, strict);
+      check(language, summary, catalogue, exceptions, problems, strict);
     }
     for (String language : TestCatalogueExceptions.LANGUAGES) {
       for (String id : exceptions.idsOf(language)) {
@@ -118,18 +121,19 @@ public final class ParityIdComparison {
 
   private static void check(
       String language,
-      List<String> names,
-      Map<String, String> ids,
+      ParitySummary summary,
       TestCatalogue catalogue,
       TestCatalogueExceptions exceptions,
       List<String> problems,
       boolean strict) {
     SortedMap<String, List<String>> byId = new TreeMap<>();
+    Set<String> covered = new HashSet<>(summary.ids().values());
     List<String> unnumbered = new ArrayList<>();
-    for (String reported : names) {
+    for (String reported : summary.names()) {
       String name = ParitySummary.nameOf(reported);
       String suite = ParitySummary.suiteOf(reported);
-      Optional.ofNullable(ids.get(reported))
+      Optional.ofNullable(summary.ids().get(reported))
+          .or(() -> Optional.ofNullable(summary.skipped().get(reported)))
           .ifPresentOrElse(
               id -> {
                 List<String> tests = byId.computeIfAbsent(id, k -> new ArrayList<>());
@@ -146,10 +150,11 @@ public final class ParityIdComparison {
       if (belongsToAnotherLanguage(behaviour.id(), language)) {
         continue;
       }
-      boolean has = byId.containsKey(behaviour.id());
+      boolean has = covered.contains(behaviour.id());
       boolean excepted = exceptions.allows(language, behaviour.id());
       if (!has && !excepted) {
-        missing.add(behaviour.id() + " - " + behaviour.promise());
+        String skippedOnly = byId.containsKey(behaviour.id()) ? " (its only test was skipped)" : "";
+        missing.add(behaviour.id() + " - " + behaviour.promise() + skippedOnly);
       } else if (has && excepted) {
         problems.add(
             language
@@ -164,15 +169,23 @@ public final class ParityIdComparison {
     softReport(strict, problems, language, "missing behaviours (add a test carrying the id in its metadata)", missing);
 
     SortedSet<String> unknown = new TreeSet<>();
+    SortedSet<String> foreign = new TreeSet<>();
     List<String> duplicates = new ArrayList<>();
     for (Map.Entry<String, List<String>> entry : byId.entrySet()) {
       if (!catalogue.contains(entry.getKey())) {
         unknown.add(entry.getKey() + " (" + String.join(", ", entry.getValue()) + ")");
+      } else if (belongsToAnotherLanguage(entry.getKey(), language)) {
+        foreign.add(entry.getKey() + " (" + String.join(", ", entry.getValue()) + ")");
       } else if (entry.getValue().size() > 1 && !catalogue.get(entry.getKey()).multi()) {
         duplicates.add(entry.getKey() + " in " + String.join(", ", entry.getValue()));
       }
     }
     report(problems, language, "unknown ids, not in the catalogue", new ArrayList<>(unknown));
+    report(
+        problems,
+        language,
+        "ids of another language (give a behaviour that languages share an id of a shared area)",
+        new ArrayList<>(foreign));
     softReport(
         strict,
         problems,
@@ -224,7 +237,7 @@ public final class ParityIdComparison {
   /**
    * A behaviour id of the form {@code lang<language><nnn>}, for example {@code langjava001}, is a
    * test that only makes sense in that one language (its own idioms or tooling), so every other
-   * language is neither missing it nor expected to except it.
+   * language is neither missing it nor expected to except it, and none may carry it.
    */
   static boolean belongsToAnotherLanguage(String id, String language) {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("^lang([a-z]+?)\\d{3}$").matcher(id);

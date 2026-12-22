@@ -529,8 +529,8 @@ class TestClientSchemeCredentials:
             }
             Client(**undeclared)
 
-    @pytest.mark.bhv("langpython049")
-    def test_the_call_hook_reaches_every_api_group(self) -> None:
+    @pytest.mark.bhv("hooks023")
+    def test_the_call_hook_reaches_every_api_group_of_the_client(self) -> None:
         class _Hook:
             def start(
                 self, info: CallInfo, headers: dict[str, str]

@@ -213,31 +213,20 @@ describe("Metadata", () => {
         createdAt: "2024-01-01T00:00:00Z",
         customField: "hello",
       };
-      const metadata = ObjectSerializer.deserialize(json, Metadata);
-      expect(metadata).toBeDefined();
-      expect(metadata!.createdAt instanceof Date).toBe(true);
-      expect(metadata!.createdAt!.toISOString()).toBe(
-        "2024-01-01T00:00:00.000Z",
-      );
+      const metadata = ObjectSerializer.deserialize(json, Metadata) as Metadata;
+      expect(metadata.additionalProperties).toEqual({ customField: "hello" });
     });
 
     // bhv: models011
     test("test round trip preserves additional properties", () => {
-      const original = new Metadata({
-        createdAt: new Date("2024-01-15T10:30:00Z"),
-      });
-      (original as Record<string, unknown>)["customField"] = "test-value";
+      const extras = { customField: "hello", anotherField: "world" };
+      const original = reattachAdditionalProperties(new Metadata({}), extras);
       const serialized = ObjectSerializer.serialize(original);
-      expect(typeof serialized).toBe("string");
       const deserialized = ObjectSerializer.deserialize(
         JSON.parse(serialized),
         Metadata,
-      );
-      expect(deserialized).toBeDefined();
-      expect(deserialized!.createdAt instanceof Date).toBe(true);
-      expect(deserialized!.createdAt!.toISOString()).toBe(
-        "2024-01-15T10:30:00.000Z",
-      );
+      ) as Metadata;
+      expect(deserialized.additionalProperties).toEqual(extras);
     });
 
     // bhv: models009
