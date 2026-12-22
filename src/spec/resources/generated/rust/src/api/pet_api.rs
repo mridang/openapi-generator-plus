@@ -1797,7 +1797,6 @@ impl PetApi {
     }
 
     /// Finds Pets by status
-    #[deprecated]
     /// See <https://example.com/docs/filtering> Find out more about filtering
     /// * `status`: Status values that need to be considered for filter
     /// * `filter`: Filter criteria as key-value pairs
@@ -1818,6 +1817,7 @@ impl PetApi {
     /// ```json
     /// sold
     /// ```
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -1841,7 +1841,7 @@ impl PetApi {
     }
 
     /// Performs the find_pets_by_status operation and returns the full API result.
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -2452,7 +2452,6 @@ impl PetApi {
 
     /// Find pet by ID
     /// Returns a single pet
-    #[deprecated]
     /// * `pet_id`: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// # Errors
@@ -2470,6 +2469,7 @@ impl PetApi {
     /// ```json
     /// 42
     /// ```
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn get_pet_by_id(
         &self,
         pet_id: i64,
@@ -2497,7 +2497,7 @@ impl PetApi {
     }
 
     /// Performs the get_pet_by_id operation and returns the full API result.
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn get_pet_by_id_with_http_info(
         &self,
         pet_id: i64,
@@ -8197,12 +8197,12 @@ pub trait PetApiTrait {
         born_on: chrono::NaiveDate,
         options: Option<&FindPetsBornOnOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<Pet>>, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -8251,14 +8251,14 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&GetPetAvatarThumbnailOptions>,
     ) -> impl Future<Output = Result<ApiResult<Vec<u8>>, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id(
         &self,
         pet_id: i64,
         server: Option<&dyn GetPetByIdServer>,
         options: Option<&GetPetByIdOptions>,
     ) -> impl Future<Output = Result<Pet, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn get_pet_by_id_with_http_info(
         &self,
         pet_id: i64,

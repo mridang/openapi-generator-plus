@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ class GenerateRustClientTest {
    * just on operations and model properties. The fixture op {@code
    * findPetsByStatus} has a {@code status} query parameter marked deprecated, so
    * its generated {@code FindPetsByStatusOptions.status} field must carry the Rust
-   * deprecation attribute ({@code #[deprecated]}), mirroring the operation
+   * deprecation attribute with its message, mirroring the operation
    * (api.mustache) and model-property (model.mustache) deprecation idioms.
    *
    * <p>The type is intentionally left untouched ({@code Option<String>}): {@code
@@ -50,8 +51,27 @@ class GenerateRustClientTest {
     // The status field must carry the Rust deprecation attribute.
     assertThat(options)
         .as("deprecated query param `status` must be marked deprecated in the Options struct")
-        .contains("#[deprecated]")
-        .contains("pub status: Option<String>");
+        .contains(
+            "    #[deprecated(note = \"This parameter is deprecated.\")]\n    pub status: Option<String>")
+        .contains("    #[deprecated(note = \"This parameter is deprecated.\")]\n    pub fn status(")
+        .doesNotContain("#[deprecated]");
+  }
+
+  /**
+   * Issue #625: a deprecated operation says so in its compiler warning, like the other SDKs with a
+   * native marker, and the attribute comes after the whole doc block instead of splitting it.
+   */
+  @Test
+  @ResourceLock(value = "generated-rust", mode = ResourceAccessMode.READ)
+  void aDeprecatedOperationCarriesItsMessageAfterTheDocBlock() throws IOException {
+    for (final String api : List.of("adoptions_api.rs", "pet_api.rs")) {
+      final String source = Files.readString(OUTPUT_DIR.resolve("src/api").resolve(api));
+      assertThat(source)
+          .as(api)
+          .contains("#[deprecated(note = \"This operation is deprecated.\")]")
+          .doesNotContain("#[deprecated]")
+          .doesNotContainPattern("#\\[deprecated[^\n]*\n\\s*///");
+    }
   }
 
   /**

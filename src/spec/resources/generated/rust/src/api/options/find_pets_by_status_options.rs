@@ -15,7 +15,7 @@ pub struct FindPetsByStatusOptions {
     /// ```json
     /// sold
     /// ```
-    #[deprecated]
+    #[deprecated(note = "This parameter is deprecated.")]
     pub status: Option<String>,
     /// Filter criteria as key-value pairs
     pub filter: Option<std::collections::HashMap<String, String>>,
@@ -47,7 +47,7 @@ impl FindPetsByStatusOptions {
     }
 
     /// Sets the status field.
-    #[deprecated]
+    #[deprecated(note = "This parameter is deprecated.")]
     pub fn status(mut self, status: String) -> Self {
         self.status = Some(status);
         self

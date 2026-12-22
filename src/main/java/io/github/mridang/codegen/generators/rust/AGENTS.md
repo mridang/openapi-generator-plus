@@ -328,7 +328,7 @@ Where: `BetterRustCodegen.renderSchemeAuthenticator`.
 Test: `RustLintingSpec`, `RustBuildSpec`.
 
 ### The no-auth comment, deprecation markers, empty body message
-Rule: the "explicitly unauthenticated" comment is emitted only when `vendorExtensions.op.securityNone`; every public variant of a deprecated operation carries `#[deprecated]`; an empty body error reads `Expected a response body for <op> but received none`.
+Rule: the "explicitly unauthenticated" comment is emitted only when `vendorExtensions.op.securityNone`; every public variant of a deprecated operation carries `#[deprecated(note = "This operation is deprecated.")]` after its whole doc block, and a deprecated option parameter carries `This parameter is deprecated.` on its field and its setter (#625); an empty body error reads `Expected a response body for <op> but received none`.
 Why: the comment contradicted inherited-auth operations; the wording is uniform in all twelve.
 Where: `api/api.mustache`, `base_api.mustache`.
 Test: the golden; `test/api/pet_api_test.mustache`.

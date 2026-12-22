@@ -178,7 +178,6 @@ impl AdoptionsApi {
     }
 
     /// Finds Pets by status
-    #[deprecated]
     /// See <https://example.com/docs/filtering> Find out more about filtering
     /// * `status`: Status values that need to be considered for filter
     /// * `filter`: Filter criteria as key-value pairs
@@ -199,6 +198,7 @@ impl AdoptionsApi {
     /// ```json
     /// sold
     /// ```
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -222,7 +222,7 @@ impl AdoptionsApi {
     }
 
     /// Performs the find_pets_by_status operation and returns the full API result.
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     pub async fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,
@@ -667,12 +667,12 @@ pub trait AdoptionsApiTrait {
         adoption: Adoption,
         options: Option<&CreateAdoptionOptions>,
     ) -> impl Future<Output = Result<ApiResult<Adoption>, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn find_pets_by_status(
         &self,
         options: Option<&FindPetsByStatusOptions>,
     ) -> impl Future<Output = Result<Vec<Pet>, crate::Error>>;
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
     fn find_pets_by_status_with_http_info(
         &self,
         options: Option<&FindPetsByStatusOptions>,

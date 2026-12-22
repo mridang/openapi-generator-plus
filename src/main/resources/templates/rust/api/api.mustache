@@ -187,9 +187,6 @@ impl {{classname}} {
     /// returns once the response headers have arrived, and a status that is not a
     /// success raises the usual typed error. There is no buffered form of this
     /// operation.
-{{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
-{{/vendorExtensions.rust.when.deprecations}}
 {{#vendorExtensions.rust.externalDocs}}
     /// See <{{url}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
@@ -215,6 +212,9 @@ impl {{classname}} {
 {{#vendorExtensions.decided.opExposedExtensions}}
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
+{{#vendorExtensions.rust.when.deprecations}}
+    #[deprecated(note = "This operation is deprecated.")]
+{{/vendorExtensions.rust.when.deprecations}}
     pub async fn {{vendorExtensions.op.streamMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -246,9 +246,6 @@ impl {{classname}} {
 {{#vendorExtensions.rust.responseSummaries}}
     /// {{{.}}}
 {{/vendorExtensions.rust.responseSummaries}}
-{{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
-{{/vendorExtensions.rust.when.deprecations}}
 {{#vendorExtensions.rust.externalDocs}}
     /// See <{{url}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
@@ -296,6 +293,9 @@ impl {{classname}} {
 {{#vendorExtensions.decided.opExposedExtensions}}
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
+{{#vendorExtensions.rust.when.deprecations}}
+    #[deprecated(note = "This operation is deprecated.")]
+{{/vendorExtensions.rust.when.deprecations}}
     pub async fn {{operationId}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
 
@@ -334,7 +334,7 @@ impl {{classname}} {
 
     /// Performs the {{operationId}} operation and returns the full API result.
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     pub async fn {{vendorExtensions.op.httpInfoName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
@@ -1124,7 +1124,7 @@ impl {{classname}} {
     /// The page after each one is the URL that its body names, followed only within the origin of the client.
 {{/vendorExtensions.rust.when.pagingBody}}
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     pub fn {{vendorExtensions.op.pagesMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
@@ -1236,7 +1236,7 @@ pub trait {{classname}}Trait {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.streamMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
@@ -1249,7 +1249,7 @@ pub trait {{classname}}Trait {
 {{/vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.unless.opStreamOnly}}
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
@@ -1259,7 +1259,7 @@ pub trait {{classname}}Trait {
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> impl Future<Output = Result<{{{vendorExtensions.rust.resultPayload}}}, crate::Error>>;
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.httpInfoName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
@@ -1270,7 +1270,7 @@ pub trait {{classname}}Trait {
     ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultPayload}}}>, crate::Error>>;
 {{#vendorExtensions.rust.when.opHasPagesMethod}}
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.pagesMethodName}}(
         &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
