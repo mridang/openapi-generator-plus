@@ -393,8 +393,10 @@ public final class ShapeMatrixGenerator {
     nestedShapes(em);
     realSpecShapes(em);
     nameCoincidences(em);
+    streamAndUnionShapes(em);
     if (document32) {
       referencedComponents(em);
+      constructShapes(em);
     }
     for (int i = 0; i < array.rows().size(); i++) {
       Row row = ShapeMatrixDimensions.rowOf(i, array.rows().get(i), slots);
@@ -443,7 +445,8 @@ public final class ShapeMatrixGenerator {
     }
     Map<String, Object> components = obj("schemas", em.schemas);
     if (document32) {
-      components.put("mediaTypes", obj("MatrixStream", obj("itemSchema", ref("AnchorModel"))));
+      components.put("mediaTypes", obj("MatrixStream", obj("itemSchema", ref("AnchorModel")),
+          "MatrixForm", obj("schema", ref("AnchorModel"))));
       components.put("pathItems", em.pathItems);
       components.put("parameters", em.parameters);
     }
@@ -1695,6 +1698,94 @@ public final class ShapeMatrixGenerator {
                         "ok",
                         "content",
                         json(obj("$ref", SELF + "#/components/schemas/AnchorModel")))))));
+  }
+
+  /**
+   * The stream and union shapes of the 3.2 audit that a 3.1 document has too: a JSON Lines response
+   * whose schema is the whole array (#545), an event envelope written with allOf (#547), a
+   * discriminator mapping of a bare schema name (#554) and two unions that share a variant (#553).
+   */
+  private static void streamAndUnionShapes(Emitter em) {
+    em.paths.put("/audit/lines", get("auditLines", null, "application/jsonl",
+        obj("schema", obj("type", "array", "items", ref("AnchorModel")))));
+    em.schemas.put("AuditEvent", obj("type", "object", "properties", obj("data", obj("type", "string"))));
+    em.schemas.put("AuditModelEvent", obj("allOf", list(ref("AuditEvent"),
+        obj("type", "object", "properties", obj("data", obj("type", "string",
+            "contentMediaType", "application/json", "contentSchema", ref("AnchorModel")))))));
+    em.paths.put("/audit/events", get("auditEvents", null, "text/event-stream",
+        obj("schema", ref("AuditModelEvent"))));
+    for (String name : List.of("AuditCat", "AuditDog")) {
+      em.schemas.put(name, obj("type", "object", "required", list("kind"),
+          "properties", obj("kind", obj("type", "string"), name, obj("type", "string"))));
+    }
+    em.schemas.put("AuditOther", obj("type", "object", "properties", obj("kind", obj("type", "string"))));
+    Map<String, Object> mapping = obj("kitty", "AuditCat", "puppy", "#/components/schemas/AuditDog");
+    em.schemas.put("AuditGuest", obj("oneOf", list(ref("AuditCat"), ref("AuditDog")),
+        "discriminator", obj("propertyName", "kind", "mapping", mapping)));
+    em.schemas.put("AuditPet", obj("oneOf", list(ref("AuditCat"), ref("AuditDog"), ref("AuditOther")),
+        "discriminator", obj("propertyName", "kind", "mapping", mapping)));
+  }
+
+  /**
+   * The constructs of the 3.2 audit: an ordered multipart body as an array and as a tuple (#543,
+   * #544), an itemSchema of a vendor JSON Lines type and of a type no SDK streams (#546), a
+   * querystring parameter behind a media type reference (#548), a mapping through $self (#551), a
+   * defaultMapping on an inline union (#552), a path that references another path (#556), an
+   * example beside a parameter's content (#559) and two sequential types in one response (#560).
+   */
+  private static void constructShapes(Emitter em) {
+    em.paths.put("/audit/parts", post("auditParts", "multipart/mixed",
+        obj("schema", obj("type", "array", "items", obj("type", "string")),
+            "prefixEncoding", list(obj("contentType", "application/x-first")),
+            "itemEncoding", obj("contentType", "application/x-rest"))));
+    em.paths.put("/audit/tuple", post("auditTuple", "multipart/mixed",
+        obj("schema", obj("type", "array", "prefixItems", list(ref("AnchorModel"), obj())),
+            "prefixEncoding", list(obj(), obj("contentType", "image/png")))));
+    em.paths.put("/audit/vendor-lines", get("auditVendorLines", null, "application/vnd.acme+jsonl",
+        obj("itemSchema", ref("AnchorModel"))));
+    em.paths.put("/audit/ranges", get("auditRanges", null, "multipart/byteranges", obj("itemSchema", obj())));
+    em.paths.put("/audit/sequence", obj("get", obj("operationId", "auditSequence", "responses",
+        obj("200", obj("description", "ok", "content", obj(
+            "application/json-seq", obj("itemSchema", ref("AnchorModel")),
+            "application/jsonl", obj("itemSchema", ref("AnchorModel"))))))));
+    em.paths.put("/audit/form", get("auditForm",
+        obj("name", "form", "in", "querystring", "content",
+            obj("application/x-www-form-urlencoded", obj("$ref", "#/components/mediaTypes/MatrixForm"))), null, null));
+    em.paths.put("/audit/example", get("auditExample",
+        obj("name", "at", "in", "query", "content", json(ref("AnchorModel")),
+            "examples", obj("north", obj("dataValue", obj("id", "x")))), null, null));
+    em.schemas.put("AuditSelfMapped", obj("oneOf", list(ref("AnchorModel"), ref("AuditOther")),
+        "discriminator", obj("propertyName", "kind", "mapping",
+            obj("anchor", SELF_RELATIVE_REF, "other", "#/components/schemas/AuditOther"))));
+    em.schemas.put("AuditHolder", obj("type", "object", "properties", obj("pet",
+        obj("oneOf", list(ref("AuditCat"), ref("AuditOther")), "discriminator",
+            obj("propertyName", "kind", "mapping", obj("kitty", "AuditCat"), "defaultMapping", "AuditOther")))));
+    em.paths.put("/audit/path", obj(
+        "get", obj("operationId", "auditPathGet", "responses", ok()),
+        "query", obj("operationId", "auditPathQuery", "responses", ok())));
+    em.paths.put("/audit/path-again", obj("$ref", "#/paths/~1audit~1path"));
+  }
+
+  /** A GET operation with an optional parameter and an optional media type in its response. */
+  private static Map<String, Object> get(String id, @Nullable Map<String, Object> parameter,
+      @Nullable String mediaType, @Nullable Map<String, Object> media) {
+    Map<String, Object> content = new LinkedHashMap<>();
+    if (mediaType != null && media != null) {
+      content.put(mediaType, media);
+    }
+    Map<String, Object> operation = obj("operationId", id);
+    if (parameter != null) {
+      operation.put("parameters", list(parameter));
+    }
+    operation.put("responses", content.isEmpty() ? ok()
+        : obj("200", obj("description", "ok", "content", content)));
+    return obj("get", operation);
+  }
+
+  /** A POST operation with one required request body. */
+  private static Map<String, Object> post(String id, String mediaType, Map<String, Object> media) {
+    return obj("post", obj("operationId", id, "requestBody",
+        obj("required", true, "content", obj(mediaType, media)), "responses", ok()));
   }
 
   /** An object variant with a required kind property and its own discriminator. */

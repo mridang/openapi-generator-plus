@@ -471,4 +471,18 @@ class RawSpecReaderTest {
         assertNull(RawSpecReader.read(dir.resolve("missing.yaml").toString()));
         assertNull(RawSpecReader.read(write(dir, "openapi: [unclosed\n").toString()));
     }
+
+    @Test
+    @DisplayName("a defaultMapping is read from the document and from the carrier of an inline union, which is removed")
+    void readsDiscriminatorDefaults(@TempDir final Path dir) throws IOException {
+        final Path spec = write(dir, "openapi: 3.2.0\ncomponents:\n  schemas:\n    Pet:\n"
+                + "      discriminator: {propertyName: kind, defaultMapping: '#/components/schemas/Cat'}\n");
+        final Schema<?> inlined = new Schema<>();
+        inlined.addExtension("x-oas32-defaultMapping", "Dog");
+        final OpenAPI api = new OpenAPI().schema("Holder_pet", inlined);
+
+        assertEquals(java.util.Map.of("Pet", "Cat", "Holder_pet", "Dog"),
+                RawSpecReader.discriminatorDefaults(spec.toString(), api));
+        assertEquals(java.util.Map.of(), inlined.getExtensions());
+    }
 }

@@ -43,8 +43,34 @@ public final class PositionalParts {
     public static final String POSITIONAL_ITEM = "positionalItem";
 
     /**
-     * Marks a request body that is an ordered multipart body: its multipart media type declares
-     * {@code prefixEncoding} or {@code itemEncoding} and its schema is an array (D287). The body parameter gets the
+     * Whether a request body is an ordered multipart body, which is one list argument and not form fields: its first
+     * media type is multipart and its schema is an array with unnamed parts (D287).
+     *
+     * @param requestBody the request body as declared, possibly a reference
+     * @param openAPI the document, which references resolve against
+     * @return whether the body is a list of unnamed parts
+     */
+    public static boolean isOrderedBody(@Nullable final RequestBody requestBody, final OpenAPI openAPI) {
+        return requestBody != null && orderedMedia(ModelUtils.getReferencedRequestBody(openAPI, requestBody), openAPI)
+                != null;
+    }
+
+    /** The media type of an ordered multipart body, or null when the body is another one. */
+    @Nullable
+    private static MediaType orderedMedia(@Nullable final RequestBody body, final OpenAPI openAPI) {
+        if (body == null || body.getContent() == null || body.getContent().isEmpty()) {
+            return null;
+        }
+        final Map.Entry<String, MediaType> first = body.getContent().entrySet().iterator().next();
+        final MediaType media = first.getValue();
+        return first.getKey().toLowerCase(Locale.ROOT).startsWith("multipart/") && media != null
+                && isArray(openAPI, media) && declaresPositions(media) ? media : null;
+    }
+
+    /**
+     * Marks a request body that is an ordered multipart body ({@link #isOrderedBody}): its multipart media type
+     * declares {@code prefixEncoding} or {@code itemEncoding}, or the 3.2 loader found its parts to be ordered, and
+     * its schema is an array (D287). The body parameter gets the
      * {@link #POSITIONAL} flag, its encoding per leading position ({@link #POSITIONAL_PREFIX}, each a map with
      * {@code contentType} when one is declared and {@code headers} as name and value maps) and the encoding of the
      * later positions ({@link #POSITIONAL_ITEM}). A body that is not ordered is left alone.
@@ -58,12 +84,8 @@ public final class PositionalParts {
         if (body == null || requestBody == null) {
             return;
         }
-        final RequestBody resolved = ModelUtils.getReferencedRequestBody(openAPI, requestBody);
-        if (resolved == null || resolved.getContent() == null) {
-            return;
-        }
-        final MediaType media = multipartMedia(resolved);
-        if (media == null || !isArray(openAPI, media) || !declaresPositions(media)) {
+        final MediaType media = orderedMedia(ModelUtils.getReferencedRequestBody(openAPI, requestBody), openAPI);
+        if (media == null) {
             return;
         }
         if (body.vendorExtensions == null) {
@@ -148,26 +170,16 @@ public final class PositionalParts {
         return item == null ? null : asMap(item);
     }
 
-    /** The first multipart media type of a body, or null. */
-    @Nullable
-    private static MediaType multipartMedia(final RequestBody body) {
-        for (final Map.Entry<String, MediaType> entry : body.getContent().entrySet()) {
-            if (entry.getKey().toLowerCase(java.util.Locale.ROOT).startsWith("multipart/")) {
-                return entry.getValue();
-            }
-        }
-        return null;
-    }
-
     private static boolean isArray(final OpenAPI openAPI, final MediaType media) {
         final Schema<?> schema = media.getSchema() == null
                 ? null : ModelUtils.getReferencedSchema(openAPI, media.getSchema());
-        return schema != null && "array".equals(schema.getType());
+        return schema != null && ModelUtils.isArraySchema(schema);
     }
 
     private static boolean declaresPositions(final MediaType media) {
         return media.getExtensions() != null
-                && (media.getExtensions().containsKey(OpenApi32ParserExtension.PREFIX_ENCODING_CARRIER)
+                && (media.getExtensions().containsKey(OpenApi32ParserExtension.ORDERED_BODY)
+                || media.getExtensions().containsKey(OpenApi32ParserExtension.PREFIX_ENCODING_CARRIER)
                 || media.getExtensions().containsKey(OpenApi32ParserExtension.ITEM_ENCODING_CARRIER));
     }
 

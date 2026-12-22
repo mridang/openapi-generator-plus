@@ -212,4 +212,57 @@ class StreamedMediaTypeRuleTest {
         assertFalse(media.getExtensions() != null
                 && media.getExtensions().containsKey(StreamedMediaTypeRule.ITEM_SCHEMA_EXTENSION));
     }
+
+    @Test
+    @DisplayName("an array schema of a JSON Lines response is the whole content, so its items are the lines")
+    void anArraySchemaReadsAsItsItems() {
+        for (final String mediaType : List.of("application/jsonl", "application/json-seq", "application/a+jsonl")) {
+            final OpenAPI openAPI = spec("            " + mediaType + ":\n"
+                    + "              schema: {type: array, items: {$ref: '#/components/schemas/Order'}}\n");
+
+            assertTrue(warnings(openAPI).isEmpty());
+            assertEquals("#/components/schemas/Order", media(openAPI, mediaType).getSchema().get$ref());
+        }
+    }
+
+    @Test
+    @DisplayName("an item schema that is an array is the type of each line")
+    void anArrayItemSchemaStaysAnArray() {
+        final OpenAPI openAPI = spec("            application/jsonl:\n"
+                + "              x-oai-itemSchema: {type: array, items: {type: string}}\n");
+
+        warnings(openAPI);
+        assertTrue(media(openAPI, "application/jsonl").getSchema().getItems() != null);
+    }
+
+    /** The payload schema of an event stream whose envelope is the given YAML flow schema. */
+    private static Schema<?> payload(String envelope) {
+        final OpenAPI openAPI = spec("            text/event-stream:\n              schema: " + envelope + "\n");
+        warnings(openAPI);
+        return media(openAPI, "text/event-stream").getSchema();
+    }
+
+    private static final String TEXT_EVENT = "{type: object, properties: {data: {type: string}}}";
+
+    private static final String ORDER_EVENT = "{type: object, properties: {data: {type: string,"
+            + " contentMediaType: application/json, contentSchema: {$ref: '#/components/schemas/Order'}}}}";
+
+    @Test
+    @DisplayName("an event envelope that gets data through allOf carries the JSON payload, whichever member comes first")
+    void anAllOfEnvelopeIsRecognised() {
+        assertEquals("#/components/schemas/Order",
+                payload("{allOf: [" + TEXT_EVENT + ", " + ORDER_EVENT + "]}").get$ref());
+        assertEquals("#/components/schemas/Order",
+                payload("{allOf: [" + ORDER_EVENT + ", " + TEXT_EVENT + "]}").get$ref());
+    }
+
+    @Test
+    @DisplayName("a union of envelopes carries the payload they share, and a string when they differ")
+    void aUnionOfEnvelopesIsRecognised() {
+        assertEquals("#/components/schemas/Order",
+                payload("{oneOf: [" + ORDER_EVENT + ", " + ORDER_EVENT + "]}").get$ref());
+        assertEquals("string", payload("{anyOf: [" + ORDER_EVENT + ", " + TEXT_EVENT + "]}").getType());
+        assertEquals(2, payload("{oneOf: [" + ORDER_EVENT + ", {$ref: '#/components/schemas/Order'}]}")
+                .getOneOf().size());
+    }
 }

@@ -75,6 +75,13 @@ class DecidedStreamTest {
     }
 
     @Test
+    void aVendorTypeWithAJsonLinesSuffixStreams() {
+        for (String mediaType : List.of("application/vnd.acme+jsonl", "application/vnd.acme+x-ndjson")) {
+            assertEquals(Kind.JSON_LINES, decide(responding("200", schema("Event"), mediaType)).kind(), mediaType);
+        }
+    }
+
+    @Test
     void aMultipartMixedResponseStreamsOnlyWhenItDeclaresAnItemSchema() {
         CodegenOperation plain = responding("200", schema("Event"), "multipart/mixed");
         assertEquals(Kind.NONE, decide(plain).kind());

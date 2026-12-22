@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.rules;
 
+import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
@@ -54,6 +55,8 @@ public class FilterPathsRule implements CustomNormalizationRule {
         Paths newPaths = new Paths();
         for (Map.Entry<String, PathItem> entry : originalPaths.entrySet()) {
             String path = entry.getKey();
+            // The 3.2 loader keys a QUERY or custom-method operation by its path and its method (D159).
+            String resource = OpenApi32ParserExtension.resourcePath(path);
             PathItem pathItem = entry.getValue();
 
             boolean matchesAnyRegex = false;
@@ -61,7 +64,7 @@ public class FilterPathsRule implements CustomNormalizationRule {
                 if (compiled[i] == null) {
                     compiled[i] = Pattern.compile(regexPatterns.get(i));
                 }
-                Matcher matcher = compiled[i].matcher(path);
+                Matcher matcher = compiled[i].matcher(resource);
                 if (matcher.find()) {
                     matchesAnyRegex = true;
                     break;

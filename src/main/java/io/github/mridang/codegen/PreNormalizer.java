@@ -1,7 +1,11 @@
 package io.github.mridang.codegen;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.PathItem;
+import java.util.Locale;
 import java.util.Map;
+import java.util.function.Function;
 import org.openapitools.codegen.OpenAPINormalizer;
 
 /**
@@ -36,5 +40,41 @@ public class PreNormalizer extends OpenAPINormalizer {
         new io.github.mridang.codegen.rules.DropStructuredEnumRule()
                 .apply(this.openAPI, java.util.Collections.emptyMap(), LOGGER);
         super.normalize();
+        SpecWarnings.report(this.openAPI, LOGGER);
+    }
+
+    @Override
+    protected Filter createFilter(OpenAPI openApi, String filters) {
+        return new DeclaredMethodFilter(filters);
+    }
+
+    /**
+     * The stock {@code FILTER} rule, matching an operation on the method and the path the document
+     * declares. The 3.2 loader holds a QUERY operation, or one of {@code additionalOperations}, in
+     * the {@code post} field of a path item of its own (D159), so the stock rule would see it as a
+     * POST of another path.
+     */
+    static final class DeclaredMethodFilter extends Filter {
+
+        /**
+         * Creates the filter.
+         *
+         * @param filters the value of the {@code FILTER} rule
+         */
+        DeclaredMethodFilter(String filters) {
+            super(filters);
+        }
+
+        @Override
+        public void apply(String path, PathItem pathItem, Map<String, Function<PathItem, Operation>> methods) {
+            String declared = OpenApi32ParserExtension.declaredMethod(pathItem.getPost());
+            if (declared == null) {
+                super.apply(path, pathItem, methods);
+                return;
+            }
+            // A method is written as declared or, like the fixed methods, in lower case.
+            String name = methodFilters.contains(declared) ? declared : declared.toLowerCase(Locale.ROOT);
+            super.apply(OpenApi32ParserExtension.resourcePath(path), pathItem, Map.of(name, PathItem::getPost));
+        }
     }
 }

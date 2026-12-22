@@ -141,12 +141,35 @@ public final class RawSpecReader {
      * Returns the Discriminator Object {@code defaultMapping} of every component schema that
      * declares one, keyed by the component name, as the schema name the value references (the
      * last segment of a {@code $ref} value, or the value itself when it is a bare schema name).
-     * swagger-models 2.2 has no field for it (OpenAPI 3.2, #87).
+     * swagger-models 2.2 has no field for it (OpenAPI 3.2, #87). A union written inline is a component of the parsed
+     * model by now, and its default is read from the carrier the 3.2 loader left on it, which is then removed.
      *
      * @param location the path of the specification file, or null
+     * @param openAPI the parsed document, whose carriers are removed
      * @return the default schema name per component, in document order
      */
-    public static Map<String, String> discriminatorDefaults(@Nullable final String location) {
+    @SuppressWarnings("rawtypes")
+    public static Map<String, String> discriminatorDefaults(@Nullable final String location, final OpenAPI openAPI) {
+        final Map<String, String> defaults = discriminatorDefaults(location);
+        if (openAPI.getComponents() == null || openAPI.getComponents().getSchemas() == null) {
+            return defaults;
+        }
+        for (final Map.Entry<String, Schema> entry : openAPI.getComponents().getSchemas().entrySet()) {
+            final Object value = entry.getValue() == null || entry.getValue().getExtensions() == null ? null
+                    : entry.getValue().getExtensions().remove(OpenApi32ParserExtension.DEFAULT_MAPPING);
+            if (value != null && !value.toString().isBlank()) {
+                defaults.put(entry.getKey(), schemaName(value.toString()));
+            }
+        }
+        return defaults;
+    }
+
+    /** The schema name a mapping value gives: the last segment of a reference, or the value itself. */
+    private static String schemaName(final String value) {
+        return value.trim().substring(value.trim().lastIndexOf('/') + 1);
+    }
+
+    private static Map<String, String> discriminatorDefaults(@Nullable final String location) {
         final Map<String, String> defaults = new LinkedHashMap<>();
         final JsonNode root = read(location);
         final JsonNode components = root == null ? null : root.get("components");
@@ -158,8 +181,7 @@ public final class RawSpecReader {
             final JsonNode discriminator = entry.getValue().get("discriminator");
             final JsonNode value = discriminator == null ? null : discriminator.get("defaultMapping");
             if (value != null && value.isTextual() && !value.asText().isBlank()) {
-                final String text = value.asText().trim();
-                defaults.put(entry.getKey(), text.substring(text.lastIndexOf('/') + 1));
+                defaults.put(entry.getKey(), schemaName(value.asText()));
             }
         }
         return defaults;

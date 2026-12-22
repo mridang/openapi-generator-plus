@@ -64,6 +64,9 @@ public final class SpecWarnings {
         "https://spec.openapis.org/oas/3.2/dialect/",
         "https://json-schema.org/draft/2020-12/schema");
 
+    /** The root extension that holds the warnings a normaliser reported until the run has read them. */
+    private static final String REPORTED = "x-codegen-plus-warnings";
+
     private SpecWarnings() {
     }
 
@@ -534,6 +537,51 @@ public final class SpecWarnings {
     }
 
     /**
+     * Logs every warning in the specification and records how many there are on the document, for
+     * {@link #failWhenStrict}. The normalisers call it, so a pointer names the place in the
+     * specification and not one the inline model resolver made.
+     *
+     * @param openAPI The specification to inspect.
+     * @param logger  The logger that receives the warnings.
+     * @return the warnings in document order.
+     */
+    static List<Warning> report(OpenAPI openAPI, Logger logger) {
+        List<Warning> warnings = collect(openAPI);
+        for (Warning warning : warnings) {
+            logger.warn("Spec warning at {}: {}", warning.getPointer(), warning.getMessage());
+        }
+        openAPI.addExtension(REPORTED, warnings);
+        return warnings;
+    }
+
+    /**
+     * Fails the run when {@code strict} is set and the specification has a warning. The stock
+     * generator logs what a normaliser throws and carries on, so the shared generator calls this
+     * once the normaliser is done. A document no normaliser reported is reported here first.
+     *
+     * @param openAPI The specification to inspect.
+     * @param strict  Whether a warning fails the run.
+     * @param logger  The logger that receives the warnings.
+     * @throws IllegalStateException when {@code strict} is set and the specification has warnings.
+     */
+    public static void failWhenStrict(OpenAPI openAPI, boolean strict, Logger logger) {
+        Object reported = openAPI.getExtensions() == null ? null : openAPI.getExtensions().get(REPORTED);
+        List<?> warnings = reported instanceof List ? (List<?>) reported : report(openAPI, logger);
+        openAPI.getExtensions().remove(REPORTED);
+        if (openAPI.getExtensions().isEmpty()) {
+            openAPI.setExtensions(null);
+        }
+        failWhenStrict(warnings, strict);
+    }
+
+    private static void failWhenStrict(List<?> warnings, boolean strict) {
+        if (strict && !warnings.isEmpty()) {
+            throw new IllegalStateException("The specification has " + warnings.size()
+                + " warning(s) and " + STRICT_PROPERTY + " is set: " + warnings.get(0));
+        }
+    }
+
+    /**
      * Logs every warning in the specification. When {@code strict} is set and there is at least
      * one warning, the run fails after all of them have been logged.
      *
@@ -543,14 +591,7 @@ public final class SpecWarnings {
      * @throws IllegalStateException when {@code strict} is set and the specification has warnings.
      */
     public static void check(OpenAPI openAPI, boolean strict, Logger logger) {
-        List<Warning> warnings = collect(openAPI);
-        for (Warning warning : warnings) {
-            logger.warn("Spec warning at {}: {}", warning.getPointer(), warning.getMessage());
-        }
-        if (strict && !warnings.isEmpty()) {
-            throw new IllegalStateException("The specification has " + warnings.size()
-                + " warning(s) and " + STRICT_PROPERTY + " is set: " + warnings.get(0));
-        }
+        failWhenStrict(report(openAPI, logger), strict);
     }
 
     @SuppressWarnings("unchecked")

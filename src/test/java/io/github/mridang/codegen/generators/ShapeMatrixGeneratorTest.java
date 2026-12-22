@@ -293,6 +293,35 @@ class ShapeMatrixGeneratorTest {
   }
 
   @Test
+  void theThreeTwoAuditShapesAreReadAsTheirConstructs() {
+    JsonNode parsed = fixture(Version.V32).parsed();
+    String body = "/post/requestBody/content/multipart~1mixed";
+    assertEquals("array", parsed.at("/paths/~1audit~1tuple" + body + "/schema/type").asText());
+    assertTrue(parsed.at("/paths/~1audit~1parts" + body + "/x-oas32-ordered").asBoolean());
+    assertEquals(
+        "binary",
+        parsed
+            .at("/paths/~1audit~1ranges/get/responses/200/content/multipart~1byteranges/schema/format")
+            .asText());
+    assertEquals(
+        "#/components/schemas/AnchorModel",
+        parsed.at("/paths/~1audit~1form/get/parameters/0/schema/$ref").asText());
+    assertEquals(
+        "x", parsed.at("/paths/~1audit~1example/get/parameters/0/examples/north/value/id").asText());
+    assertEquals(
+        "#/components/schemas/AnchorModel",
+        parsed.at("/components/schemas/AuditSelfMapped/discriminator/mapping/anchor").asText());
+    assertEquals(
+        "AuditOther",
+        parsed
+            .at("/components/schemas/AuditHolder/properties/pet/x-oas32-defaultMapping")
+            .asText());
+    assertEquals(
+        "auditPathAgainQuery",
+        parsed.at("/paths/~1audit~1path-again QUERY/post/operationId").asText());
+  }
+
+  @Test
   void theThreeTwoPlacementsAreWrittenAsTheirConstructs() {
     Fixture fixture = fixture(Version.V32);
     for (Placement placement : fixture.built().placements()) {
