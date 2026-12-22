@@ -92,7 +92,7 @@ public final class RustEnumView {
         row.put("literal", literal);
         row.put("docs", OptionalBlock.of(OptionalBlock.isSet(doc) ? docText.line(RustTexts.text(doc)) : null));
         row.put("undocumented", OptionalBlock.when(!OptionalBlock.isSet(doc)));
-        row.put("defaultAttribute", first ? "#[default]\n    " : "");
+        row.put("defaultAttributes", OptionalBlock.when(first));
         return row;
     }
 }

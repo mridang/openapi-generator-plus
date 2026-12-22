@@ -79,6 +79,17 @@ class KotlinRequestViewsTest {
                 KotlinRequestViews.serializedValue("header", false, "tag", "options!!.tag", "String", "simple", "false"));
     }
 
+    @Test
+    void aPathValueIsSerializedAsContentOrByStyleAndCastToAString() {
+        assertEquals("ValueSerializer.serializeContent(\"id\", petId, \"path\") as String",
+                KotlinRequestViews.pathValue(true, "id", "petId", "Long", "simple", "false"));
+        assertEquals("ValueSerializer.serializeStyled(\"id\", petId, \"path\", \"Long\", null, \"simple\", "
+                        + "false) as String",
+                KotlinRequestViews.pathValue(false, "id", "petId", "Long", "simple", "false"));
+        assertEquals("ValueSerializer.serializeContent(\"id\", &#x60;in&#x60;, \"path\") as String",
+                KotlinRequestViews.pathValue(true, "id", "`in`", "Long", "simple", "false"));
+    }
+
     private static String render(String partial, Map<String, Object> values) throws IOException {
         final Map<String, Object> context = new HashMap<>();
         for (final String block : List.of(

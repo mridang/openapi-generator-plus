@@ -138,8 +138,30 @@ class RustOperationViewTest {
         decisions.put("hasErrorResponses", true);
         decisions.put("errorResponses", List.of(Map.of("hasSchema", true), Map.of("hasSchema", false)));
         assertEquals(YES, view.when().getOrDefault("opHasErrorResponses", List.of()));
-        assertEquals(YES, view.errorResponses().get(0).get("withSchema"));
-        assertEquals(YES, view.errorResponses().get(1).get("withoutSchema"));
+    }
+
+    @Test
+    void anErrorRowDocumentsItsErrorWithTheBodyWhenItHasASchema() {
+        decisions.put("hasErrorResponses", true);
+        decisions.put(
+                "errorResponses",
+                List.of(
+                        Map.of("hasSchema", true, "statusClassName", "NotFound", "schemaClassName", "NotFoundError",
+                                "schemaName", "Problem"),
+                        Map.of("hasSchema", false, "statusClassName", "Gone")));
+        assertEquals(
+                "[`NotFoundError`](crate::errors::NotFoundError), a NotFound with a [`Problem`](crate::models::Problem)"
+                        + " body",
+                view.errorResponses().get(0).get("docLink"));
+        assertEquals("[`Gone`](crate::errors::Gone)", view.errorResponses().get(1).get("docLink"));
+    }
+
+    @Test
+    void thePageClauseNamesTheHasMoreFlagOnlyWhenThePageHasOne() {
+        op.vendorExtensions.put("op", Map.of("pagination", Map.of("hasMorePropertyName", "more")));
+        assertEquals("", view.hasMoreClause());
+        paging("hasHasMore");
+        assertEquals(" or when `more` is false", view.hasMoreClause());
     }
 
     @Test

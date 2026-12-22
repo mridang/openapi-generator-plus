@@ -131,6 +131,11 @@ public final class RustOptionsView {
             return !required || nullable();
         }
 
+        /** The type of the constructor argument: the data type, wrapped in an {@code Option} when the field is one. */
+        public String parameterType() {
+            return asOption() ? "Option<" + dataType() + ">" : dataType();
+        }
+
         /** The flags of this view and the shared views it reads, by name, printed when they are set. */
         public java.util.Map<String, List<Boolean>> when() {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this);

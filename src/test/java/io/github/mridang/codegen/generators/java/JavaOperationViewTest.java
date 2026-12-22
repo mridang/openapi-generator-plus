@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
+import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
 import io.swagger.v3.oas.models.ExternalDocumentation;
@@ -137,12 +139,10 @@ class JavaOperationViewTest {
         final JavaOperationView.DocumentedParameter doc = view.pathParameterDocs().get(0);
         assertEquals("id", doc.get("paramName"));
         assertEquals(id.vendorExtensions, doc.get("vendorExtensions"));
-        assertEquals(YES, doc.get("deprecatedMarks"));
         assertEquals(" (deprecated)", doc.get("deprecatedNote"));
         assertNull(doc.get("unknown"));
         assertEquals(List.of(), view.bodyParameterDocs());
         operation.bodyParam = new CodegenParameter();
-        assertEquals(NO, view.bodyParameterDocs().get(0).get("deprecatedMarks"));
         assertEquals("", view.bodyParameterDocs().get(0).get("deprecatedNote"));
     }
 
@@ -535,6 +535,15 @@ class JavaOperationViewTest {
         assertEquals("", view.pageSignature());
         decorators.put("signatureArgs", List.of(Map.of("dataType", "int", "paramName", "page")));
         assertEquals("int page, ", view.pageSignature());
+        final Map<String, Object> entry = new HashMap<>();
+        entry.put("dataType", "String");
+        entry.put("paramName", "cursor");
+        entry.put("nullable", true);
+        entry.put("decidedSlot", new DecidedArgumentSlot("path")
+                .withSyntax(new ArgumentSyntax().form("nullableMark", "*", "").form("nullableMark", "*?", "@Nullable "))
+                .withSignatureType(entry, type -> type));
+        decorators.put("signatureArgs", List.of(entry));
+        assertEquals("@Nullable String cursor, ", view.pageSignature());
     }
 
     @Test

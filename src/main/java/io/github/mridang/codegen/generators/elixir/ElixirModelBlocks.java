@@ -10,6 +10,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
@@ -80,6 +81,26 @@ public final class ElixirModelBlocks {
     public List<String> exDescriptionLines() {
         final String description = model.description;
         return description == null ? Collections.emptyList() : List.of(singleLine.apply(description));
+    }
+
+    /** The first line of the moduledoc of an enumeration: its description, or the sentence that stands for it. */
+    public String exEnumerationDocLine() {
+        return docLine("Enumeration of allowed values for " + classname() + ".");
+    }
+
+    /** The first line of the moduledoc of a tuple model: its description, or the sentence that stands for it. */
+    public String exTupleDocLine() {
+        return docLine("Tuple model for " + classname() + ": a JSON array of exactly " + arity()
+                + " elements, held as an Elixir tuple of the same arity.");
+    }
+
+    private String docLine(final String fallback) {
+        final List<String> lines = exDescriptionLines();
+        return lines.isEmpty() ? fallback : lines.get(0);
+    }
+
+    private String classname() {
+        return com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(model.classname, ""));
     }
 
     public List<Map<String, Object>> exExternalDocs() {

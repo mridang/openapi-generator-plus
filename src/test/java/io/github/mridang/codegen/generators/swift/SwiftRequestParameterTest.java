@@ -39,6 +39,134 @@ class SwiftRequestParameterTest {
         assertEquals("ValueSerializer.calendarDateValue(options.id, schemaType: \"date\")", row(plain).formValueExpression());
     }
 
+    private static CodegenParameter formField(boolean required) {
+        final CodegenParameter p = new CodegenParameter();
+        p.paramName = "id";
+        p.baseName = "the-id";
+        p.dataType = "String";
+        p.style = "form";
+        p.isExplode = true;
+        p.required = required;
+        p.isFormParam = true;
+        p.vendorExtensions.put("wireLiteral", "the-id");
+        return p;
+    }
+
+    private static String formExpression(CodegenParameter p) {
+        return row(decide(p)).formValueExpression();
+    }
+
+    private static final String STYLED = "ValueSerializer.serializeStyled(\"the-id\", value: options.id, location: "
+            + "\"query\", schemaType: \"String\", collectionFormat: \"\", style: \"form\", explode: true)";
+
+    @Test
+    void anOptionalFormFieldReadsItsUnwrappedValue() {
+        assertEquals("val", formExpression(formField(false)));
+    }
+
+    @Test
+    void aStyledFormFieldIsWrittenByItsStyle() {
+        final CodegenParameter p = formField(true);
+        p.vendorExtensions.put("formStyled", true);
+        assertEquals(STYLED, formExpression(p));
+    }
+
+    @Test
+    void aFormFieldThatAllowsReservedCharactersIsWrappedAroundItsValue() {
+        final CodegenParameter plain = formField(true);
+        plain.vendorExtensions.put("allowReserved", true);
+        assertEquals("ValueSerializer.maybeAllowReserved(options.id, allowReserved: true)", formExpression(plain));
+
+        final CodegenParameter styled = formField(true);
+        styled.vendorExtensions.put("allowReserved", true);
+        styled.vendorExtensions.put("formStyled", true);
+        assertEquals("ValueSerializer.maybeAllowReserved(" + STYLED + ", allowReserved: true)",
+                formExpression(styled));
+
+        final CodegenParameter date = formField(true);
+        date.isDate = true;
+        date.vendorExtensions.put("allowReserved", true);
+        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.calendarDateValue(options.id, "
+                + "schemaType: \"date\"), allowReserved: true)", formExpression(date));
+    }
+
+    @Test
+    void anEncodedPartWithADeclaredTypeAndHeadersWritesThemInline() {
+        final CodegenParameter p = formField(true);
+        p.vendorExtensions.put("partEncoded", true);
+        p.vendorExtensions.put("partContentType", "image/png");
+        p.vendorExtensions.put("partHeaders", List.of(
+                Map.of("name", "X-A", "value", "1", "separator", ", "),
+                Map.of("name", "X-B", "value", "2", "separator", "")));
+        assertEquals("ValueSerializer.encodedPart(options.id, contentType: \"image/png\", headers: "
+                + "[(name: \"X-A\", value: \"1\"), (name: \"X-B\", value: \"2\")])", formExpression(p));
+    }
+
+    @Test
+    void anEncodedPartWithoutADeclaredTypeWritesNilAndNoHeaders() {
+        final CodegenParameter p = formField(true);
+        p.vendorExtensions.put("partEncoded", true);
+        assertEquals("ValueSerializer.encodedPart(options.id, contentType: nil, headers: [])", formExpression(p));
+    }
+
+    @Test
+    void anEncodedPartAroundAStyledReservedValueNestsTheCalls() {
+        final CodegenParameter p = formField(true);
+        p.vendorExtensions.put("partEncoded", true);
+        p.vendorExtensions.put("formStyled", true);
+        p.vendorExtensions.put("allowReserved", true);
+        assertEquals("ValueSerializer.encodedPart(ValueSerializer.maybeAllowReserved(" + STYLED
+                + ", allowReserved: true), contentType: nil, headers: [])", formExpression(p));
+    }
+
+    @Test
+    void aPartWhoseTypeTheCallerChoosesIsCheckedAgainstTheListedTypes() {
+        final CodegenParameter option = new CodegenParameter();
+        option.paramName = "idType";
+        final CodegenParameter p = formField(true);
+        p.vendorExtensions.put("partEncoded", true);
+        p.vendorExtensions.put("partTypeOption", option);
+        p.vendorExtensions.put("partChoices", List.of("image/png", "image/gif"));
+        assertEquals("ValueSerializer.encodedPart(options.id, contentType: try ValueSerializer.partContentType("
+                + "\"the-id\", chosen: options.idType, allowed: [\"image/png\", \"image/gif\"]), headers: "
+                + "try ValueSerializer.partHeaders(\"the-id\", fixed: [], supplied: []))", formExpression(p));
+    }
+
+    @Test
+    void aPartWithSuppliedHeadersChecksThemAndKeepsItsDeclaredType() {
+        final CodegenParameter header = new CodegenParameter();
+        header.paramName = "token";
+        final CodegenParameter p = formField(true);
+        p.vendorExtensions.put("partEncoded", true);
+        p.vendorExtensions.put("partContentType", "image/png");
+        p.vendorExtensions.put("partHeaders", List.of(Map.of("name", "X-A", "value", "1", "separator", "")));
+        p.vendorExtensions.put("partHeaderOptions", List.of(Map.of("name", "X-T", "param", header)));
+        assertEquals("ValueSerializer.encodedPart(options.id, contentType: \"image/png\", headers: "
+                + "try ValueSerializer.partHeaders(\"the-id\", fixed: [(name: \"X-A\", value: \"1\")], "
+                + "supplied: [(name: \"X-T\", value: options.token)]))", formExpression(p));
+    }
+
+    @Test
+    void aSuppliedHeaderOnAnUntypedPartWritesNilForItsType() {
+        final CodegenParameter header = new CodegenParameter();
+        header.paramName = "token";
+        final CodegenParameter p = formField(true);
+        p.vendorExtensions.put("partEncoded", true);
+        p.vendorExtensions.put("partHeaderOptions", List.of(Map.of("name", "X-T", "param", header)));
+        assertEquals("ValueSerializer.encodedPart(options.id, contentType: nil, headers: "
+                + "try ValueSerializer.partHeaders(\"the-id\", fixed: [], supplied: [(name: \"X-T\", "
+                + "value: options.token)]))", formExpression(p));
+    }
+
+    @Test
+    void aNestedEncodingEndsTheEncodedPart() {
+        final CodegenParameter p = formField(true);
+        p.vendorExtensions.put("partEncoded", true);
+        p.vendorExtensions.put(io.github.mridang.codegen.generators.operation.PositionalParts.NESTED, Map.of());
+        assertEquals("ValueSerializer.encodedPart(options.id, contentType: nil, headers: [], nested: "
+                + "ValueSerializer.NestedEncoding(named: [:], prefix: [], item: nil))", formExpression(p));
+    }
+
     @Test
     void theEmptinessCheckFollowsWhetherTheValueMayBeNil() {
         assertEquals("!options.id.isEmpty", SwiftRequestParameter.emptyGuardCondition(false, "id"));

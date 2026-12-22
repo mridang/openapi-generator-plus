@@ -24,7 +24,7 @@ import java.util.List;
 public final class CancellationToken {
 
   private final List<Runnable> listeners = new ArrayList<>();
-  private boolean cancelled;
+  private volatile boolean cancelled;
 
   /** Creates a token that has not been cancelled. */
   public CancellationToken() {
@@ -50,7 +50,7 @@ public final class CancellationToken {
    *
    * @return {@code true} once the token is cancelled
    */
-  public synchronized boolean isCancelled() {
+  public boolean isCancelled() {
     return cancelled;
   }
 
@@ -60,18 +60,21 @@ public final class CancellationToken {
    * @param listener what to run on cancellation
    * @return a handle that removes the listener again
    */
-  synchronized Runnable onCancel(Runnable listener) {
-    if (cancelled) {
-      listener.run();
-      return () -> {
-        /* already ran */
-      };
-    }
-    listeners.add(listener);
-    return () -> {
-      synchronized (this) {
-        listeners.remove(listener);
+  Runnable onCancel(Runnable listener) {
+    synchronized (this) {
+      if (!cancelled) {
+        listeners.add(listener);
+        return () -> {
+          synchronized (this) {
+            listeners.remove(listener);
+          }
+        };
       }
+    }
+    /* Run outside the monitor: the listener is caller code and may block. */
+    listener.run();
+    return () -> {
+      /* already ran */
     };
   }
 }

@@ -25,7 +25,7 @@
                 "{{{path}}}"{{/vendorExtensions.ktRequest.templatedPaths}}{{#vendorExtensions.ktRequest.paths}}
                         .replace(
                                 "{" + "{{{wire}}}" + "}",
-                                {{{reservedOpen}}}{{#content}}ValueSerializer.serializeContent("{{{wire}}}", {{name}}, "path") as String{{/content}}{{#styled}}ValueSerializer.serializeStyled("{{{wire}}}", {{name}}, "path", "{{{dataType}}}", null, "{{{style}}}", {{explode}}) as String{{/styled}}{{{reservedClose}}}){{/vendorExtensions.ktRequest.paths}}
+                                {{{reservedOpen}}}{{{valueExpression}}}{{{reservedClose}}}){{/vendorExtensions.ktRequest.paths}}
 {{#vendorExtensions.kt.servers}}
         if (server != null) {
             val serverUrl = server.getUrl()

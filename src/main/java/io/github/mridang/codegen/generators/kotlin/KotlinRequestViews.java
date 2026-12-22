@@ -119,8 +119,13 @@ final class KotlinRequestViews {
 
     private static Map<String, Object> path(DecidedParameter decided, CodegenParameter param) {
         final Map<String, Object> row = common(param);
-        row.put("content", OptionalBlock.when(decided.queryContent()));
-        row.put("styled", OptionalBlock.when(!decided.queryContent()));
+        row.put("valueExpression", pathValue(
+                decided.queryContent(),
+                String.valueOf(param.vendorExtensions.get("wireLiteral")),
+                param.paramName,
+                String.valueOf(param.dataType),
+                String.valueOf(param.style),
+                String.valueOf(param.isExplode)));
         row.put("reservedOpen", reservedOpen(decided.pathAllowReserved()));
         row.put("reservedClose", reservedClose(decided.pathAllowReserved()));
         return row;
@@ -191,6 +196,25 @@ final class KotlinRequestViews {
         }
         return "ValueSerializer.serializeStyled(\"" + wire + "\", " + read + ", \"" + where + "\", \"" + dataType
                 + "\", null, \"" + style + "\", " + explode + ")";
+    }
+
+    /**
+     * The expression that writes a path value: the serializer call cast to a string.
+     *
+     * @param content whether the parameter is serialized as content (a media type) rather than with a style
+     * @param wire the wire name, already escaped for a string literal
+     * @param name the Kotlin name of the parameter
+     * @param dataType the spec data type
+     * @param style the parameter style
+     * @param explode whether the parameter explodes, as the literal true or false
+     * @return the expression text
+     */
+    static String pathValue(
+            boolean content, String wire, String name, String dataType, String style, String explode) {
+        return serializedValue(
+                        "path", content, wire, com.samskivert.mustache.Escapers.HTML.escape(String.valueOf(name)),
+                        dataType, style, explode)
+                + " as String";
     }
 
     /**

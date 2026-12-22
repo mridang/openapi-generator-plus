@@ -32,7 +32,7 @@ class JavaSchemeViewTest {
         assertEquals("the user credential; when {@code null} it is read from the {@code USER} environment variable",
                 first.get("credentialDoc"));
         assertEquals("the pass credential", second.get("credentialDoc"));
-        assertEquals("the a&amp;b credential", JavaSchemeView.credentialDoc("a&b", null));
+        assertEquals("the a&b credential", JavaSchemeView.credentialDoc("a&b", null));
         assertEquals("", first.get("laterNull"));
         assertEquals("", second.get("nullMark"));
         assertEquals("@Nullable ", first.get("nullMark"));

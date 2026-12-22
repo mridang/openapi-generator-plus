@@ -61,6 +61,11 @@ final class NodeOperationBlocks {
         return NodeTemplateBlocks.string(value);
     }
 
+    /** The text with the characters HTML-escaped, as a mustache variable would print it. */
+    private static String escaped(@Nullable Object value) {
+        return com.samskivert.mustache.Escapers.HTML.escape(text(value));
+    }
+
     /** The items, each with the text that separates it from the next one. */
     static List<Map<String, Object>> separated(List<?> items, String separator) {
         final List<Map<String, Object>> rows = new ArrayList<>();
@@ -200,7 +205,6 @@ final class NodeOperationBlocks {
         list(decided.get("responseSummaries")).forEach(summary -> summaries.add(doc.line(text(summary))));
         view.put("responseSummaryLines", summaries);
         view.put("deprecatedBlocks", OptionalBlock.when(op.isDeprecated));
-        view.put("deprecationLine", deprecationLine(op.isDeprecated));
         view.put("returnsBlocks", OptionalBlock.when(op.returnType != null));
         view.put("voidBlocks", OptionalBlock.when(op.returnType == null));
         view.put("returnTypeLines", NodeTemplateBlocks.text(op.returnType, UnaryOperator.identity()));
@@ -279,17 +283,6 @@ final class NodeOperationBlocks {
         }
         row.put("exampleLines", examples);
         return row;
-    }
-
-    /**
-     * The text that opens an operation declaration in the API interface: the deprecation doc line
-     * when the operation is deprecated, then the two-space indent of the member.
-     *
-     * @param deprecated whether the operation is deprecated
-     * @return the doc line with its line break and the indent, or only the indent
-     */
-    static String deprecationLine(boolean deprecated) {
-        return (deprecated ? "  /** @deprecated This operation is deprecated. */\n" : "") + "  ";
     }
 
     /**
@@ -424,11 +417,11 @@ final class NodeOperationBlocks {
                 ? "pageUrl !== undefined && requestOptions !== undefined ? { ...requestOptions, rawQuery: undefined } : requestOptions"
                 : "requestOptions");
         view.put("hasMoreArgument", on(pagination.get("hasHasMore"))
-                ? "(page) => page." + text(pagination.get("hasMorePropertyName")) + ","
+                ? "(page) => page." + escaped(pagination.get("hasMorePropertyName")) + ","
                 : "undefined,");
         view.put("itemsArgument", on(pagination.get("itemsFromBody"))
                 ? "(page) => page,"
-                : "(page) => page." + text(pagination.get("itemsPropertyName")) + ",");
+                : "(page) => page." + escaped(pagination.get("itemsPropertyName")) + ",");
         final boolean model = on(decided.get("streamIsModel"));
         final boolean typed = on(decided.get("streamTyped"));
         final String item = text(decided.get("streamItem"));
@@ -450,7 +443,7 @@ final class NodeOperationBlocks {
         view.put("linkBlocks", when(pagination.get("isLink")));
         view.put("nextUrlBlocks", when(pagination.get("isBody")));
         view.put("hasMoreClause", hasMoreClause(on(pagination.get("hasHasMore")),
-                text(pagination.get("hasMorePropertyName"))));
+                escaped(pagination.get("hasMorePropertyName"))));
     }
 
     /**
