@@ -634,7 +634,7 @@ void main() {
     );
 
     test(
-      'the authorization url carries a PKCE S256 challenge that the code exchange proves',
+      'the authorization URL carries a PKCE S256 challenge that the code exchange proves',
       tags: ['authoauthtwoauthcode023'],
       () async {
         final client = _FakeApiClient();
@@ -734,7 +734,7 @@ void main() {
     );
 
     test(
-      'invalidate Access Token drops the access token and keeps the refresh token',
+      'invalidateAccessToken drops the access token and keeps the refresh token',
       tags: ['authoauthtwoauthcode016'],
       () async {
         final client = _FakeApiClient();
@@ -755,12 +755,16 @@ void main() {
       },
     );
 
-    test('redacts secret', tags: ['authbasic006'], () {
-      final auth = _createAuthenticator();
+    test(
+      'the authorization code authenticator hides its secrets when printed',
+      tags: ['authbasic006'],
+      () {
+        final auth = _createAuthenticator();
 
-      expect(auth.toString(), isNot(contains('my-client-secret')));
-      expect(auth.toString(), contains('***'));
-    });
+        expect(auth.toString(), isNot(contains('my-client-secret')));
+        expect(auth.toString(), contains('***'));
+      },
+    );
   });
 
   group('OAuth2AuthorizationCodeAuthenticator wire format', () {
@@ -814,7 +818,7 @@ void main() {
     );
 
     test(
-      'the code exchange goes to token Url and the refresh grant to refresh Url',
+      'the code exchange goes to tokenUrl and the refresh grant to refreshUrl',
       tags: ['authoauthtwoauthcode024'],
       () async {
         final client = _FakeApiClient();
@@ -847,7 +851,7 @@ void main() {
     );
 
     test(
-      'without a refresh Url the refresh grant also goes to token Url',
+      'without a refreshUrl the refresh grant also goes to tokenUrl',
       tags: ['authoauthtwopassword020'],
       () async {
         final client = _FakeApiClient();
@@ -940,7 +944,7 @@ void main() {
     );
 
     test(
-      'the authorization URL encodes spaces between scopes as 20 never as a plus sign',
+      'the authorization URL encodes spaces between scopes as %20 never as a plus sign',
       tags: ['auth014'],
       () {
         final auth = _createAuthenticator();
@@ -968,7 +972,7 @@ void main() {
     );
 
     test(
-      'a PKCE code verifier is sent only with the first code exchange never with a refresh',
+      'a PKCE code verifier is sent only with the first code exchange and never with a refresh',
       tags: ['auth020'],
       () async {
         final client = _FakeApiClient();

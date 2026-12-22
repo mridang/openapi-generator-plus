@@ -114,7 +114,7 @@ void main() {
     );
 
     test(
-      'get Typed Error Body returns null for an empty response body',
+      'getTypedErrorBody returns null for an empty response body',
       tags: ['errors016'],
       () {
         const err = ApiException(
@@ -142,7 +142,7 @@ void main() {
     );
 
     test(
-      'get Typed Error Body throws Serialization Exception for malformed JSON',
+      'getTypedErrorBody throws SerializationException for malformed JSON',
       tags: ['errors017'],
       () {
         const err = ApiException(
@@ -499,7 +499,7 @@ void main() {
     );
 
     test(
-      'serialization Exception is a Open APIException',
+      'a serialization exception is an SDK root error',
       tags: ['errors025'],
       () {
         const err = SerializationException('nope');
@@ -587,20 +587,24 @@ void main() {
       expect(err.errorBody, isNull);
     });
 
-    test('a BOM prefixed error body is parsed', tags: ['errors008'], () {
-      final err = ApiException.fromResponse(
-        400,
-        ResponseHeaders.empty,
-        '\u{FEFF}{"code": 7}',
-      );
+    test(
+      'an error body that starts with a BOM is parsed',
+      tags: ['errors008'],
+      () {
+        final err = ApiException.fromResponse(
+          400,
+          ResponseHeaders.empty,
+          '\u{FEFF}{"code": 7}',
+        );
 
-      expect(err.errorBody, equals({'code': 7}));
-    });
+        expect(err.errorBody, equals({'code': 7}));
+      },
+    );
   });
 
   group('request context', () {
     test(
-      'from Response names the request in the message and the fields',
+      'fromResponse names the request in the message and the fields',
       tags: ['errors011'],
       () {
         final err = ApiException.fromResponse(
@@ -623,7 +627,7 @@ void main() {
     );
 
     test(
-      'from Response without a request keeps the plain message',
+      'fromResponse without a request keeps the plain message',
       tags: ['errors012'],
       () {
         final err = ApiException.fromResponse(500, ResponseHeaders.empty, null);
@@ -695,16 +699,20 @@ void main() {
       },
     );
 
-    test('throws correct exception', tags: ['errors037'], () {
-      expect(
-        ApiException.fromResponse(404, ResponseHeaders.empty, null),
-        isA<NotFoundException>(),
-      );
-      expect(
-        ApiException.fromResponse(500, ResponseHeaders.empty, null),
-        isA<InternalServerErrorException>(),
-      );
-    });
+    test(
+      'a response status maps to the exception class declared for that status',
+      tags: ['errors037'],
+      () {
+        expect(
+          ApiException.fromResponse(404, ResponseHeaders.empty, null),
+          isA<NotFoundException>(),
+        );
+        expect(
+          ApiException.fromResponse(500, ResponseHeaders.empty, null),
+          isA<InternalServerErrorException>(),
+        );
+      },
+    );
 
     test(
       'from response records the request method and path without the query string',
@@ -924,7 +932,7 @@ void main() {
     );
 
     test(
-      'the error text cuts a long response body at 1 Ki B and counts the bytes left out',
+      'the error text cuts a long response body at 1 KiB and counts the bytes left out',
       tags: ['errors065'],
       () {
         final err = ApiException(
@@ -1141,7 +1149,7 @@ void main() {
     );
 
     test(
-      'from Response keeps a scalar json body as the error body',
+      'fromResponse keeps a scalar json body as the error body',
       tags: ['errors010'],
       () {
         final err = ApiException.fromResponse(
@@ -1361,7 +1369,7 @@ void main() {
     );
 
     test(
-      'a message truncates a body only above 1 Ki B and the full body stays on the error',
+      'a message truncates a body only above 1 KiB and the full body stays on the error',
       tags: ['errors086'],
       () {
         final body = 'a' * 1024;
@@ -1562,7 +1570,7 @@ void main() {
   );
 
   test(
-    'a 5xx status with no specific class is a generic server error other statuses a generic error',
+    'a 5xx status with no specific class is a generic server error and any other status is a generic error',
     tags: ['misc023'],
     () {
       expect(

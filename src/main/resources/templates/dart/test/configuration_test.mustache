@@ -130,7 +130,7 @@ void main() {
       expect(config.baseUrl, equals('https://api.example.com/api/v3'));
     });
 
-    test('base Url overrides server', tags: ['config001'], () {
+    test('baseUrl overrides server', tags: ['config001'], () {
       final config = ConfigurationBuilder()
           .baseUrl('https://original.example.com')
           .baseUrl('https://override.example.com')
@@ -254,7 +254,7 @@ void main() {
       );
     });
 
-    test('builder is fluent', tags: ['config003'], () {
+    test('each configuration builder setter returns the same builder', tags: ['config003'], () {
       final builder = ConfigurationBuilder();
       final server = ServerConfiguration(urlTemplate: 'https://example.com');
 

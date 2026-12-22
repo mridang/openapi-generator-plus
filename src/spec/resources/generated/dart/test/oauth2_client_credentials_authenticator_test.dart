@@ -137,18 +137,22 @@ void main() {
       },
     );
 
-    test('sends scopes', tags: ['authoauthtwoclientcred013'], () async {
-      final client = _FakeApiClient();
-      client.enqueue('{"access_token":"tok1","expires_in":3600}');
+    test(
+      'the token request sends the configured scopes',
+      tags: ['authoauthtwoclientcred013'],
+      () async {
+        final client = _FakeApiClient();
+        client.enqueue('{"access_token":"tok1","expires_in":3600}');
 
-      final auth = _createAuthenticator();
-      auth.setApiClient(client);
+        final auth = _createAuthenticator();
+        auth.setApiClient(client);
 
-      await auth.authHeadersAsync();
+        await auth.authHeadersAsync();
 
-      expect(client.lastBody!, contains('scope=read'));
-      expect(client.lastBody!, contains('write'));
-    });
+        expect(client.lastBody!, contains('scope=read'));
+        expect(client.lastBody!, contains('write'));
+      },
+    );
 
     test(
       'returns authorization bearer header',
@@ -337,7 +341,7 @@ void main() {
     );
 
     test(
-      'invalidate Access Token drops the cached token so the next call fetches a new one',
+      'invalidateAccessToken drops the cached token so the next call fetches a new one',
       tags: ['authoauthtwoclientcred005'],
       () async {
         final client = _FakeApiClient();
@@ -365,12 +369,16 @@ void main() {
       },
     );
 
-    test('redacts secret', tags: ['authbasic006'], () {
-      final auth = _createAuthenticator();
+    test(
+      'the client credentials authenticator hides its secrets when printed',
+      tags: ['authbasic006'],
+      () {
+        final auth = _createAuthenticator();
 
-      expect(auth.toString(), isNot(contains('my-client-secret')));
-      expect(auth.toString(), contains('***'));
-    });
+        expect(auth.toString(), isNot(contains('my-client-secret')));
+        expect(auth.toString(), contains('***'));
+      },
+    );
   });
 
   group('OAuth2ClientCredentialsAuthenticator wire format', () {

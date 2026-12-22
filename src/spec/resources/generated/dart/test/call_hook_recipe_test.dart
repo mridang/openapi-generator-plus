@@ -153,7 +153,7 @@ void main() {
     );
 
     test(
-      'a 2xx response sets the method URL template server address and status code span unset',
+      'a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset',
       tags: ['telemetry002'],
       () async {
         final setup = _Setup();

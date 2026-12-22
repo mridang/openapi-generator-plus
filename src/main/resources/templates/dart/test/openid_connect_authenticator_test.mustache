@@ -181,7 +181,7 @@ void main() {
       expect(url, contains('state=my-state'));
     });
 
-    test('fetches discovery document', tags: ['authoidc010'], () async {
+    test('the OpenID Connect authenticator fetches the discovery document', tags: ['authoidc010'], () async {
       final client = _FakeApiClient();
       client.enqueue(
           '{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize",'
@@ -545,7 +545,7 @@ void main() {
       );
     });
 
-    test('throws when discovery returns a non 2xx status', tags: ['authoidc027'], () async {
+    test('discovery that returns a non-2xx status raises an error', tags: ['authoidc027'], () async {
       final client = _FakeApiClient();
       client.enqueue('<html>internal server error</html>', statusCode: 500);
 
@@ -609,7 +609,7 @@ void main() {
       expect(client.getCount, equals(1));
     });
 
-    test('redacts secret', tags: ['authbasic006'], () {
+    test('the OpenID Connect authenticator hides its secrets when printed', tags: ['authbasic006'], () {
       final auth = _createAuthenticator();
 
       expect(auth.toString(), isNot(contains('my-client-secret')));
@@ -756,7 +756,7 @@ void main() {
       expect(client.getCount, equals(2));
     });
 
-    test('caches the discovery document for the Cache Control max age', tags: ['authoidc003'], () async {
+    test('caches the discovery document for the Cache-Control max age', tags: ['authoidc003'], () async {
       final client = _FakeApiClient();
       client.enqueue(document, headers: {'cache-control': 'max-age=3600'});
       final auth = _createAuthenticator();

@@ -319,7 +319,7 @@ void main() {
 
   group('README.md', () {
     test(
-      'README names the builder setter that rejects a SOCKS proxy',
+      'the README names the builder setter that rejects a SOCKS proxy',
       tags: ['options044'],
       () {
         final readme = io.File(
@@ -415,7 +415,7 @@ void main() {
 
   group('Metadata model', () {
     test(
-      'test declared property wins over colliding additional property',
+      'a declared property wins over a colliding additional property',
       tags: ['models010'],
       () {
         final metadata = Metadata(
@@ -475,7 +475,7 @@ void main() {
     });
 
     test(
-      'test round trip preserves additional properties',
+      'a round trip preserves the additional properties of a model',
       tags: ['models011'],
       () {
         const original = Metadata(
@@ -550,7 +550,7 @@ void main() {
     );
 
     test(
-      'a pattern Properties value schema types the extra properties and a wrong type fails decoding',
+      'a patternProperties value schema types the extra properties and a wrong type fails decoding',
       tags: ['models704'],
       () {
         final Map<String, int> extras = Sensors.fromJson({
@@ -659,7 +659,7 @@ void main() {
     );
 
     test(
-      'a free form additional Properties keeps accepting and returning any JSON value',
+      'a free-form additionalProperties keeps accepting and returning any JSON value',
       tags: ['models029'],
       () {
         final freeform = Freeform.fromJson({
@@ -836,7 +836,7 @@ void main() {
     );
 
     test(
-      'to String dumps the fields and the additional Properties map',
+      'toString dumps the fields and the additionalProperties map',
       tags: ['models012'],
       () {
         final metadata = Freeform(

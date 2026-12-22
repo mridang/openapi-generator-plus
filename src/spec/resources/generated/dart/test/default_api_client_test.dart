@@ -367,7 +367,7 @@ void main() {
       },
     );
 
-    test('injects custom User Agent header', tags: ['transport012'], () async {
+    test('injects custom User-Agent header', tags: ['transport012'], () async {
       final transport = TransportOptionsBuilder()
           .userAgent('MyApp/1.0')
           .build();
@@ -536,7 +536,7 @@ void main() {
     /* A missing or unparseable Location is not a usable redirect: the 3xx
      * comes back untouched, body included, never a parse or network error. */
     test(
-      'a 3xx whose Location is absent or unparseable comes back as the redirect response',
+      'a 3xx whose location is absent or unparseable comes back as the redirect response',
       tags: ['redirects010'],
       () async {
         for (final row in [
@@ -568,7 +568,7 @@ void main() {
      * A running Dart process cannot change its own environment, so the
      * client runs in a child process started with that environment. */
     test(
-      'psr18 follows redirect when not suppressed',
+      'a 302 is followed to the final response by default',
       tags: ['redirects017'],
       () async {
         final client = DefaultApiClient();
@@ -1060,7 +1060,7 @@ Future<void> main(List<String> args) async {
       },
     );
 
-    test('respects max Redirects limit', tags: ['redirects006'], () async {
+    test('respects maxRedirects limit', tags: ['redirects006'], () async {
       final transport = TransportOptionsBuilder()
           .followRedirects(true)
           .maxRedirects(2)

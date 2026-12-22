@@ -288,7 +288,7 @@ void main() {
       }
     });
 
-    test('add pet with http info', tags: ['operations025'], () async {
+    test('add pet with http info returns the full result with its status code', tags: ['operations025'], () async {
       final api = _newPetApiForIntegration(schemes: {'petStoreBearer': _TestAuth()});
 
       final result = await api.addPetWithHttpInfo(Pet(name: 'Buddy', photoUrls: <String>{'http://example.com/buddy.jpg'}), null);
@@ -305,7 +305,7 @@ void main() {
       expect(result, isNotNull);
     });
 
-    test('get pet by id with http info', tags: ['operations048'], () async {
+    test('get pet by id with http info returns the full result with its status code', tags: ['operations048'], () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.getPetByIdWithHttpInfo(1, null, null);
@@ -321,7 +321,7 @@ void main() {
       expect(result, isNotNull);
     });
 
-    test('find pets by status with http info', tags: ['operations042'], () async {
+    test('find pets by status with http info returns the full result with its status code', tags: ['operations042'], () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.findPetsByStatusWithHttpInfo(const FindPetsByStatusOptions(status: 'available'));
@@ -335,7 +335,7 @@ void main() {
       expect(result, isNotNull);
     });
 
-    test('update pet with http info', tags: ['operations088'], () async {
+    test('update pet with http info returns the full result with its status code', tags: ['operations088'], () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.updatePetWithHttpInfo(1, Pet(name: 'UpdatedFido', photoUrls: <String>{'http://example.com/fido-updated.jpg'}), null);
@@ -349,7 +349,7 @@ void main() {
       await api.deletePet(1, null);
     });
 
-    test('delete pet with http info', tags: ['operations031'], () async {
+    test('delete pet with http info returns the full result with its status code', tags: ['operations031'], () async {
       final api = _newPetApiForIntegration(schemes: {'adminBasic': _TestAuth()});
 
       final result = await api.deletePetWithHttpInfo(1, null);
@@ -364,7 +364,7 @@ void main() {
       expect(result, isNotNull);
     });
 
-    test('get pet passport with http info', tags: ['operations054'], () async {
+    test('get pet passport with http info returns the full result with its status code', tags: ['operations054'], () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.getPetPassportWithHttpInfo(1, null);
@@ -377,7 +377,7 @@ void main() {
       await api.setPetAvatarJpeg(1, BodySource.of([0xFF, 0xD8, 0xFF, 0xE0]), null);
     });
 
-    test('set Pet Avatar Thumbnail still sends a byte body as a base64 json string', tags: ['operations077'], () async {
+    test('setPetAvatarThumbnail still sends a byte body as a base64 json string', tags: ['operations077'], () async {
       String? requestBody;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -691,7 +691,7 @@ void main() {
 
     /* A primitive multipart value is a text part with no part Content-Type
      * carrying the canonical stringify form; only objects are JSON parts. */
-    test('upload Pet Document sends primitive fields as plain text parts', tags: ['operations095'], () async {
+    test('uploadPetDocument sends primitive fields as plain text parts', tags: ['operations095'], () async {
       String body = '';
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -843,7 +843,7 @@ void main() {
      * bytes embedded somewhere inside the multipart envelope (not as the whole
      * body). This guards against the raw-body fix collapsing the multipart
      * path. */
-    test('upload Pet Document default selection still sends a multipart body', tags: ['operations094'], () async {
+    test('uploadPetDocument default selection still sends a multipart body', tags: ['operations094'], () async {
       List<int>? capturedBody;
       String? capturedContentType;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1012,7 +1012,7 @@ void main() {
       expect(result, isNotNull);
     });
 
-    test('get External Pet Info uses the per operation server', tags: ['operations061'], () async {
+    test('getExternalPetInfo uses the per operation server', tags: ['operations061'], () async {
       // The operation's own server wins over the client's base URL: the client
       // points at a closed port, the per-operation server at the mock server.
       final config = ConfigurationBuilder()
@@ -1191,7 +1191,7 @@ void main() {
       }
     });
 
-    test('empty body on a body returning op throws Api Error', tags: ['operations036'], () async {
+    test('empty body on a body returning op throws ApiError', tags: ['operations036'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -1666,7 +1666,7 @@ void main() {
       }
     });
 
-    test('get Pet Avatar Thumbnail decodes a JSON string literal as base64 bytes', tags: ['operations062'], () async {
+    test('getting a pet avatar thumbnail decodes a JSON string literal as base64 bytes', tags: ['operations062'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -1689,7 +1689,7 @@ void main() {
       }
     });
 
-    test('an allow Reserved tag value keeps reserved characters and percent encodes the hash sign', tags: ['operations066'], () async {
+    test('an allowReserved tag value keeps reserved characters and percent encodes the hash sign', tags: ['operations066'], () async {
       String? capturedQuery;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -1724,7 +1724,7 @@ void main() {
      * deserialize failure (SerializationException) rather than silently handing
      * back the raw string. getPetById deserializes into Pet, so a garbage body
      * must surface loudly. */
-    test('get Pet Avatar Thumbnail rejects malformed base64 with a Serialization Error', tags: ['operations063'], () async {
+    test('getPetAvatarThumbnail rejects malformed base64 with a SerializationError', tags: ['operations063'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -1841,7 +1841,7 @@ void main() {
      * (not just WithHttpInfo) is applied to the outgoing request. The default
      * header carries one token, the scheme credential another, and the scheme
      * credential wins on the wire. */
-    test('test add pet uses the credential of the scheme the spec requires', tags: ['operations079'], () async {
+    test('add pet uses the credential of the scheme the spec requires', tags: ['operations079'], () async {
       String? capturedAuth;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -1911,7 +1911,7 @@ void main() {
      * Options object, the call must fall back to the Configuration's
      * credentials (here a default Authorization header) rather than sending
      * no credentials at all. */
-    test('test add pet uses configured credentials when no scheme credential is held', tags: ['operations078'], () async {
+    test('add pet uses the client credentials when no scheme credential is held', tags: ['operations078'], () async {
       String? capturedAuth;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -2101,7 +2101,7 @@ void main() {
       }
     });
 
-    test('a request with no body sends no Content Type header whatever the default headers case', tags: ['operations163'], () async {
+    test('a request with no body sends no Content-Type header whatever the default headers case', tags: ['operations163'], () async {
       Map<String, String> received = {};
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -2141,7 +2141,7 @@ void main() {
      * an explicit ArgumentError.checkNotNull enforcement point for parity.
      * The observable, reachable contract we assert here is that a supplied
      * category is REQUIRED to be present and is serialised onto the wire. */
-    test('get Pet By Name sends the required query param on the wire', tags: ['operations065'], () async {
+    test('getPetByName sends the required query param on the wire', tags: ['operations065'], () async {
       String? capturedQuery;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -2182,7 +2182,7 @@ void main() {
      * reflects over any `List` element type, so the styled form is produced
      * correctly. We capture the outbound query against a local mock and assert
      * the styled values are present and the debug blob is absent. */
-    test('get Pet Tag serializes optional array query params as styled values', tags: ['operations068'], () async {
+    test('getPetTag serializes optional array query params as styled values', tags: ['operations068'], () async {
       String? capturedQuery;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -2258,7 +2258,7 @@ void main() {
 
     /* A deepObject query parameter with an additionalProperties schema is sent
      * as one bracketed pair per entry. */
-    test('find Pets By Status sends the deep Object filter as bracketed pairs', tags: ['operations044'], () async {
+    test('findPetsByStatus sends the deepObject filter as bracketed pairs', tags: ['operations044'], () async {
       String? capturedQuery;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -2315,7 +2315,7 @@ void main() {
       }
     });
 
-    test('add pet treatment sends the chosen any Of variant as the body', tags: ['operations024'], () async {
+    test('add pet treatment sends the chosen anyOf variant as the body', tags: ['operations024'], () async {
       String? requestBody;
       String? requestPath;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2357,7 +2357,7 @@ void main() {
      * form-exploded query carries one pair per property, the non-exploded form
      * a single comma-joined value, the deepObject a bracketed key per
      * property, and the simple-style header a comma-joined list. */
-    test('get Pet Tag sends object valued query and header parameters in their styles', tags: ['operations067'], () async {
+    test('getPetTag sends object valued query and header parameters in their styles', tags: ['operations067'], () async {
       String? capturedQuery;
       String? capturedHeader;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2489,7 +2489,7 @@ void main() {
       );
     });
 
-    test('get Pet By Name keeps a name that only contains dots', tags: ['operations064'], () async {
+    test('getPetByName keeps a name that only contains dots', tags: ['operations064'], () async {
       String? capturedPath;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -2760,7 +2760,7 @@ void main() {
 
     /* The `options` argument is documented on every operation that takes
      * it, by what the Options class carries (no authenticator: F857). */
-    test('test no operation options offers a per call authenticator', tags: ['operations082'], () {
+    test('no operation options object offers a per call authenticator', tags: ['operations082'], () {
       expect(
         source,
         contains(
@@ -2829,7 +2829,7 @@ void main() {
       config: ConfigurationBuilder().baseUrl('http://127.0.0.1:1').build(),
     );
 
-    test('a nil required query parameter raises the languages argument error naming the parameter', tags: ['operations125'], () {
+    test('a null required query parameter raises the languages argument error naming the parameter', tags: ['operations125'], () {
       expect(
         () => Function.apply(
             GetPetByNameOptions.new, [], {#category: null, #xCorrelationId: 'x'}),
@@ -2844,14 +2844,14 @@ void main() {
       );
     });
 
-    test('a call with a missing or nil required parameter raises an argument error and sends nothing', tags: ['operations164'], () async {
+    test('a call with a missing or null required parameter raises an argument error and sends nothing', tags: ['operations164'], () async {
       await expectLater(
         () => (api as dynamic).getPetByName(null, null),
         throwsA(isA<TypeError>()),
       );
     });
 
-    test('a call whose required argument is nil raises an argument error naming it and nothing is sent', tags: ['misc012'], () {
+    test('a call whose required argument is null raises an argument error naming it and nothing is sent', tags: ['misc012'], () {
       expect(() => (api as dynamic).getPetTag(1, null, null), refusedNaming('tagName'));
     });
 
@@ -2900,7 +2900,7 @@ void main() {
       );
     });
 
-    test('passing nil for an enum variable is rejected with an error instead of being substituted', tags: ['misc260'], () {
+    test('passing null for an enum variable is rejected with an error instead of being substituted', tags: ['misc260'], () {
       expect(
         () => (server1 as dynamic).url({'environment': null}),
         throwsA(isA<TypeError>()),

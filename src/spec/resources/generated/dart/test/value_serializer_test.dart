@@ -222,10 +222,14 @@ void main() {
       },
     );
 
-    test('null returns nil', tags: ['serializationparam067'], () {
-      final result = serializeValue(null, 'query', 'string', '');
-      expect(result, isNull);
-    });
+    test(
+      'a null query value serializes to null',
+      tags: ['serializationparam067'],
+      () {
+        final result = serializeValue(null, 'query', 'string', '');
+        expect(result, isNull);
+      },
+    );
 
     test(
       'string returns as is for a query value',
@@ -296,12 +300,16 @@ void main() {
       },
     );
 
-    test('array returns list for multi', tags: ['serializationparam015'], () {
-      final result = serializeValue(['a', 'b'], 'query', 'array', 'multi');
-      expect(result, isA<List<String>>());
-      final items = result as List<String>;
-      expect(items, equals(['a', 'b']));
-    });
+    test(
+      'a query array in the multi format returns its values as a list',
+      tags: ['serializationparam015'],
+      () {
+        final result = serializeValue(['a', 'b'], 'query', 'array', 'multi');
+        expect(result, isA<List<String>>());
+        final items = result as List<String>;
+        expect(items, equals(['a', 'b']));
+      },
+    );
 
     test('array joins with comma for csv', tags: ['serializationparam007'], () {
       final result = serializeValue([], 'query', 'array', 'csv');
@@ -382,10 +390,14 @@ void main() {
       },
     );
 
-    test('array joins with comma', tags: ['serializationparam005'], () {
-      final result = serializeValue(['a', 'b', 'c'], 'header', 'array', '');
-      expect(result, equals('a,b,c'));
-    });
+    test(
+      'a header array joins its values with commas',
+      tags: ['serializationparam005'],
+      () {
+        final result = serializeValue(['a', 'b', 'c'], 'header', 'array', '');
+        expect(result, equals('a,b,c'));
+      },
+    );
 
     test(
       'empty array joins to empty string',
@@ -742,7 +754,7 @@ void main() {
     );
 
     test(
-      'serialize Value expands a Set like a List',
+      'serializeValue expands a Set like a List',
       tags: ['serializationparam083'],
       () {
         expect(
@@ -789,7 +801,7 @@ void main() {
     );
 
     test(
-      'form null returns nil for query location',
+      'form null returns null for query location',
       tags: ['serializationparam040'],
       () {
         final result = serializeStyled(
@@ -808,7 +820,7 @@ void main() {
     // SerializeStyled: spaceDelimited
 
     test(
-      'space Delimited array joins with space',
+      'spaceDelimited array joins with space',
       tags: ['serializationparam093'],
       () {
         final result = serializeStyled(
@@ -825,7 +837,7 @@ void main() {
     );
 
     test(
-      'space Delimited array with explode true returns list',
+      'a spaceDelimited array with explode true returns the values as a list',
       tags: ['serializationparam094'],
       () {
         final result = serializeStyled(
@@ -842,7 +854,7 @@ void main() {
     );
 
     test(
-      'space Delimited scalar returns stringified value',
+      'spaceDelimited scalar returns stringified value',
       tags: ['serializationparam095'],
       () {
         final result = serializeStyled(
@@ -861,7 +873,7 @@ void main() {
     // SerializeStyled: pipeDelimited
 
     test(
-      'pipe Delimited array joins with pipe',
+      'pipeDelimited array joins with pipe',
       tags: ['serializationparam074'],
       () {
         final result = serializeStyled(
@@ -878,7 +890,7 @@ void main() {
     );
 
     test(
-      'pipe Delimited array with explode true returns list',
+      'pipeDelimited array with explode true returns list',
       tags: ['serializationparam075'],
       () {
         final result = serializeStyled(
@@ -895,7 +907,7 @@ void main() {
     );
 
     test(
-      'pipe Delimited scalar returns stringified value',
+      'pipeDelimited scalar returns stringified value',
       tags: ['serializationparam076'],
       () {
         final result = serializeStyled(
@@ -927,10 +939,14 @@ void main() {
       },
     );
 
-    test('null returns empty map', tags: ['serializationparam061'], () {
-      final result = serializeDeepObject('filter', null);
-      expect(result, isEmpty);
-    });
+    test(
+      'a null deep object value serializes to no parameters',
+      tags: ['serializationparam061'],
+      () {
+        final result = serializeDeepObject('filter', null);
+        expect(result, isEmpty);
+      },
+    );
 
     // Object-valued parameters (D47)
 
@@ -977,7 +993,7 @@ void main() {
     );
 
     test(
-      'serialize Styled writes a simple style object as a header list',
+      'serializeStyled writes a simple style object as a header list',
       tags: ['serializationparam082'],
       () {
         expect(
@@ -1088,7 +1104,7 @@ void main() {
     );
 
     test(
-      'a deep Object parameter writes each property as name key',
+      'a deepObject parameter writes each property as name key',
       tags: ['serializationparam111'],
       () {
         expect(
@@ -1243,25 +1259,41 @@ void main() {
         expect(result, equals('abc123'));
       });
 
-      test('a space is encoded as 20', tags: ['serializationparam092'], () {
-        final result = serializeValue('a b', 'path', 'string', '');
-        expect(result, equals('a%20b'));
-      });
+      test(
+        'a space in a path value is encoded as %20',
+        tags: ['serializationparam092'],
+        () {
+          final result = serializeValue('a b', 'path', 'string', '');
+          expect(result, equals('a%20b'));
+        },
+      );
 
-      test('slash encoded', tags: ['serializationparam091'], () {
-        final result = serializeValue('a/b', 'path', 'string', '');
-        expect(result, equals('a%2Fb'));
-      });
+      test(
+        'a slash in a path value is percent encoded',
+        tags: ['serializationparam091'],
+        () {
+          final result = serializeValue('a/b', 'path', 'string', '');
+          expect(result, equals('a%2Fb'));
+        },
+      );
 
-      test('question mark encoded', tags: ['serializationparam079'], () {
-        final result = serializeValue('a?b', 'path', 'string', '');
-        expect(result, equals('a%3Fb'));
-      });
+      test(
+        'a question mark in a path value is percent encoded',
+        tags: ['serializationparam079'],
+        () {
+          final result = serializeValue('a?b', 'path', 'string', '');
+          expect(result, equals('a%3Fb'));
+        },
+      );
 
-      test('hash encoded', tags: ['serializationparam043'], () {
-        final result = serializeValue('a#b', 'path', 'string', '');
-        expect(result, equals('a%23b'));
-      });
+      test(
+        'a hash sign in a path value is percent encoded',
+        tags: ['serializationparam043'],
+        () {
+          final result = serializeValue('a#b', 'path', 'string', '');
+          expect(result, equals('a%23b'));
+        },
+      );
 
       test(
         'a comma is preserved as a sub delimiter',
@@ -1299,10 +1331,14 @@ void main() {
         },
       );
 
-      test('empty string preserved', tags: ['serializationparam034'], () {
-        final result = serializeValue('', 'path', 'string', '');
-        expect(result, equals(''));
-      });
+      test(
+        'an empty string path value is kept as an empty string',
+        tags: ['serializationparam034'],
+        () {
+          final result = serializeValue('', 'path', 'string', '');
+          expect(result, equals(''));
+        },
+      );
 
       test(
         'null returns empty string in path location',
@@ -1313,18 +1349,22 @@ void main() {
         },
       );
 
-      test('simple style encodes value', tags: ['serializationparam089'], () {
-        final result = serializeStyled(
-          'color',
-          'a b',
-          'path',
-          'string',
-          '',
-          'simple',
-          false,
-        );
-        expect(result, equals('a%20b'));
-      });
+      test(
+        'a scalar in the simple style is percent encoded',
+        tags: ['serializationparam089'],
+        () {
+          final result = serializeStyled(
+            'color',
+            'a b',
+            'path',
+            'string',
+            '',
+            'simple',
+            false,
+          );
+          expect(result, equals('a%20b'));
+        },
+      );
 
       test(
         'simple style array encodes each item',
@@ -1410,7 +1450,7 @@ void main() {
       );
 
       test(
-        'local Date via serialize Styled simple path returns YYYY MM DD',
+        'local Date via serializeStyled simple path returns YYYY MM DD',
         tags: ['serializationparam054'],
         () {
           final result = serializeStyled(
@@ -1447,7 +1487,7 @@ void main() {
     });
 
     test(
-      'dot segment path values raise Argument Error',
+      'dot segment path values raise ArgumentError',
       tags: ['serializationparam029'],
       () {
         for (final dots in ['.', '..']) {
@@ -1609,7 +1649,7 @@ void main() {
       );
 
       test(
-        'maybe Allow Reserved wraps only when allow Reserved is true',
+        'maybeAllowReserved wraps only when allowReserved is true',
         tags: ['serializationparam060'],
         () {
           expect(maybeAllowReserved('plain', false), equals('plain'));
@@ -1783,7 +1823,7 @@ void main() {
     );
 
     test(
-      'a literal plus sign is sent as 2 B and non ASCII text as percent encoded UTF 8 bytes',
+      'a literal plus sign is sent as %2B and non ASCII text as percent encoded UTF-8 bytes',
       tags: ['serialization007'],
       () {
         expect(encodeRfc3986QueryComponent('a+é'), equals('a%2B%C3%A9'));
@@ -1989,7 +2029,7 @@ void main() {
     );
 
     test(
-      'an absent or nil value is sent as null in the query and as an empty value elsewhere',
+      'an absent or null value is sent as null in the query and as an empty value elsewhere',
       tags: ['serialization110'],
       () {
         expect(serializeValue(null, 'path', 'string', ''), equals(''));
@@ -2063,7 +2103,7 @@ void main() {
     );
 
     test(
-      'a path value with allow Reserved keeps path legal reserved characters literal',
+      'a path value with allowReserved keeps path legal reserved characters literal',
       tags: ['serializationparam503'],
       () {
         expect(

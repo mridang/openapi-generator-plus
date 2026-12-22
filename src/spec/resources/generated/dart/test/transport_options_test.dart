@@ -147,7 +147,7 @@ void main() {
       },
     );
 
-    test('max Retries defaults to 2', tags: ['options026'], () {
+    test('maxRetries defaults to 2', tags: ['options026'], () {
       expect(TransportOptionsBuilder().build().maxRetries, equals(2));
       expect(
         TransportOptionsBuilder().maxRetries(0).build().maxRetries,
@@ -159,7 +159,7 @@ void main() {
       );
     });
 
-    test('a negative max Retries is rejected', tags: ['options007'], () {
+    test('a negative maxRetries is rejected', tags: ['options007'], () {
       expect(
         () => TransportOptionsBuilder().maxRetries(-1),
         throwsArgumentError,
@@ -184,12 +184,12 @@ void main() {
       },
     );
 
-    test('verify Ssl defaults to true', tags: ['options043'], () {
+    test('verifySsl defaults to true', tags: ['options043'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.verifySsl, isTrue);
     });
 
-    test('ca Cert Path defaults to null', tags: ['options018'], () {
+    test('caCertPath defaults to null', tags: ['options018'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.caCertPath, isNull);
     });
@@ -208,12 +208,12 @@ void main() {
       },
     );
 
-    test('follow Redirects defaults to true', tags: ['options020'], () {
+    test('followRedirects defaults to true', tags: ['options020'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.followRedirects, isTrue);
     });
 
-    test('max Redirects defaults to null', tags: ['options025'], () {
+    test('maxRedirects defaults to null', tags: ['options025'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.maxRedirects, isNull);
     });
@@ -236,7 +236,7 @@ void main() {
     );
 
     test(
-      'a user agent set on transport options is kept as given and none sends no User Agent header',
+      'a user agent set on transport options is kept as given and none sends no User-Agent header',
       tags: ['options061'],
       () {
         final opts = TransportOptionsBuilder().userAgent(null).build();
@@ -249,7 +249,7 @@ void main() {
       expect(opts.defaultHeaders, isEmpty);
     });
 
-    test('inject Request Id defaults to false', tags: ['options022'], () {
+    test('injectRequestId defaults to false', tags: ['options022'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.injectRequestId, isFalse);
     });
@@ -280,7 +280,7 @@ void main() {
     });
 
     test(
-      'follow Redirects defaults to true with null max Redirects',
+      'followRedirects defaults to true with null maxRedirects',
       tags: ['options021'],
       () {
         final opts = TransportOptionsBuilder().followRedirects(true).build();
@@ -291,7 +291,7 @@ void main() {
     );
 
     test(
-      'a negative max Redirects is rejected at configuration',
+      'a negative maxRedirects is rejected at configuration',
       tags: ['options045'],
       () {
         expect(
@@ -413,7 +413,7 @@ void main() {
     );
 
     test(
-      'max Retries is set by the builder and by the constructor 0 disabling retries',
+      'maxRetries is set by the builder and by the constructor 0 disabling retries',
       tags: ['options027'],
       () {
         expect(

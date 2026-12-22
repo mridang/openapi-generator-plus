@@ -235,7 +235,7 @@ void main() {
       expect(auth.toString(), isNot(contains('s3cret')));
     });
 
-    test('redacts secret', tags: ['authbasic006'], () {
+    test('the basic authenticator hides its secrets when printed', tags: ['authbasic006'], () {
       final auth = BasicAuthenticator(
         host: 'https://api.example.com',
         username: 'alice',
@@ -247,7 +247,7 @@ void main() {
   });
 
   group('BasicAuthenticator encoding', () {
-    test('non ascii credentials are encoded as utf8', tags: ['authbasic004'], () {
+    test('non-ASCII credentials are encoded as UTF-8', tags: ['authbasic004'], () {
       final auth = BasicAuthenticator(
         host: 'https://api.example.com',
         username: 'ünïcødé',

@@ -24,7 +24,7 @@ void main() {
       expect(hs.isJsonMime('APPLICATION/JSON'), isTrue);
     });
 
-    test('select Headers with single accept', tags: ['headers023'], () {
+    test('a single accept type is sent as the Accept header', tags: ['headers023'], () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(
@@ -75,7 +75,7 @@ void main() {
       expect(headers.containsKey('Accept'), isFalse);
     });
 
-    test('defaults Content Type to application json when nil', tags: ['headers002'], () {
+    test('defaults Content-Type to application json when null', tags: ['headers002'], () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(['application/json'], null, false);
@@ -139,7 +139,7 @@ void main() {
       expect(headers.containsKey('Accept'), isFalse);
     });
 
-    test('does not set Content Type header when multipart', tags: ['headers007'], () {
+    test('does not set Content-Type header when multipart', tags: ['headers007'], () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(
@@ -151,7 +151,7 @@ void main() {
       expect(headers.containsKey('Content-Type'), isFalse);
     });
 
-    test('defaults Content Type to application json when empty', tags: ['headers001'], () {
+    test('defaults Content-Type to application json when empty', tags: ['headers001'], () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(
@@ -219,7 +219,7 @@ void main() {
       expect(headers.containsKey('Accept'), isTrue);
     });
 
-    test('sets Content Type header when not multipart', tags: ['headers025'], () {
+    test('sets Content-Type header when not multipart', tags: ['headers025'], () {
       final hs = HeaderSelector();
 
       final headers = hs.selectHeaders(
@@ -243,13 +243,13 @@ void main() {
       expect(hs.isJsonMime('application/xml'), isFalse);
     });
 
-    test('returns false for nil', tags: ['headers015'], () {
+    test('a null media type is not a JSON media type', tags: ['headers015'], () {
       final hs = HeaderSelector();
 
       expect(hs.isJsonMime(null), isFalse);
     });
 
-    test('returns false for empty string', tags: ['headers014'], () {
+    test('an empty media type is not a JSON media type', tags: ['headers014'], () {
       final hs = HeaderSelector();
 
       expect(hs.isJsonMime(''), isFalse);

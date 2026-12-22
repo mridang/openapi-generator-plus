@@ -203,21 +203,25 @@ void main() {
       },
     );
 
-    test('stores refresh token', tags: ['authoauthtwotokenmgr028'], () async {
-      final client = _FakeApiClient();
-      client.enqueue(
-        '{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}',
-      );
+    test(
+      'the token manager stores the refresh token from a token response',
+      tags: ['authoauthtwotokenmgr028'],
+      () async {
+        final client = _FakeApiClient();
+        client.enqueue(
+          '{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}',
+        );
 
-      final manager = OAuth2TokenManager();
-      manager.setApiClient(client);
+        final manager = OAuth2TokenManager();
+        manager.setApiClient(client);
 
-      await manager.getAccessToken('https://auth.example.com/token', {
-        'grant_type': 'authorization_code',
-      });
+        await manager.getAccessToken('https://auth.example.com/token', {
+          'grant_type': 'authorization_code',
+        });
 
-      expect(manager.refreshToken, equals('ref1'));
-    });
+        expect(manager.refreshToken, equals('ref1'));
+      },
+    );
 
     test(
       'an injected clock decides when a cached token expires',
@@ -888,7 +892,7 @@ void main() {
     );
 
     test(
-      'a 2xx token response that is not JSON raises OAuth2 Token Error',
+      'a 2xx token response that is not JSON raises the OAuth2 token error',
       tags: ['authoauthtwotokenmgr001'],
       () async {
         final client = _FakeApiClient();
@@ -1200,7 +1204,7 @@ void main() {
     );
 
     test(
-      'the OAuth2 errors are rooted at the branded base not at Api Error',
+      'the OAuth2 errors are rooted at the branded base not at ApiError',
       tags: ['errors045'],
       () {
         final err = OAuth2ServerException(
@@ -1307,7 +1311,7 @@ void main() {
     );
 
     test(
-      'the refresh grant goes to the refresh Url',
+      'the refresh grant goes to the refreshUrl',
       tags: ['authoauthtwotokenmgr029'],
       () async {
         final client = _FakeApiClient();

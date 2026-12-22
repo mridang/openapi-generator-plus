@@ -209,24 +209,28 @@ void main() {
       },
     );
 
-    test('fetches discovery document', tags: ['authoidc010'], () async {
-      final client = _FakeApiClient();
-      client.enqueue(
-        '{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize",'
-        '"token_endpoint":"https://auth.example.com/token"}',
-      );
+    test(
+      'the OpenID Connect authenticator fetches the discovery document',
+      tags: ['authoidc010'],
+      () async {
+        final client = _FakeApiClient();
+        client.enqueue(
+          '{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize",'
+          '"token_endpoint":"https://auth.example.com/token"}',
+        );
 
-      final auth = _createAuthenticator();
-      auth.setApiClient(client);
+        final auth = _createAuthenticator();
+        auth.setApiClient(client);
 
-      await auth.buildAuthorizationUrl();
+        await auth.buildAuthorizationUrl();
 
-      expect(client.lastMethod, equals('GET'));
-      expect(
-        client.lastUrl,
-        equals('https://auth.example.com/.well-known/openid-configuration'),
-      );
-    });
+        expect(client.lastMethod, equals('GET'));
+        expect(
+          client.lastUrl,
+          equals('https://auth.example.com/.well-known/openid-configuration'),
+        );
+      },
+    );
 
     test(
       'does not send the transport default headers to the discovery endpoint',
@@ -768,7 +772,7 @@ void main() {
     );
 
     test(
-      'throws when discovery returns a non 2xx status',
+      'discovery that returns a non-2xx status raises an error',
       tags: ['authoidc027'],
       () async {
         final client = _FakeApiClient();
@@ -854,12 +858,16 @@ void main() {
       expect(client.getCount, equals(1));
     });
 
-    test('redacts secret', tags: ['authbasic006'], () {
-      final auth = _createAuthenticator();
+    test(
+      'the OpenID Connect authenticator hides its secrets when printed',
+      tags: ['authbasic006'],
+      () {
+        final auth = _createAuthenticator();
 
-      expect(auth.toString(), isNot(contains('my-client-secret')));
-      expect(auth.toString(), contains('***'));
-    });
+        expect(auth.toString(), isNot(contains('my-client-secret')));
+        expect(auth.toString(), contains('***'));
+      },
+    );
   });
 
   group('OpenIdConnectAuthenticator discovery lifecycle', () {
@@ -1068,7 +1076,7 @@ void main() {
     );
 
     test(
-      'caches the discovery document for the Cache Control max age',
+      'caches the discovery document for the Cache-Control max age',
       tags: ['authoidc003'],
       () async {
         final client = _FakeApiClient();
