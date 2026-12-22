@@ -2761,24 +2761,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Whether this language builds an operation from the document and its own thread's {@link BuildPosition} alone, so
-     * that several can be built at a time. A language that keeps a field of its own while it builds one must not
-     * answer yes.
+     * Whether this language builds a model or an operation from the document and its own thread's
+     * {@link BuildPosition} alone, so that several can be built at a time. A language that keeps a field of its
+     * own while it builds one must not answer yes.
      *
      * @return false unless a language opts in
      */
-    protected boolean buildsOperationsInParallel() {
+    protected boolean buildsInParallel() {
         return false;
     }
 
     /**
-     * Prepares the building of several operations at a time: what they all read and the first of them would make
+     * Prepares the building of several models or operations at a time: what they all read and the first of them would make
      * is made here, once.
      *
      * @return whether the language can
      */
-    public final boolean readyForParallelOperations() {
-        if (!buildsOperationsInParallel()) {
+    public final boolean readyForParallelBuilding() {
+        if (!buildsInParallel()) {
             return false;
         }
         pipelineInput();

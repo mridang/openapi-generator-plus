@@ -5,8 +5,6 @@ import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.servers.Server;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -132,19 +130,9 @@ final class PreparedOperations {
      * @return the view
      */
     CodegenConfig asConfig() {
-        return (CodegenConfig) Proxy.newProxyInstance(CodegenConfig.class.getClassLoader(),
-                new Class<?>[] {CodegenConfig.class}, (proxy, method, arguments) -> {
-                    if ("fromOperation".equals(method.getName()) && arguments != null) {
-                        final Deque<CodegenOperation> built = finished.get((Operation) arguments[2]);
-                        if (built != null && !built.isEmpty()) {
-                            return built.remove();
-                        }
-                    }
-                    try {
-                        return method.invoke(config, arguments);
-                    } catch (InvocationTargetException e) {
-                        throw e.getCause() == null ? e : e.getCause();
-                    }
-                });
+        return ConfigView.answering(config, "fromOperation", arguments -> {
+            final Deque<CodegenOperation> built = finished.get((Operation) arguments[2]);
+            return built == null ? null : built.poll();
+        });
     }
 }

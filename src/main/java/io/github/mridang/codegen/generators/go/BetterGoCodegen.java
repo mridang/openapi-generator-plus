@@ -1033,9 +1033,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return op;
     }
 
-    /** Every field Go keeps is decided before the operations are built. */
+    /** Every field Go keeps is decided before the models are built. */
     @Override
-    protected boolean buildsOperationsInParallel() {
+    protected boolean buildsInParallel() {
         return true;
     }
 
