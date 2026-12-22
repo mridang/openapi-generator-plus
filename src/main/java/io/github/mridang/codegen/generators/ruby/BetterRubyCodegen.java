@@ -1014,9 +1014,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * emit: a backslash and a single quote are escaped, a double quote and
      * {@code #{...}} are left as written because single-quoted strings do
      * not interpolate. Cannot be standardized because the other languages
-     * quote differently.
+     * quote differently. A null text stays null, as upstream has it.
      */
-    @Nullable
+    @SuppressWarnings("NullAway")
     @Override
     public String escapeText(@Nullable String input) {
         if (input == null) {
@@ -1198,8 +1198,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         final String companionPath =
                 (lastDot >= 0 ? writtenPath.substring(0, lastDot) : writtenPath)
                         + getSignatureFileExtension();
-        writeFile(companionPath, renderOptionsTemplate(getAuthenticatorSignatureTemplate(), ctx));
-        postProcessFile(Path.of(companionPath).toFile(), "source");
+        writeCleanFile(companionPath, renderOptionsTemplate(getAuthenticatorSignatureTemplate(), ctx));
     }
 
     static String formatRubyScopes(@Nullable Map<String, String> scopes) {
@@ -1493,8 +1492,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                                 "options",
                                 rbsFileName + ".rbs")
                         .toString();
-        writeFile(rbsPath, content);
-        postProcessFile(Path.of(rbsPath).toFile(), "source");
+        writeCleanFile(rbsPath, content);
     }
 
     /**

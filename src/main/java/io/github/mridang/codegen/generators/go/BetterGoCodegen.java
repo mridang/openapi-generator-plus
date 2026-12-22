@@ -588,10 +588,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     @Override
     protected List<FileContentFixup> getFileContentFixups() {
-        return List.of(new FileContentFixup(
-                ".go",
-                Pattern.compile(", \\)"),
-                ")"));
+        return List.of(FileContentFixup.literal(".go", ", )", ")"));
     }
 
     /**
@@ -1160,14 +1157,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 /* The API file dot-imports the models package only when one of its operations names a
                  * model type in a signature or a response; a group of primitive-only operations
                  * would otherwise import a package it never uses, which the compiler refuses. */
-                final Set<String> modelNames = new HashSet<>();
-                if (allModels != null) {
-                    for (final ModelMap model : allModels) {
-                        if (model.getModel() != null) {
-                            modelNames.add(model.getModel().getClassname());
-                        }
-                    }
-                }
+                final Set<String> modelNames = modelClassNames(allModels);
                 objs.put(
                         "hasModelsImport",
                         ops.stream().anyMatch(op -> namesModelType(op, modelNames)));

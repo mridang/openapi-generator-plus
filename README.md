@@ -18,10 +18,10 @@ A pre-built Docker image is published to the GitHub Container Registry and is th
 docker pull ghcr.io/mridang/openapi-generator-plus:latest
 ```
 
-To run the generator without Docker you need Java 25 or later. Fetch the `codegen-plus` jar and the OpenAPI Generator CLI jar of the version that `openapiGeneratorVersion` names in [build.gradle](build.gradle), and put both on the classpath. An older CLI jar does not work, because its classes are loaded in place of the ones the generator was compiled with:
+To run the generator without Docker you need Java 25 or later. Fetch the `codegen-plus` jar and the OpenAPI Generator CLI jar of the version that `openapiGeneratorVersion` names in [build.gradle](build.gradle), and put both on the classpath, `codegen-plus` first so that its generators are found without constructing every stock one. An older CLI jar does not work, because the generator then runs against other classes than the ones it was compiled with:
 
 ```shell
-java -cp "./openapi-generator-cli.jar:./codegen-plus.jar" \
+java -cp "./codegen-plus.jar:./openapi-generator-cli.jar" \
   org.openapitools.codegen.OpenAPIGenerator generate \
   --input-spec spec.json --output client --generator-name java-plus
 ```

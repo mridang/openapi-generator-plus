@@ -3,7 +3,9 @@ package io.github.mridang.codegen.generators.operation;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.CodeNames;
+import java.util.AbstractMap;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -26,6 +28,8 @@ public final class DecidedErrors {
     private final UnaryOperator<String> schemaNamer;
     private final Map<String, List<Map<String, Object>>> rowsByOperation = new LinkedHashMap<>();
     private final Map<String, Set<String>> statuses = new LinkedHashMap<>();
+    /** The place of each schema in {@link #schemas}. */
+    private final Map<String, Integer> positions = new HashMap<>();
     private List<Map<String, Object>> schemas = List.of();
 
     /**
@@ -96,24 +100,70 @@ public final class DecidedErrors {
     }
 
     /**
-     * Records the rows of an operation and rebuilds the schema list only when it changes: when a
-     * schema or a status is new, or when an operation is added a second time and replaces its rows.
-     * An operation whose error schemas are all known leaves the list as it is.
+     * Records the rows of an operation and gives the schema list a new version only when it changes: when a
+     * schema or a status is new, or when an operation is added a second time with other error schemas.
+     * An operation whose error schemas are all known, or that is added again as it was, leaves the list
+     * as it is. A list that was handed out never changes.
      */
     private void refreshSchemas(String key, List<Map<String, Object>> rows) {
-        final boolean replaced = rowsByOperation.put(key, rows) != null;
-        final boolean changed;
-        if (replaced) {
+        final List<Map<String, Object>> previous = rowsByOperation.put(key, rows);
+        if (previous == null) {
+            addSchemas(rows);
+        } else if (!declaredSchemas(previous).equals(declaredSchemas(rows))) {
             statuses.clear();
             statuses.putAll(ErrorResponses.statusesOf(new ArrayList<>(rowsByOperation.values())));
-            changed = true;
-        } else {
-            changed = ErrorResponses.addStatuses(statuses, rows);
-        }
-        if (changed) {
             schemas = ErrorResponses.schemasOf(statuses, statusNamer, schemaNamer);
             schemas.forEach(this::addFileNames);
+            positions.clear();
+            statuses.keySet().forEach(name -> positions.put(name, positions.size()));
         }
+    }
+
+    /** Adds the schemas and statuses of an operation that is new; only the entries they change are built. */
+    private void addSchemas(List<Map<String, Object>> rows) {
+        final Set<String> changed = new LinkedHashSet<>();
+        for (final Map<String, Object> row : rows) {
+            final String name = (String) row.get("schemaName");
+            if (Boolean.TRUE.equals(row.get("hasSchema")) && name != null
+                    && ErrorResponses.addStatuses(statuses, List.of(row))) {
+                changed.add(name);
+            }
+        }
+        if (changed.isEmpty()) {
+            return;
+        }
+        final List<Map<String, Object>> next = new ArrayList<>(schemas);
+        final int before = next.size();
+        for (final String name : changed) {
+            final Map<String, Object> schema = ErrorResponses.schemaOf(
+                    name, Objects.requireNonNull(statuses.get(name)), statusNamer, schemaNamer);
+            final int position = positions.computeIfAbsent(name, k -> positions.size());
+            schema.put("isFirst", position == 0);
+            schema.put("isLast", position == statuses.size() - 1);
+            addFileNames(schema);
+            if (position == next.size()) {
+                next.add(schema);
+            } else {
+                next.set(position, schema);
+            }
+        }
+        if (before > 0 && next.size() > before) {
+            final Map<String, Object> formerLast = new LinkedHashMap<>(next.get(before - 1));
+            formerLast.put("isLast", false);
+            next.set(before - 1, formerLast);
+        }
+        schemas = next;
+    }
+
+    /** The schema and the status of each row that declares a schema, which is all the schema list is built from. */
+    private static List<Map.Entry<Object, Object>> declaredSchemas(List<Map<String, Object>> rows) {
+        final List<Map.Entry<Object, Object>> declared = new ArrayList<>();
+        for (final Map<String, Object> row : rows) {
+            if (Boolean.TRUE.equals(row.get("hasSchema"))) {
+                declared.add(new AbstractMap.SimpleImmutableEntry<>(row.get("schemaName"), row.get("status")));
+            }
+        }
+        return declared;
     }
 
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "the list is handed to the template engine")

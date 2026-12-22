@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.openapitools.codegen.DefaultGenerator;
+import org.openapitools.codegen.OnceWritingGenerator;
 import org.openapitools.codegen.config.CodegenConfigurator;
 
 /**
@@ -91,7 +92,7 @@ public final class ClientGenerator {
             .setValidateSpec(false)
             .setAdditionalProperties(props);
 
-    DefaultGenerator generator = new DefaultGenerator();
+    DefaultGenerator generator = new OnceWritingGenerator(false);
     generator.setGenerateMetadata(false);
     generator.opts(configurator.toClientOptInput()).generate();
   }

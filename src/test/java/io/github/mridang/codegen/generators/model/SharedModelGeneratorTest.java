@@ -64,6 +64,25 @@ class SharedModelGeneratorTest {
     }
 
     @Test
+    void aModelIsNamedWithoutBeingRendered() {
+        Map<String, Schema<?>> c = petComponents();
+        SharedModelGenerator.Result resolved = SharedModelGenerator.resolve(c, java(), PipelineInput.DEFAULT);
+        assertEquals("Pet", resolved.typeName(ModelId.of("Pet")));
+        assertNull(resolved.typeName(ModelId.of("Missing")));
+        resolved.models().forEach((id, model) -> assertEquals(model.typeName(), resolved.typeName(id)));
+    }
+
+    @Test
+    void aDocumentThatChangesAfterItWasResolvedLeavesTheResultAsItWas() {
+        Map<String, Schema<?>> c = petComponents();
+        List<String> expected = summary(SharedModelGenerator.generate(petComponents(), java()));
+        SharedModelGenerator.Result resolved = SharedModelGenerator.resolve(c, java(), PipelineInput.DEFAULT);
+        c.get("Pet").getProperties().clear();
+        c.remove("Status");
+        assertEquals(expected, summary(resolved));
+    }
+
+    @Test
     void aRecursiveDocumentGeneratesUnderTheBoxingLanguage() {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("Node", object(Collections.<String, Schema<?>>singletonMap("child", ref("Node"))));
