@@ -172,7 +172,7 @@ final class KotlinModelViews {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final DecidedModel.Mapping mapping : view.allMapping()) {
             final Map<String, Object> row = new LinkedHashMap<>();
-            row.put("value", mapping.value());
+            row.put("valueLiteral", mapping.valueLiteral());
             row.put("mapping", mapping);
             row.put("ktModelMappings", mapping.plain() ? List.of() : List.of(mapping));
             row.put("ktPlainMappings", mapping.plain() ? List.of(mapping) : List.of());

@@ -268,7 +268,7 @@ public final class JavaFilesView {
         for (int i = 0; i < variables.size(); i++) {
             final Map<?, ?> variable = (Map<?, ?>) variables.get(i);
             final Map<String, Object> row = new HashMap<>();
-            row.put("varName", variable.get("varName"));
+            row.put("varNameLiteral", variable.get("varNameLiteral"));
             row.put("defaultLiteral", literal(variable.get("varDefault")));
             final Object description = variable.get("varDescription");
             row.put("descriptionLiteral", quoted(description));

@@ -106,16 +106,16 @@
   /// Decodes the subtype that the discriminator value names. A payload without the
   /// discriminator, or with a value no mapping lists, is a [SerializationException].
   factory {{classname}}.fromJson(Map<String, dynamic> json) {
-    final disc = json['{{discriminatorProperty}}'];
+    final disc = json['{{{discriminatorLiteral}}}'];
 {{#requiredDiscriminators}}
     if (disc == null) {
       throw SerializationException(
-          "Missing discriminator property '{{discriminatorProperty}}' in payload for {{classname}}");
+          "Missing discriminator property '{{{discriminatorLiteralDouble}}}' in payload for {{classname}}");
     }
 {{/requiredDiscriminators}}
     switch (disc) {
 {{#composed}}
-      case '{{{value}}}':
+      case '{{{valueLiteral}}}':
         return {{{typeName}}}.fromJson(json);
 {{/composed}}
       default:
@@ -125,7 +125,7 @@
 {{/fallbacks}}
 {{#requiredDiscriminators}}
         throw SerializationException(
-            "Discriminator value '$disc' on '{{discriminatorProperty}}' is not listed in the schema mapping for {{classname}}");
+            "Discriminator value '$disc' on '{{{discriminatorLiteralDouble}}}' is not listed in the schema mapping for {{classname}}");
 {{/requiredDiscriminators}}
     }
   }
@@ -467,16 +467,16 @@ class {{classname}} {
       throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
     }
 {{#mappedDecoders}}
-    final disc = json['{{discriminatorProperty}}'];
+    final disc = json['{{{discriminatorLiteral}}}'];
 {{#requiredDiscriminators}}
     if (disc == null) {
       throw SerializationException(
-          "Missing discriminator property '{{discriminatorProperty}}' in payload for {{classname}}");
+          "Missing discriminator property '{{{discriminatorLiteralDouble}}}' in payload for {{classname}}");
     }
 {{/requiredDiscriminators}}
     switch (disc) {
 {{#mappings}}
-      case '{{{value}}}':
+      case '{{{valueLiteral}}}':
         return {{classname}}({{{decoded}}});
 {{/mappings}}
 {{#fallbacks}}

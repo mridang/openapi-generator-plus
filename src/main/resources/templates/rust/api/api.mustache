@@ -96,18 +96,18 @@ impl {{serverTypeName}} for {{serverTypeName}}{{variantName}} {
     fn get_url(&self) -> String {
 {{#serverVariables}}{{#opening}}
         crate::server_configuration::expand_placeholders(
-            "{{url}}",
+            "{{{urlLiteral}}}",
             &[
 {{/opening}}{{/serverVariables}}
 {{#serverVariables}}
-                ("{{name}}", self.{{snakeName}}.as_str()),
+                ("{{{nameLiteral}}}", self.{{snakeName}}.as_str()),
 {{/serverVariables}}
 {{#serverVariables}}{{#closing}}
             ],
         )
 {{/closing}}{{/serverVariables}}
 {{#fixed}}
-        "{{url}}".to_string()
+        "{{{urlLiteral}}}".to_string()
 {{/fixed}}
     }
 }

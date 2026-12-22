@@ -61,12 +61,16 @@ public struct Vehicle: Codable, @unchecked Sendable {
     let data = try container.decode(AnyCodable.self)
 
     struct DiscriminatorHelper: Decodable {
-      let vehicleType: String
+      let value: String
+
+      enum CodingKeys: String, CodingKey {
+        case value = "vehicleType"
+      }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
     let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
 
-    switch disc.vehicleType {
+    switch disc.value {
     case "car":
       let v = try ObjectSerializer.decodeFromData(rawData, as: Car.self)
       self._value = v
@@ -79,7 +83,7 @@ public struct Vehicle: Codable, @unchecked Sendable {
       throw DecodingError.dataCorrupted(
         DecodingError.Context(
           codingPath: decoder.codingPath,
-          debugDescription: "Unknown discriminator value: \(disc.vehicleType)"
+          debugDescription: "Unknown discriminator value: \(disc.value)"
         )
       )
     }

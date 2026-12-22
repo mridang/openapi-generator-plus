@@ -183,6 +183,7 @@ final class NodeSupportBlocks {
             final Map<String, Object> row = new HashMap<>();
             row.put("serverIndex", server.get("serverIndex"));
             row.put("serverUrl", server.get("serverUrl"));
+            row.put("serverUrlLiteral", server.get("serverUrlLiteral"));
             row.put("descriptionLines", NodeTemplateBlocks.text(server.get("serverDescription"), doc::line));
             row.put("descriptionValue", literalOrNull(server.get("serverDescription")));
             row.put("nameValue", literalOrNull(server.get("serverName")));
@@ -196,7 +197,7 @@ final class NodeSupportBlocks {
                     list(variable.get("varEnumValues")).forEach(value -> values.add(literal.apply(text(value))));
                 }
                 variables.add(Map.of(
-                        "varName", text(variable.get("varName")),
+                        "varNameLiteral", text(variable.get("varNameLiteral")),
                         "defaultValue", literal.apply(text(variable.get("varDefault"))),
                         "descriptionValue", literalOrNull(variable.get("varDescription")),
                         "enumValues", String.join(", ", values),

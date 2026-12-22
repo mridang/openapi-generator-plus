@@ -61,12 +61,16 @@ public struct Parcel: Codable, @unchecked Sendable {
     let data = try container.decode(AnyCodable.self)
 
     struct DiscriminatorHelper: Decodable {
-      let kind: String?
+      let value: String?
+
+      enum CodingKeys: String, CodingKey {
+        case value = "kind"
+      }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
     let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
 
-    switch disc.kind ?? "" {
+    switch disc.value ?? "" {
     case "letter":
       let v = try ObjectSerializer.decodeFromData(rawData, as: Letter.self)
       self._value = v

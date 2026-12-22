@@ -29,7 +29,7 @@ import java.util.List;
 class ClientTest {
 
     private final BearerAuthenticator authenticator =
-            new BearerAuthenticator("{{{basePath}}}", "test-token");
+            new BearerAuthenticator("{{{basePathLiteral}}}", "test-token");
 
     @Test
     @Tag("lifecycle012")
@@ -126,7 +126,7 @@ class ClientTest {
     @Tag("lifecycle043")
     @DisplayName("after close a new request fails with a closed client error and never reaches the network")
     void afterCloseANewRequestFailsWithAClosedClientErrorAndNeverReachesTheNetwork() {
-        {{clientClassName}} client = {{clientClassName}}.builder("{{{basePath}}}")
+        {{clientClassName}} client = {{clientClassName}}.builder("{{{basePathLiteral}}}")
                 .transportOptions(TransportOptions.builder().build())
                 .build();
 
@@ -142,7 +142,7 @@ class ClientTest {
     @DisplayName("closing a client never closes a transport the caller supplied")
     void closingAClientNeverClosesATransportTheCallerSupplied() {
         java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
-        {{clientClassName}} client = {{clientClassName}}.builder("{{{basePath}}}")
+        {{clientClassName}} client = {{clientClassName}}.builder("{{{basePathLiteral}}}")
                 .transportOptions(TransportOptions.builder().httpClient(supplied).build())
                 .build();
         client.close();
@@ -165,8 +165,8 @@ class ClientTest {
     @Tag("lifecycle039")
     @DisplayName("a client with no host or an empty token is refused at construction")
     void clientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction() {
-        assertThrows(IllegalArgumentException.class, () -> Client.withToken("{{{basePath}}}", ""));
-        assertNotNull(Client.withToken("{{{basePath}}}", "valid-token"));
+        assertThrows(IllegalArgumentException.class, () -> Client.withToken("{{{basePathLiteral}}}", ""));
+        assertNotNull(Client.withToken("{{{basePathLiteral}}}", "valid-token"));
     }
 
     @Test
@@ -219,9 +219,9 @@ class ClientTest {
         // Authorization header. Also reject non-ASCII to avoid silent
         // UTF-8 mangling that varies per HTTP lib.
         assertThrows(IllegalArgumentException.class,
-                () -> new BearerAuthenticator("{{{basePath}}}", "tok\r\nInjected: yes").getAuthHeaders());
+                () -> new BearerAuthenticator("{{{basePathLiteral}}}", "tok\r\nInjected: yes").getAuthHeaders());
         assertThrows(IllegalArgumentException.class,
-                () -> new BearerAuthenticator("{{{basePath}}}", "ñoño").getAuthHeaders());
+                () -> new BearerAuthenticator("{{{basePathLiteral}}}", "ñoño").getAuthHeaders());
     }
 
     @Test
@@ -234,9 +234,9 @@ class ClientTest {
         // Validation is lazy (at getAuthHeaders) on this non-final class to
         // avoid SpotBugs CT_CONSTRUCTOR_THROW, matching the CR/LF check above.
         assertThrows(IllegalArgumentException.class,
-                () -> new BearerAuthenticator("{{{basePath}}}", "").getAuthHeaders());
+                () -> new BearerAuthenticator("{{{basePathLiteral}}}", "").getAuthHeaders());
         assertThrows(IllegalArgumentException.class,
-                () -> new BearerAuthenticator("{{{basePath}}}", "   ").getAuthHeaders());
+                () -> new BearerAuthenticator("{{{basePathLiteral}}}", "   ").getAuthHeaders());
     }
 
     @Test
@@ -250,15 +250,15 @@ class ClientTest {
         // Query / Cookie locations are URL-encoded by the transport so
         // they are not subject to the same restriction.
         assertThrows(IllegalArgumentException.class, () -> new ApiKeyAuthenticator(
-                "{{{basePath}}}", "X-Api-Key", "abc\r\nInjected: yes", ApiKeyLocation.HEADER)
+                "{{{basePathLiteral}}}", "X-Api-Key", "abc\r\nInjected: yes", ApiKeyLocation.HEADER)
                 .getAuthHeaders());
         assertThrows(IllegalArgumentException.class, () -> new ApiKeyAuthenticator(
-                "{{{basePath}}}", "X-Api-Key", "kéy", ApiKeyLocation.HEADER)
+                "{{{basePathLiteral}}}", "X-Api-Key", "kéy", ApiKeyLocation.HEADER)
                 .getAuthHeaders());
         // Non-header locations accept arbitrary chars (they go through
         // their own URL-encoding pipeline downstream).
         assertNotNull(new ApiKeyAuthenticator(
-                "{{{basePath}}}", "api_key", "kéy", ApiKeyLocation.QUERY)
+                "{{{basePathLiteral}}}", "api_key", "kéy", ApiKeyLocation.QUERY)
                 .getQueryParams());
     }
 
@@ -270,7 +270,7 @@ class ClientTest {
         // non-ASCII key value verbatim and surface it through getQueryParams.
         assertEquals(
                 java.util.Collections.singletonMap("api_key", "kéy"),
-                new ApiKeyAuthenticator("{{{basePath}}}", "api_key", "kéy", ApiKeyLocation.QUERY)
+                new ApiKeyAuthenticator("{{{basePathLiteral}}}", "api_key", "kéy", ApiKeyLocation.QUERY)
                         .getQueryParams());
     }
 
@@ -304,7 +304,7 @@ class ClientTest {
     @Tag("lifecycle010")
     @DisplayName("construct with authenticator and nil transport options")
     void constructWithAuthenticatorAndNilTransportOptions() {
-        try (Client client = Client.withToken("{{{basePath}}}", "test-token", null)) {
+        try (Client client = Client.withToken("{{{basePathLiteral}}}", "test-token", null)) {
             assertNotNull(client);
         }
     }
@@ -314,7 +314,7 @@ class ClientTest {
     @DisplayName("a client built without a required host or token fails at once with a missing credential error")
     void clientBuiltWithoutARequiredHostOrTokenFailsAtOnceWithAMissingCredentialError() {
         assertThrows(IllegalArgumentException.class, () ->
-                Client.withToken("{{{basePath}}}", null));
+                Client.withToken("{{{basePathLiteral}}}", null));
     }
 
     @Test
@@ -346,7 +346,7 @@ class ClientTest {
     @DisplayName("fails when the client is built with no token and no variable")
     void failsWhenTheClientIsBuiltWithNoTokenAndNoVariable() {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () ->
-                Client.withToken("{{{basePath}}}", "   "));
+                Client.withToken("{{{basePathLiteral}}}", "   "));
         assertEquals("Bearer token must not be empty", ex.getMessage());
     }
 
@@ -355,7 +355,7 @@ class ClientTest {
     @DisplayName("with token fails when no token provider or environment variable gives one")
     void withTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne() {
         assertThrows(IllegalArgumentException.class, () ->
-                Client.withToken("{{{basePath}}}", ""));
+                Client.withToken("{{{basePathLiteral}}}", ""));
     }
 
     @Test
@@ -363,7 +363,7 @@ class ClientTest {
     @DisplayName("with token takes a token provider instead of a token")
     void withTokenTakesATokenProviderInsteadOfAToken() {
         BearerAuthenticator provided =
-                new BearerAuthenticator("{{{basePath}}}", () -> "provided-token");
+                new BearerAuthenticator("{{{basePathLiteral}}}", () -> "provided-token");
         assertEquals("Bearer provided-token", provided.getAuthHeaders().get("Authorization"));
     }
 
@@ -373,7 +373,7 @@ class ClientTest {
     void theAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters() {
         for (String key : new String[] {"abc\r\ndef", "töken"}) {
             assertThrows(IllegalArgumentException.class, () ->
-                    new ApiKeyAuthenticator("{{{basePath}}}", "X-API-Key", key, ApiKeyLocation.HEADER));
+                    new ApiKeyAuthenticator("{{{basePathLiteral}}}", "X-API-Key", key, ApiKeyLocation.HEADER));
         }
     }
 
@@ -407,7 +407,7 @@ class ClientTest {
     void theBearerAuthenticatorRejectsCRLFAndNonASCIICharactersPerRFC7230() {
         for (String token : new String[] {"abc\r\ndef", "töken"}) {
             assertThrows(IllegalArgumentException.class, () ->
-                    new BearerAuthenticator("{{{basePath}}}", token));
+                    new BearerAuthenticator("{{{basePathLiteral}}}", token));
         }
     }
 
@@ -434,7 +434,7 @@ class ClientTest {
             String tokenUrl = "http://127.0.0.1:" + tokenServer.getAddress().getPort() + "/token";
             OAuth2ClientCredentialsAuthenticator credential =
                     new OAuth2ClientCredentialsAuthenticator(
-                            "{{{basePath}}}", "client-id", "client-secret", tokenUrl, List.of());
+                            "{{{basePathLiteral}}}", "client-id", "client-secret", tokenUrl, List.of());
             try ({{clientClassName}} client =
                     new {{clientClassName}}(credential, TransportOptions.builder().build())) {
                 assertNotNull(client);
@@ -696,7 +696,7 @@ class ClientTest {
             String tokenUrl = "http://127.0.0.1:" + tokenServer.getAddress().getPort() + "/token";
             OAuth2ClientCredentialsAuthenticator credential =
                     new OAuth2ClientCredentialsAuthenticator(
-                            "{{{basePath}}}", "client-id", "client-secret", tokenUrl, List.of());
+                            "{{{basePathLiteral}}}", "client-id", "client-secret", tokenUrl, List.of());
             try ({{clientClassName}} client =
                     new {{clientClassName}}(credential, TransportOptions.builder().build())) {
                 assertNotNull(client);

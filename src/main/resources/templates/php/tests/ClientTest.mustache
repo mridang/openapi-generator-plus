@@ -18,7 +18,7 @@ use {{invokerPackage}}\Test\StubPsr18Client;
 use Nyholm\Psr7\Factory\Psr17Factory;
 
 beforeEach(function (): void {
-    $this->authenticator = new BearerAuthenticator('{{{basePath}}}', 'test-token');
+    $this->authenticator = new BearerAuthenticator('{{{basePathLiteral}}}', 'test-token');
 });
 
 test('construct with authenticator only', function (): void {
@@ -44,21 +44,21 @@ test('construct with authenticator and transport options', function (): void {
 })->group('lifecycle011');
 
 test('a bearer token containing CRLF is rejected at construction', function (): void {
-    expect(fn () => new BearerAuthenticator('{{{basePath}}}', "tok\r\nInjected: yes"))
+    expect(fn () => new BearerAuthenticator('{{{basePathLiteral}}}', "tok\r\nInjected: yes"))
         ->toThrow(\InvalidArgumentException::class);
 })->group('authbearer028');
 
 test('the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230', function (): void {
-    expect(fn () => new BearerAuthenticator('{{{basePath}}}', 'ñoño'))
+    expect(fn () => new BearerAuthenticator('{{{basePathLiteral}}}', 'ñoño'))
         ->toThrow(\InvalidArgumentException::class);
 })->group('lifecycle006');
 
 test('bearer rejects empty token', function (): void {
     // An empty / whitespace-only token would emit "Authorization: Bearer "
     // (no credential), so it must be rejected at construction.
-    expect(fn () => new BearerAuthenticator('{{{basePath}}}', ''))
+    expect(fn () => new BearerAuthenticator('{{{basePathLiteral}}}', ''))
         ->toThrow(\InvalidArgumentException::class);
-    expect(fn () => new BearerAuthenticator('{{{basePath}}}', '   '))
+    expect(fn () => new BearerAuthenticator('{{{basePathLiteral}}}', '   '))
         ->toThrow(\InvalidArgumentException::class);
 })->group('lifecycle005');
 
@@ -67,18 +67,18 @@ test('api key header rejects crlf and non ascii', function (): void {
     // ApiKeyAuthenticator's HEADER location must reject anything
     // outside printable ASCII + TAB to prevent header injection
     // (\r\n) and silent UTF-8 mangling that varies per HTTP lib.
-    expect(fn () => new ApiKeyAuthenticator('{{{basePath}}}', 'X-Api-Key', "abc\r\nInjected: yes", ApiKeyLocation::HEADER))
+    expect(fn () => new ApiKeyAuthenticator('{{{basePathLiteral}}}', 'X-Api-Key', "abc\r\nInjected: yes", ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
 })->group('lifecycle002');
 
 test('the API key authenticator in header mode rejects CR LF and non ASCII characters', function (): void {
-    expect(fn () => new ApiKeyAuthenticator('{{{basePath}}}', 'X-Api-Key', 'kéy', ApiKeyLocation::HEADER))
+    expect(fn () => new ApiKeyAuthenticator('{{{basePathLiteral}}}', 'X-Api-Key', 'kéy', ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
 })->group('lifecycle004');
 
 test('api key query accepts non ascii', function (): void {
     // Non-header locations accept arbitrary chars.
-    $auth = new ApiKeyAuthenticator('{{{basePath}}}', 'api_key', 'kéy', ApiKeyLocation::QUERY);
+    $auth = new ApiKeyAuthenticator('{{{basePathLiteral}}}', 'api_key', 'kéy', ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'kéy']);
 })->group('lifecycle003');
 
@@ -130,7 +130,7 @@ test('an injected API client is shared by every API group of a client', function
 test('with Token takes a token provider instead of a token', function (): void {
     /* The facade's withToken() takes a static string; a rotating token goes
      * through a provider on the bearer authenticator handed to withAuthenticator(). */
-    $authenticator = new BearerAuthenticator('{{{basePath}}}', null, fn (): string => 'rotating-token');
+    $authenticator = new BearerAuthenticator('{{{basePathLiteral}}}', null, fn (): string => 'rotating-token');
 
     $client = {{clientClassName}}::withAuthenticator($authenticator);
 
@@ -294,7 +294,7 @@ test('a client built with no credential at all is refused', function (): void {
 
 {{#phpSupport.firstSchemeCredentials}}
 test('takes one optional keyword credential per security scheme named after it', function (): void {
-    $credential = new BearerAuthenticator('{{{basePath}}}', 'scheme-token');
+    $credential = new BearerAuthenticator('{{{basePathLiteral}}}', 'scheme-token');
     $client = new {{clientClassName}}({{param}}: $credential);
 
 {{#phpSupport.firstGroups}}
@@ -374,7 +374,7 @@ test('a proxy setting the client cannot apply fails construction rather than bei
 })->group('transport080');
 
 test('with token fails when no token provider or environment variable gives one', function (): void {
-    expect(fn () => {{clientClassName}}::withToken('{{{basePath}}}', ''))
+    expect(fn () => {{clientClassName}}::withToken('{{{basePathLiteral}}}', ''))
         ->toThrow(\InvalidArgumentException::class);
 })->group('lifecycle016');
 
@@ -528,9 +528,9 @@ test('a caller transport with no close operation is valid and closing repeatedly
 test('a client with no host or an empty token is refused at construction', function (): void {
     expect(fn () => {{clientClassName}}::withToken('', 'valid-token'))
         ->toThrow(\InvalidArgumentException::class);
-    expect(fn () => {{clientClassName}}::withToken('{{{basePath}}}', ''))
+    expect(fn () => {{clientClassName}}::withToken('{{{basePathLiteral}}}', ''))
         ->toThrow(\InvalidArgumentException::class);
-    expect({{clientClassName}}::withToken('{{{basePath}}}', 'valid-token'))
+    expect({{clientClassName}}::withToken('{{{basePathLiteral}}}', 'valid-token'))
         ->toBeInstanceOf({{clientClassName}}::class);
 })->group('lifecycle039');
 
@@ -804,7 +804,7 @@ test('an environment variable set to an empty value is treated as unset by the i
 {{/phpSupport.bearerSchemes}}
 
 test('a client level credential that needs the HTTP transport receives the clients own transport', function (): void {
-    $credential = new class('{{{basePath}}}', 'tok') extends BearerAuthenticator implements HttpAwareAuthenticator {
+    $credential = new class('{{{basePathLiteral}}}', 'tok') extends BearerAuthenticator implements HttpAwareAuthenticator {
         public ?ApiClient $received = null;
 
         public function setApiClient(ApiClient $apiClient): void
@@ -845,7 +845,7 @@ test('the client provides a generated wrapper class for every security scheme th
 {{/phpSupport.wrapperTests}}
 
 test('a credential keyed to a scheme the API does not declare is refused when the client is built', function (): void {
-    $credential = new BearerAuthenticator('{{{basePath}}}', 'tok');
+    $credential = new BearerAuthenticator('{{{basePathLiteral}}}', 'tok');
 
     expect(fn () => (new \ReflectionClass({{clientClassName}}::class))->newInstanceArgs(['undeclaredScheme' => $credential]))
         ->toThrow(\Error::class, 'undeclaredScheme');

@@ -54,7 +54,7 @@ type {{serverTypeName}}{{variantName}} struct {
 
 // GetUrl returns the server URL.
 func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
-	url := "{{url}}"
+	url := "{{{urlLiteral}}}"
 {{#serverVariables}}
 	value{{pascalName}} := {{#goEnums}}string(s.{{pascalName}}){{/goEnums}}{{#goPlains}}s.{{pascalName}}{{/goPlains}}
 {{#goDefaults}}
@@ -62,7 +62,7 @@ func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
 		value{{pascalName}} = "{{{.}}}"
 	}
 {{/goDefaults}}
-	url = strings.ReplaceAll(url, "{" + "{{name}}" + "}", value{{pascalName}})
+	url = strings.ReplaceAll(url, "{" + "{{{nameLiteral}}}" + "}", value{{pascalName}})
 {{/serverVariables}}
 	return url
 }

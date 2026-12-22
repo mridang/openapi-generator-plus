@@ -100,13 +100,6 @@ public final class PythonModelView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this);
     }
 
-    /** The wire name of the property that tells the variants of the model apart. */
-    public String discriminatorName() {
-        final Object view = model.vendorExtensions.get("decided");
-        final String name = view instanceof DecidedModel ? ((DecidedModel) view).discriminator() : null;
-        return name == null ? "" : name;
-    }
-
     /** The external documentation of the schema, as no item or one. */
     public List<Map<String, String>> seeAlso() {
         if (model.externalDocumentation == null) {

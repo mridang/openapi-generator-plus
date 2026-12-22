@@ -197,11 +197,6 @@ public final class RustModelView {
         return model().hasFields() && model().seedsDefaults() && model().defaultable();
     }
 
-    /** The property that selects the variant of a mapped union. */
-    public String tagKey() {
-        return RustTexts.text(model().discriminator());
-    }
-
     /** The variant a missing or unlisted discriminator value decodes as, when the schema names one. */
     public List<String> defaultVariants() {
         final String variant = model().discriminatorDefault();

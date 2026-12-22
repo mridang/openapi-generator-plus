@@ -445,14 +445,14 @@ class {{classname}}(
         ?: throw kotlinx.serialization.SerializationException(
           "Expected a JSON object for {{classname}} but found ${element::class.simpleName}")
       val discriminator =
-        (obj["{{vendorExtensions.decided.discriminator}}"]
+        (obj["{{{vendorExtensions.decided.discriminatorLiteral}}}"]
           as? kotlinx.serialization.json.JsonPrimitive)?.content
 {{#ktDefaultVariants}}
           ?: ""
 {{/ktDefaultVariants}}
 {{#ktNoDefaultVariant}}
           ?: throw kotlinx.serialization.SerializationException(
-            "{{classname}} is missing the '{{{vendorExtensions.decided.discriminator}}}' discriminator property")
+            "{{classname}} is missing the '{{{vendorExtensions.decided.discriminatorLiteral}}}' discriminator property")
 {{/ktNoDefaultVariant}}
       // Resolve the variant from the discriminator value, then decode the
       // matching concrete type. An unknown value fails loud rather than
@@ -460,11 +460,11 @@ class {{classname}}(
       val instance: Any = when (discriminator) {
         {{#ktUnionMappings}}
         {{#ktModelMappings}}
-        "{{value}}" ->
+        "{{{valueLiteral}}}" ->
           jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
         {{/ktModelMappings}}
         {{#ktPlainMappings}}
-        "{{value}}" ->
+        "{{{valueLiteral}}}" ->
           jsonDecoder.json.decodeFromJsonElement(jsonDecoder.json.serializersModule.getContextual(Any::class)!!, obj)
         {{/ktPlainMappings}}
         {{/ktUnionMappings}}
@@ -809,23 +809,23 @@ sealed interface {{classname}} {
         ?: throw kotlinx.serialization.SerializationException(
           "Expected a JSON object for {{classname}} but found ${element::class.simpleName}")
       val discriminator =
-        (obj["{{vendorExtensions.decided.discriminator}}"]
+        (obj["{{{vendorExtensions.decided.discriminatorLiteral}}}"]
           as? kotlinx.serialization.json.JsonPrimitive)?.content
 {{#ktDefaultVariants}}
           ?: ""
 {{/ktDefaultVariants}}
 {{#ktNoDefaultVariant}}
           ?: throw kotlinx.serialization.SerializationException(
-            "{{classname}} is missing the '{{{vendorExtensions.decided.discriminator}}}' discriminator property")
+            "{{classname}} is missing the '{{{vendorExtensions.decided.discriminatorLiteral}}}' discriminator property")
 {{/ktNoDefaultVariant}}
       return when (discriminator) {
         {{#ktUnionMappings}}
         {{#ktModelMappings}}
-        "{{value}}" ->
+        "{{{valueLiteral}}}" ->
           jsonDecoder.json.decodeFromJsonElement({{typeName}}.serializer(), obj)
         {{/ktModelMappings}}
         {{#ktPlainMappings}}
-        "{{value}}" ->
+        "{{{valueLiteral}}}" ->
           jsonDecoder.json.decodeFromJsonElement(jsonDecoder.json.serializersModule.getContextual(Any::class)!!, obj)
         {{/ktPlainMappings}}
         {{/ktUnionMappings}}

@@ -3756,9 +3756,12 @@ class AbstractBetterCodegenTest {
    * precede it on that line.
    */
   @Test
-  @DisplayName("no template prints a raw baseName inside a string literal")
+  @DisplayName("no template prints a raw text of the specification inside a string literal")
   void noRawWireNameInsideAStringLiteral() throws IOException {
-    final Pattern rawTag = Pattern.compile("\\{\\{\\{?baseName\\}?\\}\\}|<%baseName%>");
+    final Pattern rawTag = Pattern.compile("\\{\\{\\{?(?:baseName|(?:[\\w.]+\\.)?(?:wireName|varName|varDefault|serverUrl|basePath"
+        + "|discriminator|discriminatorName|discriminatorProperty|discriminatorValue|typeProperty|tagKey))\\}?\\}\\}|<%baseName%>");
+    /* A url or a path is specification text in the api files; elsewhere the names are links and imports. */
+    final Pattern rawApiTag = Pattern.compile("\\{\\{\\{?(?:path|url)\\}?\\}\\}");
     final Pattern mustacheTag = Pattern.compile("\\{\\{[^{}]*\\}\\}|<%[^%]*%>");
     final List<String> raw = new ArrayList<>();
     try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
@@ -3769,7 +3772,8 @@ class AbstractBetterCodegenTest {
           if (isCommentLine(stripped)) {
             continue;
           }
-          final Matcher m = rawTag.matcher(lines.get(i));
+          final boolean api = file.getParent().endsWith("api") && !stripped.startsWith("///");
+          final Matcher m = (api ? Pattern.compile(rawTag + "|" + rawApiTag) : rawTag).matcher(lines.get(i));
           while (m.find()) {
             final String before = mustacheTag.matcher(lines.get(i).substring(0, m.start())).replaceAll("");
             final long doubles = before.chars().filter(c -> c == '"').count();
@@ -3781,7 +3785,7 @@ class AbstractBetterCodegenTest {
         }
       }
     }
-    assertTrue(raw.isEmpty(), "raw baseName inside a string literal, use vendorExtensions.wireLiteral: " + raw);
+    assertTrue(raw.isEmpty(), "raw text inside a string literal, print the literal beside it (wireLiteral, opUrlTemplate, urlLiteral): " + raw);
   }
 
   @Test

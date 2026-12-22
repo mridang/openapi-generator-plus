@@ -80,7 +80,7 @@ public final class SwiftClientView {
             for (int k = 0; k < declared.size(); k++) {
                 final Map<?, ?> variable = (Map<?, ?>) declared.get(k);
                 variables.add(Map.of(
-                        "varName", Objects.toString(variable.get("varName"), ""),
+                        "varNameLiteral", Objects.toString(variable.get("varNameLiteral"), ""),
                         "defaultLiteral", literalOf(variable.get("varDefault")),
                         "descriptionLiteral", literalOf(variable.get("varDescription")),
                         "varEnumValuesLiteral", Objects.toString(variable.get("varEnumValuesLiteral"), ""),

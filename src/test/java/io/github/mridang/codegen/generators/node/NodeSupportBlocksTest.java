@@ -48,9 +48,9 @@ class NodeSupportBlocksTest {
     @Test
     void aServerWithoutVariablesIsPlain() {
         final Map<String, Object> data = new HashMap<>(Map.of("serverConfigs", List.of(
-                Map.of("serverIndex", 0, "serverUrl", "https://a", "serverName", "main"))));
+                Map.of("serverIndex", 0, "serverUrl", "https://a", "serverUrlLiteral", "https://a/\\'", "serverName", "main"))));
         BLOCKS.servers(data);
-        assertEquals(List.of(Map.of("serverIndex", 0, "serverUrl", "https://a", "descriptionLines", List.of(),
+        assertEquals(List.of(Map.of("serverIndex", 0, "serverUrl", "https://a", "serverUrlLiteral", "https://a/\\'", "descriptionLines", List.of(),
                 "descriptionValue", "null", "nameValue", "'main'", "plainBlocks", YES,
                 "variableBlocks", List.of())), data.get("serverRows"));
     }
@@ -69,11 +69,11 @@ class NodeSupportBlocksTest {
     void aServerVariableListsItsAllowedValues() {
         final Map<String, Object> data = new HashMap<>(Map.of("serverConfigs", List.of(
                 Map.of("serverIndex", 0, "serverUrl", "https://{env}", "hasVariables", true,
-                        "serverVariables", List.of(Map.of("varName", "env", "varDefault", "dev",
+                        "serverVariables", List.of(Map.of("varName", "env", "varNameLiteral", "e\\'nv", "varDefault", "dev",
                                 "hasEnumValues", true, "varEnumValues", List.of("dev", "prod")))))));
         BLOCKS.servers(data);
         final Map<?, ?> row = (Map<?, ?>) ((List<?>) data.getOrDefault("serverRows", List.of())).get(0);
-        assertEquals(List.of(Map.of("variables", List.of(Map.of("varName", "env", "defaultValue", "'dev'",
+        assertEquals(List.of(Map.of("variables", List.of(Map.of("varNameLiteral", "e\\'nv", "defaultValue", "'dev'",
                 "descriptionValue", "null", "enumValues", "'dev', 'prod'", "separator", "")))),
                 row.get("variableBlocks"));
     }

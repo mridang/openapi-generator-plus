@@ -60,9 +60,9 @@ class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 
   @override
   String getUrl() {
-    var url = '{{{dartUrl}}}';
+    var url = '{{{urlLiteral}}}';
 {{#serverVariables}}
-    url = url.replaceAll('{' + '{{{name}}}' + '}', {{camelName}}{{variableValueSuffix}});
+    url = url.replaceAll('{' + '{{{nameLiteral}}}' + '}', {{camelName}}{{variableValueSuffix}});
 {{/serverVariables}}
     return url;
   }

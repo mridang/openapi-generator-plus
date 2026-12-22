@@ -155,11 +155,12 @@ final class RubyModelValues {
 
     private static void putDiscriminator(final Map<String, Object> view, final DecidedModel decided) {
         final String discriminator = decided.discriminator();
-        view.put("discriminators", OptionalBlock.of(isSet(discriminator) ? discriminator : null));
+        view.put("discriminators", OptionalBlock.of(isSet(discriminator) ? Map.of(
+                "symbol", symbol(discriminator), "literal", decided.discriminatorLiteral()) : null));
         final List<DecidedModel.Mapping> mapping = decided.allMapping();
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (int i = 0; i < mapping.size(); i++) {
-            rows.add(Map.of("value", text(mapping.get(i).value()), "typeName", text(mapping.get(i).typeName()),
+            rows.add(Map.of("valueLiteral", mapping.get(i).valueLiteral(), "typeName", text(mapping.get(i).typeName()),
                     "separator", separator(i, mapping.size(), ",")));
         }
         view.put("mappingRows", rows);
@@ -174,6 +175,12 @@ final class RubyModelValues {
         view.put("baseBlocks", when(decided.discriminatedBase()));
         view.put("baseDefaults", OptionalBlock.of(defaulted ? fallback : null));
         view.put("baseStrict", when(!defaulted));
+    }
+
+    /** The symbol that spells {@code name}: bare when Ruby reads the name as one word, quoted otherwise. */
+    static String symbol(final String name) {
+        return name.matches("[A-Za-z_][A-Za-z0-9_]*") ? ":" + name
+                : ":" + RubyModelDescriptor.DESCRIPTOR.stringLiteral(name);
     }
 
     private static void putTuple(final Map<String, Object> view, final DecidedModel decided) {

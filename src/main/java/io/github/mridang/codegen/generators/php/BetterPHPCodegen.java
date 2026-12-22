@@ -2223,7 +2223,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             read.put("itemExpression", itemExpression(header));
             final Map<String, Object> row = new HashMap<>();
             row.put("varName", header.varName());
-            row.put("wireName", header.wireName());
+            row.put("wireLiteral", header.wireLiteral());
+            row.put("headerNameDoc", header.headerNameDoc());
             row.put("docType", header.docType());
             row.put("fieldType", header.fieldType());
             row.put("descriptions", OptionalBlock.of(header.hasDescription() ? text.comment(header.description()) : null));
@@ -2247,15 +2248,15 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     /**
      * The expression that reads one item of a list header inside the array mapper: the text is
      * trimmed, and a number, boolean or date is parsed from the trimmed text by the class's helper.
-     * Empty when the item kind has none of these, which the template prints as it is. The wire name and
-     * the kind are HTML-escaped, as the scalar branch of the template prints them.
+     * Empty when the item kind has none of these, which the template prints as it is.
+     * The wire name is escaped for a single-quoted literal.
      *
      * @param header the list header
      * @return the expression, without the trailing comma
      */
     static String itemExpression(DecidedResponseHeaders.Header header) {
-        final String wire = com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(header.wireName(), ""));
-        final String kind = com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(header.kind(), ""));
+        final String wire = header.wireLiteral();
+        final String kind = header.kind();
         final StringBuilder out = new StringBuilder();
         if (header.isString()) {
             out.append("trim($item)");

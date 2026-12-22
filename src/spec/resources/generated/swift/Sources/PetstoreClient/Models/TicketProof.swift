@@ -61,12 +61,16 @@ public struct TicketProof: Codable, @unchecked Sendable {
     let data = try container.decode(AnyCodable.self)
 
     struct DiscriminatorHelper: Decodable {
-      let method: String
+      let value: String
+
+      enum CodingKeys: String, CodingKey {
+        case value = "method"
+      }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
     let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
 
-    switch disc.method {
+    switch disc.value {
     case "key":
       let v = try ObjectSerializer.decodeFromData(rawData, as: TicketKeyProof.self)
       self._value = v
@@ -79,7 +83,7 @@ public struct TicketProof: Codable, @unchecked Sendable {
       throw DecodingError.dataCorrupted(
         DecodingError.Context(
           codingPath: decoder.codingPath,
-          debugDescription: "Unknown discriminator value: \(disc.method)"
+          debugDescription: "Unknown discriminator value: \(disc.value)"
         )
       )
     }

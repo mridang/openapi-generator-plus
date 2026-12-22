@@ -150,6 +150,71 @@ class AbstractBetterCodegenOutputTest {
     assertEquals(0L, total, "model output violations, see the summary above");
   }
 
+  /**
+   * The document {@code special-text/openapi.yaml} puts a quote, a dollar, a brace and an ampersand into every
+   * kind of text that ends up in a string literal: the request path, the server URLs and their variables, the
+   * default base URL, a response header name, a discriminator name and its mapping values. Each language
+   * must print each text as the literal that evaluates to it (#583, #594).
+   */
+  @Test
+  void aTextOfTheDocumentIsOneLiteralInEveryLanguage() throws IOException {
+    Path spec = Path.of("src/test/resources/special-text/openapi.yaml").toAbsolutePath();
+    List<String> texts = List.of(
+        "/users/$count/o'k/{id}",
+        "https://alt.example/$x/{zone}/o'k?a=1&b=2",
+        "https://fixed.example/$x/o'k?a=1&b=2",
+        "https://api.example/$v/e'u/o'k",
+        "https://api.example/$v/{re$gion}/o'k",
+        "re$gion",
+        "X-R&D'$x",
+        "@type",
+        "k$i'n\"d&{}",
+        "l'e$f\"t&",
+        "s'u$b\"&");
+    List<String> missing = new ArrayList<>();
+    for (Language language : ModelOutputRules.LANGUAGES) {
+      Path out = dir.resolve("special-" + language.name);
+      Map<String, Object> props = new HashMap<>(BenchmarkRunner.properties(language.name, "Special Text"));
+      props.put("skipFormatter", "true");
+      ClientGenerator.generateClient(language.name + "-plus", props, out, spec.toString());
+      String source = sources(out, language.name.equals("ruby") ? ".rb" : language.extension);
+      for (String text : texts) {
+        if (!source.contains(literal(language.name, text))) {
+          missing.add(language.name + " " + literal(language.name, text));
+        }
+        String raw = quote(language.name) + text + quote(language.name);
+        if (!raw.equals(literal(language.name, text)) && source.contains(raw)) {
+          missing.add(language.name + " prints raw " + raw);
+        }
+      }
+    }
+    assertEquals(List.of(), missing);
+  }
+
+  /** The literal of {@code text} as a person writes it in the language, without the generator's own escaping. */
+  private static String literal(String language, String text) {
+    String quote = quote(language);
+    String body = text.replace(quote, "\\" + quote);
+    boolean interpolates = language.equals("kotlin") || language.equals("dart");
+    return quote + (interpolates ? body.replace("$", "\\$") : body) + quote;
+  }
+
+  private static String quote(String language) {
+    return Set.of("php", "python", "ruby", "node", "dart").contains(language) ? "'" : "\"";
+  }
+
+  private static String sources(Path root, String extension) throws IOException {
+    StringBuilder all = new StringBuilder();
+    try (Stream<Path> files = Files.walk(root)) {
+      for (Path file : files.filter(Files::isRegularFile).sorted().collect(Collectors.toList())) {
+        if (file.toString().endsWith(extension)) {
+          all.append(Files.readString(file)).append('\n');
+        }
+      }
+    }
+    return all.toString();
+  }
+
   /** Runs the three rules over one language's model files. */
   private static List<Violation> check(Language language, Path out) throws IOException {
     Output output = read(language, out);

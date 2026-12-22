@@ -895,8 +895,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 variant.put("csUndescribed", OptionalBlock.when(!described));
                 variant.put("csWithVariables", OptionalBlock.when(variables));
                 variant.put("csWithoutVariables", OptionalBlock.when(!variables));
-                final Object url = variant.get("url");
-                variant.put("csUrlLiteral", CSharpModelDescriptor.DESCRIPTOR.stringBody(url == null ? "" : String.valueOf(url)));
                 final List<Map<String, String>> parameters = new ArrayList<>();
                 final Object declared = variant.get("serverVariables");
                 if (declared instanceof List) {
@@ -1033,6 +1031,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         @Nullable
         private Object discriminator() {
             return decided().discriminator();
+        }
+
+        /** The discriminator property name inside an interpolated literal, where a brace is written twice. */
+        public String discriminatorInterpolated() {
+            return decided().discriminatorLiteral().replace("{", "{{").replace("}", "}}");
         }
 
         /** The subtype a missing or unlisted discriminator value decodes as, when there is one. */

@@ -84,8 +84,8 @@ public final class DartFileViews {
 
     static Map<String, Object> header(DecidedResponseHeaders.Header header) {
         final Map<String, Object> row = new HashMap<>();
-        row.put("wireName", header.wireName());
-        row.put("wireLiteral", DartModelDescriptor.DESCRIPTOR.stringBody(header.wireName()));
+        row.put("wireLiteral", header.wireLiteral());
+        row.put("headerNameDoc", header.headerNameDoc());
         row.put("varName", header.varName());
         row.put("fieldType", header.fieldType());
         row.put("descriptions", header.hasDescription()

@@ -61,9 +61,9 @@ public sealed class {{serverTypeName}}{{variantName}}({{#csParameters}}{{{separa
     {
         get
         {
-            string url = "{{{csUrlLiteral}}}";
+            string url = "{{{urlLiteral}}}";
 {{#serverVariables}}
-            url = url.Replace("{" + "{{name}}" + "}", {{pascalName}}{{variableValueSuffix}}, StringComparison.Ordinal);
+            url = url.Replace("{" + "{{{nameLiteral}}}" + "}", {{pascalName}}{{variableValueSuffix}}, StringComparison.Ordinal);
 {{/serverVariables}}
             return url;
         }
@@ -74,7 +74,7 @@ public sealed class {{serverTypeName}}{{variantName}}({{#csParameters}}{{{separa
 public sealed class {{serverTypeName}}{{variantName}} : {{serverTypeName}}
 {
     /// <inheritdoc />
-    public override string Url => "{{{csUrlLiteral}}}";
+    public override string Url => "{{{urlLiteral}}}";
 }
 {{/csWithoutVariables}}
 {{/variants}}

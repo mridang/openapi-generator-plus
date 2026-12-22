@@ -49,25 +49,25 @@ defmodule {{moduleName}}.Api.{{serverTypeName}}.{{variantName}} do
 
     if server.{{snakeName}} not in allowed_{{snakeName}} do
       raise ArgumentError,
-            "Invalid value '#{server.{{snakeName}}}' for server variable '{{name}}'. Allowed values: [#{Enum.join(allowed_{{snakeName}}, ", ")}]"
+            "Invalid value '#{server.{{snakeName}}}' for server variable '{{{nameLiteral}}}'. Allowed values: [#{Enum.join(allowed_{{snakeName}}, ", ")}]"
     end
 
   {{/elixirEnums}}
   {{/serverVariables}}
     values = %{
   {{#serverVariables}}
-      "{{name}}" => to_string(server.{{snakeName}}){{elixirSep}}
+      "{{{nameLiteral}}}" => to_string(server.{{snakeName}}){{elixirSep}}
   {{/serverVariables}}
     }
 
     # One pass over the template: a placeholder that a substituted value
     # introduces is never expanded again.
-    Regex.replace(~r/\{([^{}]+)\}/, "{{url}}", fn placeholder, name ->
+    Regex.replace(~r/\{([^{}]+)\}/, "{{{urlLiteral}}}", fn placeholder, name ->
       Map.get(values, name, placeholder)
     end)
   {{/elixirStructs}}
   {{#elixirPlain}}
-    "{{url}}"
+    "{{{urlLiteral}}}"
   {{/elixirPlain}}
   end
 end

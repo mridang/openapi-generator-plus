@@ -574,7 +574,8 @@ final class RubyOperationValues {
             final boolean last = i == headers.size() - 1;
             final Map<String, Object> row = new HashMap<>();
             row.put("varName", header.varName());
-            row.put("wireName", header.wireName());
+            row.put("wireLiteral", header.wireLiteral());
+            row.put("headerNameDoc", header.headerNameDoc());
             row.put("kind", header.kind());
             row.put("parser", header.parser() == null ? "" : header.parser());
             row.put("fieldType", header.fieldType());

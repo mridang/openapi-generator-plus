@@ -334,6 +334,7 @@ public final class ModelRenderer {
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
                         v.discriminatorValue(), type, v.type() instanceof TypeNode.Ref, extendsUnion(id, v.type()),
                         descriptor.isPlainVariantType(type), descriptor.isAnyVariantType(type))
+                        .discriminatorValueLiteral(descriptor.stringBody(v.discriminatorValue()))
                         .classBacked(v.type() instanceof TypeNode.Ref
                                 && classBacked().contains(((TypeNode.Ref) v.type()).target()))
                         .holdingAnyValue(holdsAnyValue(v.type()))
@@ -395,6 +396,7 @@ public final class ModelRenderer {
                 .rawKind(m instanceof EnumModel ? ((EnumModel) m).rawKind() : null)
                 .positional(m instanceof ObjectModel && ((ObjectModel) m).positional())
                 .parentDiscriminator(parentDiscriminator(m))
+                .discriminatorSpelled(descriptor)
                 .parentFile(parentFile(m))
                 .nullableUnion(m instanceof UnionModel && ((UnionModel) m).nullable())
                 .genericArity(m instanceof ObjectModel && ((ObjectModel) m).positional()
@@ -670,7 +672,8 @@ public final class ModelRenderer {
         for (Map.Entry<ModelId, String> e : valueOf.entrySet()) {
             if (graph.models().containsKey(e.getKey())) {
                 String type = decisions.typeName(e.getKey());
-                out.add(new DecidedModel.Variant(type, e.getKey().key(), e.getValue(), type, true));
+                out.add(new DecidedModel.Variant(type, e.getKey().key(), e.getValue(), type, true)
+                        .discriminatorValueLiteral(descriptor.stringBody(e.getValue())));
             }
         }
         out.sort(java.util.Comparator.comparing(DecidedModel.Variant::discriminatorValue));
@@ -1377,7 +1380,7 @@ public final class ModelRenderer {
             out.add(new DecidedModel.Mapping(e.getKey(), e.getValue(), out.size() == byValue.size() - 1,
                     selected == null ? e.getValue() : selected.name(),
                     selected == null ? e.getValue() : selected.typeText(),
-                    files.getOrDefault(e.getValue(), "")));
+                    files.getOrDefault(e.getValue(), "")).valueLiteral(descriptor.stringBody(e.getKey())));
         }
         return out;
     }
@@ -1397,7 +1400,8 @@ public final class ModelRenderer {
             }
             for (DecidedModel.Variant v : variants) {
                 if (!v.reference() && e.getValue().key().equals(v.wireName())) {
-                    out.add(new DecidedModel.Mapping(e.getKey(), v.typeText(), false, v.name(), v.typeText(), "", true));
+                    out.add(new DecidedModel.Mapping(e.getKey(), v.typeText(), false, v.name(), v.typeText(), "", true)
+                            .valueLiteral(descriptor.stringBody(e.getKey())));
                     break;
                 }
             }

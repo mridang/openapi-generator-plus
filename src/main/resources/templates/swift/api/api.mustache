@@ -37,14 +37,14 @@ public struct {{serverTypeName}}{{variantName}}: {{serverTypeName}} {
 
     public func getUrl() -> String {
 {{#templatedUrls}}
-        var url = "{{url}}"
+        var url = "{{{urlLiteral}}}"
 {{#serverVariables}}
-        url = url.replacingOccurrences(of: "{" + "{{name}}" + "}", with: {{camelName}}{{variableValueSuffix}})
+        url = url.replacingOccurrences(of: "{" + "{{{nameLiteral}}}" + "}", with: {{camelName}}{{variableValueSuffix}})
 {{/serverVariables}}
         return url
 {{/templatedUrls}}
 {{#fixedUrls}}
-        return "{{url}}"
+        return "{{{urlLiteral}}}"
 {{/fixedUrls}}
     }
 }

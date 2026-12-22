@@ -109,9 +109,9 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 
             @Override
             public String getUrl() {
-                String url = "{{url}}";
+                String url = "{{{urlLiteral}}}";
 {{#serverVariables}}
-                url = url.replace("{" + "{{name}}" + "}", {{camelName}}{{variableValueSuffix}});
+                url = url.replace("{" + "{{{nameLiteral}}}" + "}", {{camelName}}{{variableValueSuffix}});
 {{/serverVariables}}
                 return url;
             }

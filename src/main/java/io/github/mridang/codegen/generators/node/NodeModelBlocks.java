@@ -221,7 +221,7 @@ final class NodeModelBlocks {
         discriminator.put("defaults", OptionalBlock.isSet(fallback) ? List.of(text(fallback)) : List.of());
         final List<Map<String, Object>> mapping = new ArrayList<>();
         for (final DecidedModel.Mapping entry : decided.allMapping()) {
-            mapping.add(Map.of("value", text(entry.value()), "typeName", text(entry.typeName()),
+            mapping.add(Map.of("valueLiteral", entry.valueLiteral(), "typeName", text(entry.typeName()),
                     "separator", entry.last() ? "" : ","));
         }
         discriminator.put("mapping", mapping);

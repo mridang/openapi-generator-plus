@@ -10,7 +10,7 @@ pub struct {{className}} {
     /// {{{descriptionDoc}}}
 {{/decided.when.hasDescription}}
 {{#undescribed}}
-    /// The `{{wireName}}` response header.
+    /// The `{{{headerNameDoc}}}` response header.
 {{/undescribed}}
 {{#examples}}
     /// Example:
@@ -42,35 +42,35 @@ impl {{className}} {
         Ok(Self {
 {{#rustHeaders.headers}}
 {{#decided.when.isSetCookie}}
-            {{varName}}: Some(headers.get_all("{{{wireName}}}")).filter(|lines| !lines.is_empty()),
+            {{varName}}: Some(headers.get_all("{{{wireLiteral}}}")).filter(|lines| !lines.is_empty()),
 {{/decided.when.isSetCookie}}
 {{#decided.when.isTextList}}
             {{varName}}: headers
-                .get("{{{wireName}}}")
+                .get("{{{wireLiteral}}}")
                 .map(|raw| raw.split(',').map(|item| item.trim().to_string()).collect()),
 {{/decided.when.isTextList}}
 {{#decided.when.isParsedList}}
             {{varName}}: headers
-                .get("{{{wireName}}}")
+                .get("{{{wireLiteral}}}")
                 .as_deref()
                 .map(|raw| {
                     raw.split(',')
                         .map(|item| {
                             let item = item.trim();
 {{#when.fromStr}}
-                            item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
+                            item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireLiteral}}}", "{{kind}}", item))
 {{/when.fromStr}}
 {{#decided.when.isNumber}}
                             item.parse::<{{{itemDataType}}}>()
                                 .ok()
                                 .filter(|value| value.is_finite())
-                                .ok_or_else(|| invalid("{{{wireName}}}", "{{kind}}", item))
+                                .ok_or_else(|| invalid("{{{wireLiteral}}}", "{{kind}}", item))
 {{/decided.when.isNumber}}
 {{#decided.when.isBoolean}}
                             match item {
                                 "true" => Ok(true),
                                 "false" => Ok(false),
-                                _ => Err(invalid("{{{wireName}}}", "{{kind}}", item)),
+                                _ => Err(invalid("{{{wireLiteral}}}", "{{kind}}", item)),
                             }
 {{/decided.when.isBoolean}}
                         })
@@ -79,27 +79,27 @@ impl {{className}} {
                 .transpose()?,
 {{/decided.when.isParsedList}}
 {{#decided.when.isPlainText}}
-            {{varName}}: headers.get("{{{wireName}}}"),
+            {{varName}}: headers.get("{{{wireLiteral}}}"),
 {{/decided.when.isPlainText}}
 {{#decided.when.isParsedScalar}}
             {{varName}}: headers
-                .get("{{{wireName}}}")
+                .get("{{{wireLiteral}}}")
                 .as_deref()
                 .map(|item| {
 {{#when.fromStr}}
-                    item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireName}}}", "{{kind}}", item))
+                    item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireLiteral}}}", "{{kind}}", item))
 {{/when.fromStr}}
 {{#decided.when.isNumber}}
                     item.parse::<{{{itemDataType}}}>()
                         .ok()
                         .filter(|value| value.is_finite())
-                        .ok_or_else(|| invalid("{{{wireName}}}", "{{kind}}", item))
+                        .ok_or_else(|| invalid("{{{wireLiteral}}}", "{{kind}}", item))
 {{/decided.when.isNumber}}
 {{#decided.when.isBoolean}}
                     match item {
                         "true" => Ok(true),
                         "false" => Ok(false),
-                        _ => Err(invalid("{{{wireName}}}", "{{kind}}", item)),
+                        _ => Err(invalid("{{{wireLiteral}}}", "{{kind}}", item)),
                     }
 {{/decided.when.isBoolean}}
                 })
@@ -114,7 +114,7 @@ impl {{className}} {
     /// {{{descriptionDoc}}}
 {{/decided.when.hasDescription}}
 {{#undescribed}}
-    /// The `{{wireName}}` response header.
+    /// The `{{{headerNameDoc}}}` response header.
 {{/undescribed}}
 {{#examples}}
     /// Example:

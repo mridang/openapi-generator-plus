@@ -171,7 +171,7 @@ final class PhpModelView {
                     ? "'object'"
                     : Objects.toString(mapping.typeName(), "") + "::class";
             out.add(Map.of(
-                    "value", Objects.toString(mapping.value(), ""),
+                    "valueLiteral", mapping.valueLiteral(),
                     "reference", reference,
                     "separator", mapping.last() ? "" : ","));
         }
@@ -184,7 +184,7 @@ final class PhpModelView {
         out.put("classDocs", classDocs(model));
         out.put("accessors", accessors());
         out.put("mappingTables", OptionalBlock.of(byMapping
-                ? Map.of("property", Objects.toString(view.discriminator(), ""), "mappings", mappings())
+                ? Map.of("propertyLiteral", view.discriminatorLiteral(), "mappings", mappings())
                 : null));
         out.put("candidateSets", OptionalBlock.of(byMapping ? null : candidates()));
         final String fallback = view.discriminatorDefault();
@@ -287,7 +287,7 @@ final class PhpModelView {
         final String fallback = view.discriminatorDefault();
         final boolean mapped = view.mapped();
         final Map<String, Object> out = new HashMap<>();
-        out.put("property", view.discriminator());
+        out.put("propertyLiteral", view.discriminatorLiteral());
         out.put("mappings", mappings());
         out.put("mappedLookups", OptionalBlock.of(mapped
                 ? Map.of("defaults", OptionalBlock.of(fallback))

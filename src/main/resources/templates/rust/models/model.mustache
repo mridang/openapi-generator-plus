@@ -342,7 +342,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         let text = crate::object_serializer::json_text(deserializer)?;
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value
-            .get("{{{vendorExtensions.rust.tagKey}}}")
+            .get("{{{vendorExtensions.decided.discriminatorLiteral}}}")
             .and_then(|v| v.as_str());
 {{#vendorExtensions.rust.defaultVariants}}
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
@@ -351,14 +351,14 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
 {{#vendorExtensions.rust.unless.discriminatorDefault}}
         let discriminator = found.ok_or_else(|| {
             D::Error::custom(
-                "missing discriminator field `{{{vendorExtensions.rust.tagKey}}}` for {{classname}}"
+                "missing discriminator field `{{{vendorExtensions.decided.discriminatorLiteral}}}` for {{classname}}"
                     .to_string(),
             )
         })?;
 {{/vendorExtensions.rust.unless.discriminatorDefault}}
         match discriminator {
 {{#allMapping}}
-            "{{{value}}}" => crate::object_serializer::from_json_text::<{{{variantType}}}>(&text)
+            "{{{valueLiteral}}}" => crate::object_serializer::from_json_text::<{{{variantType}}}>(&text)
                 .map({{classname}}::{{variantName}})
                 .map_err(D::Error::custom),
 {{/allMapping}}
@@ -493,7 +493,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         let text = crate::object_serializer::json_text(deserializer)?;
         let value: serde_json::Value = serde_json::from_str(&text).map_err(D::Error::custom)?;
         let found = value
-            .get("{{{vendorExtensions.rust.tagKey}}}")
+            .get("{{{vendorExtensions.decided.discriminatorLiteral}}}")
             .and_then(|v| v.as_str());
 {{#vendorExtensions.rust.defaultVariants}}
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
@@ -502,14 +502,14 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
 {{#vendorExtensions.rust.unless.discriminatorDefault}}
         let discriminator = found.ok_or_else(|| {
             D::Error::custom(
-                "missing discriminator field `{{{vendorExtensions.rust.tagKey}}}` for {{classname}}"
+                "missing discriminator field `{{{vendorExtensions.decided.discriminatorLiteral}}}` for {{classname}}"
                     .to_string(),
             )
         })?;
 {{/vendorExtensions.rust.unless.discriminatorDefault}}
         match discriminator {
 {{#allMapping}}
-            "{{{value}}}" => crate::object_serializer::from_json_text::<{{{variantType}}}>(&text)
+            "{{{valueLiteral}}}" => crate::object_serializer::from_json_text::<{{{variantType}}}>(&text)
                 .map({{classname}}::{{variantName}})
                 .map_err(D::Error::custom),
 {{/allMapping}}

@@ -81,7 +81,7 @@ export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 {{#serverVariables}}
 {{#enumCheckBlocks}}
     if (!Object.values({{variableType}}).includes({{camelName}})) {
-      throw new Error(`Invalid value '${String({{camelName}})}' for server variable '{{name}}'`);
+      throw new Error(`Invalid value '${String({{camelName}})}' for server variable '{{{nameLiteral}}}'`);
     }
 {{/enumCheckBlocks}}
     this.{{camelName}} = {{camelName}};
@@ -91,15 +91,15 @@ export class {{serverTypeName}}{{variantName}} extends {{serverTypeName}} {
 {{#resolvedBlocks}}
     const resolved = new Map<string, string>([
 {{#entries}}
-      ['{{item.name}}', this.{{item.camelName}}]{{separator}}
+      ['{{{item.nameLiteral}}}', this.{{item.camelName}}]{{separator}}
 {{/entries}}
     ]);
     /* Substitute in a single pass so a value that itself contains a
      * placeholder such as {other} is never expanded a second time. */
-    return '{{url}}'.replace(/\{([^{}]+)\}/g, (placeholder, name: string) => resolved.get(name) ?? placeholder);
+    return '{{{urlLiteral}}}'.replace(/\{([^{}]+)\}/g, (placeholder, name: string) => resolved.get(name) ?? placeholder);
 {{/resolvedBlocks}}
 {{#fixedUrlBlocks}}
-    return '{{url}}';
+    return '{{{urlLiteral}}}';
 {{/fixedUrlBlocks}}
   }
 }
