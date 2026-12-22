@@ -1,7 +1,6 @@
 package io.github.mridang.codegen.generators.swift;
 
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
-import static io.github.mridang.codegen.generators.helpers.ModelFixtures.schemas;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,7 +16,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import org.junit.jupiter.api.Test;
 
 /** The choices of a field view are exercised end to end by the goldens; this pins their contract. */
@@ -60,15 +62,15 @@ class SwiftFieldViewTest {
         assertEquals(
                 List.of("try ObjectSerializer.requireIpAddress(self.link, format: \"ipv6\", property: \"link\")"),
                 fieldOf(string("ipv6")).formatCheckLines());
-        assertEquals(List.of(), fieldOf(string(null)).formatCheckLines());
+        assertEquals(List.of(), fieldOf(string("password")).formatCheckLines());
     }
 
     private static SwiftFieldView fieldOf(final Schema<?> schema) {
-        final DecidedModel model = SharedModelGenerator
-                .generate(schemas("Page", object(schemas("link", schema), "link")), SwiftModelDescriptor.DESCRIPTOR)
+        final @Nullable DecidedModel model = SharedModelGenerator
+                .generate(Map.<String, Schema<?>>of("Page", object(Map.<String, Schema<?>>of("link", schema), "link")), SwiftModelDescriptor.DESCRIPTOR)
                 .models()
                 .get(ModelId.of("Page"));
-        return new SwiftFieldView(model.fields().get(0), 0, true);
+        return new SwiftFieldView(Objects.requireNonNull(model).fields().get(0), 0, true);
     }
 
     @Test
