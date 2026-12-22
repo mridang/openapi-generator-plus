@@ -107,7 +107,7 @@ class NormalizeConstRuleTest extends BaseRuleTest<NormalizeConstRule> {
                 run(
                         """
                         State:
-                          x-enumNames: [On, Off]
+                          x-enumNames: [Up, Down]
                           x-enum-descriptions: [Running, Stopped]
                           oneOf:
                             - {const: 1, title: Active, description: Signed in}
@@ -116,7 +116,7 @@ class NormalizeConstRuleTest extends BaseRuleTest<NormalizeConstRule> {
         final Schema<?> state = nn(api.getComponents().getSchemas().get("State"));
         final Map<String, Object> extensions = nn(state.getExtensions());
 
-        assertEquals(List.of("On", "Off"), extensions.get("x-enumNames"));
+        assertEquals(List.of("Up", "Down"), extensions.get("x-enumNames"));
         assertNull(extensions.get("x-enum-varnames"));
         assertEquals(List.of("Running", "Stopped"), extensions.get("x-enum-descriptions"));
     }
