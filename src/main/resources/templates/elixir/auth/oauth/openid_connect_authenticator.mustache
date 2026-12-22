@@ -54,7 +54,7 @@ defmodule {{moduleName}}.Auth.OAuth.OpenIdConnectAuthenticator do
     def inspect(auth, opts), do: Inspect.Any.inspect(%{auth | client_secret: mask(auth.client_secret), delegate: mask(auth.delegate)}, opts)
 
     defp mask(nil), do: nil
-    defp mask(_secret), do: "***"
+    defp mask(_secret), do: "{{secretPlaceholder}}"
   end
 
   # RFC 8414 recommended default max-age for OIDC discovery documents.

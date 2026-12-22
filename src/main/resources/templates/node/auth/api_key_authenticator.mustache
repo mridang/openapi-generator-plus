@@ -101,10 +101,10 @@ export class ApiKeyAuthenticator extends BaseAuthenticator {
   /* Redact the API key from the default string/inspect representation so
    * logging or inspecting the authenticator never leaks the credential. */
   [Symbol.for('nodejs.util.inspect.custom')](): string {
-    return `${this.constructor.name}(host=${this.host}, keyParamName=${this.keyParamName}, apiKey=***, location=${this.location})`;
+    return `${this.constructor.name}(host=${this.host}, keyParamName=${this.keyParamName}, apiKey={{secretPlaceholder}}, location=${this.location})`;
   }
 
   toJSON(): Record<string, string> {
-    return { host: this.host, keyParamName: this.keyParamName, apiKey: '***', location: this.location };
+    return { host: this.host, keyParamName: this.keyParamName, apiKey: '{{secretPlaceholder}}', location: this.location };
   }
 }

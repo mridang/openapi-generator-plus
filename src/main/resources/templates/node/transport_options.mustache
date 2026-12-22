@@ -8,7 +8,7 @@
  * @returns the URL with its userinfo masked
  */
 function proxyForMessage(proxy: string): string {
-  return proxy.replace(/^([A-Za-z][A-Za-z0-9+.-]*:\/\/)[^/?#]*@/, '$1***@');
+  return proxy.replace(/^([A-Za-z][A-Za-z0-9+.-]*:\/\/)[^/?#]*@/, '$1{{secretPlaceholder}}@');
 }
 
 /**
@@ -178,7 +178,7 @@ function isSecretHeader(name: string): boolean {
 export function redactHeaders(headers: Readonly<Record<string, string>>): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [name, value] of Object.entries(headers)) {
-    out[name] = isSecretHeader(name) ? '***' : value;
+    out[name] = isSecretHeader(name) ? '{{secretPlaceholder}}' : value;
   }
   return out;
 }
@@ -198,10 +198,10 @@ function redactProxy(proxy: string | null): string | null {
     if (parsed.password === '') {
       return proxy;
     }
-    parsed.password = '***';
+    parsed.password = '{{secretPlaceholder}}';
     return parsed.toString();
   } catch {
-    return '***';
+    return '{{secretPlaceholder}}';
   }
 }
 

@@ -4075,6 +4075,28 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("no runtime template types the sensitive header words or the secret placeholder by hand")
+  void theSensitiveWordsAndThePlaceholderAreTheDecidedOnes() throws IOException {
+    final Pattern words = Pattern.compile("contains\\w*\\??\\([^)]*[\"'](?:key|token|secret)[\"']|[\"'](?:key|token|secret)[\"'] in |key\\|token\\|secret");
+    final Pattern placeholder = Pattern.compile("[\"'`].*(?<!\\*)\\*{3}(?!\\*).*[\"'`]");
+    final Pattern testPath = Pattern.compile("[/\\\\]tests?[/\\\\]");
+    final List<String> typed = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")
+          && !testPath.matcher(f.toString()).find()
+          && !f.endsWith("readme.mustache") && !f.endsWith("skills.mustache")).sorted().collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          final String code = line.strip();
+          if (!isCommentLine(code) && !code.startsWith("assert!") && (words.matcher(code).find() || placeholder.matcher(code).find())) {
+            typed.add(file + " " + code);
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), typed, "print sensitiveHeaderWords and secretPlaceholder");
+  }
+
+  @Test
   @DisplayName("a manifest value is escaped as a JSON string, whatever the language")
   void jsonEscapingKeepsAManifestValueValid() {
     assertEquals("a\\\"b\\\\c\\nd", AbstractBetterCodegen.jsonStringBody("a\"b\\c\nd"));

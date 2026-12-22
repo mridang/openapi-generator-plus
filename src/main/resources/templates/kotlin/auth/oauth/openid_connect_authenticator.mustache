@@ -384,5 +384,5 @@ open class OpenIdConnectAuthenticator(
      */
     override fun toString(): String =
         "${this::class.simpleName}(host=$host, openIdConnectUrl=$openIdConnectUrl, clientId=$clientId, " +
-            "clientSecret=***, redirectUri=$redirectUri, scopes=$scopes)"
+            "clientSecret={{secretPlaceholder}}, redirectUri=$redirectUri, scopes=$scopes)"
 }

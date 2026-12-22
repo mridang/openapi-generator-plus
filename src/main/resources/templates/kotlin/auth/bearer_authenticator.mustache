@@ -109,5 +109,5 @@ open class BearerAuthenticator internal constructor(
      * @return a redacted string representation
      */
     override fun toString(): String =
-        "${this::class.simpleName}(host=$host, token=***)"
+        "${this::class.simpleName}(host=$host, token={{secretPlaceholder}})"
 }

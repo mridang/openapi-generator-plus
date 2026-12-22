@@ -276,7 +276,7 @@ module {{moduleName}}
     # @param text [String] a message that may embed a URL
     # @return [String]
     def self.mask_userinfo(text)
-      text.gsub(%r{([A-Za-z][A-Za-z0-9+.-]*://)[^/?#\s"']*@}, '\\1***@')
+      text.gsub(%r{([A-Za-z][A-Za-z0-9+.-]*://)[^/?#\s"']*@}, '\\1{{secretPlaceholder}}@')
     end
 
     # Fail fast when a caller-supplied connection is combined with the SDK's own
@@ -341,7 +341,7 @@ module {{moduleName}}
     # @return [Hash{String => String}]
     def self.redact_headers(headers)
       redacted = {} #: Hash[String, String]
-      headers.each { |name, value| redacted[name] = sensitive_header?(name) ? '***' : value }
+      headers.each { |name, value| redacted[name] = sensitive_header?(name) ? '{{secretPlaceholder}}' : value }
       redacted
     end
 
@@ -350,7 +350,7 @@ module {{moduleName}}
     # @param url [String, nil] a URL, or +nil+
     # @return [String, nil]
     def self.redact_url(url)
-      url&.sub(%r{\A([A-Za-z][A-Za-z0-9+.-]*://[^/?#@:]*:)[^/?#@]*@}, '\\1***@')
+      url&.sub(%r{\A([A-Za-z][A-Za-z0-9+.-]*://[^/?#@:]*:)[^/?#@]*@}, '\\1{{secretPlaceholder}}@')
     end
 
     # A readable form of the options that never reveals secrets: the proxy

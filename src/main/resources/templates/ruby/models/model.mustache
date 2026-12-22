@@ -542,7 +542,7 @@ module {{moduleName}}
 
         fields = self.class::ATTRIBUTE_MAP.keys.map do |name|
           value = send(name)
-          "#{name}=#{PASSWORD_ATTRIBUTES.key?(name) && !value.nil? ? '***' : value.inspect}"
+          "#{name}=#{PASSWORD_ATTRIBUTES.key?(name) && !value.nil? ? '{{secretPlaceholder}}' : value.inspect}"
         end
         "#<#{self.class.name} #{fields.join(' ')}>"
       end

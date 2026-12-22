@@ -112,7 +112,7 @@ class BearerAuthenticator extends BaseAuthenticator
     {
         return [
             'host' => $this->host,
-            'token' => '***',
+            'token' => '{{secretPlaceholder}}',
         ];
     }
 }

@@ -155,6 +155,6 @@ public class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator {
                 + ", clientId=" + clientId
                 + ", authorizationUrl=" + authorizationUrl
                 + ", scopes=" + scopes
-                + ", accessToken=" + (accessToken == null ? "null" : "***") + ")";
+                + ", accessToken=" + (accessToken == null ? "null" : "{{secretPlaceholder}}") + ")";
     }
 }

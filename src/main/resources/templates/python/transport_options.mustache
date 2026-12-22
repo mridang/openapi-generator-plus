@@ -14,7 +14,7 @@ _PROXY_USERINFO = re.compile(r'^([A-Za-z][A-Za-z0-9+.\-]*://)[^/?#]*@')
 
 def _proxy_in_message(proxy: str) -> str:
     """The proxy URL for an error message, with any ``user:pass@`` userinfo shown as ``***@`` (D79)."""
-    return _PROXY_USERINFO.sub(r'\1***@', proxy)
+    return _PROXY_USERINFO.sub(r'\1{{secretPlaceholder}}@', proxy)
 
 
 def _assert_valid_proxy(proxy: Optional[str]) -> None:
@@ -194,7 +194,7 @@ def _validated_call_headers(
     return None if headers is None else MappingProxyType(dict(headers))
 
 
-_REDACTED = '***'
+_REDACTED = '{{secretPlaceholder}}'
 _SENSITIVE_HEADER_NAMES = ({{#sensitiveHeaderNames}}'{{name}}'{{comma}}{{/sensitiveHeaderNames}})
 _SENSITIVE_HEADER_FRAGMENTS = ({{#sensitiveHeaderWords}}'{{word}}'{{comma}}{{/sensitiveHeaderWords}})
 

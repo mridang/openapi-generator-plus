@@ -83,7 +83,7 @@ impl std::fmt::Debug for ApiKeyAuthenticator {
         f.debug_struct("ApiKeyAuthenticator")
             .field("host", &self.host)
             .field("key_param_name", &self.key_param_name)
-            .field("api_key", &"***")
+            .field("api_key", &"{{secretPlaceholder}}")
             .field("location", &self.location)
             .finish()
     }
