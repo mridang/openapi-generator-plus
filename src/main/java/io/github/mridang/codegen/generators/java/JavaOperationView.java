@@ -86,9 +86,21 @@ public final class JavaOperationView {
         return summaries instanceof List ? new ArrayList<Object>((List<?>) summaries) : List.of();
     }
 
-    /** One item when the documentation names the scopes the operation needs. */
-    public boolean scopeNotesFlag() {
-        return OptionalBlock.isSet(decorators().get("hasScopeSummary"));
+    /** The scopes note of the operation, as one line of documentation, when it names the scopes it needs. */
+    public List<String> scopesNoteLines() {
+        return OptionalBlock.isSet(decorators().get("hasScopeSummary"))
+                ? List.of(Objects.toString(decorators().get("scopesNote"), ""))
+                : List.of();
+    }
+
+    /** The return type as the {@code @return} tag names it, when the operation returns a value. */
+    public List<String> returnTagTypes() {
+        return OptionalBlock.of(returning() ? Objects.toString(operation.returnType, "") : null);
+    }
+
+    /** The result as the {@code @return} tag names it, when the operation returns a value. */
+    public List<String> returnTagResults() {
+        return OptionalBlock.of(returning() ? resultDoc() : null);
     }
 
     /** One item when the operation returns a value. */
@@ -295,14 +307,20 @@ public final class JavaOperationView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(call(), operation, this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(call(), operation, this);
+
+    /** The annotation line of a deprecated operation, or no item when it is not deprecated. */
+    public List<String> deprecationLines() {
+        return line(operation.isDeprecated, "@Deprecated");
     }
 
-    /** One item when the operation is deprecated. */
-    public boolean deprecatedFlag() {
-        return operation.isDeprecated;
+    /** The {@code @deprecated} documentation line of a deprecated operation, or no item when it is not. */
+    public List<String> deprecatedDocLines() {
+        return line(operation.isDeprecated, "@deprecated This operation is deprecated.");
+    }
+
+    /** One line of text when the condition holds, or no item. */
+    private static List<String> line(boolean printed, String text) {
+        return OptionalBlock.of(printed ? text : null);
     }
 
     /** The external documentation of the operation, with its description escaped for Javadoc. */
@@ -598,9 +616,10 @@ public final class JavaOperationView {
         return selectsContentType() && call().callMediaRanges();
     }
 
-    /** One item when the chosen content type is checked against the declared types alone. */
-    public boolean exactContentTypeCheck() {
-        return selectsContentType() && !call().callMediaRanges();
+    /** The check that the chosen content type is one of the declared types, when it is checked against them alone. */
+    public List<String> exactContentTypeCheckLines() {
+        return line(selectsContentType() && !call().callMediaRanges(),
+                "if (!declaredContentTypes.contains(requestContentType)) {");
     }
 
 
@@ -647,19 +666,24 @@ public final class JavaOperationView {
 
 
 
-    /** One item when a decoded answer passes its result type and its decoder; a binary stream passes neither. */
-    public boolean decodedArgument() {
-        return !call().callStreamsBinary();
-    }
-
     /** The argument that passes the result type: the kept type of a decoded value, or null when it holds nothing. */
-    public String resultTypeArgument() {
+    private String resultTypeArgument() {
         return call().callReturns() ? resultTypeReferenceName() : "null";
     }
 
     /** The argument that passes the decoder: the one that picks its schema by status, or null for one schema. */
-    public String successDecoderArgument() {
+    private String successDecoderArgument() {
         return call().callMultipleSuccesses() ? "successDecoder" : "null";
+    }
+
+    /** The result type argument, when a decoded answer passes it; a binary stream passes neither argument. */
+    public List<String> resultTypeLines() {
+        return OptionalBlock.of(call().callStreamsBinary() ? null : resultTypeArgument());
+    }
+
+    /** The decoder argument, when a decoded answer passes it; a binary stream passes neither argument. */
+    public List<String> decoderLines() {
+        return OptionalBlock.of(call().callStreamsBinary() ? null : successDecoderArgument());
     }
 
     /** The success responses, each under the kind of branch that decodes it. */
@@ -679,9 +703,24 @@ public final class JavaOperationView {
         return paging("isUrlPaged");
     }
 
-    /** One item when following a page URL clears the raw query of the options. */
-    public boolean rawQueryReset() {
-        return call().callOptionsOptional() || call().callOptionsRequired();
+    /** The statement that clears the raw query of the options, when following a page URL clears it. */
+    public List<String> rawQueryResetLines() {
+        return line(call().callOptionsOptional() || call().callOptionsRequired(), "callRawQuery = null;");
+    }
+
+    /** The call buffers its answer: it is not a call that only opens a stream. */
+    public boolean bufferedCall() {
+        return !call().callStreamOnly();
+    }
+
+    /** The call answers with JSON lines, not with server-sent events. */
+    public boolean jsonLinesCall() {
+        return !call().callStreamsSse();
+    }
+
+    /** The {@code null} argument that passes no typed error factories, when the call has none. */
+    public List<String> untypedErrorLines() {
+        return line(!call().callTypedErrors(), "null,");
     }
 
     /** One item when the info method delegates to the method that takes a page URL. */

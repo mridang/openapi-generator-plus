@@ -39,9 +39,9 @@ public interface {{apiInterfaceName}} {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-    @Deprecated
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
     {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable StreamOptions streamOptions);
 
     /**
@@ -56,27 +56,27 @@ public interface {{apiInterfaceName}} {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-    @Deprecated
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
     default {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}) {
         return {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.signature}}, null);
     }
 {{/vendorExtensions.javaOp.when.callStreamOnly}}
-{{#vendorExtensions.javaOp.unless.callStreamOnly}}
+{{#vendorExtensions.javaOp.when.bufferedCall}}
 {{#vendorExtensions.javaOp.firstServers}}{{!}}
 {{>api/operation_doc_noserver}}
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-    @Deprecated
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
     default {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
         {{{vendorExtensions.javaOp.returnKeyword}}}{{operationId}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});
     }
 
 {{>api/operation_doc_result_noserver}}
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-    @Deprecated
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
     default ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServer}}) {
         return {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.nullServerArguments}}{{lead}}{{paramName}}{{/vendorExtensions.javaOp.nullServerArguments}});
     }
@@ -90,15 +90,15 @@ public interface {{apiInterfaceName}} {
      * the client's configured settings apply.
      *
 {{>api/operation_doc_args}}
-{{#vendorExtensions.javaOp.when.returning}}
-     * @return {@code {{{returnType}}}}
-{{/vendorExtensions.javaOp.when.returning}}
+{{#vendorExtensions.javaOp.returnTagTypes}}
+     * @return {@code {{{.}}}}
+{{/vendorExtensions.javaOp.returnTagTypes}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-    @Deprecated
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
     default {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
         {{{vendorExtensions.javaOp.returnKeyword}}}{{operationId}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});
     }
@@ -115,9 +115,9 @@ public interface {{apiInterfaceName}} {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-    @Deprecated
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
     default ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signatureNoServerNoOptions}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signatureNoServerNoOptions}}) {
         return {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signatureNoServer}}{{lead}}{{{decidedSlot.slotText.nullOptions}}}{{/vendorExtensions.javaOp.signatureNoServer}});
     }
@@ -128,15 +128,15 @@ public interface {{apiInterfaceName}} {
      *
      * <p>Convenience overload that omits the optional request body.
      *
-{{#vendorExtensions.javaOp.when.returning}}
-     * @return {@code {{{returnType}}}}
-{{/vendorExtensions.javaOp.when.returning}}
+{{#vendorExtensions.javaOp.returnTagTypes}}
+     * @return {@code {{{.}}}}
+{{/vendorExtensions.javaOp.returnTagTypes}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-    @Deprecated
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
     default {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}() {
         {{{vendorExtensions.javaOp.returnKeyword}}}{{operationId}}(null);
     }
@@ -150,18 +150,18 @@ public interface {{apiInterfaceName}} {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-    @Deprecated
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
     default ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}() {
         return {{vendorExtensions.op.httpInfoName}}(null);
     }
 
 {{/vendorExtensions.javaOp.when.optionalBodyOnly}}
 {{>api/operation_doc}}
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-    @Deprecated
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
     {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}});
 {{#vendorExtensions.javaOp.when.selectableContentType}}
 
@@ -178,15 +178,15 @@ public interface {{apiInterfaceName}} {
 {{>api/operation_doc_options}}
 {{>api/operation_doc_server}}
      * @param requestContentType the request content-type to send, or {@code null} for the default
-{{#vendorExtensions.javaOp.when.returning}}
-     * @return {@code {{{returnType}}}}
-{{/vendorExtensions.javaOp.when.returning}}
+{{#vendorExtensions.javaOp.returnTagTypes}}
+     * @return {@code {{{.}}}}
+{{/vendorExtensions.javaOp.returnTagTypes}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-    @Deprecated
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
     {{{vendorExtensions.decided.callReturnOrVoid}}} {{operationId}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType);
 
     /**
@@ -205,19 +205,19 @@ public interface {{apiInterfaceName}} {
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
      */
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-    @Deprecated
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
     ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable String requestContentType);
 {{/vendorExtensions.javaOp.when.selectableContentType}}
 
 
 {{>api/operation_doc_result}}
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-    @Deprecated
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
     ApiResult<{{{vendorExtensions.decided.callReturnOrBoxedVoid}}}> {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{#serverQualifiers}}{{classname}}.{{/serverQualifiers}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}});
-{{/vendorExtensions.javaOp.unless.callStreamOnly}}
+{{/vendorExtensions.javaOp.when.bufferedCall}}
 {{#vendorExtensions.javaOp.when.callPaged}}
 {{>api/operation_pages_interface}}
 {{/vendorExtensions.javaOp.when.callPaged}}

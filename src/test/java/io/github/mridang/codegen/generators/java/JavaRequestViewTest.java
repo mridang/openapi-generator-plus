@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.java;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import java.lang.reflect.Method;
 import java.util.List;
@@ -52,11 +53,13 @@ class JavaRequestViewTest {
 
     @Test
     void aPathIsALiteralUntilItHasParameters() {
-        assertEquals(List.of(true), view.when().getOrDefault("literalPath", java.util.List.of()));
+        operation.path = "/pets";
+        operation.vendorExtensions.put("decided", new DecidedOperationView(operation, key -> null));
+        assertEquals(" = \"/pets\";", view.literalPathAssignment());
         assertEquals(List.of(), view.when().getOrDefault("templatedPath", java.util.List.of()));
         final CodegenParameter id = parameter(true, "String");
         operation.pathParams = List.of(id);
-        assertEquals(List.of(), view.when().getOrDefault("literalPath", java.util.List.of()));
+        assertEquals("", view.literalPathAssignment());
         assertEquals(List.of(true), view.when().getOrDefault("templatedPath", java.util.List.of()));
         assertEquals(
                 List.of(Map.of("styledValue", List.of(id), "pathPlaceholder", "\"{\" + \"\" + \"}\"")),

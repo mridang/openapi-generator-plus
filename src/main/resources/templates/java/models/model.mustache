@@ -144,7 +144,7 @@ public abstract class {{classname}} {
   protected {{classname}}() {}
 }
 {{/vendorExtensions.javaModel.when.variantsExtendIt}}
-{{#vendorExtensions.javaModel.unless.variantsExtendIt}}
+{{#vendorExtensions.javaModel.when.customDeserializer}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = {{classname}}.{{vendorExtensions.deserializerName}}.class)
 public class {{classname}} {
@@ -306,7 +306,7 @@ public class {{classname}} {
     }
   }
 }
-{{/vendorExtensions.javaModel.unless.variantsExtendIt}}
+{{/vendorExtensions.javaModel.when.customDeserializer}}
 {{/vendorExtensions.javaModel.when.exclusiveUnionFlag}}
 {{#vendorExtensions.javaModel.when.inclusiveUnionFlag}}
 {{>models/model_doc}}
@@ -583,10 +583,10 @@ public class {{classname}} {
 })
 public abstract class {{classname}} {
 {{/vendorExtensions.javaModel.when.discriminatedBase}}
-{{#vendorExtensions.javaModel.unless.discriminatedBase}}
-{{#vendorExtensions.javaModel.when.plainSubtype}}
-@com.fasterxml.jackson.annotation.JsonTypeInfo(use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NONE)
-{{/vendorExtensions.javaModel.when.plainSubtype}}
+{{#vendorExtensions.javaModel.when.plainClassBody}}
+{{#vendorExtensions.javaModel.plainSubtypeLines}}
+{{{.}}}
+{{/vendorExtensions.javaModel.plainSubtypeLines}}
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = {{classname}}.Builder.class)
 {{#vendorExtensions.javaModel.parentDiscriminators}}
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
@@ -601,7 +601,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
   /* A subtype reads its own discriminator as an ordinary property, so an absent key falls back to the
    * builder default (the mapping value) instead of failing as a missing type id. */
 {{/vendorExtensions.javaModel.when.plainSubtype}}
-{{/vendorExtensions.javaModel.unless.discriminatedBase}}
+{{/vendorExtensions.javaModel.when.plainClassBody}}
 {{>nested_enums}}
 
 {{#vendorExtensions.javaModel.properties}}
@@ -681,7 +681,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
 {{/vendorExtensions.javaModel.properties}}
   }
 {{/vendorExtensions.javaModel.when.discriminatedBase}}
-{{#vendorExtensions.javaModel.unless.discriminatedBase}}
+{{#vendorExtensions.javaModel.when.plainClassBody}}
 {{#vendorExtensions.javaModel.extras}}
 
   /* Wire names of the declared properties; an additional property with one of
@@ -885,9 +885,9 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
      * @param value the property value
      * @return this builder
      */
-{{#vendorExtensions.javaModel.when.typedExtras}}
-    @com.fasterxml.jackson.annotation.JsonAnySetter
-{{/vendorExtensions.javaModel.when.typedExtras}}
+{{#vendorExtensions.javaModel.typedAnySetterLines}}
+    {{{.}}}
+{{/vendorExtensions.javaModel.typedAnySetterLines}}
     public Builder putAdditionalProperty(String key, {{{.}}} value) {
 {{#vendorExtensions.javaModel.when.strictExtras}}
       /* A null extra is rejected unless the value schema is nullable, like a null element of a map. */
@@ -912,9 +912,9 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
         this.additionalProperties.put(key, null);
         return;
 {{/vendorExtensions.javaModel.when.nullableExtras}}
-{{#vendorExtensions.javaModel.when.strictExtras}}
-        throw new IllegalArgumentException("additional property value must not be null");
-{{/vendorExtensions.javaModel.when.strictExtras}}
+{{#vendorExtensions.javaModel.nullRejectionLines}}
+        {{{.}}}
+{{/vendorExtensions.javaModel.nullRejectionLines}}
       }
       if (!value.isTextual()) {
         throw new IllegalArgumentException("additional property '" + key + "' must be a JSON string");
@@ -1025,7 +1025,7 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
     sb.append("}");
     return sb.toString();
   }
-{{/vendorExtensions.javaModel.unless.discriminatedBase}}
+{{/vendorExtensions.javaModel.when.plainClassBody}}
 }
 {{/vendorExtensions.javaModel.when.objectFlag}}
 {{/javaModels}}

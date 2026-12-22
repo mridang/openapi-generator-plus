@@ -45,6 +45,25 @@ class JavaFilesViewTest {
     }
 
     @Test
+    void theClientFlagsDecideTheLinesThatTheTemplatesPrint() {
+        assertEquals(List.of(), view.challengeImport());
+        assertEquals(List.of(), view.testSourceIncludeLines());
+        assertEquals(List.of("assertTrue(quickstart.contains(\"client.close()\"));"), view.closeAssertLines());
+        assertEquals(YES, view.tokenClientUsage());
+        assertEquals("", view.schemeBuilderText());
+        data.put("hasDigestAuth", true);
+        data.put("generateTests", true);
+        data.put("hasExampleOperation", true);
+        data.put("hasClientSchemes", true);
+        data.put("clientClassName", "Zoo");
+        assertEquals(YES, view.challengeImport());
+        assertEquals(List.of("<include>src/test/java/**/*.java</include>"), view.testSourceIncludeLines());
+        assertEquals(List.of(), view.closeAssertLines());
+        assertEquals(List.of(), view.tokenClientUsage());
+        assertEquals(" or, one per security scheme, to `Zoo.builder(host)`", view.schemeBuilderText());
+    }
+
+    @Test
     void aFlagIsReadFromTheDataOrTheProperties() {
         data.put("hasDigestAuth", true);
     }

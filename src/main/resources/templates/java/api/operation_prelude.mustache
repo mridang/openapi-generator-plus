@@ -87,7 +87,7 @@
         }
 {{/plainCheck}}
 {{/vendorExtensions.javaRequest.cookieChecks}}
-        String path{{#vendorExtensions.javaRequest.when.literalPath}} = "{{{vendorExtensions.decided.opUrlTemplate}}}";{{/vendorExtensions.javaRequest.when.literalPath}}{{#vendorExtensions.javaRequest.when.templatedPath}} =
+        String path{{{vendorExtensions.javaRequest.literalPathAssignment}}}{{#vendorExtensions.javaRequest.when.templatedPath}} =
                 "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.javaRequest.pathValues}}{{#contentValue}}
                         .replace(
                                 {{{pathPlaceholder}}},
@@ -298,9 +298,9 @@
             if (requestContentType.indexOf('*') >= 0
                     || !(declaredContentTypes.contains(requestContentType) || inDeclaredRange)) {
 {{/vendorExtensions.javaOp.when.mediaRangeCheck}}
-{{#vendorExtensions.javaOp.when.exactContentTypeCheck}}
-            if (!declaredContentTypes.contains(requestContentType)) {
-{{/vendorExtensions.javaOp.when.exactContentTypeCheck}}
+{{#vendorExtensions.javaOp.exactContentTypeCheckLines}}
+            {{{.}}}
+{{/vendorExtensions.javaOp.exactContentTypeCheckLines}}
                 throw new IllegalArgumentException(
                         "Unsupported request content-type '"
                                 + requestContentType

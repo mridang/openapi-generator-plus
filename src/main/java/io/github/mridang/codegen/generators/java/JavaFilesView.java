@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
@@ -36,6 +37,74 @@ public final class JavaFilesView {
 
 
 
+
+    /** Whether the client flag of a key is set, read as the client's own flags are. */
+    private boolean flagged(String key) {
+        return OptionalBlock.isSet(data.get(key));
+    }
+
+    /** One line of text when the condition holds, or no item. */
+    private static List<String> line(boolean printed, String text) {
+        return OptionalBlock.of(printed ? text : null);
+    }
+
+    /** One item when the client uses HTTP Digest authentication, for the challenge authenticator import. */
+    public List<Boolean> challengeImport() {
+        return OptionalBlock.when(flagged("hasDigestAuth"));
+    }
+
+    /** One item when the client uses HTTP Digest authentication, for the static assertion import in a test. */
+    public List<Boolean> staticAssertNullImport() {
+        return OptionalBlock.when(flagged("hasDigestAuth"));
+    }
+
+    /** One item when the client sets the nullable module of the object serializer. */
+    public List<Boolean> nullableImport() {
+        return OptionalBlock.when(flagged("openApiNullable"));
+    }
+
+    /** The source include of the test folder in the build file, when the client generates tests. */
+    public List<String> testSourceIncludeLines() {
+        return line(flagged("generateTests"), "<include>src/test/java/**/*.java</include>");
+    }
+
+    /** The source include of the examples folder in the build file, when the client generates examples. */
+    public List<String> exampleSourceIncludeLines() {
+        return line(flagged("generateExamples"), "<include>src/examples/java/**/*.java</include>");
+    }
+
+    /** The README paragraph on the device authorization flow, when the client uses it. */
+    public List<String> deviceAuthorizationLines() {
+        return line(flagged("hasOAuth2DeviceAuthorization"),
+                "The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call"
+                        + " requestDeviceAuthorization() to get the user code and verification URI to show to the user,"
+                        + " then pollForToken() to wait for the approval.");
+    }
+
+    /** The README paragraph on HTTP Digest authentication, when the client uses it. */
+    public List<String> digestAuthLines() {
+        return line(flagged("hasDigestAuth"),
+                "HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request"
+                        + " goes without credentials, and the SDK answers the server's 401 challenge and replays the"
+                        + " request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.");
+    }
+
+    /** The end of the sentence in the skill that names the builder, when the client has security schemes. */
+    public String schemeBuilderText() {
+        return flagged("hasClientSchemes")
+                ? " or, one per security scheme, to `" + Objects.toString(value("clientClassName"), "") + ".builder(host)`"
+                : "";
+    }
+
+    /** One item when the client has no example operation, for the usage that closes a client it built with a token. */
+    public List<Boolean> tokenClientUsage() {
+        return OptionalBlock.when(!flagged("hasExampleOperation"));
+    }
+
+    /** The assertion that the quickstart closes its client, when the client has no example operation. */
+    public List<String> closeAssertLines() {
+        return line(!flagged("hasExampleOperation"), "assertTrue(quickstart.contains(\"client.close()\"));");
+    }
 
     private List<Object> present(String key) {
         final Object found = value(key);
