@@ -12,7 +12,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticator do
           token: {{moduleName}}.SecretString.t() | (-> String.t())
         }
 
-  # Credential fields are masked as `***` in the Inspect representation (they stay
+  # Credential fields are masked as `{{secretPlaceholder}}` in the Inspect representation (they stay
   # visible but never leak into logs or stack traces); see the impl below.
   defstruct [:host, :token]
 
@@ -20,7 +20,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticator do
     def inspect(auth, opts), do: Inspect.Any.inspect(%{auth | token: mask(auth.token)}, opts)
 
     defp mask(nil), do: nil
-    defp mask(_secret), do: "***"
+    defp mask(_secret), do: "{{secretPlaceholder}}"
   end
 
   @doc """

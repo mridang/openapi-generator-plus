@@ -571,7 +571,7 @@ class OpenIdConnectAuthenticatorTest {
         val auth = createAuthenticator()
         val rendered = auth.toString()
         assertFalse(rendered.contains("my-client-secret"))
-        assertTrue(rendered.contains("***"))
+        assertTrue(rendered.contains("{{secretPlaceholder}}"))
     }
 
     private fun discovery(authorizeUrl: String) =
@@ -700,7 +700,7 @@ class OpenIdConnectAuthenticatorTest {
         assertEquals(
             "OpenIdConnectAuthenticator(host=https://api.example.com, " +
                 "openIdConnectUrl=https://auth.example.com/.well-known/openid-configuration, " +
-                "clientId=my-client-id, clientSecret=***, redirectUri=https://app.example.com/callback, " +
+                "clientId=my-client-id, clientSecret={{secretPlaceholder}}, redirectUri=https://app.example.com/callback, " +
                 "scopes=[openid, profile])",
             createAuthenticator().toString(),
         )

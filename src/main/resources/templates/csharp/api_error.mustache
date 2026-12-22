@@ -409,19 +409,19 @@ public class ApiException : {{rootErrorClassName}}
         if (ResponseHeaders is { } headers && headers.Names.Any())
         {
             /* D17: compact JSON, keys sorted, '/' unescaped. A header that can
-             * carry a credential is shown as *** (F1080). Set-Cookie is read through
-             * GetValues and shown as one *** per line, so the number of cookies stays visible. */
+             * carry a credential is shown as {{secretPlaceholder}} (F1080). Set-Cookie is read through
+             * GetValues and shown as one {{secretPlaceholder}} per line, so the number of cookies stays visible. */
             SortedDictionary<string, object> shown = new(StringComparer.Ordinal);
             foreach (string name in headers.Names)
             {
                 IReadOnlyList<string> lines = headers.GetValues(name);
                 if (string.Equals(name, "set-cookie", StringComparison.OrdinalIgnoreCase))
                 {
-                    shown[name] = lines.Select(_ => "***").ToArray();
+                    shown[name] = lines.Select(_ => "{{secretPlaceholder}}").ToArray();
                 }
                 else
                 {
-                    shown[name] = IsSensitiveHeader(name) ? "***" : string.Join(", ", lines);
+                    shown[name] = IsSensitiveHeader(name) ? "{{secretPlaceholder}}" : string.Join(", ", lines);
                 }
             }
             rendered

@@ -1159,7 +1159,7 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
 {{#vendorExtensions.nodeView.passwordTables}}
   /**
    * String form for `util.inspect` and `console.log`: every `format: password`
-   * field prints as `***`. The field and the JSON sent on the wire keep the
+   * field prints as `{{secretPlaceholder}}`. The field and the JSON sent on the wire keep the
    * real value.
    */
   [Symbol.for('nodejs.util.inspect.custom')](
@@ -1170,7 +1170,7 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
     const masked: Record<string, unknown> = { ...(this as unknown as Record<string, unknown>) };
 {{#names}}
     if (masked['{{.}}'] != null) {
-      masked['{{.}}'] = '***';
+      masked['{{.}}'] = '{{secretPlaceholder}}';
     }
 {{/names}}
     return `{{classname}} ${inspect(masked, options)}`;

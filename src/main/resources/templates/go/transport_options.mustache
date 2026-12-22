@@ -377,7 +377,7 @@ func (b *TransportOptionsBuilder) Proxy(val string) *TransportOptionsBuilder {
 	return b
 }
 
-// redactProxyUserinfo replaces the user:password part of a proxy URL with ***
+// redactProxyUserinfo replaces the user:password part of a proxy URL with {{secretPlaceholder}}
 // so a rejected value that carries credentials (a socks5 URL, for instance)
 // never reaches an error message. It works on the raw text because the value
 // may not parse.
@@ -394,7 +394,7 @@ func redactProxyUserinfo(raw string) string {
 	if at < 0 {
 		return raw
 	}
-	return prefix + "***" + authority[at:] + tail
+	return prefix + "{{secretPlaceholder}}" + authority[at:] + tail
 }
 
 // Timeout sets the end-to-end request timeout in milliseconds.

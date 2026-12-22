@@ -533,6 +533,6 @@ public partial class OpenIdConnectAuthenticator
     /// </summary>
     public override string ToString()
     {
-        return $"{GetType().Name}(Host={_host}, OpenIdConnectUrl={_openIdConnectUrl}, ClientId={_clientId}, ClientSecret=***)";
+        return $"{GetType().Name}(Host={_host}, OpenIdConnectUrl={_openIdConnectUrl}, ClientId={_clientId}, ClientSecret={{secretPlaceholder}})";
     }
 }

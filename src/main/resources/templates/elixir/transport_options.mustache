@@ -148,7 +148,7 @@ defmodule {{moduleName}}.TransportOptions do
   # The proxy URL may carry `user:pass@` credentials, the default headers may
   # carry credentials too, and req_options carry caller hooks (an adapter, a
   # plug, an auth tuple), so the Inspect representation masks all three as
-  # `***` (the struct itself keeps the real values).
+  # `{{secretPlaceholder}}` (the struct itself keeps the real values).
   defimpl Inspect do
     def inspect(options, opts) do
       masked = %{
@@ -166,23 +166,23 @@ defmodule {{moduleName}}.TransportOptions do
   @doc false
   @spec redact_proxy(String.t() | nil) :: String.t() | nil
   def redact_proxy(proxy) when is_binary(proxy) do
-    Regex.replace(~r{\A([a-zA-Z][a-zA-Z0-9+.-]*://[^/@:]*):[^/@]*@}, proxy, "\\1:***@")
+    Regex.replace(~r{\A([a-zA-Z][a-zA-Z0-9+.-]*://[^/@:]*):[^/@]*@}, proxy, "\\1:{{secretPlaceholder}}@")
   end
 
   def redact_proxy(proxy), do: proxy
 
   # An error message names the offending proxy value, so its userinfo
-  # (`user:pass@`, with or without a scheme) is replaced by `***@`.
+  # (`user:pass@`, with or without a scheme) is replaced by `{{secretPlaceholder}}@`.
   @spec mask_userinfo(String.t()) :: String.t()
   defp mask_userinfo(proxy) do
-    Regex.replace(~r{\A((?:[a-zA-Z][a-zA-Z0-9+.-]*://)?)[^/@]*@}, proxy, "\\1***@")
+    Regex.replace(~r{\A((?:[a-zA-Z][a-zA-Z0-9+.-]*://)?)[^/@]*@}, proxy, "\\1{{secretPlaceholder}}@")
   end
 
   @doc false
   @spec redact_headers(term()) :: term()
   def redact_headers(headers) when is_map(headers) do
     Map.new(headers, fn {name, value} ->
-      if sensitive_header?(name), do: {name, "***"}, else: {name, value}
+      if sensitive_header?(name), do: {name, "{{secretPlaceholder}}"}, else: {name, value}
     end)
   end
 
@@ -193,7 +193,7 @@ defmodule {{moduleName}}.TransportOptions do
   # every value is a caller hook and is masked.
   @spec redact_req_options(term()) :: term()
   def redact_req_options(req_options) when is_list(req_options) do
-    Enum.map(req_options, fn {key, _value} -> {key, "***"} end)
+    Enum.map(req_options, fn {key, _value} -> {key, "{{secretPlaceholder}}"} end)
   end
 
   def redact_req_options(req_options), do: req_options

@@ -188,7 +188,7 @@ class ApiExceptionTest {
 
         assertEquals(
                 "no\nHTTP status code: 401\nResponse headers: "
-                        + "{\"retry-after\":\"5\",\"set-cookie\":\"***\",\"x-api-key\":\"***\"}",
+                        + "{\"retry-after\":\"5\",\"set-cookie\":\"{{secretPlaceholder}}\",\"x-api-key\":\"{{secretPlaceholder}}\"}",
                 ex.toString());
         assertEquals("sid=abc",
                 java.util.Objects.requireNonNull(ex.getResponseHeaders()).firstValue("set-cookie").orElse(null));
@@ -206,9 +206,9 @@ class ApiExceptionTest {
 
         assertEquals(
                 "no\nHTTP status code: 401\nResponse headers: "
-                        + "{\"authorization\":\"***\",\"content-type\":\"text/plain\",\"cookie\":\"***\","
-                        + "\"proxy-authenticate\":\"***\",\"proxy-authorization\":\"***\","
-                        + "\"www-authenticate\":\"***\",\"x-auth-token\":\"***\"}",
+                        + "{\"authorization\":\"{{secretPlaceholder}}\",\"content-type\":\"text/plain\",\"cookie\":\"{{secretPlaceholder}}\","
+                        + "\"proxy-authenticate\":\"{{secretPlaceholder}}\",\"proxy-authorization\":\"{{secretPlaceholder}}\","
+                        + "\"www-authenticate\":\"{{secretPlaceholder}}\",\"x-auth-token\":\"{{secretPlaceholder}}\"}",
                 ex.toString());
     }
 

@@ -112,7 +112,7 @@ func (a *BearerAuthenticator) Host() string {
 // fmt.Printf("%+v", auth) would reflect and print the unexported token field
 // into application logs.
 func (a BearerAuthenticator) String() string {
-	return fmt.Sprintf("BearerAuthenticator{host: %q, token: ***}", a.host)
+	return fmt.Sprintf("BearerAuthenticator{host: %q, token: {{secretPlaceholder}}}", a.host)
 }
 
 // GoString redacts the same secrets for the %#v verb. fmt ignores String()

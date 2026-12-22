@@ -35,7 +35,7 @@ def _escape_control_character(match: 're.Match[str]') -> str:
 
 
 def _rendered_headers(headers: ResponseHeaders) -> Dict[str, Union[str, List[str]]]:
-    """The response headers with every credential value replaced by ``***``.
+    """The response headers with every credential value replaced by ``{{secretPlaceholder}}``.
 
     A masked name is masked line by line (``get_all``), so every ``Set-Cookie`` line
     is hidden and the count of lines still shows; a header sent once is a string and a
@@ -44,7 +44,7 @@ def _rendered_headers(headers: ResponseHeaders) -> Dict[str, Union[str, List[str
     rendered: Dict[str, Union[str, List[str]]] = {}
     for name in headers:
         masked = name in _MASKED_RESPONSE_HEADERS or _is_sensitive_header(name)
-        lines = ['***' if masked else line for line in headers.get_all(name)]
+        lines = ['{{secretPlaceholder}}' if masked else line for line in headers.get_all(name)]
         # A header sent once is a string; a repeated header is a list of every value.
         rendered[name] = lines[0] if len(lines) == 1 else lines
     return rendered

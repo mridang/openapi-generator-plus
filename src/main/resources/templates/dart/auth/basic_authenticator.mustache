@@ -162,5 +162,5 @@ class BasicAuthenticator extends BaseAuthenticator {
   /// interpolation, or `toString()`. Non-secret fields stay visible.
   @override
   String toString() =>
-      '$runtimeType(host: $_host, username: ${_username ?? 'provided per request'}, password: ***)';
+      '$runtimeType(host: $_host, username: ${_username ?? 'provided per request'}, password: {{secretPlaceholder}})';
 }

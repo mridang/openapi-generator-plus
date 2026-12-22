@@ -903,9 +903,9 @@ class ObjectSerializerTest {
             {{modelPackage}}.Account account =
                     new {{modelPackage}}.Account("someone").toBuilder().password("hunter2").build();
             assertFalse(account.toString().contains("hunter2"), account.toString());
-            assertTrue(account.toString().contains("password=***"), account.toString());
+            assertTrue(account.toString().contains("password={{secretPlaceholder}}"), account.toString());
             assertTrue(serializer.serialize(account).contains("\"password\":\"hunter2\""));
-            assertEquals("***", String.valueOf(account.password));
+            assertEquals("{{secretPlaceholder}}", String.valueOf(account.password));
             assertEquals("hunter2", account.password.{{secretAccessor}}());
         }
 
@@ -1120,7 +1120,7 @@ class ObjectSerializerTest {
                     {{modelPackage}}.Account.class);
             assertNotNull(decoded);
             assertEquals("p", decoded.password.{{secretAccessor}}());
-            assertEquals("***", decoded.password.toString());
+            assertEquals("{{secretPlaceholder}}", decoded.password.toString());
             assertEquals(account.password, decoded.password);
         }
 

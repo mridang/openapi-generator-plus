@@ -136,7 +136,7 @@ public final class TransportOptions {
 
     /**
      * Describe these options for a log. The proxy password and the value of every sensitive
-     * default header are replaced by {@code ***}, so the text never carries a credential.
+     * default header are replaced by {@code {{secretPlaceholder}}}, so the text never carries a credential.
      *
      * @return a masked description of the options
      */
@@ -145,7 +145,7 @@ public final class TransportOptions {
         Map<String, String> headers = new java.util.LinkedHashMap<>();
         for (Map.Entry<String, String> header : defaultHeaders.entrySet()) {
             headers.put(
-                    header.getKey(), isSensitiveHeader(header.getKey()) ? "***" : header.getValue());
+                    header.getKey(), isSensitiveHeader(header.getKey()) ? "{{secretPlaceholder}}" : header.getValue());
         }
         return "TransportOptions{verifySsl=" + verifySsl
                 + ", caCertPath=" + caCertPath
@@ -167,9 +167,7 @@ public final class TransportOptions {
     private static boolean isSensitiveHeader(String name) {
         String lower = name.toLowerCase(java.util.Locale.ROOT);
         return DefaultApiClient.SENSITIVE_HEADER_NAMES.contains(lower)
-                || lower.contains("key")
-                || lower.contains("token")
-                || lower.contains("secret");
+                || {{#sensitiveHeaderWords}}lower.contains("{{word}}"){{or}}{{/sensitiveHeaderWords}};
     }
 
     /**
@@ -546,13 +544,13 @@ public final class TransportOptions {
 
         /**
          * Render a proxy URL for an error message with any {@code user:password@}
-         * userinfo replaced by {@code ***@}, so credentials never reach a log.
+         * userinfo replaced by {@code {{secretPlaceholder}}@}, so credentials never reach a log.
          *
          * @param url the proxy URL as supplied
          * @return the URL with its userinfo masked
          */
         private static String redactUserInfo(String url) {
-            return url.replaceFirst("^([A-Za-z][A-Za-z0-9+.\\-]*://)[^/?#]*@", "$1***@");
+            return url.replaceFirst("^([A-Za-z][A-Za-z0-9+.\\-]*://)[^/?#]*@", "$1{{secretPlaceholder}}@");
         }
 
         /**

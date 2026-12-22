@@ -453,3 +453,4 @@ template kotlin/test/SecretStringTest.mustache
 loop vendorExtensions.kotlinOrdered
 loop nestedArguments
 loop decided.clientApiKeyHeaderLiterals
+loop sensitiveHeaderWords

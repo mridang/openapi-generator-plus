@@ -1453,11 +1453,11 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
 
     /**
      * The URL for an error message: no query, and any userinfo replaced by
-     * `***@`, so a credential never reaches a log.
+     * `{{secretPlaceholder}}@`, so a credential never reaches a log.
      */
     private static function loggableUrl(string $url): string
     {
-        return preg_replace('~^([a-z][a-z0-9+.-]*://)[^/?#]*@~i', '$1***@', self::withoutQuery($url)) ?? '';
+        return preg_replace('~^([a-z][a-z0-9+.-]*://)[^/?#]*@~i', '$1{{secretPlaceholder}}@', self::withoutQuery($url)) ?? '';
     }
 
     /**

@@ -307,7 +307,7 @@
 
   /// Dumps every field{{{dumpScope}}}; lists, maps
   /// and byte data render element-wise through Dart's own container output.
-  /// A `format: password` property prints as `***`; the value on the wire is
+  /// A `format: password` property prints as `{{secretPlaceholder}}`; the value on the wire is
   /// unchanged.
   @override
   String toString() => '{{classname}}({{#dumps}}{{{term}}}{{{separator}}}{{/dumps}})';

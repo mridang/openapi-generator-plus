@@ -438,7 +438,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
             'host' => $this->host,
             'openIdConnectUrl' => $this->openIdConnectUrl,
             'clientId' => $this->clientId,
-            'clientSecret' => '***',
+            'clientSecret' => '{{secretPlaceholder}}',
             'redirectUri' => $this->redirectUri,
             'scopes' => $this->scopes,
         ];

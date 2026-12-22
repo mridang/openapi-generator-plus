@@ -31,7 +31,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
           token_manager: pid() | nil
         }
 
-  # Credential fields are masked as `***` in the Inspect representation (they stay
+  # Credential fields are masked as `{{secretPlaceholder}}` in the Inspect representation (they stay
   # visible but never leak into logs or stack traces); see the impl below.
   defstruct [
     :host,
@@ -49,7 +49,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator do
     def inspect(auth, opts), do: Inspect.Any.inspect(%{auth | client_secret: mask(auth.client_secret), token_manager: mask(auth.token_manager)}, opts)
 
     defp mask(nil), do: nil
-    defp mask(_secret), do: "***"
+    defp mask(_secret), do: "{{secretPlaceholder}}"
   end
 
   @doc """

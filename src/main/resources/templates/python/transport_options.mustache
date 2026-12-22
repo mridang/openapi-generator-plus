@@ -13,8 +13,8 @@ _PROXY_USERINFO = re.compile(r'^([A-Za-z][A-Za-z0-9+.\-]*://)[^/?#]*@')
 
 
 def _proxy_in_message(proxy: str) -> str:
-    """The proxy URL for an error message, with any ``user:pass@`` userinfo shown as ``***@`` (D79)."""
-    return _PROXY_USERINFO.sub(r'\1***@', proxy)
+    """The proxy URL for an error message, with any ``user:pass@`` userinfo shown as ``{{secretPlaceholder}}@`` (D79)."""
+    return _PROXY_USERINFO.sub(r'\1{{secretPlaceholder}}@', proxy)
 
 
 def _assert_valid_proxy(proxy: Optional[str]) -> None:
@@ -194,7 +194,7 @@ def _validated_call_headers(
     return None if headers is None else MappingProxyType(dict(headers))
 
 
-_REDACTED = '***'
+_REDACTED = '{{secretPlaceholder}}'
 _SENSITIVE_HEADER_NAMES = ({{#sensitiveHeaderNames}}'{{name}}'{{comma}}{{/sensitiveHeaderNames}})
 _SENSITIVE_HEADER_FRAGMENTS = ({{#sensitiveHeaderWords}}'{{word}}'{{comma}}{{/sensitiveHeaderWords}})
 
@@ -208,7 +208,7 @@ def _is_sensitive_header(name: str) -> bool:
 
 
 def _redact_headers(headers: Mapping[str, str]) -> Dict[str, str]:
-    """Copy of ``headers`` with every credential-bearing value replaced by ``***``."""
+    """Copy of ``headers`` with every credential-bearing value replaced by ``{{secretPlaceholder}}``."""
     return {
         name: _REDACTED if _is_sensitive_header(name) else value
         for name, value in headers.items()
@@ -216,7 +216,7 @@ def _redact_headers(headers: Mapping[str, str]) -> Dict[str, str]:
 
 
 def _redact_proxy(proxy: Optional[str]) -> Optional[str]:
-    """The proxy URL with the password of any ``user:pass@`` userinfo replaced by ``***``."""
+    """The proxy URL with the password of any ``user:pass@`` userinfo replaced by ``{{secretPlaceholder}}``."""
     if proxy is None:
         return None
     parts = urlsplit(proxy)

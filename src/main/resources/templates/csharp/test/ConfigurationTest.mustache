@@ -191,7 +191,7 @@ public class ConfigurationTest
         string text = config.ToString();
 
         Assert.DoesNotContain(bearer, text, StringComparison.Ordinal);
-        Assert.Contains("Authorization=***", text, StringComparison.Ordinal);
+        Assert.Contains("Authorization={{secretPlaceholder}}", text, StringComparison.Ordinal);
         Assert.Contains("X-Custom=value", text, StringComparison.Ordinal);
     }
 

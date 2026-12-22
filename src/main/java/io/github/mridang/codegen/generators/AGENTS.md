@@ -307,6 +307,8 @@ Rule: the CI test job is CPU-bound; spec parallelism is 3 (`junit-platform.prope
 Rule: OAuth scopes keep the spec's declared order (D04); uuid is written lowercase and validated (D67); an api key or bearer token is blank only when empty or ASCII whitespace (space, `\t \n \r \f \v`, D19); every status-specific error accepts an optional cause.
 
 ### S15 Secrets
+
+The words of a sensitive header name and the text of a masked value are `SensitiveValues`; a template prints `sensitiveHeaderWords`, `sensitiveHeaderNames` and `secretPlaceholder` and types none of them (#638, `noTypedSensitiveWordOrPlaceholder`).
 Rule: the string forms of `Configuration` and `TransportOptions` redact the proxy password and any default header named Authorization, Proxy-Authorization, Cookie or containing key, token or secret, as `***`.
 
 ### S16 Timeouts and redirects

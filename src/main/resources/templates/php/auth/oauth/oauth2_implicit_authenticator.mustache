@@ -150,7 +150,7 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator implements HttpAware
 
     /**
      * Masks the access token so it never leaks through var_dump() / print_r() /
-     * debug_zval_dump() / stack traces / error logs. The token reads as `***`
+     * debug_zval_dump() / stack traces / error logs. The token reads as `{{secretPlaceholder}}`
      * once set and stays null before the authorization redirect.
      *
      * @return array<string, mixed>
@@ -162,7 +162,7 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator implements HttpAware
             'clientId' => $this->clientId,
             'authorizationUrl' => $this->authorizationUrl,
             'scopes' => $this->scopes,
-            'accessToken' => $this->accessToken === null ? null : '***',
+            'accessToken' => $this->accessToken === null ? null : '{{secretPlaceholder}}',
         ];
     }
 }

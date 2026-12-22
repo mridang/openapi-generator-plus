@@ -1883,7 +1883,7 @@ test('a required cookie parameter is sent when a value is supplied', function ()
 //
 // Every authenticator that holds a secret implements __debugInfo() so PHP's
 // var_dump()/print_r() — the surfaces that otherwise leak private readonly
-// properties into logs and stack traces — emit '***' for the credential.
+// properties into logs and stack traces — emit '{{secretPlaceholder}}' for the credential.
 
 /**
  * Renders an object through both var_dump() and print_r() for a single
@@ -1904,7 +1904,7 @@ test('an API key authenticator does not leak its key in its default debug output
     );
 
     expect($dump)->not->toContain('super-secret-key');
-    expect($dump)->toContain('***');
+    expect($dump)->toContain('{{secretPlaceholder}}');
     expect($dump)->toContain('X-Api-Key');
 })->group('authapikey026');
 
@@ -1918,7 +1918,7 @@ test('an operation no scheme credential matches uses the client level authentica
     ));
 
     expect($dump)->not->toContain('super-secret-client-secret');
-    expect($dump)->toContain('***');
+    expect($dump)->toContain('{{secretPlaceholder}}');
     expect($dump)->toContain('my-client-id');
 })->group('operations026');
 
@@ -1934,7 +1934,7 @@ test('printed output of the authenticator hides the secret', function (): void {
     ));
 
     expect($dump)->not->toContain('super-secret-client-secret');
-    expect($dump)->toContain('***');
+    expect($dump)->toContain('{{secretPlaceholder}}');
 })->group('misc190');
 
 test('the password authenticator masks its client secret and password in debug output', function (): void {
@@ -1950,7 +1950,7 @@ test('the password authenticator masks its client secret and password in debug o
 
     expect($dump)->not->toContain('super-secret-client-secret');
     expect($dump)->not->toContain('super-secret-password');
-    expect($dump)->toContain('***');
+    expect($dump)->toContain('{{secretPlaceholder}}');
     expect($dump)->toContain('testuser');
 })->group('langphp031');
 
@@ -1965,7 +1965,7 @@ test('the Open ID Connect authenticator masks its client secret in debug output'
     ));
 
     expect($dump)->not->toContain('super-secret-client-secret');
-    expect($dump)->toContain('***');
+    expect($dump)->toContain('{{secretPlaceholder}}');
 })->group('langphp032');
 
 test('a date format path parameter serializes as YYYY MM DD', function (): void {

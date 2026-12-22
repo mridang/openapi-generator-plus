@@ -379,7 +379,7 @@ extension DigestAuthenticator: CustomStringConvertible, CustomDebugStringConvert
     /// A string representation that redacts the password so credentials never
     /// leak into logs or stack traces (matching the other SDKs).
     public var description: String {
-        "\(type(of: self))(host: \(_host), username: \(username), password: ***)"
+        "\(type(of: self))(host: \(_host), username: \(username), password: {{secretPlaceholder}})"
     }
 
     /// A debug string representation that redacts the password so credentials

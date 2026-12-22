@@ -149,7 +149,7 @@ public final class ConfigurationBuilder {
 }
 
 extension Configuration: CustomStringConvertible, CustomDebugStringConvertible {
-    /// The configuration with every credential-bearing default header shown as `***`
+    /// The configuration with every credential-bearing default header shown as `{{secretPlaceholder}}`
     /// (the same rule ``ApiException`` applies to response headers).
     public var description: String {
         let headers = ApiException.compactJson(ApiException.maskingSecrets(defaultHeaders))

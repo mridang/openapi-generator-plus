@@ -95,9 +95,9 @@ module {{moduleName}}
 
         # Redact the access token from the default object representation so
         # logging or inspecting an authenticator never leaks the credential.
-        # The token reads as "***" once set and nil before the redirect.
+        # The token reads as "{{secretPlaceholder}}" once set and nil before the redirect.
         def inspect
-          token = @access_token.nil? ? 'nil' : '"***"'
+          token = @access_token.nil? ? 'nil' : '"{{secretPlaceholder}}"'
           "#<#{self.class.name} host=#{@host.inspect} " \
             "client_id=#{@client_id.inspect} " \
             "authorization_url=#{@authorization_url.inspect} " \

@@ -343,17 +343,17 @@ private val CREDENTIAL_HEADER_NAMES: Set<String> =
     )
 
 /**
- * The headers by name, one entry per name, with every credential-bearing value replaced by `***`.
+ * The headers by name, one entry per name, with every credential-bearing value replaced by `{{secretPlaceholder}}`.
  * A repeated header keeps every one of its values, and a `Set-Cookie` header is masked whatever its lines.
  */
 private fun maskCredentialHeaders(headers: ResponseHeaders): Map<String, List<String>> =
     headers.names().associateWith { name ->
-        headers.getAll(name).map { if (isCredentialHeader(name)) "***" else it }
+        headers.getAll(name).map { if (isCredentialHeader(name)) "{{secretPlaceholder}}" else it }
     }
 
 /** Whether a lower-cased header name carries a credential or a cookie, by its name. */
 private fun isCredentialHeader(lower: String): Boolean =
-    lower in CREDENTIAL_HEADER_NAMES || "key" in lower || "token" in lower || "secret" in lower
+    lower in CREDENTIAL_HEADER_NAMES || {{#sensitiveHeaderWords}}"{{word}}" in lower{{or}}{{/sensitiveHeaderWords}}
 
 /**
  * The body as shown in the rendered form: at most [MAX_RENDERED_BODY_BYTES] UTF-8 bytes (never

@@ -165,7 +165,7 @@ func isSecretHeaderName(name string) bool {
 }
 
 // redactedHeaders renders default headers in sorted name order with every
-// secret value replaced by ***.
+// secret value replaced by {{secretPlaceholder}}.
 func redactedHeaders(headers map[string]string) string {
 	names := make([]string, 0, len(headers))
 	for name := range headers {
@@ -176,14 +176,14 @@ func redactedHeaders(headers map[string]string) string {
 	for _, name := range names {
 		value := headers[name]
 		if isSecretHeaderName(name) {
-			value = "***"
+			value = "{{secretPlaceholder}}"
 		}
 		parts = append(parts, fmt.Sprintf("%q: %q", name, value))
 	}
 	return "map[" + strings.Join(parts, ", ") + "]"
 }
 
-// redactedProxy renders a proxy URL with its password (userinfo) replaced by ***.
+// redactedProxy renders a proxy URL with its password (userinfo) replaced by {{secretPlaceholder}}.
 func redactedProxy(proxy *url.URL) string {
 	if proxy == nil {
 		return "<nil>"
@@ -197,7 +197,7 @@ func redactedProxy(proxy *url.URL) string {
 	// url.URL escapes "*" in userinfo, so mask through a placeholder.
 	masked := *proxy
 	masked.User = url.UserPassword(proxy.User.Username(), "REDACTED")
-	return strings.Replace(masked.String(), ":REDACTED@", ":***@", 1)
+	return strings.Replace(masked.String(), ":REDACTED@", ":{{secretPlaceholder}}@", 1)
 }
 
 // String returns a representation that masks the secrets held in the default

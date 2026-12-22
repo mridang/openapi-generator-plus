@@ -152,7 +152,7 @@ class DigestAuthenticator(BaseAuthenticator):
         """Redacts the password so it never leaks into logs or tracebacks."""
         return (
             f"{type(self).__name__}(host={self.host!r}, "
-            f"username={self.username!r}, password='***')"
+            f"username={self.username!r}, password='{{secretPlaceholder}}')"
         )
 
 

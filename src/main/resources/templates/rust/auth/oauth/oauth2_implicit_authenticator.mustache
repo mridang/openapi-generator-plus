@@ -103,11 +103,11 @@ impl OAuth2ImplicitAuthenticator {
 /// Renders a representation that redacts the access token so the credential
 /// never leaks into logs or stack traces (`{:?}` formatting). The host, client
 /// id, authorization URL, and scopes stay visible; the access token is masked
-/// as `***` when set and `None` before the redirect.
+/// as `{{secretPlaceholder}}` when set and `None` before the redirect.
 impl std::fmt::Debug for OAuth2ImplicitAuthenticator {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let token = self.access_token.lock().unwrap();
-        let access_token: Option<&str> = if token.is_empty() { None } else { Some("***") };
+        let access_token: Option<&str> = if token.is_empty() { None } else { Some("{{secretPlaceholder}}") };
         f.debug_struct("OAuth2ImplicitAuthenticator")
             .field("host", &self.host)
             .field("client_id", &self.client_id)

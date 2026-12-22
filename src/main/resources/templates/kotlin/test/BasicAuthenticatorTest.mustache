@@ -64,7 +64,7 @@ class BasicAuthenticatorTest {
         val auth = BasicAuthenticator("https://api.example.com", "alice", "s3cret")
         val rendered = auth.toString()
         assertFalse(rendered.contains("s3cret"))
-        assertTrue(rendered.contains("***"))
+        assertTrue(rendered.contains("{{secretPlaceholder}}"))
     }
 
     @Test
@@ -81,7 +81,7 @@ class BasicAuthenticatorTest {
     @DisplayName("the redacted repr shows host and username and masks the password")
     fun theRedactedReprShowsHostAndUsernameAndMasksThePassword() {
         val auth = BasicAuthenticator("https://api.example.com", "alice", "s3cret")
-        assertEquals("BasicAuthenticator(host=https://api.example.com, username=alice, password=***)", auth.toString())
+        assertEquals("BasicAuthenticator(host=https://api.example.com, username=alice, password={{secretPlaceholder}})", auth.toString())
     }
 
     @Test
@@ -91,7 +91,7 @@ class BasicAuthenticatorTest {
         runBlocking {
             val auth = AdminBasicAuthenticator("https://api.example.com", "alice", "s3cret")
             assertEquals("Basic YWxpY2U6czNjcmV0", auth.getAuthHeaders()["Authorization"])
-            assertEquals("AdminBasicAuthenticator(host=https://api.example.com, username=alice, password=***)", auth.toString())
+            assertEquals("AdminBasicAuthenticator(host=https://api.example.com, username=alice, password={{secretPlaceholder}})", auth.toString())
             assertThrows(IllegalArgumentException::class.java) {
                 AdminBasicAuthenticator("https://api.example.com", "ali:ce", "s3cret")
             }
@@ -123,7 +123,7 @@ class BasicAuthenticatorTest {
         val auth = PetStoreBasicAuthenticator("https://api.example.com", "alice", "s3cret")
         val rendered = "$auth"
         assertTrue(rendered.startsWith("PetStoreBasicAuthenticator("))
-        assertTrue(rendered.contains("password=***"))
+        assertTrue(rendered.contains("password={{secretPlaceholder}}"))
         assertFalse(rendered.contains("s3cret"))
     }
 
@@ -405,7 +405,7 @@ class BasicAuthenticatorTest {
         }
         assertEquals("Digest username must not contain a double quote", quote.message)
         assertEquals(
-            "DigestAuthenticator(host=https://api.example.com, username=alice, password=***)",
+            "DigestAuthenticator(host=https://api.example.com, username=alice, password={{secretPlaceholder}})",
             DigestAuthenticator("https://api.example.com", "alice", secret).toString(),
         )
     }

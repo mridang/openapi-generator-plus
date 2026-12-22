@@ -17,7 +17,7 @@ import Foundation
 public enum ConfigurationException: Error, LocalizedError, Equatable {
     /// The proxy URL does not parse, is not http(s), has no host, or the
     /// platform cannot route through a proxy. The value is the complete
-    /// message, with any `user:password@` shown as `***@`.
+    /// message, with any `user:password@` shown as `{{secretPlaceholder}}@`.
     case invalidProxy(String)
     /// A server variable override is not one of the variable's enum values.
     case invalidServerVariable(variable: String, value: String, allowed: [String])
@@ -80,13 +80,13 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
 
     /// The message for a proxy URL that does not parse. Only the scheme, host,
     /// port and path are kept: the query string and fragment are dropped, and
-    /// any `user:password@` in `url` is shown as `***@`, so a credential never
+    /// any `user:password@` in `url` is shown as `{{secretPlaceholder}}@`, so a credential never
     /// reaches a log.
     static func invalidProxyURL(_ url: String, reason: String? = nil) -> ConfigurationException {
         let withoutQueryOrFragment = url.firstIndex(where: { $0 == "?" || $0 == "#" })
             .map { String(url[..<$0]) } ?? url
         let masked = withoutQueryOrFragment.replacingOccurrences(
-            of: "^([A-Za-z][A-Za-z0-9+.-]*://)?[^/?#]*@", with: "$1***@", options: .regularExpression)
+            of: "^([A-Za-z][A-Za-z0-9+.-]*://)?[^/?#]*@", with: "$1{{secretPlaceholder}}@", options: .regularExpression)
         let qualifier = reason.map { " (\($0))" } ?? ""
         return .invalidProxy("Invalid proxy URL\(qualifier): \(masked)")
     }

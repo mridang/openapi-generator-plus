@@ -184,13 +184,13 @@ impl OAuth2AuthorizationCodeAuthenticator {
 /// Renders a representation that redacts the client secret so credentials never
 /// leak into logs or stack traces (`{:?}` formatting). The non-secret
 /// configuration fields are shown normally; the client secret is masked as
-/// `***`.
+/// `{{secretPlaceholder}}`.
 impl std::fmt::Debug for OAuth2AuthorizationCodeAuthenticator {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("OAuth2AuthorizationCodeAuthenticator")
             .field("host", &self.host)
             .field("client_id", &self.client_id)
-            .field("client_secret", &"***")
+            .field("client_secret", &"{{secretPlaceholder}}")
             .field("authorization_url", &self.authorization_url)
             .field("token_url", &self.token_url)
             .field("refresh_url", &self.refresh_url)

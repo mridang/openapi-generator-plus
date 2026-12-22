@@ -304,7 +304,7 @@ export class ApiException<T = unknown> extends {{rootErrorClassName}} {
 
   /**
    * Render the response headers as compact JSON with sorted keys, with the
-   * value of every credential-bearing header replaced by `***`: Authorization,
+   * value of every credential-bearing header replaced by `{{secretPlaceholder}}`: Authorization,
    * Proxy-Authorization, Cookie, Set-Cookie (every line of it), WWW-Authenticate,
    * Proxy-Authenticate and any name containing key, token or secret. The
    * `responseHeaders` field keeps the real values.
@@ -324,7 +324,7 @@ export class ApiException<T = unknown> extends {{rootErrorClassName}} {
         .map((name): [string, string | string[]] => {
           /* A header sent once is a string; a repeated header is an array holding
            * every value, so no value is joined or dropped. */
-          const values = headers.getAll(name).map((value) => (sensitive(name) ? '***' : value));
+          const values = headers.getAll(name).map((value) => (sensitive(name) ? '{{secretPlaceholder}}' : value));
           return [name, values.length === 1 ? values[0] : values];
         })
     );

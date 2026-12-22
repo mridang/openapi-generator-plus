@@ -154,12 +154,12 @@ public class ApiException: {{rootErrorClassName}}, LocalizedError, @unchecked Se
         return out
     }
 
-    /// The configured headers with every credential-bearing value shown as `***`.
+    /// The configured headers with every credential-bearing value shown as `{{secretPlaceholder}}`.
     static func maskingSecrets(_ headers: [String: String]) -> [String: Any] {
         return maskingSecrets(ResponseHeaders(lines: headers.mapValues { [$0] }))
     }
 
-    /// The headers with every credential-bearing value shown as `***`:
+    /// The headers with every credential-bearing value shown as `{{secretPlaceholder}}`:
     /// authorization, cookie and challenge headers and any name containing
     /// `key`, `token` or `secret`.
     static func maskingSecrets(_ headers: ResponseHeaders) -> [String: Any] {
@@ -172,7 +172,7 @@ public class ApiException: {{rootErrorClassName}}, LocalizedError, @unchecked Se
             let secret =
                 secretNames.contains(lower) || {{#sensitiveHeaderWords}}lower.contains("{{word}}"){{or}}{{/sensitiveHeaderWords}}
             /* A header sent once is a string; a repeated header is an array of every value. */
-            let lines = headers.values(forName: name).map { secret ? "***" : $0 }
+            let lines = headers.values(forName: name).map { secret ? "{{secretPlaceholder}}" : $0 }
             shown[name] = lines.count == 1 ? lines[0] : lines
         }
         return shown

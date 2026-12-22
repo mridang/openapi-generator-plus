@@ -167,5 +167,5 @@ class ApiKeyAuthenticator extends BaseAuthenticator {
   /// interpolation, or `toString()`. Non-secret fields stay visible.
   @override
   String toString() =>
-      '$runtimeType(host: $_host, keyParamName: $_keyParamName, apiKey: ***, location: ${_location.name})';
+      '$runtimeType(host: $_host, keyParamName: $_keyParamName, apiKey: {{secretPlaceholder}}, location: ${_location.name})';
 }

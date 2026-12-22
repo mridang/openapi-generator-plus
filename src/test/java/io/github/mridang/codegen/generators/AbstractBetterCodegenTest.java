@@ -4075,6 +4075,33 @@ class AbstractBetterCodegenTest {
     assertTrue(raw.isEmpty(), "raw text inside a string literal, print the literal beside it (wireLiteral, opUrlTemplate, urlLiteral): " + raw);
   }
 
+  /**
+   * The words that make a header name sensitive and the text that masks a secret are one decision ({@link
+   * SensitiveValues}). A runtime template prints {@code sensitiveHeaderWords} and {@code secretPlaceholder}, so a
+   * word added to the set masks the header everywhere (#638).
+   */
+  @Test
+  @DisplayName("no runtime template types a sensitive word or the secret placeholder by hand")
+  void noTypedSensitiveWordOrPlaceholder() throws IOException {
+    final String words = SensitiveValues.SENSITIVE_HEADER_WORDS.stream().sorted().collect(Collectors.joining("|"));
+    final Pattern typed = Pattern.compile("(?i)(?:lower|name)\\w*\\.(?:contains|include\\?|includes|indexOf)\\(\\s*[\"'](?:" + words
+        + ")[\"']|[\"'](?:" + words + ")[\"'] in \\w|(?<![*/])" + Pattern.quote(SensitiveValues.PLACEHOLDER) + "(?![*/])");
+    final Pattern comment = Pattern.compile("\\{\\{!.*?}}", Pattern.DOTALL);
+    final List<String> found = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")).sorted().collect(Collectors.toList())) {
+        if (file.toString().replace('\\', '/').matches(".*/tests?/.*")) {
+          continue;
+        }
+        final Matcher m = typed.matcher(comment.matcher(Files.readString(file)).replaceAll(""));
+        while (m.find()) {
+          found.add(file + " " + m.group());
+        }
+      }
+    }
+    assertEquals(List.of(), found);
+  }
+
   @Test
   @DisplayName("a manifest value is escaped as a JSON string, whatever the language")
   void jsonEscapingKeepsAManifestValueValid() {

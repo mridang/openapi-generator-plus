@@ -318,7 +318,7 @@ func isSecretResponseHeader(name string) bool {
 
 // compactHeadersJSON renders headers as compact JSON with sorted keys and no
 // HTML escaping, the form every SDK uses on the "Response headers:" line. The
-// value of every credential-bearing header is shown as ***; ResponseHeaders
+// value of every credential-bearing header is shown as {{secretPlaceholder}}; ResponseHeaders
 // keeps the real values.
 func compactHeadersJSON(headers ResponseHeaders) string {
 	shown := make(map[string]any, len(headers.values))
@@ -327,7 +327,7 @@ func compactHeadersJSON(headers ResponseHeaders) string {
 		for i, line := range lines {
 			masked[i] = line
 			if isSecretResponseHeader(name) {
-				masked[i] = "***"
+				masked[i] = "{{secretPlaceholder}}"
 			}
 		}
 		// A header sent once is a string; a repeated header is an array holding

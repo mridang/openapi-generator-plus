@@ -24,12 +24,12 @@ defmodule {{moduleName}}.Auth.DigestAuthenticator do
 
   # The remembered challenge and the nonce count live in a process that every
   # copy of this struct shares, as the token manager's token does. The password
-  # is masked as `***` in the Inspect representation; see the impl below.
+  # is masked as `{{secretPlaceholder}}` in the Inspect representation; see the impl below.
   # `cnonce_source` draws each answer's client nonce; a test fixes it.
   defstruct [:host, :username, :password, :state, :cnonce_source]
 
   defimpl Inspect do
-    def inspect(auth, opts), do: Inspect.Any.inspect(%{auth | password: "***"}, opts)
+    def inspect(auth, opts), do: Inspect.Any.inspect(%{auth | password: "{{secretPlaceholder}}"}, opts)
   end
 
   @algorithms %{"MD5" => :md5, "MD5-SESS" => :md5, "SHA-256" => :sha256, "SHA-256-SESS" => :sha256}

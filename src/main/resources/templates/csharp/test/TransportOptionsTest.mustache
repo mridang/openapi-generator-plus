@@ -222,7 +222,7 @@ public class TransportOptionsTest
         var ex = Assert.Throws<ArgumentException>(() => TransportOptions.Builder().Proxy(proxy).Build());
 
         Assert.DoesNotContain("s3cret", ex.Message, StringComparison.Ordinal);
-        Assert.Contains("***@", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("{{secretPlaceholder}}@", ex.Message, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "a proxy URL is rejected with the canonical message")]

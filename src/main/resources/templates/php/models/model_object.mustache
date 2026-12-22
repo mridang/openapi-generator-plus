@@ -271,7 +271,7 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
         $vars = get_object_vars($this);
         foreach ([{{#secrets}}'{{.}}', {{/secrets}}] as $name) {
             if (($vars[$name] ?? null) !== null) {
-                $vars[$name] = '***';
+                $vars[$name] = '{{secretPlaceholder}}';
             }
         }
 
@@ -282,7 +282,7 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
     /**
      * The string form names the class and lists each property with its contents (lists, maps and
      * byte fields included), so interpolating a model shows what it holds. A password property is
-     * shown as *** and never printed, matching __debugInfo().
+     * shown as {{secretPlaceholder}} and never printed, matching __debugInfo().
      */
     public function __toString(): string
     {
@@ -291,7 +291,7 @@ class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hasha
 {{#maskings}}
             $masked = in_array($name, [{{#secrets}}'{{.}}', {{/secrets}}], true);
             $parts[] = $name . '=' . ($masked && $value !== null
-                ? '***'
+                ? '{{secretPlaceholder}}'
                 : \{{invokerPackage}}\ObjectSerializer::describeValue($value));
 {{/maskings}}
 {{#unmasked}}

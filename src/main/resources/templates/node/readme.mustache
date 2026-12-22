@@ -129,7 +129,7 @@ To decode an encoding the SDK has no codec for, register a decoder on the transp
 The SDK writes nothing to the console or to a logger. To log requests, wrap the `fetch` you pass
 to `TransportOptions.builder().fetch(...)`; log the method and URL, never the headers, which carry
 credentials. An `ApiException` renders its response headers with the credential-bearing ones masked
-(`***`), so logging `error.toString()` is safe.
+(`{{secretPlaceholder}}`), so logging `error.toString()` is safe.
 
 ### Versioning and support
 

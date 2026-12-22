@@ -367,7 +367,7 @@ private fun maskCredentialHeaders(headers: ResponseHeaders): Map<String, List<St
     }
 
 /** Whether a lower-cased header name carries a credential or a cookie, by its name. */
-private fun isCredentialHeader(lower: String): Boolean = lower in CREDENTIAL_HEADER_NAMES || "key" in lower || "token" in lower || "secret" in lower
+private fun isCredentialHeader(lower: String): Boolean = lower in CREDENTIAL_HEADER_NAMES || "key" in lower || "secret" in lower || "token" in lower
 
 /**
  * The body as shown in the rendered form: at most [MAX_RENDERED_BODY_BYTES] UTF-8 bytes (never

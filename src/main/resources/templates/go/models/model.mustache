@@ -275,7 +275,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 
 {{#vendorExtensions.decided.when.hasSecrets}}
 // String returns the model as JSON with every format: password property replaced
-// by "***", so a logged value never shows the secret. The copy is masked, never the
+// by "{{secretPlaceholder}}", so a logged value never shows the secret. The copy is masked, never the
 // receiver, and MarshalJSON (the wire form) still sends the real value.
 func (o {{classname}}) String() string {
 	masked := o

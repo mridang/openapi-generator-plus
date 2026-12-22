@@ -119,7 +119,7 @@ public final class Configuration {
 
     /**
      * Describe this configuration for a log. The value of every sensitive default header is
-     * replaced by {@code ***}, so the text never carries a credential.
+     * replaced by {@code {{secretPlaceholder}}}, so the text never carries a credential.
      *
      * @return a masked description of the configuration
      */
@@ -128,7 +128,7 @@ public final class Configuration {
         Map<String, String> headers = new java.util.LinkedHashMap<>();
         for (Map.Entry<String, String> header : defaultHeaders.entrySet()) {
             headers.put(
-                    header.getKey(), isSensitiveHeader(header.getKey()) ? "***" : header.getValue());
+                    header.getKey(), isSensitiveHeader(header.getKey()) ? "{{secretPlaceholder}}" : header.getValue());
         }
         return "Configuration{baseUrl=" + baseUrl + ", defaultHeaders=" + headers + "}";
     }
@@ -137,9 +137,7 @@ public final class Configuration {
     private static boolean isSensitiveHeader(String name) {
         String lower = name.toLowerCase(java.util.Locale.ROOT);
         return DefaultApiClient.SENSITIVE_HEADER_NAMES.contains(lower)
-                || lower.contains("key")
-                || lower.contains("token")
-                || lower.contains("secret");
+                || {{#sensitiveHeaderWords}}lower.contains("{{word}}"){{or}}{{/sensitiveHeaderWords}};
     }
 
     /**

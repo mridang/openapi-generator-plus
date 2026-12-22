@@ -270,13 +270,13 @@ module {{moduleName}}
       val
     end
 
-    # +text+ with the userinfo of every URL in it replaced by +***@+, so an
+    # +text+ with the userinfo of every URL in it replaced by +{{secretPlaceholder}}@+, so an
     # error message never carries a proxy user name or password (D79).
     # @api private
     # @param text [String] a message that may embed a URL
     # @return [String]
     def self.mask_userinfo(text)
-      text.gsub(%r{([A-Za-z][A-Za-z0-9+.-]*://)[^/?#\s"']*@}, '\\1***@')
+      text.gsub(%r{([A-Za-z][A-Za-z0-9+.-]*://)[^/?#\s"']*@}, '\\1{{secretPlaceholder}}@')
     end
 
     # Fail fast when a caller-supplied connection is combined with the SDK's own
@@ -335,26 +335,26 @@ module {{moduleName}}
       SENSITIVE_HEADER_NAME.match?(name.to_s)
     end
 
-    # Copy of +headers+ with every sensitive value replaced by +***+.
+    # Copy of +headers+ with every sensitive value replaced by +{{secretPlaceholder}}+.
     # @api private
     # @param headers [Hash{String => String}] header names to values
     # @return [Hash{String => String}]
     def self.redact_headers(headers)
       redacted = {} #: Hash[String, String]
-      headers.each { |name, value| redacted[name] = sensitive_header?(name) ? '***' : value }
+      headers.each { |name, value| redacted[name] = sensitive_header?(name) ? '{{secretPlaceholder}}' : value }
       redacted
     end
 
-    # +url+ with the password in its userinfo replaced by +***+.
+    # +url+ with the password in its userinfo replaced by +{{secretPlaceholder}}+.
     # @api private
     # @param url [String, nil] a URL, or +nil+
     # @return [String, nil]
     def self.redact_url(url)
-      url&.sub(%r{\A([A-Za-z][A-Za-z0-9+.-]*://[^/?#@:]*:)[^/?#@]*@}, '\\1***@')
+      url&.sub(%r{\A([A-Za-z][A-Za-z0-9+.-]*://[^/?#@:]*:)[^/?#@]*@}, '\\1{{secretPlaceholder}}@')
     end
 
     # A readable form of the options that never reveals secrets: the proxy
-    # password and sensitive default header values print as +***+.
+    # password and sensitive default header values print as +{{secretPlaceholder}}+.
     # @return [String]
     def inspect
       "#<#{self.class.name} verify_ssl=#{@verify_ssl.inspect} ca_cert_path=#{@ca_cert_path.inspect} " \

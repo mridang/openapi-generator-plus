@@ -78,7 +78,7 @@ public class BasicAuthenticatorTest
         var auth = new BasicAuthenticator("https://api.example.com", "alice", "s3cret");
         string repr = auth.ToString();
         Assert.DoesNotContain("s3cret", repr, StringComparison.Ordinal);
-        Assert.Contains("***", repr, StringComparison.Ordinal);
+        Assert.Contains("{{secretPlaceholder}}", repr, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "the redacted repr shows host and username and masks the password")]
@@ -88,7 +88,7 @@ public class BasicAuthenticatorTest
         var auth = new BasicAuthenticator("https://api.example.com", "alice", "s3cret");
 
         Assert.Equal(
-            "BasicAuthenticator(Host=https://api.example.com, Username=alice, Password=***)",
+            "BasicAuthenticator(Host=https://api.example.com, Username=alice, Password={{secretPlaceholder}})",
             auth.ToString());
     }
 
@@ -111,7 +111,7 @@ public class BasicAuthenticatorTest
         var auth = new BasicAuthenticator("https://api.example.com", "alice", "s3cret");
         string repr = auth.ToString();
         Assert.DoesNotContain("s3cret", repr, StringComparison.Ordinal);
-        Assert.Contains("***", repr, StringComparison.Ordinal);
+        Assert.Contains("{{secretPlaceholder}}", repr, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "a basic password may contain a colon")]
@@ -261,7 +261,7 @@ public class BasicAuthenticatorTest
             new DigestAuthenticator("https://api.example.com", "ali\"ce", secret));
         Assert.StartsWith("Digest username must not contain a double quote", quote.Message, StringComparison.Ordinal);
         Assert.Equal(
-            "DigestAuthenticator(Host=https://api.example.com, Username=alice, Password=***)",
+            "DigestAuthenticator(Host=https://api.example.com, Username=alice, Password={{secretPlaceholder}})",
             new DigestAuthenticator("https://api.example.com", "alice", secret).ToString());
     }
 {{/csDigests}}

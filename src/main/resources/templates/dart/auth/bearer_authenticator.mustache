@@ -147,5 +147,5 @@ class BearerAuthenticator extends BaseAuthenticator {
   /// Redacts the bearer token so it never leaks through logging, string
   /// interpolation, or `toString()`. Non-secret fields stay visible.
   @override
-  String toString() => '$runtimeType(host: $_host, token: ***)';
+  String toString() => '$runtimeType(host: $_host, token: {{secretPlaceholder}})';
 }

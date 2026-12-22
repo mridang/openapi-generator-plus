@@ -193,7 +193,7 @@ class ApiKeyAuthenticatorTest {
 
     /**
      * The default toString() must mask the stored API key: the secret value
-     * must be absent and a *** redaction marker present.
+     * must be absent and a {{secretPlaceholder}} redaction marker present.
      */
     @Test
     @Tag("authapikey010")
@@ -204,7 +204,7 @@ class ApiKeyAuthenticatorTest {
         )
         val repr = auth.toString()
         assertFalse(repr.contains("abc123"))
-        assertTrue(repr.contains("***"))
+        assertTrue(repr.contains("{{secretPlaceholder}}"))
     }
 
     @Test
@@ -215,7 +215,7 @@ class ApiKeyAuthenticatorTest {
             "https://api.example.com", "X-API-Key", "abc123", ApiKeyLocation.COOKIE
         )
         assertEquals(
-            "ApiKeyAuthenticator(host=https://api.example.com, keyParamName=X-API-Key, apiKey=***, location=COOKIE)",
+            "ApiKeyAuthenticator(host=https://api.example.com, keyParamName=X-API-Key, apiKey={{secretPlaceholder}}, location=COOKIE)",
             auth.toString(),
         )
     }
@@ -254,7 +254,7 @@ class ApiKeyAuthenticatorTest {
             SessionCookieAuthenticator("https://api.example.com", "a\r\nb")
         }
         assertEquals(
-            "SessionCookieAuthenticator(host=https://api.example.com, keyParamName=SESSION_ID, apiKey=***, location=COOKIE)",
+            "SessionCookieAuthenticator(host=https://api.example.com, keyParamName=SESSION_ID, apiKey={{secretPlaceholder}}, location=COOKIE)",
             SessionCookieAuthenticator("https://api.example.com", "k4").toString(),
         )
         assertFalse(ApiKeyHeaderAuthenticator("https://api.example.com", "k1").toString().contains("k1"))
@@ -313,11 +313,11 @@ class ApiKeyAuthenticatorTest {
     @DisplayName("generated API key scheme wrappers mask the key in their debug output")
     fun generatedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput() {
         assertEquals(
-            "ApiKeyHeaderAuthenticator(host=https://api.example.com, keyParamName=X-API-Key, apiKey=***, location=HEADER)",
+            "ApiKeyHeaderAuthenticator(host=https://api.example.com, keyParamName=X-API-Key, apiKey={{secretPlaceholder}}, location=HEADER)",
             ApiKeyHeaderAuthenticator("https://api.example.com", "k1").toString(),
         )
         assertEquals(
-            "ApiKeyQueryAuthenticator(host=https://api.example.com, keyParamName=api_key, apiKey=***, location=QUERY)",
+            "ApiKeyQueryAuthenticator(host=https://api.example.com, keyParamName=api_key, apiKey={{secretPlaceholder}}, location=QUERY)",
             ApiKeyQueryAuthenticator("https://api.example.com", "k3").toString(),
         )
     }

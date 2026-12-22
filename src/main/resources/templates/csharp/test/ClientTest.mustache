@@ -891,7 +891,7 @@ public sealed class ClientTest : IDisposable
         Assert.DoesNotContain("secret-key", new ApiKeyQueryAuthenticator(Host, "secret-key").ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain("secret-key", new SessionCookieAuthenticator(Host, "secret-key").ToString(), StringComparison.Ordinal);
         Assert.Contains(
-            "KeyParamName=SESSION_ID, ApiKey=***, Location=Cookie",
+            "KeyParamName=SESSION_ID, ApiKey={{secretPlaceholder}}, Location=Cookie",
             new SessionCookieAuthenticator(Host, "secret-key").ToString(),
             StringComparison.Ordinal);
     }

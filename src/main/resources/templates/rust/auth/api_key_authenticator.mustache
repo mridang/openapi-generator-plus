@@ -77,13 +77,13 @@ impl ApiKeyAuthenticator {
 
 /// Renders a representation that redacts the API key so credentials never leak
 /// into logs or stack traces (`{:?}` formatting). The host, parameter name, and
-/// location are shown normally; the API key is masked as `***`.
+/// location are shown normally; the API key is masked as `{{secretPlaceholder}}`.
 impl std::fmt::Debug for ApiKeyAuthenticator {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ApiKeyAuthenticator")
             .field("host", &self.host)
             .field("key_param_name", &self.key_param_name)
-            .field("api_key", &"***")
+            .field("api_key", &"{{secretPlaceholder}}")
             .field("location", &self.location)
             .finish()
     }
