@@ -84,13 +84,8 @@ public final class RustOperationView {
 
     /** The declared body parameter, when it is a model an example has to import. */
     @javax.annotation.Nullable
-    public CodegenParameter declaredBodyModels() {
+    private CodegenParameter declaredBodyModels() {
         return op.bodyParam != null && op.bodyParam.isModel ? op.bodyParam : null;
-    }
-
-    /** The values of this view by name, as blocks of one item or none. */
-    public java.util.Map<String, List<Object>> opt() {
-        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
     }
 
     /** The signature slots that need an import, in signature order, each marked with its kind. */
@@ -109,11 +104,11 @@ public final class RustOperationView {
         return rows;
     }
 
-    public boolean typedResult() {
+    private boolean typedResult() {
         return is(op.returnType);
     }
 
-    public boolean untypedResult() {
+    private boolean untypedResult() {
         return !is(op.returnType);
     }
 
@@ -266,8 +261,9 @@ public final class RustOperationView {
         return returns();
     }
 
-    public boolean returnsNothing() {
-        return !returns();
+    /** The statement that discards the result, printed only when the operation returns nothing. */
+    public List<String> returnsNothingLines() {
+        return OptionalBlock.of(returns() ? null : "result?;");
     }
 
     /** The None argument an example of an operation with several request content types is given after its body. */
@@ -652,5 +648,227 @@ public final class RustOperationView {
             }
         }
         return slots;
+    }
+
+    /** The summary of the operation as a doc line, printed when the operation has a summary. */
+    public List<String> summaryLines() {
+        return OptionalBlock.of(summaries() ? "/// " + decided().opSummaryDoc() : null);
+    }
+
+    /** The scope note of the operation as a doc line, printed when the operation has a scope summary. */
+    public List<String> scopeNoteLines() {
+        return OptionalBlock.of(is(decided().opHasScopeSummary()) ? "/// " + decided().opScopesNoteDoc() : null);
+    }
+
+    /** The empty doc line that opens the examples of the operation, printed when it has examples. */
+    public List<String> operationExamplesSeparatorLines() {
+        return OptionalBlock.of(is(decided().opHasOperationExamples()) ? "///" : null);
+    }
+
+    /** The empty doc line that opens the extensions of the operation, printed when it has extensions. */
+    public List<String> exposedExtensionsSeparatorLines() {
+        return OptionalBlock.of(is(decided().opHasExposedExtensions()) ? "///" : null);
+    }
+
+    /** The attribute of a deprecated operation. */
+    public List<String> deprecationLines() {
+        return OptionalBlock.of(deprecations() ? "#[deprecated(note = \"This operation is deprecated.\")]" : null);
+    }
+
+    /** The attribute that silences the deprecation warning inside a deprecated operation. */
+    public List<String> allowDeprecatedLines() {
+        return OptionalBlock.of(deprecations() ? "#[allow(deprecated)]" : null);
+    }
+
+    /** The Content-Type parameter of the signature, printed when the operation declares several media types. */
+    public List<String> contentTypeParameterLines() {
+        return OptionalBlock.of(multipleConsumesValue() ? "request_content_type: Option<&str>," : null);
+    }
+
+    /** The Content-Type argument of the call, printed when the operation declares several media types. */
+    public List<String> contentTypeArgumentLines() {
+        return OptionalBlock.of(multipleConsumesValue() ? "request_content_type," : null);
+    }
+
+    /** The owned copy of the Content-Type parameter, printed when the operation declares several media types. */
+    public List<String> contentTypeOwnedLines() {
+        return OptionalBlock.of(multipleConsumesValue()
+                ? "let request_content_type: Option<String> = request_content_type.map(str::to_string);" : null);
+    }
+
+    /** The clone of the Content-Type parameter, printed when the operation declares several media types. */
+    public List<String> contentTypeCloneLines() {
+        return OptionalBlock.of(multipleConsumesValue() ? "let request_content_type = request_content_type.clone();" : null);
+    }
+
+    /** The borrowed Content-Type argument of a call, printed when the operation declares several media types. */
+    public List<String> contentTypeDerefArgumentLines() {
+        return OptionalBlock.of(multipleConsumesValue() ? "request_content_type.as_deref()," : null);
+    }
+
+    /** The absent Content-Type argument, printed when the operation declares one media type. */
+    public List<String> singleContentTypeNoneLines() {
+        return OptionalBlock.of(singleConsumes() ? "None," : null);
+    }
+
+    /** The absent page URL argument, printed when the operation pages by URL. */
+    public List<String> urlPagedNoneLines() {
+        return OptionalBlock.of(urlPagedValue() ? "None," : null);
+    }
+
+    /** The page URL parameter, printed when the operation pages by URL. */
+    public List<String> pageUrlParameterLines() {
+        return OptionalBlock.of(urlPagedValue() ? "page_url: Option<&str>," : null);
+    }
+
+    /** The call of an operation that returns nothing, printed for that operation. */
+    public List<String> emptyResultCallLines() {
+        return OptionalBlock.of(emptyResult() ? "self.base.invoke_api_for_empty_result(params).await" : null);
+    }
+
+    /** The doc line about the next page of a body-paged operation, printed for that operation. */
+    public List<String> pagingBodyDocLines() {
+        return OptionalBlock.of(is(decided().pagingBody())
+                ? "/// The page after each one is the URL that its body names, followed only within the origin of the client."
+                : null);
+    }
+
+    /** The return type of the operation as the paging closures print it. */
+    private String pageType() {
+        return RustTexts.text(op.returnType);
+    }
+
+    /** One named part of the pagination of the operation, as text. */
+    private String paging(String key) {
+        return RustTexts.text(RustTexts.copy(decorators().get("pagination")).get(key));
+    }
+
+    /** The paging closure that reads the next cursor from the response, printed for a token-paged operation. */
+    public List<String> pagingTokenClosureLines() {
+        return OptionalBlock.of(is(decided().pagingToken()) ? cursorClosure() : null);
+    }
+
+    /** The paging closure that reads the next cursor from the response, printed for an id-paged operation. */
+    public List<String> pagingIdClosureLines() {
+        return OptionalBlock.of(is(decided().pagingId()) ? cursorClosure() : null);
+    }
+
+    private String cursorClosure() {
+        return "|page: &" + pageType() + ", _: Option<&" + paging("cursorType") + ">, _: usize| page."
+                + paging("responsePropertyName") + ".cursor_of(),";
+    }
+
+    /** The paging closure of an offset-paged operation, printed for that paging. */
+    public List<String> pagingOffsetClosureLines() {
+        return OptionalBlock.of(is(decided().pagingOffset())
+                ? "|_: &" + pageType() + ", sent: Option<&" + paging("cursorType") + ">, count: usize| if count == 0 { None }"
+                        + " else { Some(sent.copied().unwrap_or(0) + count as " + paging("cursorType") + ") },"
+                : null);
+    }
+
+    /** The paging closure of a page-numbered operation, printed for that paging. */
+    public List<String> pagingPageClosureLines() {
+        return OptionalBlock.of(is(decided().pagingPage())
+                ? "|_: &" + pageType() + ", sent: Option<&" + paging("cursorType") + ">, count: usize| if count == 0 { None }"
+                        + " else { Some(sent.copied().unwrap_or(1) + 1) },"
+                : null);
+    }
+
+    /** The paging closure that reads the has-more flag of the response, printed when the paging reads it. */
+    public List<String> hasMoreClosureLines() {
+        return OptionalBlock.of(readsHasMoreFlag()
+                ? "|page: &" + pageType() + "| page." + paging("hasMorePropertyName") + ".more_of()," : null);
+    }
+
+    /** The paging closure that always asks for more pages, printed when the paging has no end flag. */
+    public List<String> alwaysMoreClosureLines() {
+        return OptionalBlock.of(alwaysMore() ? "|_: &" + pageType() + "| true," : null);
+    }
+
+    /** The paging closure that takes the items of the page itself, printed when the page is the list of items. */
+    public List<String> itemsFromBodyClosureLines() {
+        return OptionalBlock.of(is(decided().pagingItemsFromBody()) ? "|page: &" + pageType() + "| page.items_of()," : null);
+    }
+
+    /** The paging closure that takes the items from a named property of the page, printed otherwise. */
+    public List<String> itemsFromPropertyClosureLines() {
+        return OptionalBlock.of(!is(decided().pagingItemsFromBody())
+                ? "|page: &" + pageType() + "| page." + paging("itemsPropertyName") + ".items_of()," : null);
+    }
+
+    /** The paging closure that reads the next URL from the body of the page, printed for a body-paged operation. */
+    public List<String> nextUrlClosureLines() {
+        return OptionalBlock.of(is(decided().pagingBody())
+                ? "|page: &" + pageType() + "| page." + paging("nextUrlPropertyName") + ".url_of()," : null);
+    }
+
+    /** The result call of an operation that returns one value, printed for that operation. */
+    public List<String> plainResultCallLines() {
+        return OptionalBlock.of(plainResult()
+                ? "self.base.invoke_api_for_result::<" + pageType() + ">(params).await" : null);
+    }
+
+    /** Whether the buffered form of the operation is written: a stream-only operation has none. */
+    public boolean bufferedCall() {
+        return !is(decided().opStreamOnly());
+    }
+
+    /** The end of the signature of the buffered form, which returns the API result. */
+    public List<String> bufferedSignatureLines() {
+        return OptionalBlock.of(bufferedCall()
+                ? ") -> Result<ApiResult<" + resultPayload() + ">, Box<dyn std::error::Error + Send + Sync>> {" : null);
+    }
+
+    /** The media-range check line, printed when the operation does not declare a media range. */
+    public List<String> mediaRangeCheckLines() {
+        return OptionalBlock.of(!is(decided().opHasMediaRangeConsumes()) ? "if !DECLARED_CONSUMES.contains(&request_content_type) {" : null);
+    }
+
+    /** The empty error schema list, printed when the operation has no error responses to map. */
+    public List<String> emptyErrorSchemaLines() {
+        return OptionalBlock.of(!is(decided().opHasErrorSchemaResponses()) ? "error_schemas: &[]," : null);
+    }
+
+    /** The credential argument of a call, printed when the operation names its security schemes. */
+    public List<String> credentialLines() {
+        return OptionalBlock.of(decided().callNamesSchemes() ? "credential.clone()," : null);
+    }
+
+    /** The absent credential argument, printed when the operation does not name its security schemes. */
+    public List<String> absentCredentialLines() {
+        return OptionalBlock.of(!decided().callNamesSchemes() ? "None," : null);
+    }
+
+    /** The opening of the optional Options check, printed when the request body is not required. */
+    public List<String> optionalOpenLines() {
+        return OptionalBlock.of(!is(decided().opRequiredMultipartBody()) ? "if let Some(opts) = options {" : null);
+    }
+
+    /** The closing of the optional Options check, printed when the request body is not required. */
+    public List<String> optionalCloseLines() {
+        return OptionalBlock.of(!is(decided().opRequiredMultipartBody()) ? "}" : null);
+    }
+
+    /** The model type names of the declared body of the operation, printed when an example imports the model. */
+    public List<String> declaredBodyTypes() {
+        final CodegenParameter body = declaredBodyModels();
+        return OptionalBlock.of(body == null ? null : RustTexts.text(body.dataType));
+    }
+
+    /** The stream method name of a stream-only operation, printed for that operation. */
+    public List<Object> streamOnlyMethodName() {
+        final Object decorators = op.vendorExtensions.get("op");
+        final Object name = decorators instanceof Map ? ((Map<?, ?>) decorators).get("streamMethodName") : null;
+        return OptionalBlock.of(is(decided().opStreamOnly()) ? name : null);
+    }
+
+    /** The match arm that prints a typed result, printed when the operation returns a value. */
+    public List<String> foundArmLines() {
+        return OptionalBlock.of(typedResult() ? "Ok(value) => println!(\"Found: {value:?}\")," : null);
+    }
+
+    /** The match arm that prints an untyped result, printed when the operation returns nothing. */
+    public List<String> doneArmLines() {
+        return OptionalBlock.of(untypedResult() ? "Ok(()) => println!(\"Done\")," : null);
     }
 }

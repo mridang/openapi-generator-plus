@@ -59,6 +59,22 @@ public final class RustSchemaErrorView {
                 + "| " + parent + "::try_from(" + binding + ").ok())";
     }
 
+    /** The import of the parent error, printed when the schema's parent is not the API error. */
+    public List<String> apiParentImportLines() {
+        return OptionalBlock.of(flag("parentIsApi") ? null
+                : "use crate::errors::" + java.util.Objects.toString(schema.get("parentClassName"), "") + ";");
+    }
+
+    /** The import of the client exception, printed when the schema's parent is under the client family. */
+    public List<String> clientParentImportLines() {
+        return OptionalBlock.of(flag("parentUnderClient") ? "use crate::errors::ClientException;" : null);
+    }
+
+    /** The import of the server exception, printed when the schema's parent is under the server family. */
+    public List<String> serverParentImportLines() {
+        return OptionalBlock.of(flag("parentUnderServer") ? "use crate::errors::ServerException;" : null);
+    }
+
     private boolean flag(String name) {
         return OptionalBlock.isSet(schema.get(name));
     }

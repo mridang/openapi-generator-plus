@@ -122,4 +122,54 @@ class RustHeadersViewTest {
         assertEquals(YES, header(property).decided().when().getOrDefault("hasDescription", java.util.List.of()));
         assertEquals("The trace.", header(property).descriptionDoc());
     }
+
+    @Test
+    void aDescribedHeaderPrintsItsDescriptionLine() {
+        final CodegenProperty property = property("trace", "String");
+        property.description = "The trace.";
+        assertEquals(List.of("/// The trace."), header(property).descriptionLines());
+    }
+
+    @Test
+    void anUndescribedHeaderPrintsNoDescriptionLine() {
+        assertEquals(List.of(), header(property("trace", "String")).descriptionLines());
+    }
+
+    @Test
+    void aSetCookieHeaderIsReadLineByLine() {
+        final RustHeadersView.Header header = header(property("Set-Cookie", "String"));
+        assertEquals(List.of(header.varName() + ": Some(headers.get_all(\"" + header.wireLiteral()
+                + "\")).filter(|lines| !lines.is_empty()),"), header.setCookieLines());
+    }
+
+    @Test
+    void aHeaderThatIsNotSetCookieHasNoLineByLineReader() {
+        assertEquals(List.of(), header(property("trace", "String")).setCookieLines());
+    }
+
+    @Test
+    void aWholeNumberHeaderIsParsedFromItsText() {
+        final CodegenProperty property = property("count", "i32");
+        property.isInteger = true;
+        final RustHeadersView.Header header = header(property);
+        assertEquals(List.of("item.parse::<" + header.itemDataType() + ">().map_err(|_| invalid(\""
+                + header.wireLiteral() + "\", \"" + header.kind() + "\", item))"), header.parseFromTextLines());
+    }
+
+    @Test
+    void aTextHeaderIsNotParsedFromItsText() {
+        assertEquals(List.of(), header(property("trace", "String")).parseFromTextLines());
+    }
+
+    @Test
+    void aTextHeaderIsReadAsItsPlainValue() {
+        final RustHeadersView.Header header = header(property("trace", "String"));
+        assertEquals(List.of(header.varName() + ": headers.get(\"" + header.wireLiteral() + "\"),"),
+                header.plainTextLines());
+    }
+
+    @Test
+    void aSetCookieHeaderIsNotReadAsPlainText() {
+        assertEquals(List.of(), header(property("Set-Cookie", "String")).plainTextLines());
+    }
 }

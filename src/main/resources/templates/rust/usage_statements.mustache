@@ -8,10 +8,10 @@ client.close();
 let value = result?;
 println!("{value:?}");
 {{/vendorExtensions.rust.when.returnsValue}}
-{{#vendorExtensions.rust.when.returnsNothing}}
-result?;
-{{/vendorExtensions.rust.when.returnsNothing}}
+{{#vendorExtensions.rust.returnsNothingLines}}
+{{{.}}}
+{{/vendorExtensions.rust.returnsNothingLines}}
 {{/rustClient.exampleOperations}}
-{{#rustClient.when.noExampleOperation}}
-client.close();
-{{/rustClient.when.noExampleOperation}}
+{{#rustClient.closeStatementLines}}
+{{{.}}}
+{{/rustClient.closeStatementLines}}

@@ -184,10 +184,6 @@ public final class RustParameterView {
         return parameter.items == null ? "" : RustOperationView.itemPart(parameter.items, "element");
     }
 
-    public boolean jsonPart() {
-        return !parameter.isArray && !file() && !textValue() && !nested();
-    }
-
     public boolean encoded() {
         return decided().partEncoded();
     }
@@ -375,5 +371,73 @@ public final class RustParameterView {
     /** The Options field name the shared layer gave to one of the part's options. */
     private String optionName(String key) {
         return ((CodegenParameter) Objects.requireNonNull(parameter.vendorExtensions.get(key))).paramName;
+    }
+
+    /** Whether the parameter is not sent as JSON content, so its value is written as plain text. */
+    public boolean plainQueryValue() {
+        return !decided().queryContent();
+    }
+
+    /** Whether the cookie is not written in the OpenAPI 3.2 cookie style. */
+    public boolean plainCookie() {
+        return !decided().cookieStyle();
+    }
+
+    /** The path replacement of a path value that does not allow reserved characters, printed for that value. */
+    public List<String> plainPathReplaceLines() {
+        return OptionalBlock.of(!decided().pathAllowReserved()
+                ? "path = path.replace(\"" + placeholder() + "\", &v);" : null);
+    }
+
+    /** The items of an array path value, printed when the parameter is an array. */
+    public List<String> pathItemsLines() {
+        return OptionalBlock.of(arrayFlag()
+                ? "let items: Vec<String> = " + RustTexts.text(parameter.paramName)
+                        + ".iter().map(|i| object_serializer::to_path_value(i)).collect();" : null);
+    }
+
+    /** The items of an array part value, printed when the parameter is an array. */
+    public List<String> partItemsLines() {
+        return OptionalBlock.of(arrayFlag()
+                ? "let items: Vec<String> = " + partForm("partValue")
+                        + ".iter().map(object_serializer::stringify).collect();" : null);
+    }
+
+    /** The items of an array query value, printed when the parameter is an array. */
+    public List<String> valueItemsLines() {
+        return OptionalBlock.of(arrayFlag() ? "let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();" : null);
+    }
+
+    /** The items of an array option, printed when the parameter is an array. */
+    public List<String> optionItemsLines() {
+        return OptionalBlock.of(arrayFlag()
+                ? "let items: Vec<String> = opts." + RustTexts.text(parameter.paramName)
+                        + ".iter().map(object_serializer::stringify).collect();" : null);
+    }
+
+    /** The object query pairs of a single value, printed when the parameter is not an array. */
+    public List<String> objectPairsLines() {
+        return OptionalBlock.of(singleFlag()
+                ? "let object_pairs = object_serializer::object_query_pairs(\"" + wireLiteral() + "\", val, \""
+                        + RustTexts.text(parameter.style) + "\", " + parameter.isExplode + ")?;" : null);
+    }
+
+    /** The absent object query pairs of an array, printed when the parameter is an array. */
+    public List<String> absentObjectPairsLines() {
+        return OptionalBlock.of(arrayFlag() ? "let object_pairs: Option<Vec<(String, String)>> = None;" : null);
+    }
+
+    /** The form pair of a plain option, printed when the form value is not styled or encoded. */
+    public List<String> formOptionPushLines() {
+        return OptionalBlock.of(formPlain()
+                ? "form_pairs.push((\"" + wireLiteral() + "\".to_string(), serde_json::to_value(&opts."
+                        + RustTexts.text(parameter.paramName) + ")?, " + decided().formAllowReserved() + "));" : null);
+    }
+
+    /** The form pair of a plain value, printed when the form value is not styled or encoded. */
+    public List<String> formValuePushLines() {
+        return OptionalBlock.of(formPlain()
+                ? "form_pairs.push((\"" + wireLiteral() + "\".to_string(), serde_json::to_value(val)?, "
+                        + decided().formAllowReserved() + "));" : null);
     }
 }

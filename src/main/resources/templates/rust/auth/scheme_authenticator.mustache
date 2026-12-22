@@ -1,9 +1,9 @@
 {{>api_info}}
 
 use super::{{baseClass}};
-{{#rust.when.needsApiKeyLocation}}
-use super::ApiKeyLocation;
-{{/rust.when.needsApiKeyLocation}}
+{{#rust.apiKeyLocationImportLines}}
+{{{.}}}
+{{/rust.apiKeyLocationImportLines}}
 
 /// Scheme-specific authenticator for the {{schemeName}} security scheme.
 ///
@@ -44,12 +44,7 @@ impl {{className}} {
         let {{name}} = crate::auth::resolve_credential({{name}}, "{{envName}}")?;
         let {{name}} = {{name}}.as_str();
 {{/envParams}}
-{{#rust.when.fallible}}
-        Ok(Self({{baseClass}}::new({{{rust.superArguments}}})?))
-{{/rust.when.fallible}}
-{{#rust.when.infallible}}
-        Ok(Self({{baseClass}}::new({{{rust.superArguments}}})))
-{{/rust.when.infallible}}
+        {{{rust.superConstruction}}}
     }
 {{#rust.when.isBearer}}
 

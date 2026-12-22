@@ -330,4 +330,76 @@ class RustFieldViewTest {
                 view.discriminatorTypeText());
     }
 
+    @Test
+    void aRequiredNonNullableFieldIsRenamedToItsWireNameInItsSerdeAttribute() {
+        final RustFieldView view = view(string(null), true);
+        assertEquals(List.of("#[serde(rename = \"value\"" + view.requiredValueSerdeTail() + ")]"),
+                view.requiredValueSerdeLines());
+    }
+
+    @Test
+    void aRequiredNullableFieldHasNoRenameAttribute() {
+        assertEquals(List.of(), view(nullable(string(null)), true).requiredValueSerdeLines());
+    }
+
+    @Test
+    void aDeprecatedFieldIsMarkedDeprecated() {
+        final Schema<?> deprecated = string(null);
+        deprecated.setDeprecated(true);
+        assertEquals(List.of("#[deprecated(note = \"This property is deprecated.\")]"),
+                view(deprecated, true).deprecationLines());
+    }
+
+    @Test
+    void anOrdinaryFieldHasNoDeprecationAttribute() {
+        assertEquals(List.of(), view(string(null), true).deprecationLines());
+    }
+
+    private RustFieldView discriminatorView() {
+        final RustFieldView view = view(withDefault(string(null), "x"), false);
+        property.vendorExtensions.put("decided",
+                ((DecidedModel.Field) property.vendorExtensions.get("decided")).asDiscriminator());
+        return view;
+    }
+
+    @Test
+    void aPlainFieldIsAParameterOfTheConstructor() {
+        assertEquals(YES, view(string(null), true).plainParameterBlock());
+    }
+
+    @Test
+    void aDiscriminatorFieldIsNotAPlainParameter() {
+        assertEquals(NO, discriminatorView().plainParameterBlock());
+    }
+
+    @Test
+    void aRequiredPlainFieldIsSetByTheStructDefault() {
+        assertEquals(YES, view(string(null), true).requiredPlainBlock());
+    }
+
+    @Test
+    void anOptionalFieldIsNotSetByTheStructDefault() {
+        assertEquals(NO, view(string(null), false).requiredPlainBlock());
+    }
+
+    @Test
+    void anOptionalFieldWithADefaultIsSeededWithIt() {
+        assertEquals(YES, view(withDefault(string(null), "x"), false).seededFieldBlock());
+    }
+
+    @Test
+    void anOptionalFieldWithoutADefaultIsNotSeeded() {
+        assertEquals(NO, view(string(null), false).seededFieldBlock());
+    }
+
+    @Test
+    void anOptionalFieldWithoutADefaultStartsEmptyInTheBlock() {
+        assertEquals(YES, view(string(null), false).emptyFieldBlock());
+    }
+
+    @Test
+    void aRequiredFieldDoesNotStartEmpty() {
+        assertEquals(NO, view(string(null), true).emptyFieldBlock());
+    }
+
 }

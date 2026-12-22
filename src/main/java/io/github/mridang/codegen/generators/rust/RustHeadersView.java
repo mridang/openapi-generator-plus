@@ -74,6 +74,29 @@ public final class RustHeadersView {
         }
 
 
+        /** The doc line of the header's description, printed when the header has one. */
+        public List<String> descriptionLines() {
+            return OptionalBlock.of(header.hasDescription() ? "/// " + descriptionDoc() : null);
+        }
+
+        /** The field that reads a Set-Cookie header line by line, printed for a Set-Cookie header. */
+        public List<String> setCookieLines() {
+            return OptionalBlock.of(header.isSetCookie()
+                    ? varName() + ": Some(headers.get_all(\"" + wireLiteral() + "\")).filter(|lines| !lines.is_empty())," : null);
+        }
+
+        /** The parse of one item of a header whose type reads the text as it is, printed for such a type. */
+        public List<String> parseFromTextLines() {
+            return OptionalBlock.of(fromStr()
+                    ? "item.parse::<" + itemDataType() + ">().map_err(|_| invalid(\"" + wireLiteral() + "\", \"" + kind()
+                            + "\", item))" : null);
+        }
+
+        /** The field that reads a plain text header, printed for a header of text. */
+        public List<String> plainTextLines() {
+            return OptionalBlock.of(header.isPlainText() ? varName() + ": headers.get(\"" + wireLiteral() + "\")," : null);
+        }
+
         public List<Boolean> undescribed() {
             return OptionalBlock.when(!header.hasDescription());
         }

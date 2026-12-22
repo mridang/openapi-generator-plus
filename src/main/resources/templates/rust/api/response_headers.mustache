@@ -6,9 +6,9 @@ use crate::errors::SerializationException;
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct {{className}} {
 {{#rustHeaders.headers}}
-{{#decided.when.hasDescription}}
-    /// {{{descriptionDoc}}}
-{{/decided.when.hasDescription}}
+{{#descriptionLines}}
+    {{{.}}}
+{{/descriptionLines}}
 {{#undescribed}}
     /// The `{{{headerNameDoc}}}` response header.
 {{/undescribed}}
@@ -41,9 +41,9 @@ impl {{className}} {
     pub fn from_headers(headers: &ResponseHeaders) -> Result<Self, SerializationException> {
         Ok(Self {
 {{#rustHeaders.headers}}
-{{#decided.when.isSetCookie}}
-            {{varName}}: Some(headers.get_all("{{{wireLiteral}}}")).filter(|lines| !lines.is_empty()),
-{{/decided.when.isSetCookie}}
+{{#setCookieLines}}
+            {{{.}}}
+{{/setCookieLines}}
 {{#decided.when.isTextList}}
             {{varName}}: headers
                 .get("{{{wireLiteral}}}")
@@ -57,9 +57,9 @@ impl {{className}} {
                     raw.split(',')
                         .map(|item| {
                             let item = item.trim();
-{{#when.fromStr}}
-                            item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireLiteral}}}", "{{kind}}", item))
-{{/when.fromStr}}
+{{#parseFromTextLines}}
+                            {{{.}}}
+{{/parseFromTextLines}}
 {{#decided.when.isNumber}}
                             item.parse::<{{{itemDataType}}}>()
                                 .ok()
@@ -78,17 +78,17 @@ impl {{className}} {
                 })
                 .transpose()?,
 {{/decided.when.isParsedList}}
-{{#decided.when.isPlainText}}
-            {{varName}}: headers.get("{{{wireLiteral}}}"),
-{{/decided.when.isPlainText}}
+{{#plainTextLines}}
+            {{{.}}}
+{{/plainTextLines}}
 {{#decided.when.isParsedScalar}}
             {{varName}}: headers
                 .get("{{{wireLiteral}}}")
                 .as_deref()
                 .map(|item| {
-{{#when.fromStr}}
-                    item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireLiteral}}}", "{{kind}}", item))
-{{/when.fromStr}}
+{{#parseFromTextLines}}
+                    {{{.}}}
+{{/parseFromTextLines}}
 {{#decided.when.isNumber}}
                     item.parse::<{{{itemDataType}}}>()
                         .ok()
@@ -110,9 +110,9 @@ impl {{className}} {
     }
 {{#rustHeaders.headers}}
 
-{{#decided.when.hasDescription}}
-    /// {{{descriptionDoc}}}
-{{/decided.when.hasDescription}}
+{{#descriptionLines}}
+    {{{.}}}
+{{/descriptionLines}}
 {{#undescribed}}
     /// The `{{{headerNameDoc}}}` response header.
 {{/undescribed}}

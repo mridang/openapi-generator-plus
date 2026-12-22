@@ -35,7 +35,7 @@ class RustOptionsViewTest {
     void aStructWithoutRequiredFieldsDerivesDefault() {
         final RustOptionsView view = view(parameter("a", false));
         assertEquals(YES, view.when().getOrDefault("withDefault", java.util.List.of()));
-        assertEquals(false, view.withoutDefault());
+        assertEquals("#[derive(Debug, Clone, Default)]", view.deriveAttribute());
         assertEquals(NO, view.when().getOrDefault("someRequired", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("allRequired", java.util.List.of()));
     }
@@ -43,7 +43,7 @@ class RustOptionsViewTest {
     @Test
     void aStructWithBothKindsDocumentsItsSetters() {
         final RustOptionsView view = view(parameter("a", true), parameter("b", false));
-        assertEquals(true, view.withoutDefault());
+        assertEquals("#[derive(Debug, Clone)]", view.deriveAttribute());
         assertEquals(YES, view.when().getOrDefault("someRequired", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("allRequired", java.util.List.of()));
         assertEquals(1, view.requiredFields().size());
@@ -58,17 +58,62 @@ class RustOptionsViewTest {
         assertEquals(NO, view.when().getOrDefault("someRequired", java.util.List.of()));
     }
 
-    @Test
-    void theImportsFollowTheContext() {
+    private static RustOptionsView viewWithContext(String key, boolean value) {
         final DecidedOptions options =
                 DecidedOptions.of(new CodegenOperation(), List.of(), "GetOptions", p -> false);
-        final RustOptionsView view = new RustOptionsView(options, new DocText(RustModelDescriptor.DESCRIPTOR));
-        assertEquals(false, view.modelImports());
-        assertEquals(false, view.bodySourceImports());
-        options.context().put("hasModelParams", true);
-        options.context().put("hasBodySourceParams", true);
-        assertEquals(true, view.modelImports());
-        assertEquals(true, view.bodySourceImports());
+        options.context().put(key, value);
+        return new RustOptionsView(options, new DocText(RustModelDescriptor.DESCRIPTOR));
+    }
+
+    @Test
+    void theModelImportIsPrintedForAModelParameter() {
+        assertEquals(List.of("use crate::models::*;"), viewWithContext("hasModelParams", true).modelImportLines());
+    }
+
+    @Test
+    void theModelImportIsOmittedWithoutAModelParameter() {
+        assertEquals(List.of(), viewWithContext("hasModelParams", false).modelImportLines());
+    }
+
+    @Test
+    void theBodySourceImportIsPrintedForABodySourceParameter() {
+        assertEquals(List.of("use crate::body_source::BodySource;"),
+                viewWithContext("hasBodySourceParams", true).bodySourceImportLines());
+    }
+
+    @Test
+    void theBodySourceImportIsOmittedWithoutABodySourceParameter() {
+        assertEquals(List.of(), viewWithContext("hasBodySourceParams", false).bodySourceImportLines());
+    }
+
+    @Test
+    void aStructWithARequiredParameterDoesNotDeriveDefault() {
+        assertEquals("#[derive(Debug, Clone)]", view(parameter("a", true)).deriveAttribute());
+    }
+
+    @Test
+    void aStructWithOnlyOptionalParametersDerivesDefault() {
+        assertEquals("#[derive(Debug, Clone, Default)]", view(parameter("a", false)).deriveAttribute());
+    }
+
+    @Test
+    void aRequiredFieldIsDeclaredWithItsDataType() {
+        assertEquals("pub a: String,", view(parameter("a", true)).fields().get(0).declaration());
+    }
+
+    @Test
+    void anOptionalFieldIsDeclaredAsAnOption() {
+        assertEquals("pub a: Option<String>,", view(parameter("a", false)).fields().get(0).declaration());
+    }
+
+    @Test
+    void aRequiredFieldIsPassedToTheConstructor() {
+        assertEquals("a,", view(parameter("a", true)).fields().get(0).constructorArgument());
+    }
+
+    @Test
+    void anOptionalFieldStartsAsNoneInTheConstructor() {
+        assertEquals("a: None,", view(parameter("a", false)).fields().get(0).constructorArgument());
     }
 
     @Test

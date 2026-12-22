@@ -227,4 +227,29 @@ public final class RustModelView {
         }
         return rows;
     }
+
+    /** The deprecation attribute of a schema, printed when the schema is deprecated. */
+    public List<String> schemaDeprecationLines() {
+        return OptionalBlock.of(deprecations() ? "#[deprecated(note = \"This schema is deprecated.\")]" : null);
+    }
+
+    /** The serialize call of an open schema that holds plain values, printed when it is open and holds no bytes. */
+    public List<String> openPlainLines() {
+        return OptionalBlock.of(openPlain() ? "crate::object_serializer::serialize_extras(value, DECLARED, serializer)" : null);
+    }
+
+    /** The debug field of the open properties, printed when the schema has open properties. */
+    public List<String> additionalPropertiesDebugLines() {
+        return OptionalBlock.of(model().openProperties() ? ".field(\"additional_properties\", &self.additional_properties)" : null);
+    }
+
+    /** The empty map of the open properties, printed when the schema has open properties. */
+    public List<String> additionalPropertiesInitLines() {
+        return OptionalBlock.of(model().openProperties() ? "additional_properties: std::collections::HashMap::new()," : null);
+    }
+
+    /** One item when the schema has no default variant for its discriminator, which prints the error arms. */
+    public List<Boolean> discriminatorErrorBlock() {
+        return OptionalBlock.when(!OptionalBlock.isSet(model().discriminatorDefault()));
+    }
 }

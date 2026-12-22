@@ -75,9 +75,9 @@ fn default_{{fieldBareName}}() -> {{{typeText}}} {
 {{#vendorExtensions.rust.externalDocs}}
 /// See <{{{url}}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
-{{#vendorExtensions.rust.when.deprecations}}
-#[deprecated(note = "This schema is deprecated.")]
-{{/vendorExtensions.rust.when.deprecations}}
+{{#vendorExtensions.rust.schemaDeprecationLines}}
+{{{.}}}
+{{/vendorExtensions.rust.schemaDeprecationLines}}
 {{! When any optional field carries a schema `default` (or a discriminator), the
     derived `Default` impl would leave that field empty, diverging from `new()`,
     so the derive is dropped and a matching `Default` is written below. }}
@@ -114,9 +114,9 @@ pub struct {{classname}} {
     /// ```
 {{/vendorExtensions.rust.namedExamples}}
 {{#vendorExtensions.rust.decided}}
-{{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated(note = "This property is deprecated.")]
-{{/vendorExtensions.rust.when.deprecations}}
+{{#vendorExtensions.rust.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.deprecationLines}}
 {{#vendorExtensions.rust.when.holdsDiscriminator}}
     /* Discriminator field — always present on the wire so the parent
      * untagged enum can dispatch. Initialised by `new()` to the
@@ -156,9 +156,9 @@ fn serialize_additional_properties<S: serde::Serializer>(
         .collect();
     crate::object_serializer::serialize_extras(&encoded, DECLARED, serializer)
 {{/vendorExtensions.rust.when.openBytes}}
-{{#vendorExtensions.rust.when.openPlain}}
-    crate::object_serializer::serialize_extras(value, DECLARED, serializer)
-{{/vendorExtensions.rust.when.openPlain}}
+{{#vendorExtensions.rust.openPlainLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.openPlainLines}}
 }
 {{/vendorExtensions.rust.when.openProperties}}
 
@@ -172,9 +172,9 @@ impl std::fmt::Debug for {{classname}} {
 {{#vendorExtensions.rust.debugFields}}
             .field("{{label}}", {{{value}}})
 {{/vendorExtensions.rust.debugFields}}
-{{#vendorExtensions.rust.when.openProperties}}
-            .field("additional_properties", &self.additional_properties)
-{{/vendorExtensions.rust.when.openProperties}}
+{{#vendorExtensions.rust.additionalPropertiesDebugLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.additionalPropertiesDebugLines}}
             .finish()
     }
 }
@@ -183,7 +183,7 @@ impl std::fmt::Debug for {{classname}} {
 {{#vendorExtensions.rust.when.hasFields}}
 impl {{classname}} {
     /// Creates a new {{classname}} instance with required parameters.
-    pub fn new({{#vars}}{{#vendorExtensions.rust.decided}}{{#vendorExtensions.rust.when.plain}}{{{fieldText.constructorParameter}}}{{/vendorExtensions.rust.when.plain}}{{/vendorExtensions.rust.decided}}{{/vars}}) -> Self {
+    pub fn new({{#vars}}{{#vendorExtensions.rust.decided}}{{#vendorExtensions.rust.plainParameterBlock}}{{{fieldText.constructorParameter}}}{{/vendorExtensions.rust.plainParameterBlock}}{{/vendorExtensions.rust.decided}}{{/vars}}) -> Self {
         Self {
 {{#vars}}
 {{#vendorExtensions.rust.decided}}
@@ -191,9 +191,9 @@ impl {{classname}} {
             /* Auto-set discriminator from oneOf mapping. */
             {{name}}: {{{defaultText}}}.to_string(),
 {{/vendorExtensions.rust.when.requiredDiscriminator}}
-{{#vendorExtensions.rust.when.requiredPlain}}
+{{#vendorExtensions.rust.requiredPlainBlock}}
             {{name}},
-{{/vendorExtensions.rust.when.requiredPlain}}
+{{/vendorExtensions.rust.requiredPlainBlock}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
 {{#vars}}
@@ -209,17 +209,17 @@ impl {{classname}} {
              * the other SDKs. The schema default may not be the first variant,
              * so the declared variant is used rather than `Default::default()`. */
 {{/vendorExtensions.rust.when.optionalSeededEnum}}
-{{#vendorExtensions.rust.when.optionalSeeded}}
+{{#vendorExtensions.rust.seededFieldBlock}}
             {{name}}: {{{fieldOptionalDefault}}},
-{{/vendorExtensions.rust.when.optionalSeeded}}
-{{#vendorExtensions.rust.when.optionalEmpty}}
+{{/vendorExtensions.rust.seededFieldBlock}}
+{{#vendorExtensions.rust.emptyFieldBlock}}
             {{name}}: None,
-{{/vendorExtensions.rust.when.optionalEmpty}}
+{{/vendorExtensions.rust.emptyFieldBlock}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
-{{#vendorExtensions.rust.when.openProperties}}
-            additional_properties: std::collections::HashMap::new(),
-{{/vendorExtensions.rust.when.openProperties}}
+{{#vendorExtensions.rust.additionalPropertiesInitLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.additionalPropertiesInitLines}}
         }
     }
 {{#vars}}
@@ -263,9 +263,9 @@ impl {{builtin.Default}} for {{classname}} {
             /* Auto-set discriminator from oneOf mapping. */
             {{name}}: {{{defaultText}}}.to_string(),
 {{/vendorExtensions.rust.when.requiredDiscriminator}}
-{{#vendorExtensions.rust.when.requiredPlain}}
+{{#vendorExtensions.rust.requiredPlainBlock}}
             {{name}}: {{builtin.Default}}::default(),
-{{/vendorExtensions.rust.when.requiredPlain}}
+{{/vendorExtensions.rust.requiredPlainBlock}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
 {{#vars}}
@@ -280,14 +280,14 @@ impl {{builtin.Default}} for {{classname}} {
              * SDKs) rather than emitting `None`. */
             {{name}}: {{{fieldOptionalDefault}}},
 {{/vendorExtensions.rust.when.optionalSeeded}}
-{{#vendorExtensions.rust.when.optionalEmpty}}
+{{#vendorExtensions.rust.emptyFieldBlock}}
             {{name}}: None,
-{{/vendorExtensions.rust.when.optionalEmpty}}
+{{/vendorExtensions.rust.emptyFieldBlock}}
 {{/vendorExtensions.rust.decided}}
 {{/vars}}
-{{#vendorExtensions.rust.when.openProperties}}
-            additional_properties: std::collections::HashMap::new(),
-{{/vendorExtensions.rust.when.openProperties}}
+{{#vendorExtensions.rust.additionalPropertiesInitLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.additionalPropertiesInitLines}}
         }
     }
 }
@@ -296,9 +296,9 @@ impl {{builtin.Default}} for {{classname}} {
 {{/vendorExtensions.rust.when.struct}}
 {{#vendorExtensions.rust.when.exclusiveUnionShape}}
 /// {{{vendorExtensions.rust.docLine}}}
-{{#vendorExtensions.rust.when.deprecations}}
-#[deprecated(note = "This schema is deprecated.")]
-{{/vendorExtensions.rust.when.deprecations}}
+{{#vendorExtensions.rust.schemaDeprecationLines}}
+{{{.}}}
+{{/vendorExtensions.rust.schemaDeprecationLines}}
 {{#vendorExtensions.rust.when.mappedUnion}}
 /* Discriminated oneOf — variant structs carry the discriminator
  * field themselves (initialised by their `new()`), so we use
@@ -338,14 +338,14 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
         let discriminator = found.unwrap_or_default();
 {{/vendorExtensions.rust.defaultVariants}}
-{{#vendorExtensions.rust.unless.discriminatorDefault}}
+{{#vendorExtensions.rust.discriminatorErrorBlock}}
         let discriminator = found.ok_or_else(|| {
             D::Error::custom(
                 "missing discriminator field `{{{vendorExtensions.decided.discriminatorLiteral}}}` for {{classname}}"
                     .to_string(),
             )
         })?;
-{{/vendorExtensions.rust.unless.discriminatorDefault}}
+{{/vendorExtensions.rust.discriminatorErrorBlock}}
         match discriminator {
 {{#allMapping}}
             "{{{valueLiteral}}}" => crate::object_serializer::from_json_text::<{{{variantType}}}>(&text)
@@ -357,12 +357,12 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
                 .map({{classname}}::{{.}})
                 .map_err(D::Error::custom),
 {{/vendorExtensions.rust.defaultVariants}}
-{{#vendorExtensions.rust.unless.discriminatorDefault}}
+{{#vendorExtensions.rust.discriminatorErrorBlock}}
             other => Err(D::Error::custom(format!(
                 "unknown discriminator value `{}` for {{classname}}",
                 other
             ))),
-{{/vendorExtensions.rust.unless.discriminatorDefault}}
+{{/vendorExtensions.rust.discriminatorErrorBlock}}
         }
     }
 }
@@ -443,9 +443,9 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
 {{/vendorExtensions.rust.when.exclusiveUnionShape}}
 {{#vendorExtensions.rust.when.baseUnion}}
 /// {{{vendorExtensions.rust.docLine}}}
-{{#vendorExtensions.rust.when.deprecations}}
-#[deprecated(note = "This schema is deprecated.")]
-{{/vendorExtensions.rust.when.deprecations}}
+{{#vendorExtensions.rust.schemaDeprecationLines}}
+{{{.}}}
+{{/vendorExtensions.rust.schemaDeprecationLines}}
 /* Discriminated oneOf — variant structs carry the discriminator
  * field themselves (initialised by their `new()`), so we use
  * `untagged` for `Serialize` and let each variant's own rename'd
@@ -484,14 +484,14 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
         let discriminator = found.unwrap_or_default();
 {{/vendorExtensions.rust.defaultVariants}}
-{{#vendorExtensions.rust.unless.discriminatorDefault}}
+{{#vendorExtensions.rust.discriminatorErrorBlock}}
         let discriminator = found.ok_or_else(|| {
             D::Error::custom(
                 "missing discriminator field `{{{vendorExtensions.decided.discriminatorLiteral}}}` for {{classname}}"
                     .to_string(),
             )
         })?;
-{{/vendorExtensions.rust.unless.discriminatorDefault}}
+{{/vendorExtensions.rust.discriminatorErrorBlock}}
         match discriminator {
 {{#allMapping}}
             "{{{valueLiteral}}}" => crate::object_serializer::from_json_text::<{{{variantType}}}>(&text)
@@ -503,21 +503,21 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
                 .map({{classname}}::{{.}})
                 .map_err(D::Error::custom),
 {{/vendorExtensions.rust.defaultVariants}}
-{{#vendorExtensions.rust.unless.discriminatorDefault}}
+{{#vendorExtensions.rust.discriminatorErrorBlock}}
             other => Err(D::Error::custom(format!(
                 "unknown discriminator value `{}` for {{classname}}",
                 other
             ))),
-{{/vendorExtensions.rust.unless.discriminatorDefault}}
+{{/vendorExtensions.rust.discriminatorErrorBlock}}
         }
     }
 }
 {{/vendorExtensions.rust.when.baseUnion}}
 {{#vendorExtensions.rust.when.inclusiveUnionShape}}
 /// {{{vendorExtensions.rust.docLine}}}
-{{#vendorExtensions.rust.when.deprecations}}
-#[deprecated(note = "This schema is deprecated.")]
-{{/vendorExtensions.rust.when.deprecations}}
+{{#vendorExtensions.rust.schemaDeprecationLines}}
+{{{.}}}
+{{/vendorExtensions.rust.schemaDeprecationLines}}
 {{! Non-discriminated anyOf is RETAIN-ALL (lossless), unlike oneOf which is
     exactly-one. An anyOf payload may satisfy SEVERAL member schemas at once
     (e.g. an object carrying both Medication and Surgery fields). Modelling it

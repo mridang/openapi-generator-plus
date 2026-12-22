@@ -273,8 +273,9 @@ public final class RustClientView {
         return sectionOf(decided(DecidedClient::clientExampleOperationGroup));
     }
 
-    public boolean noExampleOperation() {
-        return !OptionalBlock.isSet(decided(DecidedClient::clientHasExampleOperation));
+    /** The statement that closes the client, printed only when the client has no example operation. */
+    public List<String> closeStatementLines() {
+        return OptionalBlock.of(OptionalBlock.isSet(decided(DecidedClient::clientHasExampleOperation)) ? null : "client.close();");
     }
 
     public List<Object> petGroups() {
@@ -375,5 +376,79 @@ public final class RustClientView {
         row.put("visibility", reexport ? "" : "pub(crate) ");
         row.put("reexported", OptionalBlock.when(reexport));
         return row;
+    }
+
+    /** The README sentence about the device authorization flow, printed when the client has that flow. */
+    public List<String> deviceAuthorizationDocLines() {
+        return OptionalBlock.of(OptionalBlock.isSet(data.get("hasOAuth2DeviceAuthorization")) ? "The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization() to get the user code and verification URI to show to the user, then poll_for_token() to wait for the approval." : null);
+    }
+
+    /** The README sentence about HTTP Digest, printed when the client has a Digest scheme. */
+    public List<String> digestAuthDocLines() {
+        return OptionalBlock.of(OptionalBlock.isSet(data.get("hasDigestAuth")) ? "HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library." : null);
+    }
+
+    /** The authors of the package as the manifest lists them, when the client names any. */
+    public List<String> authorsManifestLines() {
+        return OptionalBlock.of(OptionalBlock.isSet(data.get("hasAuthors")) ? "authors = [" + authorText(true) + "]" : null);
+    }
+
+    /** The authors of the package as the README lists them, when the client names any. */
+    public List<String> authorsReadmeLines() {
+        return OptionalBlock.of(OptionalBlock.isSet(data.get("hasAuthors")) ? "- Authors: " + authorText(false) : null);
+    }
+
+    /** The authors, each quoted or not, followed by its separator. */
+    private String authorText(boolean quoted) {
+        final StringBuilder text = new StringBuilder();
+        for (final Map<String, Object> author : authors()) {
+            final String name = RustTexts.text(author.get("name"));
+            text.append(quoted ? "\"" + name + "\"" : name).append(RustTexts.text(author.get("separator")));
+        }
+        return text.toString();
+    }
+
+    /** The module that holds the credentials, declared when the client reads a credential from the environment. */
+    public List<String> credentialsModuleLines() {
+        return OptionalBlock.of(OptionalBlock.isSet(data.get("hasSecuritySchemeEnvVars")) ? "pub mod credentials;" : null);
+    }
+
+    /** The re-export of the credentials, when the client reads a credential from the environment. */
+    public List<String> credentialsReexportLines() {
+        return OptionalBlock.of(OptionalBlock.isSet(data.get("hasSecuritySchemeEnvVars")) ? "pub use credentials::Credentials;" : null);
+    }
+
+    /** The import of the credentials, when the client reads a credential from the environment. */
+    public List<String> credentialsImportLines() {
+        return OptionalBlock.of(OptionalBlock.isSet(data.get("hasSecuritySchemeEnvVars")) ? "use crate::credentials::Credentials;" : null);
+    }
+
+    /** The module of the OAuth2 authenticators, declared when the client has any OAuth2 scheme. */
+    public List<String> oauthModuleLines() {
+        return OptionalBlock.of(OptionalBlock.isSet(data.get("hasAnyOAuth2")) ? "pub mod oauth;" : null);
+    }
+
+    /** The rustls dev dependency, which the raw server of the unit tests needs. */
+    public List<String> rustlsDevDependencyLines() {
+        return OptionalBlock.of(OptionalBlock.isSet(data.get("hasUnitTests")) ? "rustls 0.23  # tests/raw_server.rs" : null);
+    }
+
+    /** The names of the streaming and paging types the client imports, in import order, one for each kind it has. */
+    public List<String> clientImportNames() {
+        final List<String> names = new ArrayList<>();
+        final String[][] kinds = {
+            {"hasBodySourceOperation", "BodySource"},
+            {"hasPagedOperation", "Paginator"},
+            {"hasBinaryStreamOperation", "ByteStream"},
+            {"hasJsonLinesStreamOperation", "JsonLinesStream"},
+            {"hasSseStreamOperation", "SseStream"},
+            {"hasEventStreamOperation", "StreamOptions"},
+        };
+        for (final String[] kind : kinds) {
+            if (OptionalBlock.isSet(data.get(kind[0]))) {
+                names.add(kind[1]);
+            }
+        }
+        return names;
     }
 }

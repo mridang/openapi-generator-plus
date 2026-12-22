@@ -27,9 +27,9 @@ pub mod api_key_location;
 pub use api_key_location::*;
 {{/decided.clientWhen.hasApiKeyAuth}}
 
-{{#decided.clientWhen.hasAnyOAuth2}}
-pub mod oauth;
-{{/decided.clientWhen.hasAnyOAuth2}}
+{{#rustClient.oauthModuleLines}}
+{{{.}}}
+{{/rustClient.oauthModuleLines}}
 
 {{! Per-scheme (named) authenticators generated from the spec's security
     schemes, e.g. admin_basic_authenticator / api_key_header_authenticator.

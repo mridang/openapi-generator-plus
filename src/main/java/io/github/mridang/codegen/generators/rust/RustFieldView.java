@@ -219,6 +219,12 @@ public final class RustFieldView {
                 + (sortedMap() ? SORTED_MAP_OPTION : "");
     }
 
+    /** The serde attribute that renames a required field that is not nullable to its wire name, when it is one. */
+    public List<String> requiredValueSerdeLines() {
+        return OptionalBlock.of(requiredValue()
+                ? "#[serde(rename = \"" + field().wireLiteral() + "\"" + requiredValueSerdeTail() + ")]" : null);
+    }
+
     /** The serde options after the rename of a required field: codec, sorted adapters and UUID reader. */
     public String requiredValueSerdeTail() {
         return coded("serde")
@@ -249,4 +255,28 @@ public final class RustFieldView {
         return enumShaped() ? "String" : RustTexts.text(field().valueTypeText());
     }
 
+    /** The doc attribute that marks a deprecated property, printed when the property is deprecated. */
+    public List<String> deprecationLines() {
+        return OptionalBlock.of(deprecations() ? "#[deprecated(note = \"This property is deprecated.\")]" : null);
+    }
+
+    /** One item when a plain property is an argument of the constructor, which prints its parameter. */
+    public List<Boolean> plainParameterBlock() {
+        return OptionalBlock.when(plain());
+    }
+
+    /** One item when a required property that is not a discriminator is set by the struct's default. */
+    public List<Boolean> requiredPlainBlock() {
+        return OptionalBlock.when(requiredPlain());
+    }
+
+    /** One item when an optional property with a schema default is seeded with that default. */
+    public List<Boolean> seededFieldBlock() {
+        return OptionalBlock.when(optionalSeeded());
+    }
+
+    /** One item when an optional property with no default starts as None. */
+    public List<Boolean> emptyFieldBlock() {
+        return OptionalBlock.when(optionalEmpty());
+    }
 }

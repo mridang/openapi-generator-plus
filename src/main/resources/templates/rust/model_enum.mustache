@@ -48,7 +48,7 @@ impl<'de> serde::Deserialize<'de> for {{typeName}} {
         }
     }
 }
-{{#unless.declaringField}}
+{{#allValuesImpl}}
 
 impl {{typeName}} {
     /// Returns all allowed values of {{typeName}}.
@@ -60,6 +60,6 @@ impl {{typeName}} {
         ]
     }
 }
-{{/unless.declaringField}}
+{{/allValuesImpl}}
 {{/when.stringForm}}
 

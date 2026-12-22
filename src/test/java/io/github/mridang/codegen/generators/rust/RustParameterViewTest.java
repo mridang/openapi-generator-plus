@@ -118,14 +118,12 @@ class RustParameterViewTest {
     void aFileIsAFilePart() {
         parameter.isFile = true;
         assertEquals(YES, view().when().getOrDefault("filePart", java.util.List.of()));
-        assertEquals(NO, view().when().getOrDefault("jsonPart", java.util.List.of()));
     }
 
     @Test
     void aPrimitiveIsATextPart() {
         parameter.isPrimitiveType = true;
         assertEquals(YES, view().when().getOrDefault("textPart", java.util.List.of()));
-        assertEquals(NO, view().when().getOrDefault("jsonPart", java.util.List.of()));
     }
 
     @Test
@@ -365,5 +363,84 @@ class RustParameterViewTest {
     void aHeaderValueThatWouldCloseTheRawLiteralIsEscaped() {
         assertEquals("r#\"a\"b\"#", RustParameterView.rawLiteral("a\"b"));
         assertEquals("\"a\\\"#b\"", RustParameterView.rawLiteral("a\"#b"));
+    }
+
+
+    @Test
+    void aQueryValueIsPlainUnlessItIsSentAsContent() {
+        assertEquals(List.of(true), view().when().getOrDefault("plainQueryValue", java.util.List.of()));
+        final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> content =
+                new java.util.LinkedHashMap<>();
+        content.put("application/json", null);
+        parameter.setContent(content);
+        assertEquals(NO, view().when().getOrDefault("plainQueryValue", java.util.List.of()));
+    }
+
+    @Test
+    void aCookieIsPlainUnlessItIsInTheCookieStyle() {
+        assertEquals(YES, view().when().getOrDefault("plainCookie", java.util.List.of()));
+        parameter.vendorExtensions.put("cookieStyle", true);
+        assertEquals(NO, view().when().getOrDefault("plainCookie", java.util.List.of()));
+    }
+
+    @Test
+    void aPathValueIsReplacedPlainlyUnlessItAllowsReservedCharacters() {
+        parameter.vendorExtensions.put("wireLiteral", "id");
+        assertEquals(List.of("path = path.replace(\"{id}\", &v);"), view().plainPathReplaceLines());
+        parameter.vendorExtensions.put("allowReserved", true);
+        parameter.isPathParam = true;
+        parameter.vendorExtensions.put("decided", DecidedParameter.of(parameter, "String", "get", true));
+        assertEquals(List.of(), new RustParameterView(parameter).plainPathReplaceLines());
+    }
+
+    @Test
+    void anArrayPathValueHasItsItems() {
+        parameter.paramName = "ids";
+        assertEquals(List.of(), view().pathItemsLines());
+        parameter.isArray = true;
+        assertEquals(List.of("let items: Vec<String> = ids.iter().map(|i| object_serializer::to_path_value(i)).collect();"),
+                view().pathItemsLines());
+    }
+
+    @Test
+    void anArrayPartHasItsItems() {
+        assertEquals(List.of(), view().partItemsLines());
+        parameter.isArray = true;
+        assertEquals(1, view().partItemsLines().size());
+    }
+
+    @Test
+    void anArrayQueryValueAndOptionHaveTheirItems() {
+        parameter.paramName = "ids";
+        assertEquals(List.of(), view().valueItemsLines());
+        assertEquals(List.of(), view().optionItemsLines());
+        assertEquals(List.of(), view().absentObjectPairsLines());
+        parameter.isArray = true;
+        assertEquals(List.of("let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();"),
+                view().valueItemsLines());
+        assertEquals(List.of("let items: Vec<String> = opts.ids.iter().map(object_serializer::stringify).collect();"),
+                view().optionItemsLines());
+        assertEquals(List.of("let object_pairs: Option<Vec<(String, String)>> = None;"), view().absentObjectPairsLines());
+    }
+
+    @Test
+    void aSingleQueryValueHasItsObjectPairs() {
+        parameter.vendorExtensions.put("wireLiteral", "id");
+        parameter.style = "form";
+        parameter.isExplode = true;
+        assertEquals(List.of("let object_pairs = object_serializer::object_query_pairs(\"id\", val, \"form\", true)?;"),
+                view().objectPairsLines());
+        parameter.isArray = true;
+        assertEquals(List.of(), view().objectPairsLines());
+    }
+
+    @Test
+    void aPlainFormValueIsPushedWithItsReservedFlag() {
+        parameter.vendorExtensions.put("wireLiteral", "id");
+        parameter.paramName = "id";
+        assertEquals(List.of("form_pairs.push((\"id\".to_string(), serde_json::to_value(&opts.id)?, false));"),
+                view().formOptionPushLines());
+        assertEquals(List.of("form_pairs.push((\"id\".to_string(), serde_json::to_value(val)?, false));"),
+                view().formValuePushLines());
     }
 }
