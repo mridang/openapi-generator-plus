@@ -169,6 +169,19 @@ public class {{classname}} {
     {{#vendorExtensions.javaModel.variants}}{{lead}}new com.fasterxml.jackson.core.type.TypeReference<{{{typeText}}}>() {}{{/vendorExtensions.javaModel.variants}}
   );
 
+{{#vendorExtensions.javaModel.dispatches}}
+  /* The variant each value of the discriminator selects, and the one a missing or unlisted value selects. */
+  private static final java.util.Map<String, com.fasterxml.jackson.core.type.TypeReference<?>>
+      ONE_OF_MAPPING = java.util.Map.ofEntries(
+    {{#entries}}
+    java.util.Map.entry("{{value}}", new com.fasterxml.jackson.core.type.TypeReference<{{{typeText}}}>() {}){{end}}
+    {{/entries}}
+  );
+
+  @Nullable
+  private static final com.fasterxml.jackson.core.type.TypeReference<?> ONE_OF_DEFAULT = {{{fallback}}};
+
+{{/vendorExtensions.javaModel.dispatches}}
   private Object actualInstance;
 
   /**
@@ -259,6 +272,24 @@ public class {{classname}} {
         com.fasterxml.jackson.databind.DeserializationContext ctxt)
         throws java.io.IOException {
       com.fasterxml.jackson.databind.JsonNode node = ctxt.readTree(p);
+{{#vendorExtensions.javaModel.dispatches}}
+      /* The document tells the variants apart by this property, so its value decides and not the shape. */
+      com.fasterxml.jackson.databind.JsonNode tag = node.get("{{property}}");
+      String found = tag == null || tag.isNull() ? null : tag.asText();
+      com.fasterxml.jackson.core.type.TypeReference<?> selected =
+          found == null ? ONE_OF_DEFAULT : ONE_OF_MAPPING.getOrDefault(found, ONE_OF_DEFAULT);
+      if (selected == null) {
+        throw com.fasterxml.jackson.databind.exc.MismatchedInputException.from(
+            p,
+            {{classname}}.class,
+            found == null
+                ? "Missing discriminator property '{{property}}'"
+                : "Unknown discriminator value for {{classname}}: '" + found + "'");
+      }
+      Object variant = ctxt.readTreeAsValue(node, ctxt.getTypeFactory().constructType(selected));
+      return new {{classname}}(variant);
+{{/vendorExtensions.javaModel.dispatches}}
+{{#vendorExtensions.javaModel.trials}}
       for (com.fasterxml.jackson.core.type.TypeReference<?> schema : ONE_OF_SCHEMAS) {
         try {
           com.fasterxml.jackson.databind.JavaType type =
@@ -279,6 +310,7 @@ public class {{classname}} {
           p,
           {{classname}}.class,
           "JSON did not match any schema in the {{classname}} union: " + node);
+{{/vendorExtensions.javaModel.trials}}
     }
   }
 }

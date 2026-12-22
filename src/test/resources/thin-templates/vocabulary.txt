@@ -2569,3 +2569,7 @@ collection modelCrates
 collection hasRustVersion
 collection hasBase64
 collection toJsonOverrides
+collection vendorExtensions.cs.dispatches
+collection vendorExtensions.cs.trials
+collection vendorExtensions.javaModel.dispatches
+collection vendorExtensions.javaModel.trials

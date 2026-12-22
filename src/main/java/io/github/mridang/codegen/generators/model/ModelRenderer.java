@@ -250,6 +250,7 @@ public final class ModelRenderer {
         List<DecidedModel.Variant> variants = new ArrayList<>();
         String parent = null;
         String discriminator = null;
+        String wrapped = null;
         String additional = null;
         String additionalValue = null;
         String defaultText = null;
@@ -313,6 +314,8 @@ public final class ModelRenderer {
             discriminator = u.discriminator();
             if (discriminator != null && descriptor.unionOwnsVariants() && !ownedVariants().containsValue(id)) {
                 discriminator = null;
+                // A variant extends one union only, so this one wraps them and reads the property itself.
+                wrapped = u.inclusive() || u.discriminatorMapping().isEmpty() ? null : u.discriminator();
             }
             for (int i = 0; i < u.variants().size(); i++) {
                 Model.Variant v = u.variants().get(i);
@@ -381,9 +384,14 @@ public final class ModelRenderer {
                 m instanceof EnumModel && integerKind(((EnumModel) m).rawKind()), new ArrayList<>(),
                 additionalMapType(m, additional), typedAdditional(m), m instanceof UnionModel && ((UnionModel) m).inclusive());
         String defaultVariant = null;
-        String defaultTarget = discriminator == null ? null : discriminatorDefaults.get(id.key());
+        String defaultTarget = discriminator == null && wrapped == null ? null : discriminatorDefaults.get(id.key());
         if (defaultTarget != null && graph.models().containsKey(ModelId.of(defaultTarget))) {
             defaultVariant = decisions.typeName(ModelId.of(defaultTarget));
+        }
+        if (wrapped != null) {
+            List<DecidedModel.Mapping> selected = mapping(((UnionModel) m).discriminatorMapping(), variants);
+            view.dispatching(wrapped, selected, defaultVariant);
+            defaultVariant = null;
         }
         boolean backed = rawType == null || descriptor.backedEnumType(rawType);
         DecidedModel done = view.codec(mapping, additionalShape, alias, aliasTypes)

@@ -260,6 +260,27 @@ public final class JavaModelView {
         return out;
     }
 
+    /** How a wrapping union reads its discriminator, when it declares one. */
+    public List<Map<String, Object>> dispatches() {
+        final List<Map<String, Object>> out = new ArrayList<>();
+        for (final DecidedModel.Dispatch dispatch : decided().dispatches()) {
+            final List<Map<String, Object>> entries = new ArrayList<>();
+            for (final DecidedModel.Mapping mapping : dispatch.mapping()) {
+                entries.add(Map.of("value", mapping.value(), "typeText", mapping.variantType(),
+                        "end", mapping.last() ? "" : ","));
+            }
+            out.add(Map.of("property", dispatch.property(), "entries", entries,
+                    "fallback", dispatch.defaultType() == null ? "null"
+                            : "new com.fasterxml.jackson.core.type.TypeReference<" + dispatch.defaultType() + ">() {}"));
+        }
+        return out;
+    }
+
+    /** One item when a wrapping union has no discriminator, so its variants are tried in order. */
+    public List<Boolean> trials() {
+        return when(decided().dispatches().isEmpty());
+    }
+
     /** The variants of a union. */
     public List<Map<String, Object>> variants() {
         final List<Map<String, Object>> out = new ArrayList<>();

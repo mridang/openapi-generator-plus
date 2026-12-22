@@ -899,4 +899,18 @@ class ModelResolverTest {
         assertEquals(TypeNode.ScalarKind.PASSWORD, ((TypeNode.Scalar) held.type()).kind());
         assertTrue(held.secret());
     }
+
+    @Test
+    void aVariantTakesTheMappedValueOfABareSchemaName() {
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Cat", io.github.mridang.codegen.generators.helpers.ModelFixtures.object(
+                Map.of("kind", io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null)), "kind"));
+        final Schema<?> pet = io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf("kind",
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Cat"));
+        pet.getDiscriminator().mapping("kitty", "Cat");
+        components.put("Pet", pet);
+        assertEquals("kitty", java.util.Objects.requireNonNull(SharedModelGenerator.generate(components,
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.java()).models().get(ModelId.of("Pet")))
+                .variants().get(0).discriminatorValue());
+    }
 }

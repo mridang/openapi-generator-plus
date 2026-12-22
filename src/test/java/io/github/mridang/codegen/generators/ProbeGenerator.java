@@ -176,4 +176,25 @@ public final class ProbeGenerator {
         }
         return text.toString();
     }
+
+    /** Two unions that share their variants; the second one has a default and an unlisted variant. */
+    public static final String SHARED_VARIANTS_SPEC = String.join("\n",
+            "openapi: 3.2.0",
+            "info: {title: Probe, version: 1.0.0}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    Cat: {type: object, required: [kind], properties: {kind: {type: string}}}",
+            "    Dog: {type: object, required: [kind], properties: {kind: {type: string}}}",
+            "    Other: {type: object, properties: {kind: {type: string}}}",
+            "    Guest:",
+            "      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}]",
+            "      discriminator: {propertyName: kind, mapping: {kitty: Cat, puppy: '#/components/schemas/Dog'}}",
+            "    Pet:",
+            "      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'},"
+                    + " {$ref: '#/components/schemas/Other'}]",
+            "      discriminator:",
+            "        propertyName: kind",
+            "        mapping: {kitty: Cat, puppy: '#/components/schemas/Dog'}",
+            "        defaultMapping: Other");
 }

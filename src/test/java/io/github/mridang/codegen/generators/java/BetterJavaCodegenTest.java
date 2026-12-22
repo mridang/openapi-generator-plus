@@ -1057,4 +1057,16 @@ class BetterJavaCodegenTest {
                 Map.of("optionsGuard", "", "optionsNullCheck", "java.util.Objects.isNull(options) || "),
                 syntax.write(false, false, false, key -> null));
     }
+
+    @Test
+    void aUnionWhoseVariantsBelongToAnotherUnionReadsItsDiscriminator(
+            @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) throws java.io.IOException {
+        final String text = io.github.mridang.codegen.generators.ProbeGenerator.generateText("java-plus",
+                io.github.mridang.codegen.generators.ProbeGenerator.SHARED_VARIANTS_SPEC, directory);
+        final String type = "com.fasterxml.jackson.core.type.TypeReference<";
+        assertTrue(text.contains("java.util.Map.entry(\"kitty\", new " + type + "Cat>() {})"));
+        assertTrue(text.contains("java.util.Map.entry(\"puppy\", new " + type + "Dog>() {})"));
+        assertTrue(text.contains("ONE_OF_DEFAULT = new " + type + "Other>() {}"));
+        assertTrue(text.contains("ONE_OF_DEFAULT = null"));
+    }
 }

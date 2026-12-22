@@ -205,6 +205,24 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
+            {{#vendorExtensions.cs.dispatches}}
+            /* The document tells the variants apart by this property, so its value decides and not the shape. */
+            string? found = doc.RootElement.ValueKind == JsonValueKind.Object
+                && doc.RootElement.TryGetProperty("{{property}}", out JsonElement tag)
+                && tag.ValueKind == JsonValueKind.String ? tag.GetString() : null;
+            object? variant = found switch
+            {
+                {{#entries}}
+                "{{value}}" => JsonSerializer.Deserialize<{{{variantType}}}>(raw, options),
+                {{/entries}}
+                {{{fallback}}}
+                {{#refusals}}
+                _ => throw new JsonException($"Unknown discriminator value for {{classname}}: '{found}'"),
+                {{/refusals}}
+            };
+            return new {{classname}}(variant!);
+            {{/vendorExtensions.cs.dispatches}}
+            {{#vendorExtensions.cs.trials}}
             /* Variants are tried in schema declaration order (composedSchemas
              * keeps it; the bare oneOf set is alphabetical); first match wins. */
             {{#vendorExtensions.decided.variants}}
@@ -218,6 +236,7 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
              * bugs fail loudly instead of producing type-confused data. */
             throw new JsonException(
                 $"JSON did not match any schema in the {{classname}} union: {raw}");
+            {{/vendorExtensions.cs.trials}}
         }
 
         public override void Write(Utf8JsonWriter writer, {{classname}} value, JsonSerializerOptions options)

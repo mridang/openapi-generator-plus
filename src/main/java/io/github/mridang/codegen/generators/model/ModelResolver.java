@@ -462,13 +462,18 @@ public final class ModelResolver {
         return mapping;
     }
 
+    /** The component a mapping value names: the value is a reference or the bare name of a component. */
+    @Nullable
+    private String mappingTarget(String value) {
+        return value.indexOf('/') < 0 ? value : refName(value);
+    }
+
     /** The explicit discriminator mapping of a schema: wire value to the component it names. */
     private Map<String, ModelId> discriminatorMapping(Schema<?> s) {
         Map<String, ModelId> mapping = new LinkedHashMap<>();
         if (s.getDiscriminator() != null && s.getDiscriminator().getMapping() != null) {
             for (Map.Entry<String, String> e : s.getDiscriminator().getMapping().entrySet()) {
-                // A mapping value is a reference or the bare name of a component.
-                String target = e.getValue().indexOf('/') < 0 ? e.getValue() : refName(e.getValue());
+                String target = mappingTarget(e.getValue());
                 if (target != null && components.containsKey(target)) {
                     mapping.put(e.getKey(), ModelId.of(target));
                 }
@@ -635,7 +640,7 @@ public final class ModelResolver {
         Map<String, String> valueByRef = new HashMap<>();
         if (s.getDiscriminator() != null && s.getDiscriminator().getMapping() != null) {
             for (Map.Entry<String, String> e : s.getDiscriminator().getMapping().entrySet()) {
-                String target = refName(e.getValue());
+                String target = mappingTarget(e.getValue());
                 if (target != null) {
                     valueByRef.put(target, e.getKey());
                 }
