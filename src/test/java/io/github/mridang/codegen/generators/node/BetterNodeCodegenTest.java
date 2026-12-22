@@ -62,7 +62,7 @@ class BetterNodeCodegenTest {
     void requestValuesOfAQueryParameter() {
         assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', options.kind, 'query', 'string', null, 'form', false), false)",
                 requestValues(p -> p.isQueryParam = true).get("query"));
-        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', ValueSerializer.stringifyDate(options.kind), 'query', 'string', 'csv', 'form', false), true)",
+        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', ValueSerializer.stringifyDate(options.kind), 'query', 'date', 'csv', 'form', false), true)",
                 requestValues(p -> {
                     p.isQueryParam = true;
                     p.isDate = true;

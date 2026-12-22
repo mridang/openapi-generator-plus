@@ -95,7 +95,7 @@ export class DocumentsApi extends BaseApi implements DocumentsApiInterface {
           "contentTypes",
           options.contentTypes,
           "query",
-          "Array<string>",
+          "array",
           "csv",
           "form",
           false,

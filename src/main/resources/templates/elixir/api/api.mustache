@@ -466,7 +466,7 @@ defmodule {{moduleName}}.Api.{{classname}} do
     # applies the RFC 6265 cookie-octet check to every item, key and value.
     cookie_parts =
       if not is_nil(options) and not is_nil(options.{{paramName}}) do
-        case {{moduleName}}.ValueSerializer.cookie_pairs("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionValue}}}, {{isExplode}}, "{{{dataType}}}") do
+        case {{moduleName}}.ValueSerializer.cookie_pairs("{{{vendorExtensions.wireLiteral}}}", {{{vendorExtensions.optionValue}}}, {{isExplode}}, "{{{vendorExtensions.decided.schemaTag}}}") do
           "" -> cookie_parts
           pairs -> cookie_parts ++ [pairs]
         end

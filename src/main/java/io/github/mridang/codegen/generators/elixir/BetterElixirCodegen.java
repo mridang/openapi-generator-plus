@@ -318,24 +318,24 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             text.put("value", decided.queryContent()
                     ? "URI.encode(" + moduleName + ".ObjectSerializer.serialize(" + param.paramName
                             + "), &URI.char_unreserved?/1)"
-                    : styled + encodedValue(param, moduleName, param.paramName) + ", :path, \"" + param.dataType
+                    : styled + encodedValue(param, moduleName, param.paramName) + ", :path, \"" + decided.schemaTag()
                             + "\", nil" + tail + " |> to_string()"
                             + (decided.pathAllowReserved() ? " |> " + values + ".allow_reserved_in_path()" : ""));
         } else if (param.isHeaderParam) {
             text.put("value", decided.queryContent()
                     ? moduleName + ".ObjectSerializer.serialize(" + option + ")"
-                    : styled + encodedValue(param, moduleName, option) + ", :header, \"" + param.dataType
+                    : styled + encodedValue(param, moduleName, option) + ", :header, \"" + decided.schemaTag()
                             + "\", nil" + tail + " |> to_string()");
         } else if (param.isCookieParam) {
             text.put("value", decided.queryContent()
                     ? values + ".encode_content_cookie(" + moduleName + ".ObjectSerializer.serialize(" + option + "))"
-                    : styled + encodedValue(param, moduleName, option) + ", :cookie, \"" + param.dataType
+                    : styled + encodedValue(param, moduleName, option) + ", :cookie, \"" + decided.schemaTag()
                             + "\", nil" + tail);
         } else if (param.isQueryParam) {
             final String format = param.collectionFormat == null || param.collectionFormat.isEmpty()
                     ? "nil" : ":" + param.collectionFormat;
             text.put("value", values + ".maybe_allow_reserved(\n            " + styled
-                    + encodedValue(param, moduleName, option) + ", :query, \"" + param.dataType + "\", " + format
+                    + encodedValue(param, moduleName, option) + ", :query, \"" + decided.schemaTag() + "\", " + format
                     + tail + ",\n            " + decided.allowReserved() + ")");
             text.put("nilGuard", decided.queryRequiredNullable() ? "" : " or is_nil(" + option + ")");
         } else if (param.isFormParam) {
@@ -356,7 +356,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         }
         String value = raw;
         if (decided.formStyled()) {
-            value = values + ".serialize_styled(\"" + wire + "\", " + value + ", :query, \"" + param.dataType
+            value = values + ".serialize_styled(\"" + wire + "\", " + value + ", :query, \"" + decided.schemaTag()
                     + "\", nil, \"" + param.style + "\", " + param.isExplode + ")";
         }
         if (decided.formAllowReserved()) {

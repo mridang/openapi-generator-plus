@@ -3839,6 +3839,28 @@ class AbstractBetterCodegenTest {
     assertTrue(uses.isEmpty(), "use the literal, doc or manifest spelling instead of Escapers.HTML: " + uses);
   }
 
+  /**
+   * The value serializer is told what a value is by {@code DecidedParameter.schemaTag}, one vocabulary for all
+   * twelve languages. A printed type as a string argument would make the runtime compare spellings again (#587);
+   * the only literal that names a type is the one Ruby decodes a union body as.
+   */
+  @Test
+  @DisplayName("no api template passes a printed type to the runtime as text")
+  void noPrintedTypeIsAStringArgument() throws IOException {
+    final Pattern quoted = Pattern.compile("([\"'])\\{\\{\\{?dataType\\}?\\}\\}\\1");
+    final List<String> typed = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.getParent().endsWith("api")).sorted().collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          if (quoted.matcher(line).find() && !line.contains("encode_oneof_body")) {
+            typed.add(file + ": " + line.strip());
+          }
+        }
+      }
+    }
+    assertTrue(typed.isEmpty(), "print vendorExtensions.decided.schemaTag instead of the type: " + typed);
+  }
+
   /** Whether a template line is a comment or a docstring, where a raw wire name is prose. */
   private static boolean isCommentLine(String stripped) {
     return stripped.startsWith("*") || stripped.startsWith("/*") || stripped.startsWith("//")

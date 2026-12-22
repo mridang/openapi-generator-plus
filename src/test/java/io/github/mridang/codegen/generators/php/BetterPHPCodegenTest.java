@@ -145,12 +145,11 @@ class BetterPHPCodegenTest {
     }
 
     @Test
-    void aDateParameterIsMarkedInItsTypeAndFormattedInAForm() {
+    void aDateParameterIsFormattedInAForm() {
         CodegenParameter p = new CodegenParameter();
         p.paramName = "day";
         p.isDate = true;
         printedParameter(p, Map.of());
-        assertEquals(" . '|date'", p.vendorExtensions.get("phpDateSuffix"));
         assertEquals("ValueSerializer::formatDateOnly($options->day)", p.vendorExtensions.get("phpFormValue"));
         assertEquals("$options->day", p.vendorExtensions.get("phpStyledValue"));
     }

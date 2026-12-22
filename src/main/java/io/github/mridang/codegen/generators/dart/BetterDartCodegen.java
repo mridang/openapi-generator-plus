@@ -1262,7 +1262,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         out.put("dartDeepObjectReader", p.isArray ? "indexedObject" : "parameterObject");
         final String styledPath = decided.queryContent()
                 ? "encodePathSegment(serialize(" + p.paramName + "))"
-                : "serializeStyled(" + wire + ", " + path + ", 'path','" + Objects.toString(p.dataType, "")
+                : "serializeStyled(" + wire + ", " + path + ", 'path','" + DecidedParameter.schemaTagOf(p)
                         + "', '', '" + Objects.toString(p.style, "") + "', " + p.isExplode + ").toString()";
         out.put("dartPathExpression",
                 decided.pathAllowReserved() ? "allowReservedInPath(" + styledPath + ")" : styledPath);
@@ -1290,14 +1290,14 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     private static String styled(final CodegenParameter p, final String wire, final String value, final String in) {
-        return "serializeStyled(" + wire + ", " + value + ",'" + in + "', '" + Objects.toString(p.dataType, "")
+        return "serializeStyled(" + wire + ", " + value + ",'" + in + "', '" + DecidedParameter.schemaTagOf(p)
                 + "', '', '" + Objects.toString(p.style, "") + "', " + p.isExplode + ")";
     }
 
     private static String styledQuery(final CodegenParameter p, final DecidedParameter decided, final String wire,
             final String value) {
         return "maybeAllowReserved(serializeStyled(" + wire + ", " + value + ",'query', '"
-                + Objects.toString(p.dataType, "") + "', '" + Objects.toString(p.collectionFormat, "") + "', '"
+                + DecidedParameter.schemaTagOf(p) + "', '" + Objects.toString(p.collectionFormat, "") + "', '"
                 + Objects.toString(p.style, "") + "', " + p.isExplode + "), " + decided.allowReserved() + ")";
     }
 
@@ -1306,7 +1306,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         String written = value;
         if (decided.formStyled()) {
             written = "maybeAllowReserved(serializeStyled(" + wire + ", " + value + ", 'query', '"
-                    + Objects.toString(p.dataType, "") + "', '', '" + Objects.toString(p.style, "") + "', "
+                    + DecidedParameter.schemaTagOf(p) + "', '', '" + Objects.toString(p.style, "") + "', "
                     + p.isExplode + "), " + decided.formAllowReserved() + ")";
         } else if (decided.formAllowReserved()) {
             written = "maybeAllowReserved(" + value + ", true)";

@@ -1325,7 +1325,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         String value = dateAware(parameter, local);
         if (decided.formAllowReserved()) {
             value = "ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('" + wireLiteral(parameter)
-                    + "', " + value + ", 'form', '" + parameter.dataType + "', null, 'form', true), true)";
+                    + "', " + value + ", 'form', '" + decided.schemaTag() + "', null, 'form', true), true)";
         }
         if (!decided.partEncoded()) {
             return value;
@@ -1377,7 +1377,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     private static String styledValue(CodegenParameter parameter, String value, String location, String joining) {
         return "ValueSerializer.serializeStyled('" + wireLiteral(parameter) + "', " + dateAware(parameter, value)
-                + ", '" + location + "', '" + parameter.dataType + "', " + joining + ", '"
+                + ", '" + location + "', '" + DecidedParameter.schemaTagOf(parameter) + "', " + joining + ", '"
                 + (parameter.style == null ? "" : parameter.style) + "', " + parameter.isExplode + ")";
     }
 

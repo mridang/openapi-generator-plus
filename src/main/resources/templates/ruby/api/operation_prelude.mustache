@@ -104,7 +104,7 @@
         else
           query_params.merge!(
             ::{{moduleName}}::ValueSerializer.query_entries(
-              '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{dataType}}}', {{{vendorExtensions.rubyP.collectionFormatLiteral}}}, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
+              '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.rubyP.collectionFormatLiteral}}}, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
               {{vendorExtensions.rubyP.allowReserved}}
             )
           )
@@ -114,7 +114,7 @@
         unless options.nil? || options.{{paramName}}.nil?
           query_params.merge!(
             ::{{moduleName}}::ValueSerializer.query_entries(
-              '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{dataType}}}', {{{vendorExtensions.rubyP.collectionFormatLiteral}}}, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
+              '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.rubyP.collectionFormatLiteral}}}, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
               {{vendorExtensions.rubyP.allowReserved}}
             )
           )
@@ -130,7 +130,7 @@
         unless options.nil? || options.{{paramName}}.nil?
           query_params.merge!(
             ::{{moduleName}}::ValueSerializer.query_entries(
-              '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{dataType}}}', {{{vendorExtensions.rubyP.collectionFormatLiteral}}}, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
+              '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.rubyP.collectionFormatLiteral}}}, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
               {{vendorExtensions.rubyP.allowReserved}}
             )
           )
@@ -177,7 +177,7 @@
         # written with the query-parameter styling and then form-encoded.
         request_body.merge!(
           ::{{moduleName}}::ValueSerializer.query_entries(
-            '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{dataType}}}', nil, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
+            '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{vendorExtensions.decided.schemaTag}}}', nil, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
             {{vendorExtensions.rubyP.formAllowReserved}}
           )
         )
@@ -191,7 +191,7 @@
         unless options.nil? || options.{{paramName}}.nil?
           request_body.merge!(
             ::{{moduleName}}::ValueSerializer.query_entries(
-              '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{dataType}}}', nil, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
+              '{{{vendorExtensions.wireLiteral}}}', {{>api/operation_value}}, '{{{vendorExtensions.decided.schemaTag}}}', nil, '{{vendorExtensions.rubyP.style}}', {{isExplode}},
               {{vendorExtensions.rubyP.formAllowReserved}}
             )
           )

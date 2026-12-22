@@ -79,7 +79,7 @@ public final class SwiftRequestParameter {
 
     /** The type the value serializer is told. */
     public String schemaType() {
-        return parameter.isDate ? "date" : parameter.dataType;
+        return decided().schemaTag();
     }
 
     /** The declared type of the parameter. */

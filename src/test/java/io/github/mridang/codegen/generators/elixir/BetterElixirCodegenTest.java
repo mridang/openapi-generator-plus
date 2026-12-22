@@ -481,16 +481,16 @@ class BetterElixirCodegenTest {
     @org.junit.jupiter.api.Test
     void aParameterIsSerializedByWhereItIsSent() {
         assertThat(textOf(p -> p.isPathParam = true).get("value"))
-                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", id, :path, \"String.t()\", nil, \"form\", false) |> to_string()");
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", id, :path, \"string\", nil, \"form\", false) |> to_string()");
         assertThat(textOf(p -> p.isHeaderParam = true).get("value"))
-                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :header, \"String.t()\", nil, \"form\", false) |> to_string()");
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :header, \"string\", nil, \"form\", false) |> to_string()");
         assertThat(textOf(p -> p.isCookieParam = true).get("value"))
-                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :cookie, \"String.t()\", nil, \"form\", false)");
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :cookie, \"string\", nil, \"form\", false)");
         assertThat(textOf(p -> {
             p.isQueryParam = true;
             p.collectionFormat = "csv";
             p.isExplode = true;
-        })).containsEntry("value", "Sdk.ValueSerializer.maybe_allow_reserved(\n            Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"String.t()\", :csv, \"form\", true),\n            false)")
+        })).containsEntry("value", "Sdk.ValueSerializer.maybe_allow_reserved(\n            Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"string\", :csv, \"form\", true),\n            false)")
                 .containsEntry("nilGuard", " or is_nil(options.id)");
     }
 
@@ -514,7 +514,7 @@ class BetterElixirCodegenTest {
             p.isFormParam = true;
             p.required = true;
             p.vendorExtensions.put("formStyled", true);
-        }).get("formValue")).isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"String.t()\", nil, \"form\", false)");
+        }).get("formValue")).isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"string\", nil, \"form\", false)");
     }
 
     @org.junit.jupiter.api.Test

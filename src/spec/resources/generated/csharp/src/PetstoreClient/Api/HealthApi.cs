@@ -216,7 +216,7 @@ public class HealthApi : BaseApi, IHealthApi
                     nameof(probe),
                     probe,
                     "path",
-                    "ProbeHealthProbeParameter",
+                    "object",
                     null,
                     "simple",
                     false

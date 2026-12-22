@@ -73,7 +73,7 @@
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", {{paramName}}, "path", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", {{paramName}}, "path", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -100,7 +100,7 @@
 	 * caller still flows through serializeStyled and emits the bare "key=". */
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{vendorExtensions.decided.schemaTag}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -139,7 +139,7 @@
 		queryParams["{{{vendorExtensions.wireLiteral}}}"] = ""
 	} else {
 		{
-			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{vendorExtensions.decided.schemaTag}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -151,7 +151,7 @@
 	/* Required query param: the Options field is a non-pointer value, so it is
 	 * always present (validated above) and serialized directly. */
 	{
-		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
+		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{vendorExtensions.decided.schemaTag}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -161,7 +161,7 @@
 {{#vendorExtensions.go.when.optionalStyledQueries}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{vendorExtensions.decided.schemaTag}}}", "{{#vendorExtensions.go.collectionFormats}}{{.}}{{/vendorExtensions.go.collectionFormats}}", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -195,7 +195,7 @@
 {{#vendorExtensions.go.when.requiredStyledValues}}
 	/* Required header param: non-pointer Options field, always present. */
 	{
-		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "header", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "header", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -205,7 +205,7 @@
 {{#vendorExtensions.go.when.optionalStyledValues}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "header", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "header", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -253,7 +253,7 @@
 {{/vendorExtensions.go.when.contentValuesFlag}}
 {{#vendorExtensions.go.when.styledValuesFlag}}
 		{
-			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "cookie", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "cookie", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -299,7 +299,7 @@
 {{/vendorExtensions.go.when.contentValuesFlag}}
 {{#vendorExtensions.go.when.styledValuesFlag}}
 		{
-			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "cookie", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "cookie", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -328,7 +328,7 @@
 			/* The field's Encoding Object declares style or explode: the value is
 			 * styled exactly as a query parameter, and the form encoder writes the
 			 * result (a joined string, or a list that repeats the key). */
-			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -363,7 +363,7 @@
 				/* The field's Encoding Object declares style or explode: the value is
 				 * styled exactly as a query parameter, and the form encoder writes the
 				 * result (a joined string, or a list that repeats the key). */
-				styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", *options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+				styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", *options.{{nameInPascalCase}}, "query", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
 				if styledErr != nil {
 					return nil, styledErr
 				}

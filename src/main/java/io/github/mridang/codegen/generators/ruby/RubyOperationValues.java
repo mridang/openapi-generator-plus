@@ -657,7 +657,7 @@ final class RubyOperationValues {
         }
         return prefix + "ValueSerializer.serialize_styled('"
                 + Objects.toString(parameter.vendorExtensions.get("wireLiteral"), "") + "', " + option
-                + ", :cookie, '" + Objects.toString(parameter.dataType, "") + "', nil, '" + style + "', "
+                + ", :cookie, '" + DecidedParameter.schemaTagOf(parameter) + "', nil, '" + style + "', "
                 + parameter.isExplode + ").to_s";
     }
 
@@ -685,7 +685,7 @@ final class RubyOperationValues {
                 + prefix + "ValueSerializer.serialize_styled('"
                 + Objects.toString(parameter.vendorExtensions.get("wireLiteral"), "") + "', "
                 + encodedValue(name, module, base64, uuid) + ", :path, '"
-                + Objects.toString(parameter.dataType, "") + "', nil, '" + Objects.toString(parameter.style, "")
+                + DecidedParameter.schemaTagOf(parameter) + "', nil, '" + Objects.toString(parameter.style, "")
                 + "', " + parameter.isExplode + ").to_s"
                 + (reserved ? ")" : "");
     }

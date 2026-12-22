@@ -29,7 +29,7 @@
             '{{{vendorExtensions.wireLiteral}}}',
             {{{vendorExtensions.phpStyledValue}}},
             'path',
-            '{{dataType}}'{{{vendorExtensions.phpDateSuffix}}},
+            '{{{vendorExtensions.decided.schemaTag}}}',
             null,
             '{{style}}',
             {{vendorExtensions.isExplodeStr}},
@@ -96,7 +96,7 @@
         if ($options->{{paramName}} === null) {
             $queryParams['{{{vendorExtensions.wireLiteral}}}'] = '';
         } else {
-            $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.phpStyledValue}}}, 'query', '{{dataType}}'{{{vendorExtensions.phpDateSuffix}}}, {{{vendorExtensions.phpCollectionFormat}}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
+            $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.phpStyledValue}}}, 'query', '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.phpCollectionFormat}}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
         }
 {{/vendorExtensions.phpView.requiredNullable}}
 {{#vendorExtensions.phpView.allowEmptyRequiredOptions}}
@@ -105,7 +105,7 @@
          * always be sent. When the caller omits it (null), omit the key entirely
          * so no spurious '{{{vendorExtensions.wireLiteral}}}=' appears on the wire. */
         if ($options->{{paramName}} !== null) {
-            $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.phpStyledValue}}}, 'query', '{{dataType}}'{{{vendorExtensions.phpDateSuffix}}}, {{{vendorExtensions.phpCollectionFormat}}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
+            $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.phpStyledValue}}}, 'query', '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.phpCollectionFormat}}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
         }
 {{/vendorExtensions.phpView.allowEmptyRequiredOptions}}
 {{#vendorExtensions.phpView.allowEmptyNullableOptions}}
@@ -114,14 +114,14 @@
          * always be sent. When the caller omits it (null), omit the key entirely
          * so no spurious '{{{vendorExtensions.wireLiteral}}}=' appears on the wire. */
         if ($options !== null && $options->{{paramName}} !== null) {
-            $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.phpStyledValue}}}, 'query', '{{dataType}}'{{{vendorExtensions.phpDateSuffix}}}, {{{vendorExtensions.phpCollectionFormat}}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
+            $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.phpStyledValue}}}, 'query', '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.phpCollectionFormat}}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
         }
 {{/vendorExtensions.phpView.allowEmptyNullableOptions}}
 {{#vendorExtensions.phpView.styledRequired}}
         /* Required query param: always present (non-nullable on the Options
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.phpStyledValue}}}, 'query', '{{dataType}}'{{{vendorExtensions.phpDateSuffix}}}, {{{vendorExtensions.phpCollectionFormat}}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
+        $queryParams = ValueSerializer::putQueryParam($queryParams, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.phpStyledValue}}}, 'query', '{{{vendorExtensions.decided.schemaTag}}}', {{{vendorExtensions.phpCollectionFormat}}}, '{{style}}', {{vendorExtensions.isExplodeStr}}));
 {{/vendorExtensions.phpView.styledRequired}}
 {{#vendorExtensions.phpView.styledOptional}}
         if ({{{vendorExtensions.phpOptionsGuard}}}$options->{{paramName}} !== null) {
@@ -129,7 +129,7 @@
                 '{{{vendorExtensions.wireLiteral}}}',
                 {{{vendorExtensions.phpStyledValue}}},
                 'query',
-                '{{dataType}}'{{{vendorExtensions.phpDateSuffix}}},
+                '{{{vendorExtensions.decided.schemaTag}}}',
                 {{{vendorExtensions.phpCollectionFormat}}},
                 '{{style}}',
                 {{vendorExtensions.isExplodeStr}},
@@ -150,7 +150,7 @@
             '{{{vendorExtensions.wireLiteral}}}',
             {{{vendorExtensions.phpStyledValue}}},
             'header',
-            '{{dataType}}'{{{vendorExtensions.phpDateSuffix}}},
+            '{{{vendorExtensions.decided.schemaTag}}}',
             null,
             '{{style}}',
             {{vendorExtensions.isExplodeStr}},
@@ -171,7 +171,7 @@
                 '{{{vendorExtensions.wireLiteral}}}',
                 {{{vendorExtensions.phpStyledValue}}},
                 'header',
-                '{{dataType}}'{{{vendorExtensions.phpDateSuffix}}},
+                '{{{vendorExtensions.decided.schemaTag}}}',
                 null,
                 '{{style}}',
                 {{vendorExtensions.isExplodeStr}},
@@ -197,7 +197,7 @@
 {{/vendorExtensions.phpView.requiredContent}}
 {{#vendorExtensions.phpView.requiredStyled}}
         /** @var string $cookieValue */
-        $cookieValue = ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.phpStyledValue}}}, 'cookie', '{{dataType}}'{{{vendorExtensions.phpDateSuffix}}}, null, '{{style}}', {{vendorExtensions.isExplodeStr}});
+        $cookieValue = ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.phpStyledValue}}}, 'cookie', '{{{vendorExtensions.decided.schemaTag}}}', null, '{{style}}', {{vendorExtensions.isExplodeStr}});
 {{>api/cookie_value_required}}
 {{/vendorExtensions.phpView.requiredStyled}}
 {{#vendorExtensions.phpView.optionalPairs}}
@@ -218,7 +218,7 @@
 {{#vendorExtensions.phpView.optionalStyled}}
         if ({{{vendorExtensions.phpOptionsGuard}}}$options->{{paramName}} !== null) {
             /** @var string $cookieValue */
-            $cookieValue = ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.phpStyledValue}}}, 'cookie', '{{dataType}}'{{{vendorExtensions.phpDateSuffix}}}, null, '{{style}}', {{vendorExtensions.isExplodeStr}});
+            $cookieValue = ValueSerializer::serializeStyled('{{{vendorExtensions.wireLiteral}}}', {{{vendorExtensions.phpStyledValue}}}, 'cookie', '{{{vendorExtensions.decided.schemaTag}}}', null, '{{style}}', {{vendorExtensions.isExplodeStr}});
 {{>api/cookie_value_optional}}
         }
 {{/vendorExtensions.phpView.optionalStyled}}
@@ -244,7 +244,7 @@
             '{{{vendorExtensions.wireLiteral}}}',
             {{{vendorExtensions.phpFormValue}}},
             'query',
-            '{{dataType}}'{{{vendorExtensions.phpDateSuffix}}},
+            '{{{vendorExtensions.decided.schemaTag}}}',
             null,
             '{{style}}',
             {{vendorExtensions.isExplodeStr}},
@@ -268,7 +268,7 @@
                 '{{{vendorExtensions.wireLiteral}}}',
                 {{{vendorExtensions.phpFormValue}}},
                 'query',
-                '{{dataType}}'{{{vendorExtensions.phpDateSuffix}}},
+                '{{{vendorExtensions.decided.schemaTag}}}',
                 null,
                 '{{style}}',
                 {{vendorExtensions.isExplodeStr}},

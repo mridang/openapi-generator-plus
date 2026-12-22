@@ -107,7 +107,7 @@ final class KotlinRequestViews {
         final Map<String, Object> row = new LinkedHashMap<>();
         row.put("name", param.paramName);
         row.put("wire", String.valueOf(param.vendorExtensions.get("wireLiteral")));
-        row.put("dataType", String.valueOf(param.dataType));
+        row.put("schemaTag", DecidedParameter.schemaTagOf(param));
         row.put("style", String.valueOf(param.style));
         row.put("explode", String.valueOf(param.isExplode));
         row.put("read", String.valueOf(param.vendorExtensions.get("optionRead")));
@@ -123,7 +123,7 @@ final class KotlinRequestViews {
                 decided.queryContent(),
                 String.valueOf(param.vendorExtensions.get("wireLiteral")),
                 param.paramName,
-                String.valueOf(param.dataType),
+                DecidedParameter.schemaTagOf(param),
                 String.valueOf(param.style),
                 String.valueOf(param.isExplode)));
         row.put("reservedOpen", reservedOpen(decided.pathAllowReserved()));
@@ -184,17 +184,17 @@ final class KotlinRequestViews {
      * @param content whether the parameter is serialized as content (a media type) rather than with a style
      * @param wire the wire name, already escaped for a string literal
      * @param read the Kotlin expression that reads the value
-     * @param dataType the spec data type
+     * @param schemaTag what the value serializer is told about the value
      * @param style the parameter style
      * @param explode whether the parameter explodes, as the literal true or false
      * @return the expression text
      */
     static String serializedValue(
-            String where, boolean content, String wire, String read, String dataType, String style, String explode) {
+            String where, boolean content, String wire, String read, String schemaTag, String style, String explode) {
         if (content) {
             return "ValueSerializer.serializeContent(\"" + wire + "\", " + read + ", \"" + where + "\")";
         }
-        return "ValueSerializer.serializeStyled(\"" + wire + "\", " + read + ", \"" + where + "\", \"" + dataType
+        return "ValueSerializer.serializeStyled(\"" + wire + "\", " + read + ", \"" + where + "\", \"" + schemaTag
                 + "\", null, \"" + style + "\", " + explode + ")";
     }
 
@@ -204,16 +204,16 @@ final class KotlinRequestViews {
      * @param content whether the parameter is serialized as content (a media type) rather than with a style
      * @param wire the wire name, already escaped for a string literal
      * @param name the Kotlin name of the parameter
-     * @param dataType the spec data type
+     * @param schemaTag what the value serializer is told about the value
      * @param style the parameter style
      * @param explode whether the parameter explodes, as the literal true or false
      * @return the expression text
      */
     static String pathValue(
-            boolean content, String wire, String name, String dataType, String style, String explode) {
+            boolean content, String wire, String name, String schemaTag, String style, String explode) {
         return serializedValue(
                         "path", content, wire, name,
-                        dataType, style, explode)
+                        schemaTag, style, explode)
                 + " as String";
     }
 
@@ -255,7 +255,7 @@ final class KotlinRequestViews {
                 decided.queryContent(),
                 String.valueOf(param.vendorExtensions.get("wireLiteral")),
                 String.valueOf(param.vendorExtensions.get("optionRead")),
-                String.valueOf(param.dataType),
+                DecidedParameter.schemaTagOf(param),
                 String.valueOf(param.style),
                 String.valueOf(param.isExplode));
     }

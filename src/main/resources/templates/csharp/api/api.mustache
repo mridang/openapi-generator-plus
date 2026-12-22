@@ -394,11 +394,11 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/vendorExtensions.cs.when.jsonContents}}
 {{#vendorExtensions.cs.when.reservedPaths}}
             ValueSerializer.AllowReservedInPath(
-                (string)ValueSerializer.SerializeStyled({{{vendorExtensions.pathNameExpression}}}, {{paramName}}, "path", "{{{dataType}}}", null, "{{{vendorExtensions.cs.styleText}}}", {{isExplode}})!
+                (string)ValueSerializer.SerializeStyled({{{vendorExtensions.pathNameExpression}}}, {{paramName}}, "path", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{{vendorExtensions.cs.styleText}}}", {{isExplode}})!
             ),
 {{/vendorExtensions.cs.when.reservedPaths}}
 {{#vendorExtensions.cs.when.styledPaths}}
-            (string)ValueSerializer.SerializeStyled({{{vendorExtensions.pathNameExpression}}}, {{paramName}}, "path", "{{{dataType}}}", null, "{{{vendorExtensions.cs.styleText}}}", {{isExplode}})!,
+            (string)ValueSerializer.SerializeStyled({{{vendorExtensions.pathNameExpression}}}, {{paramName}}, "path", "{{{vendorExtensions.decided.schemaTag}}}", null, "{{{vendorExtensions.cs.styleText}}}", {{isExplode}})!,
 {{/vendorExtensions.cs.when.styledPaths}}
             StringComparison.Ordinal
         );
@@ -455,7 +455,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{{vendorExtensions.wireLiteral}}}",
                     options.{{vendorExtensions.pascalName}},
                     "query",
-                    "{{{dataType}}}",
+                    "{{{vendorExtensions.decided.schemaTag}}}",
                     {{{vendorExtensions.cs.collectionFormatArgument}}},
                     "{{style}}",
                     {{isExplode}}
@@ -472,7 +472,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{{vendorExtensions.wireLiteral}}}",
                     options.{{vendorExtensions.pascalName}},
                     "query",
-                    "{{{dataType}}}",
+                    "{{{vendorExtensions.decided.schemaTag}}}",
                     {{{vendorExtensions.cs.collectionFormatArgument}}},
                     "{{style}}",
                     {{isExplode}}
@@ -489,7 +489,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{{vendorExtensions.wireLiteral}}}",
                     options.{{vendorExtensions.pascalName}},
                     "query",
-                    "{{{dataType}}}",
+                    "{{{vendorExtensions.decided.schemaTag}}}",
                     {{{vendorExtensions.cs.collectionFormatArgument}}},
                     "{{style}}",
                     {{isExplode}}
@@ -511,7 +511,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{{vendorExtensions.wireLiteral}}}",
                     options.{{vendorExtensions.pascalName}},
                     "header",
-                    "{{{dataType}}}",
+                    "{{{vendorExtensions.decided.schemaTag}}}",
                     null,
                     "{{{vendorExtensions.cs.styleText}}}",
                     {{isExplode}}
@@ -556,7 +556,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                     "{{{vendorExtensions.wireLiteral}}}",
                     options.{{vendorExtensions.pascalName}},
                     "cookie",
-                    "{{{dataType}}}",
+                    "{{{vendorExtensions.decided.schemaTag}}}",
                     null,
                     "{{{vendorExtensions.cs.styleText}}}",
                     {{isExplode}}

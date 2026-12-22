@@ -1934,7 +1934,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             ext.put("phpFormValue", p.isDate || itemsDate
                     ? repeated("ValueSerializer::formatDateOnly(" + variable + ")", p.isDate && itemsDate)
                     : encoded);
-            ext.put("phpDateSuffix", (p.isDate ? " . '|date'" : "") + (itemsDate ? " . '|date'" : ""));
             ext.put("phpCollectionFormat", p.collectionFormat == null || p.collectionFormat.isEmpty()
                     ? "null"
                     : "'" + p.collectionFormat + "'");

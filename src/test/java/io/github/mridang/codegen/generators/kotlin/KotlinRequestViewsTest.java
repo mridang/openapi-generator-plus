@@ -73,10 +73,10 @@ class KotlinRequestViewsTest {
     @Test
     void aHeaderOrCookieValueIsSerializedAsContentOrByStyle() {
         assertEquals("ValueSerializer.serializeContent(\"tag\", options!!.tag, \"cookie\")",
-                KotlinRequestViews.serializedValue("cookie", true, "tag", "options!!.tag", "String", "form", "true"));
-        assertEquals("ValueSerializer.serializeStyled(\"tag\", options!!.tag, \"header\", \"String\", null, "
+                KotlinRequestViews.serializedValue("cookie", true, "tag", "options!!.tag", "string", "form", "true"));
+        assertEquals("ValueSerializer.serializeStyled(\"tag\", options!!.tag, \"header\", \"string\", null, "
                         + "\"simple\", false)",
-                KotlinRequestViews.serializedValue("header", false, "tag", "options!!.tag", "String", "simple", "false"));
+                KotlinRequestViews.serializedValue("header", false, "tag", "options!!.tag", "string", "simple", "false"));
     }
 
     @Test
@@ -100,7 +100,7 @@ class KotlinRequestViewsTest {
         }
         context.put("name", "tag");
         context.put("wire", "tag");
-        context.put("dataType", "String");
+        context.put("schemaTag", "string");
         context.put("style", "form");
         context.put("explode", "true");
         context.put("reserved", "false");
@@ -124,7 +124,7 @@ class KotlinRequestViewsTest {
                 String.join("\n",
                         "        if (options?.tag != null) {",
                         "            ValueSerializer.putQuery(queryParams, \"tag\", ValueSerializer.serializeStyled(\"tag\", "
-                                + "options!!.tag, \"query\", \"String\", null, \"form\", true), false)",
+                                + "options!!.tag, \"query\", \"string\", null, \"form\", true), false)",
                         "        }",
                         ""),
                 render("query_write", Map.of(
@@ -141,7 +141,7 @@ class KotlinRequestViewsTest {
                         "            queryParams[\"tag\"] = \"\"",
                         "        } else {",
                         "            ValueSerializer.putQuery(queryParams, \"tag\", ValueSerializer.serializeStyled(\"tag\", "
-                                + "tagValue, \"query\", \"String\", null, \"form\", true), false)",
+                                + "tagValue, \"query\", \"string\", null, \"form\", true), false)",
                         "        }",
                         ""),
                 render("query_write", Map.of("emptyForNull", List.of(true))));
@@ -153,7 +153,7 @@ class KotlinRequestViewsTest {
                 String.join("\n",
                         "        if (options != null) {",
                         "            val tagStyled = ValueSerializer.serializeStyled(\"tag\", options.tag, \"query\", "
-                                + "\"String\", \"csv\", \"form\", true)",
+                                + "\"string\", \"csv\", \"form\", true)",
                         "            ValueSerializer.putQuery(queryParams, \"tag\", tagStyled, false)",
                         "        }",
                         ""),
@@ -166,10 +166,10 @@ class KotlinRequestViewsTest {
     void aRequiredHeaderParameterIsWrittenUnconditionally() throws IOException {
         assertEquals(
                 "            headerParams[\"tag\"] = ValueSerializer.serializeStyled(\"tag\", options!!.tag, "
-                        + "\"header\", \"String\", null, \"form\", true) as String\n",
+                        + "\"header\", \"string\", null, \"form\", true) as String\n",
                 render("header_write", Map.of(
                         "valueExpression", "ValueSerializer.serializeStyled(\"tag\", options!!.tag, \"header\", "
-                                + "\"String\", null, \"form\", true)")));
+                                + "\"string\", null, \"form\", true)")));
     }
 
     @Test
