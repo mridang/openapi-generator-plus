@@ -44,6 +44,20 @@ class NormalizeTypeArrayRuleTest extends BaseRuleTest<NormalizeTypeArrayRule> {
     }
 
     @Test
+    @DisplayName("a type array in the value schema of a pattern property becomes an anyOf")
+    void aPatternValueSchemaIsRewritten() {
+        final Schema<?> schema =
+                nn(run("    R: {type: object, patternProperties: {'^s': {type: [string, integer]}}}\n")
+                        .getComponents().getSchemas().get("R"));
+        final Schema<?> value = nn((Schema<?>) nn(schema.getPatternProperties()).get("^s"));
+
+        assertNull(value.getTypes());
+        assertEquals(2, value.getAnyOf().size());
+        assertEquals("string", ((Schema<?>) value.getAnyOf().get(0)).getType());
+        assertEquals("integer", ((Schema<?>) value.getAnyOf().get(1)).getType());
+    }
+
+    @Test
     @DisplayName("an array and an object keep items and properties on their own member")
     void arrayAndObjectKeepTheirKeywords() {
         final Schema<?> schema =
