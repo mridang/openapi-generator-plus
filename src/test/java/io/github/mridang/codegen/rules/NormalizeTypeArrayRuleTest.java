@@ -47,9 +47,16 @@ class NormalizeTypeArrayRuleTest extends BaseRuleTest<NormalizeTypeArrayRule> {
     @DisplayName("an array and an object keep items and properties on their own member")
     void arrayAndObjectKeepTheirKeywords() {
         final Schema<?> schema =
-                nn(run("    U:\n      type: [array, object]\n      items: {type: string}\n"
-                                + "      properties: {k: {type: string}}\n")
-                        .getComponents().getSchemas().get("U"));
+                nn(
+                        run("""
+                           U:
+                             type: [array, object]
+                             items: {type: string}
+                             properties: {k: {type: string}}
+                       """)
+                                .getComponents()
+                                .getSchemas()
+                                .get("U"));
 
         final Schema<?> array = (Schema<?>) schema.getAnyOf().get(0);
         final Schema<?> object = (Schema<?>) schema.getAnyOf().get(1);
@@ -74,10 +81,20 @@ class NormalizeTypeArrayRuleTest extends BaseRuleTest<NormalizeTypeArrayRule> {
     @Test
     @DisplayName("the stock normaliser's int32 anyOf is rebuilt so an unformatted integer keeps no format")
     void theStockAnyOfIsRebuilt() {
-        final OpenAPI api = new OpenAPIV3Parser().readContents(
-                "openapi: 3.1.0\ninfo: {title: t, version: '1'}\npaths: {}\n"
-                        + "components:\n  schemas:\n    U: {type: [string, integer]}\n",
-                null, null).getOpenAPI();
+        final OpenAPI api =
+                new OpenAPIV3Parser()
+                        .readContents(
+                                """
+                openapi: 3.1.0
+                info: {title: t, version: '1'}
+                paths: {}
+                components:
+                  schemas:
+                    U: {type: [string, integer]}
+                """,
+                                null,
+                                null)
+                        .getOpenAPI();
         final Schema<?> schema = nn(api.getComponents().getSchemas().get("U"));
         schema.addAnyOfItem(new io.swagger.v3.oas.models.media.StringSchema());
         schema.addAnyOfItem(new io.swagger.v3.oas.models.media.IntegerSchema());
@@ -92,10 +109,17 @@ class NormalizeTypeArrayRuleTest extends BaseRuleTest<NormalizeTypeArrayRule> {
     @Test
     @DisplayName("an anyOf written next to a type array is left alone")
     void aWrittenAnyOfIsLeftAlone() {
-        final Schema<?> schema = nn(run("    U:\n      type: [string, integer]\n"
-                        + "      anyOf: [{type: string, minLength: 1}, {$ref: '#/components/schemas/V'}]\n"
-                        + "    V: {type: integer}\n")
-                .getComponents().getSchemas().get("U"));
+        final Schema<?> schema =
+                nn(
+                        run("""
+                                            U:
+                                              type: [string, integer]
+                                              anyOf: [{type: string, minLength: 1}, {$ref: '#/components/schemas/V'}]
+                                            V: {type: integer}
+                                        """)
+                                .getComponents()
+                                .getSchemas()
+                                .get("U"));
 
         assertEquals(2, schema.getAnyOf().size());
         assertEquals("#/components/schemas/V", ((Schema<?>) schema.getAnyOf().get(1)).get$ref());

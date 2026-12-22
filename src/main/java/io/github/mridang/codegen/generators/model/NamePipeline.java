@@ -380,21 +380,21 @@ public final class NamePipeline {
         for (int i = 0; i < decomposed.length(); i++) {
             char c = decomposed.charAt(i);
             switch (c) {
-                case '\u00df': out.append("ss"); break;
-                case '\u00e6': out.append("ae"); break;
-                case '\u00c6': out.append("AE"); break;
-                case '\u0153': out.append("oe"); break;
-                case '\u0152': out.append("OE"); break;
-                case '\u00f8': out.append('o'); break;
-                case '\u00d8': out.append('O'); break;
-                case '\u00f0': case '\u0111': out.append('d'); break;
-                case '\u00d0': case '\u0110': out.append('D'); break;
-                case '\u00fe': out.append("th"); break;
-                case '\u00de': out.append("TH"); break;
-                case '\u0142': out.append('l'); break;
-                case '\u0141': out.append('L'); break;
-                case '\u0131': out.append('i'); break;
-                default: out.append(c);
+                case '\u00df' -> out.append("ss");
+                case '\u00e6' -> out.append("ae");
+                case '\u00c6' -> out.append("AE");
+                case '\u0153' -> out.append("oe");
+                case '\u0152' -> out.append("OE");
+                case '\u00f8' -> out.append('o');
+                case '\u00d8' -> out.append('O');
+                case '\u00f0', '\u0111' -> out.append('d');
+                case '\u00d0', '\u0110' -> out.append('D');
+                case '\u00fe' -> out.append("th");
+                case '\u00de' -> out.append("TH");
+                case '\u0142' -> out.append('l');
+                case '\u0141' -> out.append('L');
+                case '\u0131' -> out.append('i');
+                default -> out.append(c);
             }
         }
         return out.toString();

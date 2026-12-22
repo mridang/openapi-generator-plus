@@ -24,20 +24,11 @@ import org.openapitools.codegen.CodegenOperation;
 public final class ElixirClientBlocks {
 
     /** How text of the document is written in Elixir source. */
-    static final class Spelling {
-        private final UnaryOperator<String> literal;
-        private final UnaryOperator<String> literalBody;
-        private final UnaryOperator<String> singleLine;
-        private final UnaryOperator<String> comment;
-
-        Spelling(UnaryOperator<String> literal, UnaryOperator<String> literalBody,
-                UnaryOperator<String> singleLine, UnaryOperator<String> comment) {
-            this.literal = literal;
-            this.literalBody = literalBody;
-            this.singleLine = singleLine;
-            this.comment = comment;
-        }
-    }
+    record Spelling(
+            UnaryOperator<String> literal,
+            UnaryOperator<String> literalBody,
+            UnaryOperator<String> singleLine,
+            UnaryOperator<String> comment) {}
 
     private final Map<String, Object> data;
     private final Spelling spelling;
@@ -185,14 +176,13 @@ public final class ElixirClientBlocks {
         row.put("optionsClassName", Objects.toString(decorators.get("optionsClassName"), ""));
         final Object decided = op.vendorExtensions.get("decided");
         final List<Map<String, Object>> arguments = new ArrayList<>();
-        if (decided instanceof DecidedOperationView) {
-            final DecidedOperationView view = (DecidedOperationView) decided;
+        if (decided instanceof DecidedOperationView view) {
             final boolean optionsRequired = isSet(view.opOptionsParamRequired());
             for (final Object item : list(view.opSignatureArgsNoServer())) {
                 final Map<String, Object> argument = map(item);
                 final Object slot = argument.get("decidedSlot");
                 final DecidedArgumentSlot kind =
-                        slot instanceof DecidedArgumentSlot ? (DecidedArgumentSlot) slot : null;
+                        slot instanceof DecidedArgumentSlot decidedArgumentSlot ? decidedArgumentSlot : null;
                 final String name = Objects.toString(argument.get("paramName"), "");
                 final StringBuilder text = new StringBuilder();
                 if (kind != null && kind.slotPath()) {
@@ -216,8 +206,8 @@ public final class ElixirClientBlocks {
 
     private List<Map<String, Object>> callOf(String operationKey, String groupKey) {
         final Object operation = data.get(operationKey);
-        return operation instanceof CodegenOperation
-                ? List.of(call((CodegenOperation) operation, map(data.get(groupKey))))
+        return operation instanceof CodegenOperation codegenOperation
+                ? List.of(call(codegenOperation, map(data.get(groupKey))))
                 : Collections.emptyList();
     }
 
@@ -232,7 +222,7 @@ public final class ElixirClientBlocks {
         for (final Map<String, Object> group : firstGroups()) {
             final List<?> operations = list(group.get("operation"));
             if (!operations.isEmpty()) {
-                return List.of(call((CodegenOperation) operations.get(0), group));
+                return List.of(call((CodegenOperation) operations.getFirst(), group));
             }
         }
         return Collections.emptyList();
@@ -264,15 +254,14 @@ public final class ElixirClientBlocks {
         if (models.isEmpty()) {
             return Collections.emptyList();
         }
-        final Object model = map(models.get(0)).get("model");
-        if (!(model instanceof CodegenModel) || isSet(((CodegenModel) model).vendorExtensions.get("isTuple"))) {
+        final Object model = map(models.getFirst()).get("model");
+        if (!(model instanceof CodegenModel first) || isSet(first.vendorExtensions.get("isTuple"))) {
             return Collections.emptyList();
         }
-        final CodegenModel first = (CodegenModel) model;
         final Map<String, Object> row = new HashMap<>();
         row.put("classname", first.classname);
         row.put("exFirstVars", first.vars.isEmpty()
-                ? Collections.emptyList() : List.of(Map.of("name", first.vars.get(0).name)));
+                ? Collections.emptyList() : List.of(Map.of("name", first.vars.getFirst().name)));
         return List.of(row);
     }
 

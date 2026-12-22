@@ -137,23 +137,28 @@ class OpenApi32ParserExtensionTest {
     @DisplayName("a reference to the document's own $self URI becomes a local reference")
     void referenceToSelfBecomesLocal(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.2.0\n"
-                + "$self: https://api.example.com/specs/openapi.yaml\n"
-                + "info: {title: T, version: '1'}\n"
-                + "paths:\n"
-                + "  /items:\n"
-                + "    get:\n"
-                + "      responses:\n"
-                + "        '200':\n"
-                + "          description: OK\n"
-                + "          content:\n"
-                + "            application/json:\n"
-                + "              schema:\n"
-                + "                $ref: 'https://api.example.com/specs/openapi.yaml#/components/schemas/Item'\n"
-                + "components:\n"
-                + "  schemas:\n"
-                + "    Item:\n"
-                + "      type: object\n", StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                                openapi: 3.2.0
+                                $self: https://api.example.com/specs/openapi.yaml
+                                info: {title: T, version: '1'}
+                                paths:
+                                  /items:
+                                    get:
+                                      responses:
+                                        '200':
+                                          description: OK
+                                          content:
+                                            application/json:
+                                              schema:
+                                                $ref: 'https://api.example.com/specs/openapi.yaml#/components/schemas/Item'
+                                components:
+                                  schemas:
+                                    Item:
+                                      type: object
+                                """,
+                StandardCharsets.UTF_8);
         final OpenAPI api = parse(spec.toString());
         assertEquals("#/components/schemas/Item",
                 mediaType(api, "/items", "200", "application/json").getSchema().get$ref());
@@ -456,21 +461,26 @@ class OpenApi32ParserExtensionTest {
     @DisplayName("a fixed method or an unsendable name in additionalOperations is left out and reported")
     void badAdditionalOperationsAreReported(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.2.0\n"
-                + "info: {title: T, version: '1'}\n"
-                + "paths:\n"
-                + "  /items:\n"
-                + "    additionalOperations:\n"
-                + "      POST: {responses: {'204': {description: OK}}}\n"
-                + "      purge: {responses: {'204': {description: OK}}}\n"
-                + "      M-SEARCH: {responses: {'204': {description: OK}}}\n"
-                + "      PURGE: {responses: {'204': {description: OK}}}\n"
-                + "  /things:\n"
-                + "    $ref: '#/components/pathItems/Things'\n"
-                + "components:\n"
-                + "  pathItems:\n"
-                + "    Things:\n"
-                + "      query: {responses: {'200': {description: OK}}}\n", StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                                openapi: 3.2.0
+                                info: {title: T, version: '1'}
+                                paths:
+                                  /items:
+                                    additionalOperations:
+                                      POST: {responses: {'204': {description: OK}}}
+                                      purge: {responses: {'204': {description: OK}}}
+                                      M-SEARCH: {responses: {'204': {description: OK}}}
+                                      PURGE: {responses: {'204': {description: OK}}}
+                                  /things:
+                                    $ref: '#/components/pathItems/Things'
+                                components:
+                                  pathItems:
+                                    Things:
+                                      query: {responses: {'200': {description: OK}}}
+                                """,
+                StandardCharsets.UTF_8);
         final OpenAPI api = parse(spec.toString());
         final List<String> warnings = SpecWarnings.collect(api).stream()
                 .map(SpecWarnings.Warning::toString)
@@ -512,35 +522,39 @@ class OpenApi32ParserExtensionTest {
     @DisplayName("a querystring parameter of another media type is left out, and mixing is reported")
     void unsupportedQueryStringsAreReported(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.2.0\n"
-                + "info: {title: T, version: '1'}\n"
-                + "paths:\n"
-                + "  /items:\n"
-                + "    parameters:\n"
-                + "      - {name: limit, in: query, schema: {type: integer}}\n"
-                + "    get:\n"
-                + "      parameters:\n"
-                + "        - $ref: '#/components/parameters/Filter'\n"
-                + "      responses: {'204': {description: OK}}\n"
-                + "    put:\n"
-                + "      parameters:\n"
-                + "        - $ref: '#/components/parameters/Path'\n"
-                + "        - name: raw\n"
-                + "          in: querystring\n"
-                + "          content: {text/plain: {schema: {type: string}}}\n"
-                + "      responses: {'204': {description: OK}}\n"
-                + "components:\n"
-                + "  parameters:\n"
-                + "    Filter:\n"
-                + "      name: filter\n"
-                + "      in: querystring\n"
-                + "      content:\n"
-                + "        application/x-www-form-urlencoded:\n"
-                + "          schema: {type: object, properties: {q: {type: string}}}\n"
-                + "    Path:\n"
-                + "      name: path\n"
-                + "      in: querystring\n"
-                + "      content: {application/jsonpath: {schema: {type: string}}}\n",
+        Files.writeString(
+                spec,
+                """
+                                openapi: 3.2.0
+                                info: {title: T, version: '1'}
+                                paths:
+                                  /items:
+                                    parameters:
+                                      - {name: limit, in: query, schema: {type: integer}}
+                                    get:
+                                      parameters:
+                                        - $ref: '#/components/parameters/Filter'
+                                      responses: {'204': {description: OK}}
+                                    put:
+                                      parameters:
+                                        - $ref: '#/components/parameters/Path'
+                                        - name: raw
+                                          in: querystring
+                                          content: {text/plain: {schema: {type: string}}}
+                                      responses: {'204': {description: OK}}
+                                components:
+                                  parameters:
+                                    Filter:
+                                      name: filter
+                                      in: querystring
+                                      content:
+                                        application/x-www-form-urlencoded:
+                                          schema: {type: object, properties: {q: {type: string}}}
+                                    Path:
+                                      name: path
+                                      in: querystring
+                                      content: {application/jsonpath: {schema: {type: string}}}
+                                """,
                 StandardCharsets.UTF_8);
         final OpenAPI api = parse(spec.toString());
         final List<String> warnings = SpecWarnings.collect(api).stream()
@@ -677,22 +691,27 @@ class OpenApi32ParserExtensionTest {
     @DisplayName("internal references resolve locally and never fetch the document's own $self")
     void internalReferencesDoNotFetchSelf(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.2.0\n"
-                + "$self: https://reference.invalid/specs/openapi.yaml\n"
-                + "info: {title: T, version: '1'}\n"
-                + "paths:\n"
-                + "  /items:\n"
-                + "    get:\n"
-                + "      responses:\n"
-                + "        '200':\n"
-                + "          description: OK\n"
-                + "          content:\n"
-                + "            application/json:\n"
-                + "              schema: {$ref: '#/components/schemas/Item'}\n"
-                + "components:\n"
-                + "  schemas:\n"
-                + "    Item:\n"
-                + "      type: object\n", StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                                openapi: 3.2.0
+                                $self: https://reference.invalid/specs/openapi.yaml
+                                info: {title: T, version: '1'}
+                                paths:
+                                  /items:
+                                    get:
+                                      responses:
+                                        '200':
+                                          description: OK
+                                          content:
+                                            application/json:
+                                              schema: {$ref: '#/components/schemas/Item'}
+                                components:
+                                  schemas:
+                                    Item:
+                                      type: object
+                                """,
+                StandardCharsets.UTF_8);
         final SwaggerParseResult result = readMessages(spec);
         assertAll(
                 () -> assertEquals(List.of(), result.getMessages()),
@@ -722,26 +741,30 @@ class OpenApi32ParserExtensionTest {
     @DisplayName("query and additionalOperations of components.pathItems and webhooks are relocated")
     void pathItemsInComponentsAndWebhooksAreRelocated(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.2.0\n"
-                + "info: {title: T, version: '1'}\n"
-                + "paths:\n"
-                + "  /items:\n"
-                + "    $ref: '#/components/pathItems/Items'\n"
-                + "webhooks:\n"
-                + "  onItem:\n"
-                + "    post: {responses: {'204': {description: OK}}}\n"
-                + "    query: {operationId: hookQuery, responses: {'204': {description: OK}}}\n"
-                + "    additionalOperations:\n"
-                + "      REPORT: {operationId: hookReport, responses: {'204': {description: OK}}}\n"
-                + "components:\n"
-                + "  pathItems:\n"
-                + "    Items:\n"
-                + "      get: {responses: {'204': {description: OK}}}\n"
-                + "      query: {operationId: itemsQuery, responses: {'204': {description: OK}}}\n"
-                + "      additionalOperations:\n"
-                + "        REPORT: {operationId: itemsReport, responses: {'204': {description: OK}}}\n"
-                + "    Unused:\n"
-                + "      query: {operationId: unusedQuery, responses: {'204': {description: OK}}}\n",
+        Files.writeString(
+                spec,
+                """
+                                openapi: 3.2.0
+                                info: {title: T, version: '1'}
+                                paths:
+                                  /items:
+                                    $ref: '#/components/pathItems/Items'
+                                webhooks:
+                                  onItem:
+                                    post: {responses: {'204': {description: OK}}}
+                                    query: {operationId: hookQuery, responses: {'204': {description: OK}}}
+                                    additionalOperations:
+                                      REPORT: {operationId: hookReport, responses: {'204': {description: OK}}}
+                                components:
+                                  pathItems:
+                                    Items:
+                                      get: {responses: {'204': {description: OK}}}
+                                      query: {operationId: itemsQuery, responses: {'204': {description: OK}}}
+                                      additionalOperations:
+                                        REPORT: {operationId: itemsReport, responses: {'204': {description: OK}}}
+                                    Unused:
+                                      query: {operationId: unusedQuery, responses: {'204': {description: OK}}}
+                                """,
                 StandardCharsets.UTF_8);
         final SwaggerParseResult result = readMessages(spec);
         final OpenAPI api = nn(result.getOpenAPI());
@@ -765,30 +788,34 @@ class OpenApi32ParserExtensionTest {
     void querystringOnComponentPathItemsAndWebhooksIsRewritten(@TempDir final Path dir)
             throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.2.0\n"
-                + "info: {title: T, version: '1'}\n"
-                + "paths:\n"
-                + "  /items:\n"
-                + "    $ref: '#/components/pathItems/Items'\n"
-                + "webhooks:\n"
-                + "  onItem:\n"
-                + "    parameters:\n"
-                + "      - name: filter\n"
-                + "        in: querystring\n"
-                + "        content:\n"
-                + "          application/x-www-form-urlencoded:\n"
-                + "            schema: {type: object, properties: {q: {type: string}}}\n"
-                + "    post: {responses: {'204': {description: OK}}}\n"
-                + "components:\n"
-                + "  pathItems:\n"
-                + "    Items:\n"
-                + "      parameters:\n"
-                + "        - name: filter\n"
-                + "          in: querystring\n"
-                + "          content:\n"
-                + "            application/x-www-form-urlencoded:\n"
-                + "              schema: {type: object, properties: {q: {type: string}}}\n"
-                + "      get: {responses: {'204': {description: OK}}}\n",
+        Files.writeString(
+                spec,
+                """
+                                openapi: 3.2.0
+                                info: {title: T, version: '1'}
+                                paths:
+                                  /items:
+                                    $ref: '#/components/pathItems/Items'
+                                webhooks:
+                                  onItem:
+                                    parameters:
+                                      - name: filter
+                                        in: querystring
+                                        content:
+                                          application/x-www-form-urlencoded:
+                                            schema: {type: object, properties: {q: {type: string}}}
+                                    post: {responses: {'204': {description: OK}}}
+                                components:
+                                  pathItems:
+                                    Items:
+                                      parameters:
+                                        - name: filter
+                                          in: querystring
+                                          content:
+                                            application/x-www-form-urlencoded:
+                                              schema: {type: object, properties: {q: {type: string}}}
+                                      get: {responses: {'204': {description: OK}}}
+                                """,
                 StandardCharsets.UTF_8);
         final SwaggerParseResult result = readMessages(spec);
         assertEquals(List.of(), result.getMessages());

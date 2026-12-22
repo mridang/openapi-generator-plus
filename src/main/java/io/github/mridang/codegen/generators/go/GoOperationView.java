@@ -256,7 +256,7 @@ public final class GoOperationView {
     /** The return types of a signature: the pointer or the value, each with the comma that follows it. */
     public String signatureReturns() {
         return (pointerReturns() != null ? "*" + pointerReturns() + ", " : "")
-                + (valueReturns().isEmpty() ? "" : valueReturns().get(0) + ", ");
+                + (valueReturns().isEmpty() ? "" : valueReturns().getFirst() + ", ");
     }
 
     /** The zero values an error return starts with: nil for a pointer, empty for a value. */
@@ -455,8 +455,8 @@ public final class GoOperationView {
     public List<Map<String, Object>> argumentDocs() {
         final List<CodegenParameter> parameters = new ArrayList<>(op.pathParams);
         final Object body = decided().opBodyParameter();
-        if (body instanceof CodegenParameter) {
-            parameters.add((CodegenParameter) body);
+        if (body instanceof CodegenParameter codegenParameter) {
+            parameters.add(codegenParameter);
         }
         return parameterDocs(parameters);
     }

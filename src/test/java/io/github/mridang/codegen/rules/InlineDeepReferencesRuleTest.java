@@ -34,9 +34,20 @@ class InlineDeepReferencesRuleTest extends BaseRuleTest<InlineDeepReferencesRule
     @Test
     @DisplayName("a reference to a property of another schema becomes a copy of the property")
     void aPropertyReferenceIsCopied() {
-        final OpenAPI api = run("3.0.2", "  schemas:\n    List:\n      type: object\n      properties:\n"
-                + "        type: {type: string, enum: [allow]}\n    Update:\n      type: object\n      properties:\n"
-                + "        type: {$ref: '#/components/schemas/List/properties/type'}\n");
+        final OpenAPI api =
+                run(
+                        "3.0.2",
+                        """
+                                           schemas:
+                                             List:
+                                               type: object
+                                               properties:
+                                                 type: {type: string, enum: [allow]}
+                                             Update:
+                                               type: object
+                                               properties:
+                                                 type: {$ref: '#/components/schemas/List/properties/type'}
+                                         """);
 
         final Schema<?> copy = property(api, "Update", "type");
         assertNull(copy.get$ref());
@@ -47,9 +58,21 @@ class InlineDeepReferencesRuleTest extends BaseRuleTest<InlineDeepReferencesRule
     @Test
     @DisplayName("a reference to an allOf member that is itself a reference becomes that reference")
     void anAllOfMemberReferenceIsFollowed() {
-        final OpenAPI api = run("3.0.2", "  schemas:\n    Base:\n      type: object\n    Tag:\n      allOf:\n"
-                + "        - {$ref: '#/components/schemas/Base'}\n    Reference:\n      allOf:\n"
-                + "        - {$ref: '#/components/schemas/Tag/allOf/0'}\n        - {type: object}\n");
+        final OpenAPI api =
+                run(
+                        "3.0.2",
+                        """
+                                           schemas:
+                                             Base:
+                                               type: object
+                                             Tag:
+                                               allOf:
+                                                 - {$ref: '#/components/schemas/Base'}
+                                             Reference:
+                                               allOf:
+                                                 - {$ref: '#/components/schemas/Tag/allOf/0'}
+                                                 - {type: object}
+                                         """);
 
         final Schema<?> member = (Schema<?>) nn(api.getComponents().getSchemas().get("Reference")).getAllOf().get(0);
         assertEquals("#/components/schemas/Base", member.get$ref());
@@ -58,11 +81,26 @@ class InlineDeepReferencesRuleTest extends BaseRuleTest<InlineDeepReferencesRule
     @Test
     @DisplayName("a reference into a response's content is resolved, with its escaped media type")
     void aResponseContentReferenceIsCopied() {
-        final OpenAPI api = run("3.0.2", "  responses:\n    Conflict:\n      description: conflict\n      content:\n"
-                + "        application/json:\n          schema:\n            type: object\n            properties:\n"
-                + "              error: {type: string}\n    NotFound:\n      description: not found\n      content:\n"
-                + "        application/json:\n          schema:\n"
-                + "            $ref: '#/components/responses/Conflict/content/application~1json/schema'\n");
+        final OpenAPI api =
+                run(
+                        "3.0.2",
+                        """
+                                           responses:
+                                             Conflict:
+                                               description: conflict
+                                               content:
+                                                 application/json:
+                                                   schema:
+                                                     type: object
+                                                     properties:
+                                                       error: {type: string}
+                                             NotFound:
+                                               description: not found
+                                               content:
+                                                 application/json:
+                                                   schema:
+                                                     $ref: '#/components/responses/Conflict/content/application~1json/schema'
+                                         """);
 
         final Schema<?> schema = nn(nn(api.getComponents().getResponses().get("NotFound")).getContent()
                 .get("application/json")).getSchema();
@@ -73,10 +111,24 @@ class InlineDeepReferencesRuleTest extends BaseRuleTest<InlineDeepReferencesRule
     @Test
     @DisplayName("references inside a copied target are resolved as well")
     void aChainOfReferencesIsResolved() {
-        final OpenAPI api = run("3.0.2", "  schemas:\n    A:\n      type: object\n      properties:\n"
-                + "        x: {type: integer}\n    B:\n      type: object\n      properties:\n"
-                + "        y: {$ref: '#/components/schemas/A/properties/x'}\n    C:\n      type: object\n      properties:\n"
-                + "        z: {$ref: '#/components/schemas/B/properties/y'}\n");
+        final OpenAPI api =
+                run(
+                        "3.0.2",
+                        """
+                                           schemas:
+                                             A:
+                                               type: object
+                                               properties:
+                                                 x: {type: integer}
+                                             B:
+                                               type: object
+                                               properties:
+                                                 y: {$ref: '#/components/schemas/A/properties/x'}
+                                             C:
+                                               type: object
+                                               properties:
+                                                 z: {$ref: '#/components/schemas/B/properties/y'}
+                                         """);
 
         assertEquals("integer", property(api, "C", "z").getType());
     }
@@ -84,9 +136,19 @@ class InlineDeepReferencesRuleTest extends BaseRuleTest<InlineDeepReferencesRule
     @Test
     @DisplayName("a target that refers to itself becomes a component, and the references name it")
     void aSelfReferringTargetBecomesAComponent() {
-        final OpenAPI api = run("3.0.2", "  schemas:\n    Tree:\n      type: object\n      properties:\n"
-                + "        node:\n          type: object\n          properties:\n"
-                + "            next: {$ref: '#/components/schemas/Tree/properties/node'}\n");
+        final OpenAPI api =
+                run(
+                        "3.0.2",
+                        """
+                                           schemas:
+                                             Tree:
+                                               type: object
+                                               properties:
+                                                 node:
+                                                   type: object
+                                                   properties:
+                                                     next: {$ref: '#/components/schemas/Tree/properties/node'}
+                                         """);
 
         final Schema<?> next = nn((Schema<?>) property(api, "Tree", "node").getProperties().get("next"));
         assertEquals("#/components/schemas/TreeNode", next.get$ref());
@@ -96,9 +158,20 @@ class InlineDeepReferencesRuleTest extends BaseRuleTest<InlineDeepReferencesRule
     @Test
     @DisplayName("a keyword beside the reference wins over the target's in OpenAPI 3.1")
     void aSiblingKeywordWins() {
-        final OpenAPI api = run("3.1.0", "  schemas:\n    A:\n      type: object\n      properties:\n"
-                + "        x: {type: string, description: theirs}\n    B:\n      type: object\n      properties:\n"
-                + "        y: {$ref: '#/components/schemas/A/properties/x', description: ours}\n");
+        final OpenAPI api =
+                run(
+                        "3.1.0",
+                        """
+                                           schemas:
+                                             A:
+                                               type: object
+                                               properties:
+                                                 x: {type: string, description: theirs}
+                                             B:
+                                               type: object
+                                               properties:
+                                                 y: {$ref: '#/components/schemas/A/properties/x', description: ours}
+                                         """);
 
         assertEquals("ours", property(api, "B", "y").getDescription());
     }
@@ -106,8 +179,16 @@ class InlineDeepReferencesRuleTest extends BaseRuleTest<InlineDeepReferencesRule
     @Test
     @DisplayName("a reference that names nothing is left as it is")
     void aDanglingReferenceIsLeftAlone() {
-        final OpenAPI api = run("3.0.2", "  schemas:\n    B:\n      type: object\n      properties:\n"
-                + "        y: {$ref: '#/components/schemas/Missing/properties/x'}\n");
+        final OpenAPI api =
+                run(
+                        "3.0.2",
+                        """
+                                           schemas:
+                                             B:
+                                               type: object
+                                               properties:
+                                                 y: {$ref: '#/components/schemas/Missing/properties/x'}
+                                         """);
 
         assertEquals("#/components/schemas/Missing/properties/x", property(api, "B", "y").get$ref());
     }

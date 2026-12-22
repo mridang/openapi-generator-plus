@@ -41,14 +41,14 @@ class BetterPHPCodegenTest {
     /* Case-colliding operationIds become `status` and `status_0`, so phpcs must not enforce camel caps. */
     @Test
     void theRenderedPhpcsRulesetExcludesCamelCapsMethodNames() throws Exception {
-        String spec = String.join(
-                "\n",
-                "openapi: 3.1.0",
-                "info: {title: t, version: '1'}",
-                "paths:",
-                "  /a: {get: {operationId: status, responses: {'200': {description: ok}}}}",
-                "  /b: {get: {operationId: Status, responses: {'200': {description: ok}}}}",
-                "");
+        String spec =
+                """
+                      openapi: 3.1.0
+                      info: {title: t, version: '1'}
+                      paths:
+                        /a: {get: {operationId: status, responses: {'200': {description: ok}}}}
+                        /b: {get: {operationId: Status, responses: {'200': {description: ok}}}}
+                      """;
         Path out = Files.createTempDirectory("php-phpcs").toAbsolutePath();
         Path file = Files.createTempFile("php-phpcs", ".yaml");
         Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
@@ -810,13 +810,24 @@ class BetterPHPCodegenTest {
         Files.createDirectories(work);
         final Path spec = work.resolve("openapi.yaml");
         Files.writeString(
-            spec,
-            "openapi: 3.0.3\n"
-                + "info:\n  title: Probe\n  version: '1'\n"
-                + "paths: {}\n"
-                + "components:\n  schemas:\n    Level:\n      type: number\n      enum: [1.5, 2]\n"
-                + "    Thing:\n      type: object\n      properties:\n        level:\n"
-                + "          $ref: '#/components/schemas/Level'\n");
+                spec,
+                """
+            openapi: 3.0.3
+            info:
+              title: Probe
+              version: '1'
+            paths: {}
+            components:
+              schemas:
+                Level:
+                  type: number
+                  enum: [1.5, 2]
+                Thing:
+                  type: object
+                  properties:
+                    level:
+                      $ref: '#/components/schemas/Level'
+            """);
         final Path out = work.resolve("php-plus");
         ProbeGenerator.generate(
             "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, spec.toString());
@@ -842,19 +853,33 @@ class BetterPHPCodegenTest {
         Files.createDirectories(work);
         final Path spec = work.resolve("openapi.yaml");
         Files.writeString(
-            spec,
-            "openapi: 3.0.3\n"
-                + "info:\n  title: Probe\n  version: '1'\n"
-                + "paths: {}\n"
-                + "components:\n  schemas:\n"
-                + "    Failure:\n      oneOf:\n"
-                + "        - $ref: '#/components/schemas/Missing'\n"
-                + "        - $ref: '#/components/schemas/Invalid'\n"
-                + "      discriminator:\n        propertyName: code\n        mapping:\n"
-                + "          10003: '#/components/schemas/Missing'\n"
-                + "          10016: '#/components/schemas/Invalid'\n"
-                + "    Missing:\n      type: object\n      properties:\n        code: {type: integer}\n"
-                + "    Invalid:\n      type: object\n      properties:\n        code: {type: integer}\n");
+                spec,
+                """
+            openapi: 3.0.3
+            info:
+              title: Probe
+              version: '1'
+            paths: {}
+            components:
+              schemas:
+                Failure:
+                  oneOf:
+                    - $ref: '#/components/schemas/Missing'
+                    - $ref: '#/components/schemas/Invalid'
+                  discriminator:
+                    propertyName: code
+                    mapping:
+                      10003: '#/components/schemas/Missing'
+                      10016: '#/components/schemas/Invalid'
+                Missing:
+                  type: object
+                  properties:
+                    code: {type: integer}
+                Invalid:
+                  type: object
+                  properties:
+                    code: {type: integer}
+            """);
         final Path out = work.resolve("php-plus");
         ProbeGenerator.generate(
             "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, spec.toString());
@@ -869,20 +894,42 @@ class BetterPHPCodegenTest {
         Files.createDirectories(work);
         final Path spec = work.resolve("openapi.yaml");
         Files.writeString(
-            spec,
-            "openapi: 3.0.3\n"
-                + "info:\n  title: Probe\n  version: '1'\n"
-                + "paths:\n  /types:\n    get:\n      operationId: listTypes\n      parameters:\n"
-                + "        - name: origins\n          in: query\n          schema:\n"
-                + "            type: array\n            items:\n"
-                + "              $ref: '#/components/schemas/FindingTypeOriginEnum'\n"
-                + "      responses:\n        '200':\n          description: ok\n          content:\n"
-                + "            application/json:\n              schema:\n"
-                + "                $ref: '#/components/schemas/FindingType'\n"
-                + "components:\n  schemas:\n"
-                + "    FindingTypeOriginEnum:\n      type: string\n      enum: [a, b]\n"
-                + "    FindingType:\n      type: object\n      properties:\n        origin:\n"
-                + "          type: string\n          enum: [x, y]\n");
+                spec,
+                """
+            openapi: 3.0.3
+            info:
+              title: Probe
+              version: '1'
+            paths:
+              /types:
+                get:
+                  operationId: listTypes
+                  parameters:
+                    - name: origins
+                      in: query
+                      schema:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/FindingTypeOriginEnum'
+                  responses:
+                    '200':
+                      description: ok
+                      content:
+                        application/json:
+                          schema:
+                            $ref: '#/components/schemas/FindingType'
+            components:
+              schemas:
+                FindingTypeOriginEnum:
+                  type: string
+                  enum: [a, b]
+                FindingType:
+                  type: object
+                  properties:
+                    origin:
+                      type: string
+                      enum: [x, y]
+            """);
         final Path out = work.resolve("php-plus");
         ProbeGenerator.generate(
             "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, spec.toString());
@@ -899,15 +946,31 @@ class BetterPHPCodegenTest {
         Files.createDirectories(work);
         final Path spec = work.resolve("openapi.yaml");
         Files.writeString(
-            spec,
-            "openapi: 3.0.3\n"
-                + "info:\n  title: Probe\n  version: '1'\n"
-                + "paths:\n  /thing:\n    get:\n      operationId: getThing\n"
-                + "      responses:\n        '200':\n          description: ok\n"
-                + "          content:\n            application/json:\n"
-                + "              schema:\n                $ref: '#/components/schemas/Thing'\n"
-                + "components:\n  schemas:\n    Thing:\n      type: object\n"
-                + "      properties:\n        name:\n          type: string\n");
+                spec,
+                """
+            openapi: 3.0.3
+            info:
+              title: Probe
+              version: '1'
+            paths:
+              /thing:
+                get:
+                  operationId: getThing
+                  responses:
+                    '200':
+                      description: ok
+                      content:
+                        application/json:
+                          schema:
+                            $ref: '#/components/schemas/Thing'
+            components:
+              schemas:
+                Thing:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+            """);
         final Path out = work.resolve("php-plus");
         ProbeGenerator.generate(
             "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, spec.toString());
@@ -925,12 +988,26 @@ class BetterPHPCodegenTest {
     /* mixed already includes null, so an optional untyped body is written as mixed, never as a mixed|null union. */
     @Test
     void anOptionalUntypedBodyIsWrittenAsBareMixed() throws IOException {
-        final String api = generatedDefaultApi("php-untyped-body", "openapi: 3.0.3\n"
-            + "info:\n  title: Probe\n  version: '1'\n"
-            + "paths:\n  /thing:\n    post:\n      operationId: postThing\n"
-            + "      requestBody:\n        content:\n          application/json:\n"
-            + "            schema: {}\n"
-            + "      responses:\n        '200':\n          description: ok\n");
+        final String api =
+                generatedDefaultApi(
+                        "php-untyped-body",
+                        """
+                                                                   openapi: 3.0.3
+                                                                   info:
+                                                                     title: Probe
+                                                                     version: '1'
+                                                                   paths:
+                                                                     /thing:
+                                                                       post:
+                                                                         operationId: postThing
+                                                                         requestBody:
+                                                                           content:
+                                                                             application/json:
+                                                                               schema: {}
+                                                                         responses:
+                                                                           '200':
+                                                                             description: ok
+                                                                   """);
         assertTrue(api.contains("mixed $body = null"), "the body is bare mixed with a null default");
         assertFalse(api.contains("mixed|null"), "no union with mixed");
     }
@@ -938,15 +1015,34 @@ class BetterPHPCodegenTest {
     /* A required parameter typed as an object (decimal, time, duration) is no string, so it has no empty-string guard. */
     @Test
     void aRequiredDecimalQueryParameterHasNoEmptyStringGuard() throws IOException {
-        final String api = generatedDefaultApi("php-decimal-query", "openapi: 3.0.3\n"
-            + "info:\n  title: Probe\n  version: '1'\n"
-            + "paths:\n  /amount:\n    get:\n      operationId: getAmount\n"
-            + "      parameters:\n"
-            + "        - name: amount\n          in: query\n          required: true\n"
-            + "          schema:\n            type: string\n            format: decimal\n"
-            + "        - name: label\n          in: query\n          required: true\n"
-            + "          schema:\n            type: string\n"
-            + "      responses:\n        '200':\n          description: ok\n");
+        final String api =
+                generatedDefaultApi(
+                        "php-decimal-query",
+                        """
+                                                                    openapi: 3.0.3
+                                                                    info:
+                                                                      title: Probe
+                                                                      version: '1'
+                                                                    paths:
+                                                                      /amount:
+                                                                        get:
+                                                                          operationId: getAmount
+                                                                          parameters:
+                                                                            - name: amount
+                                                                              in: query
+                                                                              required: true
+                                                                              schema:
+                                                                                type: string
+                                                                                format: decimal
+                                                                            - name: label
+                                                                              in: query
+                                                                              required: true
+                                                                              schema:
+                                                                                type: string
+                                                                          responses:
+                                                                            '200':
+                                                                              description: ok
+                                                                    """);
         assertFalse(api.contains("$options->amount === ''"), "no empty-string guard on a BigDecimal parameter");
         assertTrue(api.contains("$options->label === ''"), "a plain string parameter keeps its guard");
     }
@@ -954,22 +1050,46 @@ class BetterPHPCodegenTest {
     /* A container path parameter with no description of its own is still documented, with its generic types. */
     @Test
     void aMapPathParameterIsDocumentedWithItsGenerics() throws IOException {
-        final String api = generatedDefaultApi("php-map-path", "openapi: 3.0.3\n"
-            + "info:\n  title: Probe\n  version: '1'\n"
-            + "paths:\n  /rows/{item}:\n    get:\n      operationId: getRow\n"
-            + "      parameters:\n"
-            + "        - name: item\n          in: path\n          required: true\n"
-            + "          schema:\n            type: object\n            additionalProperties: true\n"
-            + "      responses:\n        '200':\n          description: ok\n");
+        final String api =
+                generatedDefaultApi(
+                        "php-map-path",
+                        """
+                                                               openapi: 3.0.3
+                                                               info:
+                                                                 title: Probe
+                                                                 version: '1'
+                                                               paths:
+                                                                 /rows/{item}:
+                                                                   get:
+                                                                     operationId: getRow
+                                                                     parameters:
+                                                                       - name: item
+                                                                         in: path
+                                                                         required: true
+                                                                         schema:
+                                                                           type: object
+                                                                           additionalProperties: true
+                                                                     responses:
+                                                                       '200':
+                                                                         description: ok
+                                                               """);
         assertTrue(api.contains("@param \\Ds\\Map<string, mixed> $item"), "the path parameter has generic types");
     }
 
     /* The zstd decoder is used only when both of its entry points exist, so PHPStan never sees an unguarded call. */
     @Test
     void theZstdDecoderGuardsEveryFunctionItCalls() throws IOException {
-        final String client = generatedFile("php-zstd-guard", "AbstractApiClient.php", "openapi: 3.0.3\n"
-            + "info:\n  title: Probe\n  version: '1'\n"
-            + "paths: {}\n");
+        final String client =
+                generatedFile(
+                        "php-zstd-guard",
+                        "AbstractApiClient.php",
+                        """
+                                                                                       openapi: 3.0.3
+                                                                                       info:
+                                                                                         title: Probe
+                                                                                         version: '1'
+                                                                                       paths: {}
+                                                                                       """);
         assertTrue(client.contains("function_exists('zstd_uncompress_init') && function_exists('zstd_uncompress_add')"),
             "the decoder is guarded by both zstd functions it calls");
     }
@@ -977,9 +1097,17 @@ class BetterPHPCodegenTest {
     /* Rector runs each parallel chunk under this timeout; the default of 120 seconds killed a 48-file chunk on a large spec. */
     @Test
     void theRectorConfigGivesEachParallelChunkEnoughTime() throws IOException {
-        final String config = generatedFile("php-rector-timeout", "rector.php", "openapi: 3.0.3\n"
-            + "info:\n  title: Probe\n  version: '1'\n"
-            + "paths: {}\n");
+        final String config =
+                generatedFile(
+                        "php-rector-timeout",
+                        "rector.php",
+                        """
+                                                                                openapi: 3.0.3
+                                                                                info:
+                                                                                  title: Probe
+                                                                                  version: '1'
+                                                                                paths: {}
+                                                                                """);
         final java.util.regex.Matcher parallel = java.util.regex.Pattern
             .compile("->withParallel\\(timeoutSeconds: (\\d+), jobSize: (\\d+)\\)")
             .matcher(config);
@@ -1204,22 +1332,21 @@ class BetterPHPCodegenTest {
   @Test
   @DisplayName("a required property with a constant is written after the required ones")
   void aRequiredConstantIsNotWrittenBeforeARequiredParameter(@TempDir Path tmp) throws IOException {
-    final String spec =
-        String.join(
-            "\n",
-            "openapi: 3.1.0",
-            "info: {title: Ordered, version: '1'}",
-            "paths: {}",
-            "components:",
-            "  schemas:",
-            "    Event:",
-            "      type: object",
-            "      required: [event_version, event_id, occurred_at]",
-            "      properties:",
-            "        event_version: {const: 1, type: number}",
-            "        event_id: {type: string}",
-            "        occurred_at: {type: string, format: date-time}",
-            "");
+        final String spec =
+                """
+        openapi: 3.1.0
+        info: {title: Ordered, version: '1'}
+        paths: {}
+        components:
+          schemas:
+            Event:
+              type: object
+              required: [event_version, event_id, occurred_at]
+              properties:
+                event_version: {const: 1, type: number}
+                event_id: {type: string}
+                occurred_at: {type: string, format: date-time}
+        """;
     final Path specFile = tmp.resolve("openapi.yaml");
     Files.writeString(specFile, spec);
     final Path out = tmp.resolve("out");
@@ -1238,23 +1365,22 @@ class BetterPHPCodegenTest {
   @Test
   @DisplayName("a discriminator that maps no variant matches by shape and looks up no mapping")
   void anUnmappedDiscriminatorDoesNotLookUpAnEmptyMapping(@TempDir Path tmp) throws IOException {
-    final String spec =
-        String.join(
-            "\n",
-            "openapi: 3.0.3",
-            "info: {title: Unmapped, version: '1'}",
-            "paths: {}",
-            "components:",
-            "  schemas:",
-            "    Track: {type: object, properties: {type: {type: string}, name: {type: string}}}",
-            "    Episode: {type: object, properties: {type: {type: string}, show: {type: string}}}",
-            "    Item:",
-            "      oneOf:",
-            "        - $ref: '#/components/schemas/Track'",
-            "        - $ref: '#/components/schemas/Episode'",
-            "      discriminator:",
-            "        propertyName: type",
-            "");
+        final String spec =
+                """
+        openapi: 3.0.3
+        info: {title: Unmapped, version: '1'}
+        paths: {}
+        components:
+          schemas:
+            Track: {type: object, properties: {type: {type: string}, name: {type: string}}}
+            Episode: {type: object, properties: {type: {type: string}, show: {type: string}}}
+            Item:
+              oneOf:
+                - $ref: '#/components/schemas/Track'
+                - $ref: '#/components/schemas/Episode'
+              discriminator:
+                propertyName: type
+        """;
     final Path specFile = tmp.resolve("openapi.yaml");
     Files.writeString(specFile, spec);
     final Path out = tmp.resolve("out");
@@ -1300,37 +1426,37 @@ class BetterPHPCodegenTest {
   /** A discriminator default on an enum-typed property is the enum case, not the string literal. */
   @Test
   void aDiscriminatorDefaultOnAnEnumIsTheCaseInPhp() throws IOException {
-    final String spec = String.join(
-        "\n",
-        "openapi: 3.0.3",
-        "info: {title: t, version: '1'}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Sink:",
-        "      oneOf:",
-        "        - $ref: '#/components/schemas/HttpSink'",
-        "        - $ref: '#/components/schemas/QueueSink'",
-        "      discriminator:",
-        "        propertyName: type",
-        "        mapping:",
-        "          http: HttpSink",
-        "          queue: QueueSink",
-        "    HttpSink:",
-        "      type: object",
-        "      required: [type]",
-        "      properties:",
-        "        type:",
-        "          type: string",
-        "          enum: [http]",
-        "    QueueSink:",
-        "      type: object",
-        "      required: [type]",
-        "      properties:",
-        "        type:",
-        "          type: string",
-        "          enum: [queue]",
-        "");
+        final String spec =
+                """
+                        openapi: 3.0.3
+                        info: {title: t, version: '1'}
+                        paths: {}
+                        components:
+                          schemas:
+                            Sink:
+                              oneOf:
+                                - $ref: '#/components/schemas/HttpSink'
+                                - $ref: '#/components/schemas/QueueSink'
+                              discriminator:
+                                propertyName: type
+                                mapping:
+                                  http: HttpSink
+                                  queue: QueueSink
+                            HttpSink:
+                              type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [http]
+                            QueueSink:
+                              type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [queue]
+                        """;
     final Path out = Files.createTempDirectory("php-enum-discriminator").toAbsolutePath();
     final Path file = Files.createTempFile("php-enum-discriminator", ".yaml");
     Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
@@ -1361,20 +1487,37 @@ class BetterPHPCodegenTest {
 
   @Test
   void aClassTypedStringPropertyHasNoStringDefault() throws IOException {
-    final String model = generatePhpModel(
-        "    Holder:\n      type: object\n      properties:\n"
-            + "        id:\n          type: string\n          format: uuid\n"
-            + "          default: 00000000-0000-0000-0000-000000000000\n"
-            + "        at:\n          type: string\n          format: date-time\n"
-            + "          default: '2020-01-01T00:00:00Z'\n"
-            + "        file:\n          type: string\n          format: binary\n"
-            + "          default: abc\n"
-            + "        clock:\n          type: string\n          format: time\n"
-            + "          default: '03:04:05'\n"
-            + "        span:\n          type: string\n          format: duration\n"
-            + "          default: P1D\n"
-            + "        label:\n          type: string\n          default: abc\n",
-        "Holder.php");
+        final String model =
+                generatePhpModel(
+                        """
+            Holder:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                  default: 00000000-0000-0000-0000-000000000000
+                at:
+                  type: string
+                  format: date-time
+                  default: '2020-01-01T00:00:00Z'
+                file:
+                  type: string
+                  format: binary
+                  default: abc
+                clock:
+                  type: string
+                  format: time
+                  default: '03:04:05'
+                span:
+                  type: string
+                  format: duration
+                  default: P1D
+                label:
+                  type: string
+                  default: abc
+        """,
+                        "Holder.php");
     assertFalse(model.contains("Uuid $id = '"), model);
     assertFalse(model.contains("$at = '"), model);
     assertFalse(model.contains("$file = '"), model);
@@ -1387,9 +1530,20 @@ class BetterPHPCodegenTest {
     void aDecimalDefaultInsideANullableUnionIsLeftOut(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path dir)
             throws java.io.IOException {
         final java.nio.file.Path spec = dir.resolve("openapi.yaml");
-        java.nio.file.Files.writeString(spec, "openapi: 3.1.0\ninfo: {title: T, version: '1'}\npaths: {}\ncomponents:\n  schemas:\n"
-                + "    Holder:\n      type: object\n      required: [a]\n      properties:\n"
-                + "        a: {anyOf: [{type: number, format: decimal, default: 1.5}, {type: 'null'}]}\n");
+        java.nio.file.Files.writeString(
+                spec,
+                """
+                                              openapi: 3.1.0
+                                              info: {title: T, version: '1'}
+                                              paths: {}
+                                              components:
+                                                schemas:
+                                                  Holder:
+                                                    type: object
+                                                    required: [a]
+                                                    properties:
+                                                      a: {anyOf: [{type: number, format: decimal, default: 1.5}, {type: 'null'}]}
+                                              """);
         final java.nio.file.Path out = dir.resolve("out");
         io.github.mridang.codegen.generators.ProbeGenerator.generate(
                 "php-plus", java.util.Map.of("skipFormatter", "true"), out, spec.toString());
@@ -1403,10 +1557,20 @@ class BetterPHPCodegenTest {
     void aFreeFormMapParameterAndStreamItemDocumentTheirGenerics(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path dir)
             throws java.io.IOException {
         final java.nio.file.Path spec = dir.resolve("openapi.yaml");
-        java.nio.file.Files.writeString(spec, "openapi: 3.0.3\ninfo: {title: T, version: '1'}\npaths:\n"
-                + "  /x/{item}:\n    get:\n      operationId: getX\n      parameters:\n"
-                + "        - {name: item, in: path, required: true, style: matrix, schema: {type: object}}\n"
-                + "      responses:\n        '204': {description: ok}\n");
+        java.nio.file.Files.writeString(
+                spec,
+                """
+                                              openapi: 3.0.3
+                                              info: {title: T, version: '1'}
+                                              paths:
+                                                /x/{item}:
+                                                  get:
+                                                    operationId: getX
+                                                    parameters:
+                                                      - {name: item, in: path, required: true, style: matrix, schema: {type: object}}
+                                                    responses:
+                                                      '204': {description: ok}
+                                              """);
         final java.nio.file.Path out = dir.resolve("out");
         io.github.mridang.codegen.generators.ProbeGenerator.generate(
                 "php-plus", java.util.Map.of("skipFormatter", "true"), out, spec.toString());

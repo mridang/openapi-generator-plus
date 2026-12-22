@@ -228,52 +228,43 @@ public final class BenchmarkRunner {
     String kebab = join(words, "-");
     String flat = join(words, "");
     String pascal = words.stream().map(BenchmarkRunner::capitalise).collect(Collectors.joining());
-    switch (language) {
-      case "java":
-      case "kotlin":
-        return Map.of(
-            "modelPackage", "com.example." + flat + ".models",
-            "apiPackage", "com.example." + flat + ".api",
-            "invokerPackage", "com.example." + flat);
-      case "csharp":
-        return Map.of("packageName", pascal, "sourceFolder", "src");
-      case "php":
-        return Map.of("invokerPackage", pascal);
-      case "python":
-        return Map.of("packageName", snake, "projectName", kebab);
-      case "ruby":
-        return Map.of(
-            "gemName", snake,
-            "moduleName", pascal + "::Client",
-            "clientClassName", pascal);
-      case "node":
-        return Map.of("npmName", kebab);
-      case "dart":
-        return Map.of(
-            "packageName", snake,
-            "repositoryUrl", "https://git.example.com/acme/" + kebab + ".git",
-            "homepageUrl", "https://acme.example.com/" + kebab,
-            "documentationUrl", "https://docs.example.com/" + kebab,
-            "issueTrackerUrl", "https://git.example.com/acme/" + kebab + "/issues",
-            "authors", "Acme Platform Team");
-      case "go":
-        return Map.of("packageName", flat);
-      case "rust":
-        return Map.of("packageName", snake);
-      case "swift":
-        return Map.of("packageName", pascal);
-      case "elixir":
-        return Map.of(
-            "packageName", snake,
-            "moduleName", pascal,
-            "repositoryUrl", "https://example.com/acme/" + kebab,
-            "homepageUrl", "https://example.com/" + kebab,
-            "documentationUrl", "https://example.com/" + kebab + "/docs",
-            "issueTrackerUrl", "https://example.com/acme/" + kebab + "/issues",
-            "authors", "Ada Lovelace, Grace Hopper");
-      default:
-        throw new IllegalArgumentException("unknown language: " + language);
-    }
+    return switch (language) {
+      case "java", "kotlin" ->
+          Map.of(
+              "modelPackage", "com.example." + flat + ".models",
+              "apiPackage", "com.example." + flat + ".api",
+              "invokerPackage", "com.example." + flat);
+      case "csharp" -> Map.of("packageName", pascal, "sourceFolder", "src");
+      case "php" -> Map.of("invokerPackage", pascal);
+      case "python" -> Map.of("packageName", snake, "projectName", kebab);
+      case "ruby" ->
+          Map.of(
+              "gemName", snake,
+              "moduleName", pascal + "::Client",
+              "clientClassName", pascal);
+      case "node" -> Map.of("npmName", kebab);
+      case "dart" ->
+          Map.of(
+              "packageName", snake,
+              "repositoryUrl", "https://git.example.com/acme/" + kebab + ".git",
+              "homepageUrl", "https://acme.example.com/" + kebab,
+              "documentationUrl", "https://docs.example.com/" + kebab,
+              "issueTrackerUrl", "https://git.example.com/acme/" + kebab + "/issues",
+              "authors", "Acme Platform Team");
+      case "go" -> Map.of("packageName", flat);
+      case "rust" -> Map.of("packageName", snake);
+      case "swift" -> Map.of("packageName", pascal);
+      case "elixir" ->
+          Map.of(
+              "packageName", snake,
+              "moduleName", pascal,
+              "repositoryUrl", "https://example.com/acme/" + kebab,
+              "homepageUrl", "https://example.com/" + kebab,
+              "documentationUrl", "https://example.com/" + kebab + "/docs",
+              "issueTrackerUrl", "https://example.com/acme/" + kebab + "/issues",
+              "authors", "Ada Lovelace, Grace Hopper");
+      default -> throw new IllegalArgumentException("unknown language: " + language);
+    };
   }
 
   /** The lower-case alphanumeric words of a title, in order. */

@@ -48,14 +48,14 @@ public final class OptionalBlock {
         if (value == null) {
             return false;
         }
-        if (value instanceof Boolean) {
-            return (Boolean) value;
+        if (value instanceof Boolean b) {
+            return b;
         }
         if (value instanceof Collection) {
             return !((Collection<?>) value).isEmpty();
         }
-        if (value instanceof CharSequence) {
-            return ((CharSequence) value).length() > 0;
+        if (value instanceof CharSequence charSequence) {
+            return charSequence.length() > 0;
         }
         return true;
     }

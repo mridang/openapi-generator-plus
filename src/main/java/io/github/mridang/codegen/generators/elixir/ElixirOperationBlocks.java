@@ -283,7 +283,7 @@ public final class ElixirOperationBlocks {
         if (!isSet(body)) {
             return null;
         }
-        return body instanceof CodegenParameter ? (CodegenParameter) body : op.bodyParam;
+        return body instanceof CodegenParameter codegenParameter ? codegenParameter : op.bodyParam;
     }
 
     public boolean formBodies() {
@@ -409,7 +409,7 @@ public final class ElixirOperationBlocks {
         final List<CodegenParameter> files = new ArrayList<>();
         for (final CodegenParameter param : op.formParams) {
             final Object decided = param.vendorExtensions.get("decided");
-            if (decided instanceof DecidedParameter && ((DecidedParameter) decided).paramFile() && !param.isArray) {
+            if (decided instanceof DecidedParameter decidedParameter && decidedParameter.paramFile() && !param.isArray) {
                 files.add(param);
             }
         }
@@ -545,7 +545,7 @@ public final class ElixirOperationBlocks {
         }
         final List<String> items = typedItems();
         return items.isEmpty() ? "" : "fn " + variable + " -> " + escaped(moduleName) + ".ObjectSerializer.deserialize("
-                + variable + ", \"" + items.get(0) + "\") end";
+                + variable + ", \"" + items.getFirst() + "\") end";
     }
 
     /** The data that ends an event stream, quoted; nil when the stream has no terminator. */
@@ -554,7 +554,7 @@ public final class ElixirOperationBlocks {
             return "nil";
         }
         final List<String> ends = terminators();
-        return ends.isEmpty() ? "" : "\"" + ends.get(0) + "\"";
+        return ends.isEmpty() ? "" : "\"" + ends.getFirst() + "\"";
     }
 
 
@@ -660,11 +660,11 @@ public final class ElixirOperationBlocks {
             return "";
         }
         final java.util.StringJoiner responses = new java.util.StringJoiner(", ", "[", "]");
-        for (final Object entry : (List<?>) java.util.Objects.requireNonNull(multiple.get(0).get("responses"))) {
+        for (final Object entry : (List<?>) java.util.Objects.requireNonNull(multiple.getFirst().get("responses"))) {
             final Map<?, ?> row = (Map<?, ?>) entry;
             responses.add("{\"" + row.get("code") + "\", \"" + row.get("type") + "\"}");
         }
-        return "{\"" + multiple.get(0).get("type") + "\", " + responses + "}";
+        return "{\"" + multiple.getFirst().get("type") + "\", " + responses + "}";
     }
 
     /** One item when no status of the operation has an error schema, so the error map is the empty map. */
@@ -771,8 +771,8 @@ public final class ElixirOperationBlocks {
         /** One item unless nil is a value the parameter may hold. */
         public List<Boolean> exValueChecks() {
             final Object view = param.vendorExtensions.get("decided");
-            final boolean nullable = param.isQueryParam && view instanceof DecidedParameter
-                    && ((DecidedParameter) view).queryRequiredNullable();
+            final boolean nullable = param.isQueryParam && view instanceof DecidedParameter decidedParameter
+                    && decidedParameter.queryRequiredNullable();
             return OptionalBlock.when(!nullable);
         }
     }

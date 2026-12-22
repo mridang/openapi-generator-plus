@@ -259,34 +259,28 @@ final class ShapeMatrixNesting {
       Map<String, Object> inner,
       @Nullable String innerName,
       Map<String, Object> sibling) {
-    switch (kind) {
-      case ALL_OF:
-        return obj("allOf", list(inner, sibling));
-      case ONE_OF:
-        return obj("oneOf", list(inner, sibling));
-      case ANY_OF:
-        return obj("anyOf", list(inner, sibling));
-      case DISCRIMINATED_UNMAPPED:
-        return obj("oneOf", list(inner, sibling), "discriminator", obj("propertyName", "kind"));
-      case DISCRIMINATED_MAPPED:
+    return switch (kind) {
+      case ALL_OF -> obj("allOf", list(inner, sibling));
+      case ONE_OF -> obj("oneOf", list(inner, sibling));
+      case ANY_OF -> obj("anyOf", list(inner, sibling));
+      case DISCRIMINATED_UNMAPPED ->
+          obj("oneOf", list(inner, sibling), "discriminator", obj("propertyName", "kind"));
+      case DISCRIMINATED_MAPPED -> {
         Map<String, Object> mapping = new LinkedHashMap<>();
         mapping.put("sibling" + level, SCHEMA_REF + sibling(level));
         if (innerName != null) {
           mapping.put("inner" + level, SCHEMA_REF + innerName);
         }
-        return obj(
+        yield obj(
             "oneOf",
             list(inner, sibling),
             "discriminator",
             obj("propertyName", "kind", "mapping", mapping));
-      case NULLABLE:
-        return obj("anyOf", list(inner, obj("type", "null")));
-      case ARRAY:
-        return obj("type", "array", "items", inner);
-      case MAP:
-        return obj("type", "object", "additionalProperties", inner);
-      default:
-        throw new IllegalStateException(kind.name());
-    }
+      }
+      case NULLABLE -> obj("anyOf", list(inner, obj("type", "null")));
+      case ARRAY -> obj("type", "array", "items", inner);
+      case MAP -> obj("type", "object", "additionalProperties", inner);
+      default -> throw new IllegalStateException(kind.name());
+    };
   }
 }

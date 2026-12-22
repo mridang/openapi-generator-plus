@@ -206,12 +206,12 @@ public final class JavaDocsView {
 
     private List<Map<String, Object>> example(String flag, String operationKey, String groupKey) {
         final Object found = value(operationKey);
-        if (!OptionalBlock.isSet(value(flag)) || !(found instanceof CodegenOperation)) {
+        if (!OptionalBlock.isSet(value(flag)) || !(found instanceof CodegenOperation codegenOperation)) {
             return List.of();
         }
         final Object group = value(groupKey);
         final Object property = group instanceof Map ? ((Map<?, ?>) group).get("clientPropertyName") : null;
-        return List.of(snippet((CodegenOperation) found, property));
+        return List.of(snippet(codegenOperation, property));
     }
 
 
@@ -241,11 +241,11 @@ public final class JavaDocsView {
     /** The first operation of the first group, which the SKILLS file calls in its examples. */
     public List<Map<String, Object>> firstCalls() {
         final List<Map<?, ?>> groups = groups();
-        if (groups.isEmpty() || operationsOf(groups.get(0)).isEmpty()) {
+        if (groups.isEmpty() || operationsOf(groups.getFirst()).isEmpty()) {
             return List.of();
         }
-        final Map<?, ?> group = groups.get(0);
-        return List.of(snippet((CodegenOperation) operationsOf(group).get(0), group.get("clientPropertyName")));
+        final Map<?, ?> group = groups.getFirst();
+        return List.of(snippet((CodegenOperation) operationsOf(group).getFirst(), group.get("clientPropertyName")));
     }
 
     /** The first model and its first property, when the model is a class that has one. */
@@ -254,11 +254,11 @@ public final class JavaDocsView {
         if (models.isEmpty()) {
             return List.of();
         }
-        final CodegenModel model = ((ModelMap) models.get(0)).getModel();
+        final CodegenModel model = ((ModelMap) models.getFirst()).getModel();
         if (model.isEnum || model.vars.isEmpty()) {
             return List.of();
         }
-        final CodegenProperty property = model.vars.get(0);
+        final CodegenProperty property = model.vars.getFirst();
         final Map<String, Object> out = new HashMap<>();
         out.put("classname", model.classname);
         out.put("name", property.name);

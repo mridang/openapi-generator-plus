@@ -17,17 +17,27 @@ class IgnoreReservedHeadersRuleTest extends BaseRuleTest<IgnoreReservedHeadersRu
         final OpenAPI api =
                 new OpenAPIV3Parser()
                         .readContents(
-                                "openapi: 3.0.3\ninfo: {title: t, version: '1'}\n"
-                                        + "paths:\n  /a:\n    parameters:\n"
-                                        + "      - {name: AUTHORIZATION, in: header, schema: {type: string}}\n"
-                                        + "    get:\n      operationId: a\n      parameters:\n"
-                                        + "        - {name: accept, in: header, schema: {type: string}}\n"
-                                        + "        - {name: Content-Type, in: header, schema: {type: string}}\n"
-                                        + "        - $ref: '#/components/parameters/Auth'\n"
-                                        + "        - {name: X-Trace, in: header, schema: {type: string}}\n"
-                                        + "        - {name: accept, in: query, schema: {type: string}}\n"
-                                        + "      responses:\n        '200': {description: ok}\n"
-                                        + "components:\n  parameters:\n    Auth: {name: Authorization, in: header, schema: {type: string}}\n",
+                                """
+                                openapi: 3.0.3
+                                info: {title: t, version: '1'}
+                                paths:
+                                  /a:
+                                    parameters:
+                                      - {name: AUTHORIZATION, in: header, schema: {type: string}}
+                                    get:
+                                      operationId: a
+                                      parameters:
+                                        - {name: accept, in: header, schema: {type: string}}
+                                        - {name: Content-Type, in: header, schema: {type: string}}
+                                        - $ref: '#/components/parameters/Auth'
+                                        - {name: X-Trace, in: header, schema: {type: string}}
+                                        - {name: accept, in: query, schema: {type: string}}
+                                      responses:
+                                        '200': {description: ok}
+                                components:
+                                  parameters:
+                                    Auth: {name: Authorization, in: header, schema: {type: string}}
+                                """,
                                 null,
                                 null)
                         .getOpenAPI();

@@ -15,8 +15,10 @@ import org.junit.jupiter.api.Test;
 class NormalizeUnionMemberRefRuleTest extends BaseRuleTest<NormalizeUnionMemberRefRule> {
 
     private static final String TARGETS =
-            "    A: {type: object, properties: {a: {type: string}}}\n"
-                    + "    B: {type: object, properties: {b: {type: string}}}\n";
+            """
+                A: {type: object, properties: {a: {type: string}}}
+                B: {type: object, properties: {b: {type: string}}}
+            """;
 
     @Test
     @DisplayName("a oneOf member that is a reference with a title becomes the bare reference")
@@ -59,11 +61,18 @@ class NormalizeUnionMemberRefRuleTest extends BaseRuleTest<NormalizeUnionMemberR
     @Test
     @DisplayName("a member naming a component that only decorates another reference names the target")
     void aDecoratedAliasMemberNamesTheTarget() {
-        final OpenAPI api = parse("    Num: {type: integer}\n"
-                + "    Alias:\n      $ref: '#/components/schemas/Num'\n      description: d\n"
-                + "    U:\n      oneOf:\n"
-                + "        - $ref: '#/components/schemas/Alias'\n"
-                + "        - type: string\n");
+        final OpenAPI api =
+                parse(
+                        """
+                                      Num: {type: integer}
+                                      Alias:
+                                        $ref: '#/components/schemas/Num'
+                                        description: d
+                                      U:
+                                        oneOf:
+                                          - $ref: '#/components/schemas/Alias'
+                                          - type: string
+                                  """);
         rule.apply(api, Map.of(), logger);
 
         assertEquals("#/components/schemas/Num", member(api, true).get$ref());

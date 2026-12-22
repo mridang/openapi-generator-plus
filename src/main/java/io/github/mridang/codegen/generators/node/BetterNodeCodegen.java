@@ -830,9 +830,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         for (final ModelMap modelMap : allModels) {
             final CodegenModel candidate = modelMap.getModel();
             final Object view = candidate == null ? null : candidate.vendorExtensions.get("decided");
-            if (view instanceof io.github.mridang.codegen.generators.model.DecidedModel
-                    && ((io.github.mridang.codegen.generators.model.DecidedModel) view).exclusiveUnion()
-                    && !((io.github.mridang.codegen.generators.model.DecidedModel) view).aliasUnion()) {
+            if (view instanceof io.github.mridang.codegen.generators.model.DecidedModel decidedModel
+                    && decidedModel.exclusiveUnion()
+                    && !decidedModel.aliasUnion()) {
                 wrapperNames.add(modelMap.getModel().classname);
             }
         }
@@ -893,58 +893,60 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final SharedModelGenerator.Result generated,
             final String type,
             final String source) {
-        if (node instanceof TypeNode.ListOf) {
-            final TypeNode.ListOf list = (TypeNode.ListOf) node;
+        if (node instanceof TypeNode.ListOf list) {
             final String array = "ObjectSerializer.deserializeArray(" + source + ", "
                     + elementDecoder(list.item(), generated) + ")";
             return type.startsWith("Set<") ? "new Set(" + array + ")" : array;
         }
-        if (node instanceof TypeNode.MapOf && !((TypeNode.MapOf) node).freeForm()) {
+        if (node instanceof TypeNode.MapOf mapOf && !mapOf.freeForm()) {
             return "ObjectSerializer.deserializeMap(" + source + ", "
-                    + elementDecoder(((TypeNode.MapOf) node).value(), generated) + ")";
+                    + elementDecoder(mapOf.value(), generated) + ")";
         }
         return source + " as " + type;
     }
 
     private static String elementDecoder(final TypeNode node, final SharedModelGenerator.Result generated) {
-        if (node instanceof TypeNode.ListOf) {
+        if (node instanceof TypeNode.ListOf listOf) {
             return "(x: unknown) => ObjectSerializer.deserializeArray(x, "
-                    + elementDecoder(((TypeNode.ListOf) node).item(), generated) + ")";
+                    + elementDecoder(listOf.item(), generated) + ")";
         }
-        if (node instanceof TypeNode.MapOf) {
+        if (node instanceof TypeNode.MapOf mapOf) {
             return "(x: unknown) => ObjectSerializer.deserializeMap(x, "
-                    + elementDecoder(((TypeNode.MapOf) node).value(), generated) + ")";
+                    + elementDecoder(mapOf.value(), generated) + ")";
         }
         final String text = generated.printOperationType(node, false).text();
-        if (node instanceof TypeNode.Ref) {
-            final DecidedModel model = generated.models().get(((TypeNode.Ref) node).target());
+        if (node instanceof TypeNode.Ref ref) {
+            final DecidedModel model = generated.models().get(ref.target());
             return model != null && model.object() && !model.positional()
                     ? text
                     : "(x: unknown) => ObjectSerializer.deserialize(x, " + text + ")";
         }
-        if (node instanceof TypeNode.Scalar) {
-            final TypeNode.Scalar scalar = (TypeNode.Scalar) node;
+        if (node instanceof TypeNode.Scalar scalar) {
             switch (scalar.kind()) {
-                case STRING:
+                case STRING -> {
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<string>(x, 'string')";
-                case BOOL:
+                }
+                case BOOL -> {
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<boolean>(x, 'boolean')";
-                case INT32:
+                }
+                case INT32 -> {
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'int32')";
-                case INT64:
+                }
+                case INT64 -> {
                     return scalar.origin() == TypeNode.Origin.UNFORMATTED_INTEGER
                             ? "(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'int64')"
                             : "(x: unknown) => ObjectSerializer.deserializeLeaf<bigint>(x, 'bigint')";
-                case FLOAT32:
-                case FLOAT64:
-                case NUMBER:
+                }
+                case FLOAT32, FLOAT64, NUMBER -> {
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'double')";
-                case DATE_TIME:
+                }
+                case DATE_TIME -> {
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<Date | null>(x, 'date')";
-                case BYTES:
+                }
+                case BYTES -> {
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<Uint8Array>(x, 'byte')";
-                default:
-                    break;
+                }
+                default -> {}
             }
         }
         return "(x: unknown) => x as " + text;
@@ -1042,7 +1044,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 final List<Object> named = new ArrayList<>(
                         (Set<?>) Objects.requireNonNull(member.get("models")));
                 if (Boolean.TRUE.equals(member.get("isModel"))) {
-                    named.add(0, member.get("returnType"));
+                    named.addFirst(member.get("returnType"));
                 }
                 for (final Object model : named) {
                     final String type = String.valueOf(model);
@@ -2105,27 +2107,18 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         for (int i = 0; i < text.length(); i++) {
             final char c = text.charAt(i);
             switch (c) {
-                case '"':
-                    out.append("\\\"");
-                    break;
-                case '\\':
-                    out.append("\\\\");
-                    break;
-                case '\n':
-                    out.append("\\n");
-                    break;
-                case '\r':
-                    out.append("\\r");
-                    break;
-                case '\t':
-                    out.append("\\t");
-                    break;
-                default:
+                case '"' -> out.append("\\\"");
+                case '\\' -> out.append("\\\\");
+                case '\n' -> out.append("\\n");
+                case '\r' -> out.append("\\r");
+                case '\t' -> out.append("\\t");
+                default -> {
                     if (c < 0x20) {
                         out.append(String.format(Locale.ROOT, "\\u%04x", (int) c));
                     } else {
                         out.append(c);
                     }
+                }
             }
         }
         return out.toString();
@@ -2452,11 +2445,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final CodegenProperty prop : model.vars) {
             final Object view = prop.vendorExtensions.get("decided");
-            if (!(view instanceof io.github.mridang.codegen.generators.model.DecidedModel.Field)) {
+            if (!(view instanceof io.github.mridang.codegen.generators.model.DecidedModel.Field field)) {
                 continue;
             }
             final io.github.mridang.codegen.generators.model.Shape shape =
-                    ((io.github.mridang.codegen.generators.model.DecidedModel.Field) view).shape();
+                    field.shape();
             if (shape == null) {
                 continue;
             }
@@ -2477,8 +2470,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     /** Puts the type of the undeclared properties of a model on it. */
     private static void putAdditionalValueType(CodegenModel model) {
         final Object view = model.vendorExtensions.get("decided");
-        if (view instanceof DecidedModel) {
-            final DecidedModel decidedModel = (DecidedModel) view;
+        if (view instanceof DecidedModel decidedModel) {
             model.vendorExtensions.put("nodeAdditionalValueType",
                     decidedModel.typedAdditionalProperties() ? decidedModel.additionalPropertiesType() : "unknown");
         }
@@ -2509,30 +2501,43 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header is text on the wire, so a format the kind does not parse (a date, a uuid) stays a
          * string; a date-time is a Date. */
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.MARKED, (kind, declared) -> {
-                    switch (kind) {
-                        case LONG:
-                            return "bigint".equals(declared)
-                                    ? ResponseHeaderDialect.Value.of(
-                                            "bigint", ResponseHeaderDialect.Parser.INT64, "parseInt64Header")
-                                    : ResponseHeaderDialect.Value.of(
-                                            "number", ResponseHeaderDialect.Parser.INTEGER, "parseIntegerHeader");
-                        case INTEGER:
-                            return ResponseHeaderDialect.Value.of(
-                                    "number", ResponseHeaderDialect.Parser.INTEGER, "parseIntegerHeader");
-                        case NUMBER:
-                            return ResponseHeaderDialect.Value.of(
-                                    "number", ResponseHeaderDialect.Parser.DOUBLE, "parseNumberHeader");
-                        case BOOLEAN:
-                            return ResponseHeaderDialect.Value.of(
-                                    "boolean", ResponseHeaderDialect.Parser.BOOLEAN, "parseBooleanHeader");
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of(
-                                    "Date", ResponseHeaderDialect.Parser.DATE_TIME, "parseDateTimeHeader");
-                        default:
-                            return ResponseHeaderDialect.Value.text("string");
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.MARKED,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case LONG ->
+                                        "bigint".equals(declared)
+                                                ? ResponseHeaderDialect.Value.of(
+                                                        "bigint",
+                                                        ResponseHeaderDialect.Parser.INT64,
+                                                        "parseInt64Header")
+                                                : ResponseHeaderDialect.Value.of(
+                                                        "number",
+                                                        ResponseHeaderDialect.Parser.INTEGER,
+                                                        "parseIntegerHeader");
+                                case INTEGER ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "number",
+                                                ResponseHeaderDialect.Parser.INTEGER,
+                                                "parseIntegerHeader");
+                                case NUMBER ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "number",
+                                                ResponseHeaderDialect.Parser.DOUBLE,
+                                                "parseNumberHeader");
+                                case BOOLEAN ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "boolean",
+                                                ResponseHeaderDialect.Parser.BOOLEAN,
+                                                "parseBooleanHeader");
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "Date",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                "parseDateTimeHeader");
+                                default -> ResponseHeaderDialect.Value.text("string");
+                            };
+                        })
                 .fields((item, list) -> list ? "Array<" + item + ">" : item)
                 .fieldNames((wireName, varName) -> toParamName(wireName));
     }

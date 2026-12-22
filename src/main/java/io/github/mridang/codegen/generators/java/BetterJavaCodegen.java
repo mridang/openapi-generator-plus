@@ -681,9 +681,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .form("setFlag", "requiredNullable", "\n    private boolean %{name}IsSet;")
                 .form("requireSet", "*", "")
                 .form("requireSet", "requiredNullable",
-                        "      if (!%{name}IsSet) {\n"
-                                + "        throw new IllegalArgumentException(\"%{name} is required\");\n"
-                                + "      }\n")
+                        """
+                              if (!%{name}IsSet) {
+                                throw new IllegalArgumentException("%{name} is required");
+                              }
+                        """)
                 .form("superArgument", "*", "builder.%{name}")
                 .form("superArgument", "required",
                         "java.util.Objects.requireNonNull(builder.%{name}, \"%{name} is required\")")
@@ -1176,7 +1178,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         }
 
         final Set<String> extraImports = libraryImportsOf(
-                optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()));
+                optionsParams.stream().map(p -> p.dataType).toList());
 
         context.put("package", apiPackage() + ".options");
         context.put("modelPackage", modelPackage());
@@ -1269,27 +1271,36 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
-                    switch (kind) {
-                        case INTEGER:
-                            return headerValue("Integer", ResponseHeaderDialect.Parser.INTEGER);
-                        case LONG:
-                            return headerValue("Long", ResponseHeaderDialect.Parser.LONG);
-                        case BOOLEAN:
-                            return headerValue("Boolean", ResponseHeaderDialect.Parser.BOOLEAN);
-                        case DATE_TIME:
-                            return headerValue("OffsetDateTime", ResponseHeaderDialect.Parser.DATE_TIME);
-                        case NUMBER:
-                            if ("Float".equals(declared)) {
-                                return headerValue("Float", ResponseHeaderDialect.Parser.FLOAT);
-                            }
-                            return "BigDecimal".equals(declared)
-                                    ? headerValue("BigDecimal", ResponseHeaderDialect.Parser.DECIMAL)
-                                    : headerValue("Double", ResponseHeaderDialect.Parser.DOUBLE);
-                        default:
-                            return ResponseHeaderDialect.Value.text("String");
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case INTEGER ->
+                                        headerValue(
+                                                "Integer", ResponseHeaderDialect.Parser.INTEGER);
+                                case LONG -> headerValue("Long", ResponseHeaderDialect.Parser.LONG);
+                                case BOOLEAN ->
+                                        headerValue(
+                                                "Boolean", ResponseHeaderDialect.Parser.BOOLEAN);
+                                case DATE_TIME ->
+                                        headerValue(
+                                                "OffsetDateTime",
+                                                ResponseHeaderDialect.Parser.DATE_TIME);
+                                case NUMBER -> {
+                                    if ("Float".equals(declared)) {
+                                        yield headerValue(
+                                                "Float", ResponseHeaderDialect.Parser.FLOAT);
+                                    }
+                                    yield "BigDecimal".equals(declared)
+                                            ? headerValue(
+                                                    "BigDecimal",
+                                                    ResponseHeaderDialect.Parser.DECIMAL)
+                                            : headerValue(
+                                                    "Double", ResponseHeaderDialect.Parser.DOUBLE);
+                                }
+                                default -> ResponseHeaderDialect.Value.text("String");
+                            };
+                        })
                 .fields((item, list) -> list ? "List<" + item + ">" : item)
                 .descriptions(text -> text.isBlank() ? null : endWithPeriod(text.strip()));
     }
