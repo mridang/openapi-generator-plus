@@ -3425,6 +3425,47 @@ describe 'DefaultApiClientUnit' do
     _(delays.first).must_be :>=, 0.375
   end
 
+  # The clock stands at Sun, 06 Nov 1994 08:49:37 GMT.
+  # The two-digit year 01 is 2001, seven years ahead, and not 1901.
+  # bhv: retries052
+  it 'the retry after header is read by one grammar and any other value falls back to the backoff' do
+    now = Time.utc(1994, 11, 6, 8, 49, 37)
+    {
+      '0' => 0.0,
+      '7' => 7.0,
+      '1.5' => 1.5,
+      '99999999999999999999' => 60.0,
+      'Sun, 06 Nov 1994 08:49:47 GMT' => 10.0,
+      'Sunday, 06-Nov-94 08:49:47 GMT' => 10.0,
+      'Sun Nov  6 08:49:47 1994' => 10.0,
+      'Sun, 06 Nov 1994 08:49:00 GMT' => 0.0,
+      'Sunday, 06-Nov-01 08:49:47 GMT' => 60.0
+    }.each do |value, seconds|
+      _(Petstore::Client::DefaultApiClient.retry_after_seconds(value, now)).must_equal seconds, value
+    end
+
+    [
+      '1e1',
+      '+5',
+      '-1',
+      '1.',
+      '.5',
+      'Infinity',
+      'NaN',
+      '0x10',
+      'tomorrow',
+      '1994-11-06T08:49:47Z',
+      'Sun, 06 Nov 1994 08:49:47 +0000',
+      'sun, 06 nov 1994 08:49:47 gmt',
+      'Sun, 06 Nov 1994 24:00:00 GMT',
+      'Thu, 31 Feb 2094 08:49:47 GMT'
+    ].each do |value|
+      _(Petstore::Client::DefaultApiClient.retry_after_seconds(value, now)).must_be_nil value
+      _outcome, _envs, delays = run_retry_probe(random: 0.0, &ok_after(1, [503, { 'retry-after' => value }, 'later']))
+      _(delays).must_equal [0.5], value
+    end
+  end
+
   # bhv: misc227
   it 'a network error before any response is retried so a dropped connection sends again' do
     flaky = lambda do |attempt|

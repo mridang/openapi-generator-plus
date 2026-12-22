@@ -21,7 +21,7 @@ import { ResponseTooLargeException } from "./errors/response-too-large-exception
 import { StreamException } from "./errors/stream-exception.js";
 import type { ApiHttpResponse } from "./api-http-response.js";
 import { ApiStreamResponse } from "./api-stream-response.js";
-import { ResponseHeaders } from "./response-headers.js";
+import { ResponseHeaders, readRetryAfter } from "./response-headers.js";
 import { BodySource } from "./body-source.js";
 import type { OpenedBody } from "./body-source.js";
 import { ObjectSerializer, isTemporalValue } from "./object-serializer.js";
@@ -1086,16 +1086,8 @@ export abstract class AbstractApiClient implements ApiClient {
     value: string | undefined,
     now: number,
   ): number | null {
-    const retryAfter = value?.trim();
-    if (retryAfter == null || retryAfter.length === 0) {
-      return null;
-    }
-    const waitMs = /^\d+(\.\d+)?$/.test(retryAfter)
-      ? Number(retryAfter) * 1000
-      : Date.parse(retryAfter) - now;
-    return Number.isFinite(waitMs)
-      ? Math.min(Math.max(waitMs, 0), 60_000)
-      : null;
+    const waitMs = readRetryAfter(value, now);
+    return waitMs === null ? null : Math.min(Math.max(waitMs, 0), 60_000);
   }
 
   /**

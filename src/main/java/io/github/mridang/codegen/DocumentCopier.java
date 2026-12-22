@@ -41,13 +41,45 @@ import javax.annotation.Nullable;
  * a field of a later version of the model library is not forgotten.
  *
  * <p>A value of a type this class does not know is never shared and never guessed: the copy fails and names the
- * type and where it was found, so the type can be added on purpose.
+ * type and where it was found, so the type can be added on purpose. The place is put together only while a
+ * failure travels up, so a copy that succeeds makes no text for it.
  */
 public final class DocumentCopier {
 
     private static final String MODELS = "io.swagger.v3.oas.models";
 
     private static final String PARSER = "io.swagger.v3.parser";
+
+    /** The instance fields of a class and the classes above it, up to the first class of the JDK. */
+    private static final ClassValue<List<Field>> FIELDS = new ClassValue<>() {
+        @Override
+        protected List<Field> computeValue(Class<?> type) {
+            final List<Field> fields = new ArrayList<>();
+            for (Class<?> level = type; level != null && !isJdk(level); level = level.getSuperclass()) {
+                for (Field field : level.getDeclaredFields()) {
+                    if (!Modifier.isStatic(field.getModifiers())) {
+                        field.setAccessible(true);
+                        fields.add(field);
+                    }
+                }
+            }
+            return List.copyOf(fields);
+        }
+    };
+
+    /** The constructor without arguments of a class that is not of the JDK. */
+    private static final ClassValue<Constructor<?>> CONSTRUCTORS = new ClassValue<>() {
+        @Override
+        protected Constructor<?> computeValue(Class<?> type) {
+            try {
+                final Constructor<?> constructor = type.getDeclaredConstructor();
+                constructor.setAccessible(true);
+                return constructor;
+            } catch (NoSuchMethodException e) {
+                throw new IllegalArgumentException(type.getName() + " has no constructor without arguments", e);
+            }
+        }
+    };
 
     private final IdentityHashMap<Object, Object> copies = new IdentityHashMap<>();
 
@@ -62,9 +94,8 @@ public final class DocumentCopier {
      * @return the copy
      * @throws IllegalStateException when the graph holds a value of a type that is not known to be safe to copy
      */
-    @SuppressWarnings("unchecked")
     public static <T> T copy(T original) {
-        return (T) Objects.requireNonNull(new DocumentCopier().copyOf(original, "document"));
+        return new DocumentCopier().copyRoot(original);
     }
 
     /**
@@ -76,16 +107,59 @@ public final class DocumentCopier {
      * @param <T> its type
      * @return the copy
      */
-    @SuppressWarnings("unchecked")
     static <T> T copy(T original, IdentityHashMap<Object, Object> pairs) {
         final DocumentCopier copier = new DocumentCopier();
-        final Object result = Objects.requireNonNull(copier.copyOf(original, "document"));
+        final T result = copier.copyRoot(original);
         pairs.putAll(copier.copies);
-        return (T) result;
+        return result;
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> T copyRoot(T original) {
+        try {
+            return (T) Objects.requireNonNull(copyOf(original));
+        } catch (CopyFailure e) {
+            throw new IllegalStateException(e.messageFrom("document"), e.getCause());
+        }
+    }
+
+    /** The instance fields that a copy of this class carries over; the same list on every call. */
+    static List<Field> fieldsOf(Class<?> type) {
+        return FIELDS.get(type);
+    }
+
+    /**
+     * A copy that failed. It leaves the place where the bad value sits and each level it passes on its way up puts
+     * its own step in front, so the text of the place exists only when there is a failure to report.
+     */
+    private static final class CopyFailure extends RuntimeException {
+
+        private static final long serialVersionUID = 1L;
+
+        private final String before;
+
+        private final String after;
+
+        private final StringBuilder place = new StringBuilder();
+
+        CopyFailure(String before, String after, @Nullable Throwable cause) {
+            super(before, cause);
+            this.before = before;
+            this.after = after;
+        }
+
+        CopyFailure under(String step) {
+            place.insert(0, step);
+            return this;
+        }
+
+        String messageFrom(String root) {
+            return before + " at " + root + place + after;
+        }
     }
 
     @SuppressWarnings("JavaUtilDate")
-    @Nullable private Object copyOf(@Nullable Object value, String where) {
+    @Nullable private Object copyOf(@Nullable Object value) {
         if (value == null) {
             return null;
         }
@@ -108,99 +182,110 @@ public final class DocumentCopier {
             return copy;
         }
         if (type.isArray()) {
-            return copyArray(value, where);
+            return copyArray(value);
         }
         if (value instanceof Map) {
-            return copyMap((Map<?, ?>) value, where);
+            return copyMap((Map<?, ?>) value);
         }
         if (value instanceof Collection) {
-            return copyCollection((Collection<?>) value, where);
+            return copyCollection((Collection<?>) value);
         }
         if (type.getName().startsWith(MODELS) || type.getName().startsWith(PARSER)) {
-            return copyObject(value, where);
+            return copyObject(value);
         }
-        throw new IllegalStateException("The document holds a value of type " + type.getName() + " at " + where
-                + ", which the document copier does not know. Add it to the copier on purpose.");
+        throw unknown("a value", type);
     }
 
-    private Object copyArray(Object array, String where) {
+    private static CopyFailure unknown(String what, Class<?> type) {
+        return new CopyFailure("The document holds " + what + " of type " + type.getName(),
+                ", which the document copier does not know. Add it to the copier on purpose.", null);
+    }
+
+    private Object copyArray(Object array) {
         final Class<?> component = array.getClass().getComponentType();
         final int length = Array.getLength(array);
         final Object copy = Array.newInstance(component, length);
         copies.put(array, copy);
         for (int i = 0; i < length; i++) {
-            Array.set(copy, i, component.isPrimitive() ? Array.get(array, i) : copyOf(Array.get(array, i), where + "[" + i + "]"));
+            try {
+                Array.set(copy, i, component.isPrimitive() ? Array.get(array, i) : copyOf(Array.get(array, i)));
+            } catch (CopyFailure e) {
+                throw e.under("[" + i + "]");
+            }
         }
         return copy;
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Object copyMap(Map<?, ?> map, String where) {
-        final Map target = newMap(map, where);
+    private Object copyMap(Map<?, ?> map) {
+        final Map target = newMap(map);
         copies.put(map, target);
         for (Map.Entry<?, ?> entry : map.entrySet()) {
-            final Object key = copyOf(entry.getKey(), where + ".key");
-            target.put(key, copyOf(entry.getValue(), where + "." + entry.getKey()));
+            final Object key;
+            try {
+                key = copyOf(entry.getKey());
+            } catch (CopyFailure e) {
+                throw e.under(".key");
+            }
+            try {
+                target.put(key, copyOf(entry.getValue()));
+            } catch (CopyFailure e) {
+                throw e.under("." + entry.getKey());
+            }
         }
-        copyDeclaredFields(map, target, where);
+        copyDeclaredFields(map, target);
         return target;
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private Object copyCollection(Collection<?> collection, String where) {
-        final Collection target = newCollection(collection, where);
+    private Object copyCollection(Collection<?> collection) {
+        final Collection target = newCollection(collection);
         copies.put(collection, target);
         int index = 0;
         for (Object element : collection) {
-            target.add(copyOf(element, where + "[" + index++ + "]"));
+            try {
+                target.add(copyOf(element));
+            } catch (CopyFailure e) {
+                throw e.under("[" + index + "]");
+            }
+            index++;
         }
-        copyDeclaredFields(collection, target, where);
+        copyDeclaredFields(collection, target);
         return target;
     }
 
-    private Object copyObject(Object value, String where) {
-        final Object target = instantiate(value.getClass(), where);
+    private Object copyObject(Object value) {
+        final Object target = instantiate(value.getClass());
         copies.put(value, target);
-        copyDeclaredFields(value, target, where);
+        copyDeclaredFields(value, target);
         return target;
     }
 
     /** Copies the fields that a model class adds to the map or the collection it extends. */
-    private void copyDeclaredFields(Object from, Object to, String where) {
-        for (Class<?> type = from.getClass(); type != null && !isJdk(type) && type != Object.class;
-                type = type.getSuperclass()) {
-            for (Field field : type.getDeclaredFields()) {
-                if (Modifier.isStatic(field.getModifiers())) {
-                    continue;
-                }
-                try {
-                    field.setAccessible(true);
-                    final Object value = field.get(from);
-                    field.set(to, field.getType().isPrimitive() ? value : copyOf(value, where + "." + field.getName()));
-                } catch (ReflectiveOperationException | RuntimeException e) {
-                    if (e instanceof IllegalStateException illegalStateException) {
-                        throw illegalStateException;
-                    }
-                    throw new IllegalStateException("Cannot copy the field " + type.getName() + "." + field.getName()
-                            + " at " + where, e);
-                }
+    private void copyDeclaredFields(Object from, Object to) {
+        for (Field field : fieldsOf(from.getClass())) {
+            try {
+                final Object value = field.get(from);
+                field.set(to, field.getType().isPrimitive() ? value : copyOf(value));
+            } catch (CopyFailure e) {
+                throw e.under("." + field.getName());
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                throw new CopyFailure("Cannot copy the field " + field.getDeclaringClass().getName() + "."
+                        + field.getName(), "", e);
             }
         }
     }
 
-    private static Object instantiate(Class<?> type, String where) {
+    private static Object instantiate(Class<?> type) {
         try {
-            final Constructor<?> constructor = type.getDeclaredConstructor();
-            constructor.setAccessible(true);
-            return constructor.newInstance();
+            return CONSTRUCTORS.get(type).newInstance();
         } catch (ReflectiveOperationException | RuntimeException e) {
-            throw new IllegalStateException("Cannot make a new " + type.getName() + " at " + where
-                    + ": it needs a constructor without arguments", e);
+            throw new CopyFailure("Cannot make a new " + type.getName(), ": it needs a constructor without arguments", e);
         }
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private static Map newMap(Map<?, ?> map, String where) {
+    private static Map newMap(Map<?, ?> map) {
         final Class<?> type = map.getClass();
         if (type == LinkedHashMap.class) {
             return new LinkedHashMap<>();
@@ -212,17 +297,16 @@ public final class DocumentCopier {
             return new TreeMap<>(((SortedMap) map).comparator());
         }
         if (isJdk(type)) {
-            throw new IllegalStateException("The document holds a map of type " + type.getName() + " at " + where
-                    + ", which the document copier does not know. Add it to the copier on purpose.");
+            throw unknown("a map", type);
         }
-        return (Map) instantiate(type, where);
+        return (Map) instantiate(type);
     }
 
     @SuppressFBWarnings(
             value = "BC_BAD_CAST_TO_ABSTRACT_COLLECTION",
             justification = "The class was just compared with TreeSet, so the collection is sorted")
     @SuppressWarnings({"rawtypes", "unchecked"})
-    private static Collection newCollection(Collection<?> collection, String where) {
+    private static Collection newCollection(Collection<?> collection) {
         final Class<?> type = collection.getClass();
         if (type == ArrayList.class) {
             return new ArrayList<>(collection.size());
@@ -237,10 +321,9 @@ public final class DocumentCopier {
             return new TreeSet<>(((SortedSet) collection).comparator());
         }
         if (isJdk(type)) {
-            throw new IllegalStateException("The document holds a collection of type " + type.getName() + " at " + where
-                    + ", which the document copier does not know. Add it to the copier on purpose.");
+            throw unknown("a collection", type);
         }
-        return (Collection) instantiate(type, where);
+        return (Collection) instantiate(type);
     }
 
     private static boolean isJdk(Class<?> type) {

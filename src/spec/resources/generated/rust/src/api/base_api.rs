@@ -1061,6 +1061,9 @@ impl BaseApi {
     where
         T: DeserializeOwned,
     {
+        if let Some(options) = options {
+            options.validate()?;
+        }
         params.call.idle_timeout = options.and_then(|o| o.get_idle_timeout());
         let max_line_bytes = options
             .and_then(|o| o.get_max_event_bytes())
@@ -1471,20 +1474,62 @@ pub(crate) fn is_idempotent_method(method: &str) -> bool {
     )
 }
 
-/// Parses a `Retry-After` value: whole seconds or an HTTP date read against
-/// `now`, the wall clock of the client. A date in the past is a zero wait;
-/// anything else unparseable is `None`.
+/// Parses a `Retry-After` value: digits with an optional fraction, or an HTTP
+/// date in one of its three forms, read against `now`, the wall clock of the
+/// client. The wait is capped at 60 s and a date in the past is a zero wait;
+/// anything else is `None`.
 pub(crate) fn parse_retry_after(
     value: &str,
     now: std::time::SystemTime,
 ) -> Option<std::time::Duration> {
     let value = value.trim();
-    if let Ok(seconds) = value.parse::<u64>() {
-        return Some(std::time::Duration::from_secs(seconds));
+    let cap = std::time::Duration::from_millis(RETRY_AFTER_CAP_MS);
+    let mut parts = value.splitn(2, '.');
+    if parts.all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit())) {
+        let seconds = value.parse::<f64>().ok()?;
+        return Some(std::time::Duration::from_secs_f64(
+            seconds.min(cap.as_secs_f64()),
+        ));
     }
-    let date = chrono::DateTime::parse_from_rfc2822(value).ok()?;
-    let wait = date.with_timezone(&chrono::Utc) - chrono::DateTime::<chrono::Utc>::from(now);
-    Some(wait.to_std().unwrap_or_default())
+    let now = chrono::DateTime::<chrono::Utc>::from(now);
+    let wait = http_date(value, now)? - now;
+    Some(wait.to_std().unwrap_or_default().min(cap))
+}
+
+/// Reads an HTTP date (RFC 9110 section 5.6.7): an IMF-fixdate, an RFC 850 date
+/// or an asctime date. The two-digit year of an RFC 850 date is the latest one
+/// that is at most 50 years ahead of `now`.
+fn http_date(
+    value: &str,
+    now: chrono::DateTime<chrono::Utc>,
+) -> Option<chrono::DateTime<chrono::Utc>> {
+    use chrono::Datelike as _;
+    static FORMS: std::sync::OnceLock<Vec<regex::Regex>> = std::sync::OnceLock::new();
+    let forms = FORMS.get_or_init(|| {
+        let month = "(?<month>Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)";
+        let time = "(?<hour>[01][0-9]|2[0-3]):(?<minute>[0-5][0-9]):(?<second>[0-5][0-9])";
+        [
+            format!("^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), (?<day>[0-9][0-9]) {month} (?<year>[0-9][0-9][0-9][0-9]) {time} GMT$"),
+            format!(
+                "^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?<day>[0-9][0-9])-{month}-(?<year>[0-9][0-9]) {time} GMT$"
+            ),
+            format!("^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) {month} (?<day>[ 0-9][0-9]) {time} (?<year>[0-9][0-9][0-9][0-9])$"),
+        ]
+        .iter()
+        .map(|form| regex::Regex::new(form).expect("a fixed pattern"))
+        .collect()
+    });
+    let date = forms.iter().find_map(|form| form.captures(value))?;
+    let number = |name: &str| date[name].trim().parse::<u32>().ok();
+    let mut year = i32::try_from(number("year")?).ok()?;
+    if date["year"].len() == 2 {
+        let limit = now.year() + 50;
+        year = limit - (limit - year) % 100;
+    }
+    let month = "JanFebMarAprMayJunJulAugSepOctNovDec".find(&date["month"])? / 3 + 1;
+    let at = chrono::NaiveDate::from_ymd_opt(year, u32::try_from(month).ok()?, number("day")?)?
+        .and_hms_opt(number("hour")?, number("minute")?, number("second")?)?;
+    Some(at.and_utc())
 }
 
 /// A uniform sample in [0, 1) that takes up to 25% off a retry delay, or `0.0`
@@ -1909,6 +1954,54 @@ mod tests {
         );
         assert_eq!(None, parse_retry_after("soon", now));
         assert_eq!(None, parse_retry_after("-3", now));
+    }
+
+    /* The clock stands at Sun, 06 Nov 1994 08:49:37 GMT. The two-digit year 01 is 2001, seven years ahead, and not 1901. */
+    #[test]
+    /* bhv: retries052 */
+    fn the_retry_after_header_is_read_by_one_grammar_and_any_other_value_falls_back_to_the_backoff()
+    {
+        let now = UNIX_EPOCH + Duration::from_secs(784_111_777);
+        for (value, millis) in [
+            ("0", 0),
+            ("7", 7000),
+            ("1.5", 1500),
+            ("99999999999999999999", 60000),
+            ("Sun, 06 Nov 1994 08:49:47 GMT", 10000),
+            ("Sunday, 06-Nov-94 08:49:47 GMT", 10000),
+            ("Sun Nov  6 08:49:47 1994", 10000),
+            ("Sun, 06 Nov 1994 08:49:00 GMT", 0),
+            ("Sunday, 06-Nov-01 08:49:47 GMT", 60000),
+        ] {
+            assert_eq!(
+                Some(Duration::from_millis(millis)),
+                parse_retry_after(value, now),
+                "{value}"
+            );
+        }
+        for value in [
+            "1e1",
+            "+5",
+            "-1",
+            "1.",
+            ".5",
+            "Infinity",
+            "NaN",
+            "0x10",
+            "tomorrow",
+            "1994-11-06T08:49:47Z",
+            "Sun, 06 Nov 1994 08:49:47 +0000",
+            "sun, 06 nov 1994 08:49:47 gmt",
+            "Sun, 06 Nov 1994 24:00:00 GMT",
+            "Thu, 31 Feb 2094 08:49:47 GMT",
+        ] {
+            assert_eq!(None, parse_retry_after(value, now), "{value}");
+            assert_eq!(
+                Duration::from_millis(500),
+                retry_delay(0, parse_retry_after(value, now), 0.0),
+                "{value}"
+            );
+        }
     }
 
     #[test]
@@ -3062,6 +3155,32 @@ mod tests {
 
         assert!(err.to_string().contains("Invalid timeout"), "{err}");
         assert_eq!(0, client.calls());
+    }
+
+    #[tokio::test]
+    /* bhv: options070 */
+    async fn a_per_call_timeout_is_refused_with_the_message_of_the_transport_options() {
+        for timeout in [
+            std::time::Duration::ZERO,
+            std::time::Duration::from_micros(500),
+        ] {
+            let client = ScriptedClient::new(200);
+            let api = api_for(client.clone());
+
+            let err = api
+                .invoke_api(call_params(CallOptions {
+                    timeout: Some(timeout),
+                    ..CallOptions::default()
+                }))
+                .await
+                .expect_err("a timeout under one millisecond must be refused");
+
+            assert_eq!(
+                "Invalid timeout: must be a positive number of milliseconds (got 0)",
+                err.to_string()
+            );
+            assert_eq!(0, client.calls());
+        }
     }
 
     #[tokio::test]

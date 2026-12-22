@@ -4,6 +4,33 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'byte_stream.dart';
+import 'stream_options.dart';
+
+/// Refuses a stream setting that is out of range with an [ArgumentError],
+/// before any request is built. [StreamOptions] is const, so its constructor
+/// cannot do this. Internal to the SDK: not exported from the package barrel.
+void checkStreamOptions(StreamOptions options) {
+  final idleTimeout = options.idleTimeout;
+  if (idleTimeout != null && idleTimeout < 0) {
+    throw ArgumentError(
+        'Invalid idleTimeout: must not be negative (got $idleTimeout)');
+  }
+  final maxReconnects = options.maxReconnects;
+  if (maxReconnects != null && maxReconnects < -1) {
+    throw ArgumentError(
+        'Invalid maxReconnects: must be -1 or more (got $maxReconnects)');
+  }
+  final reconnectDelay = options.reconnectDelay;
+  if (reconnectDelay != null && reconnectDelay < 0) {
+    throw ArgumentError(
+        'Invalid reconnectDelay: must not be negative (got $reconnectDelay)');
+  }
+  final maxEventBytes = options.maxEventBytes;
+  if (maxEventBytes != null && maxEventBytes <= 0) {
+    throw ArgumentError(
+        'Invalid maxEventBytes: must be positive (got $maxEventBytes)');
+  }
+}
 
 /// A line or event that is longer than the configured limit. Internal to the
 /// SDK: not exported from the package barrel.

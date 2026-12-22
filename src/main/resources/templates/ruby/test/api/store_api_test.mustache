@@ -386,6 +386,15 @@ describe {{moduleName}}::Api::StoreApi do
       _(-> { @api.get_inventory({{moduleName}}::Api::Options::GetInventoryOptions.new(timeout: 0.5)) }).must_raise ArgumentError
     end
 
+    # bhv: options070
+    it 'a per call timeout is refused with the message of the transport options' do
+      [-1, 0, 0.5].each do |timeout|
+        error = _(-> { @api.get_inventory({{moduleName}}::Api::Options::GetInventoryOptions.new(timeout: timeout)) })
+                .must_raise ArgumentError
+        _(error.message).must_equal "Invalid timeout: must be a positive number of milliseconds (got #{timeout})"
+      end
+    end
+
     # bhv: langruby013
     it 'an operation with no parameters still takes no argument at all' do
       _(@api.get_inventory).must_be_kind_of(Hash)

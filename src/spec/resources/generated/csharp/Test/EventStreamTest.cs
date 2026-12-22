@@ -637,6 +637,103 @@ public class EventStreamTest
         Assert.Equal(2, wrongType.LastIds.Count);
     }
 
+    [Fact(DisplayName = "a max reconnects below minus one is refused before any request is sent")]
+    [Trait("bhv", "sse030")]
+    public async global::System.Threading.Tasks.Task AMaxReconnectsBelowMinusOneIsRefusedBeforeAnyRequestIsSent()
+    {
+        foreach (int value in new[] { -2, -5 })
+        {
+            Script script = new("data: a\n\n");
+            ArgumentException refusal = await Assert.ThrowsAsync<ArgumentException>(() =>
+                SseAsync(script, new StreamOptions { MaxReconnects = value })
+            );
+            Assert.StartsWith(
+                $"Invalid maxReconnects: must be -1 or more (got {value})",
+                refusal.Message,
+                StringComparison.Ordinal
+            );
+            Assert.Empty(script.LastIds);
+        }
+    }
+
+    [Fact(DisplayName = "a negative reconnect delay is refused before any request is sent")]
+    [Trait("bhv", "sse031")]
+    public async global::System.Threading.Tasks.Task ANegativeReconnectDelayIsRefusedBeforeAnyRequestIsSent()
+    {
+        foreach (int value in new[] { -1 })
+        {
+            Script script = new("data: a\n\n");
+            ArgumentException refusal = await Assert.ThrowsAsync<ArgumentException>(() =>
+                SseAsync(script, new StreamOptions { ReconnectDelay = value })
+            );
+            Assert.StartsWith(
+                $"Invalid reconnectDelay: must not be negative (got {value})",
+                refusal.Message,
+                StringComparison.Ordinal
+            );
+            Assert.Empty(script.LastIds);
+        }
+    }
+
+    [Fact(DisplayName = "a max event bytes of zero or below is refused before any request is sent")]
+    [Trait("bhv", "sse032")]
+    public async global::System.Threading.Tasks.Task AMaxEventBytesOfZeroOrBelowIsRefusedBeforeAnyRequestIsSent()
+    {
+        foreach (int value in new[] { 0, -1 })
+        {
+            Script script = new("data: a\n\n");
+            ArgumentException refusal = await Assert.ThrowsAsync<ArgumentException>(() =>
+                SseAsync(script, new StreamOptions { MaxEventBytes = value })
+            );
+            Assert.StartsWith(
+                $"Invalid maxEventBytes: must be positive (got {value})",
+                refusal.Message,
+                StringComparison.Ordinal
+            );
+            Assert.Empty(script.LastIds);
+        }
+    }
+
+    [Theory(
+        DisplayName = "an event stream reconnect reads the retry after header by the same grammar"
+    )]
+    [Trait("bhv", "sse033")]
+    [InlineData("1.5", 1501)]
+    [InlineData("Sunday, 06-Nov-94 08:49:47 GMT", 1)]
+    [InlineData("1e1", 3)]
+    public async global::System.Threading.Tasks.Task AnEventStreamReconnectReadsTheRetryAfterHeaderByTheSameGrammar(
+        string value,
+        int millis
+    )
+    {
+        var busy = new ApiException(
+            503,
+            "busy",
+            ResponseHeaders.From(new Dictionary<string, string> { ["retry-after"] = value }),
+            "{}"
+        );
+        Script script = new("data: a\n\n", busy, NoContent());
+        var time = new FakeTimeProvider();
+        await using SseStream<string> stream = await SseStream<string>.OpenAsync(
+            script.OpenAsync,
+            null,
+            null,
+            Fast(),
+            false,
+            false,
+            "GET",
+            "/events",
+            time,
+            false,
+            default
+        );
+        DateTimeOffset start = time.GetUtcNow();
+
+        await time.DriveAsync(DataOfAsync(stream));
+
+        Assert.Equal(millis, (time.GetUtcNow() - start).TotalMilliseconds);
+    }
+
     [Fact(
         DisplayName = "an SSE retry field that is not digits and an id containing NUL are ignored"
     )]
