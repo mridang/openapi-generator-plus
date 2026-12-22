@@ -315,7 +315,7 @@ public final class TestIdIndex {
                   Pattern.compile("# bhv: " + ID + "\\b"),
                   false,
                   Pattern.compile(
-                      "\\b(?:(?:it|test)\\s*(?:\\(\\s*)?(?:'((?:[^'\\\\]|\\\\.)*)'|" + STRING
+                      "\\b(?:(?:it|test)(?:\\s*\\(\\s*|\\s+)(?:'((?:[^'\\\\]|\\\\.)*)'|" + STRING
                           + ")|def\\s+(\\w+))"),
                   List.of(),
                   Pattern.compile("\\b(?:describe\\s+['\"]?([\\w:' ]+)|class\\s+(\\w+))"))),

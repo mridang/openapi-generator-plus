@@ -868,6 +868,7 @@
     def self.serialize_nil: (Symbol) -> untyped
     def self.serialize_array: (Array[untyped], Symbol, Symbol?) -> untyped
     def self.serialize_query_array: (Array[untyped], Symbol?) -> untyped
+    def self.write_styled: (String, untyped, Symbol, String, Symbol?, String?, bool) -> untyped
     def self.encode_item: (untyped value, Symbol location) -> String
     def self.object_fields: (untyped) -> Hash[untyped, untyped]?
     def self.serialize_object: (String, Hash[untyped, untyped], Symbol, String?, bool) -> String

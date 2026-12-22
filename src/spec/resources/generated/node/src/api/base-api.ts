@@ -759,7 +759,7 @@ export abstract class BaseApi {
             }
             if (!/^[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*$/.test(v)) {
               throw new TypeError(
-                `Cookie value for '${k}' contains characters forbidden by RFC 6265`,
+                `Cookie value for '${k}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it`,
               );
             }
             return `${k}=${v}`;

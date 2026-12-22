@@ -778,7 +778,7 @@ serializationparam068 | Only the RFC 3986 query-legal reserved set stays literal
 serializationparam069 | Path array item with reserved char is percent encoded
 serializationparam070 | Path encoding parity null returns empty
 serializationparam071 | Path is segment-encoded once
-serializationparam072 | Path styled simple keeps dots inside a value
+serializationparam072 | Path styled simple keeps dots inside a value, and only a written segment of exactly . or .. is refused: a value of . or .. in simple style and of . in label style, never one in matrix style
 serializationparam073 | Path value is encoded exactly once (no double-encoding)
 serializationparam074 | PipeDelimited array joins with pipe
 serializationparam075 | PipeDelimited array with explode true returns list
@@ -788,7 +788,7 @@ serializationparam078 | Query location is not path-encoded
 serializationparam079 | Question mark encoded
 serializationparam080 | Reserved characters left literal, other characters still encoded
 serializationparam081 | Semicolon preserved (sub-delimiter)
-serializationparam082 | SerializeStyled writes a simple-style object as a header list
+serializationparam082 | SerializeStyled writes a simple-style object as a list, k1,v1 without explode and k1=v1 with explode, in a header and in a path
 serializationparam083 | SerializeValue expands a Set like a List
 serializationparam084 | Simple array joins with comma
 serializationparam085 | Simple null returns empty string
@@ -1321,7 +1321,7 @@ serialization012 | Keys of maps and additional properties are written in ascendi
 serialization013 | A set or array parameter in an unstyled, header or simple style is written as its items.
 serialization014 | A query parameter whose value is empty or unset produces no query entry at all.
 serialization015 | An object-valued path or query parameter is written with the prefix, separators and explode behaviour of its declared style.
-serialization016 | An object-valued parameter in a delimited style is written as alternating keys and values joined by that delimiter.
+serialization016 | An object-valued parameter in a delimited style is written as alternating keys and values joined by that delimiter under the parameter name, whether explode is true or false.
 serialization017 | An object-valued parameter built from a model is written under each property's wire name, in declaration order, in every style.
 serialization018 | A nested object or array inside an object-valued parameter is refused with a serialization error.
 serialization019 | An unset optional property, or a null entry in a parameter map, is left out of the serialized output.
@@ -1720,7 +1720,7 @@ misc187 | A client built without a host or token takes each from the environment
 misc188 | A client reports itself as closed only after close has been called on it.
 misc189 | The API-key query wrapper sends its key as the api_key query parameter on the wire.
 misc190 | Printed output of the authenticator hides the secret.
-misc191 | An auth cookie containing a character that RFC 6265 forbids raises an ArgumentError that is not an OpenAPI error.
+misc191 | An auth cookie containing a character that RFC 6265 forbids raises an ArgumentError that is not an OpenAPI error and tells the caller to percent-encode the value.
 misc192 | An auth cookie made only of legal cookie octets is sent exactly as given. | multi
 misc193 | The Basic and Bearer scheme authenticators send the same header as their base authenticators and reject invalid input the same way.
 misc194 | A token returned by a token provider is sent under the same Bearer prefix rule as a static token.
@@ -1779,7 +1779,7 @@ misc246 | A negative whole-second protobuf duration string parses to a negative 
 misc247 | A UUID string with the wrong segment lengths is rejected.
 misc248 | A duration with days is formatted as a duration string.
 misc249 | A free-form object-valued field keeps its object and integer entries through a JSON round trip.
-misc250 | Array items containing a comma keep the literal comma across path styles.
+misc250 | Array items containing a comma keep the literal comma across path styles: a,b,c in simple style and .a,b,c in label style.
 misc251 | A duration string with a day designator is rejected.
 misc252 | An enum wire value containing separators round-trips unchanged.
 misc253 | An allowReserved query value still percent-encodes hash and bracket characters.
@@ -3174,6 +3174,7 @@ langcsharp071 | A oneOf without a discriminator throws when no member matches
 langcsharp072 | A token provider also serves the synchronous header getter
 langcsharp073 | A typed value carries its data unchanged
 langcsharp074 | Every HTTP status maps to the exception class for that status
+langcsharp075 | An item holding a comma stays one item of a repeated query value
 serialization131 | An integer with no format is 64-bit: a value above 2^31 decodes exactly into its field.
 serialization850 | Every model, filled with random schema-valid values from a seeded faker (enum members, formats, bounds, oneOf and anyOf variants, nullable values and additional properties), encodes to JSON and decodes back to a value equal to the first decode
 serialization851 | A nullable property with a schema default that is null is written as an explicit null, so it reads back as null and not as its default

@@ -436,7 +436,8 @@ internal object ValueSerializer {
     }
 
     /**
-     * Rejects a path value that is exactly a dot segment. `.` and `..` are
+     * Rejects a written path segment that is exactly a dot segment, which the simple
+     * style can yield and the label style yields for the value `.`. `.` and `..` are
      * path navigation (RFC 3986 section 5.2.4): the transport would collapse
      * them and silently send the request to a different resource.
      */
@@ -518,12 +519,7 @@ internal object ValueSerializer {
                 } else {
                     ";$paramName=${items.joinToString(",")}"
                 }
-            "label" ->
-                if (explode) {
-                    ".${items.joinToString(".")}"
-                } else {
-                    ".${items.joinToString(",")}"
-                }
+            "label" -> rejectDotSegment(paramName, location, ".${items.joinToString(if (explode) "." else ",")}")
             "simple" -> rejectDotSegment(paramName, location, items.joinToString(","))
             "form" ->
                 if (explode && value is Collection<*>) {
@@ -562,7 +558,7 @@ internal object ValueSerializer {
 
         return when (style) {
             "matrix" -> if (explode) pairs.joinToString("") { ";${it.first}=${it.second}" } else ";$paramName=${flat(",")}"
-            "label" -> if (explode) ".${keyed(".")}" else ".${flat(",")}"
+            "label" -> rejectDotSegment(paramName, location, if (explode) ".${keyed(".")}" else ".${flat(",")}")
             "simple" -> rejectDotSegment(paramName, location, if (explode) keyed(",") else flat(","))
             "form" ->
                 when {
@@ -570,8 +566,8 @@ internal object ValueSerializer {
                     "query" == location -> LinkedHashMap(fields)
                     else -> keyed("&")
                 }
-            "spaceDelimited" -> if (explode && "query" == location) LinkedHashMap(fields) else flat(" ")
-            "pipeDelimited" -> if (explode && "query" == location) LinkedHashMap(fields) else flat("|")
+            "spaceDelimited" -> flat(" ")
+            "pipeDelimited" -> flat("|")
             else -> flat(",")
         }
     }

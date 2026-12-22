@@ -236,7 +236,7 @@ Where: `value_serializer.mustache`, `base_api.mustache`.
 Test: `test/value_serializer_test.mustache`, `test/base_api_test.mustache`.
 
 ### Path parameter dot segments (D48)
-Rule: a path parameter of exactly `.` or `..` returns `ErrInvalidPathParameter` ("path parameter '<name>' must not be '.' or '..'") from `requirePathParam` before any request; `a..b` and `.hidden` are accepted. Landed (batch 5).
+Rule: a path segment written as exactly `.` or `..` returns `ErrInvalidPathParameter` ("path parameter '<name>' must not be '.' or '..'") from `serializeStyledChecked` before any request (`.` and `..` in simple style, `.` in label style, never a matrix value); `a..b` and `.hidden` are accepted. Landed (batch 5).
 Why: a dot segment would be normalised away from the intended resource.
 Where: `value_serializer.mustache`, `path_utils.mustache`.
 Test: `test/value_serializer_test.mustache`.

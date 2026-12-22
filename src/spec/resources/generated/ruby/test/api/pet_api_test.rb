@@ -2247,7 +2247,7 @@ describe Petstore::Client::Api::PetApi do
         err = assert_raises(ArgumentError) do
           api.delete_pet(1, Petstore::Client::Api::Options::DeletePetOptions.new(api_key: value))
         end
-        _(err.message).must_equal "Cookie value for 'api_key' contains characters forbidden by RFC 6265"
+        _(err.message).must_equal "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
         _(client.calls).must_equal 0
       end
     end

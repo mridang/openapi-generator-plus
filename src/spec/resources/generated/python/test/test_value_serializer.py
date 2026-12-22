@@ -103,8 +103,18 @@ class TestValueSerializerPath:
     def test_array_items_containing_a_comma_keep_the_literal_comma_across_path_styles(
         self,
     ) -> None:
+        items = ["a,b", "c"]
         assert (
-            ValueSerializer.serialize(["a,b", "c"], "path", "array", "csv") == "a%2Cb,c"
+            ValueSerializer.serialize_styled(
+                "ids", items, "path", "array", None, "simple", False
+            )
+            == "a,b,c"
+        )
+        assert (
+            ValueSerializer.serialize_styled(
+                "ids", items, "path", "array", None, "label", False
+            )
+            == ".a,b,c"
         )
 
     @pytest.mark.bhv("misc232")
@@ -668,6 +678,29 @@ class TestAllowReserved:
             )
             == "a..b"
         )
+        assert (
+            ValueSerializer.serialize_styled(
+                "name", "..", "path", "str", None, "label", False
+            )
+            == "..."
+        )
+        assert (
+            ValueSerializer.serialize_styled(
+                "name", ".", "path", "str", None, "matrix", False
+            )
+            == ";name=."
+        )
+        assert (
+            ValueSerializer.serialize_styled(
+                "name", "..", "path", "str", None, "matrix", False
+            )
+            == ";name=.."
+        )
+        with pytest.raises(ValueError) as exc_info:
+            ValueSerializer.serialize_styled(
+                "name", ".", "path", "str", None, "label", False
+            )
+        assert str(exc_info.value) == "Path parameter 'name' must not be '.' or '..'"
 
     @pytest.mark.bhv("serializationparam060")
     def test_maybe_allow_reserved_wraps_only_when_allow_reserved_is_true(self) -> None:
@@ -739,7 +772,10 @@ class TestCookiePairs:
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
             ValueSerializer.cookie_pairs("region", value, explode)
-        assert "'region'" in str(exc_info.value)
+        assert str(exc_info.value) == (
+            "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; "
+            "percent-encode the value before passing it"
+        )
 
 
 class TestPathEncodingParity:
@@ -1080,14 +1116,15 @@ class TestObjectValuedParameters:
     def test_an_object_valued_parameter_in_a_delimited_style_alternates_keys_and_values_joined_by_the_delimiter(
         self,
     ) -> None:
-        space = ValueSerializer.serialize_styled(
-            "c", self._FIELDS, "query", "Obj", None, "spaceDelimited", False
-        )
-        pipe = ValueSerializer.serialize_styled(
-            "c", self._FIELDS, "query", "Obj", None, "pipeDelimited", False
-        )
-        assert space == "breed lab min_age 3"
-        assert pipe == "breed|lab|min_age|3"
+        for explode in (False, True):
+            space = ValueSerializer.serialize_styled(
+                "c", self._FIELDS, "query", "Obj", None, "spaceDelimited", explode
+            )
+            pipe = ValueSerializer.serialize_styled(
+                "c", self._FIELDS, "query", "Obj", None, "pipeDelimited", explode
+            )
+            assert space == "breed lab min_age 3"
+            assert pipe == "breed|lab|min_age|3"
 
     @pytest.mark.bhv("serializationparam082")
     def test_serialize_styled_writes_a_simple_style_object_as_a_header_list(
@@ -1097,6 +1134,11 @@ class TestObjectValuedParameters:
             "c", self._FIELDS, "header", "Obj", None, "simple", False
         )
         assert result == "breed,lab,min_age,3"
+        for location in ("header", "path"):
+            exploded = ValueSerializer.serialize_styled(
+                "c", self._FIELDS, location, "Obj", None, "simple", True
+            )
+            assert exploded == "breed=lab,min_age=3"
 
     @pytest.mark.bhv("langpython201")
     def test_simple_exploded_assigns_each_property(self) -> None:

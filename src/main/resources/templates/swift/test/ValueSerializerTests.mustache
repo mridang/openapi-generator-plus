@@ -50,13 +50,18 @@ import Testing
         #expect(result as? String == "a%2Fb")
     }
 
-    /* "." and ".." are dot segments in the simple style and are rejected. */
-    @Test(arguments: [".", ".."])
+    /* A written segment of "." or ".." is a dot segment and is rejected: both
+       in the simple style, and "." in the label style, which writes "..". */
+    @Test(arguments: [(".", "simple"), ("..", "simple"), (".", "label")])
     // bhv: serializationparam029
-    func testDotSegmentPathValuesRaiseArgumentError(value: String) {
+    func testDotSegmentPathValuesRaiseArgumentError(value: String, style: String) {
         var message: String?
         do {
-            try ValueSerializer.requirePathParam("name", value, style: "simple", operation: "SampleApi.get")
+            _ = try ValueSerializer.pathSegment(
+                "name",
+                ValueSerializer.serializeStyled(
+                    "name", value: value, location: "path", schemaType: "string", collectionFormat: "",
+                    style: style, explode: false))
         } catch ConfigurationException.invalidArgument(let text) {
             message = text
         } catch {
@@ -65,15 +70,20 @@ import Testing
         #expect(message == "Path parameter 'name' must not be '.' or '..'")
     }
 
-    /* Dots inside a value, and the prefixed label and matrix styles, are not
+    /* Dots inside a value, ".." in the label style and any matrix value are not
        dot segments. */
-    @Test(arguments: [("a..b", "simple"), (".hidden", "simple"), ("..", "label"), ("..", "matrix")])
+    @Test(arguments: [
+        ("a..b", "simple", "a..b"), (".hidden", "simple", ".hidden"), ("..", "label", "..."),
+        (".", "matrix", ";name=."), ("..", "matrix", ";name=.."),
+    ])
     // bhv: serializationparam072
-    func testPathStyledSimpleKeepsDotsInsideAValue(value: String, style: String) throws {
-        try ValueSerializer.requirePathParam("name", value, style: style, operation: "SampleApi.get")
-        #expect(
-            ValueSerializer.serializeValue(value, location: "path", schemaType: "string", collectionFormat: "")
-                as? String == value)
+    func testPathStyledSimpleKeepsDotsInsideAValue(value: String, style: String, written: String) throws {
+        let segment = try ValueSerializer.pathSegment(
+            "name",
+            ValueSerializer.serializeStyled(
+                "name", value: value, location: "path", schemaType: "string", collectionFormat: "",
+                style: style, explode: false))
+        #expect(segment == written)
     }
 
     // bhv: serializationparam044
@@ -1034,10 +1044,12 @@ import Testing
     @Test("an object valued parameter in a delimited style alternates keys and values joined by the delimiter")
     func testAnObjectValuedParameterInADelimitedStyleAlternatesKeysAndValuesJoinedByTheDelimiter() {
         let criteria = Criteria(breed: "lab", minAge: 3, active: true, note: nil)
-        let piped = ValueSerializer.serializeStyled("c", value: criteria, location: "header", schemaType: "object", collectionFormat: "", style: "pipeDelimited", explode: false)
-        #expect(piped as? String == "active|true|breed|lab|min_age|3")
-        let spaced = ValueSerializer.serializeStyled("c", value: criteria, location: "header", schemaType: "object", collectionFormat: "", style: "spaceDelimited", explode: false)
-        #expect(spaced as? String == "active true breed lab min_age 3")
+        for explode in [false, true] {
+            let piped = ValueSerializer.serializeStyled("c", value: criteria, location: "query", schemaType: "object", collectionFormat: "", style: "pipeDelimited", explode: explode)
+            #expect(piped as? String == "active|true|breed|lab|min_age|3")
+            let spaced = ValueSerializer.serializeStyled("c", value: criteria, location: "query", schemaType: "object", collectionFormat: "", style: "spaceDelimited", explode: explode)
+            #expect(spaced as? String == "active true breed lab min_age 3")
+        }
     }
 
     // bhv: serialization018
@@ -1123,14 +1135,14 @@ import Testing
 
     /* An array item containing a comma keeps the literal comma across the simple, label and matrix path styles. */
     // bhv: misc250
-    @Test("array items containing a comma keep the literal comma across path styles", arguments: ["simple", "label", "matrix"])
+    @Test("array items containing a comma keep the literal comma across path styles", arguments: [("simple", "a,b,c"), ("label", ".a,b,c"), ("matrix", ";ids=a,b,c")])
     func testArrayItemsContainingACommaKeepTheLiteralCommaAcrossPathStyles(
-        style: String
+        style: String, written: String
     ) throws {
         let result = ValueSerializer.serializeStyled(
             "ids", value: ["a,b", "c"], location: "path", schemaType: "array", collectionFormat: "",
             style: style, explode: false)
-        #expect(String(describing: result ?? "").contains("a,b"))
+        #expect(result as? String == written)
     }
 
     /* An allowReserved query value still percent-encodes hash and bracket characters. */
@@ -1228,9 +1240,11 @@ import Testing
             return nil
         }
 
-        #expect(rejection(["a b"], explode: false)?.contains("'region'") == true)
-        #expect(rejection("a;b", explode: true)?.contains("'region'") == true)
-        #expect(rejection(["a,b"], explode: true)?.contains("'region'") == true)
+        let message =
+            "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
+        #expect(rejection(["a b"], explode: false) == message)
+        #expect(rejection("a;b", explode: true) == message)
+        #expect(rejection(["a,b"], explode: true) == message)
     }
 
     /* A path parameter with allowReserved keeps the reserved characters literal and the rest encoded. */

@@ -5020,6 +5020,14 @@ func TestBaseApi_AnAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgumentErrorNo
 	if errors.As(err, &apiErr) {
 		t.Errorf("expected a non-OpenAPI error, got *ApiException: %v", err)
 	}
+
+	delete(authObj.cookies, "bad;name")
+	authObj.cookies["session"] = "a;b"
+	_, err = api.GetPetById(context.Background(), int64(1), nil)
+	want := "cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
+	if err == nil || !strings.HasSuffix(err.Error(), want) {
+		t.Errorf("expected the message to end with %q, got %v", want, err)
+	}
 }
 
 // bhv: misc192

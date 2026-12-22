@@ -1,5 +1,5 @@
 {{#when.textPathGuards}}
-        try ValueSerializer.requirePathParam("{{{name}}}", {{{name}}}, style: "{{{style}}}", operation: "{{operations.classname}}.{{operationId}}")
+        try ValueSerializer.requirePathParam("{{{name}}}", {{{name}}}, operation: "{{operations.classname}}.{{operationId}}")
 {{/when.textPathGuards}}
 {{#when.datePathGuards}}
         try ValueSerializer.requirePathParam("{{{name}}}", {{{name}}}, operation: "{{operations.classname}}.{{operationId}}")

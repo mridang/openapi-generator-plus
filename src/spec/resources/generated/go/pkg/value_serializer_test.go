@@ -366,6 +366,18 @@ func TestValueSerializer_PathStyledSimpleKeepsDotsInsideAValue(t *testing.T) {
 			t.Errorf("expected %q kept as is, got %v", value, got)
 		}
 	}
+	for _, c := range []struct{ value, style, want string }{
+		{"..", "label", "..."},
+		{".", "matrix", ";name=."},
+		{"..", "matrix", ";name=.."},
+	} {
+		if got := serializeStyled("name", c.value, "path", "string", "", c.style, false); got != c.want {
+			t.Errorf("%s %q: expected %q, got %v", c.style, c.value, c.want, got)
+		}
+	}
+	if _, err := serializeStyledChecked("name", ".", "path", "string", "", "label", false); !errors.Is(err, ErrInvalidPathParameter) {
+		t.Errorf("expected ErrInvalidPathParameter for the label segment '..', got %v", err)
+	}
 }
 
 // bhv: serializationparam009
@@ -947,6 +959,11 @@ func TestValueSerializer_SerializeStyledWritesASimpleStyleObjectAsAHeaderList(t 
 	if got := serializeStyled("X-Criteria", fields, "header", "object", "", "simple", false); got != "breed,lab,min_age,3" {
 		t.Errorf("expected 'breed,lab,min_age,3' for a header map, got %v", got)
 	}
+	for _, location := range []string{"header", "path"} {
+		if got := serializeStyled("X-Criteria", fields, location, "object", "", "simple", true); got != "breed=lab,min_age=3" {
+			t.Errorf("expected 'breed=lab,min_age=3' for an exploded %s map, got %v", location, got)
+		}
+	}
 }
 
 // bhv: langgo111
@@ -1301,7 +1318,7 @@ func TestValueSerializer_DotSegmentPathValuesRaiseArgumentError(t *testing.T) {
 	t.Parallel()
 	type label string
 	for _, value := range []any{".", "..", label("..")} {
-		err := requirePathParam("name", value)
+		_, err := serializeStyledChecked("name", value, "path", "string", "", "simple", false)
 		if !errors.Is(err, ErrInvalidPathParameter) {
 			t.Errorf("expected ErrInvalidPathParameter for %#v, got %v", value, err)
 		}
@@ -1310,7 +1327,7 @@ func TestValueSerializer_DotSegmentPathValuesRaiseArgumentError(t *testing.T) {
 		}
 	}
 	for _, value := range []any{"a..b", ".hidden", "..."} {
-		if err := requirePathParam("name", value); err != nil {
+		if _, err := serializeStyledChecked("name", value, "path", "string", "", "simple", false); err != nil {
 			t.Errorf("expected no error for %q, got %v", value, err)
 		}
 	}
@@ -1535,11 +1552,13 @@ type wireOrderedCriteria struct {
 func TestValueSerializer_AnObjectValuedParameterInADelimitedStyleAlternatesKeysAndValuesJoinedByTheDelimiter(t *testing.T) {
 	t.Parallel()
 	criteria := map[string]any{"min_age": int32(3), "breed": "lab"}
-	if got := serializeStyled("criteria", criteria, "query", "styledCriteria", "", "spaceDelimited", true); got != "breed lab min_age 3" {
-		t.Errorf("expected space-joined pairs, got %v", got)
-	}
-	if got := serializeStyled("criteria", criteria, "query", "styledCriteria", "", "pipeDelimited", false); got != "breed|lab|min_age|3" {
-		t.Errorf("expected pipe-joined pairs, got %v", got)
+	for _, explode := range []bool{false, true} {
+		if got := serializeStyled("criteria", criteria, "query", "styledCriteria", "", "spaceDelimited", explode); got != "breed lab min_age 3" {
+			t.Errorf("explode %v: expected space-joined pairs, got %v", explode, got)
+		}
+		if got := serializeStyled("criteria", criteria, "query", "styledCriteria", "", "pipeDelimited", explode); got != "breed|lab|min_age|3" {
+			t.Errorf("explode %v: expected pipe-joined pairs, got %v", explode, got)
+		}
 	}
 }
 
@@ -1782,10 +1801,9 @@ func TestValueSerializer_ANumberQueryParameterIsSerializedAsAPlainNumberInTheReq
 // bhv: misc250
 func TestValueSerializer_ArrayItemsContainingACommaKeepTheLiteralCommaAcrossPathStyles(t *testing.T) {
 	t.Parallel()
-	for _, style := range []string{"simple", "label", "matrix"} {
-		got := fmt.Sprint(serializeStyled("ids", []string{"a,b", "c"}, "path", "array", "", style, false))
-		if !strings.Contains(got, "a,b") {
-			t.Errorf("style %s: expected the literal comma in %q", style, got)
+	for style, want := range map[string]string{"simple": "a,b,c", "label": ".a,b,c", "matrix": ";ids=a,b,c"} {
+		if got := serializeStyled("ids", []string{"a,b", "c"}, "path", "array", "", style, false); got != want {
+			t.Errorf("style %s: expected %q, got %v", style, want, got)
 		}
 	}
 }
@@ -1883,8 +1901,9 @@ func TestValueSerializer_ACookieValueHoldingACharacterOutsideTheCookieOctetSetIs
 		if !errors.Is(err, ErrInvalidCookie) {
 			t.Fatalf("cookiePairs(%v, %v): expected ErrInvalidCookie, got %v", c.value, c.explode, err)
 		}
-		if !strings.Contains(err.Error(), "region") {
-			t.Errorf("expected the message to name the parameter, got %q", err.Error())
+		want := "invalid cookie: cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
+		if err.Error() != want {
+			t.Errorf("expected %q, got %q", want, err.Error())
 		}
 	}
 }

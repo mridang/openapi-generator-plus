@@ -670,6 +670,9 @@ describe Petstore::Client::ValueSerializer do
       _(Petstore::Client::ValueSerializer.serialize_styled('id', '.hidden', :path, 'string', nil, 'simple', false)).must_equal('.hidden')
       _(Petstore::Client::ValueSerializer.serialize_styled('id', '..', :path, 'string', nil, 'label', false)).must_equal('...')
       _(Petstore::Client::ValueSerializer.serialize_styled('id', '..', :path, 'string', nil, 'matrix', false)).must_equal(';id=..')
+      _(Petstore::Client::ValueSerializer.serialize_styled('id', '.', :path, 'string', nil, 'matrix', false)).must_equal(';id=.')
+      err = _(-> { Petstore::Client::ValueSerializer.serialize_styled('id', '.', :path, 'string', nil, 'label', false) }).must_raise ArgumentError
+      _(err.message).must_equal "Path parameter 'id' must not be '.' or '..'"
     end
 
     # bhv: serializationparam073
@@ -773,7 +776,7 @@ describe Petstore::Client::ValueSerializer do
         err = _(lambda {
           Petstore::Client::ValueSerializer.cookie_pairs('region', value, explode)
         }).must_raise ArgumentError
-        _(err.message).must_equal "Cookie value for 'region' contains characters forbidden by RFC 6265"
+        _(err.message).must_equal "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
       end
     end
 
@@ -936,10 +939,12 @@ describe Petstore::Client::ValueSerializer do
     # bhv: serialization016
     it 'an object valued parameter in a delimited style alternates keys and values joined by the delimiter' do
       fields = { 'breed' => 'lab', 'min_age' => 3 }
-      space = Petstore::Client::ValueSerializer.serialize_styled('c', fields, :query, 'Criteria', nil, 'spaceDelimited', false)
-      pipe = Petstore::Client::ValueSerializer.serialize_styled('c', fields, :query, 'Criteria', nil, 'pipeDelimited', false)
-      _(space).must_equal('breed lab min_age 3')
-      _(pipe).must_equal('breed|lab|min_age|3')
+      [false, true].each do |explode|
+        space = Petstore::Client::ValueSerializer.serialize_styled('c', fields, :query, 'Criteria', nil, 'spaceDelimited', explode)
+        pipe = Petstore::Client::ValueSerializer.serialize_styled('c', fields, :query, 'Criteria', nil, 'pipeDelimited', explode)
+        _(space).must_equal('breed lab min_age 3')
+        _(pipe).must_equal('breed|lab|min_age|3')
+      end
     end
 
     # bhv: serializationparam082
@@ -948,6 +953,10 @@ describe Petstore::Client::ValueSerializer do
         'X-Criteria', object_model, :header, 'Criteria', nil, 'simple', false
       )
       _(result).must_equal('breed,lab,min_age,3')
+      %i[header path].each do |location|
+        exploded = Petstore::Client::ValueSerializer.serialize_styled('X-Criteria', object_model, location, 'Criteria', nil, 'simple', true)
+        _(exploded).must_equal('breed=lab,min_age=3')
+      end
     end
   end
 
@@ -972,6 +981,7 @@ describe Petstore::Client::ValueSerializer do
   # bhv: misc250
   it 'array items containing a comma keep the literal comma across path styles' do
     _(Petstore::Client::ValueSerializer.serialize_styled('list', ['a,b', 'c'], :path, 'array', nil, 'simple', false)).must_equal('a,b,c')
+    _(Petstore::Client::ValueSerializer.serialize_styled('list', ['a,b', 'c'], :path, 'array', nil, 'label', false)).must_equal('.a,b,c')
   end
 
   # bhv: misc253

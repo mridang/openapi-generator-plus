@@ -1962,6 +1962,7 @@ describe Petstore::Client::Api::BaseApi do
             .must_raise ArgumentError
 
     _(error).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIException
+    _(error.message).must_equal "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
   end
 
   # bhv: misc192

@@ -33,7 +33,7 @@ class SearchPetsByOwnerOptions:
     may hold only URL query characters and complete percent-encodings.
 
     Attributes:
-        owner: The owner of the pets to search for; a manager is written \`"the boss"\` in the records.
+        owner: The owner of the pets to search for; a manager is written \\`"the boss"\\` in the records.
         tags: Tags the pets must carry.
         ids: Pet ids to match.
         owners: Tag objects the pets must match.

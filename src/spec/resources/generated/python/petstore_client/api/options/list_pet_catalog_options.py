@@ -35,7 +35,7 @@ class ListPetCatalogOptions:
     Attributes:
         bucket: Bucket to filter the catalog by, an integer enum with non-contiguous values
         limit: The number of pets on a page
-        cursor: Where to continue, as returned in next\_cursor of the previous page
+        cursor: Where to continue, as returned in next\\_cursor of the previous page
     """
 
     bucket: Optional[Bucket] = None

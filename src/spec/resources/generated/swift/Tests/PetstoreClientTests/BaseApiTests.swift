@@ -382,9 +382,19 @@ import Testing
   func testAnAuthCookieWithACharacterRFC6265ForbidsRaisesAnArgumentErrorNotAnAPIError(
     cookies: [String: String]
   ) {
-    #expect(throws: ConfigurationException.self) {
+    let error = #expect(throws: ConfigurationException.self) {
       _ = try BaseApi.cookieHeaderValue(cookies)
     }
+    guard case .invalidArgument(let message)? = error else {
+      Issue.record(
+        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
+      return
+    }
+    let texts = [
+      "Cookie name 'bad name' contains characters forbidden by RFC 6265",
+      "Cookie value for 'name' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+    ]
+    #expect(texts.contains(message))
   }
 
   // bhv: serialization128

@@ -432,11 +432,6 @@ impl {{classname}} {
         if {{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{paramName}}"))));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if {{paramName}} == "." || {{paramName}} == ".." {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Path parameter '{}' must not be '.' or '..'", "{{{vendorExtensions.wireLiteral}}}"))));
-        }
 {{/vendorExtensions.rust.when.requiredString}}
 {{/pathParams}}
 
@@ -473,6 +468,7 @@ impl {{classname}} {
             "{{style}}",
             {{isExplode}},
         ) {
+            value_serializer::reject_dot_segment("{{{vendorExtensions.wireLiteral}}}", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -749,7 +745,7 @@ impl {{classname}} {
             });
             if !cookie_value_valid {
                 return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
-                    "Cookie value for '{}' contains characters forbidden by RFC 6265",
+                    "Cookie value for '{}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
                     "{{{vendorExtensions.wireLiteral}}}"
                 ))));
             }
@@ -795,7 +791,7 @@ impl {{classname}} {
                     });
                     if !cookie_value_valid {
                         return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
-                            "Cookie value for '{}' contains characters forbidden by RFC 6265",
+                            "Cookie value for '{}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
                             "{{{vendorExtensions.wireLiteral}}}"
                         ))));
                     }

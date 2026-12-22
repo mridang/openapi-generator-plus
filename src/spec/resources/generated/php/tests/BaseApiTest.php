@@ -432,7 +432,7 @@ test('an invalid auth cookie fails the call before any request is sent', functio
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn () => $api->call('GET', '/test/echo', [], [], null, ['application/json'], 'application/json', 'object', $auth))
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        ->toThrow(\InvalidArgumentException::class, "Cookie value for 'session' contains characters forbidden by RFC 6265");
+        ->toThrow(\InvalidArgumentException::class, "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it");
     expect($client->capturedUrl)->toBe('');
 })->group('authintegration019');
 
@@ -3146,6 +3146,8 @@ test('an auth cookie with a character RFC 6265 forbids raises an argument error 
         test()->fail('Expected exception not thrown');
     } catch (\InvalidArgumentException $e) {
         expect($e)->not->toBeInstanceOf(ApiException::class);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        expect($e->getMessage())->toBe("Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it");
     }
 })->group('misc191');
 

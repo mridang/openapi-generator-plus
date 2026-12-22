@@ -681,7 +681,8 @@ defmodule {{moduleName}}.Api.PetApiTest do
           {{moduleName}}.Api.PetApi.delete_pet(api, 1, %{{moduleName}}.Api.Options.DeletePetOptions{api_key: bad})
         end
 
-      assert Exception.message(error) =~ "RFC 6265"
+      assert Exception.message(error) ==
+               "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
     end
 
     # No request reached the wire for any rejected value.
@@ -717,7 +718,8 @@ defmodule {{moduleName}}.Api.PetApiTest do
           {{moduleName}}.Api.PetApi.delete_pet(api, 1, %{{moduleName}}.Api.Options.DeletePetOptions{api_key: bad})
         end
 
-      assert Exception.message(error) =~ "RFC 6265"
+      assert Exception.message(error) ==
+               "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
     end
 
     assert PathCapturingApiClient.captured_url(name) == ""

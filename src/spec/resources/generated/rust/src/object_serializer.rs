@@ -1509,10 +1509,16 @@ mod tests {
     ) {
         let mut map = sample_object();
 
-        assert_eq!(
-            "breed|lab|min_age|3",
-            object_serializer::stringify_param(&map, "pipeDelimited", false).unwrap()
-        );
+        for explode in [false, true] {
+            assert_eq!(
+                "breed|lab|min_age|3",
+                object_serializer::stringify_param(&map, "pipeDelimited", explode).unwrap()
+            );
+            assert_eq!(
+                "breed lab min_age 3",
+                object_serializer::stringify_param(&map, "spaceDelimited", explode).unwrap()
+            );
+        }
         assert_eq!(
             "lab",
             object_serializer::stringify_param(&"lab".to_string(), "form", true).unwrap()

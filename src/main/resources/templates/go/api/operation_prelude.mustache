@@ -261,7 +261,7 @@
 		}
 {{/vendorExtensions.go.when.styledValuesFlag}}
 		if !isValidCookieValue(cookieValue) {
-			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "{{{vendorExtensions.wireLiteral}}}")
+			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", ErrInvalidCookie, "{{{vendorExtensions.wireLiteral}}}")
 		}
 		cookieParts = append(cookieParts, fmt.Sprintf("{{{vendorExtensions.wireLiteral}}}=%s", cookieValue))
 	}
@@ -307,7 +307,7 @@
 		}
 {{/vendorExtensions.go.when.styledValuesFlag}}
 		if !isValidCookieValue(cookieValue) {
-			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "{{{vendorExtensions.wireLiteral}}}")
+			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", ErrInvalidCookie, "{{{vendorExtensions.wireLiteral}}}")
 		}
 		cookieParts = append(cookieParts, fmt.Sprintf("{{{vendorExtensions.wireLiteral}}}=%s", cookieValue))
 {{/vendorExtensions.decided.unless.cookieStyle}}

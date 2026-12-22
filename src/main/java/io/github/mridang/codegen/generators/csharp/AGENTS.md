@@ -233,7 +233,7 @@ Where: `base_api.mustache` (`DecodeBinaryBody`), `object_serializer.mustache`.
 Test: `Test/Api/PetApiTest.mustache`, `ObjectSerializerTest.mustache`.
 
 ### Parameter encoding (D48, D49, D51, D82)
-Rule: a path value of exactly `.` or `..` is an `ArgumentException` before dispatch; `allowReserved` keeps only the RFC 3986 query set literal (`#`, `[`, `]` are encoded); `byte[]` parameters are padded base64; a `HashSet` expands like an array; a null element is an empty slot in csv, ssv, tsv, pipes, multi, header and form arrays; path segments keep sub-delimiters and unreserved characters literal.
+Rule: a path segment written as exactly `.` or `..` is an `ArgumentException` before dispatch; `allowReserved` keeps only the RFC 3986 query set literal (`#`, `[`, `]` are encoded); `byte[]` parameters are padded base64; a `HashSet` expands like an array; a null element is an empty slot in csv, ssv, tsv, pipes, multi, header and form arrays; path segments keep sub-delimiters and unreserved characters literal.
 Why: canonical in all twelve.
 Where: `value_serializer.mustache`, `base_api.mustache`.
 Test: `ValueSerializerTest.mustache` (`QueryArrayKeepsAnEmptySlotForANullElement`, `PathSegmentKeepsEachSubDelimiterAndUnreservedCharacterLiteral`).

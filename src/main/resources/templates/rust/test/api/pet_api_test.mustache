@@ -247,7 +247,7 @@ async fn delete_pet_cookie_param_with_a_character_outside_cookie_octet_fails_bef
         assert_eq!(
             err.downcast_ref::<ConfigurationException>(),
             Some(&ConfigurationException::InvalidArgument(
-                "Cookie value for 'api_key' contains characters forbidden by RFC 6265".to_string()
+                "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it".to_string()
             )),
             "cookie value {:?}",
             value
@@ -269,7 +269,7 @@ async fn delete_pet_cookie_param_with_crlf_fails_closed() {
         assert_eq!(
             err.downcast_ref::<ConfigurationException>(),
             Some(&ConfigurationException::InvalidArgument(
-                "Cookie value for 'api_key' contains characters forbidden by RFC 6265".to_string()
+                "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it".to_string()
             )),
             "cookie value {:?}",
             value
@@ -1609,7 +1609,7 @@ async fn get_pet_summary_refuses_an_empty_required_cookie_before_sending() {
     assert_eq!(
         forbidden.downcast_ref::<ConfigurationException>(),
         Some(&ConfigurationException::InvalidArgument(
-            "Cookie value for 'session' contains characters forbidden by RFC 6265".to_string()
+            "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it".to_string()
         ))
     );
 }

@@ -1338,10 +1338,16 @@ mod tests {
     fn an_object_valued_parameter_in_a_delimited_style_alternates_keys_and_values_joined_by_the_delimiter() {
         let mut map = sample_object();
 
-        assert_eq!(
-            "breed|lab|min_age|3",
-            object_serializer::stringify_param(&map, "pipeDelimited", false).unwrap()
-        );
+        for explode in [false, true] {
+            assert_eq!(
+                "breed|lab|min_age|3",
+                object_serializer::stringify_param(&map, "pipeDelimited", explode).unwrap()
+            );
+            assert_eq!(
+                "breed lab min_age 3",
+                object_serializer::stringify_param(&map, "spaceDelimited", explode).unwrap()
+            );
+        }
         assert_eq!("lab", object_serializer::stringify_param(&"lab".to_string(), "form", true).unwrap());
 
         map.insert("nested".to_string(), serde_json::json!({"a": 1}));

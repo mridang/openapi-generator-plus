@@ -1006,7 +1006,8 @@ class PetApi extends BaseApi implements PetApiInterface
              * InvalidArgumentException instead of enabling header injection. */
             if (preg_match('/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/', $cookieValue) !== 1) {
                 throw new \InvalidArgumentException(
-                    "Cookie value for 'api_key' contains characters forbidden by RFC 6265"
+                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                    "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
                 );
             }
             $cookieParts[] = 'api_key=' . $cookieValue;
@@ -2717,7 +2718,8 @@ class PetApi extends BaseApi implements PetApiInterface
          * InvalidArgumentException instead of enabling header injection. */
         if (preg_match('/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/', $cookieValue) !== 1) {
             throw new \InvalidArgumentException(
-                "Cookie value for 'session' contains characters forbidden by RFC 6265"
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
             );
         }
         $cookieParts[] = 'session=' . $cookieValue;

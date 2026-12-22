@@ -34,7 +34,7 @@ class SearchStoreOptions:
     may hold only URL query characters and complete percent-encodings.
 
     Attributes:
-        q: JSON-encoded query parameter (OAS \`content\`, not \`schema\`)
+        q: JSON-encoded query parameter (OAS \\`content\\`, not \\`schema\\`)
     """
 
     q: Optional[PhotoMetadata] = None

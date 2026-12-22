@@ -82,6 +82,27 @@ class ValueSerializerTest {
           ".hidden",
           ValueSerializer.serializeStyled(
               "name", ".hidden", "path", "string", null, "simple", false));
+      assertEquals(
+          "...",
+          ValueSerializer.serializeStyled("name", "..", "path", "string", null, "label", false));
+      assertEquals(
+          ";name=.",
+          ValueSerializer.serializeStyled("name", ".", "path", "string", null, "matrix", false));
+      assertEquals(
+          ";name=..",
+          ValueSerializer.serializeStyled("name", "..", "path", "string", null, "matrix", false));
+      IllegalArgumentException ex =
+          assertThrows(
+              IllegalArgumentException.class,
+              () ->
+                  ValueSerializer.serializeStyled(
+                      "name", ".", "path", "string", null, "label", false));
+      assertEquals("Path parameter 'name' must not be '.' or '..'", ex.getMessage());
+      assertThrows(
+          IllegalArgumentException.class,
+          () ->
+              ValueSerializer.serializeStyled(
+                  "name", List.of("."), "path", "array", null, "simple", false));
     }
 
     @Test
@@ -500,6 +521,12 @@ class ValueSerializerTest {
       assertEquals(
           "role,admin,firstName,Alex",
           ValueSerializer.serializeStyled("user", user, "header", "object", null, "simple", false));
+      for (String location : new String[] {"header", "path"}) {
+        assertEquals(
+            "role=admin,firstName=Alex",
+            ValueSerializer.serializeStyled(
+                "user", user, location, "object", null, "simple", true));
+      }
     }
 
     @Test
@@ -821,10 +848,16 @@ class ValueSerializerTest {
       Map<String, String> fields = new java.util.LinkedHashMap<>();
       fields.put("role", "admin");
       fields.put("firstName", "Alex");
-      assertEquals(
-          "role|admin|firstName|Alex",
-          ValueSerializer.serializeStyled(
-              "user", fields, "query", "object", null, "pipeDelimited", false));
+      for (boolean explode : new boolean[] {false, true}) {
+        assertEquals(
+            "role|admin|firstName|Alex",
+            ValueSerializer.serializeStyled(
+                "user", fields, "query", "object", null, "pipeDelimited", explode));
+        assertEquals(
+            "role admin firstName Alex",
+            ValueSerializer.serializeStyled(
+                "user", fields, "query", "object", null, "spaceDelimited", explode));
+      }
     }
 
     @Test
@@ -1454,7 +1487,23 @@ class ValueSerializerTest {
   @DisplayName("array items containing a comma keep the literal comma across path styles")
   void arrayItemsContainingACommaKeepTheLiteralCommaAcrossPathStyles() {
     assertEquals(
-        "a%2Cb,c", ValueSerializer.serialize(Arrays.asList("a,b", "c"), "path", "array", "csv"));
+        "a,b,c",
+        ValueSerializer.serializeStyled(
+            "ids", Arrays.asList("a,b", "c"), "path", "array", null, "simple", false));
+    assertEquals(
+        ".a,b,c",
+        ValueSerializer.serializeStyled(
+            "ids", Arrays.asList("a,b", "c"), "path", "array", null, "label", false));
+    assertEquals(
+        "a:b@c;d=e!$&'()*+,f",
+        ValueSerializer.serializeStyled(
+            "ids",
+            Arrays.asList("a:b@c;d=e!$&'()*+", "f"),
+            "path",
+            "array",
+            null,
+            "simple",
+            false));
   }
 
   /** Sends one query parameter through BaseApi and returns the URL that reached the transport. */
@@ -1539,7 +1588,10 @@ class ValueSerializerTest {
             () -> ValueSerializer.cookiePairs("region", List.of("a,b"), true));
     for (Runnable call : calls) {
       IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, call::run);
-      assertTrue(ex.getMessage().contains("'region'"));
+      assertEquals(
+          "Cookie value for 'region' contains characters outside the RFC 6265"
+              + " cookie-octet set; percent-encode the value before passing it",
+          ex.getMessage());
     }
   }
 

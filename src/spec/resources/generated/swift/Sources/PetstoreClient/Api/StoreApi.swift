@@ -334,9 +334,11 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     var path = "/store/order/{orderId}"
     path = path.replacingOccurrences(
       of: "{" + "orderId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("orderId", value: orderId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "orderId",
+        ValueSerializer.serializeStyled(
+          "orderId", value: orderId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -697,9 +699,11 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     var path = "/store/by-swatch/{pathSwatch}"
     path = path.replacingOccurrences(
       of: "{" + "pathSwatch" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("pathSwatch", value: pathSwatch, location: "path", schemaType: "Swatch", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "pathSwatch",
+        ValueSerializer.serializeStyled(
+          "pathSwatch", value: pathSwatch, location: "path", schemaType: "Swatch",
+          collectionFormat: "", style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     if let options = options, let val = options.querySwatch {
@@ -974,21 +978,24 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     accountId: String, path: String, options: GetLedgerEntryOptions? = nil
   ) async throws -> ApiResult<ApiResponse> {
     try ValueSerializer.requirePathParam(
-      "accountId", accountId, style: "simple", operation: "StoreApi.getLedgerEntry")
-    try ValueSerializer.requirePathParam(
-      "path", path, style: "simple", operation: "StoreApi.getLedgerEntry")
+      "accountId", accountId, operation: "StoreApi.getLedgerEntry")
+    try ValueSerializer.requirePathParam("path", path, operation: "StoreApi.getLedgerEntry")
 
     var path = "/store/ledgers/{accountId}/{path}"
     path = path.replacingOccurrences(
       of: "{" + "accountId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("accountId", value: accountId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "accountId",
+        ValueSerializer.serializeStyled(
+          "accountId", value: accountId, location: "path", schemaType: "String",
+          collectionFormat: "", style: "simple", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "path" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("path", value: path, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "path",
+        ValueSerializer.serializeStyled(
+          "path", value: path, location: "path", schemaType: "String", collectionFormat: "",
+          style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     if let options = options, let val = options.accountId2 {
@@ -1120,15 +1127,16 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getMemoWithHTTPInfo(
     memoId: String, server: (any GetMemoServer)? = nil, options: GetMemoOptions? = nil
   ) async throws -> ApiResult<Memo> {
-    try ValueSerializer.requirePathParam(
-      "memoId", memoId, style: "simple", operation: "StoreApi.getMemo")
+    try ValueSerializer.requirePathParam("memoId", memoId, operation: "StoreApi.getMemo")
 
     var path = "/store/memos/{memoId}"
     path = path.replacingOccurrences(
       of: "{" + "memoId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "memoId",
+        ValueSerializer.serializeStyled(
+          "memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "",
+          style: "simple", explode: false)))
     if let server = server {
       let serverUrl = server.getUrl()
       if serverUrl.hasPrefix("http://") || serverUrl.hasPrefix("https://") {
@@ -1337,9 +1345,11 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     var path = "/store/order/{orderId}"
     path = path.replacingOccurrences(
       of: "{" + "orderId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("orderId", value: orderId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "orderId",
+        ValueSerializer.serializeStyled(
+          "orderId", value: orderId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -1394,14 +1404,16 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     trackingId: UUID, options: GetOrderByTrackingIdOptions
   ) async throws -> ApiResult<Order> {
     try ValueSerializer.requirePathParam(
-      "trackingId", trackingId, style: "simple", operation: "StoreApi.getOrderByTrackingId")
+      "trackingId", trackingId, operation: "StoreApi.getOrderByTrackingId")
 
     var path = "/store/order/by-tracking/{trackingId}"
     path = path.replacingOccurrences(
       of: "{" + "trackingId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("trackingId", value: trackingId, location: "path", schemaType: "UUID", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "trackingId",
+        ValueSerializer.serializeStyled(
+          "trackingId", value: trackingId, location: "path", schemaType: "UUID",
+          collectionFormat: "", style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     do {
@@ -1736,15 +1748,16 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func getWorkspaceWithHTTPInfo(quote: String, options: GetWorkspaceOptions) async throws
     -> ApiResult<Workspace>
   {
-    try ValueSerializer.requirePathParam(
-      "quote", quote, style: "simple", operation: "StoreApi.getWorkspace")
+    try ValueSerializer.requirePathParam("quote", quote, operation: "StoreApi.getWorkspace")
 
     var path = "/store/workspaces/{quote}"
     path = path.replacingOccurrences(
       of: "{" + "quote" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("quote", value: quote, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "quote",
+        ValueSerializer.serializeStyled(
+          "quote", value: quote, location: "path", schemaType: "String", collectionFormat: "",
+          style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     do {
@@ -1805,15 +1818,16 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func headMemoWithHTTPInfo(memoId: String, options: HeadMemoOptions? = nil) async throws
     -> ApiResult<Void>
   {
-    try ValueSerializer.requirePathParam(
-      "memoId", memoId, style: "simple", operation: "StoreApi.headMemo")
+    try ValueSerializer.requirePathParam("memoId", memoId, operation: "StoreApi.headMemo")
 
     var path = "/store/memos/{memoId}/revisions"
     path = path.replacingOccurrences(
       of: "{" + "memoId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "memoId",
+        ValueSerializer.serializeStyled(
+          "memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -1980,15 +1994,16 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func optionsMemoWithHTTPInfo(memoId: String, options: OptionsMemoOptions? = nil)
     async throws -> ApiResult<Void>
   {
-    try ValueSerializer.requirePathParam(
-      "memoId", memoId, style: "simple", operation: "StoreApi.optionsMemo")
+    try ValueSerializer.requirePathParam("memoId", memoId, operation: "StoreApi.optionsMemo")
 
     var path = "/store/memos/{memoId}/revisions"
     path = path.replacingOccurrences(
       of: "{" + "memoId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "memoId",
+        ValueSerializer.serializeStyled(
+          "memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -2062,15 +2077,16 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func patchMemoWithHTTPInfo(memoId: String, memo: Memo, options: PatchMemoOptions? = nil)
     async throws -> ApiResult<Memo>
   {
-    try ValueSerializer.requirePathParam(
-      "memoId", memoId, style: "simple", operation: "StoreApi.patchMemo")
+    try ValueSerializer.requirePathParam("memoId", memoId, operation: "StoreApi.patchMemo")
 
     var path = "/store/memos/{memoId}/revisions"
     path = path.replacingOccurrences(
       of: "{" + "memoId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "memoId",
+        ValueSerializer.serializeStyled(
+          "memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -2585,14 +2601,16 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     ticketCode: String, options: TicketsSettingsOptions? = nil
   ) async throws -> ApiResult<TicketSettings> {
     try ValueSerializer.requirePathParam(
-      "ticketCode", ticketCode, style: "simple", operation: "StoreApi.ticketsSettings")
+      "ticketCode", ticketCode, operation: "StoreApi.ticketsSettings")
 
     var path = "/store/tickets/settings/{ticketCode}"
     path = path.replacingOccurrences(
       of: "{" + "ticketCode" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("ticketCode", value: ticketCode, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "ticketCode",
+        ValueSerializer.serializeStyled(
+          "ticketCode", value: ticketCode, location: "path", schemaType: "String",
+          collectionFormat: "", style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -2642,15 +2660,16 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   public func traceMemoWithHTTPInfo(memoId: String, options: TraceMemoOptions? = nil) async throws
     -> ApiResult<Void>
   {
-    try ValueSerializer.requirePathParam(
-      "memoId", memoId, style: "simple", operation: "StoreApi.traceMemo")
+    try ValueSerializer.requirePathParam("memoId", memoId, operation: "StoreApi.traceMemo")
 
     var path = "/store/memos/{memoId}/revisions"
     path = path.replacingOccurrences(
       of: "{" + "memoId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "memoId",
+        ValueSerializer.serializeStyled(
+          "memoId", value: memoId, location: "path", schemaType: "String", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 

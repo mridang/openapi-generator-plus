@@ -2464,7 +2464,7 @@ func TestPetApi_DeletePetCookieParamWithCRLFFailsClosed(t *testing.T) {
 		if !errors.Is(err, petstore.ErrInvalidCookie) {
 			t.Errorf("expected ErrInvalidCookie for %q, got: %v", bad, err)
 		}
-		want := "invalid cookie: cookie value for 'api_key' contains characters forbidden by RFC 6265"
+		want := "invalid cookie: cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
 		if err.Error() != want {
 			t.Errorf("cookie error for %q = %q, want %q", bad, err.Error(), want)
 		}

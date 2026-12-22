@@ -253,9 +253,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/label"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -313,9 +315,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/label"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -385,9 +389,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/photos"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -456,9 +462,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/treatment"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -505,9 +513,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/notes/append"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -578,9 +588,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/attachments"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -651,9 +663,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/images"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -781,9 +795,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -872,14 +888,18 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/documents/{documentId}"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "documentId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("documentId", value: documentId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "documentId",
+        ValueSerializer.serializeStyled(
+          "documentId", value: documentId, location: "path", schemaType: "Int64",
+          collectionFormat: "", style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -937,9 +957,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/born-on/{bornOn}"
     path = path.replacingOccurrences(
       of: "{" + "bornOn" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("bornOn", value: bornOn, location: "path", schemaType: "date", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "bornOn",
+        ValueSerializer.serializeStyled(
+          "bornOn", value: bornOn, location: "path", schemaType: "date", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -1102,9 +1124,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/external"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
     if let server = server {
       let serverUrl = server.getUrl()
       if serverUrl.hasPrefix("http://") || serverUrl.hasPrefix("https://") {
@@ -1171,9 +1195,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/multi"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
     if let server = server {
       let serverUrl = server.getUrl()
       if serverUrl.hasPrefix("http://") || serverUrl.hasPrefix("https://") {
@@ -1243,9 +1269,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/avatar"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -1309,9 +1337,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/avatar/thumbnail"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -1392,9 +1422,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
     if let server = server {
       let serverUrl = server.getUrl()
       if serverUrl.hasPrefix("http://") || serverUrl.hasPrefix("https://") {
@@ -1451,8 +1483,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetByNameWithHTTPInfo(name: String, options: GetPetByNameOptions) async throws
     -> ApiResult<Pet>
   {
-    try ValueSerializer.requirePathParam(
-      "name", name, style: "simple", operation: "PetApi.getPetByName")
+    try ValueSerializer.requirePathParam("name", name, operation: "PetApi.getPetByName")
     guard !options.category.isEmpty else {
       throw ConfigurationException.invalidArgument(
         "Missing the required parameter 'category' when calling PetApi.getPetByName")
@@ -1465,9 +1496,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/byName/{name}"
     path = path.replacingOccurrences(
       of: "{" + "name" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("name", value: name, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "name",
+        ValueSerializer.serializeStyled(
+          "name", value: name, location: "path", schemaType: "String", collectionFormat: "",
+          style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     do {
@@ -1612,9 +1645,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/passport"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -1679,14 +1714,18 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/photos/{photoId}"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "photoId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("photoId", value: photoId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "photoId",
+        ValueSerializer.serializeStyled(
+          "photoId", value: photoId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -1752,14 +1791,18 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/photos/{photoId}"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "photoId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("photoId", value: photoId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "photoId",
+        ValueSerializer.serializeStyled(
+          "photoId", value: photoId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -1825,14 +1868,18 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/photos/{photoId}"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "photoId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("photoId", value: photoId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "photoId",
+        ValueSerializer.serializeStyled(
+          "photoId", value: photoId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -1907,14 +1954,18 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/summary/{asOf}"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "asOf" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("asOf", value: asOf, location: "path", schemaType: "date", collectionFormat: "", style: "matrix", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "asOf",
+        ValueSerializer.serializeStyled(
+          "asOf", value: asOf, location: "path", schemaType: "date", collectionFormat: "",
+          style: "matrix", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     if let val = options.days {
@@ -1994,20 +2045,23 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func getPetTagWithHTTPInfo(petId: Int64, tagName: String, options: GetPetTagOptions? = nil)
     async throws -> ApiResult<Pet>
   {
-    try ValueSerializer.requirePathParam(
-      "tagName", tagName, style: "label", operation: "PetApi.getPetTag")
+    try ValueSerializer.requirePathParam("tagName", tagName, operation: "PetApi.getPetTag")
 
     var path = "/pet/{petId}/tag/{tagName}"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "matrix", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "matrix", explode: false)))
     path = path.replacingOccurrences(
       of: "{" + "tagName" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("tagName", value: tagName, location: "path", schemaType: "String", collectionFormat: "", style: "label", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "tagName",
+        ValueSerializer.serializeStyled(
+          "tagName", value: tagName, location: "path", schemaType: "String", collectionFormat: "",
+          style: "label", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     if let options = options, let val = options.colors {
@@ -2128,9 +2182,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/staging"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
     if let server = server {
       let serverUrl = server.getUrl()
       if serverUrl.hasPrefix("http://") || serverUrl.hasPrefix("https://") {
@@ -3072,9 +3128,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/machine-read"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -3134,9 +3192,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/catalog-entries"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -3192,9 +3252,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/webhooks"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     do {
@@ -3276,9 +3338,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/reminder"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     if let val = options.snoozeMinutes {
@@ -3473,9 +3537,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/avatar"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -3532,9 +3598,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/avatar"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -3592,9 +3660,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/avatar"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -3655,9 +3725,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/avatar/thumbnail"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -3725,9 +3797,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/preferences"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -3840,9 +3914,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -3906,9 +3982,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/certificate"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -3980,9 +4058,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/documents"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -4074,9 +4154,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/documents"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -4146,9 +4228,11 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     var path = "/pet/{petId}/scan"
     path = path.replacingOccurrences(
       of: "{" + "petId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "petId",
+        ValueSerializer.serializeStyled(
+          "petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 

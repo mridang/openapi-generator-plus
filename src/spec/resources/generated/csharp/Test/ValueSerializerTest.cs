@@ -1417,6 +1417,41 @@ public class ValueSerializerTest
             "a..b",
             ValueSerializer.SerializeStyled("name", "a..b", "path", "string", null, "simple", false)
         );
+        Assert.Equal(
+            "...",
+            ValueSerializer.SerializeStyled("name", "..", "path", "string", null, "label", false)
+        );
+        Assert.Equal(
+            ";name=.",
+            ValueSerializer.SerializeStyled("name", ".", "path", "string", null, "matrix", false)
+        );
+        Assert.Equal(
+            ";name=..",
+            ValueSerializer.SerializeStyled("name", "..", "path", "string", null, "matrix", false)
+        );
+        var ex = Assert.Throws<ArgumentException>(() =>
+            ValueSerializer.SerializeStyled("name", ".", "path", "string", null, "label", false)
+        );
+        Assert.StartsWith(
+            "Path parameter 'name' must not be '.' or '..'",
+            ex.Message,
+            StringComparison.Ordinal
+        );
+    }
+
+    [Fact(DisplayName = "array items containing a comma keep the literal comma across path styles")]
+    [Trait("bhv", "misc250")]
+    public void ArrayItemsContainingACommaKeepTheLiteralCommaAcrossPathStyles()
+    {
+        var items = new List<string> { "a,b", "c" };
+        Assert.Equal(
+            "a,b,c",
+            ValueSerializer.SerializeStyled("ids", items, "path", "array", null, "simple", false)
+        );
+        Assert.Equal(
+            ".a,b,c",
+            ValueSerializer.SerializeStyled("ids", items, "path", "array", null, "label", false)
+        );
     }
 
     [Fact(DisplayName = "an already percent encoded value is encoded again")]
@@ -1536,6 +1571,30 @@ public class ValueSerializerTest
                 false
             )
         );
+        Assert.Equal(
+            "breed=lab,min_age=3",
+            ValueSerializer.SerializeStyled(
+                "X-Criteria",
+                map,
+                "header",
+                "object",
+                null,
+                "simple",
+                true
+            )
+        );
+        Assert.Equal(
+            "breed=lab,min_age=3",
+            ValueSerializer.SerializeStyled(
+                "X-Criteria",
+                map,
+                "path",
+                "object",
+                null,
+                "simple",
+                true
+            )
+        );
     }
 
     [Fact(DisplayName = "a byte array is encoded as one base 64 string rather than a list")]
@@ -1641,6 +1700,10 @@ public class ValueSerializerTest
         Assert.Equal(
             expected,
             ValueSerializer.SerializeStyled("c", category, "query", "object", null, style, false)
+        );
+        Assert.Equal(
+            expected,
+            ValueSerializer.SerializeStyled("c", category, "query", "object", null, style, true)
         );
     }
 
@@ -1792,15 +1855,24 @@ public class ValueSerializerTest
         var space = Assert.Throws<ArgumentException>(() =>
             ValueSerializer.CookiePairs("region", CookieItemWithSpace, false)
         );
-        Assert.Contains("'region'", space.Message, StringComparison.Ordinal);
+        Assert.Equal(
+            "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+            space.Message
+        );
         var semicolon = Assert.Throws<ArgumentException>(() =>
             ValueSerializer.CookiePairs("region", "a;b", true)
         );
-        Assert.Contains("'region'", semicolon.Message, StringComparison.Ordinal);
+        Assert.Equal(
+            "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+            semicolon.Message
+        );
         var comma = Assert.Throws<ArgumentException>(() =>
             ValueSerializer.CookiePairs("region", CookieItemWithComma, true)
         );
-        Assert.Contains("'region'", comma.Message, StringComparison.Ordinal);
+        Assert.Equal(
+            "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+            comma.Message
+        );
     }
 
     [Fact(

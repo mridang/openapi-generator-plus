@@ -142,15 +142,6 @@ impl ProblemsApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if fallback_id == "." || fallback_id == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "fallbackId"),
-                ),
-            ));
-        }
 
         let mut path = "/fallbacks/{fallbackId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -167,6 +158,7 @@ impl ProblemsApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("fallbackId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -280,15 +272,6 @@ impl ProblemsApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if member_id == "." || member_id == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "memberId"),
-                ),
-            ));
-        }
 
         let mut path = "/members/{memberId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -303,6 +286,7 @@ impl ProblemsApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("memberId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -416,15 +400,6 @@ impl ProblemsApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if project_id == "." || project_id == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "projectId"),
-                ),
-            ));
-        }
 
         let mut path = "/projects/{projectId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -441,6 +416,7 @@ impl ProblemsApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("projectId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -554,15 +530,6 @@ impl ProblemsApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if range_id == "." || range_id == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "rangeId"),
-                ),
-            ));
-        }
 
         let mut path = "/ranges/{rangeId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -577,6 +544,7 @@ impl ProblemsApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("rangeId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -692,15 +660,6 @@ impl ProblemsApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if upstream_id == "." || upstream_id == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "upstreamId"),
-                ),
-            ));
-        }
 
         let mut path = "/upstreams/{upstreamId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -717,6 +676,7 @@ impl ProblemsApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("upstreamId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -831,15 +791,6 @@ impl ProblemsApi {
                 ),
             ));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if lock_id == "." || lock_id == ".." {
-            return Err(Box::new(
-                crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
-                    format!("Path parameter '{}' must not be '.' or '..'", "lockId"),
-                ),
-            ));
-        }
 
         let mut path = "/locks/{lockId}".to_string();
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
@@ -854,6 +805,7 @@ impl ProblemsApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("lockId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode

@@ -1961,6 +1961,10 @@ class TestAuthInjection:
             )
 
         assert not isinstance(exc_info.value, ApiException)
+        assert str(exc_info.value) == (
+            "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; "
+            "percent-encode the value before passing it"
+        )
 
 
 class TestNoAuthSentinel:

@@ -339,6 +339,50 @@ describe("ValueSerializer", () => {
           false,
         ),
       ).toBe("a..b");
+      expect(
+        ValueSerializer.serializeStyled(
+          "name",
+          "..",
+          "path",
+          "string",
+          null,
+          "label",
+          false,
+        ),
+      ).toBe("...");
+      expect(
+        ValueSerializer.serializeStyled(
+          "name",
+          ".",
+          "path",
+          "string",
+          null,
+          "matrix",
+          false,
+        ),
+      ).toBe(";name=.");
+      expect(
+        ValueSerializer.serializeStyled(
+          "name",
+          "..",
+          "path",
+          "string",
+          null,
+          "matrix",
+          false,
+        ),
+      ).toBe(";name=..");
+      expect(() =>
+        ValueSerializer.serializeStyled(
+          "name",
+          ".",
+          "path",
+          "string",
+          null,
+          "label",
+          false,
+        ),
+      ).toThrow(new TypeError(`Path parameter 'name' must not be '.' or '..'`));
     });
   });
 
@@ -1040,28 +1084,30 @@ describe("ValueSerializer", () => {
 
     // bhv: serialization016
     test("an object valued parameter in a delimited style alternates keys and values joined by the delimiter", () => {
-      expect(
-        ValueSerializer.serializeStyled(
-          "criteria",
-          criteria,
-          "query",
-          "Criteria",
-          null,
-          "pipeDelimited",
-          false,
-        ),
-      ).toBe("color|red|min_count|3");
-      expect(
-        ValueSerializer.serializeStyled(
-          "criteria",
-          criteria,
-          "query",
-          "Criteria",
-          null,
-          "spaceDelimited",
-          false,
-        ),
-      ).toBe("color red min_count 3");
+      for (const explode of [false, true]) {
+        expect(
+          ValueSerializer.serializeStyled(
+            "criteria",
+            criteria,
+            "query",
+            "Criteria",
+            null,
+            "pipeDelimited",
+            explode,
+          ),
+        ).toBe("color|red|min_count|3");
+        expect(
+          ValueSerializer.serializeStyled(
+            "criteria",
+            criteria,
+            "query",
+            "Criteria",
+            null,
+            "spaceDelimited",
+            explode,
+          ),
+        ).toBe("color red min_count 3");
+      }
     });
 
     // bhv: serialization017
@@ -1323,6 +1369,19 @@ describe("ValueSerializer", () => {
         false,
       ),
     ).toBe("color,red,min_count,3");
+    for (const location of ["header", "path"]) {
+      expect(
+        ValueSerializer.serializeStyled(
+          "criteria",
+          criteria,
+          location,
+          "Criteria",
+          null,
+          "simple",
+          true,
+        ),
+      ).toBe("color=red,min_count=3");
+    }
   });
 
   // bhv: serializationparam089
@@ -1811,6 +1870,17 @@ describe("ValueSerializer misc wire encoding behaviours", () => {
         false,
       ),
     ).toBe("a,b,c");
+    expect(
+      ValueSerializer.serializeStyled(
+        "ids",
+        ["a,b", "c"],
+        "path",
+        "array",
+        null,
+        "label",
+        false,
+      ),
+    ).toBe(".a,b,c");
   });
 
   // bhv: misc253
@@ -1855,23 +1925,25 @@ describe("ValueSerializer cookie style and allowReserved in a path", () => {
 
   // bhv: serializationparam502
   test("a cookie value holding a character outside the cookie octet set is refused naming it", () => {
+    const message =
+      "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it";
     expect(() => ValueSerializer.cookiePairs("region", ["a b"], false)).toThrow(
       TypeError,
     );
     expect(() => ValueSerializer.cookiePairs("region", ["a b"], false)).toThrow(
-      "'region'",
+      message,
     );
     expect(() => ValueSerializer.cookiePairs("region", "a;b", true)).toThrow(
       TypeError,
     );
     expect(() => ValueSerializer.cookiePairs("region", "a;b", true)).toThrow(
-      "'region'",
+      message,
     );
     expect(() => ValueSerializer.cookiePairs("region", ["a,b"], true)).toThrow(
       TypeError,
     );
     expect(() => ValueSerializer.cookiePairs("region", ["a,b"], true)).toThrow(
-      "'region'",
+      message,
     );
   });
 

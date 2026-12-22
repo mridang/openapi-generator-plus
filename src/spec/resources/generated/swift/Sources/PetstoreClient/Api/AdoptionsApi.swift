@@ -211,14 +211,16 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     async throws -> ApiResult<AdoptionResult>
   {
     try ValueSerializer.requirePathParam(
-      "adoptionId", adoptionId, style: "simple", operation: "AdoptionsApi.getAdoption")
+      "adoptionId", adoptionId, operation: "AdoptionsApi.getAdoption")
 
     var path = "/adoptions/{adoptionId}"
     path = path.replacingOccurrences(
       of: "{" + "adoptionId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("adoptionId", value: adoptionId, location: "path", schemaType: "UUID", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "adoptionId",
+        ValueSerializer.serializeStyled(
+          "adoptionId", value: adoptionId, location: "path", schemaType: "UUID",
+          collectionFormat: "", style: "simple", explode: false)))
 
     var queryParams: OrderedParams<Any?> = [:]
     if let options = options, let val = options.maxFee {
@@ -285,14 +287,16 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
     adoptionId: UUID, body: BodySource, options: UploadAdoptionContractOptions? = nil
   ) async throws -> ApiResult<Void> {
     try ValueSerializer.requirePathParam(
-      "adoptionId", adoptionId, style: "simple", operation: "AdoptionsApi.uploadAdoptionContract")
+      "adoptionId", adoptionId, operation: "AdoptionsApi.uploadAdoptionContract")
 
     var path = "/adoptions/{adoptionId}/contract"
     path = path.replacingOccurrences(
       of: "{" + "adoptionId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("adoptionId", value: adoptionId, location: "path", schemaType: "UUID", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "adoptionId",
+        ValueSerializer.serializeStyled(
+          "adoptionId", value: adoptionId, location: "path", schemaType: "UUID",
+          collectionFormat: "", style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 

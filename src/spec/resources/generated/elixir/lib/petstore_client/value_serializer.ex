@@ -472,7 +472,8 @@ defmodule PetstoreClient.ValueSerializer do
   # RFC 6265 cookie-octets: the same check the operation applies to a cookie value.
   defp cookie_octets!(name, text) do
     unless text =~ ~r/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/ do
-      raise ArgumentError, "Cookie value for '#{name}' contains characters forbidden by RFC 6265"
+      raise ArgumentError,
+            "Cookie value for '#{name}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
     end
 
     text
@@ -524,36 +525,19 @@ defmodule PetstoreClient.ValueSerializer do
     raise ArgumentError, "Path parameter '#{param_name}' must not be empty"
   end
 
-  # A path value of exactly `.` or `..` would be resolved as a dot segment by
-  # some transports and reroute the request, so it is rejected up front. The
-  # matrix and label styles prefix their value and can never form one.
-  def serialize_styled(
-        param_name,
-        value,
-        :path,
-        _schema_type,
-        _collection_format,
-        style,
-        _explode
-      )
-      when value in [".", ".."] and style in [nil, "", "simple"] do
-    raise ArgumentError, "Path parameter '#{param_name}' must not be '.' or '..'"
-  end
+  # A path segment written as exactly `.` or `..` would be resolved as a dot
+  # segment by some transports and reroute the request, so it is rejected up
+  # front. The simple style can yield both and the label style turns `.` into
+  # `..`, while the matrix style never yields one.
+  def serialize_styled(param_name, value, :path, schema_type, collection_format, style, explode) do
+    written =
+      write_styled(param_name, value, :path, schema_type, collection_format, style, explode)
 
-  def serialize_styled(
-        _param_name,
-        value,
-        location,
-        schema_type,
-        collection_format,
-        nil,
-        _explode
-      ) do
-    serialize(value, location, schema_type, collection_format: collection_format)
-  end
+    if written in [".", ".."] do
+      raise ArgumentError, "Path parameter '#{param_name}' must not be '.' or '..'"
+    end
 
-  def serialize_styled(_param_name, value, location, schema_type, collection_format, "", _explode) do
-    serialize(value, location, schema_type, collection_format: collection_format)
+    written
   end
 
   def serialize_styled(
@@ -565,6 +549,18 @@ defmodule PetstoreClient.ValueSerializer do
         style,
         explode
       ) do
+    write_styled(param_name, value, location, schema_type, collection_format, style, explode)
+  end
+
+  defp write_styled(_param_name, value, location, schema_type, collection_format, nil, _explode) do
+    serialize(value, location, schema_type, collection_format: collection_format)
+  end
+
+  defp write_styled(_param_name, value, location, schema_type, collection_format, "", _explode) do
+    serialize(value, location, schema_type, collection_format: collection_format)
+  end
+
+  defp write_styled(param_name, value, location, schema_type, collection_format, style, explode) do
     # Named enum param: resolve enum atoms to their declared wire value
     # via the enum module's `value/1` before the style helpers stringify them,
     # so a sanitized atom name (`:great_dane`) emits the wire value
@@ -593,7 +589,7 @@ defmodule PetstoreClient.ValueSerializer do
         serialize_form(value, location, explode)
 
       "simple" ->
-        serialize_simple(value, location)
+        serialize_simple(value, location, explode)
 
       _ ->
         serialize(value, location, schema_type, collection_format: collection_format)
@@ -788,32 +784,36 @@ defmodule PetstoreClient.ValueSerializer do
     PetstoreClient.ObjectSerializer.stringify(value)
   end
 
-  defp serialize_simple(nil, :query), do: nil
-  defp serialize_simple(nil, _location), do: ""
+  defp serialize_simple(nil, :query, _explode), do: nil
+  defp serialize_simple(nil, _location, _explode), do: ""
 
-  defp serialize_simple(value, :path) when is_object(value) do
-    value |> object_pairs() |> flatten_object() |> Enum.map_join(",", &encode_path_segment/1)
+  # A simple object is `key=value,key=value` when exploded, otherwise
+  # `key,value,key,value`.
+  defp serialize_simple(value, location, explode) when is_object(value) do
+    pairs = object_style_pairs(value, location)
+
+    if explode do
+      Enum.map_join(pairs, ",", fn {key, val} -> "#{key}=#{val}" end)
+    else
+      Enum.join(flatten_object(pairs), ",")
+    end
   end
 
-  defp serialize_simple(value, _location) when is_object(value) do
-    value |> object_pairs() |> flatten_object() |> Enum.join(",")
-  end
-
-  defp serialize_simple(value, :path) when is_list(value) do
+  defp serialize_simple(value, :path, _explode) when is_list(value) do
     Enum.map_join(value, ",", fn v ->
       encode_path_segment(PetstoreClient.ObjectSerializer.stringify(v))
     end)
   end
 
-  defp serialize_simple(value, :path) do
+  defp serialize_simple(value, :path, _explode) do
     encode_path_segment(PetstoreClient.ObjectSerializer.stringify(value))
   end
 
-  defp serialize_simple(value, _location) when is_list(value) do
+  defp serialize_simple(value, _location, _explode) when is_list(value) do
     Enum.map_join(value, ",", &PetstoreClient.ObjectSerializer.stringify/1)
   end
 
-  defp serialize_simple(value, _location) do
+  defp serialize_simple(value, _location, _explode) do
     PetstoreClient.ObjectSerializer.stringify(value)
   end
 

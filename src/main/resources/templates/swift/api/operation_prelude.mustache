@@ -18,7 +18,7 @@
 {{#vendorExtensions.swiftView.pathParameters}}
         path = path.replacingOccurrences(
             of: "{" + "{{{wire}}}" + "}",
-            with: {{{reservedValueOpen}}}{{#contentValues}}ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize({{{name}}})){{/contentValues}}{{#styledValues}}"\({{>api/styled_path_value}} ?? "")"{{/styledValues}}{{{reservedValueClose}}})
+            with: {{{reservedValueOpen}}}{{#contentValues}}ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize({{{name}}})){{/contentValues}}{{#styledValues}}try ValueSerializer.pathSegment("{{{wire}}}", {{>api/styled_path_value}}){{/styledValues}}{{{reservedValueClose}}})
 {{/vendorExtensions.swiftView.pathParameters}}
 {{#vendorExtensions.swiftView.when.serverOverridesFlag}}
         if let server = server {

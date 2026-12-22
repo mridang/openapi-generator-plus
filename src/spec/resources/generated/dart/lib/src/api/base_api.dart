@@ -438,7 +438,7 @@ class BaseApi {
             }
             if (!cookieValueRe.hasMatch(e.value)) {
               throw ArgumentError(
-                "Cookie value for '${e.key}' contains characters forbidden by RFC 6265",
+                "Cookie value for '${e.key}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
               );
             }
             return '${e.key}=${e.value}';

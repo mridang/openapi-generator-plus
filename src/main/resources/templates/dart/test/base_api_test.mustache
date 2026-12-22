@@ -1013,7 +1013,10 @@ void main() {
         await expectLater(
           api.addPet(Pet(name: 'Fido', photoUrls: <String>{}),
               const AddPetOptions()),
-          throwsA(allOf(isA<ArgumentError>(), isNot(isA<OpenAPIException>()))),
+          throwsA(allOf(
+              isA<ArgumentError>().having((e) => e.message, 'message',
+                  "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"),
+              isNot(isA<OpenAPIException>()))),
         );
         expect(requests, equals(0));
       } finally {

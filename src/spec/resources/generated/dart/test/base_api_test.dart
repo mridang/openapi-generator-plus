@@ -1153,7 +1153,14 @@ void main() {
               const AddPetOptions(),
             ),
             throwsA(
-              allOf(isA<ArgumentError>(), isNot(isA<OpenAPIException>())),
+              allOf(
+                isA<ArgumentError>().having(
+                  (e) => e.message,
+                  'message',
+                  "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+                ),
+                isNot(isA<OpenAPIException>()),
+              ),
             ),
           );
           expect(requests, equals(0));

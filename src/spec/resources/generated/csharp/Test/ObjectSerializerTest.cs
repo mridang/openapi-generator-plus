@@ -451,11 +451,9 @@ public static class ObjectSerializerTest
             Assert.Equal("2.5", ObjectSerializer.ToQueryValue(2.5, null));
         }
 
-        [Fact(
-            DisplayName = "array items containing a comma keep the literal comma across path styles"
-        )]
-        [Trait("bhv", "misc250")]
-        public void ArrayItemsContainingACommaKeepTheLiteralCommaAcrossPathStyles()
+        [Fact(DisplayName = "an item holding a comma stays one item of a repeated query value")]
+        [Trait("bhv", "langcsharp075")]
+        public void AnItemHoldingACommaStaysOneItemOfARepeatedQueryValue()
         {
             var items = new List<string> { "a,b", "c" };
 

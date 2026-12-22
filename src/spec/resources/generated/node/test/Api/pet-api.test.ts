@@ -1088,13 +1088,15 @@ describe("PetApi", () => {
   test("delete pet cookie param with CRLF fails closed", async () => {
     await expect(
       api.deletePet(1n, { apiKey: "abc\r\nInjected: yes" }),
-    ).rejects.toThrow(/RFC 6265/);
+    ).rejects.toThrow(
+      "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
+    );
   });
 
   // bhv: operations028
   test("delete pet cookie param with a character outside cookie octet fails before sending", async () => {
     await expect(api.deletePet(1n, { apiKey: "abc\x00def" })).rejects.toThrow(
-      /RFC 6265/,
+      "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
     );
   });
 

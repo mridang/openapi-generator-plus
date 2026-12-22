@@ -67,6 +67,14 @@ class ValueSerializerTest {
                 ".hidden",
                 ValueSerializer.serializeStyled("name", ".hidden", "path", "string", null, "simple", false),
             )
+            assertEquals("...", ValueSerializer.serializeStyled("name", "..", "path", "string", null, "label", false))
+            assertEquals(";name=.", ValueSerializer.serializeStyled("name", ".", "path", "string", null, "matrix", false))
+            assertEquals(";name=..", ValueSerializer.serializeStyled("name", "..", "path", "string", null, "matrix", false))
+            val ex =
+                assertThrows(IllegalArgumentException::class.java) {
+                    ValueSerializer.serializeStyled("name", ".", "path", "string", null, "label", false)
+                }
+            assertEquals("Path parameter 'name' must not be '.' or '..'", ex.message)
         }
     }
 
@@ -831,6 +839,7 @@ class ValueSerializerTest {
         fun simpleJoinsFields() {
             assertEquals("breed,lab,min_age,3", ValueSerializer.serializeStyled("X", fields, "header", "object", null, "simple", false))
             assertEquals("breed=lab,min_age=3", ValueSerializer.serializeStyled("X", fields, "header", "object", null, "simple", true))
+            assertEquals("breed=lab,min_age=3", ValueSerializer.serializeStyled("X", fields, "path", "object", null, "simple", true))
         }
 
         @Test
@@ -1215,10 +1224,11 @@ class ValueSerializerTest {
         @Tag("serialization016")
         @DisplayName("an object valued parameter in a delimited style alternates keys and values joined by the delimiter")
         fun objectInSimpleStyleIsAlternatingKeysAndValues() {
-            assertEquals(
-                "a,1,b,2",
-                ValueSerializer.serializeStyled("p", mapOf("a" to "1", "b" to "2"), "path", "object", null, "simple", false),
-            )
+            val pair = mapOf("a" to "1", "b" to "2")
+            for (explode in listOf(false, true)) {
+                assertEquals("a|1|b|2", ValueSerializer.serializeStyled("p", pair, "query", "object", null, "pipeDelimited", explode))
+                assertEquals("a 1 b 2", ValueSerializer.serializeStyled("p", pair, "query", "object", null, "spaceDelimited", explode))
+            }
         }
 
         @Test
@@ -1467,6 +1477,10 @@ class ValueSerializerTest {
             "a,b,c",
             ValueSerializer.serializeStyled("list", listOf("a,b", "c"), "path", "array", null, "simple", false),
         )
+        assertEquals(
+            ".a,b,c",
+            ValueSerializer.serializeStyled("list", listOf("a,b", "c"), "path", "array", null, "label", false),
+        )
     }
 
     @Test
@@ -1498,17 +1512,17 @@ class ValueSerializerTest {
             assertThrows(IllegalArgumentException::class.java) {
                 ValueSerializer.cookiePairs("region", listOf("a b"), false)
             }
-        assertTrue(space.message!!.contains("'region'"), "got: ${space.message}")
+        assertEquals("Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", space.message)
         val semicolon =
             assertThrows(IllegalArgumentException::class.java) {
                 ValueSerializer.cookiePairs("region", "a;b", true)
             }
-        assertTrue(semicolon.message!!.contains("'region'"), "got: ${semicolon.message}")
+        assertEquals("Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", semicolon.message)
         val comma =
             assertThrows(IllegalArgumentException::class.java) {
                 ValueSerializer.cookiePairs("region", listOf("a,b"), true)
             }
-        assertTrue(comma.message!!.contains("'region'"), "got: ${comma.message}")
+        assertEquals("Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", comma.message)
     }
 
     @Test

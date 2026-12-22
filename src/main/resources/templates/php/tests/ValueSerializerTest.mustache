@@ -101,6 +101,11 @@ test('dot segment path values raise Argument Error', function (string $segment):
 
 test('path styled simple keeps dots inside a value', function (): void {
     expect(ValueSerializer::serializeStyled('id', 'a..b', 'path', 'string', null, 'simple', false))->toBe('a..b');
+    expect(ValueSerializer::serializeStyled('id', '..', 'path', 'string', null, 'label', false))->toBe('...');
+    expect(ValueSerializer::serializeStyled('id', '.', 'path', 'string', null, 'matrix', false))->toBe(';id=.');
+    expect(ValueSerializer::serializeStyled('id', '..', 'path', 'string', null, 'matrix', false))->toBe(';id=..');
+    expect(fn () => ValueSerializer::serializeStyled('id', '.', 'path', 'string', null, 'label', false))
+        ->toThrow(\InvalidArgumentException::class, "Path parameter 'id' must not be '.' or '..'");
 })->group('serializationparam072');
 
 test('a date time query or path parameter keeps its full time and offset not just the date', function (): void {
@@ -363,6 +368,10 @@ test('serialize Styled writes a simple style object as a header list', function 
     $map = new \Ds\Map(['breed' => 'lab', 'min_age' => 3]);
     expect(ValueSerializer::serializeStyled('X-Criteria', $map, 'header', 'object', null, 'simple', false))
         ->toBe('breed,lab,min_age,3');
+    expect(ValueSerializer::serializeStyled('X-Criteria', $map, 'header', 'object', null, 'simple', true))
+        ->toBe('breed=lab,min_age=3');
+    expect(ValueSerializer::serializeStyled('X-Criteria', $map, 'path', 'object', null, 'simple', true))
+        ->toBe('breed=lab,min_age=3');
 })->group('serializationparam082');
 
 // -- serializeStyled: simple style backward compatibility --
@@ -718,8 +727,12 @@ test('an object valued path or query parameter is written with the prefix separa
 
 test('an object valued parameter in a delimited style alternates keys and values joined by the delimiter', function (): void {
     $criteria = new SerializerProbe(breed: 'lab', minAge: 3);
-    expect(ValueSerializer::serializeStyled('c', $criteria, 'query', 'SerializerProbe', null, 'pipeDelimited', false))
-        ->toBe('breed|lab|min_age|3');
+    foreach ([false, true] as $explode) {
+        expect(ValueSerializer::serializeStyled('c', $criteria, 'query', 'SerializerProbe', null, 'pipeDelimited', $explode))
+            ->toBe('breed|lab|min_age|3');
+        expect(ValueSerializer::serializeStyled('c', $criteria, 'query', 'SerializerProbe', null, 'spaceDelimited', $explode))
+            ->toBe('breed lab min_age 3');
+    }
 })->group('serialization016');
 
 test('an object valued parameter built from a model is written under each wire name in every style', function (): void {
@@ -728,8 +741,7 @@ test('an object valued parameter built from a model is written under each wire n
     \assert(is_array($formWire));
     expect(array_keys($formWire))->toBe(['breed', 'min_age']);
     $spaceWire = ValueSerializer::serializeStyled('c', $criteria, 'query', 'SerializerProbe', null, 'spaceDelimited', true);
-    \assert(is_array($spaceWire));
-    expect(array_keys($spaceWire))->toBe(['breed', 'min_age']);
+    expect($spaceWire)->toBe('breed lab min_age 3');
 })->group('serialization017');
 
 test('a nested object or array inside an object valued parameter is refused with a serialization error', function (): void {
@@ -769,8 +781,10 @@ test('a number query parameter is serialized as a plain number in the request', 
 })->group('misc238');
 
 test('array items containing a comma keep the literal comma across path styles', function (): void {
-    expect(ValueSerializer::serializeStyled('ids', ['a,b', 'c'], 'path', 'string', null, 'simple', false))->toBe('a%2Cb,c');
-    expect(ValueSerializer::serializeStyled('ids', ['a,b', 'c'], 'path', 'string', null, 'label', false))->toBe('.a%2Cb,c');
+    expect(ValueSerializer::serializeStyled('ids', ['a,b', 'c'], 'path', 'string', null, 'simple', false))->toBe('a,b,c');
+    expect(ValueSerializer::serializeStyled('ids', ['a,b', 'c'], 'path', 'string', null, 'label', false))->toBe('.a,b,c');
+    expect(ValueSerializer::serializeStyled('ids', ["a:b@c;d=e!$&'()*+", 'f/g'], 'path', 'string', null, 'simple', false))
+        ->toBe("a:b@c;d=e!$&'()*+,f%2Fg");
 })->group('misc250');
 
 test('an allow Reserved query value still percent encodes hash and bracket characters', function (): void {
@@ -790,11 +804,11 @@ test('a cookie style value is written as RFC 6265 pairs and never percent encode
 
 test('a cookie value holding a character outside the cookie octet set is refused naming it', function (): void {
     expect(static fn (): string => ValueSerializer::cookiePairs('region', ['a b'], false))
-        ->toThrow(\InvalidArgumentException::class, "Cookie value for 'region'");
+        ->toThrow(\InvalidArgumentException::class, "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it");
     expect(static fn (): string => ValueSerializer::cookiePairs('region', 'a;b', true))
-        ->toThrow(\InvalidArgumentException::class, "Cookie value for 'region'");
+        ->toThrow(\InvalidArgumentException::class, "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it");
     expect(static fn (): string => ValueSerializer::cookiePairs('region', ['a,b'], true))
-        ->toThrow(\InvalidArgumentException::class, "Cookie value for 'region'");
+        ->toThrow(\InvalidArgumentException::class, "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it");
 })->group('serializationparam502');
 
 test('a path value with allow Reserved keeps path legal reserved characters literal', function (): void {

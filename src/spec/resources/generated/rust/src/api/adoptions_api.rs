@@ -454,6 +454,7 @@ impl AdoptionsApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("adoptionId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -603,6 +604,7 @@ impl AdoptionsApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("adoptionId", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode

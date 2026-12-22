@@ -533,12 +533,28 @@ class ValueSerializer:
         # case that slips through it.
         if location == 'path' and isinstance(value, str) and value == '':
             raise ValueError(f"Path parameter '{param_name}' must not be empty")
+        written = cls._write_styled(param_name, value, location, schema_type, collection_format, style, explode)
         # A '.' or '..' segment is path navigation (RFC 3986 section 5.2.4):
         # urllib3 collapses it, silently re-routing the request to a different
-        # endpoint, so it is rejected before dispatch like the empty value.
-        if location == 'path' and isinstance(value, str) and value in ('.', '..'):
+        # endpoint, so it is rejected before dispatch like the empty value. The
+        # written segment decides: the simple style can yield both and the label
+        # style turns '.' into '..', while the matrix style never yields one.
+        if location == 'path' and written in ('.', '..'):
             raise ValueError(f"Path parameter '{param_name}' must not be '.' or '..'")
+        return written
 
+    @classmethod
+    def _write_styled(
+        cls,
+        param_name: str,
+        value: Any,
+        location: str,
+        schema_type: str,
+        collection_format: Optional[str],
+        style: Optional[str],
+        explode: bool,
+    ) -> Union[str, List[str], Dict[str, str], None]:
+        """Write a value in its style and location, before the check of the written path segment."""
         # A parameter typed uuid.UUID refuses a plain string that is not in canonical
         # form (8-4-4-4-12 hexadecimal digits) instead of sending it unchecked.
         if schema_type == 'uuid.UUID' and isinstance(value, str):

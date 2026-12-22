@@ -3152,7 +3152,7 @@ defmodule PetstoreClient.Api.PetApi do
 
         unless cookie_value =~ ~r/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/ do
           raise ArgumentError,
-                "Cookie value for 'api_key' contains characters forbidden by RFC 6265"
+                "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
         end
 
         cookie_parts ++ ["api_key=#{cookie_value}"]
@@ -5905,7 +5905,7 @@ defmodule PetstoreClient.Api.PetApi do
 
         unless cookie_value =~ ~r/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/ do
           raise ArgumentError,
-                "Cookie value for 'session' contains characters forbidden by RFC 6265"
+                "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
         end
 
         cookie_parts ++ ["session=#{cookie_value}"]

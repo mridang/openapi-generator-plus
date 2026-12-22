@@ -1940,6 +1940,9 @@ defmodule PetstoreClient.Api.BaseApiTest do
       end
 
     refute PetstoreClient.Errors.OpenAPIException.open_api_error?(error)
+
+    assert Exception.message(error) ==
+             "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
   end
 
   # Cookie injection via authenticator

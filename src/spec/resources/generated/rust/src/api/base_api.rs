@@ -751,7 +751,7 @@ impl BaseApi {
                     }
                     if !is_valid_cookie_value(v) {
                         return Err(Box::new(ConfigurationException::InvalidArgument(format!(
-                            "Cookie value for '{}' contains characters forbidden by RFC 6265",
+                            "Cookie value for '{}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
                             k
                         ))));
                     }

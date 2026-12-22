@@ -238,6 +238,7 @@ impl HealthApi {
             "simple",
             false,
         ) {
+            value_serializer::reject_dot_segment("probe", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode

@@ -53,14 +53,16 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     async throws -> ApiResult<ModelResult>
   {
     try ValueSerializer.requirePathParam(
-      "fallbackId", fallbackId, style: "simple", operation: "ProblemsApi.getFallback")
+      "fallbackId", fallbackId, operation: "ProblemsApi.getFallback")
 
     var path = "/fallbacks/{fallbackId}"
     path = path.replacingOccurrences(
       of: "{" + "fallbackId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("fallbackId", value: fallbackId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "fallbackId",
+        ValueSerializer.serializeStyled(
+          "fallbackId", value: fallbackId, location: "path", schemaType: "String",
+          collectionFormat: "", style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -122,15 +124,16 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   public func getMemberWithHTTPInfo(memberId: String, options: GetMemberOptions? = nil) async throws
     -> ApiResult<ModelResult>
   {
-    try ValueSerializer.requirePathParam(
-      "memberId", memberId, style: "simple", operation: "ProblemsApi.getMember")
+    try ValueSerializer.requirePathParam("memberId", memberId, operation: "ProblemsApi.getMember")
 
     var path = "/members/{memberId}"
     path = path.replacingOccurrences(
       of: "{" + "memberId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("memberId", value: memberId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "memberId",
+        ValueSerializer.serializeStyled(
+          "memberId", value: memberId, location: "path", schemaType: "String", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -193,14 +196,16 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     async throws -> ApiResult<ModelResult>
   {
     try ValueSerializer.requirePathParam(
-      "projectId", projectId, style: "simple", operation: "ProblemsApi.getProject")
+      "projectId", projectId, operation: "ProblemsApi.getProject")
 
     var path = "/projects/{projectId}"
     path = path.replacingOccurrences(
       of: "{" + "projectId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("projectId", value: projectId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "projectId",
+        ValueSerializer.serializeStyled(
+          "projectId", value: projectId, location: "path", schemaType: "String",
+          collectionFormat: "", style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -261,15 +266,16 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   public func getRangeWithHTTPInfo(rangeId: String, options: GetRangeOptions? = nil) async throws
     -> ApiResult<ModelResult>
   {
-    try ValueSerializer.requirePathParam(
-      "rangeId", rangeId, style: "simple", operation: "ProblemsApi.getRange")
+    try ValueSerializer.requirePathParam("rangeId", rangeId, operation: "ProblemsApi.getRange")
 
     var path = "/ranges/{rangeId}"
     path = path.replacingOccurrences(
       of: "{" + "rangeId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("rangeId", value: rangeId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "rangeId",
+        ValueSerializer.serializeStyled(
+          "rangeId", value: rangeId, location: "path", schemaType: "String", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -332,14 +338,16 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
     async throws -> ApiResult<ModelResult>
   {
     try ValueSerializer.requirePathParam(
-      "upstreamId", upstreamId, style: "simple", operation: "ProblemsApi.getUpstream")
+      "upstreamId", upstreamId, operation: "ProblemsApi.getUpstream")
 
     var path = "/upstreams/{upstreamId}"
     path = path.replacingOccurrences(
       of: "{" + "upstreamId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("upstreamId", value: upstreamId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "upstreamId",
+        ValueSerializer.serializeStyled(
+          "upstreamId", value: upstreamId, location: "path", schemaType: "String",
+          collectionFormat: "", style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
@@ -402,15 +410,16 @@ public final class ProblemsApi: BaseApi, ProblemsApiProtocol, @unchecked Sendabl
   public func takeLockWithHTTPInfo(lockId: String, options: TakeLockOptions? = nil) async throws
     -> ApiResult<ModelResult>
   {
-    try ValueSerializer.requirePathParam(
-      "lockId", lockId, style: "simple", operation: "ProblemsApi.takeLock")
+    try ValueSerializer.requirePathParam("lockId", lockId, operation: "ProblemsApi.takeLock")
 
     var path = "/locks/{lockId}"
     path = path.replacingOccurrences(
       of: "{" + "lockId" + "}",
-      with:
-        "\(ValueSerializer.serializeStyled("lockId", value: lockId, location: "path", schemaType: "String", collectionFormat: "", style: "simple", explode: false) ?? "")"
-    )
+      with: try ValueSerializer.pathSegment(
+        "lockId",
+        ValueSerializer.serializeStyled(
+          "lockId", value: lockId, location: "path", schemaType: "String", collectionFormat: "",
+          style: "simple", explode: false)))
 
     let queryParams: OrderedParams<Any?> = [:]
 
