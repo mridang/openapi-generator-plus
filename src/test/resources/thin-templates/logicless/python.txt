@@ -132,6 +132,8 @@ loop pyExamples
 loop pyFields
 loop pyFile.groups
 loop pyFile.optionsImports
+loop pyAttributeSections
+loop pyAttributes
 loop pyFile.serverTypes
 loop pyFile.tagParents
 loop pyNullableTypes
