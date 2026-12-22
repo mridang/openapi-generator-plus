@@ -908,7 +908,7 @@ public class BaseApi: @unchecked Sendable {
       responseContentType.isEmpty || headerSelector.isJsonMime(responseContentType)
     var data: T? = nil
     do {
-      if type == Data.self && !isJsonResponse {
+      if type == Data.self && !isJsonResponse && !response.body.isEmpty {
         /* Binary transport (`format: binary`, e.g. image/jpeg, octet-stream):
            the transport base64-encodes binary response bodies into the
            String `response.body`, so decode it back to the original bytes

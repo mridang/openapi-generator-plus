@@ -429,7 +429,6 @@ class ConfigurationTest {
             val hook = CallHook { _, _ -> null }
             val config = Configuration.builder().callHook(hook).build()
             assertSame(hook, config.callHook)
-            assertFalse(config.toString().contains("CallHook"), config.toString())
             assertNull(
                 Configuration
                     .builder()
@@ -439,6 +438,28 @@ class ConfigurationTest {
                     .callHook,
             )
             assertNull(Configuration.defaultConfiguration().callHook)
+        }
+
+        @Test
+        @Tag("hooks022")
+        @DisplayName("the string form of a configuration does not print the call hook")
+        fun theStringFormOfAConfigurationDoesNotPrintTheCallHook() {
+            val hook =
+                object : CallHook {
+                    override fun start(
+                        info: CallInfo,
+                        headers: MutableMap<String, String>,
+                    ): CallObserver? = null
+
+                    override fun toString(): String = "the-hook-secret"
+                }
+            val shown =
+                Configuration
+                    .builder()
+                    .callHook(hook)
+                    .build()
+                    .toString()
+            assertFalse(shown.contains("the-hook-secret"), shown)
         }
     }
 

@@ -20,7 +20,8 @@ class ParitySummaryTest {
             new TreeSet<>(List.of("b::two", "a::one")),
             List.of("cannot read junit.xml: boom"),
             List.of("TestRetriesOn503", "TestRetriesOn503"),
-            Map.of("TestRetriesOn503", "transport014"));
+            Map.of("TestRetriesOn503", "transport014"),
+            Map.of("TestDecodesBr", "transport004"));
 
     ParitySummary read = ParitySummary.fromJson(summary.toJson());
 
@@ -31,6 +32,7 @@ class ParitySummaryTest {
     assertThat(read.errors()).containsExactly("cannot read junit.xml: boom");
     assertThat(read.names()).containsExactly("TestRetriesOn503", "TestRetriesOn503");
     assertThat(read.ids()).containsExactly(Map.entry("TestRetriesOn503", "transport014"));
+    assertThat(read.skipped()).containsExactly(Map.entry("TestDecodesBr", "transport004"));
   }
 
   @Test

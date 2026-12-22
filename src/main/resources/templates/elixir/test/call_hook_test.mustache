@@ -13,6 +13,7 @@ defmodule {{moduleName}}.CallHookTest do
     @impl true
     def start(_info, headers, opts) do
       send(opts.pid, {:started, opts.name})
+      if opts[:report_headers], do: send(opts.pid, {:seen, headers})
 
       if opts[:nothing] do
         nil
@@ -61,6 +62,15 @@ defmodule {{moduleName}}.CallHookTest do
     :ok = {{moduleName}}.CallHook.finish_one(chained, observer, %{{moduleName}}.CallOutcome{status_code: 200, headers: %{}, duration: %Duration{}})
 
     assert events() == [finished: :b, finished: :a]
+  end
+
+  @tag bhv: "hooks024"
+  test "a hook sees the headers as edited by the hooks before it" do
+    chained = {{moduleName}}.CallHook.chain([hook(:a), hook(:b, %{report_headers: true})])
+
+    {{moduleName}}.CallHook.start_one(chained, info(), %{})
+
+    assert_received {:seen, %{"X-Order" => "a"}}
   end
 
   @tag bhv: "langelixir042"

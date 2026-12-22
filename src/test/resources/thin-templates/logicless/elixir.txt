@@ -287,3 +287,4 @@ loop exValueNotes
 loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved
+loop decided.clientSecuritySchemeEnvVars

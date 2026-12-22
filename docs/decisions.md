@@ -1269,6 +1269,16 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** The fraction is not in RFC 9110 and stays because servers send it. A header in any other format, which some SDKs used to honour, now gives the backoff in all twelve.
 
+## D308: The image starts from an AOT cache, and no other JVM flag is set
+
+**Context.** More than half of the CPU time of a cold run on a large document is the JIT compiler ([#568](https://github.com/mridang/openapi-generator-plus/issues/568)). JVM flags and the JDK 25 AOT cache change that without a source change ([#570](https://github.com/mridang/openapi-generator-plus/issues/570)). A change was to be kept only if it is at least 5 percent faster in wall time, costs no more CPU and changes no byte.
+
+**Options.** (a) Another collector, compact object headers, a fixed heap, fewer compiler threads or other compilation limits. (b) An AppCDS archive. (c) An AOT cache recorded in the image. (d) An AOT cache together with flags of (a).
+
+**Decision.** Option (c), recorded over all twelve languages on the petstore document. In the image, over eight runs each compared with the runs before and after it, Go on the Cloudflare document takes 32.4 s instead of 34.4 s, which is 5.6 percent and only just over the limit (single runs gave 2.7 to 8.3 percent). The petstore document takes 2.2 to 2.3 s instead of 3.6 s in Go, Python and Java, because start-up is most of a small run. None of the flags in (a) reached 5 percent alone. The parallel collector on top of the cache was one point faster, which is within the noise, and used about 900 MB more memory. Higher C2 thresholds cut the CPU time by about a fifth but gave a smaller gain in wall time than the cache alone.
+
+**Consequences.** The image is about 66 MB larger and its build runs the generator once, so a build in which any language fails to generate the petstore document fails. The options live in `etc/generator.jvmopts`, and `etc/benchmarks/run.sh` records its own cache, so the benchmark runs as the image does.
+
 ## D310: Every construct OpenAPI allows loads with validation on
 
 **Context.** A run validates the document unless `--skip-validate-spec` is given, and any message of swagger-parser ends it. The 3.1 reader reports constructs that the specification allows: the 3.2 fields the loader (D150) left in place, a 3.2 response with no `description`, an operation with no `responses`, and a boolean schema as a component or as the schema of a media type, parameter or header (#572, #597, #598). The values the parser drops were also read again only from a local file, so a document at a URL lost them without a warning (#573).
@@ -1295,4 +1305,4 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## Decision numbers in use
 
-D293, D308, D309 and D313 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309 and D313 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

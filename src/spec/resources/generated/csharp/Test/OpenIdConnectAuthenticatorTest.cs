@@ -986,7 +986,13 @@ public class OpenIdConnectAuthenticatorTest
     [Trait("bhv", "auth002")]
     public void InvalidatingTheTokenBeforeAnyExchangeRaisesNothingAndSendsNoRequest()
     {
-        CreateAuthenticator().InvalidateAccessToken();
+        var client = new FakeApiClient();
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(client);
+
+        auth.InvalidateAccessToken();
+
+        Assert.Null(client.LastUrl);
     }
 
     private sealed class RotatingDiscoveryApiClient : IApiClient

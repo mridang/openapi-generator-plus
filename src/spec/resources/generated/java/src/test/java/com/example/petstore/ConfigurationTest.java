@@ -348,9 +348,9 @@ class ConfigurationTest {
   }
 
   @Test
-  @Tag("langjava059")
-  @DisplayName("the configurations string form omits the call hook")
-  void theConfigurationsStringFormOmitsTheCallHook() {
+  @Tag("hooks022")
+  @DisplayName("the string form of a configuration does not print the call hook")
+  void theStringFormOfAConfigurationDoesNotPrintTheCallHook() {
     CallHook hook = (info, headers) -> null;
 
     assertFalse(Configuration.builder().callHook(hook).build().toString().contains("callHook"));

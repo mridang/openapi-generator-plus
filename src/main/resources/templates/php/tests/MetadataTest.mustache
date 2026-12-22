@@ -87,6 +87,8 @@ test('test round trip preserves additional properties', function (): void {
     /** @var Metadata $deserialized */
     $deserialized = ObjectSerializer::deserialize($json, Metadata::class);
     expect($deserialized)->toBeInstanceOf(Metadata::class);
+    expect($deserialized->additionalProperties->get('customField'))->toBe('hello');
+    expect($deserialized->additionalProperties->get('anotherField'))->toBe('world');
 })->group('models011');
 
 test('additional properties with a declared value type are exposed as a string keyed map of it', function (): void {

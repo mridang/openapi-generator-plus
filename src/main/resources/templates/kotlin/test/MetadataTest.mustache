@@ -160,14 +160,14 @@ class MetadataTest {
     @Test
     @Tag("models011")
     @DisplayName("test round trip preserves additional properties")
-    fun testRoundTrip() {
-        val original = Metadata()
+    fun testRoundTripPreservesAdditionalProperties() {
+        val original = Metadata(additionalProperties = mutableMapOf("customField" to "hello", "anotherField" to "world"))
+        val serializer = ObjectSerializer()
 
-        val jsonString = json.encodeToString(original)
-        val deserialized = json.decodeFromString<Metadata>(jsonString)
+        val restored = serializer.deserialize<Metadata>(serializer.serialize(original))
 
-        assertNotNull(deserialized)
-        assertEquals(original.createdAt, deserialized.createdAt)
+        assertEquals("hello", restored!!.additionalProperties["customField"])
+        assertEquals("world", restored.additionalProperties["anotherField"])
     }
 
     @Test
@@ -176,7 +176,7 @@ class MetadataTest {
     fun testDeserializesAdditionalStringProperties() {
         val serializer = ObjectSerializer()
 
-        val decoded = serializer.deserialize<Metadata>("{\"customField\":\"hello\"}")
+        val decoded = serializer.deserialize<Metadata>("{\"createdAt\":\"2024-01-01T00:00:00Z\",\"customField\":\"hello\"}")
 
         assertNotNull(decoded)
         assertEquals("hello", decoded!!.additionalProperties["customField"])
@@ -603,7 +603,7 @@ class MetadataTest {
             .toList()
 
     @Test
-    @Tag("langswift086")
+    @Tag("examples001")
     @DisplayName("a generated SDK ships a quickstart example that builds a client and calls one operation")
     fun aGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation() {
         val quickstart = quickstart()
@@ -616,6 +616,16 @@ class MetadataTest {
 {{#kotlinClient.noExamples}}
         assertTrue(quickstart.contains("{{clientClassName}}.withToken(host, token).close()"), "the client must be closed")
 {{/kotlinClient.noExamples}}
+    }
+
+    @Test
+    @Tag("readme001")
+    @DisplayName("the README names the environment variable of every credential")
+    fun theREADMENamesTheEnvironmentVariableOfEveryCredential() {
+        val readme = java.io.File("README.md").readText()
+{{#decided.clientSecuritySchemeEnvVars}}
+        assertTrue(readme.contains("`{{envName}}`"), "the README must name {{envName}}")
+{{/decided.clientSecuritySchemeEnvVars}}
     }
 
     @Test
@@ -643,7 +653,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langswift087")
+    @Tag("examples002")
     @DisplayName("the quickstart reads the host and token from the environment and holds no literal credential")
     fun theQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential() {
         val quickstart = quickstart()
@@ -656,7 +666,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langswift088")
+    @Tag("examples003")
     @DisplayName("the README usage fence and the quickstart hold the same statements line for line")
     fun theREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine() {
         val usage = java.io.File("README.md").readText().substringAfter("\n## Usage\n").substringBefore("\n## ")
@@ -676,7 +686,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langswift089")
+    @Tag("examples004")
     @DisplayName("every fence in the README and SKILLS tagged with the SDK language declares its kind")
     fun everyFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind() {
         for (name in listOf("README.md", "SKILLS.md")) {
@@ -687,7 +697,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langswift090")
+    @Tag("examples005")
     @DisplayName("no fence tagged with the SDK language holds a placeholder line")
     fun noFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine() {
         for (name in listOf("README.md", "SKILLS.md")) {
@@ -704,7 +714,7 @@ class MetadataTest {
     }
 
     @Test
-    @Tag("langswift091")
+    @Tag("examples006")
     @DisplayName("the SDK Makefile has an examples target that builds every file under examples")
     fun theSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples() {
         val makefile = java.io.File("Makefile").readText()

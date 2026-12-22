@@ -880,17 +880,32 @@ describe("DefaultApiClient", () => {
     const chasmUrl = process.env["CHASM_HTTP_URL"]!;
 
     const client = new DefaultApiClient();
-    const formData: Buffer = Buffer.from(
-      JSON.stringify({ description: "A test file" }),
-    );
+    const formData = {
+      description: "A test file",
+      file: Buffer.from("file content"),
+    };
     const response = await client.sendRequest(
       "POST",
       `${chasmUrl}/test/echo`,
-      { "Content-Type": "multipart/form-data" },
+      {},
       formData,
     );
 
-    expect(response).toBeDefined();
+    const echoed = JSON.parse(response.body) as {
+      headers: Record<string, string>;
+      body: string;
+    };
+    expect(echoed.headers["content-type"]).toMatch(
+      /^multipart\/form-data; boundary=/,
+    );
+    expect(echoed.body).toContain(
+      'Content-Disposition: form-data; name="description"',
+    );
+    expect(echoed.body).toContain("A test file");
+    expect(echoed.body).toContain(
+      'Content-Disposition: form-data; name="file"',
+    );
+    expect(echoed.body).toContain("file content");
   });
 
   // W-new-2: multipart field-name validation must run on every branch (not
