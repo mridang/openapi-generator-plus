@@ -14,25 +14,27 @@ public final class SwiftFileHeader {
 
     private final Map<String, Object> properties;
     private final UnaryOperator<String> comment;
+    private final UnaryOperator<String> headerComment;
 
-    SwiftFileHeader(Map<String, Object> properties, UnaryOperator<String> comment) {
+    SwiftFileHeader(
+            Map<String, Object> properties, UnaryOperator<String> comment, UnaryOperator<String> headerComment) {
         this.properties = properties;
         this.comment = comment;
+        this.headerComment = headerComment;
     }
 
-    /** One item when the document has a title. */
-    public boolean appNamesFlag() {
-        return present("appName");
+    /** The name line of the header comment, when the document has a title. */
+    public List<String> appNameLines() {
+        return present("appName")
+                ? List.of("// " + headerComment.apply(String.valueOf(properties.get("appName"))))
+                : List.of();
     }
 
-    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
-    public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
-    }
-
-    /** One item when the document has a description. */
-    public boolean descriptions() {
-        return present("appDescriptionProse");
+    /** The description line of the header comment, when the document has a description. */
+    public List<String> descriptionLines() {
+        return present("appDescriptionProse")
+                ? List.of("// " + headerComment.apply(String.valueOf(properties.get("appDescriptionProse"))))
+                : List.of();
     }
 
     /** The document version as comment text, empty when the document has none. */

@@ -180,15 +180,29 @@ public final class SwiftClientView {
                         "voids", OptionalBlock.when(!returns)))));
     }
 
-    /** One item when the usage examples make no call. */
-    public boolean noExampleCalls() {
-        return exampleCalls().isEmpty();
+    /** The line that closes the client when the usage examples make no call. */
+    public List<String> noExampleCallLines() {
+        return exampleCalls().isEmpty() ? List.of("client.close()") : List.of();
     }
 
-    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
-    public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    /** The paragraph about the device authorization flow, when the client declares one. */
+    public List<String> deviceAuthParagraphs() {
+        return OptionalBlock.isSet(data.get("hasOAuth2DeviceAuthorization"))
+                ? List.of("The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: "
+                        + "call requestDeviceAuthorization() to get the user code and verification URI to show to the "
+                        + "user, then pollForToken() to wait for the approval.")
+                : List.of();
     }
+
+    /** The paragraph about HTTP Digest, when the client declares a Digest scheme. */
+    public List<String> digestAuthParagraphs() {
+        return OptionalBlock.isSet(data.get("hasDigestAuth"))
+                ? List.of("HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first "
+                        + "request goes without credentials, and the SDK answers the server's 401 challenge and replays the "
+                        + "request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.")
+                : List.of();
+    }
+
 
 
     private List<Map<String, Object>> schemes(String flag) {

@@ -16,6 +16,7 @@ import org.openapitools.codegen.CodegenParameter;
 public final class SwiftRequestParameter {
 
     private final CodegenParameter parameter;
+    private final String operationLabel;
     private final boolean checksOptions;
 
     /**
@@ -23,9 +24,10 @@ public final class SwiftRequestParameter {
      * @param checksOptions whether the operation's options argument must be passed, so that a required
      *     field of it is checked
      */
-    SwiftRequestParameter(CodegenParameter parameter, boolean checksOptions) {
+    SwiftRequestParameter(CodegenParameter parameter, boolean checksOptions, String operationLabel) {
         this.parameter = parameter;
         this.checksOptions = checksOptions;
+        this.operationLabel = operationLabel;
     }
 
     private DecidedParameter decided() {
@@ -107,14 +109,12 @@ public final class SwiftRequestParameter {
         return direct() ? "options." + parameter.paramName : "val";
     }
 
-    /** One item when a required text path value is checked. */
-    public boolean textPathGuards() {
-        return parameter.required && parameter.isString;
-    }
-
-    /** One item when a required date path value is checked. */
-    public boolean datePathGuards() {
-        return parameter.required && parameter.isDate;
+    /** The check of a required text or date path value, when the parameter is one. */
+    public List<String> pathGuardLines() {
+        return parameter.required && (parameter.isString || parameter.isDate)
+                ? List.of("try ValueSerializer.requirePathParam(\"" + missingName() + "\", " + name()
+                        + ", operation: \"" + operationLabel + "\")")
+                : List.of();
     }
 
     /** The condition of each emptiness check: a nullable value is refused only when it is empty text. */
@@ -139,10 +139,6 @@ public final class SwiftRequestParameter {
         return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), this);
-    }
 
 
     /** One item when a path value declared with content is serialized as a document. */
@@ -225,8 +221,21 @@ public final class SwiftRequestParameter {
 
 
     /** One item when a cookie is written as one value declared with content. */
-    public boolean contentCookies() {
-        return !decided().cookieStyle() && content();
+    /** One item when a cookie parameter is written as its style says. */
+    public List<Boolean> cookieStyleBlocks() {
+        return when(decided().cookieStyle());
+    }
+
+    /** One item when a cookie parameter is checked as the cookie octet set. */
+    public List<Boolean> plainCookieBlocks() {
+        return when(!decided().cookieStyle());
+    }
+
+    public List<String> contentCookieLines() {
+        return !decided().cookieStyle() && content()
+                ? List.of("let " + name() + "CookieValue = ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize("
+                        + value() + "))")
+                : List.of();
     }
 
     /** One item when a cookie is written as one styled value. */

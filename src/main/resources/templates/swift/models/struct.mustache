@@ -132,9 +132,9 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
     /// {{{.}}}
 {{/unknownKeyLines}}
     public init(from decoder: Decoder) throws {
-{{#when.hasFields}}
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-{{/when.hasFields}}
+{{#decodeContainerLines}}
+        {{{.}}}
+{{/decodeContainerLines}}
 {{#storedFields}}
 {{>models/decode_field}}
 {{/storedFields}}
@@ -153,21 +153,9 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
         self.additionalProperties = additionalProperties
 {{/additionals}}
 {{#storedFields}}
-{{#when.uriChecks}}
-        try ObjectSerializer.requireAbsoluteUri(self.{{name}}, property: "{{{wireLiteral}}}")
-{{/when.uriChecks}}
-{{#when.ipv4Checks}}
-        try ObjectSerializer.requireIpAddress(self.{{name}}, format: "ipv4", property: "{{{wireLiteral}}}")
-{{/when.ipv4Checks}}
-{{#when.ipv6Checks}}
-        try ObjectSerializer.requireIpAddress(self.{{name}}, format: "ipv6", property: "{{{wireLiteral}}}")
-{{/when.ipv6Checks}}
-{{#when.ipv4ItemChecks}}
-        try ObjectSerializer.requireIpAddress(self.{{name}}, format: "ipv4", property: "{{{wireLiteral}}}")
-{{/when.ipv4ItemChecks}}
-{{#when.ipv6ItemChecks}}
-        try ObjectSerializer.requireIpAddress(self.{{name}}, format: "ipv6", property: "{{{wireLiteral}}}")
-{{/when.ipv6ItemChecks}}
+{{#formatCheckLines}}
+        {{{.}}}
+{{/formatCheckLines}}
 {{/storedFields}}
 {{#when.closedModels}}
         /* Gap AX.1 — OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
@@ -202,9 +190,9 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
     /// the cross-language "discard nulls on serialise" expectation. A nullable
     /// property with a schema default writes its nil as `null` (D222).
     public func encode(to encoder: Encoder) throws {
-{{#when.hasFields}}
-        var container = encoder.container(keyedBy: CodingKeys.self)
-{{/when.hasFields}}
+{{#encodeContainerLines}}
+        {{{.}}}
+{{/encodeContainerLines}}
 {{#storedFields}}
 {{>models/encode_field}}
 {{/storedFields}}

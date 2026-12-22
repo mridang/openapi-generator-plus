@@ -105,12 +105,12 @@ public final class {{operations.classname}}: BaseApi, {{operations.apiInterfaceN
     ///   - server: Optional per-operation server override.
 {{/serverSlots}}
 {{/vendorExtensions.swiftView.slotDocs}}
-{{#vendorExtensions.swiftView.when.hasMultipleConsumes}}
-    ///   - requestContentType: Optional request Content-Type, chosen from the declared types ({{#vendorExtensions.swiftView.consumedTypes}}{{{mediaType}}}{{separator}}{{/vendorExtensions.swiftView.consumedTypes}}). Defaults to the first declared type ({{{vendorExtensions.op.effectiveConsumes}}}) when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.
-{{/vendorExtensions.swiftView.when.hasMultipleConsumes}}
-{{#vendorExtensions.swiftView.when.streamOnly}}
-    ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
-{{/vendorExtensions.swiftView.when.streamOnly}}
+{{#vendorExtensions.swiftView.requestContentTypeDocLines}}
+    {{{.}}}
+{{/vendorExtensions.swiftView.requestContentTypeDocLines}}
+{{#vendorExtensions.swiftView.streamOptionsDocLines}}
+    {{{.}}}
+{{/vendorExtensions.swiftView.streamOptionsDocLines}}
 {{/vendorExtensions.swiftView.when.signatureArgs}}
 {{>api/operation_doc_throws}}
 {{#vendorExtensions.swiftView.namedExamples}}
@@ -121,9 +121,9 @@ public final class {{operations.classname}}: BaseApi, {{operations.apiInterfaceN
     /// {{{value}}}
     /// ```
 {{/vendorExtensions.swiftView.namedExamples}}
-{{#vendorExtensions.swiftView.when.hasOperationExamples}}
-    ///
-{{/vendorExtensions.swiftView.when.hasOperationExamples}}
+{{#vendorExtensions.swiftView.operationExampleLines}}
+    {{{.}}}
+{{/vendorExtensions.swiftView.operationExampleLines}}
 {{#vendorExtensions.swiftView.operationExamples}}
     /// {{{heading}}} example: {{{summary}}}
 {{#descriptions}}
@@ -133,9 +133,9 @@ public final class {{operations.classname}}: BaseApi, {{operations.apiInterfaceN
     /// {{{value}}}
     /// ```
 {{/vendorExtensions.swiftView.operationExamples}}
-{{#vendorExtensions.swiftView.when.hasExposedExtensions}}
-    ///
-{{/vendorExtensions.swiftView.when.hasExposedExtensions}}
+{{#vendorExtensions.swiftView.exposedExtensionLines}}
+    {{{.}}}
+{{/vendorExtensions.swiftView.exposedExtensionLines}}
 {{#vendorExtensions.swiftView.exposedExtensions}}
     /// Extension {{{name}}}: {{{value}}}
 {{/vendorExtensions.swiftView.exposedExtensions}}
@@ -152,9 +152,9 @@ public final class {{operations.classname}}: BaseApi, {{operations.apiInterfaceN
 {{#vendorExtensions.swiftView.when.streamsJsonLines}}
         return try await invokeAPIForJsonLines(
             params, streamOptions: streamOptions,
-{{#vendorExtensions.swiftView.when.streamRecordSeparated}}
-            recordSeparated: true,
-{{/vendorExtensions.swiftView.when.streamRecordSeparated}}
+{{#vendorExtensions.swiftView.recordSeparatedLines}}
+            {{{.}}}
+{{/vendorExtensions.swiftView.recordSeparatedLines}}
             decode: {{>api/stream_decoder}})
 {{/vendorExtensions.swiftView.when.streamsJsonLines}}
     }
@@ -174,9 +174,9 @@ public final class {{operations.classname}}: BaseApi, {{operations.apiInterfaceN
         }
         return data
 {{/vendorExtensions.swiftView.returns}}
-{{#vendorExtensions.swiftView.when.voids}}
-        _ = result
-{{/vendorExtensions.swiftView.when.voids}}
+{{#vendorExtensions.swiftView.discardedResultLines}}
+        {{{.}}}
+{{/vendorExtensions.swiftView.discardedResultLines}}
     }
 
     /// Performs the {{operationId}} operation and returns the full API result.
@@ -222,9 +222,9 @@ public final class {{operations.classname}}: BaseApi, {{operations.apiInterfaceN
         }
 {{/vendorExtensions.swiftView.when.hasMultiple2xx}}
 {{#vendorExtensions.swiftView.when.singleSuccesses}}
-{{#vendorExtensions.swiftView.when.streamsBinary}}
-        return try await invokeAPIForStream(params)
-{{/vendorExtensions.swiftView.when.streamsBinary}}
+{{#vendorExtensions.swiftView.binaryStreamCalls}}
+        {{{.}}}
+{{/vendorExtensions.swiftView.binaryStreamCalls}}
 {{#vendorExtensions.swiftView.when.decodedResultsFlag}}
 {{#vendorExtensions.swiftView.tupleReturns}}
         let boxed = try await invokeAPIForResult(params, as: {{{.}}}TupleBox.self)
@@ -237,9 +237,9 @@ public final class {{operations.classname}}: BaseApi, {{operations.apiInterfaceN
 {{/vendorExtensions.swiftView.when.decodedResultsFlag}}
 {{/vendorExtensions.swiftView.when.singleSuccesses}}
 {{/vendorExtensions.swiftView.returns}}
-{{#vendorExtensions.swiftView.when.voids}}
-        return try await invokeAPIForEmptyResult(params)
-{{/vendorExtensions.swiftView.when.voids}}
+{{#vendorExtensions.swiftView.emptyResultCalls}}
+        {{{.}}}
+{{/vendorExtensions.swiftView.emptyResultCalls}}
     }
 {{#vendorExtensions.swiftView.when.hasPagesMethod}}
 {{>api/operation_pages}}

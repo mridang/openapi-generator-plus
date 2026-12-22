@@ -78,9 +78,9 @@
         let declaredRequestContentTypes = [{{#vendorExtensions.swiftView.consumedTypes}}"{{{mediaType}}}"{{separator}}{{/vendorExtensions.swiftView.consumedTypes}}]
         let effectiveRequestContentType: String
         if let requestContentType {
-{{#vendorExtensions.swiftView.when.exactContentTypes}}
-            guard declaredRequestContentTypes.contains(requestContentType) else {
-{{/vendorExtensions.swiftView.when.exactContentTypes}}
+{{#vendorExtensions.swiftView.exactContentTypeGuards}}
+            {{{.}}}
+{{/vendorExtensions.swiftView.exactContentTypeGuards}}
 {{#vendorExtensions.swiftView.when.hasMediaRangeConsumes}}
             /* D216: a concrete type inside a declared media range is accepted; a
              * range itself is never sent as a Content-Type. */
@@ -100,15 +100,15 @@
             effectiveRequestContentType = "{{{vendorExtensions.op.effectiveConsumes}}}"
         }
 {{/vendorExtensions.swiftView.when.hasMultipleConsumes}}
-{{#vendorExtensions.swiftView.when.bodylessRequests}}
-        let requestBody: Any? = nil
-{{/vendorExtensions.swiftView.when.bodylessRequests}}
+{{#vendorExtensions.swiftView.bodylessRequestLines}}
+        {{{.}}}
+{{/vendorExtensions.swiftView.bodylessRequestLines}}
 {{#vendorExtensions.swiftView.bodyRequests}}
         let requestBody: Any? = {{{.}}}
 {{/vendorExtensions.swiftView.bodyRequests}}
-{{#vendorExtensions.swiftView.when.formRequests}}
-        let requestBody: Any? = formBody
-{{/vendorExtensions.swiftView.when.formRequests}}
+{{#vendorExtensions.swiftView.formRequestLines}}
+        {{{.}}}
+{{/vendorExtensions.swiftView.formRequestLines}}
 {{#vendorExtensions.swiftView.when.formOrBinaryRequests}}
         /* This operation accepts multipart/form-data alongside a raw binary
          * content-type (e.g. application/octet-stream). When the caller

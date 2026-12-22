@@ -205,9 +205,23 @@ public final class SwiftModelView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(required(), this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(required(), this);
+    /** The container that decodes the properties, when the model has properties. */
+    public List<String> decodeContainerLines() {
+        return required().hasFields()
+                ? List.of("let container = try decoder.container(keyedBy: CodingKeys.self)")
+                : List.of();
+    }
+
+    /** The container that encodes the properties, when the model has properties. */
+    public List<String> encodeContainerLines() {
+        return required().hasFields()
+                ? List.of("var container = encoder.container(keyedBy: CodingKeys.self)")
+                : List.of();
+    }
+
+    /** One item when a union does not decode by a discriminator mapping. */
+    public List<Boolean> unmappedUnionBlocks() {
+        return OptionalBlock.when(!required().discriminatedByMapping());
     }
 
     /** The value a union of one of its variants switches on: the variant, or its encodable form for a tuple. */
