@@ -397,17 +397,16 @@ class BetterGoCodegenTest {
     final Map<String, Object> values = Map.of("name", "Token");
     final Map<String, String> plain =
         new BetterGoCodegen().fieldSyntax().write(true, false, false, values::get);
-    assertEquals("\tmasked.Token = secret.NewSecretString(\"***\")", plain.get("mask"));
-    assertEquals("\to.Token = value", plain.get("with"));
-    assertEquals("\t\tToken: defaultToken,", plain.get("preset"));
+    assertEquals(List.of("Token", "", ""), masks(plain));
+    assertEquals("o.Token = value", plain.get("with"));
+    assertEquals("Token: defaultToken,", plain.get("preset"));
     for (final Map<String, String> pointer : List.of(
         new BetterGoCodegen().fieldSyntax().write(true, true, false, values::get),
         new BetterGoCodegen().fieldSyntax().write(false, false, false, values::get),
         new BetterGoCodegen().fieldSyntax().write(false, true, false, values::get))) {
-      assertEquals("\tif masked.Token != nil {\n\t\tmask := secret.NewSecretString(\"***\")\n\t\tmasked.Token = &mask\n\t}",
-          pointer.get("mask"));
-      assertEquals("\to.Token = &value", pointer.get("with"));
-      assertEquals("\t\tToken: &defaultToken,", pointer.get("preset"));
+      assertEquals(List.of("", "Token", ""), masks(pointer));
+      assertEquals("o.Token = &value", pointer.get("with"));
+      assertEquals("Token: &defaultToken,", pointer.get("preset"));
     }
   }
 
@@ -418,15 +417,22 @@ class BetterGoCodegenTest {
         Map.of("name", "Label", "value", "string", "default", "\"untitled\"");
     final Map<String, String> defaulted =
         new BetterGoCodegen().fieldSyntax().write(false, true, true, false, values::get);
-    assertEquals("\to.Label = NewNullable(value)", defaulted.get("with"));
-    assertEquals("\t\tLabel: NewNullable(defaultLabel),", defaulted.get("preset"));
-    assertEquals("\tif o.Label.IsUnset() {\n\t\tvar defaultLabel string = \"untitled\"\n"
-            + "\t\to.Label = NewNullable(defaultLabel)\n\t}", defaulted.get("seed"));
+    assertEquals("o.Label = NewNullable(value)", defaulted.get("with"));
+    assertEquals("Label: NewNullable(defaultLabel),", defaulted.get("preset"));
+    assertEquals("o.Label.IsUnset()", defaulted.get("seedUnset"));
+    assertEquals("var defaultLabel string = \"untitled\"", defaulted.get("seedDefault"));
     assertEquals("NewNullable(defaultLabel)", defaulted.get("holds"));
     assertEquals(".Ptr()", defaulted.get("access"));
-    assertEquals("\to.Label = Nullable[string]{}", defaulted.get("without"));
-    assertEquals("\tif _, ok := masked.Label.Get(); ok {\n\t\tmasked.Label = NewNullable(\"***\")\n\t}",
-        defaulted.get("mask"));
+    assertEquals("o.Label = Nullable[string]{}", defaulted.get("without"));
+    assertEquals(List.of("", "", "Label"), masks(defaulted));
+  }
+
+  /** The field under the one of the three ways to mask it that applies: a value, a pointer or a Nullable. */
+  private static List<String> masks(final Map<String, String> forms) {
+    return List.of(
+        String.valueOf(forms.get("maskValue")),
+        String.valueOf(forms.get("maskPointer")),
+        String.valueOf(forms.get("maskNullable")));
   }
 
   @Test
@@ -436,16 +442,16 @@ class BetterGoCodegenTest {
         Map.of("name", "Label", "value", "string", "default", "\"untitled\"");
     final Map<String, String> optionalDefault =
         new BetterGoCodegen().fieldSyntax().write(false, false, true, false, values::get);
-    assertEquals("\tif o.Label == nil {\n\t\tvar defaultLabel string = \"untitled\"\n"
-            + "\t\to.Label = &defaultLabel\n\t}", optionalDefault.get("seed"));
+    assertEquals("o.Label == nil", optionalDefault.get("seedUnset"));
+    assertEquals("var defaultLabel string = \"untitled\"", optionalDefault.get("seedDefault"));
     assertEquals("&defaultLabel", optionalDefault.get("holds"));
     assertEquals("", optionalDefault.get("access"));
-    assertEquals("\to.Label = nil", optionalDefault.get("without"));
+    assertEquals("o.Label = nil", optionalDefault.get("without"));
     final Map<String, String> undefaulted =
         new BetterGoCodegen().fieldSyntax().write(false, true, false, false, Map.of("name", "Label")::get);
-    assertEquals("", undefaulted.get("seed"));
+    assertEquals("", undefaulted.get("seedUnset"));
     assertEquals("", undefaulted.get("access"));
-    assertEquals("\to.Label = nil", undefaulted.get("without"));
+    assertEquals("o.Label = nil", undefaulted.get("without"));
   }
 
   @Test

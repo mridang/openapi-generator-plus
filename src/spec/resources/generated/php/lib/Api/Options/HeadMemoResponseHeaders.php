@@ -5,7 +5,7 @@
  * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  *
  * The version of the OpenAPI document: 2.4.1
  *
@@ -28,7 +28,7 @@ final class HeadMemoResponseHeaders
     /**
      * @param int|null $xRevision The `X-Revision` header: The revision of the memo
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
      */
     public function __construct(
         public readonly ?int $xRevision = null,

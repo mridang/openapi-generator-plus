@@ -946,7 +946,7 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 
 ## The petstore test tree is opt-in
 
-Decision D251: the generated test suite that checks the generator against the petstore fixture is off by default. A client generated from any other specification gets no petstore test, test template or test-only support file. The option is `generateTests`; set it to `true` only to regenerate the golden. The spec-independent unit tests are a separate option, `generateUnitTests`.
+Decision D251: the generated test suite that checks the generator against the petstore fixture is off by default. A client generated from any other specification gets no petstore test, test template or test-only support file. The option is `generateTests`; set it to `true` only to regenerate the golden. The spec-independent unit tests are a separate option, `generateUnitTests`: they name no model, server, scheme or helper that the document in hand does not generate, so they compile in the SDK of any document.
 
 ## D268: A property named like its model takes the `Value` suffix where the language forbids it
 

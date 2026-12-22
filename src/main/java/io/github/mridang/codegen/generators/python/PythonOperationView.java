@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.python;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
 import java.util.ArrayList;
@@ -393,13 +394,37 @@ public final class PythonOperationView {
         return flag("hasOperationExamples");
     }
 
-    /** The examples of the operation, each saying whether it has a description. */
+    /**
+     * The examples of the operation, each with its heading and value as lines of the docstring and saying whether
+     * it has a description.
+     */
     public List<Map<String, Object>> examples() {
         final List<Map<String, Object>> rows = separated(decorators.get("operationExamples"), "");
         for (final Map<String, Object> row : rows) {
+            row.put("headingLine", docstringText(text(row, "heading") + " example: " + text(row, "summary")));
+            row.put("valueLine", docstringText("# >>> " + text(row, "value")));
             row.put("pyDescribed", when(OptionalBlock.isSet(row.get("hasDescription"))));
         }
         return rows;
+    }
+
+    /** The vendor extensions the caller asked to document, each as one line of the docstring. */
+    public List<String> extensionLines() {
+        final List<String> lines = new ArrayList<>();
+        for (final Map<String, Object> row : separated(decorators.get("exposedExtensions"), "")) {
+            lines.add(docstringText("Extension " + text(row, "name") + ": " + text(row, "value")));
+        }
+        return lines;
+    }
+
+    /** Raw text of the document as a docstring holds it: the text a reader of {@code help()} sees is the raw text. */
+    static String docstringText(String text) {
+        return DocText.Escape.DOCSTRING_TEXT.apply(text);
+    }
+
+    /** The value of a row under a key as text, empty when the row has none. */
+    static String text(Map<String, Object> row, String key) {
+        return Objects.toString(row.get(key), "");
     }
 
     public boolean extensionGaps() {

@@ -346,16 +346,20 @@ final class KotlinModelViews {
         return field.writesNull() && omissible ? field.annotations().get("writesNull") : null;
     }
 
-    private List<Map<String, Object>> pluralExamples(@Nullable Object examples) {
-        final List<Map<String, Object>> out = new ArrayList<>();
+    /**
+     * The named examples of a property, each as one KDoc line: the summary, the description when the document has
+     * one, and the value.
+     */
+    List<String> pluralExamples(@Nullable Object examples) {
+        final List<String> out = new ArrayList<>();
         if (examples instanceof List) {
             for (final Object entry : (List<?>) examples) {
                 final Map<?, ?> example = (Map<?, ?>) entry;
                 final Object description = example.get("description");
-                final Map<String, Object> row = new LinkedHashMap<>();
-                row.put("example", example);
-                row.put("text", line.apply(description == null ? "" : description.toString()));
-                out.add(row);
+                final String text = line.apply(description == null ? "" : description.toString());
+                out.add("Example \"" + KotlinApiViews.kdoc(example.get("summary")) + "\""
+                        + (text.isEmpty() ? "" : " — " + text)
+                        + "; value: " + KotlinApiViews.kdoc(example.get("value")));
             }
         }
         return out;

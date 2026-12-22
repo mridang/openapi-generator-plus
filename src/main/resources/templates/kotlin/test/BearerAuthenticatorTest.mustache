@@ -174,7 +174,7 @@ class BearerAuthenticatorTest {
 
     /**
      * The default toString() must mask the stored token: the secret value
-     * must be absent and a *** redaction marker present.
+     * must be absent and a {{secretPlaceholder}} redaction marker present.
      */
     @Test
     @Tag("authbearer011")
@@ -183,7 +183,7 @@ class BearerAuthenticatorTest {
         val auth = BearerAuthenticator("https://api.example.com", "xyz")
         val repr = auth.toString()
         assertFalse(repr.contains("token=xyz"))
-        assertTrue(repr.contains("***"))
+        assertTrue(repr.contains("{{secretPlaceholder}}"))
     }
 
     @Test
@@ -191,7 +191,7 @@ class BearerAuthenticatorTest {
     @DisplayName("the bearer authenticator names itself with the token masked")
     fun schemeWrapperPrintsItsOwnNameWithTheTokenMasked() {
         val auth = PetStoreBearerAuthenticator("https://api.example.com", "xyz")
-        assertEquals("PetStoreBearerAuthenticator(host=https://api.example.com, token=***)", auth.toString())
+        assertEquals("PetStoreBearerAuthenticator(host=https://api.example.com, token={{secretPlaceholder}})", auth.toString())
     }
 
     @Test
@@ -199,7 +199,7 @@ class BearerAuthenticatorTest {
     @DisplayName("the redacted repr shows the host and masks the token")
     fun theRedactedReprShowsTheHostAndMasksTheToken() {
         val auth = BearerAuthenticator("https://api.example.com", "xyz")
-        assertEquals("BearerAuthenticator(host=https://api.example.com, token=***)", auth.toString())
+        assertEquals("BearerAuthenticator(host=https://api.example.com, token={{secretPlaceholder}})", auth.toString())
     }
 
     @Test
@@ -208,7 +208,7 @@ class BearerAuthenticatorTest {
     fun generatedSchemeWrapperEmitsABearerHeaderAndMasksTheToken() = runBlocking {
         val auth = PetStoreBearerAuthenticator("https://api.example.com", "xyz")
         assertEquals("Bearer xyz", auth.getAuthHeaders()["Authorization"])
-        assertEquals("PetStoreBearerAuthenticator(host=https://api.example.com, token=***)", auth.toString())
+        assertEquals("PetStoreBearerAuthenticator(host=https://api.example.com, token={{secretPlaceholder}})", auth.toString())
     }
 
     @Test
@@ -503,7 +503,7 @@ class BearerAuthenticatorTest {
     fun stringFormMasksTheToken() {
         val text = BearerAuthenticator("https://api.example.com", "secret-value").toString()
         assertFalse(text.contains("secret-value"), text)
-        assertTrue(text.contains("***"), text)
+        assertTrue(text.contains("{{secretPlaceholder}}"), text)
         assertTrue(text.startsWith("BearerAuthenticator("), text)
     }
 

@@ -429,6 +429,8 @@ loop dumps
 loop equalities
 loop hashes
 loop toJsonOverrides
+loop openKeyScopes
+loop spaced
 loop vendorExtensions.decided.queryStrings
 loop forms
 loop reserved

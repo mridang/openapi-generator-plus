@@ -1014,7 +1014,7 @@ void main() {
         await expectLater(
           api.addPet(Pet(name: 'Fido', photoUrls: <String>{}),
               const AddPetOptions()),
-          throwsA(allOf(isA<ArgumentError>(), isNot(isA<OpenAPIException>()))),
+          throwsA(allOf(isA<ArgumentError>(), isNot(isA<{{rootErrorClassName}}>()))),
         );
         expect(requests, equals(0));
       } finally {

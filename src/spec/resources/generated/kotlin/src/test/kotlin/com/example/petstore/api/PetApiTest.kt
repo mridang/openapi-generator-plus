@@ -284,7 +284,7 @@ class PetApiTest {
 
             val ex = assertThrows(IllegalArgumentException::class.java) { runBlocking { api.addPet(forceNull()) } }
 
-            assertTrue(ex.message.orEmpty().contains("pet"))
+            assertEquals("Missing the required parameter 'pet' when calling PetApi.addPet", ex.message)
             assertEquals(0, requests)
         }
 

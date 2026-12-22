@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,7 +9,8 @@ import java.util.Map;
  * How a language writes the arguments of an operation's signature. A language declares named forms
  * (a parameter declaration, a type alone, a forwarded argument) and, for each form, one pattern per
  * slot. Whether an argument is optional is decided before this class is asked, so a template prints
- * {@code {{{decidedSlot.slotText.<form>}}}} and tests nothing.
+ * {@code {{{decidedSlot.slotText.<form>}}}} and tests nothing. A form that is a line of its own is read as
+ * the loop {@code {{#decidedSlot.slotLines.<form>}}}: a pattern never holds a line break or an indentation.
  *
  * <p>A slot is {@code path}, {@code body}, {@code options} or {@code server}, with a trailing
  * {@code ?} for an argument the caller may leave out, or {@code *} for any slot. The pattern of the
@@ -28,7 +30,7 @@ public final class ArgumentSyntax {
      * @return this syntax
      */
     public ArgumentSyntax form(String form, String slot, String pattern) {
-        forms.computeIfAbsent(form, key -> new HashMap<>()).put(slot, pattern);
+        forms.computeIfAbsent(form, key -> new HashMap<>()).put(slot, OptionalBlock.oneLine(form, pattern));
         return this;
     }
 

@@ -736,6 +736,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         putPackageMetadata(true);
 
         modelPackage = packageName + ".models";
+        additionalProperties.put("modelPackage", modelPackage);
         apiPackage = packageName + ".api";
 
         final String packagePath = packageName.replace('.', File.separatorChar);
@@ -1458,7 +1459,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     @Override
     protected String docBlockText(final String text) {
-        return DocText.Escape.RST_STAR.apply(docText().comment(text, ""));
+        return DocText.Escape.RST_STAR.apply(docText().comment(text, "", DocText.Escape.DOCSTRING_TEXT));
     }
 
     @Override
@@ -1505,5 +1506,10 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected String scopeStringLiteral(final String name) {
         return stringLiteralBody(name, '"');
+    }
+
+    @Override
+    protected String interfaceName(String className) {
+        return className + "Protocol";
     }
 }

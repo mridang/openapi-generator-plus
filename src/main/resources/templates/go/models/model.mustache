@@ -278,12 +278,25 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 
 {{#vendorExtensions.decided.when.hasSecrets}}
 // String returns the model as JSON with every format: password property replaced
-// by "***", so a logged value never shows the secret. The copy is masked, never the
+// by "{{secretPlaceholder}}", so a logged value never shows the secret. The copy is masked, never the
 // receiver, and MarshalJSON (the wire form) still sends the real value.
 func (o {{classname}}) String() string {
 	masked := o
 {{#vendorExtensions.go.maskedFields}}
-{{{fieldText.mask}}}
+{{#fieldLines.maskValue}}
+	masked.{{{.}}} = secret.NewSecretString("{{secretPlaceholder}}")
+{{/fieldLines.maskValue}}
+{{#fieldLines.maskPointer}}
+	if masked.{{{.}}} != nil {
+		mask := secret.NewSecretString("{{secretPlaceholder}}")
+		masked.{{{.}}} = &mask
+	}
+{{/fieldLines.maskPointer}}
+{{#fieldLines.maskNullable}}
+	if _, ok := masked.{{{.}}}.Get(); ok {
+		masked.{{{.}}} = NewNullable("{{secretPlaceholder}}")
+	}
+{{/fieldLines.maskNullable}}
 {{/vendorExtensions.go.maskedFields}}
 	data, err := json.Marshal(masked)
 	if err != nil {
@@ -307,7 +320,7 @@ func (o {{classname}}) String() string {
 {{#vendorExtensions.go.fieldViews}}
 // With{{name}} returns a copy of the model with {{name}} replaced; the receiver is unchanged.
 func (o {{classname}}) With{{name}}(value {{{valueTypeText}}}) {{classname}} {
-{{{fieldText.with}}}
+	{{{fieldText.with}}}
 	return o
 }
 {{#when.nulling}}
@@ -322,7 +335,7 @@ func (o {{classname}}) Without{{name}}() {{classname}} {
 
 // Without{{name}} returns a copy of the model with {{name}} left unset; the receiver is unchanged.
 func (o {{classname}}) Without{{name}}() {{classname}} {
-{{{fieldText.without}}}
+	{{{fieldText.without}}}
 	return o
 }
 {{/when.unsetting}}
@@ -369,7 +382,7 @@ func New{{classname}}({{#vendorExtensions.go.constructorArguments}}{{argName}} {
 		{{name}}: {{argName}},
 {{/constructorFields}}
 {{#presetFields}}
-{{{fieldText.preset}}}
+		{{{fieldText.preset}}}
 {{/presetFields}}
 	}
 }
@@ -380,7 +393,10 @@ func New{{classname}}({{#vendorExtensions.go.constructorArguments}}{{argName}} {
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{#vendorExtensions.go.seededFields}}
 	/* A struct literal does not go through New{{classname}}, so an unset field takes its schema default here (D225). */
-{{{fieldText.seed}}}
+	if {{{fieldText.seedUnset}}} {
+		{{{fieldText.seedDefault}}}
+		o.{{name}} = {{{fieldText.holds}}}
+	}
 {{/vendorExtensions.go.seededFields}}
 	type Alias {{classname}}
 	b, err := marshalJSON((Alias)(o))
@@ -436,7 +452,10 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{#vendorExtensions.go.seededFields}}
 	/* A struct literal does not go through New{{classname}}, so an unset field takes its schema default here (D225). */
-{{{fieldText.seed}}}
+	if {{{fieldText.seedUnset}}} {
+		{{{fieldText.seedDefault}}}
+		o.{{name}} = {{{fieldText.holds}}}
+	}
 {{/vendorExtensions.go.seededFields}}
 	type Alias {{classname}}
 {{#vendorExtensions.decided.when.rewritesFields}}

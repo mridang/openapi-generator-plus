@@ -29,20 +29,9 @@ public record AuthenticatorCall(String schemes, String requirements, String scop
      * @return the lookup with its arguments
      */
     public String of(final DecidedOperationView call) {
-        return of(call, call.callSchemeOrder());
-    }
-
-    /**
-     * The expression for one operation, with the schemes that authorise it given by the language.
-     *
-     * @param call the operation
-     * @param order the accepted schemes in order, each a row with its {@code schemeId}
-     * @return the lookup with its arguments
-     */
-    public String of(final DecidedOperationView call, @Nullable final Object order) {
         final String asked = scopes(call.opScopedCalls());
         if (!call.callCombinesSchemes()) {
-            return fill(schemes, ids(order), asked);
+            return fill(schemes, ids(call.callSchemeOrder()), asked);
         }
         final List<String> groups = new ArrayList<>();
         for (final Object alternative : list(call.callSecurityAlternatives())) {

@@ -1,6 +1,6 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.{{clientClassName}}Behaviour do
+defmodule {{moduleName}}.{{clientInterfaceName}} do
   @moduledoc """
   The whole client as a behaviour, so a fake client can stand in for
   `#{inspect({{moduleName}}.{{clientClassName}})}` in a test.
@@ -57,7 +57,7 @@ defmodule {{moduleName}}.{{clientClassName}} do
 {{/decided.clientWhen.hasClientSchemes}}
   """
 
-  @behaviour {{moduleName}}.{{clientClassName}}Behaviour
+  @behaviour {{moduleName}}.{{clientInterfaceName}}
 
   @type t :: %__MODULE__{
           api_client: {{moduleName}}.DefaultApiClient.t(),

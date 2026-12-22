@@ -70,6 +70,8 @@ public final class PatchMemoResponseHeaders {
    *
    * <p>The labels of the memo.
    *
+   * <p>Example: ["C:\{@literal u}sers\Nina","*{@literal /}*"]
+   *
    * @return the value, or {@code null} when the response does not carry the header
    */
   @Nullable

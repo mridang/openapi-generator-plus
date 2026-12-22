@@ -695,6 +695,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     int orderId,
     DeleteOrderOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/store/order/{orderId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -736,7 +741,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       accepts: [],
       contentType: 'application/json',
       returnType: '',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -1326,7 +1331,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
@@ -1392,7 +1396,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeMapFromJson(body, (Object? e) => readInt32(e))
               as Map<String, int>,
@@ -1438,6 +1441,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     String pathParam,
     GetLedgerEntryOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     if (accountId == '') {
       throw ArgumentError(
         "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry",
@@ -1526,7 +1534,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'ApiResponse',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -1590,7 +1598,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
@@ -1937,6 +1944,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     int orderId,
     GetOrderByIdOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/store/order/{orderId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1978,7 +1990,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Order',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -2286,7 +2298,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
@@ -2355,7 +2366,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
@@ -2667,7 +2677,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeArrayFromJson(body, (Object? e) => readDecimalValue(e))
               as List<Decimal>,
@@ -2845,6 +2854,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   /// ```json
   /// https://example.com/memos/m1.json
   /// ```
+  /// Request body example: A memo that names C:\users\Nina and */*
+  /// ```json
+  /// C:\users\Nina\*/*
+  /// ```
   /// Response 200 example: A short memo
   /// ```json
   /// {"memoId":"m1","text":"Restock on Friday"}
@@ -2967,6 +2980,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     Order? order,
     PlaceOrderOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/store/order';
 
     final queryParams = <String, Object?>{};
@@ -2987,7 +3005,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Order',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -3246,7 +3264,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeList(body, Order.fromJson) as List<Order>,
     );
@@ -3268,6 +3285,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     Allowance allowance,
     SubmitAllowanceOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/store/allowance';
 
     final queryParams = <String, Object?>{};
@@ -3288,7 +3310,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       accepts: [],
       contentType: 'application/json',
       returnType: '',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,

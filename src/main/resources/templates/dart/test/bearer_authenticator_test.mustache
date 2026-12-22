@@ -338,10 +338,10 @@ void main() {
       expect(
         () => ServiceTokenAuthenticator(
           host: '{{{basePathLiteral}}}',
-          environment: const {'SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN': ''},
+          environment: const {'{{envVarPrefix}}_SERVICE_TOKEN_TOKEN': ''},
         ),
         throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
-            contains('SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN'))),
+            contains('{{envVarPrefix}}_SERVICE_TOKEN_TOKEN'))),
       );
     });
 

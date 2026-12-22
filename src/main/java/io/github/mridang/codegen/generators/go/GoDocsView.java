@@ -123,6 +123,7 @@ public final class GoDocsView {
         final Object operations = group.get("operation");
         final Map<String, Object> row = new HashMap<>();
         row.put("classname", group.get("classname"));
+        row.put("apiInterfaceName", group.get("apiInterfaceName"));
         row.put("baseName", group.get("baseName"));
         row.put("firstOperations", operations instanceof List && !((List<?>) operations).isEmpty()
                 ? List.of(Objects.requireNonNull(((List<?>) operations).getFirst())) : List.of());

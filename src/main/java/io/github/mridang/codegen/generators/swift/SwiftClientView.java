@@ -299,12 +299,12 @@ public final class SwiftClientView {
      * declares {@code close()}; each next one holds the following groups.
      */
     public List<Map<String, Object>> protocolParts() {
-        final String prefix = Objects.toString(data.get("clientClassName"), "");
+        final String prefix = Objects.toString(data.get("clientInterfaceName"), "");
         final List<Object> groups = groups();
         final List<Map<String, Object>> parts = new ArrayList<>();
         for (int start = 0; start < Math.max(groups.size(), 1); start += PROTOCOL_MAX_GROUPS) {
             final Map<String, Object> part = new HashMap<>();
-            part.put("protocolName", prefix + "Protocol" + (parts.isEmpty() ? "" : String.valueOf(parts.size() + 1)));
+            part.put("protocolName", prefix + (parts.isEmpty() ? "" : String.valueOf(parts.size() + 1)));
             part.put("groups", groups.subList(start, Math.min(groups.size(), start + PROTOCOL_MAX_GROUPS)));
             part.put("first", OptionalBlock.when(parts.isEmpty()));
             part.put("later", OptionalBlock.when(!parts.isEmpty()));

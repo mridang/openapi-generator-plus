@@ -5,9 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedResponseHeaders;
 import io.github.mridang.codegen.generators.operation.ResponseHeaderDialect;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenProperty;
+import org.openapitools.codegen.CodegenResponse;
 
 class JavaResponseHeadersViewTest {
 
@@ -36,5 +40,27 @@ class JavaResponseHeadersViewTest {
         assertEquals(List.of(), view.when().getOrDefault("usesFloat", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("usesDouble", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("hasReaders", List.of()));
+    }
+
+    @Test
+    void anExampleOfAHeaderIsWrittenAsDocumentation() {
+        final CodegenProperty header = new CodegenProperty();
+        header.baseName = "Accept-Patch";
+        header.name = "acceptPatch";
+        header.dataType = "String";
+        final CodegenResponse response = new CodegenResponse();
+        response.is2xx = true;
+        response.headers.add(header);
+        final CodegenOperation op = new CodegenOperation();
+        op.responses = new ArrayList<>(List.of(response));
+        op.vendorExtensions.put("declaredResponseHeaders", Map.of("accept-patch", Map.of("example", "*/*")));
+        final DocText docText = new DocText(JavaModelDescriptor.DESCRIPTOR);
+        final JavaResponseHeadersView documented = new JavaResponseHeadersView(
+                DecidedResponseHeaders.of(op, "GetPet",
+                        ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.NONE,
+                                (kind, declared) -> ResponseHeaderDialect.Value.text(declared)))
+                        .withDocBlock(text -> BetterJavaCodegen.javadocCode(text, docText)),
+                docText);
+        assertEquals(List.of("*{@literal /}*"), documented.fields().get(0).get("headerExamples"));
     }
 }

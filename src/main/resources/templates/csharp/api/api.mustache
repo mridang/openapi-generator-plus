@@ -25,16 +25,16 @@ public abstract class {{serverTypeName}}
 {{#csEnums}}
 
 /// <summary>Enum for the {{name}} server variable.</summary>
-public sealed class {{serverTypeName}}{{enumTypeName}}
+public sealed class {{serverEnumTypeName}}
 {
-    private {{serverTypeName}}{{enumTypeName}}(string value) { Value = value; }
+    private {{serverEnumTypeName}}(string value) { Value = value; }
 
     /// <summary>Gets the string value.</summary>
     public string Value { get; }
 {{#enumValues}}
 
     /// <summary>The {{#csTexts}}{{{open}}}{{{first}}}{{{close}}}{{/csTexts}} value.</summary>
-    public static {{serverTypeName}}{{enumTypeName}} {{{name}}} { get; } = new("{{{csLiteral}}}");
+    public static {{serverEnumTypeName}} {{{name}}} { get; } = new("{{{csLiteral}}}");
 {{/enumValues}}
 }
 {{/csEnums}}
@@ -49,7 +49,7 @@ public sealed class {{serverTypeName}}{{enumTypeName}}
 /// <summary>Server variant {{variantName}} for the {{operationId}} operation.</summary>
 {{/csUndescribed}}
 {{#csWithVariables}}
-public sealed class {{serverTypeName}}{{variantName}}({{#csParameters}}{{{separator}}}{{{type}}} {{{name}}}{{/csParameters}}) : {{serverTypeName}}
+public sealed class {{serverVariantTypeName}}({{#csParameters}}{{{separator}}}{{{type}}} {{{name}}}{{/csParameters}}) : {{serverTypeName}}
 {
 {{#serverVariables}}
     /// <summary>Gets the {{name}} value.</summary>
@@ -71,7 +71,7 @@ public sealed class {{serverTypeName}}{{variantName}}({{#csParameters}}{{{separa
 }
 {{/csWithVariables}}
 {{#csWithoutVariables}}
-public sealed class {{serverTypeName}}{{variantName}} : {{serverTypeName}}
+public sealed class {{serverVariantTypeName}} : {{serverTypeName}}
 {
     /// <inheritdoc />
     public override string Url => "{{{urlLiteral}}}";
@@ -95,7 +95,7 @@ public sealed class {{serverTypeName}}{{variantName}} : {{serverTypeName}}
 {{#csTagLinks}}
 /// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
 {{/csTagLinks}}
-public class {{classname}} : BaseApi, I{{classname}}
+public class {{classname}} : BaseApi, {{apiInterfaceName}}
 {
 {{#operation}}{{#vendorExtensions.cs.opt.acceptLists}}
     private static readonly string[] {{vendorExtensions.op.helperName}}Accepts = [{{{.}}}];
@@ -663,7 +663,7 @@ public class {{classname}} : BaseApi, I{{classname}}
                 {{{vendorExtensions.cs.authArgument}}}{{#vendorExtensions.cs.rawBodyArguments}},
                 {{{.}}}{{/vendorExtensions.cs.rawBodyArguments}},
                 cancellationToken: cancellationToken,
-                operationName: "{{classname}}.{{operationId}}",
+                operationName: "{{vendorExtensions.op.callName}}",
                 operationId: "{{{vendorExtensions.decided.opIdLiteral}}}",
                 urlTemplate: "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.cs.statusDecoders}},
                 decodeByStatus: (status, body) =>

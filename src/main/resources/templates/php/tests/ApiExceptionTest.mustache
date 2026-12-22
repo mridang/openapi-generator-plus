@@ -104,9 +104,9 @@ test('escapes control characters in the rendered body', function (): void {
     $text = (string) $ex;
 
     expect($text)->toContain('"x-request-id":"abc"');
-    expect($text)->toContain('"set-cookie":"***"');
-    expect($text)->toContain('"x-api-key":"***"');
-    expect($text)->toContain('"authorization":"***"');
+    expect($text)->toContain('"set-cookie":"{{secretPlaceholder}}"');
+    expect($text)->toContain('"x-api-key":"{{secretPlaceholder}}"');
+    expect($text)->toContain('"authorization":"{{secretPlaceholder}}"');
     expect($text)->not->toContain('Bearer t');
     expect($text)->toContain(str_repeat('a', 1024) . '... (17 more bytes)');
     expect($text)->not->toContain('forged');
@@ -586,7 +586,7 @@ test('rendered form masks credential headers', function (): void {
     expect($rendered)->not->toContain('key-secret');
     expect($rendered)->not->toContain('cookie-secret');
     expect($rendered)->toContain('application/json');
-    expect($rendered)->toContain('***');
+    expect($rendered)->toContain('{{secretPlaceholder}}');
 })->group('errors023');
 
 test('every status exception carries the request context', function (int $status): void {
@@ -796,7 +796,7 @@ test('authorization cookie and challenge headers are masked in the rendered mess
         'Proxy-Authenticate' => 'Basic realm=y',
     ]), null);
 
-    expect((string) $ex)->toContain('***');
+    expect((string) $ex)->toContain('{{secretPlaceholder}}');
     expect((string) $ex)->not->toContain('Bearer abc');
     expect((string) $ex)->not->toContain('sid=1');
     expect((string) $ex)->not->toContain('realm=x');
