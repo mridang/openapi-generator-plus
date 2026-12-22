@@ -1732,7 +1732,7 @@ async fn a_gzip_content_encoding_over_a_plaintext_body_surfaces_an_api_error() {
         std::error::Error::source(api_err).is_some(),
         "the decompression error must be kept as source()"
     );
-    let _: &dyn {{errorPrefix}}Exception = api_err;
+    let _: &dyn {{rootErrorClassName}} = api_err;
 }
 
 #[tokio::test]
@@ -1759,7 +1759,7 @@ async fn a_response_whose_content_encoding_does_not_match_its_body_raises_the_ap
         std::error::Error::source(api_err).is_some(),
         "the decompression error must be kept as source()"
     );
-    let _: &dyn {{errorPrefix}}Exception = api_err;
+    let _: &dyn {{rootErrorClassName}} = api_err;
 }
 
 /// Starts a server that advertises an unrecognised `Content-Encoding` the
@@ -1813,7 +1813,7 @@ async fn surfaces_api_error_for_an_unsupported_content_encoding() {
         .downcast_ref::<ApiException>()
         .unwrap_or_else(|| panic!("expected ApiException, got: {}", err));
     assert_eq!(api_err.status_code(), 200, "the real status code must be kept");
-    let _: &dyn {{errorPrefix}}Exception = api_err;
+    let _: &dyn {{rootErrorClassName}} = api_err;
 }
 
 /// Starts a server that returns a zero-byte body while still advertising
@@ -2140,7 +2140,7 @@ async fn a_network_failure_after_the_connection_drops_keeps_the_transport_error_
     let network_err = err
         .downcast_ref::<NetworkException>()
         .expect("transport failure must be a NetworkException");
-    let _: &dyn {{errorPrefix}}Exception = network_err;
+    let _: &dyn {{rootErrorClassName}} = network_err;
     let api_err = network_err.api_error();
     assert_eq!(api_err.status_code(), 0, "a transport failure has status 0");
     let source = std::error::Error::source(api_err)
@@ -2185,7 +2185,7 @@ async fn timeout_raises_network_timeout_error() {
     let timeout_err = err
         .downcast_ref::<NetworkTimeoutException>()
         .unwrap_or_else(|| panic!("expected NetworkTimeoutException, got: {}", err));
-    let _: &dyn {{errorPrefix}}Exception = timeout_err;
+    let _: &dyn {{rootErrorClassName}} = timeout_err;
     /* A NetworkTimeoutException is a NetworkException, which is an ApiException. */
     let api_err = timeout_err.network_error().api_error();
     assert_eq!(api_err.status_code(), 0, "a timeout has status 0");
@@ -2227,7 +2227,7 @@ async fn a_request_that_exceeds_its_timeout_fails_with_the_network_timeout_error
     let timeout_err = err
         .downcast_ref::<NetworkTimeoutException>()
         .unwrap_or_else(|| panic!("expected NetworkTimeoutException, got: {}", err));
-    let _: &dyn {{errorPrefix}}Exception = timeout_err;
+    let _: &dyn {{rootErrorClassName}} = timeout_err;
     /* A NetworkTimeoutException is a NetworkException, which is an ApiException. */
     let api_err = timeout_err.network_error().api_error();
     assert_eq!(api_err.status_code(), 0, "a timeout has status 0");
@@ -2745,7 +2745,7 @@ fn non_existent_ca_cert_path_throws_argument_error_at_construction() {
         result
     );
     /* ConfigurationException deliberately does not implement the SDK root trait:
-     * `let _: &dyn {{errorPrefix}}Exception = &ConfigurationException::...` would not compile. */
+     * `let _: &dyn {{rootErrorClassName}} = &ConfigurationException::...` would not compile. */
 }
 
 // The per-part MIME sniffing (Gap J), multipart filename-directive (Gap BI /

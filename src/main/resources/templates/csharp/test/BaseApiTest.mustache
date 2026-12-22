@@ -1989,7 +1989,7 @@ public class BaseApiTest
                 null, ["application/json"], "application/json"));
         Assert.IsType<ServerException>(ex, exactMatch: false);
         Assert.IsType<ApiException>(ex, exactMatch: false);
-        Assert.IsType<{{errorPrefix}}Exception>(ex, exactMatch: false);
+        Assert.IsType<{{rootErrorClassName}}>(ex, exactMatch: false);
     }
 
     [Fact(DisplayName = "invalid enum value throws error")]
@@ -2014,7 +2014,7 @@ public class BaseApiTest
                 null, ["application/json"], "application/json"));
         Assert.IsType<ClientException>(ex, exactMatch: false);
         Assert.IsType<ApiException>(ex, exactMatch: false);
-        Assert.IsType<{{errorPrefix}}Exception>(ex, exactMatch: false);
+        Assert.IsType<{{rootErrorClassName}}>(ex, exactMatch: false);
     }
 
     [Fact(DisplayName = "parses JSON error body")]
@@ -4282,10 +4282,10 @@ public class BaseApiTest
     [Trait("bhv", "pagination031")]
     public async {{builtin.Task}} ARepeatedCursorFailureIsAPaginationErrorAndIsNotANetworkErrorOrAnAPIError()
     {
-        Assert.Equal(typeof({{errorPrefix}}Exception), typeof(PaginationException).BaseType);
+        Assert.Equal(typeof({{rootErrorClassName}}), typeof(PaginationException).BaseType);
         using PagedServer server = new((_, _) => Reply.Ok("{\"items\":[],\"next_cursor\":\"c1\"}"));
 
-        {{errorPrefix}}Exception failure = await Assert.ThrowsAnyAsync<{{errorPrefix}}Exception>(
+        {{rootErrorClassName}} failure = await Assert.ThrowsAnyAsync<{{rootErrorClassName}}>(
             () => NamesAsync(PetApiFor(server).ListPetCatalogPagesAsync(new ListPetCatalogOptions { Cursor = "c1" })));
 
         Assert.IsType<PaginationException>(failure);

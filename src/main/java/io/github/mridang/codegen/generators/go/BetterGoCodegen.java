@@ -219,6 +219,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * all in the root package directory.
      */
     @Override
+    protected String httpInfoSuffix() {
+        return "WithHTTPInfo";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
         packageName = getPropertyOrDefault("packageName", packageName);

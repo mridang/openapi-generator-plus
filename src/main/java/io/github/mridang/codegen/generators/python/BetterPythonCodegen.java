@@ -704,6 +704,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     @Override
+    protected String httpInfoSuffix() {
+        return "_with_http_info";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 

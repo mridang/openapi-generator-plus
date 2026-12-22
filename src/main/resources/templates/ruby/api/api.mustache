@@ -151,7 +151,7 @@ module {{moduleName}}
 {{/vendorExtensions.rubyOp.links}}
       def {{operationId}}({{{vendorExtensions.rubyOp.callDeclParams}}})
 {{#vendorExtensions.rubyOp.returningBlocks}}
-        result = {{operationId}}_with_http_info({{{vendorExtensions.rubyOp.callArgs}}})
+        result = {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.callArgs}}})
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
@@ -168,7 +168,7 @@ module {{moduleName}}
         result.data
 {{/vendorExtensions.rubyOp.returningBlocks}}
 {{#vendorExtensions.rubyOp.silentBlocks}}
-        {{operationId}}_with_http_info({{{vendorExtensions.rubyOp.callArgs}}}).data
+        {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.callArgs}}}).data
 {{/vendorExtensions.rubyOp.silentBlocks}}
       end
 
@@ -179,7 +179,7 @@ module {{moduleName}}
       # @deprecated This operation is deprecated.
 {{/vendorExtensions.rubyOp.deprecations}}
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}
-      def {{operationId}}_with_http_info({{{vendorExtensions.rubyOp.urlPagedDeclParams}}})
+      def {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.urlPagedDeclParams}}})
         {{operationId}}_page({{{vendorExtensions.rubyOp.pageCallArgs}}})
       end
 
@@ -189,7 +189,7 @@ module {{moduleName}}
       def {{operationId}}_page({{{vendorExtensions.rubyOp.pageDeclParams}}})
 {{/vendorExtensions.rubyOp.urlPagedBlocks}}
 {{#vendorExtensions.rubyOp.directBlocks}}
-      def {{operationId}}_with_http_info({{{vendorExtensions.rubyOp.callDeclParams}}})
+      def {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.rubyOp.callDeclParams}}})
 {{/vendorExtensions.rubyOp.directBlocks}}
 {{>api/operation_prelude}}
 {{#vendorExtensions.rubyOp.urlPagedBlocks}}

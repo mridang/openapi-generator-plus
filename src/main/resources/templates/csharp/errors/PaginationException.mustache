@@ -6,11 +6,11 @@ namespace {{packageName}}.Errors;
 /// Raised when a paged list cannot be followed safely: the server returned the cursor that was
 /// just sent, so asking again would loop forever, or a <c>Link</c> header pointed to another
 /// origin, so following it would send the credentials there. It is not a network error and not
-/// an API error: it is a direct child of <see cref="{{errorPrefix}}Exception"/>, and the items
+/// an API error: it is a direct child of <see cref="{{rootErrorClassName}}"/>, and the items
 /// already delivered are complete and correct. A failed page request raises the SDK error of
 /// that failure instead.
 /// </summary>
-public class PaginationException : {{errorPrefix}}Exception
+public class PaginationException : {{rootErrorClassName}}
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="PaginationException"/> class.

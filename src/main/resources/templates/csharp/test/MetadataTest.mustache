@@ -428,7 +428,7 @@ public class MetadataTest
     {
         var skills = {{builtin.File}}.ReadAllText(Path.Combine(ProjectRoot().FullName, "SKILLS.md"));
 
-        Assert.Contains("{{errorPrefix}}Exception", skills, StringComparison.Ordinal);
+        Assert.Contains("{{rootErrorClassName}}", skills, StringComparison.Ordinal);
         Assert.Contains("SerializationException", skills, StringComparison.Ordinal);
         Assert.Contains("OAuth2ServerException", skills, StringComparison.Ordinal);
         Assert.Contains("OAuth2TokenException", skills, StringComparison.Ordinal);
@@ -666,7 +666,7 @@ public class MetadataTest
         Assert.Contains("using var client = {{clientClassName}}.WithToken(host, token);", quickstart, StringComparison.Ordinal);
 {{#csExampleCalls}}
         Assert.Contains(
-            "await client.{{group}}.{{operationId}}Async()",
+            "await client.{{group}}.{{vendorExtensions.cs.asyncName}}()",
             quickstart,
             StringComparison.Ordinal);
 {{/csExampleCalls}}

@@ -239,7 +239,8 @@ final class CSharpSupportingText {
             final CodegenOperation op = (CodegenOperation) example;
             final Map<String, Object> call = Map.of(
                     "group", String.valueOf(((Map<?, ?>) group).get("clientPropertyName")),
-                    "operationId", String.valueOf(op.operationId));
+                    "operationId", String.valueOf(op.operationId),
+                    "vendorExtensions", op.vendorExtensions);
             (op.returnType == null ? plain : returning).add(call);
         }
         final List<Map<String, Object>> calls = new ArrayList<>(returning);

@@ -10,7 +10,7 @@ namespace {{packageName}}.Errors;
 /// language clients, all of which throw an SDK-owned serialization error.
 /// The original native exception is preserved as <see cref="Exception.InnerException"/>.
 /// </summary>
-public class SerializationException : {{errorPrefix}}Exception
+public class SerializationException : {{rootErrorClassName}}
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="SerializationException"/> class.

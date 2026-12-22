@@ -273,7 +273,7 @@ public class TransportOptionsTest
         var ex = Assert.Throws<ArgumentException>(() =>
             TransportOptions.Builder().Proxy("not a valid url").Build());
         // A bad proxy URL is a configuration mistake, not an SDK error.
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex));
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex));
         Assert.Throws<ArgumentException>(() =>
             TransportOptions.Builder().Proxy("socks5://proxy:1080").Build());
     }
@@ -307,7 +307,7 @@ public class TransportOptionsTest
         var ex = Assert.Throws<ArgumentException>(() =>
             TransportOptions.Builder().Proxy(proxy).Build());
         Assert.Contains(reason, ex.Message, StringComparison.Ordinal);
-        Assert.False(typeof({{errorPrefix}}Exception).IsInstanceOfType(ex));
+        Assert.False(typeof({{rootErrorClassName}}).IsInstanceOfType(ex));
     }
 
     [Fact(DisplayName = "a proxy URL carrying credentials is accepted")]

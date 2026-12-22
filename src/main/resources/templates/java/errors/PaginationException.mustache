@@ -8,10 +8,10 @@ import javax.annotation.Nullable;
  * Raised when a paged list cannot be followed safely: the server returned the cursor that was just
  * sent, so asking again would loop forever, or a {@code Link} header pointed to another origin, so
  * following it would send the credentials there. It is not a network error and not an API error:
- * it is a direct child of {@link {{errorPrefix}}Exception}, and the items already delivered are
+ * it is a direct child of {@link {{rootErrorClassName}}}, and the items already delivered are
  * complete and correct. A failed page request raises the SDK error of that failure instead.
  */
-public class PaginationException extends {{errorPrefix}}Exception {
+public class PaginationException extends {{rootErrorClassName}} {
     @java.io.Serial
     private static final long serialVersionUID = 1L;
 

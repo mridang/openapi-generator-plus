@@ -4,7 +4,7 @@ package {{invokerPackage}};
 
 import org.junit.jupiter.api.DisplayName;
 import {{invokerPackage}}.errors.ApiException;
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception;
+import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -1768,7 +1768,7 @@ class DefaultApiClientUnitTest {
         TransportOptions.builder().caCertPath("/nonexistent/ca.pem").build();
     IllegalArgumentException ex =
         assertThrowsExactly(IllegalArgumentException.class, () -> new DefaultApiClient(transport));
-    assertFalse(((Object) ex) instanceof {{errorPrefix}}Exception,
+    assertFalse(((Object) ex) instanceof {{rootErrorClassName}},
         "a configuration mistake must not be an SDK error");
     assertNotNull(ex.getCause(), "original read/parse failure must be preserved as the cause");
     assertTrue(
@@ -2873,7 +2873,7 @@ class DefaultApiClientUnitTest {
             java.util.concurrent.CancellationException.class,
             () -> client.sendRequest("GET", url, Map.of(), null));
         assertInstanceOf(InterruptedException.class, ex.getCause());
-        assertFalse(((Object) ex) instanceof {{errorPrefix}}Exception,
+        assertFalse(((Object) ex) instanceof {{rootErrorClassName}},
             "cancellation must not be rewrapped as an SDK error");
         assertTrue(Thread.currentThread().isInterrupted(), "the interrupt flag must be restored");
       } finally {
@@ -2892,7 +2892,7 @@ class DefaultApiClientUnitTest {
     client.close();
     IllegalStateException ex = assertThrowsExactly(IllegalStateException.class,
         () -> client.sendRequest("GET", baseUrl + "/echo", Map.of(), null));
-    assertFalse(((Object) ex) instanceof {{errorPrefix}}Exception,
+    assertFalse(((Object) ex) instanceof {{rootErrorClassName}},
         "use-after-close must not be an SDK error");
     assertEquals("ApiClient has been closed and can no longer send requests", ex.getMessage());
   }
