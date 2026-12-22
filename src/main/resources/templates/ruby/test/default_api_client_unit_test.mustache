@@ -4454,6 +4454,15 @@ describe 'DefaultApiClientUnit' do
     server&.close
   end
 
+  # bhv: cancellationtoken001
+  it 'a listener added to a cancelled token runs outside its lock' do
+    token = {{moduleName}}::CancellationToken.new
+    token.cancel
+    seen = []
+    token.on_cancel { seen << token.cancelled? }
+    _(seen).must_equal [true]
+  end
+
   # bhv: streaming032
   it 'a reset or truncation after the headers raises a stream error which is a network error' do
     reset = RawServer.serve do |_self_server, socket, _hit, _head|
