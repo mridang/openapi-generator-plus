@@ -579,16 +579,20 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: serializationwire002
   it 'appends query params to URL' do
-    result = api.call('GET', '/test/echo', { 'foo' => 'bar' }, {}, nil,
-                      ['application/json'], 'application/json', nil)
-    assert_nil result
+    client = CapturingApiClient.new
+    config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
+    TestableApi.new(client, config).call('GET', '/test/echo', { 'foo' => 'bar' }, {}, nil,
+                                         ['application/json'], 'application/json', nil)
+    _(client.captured_url).must_equal 'http://localhost/test/echo?foo=bar'
   end
 
   # bhv: serializationwire016
   it 'includes empty value param in query string when value is empty string' do
-    result = api.call('GET', '/test/echo', { 'filter' => '' }, {}, nil,
-                      ['application/json'], 'application/json', nil)
-    assert_nil result
+    client = CapturingApiClient.new
+    config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
+    TestableApi.new(client, config).call('GET', '/test/echo', { 'filter' => '' }, {}, nil,
+                                         ['application/json'], 'application/json', nil)
+    _(client.captured_url).must_equal 'http://localhost/test/echo?filter='
   end
 
   # ── Auth injection ──
@@ -1499,7 +1503,7 @@ describe Petstore::Client::Api::BaseApi do
     test_api = TestableApi.new(client, config)
     test_api.call('POST', '/test', {}, {}, "\x01\x02\x03".b,
                   ['application/json'], 'application/octet-stream', nil)
-    _(client.captured_body).wont_be_nil
+    _(client.captured_body).must_equal "\x01\x02\x03".b
   end
 
   # ── Content-type deserialization ──
@@ -1729,11 +1733,13 @@ describe Petstore::Client::Api::BaseApi do
 
   # bhv: serializationwire006
   it 'empty binary body yields null' do
-    client = CapturingApiClient.new
+    client = FixedResponseApiClient.new(
+      Petstore::Client::ApiHttpResponse.new(status_code: 200, body: '', headers: { 'content-type' => 'application/octet-stream' })
+    )
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
     result = test_api.call('GET', '/test/echo', {}, {}, nil,
-                           ['application/json'], 'application/json', nil)
+                           ['application/octet-stream'], 'application/octet-stream', 'String')
     assert_nil result
   end
 

@@ -600,7 +600,11 @@ describe("BaseApi BOM tolerance", () => {
 describe("BaseApi query parameters", () => {
   // bhv: serializationwire002
   test("appends query params to URL", async () => {
-    const result = await api().call(
+    const client = new CapturingApiClient();
+    await new TestableApi(
+      client,
+      new Configuration({ baseUrl: "http://localhost" }),
+    ).call(
       "GET",
       "/test/echo",
       { foo: "bar" },
@@ -610,7 +614,7 @@ describe("BaseApi query parameters", () => {
       "application/json",
       null,
     );
-    expect(result).toBeUndefined();
+    expect(client.capturedUrl).toBe("http://localhost/test/echo?foo=bar");
   });
 });
 
@@ -785,7 +789,11 @@ describe("BaseApi", () => {
 
   // bhv: serializationwire016
   test("includes empty value param in query string when value is empty string", async () => {
-    const result = await api().call(
+    const client = new CapturingApiClient();
+    await new TestableApi(
+      client,
+      new Configuration({ baseUrl: "http://localhost" }),
+    ).call(
       "GET",
       "/test/echo",
       { filter: "" },
@@ -795,7 +803,7 @@ describe("BaseApi", () => {
       "application/json",
       null,
     );
-    expect(result).toBeUndefined();
+    expect(client.capturedUrl).toBe("http://localhost/test/echo?filter=");
   });
 });
 
@@ -2049,7 +2057,7 @@ describe("BaseApi", () => {
       "application/octet-stream",
       null,
     );
-    expect(client.capturedBody).toBeDefined();
+    expect(client.capturedBody).toEqual(Buffer.from([0x01, 0x02, 0x03]));
   });
 
   // The image/png variant of setPetAvatar (D261) sends its own declared type.

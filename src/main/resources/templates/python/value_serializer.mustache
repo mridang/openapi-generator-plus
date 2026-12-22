@@ -732,6 +732,54 @@ class ValueSerializer:
             result[f'{param_name}[{key}]'] = ObjectSerializer.stringify(val)
         return result
 
+    @classmethod
+    def serialize_query_string(
+        cls, param_name: str, value: Any, forms: Dict[str, str], reserved: List[str]
+    ) -> Dict[str, Any]:
+        """Serialize a parameter that is the whole query string (OpenAPI 3.2 ``in: querystring``).
+
+        Each property of the value is one query parameter under its own wire name, as in a form
+        body: a list gives one pair per item, and an unset property is left out.
+
+        Args:
+            param_name: The parameter name, for the error message.
+            value: The model or dict to serialize.
+            forms: How a property whose encoding is not the default is written, by name: the
+                delimiter that joins the items of a list, or ``json`` for one JSON text.
+            reserved: The properties whose reserved characters stay literal.
+
+        Returns:
+            The query parameters in the order of the properties.
+
+        Raises:
+            SerializationException: If a property holds an object, or a list holds an object or a list.
+        """
+        fields = (
+            value.model_dump(by_alias=True, exclude_none=True)
+            if isinstance(value, BaseModel)
+            else {k: v for k, v in value.items() if v is not None}
+        )
+        result: Dict[str, Any] = {}
+        for key, item in fields.items():
+            name = str(key)
+            form = forms.get(name)
+            written: Any
+            if form == 'json':
+                written = ObjectSerializer().serialize(item)
+            elif isinstance(item, (list, tuple, set, frozenset)):
+                texts = []
+                for part in item:
+                    cls._refuse_object_leaf(param_name, name, part)
+                    texts.append(ObjectSerializer.stringify(part))
+                if not texts:
+                    continue
+                written = texts if form is None else form.join(texts)
+            else:
+                cls._refuse_object_leaf(param_name, name, item)
+                written = ObjectSerializer.stringify(item)
+            result[name] = cls.maybe_allow_reserved(written, name in reserved)
+        return result
+
     @staticmethod
     def _refuse_object_leaf(param_name: str, key: Any, item: Any) -> None:
         """Refuse a property whose value is itself an object.
@@ -744,5 +792,10 @@ class ValueSerializer:
             raise SerializationException(
                 f"Parameter '{param_name}' property '{key}' is an object; "
                 'a nested object cannot be written as a styled parameter'
+            )
+        if isinstance(item, (list, tuple, set, frozenset)):
+            raise SerializationException(
+                f"Parameter '{param_name}' property '{key}' is an array; "
+                'an array inside an object cannot be written as a styled parameter'
             )
 

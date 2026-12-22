@@ -460,6 +460,75 @@ func serializeDeepObject(paramName string, value any) (map[string]string, error)
 	return result, nil
 }
 
+// serializeQueryString serializes a parameter that is the whole query string
+// (OpenAPI 3.2 in: querystring). Each property of the value is one query parameter
+// under its own wire name, as in a form body: a list gives one pair per item, and an
+// unset property is left out. forms says how a property whose encoding is not the
+// default is written: the delimiter that joins the items of a list, or "json" for one
+// JSON text. The reserved characters of the reserved properties stay literal. A
+// property that holds an object is a *SerializationException.
+func serializeQueryString(paramName string, value any, forms map[string]string, reserved map[string]bool) (map[string]any, error) {
+	data, err := serialize(value)
+	if err != nil {
+		return nil, err
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return nil, newSerializationException(fmt.Sprintf("parameter '%s' must serialize to an object", paramName), err)
+	}
+	result := make(map[string]any, len(fields))
+	for name, raw := range fields {
+		form, declared := forms[name]
+		var written any
+		switch text := string(raw); {
+		case text == "null" || text == "[]":
+			continue
+		case form == "json":
+			written = text
+		case text[0] == '[':
+			var items []json.RawMessage
+			if err := json.Unmarshal(raw, &items); err != nil {
+				return nil, newSerializationException(fmt.Sprintf("parameter '%s' cannot be read back", paramName), err)
+			}
+			texts := make([]string, 0, len(items))
+			for _, item := range items {
+				part, err := queryStringText(paramName, name, item)
+				if err != nil {
+					return nil, err
+				}
+				texts = append(texts, part)
+			}
+			written = texts
+			if declared {
+				written = strings.Join(texts, form)
+			}
+		default:
+			part, err := queryStringText(paramName, name, raw)
+			if err != nil {
+				return nil, err
+			}
+			written = part
+		}
+		result[name] = maybeAllowReserved(written, reserved[name])
+	}
+	return result, nil
+}
+
+// queryStringText returns the text of one JSON scalar of a querystring parameter.
+func queryStringText(paramName, name string, raw json.RawMessage) (string, error) {
+	if raw[0] == '{' || raw[0] == '[' {
+		return "", newSerializationException(fmt.Sprintf("parameter '%s' has a nested value under '%s', which cannot be written in this style", paramName, name), nil)
+	}
+	if raw[0] != '"' {
+		return string(raw), nil
+	}
+	var text string
+	if err := json.Unmarshal(raw, &text); err != nil {
+		return "", newSerializationException(fmt.Sprintf("parameter '%s' cannot be read back", paramName), err)
+	}
+	return text, nil
+}
+
 // isNestedValue reports whether a value is an object or an array, the shapes
 // deepObject cannot express. Date-times, durations, byte strings and scalars
 // are not nested.

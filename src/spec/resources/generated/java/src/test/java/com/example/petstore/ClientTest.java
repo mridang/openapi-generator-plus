@@ -343,6 +343,26 @@ class ClientTest {
   }
 
   @Test
+  @Tag("hooks023")
+  @DisplayName("the call hook reaches every API group of the client")
+  void theCallHookReachesEveryAPIGroupOfTheClient() throws ReflectiveOperationException {
+    CallHook hook = (info, headers) -> null;
+    java.lang.reflect.Field held =
+        com.example.petstore.api.BaseApi.class.getDeclaredField("config");
+    held.setAccessible(true);
+    try (Client client = Client.builder("/api/v3").callHook(hook).build()) {
+      assertSame(hook, ((Configuration) held.get(client.adoptions)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.documents)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.health)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.notices)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.pet)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.problems)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.store)).getCallHook());
+      assertSame(hook, ((Configuration) held.get(client.tasks)).getCallHook());
+    }
+  }
+
+  @Test
   @Tag("langjava057")
   @DisplayName("the project manifest declares a description")
   void theProjectManifestDeclaresADescription() throws Exception {
@@ -441,9 +461,28 @@ class ClientTest {
   @Test
   @Tag("lifecycle017")
   @DisplayName("with token takes a token provider instead of a token")
-  void withTokenTakesATokenProviderInsteadOfAToken() {
-    BearerAuthenticator provided = new BearerAuthenticator("/api/v3", () -> "provided-token");
-    assertEquals("Bearer provided-token", provided.getAuthHeaders().get("Authorization"));
+  void withTokenTakesATokenProviderInsteadOfAToken() throws Exception {
+    java.util.Iterator<String> tokens = List.of("one", "two").iterator();
+    List<String> seen = new java.util.concurrent.CopyOnWriteArrayList<>();
+    HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          seen.add(exchange.getRequestHeaders().getFirst("Authorization"));
+          exchange.sendResponseHeaders(200, -1);
+          exchange.close();
+        });
+    server.start();
+    try {
+      String host = "http://localhost:" + server.getAddress().getPort();
+      try (Client client = new Client(new BearerAuthenticator(host, tokens::next))) {
+        client.store.deleteOrder(1L);
+        client.store.deleteOrder(1L);
+      }
+    } finally {
+      server.stop(0);
+    }
+    assertEquals(List.of("Bearer one", "Bearer two"), seen);
   }
 
   @Test

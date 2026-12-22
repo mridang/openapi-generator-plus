@@ -980,6 +980,32 @@ class ValueSerializerTest {
         }
 
         @Test
+        @Tag("serializationparam504")
+        @DisplayName("a querystring parameter repeats a key per item applies the encodings and refuses a nested object")
+        void queryStringRepeatsAKeyPerItemAppliesTheEncodingsAndRefusesANestedObject() {
+            Map<String, Object> fields = new java.util.LinkedHashMap<>();
+            fields.put("term", "a b");
+            fields.put("tags", List.of("x", "y"));
+            fields.put("states", List.of("on", "off"));
+            fields.put("path", "a/b");
+            fields.put("extra", List.of(1, 2));
+            fields.put("unset", null);
+            fields.put("none", List.of());
+            var result = ValueSerializer.serializeQueryString(
+                    "q", fields, Map.of("states", "|", "extra", "json"), java.util.Set.of("path"));
+            assertEquals(java.util.Set.of("term", "tags", "states", "path", "extra"), result.keySet());
+            assertEquals("a b", result.get("term"));
+            assertEquals(List.of("x", "y"), result.get("tags"));
+            assertEquals("on|off", result.get("states"));
+            assertEquals("[1,2]", result.get("extra"));
+            assertEquals(ValueSerializer.maybeAllowReserved("a/b", true), result.get("path"));
+            Map<String, Object> nested = Map.of("inner", Map.of("deeper", 1));
+            assertThrows(
+                    {{invokerPackage}}.errors.SerializationException.class,
+                    () -> ValueSerializer.serializeQueryString("q", nested, Map.of(), java.util.Set.of()));
+        }
+
+        @Test
         @Tag("serializationparam111")
         @DisplayName("a deep Object parameter writes each property as name key")
         void deepObjectParameterWritesEachPropertyAsNameKey() {

@@ -1022,7 +1022,8 @@ defmodule {{moduleName}}.Api.PetApiTest do
       file: {{moduleName}}.BodySource.of("fake-cert-data")
     }
     assert {:ok, result} = {{moduleName}}.Api.PetApi.upload_pet_certificate(api, :rand.uniform(1_000_000_000), options)
-    assert result != nil
+    assert result.code == 200
+    assert result.message == "success"
   end
 
   # convenience-empty-body-handling: a body-returning operation that comes

@@ -696,4 +696,54 @@ internal object ValueSerializer {
         }
         return result
     }
+
+    /**
+     * Serializes a parameter that is the whole query string (OpenAPI 3.2 `in: querystring`).
+     *
+     * Each property of [value] is one query parameter under its own wire name, as in a form body: a list gives one
+     * pair per item, and an unset property is left out. A property that holds an object is a [SerializationException].
+     *
+     * @param paramName the parameter name, for the error message
+     * @param value the map or model value to serialize
+     * @param forms how a property whose encoding is not the default is written, by name: the delimiter that joins the
+     *   items of a list, or `json` for one JSON text
+     * @param reserved the properties whose reserved characters stay literal
+     */
+    fun serializeQueryString(
+        paramName: String,
+        value: Any,
+        forms: Map<String, String>,
+        reserved: Set<String>,
+    ): Map<String, Any?> {
+        val result = linkedMapOf<String, Any?>()
+        val fields =
+            kotlinx.serialization.json.Json
+                .parseToJsonElement(serializer.serialize(value))
+        for ((name, item) in (fields as? kotlinx.serialization.json.JsonObject).orEmpty()) {
+            val form = forms[name]
+            val written: Any? =
+                when {
+                    item is kotlinx.serialization.json.JsonNull -> null
+                    item is kotlinx.serialization.json.JsonArray && item.isEmpty() -> null
+                    form == "json" -> item.toString()
+                    item is kotlinx.serialization.json.JsonArray -> {
+                        val texts = item.map { queryStringText(paramName, name, it) }
+                        if (form == null) texts else texts.joinToString(form)
+                    }
+                    else -> queryStringText(paramName, name, item)
+                }
+            if (written != null) result[name] = maybeAllowReserved(written, name in reserved)
+        }
+        return result
+    }
+
+    private fun queryStringText(
+        paramName: String,
+        name: String,
+        part: kotlinx.serialization.json.JsonElement,
+    ): String =
+        (part as? kotlinx.serialization.json.JsonPrimitive)?.content
+            ?: throw SerializationException(
+                "Parameter '$paramName' has a nested value under '$name', which cannot be written in this style",
+            )
 }

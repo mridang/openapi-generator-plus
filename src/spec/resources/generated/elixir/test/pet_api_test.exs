@@ -1167,7 +1167,8 @@ defmodule PetstoreClient.Api.PetApiTest do
                options
              )
 
-    assert result != nil
+    assert result.code == 200
+    assert result.message == "success"
   end
 
   # convenience-empty-body-handling: a body-returning operation that comes

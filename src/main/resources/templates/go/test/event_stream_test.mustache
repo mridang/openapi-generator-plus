@@ -334,6 +334,25 @@ func TestEventStream_AMultipartMixedResponseWithNoBoundaryIsASerializationError(
 	}
 }
 
+// bhv: streaming045
+func TestEventStream_AJSONStreamIsReadInTheFramingOfItsResponseContentType(t *testing.T) {
+	t.Parallel()
+	itemsOf := func(contentType, text string, declared bool) []string {
+		stream := newJsonLinesStream(multipartResponse(contentType, text), decodeText, 1024, "GET", "/items")
+		stream.recordSeparated = declared
+		var items []string
+		for item, err := range stream.All() {
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			items = append(items, item)
+		}
+		return items
+	}
+	wantStrings(t, itemsOf("application/jsonl", "1\n2\n", true), "1", "2")
+	wantStrings(t, itemsOf("application/json-seq; charset=utf-8", "\x1e1\n\x1e2\n", false), "1", "2")
+}
+
 // bhv: streaming005
 func TestEventStream_ALineOrEventLongerThanTheLimitRaisesASerializationErrorAndEndsTheStream(t *testing.T) {
 	t.Parallel()

@@ -247,19 +247,30 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(auth.queryParams() == ["api_key": "kéy"])
   }
 
-  /* The token convenience initializer forwards the Bearer authenticator's
-   * ConfigurationException.invalidArgument for a token that cannot be sent. */
-  @Test(arguments: ["", "   ", "tok\r\nInjected: yes"])
+  /* withToken takes a static string; a rotating token goes through a provider on the
+   * Bearer authenticator the client is built with. */
   // bhv: lifecycle017
-  func testWithTokenTakesATokenProviderInsteadOfAToken(token: String) {
-    let error = #expect(throws: ConfigurationException.self) {
-      _ = try Client(host: "/api/v3", accessToken: token)
-    }
-    guard case .invalidArgument? = error else {
-      Issue.record(
-        "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
-      return
-    }
+  @Test("with Token takes a token provider instead of a token")
+  func testWithTokenTakesATokenProviderInsteadOfAToken() async throws {
+    let server = try itemServer()
+    defer { server.stop() }
+    let tokens = TokenQueue(["one", "two"])
+    let client = try Client.withAuthenticator(
+      BearerAuthenticator(host: server.origin, tokenProvider: { await tokens.next() }))
+    defer { client.close() }
+
+    _ = try await client.pet.getPetById(petId: 1)
+    _ = try await client.pet.getPetById(petId: 1)
+
+    #expect(server.requests.map { $0.header("Authorization") } == ["Bearer one", "Bearer two"])
+  }
+
+  private actor TokenQueue {
+    private var tokens: [String]
+
+    init(_ tokens: [String]) { self.tokens = tokens }
+
+    func next() -> String { tokens.removeFirst() }
   }
 
   // bhv: lifecycle039
@@ -268,8 +279,15 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     _ = try Client.withToken(host: "/api/v3", accessToken: "abc.def-123")
     _ = try Client.withToken(
       host: "/api/v3", accessToken: "abc", transportOptions: try TransportOptionsBuilder().build())
-    #expect(throws: ConfigurationException.self) {
-      _ = try Client.withToken(host: "/api/v3", accessToken: "")
+    for token in ["", "   ", "tok\r\nInjected: yes"] {
+      let error = #expect(throws: ConfigurationException.self) {
+        _ = try Client.withToken(host: "/api/v3", accessToken: token)
+      }
+      guard case .invalidArgument? = error else {
+        Issue.record(
+          "expected ConfigurationException.invalidArgument, got \(String(describing: error))")
+        return
+      }
     }
   }
 
@@ -1647,11 +1665,29 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
 
   // MARK: - Call hook
 
-  /* A hook given to the client reaches every API object and fires with the
-     URLSession the caller supplied. */
+  /* Every API object holds the hook the client was given. */
+  // bhv: hooks023
+  @Test("the call hook reaches every API group of the client")
+  func testTheCallHookReachesEveryAPIGroupOfTheClient() throws {
+    let hook = ClientHook()
+    let client = try Client(
+      authenticator: try BearerAuthenticator(host: "/api/v3", token: "t"), callHook: hook)
+    defer { client.close() }
+
+    #expect((client.adoptions.config.callHook as? ClientHook) === hook)
+    #expect((client.documents.config.callHook as? ClientHook) === hook)
+    #expect((client.health.config.callHook as? ClientHook) === hook)
+    #expect((client.notices.config.callHook as? ClientHook) === hook)
+    #expect((client.pet.config.callHook as? ClientHook) === hook)
+    #expect((client.problems.config.callHook as? ClientHook) === hook)
+    #expect((client.store.config.callHook as? ClientHook) === hook)
+    #expect((client.tasks.config.callHook as? ClientHook) === hook)
+  }
+
+  /* A hook given to the client fires with the URLSession the caller supplied. */
   // bhv: langswift078
-  @Test("a hook given to the client fires with a supplied transport and reaches every API")
-  func testAHookGivenToTheClientFiresWithASuppliedTransportAndReachesEveryAPI() async throws {
+  @Test("a hook given to the client fires with a supplied transport")
+  func testAHookGivenToTheClientFiresWithASuppliedTransport() async throws {
     let server = try itemServer()
     defer { server.stop() }
     let host = server.origin
@@ -1669,14 +1705,6 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(request.header("X-Hook") == "from-client")
     #expect(hook.starts == 1)
     #expect(hook.finishes == 1)
-    #expect(client.adoptions.config.callHook != nil)
-    #expect(client.documents.config.callHook != nil)
-    #expect(client.health.config.callHook != nil)
-    #expect(client.notices.config.callHook != nil)
-    #expect(client.pet.config.callHook != nil)
-    #expect(client.problems.config.callHook != nil)
-    #expect(client.store.config.callHook != nil)
-    #expect(client.tasks.config.callHook != nil)
   }
 
   // bhv: langswift077

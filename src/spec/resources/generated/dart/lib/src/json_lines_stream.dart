@@ -21,6 +21,22 @@ const String _recordSeparator = '\u001e';
 /// The spaces and tabs a delimiter line may end with (RFC 2046).
 final RegExp _trailingBlanks = RegExp(r'[ \t]+$');
 
+/// Whether a body is framed in records: what its content type says, or what the
+/// operation declares when the media type names no framing.
+bool _framesRecords(String? contentType, bool declared) {
+  final mediaType = (contentType ?? '').split(';').first.trim().toLowerCase();
+  switch (mediaType.split(RegExp('[/+]')).last) {
+    case 'json-seq':
+      return true;
+    case 'x-ndjson':
+    case 'jsonl':
+    case 'jsonlines':
+      return false;
+    default:
+      return declared && mediaType != 'multipart/mixed';
+  }
+}
+
 /// The boundary of a `multipart/mixed` content type (empty when it has none),
 /// or null for any other type.
 String? _multipartBoundary(String? contentType) {
@@ -84,10 +100,11 @@ final class JsonLinesStream<T> extends Stream<T> {
     this._path, [
     bool recordSeparated = false,
   ]) : _lines = LineReader(_source, _maxLineBytes),
-       _recordSeparated = recordSeparated,
-       _boundary = recordSeparated
-           ? null
-           : _multipartBoundary(_source.headers.value('content-type'));
+       _recordSeparated = _framesRecords(
+         _source.headers.value('content-type'),
+         recordSeparated,
+       ),
+       _boundary = _multipartBoundary(_source.headers.value('content-type'));
 
   final ByteStream _source;
   final int _maxLineBytes;

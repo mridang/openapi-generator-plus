@@ -256,7 +256,8 @@ test('returns nil when the return type is nil', function (): void {
 })->group('operations015');
 
 test('appends query params to URL', function (): void {
-    $result = makeBaseApiTestableApi()->call(
+    $client = new CapturingApiClient();
+    (new TestableApi($client, new Configuration('http://localhost')))->call(
         'GET',
         '/test/echo',
         ['foo' => 'bar'],
@@ -265,7 +266,7 @@ test('appends query params to URL', function (): void {
         ['application/json'],
         'application/json'
     );
-    expect($result)->toBeNull();
+    expect($client->capturedUrl)->toBe('http://localhost/test/echo?foo=bar');
 })->group('serializationwire002');
 
 test('an operation sends its query parameters in the order the specification declares them', function (): void {
@@ -872,7 +873,8 @@ test('serializes JSON body for POST', function (): void {
 })->group('serializationwire022');
 
 test('sends no body when null', function (): void {
-    makeBaseApiTestableApi()->call(
+    $client = new CapturingApiClient();
+    (new TestableApi($client, new Configuration('http://localhost')))->call(
         'GET',
         '/test/echo',
         [],
@@ -881,7 +883,11 @@ test('sends no body when null', function (): void {
         ['application/json'],
         'application/json'
     );
-    expect(true)->toBeTrue();
+    expect($client->capturedUrl)->toBe('http://localhost/test/echo');
+    expect($client->capturedBody)->toBeNull();
+    $names = array_map(strtolower(...), array_keys($client->capturedHeaders));
+    expect($names)->not->toContain('content-type');
+    expect($names)->not->toContain('content-length');
 })->group('operations016');
 
 test('find pets by status omitting status sends no status key in query', function (): void {
@@ -973,7 +979,8 @@ test('find pets by status explicit empty status sends status key in query', func
 })->group('operations040');
 
 test('includes empty value param in query string when value is empty string', function (): void {
-    $result = makeBaseApiTestableApi()->call(
+    $client = new CapturingApiClient();
+    (new TestableApi($client, new Configuration('http://localhost')))->call(
         'GET',
         '/test/echo',
         ['filter' => ''],
@@ -982,7 +989,7 @@ test('includes empty value param in query string when value is empty string', fu
         ['application/json'],
         'application/json'
     );
-    expect($result)->toBeNull();
+    expect($client->capturedUrl)->toBe('http://localhost/test/echo?filter=');
 })->group('serializationwire016');
 
 test('expands array query params', function (): void {
@@ -1662,7 +1669,7 @@ test('passes binary body as is', function (): void {
         ['application/json'],
         'application/octet-stream'
     );
-    expect($client->capturedBody)->not->toBeNull();
+    expect($client->capturedBody)->toBe("\x01\x02\x03");
 })->group('operations014');
 
 // -- header flow-through --

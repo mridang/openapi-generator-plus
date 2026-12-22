@@ -781,6 +781,57 @@ final class ValueSerializer
     }
 
     /**
+     * Serializes a parameter that is the whole query string (OpenAPI 3.2 `in: querystring`). Each
+     * property of the value is one query parameter under its own wire name, as in a form body: a list
+     * gives one pair per item, and an unset property is left out.
+     *
+     * @param array<array-key, mixed>|object $value the map or model to serialize
+     * @param array<string, string>          $forms how a property whose encoding is not the default is
+     *                                              written, by name: the delimiter that joins the items of
+     *                                              a list, or `json` for one JSON text
+     *
+     * @return array<string, string|list<string>> the query parameters in the order of the properties
+     *
+     * @throws SerializationException when a property holds an object, or a list holds an object or a list
+     */
+    public static function serializeQueryString(string $paramName, array|object $value, array $forms): array
+    {
+        $fields = json_decode(ObjectSerializer::serialize($value), false, 512, JSON_BIGINT_AS_STRING);
+        $result = [];
+        foreach (is_object($fields) ? get_object_vars($fields) : [] as $key => $item) {
+            $name = (string) $key;
+            if ($item === null || $item === []) {
+                continue;
+            }
+            $form = $forms[$name] ?? null;
+            if ($form === 'json') {
+                $result[$name] = ObjectSerializer::serialize($item);
+            } elseif (is_array($item)) {
+                $texts = [];
+                foreach ($item as $part) {
+                    $texts[] = self::queryStringText($paramName, $name, $part);
+                }
+                $result[$name] = $form === null ? $texts : implode($form, $texts);
+            } else {
+                $result[$name] = self::queryStringText($paramName, $name, $item);
+            }
+        }
+
+        return $result;
+    }
+
+    private static function queryStringText(string $paramName, string $name, mixed $part): string
+    {
+        if (is_array($part) || is_object($part)) {
+            throw new SerializationException(
+                "Parameter '$paramName' has a nested value under '$name', which cannot be written in this style"
+            );
+        }
+
+        return ObjectSerializer::stringify($part);
+    }
+
+    /**
      * Refuses a nested object or map as a leaf of a styled or deepObject
      * parameter, and a list as a property of an object-valued one. No OAS
      * style writes either, so it would otherwise reach the wire as a JSON

@@ -62,8 +62,8 @@ describe("chain", () => {
     ]);
   });
 
-  // bhv: langnode034
-  test("every hook sees the same headers so a later hook sees an earlier hooks edit", () => {
+  // bhv: hooks024
+  test("a hook sees the headers as edited by the hooks before it", () => {
     const first: CallHook = {
       start: (_info, headers) => void (headers["X-Step"] = "one"),
     };

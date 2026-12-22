@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators;
 import io.github.mridang.codegen.generators.model.DecidedProperty;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
+import io.github.mridang.codegen.generators.operation.QueryStringEncoding;
 import io.github.mridang.codegen.generators.auth.SecurityRequirements;
 import io.github.mridang.codegen.generators.auth.SecuritySchemeSpecs;
 import io.github.mridang.codegen.generators.auth.SchemeKind;
@@ -1235,7 +1236,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 appNameBase(openAPI.getInfo() == null ? null : openAPI.getInfo().getTitle()));
         projectMetadata().putInfo(openAPI.getInfo());
         responseSummaries = RawSpecReader.responseSummaries(getInputSpec());
-        discriminatorDefaults = RawSpecReader.discriminatorDefaults(getInputSpec());
+        discriminatorDefaults = RawSpecReader.discriminatorDefaults(getInputSpec(), openAPI);
         // The pipeline input holds these by value and is built on first use, which a rule that ran
         // before this point may already have been.
         pipelineInput = null;
@@ -6745,6 +6746,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             noteDecidedModels(cp, declared);
         }
+        QueryStringEncoding.decide(cp, resolved, openAPI, this::stringLiteralBody);
         if (resolved != null && Boolean.TRUE.equals(resolved.getAllowReserved())) {
             cp.vendorExtensions.put("allowReserved", true);
         }
@@ -6771,8 +6773,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return null;
         }
         cp.paramName = codeNames().argumentName(cp.paramName);
-        io.github.mridang.codegen.generators.operation.PositionalParts.stampBody(cp, body, openAPI);
+        PositionalParts.stampBody(cp, body, openAPI);
         return cp;
+    }
+
+    /**
+     * An ordered multipart body has no media type here, because the base class takes every multipart body apart into
+     * form fields and this one is a single list of unnamed parts (D287).
+     */
+    @Override
+    @Nullable
+    protected String getContentType(io.swagger.v3.oas.models.parameters.RequestBody requestBody) {
+        return PositionalParts.isOrderedBody(requestBody, openAPI) ? null : super.getContentType(requestBody);
     }
 
     /** Keeps on a parameter the models its decided type names, which are the models its file imports. */
@@ -7587,6 +7599,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (openAPI == null) {
             return;
         }
+        io.github.mridang.codegen.SpecWarnings.failWhenStrict(openAPI,
+                Boolean.getBoolean(io.github.mridang.codegen.SpecWarnings.STRICT_PROPERTY), LOGGER);
         SpecProse.unescape(openAPI);
     }
 

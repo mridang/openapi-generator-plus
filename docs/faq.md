@@ -64,7 +64,7 @@ Decision D226: no. Every SDK has one fixed shape, and the generator options each
 
 ## Can I generate only some of the operations?
 
-Yes. Pass the normaliser rule `FILTER` with `operationId`, `tag`, `method` or `path` values, and the other operations are dropped before any code is written: `--openapi-normalizer "FILTER=operationId:addPet|getPetById ; tag:store"`. The repository's `FILTER_TAGS`, `FILTER_METHODS` and `FILTER_PATHS` rules do the same job. The generator has no option of its own for this (D230).
+Yes. Pass the normaliser rule `FILTER` with `operationId`, `tag`, `method` or `path` values, and the other operations are dropped before any code is written: `--openapi-normalizer "FILTER=operationId:addPet|getPetById ; tag:store"`. The repository's `FILTER_TAGS`, `FILTER_METHODS` and `FILTER_PATHS` rules do the same job. The generator has no option of its own for this (D230). `method:query` and the name of a custom method keep the OpenAPI 3.2 operations declared with them.
 
 ## Can I add a middleware or interceptor to every request?
 

@@ -404,8 +404,10 @@ class TestConfigurationCallHook:
 
         assert config.call_hook is hook
 
-    @pytest.mark.bhv("langpython058")
-    def test_the_string_form_does_not_print_the_call_hook(self) -> None:
+    @pytest.mark.bhv("hooks022")
+    def test_the_string_form_of_a_configuration_does_not_print_the_call_hook(
+        self,
+    ) -> None:
         config = Configuration.builder().call_hook(_Hook()).build()
 
         assert "_Hook" not in repr(config)

@@ -59,6 +59,7 @@ export class JsonLinesStream<T>
   private record: string | null = null;
   private recordNumber = 0;
   private sawRecordSeparator = false;
+  private readonly recordSeparated: boolean;
   /** The boundary of a `multipart/mixed` response, or null for the other modes; empty when it has none. */
   private readonly boundary: string | null;
   /** The lines of the open part, or null while no part is open (before the first delimiter). */
@@ -76,7 +77,8 @@ export class JsonLinesStream<T>
    * @param maxLineBytes the longest a line may be
    * @param method the HTTP method of the request, for errors
    * @param path the path of the request, for errors
-   * @param recordSeparated true for a JSON text sequence (RFC 7464), false for JSON Lines
+   * @param recordSeparated true for a JSON text sequence (RFC 7464), false for JSON Lines, when the response
+   *   content type names neither
    */
   constructor(
     private readonly source: ByteStream,
@@ -84,12 +86,36 @@ export class JsonLinesStream<T>
     private readonly maxLineBytes: number,
     private readonly method: string,
     private readonly path: string,
-    private readonly recordSeparated = false,
+    recordSeparated = false,
   ) {
     this.lines = new LineReader(source.getReader(), maxLineBytes);
-    this.boundary = recordSeparated
-      ? null
-      : JsonLinesStream.multipartBoundary(source.headers.get("content-type"));
+    const contentType = source.headers.get("content-type");
+    this.recordSeparated = JsonLinesStream.framesRecords(
+      contentType,
+      recordSeparated,
+    );
+    this.boundary = JsonLinesStream.multipartBoundary(contentType);
+  }
+
+  /** Whether a body is framed in records: what its content type says, or what the operation declares when it names no framing. */
+  private static framesRecords(
+    contentType: string | undefined,
+    declared: boolean,
+  ): boolean {
+    const mediaType = (contentType ?? "")
+      .replace(/;.*$/s, "")
+      .trim()
+      .toLowerCase();
+    switch (mediaType.replace(/^.*[/+]/, "")) {
+      case "json-seq":
+        return true;
+      case "x-ndjson":
+      case "jsonl":
+      case "jsonlines":
+        return false;
+      default:
+        return declared && mediaType !== "multipart/mixed";
+    }
   }
 
   /** The boundary of a `multipart/mixed` content type (empty when it has none), or null for any other type. */

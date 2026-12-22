@@ -1038,6 +1038,41 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
   end
 
+  describe "serialize_query_string/4" do
+    @tag bhv: "serializationparam504"
+    test "a querystring parameter repeats a key per item applies the encodings and refuses a nested object" do
+      fields = %{
+        "term" => "a b",
+        "tags" => ["x", "y"],
+        "states" => ["on", "off"],
+        "path" => "a/b",
+        "extra" => [1, 2],
+        "unset" => nil,
+        "none" => []
+      }
+
+      forms = %{"states" => "|", "extra" => "json"}
+      result = PetstoreClient.ValueSerializer.serialize_query_string("q", fields, forms, ["path"])
+
+      assert Map.new(result) == %{
+               "term" => "a b",
+               "tags" => ["x", "y"],
+               "states" => "on|off",
+               "path" => {:allow_reserved, "a/b"},
+               "extra" => "[1,2]"
+             }
+
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
+        PetstoreClient.ValueSerializer.serialize_query_string(
+          "q",
+          %{"inner" => %{"deeper" => 1}},
+          %{},
+          []
+        )
+      end
+    end
+  end
+
   describe "serialize_deep_object/2" do
     @tag bhv: "serializationparam111"
     test "a deep Object parameter writes each property as name key" do

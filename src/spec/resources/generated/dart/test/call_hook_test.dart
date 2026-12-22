@@ -123,21 +123,30 @@ void main() {
     );
 
     test(
-      'each observer receives a header map that carries the edits made by the observers before it',
-      tags: ['langdart027'],
+      'a hook sees the headers as edited by the hooks before it',
+      tags: ['hooks024'],
       () {
-        final headers = <String, String>{};
-        final hook = chainCallHooks([
+        final reader = _Reader();
+
+        chainCallHooks([
           _Setter('X-One', '1'),
-          _Setter('X-Two', '2'),
-        ]);
+          reader,
+        ]).start(_info(), <String, String>{});
 
-        hook.start(_info(), headers);
-
-        expect(headers, equals({'X-One': '1', 'X-Two': '2'}));
+        expect(reader.seen, equals({'X-One': '1'}));
       },
     );
   });
+}
+
+class _Reader implements CallHook {
+  final Map<String, String> seen = {};
+
+  @override
+  CallObserver? start(CallInfo info, Map<String, String> headers) {
+    seen.addAll(headers);
+    return null;
+  }
 }
 
 class _ThrowingStep implements CallHook {
