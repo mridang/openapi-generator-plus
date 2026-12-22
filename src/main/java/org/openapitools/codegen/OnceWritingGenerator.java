@@ -1,0 +1,149 @@
+package org.openapitools.codegen;
+
+import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.files.GenerationPool;
+import io.github.mridang.codegen.generators.files.GenerationThreads;
+import io.github.mridang.codegen.generators.files.PendingFiles;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
+import org.openapitools.codegen.api.TemplateProcessor;
+import org.openapitools.codegen.api.TemplatingEngineAdapter;
+import org.openapitools.codegen.model.ModelMap;
+import org.openapitools.codegen.model.OperationsMap;
+
+/**
+ * The upstream generator, which writes the files of our languages once. Upstream writes the rendered text and
+ * hands the file to {@code postProcessFile}, where a language would read it back, clean it and write it again.
+ * Here the text is cleaned before it is written, and the model and API files are rendered and written on the pool
+ * while the generation goes on with the next stage or the next API ({@link PendingFiles}).
+ *
+ * <p>It is in the package of the class it extends because the stages of a generation are package-private there.
+ * A generator that is not one of ours runs as it does upstream.
+ */
+public class OnceWritingGenerator extends DefaultGenerator {
+
+    /** The processor of one of our languages, null for any other generator and for a dry run. */
+    @Nullable
+    private CleaningProcessor cleaning;
+
+    /**
+     * A generator.
+     *
+     * @param dryRun whether nothing is written
+     */
+    public OnceWritingGenerator(boolean dryRun) {
+        super(dryRun);
+    }
+
+    @Override
+    public Generator opts(ClientOptInput opts) {
+        super.opts(opts);
+        if (config instanceof AbstractBetterCodegen ours && templateProcessor instanceof TemplateManager upstream) {
+            cleaning = new CleaningProcessor(upstream, ours);
+            templateProcessor = cleaning;
+        }
+        return this;
+    }
+
+    /** A run that asked for one thread runs every stage on the calling thread, one after another. */
+    @Override
+    public List<File> generate() {
+        final boolean serial = config != null
+                && GenerationThreads.resolve(config.additionalProperties().get(GenerationThreads.OPTION)) == 1;
+        return serial ? GenerationPool.serially(super::generate) : super.generate();
+    }
+
+    /** The model files are complete when the models are; they are written while the operations are decided. */
+    @Override
+    void generateModels(List<File> files, List<ModelMap> allModels, List<String> unusedModels,
+            List<ModelMap> aliasModels) {
+        if (cleaning == null) {
+            super.generateModels(files, allModels, unusedModels, aliasModels);
+            return;
+        }
+        cleaning.inBackground = true;
+        super.generateModels(files, allModels, unusedModels, aliasModels);
+        cleaning.config.startPendingFiles();
+    }
+
+    /** The files of an API are written while the next API is decided; what follows waits for them all. */
+    @Override
+    void generateApis(List<File> files, List<OperationsMap> allOperations, List<ModelMap> allModels) {
+        if (cleaning == null) {
+            super.generateApis(files, allOperations, allModels);
+            return;
+        }
+        cleaning.startEach = true;
+        super.generateApis(files, allOperations, allModels);
+        cleaning.startEach = false;
+        cleaning.inBackground = false;
+        cleaning.config.finishPendingFiles();
+    }
+
+    /** Renders a template, cleans the text, and leaves the writing to the upstream processor. */
+    private static final class CleaningProcessor implements TemplateProcessor {
+
+        private final TemplateManager upstream;
+
+        private final AbstractBetterCodegen config;
+
+        /** Whether the files asked for now are written on the pool. */
+        private boolean inBackground;
+
+        /** Whether each of them is started at once, and not with the others of its stage. */
+        private boolean startEach;
+
+        CleaningProcessor(TemplateManager upstream, AbstractBetterCodegen config) {
+            this.upstream = upstream;
+            this.config = config;
+        }
+
+        @Override
+        public File write(Map<String, Object> data, String template, File target) throws IOException {
+            final TemplatingEngineAdapter engine = config.getTemplatingEngine();
+            final boolean kept = config.isSkipOverwrite() && target.exists();
+            if (kept || !config.isEnablePostProcessFile() || !engine.handlesFile(template)) {
+                return upstream.write(data, template, target);
+            }
+            if (inBackground) {
+                config.addPendingFile(target, () -> render(data, template, target));
+                if (startEach) {
+                    config.startPendingFiles();
+                }
+                return target;
+            }
+            final File written = render(data, template, target);
+            config.wroteClean(written);
+            return written;
+        }
+
+        private File render(Map<String, Object> data, String template, File target) throws IOException {
+            final String text = config.getTemplatingEngine().compileTemplate(upstream, data, template);
+            return upstream.writeToFile(target.getPath(), config.cleanText(target.getName(), text));
+        }
+
+        @Override
+        public File writeToFile(String filename, byte[] contents) throws IOException {
+            return upstream.writeToFile(filename, contents);
+        }
+
+        @Override
+        public void ignore(Path path, String context) {
+            upstream.ignore(path, context);
+        }
+
+        @Override
+        public void skip(Path path, String context) {
+            upstream.skip(path, context);
+        }
+
+        @Override
+        public void error(Path path, String context) {
+            upstream.error(path, context);
+        }
+    }
+}

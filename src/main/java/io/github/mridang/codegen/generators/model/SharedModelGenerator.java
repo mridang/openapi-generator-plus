@@ -4,6 +4,7 @@ import io.swagger.v3.oas.models.media.Schema;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 /**
  * The entry point of the shared model pipeline: resolve, decide, check, render. It is pure: the
@@ -15,27 +16,85 @@ public final class SharedModelGenerator {
     private SharedModelGenerator() {
     }
 
-    /** The decided models of one generation and the diagnostics of the resolver. */
+    /**
+     * The decided models of one generation and the diagnostics of the resolver. The graph is resolved from the
+     * document at once and never changes, so each later stage (the type names, the decisions, the checked and
+     * rendered models) runs when it is first asked for and gives what it would have given at the start.
+     */
     public static final class Result {
-        private final Map<ModelId, DecidedModel> models;
-        private final List<String> diagnostics;
-        private final Map<String, DecidedTuple> tuples;
         private final ModelResolver resolver;
-        private final ModelRenderer operationPrinter;
-        private final ModelRenderer headerPrinter;
+        private final ModelDescriptor descriptor;
+        private final PipelineInput input;
+        @Nullable
+        private volatile ModelDecisions.TypeNames typeNames;
+        @Nullable
+        private volatile ModelDecisions decisions;
+        @Nullable
+        private volatile Map<ModelId, DecidedModel> models;
+        @Nullable
+        private volatile Map<String, DecidedTuple> tuples;
+        @Nullable
+        private volatile ModelRenderer operationPrinter;
+        @Nullable
+        private volatile ModelRenderer headerPrinter;
 
-        Result(Map<ModelId, DecidedModel> models, List<String> diagnostics, Map<String, DecidedTuple> tuples,
-                ModelResolver resolver, ModelRenderer operationPrinter, ModelRenderer headerPrinter) {
+        Result(ModelResolver resolver, ModelDescriptor descriptor, PipelineInput input) {
             this.resolver = resolver;
-            this.operationPrinter = operationPrinter;
-            this.headerPrinter = headerPrinter;
-            this.tuples = Collections.unmodifiableMap(tuples);
-            this.models = Collections.unmodifiableMap(models);
-            this.diagnostics = Collections.unmodifiableList(diagnostics);
+            this.descriptor = descriptor;
+            this.input = input;
         }
 
+        private synchronized ModelDecisions.TypeNames typeNames() {
+            ModelDecisions.TypeNames named = typeNames;
+            if (named == null) {
+                named = ModelDecisions.nameTypes(resolver.graph(), descriptor, input);
+                typeNames = named;
+            }
+            return named;
+        }
+
+        private synchronized ModelDecisions decisions() {
+            ModelDecisions decided = decisions;
+            if (decided == null) {
+                decided = ModelDecisions.decide(resolver.graph(), descriptor, input, typeNames());
+                decisions = decided;
+            }
+            return decided;
+        }
+
+        /**
+         * The type name a model is declared under, which needs no rendered model.
+         *
+         * @param id the model
+         * @return the name, or null when the generation declares no such model
+         */
+        @Nullable
+        public String typeName(ModelId id) {
+            final ModelDecisions.TypeNames named = typeNames;
+            return (named == null ? typeNames() : named).typeName(id);
+        }
+
+        /**
+         * The models, checked and rendered on the first call.
+         *
+         * @return the models by id
+         * @throws IllegalStateException when an invariant is violated; the message names the model
+         */
         public Map<ModelId, DecidedModel> models() {
-            return models;
+            final Map<ModelId, DecidedModel> rendered = models;
+            return rendered == null ? renderModels() : rendered;
+        }
+
+        private synchronized Map<ModelId, DecidedModel> renderModels() {
+            Map<ModelId, DecidedModel> rendered = models;
+            if (rendered == null) {
+                final ModelGraph graph = resolver.graph();
+                ModelInvariants.check(graph, decisions(), descriptor);
+                rendered = Collections.unmodifiableMap(ModelRenderer.render(graph, decisions(), descriptor,
+                        input.tokens(), input.discriminatorDefaults()));
+                models = rendered;
+            }
+            return rendered;
         }
 
         /**
@@ -67,16 +126,41 @@ public final class SharedModelGenerator {
          * @return the printed type
          */
         public TypeRef printOperationType(TypeNode node, boolean header) {
-            return (header ? headerPrinter : operationPrinter).operationTypeRef(node);
+            final ModelRenderer printer = header ? headerPrinter : operationPrinter;
+            return (printer == null ? makePrinter(header) : printer).operationTypeRef(node);
+        }
+
+        private synchronized ModelRenderer makePrinter(boolean header) {
+            final ModelRenderer printer = header
+                    ? ModelRenderer.forHeaders(resolver.graph(), decisions(), descriptor, input.tokens())
+                    : ModelRenderer.forOperations(resolver.graph(), decisions(), descriptor, input.tokens());
+            if (header) {
+                headerPrinter = printer;
+            } else {
+                operationPrinter = printer;
+            }
+            return printer;
         }
 
         /** The tuple components of the document by name, in component order; none has a model. */
         public Map<String, DecidedTuple> tuples() {
-            return tuples;
+            final Map<String, DecidedTuple> rendered = tuples;
+            return rendered == null ? renderTuples() : rendered;
+        }
+
+        private synchronized Map<String, DecidedTuple> renderTuples() {
+            Map<String, DecidedTuple> rendered = tuples;
+            if (rendered == null) {
+                rendered = descriptor.tuplePattern() == null ? Map.of()
+                        : Collections.unmodifiableMap(ModelRenderer.renderTuples(
+                                resolver.graph(), decisions(), descriptor, input.tokens(), input));
+                tuples = rendered;
+            }
+            return rendered;
         }
 
         public List<String> diagnostics() {
-            return diagnostics;
+            return Collections.unmodifiableList(resolver.graph().diagnostics());
         }
     }
 
@@ -97,17 +181,21 @@ public final class SharedModelGenerator {
      */
     public static Result generate(Map<String, Schema<?>> components, ModelDescriptor descriptor,
             PipelineInput input) {
-        ModelResolver resolver = ModelResolver.run(components, descriptor);
-        ModelGraph graph = resolver.graph();
-        ModelDecisions decisions = ModelDecisions.decide(graph, descriptor, input);
-        ModelInvariants.check(graph, decisions, descriptor);
-        Map<ModelId, DecidedModel> models = ModelRenderer.render(graph, decisions, descriptor, input.tokens(),
-                input.discriminatorDefaults());
-        Map<String, DecidedTuple> tuples = descriptor.tuplePattern() == null ? Map.of()
-                : ModelRenderer.renderTuples(graph, decisions, descriptor, input.tokens(), input);
-        return new Result(models, graph.diagnostics(), tuples,
-                resolver,
-                ModelRenderer.forOperations(graph, decisions, descriptor, input.tokens()),
-                ModelRenderer.forHeaders(graph, decisions, descriptor, input.tokens()));
+        final Result result = resolve(components, descriptor, input);
+        result.models();
+        return result;
+    }
+
+    /**
+     * Resolves {@code components} and leaves the decisions, the check and the rendering to the first call that
+     * needs them. A caller that only asks which models are declared, or how they are named, never pays for them.
+     *
+     * @param components the component schemas, resolved here
+     * @param descriptor the language
+     * @param input the input of one generator run
+     * @return the result, whose stages run on demand
+     */
+    public static Result resolve(Map<String, Schema<?>> components, ModelDescriptor descriptor, PipelineInput input) {
+        return new Result(ModelResolver.run(components, descriptor), descriptor, input);
     }
 }

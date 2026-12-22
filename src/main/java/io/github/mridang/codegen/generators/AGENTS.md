@@ -150,7 +150,7 @@ A file is done when petstore and matrix output are byte-identical (`etc/benchmar
 - Use one generator instance per spec per thread, and give each its own absolute output folder (the default, `generated-code/<lang>`, is relative to the working directory). `GenerationRun` and `Main` do both.
 - `allowUnicodeIdentifiers` must be the same for every language of one run: the upstream cache of sanitised names is shared and its key does not hold it. `GenerationRun` refuses a run where it differs.
 - The formatter containers are shared: all instances use the same cache volume, and `-Dformatter.parallelism` caps the containers for the whole JVM. A language that waits for a slot does not hold a pool worker.
-- The document is read one time per run and each language starts from an exact copy (`DocumentCopier`, switched off with `-Dcodegen.parseOnce=false`). A value in the document that the copier does not know fails the copy and names the type, so the type is added on purpose.
+- The document is read one time per run and each language starts from an exact copy (`DocumentCopier`, switched off with `-Dcodegen.parseOnce=false`), except the last language to ask, which gets the document itself (`GenerationRun.Master`), so a run of one language copies nothing. A value in the document that the copier does not know fails the copy and names the type, so the type is added on purpose.
 
 ## Layout
 
