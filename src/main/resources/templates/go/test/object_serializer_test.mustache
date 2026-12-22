@@ -25,10 +25,10 @@ import (
 )
 
 // Compile-time proof that the *SerializationException re-exported by this (main)
-// package satisfies the branded {{errorPrefix}}Exception root declared in the errors
+// package satisfies the branded {{rootErrorClassName}} root declared in the errors
 // package. If SerializationException stops implementing it, the test package fails
 // to compile.
-var _ apierrors.{{errorPrefix}}Exception = (*SerializationException)(nil)
+var _ apierrors.{{rootErrorClassName}} = (*SerializationException)(nil)
 
 // bhv: serializationparam104
 func TestObjectSerializer_AContentCookieKeepsOnlyUnreservedCharactersLiteralAndEncodesTheDotToo(t *testing.T) {
@@ -1822,7 +1822,7 @@ func TestObjectSerializer_ObjectSerializerSerializationErrorIsCatchableViaErrors
 }
 
 // TestObjectSerializer_SerializationError_Satisfies{{errorPrefix}}Error confirms a real
-// *SerializationException resolves to the branded {{errorPrefix}}Exception root at runtime via
+// *SerializationException resolves to the branded {{rootErrorClassName}} root at runtime via
 // errors.As, so callers can treat a serialization failure uniformly alongside
 // ApiException and the typed HTTP errors as "an error this SDK threw".
 // bhv: errors094
@@ -1834,13 +1834,13 @@ func TestObjectSerializer_{{errorPrefix}}EverySDKErrorIncludingSerializationNetw
 		t.Fatal("expected error for invalid JSON")
 	}
 
-	if _, ok := err.(apierrors.{{errorPrefix}}Exception); !ok {
-		t.Errorf("expected *SerializationException to satisfy {{errorPrefix}}Exception, got %T", err)
+	if _, ok := err.(apierrors.{{rootErrorClassName}}); !ok {
+		t.Errorf("expected *SerializationException to satisfy {{rootErrorClassName}}, got %T", err)
 	}
 
-	var ze apierrors.{{errorPrefix}}Exception
+	var ze apierrors.{{rootErrorClassName}}
 	if !errors.As(err, &ze) {
-		t.Error("expected errors.As to match *SerializationException against {{errorPrefix}}Exception")
+		t.Error("expected errors.As to match *SerializationException against {{rootErrorClassName}}")
 	}
 }
 
@@ -2144,7 +2144,7 @@ func TestObjectSerializer_WrongPrimitiveTypeThrowsSerializationException(t *test
 }
 
 // Every wire-shape failure is a *SerializationException and satisfies the
-// {{errorPrefix}}Exception root: a wrong primitive type, an unknown enum value, a
+// {{rootErrorClassName}} root: a wrong primitive type, an unknown enum value, a
 // missing or null required field and a malformed date-time.
 // bhv: serializationobject077
 func TestObjectSerializer_EveryWireShapeFailureIsASerializationError(t *testing.T) {
@@ -2166,9 +2166,9 @@ func TestObjectSerializer_EveryWireShapeFailureIsASerializationError(t *testing.
 			t.Errorf("%s: expected *SerializationException, got %T: %v", name, err, err)
 			continue
 		}
-		var root apierrors.{{errorPrefix}}Exception
+		var root apierrors.{{rootErrorClassName}}
 		if !errors.As(err, &root) {
-			t.Errorf("%s: expected *SerializationException to satisfy {{errorPrefix}}Exception", name)
+			t.Errorf("%s: expected *SerializationException to satisfy {{rootErrorClassName}}", name)
 		}
 	}
 }

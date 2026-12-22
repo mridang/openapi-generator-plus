@@ -16,17 +16,20 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import {{invokerPackage}}.ApiClient;
 import {{invokerPackage}}.ApiHttpResponse;
 import {{invokerPackage}}.ObjectSerializer;
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception;
+import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import {{invokerPackage}}.errors.InternalServerErrorException;
 import {{invokerPackage}}.errors.NetworkException;
 import {{invokerPackage}}.errors.NotFoundException;
 import {{invokerPackage}}.errors.OAuth2TokenException;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 @SuppressWarnings("NullAway")
 class OpenIdConnectAuthenticatorTest {
@@ -241,7 +244,7 @@ class OpenIdConnectAuthenticatorTest {
         InternalServerErrorException ex = assertThrowsExactly(
                 InternalServerErrorException.class, () -> auth.buildAuthorizationUrl(null));
         assertEquals(500, ex.getStatusCode());
-        assertInstanceOf({{errorPrefix}}Exception.class, ex);
+        assertInstanceOf({{rootErrorClassName}}.class, ex);
     }
 
     @Test
@@ -358,7 +361,7 @@ class OpenIdConnectAuthenticatorTest {
         SerializationException ex = assertThrowsExactly(
                 SerializationException.class,
                 () -> auth.buildAuthorizationUrl(null));
-        assertInstanceOf({{errorPrefix}}Exception.class, ex);
+        assertInstanceOf({{rootErrorClassName}}.class, ex);
     }
 
     @Test
@@ -1132,5 +1135,44 @@ class OpenIdConnectAuthenticatorTest {
                 OAuth2TokenException.class, () -> auth.exchangeCode("oidc-code"));
 
         assertThrowsExactly(IllegalStateException.class, auth::getAuthHeaders);
+    }
+
+    @Test
+    @Timeout(60)
+    @Tag("authoidc042")
+    @DisplayName("a caller waiting for discovery parks instead of blocking its thread")
+    void theCallerWaitingForDiscoveryParksItsThread() throws InterruptedException {
+        CountDownLatch entered = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        ApiClient client = (method, url, headers, body) -> {
+            entered.countDown();
+            try {
+                release.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return new ApiHttpResponse(200, DISCOVERY_RESPONSE, ApiHttpResponse.ResponseHeaders.empty());
+        };
+        OpenIdConnectAuthenticator auth = createAuthenticator();
+        auth.setApiClient(client);
+
+        Thread firstCaller = new Thread(() -> auth.buildAuthorizationUrl(null));
+        Thread waiter = new Thread(() -> auth.buildAuthorizationUrl(null));
+        firstCaller.start();
+        try {
+            assertTrue(entered.await(10, TimeUnit.SECONDS), "discovery must reach the discovery endpoint");
+            waiter.start();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+            while ((waiter.getState() == Thread.State.NEW || waiter.getState() == Thread.State.RUNNABLE)
+                    && System.nanoTime() < deadline) {
+                Thread.sleep(1);
+            }
+            assertEquals(Thread.State.WAITING, waiter.getState(),
+                    "a caller waiting for discovery must park, not block its thread on a monitor");
+        } finally {
+            release.countDown();
+        }
+        firstCaller.join();
+        waiter.join();
     }
 }

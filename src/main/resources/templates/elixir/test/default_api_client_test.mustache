@@ -1044,7 +1044,7 @@ defmodule {{moduleName}}.DefaultApiClientTest do
       end
 
     assert err.message == "ApiClient has been closed and can no longer send requests"
-    refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+    refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
   end
 
   # Gap F-W5-2: Req/Finch's `:receive_timeout` is per-chunk inactivity

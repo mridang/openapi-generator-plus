@@ -1386,7 +1386,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         options.rows().forEach(row -> row.put("isPageCursor", row.get("isCursor")));
         final Map<String, Object> cursor = options.cursorRow();
         context.put("pageCursorType", cursor == null ? "string" : String.valueOf(cursor.get("phpType")));
-        context.put("namespace", invokerPackage + "\\Api\\Options");
+        context.put("namespace", apiPackage + "\\Options");
+        context.put("modelPackage", modelPackage);
         context.put("invokerPackage", invokerPackage);
         injectAuthFieldContext(op, context);
         context.put("authImport", invokerPackage + "\\Auth\\" + getAuthenticatorTypeName());
@@ -2310,7 +2311,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
-        context.put("namespace", invokerPackage + "\\Api\\Options");
+        context.put("namespace", apiPackage + "\\Options");
         context.put("invokerPackage", invokerPackage);
         context.put("phpHeaders", responseHeadersView(headers, docText()));
         context.putIfAbsent("apiPackage", apiPackage);

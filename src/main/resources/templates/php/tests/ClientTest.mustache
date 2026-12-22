@@ -572,7 +572,7 @@ test('every API group has an interface listing its operations and the with http 
     expect(${{clientPropertyName}}Listed)->toContain('{{.}}');
 {{/vendorExtensions.phpView.listedStreams}}
 {{#vendorExtensions.phpView.listedPlains}}
-    expect(${{clientPropertyName}}Listed)->toContain('{{operationId}}')->toContain('{{operationId}}WithHttpInfo');
+    expect(${{clientPropertyName}}Listed)->toContain('{{operationId}}')->toContain('{{vendorExtensions.op.httpInfoName}}');
 {{/vendorExtensions.phpView.listedPlains}}
 {{/operation}}
 {{/operations}}

@@ -54,7 +54,7 @@ from ..object_serializer import ObjectSerializer
 from ..value_serializer import ValueSerializer, AllowReservedValue, EncodedPart
 from ..header_selector import HeaderSelector
 from ..trace_context_util import inject_trace_context
-from ..errors import ApiException, ErrorFactory, NetworkException, NetworkTimeoutException, {{errorPrefix}}Exception
+from ..errors import ApiException, ErrorFactory, NetworkException, NetworkTimeoutException, {{rootErrorClassName}}
 from ..errors.serialization_exception import SerializationException
 from ..auth.authenticator import Authenticator
 from ..auth.http_aware_authenticator import HttpAwareAuthenticator
@@ -985,7 +985,7 @@ class BaseApi:
             invalidate()
             try:
                 fresh_headers = await rebuild_headers(True)
-            except {{errorPrefix}}Exception:
+            except {{rootErrorClassName}}:
                 return response
             self._discard(response)
             return await self._send_with_retries(

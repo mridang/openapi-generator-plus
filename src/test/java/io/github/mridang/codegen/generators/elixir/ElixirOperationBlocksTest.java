@@ -41,6 +41,14 @@ class ElixirOperationBlocksTest {
     }
 
     @Test
+    void theFunctionsThatRaiseAreNamedWithABang() {
+        op.operationId = "list_pets";
+        decorate(Map.of("streamMethodName", "list_pets_stream"));
+        assertThat(blocks().bangName()).isEqualTo("list_pets!");
+        assertThat(blocks().streamBangName()).isEqualTo("list_pets_stream!");
+    }
+
+    @Test
     void notesAreABlockOnlyWhenWritten() {
         assertThat(blocks().notes()).isEmpty();
         op.notes = "careful";

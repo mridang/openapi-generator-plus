@@ -2,7 +2,7 @@
 
 package {{invokerPackage}};
 
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception;
+import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -411,7 +411,7 @@ class TransportOptionsTest {
         IllegalArgumentException ex = assertThrowsExactly(IllegalArgumentException.class, () ->
                 TransportOptions.builder().proxy("not a valid url ^%$").build());
         // A bad proxy URL is a configuration mistake, not an SDK error.
-        assertFalse(((Object) ex) instanceof {{errorPrefix}}Exception);
+        assertFalse(((Object) ex) instanceof {{rootErrorClassName}});
     }
 
     @org.junit.jupiter.params.ParameterizedTest
@@ -734,7 +734,7 @@ class TransportOptionsTest {
     void zeroTimeoutIsRefusedWhenTheConfigurationIsBuiltWithAnArgumentError() {
         IllegalArgumentException thrown =
                 assertThrowsExactly(IllegalArgumentException.class, () -> TransportOptions.builder().timeout(0));
-        assertFalse(((Object) thrown) instanceof {{errorPrefix}}Exception);
+        assertFalse(((Object) thrown) instanceof {{rootErrorClassName}});
     }
 
     @Test

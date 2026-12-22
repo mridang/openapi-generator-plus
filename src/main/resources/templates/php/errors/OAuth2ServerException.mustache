@@ -21,7 +21,7 @@ namespace {{invokerPackage}}\Errors;
  * @category Class
  * @package  {{invokerPackage}}
  */
-class OAuth2ServerException extends {{errorPrefix}}Exception
+class OAuth2ServerException extends {{rootErrorClassName}}
 {
     public function __construct(
         public readonly int $statusCode,

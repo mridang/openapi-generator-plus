@@ -9,23 +9,23 @@ declare(strict_types=1);
 namespace {{invokerPackage}}\Test\Api;
 
 use {{invokerPackage}}\ResponseHeaders;
-use {{invokerPackage}}\Api\Options\AddPetOptions;
-use {{invokerPackage}}\Api\Options\AddPetPhotosOptions;
-use {{invokerPackage}}\Api\Options\AttachPetFilesOptions;
-use {{invokerPackage}}\Api\Options\DeletePetOptions;
-use {{invokerPackage}}\Api\Options\FindPetsByStatusOptions;
-use {{invokerPackage}}\Api\Options\GetPetByNameOptions;
-use {{invokerPackage}}\Api\Options\GetPetByNoteOptions;
-use {{invokerPackage}}\Api\Options\GetPetPhotoOptions;
-use {{invokerPackage}}\Api\Options\GetPetSummaryOptions;
-use {{invokerPackage}}\Api\Options\GetPetTagOptions;
-use {{invokerPackage}}\Api\Options\SetPetPreferencesOptions;
-use {{invokerPackage}}\Api\Options\UploadPetCertificateOptions;
-use {{invokerPackage}}\Api\Options\UploadPetDocumentOptions;
-use {{invokerPackage}}\Api\GetMultiServerPetInfoServerPrimary;
-use {{invokerPackage}}\Api\GetMultiServerPetInfoServerRegional;
-use {{invokerPackage}}\Api\GetMultiServerPetInfoServerRegionalRegion;
-use {{invokerPackage}}\Api\PetApi;
+use {{apiPackage}}\Options\AddPetOptions;
+use {{apiPackage}}\Options\AddPetPhotosOptions;
+use {{apiPackage}}\Options\AttachPetFilesOptions;
+use {{apiPackage}}\Options\DeletePetOptions;
+use {{apiPackage}}\Options\FindPetsByStatusOptions;
+use {{apiPackage}}\Options\GetPetByNameOptions;
+use {{apiPackage}}\Options\GetPetByNoteOptions;
+use {{apiPackage}}\Options\GetPetPhotoOptions;
+use {{apiPackage}}\Options\GetPetSummaryOptions;
+use {{apiPackage}}\Options\GetPetTagOptions;
+use {{apiPackage}}\Options\SetPetPreferencesOptions;
+use {{apiPackage}}\Options\UploadPetCertificateOptions;
+use {{apiPackage}}\Options\UploadPetDocumentOptions;
+use {{apiPackage}}\GetMultiServerPetInfoServerPrimary;
+use {{apiPackage}}\GetMultiServerPetInfoServerRegional;
+use {{apiPackage}}\GetMultiServerPetInfoServerRegionalRegion;
+use {{apiPackage}}\PetApi;
 use {{invokerPackage}}\ApiResult;
 use {{invokerPackage}}\BodySource;
 use {{invokerPackage}}\ByteStream;
@@ -54,13 +54,13 @@ use {{invokerPackage}}\Errors\UnprocessableEntityException;
 use {{invokerPackage}}\Errors\NotFoundException;
 use {{invokerPackage}}\Errors\BadGatewayException;
 use {{invokerPackage}}\Errors\ServerException;
-use {{invokerPackage}}\Models\ApiResponse as ApiResponseModel;
-use {{invokerPackage}}\Models\Pet;
-use {{invokerPackage}}\Models\PetStatusEnum;
-use {{invokerPackage}}\Models\PetPassport;
-use {{invokerPackage}}\Models\Photo;
-use {{invokerPackage}}\Models\PhotoMetadata;
-use {{invokerPackage}}\Models\SetPetAvatarThumbnailRequest;
+use {{modelPackage}}\ApiResponse as ApiResponseModel;
+use {{modelPackage}}\Pet;
+use {{modelPackage}}\PetStatusEnum;
+use {{modelPackage}}\PetPassport;
+use {{modelPackage}}\Photo;
+use {{modelPackage}}\PhotoMetadata;
+use {{modelPackage}}\SetPetAvatarThumbnailRequest;
 
 beforeEach(function (): void {
     $baseUrl = getenv('API_BASE_URL') ?: 'http://localhost:4010';
@@ -468,7 +468,7 @@ test('get External Pet Info uses the per operation server', function (): void {
         ->build();
     $api = new PetApi($redirecting, $config);
 
-    $result = $api->getExternalPetInfo(1, new \{{invokerPackage}}\Api\GetExternalPetInfoServerServer0());
+    $result = $api->getExternalPetInfo(1, new \{{apiPackage}}\GetExternalPetInfoServerServer0());
 
     expect($result)->toBeInstanceOf(Pet::class);
     expect($redirecting->requestedUrls)->toHaveCount(1);
@@ -574,7 +574,7 @@ test('get pet tag uses the matrix and label path styles', function (): void {
 
 test('get Pet Tag sends object valued query and header parameters in their styles', function (): void {
     [$api, $captured] = newBodyCapturingPetApi();
-    $criteria = new \{{invokerPackage}}\Models\PetCriteria('lab', 3);
+    $criteria = new \{{modelPackage}}\PetCriteria('lab', 3);
 
     try {
         $api->getPetTag(5, 'cute', new GetPetTagOptions(
@@ -1192,7 +1192,7 @@ test('upload Pet Document sends primitive fields as plain text parts', function 
         isPrimary: true,
         pageCount: 3,
         takenAt: new \DateTime('2024-01-15T10:30:00Z'),
-        swatch: \{{invokerPackage}}\Models\Swatch::RED,
+        swatch: \{{modelPackage}}\Swatch::RED,
     ));
     unlink($tmpFile);
 
@@ -1224,7 +1224,7 @@ test('multipart parts are sent in declaration order', function (): void {
         isPrimary: true,
         pageCount: 3,
         takenAt: new \DateTime('2024-01-15T10:30:00Z'),
-        swatch: \{{invokerPackage}}\Models\Swatch::RED,
+        swatch: \{{modelPackage}}\Swatch::RED,
     ));
     unlink($tmpFile);
 
@@ -1983,9 +1983,9 @@ test('a date format path parameter serializes as YYYY MM DD', function (): void 
 
 test('an operation with several servers sends its request to the server chosen for it', function (): void {
     [$api, $captured] = newBodyCapturingPetApi();
-    $server = new \{{invokerPackage}}\Api\GetStagingPetInfoServerStagingServer(
-        \{{invokerPackage}}\Api\GetStagingPetInfoServerEnvironment::from('sandbox'),
-        \{{invokerPackage}}\Api\GetStagingPetInfoServerVersion::from('v3'),
+    $server = new \{{apiPackage}}\GetStagingPetInfoServerStagingServer(
+        \{{apiPackage}}\GetStagingPetInfoServerEnvironment::from('sandbox'),
+        \{{apiPackage}}\GetStagingPetInfoServerVersion::from('v3'),
     );
 
     try {
@@ -1999,9 +1999,9 @@ test('an operation with several servers sends its request to the server chosen f
 
 test('the generated staging server variant resolves its variables into the request URL', function (string $environment, string $version): void {
     [$api, $captured] = newBodyCapturingPetApi();
-    $server = new \{{invokerPackage}}\Api\GetStagingPetInfoServerStagingServer(
-        \{{invokerPackage}}\Api\GetStagingPetInfoServerEnvironment::from($environment),
-        \{{invokerPackage}}\Api\GetStagingPetInfoServerVersion::from($version),
+    $server = new \{{apiPackage}}\GetStagingPetInfoServerStagingServer(
+        \{{apiPackage}}\GetStagingPetInfoServerEnvironment::from($environment),
+        \{{apiPackage}}\GetStagingPetInfoServerVersion::from($version),
     );
 
     try {
@@ -2019,7 +2019,7 @@ test('the generated staging server variant resolves its variables into the reque
 ]);
 
 test('a per operation server variable value outside its enum is rejected', function (): void {
-    expect(fn () => \{{invokerPackage}}\Api\GetStagingPetInfoServerEnvironment::from('production'))
+    expect(fn () => \{{apiPackage}}\GetStagingPetInfoServerEnvironment::from('production'))
         ->toThrow(\ValueError::class);
 })->group('servers020');
 
@@ -2027,7 +2027,7 @@ test('an operation with no chosen server is sent to the client base URL', functi
     [$api, $captured] = newBodyCapturingPetApi();
 
     try {
-        $api->getMultiServerPetInfo(7, new \{{invokerPackage}}\Api\GetMultiServerPetInfoServerPrimary());
+        $api->getMultiServerPetInfo(7, new \{{apiPackage}}\GetMultiServerPetInfoServerPrimary());
     } catch (\Throwable) {
         /* The URL is captured during sendRequest, before deserialization. */
     }
@@ -2036,8 +2036,8 @@ test('an operation with no chosen server is sent to the client base URL', functi
     try {
         $api->getMultiServerPetInfo(
             7,
-            new \{{invokerPackage}}\Api\GetMultiServerPetInfoServerRegional(
-                \{{invokerPackage}}\Api\GetMultiServerPetInfoServerRegionalRegion::EU
+            new \{{apiPackage}}\GetMultiServerPetInfoServerRegional(
+                \{{apiPackage}}\GetMultiServerPetInfoServerRegionalRegion::EU
             )
         );
     } catch (\Throwable) {
@@ -2056,9 +2056,9 @@ test('an operation with no chosen server is sent to the client base URL', functi
 // -- fixture servers --
 
 test('the mirror operation server resolves reserved characters raw', function (string $channel, string $expected): void {
-    $server = new \{{invokerPackage}}\Api\GetMultiServerPetInfoServerMirror(
-        \{{invokerPackage}}\Api\GetMultiServerPetInfoServerMirrorRegion::EU,
-        \{{invokerPackage}}\Api\GetMultiServerPetInfoServerChannel::from($channel)
+    $server = new \{{apiPackage}}\GetMultiServerPetInfoServerMirror(
+        \{{apiPackage}}\GetMultiServerPetInfoServerMirrorRegion::EU,
+        \{{apiPackage}}\GetMultiServerPetInfoServerChannel::from($channel)
     );
 
     expect($server->getUrl())->toBe($expected);
@@ -2082,8 +2082,8 @@ test('a third global server keeps its URL description and variable through a rou
 
 test('add pet treatment sends the chosen any Of variant as the body', function (): void {
     [$api, $captured] = newBodyCapturingPetApi();
-    $treatment = new \{{invokerPackage}}\Models\PetTreatment([
-        new \{{invokerPackage}}\Models\Medication('aspirin', '5mg'),
+    $treatment = new \{{modelPackage}}\PetTreatment([
+        new \{{modelPackage}}\Medication('aspirin', '5mg'),
     ]);
 
     try {
@@ -2110,7 +2110,7 @@ test('deprecated operations parameters and models carry the deprecation marker',
     expect((string) file_get_contents((string) $options->getFileName()))
         ->toContain('@deprecated This parameter is deprecated.');
 
-    $tag = (new \ReflectionClass(\{{invokerPackage}}\Models\Tag::class))->getDocComment();
+    $tag = (new \ReflectionClass(\{{modelPackage}}\Tag::class))->getDocComment();
     expect($tag)->toBeString();
     assert(is_string($tag));
     expect($tag)->toContain('@deprecated This schema is deprecated.');
@@ -2128,7 +2128,7 @@ test('deprecation markers sit on every variant of a deprecated operation', funct
 // -- Mocking: a hand-written fake of the group stands in for the real class --
 
 /** Code under test: it takes the group interface, never the generated class. */
-function lookUpPet(\{{invokerPackage}}\Api\PetApiInterface $group, int $id): \{{invokerPackage}}\Models\Pet
+function lookUpPet(\{{apiPackage}}\PetApiInterface $group, int $id): \{{modelPackage}}\Pet
 {
     return $group->getPetById($id);
 }
@@ -2146,13 +2146,13 @@ function classifyLookupError(callable $call): string
     }
 }
 
-function fakePet(): \{{invokerPackage}}\Models\Pet
+function fakePet(): \{{modelPackage}}\Pet
 {
-    return new \{{invokerPackage}}\Models\Pet('fake', new \Ds\Set());
+    return new \{{modelPackage}}\Pet('fake', new \Ds\Set());
 }
 
 test('a hand written fake of a group is accepted wherever the group interface is', function (): void {
-    $fake = fakeGroup(\{{invokerPackage}}\Api\PetApiInterface::class, null, fakePet());
+    $fake = fakeGroup(\{{apiPackage}}\PetApiInterface::class, null, fakePet());
 
     $pet = lookUpPet($fake, 42);
 
@@ -2162,7 +2162,7 @@ test('a hand written fake of a group is accepted wherever the group interface is
 })->group('mocking003');
 
 test('a fake raises the SDK typed error from an operation as the real client does', function (): void {
-    $fake = fakeGroup(\{{invokerPackage}}\Api\PetApiInterface::class, new NotFoundException('missing'));
+    $fake = fakeGroup(\{{apiPackage}}\PetApiInterface::class, new NotFoundException('missing'));
     $real = newPetApiForMock(404, 'application/json', '{"message":"Pet not found"}');
 
     expect(classifyLookupError(fn () => lookUpPet($fake, 1)))->toBe('not found');
@@ -2183,7 +2183,7 @@ test('an operation called through the interface sends the same request and retur
 })->group('mocking005');
 
 test('calling an operation without per call options reaches the fake with the options absent', function (): void {
-    $fake = fakeGroup(\{{invokerPackage}}\Api\PetApiInterface::class, null, fakePet());
+    $fake = fakeGroup(\{{apiPackage}}\PetApiInterface::class, null, fakePet());
 
     lookUpPet($fake, 7);
 
@@ -2271,7 +2271,7 @@ test('a call to an external variant operation is sent to the URL of the generate
         ->build();
     $api = new PetApi($redirecting, $config);
 
-    $result = $api->getExternalPetInfo(1, new \{{invokerPackage}}\Api\GetExternalPetInfoServerServer0());
+    $result = $api->getExternalPetInfo(1, new \{{apiPackage}}\GetExternalPetInfoServerServer0());
 
     expect($result)->toBeInstanceOf(Pet::class);
     expect($redirecting->requestedUrls)->toHaveCount(1);

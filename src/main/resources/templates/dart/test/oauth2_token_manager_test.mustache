@@ -936,7 +936,7 @@ void main() {
       final err = OAuth2TokenException('boom');
 
       expect(err, isA<OAuth2TokenException>());
-      expect(err, isA<{{errorPrefix}}Exception>());
+      expect(err, isA<{{rootErrorClassName}}>());
       expect(err, isA<Exception>());
       expect(err.message, equals('boom'));
     });
@@ -945,7 +945,7 @@ void main() {
       final err = OAuth2ServerException(400, 'invalid_grant', null, null, '{}');
 
       expect(err, isA<OAuth2ServerException>());
-      expect(err, isA<{{errorPrefix}}Exception>());
+      expect(err, isA<{{rootErrorClassName}}>());
       expect(err, isA<Exception>());
     });
   });

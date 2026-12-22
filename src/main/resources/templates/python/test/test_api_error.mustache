@@ -32,12 +32,12 @@ from {{packageName}}.errors import (
     GatewayTimeoutException,
     UnauthorizedException,
     UnprocessableEntityException,
-    {{errorPrefix}}Exception,
+    {{rootErrorClassName}},
 )
 from {{packageName}}.models import Category
 
 ERROR_TREE = [
-    '{{errorPrefix}}Exception',
+    '{{rootErrorClassName}}',
     'ApiException',
     'ClientException',
     'ServerException',
@@ -145,22 +145,22 @@ class TestApiErrorShape:
 class TestExceptionHierarchy:
     @pytest.mark.bhv("errors018")
     def test_a_typed_error_is_an_api_error_and_the_branded_root_of_the_sdk_error_family(self) -> None:
-        # BadRequest -> ClientException -> ApiException -> {{errorPrefix}}Exception
+        # BadRequest -> ClientException -> ApiException -> {{rootErrorClassName}}
         err = BadRequestException(message='bad request')
 
         assert isinstance(err, ClientException)
         assert isinstance(err, ApiException)
-        assert isinstance(err, {{errorPrefix}}Exception)
+        assert isinstance(err, {{rootErrorClassName}})
         assert issubclass(BadRequestException, ClientException)
         assert issubclass(ClientException, ApiException)
-        assert issubclass(ApiException, {{errorPrefix}}Exception)
+        assert issubclass(ApiException, {{rootErrorClassName}})
 
     @pytest.mark.bhv("errors052")
     def test_a_typed_client_error_is_caught_by_a_base_api_error_handler_and_chains_to_the_root(self) -> None:
         with pytest.raises(ApiException) as exc_info:
             raise BadRequestException(message='bad request')
 
-        assert isinstance(exc_info.value, {{errorPrefix}}Exception)
+        assert isinstance(exc_info.value, {{rootErrorClassName}})
         assert exc_info.value.status_code == 400
 
     @pytest.mark.bhv("errors053")
@@ -191,7 +191,7 @@ class TestExceptionHierarchy:
 
         assert isinstance(err, ClientException)
         assert isinstance(err, ApiException)
-        assert isinstance(err, {{errorPrefix}}Exception)
+        assert isinstance(err, {{rootErrorClassName}})
 
     @pytest.mark.bhv("errors020")
     def test_network_exceptions_extend_api_exception_with_status_zero(self) -> None:
@@ -200,7 +200,7 @@ class TestExceptionHierarchy:
 
         assert isinstance(err, NetworkException)
         assert isinstance(err, ApiException)
-        assert isinstance(err, {{errorPrefix}}Exception)
+        assert isinstance(err, {{rootErrorClassName}})
         assert err.status_code == 0
         assert NetworkException(message='refused').status_code == 0
 
@@ -213,16 +213,16 @@ class TestExceptionHierarchy:
     def test_serialization_exception_is_a_open_apiexception(self) -> None:
         err = SerializationException('boom')
 
-        assert isinstance(err, {{errorPrefix}}Exception)
-        assert issubclass(SerializationException, {{errorPrefix}}Exception)
+        assert isinstance(err, {{rootErrorClassName}})
+        assert issubclass(SerializationException, {{rootErrorClassName}})
 
     @pytest.mark.bhv("errors045")
     def test_the_oauth2_errors_are_rooted_at_the_branded_base_not_at_api_error(self) -> None:
         server = OAuth2ServerException(400, 'invalid_grant', None, None, '{}')
         token = OAuth2TokenException('no access_token')
 
-        assert isinstance(server, {{errorPrefix}}Exception)
-        assert isinstance(token, {{errorPrefix}}Exception)
+        assert isinstance(server, {{rootErrorClassName}})
+        assert isinstance(token, {{rootErrorClassName}})
         assert not isinstance(server, ApiException)
         assert not isinstance(token, ApiException)
 
@@ -285,7 +285,7 @@ class TestErrorTreeExports:
             ApiException.from_response(404, ResponseHeaders({}), '{}'),
         ]
         for err in raised:
-            assert isinstance(err, {{errorPrefix}}Exception)
+            assert isinstance(err, {{rootErrorClassName}})
 
     @pytest.mark.bhv("misc022")
     def test_a_server_error_is_an_sdk_root_error_whose_cause_is_the_api_error_it_wraps(self) -> None:
@@ -293,7 +293,7 @@ class TestErrorTreeExports:
 
         err = ApiException.from_response(503, ResponseHeaders({}), '{}')
         assert isinstance(err, ServerException)
-        assert isinstance(err, {{errorPrefix}}Exception)
+        assert isinstance(err, {{rootErrorClassName}})
 
     @pytest.mark.bhv("misc283")
     def test_the_packages_root_module_re_exports_every_error_type_in_the_error_tree(self) -> None:
@@ -335,7 +335,7 @@ class TestFromResponse:
         err = ApiException.from_response(status, ResponseHeaders({'x-request-id': 'abc'}), '{"code":7}')
 
         assert type(err) is expected
-        assert isinstance(err, {{errorPrefix}}Exception)
+        assert isinstance(err, {{rootErrorClassName}})
         assert err.status_code == status
         assert (err.response_headers or ResponseHeaders({})).get('x-request-id') == 'abc'
         assert err.response_body == '{"code":7}'
@@ -983,15 +983,15 @@ class TestErrorBehaviours:
 
     @pytest.mark.bhv("errors076")
     def test_an_error_the_sdk_did_not_raise_is_not_classified_as_one_of_its_own_even_when_wrapped(self) -> None:
-        assert not isinstance(ValueError('boom'), {{errorPrefix}}Exception)
+        assert not isinstance(ValueError('boom'), {{rootErrorClassName}})
         try:
             try:
                 raise ValueError('inner')
             except ValueError as inner:
                 raise RuntimeError('outer') from inner
         except RuntimeError as wrapped:
-            assert not isinstance(wrapped, {{errorPrefix}}Exception)
-            assert not isinstance(wrapped.__cause__, {{errorPrefix}}Exception)
+            assert not isinstance(wrapped, {{rootErrorClassName}})
+            assert not isinstance(wrapped.__cause__, {{rootErrorClassName}})
 
     @pytest.mark.bhv("errors079")
     def test_attaching_request_details_keeps_the_first_complete_request_and_ignores_later_ones(self) -> None:
@@ -1012,6 +1012,6 @@ class TestErrorBehaviours:
     def test_a_typed_http_error_is_caught_by_a_handler_for_the_sdk_root_error_and_keeps_its_status_code(self) -> None:
         try:
             raise ApiException.from_response(404, ResponseHeaders({}), None)
-        except {{errorPrefix}}Exception as caught:
+        except {{rootErrorClassName}} as caught:
             assert isinstance(caught, NotFoundException)
             assert caught.status_code == 404

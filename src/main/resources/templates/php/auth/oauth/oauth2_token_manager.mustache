@@ -8,7 +8,7 @@ use {{invokerPackage}}\Errors\OAuth2ServerException;
 use {{invokerPackage}}\Errors\OAuth2TokenException;
 use {{invokerPackage}}\ApiClient;
 use {{invokerPackage}}\Errors\ApiException;
-use {{invokerPackage}}\Errors\{{errorPrefix}}Exception;
+use {{invokerPackage}}\Errors\{{rootErrorClassName}};
 
 /**
  * Manages OAuth2 token lifecycle including fetching, caching, and refreshing tokens.
@@ -158,7 +158,7 @@ final class OAuth2TokenManager
      * @return string a valid access token
      *
      * @throws \LogicException if no API client has been injected
-     * @throws {{errorPrefix}}Exception if the token fetch fails
+     * @throws {{rootErrorClassName}} if the token fetch fails
      */
     public function getAccessToken(
         string $tokenUrl,
@@ -186,7 +186,7 @@ final class OAuth2TokenManager
             }
             try {
                 return $this->fetchToken($refreshUrl ?? $tokenUrl, $refreshParams, $extraHeaders);
-            } catch ({{errorPrefix}}Exception) {
+            } catch ({{rootErrorClassName}}) {
                 /* Refresh failed (e.g. refresh token revoked or expired).
                  * Every SDK failure (OAuth2ServerException, OAuth2TokenException,
                  * NetworkException, ...) extends the SDK root. Fall back to
@@ -217,7 +217,7 @@ final class OAuth2TokenManager
      * @return string the new access token
      *
      * @throws \LogicException if no API client has been injected
-     * @throws {{errorPrefix}}Exception if the token request fails
+     * @throws {{rootErrorClassName}} if the token request fails
      */
     public function exchange(
         string $tokenUrl,

@@ -3,7 +3,7 @@
 //
 // It returns the items as a lazy *Paginator: no request is sent until you first
 // range over its items or pages, and each next page is requested only when you
-// ask for more. Every page is an ordinary call of {{operationId}}WithHTTPInfo, with
+// ask for more. Every page is an ordinary call of {{vendorExtensions.op.httpInfoName}}, with
 // the same options on each page.
 {{#vendorExtensions.decided.when.pagingToken}}
 // The value of the {{vendorExtensions.op.pagination.goCursorField}} option is where the list starts, and the page after
@@ -45,7 +45,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
-			return a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+			return a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
@@ -59,7 +59,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
-			return a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+			return a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
@@ -76,7 +76,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
-			return a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+			return a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
@@ -88,7 +88,7 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 		func(cursor *{{{vendorExtensions.op.pagination.cursorType}}}) (*ApiResult[{{{returnType}}}], error) {
 			page := base
 			page.{{vendorExtensions.op.pagination.goCursorField}} = cursor
-			return a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+			return a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.pageArgument}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})

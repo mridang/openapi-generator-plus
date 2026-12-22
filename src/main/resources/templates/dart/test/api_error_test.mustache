@@ -44,14 +44,14 @@ void main() {
       const err = ApiException(statusCode: 500, message: 'boom');
 
       expect(err, isA<Exception>());
-      expect(err, isA<{{errorPrefix}}Exception>());
+      expect(err, isA<{{rootErrorClassName}}>());
       expect(err.toString(), contains('500'));
     });
 
     test('a typed error is an API error and the branded root of the SDK error family', tags: ['errors018'], () {
       const err = ApiException(statusCode: 500, message: 'boom');
 
-      expect(err, isA<{{errorPrefix}}Exception>());
+      expect(err, isA<{{rootErrorClassName}}>());
       expect(err, isA<Exception>());
     });
 
@@ -216,7 +216,7 @@ void main() {
       expect(err, isA<BadRequestException>());
       expect(err, isA<ClientException>());
       expect(err, isA<ApiException>());
-      expect(err, isA<{{errorPrefix}}Exception>());
+      expect(err, isA<{{rootErrorClassName}}>());
       expect(err, isA<Exception>());
     });
 
@@ -226,7 +226,7 @@ void main() {
 
       expect(err, isA<ServerException>());
       expect(err, isA<ApiException>());
-      expect(err, isA<{{errorPrefix}}Exception>());
+      expect(err, isA<{{rootErrorClassName}}>());
     });
 
     test('a typed client error is caught by a base API error handler and chains to the root', tags: ['errors052'], () {
@@ -240,7 +240,7 @@ void main() {
       }
 
       expect(caught, same(error));
-      expect(caught, isA<{{errorPrefix}}Exception>());
+      expect(caught, isA<{{rootErrorClassName}}>());
     });
 
     test('each named error pins its own HTTP status code', tags: ['errors053'], () {
@@ -326,7 +326,7 @@ void main() {
 
       expect(err, isA<NetworkException>());
       expect(err, isA<ApiException>());
-      expect(err, isA<{{errorPrefix}}Exception>());
+      expect(err, isA<{{rootErrorClassName}}>());
       expect(err.statusCode, equals(0));
       expect(const NetworkException(message: 'refused').statusCode, equals(0));
     });
@@ -335,7 +335,7 @@ void main() {
       const err = SerializationException('nope');
 
       expect(err, isA<SerializationException>());
-      expect(err, isA<{{errorPrefix}}Exception>());
+      expect(err, isA<{{rootErrorClassName}}>());
       expect(err, isA<Exception>());
     });
   });
@@ -1048,7 +1048,7 @@ void main() {
     test('a server error is an SDK root error whose cause is the API error it wraps', tags: ['misc022'], () {
       final err = ApiException.fromResponse(503, ResponseHeaders.empty, '{}');
 
-      expect(err, isA<{{errorPrefix}}Exception>());
+      expect(err, isA<{{rootErrorClassName}}>());
       expect(err, isA<ServerException>());
     });
 

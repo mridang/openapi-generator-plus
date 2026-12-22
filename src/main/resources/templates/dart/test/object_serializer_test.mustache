@@ -1127,7 +1127,7 @@ void main() {
           decode,
           throwsA(isA<SerializationException>()
               .having((e) => e.runtimeType, 'runtimeType', SerializationException)
-              .having((e) => e, 'is a root exception', isA<{{errorPrefix}}Exception>())),
+              .having((e) => e, 'is a root exception', isA<{{rootErrorClassName}}>())),
           reason: failure,
         );
       });

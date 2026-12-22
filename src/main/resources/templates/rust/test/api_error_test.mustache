@@ -26,7 +26,7 @@ use {{packageName}}::ApiErrorKind;
 use {{packageName}}::ApiErrorInfo;
 use {{packageName}}::ErrorFactory;
 use {{packageName}}::SerializationException;
-use {{packageName}}::{{errorPrefix}}Exception;
+use {{packageName}}::{{rootErrorClassName}};
 use {{packageName}}::Error;
 
 #[test]
@@ -490,18 +490,18 @@ fn from_response_leaves_the_error_body_null_when_the_body_is_not_json() {
     assert!(not_json.error_body().is_none());
 }
 
-// -- Branded error hierarchy: {{errorPrefix}}Exception ---------------------------------
+// -- Branded error hierarchy: {{rootErrorClassName}} ---------------------------------
 //
-// Rust expresses the "every SDK-thrown error is a {{errorPrefix}}Exception" relationship
+// Rust expresses the "every SDK-thrown error is a {{rootErrorClassName}}" relationship
 // (a base class in the OO SDKs) as a marker trait. These tests pin that every
-// error type the client can produce is reachable as `&dyn {{errorPrefix}}Exception`, that
+// error type the client can produce is reachable as `&dyn {{rootErrorClassName}}`, that
 // the supertrait gives `std::error::Error` (Display + source chaining), and
 // that the brand is honoured.
 
-/// Coerces any reference to a `&dyn {{errorPrefix}}Exception`. The call only compiles when
-/// `T: {{errorPrefix}}Exception`, so each call site below is a compile-time proof that the
+/// Coerces any reference to a `&dyn {{rootErrorClassName}}`. The call only compiles when
+/// `T: {{rootErrorClassName}}`, so each call site below is a compile-time proof that the
 /// concrete error type implements the branded root trait.
-fn assert_is_{{errorPrefixSnake}}_error<T: {{errorPrefix}}Exception>(err: &T) -> &dyn {{errorPrefix}}Exception {
+fn assert_is_{{errorPrefixSnake}}_error<T: {{rootErrorClassName}}>(err: &T) -> &dyn {{rootErrorClassName}} {
     err
 }
 
@@ -685,7 +685,7 @@ fn each_named_error_pins_its_own_http_status_code() {
 #[test]
 /* bhv: errors025 */
 fn {{errorPrefixSnake}}_serialization_exception_is_a_open_apiexception() {
-    // The (de)serialization branch of the hierarchy is equally a {{errorPrefix}}Exception.
+    // The (de)serialization branch of the hierarchy is equally a {{rootErrorClassName}}.
     let err = SerializationException::new("failed to parse".to_string(), None);
     let branded = assert_is_{{errorPrefixSnake}}_error(&err);
     assert!(branded.to_string().contains("failed to parse"));
@@ -696,10 +696,10 @@ fn {{errorPrefixSnake}}_serialization_exception_is_a_open_apiexception() {
 /* bhv: langrust069 */
 fn {{errorPrefixSnake}}_heterogeneous_errors_collect_as_api_error_trait_objects() {
     // The whole point of the branded root: one container can hold any
-    // SDK-thrown error behind a single `Box<dyn {{errorPrefix}}Exception>`, and each still
+    // SDK-thrown error behind a single `Box<dyn {{rootErrorClassName}}>`, and each still
     // behaves as a std::error::Error. The mix below deliberately spans the
     // transport/API and (de)serialization branches of the hierarchy.
-    let errors: Vec<Box<dyn {{errorPrefix}}Exception>> = vec![
+    let errors: Vec<Box<dyn {{rootErrorClassName}}>> = vec![
         Box::new(ApiException::new(500, "api".to_string(), None, None)),
         Box::new(BadRequestException::try_from(client_chain(400, "bad")).expect("the status matches")),
         Box::new(InternalServerErrorException::try_from(server_chain(500, "boom")).expect("the status matches")),
@@ -717,16 +717,16 @@ fn {{errorPrefixSnake}}_heterogeneous_errors_collect_as_api_error_trait_objects(
 //
 // The token-endpoint errors live in `crate::errors` beside the HTTP errors and
 // are generated whatever security schemes the spec declares: every SDK-thrown
-// error must be reachable as `&dyn {{errorPrefix}}Exception`.
+// error must be reachable as `&dyn {{rootErrorClassName}}`.
 
-/// Compile-time proof that `T: {{errorPrefix}}Exception`. The body never runs; the bound
+/// Compile-time proof that `T: {{rootErrorClassName}}`. The body never runs; the bound
 /// alone fails to compile if the brand is missing.
-fn assert_type_is_{{errorPrefixSnake}}_error<T: {{errorPrefix}}Exception>() {}
+fn assert_type_is_{{errorPrefixSnake}}_error<T: {{rootErrorClassName}}>() {}
 
 /// `OAuth2AuthorizationCodeException` reports a caller mistake (a wrong call
 /// order or an empty code), not an API failure, so like `ConfigurationException`
 /// it is a plain `std::error::Error` and deliberately does NOT implement
-/// `{{errorPrefix}}Exception`: `assert_type_is_{{errorPrefixSnake}}_error::<OAuth2AuthorizationCodeException>()`
+/// `{{rootErrorClassName}}`: `assert_type_is_{{errorPrefixSnake}}_error::<OAuth2AuthorizationCodeException>()`
 /// would not compile.
 #[test]
 /* bhv: langrust070 */
@@ -1096,7 +1096,7 @@ fn the_skills_error_handling_example_has_the_common_catch_arms() {
 fn the_skills_guide_names_the_root_error_and_the_error_types_that_are_siblings_of_the_api_error() {
     let skills = include_str!("../SKILLS.md");
     for name in [
-        "`{{errorPrefix}}Exception` (root marker trait)",
+        "`{{rootErrorClassName}}` (root marker trait)",
         "`SerializationException`",
         "`OAuth2ServerException`",
         "`OAuth2TokenException`",
@@ -1205,7 +1205,7 @@ fn the_operation_error_sorts_a_boxed_error_into_its_named_variant_and_any_other_
     let round_trip = Error::from(lift().expect_err("the error is lifted"));
     assert!(matches!(round_trip, Error::NotFound(_)), "got: {:?}", round_trip);
     assert_eq!(Some(404), round_trip.api_error().map(|e| e.status_code()));
-    let _: &dyn {{errorPrefix}}Exception = &round_trip;
+    let _: &dyn {{rootErrorClassName}} = &round_trip;
 }
 /// Every error type is declared in the errors module, and the crate root
 /// re-exports the same type under its name.
@@ -1288,7 +1288,7 @@ fn attaching_request_details_keeps_the_first_complete_request_and_ignores_later_
 /* bhv: errors080 */
 fn a_typed_http_error_is_caught_by_a_handler_for_the_sdk_root_error_and_keeps_its_status_code() {
     let err = Error::from(NotFoundException::try_from(client_chain(404, "gone")).expect("404"));
-    let _: &dyn {{errorPrefix}}Exception = &err;
+    let _: &dyn {{rootErrorClassName}} = &err;
     assert!(err.to_string().contains("404"), "{}", err);
     match err.api_error_kind() {
         Some(ApiErrorKind::NotFound(inner)) => assert_eq!(inner.status_code(), 404),
