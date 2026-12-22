@@ -270,7 +270,7 @@ test('a request id the caller sends stays the same on every retry', function ():
     $client->sendWithRetries('GET', 'http://example.com/retry', fn (): array => ['X-Request-ID' => 'mine'], null);
 
     expect($ids)->toBe(['mine', 'mine']);
-})->group('retries052');
+})->group('retries060');
 
 test('injects custom user agent', function (): void {
     $capturedHeaders = [];
@@ -4956,7 +4956,7 @@ test('a request without a body carries no content length unless its method is PO
         expect($sent($method))->not->toContain('content-length');
     }
     expect($sent('POST'))->toContain('content-length: 0');
-})->group('headers804');
+})->group('headers810');
 
 /**
  * A PSR-7 stream over bytes that counts how often it is closed.

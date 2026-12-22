@@ -516,7 +516,7 @@ void main() {
       expect(first == nothing, isFalse);
     });
 
-    test('models that differ only in a secret field are not equal', tags: ['equality003'], () {
+    test('models that differ only in a secret field are not equal', tags: ['equality010'], () {
       const account = '{"username":"u","password":"a"}';
       Account decode(String json) => Account.fromJson(jsonDecode(json) as Map<String, dynamic>);
 

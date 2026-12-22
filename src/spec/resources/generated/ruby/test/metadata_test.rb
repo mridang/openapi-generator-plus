@@ -291,7 +291,7 @@ describe 'Department', 'value equality' do
     _(first == nothing).must_equal(false)
   end
 
-  # bhv: equality003
+  # bhv: equality010
   it 'models that differ only in a secret field are not equal' do
     account = '{"username":"u","password":"a"}'
     decode = ->(json) { Petstore::Client::ObjectSerializer.deserialize(json, 'Account') }

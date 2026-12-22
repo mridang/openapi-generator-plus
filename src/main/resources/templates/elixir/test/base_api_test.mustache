@@ -3146,7 +3146,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert length(Enum.uniq(ids)) == 3
   end
 
-  @tag bhv: "retries052"
+  @tag bhv: "retries060"
   test "a request id the caller sends stays the same on every retry" do
     state = retry_state([503, 503, 200], inject_request_id: true)
 

@@ -220,7 +220,7 @@ defmodule PetstoreClient.Models.MetadataTest do
       refute first == nil
     end
 
-    @tag bhv: "equality003"
+    @tag bhv: "equality010"
     test "models that differ only in a secret field are not equal" do
       account = ~s({"username":"u","password":"a"})
       decode = fn json -> PetstoreClient.ObjectSerializer.deserialize(json, "Account") end

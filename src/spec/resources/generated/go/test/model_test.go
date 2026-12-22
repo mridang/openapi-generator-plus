@@ -638,7 +638,7 @@ func TestModelEqual_ModelsDecodedFromTheSameJSONAreEqualAndANestedChangeMakesThe
 	}
 }
 
-// bhv: equality003
+// bhv: equality010
 func TestModelEqual_ModelsThatDifferOnlyInASecretFieldAreNotEqual(t *testing.T) {
 	t.Parallel()
 	account := `{"username":"u","password":"a"}`

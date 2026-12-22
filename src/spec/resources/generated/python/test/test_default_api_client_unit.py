@@ -4741,7 +4741,7 @@ class TestUploadTransport:
             "an async source is read on the loop of the call"
         )
 
-    @pytest.mark.bhv("headers804")
+    @pytest.mark.bhv("headers810")
     async def test_a_request_without_a_body_carries_no_content_length_unless_its_method_is_post_put_or_patch(
         self, raw_server: Any
     ) -> None:

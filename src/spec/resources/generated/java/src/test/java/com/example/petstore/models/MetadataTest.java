@@ -267,7 +267,7 @@ class MetadataTest {
   }
 
   @Test
-  @Tag("equality003")
+  @Tag("equality010")
   @DisplayName("models that differ only in a secret field are not equal")
   void modelsThatDifferOnlyInASecretFieldAreNotEqual() {
     String account = "{\"username\":\"u\",\"password\":\"a\"}";

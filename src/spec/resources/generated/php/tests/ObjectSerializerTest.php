@@ -2050,7 +2050,7 @@ test('models that differ only in a secret field are not equal', function (): voi
 
     expect($decode($account)->equals($decode($account)))->toBeTrue();
     expect($decode($account)->equals($decode(str_replace('"a"', '"b"', $account))))->toBeFalse();
-})->group('equality003');
+})->group('equality010');
 
 test('a differing byte inside a map VALUE makes them unequal', function (): void {
     $base = ObjectSerializer::serialize(

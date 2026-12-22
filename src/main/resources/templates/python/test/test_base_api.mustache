@@ -3010,7 +3010,7 @@ class TestAutomaticRetries:
         assert len(ids) == 3
         assert len(set(ids)) == 3
 
-    @pytest.mark.bhv("retries052")
+    @pytest.mark.bhv("retries060")
     async def test_a_request_id_the_caller_sends_stays_the_same_on_every_retry(self, scripted: Any) -> None:
         server = scripted((503, _SOON, '{}'), (503, _SOON, '{}'), _OK)
         api = _retry_api(server, max_retries=2, inject_request_id=True)

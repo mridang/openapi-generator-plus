@@ -229,7 +229,7 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
-        @Tag("retries052")
+        @Tag("retries060")
         @DisplayName("a request id the caller sends stays the same on every retry")
         fun aRequestIdTheCallerSendsStaysTheSameOnEveryRetry() {
             val ids = mutableListOf<String?>()
@@ -6605,7 +6605,7 @@ class DefaultApiClientUnitTest {
     }
 
     @Test
-    @Tag("headers804")
+    @Tag("headers810")
     @DisplayName("a request without a body carries no content length unless its method is POST PUT or PATCH")
     fun aRequestWithoutABodyCarriesNoContentLengthUnlessItsMethodIsPostPutOrPatch() {
         RawServer.serve { _, socket, _, _ -> rawReply(socket, 200) }.use { server ->

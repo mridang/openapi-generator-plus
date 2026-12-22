@@ -773,7 +773,7 @@ void main() {
 
     test(
       'models that differ only in a secret field are not equal',
-      tags: ['equality003'],
+      tags: ['equality010'],
       () {
         const account = '{"username":"u","password":"a"}';
         Account decode(String json) =>

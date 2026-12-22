@@ -7093,7 +7093,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(DisplayName = "a request id the caller sends stays the same on every retry")]
-    [Trait("bhv", "retries052")]
+    [Trait("bhv", "retries060")]
     public async global::System.Threading.Tasks.Task ARequestIdTheCallerSendsStaysTheSameOnEveryRetry()
     {
         var handler = new SequenceHandler(n => n < 2 ? Respond(503) : Respond(200, null));
@@ -7113,7 +7113,7 @@ public class DefaultApiClientUnitTest
     [Fact(
         DisplayName = "a request without a body carries no content length unless its method is POST PUT or PATCH"
     )]
-    [Trait("bhv", "headers804")]
+    [Trait("bhv", "headers810")]
     public async global::System.Threading.Tasks.Task ARequestWithoutABodyCarriesNoContentLengthUnlessItsMethodIsPostPutOrPatch()
     {
         using RawServer server = RawServer.Serve(

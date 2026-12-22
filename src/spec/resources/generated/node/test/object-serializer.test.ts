@@ -4055,7 +4055,7 @@ describe("model value-equality", () => {
     expect(first.equals(undefined)).toBe(false);
   });
 
-  // bhv: equality003
+  // bhv: equality010
   test("models that differ only in a secret field are not equal", () => {
     const account = '{"username":"u","password":"a"}';
     const decode = (json: string): Account =>

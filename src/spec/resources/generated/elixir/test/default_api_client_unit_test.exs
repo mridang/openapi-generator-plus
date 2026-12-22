@@ -603,7 +603,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     end
   end
 
-  @tag bhv: "headers804"
+  @tag bhv: "headers810"
   test "a request without a body carries no content length unless its method is POST PUT or PATCH" do
     client = PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new())
 

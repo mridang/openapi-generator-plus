@@ -199,7 +199,7 @@ config015 | Inspect masks sensitive default headers
 config016 | Invalid server variable enum value throws
 equality001 | Two models built from the same values are equal, and a change in any nested value makes them unequal
 equality002 | Equality reaches every nested value: models decoded from the same JSON are equal, a change inside a nested model, a list element or a map value makes them unequal, and comparing with null or another type returns false without throwing
-equality003 | Two models that differ only in a secret field are not equal, and two models with the same secret are
+equality010 | Two models that differ only in a secret field are not equal, and two models with the same secret are
 errors001 | Escapes control characters in the rendered body
 errors002 | Every status exception carries the request context
 errors003 | Every status-specific error accepts an optional cause
@@ -1859,7 +1859,7 @@ retries048 | The default client retries a 503 response over a real connection an
 retries049 | The max retries setting allows that many retries after the first attempt, so n retries means n plus one requests, after which the last failure is returned.
 retries050 | A Retry-After header given as an HTTP date is honoured: the wait is the time left until that date and the request is retried after it.
 retries051 | A request with a body is refused, and fails with status 307, when a redirect downgrades https to http rather than resending the body.
-retries052 | A request id that the caller sends stays the same on every retry, also when the client injects request ids
+retries060 | A request id that the caller sends stays the same on every retry, also when the client injects request ids
 serialization067 | Extra properties set on a model are written as top-level keys beside its declared fields.
 serialization068 | Building a model in code does not validate it: wrong types, unknown enum values and missing required fields are kept as given and raise nothing.
 serialization069 | Schema constraint keywords such as maximum, pattern and length are not enforced, so out-of-bound values are accepted.
@@ -3309,7 +3309,7 @@ headers800 | A declared response header of format date-time is read into the SDK
 headers801 | A declared date-time response header whose value is not an RFC 3339 date-time with an offset raises the serialization error naming the header and the kind date-time
 headers802 | A header declared on an error response is read through the headers type named for the operation and the status, such as a 404, in its declared type, whatever the case of the header name, and leaves an absent header empty
 headers803 | A header declared on a status range response, such as 5XX, is read through the headers type named for the operation and the class of the range, Server for 5XX
-headers804 | A GET and a DELETE without a body carry no Content-Length header, and a POST without one declares a length of zero
+headers810 | A GET and a DELETE without a body carry no Content-Length header, and a POST without one declares a length of zero
 authoauthtwotokenmgr800 | An injected clock decides when a cached token expires: a token with expires_in 60 is fetched once, reused after the clock moves 29 s, and fetched again after 2 s more
 authoauthtwotokenmgr801 | Many virtual threads that ask one token manager for a token at the same time share one token request
 authoauthtwotokenmgr802 | A caller that waits for a token request in flight parks its thread instead of blocking on a monitor

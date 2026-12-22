@@ -3569,7 +3569,7 @@ describe 'DefaultApiClientUnit' do
     _(ids.uniq.length).must_equal 2
   end
 
-  # bhv: retries052
+  # bhv: retries060
   it 'a request id the caller sends stays the same on every retry' do
     options = {{moduleName}}::TransportOptions.builder.inject_request_id(true).build
     _outcome, envs, = run_retry_probe(options: options, headers: { 'X-Request-ID' => 'mine' },
@@ -4551,7 +4551,7 @@ describe 'DefaultApiClientUnit' do
     server&.close
   end
 
-  # bhv: headers804
+  # bhv: headers810
   it 'a request without a body carries no content length unless its method is POST PUT or PATCH' do
     server, received = upload_server(204)
     %i[GET DELETE OPTIONS POST].each do |verb|

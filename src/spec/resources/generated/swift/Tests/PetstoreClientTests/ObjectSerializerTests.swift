@@ -1264,7 +1264,7 @@ import Testing
     #expect(first != nothing)
   }
 
-  // bhv: equality003
+  // bhv: equality010
   @Test("models that differ only in a secret field are not equal")
   func testModelsThatDifferOnlyInASecretFieldAreNotEqual() throws {
     let account = "{\"username\":\"u\",\"password\":\"a\"}"

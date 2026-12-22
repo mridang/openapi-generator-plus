@@ -2353,7 +2353,7 @@ mod tests {
 
     /* a request id of the caller is not the SDK's to change, so every attempt carries it. */
     #[tokio::test]
-    /* bhv: retries052 */
+    /* bhv: retries060 */
     async fn a_request_id_the_caller_sends_stays_the_same_on_every_retry() {
         let (base_url, captured) = start_flaky_request_id_server(2);
         let transport = crate::transport_options::TransportOptionsBuilder::new()

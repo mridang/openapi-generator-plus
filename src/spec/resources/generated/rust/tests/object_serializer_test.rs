@@ -418,7 +418,7 @@ fn models_decoded_from_the_same_json_are_equal_and_a_nested_change_makes_them_un
 
 /// The secret field takes part in the equality of its model.
 #[test]
-/* bhv: equality003 */
+/* bhv: equality010 */
 fn models_that_differ_only_in_a_secret_field_are_not_equal() {
     use petstore::models::Account;
 

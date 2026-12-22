@@ -2756,7 +2756,7 @@ describe("HTTPS -> HTTP body replay guard", () => {
     ).toBe("0");
   });
 
-  // bhv: headers804
+  // bhv: headers810
   it("a request without a body carries no content length unless its method is POST PUT or PATCH", async () => {
     const lengths: Array<string | undefined> = [];
     const receiver = http.createServer((req, res) => {
@@ -4749,7 +4749,7 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(new Set(ids).size).toBe(3);
   });
 
-  // bhv: retries052
+  // bhv: retries060
   it("a request id the caller sends stays the same on every retry", async () => {
     calls = [];
     const client = clientPlaying(
