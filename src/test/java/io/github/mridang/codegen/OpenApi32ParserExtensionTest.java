@@ -808,4 +808,60 @@ class OpenApi32ParserExtensionTest {
         options.setResolve(true);
         return new OpenAPIParser().readLocation(spec.toString(), null, options);
     }
+
+    @Test
+    @DisplayName("a document that is certainly not 3.2 is ruled out without a parse")
+    void rulesOutDocumentsThatAreNot32() {
+        assertAll(
+                () -> assertFalse(OpenApi32ParserExtension.mayBeOpenApi32(
+                        "openapi: 3.1.0\ninfo:\n  title: T\n")),
+                () -> assertFalse(OpenApi32ParserExtension.mayBeOpenApi32(
+                        "openapi: 3.1.0\ninfo:\n  title: T\n  description: see 3.2.0 notes\n")),
+                () -> assertFalse(OpenApi32ParserExtension.mayBeOpenApi32(
+                        "{\"info\": {\"x\": [1, 2]}, \"openapi\": \"3.0.3\", \"v\": \"3.2.1\"}")),
+                () -> assertFalse(OpenApi32ParserExtension.mayBeOpenApi32(
+                        "openapi: 3.2\ninfo:\n  title: T\n")));
+    }
+
+    @Test
+    @DisplayName("a 3.2 document, or one the probe cannot read, is left to the full parse")
+    void leavesTheRestToTheFullParse() {
+        assertAll(
+                () -> assertTrue(OpenApi32ParserExtension.mayBeOpenApi32(
+                        "info:\n  title: T\nopenapi: 3.2.0\n")),
+                () -> assertTrue(OpenApi32ParserExtension.mayBeOpenApi32(
+                        "{\"openapi\": \"3.2.0\", \"paths\": {}}")),
+                () -> assertTrue(OpenApi32ParserExtension.mayBeOpenApi32(
+                        "- 3.2.0\n- not an object\n")),
+                () -> assertTrue(OpenApi32ParserExtension.mayBeOpenApi32(
+                        "info: [unclosed 3.2.\n")));
+    }
+
+    @Test
+    @DisplayName("a 3.1 file is left to the stock reader and is not parsed by the extension")
+    void doesNotParseA31File(@TempDir final Path dir) throws IOException {
+        final Path spec = Files.writeString(dir.resolve("spec.yaml"),
+                "openapi: 3.1.0\ninfo:\n  title: T\n  version: '1'\npaths: {}\n",
+                StandardCharsets.UTF_8);
+        assertNull(new OpenApi32ParserExtension().readLocation(spec.toString(), List.of(), new ParseOptions()));
+        assertEquals(0, SpecDocuments.treeParses(spec));
+        assertEquals("T", new OpenAPIParser().readLocation(spec.toString(), null, new ParseOptions())
+                .getOpenAPI().getInfo().getTitle());
+        assertEquals(0, SpecDocuments.treeParses(spec));
+    }
+
+    @Test
+    @DisplayName("a 3.2 file is parsed once for the extension and the raw reader together")
+    void sharesTheTreeOfA32File(@TempDir final Path dir) throws IOException {
+        final Path spec = Files.writeString(dir.resolve("spec.yaml"),
+                "openapi: 3.2.0\ninfo:\n  title: T\n  version: '1'\npaths: {}\n",
+                StandardCharsets.UTF_8);
+        final SwaggerParseResult result =
+                new OpenApi32ParserExtension().readLocation(spec.toString(), List.of(), new ParseOptions());
+        assertNotNull(Objects.requireNonNull(result).getOpenAPI());
+        final JsonNode raw = SpecDocuments.tree(spec);
+        assertAll(
+                () -> assertEquals("3.2.0", Objects.requireNonNull(raw).get("openapi").asText()),
+                () -> assertEquals(0, SpecDocuments.treeParses(spec)));
+    }
 }

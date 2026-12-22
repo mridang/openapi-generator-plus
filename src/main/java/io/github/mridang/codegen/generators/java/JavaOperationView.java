@@ -806,8 +806,6 @@ public final class JavaOperationView {
                     return parameter.paramName;
                 case "vendorExtensions":
                     return parameter.vendorExtensions;
-                case "deprecatedMarks":
-                    return OptionalBlock.when(parameter.isDeprecated);
                 case "deprecatedNote":
                     return parameter.isDeprecated ? " (deprecated)" : "";
                 default:

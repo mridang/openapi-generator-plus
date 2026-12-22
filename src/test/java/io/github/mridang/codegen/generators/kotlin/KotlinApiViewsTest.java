@@ -427,6 +427,15 @@ class KotlinApiViewsTest {
     }
 
     @Test
+    void aLabelWithAQuotedDefaultIsEscapedLikeATemplateVariable() {
+        assertEquals(" (optional, default to &quot;available&quot;)",
+                KotlinApiViews.labelText(" (optional, default to \"available\")"));
+        assertEquals(" (optional, default to &quot;a&quot;) (deprecated)",
+                KotlinApiViews.paramDocTail(" (optional, default to \"a\")", true));
+        assertEquals("", KotlinApiViews.labelText(null));
+    }
+
+    @Test
     void aSuccessConditionIsARangeOrOneStatus() {
         assertEquals("status in 200..299", KotlinApiViews.successCondition(true, null));
         assertEquals("status == 204", KotlinApiViews.successCondition(false, "204"));

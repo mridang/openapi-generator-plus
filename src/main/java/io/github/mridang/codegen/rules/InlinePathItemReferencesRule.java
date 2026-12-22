@@ -89,7 +89,7 @@ public class InlinePathItemReferencesRule implements CustomNormalizationRule {
         }
         if (ref.startsWith(PATHS) && openAPI.getPaths() != null) {
             final String path = ref.substring(PATHS.length()).replace("~1", "/").replace("~0", "~");
-            final PathItem target = openAPI.getPaths().get("/" + path.replaceFirst("^/", ""));
+            final PathItem target = openAPI.getPaths().get("/" + (path.startsWith("/") ? path.substring(1) : path));
             return target == null || target.get$ref() != null ? null : target;
         }
         return null;

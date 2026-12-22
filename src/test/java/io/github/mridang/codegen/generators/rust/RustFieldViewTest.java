@@ -192,10 +192,122 @@ class RustFieldViewTest {
                 view.requiredValueSerdeTail());
     }
 
+    private static final String SORTED_SET_OPTION =
+            ", serialize_with = \"crate::object_serializer::sorted_set::option\"";
+    private static final String SORTED_SET_SERIALIZE =
+            ", serialize_with = \"crate::object_serializer::sorted_set::serialize\"";
+    private static final String SORTED_MAP_OPTION =
+            ", serialize_with = \"crate::object_serializer::sorted_map::option\"";
+    private static final String SORTED_MAP_SERIALIZE =
+            ", serialize_with = \"crate::object_serializer::sorted_map::serialize\"";
+    private static final String UUID_OPTION =
+            ", deserialize_with = \"crate::object_serializer::canonical_uuid::option\"";
+    private static final String REQUIRED_NULLABLE_DESERIALIZE =
+            ", deserialize_with = \"crate::object_serializer::required_nullable::deserialize\"";
+    private static final String SKIP = ", skip_serializing_if = \"Option::is_none\"";
+    private static final String NAMED_DEFAULT = ", default = \"default_value\"";
+
+    private static Schema<?> uniqueSet() {
+        final Schema<?> set = array(string(null));
+        set.setUniqueItems(true);
+        return set;
+    }
+
+    private static Schema<?> uniqueListSet() {
+        final Schema<?> set = array(primitive("number", "double"));
+        set.setUniqueItems(true);
+        return set;
+    }
+
+    private static Schema<?> namedMap() {
+        return map(string(null));
+    }
+
     @Test
     void anOptionalFieldWithoutADefaultEndsWithItsCodec() {
         final RustFieldView view = view(string(null), false);
-        assertEquals(true, view.optionalSerdeTail().endsWith(coded("serdeOptional")));
+        assertEquals(SKIP + coded("serdeOptional"), view.optionalSerdeTail());
+    }
+
+    @Test
+    void anOptionalFieldWithADefaultNamesItAndEndsWithTheSeededCodec() {
+        final RustFieldView view = view(withDefault(string(null), "x"), false);
+        assertEquals(NAMED_DEFAULT + SKIP + coded("serdeSeeded"), view.optionalSerdeTail());
+    }
+
+    @Test
+    void anOptionalNullableFieldWithADefaultWritesItsNull() {
+        final RustFieldView view = view(withDefault(nullable(string(null)), "x"), false);
+        assertEquals(NAMED_DEFAULT + coded("serdeSeeded"), view.optionalSerdeTail());
+    }
+
+    @Test
+    void anOptionalSortedSetAddsItsAdapterAfterTheCodec() {
+        final RustFieldView view = view(uniqueSet(), false);
+        assertEquals(SKIP + coded("serdeOptional") + SORTED_SET_OPTION, view.optionalSerdeTail());
+    }
+
+    @Test
+    void anOptionalSortedListSetAddsTheSetAdapter() {
+        final RustFieldView view = view(uniqueListSet(), false);
+        assertEquals(SKIP + coded("serdeOptional") + SORTED_SET_OPTION, view.optionalSerdeTail());
+    }
+
+    @Test
+    void anOptionalSortedMapAddsItsAdapter() {
+        final RustFieldView view = view(namedMap(), false);
+        assertEquals(SKIP + coded("serdeOptional") + SORTED_MAP_OPTION, view.optionalSerdeTail());
+    }
+
+    @Test
+    void anOptionalUuidWithoutADefaultIsDefaultedAndReadCanonically() {
+        final RustFieldView view = view(primitive("string", "uuid"), false);
+        assertEquals(SKIP + coded("serdeOptional") + ", default" + UUID_OPTION, view.optionalSerdeTail());
+    }
+
+    @Test
+    void anOptionalUuidWithADefaultIsOnlyReadCanonically() {
+        final RustFieldView view = view(withDefault(primitive("string", "uuid"), "123e4567-e89b-12d3-a456-426614174000"), false);
+        assertEquals(NAMED_DEFAULT + SKIP + coded("serdeSeeded") + UUID_OPTION, view.optionalSerdeTail());
+    }
+
+    @Test
+    void aRequiredSortedSetAddsItsSerializeAdapter() {
+        final RustFieldView view = view(uniqueSet(), true);
+        assertEquals(coded("serde") + SORTED_SET_SERIALIZE, view.requiredValueSerdeTail());
+    }
+
+    @Test
+    void aRequiredSortedListSetAddsTheSetSerializeAdapter() {
+        final RustFieldView view = view(uniqueListSet(), true);
+        assertEquals(coded("serde") + SORTED_SET_SERIALIZE, view.requiredValueSerdeTail());
+    }
+
+    @Test
+    void aRequiredSortedMapAddsItsSerializeAdapter() {
+        final RustFieldView view = view(namedMap(), true);
+        assertEquals(coded("serde") + SORTED_MAP_SERIALIZE, view.requiredValueSerdeTail());
+    }
+
+    @Test
+    void aRequiredNullableSortedSetAddsItsOptionAdapter() {
+        final RustFieldView view = view(nullable(uniqueSet()), true);
+        assertEquals(REQUIRED_NULLABLE_DESERIALIZE + coded("serdeNullable") + SORTED_SET_OPTION,
+                view.requiredNullableSerdeTail());
+    }
+
+    @Test
+    void aRequiredNullableSortedListSetAddsTheSetOptionAdapter() {
+        final RustFieldView view = view(nullable(uniqueListSet()), true);
+        assertEquals(REQUIRED_NULLABLE_DESERIALIZE + coded("serdeNullable") + SORTED_SET_OPTION,
+                view.requiredNullableSerdeTail());
+    }
+
+    @Test
+    void aRequiredNullableSortedMapAddsItsOptionAdapter() {
+        final RustFieldView view = view(nullable(namedMap()), true);
+        assertEquals(REQUIRED_NULLABLE_DESERIALIZE + coded("serdeNullable") + SORTED_MAP_OPTION,
+                view.requiredNullableSerdeTail());
     }
 
     @Test

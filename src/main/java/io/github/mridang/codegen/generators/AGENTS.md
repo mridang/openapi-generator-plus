@@ -139,16 +139,18 @@ A file is done when petstore and matrix output are byte-identical (`etc/benchmar
 - If `docker ps` hangs, the Docker VMM has a wedged vCPU: container creation stalls and a restart of the daemon does not clear it. Stop, say so, and let the owner restart Docker; do not queue more runs behind it.
 - Read the newest log of the current run and check its mtime. A stale log from an earlier run once showed a green result for a gate that had not run.
 
-## Running two generator instances at once
+## Running many generator instances at once
 
-A parallel run builds one generator instance per spec, and each instance runs on one thread. Apart from the formatter slots and the cache of raw documents, which are safe to share, the generator keeps no state that two instances share, so the rules below are the whole contract for a caller.
+`io.github.mridang.codegen.Main` generates a comma list of languages (`-g go-plus,java-plus`) in one JVM, all at the same time, each into `<o>/<language>`; `GenerationRun` is the same run for a caller that is not the command line (the benchmark uses it). Each language is one generator instance on one pool worker, and the output is the output of a run of that language alone: the snapshot diff of all twelve languages generated one by one against all at once must print nothing.
 
-- Use one generator instance per spec per thread. An instance holds the state of one run, and it is not safe to use from two threads at once.
-- Give each instance its own absolute output folder. The default folder, `generated-code/<lang>`, is relative to the working directory, so two instances that keep it write into the same files.
-- Configure and generate on the same thread. The settings in `GlobalSettings` belong to the thread that set them, so a value set on one thread is not seen on another.
-- Call `GlobalSettings.reset()` on that thread after each generation. A pooled thread then starts the next job without the values left by the last one.
-- Pass a small `generationThreads` option in a parallel run. Each instance starts its own line-length pool, and the default is one thread per processor for every instance.
-- Expect the formatter containers to be shared. All instances use the same formatter cache volume, and `-Dformatter.parallelism` caps the formatter containers for the whole JVM, not for each instance.
+- All parallel code uses `GenerationPool.shared()` (`generators/files/GenerationPool.java`): `map(list, function)` returns the results in list order, `mapSettled` returns a value or a failure per element, `blocking(...)` wraps a wait on something outside the pool (a container, a semaphore) so the pool starts a spare worker. No other class names an executor, a thread or `.parallel()`; `GenerationPoolTest` scans `src/main/java` and fails on one. A unit returns a value and writes no shared state; the caller does every shared write in list order afterwards.
+- A unit never waits on another executor, a `Future`, or a lock held by a caller that waits on the pool. Calls nest freely: a worker that waits for its units runs other units meanwhile.
+- The settings in `GlobalSettings` belong to the thread that set them, and a worker serves many languages. The pool installs the settings and the scope of the thread that started a unit on the worker for the length of the unit and puts the worker's own back. `GenerationPool.isolated(name, ...)` starts a language with fresh settings and a fresh scope, and `GenerationRun` does it for every language, so a language needs no `GlobalSettings.reset()` of its own.
+- When a unit fails, the call throws the failure of the first failing element in list order, the one a serial run reaches first, and the scope of the language is cancelled: elements that have not started are skipped and a later `map` of that language throws `CancellationException`. Do not catch a failure of a `map` and carry on in the same language.
+- Use one generator instance per spec per thread, and give each its own absolute output folder (the default, `generated-code/<lang>`, is relative to the working directory). `GenerationRun` and `Main` do both.
+- `allowUnicodeIdentifiers` must be the same for every language of one run: the upstream cache of sanitised names is shared and its key does not hold it. `GenerationRun` refuses a run where it differs.
+- The formatter containers are shared: all instances use the same cache volume, and `-Dformatter.parallelism` caps the containers for the whole JVM. A language that waits for a slot does not hold a pool worker.
+- The document is read one time per run and each language starts from an exact copy (`DocumentCopier`, switched off with `-Dcodegen.parseOnce=false`). A value in the document that the copier does not know fails the copy and names the type, so the type is added on purpose.
 
 ## Layout
 

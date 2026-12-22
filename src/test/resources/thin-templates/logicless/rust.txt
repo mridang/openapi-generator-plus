@@ -165,6 +165,7 @@ loop decided.clientRoundTripSchemaChunks
 loop decided.clientSecuritySchemeEnvVars
 loop decided.clientServerConfigs
 loop declaringFields
+loop defaultAttributes
 loop deprecations
 loop descriptions
 loop allMapping
@@ -188,6 +189,7 @@ loop nestedItems
 loop opening
 loop operation
 loop options
+loop optionsModuleDeclarations
 loop pathParams
 loop perSchemeAuthModules
 loop perSchemeOAuthModules
@@ -196,6 +198,7 @@ loop properties
 loop queryParams
 loop reexported
 loop restEnvParams
+loop rust.deadCodeAllowances
 loop rust.parameters
 loop rustApi.groups
 loop rustApi.serverTypes
@@ -278,7 +281,6 @@ loop vendorExtensions.rust.optionalSerializedBody
 loop vendorExtensions.rust.optionsSlots
 loop vendorExtensions.rust.parameterDocs
 loop vendorExtensions.rust.parameterExamples
-loop vendorExtensions.rust.partHeaders
 loop vendorExtensions.rust.produces
 loop vendorExtensions.rust.rawFileParts
 loop vendorExtensions.rust.requiredBinaryBody
@@ -290,9 +292,7 @@ loop vendorExtensions.rust.sentModels
 loop vendorExtensions.rust.slotImports
 loop vendorExtensions.rust.statusArms
 loop vendorExtensions.rust.tupleItems
-loop withSchema
 loop withVariables
-loop withoutSchema
 loop vendorExtensions.op.scopedCalls
 loop scopes
 loop vendorExtensions.op.unscopedCalls

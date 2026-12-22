@@ -24,7 +24,10 @@ pub enum {{typeName}} {
 {{#undocumented}}
     /// Represents the value {{{literal}}}.
 {{/undocumented}}
-    {{{defaultAttribute}}}#[serde(rename = {{{literal}}})]
+{{#defaultAttributes}}
+    #[default]
+{{/defaultAttributes}}
+    #[serde(rename = {{{literal}}})]
     {{name}},
 {{/members}}
 }

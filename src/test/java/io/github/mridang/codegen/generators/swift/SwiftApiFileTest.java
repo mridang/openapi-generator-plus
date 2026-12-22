@@ -43,7 +43,7 @@ class SwiftApiFileTest {
                 variantOf();
         assertEquals(List.of(true), variant.get("templatedUrls"));
         assertEquals(List.of(), variant.get("fixedUrls"));
-        assertEquals(List.of(true), variant.get("undescribed"));
+        assertEquals("Server variant for Srv.", variant.get("docLine"));
         final List<Map<String, Object>> variables = (List<Map<String, Object>>) Objects.requireNonNull(variant.get("serverVariables"));
         assertEquals(List.of(true), variables.get(0).get("enums"));
         assertEquals(", ", variables.get(0).get("separator"));
@@ -57,7 +57,7 @@ class SwiftApiFileTest {
                 "hasDescription", true, "description", "main")))));
         final Map<String, Object> variant =
                 variantOf();
-        assertEquals(List.of("<main>"), variant.get("descriptions"));
+        assertEquals("<main>", variant.get("docLine"));
         assertEquals(List.of(true), variant.get("fixedUrls"));
     }
 

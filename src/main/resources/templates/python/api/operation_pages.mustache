@@ -19,12 +19,12 @@
 {{#vendorExtensions.py.when.offsetPaged}}
         The value of the ``{{vendorExtensions.op.pagination.requestParamName}}`` option is the offset
         of the first item, and each page after one is requested at the offset past the items it received.
-        The list ends on an empty page{{#vendorExtensions.py.when.hasMore}} or when its ``{{vendorExtensions.op.pagination.hasMorePropertyName}}`` is false{{/vendorExtensions.py.when.hasMore}}.
+        The list ends on an empty page{{{vendorExtensions.py.hasMoreClause}}}.
 {{/vendorExtensions.py.when.offsetPaged}}
 {{#vendorExtensions.py.when.pagePaged}}
         The value of the ``{{vendorExtensions.op.pagination.requestParamName}}`` option is the page
         number of the first request, and each page after one is requested with the next page number.
-        The list ends on an empty page{{#vendorExtensions.py.when.hasMore}} or when its ``{{vendorExtensions.op.pagination.hasMorePropertyName}}`` is false{{/vendorExtensions.py.when.hasMore}}.
+        The list ends on an empty page{{{vendorExtensions.py.hasMoreClause}}}.
 {{/vendorExtensions.py.when.pagePaged}}
 {{#vendorExtensions.py.when.linkPaged}}
         The page after each one is the ``rel="next"`` link of its ``Link`` header, followed only

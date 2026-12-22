@@ -612,7 +612,11 @@ defmodule {{moduleName}}.Api.{{classname}} do
       {{{vendorExtensions.ex.responseSpec}}},
       auth,
       Keyword.put(call, :operation, {"{{{vendorExtensions.ex.operationLiteral}}}", "{{{vendorExtensions.ex.pathLiteral}}}"}),
-      {{{vendorExtensions.ex.errorModulesLiteral}}}
+      {{#vendorExtensions.ex.emptyErrorMaps}}%{}{{/vendorExtensions.ex.emptyErrorMaps}}{{#vendorExtensions.ex.errorModules}}%{
+{{#exRows}}
+        "{{{status}}}" => {{moduleName}}.Errors.{{{schemaClassName}}}{{sep}}
+{{/exRows}}
+      }{{/vendorExtensions.ex.errorModules}}
     )
   end
 {{#vendorExtensions.ex.when.opHasPagesMethod}}
@@ -817,7 +821,8 @@ defmodule {{moduleName}}.Api.{{classname}} do
     {{moduleName}}.JsonLinesStream.open(
       fn request_opts -> {{operationId}}_open(api{{{vendorExtensions.elixirText.argNames}}}, request_opts) end,
       opts,
-      decoder: {{{vendorExtensions.ex.jsonLinesDecoder}}}
+      decoder: {{{vendorExtensions.ex.typedLineDecoder}}}{{#vendorExtensions.ex.when.opStreamRecordSeparated}},
+      record_separated: true{{/vendorExtensions.ex.when.opStreamRecordSeparated}}
     )
 {{/vendorExtensions.ex.when.opStreamsJsonLines}}
   end

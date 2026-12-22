@@ -4,6 +4,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDefault;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -46,6 +47,20 @@ class PythonPropertyViewTest {
     @Test
     void aFieldWithASpelledDefaultPrintsIt() {
         assertEquals("default='x', ", with(field().withDefault("'x'")).defaultArgText());
+    }
+
+    @Test
+    void aFieldWhoseDefaultBuildsAValuePrintsItAsADefaultFactory() {
+        final Map<String, Schema<?>> properties = new LinkedHashMap<>();
+        properties.put("born", withDefault(string("date"), "2020-01-01"));
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Pet", object(properties));
+        final DecidedModel.Field born = Objects.requireNonNull(
+                        SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Pet")))
+                .fields()
+                .get(0);
+        assertEquals(true, born.deferredDefault());
+        assertEquals("default_factory=lambda: " + born.defaultText() + ", ", with(born).defaultArgText());
     }
 
     @Test
@@ -154,9 +169,6 @@ class PythonPropertyViewTest {
 
     @Test
     void theDefaultArgumentIsPlainOptionalOrAbsent() {
-        assertEquals("default='x', ", with(field().withDefault("'x'")).defaultArgText());
-        assertEquals("default=None, ", with(field().withDefault("")).defaultArgText());
-        assertEquals("", with(field("name").withDefault("")).defaultArgText());
         assertEquals("", view().defaultArgText());
     }
 

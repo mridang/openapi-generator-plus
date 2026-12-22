@@ -394,7 +394,6 @@ loop itemModels
 loop nestedTypes
 loop plainTypes
 loop vendorExtensions.decided.callSignatureNoServer
-loop schemes
 loop javaFiles.constrainedParts
 loop partModels
 loop secretOverloads

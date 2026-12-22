@@ -449,8 +449,7 @@ public final class ElixirOperationBlocks {
         final List<Map<String, String>> rows = new ArrayList<>();
         for (final Object entry : declared instanceof List ? (List<?>) declared : List.of()) {
             final Map<?, ?> response = (Map<?, ?>) entry;
-            rows.add(Map.of("code", escaped(response.get("statusCode")), "type", text(response.get("returnType")),
-                    "sep", isSet(response.get("isLast")) ? "" : ", "));
+            rows.add(Map.of("code", escaped(response.get("statusCode")), "type", text(response.get("returnType"))));
         }
         return List.of(Map.of("type", text(op.returnType), "responses", rows));
     }
@@ -610,11 +609,6 @@ public final class ElixirOperationBlocks {
         return doc.toString();
     }
 
-    /** The decoder option of a JSON Lines stream, with the record separator option when it reads records. */
-    public String jsonLinesDecoder() {
-        return typedLineDecoder() + (isSet(view.opStreamRecordSeparated()) ? ",\n      record_separated: true" : "");
-    }
-
     /** The keyword keys a request that is not a stream validates: the per-call settings and the ones it takes. */
     public String validateKeys() {
         final StringBuilder keys = new StringBuilder(":timeout, :headers, :max_retries, :raw_query, :cancellation_token");
@@ -673,19 +667,9 @@ public final class ElixirOperationBlocks {
         return "{\"" + multiple.get(0).get("type") + "\", " + responses + "}";
     }
 
-    /** The error map of the operation: the empty map, or one entry per status that has an error schema. */
-    public String errorModulesLiteral() {
-        final List<Map<String, Object>> modules = errorModules();
-        if (modules.isEmpty()) {
-            return "%{}";
-        }
-        final StringBuilder map = new StringBuilder("%{\n");
-        for (final Object entry : (List<?>) java.util.Objects.requireNonNull(modules.get(0).get("exRows"))) {
-            final Map<?, ?> row = (Map<?, ?>) entry;
-            map.append("        \"").append(row.get("status")).append("\" => ").append(escaped(moduleName))
-                    .append(".Errors.").append(row.get("schemaClassName")).append(row.get("sep")).append('\n');
-        }
-        return map.append("      }").toString();
+    /** One item when no status of the operation has an error schema, so the error map is the empty map. */
+    public List<Boolean> emptyErrorMaps() {
+        return OptionalBlock.when(errorModules().isEmpty());
     }
 
     /** The function that picks the items of a paged response: the body itself, or one of its properties. */

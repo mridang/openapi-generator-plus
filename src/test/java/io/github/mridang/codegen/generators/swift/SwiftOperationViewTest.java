@@ -342,6 +342,14 @@ class SwiftOperationViewTest {
     }
 
     @Test
+    void thePageClauseNamesTheHasMoreFlagOnlyWhenThePageHasOne() {
+        decorators.put("pagination", Map.of("isOffset", true, "hasMorePropertyName", "more"));
+        assertEquals("", view.hasMoreClause());
+        decorators.put("pagination", Map.of("isOffset", true, "hasHasMore", true, "hasMorePropertyName", "more"));
+        assertEquals(" or when its `more` is false", view.hasMoreClause());
+    }
+
+    @Test
     void thePageItemsClosureReadsThePageOrItsItemsProperty() {
         decorators.put("pagination", Map.of("itemsPropertyName", "items"));
         assertEquals("{ $0.items }", view.pageItemsClosure());
@@ -351,10 +359,10 @@ class SwiftOperationViewTest {
 
     @Test
     void theRawBodyArgumentIsWrittenOnlyForABinaryBody() {
-        assertEquals("", view.rawBodyArgument());
+        assertEquals(List.of(), view.rawBodies());
         operation.bodyParam = new CodegenParameter();
         operation.bodyParam.isBinary = true;
-        assertEquals(",\n            rawBody: true", view.rawBodyArgument());
+        assertEquals(List.of(true), view.rawBodies());
     }
 
     @Test

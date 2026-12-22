@@ -135,4 +135,45 @@ class PaginationDetectorTest {
         op.allParams = new ArrayList<>();
         assertNull(decide(PaginationDetector.fromOptions(null, null), op));
     }
+
+    /** A list that counts how often it is read. */
+    private static final class CountingList extends ArrayList<ModelMap> {
+        private static final long serialVersionUID = 1L;
+        private int reads;
+
+        CountingList(List<ModelMap> models) {
+            super(models);
+        }
+
+        @Override
+        public java.util.Iterator<ModelMap> iterator() {
+            reads++;
+            return super.iterator();
+        }
+    }
+
+    @Test
+    void theSameListIsReadOnceNoMatterHowManyTagsCaptureIt() {
+        CountingList list = new CountingList(models());
+        PaginationDetector detector = PaginationDetector.fromOptions(null, null);
+        for (int tag = 0; tag < 5; tag++) {
+            detector.capture(list);
+        }
+        assertEquals(1, list.reads);
+        assertNotNull(detector.decide(listing("application/json"), DecidedBody.of(listing("application/json"), "application/json")));
+    }
+
+    @Test
+    void aListThatGrewIsReadAgain() {
+        CountingList list = new CountingList(models());
+        PaginationDetector detector = PaginationDetector.fromOptions(null, null);
+        detector.capture(list);
+        CodegenModel other = new CodegenModel();
+        other.classname = "Other";
+        ModelMap map = new ModelMap();
+        map.setModel(other);
+        list.add(map);
+        detector.capture(list);
+        assertEquals(2, list.reads);
+    }
 }

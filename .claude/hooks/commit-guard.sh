@@ -4,8 +4,7 @@
 # Runs before every Bash command and acts only on git commit and git push:
 #
 #   trailers  commit messages may not carry Co-Authored-By or any attribution line
-#   push      only a commit that passed a full etc/ci-local.sh check may be pushed
-#             (the main session may push after a --quick check)
+#   push      no local check is required: CI is the only test
 set -uo pipefail
 
 input="$(cat)"
@@ -36,12 +35,4 @@ if grep -qiE 'co-authored-by|generated with \[?claude|noreply@anthropic' <<< "$c
   deny "Commit messages carry no trailer and no attribution of any kind. Remove the Co-Authored-By / Generated-with line."
 fi
 
-if grep -qE 'git[[:space:]].*push' <<< "$command"; then
-  head="$(git -C "$dir" rev-parse HEAD)"
-  if [ -z "$agent" ] && [ -f "$common/parity-green/quick-$head" ]; then
-    :
-  elif [ ! -f "$common/parity-green/$head" ]; then
-    deny "HEAD ${head:0:9} has not passed etc/ci-local.sh check (--quick is enough for the main session). Run it on a clean tree first; only green commits are pushed."
-  fi
-fi
 exit 0

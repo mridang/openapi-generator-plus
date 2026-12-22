@@ -81,6 +81,15 @@ class RustOptionsViewTest {
     }
 
     @Test
+    void aConstructorArgumentIsTypedByItsPresence() {
+        assertEquals("String", view(parameter("a", true)).fields().get(0).parameterType());
+        assertEquals("Option<String>", view(parameter("a", false)).fields().get(0).parameterType());
+        final CodegenParameter nullable = parameter("a", true);
+        nullable.isNullable = true;
+        assertEquals("Option<String>", view(nullable).fields().get(0).parameterType());
+    }
+
+    @Test
     void aRequiredNullableFieldIsAnOption() {
         final CodegenParameter parameter = parameter("a", true);
         parameter.isNullable = true;

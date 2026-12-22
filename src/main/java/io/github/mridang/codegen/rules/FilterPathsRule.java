@@ -49,15 +49,19 @@ public class FilterPathsRule implements CustomNormalizationRule {
             return;
         }
 
+        // Compiled on first use, in order: a pattern after the first one that matches is never compiled.
+        final Pattern[] compiled = new Pattern[regexPatterns.size()];
         Paths newPaths = new Paths();
         for (Map.Entry<String, PathItem> entry : originalPaths.entrySet()) {
             String path = entry.getKey();
             PathItem pathItem = entry.getValue();
 
             boolean matchesAnyRegex = false;
-            for (String regex : regexPatterns) {
-                Pattern pattern = Pattern.compile(regex);
-                Matcher matcher = pattern.matcher(path);
+            for (int i = 0; i < compiled.length; i++) {
+                if (compiled[i] == null) {
+                    compiled[i] = Pattern.compile(regexPatterns.get(i));
+                }
+                Matcher matcher = compiled[i].matcher(path);
                 if (matcher.find()) {
                     matchesAnyRegex = true;
                     break;

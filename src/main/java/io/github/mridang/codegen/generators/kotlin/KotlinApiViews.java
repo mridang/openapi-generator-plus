@@ -51,7 +51,6 @@ final class KotlinApiViews {
         final Map<String, Object> out = new LinkedHashMap<>();
         final boolean selects = call.callSelectsContentType();
         out.put("selects", OptionalBlock.when(selects));
-        out.put("contentType", String.valueOf(view.get("effectiveConsumes")));
         out.put("contentTypeArgument", contentTypeArgument(selects, String.valueOf(view.get("effectiveConsumes"))));
         out.put("optionsDocLine", OptionalBlock.of(optionsDocLine(call.callHasOptions())));
         out.put("deprecated", OptionalBlock.when(op.isDeprecated));
@@ -251,7 +250,17 @@ final class KotlinApiViews {
      * @return the tail of the {@code @param} line
      */
     static String paramDocTail(@Nullable Object label, boolean deprecated) {
-        return java.util.Objects.toString(label, "") + (deprecated ? " (deprecated)" : "");
+        return labelText(label) + (deprecated ? " (deprecated)" : "");
+    }
+
+    /**
+     * The required or optional label of a parameter as doc text, HTML-escaped the way a template prints it.
+     *
+     * @param label the required or optional label, empty when there is none
+     * @return the escaped label text
+     */
+    static String labelText(@Nullable Object label) {
+        return com.samskivert.mustache.Escapers.HTML.escape(java.util.Objects.toString(label, ""));
     }
 
     /**
@@ -372,6 +381,8 @@ final class KotlinApiViews {
             item.put("doc", docLine(param.description));
             item.put("requiredDocWithDefault", paramDocTail(param.vendorExtensions.get("requiredLabelWithDefault"), param.isDeprecated));
             item.put("requiredDoc", paramDocTail(param.vendorExtensions.get("requiredLabel"), param.isDeprecated));
+            item.put("requiredLabelWithDefaultText", labelText(param.vendorExtensions.get("requiredLabelWithDefault")));
+            item.put("requiredLabelText", labelText(param.vendorExtensions.get("requiredLabel")));
             item.put("ktExamples", list(param.vendorExtensions.get("pluralExamples")));
             out.add(item);
         }
