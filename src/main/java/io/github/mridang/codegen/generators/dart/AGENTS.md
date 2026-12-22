@@ -483,8 +483,8 @@ Out of scope, per the closed backlog issues #53, #70, #78, #88 and #90 (S11): ca
 ## Verify
 
 - `etc/ci-local.sh check Dart` (add `--quick` on a clean tree for the main session)
-- `mvn verify -Dgroups=dart` for the language end to end
-- Regenerate the golden: `mvn test -Dtest='Generate*ClientTest,FixtureVocabularyLeakTest' -DforkCount=0 -Djacoco.skip=true -DfailIfNoTests=false`, then commit all twelve goldens current
+- `./gradlew verify -Pgroups=dart` for the language end to end
+- Regenerate the golden: `./gradlew test --tests 'Generate*ClientTest' --tests FixtureVocabularyLeakTest`, then commit all twelve goldens current
 - Inside a generated tree: `dart pub get`, `dart analyze --fatal-warnings --fatal-infos`, `dart test`, `dart format .`, `make docs`
 
 ## Decisions taken in batch 6

@@ -2,6 +2,8 @@
 *
 
 # Include only the essential files needed for building the library
-!*.xml
+!build.gradle
+!settings.gradle
+!gradle.properties
 !src/
 !etc/
