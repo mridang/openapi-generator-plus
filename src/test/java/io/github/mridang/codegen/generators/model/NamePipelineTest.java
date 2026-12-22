@@ -338,6 +338,18 @@ class NamePipelineTest {
     }
 
     @Test
+    void theSanitizerPatternsOfADescriptorAreCompiledOnceAndKept() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .typeNameSanitizer("[#]{2}type-rule", "").fieldNameSanitizer("[#]{2}field-rule", "").build();
+
+        NamePipeline.sanitizeTypeName("a", d);
+        NamePipeline.sanitizeFieldName("a", d);
+
+        assertTrue(Regexes.holds("[#]{2}type-rule"));
+        assertTrue(Regexes.holds("[#]{2}field-rule"));
+    }
+
+    @Test
     void escapeReservedAppliesThePrefixRule() {
         ModelDescriptor prefixed = ModelFixtures.javaBuilder().escape(ModelDescriptor.EscapeRule.PREFIX, "r#").build();
         assertEquals("r#type", NamePipeline.escapeReserved("type", prefixed));

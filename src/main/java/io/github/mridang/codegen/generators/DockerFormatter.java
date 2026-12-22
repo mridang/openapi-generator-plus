@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators;
 
 import com.google.common.base.Splitter;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -100,14 +101,19 @@ final class DockerFormatter {
                 });
     }
 
-    /** Runs {@code action} once one of the {@link #PARALLELISM} formatter slots is free. */
+    /**
+     * Runs {@code action} once one of the {@link #PARALLELISM} formatter slots is free. The wait and the container
+     * are a blocking call for the generation pool, so a language that waits does not hold a core.
+     */
     static <T> T inSlot(Supplier<T> action) {
-        SLOTS.acquireUninterruptibly();
-        try {
-            return action.get();
-        } finally {
-            SLOTS.release();
-        }
+        return GenerationPool.blocking(() -> {
+            SLOTS.acquireUninterruptibly();
+            try {
+                return action.get();
+            } finally {
+                SLOTS.release();
+            }
+        });
     }
 
     private static void runWithRetries(String dockerImage, String workDir, List<String> dockerCmd) {

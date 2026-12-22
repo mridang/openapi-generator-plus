@@ -101,4 +101,47 @@ class DecidedErrorsTest {
         assertEquals(List.of("not_found_exception"), column(errors.schemas(), "parentFilename"));
         assertEquals(List.of("not-found-exception"), column(errors.schemas(), "parentKebabFilename"));
     }
+
+    @Test
+    void anOperationWhoseErrorSchemasAreKnownLeavesTheSchemaListAsItIs() {
+        java.util.concurrent.atomic.AtomicInteger named = new java.util.concurrent.atomic.AtomicInteger();
+        DecidedErrors counted = new DecidedErrors(
+                stem -> stem + "Exception",
+                name -> {
+                    named.incrementAndGet();
+                    return "file_of_" + name;
+                },
+                "OpenAPIException");
+        List<Map<String, Object>> first = null;
+        for (int i = 0; i < 50; i++) {
+            CodegenOperation op = new CodegenOperation();
+            op.httpMethod = "GET";
+            op.path = "/p" + i;
+            op.responses.add(response("404", "Missing"));
+            counted.add(op);
+            if (first == null) {
+                first = counted.schemas();
+            }
+        }
+        assertEquals(1, named.get());
+        assertTrue(first == counted.schemas());
+    }
+
+    @Test
+    void aNewStatusOfAKnownSchemaRebuildsTheSchemaList() {
+        add("/a", response("409", "Problem"));
+        assertEquals(List.of(false), column(errors.schemas(), "hasMultipleStatuses"));
+        add("/b", response("423", "Problem"));
+        assertEquals(List.of(true), column(errors.schemas(), "hasMultipleStatuses"));
+        assertEquals(List.of("Client"), column(errors.schemas(), "parentStem"));
+    }
+
+    @Test
+    void anOperationAddedAgainReplacesItsRowsInTheSchemaList() {
+        add("/a", response("404", "Missing"));
+        add("/b", response("409", "Clash"));
+        add("/a", response("404", "Gone"));
+        assertEquals(List.of("Gone", "Clash"), column(errors.schemas(), "schemaName"));
+        assertEquals(List.of(true, false), column(errors.schemas(), "isFirst"));
+    }
 }

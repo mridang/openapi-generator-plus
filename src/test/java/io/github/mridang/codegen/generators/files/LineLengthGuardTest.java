@@ -162,4 +162,40 @@ class LineLengthGuardTest {
             assertEquals("java.io.IOException: disk", thrown.getMessage(), "threads " + threads);
         }
     }
+
+    @Test
+    void everyLongLineOfAFileWithSeveralMultiLineStringsIsMarkedByItsOwnString(@TempDir Path dir) throws IOException {
+        Path file = dir.resolve("a.php");
+        String longLine = "LONGLONGLONGLONG";
+        Files.writeString(file, String.join("\n",
+                "<<<'ONE'", longLine, "ONE;", "$b = 1;", "<<<'TWO'", "x", longLine, "TWO;", longLine, longLine, ""));
+        LineLengthGuard.enforce(dir, 12, (path, lines, index) -> LineLengthGuard.mark(directives, lines, index));
+        assertEquals(
+                String.join("\n",
+                        "/* off */", "<<<'ONE'", longLine, "ONE;", "/* on */", "$b = 1;",
+                        "/* off */", "<<<'TWO'", "x", longLine, "TWO;", "/* on */",
+                        "/* ignore-next */", longLine, "/* ignore-next */", longLine, ""),
+                Files.readString(file));
+    }
+
+    @Test
+    void anOpeningInsideAnotherStringAndAnUnclosedStringAreNotStrings() {
+        assertEquals(
+                List.of("a <<<'X'", "b <<<'Y'", "X;", "/* ignore-next */", "LONG"),
+                mark(List.of("a <<<'X'", "b <<<'Y'", "X;", "LONG"), 3));
+        assertEquals(
+                List.of("a <<<'X'", "/* ignore-next */", "LONG"),
+                mark(List.of("a <<<'X'", "LONG"), 1));
+    }
+
+    @Test
+    void theListOfAMarkIsReadAsItIsWrittenAndCarriesTheStringsOn() {
+        List<String> once = mark(List.of("$s = <<<'TXT'", "long", "TXT;", "$t = <<<'TWO'", "long", "TWO;"), 1);
+        assertEquals(
+                List.of("/* off */", "$s = <<<'TXT'", "long", "TXT;", "/* on */", "$t = <<<'TWO'", "long", "TWO;"), once);
+        assertEquals(
+                List.of("/* off */", "$s = <<<'TXT'", "long", "TXT;", "/* on */",
+                        "/* off */", "$t = <<<'TWO'", "long", "TWO;", "/* on */"),
+                mark(once, 6));
+    }
 }

@@ -13,6 +13,7 @@ import io.swagger.v3.oas.models.info.License;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
 
@@ -21,6 +22,7 @@ import org.slf4j.Logger;
  * name and the full URLs of its servers. Template values are written into the generator's additional properties.
  */
 public final class ProjectMetadata {
+    private static final Pattern HTTP_URL = Pattern.compile("(?i)^https?://.*");
 
     private final Map<String, Object> additionalProperties;
     @Nullable
@@ -137,7 +139,7 @@ public final class ProjectMetadata {
 
     /** The URI of a document loaded from an http(s) URL, or null for a file or an unparsable URL. */
     @Nullable private static URI documentLocation(@Nullable final String location) {
-        if (location == null || !location.matches("(?i)^https?://.*")) {
+        if (location == null || !HTTP_URL.matcher(location).matches()) {
             return null;
         }
         try {

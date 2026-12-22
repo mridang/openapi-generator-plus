@@ -119,7 +119,7 @@ public final class CodeNames {
         if (suffix == null || parameterName == null || !parameterName.startsWith("_")) {
             return parameterName;
         }
-        String bare = parameterName.replaceFirst("^_+", "");
+        String bare = Regexes.replaceFirst(parameterName, "^_+", "");
         return bare.isEmpty() ? parameterName : bare + suffix;
     }
 
@@ -150,7 +150,7 @@ public final class CodeNames {
         NamingConvention casing = descriptor.operationCasing();
         String prefix = descriptor.operationPrefix();
         String id = restoreLoweredAcronym(sanitizedId);
-        if (prefix != null && (reserved(id) || id.matches("^\\d.*"))) {
+        if (prefix != null && (reserved(id) || Regexes.matches(id, "^\\d.*"))) {
             return casing.apply(prefix + id);
         }
         String cased = casing.apply(digitLeadingFallback(id));
@@ -290,7 +290,7 @@ public final class CodeNames {
         if (method == null || method.isEmpty()) {
             return "";
         }
-        String stem = method.replaceAll("_+$", "");
+        String stem = Regexes.replaceAll(method, "_+$", "");
         return stem.contains("_") ? stem + "_stream" : stem + "Stream";
     }
 
@@ -358,7 +358,7 @@ public final class CodeNames {
     /** The unescaped name of an API class's group on the client, see {@link #clientPropertyName}. */
     private String clientGroupName(String apiClassName, UnaryOperator<String> variableCasing) {
         NamingConvention declared = descriptor.clientPropertyCasing();
-        String stem = apiClassName.replaceAll("Api$", "");
+        String stem = Regexes.replaceAll(apiClassName, "Api$", "");
         String raw = stem.isEmpty() ? "api" : stem;
         return declared != null ? declared.apply(raw) : variableCasing.apply(raw);
     }
@@ -441,7 +441,7 @@ public final class CodeNames {
 
     /** A package below the SDK's root package as a path: {@code Acme\\Client\\Models} under its root is {@code Models}. */
     public static String subPath(String packageName, String rootPackage) {
-        String path = packageName.replace(rootPackage, "").replaceAll("[\\\\/.]", "/");
+        String path = Regexes.replaceAll(packageName.replace(rootPackage, ""), "[\\\\/.]", "/");
         return path.startsWith("/") ? path.substring(1) : path;
     }
 

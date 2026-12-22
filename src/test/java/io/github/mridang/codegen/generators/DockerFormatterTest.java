@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -88,5 +90,37 @@ class DockerFormatterTest {
         DockerFormatter.failureMessage("node:24", "/out/node", 2, List.of());
     assertTrue(message.contains("printed nothing"), message);
     assertFalse(message.contains("Last output:"), message);
+  }
+
+  @Test
+  @DisplayName("a language that waits in a formatter slot does not hold the only pool worker")
+  void aWaitingFormatterDoesNotTakeTheWorkerOfTheOtherLanguages() {
+    final GenerationPool pool = GenerationPool.create(1);
+    try {
+      final CountDownLatch otherRan = new CountDownLatch(1);
+      final List<Boolean> results =
+          pool.map(
+              List.of(0, 1),
+              element ->
+                  element == 0
+                      ? DockerFormatter.inSlot(
+                          () -> {
+                            try {
+                              return otherRan.await(20, TimeUnit.SECONDS);
+                            } catch (InterruptedException e) {
+                              Thread.currentThread().interrupt();
+                              return false;
+                            }
+                          })
+                      : countDownAndTrue(otherRan));
+      assertEquals(List.of(true, true), results);
+    } finally {
+      pool.shutdown();
+    }
+  }
+
+  private static boolean countDownAndTrue(CountDownLatch latch) {
+    latch.countDown();
+    return true;
   }
 }

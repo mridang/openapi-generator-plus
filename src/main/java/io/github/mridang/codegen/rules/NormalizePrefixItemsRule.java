@@ -10,6 +10,7 @@ import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponse;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
@@ -55,6 +56,7 @@ import java.util.Set;
  * twelve SDKs.
  */
 public class NormalizePrefixItemsRule implements CustomNormalizationRule {
+    private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
     /** Generator-owned marker on a rewritten tuple schema; read by the shared model code. */
     public static final String X_TUPLE = "x-generator-tuple";
@@ -244,7 +246,7 @@ public class NormalizePrefixItemsRule implements CustomNormalizationRule {
         final Set<String> used = new HashSet<>();
         for (int i = 0; i < titles.size(); i++) {
             final String title = titles.get(i);
-            String name = title != null && title.matches("[A-Za-z_][A-Za-z0-9_]*") ? title : "item" + i;
+            String name = title != null && IDENTIFIER.matcher(title).matches() ? title : "item" + i;
             if (!used.add(name)) {
                 name = "item" + i;
                 used.add(name);

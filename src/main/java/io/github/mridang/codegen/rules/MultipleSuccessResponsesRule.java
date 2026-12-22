@@ -50,6 +50,7 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
     public static final String X_SUCCESS_UNION = "x-success-union";
 
     private static final Pattern SUCCESS_CODE = Pattern.compile("2\\d\\d|2XX", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NON_IDENTIFIER = Pattern.compile("[^A-Za-z0-9]");
     private static final String REF_PREFIX = "#/components/schemas/";
 
     @Override
@@ -57,14 +58,20 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
         if (openAPI.getPaths() == null) {
             return;
         }
+        final Set<String> taken = new HashSet<>();
+        if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
+            for (final String existing : openAPI.getComponents().getSchemas().keySet()) {
+                taken.add(identifierKey(existing));
+            }
+        }
         for (final PathItem pathItem : openAPI.getPaths().values()) {
             for (final Operation operation : pathItem.readOperations()) {
-                apply(openAPI, operation, logger);
+                apply(openAPI, operation, taken, logger);
             }
         }
     }
 
-    private void apply(OpenAPI openAPI, Operation operation, Logger logger) {
+    private void apply(OpenAPI openAPI, Operation operation, Set<String> taken, Logger logger) {
         if (operation.getOperationId() == null || operation.getResponses() == null) {
             return;
         }
@@ -112,7 +119,7 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
                 if (schema.get$ref() != null) {
                     ref = schema.get$ref();
                 } else {
-                    final String name = freeName(components, base + "Response" + (index + 1));
+                    final String name = freeName(taken, base + "Response" + (index + 1));
                     components.addSchemas(name, schema);
                     ref = REF_PREFIX + name;
                 }
@@ -127,7 +134,7 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
             row.put("ref", ref);
             mapping.add(row);
         }
-        final String unionName = freeName(components, base + "Response");
+        final String unionName = freeName(taken, base + "Response");
         final Schema<Object> union = new Schema<>();
         union.setOneOf(new ArrayList<>(variantRefs));
         union.setDescription("One of the success responses of " + operation.getOperationId() + ".");
@@ -194,22 +201,17 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
      * same identifier when they differ only in case or separators, since every language maps
      * {@code Guild_searchResponse} and {@code GuildSearchResponse} to one type.
      */
-    private static String freeName(Components components, String wanted) {
-        final Set<String> taken = new HashSet<>();
-        if (components.getSchemas() != null) {
-            for (final String existing : components.getSchemas().keySet()) {
-                taken.add(identifierKey(existing));
-            }
-        }
+    private static String freeName(Set<String> taken, String wanted) {
         String name = wanted;
         int n = 2;
         while (taken.contains(identifierKey(name))) {
             name = wanted + n++;
         }
+        taken.add(identifierKey(name));
         return name;
     }
 
     private static String identifierKey(String name) {
-        return name.replaceAll("[^A-Za-z0-9]", "").toLowerCase(Locale.ROOT);
+        return NON_IDENTIFIER.matcher(name).replaceAll("").toLowerCase(Locale.ROOT);
     }
 }

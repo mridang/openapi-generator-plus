@@ -5,6 +5,7 @@ import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.github.mridang.codegen.OpenApi32ParserExtension;
+import java.util.regex.Pattern;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.utils.ModelUtils;
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ import javax.annotation.Nullable;
  * value is dropped, and a reference to a component header is not followed here, so it is dropped too.
  */
 public final class PositionalParts {
+    private static final Pattern HEADER_NAME = Pattern.compile("[!#$%&'*+.^_`|~0-9A-Za-z-]+");
 
     /** Part headers an encoding may not set: the generator writes these itself. */
     private static final Set<String> RESERVED_PART_HEADERS = Set.of("content-type", "content-disposition");
@@ -306,7 +308,7 @@ public final class PositionalParts {
             for (final Map.Entry<String, Object> entry : ((Map<String, Object>) declaredHeaders).entrySet()) {
                 final String name = entry.getKey();
                 if (!RESERVED_PART_HEADERS.contains(name.toLowerCase(Locale.ROOT))
-                        && name.matches("[!#$%&'*+.^_`|~0-9A-Za-z-]+")
+                        && HEADER_NAME.matcher(name).matches()
                         && entry.getValue() instanceof Map) {
                     final String value = fixedValue((Map<String, Object>) entry.getValue());
                     if (value != null && FormFieldEncoding.isHeaderValue(value)) {

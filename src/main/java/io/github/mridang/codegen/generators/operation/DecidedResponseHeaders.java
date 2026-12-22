@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenProperty;
@@ -27,6 +28,7 @@ import org.openapitools.codegen.CodegenResponse;
  * (D295).
  */
 public final class DecidedResponseHeaders extends DecidedClient {
+    private static final Pattern NON_STATUS_TOKEN = Pattern.compile("[^0-9A-Z]");
 
     private final String className;
     private final List<Header> headers;
@@ -124,7 +126,7 @@ public final class DecidedResponseHeaders extends DecidedClient {
                     return "Range" + code.charAt(0);
             }
         }
-        return code.replaceAll("[^0-9A-Z]", "");
+        return NON_STATUS_TOKEN.matcher(code).replaceAll("");
     }
 
     @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
