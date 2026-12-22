@@ -127,8 +127,7 @@ class TestAuthenticator < Petstore::Client::Auth::Authenticator
   end
 end
 
-# Serves a scripted list of statuses for API calls and issues numbered tokens
-# at the token endpoint, recording what each received.
+# A token authenticator whose cached token another call renews once t1 has been sent.
 class RenewedElsewhereAuthenticator < Petstore::Client::Auth::BaseAuthenticator
   attr_reader :refused
 
@@ -157,6 +156,8 @@ class RenewedElsewhereAuthenticator < Petstore::Client::Auth::BaseAuthenticator
   end
 end
 
+# Serves a scripted list of statuses for API calls and issues numbered tokens
+# at the token endpoint, recording what each received.
 class ReplayApiClient
   attr_reader :api_requests, :token_requests, :opened
 
