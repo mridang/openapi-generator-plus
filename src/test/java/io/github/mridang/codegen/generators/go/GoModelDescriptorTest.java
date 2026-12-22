@@ -10,6 +10,7 @@ import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
@@ -22,6 +23,13 @@ import org.junit.jupiter.api.Test;
 class GoModelDescriptorTest {
 
     private static final ModelDescriptor GO = GoModelDescriptor.DESCRIPTOR;
+
+    @Test
+    void theReservedWordSetsAreReadOnly() {
+        assertThrows(UnsupportedOperationException.class, () -> GoModelDescriptor.RESERVED.add("extra"));
+        assertThrows(UnsupportedOperationException.class, () -> GoModelDescriptor.RESERVED_TYPE_NAMES.add("extra"));
+        assertThrows(UnsupportedOperationException.class, () -> GoModelDescriptor.FIELD_RESERVED.add("extra"));
+    }
 
     @Test
     void theKeywordsAndPredeclaredIdentifiersAreReserved() {

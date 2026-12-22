@@ -59,6 +59,23 @@ class RawSpecReaderTest {
     }
 
     @Test
+    @DisplayName("two documents read in turn each keep their own tree")
+    void alternatingDocumentsEachKeepTheirTree(@TempDir final Path dir) throws IOException {
+        Files.createDirectories(dir.resolve("first"));
+        Files.createDirectories(dir.resolve("second"));
+        final String first = write(dir.resolve("first"), "openapi: 3.0.3\ncomponents:\n  schemas:\n    A:\n      type: object\n").toString();
+        final String second = write(dir.resolve("second"), "openapi: 3.0.3\ncomponents:\n  schemas:\n    A:\n      type: object\n    B:\n      type: object\n").toString();
+
+        final com.fasterxml.jackson.databind.JsonNode firstTree = Objects.requireNonNull(RawSpecReader.read(first));
+        final com.fasterxml.jackson.databind.JsonNode secondTree = Objects.requireNonNull(RawSpecReader.read(second));
+
+        assertSame(firstTree, RawSpecReader.read(first));
+        assertSame(secondTree, RawSpecReader.read(second));
+        assertEquals(1, firstTree.get("components").get("schemas").size());
+        assertEquals(2, secondTree.get("components").get("schemas").size());
+    }
+
+    @Test
     @DisplayName("the components that declare items and no type are named, in OpenAPI and Swagger documents")
     void namesItemsOnlyComponents(@TempDir final Path dir) throws IOException {
         assertEquals(Set.of("User"), RawSpecReader.itemsOnlyComponents(write(dir,
