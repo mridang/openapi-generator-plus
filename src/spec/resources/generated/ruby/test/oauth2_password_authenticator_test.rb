@@ -139,7 +139,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
   end
 
   # bhv: authoauthtwopassword004
-  it 'invalidate Access Token keeps the refresh token and refreshes with it' do
+  it 'invalidateAccessToken keeps the refresh token and refreshes with it' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'refresh_token' => 'ref_tok', 'expires_in' => 3600 } },
                                       { status: 200, body: { 'access_token' => 'pw_tok_refreshed', 'expires_in' => 3600 } }
@@ -225,7 +225,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
   end
 
   # bhv: authbasic006
-  it 'redacts secret' do
+  it 'the password authenticator hides its secrets when printed' do
     # client-secret-leak-in-default-repr: the default Object#inspect dumps
     # every instance variable, leaking @client_secret and @password into
     # logs / error messages. The overridden inspect must mask both.
@@ -270,7 +270,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
   end
 
   # bhv: authoauthtwopassword017
-  it 'the first grant goes to token Url and the refresh grant to refresh Url' do
+  it 'the first grant goes to tokenUrl and the refresh grant to refreshUrl' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'refresh_token' => 'ref_tok', 'expires_in' => -1 } },
                                       { status: 200, body: { 'access_token' => 'pw_tok_refreshed', 'expires_in' => 3600 } }
@@ -353,7 +353,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
   end
 
   # bhv: authoauthtwopassword020
-  it 'without a refresh Url the refresh grant also goes to token Url' do
+  it 'without a refreshUrl the refresh grant also goes to tokenUrl' do
     client = FakePasswordClient.new([
                                       { status: 200, body: { 'access_token' => 'pw_tok', 'refresh_token' => 'ref_tok', 'expires_in' => -1 } },
                                       { status: 200, body: { 'access_token' => 'pw_tok_refreshed', 'expires_in' => 3600 } }

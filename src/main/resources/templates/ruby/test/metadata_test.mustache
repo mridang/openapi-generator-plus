@@ -102,7 +102,7 @@ describe 'Metadata' do
   end
 
   # bhv: models010
-  it 'test declared property wins over colliding additional property' do
+  it 'a declared property wins over a colliding additional property' do
     metadata = {{moduleName}}::Models::Metadata.new(
       created_at: Time.utc(2024, 1, 1, 0, 0, 0),
       additional_properties: { 'createdAt' => 'x' }
@@ -130,7 +130,7 @@ describe 'Metadata', 'typed additional properties' do
   end
 
   # bhv: models704
-  it 'a pattern Properties value schema types the extra properties and a wrong type fails decoding' do
+  it 'a patternProperties value schema types the extra properties and a wrong type fails decoding' do
     sensors = serializer.deserialize('{"site":"north","s1":3,"s2":4}', 'Sensors')
 
     _(sensors.additional_properties).must_equal({ 's1' => 3, 's2' => 4 })
@@ -180,7 +180,7 @@ describe 'Metadata', 'typed additional properties' do
   end
 
   # bhv: models029
-  it 'a free form additional Properties keeps accepting and returning any JSON value' do
+  it 'a free-form additionalProperties keeps accepting and returning any JSON value' do
     freeform = serializer.deserialize('{"a":1,"b":"x","c":[true],"d":null}', 'Freeform')
 
     _(freeform.additional_properties).must_equal('a' => 1, 'b' => 'x', 'c' => [true], 'd' => nil)
@@ -191,7 +191,7 @@ describe 'Metadata', 'with' do
   parallelize_me!
 
   # bhv: models012
-  it 'to String dumps the fields and the additional Properties map' do
+  it 'toString dumps the fields and the additionalProperties map' do
     metadata = {{moduleName}}::Models::Metadata.new(
       created_at: Time.utc(2024, 1, 1, 0, 0, 0),
       additional_properties: { 'customField' => 'a' }
@@ -221,7 +221,7 @@ describe 'Metadata', 'round-trip and constants' do
   parallelize_me!
 
   # bhv: models011
-  it 'test round trip preserves additional properties' do
+  it 'a round trip preserves the additional properties of a model' do
     metadata = {{moduleName}}::Models::Metadata.new(
       additional_properties: { 'customField' => 'hello', 'anotherField' => 'world' }
     )
@@ -423,7 +423,7 @@ describe 'Metadata', 'copy, equality and enum contract' do
   end
 
   # bhv: serialization101
-  it 'an integer backed enum is written as a JSON number and decodes back to its member' do
+  it 'an integer-backed enum is written as a JSON number and decodes back to its member' do
     _({{moduleName}}::Models::Priority::NUMBER_1).must_equal(1)
     _({{moduleName}}::Models::Priority::NUMBER_3).must_equal(3)
   end

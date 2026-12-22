@@ -23,13 +23,13 @@ describe {{moduleName}}::TransportOptions do
   end
 
   # bhv: options043
-  it 'verify Ssl defaults to true' do
+  it 'verifySsl defaults to true' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.verify_ssl).must_equal true
   end
 
   # bhv: options018
-  it 'ca Cert Path defaults to null' do
+  it 'caCertPath defaults to null' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.ca_cert_path).must_be_nil
   end
@@ -47,13 +47,13 @@ describe {{moduleName}}::TransportOptions do
   end
 
   # bhv: options020
-  it 'follow Redirects defaults to true' do
+  it 'followRedirects defaults to true' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.follow_redirects).must_equal true
   end
 
   # bhv: options025
-  it 'max Redirects defaults to null' do
+  it 'maxRedirects defaults to null' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.max_redirects).must_be_nil
   end
@@ -88,23 +88,23 @@ describe {{moduleName}}::TransportOptions do
   end
 
   # bhv: options022
-  it 'inject Request Id defaults to false' do
+  it 'injectRequestId defaults to false' do
     opts = {{moduleName}}::TransportOptions.builder.build
     _(opts.inject_request_id).must_equal false
   end
 
   # bhv: options026
-  it 'max Retries defaults to 2' do
+  it 'maxRetries defaults to 2' do
     _({{moduleName}}::TransportOptions.builder.build.max_retries).must_equal 2
   end
 
   # bhv: options007
-  it 'a negative max Retries is rejected' do
+  it 'a negative maxRetries is rejected' do
     _({{moduleName}}::TransportOptions.builder.max_retries(0).build.max_retries).must_equal 0
   end
 
   # bhv: options027
-  it 'max Retries is set by the builder and by the constructor 0 disabling retries' do
+  it 'maxRetries is set by the builder and by the constructor 0 disabling retries' do
     [-1, 1.5, '2', nil].each_case do |bad|
       err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.max_retries(bad) }
       _(err.message).must_include 'Invalid max_retries'
@@ -144,7 +144,7 @@ describe {{moduleName}}::TransportOptions do
   end
 
   # bhv: options021
-  it 'follow Redirects defaults to true with null max Redirects' do
+  it 'followRedirects defaults to true with null maxRedirects' do
     opts = {{moduleName}}::TransportOptions.builder
       .follow_redirects(true)
       .build
@@ -186,7 +186,7 @@ describe {{moduleName}}::TransportOptions do
   end
 
   # bhv: options045
-  it 'a negative max Redirects is rejected at configuration' do
+  it 'a negative maxRedirects is rejected at configuration' do
     err = assert_raises(ArgumentError) { {{moduleName}}::TransportOptions.builder.max_redirects(-1) }
     _(err.message).must_equal 'Invalid maxRedirects: must not be negative (got -1)'
     _({{moduleName}}::TransportOptions.builder.max_redirects(0).build.max_redirects).must_equal 0
@@ -213,7 +213,7 @@ describe {{moduleName}}::TransportOptions do
 
   # An invalid proxy URL is the caller's mistake, so it raises ArgumentError, never an SDK error.
   # bhv: options024
-  it 'invalid proxy URL throws error' do
+  it 'invalid proxy URL raises error' do
     error = assert_raises(ArgumentError) do
       {{moduleName}}::TransportOptions.builder.proxy('not-a-url').build
     end
@@ -592,7 +592,7 @@ describe {{moduleName}}::TransportOptions, 'builder entry point and printable fo
   end
 
   # bhv: options061
-  it 'a user agent set on transport options is kept as given and none sends no User Agent header' do
+  it 'a user agent set on transport options is kept as given and none sends no User-Agent header' do
     _({{moduleName}}::TransportOptions.builder.user_agent('acme-client/1.0').build.user_agent).must_equal 'acme-client/1.0'
   end
 
