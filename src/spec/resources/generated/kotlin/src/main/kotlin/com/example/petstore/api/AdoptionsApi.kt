@@ -141,21 +141,21 @@ class AdoptionsApi :
         var path = "/pet/findByStatus"
         val queryParams = mutableMapOf<String, Any?>()
         if (options != null) {
-            val statusStyled = ValueSerializer.serializeStyled("status", options.status, "query", "String", null, "form", true)
+            val statusStyled = ValueSerializer.serializeStyled("status", options.status, "query", "string", null, "form", true)
             ValueSerializer.putQuery(queryParams, "status", statusStyled, false)
         }
         if (options?.filter != null) {
             queryParams.putAll(ValueSerializer.serializeDeepObject("filter", options!!.filter))
         }
         if (options?.bornAfter != null) {
-            ValueSerializer.putQuery(queryParams, "bornAfter", ValueSerializer.serializeStyled("bornAfter", options!!.bornAfter, "query", "LocalDate", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "bornAfter", ValueSerializer.serializeStyled("bornAfter", options!!.bornAfter, "query", "date", null, "form", true), false)
         }
         if (options?.n2ndPage != null) {
-            ValueSerializer.putQuery(queryParams, "2ndPage", ValueSerializer.serializeStyled("2ndPage", options!!.n2ndPage, "query", "Int", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "2ndPage", ValueSerializer.serializeStyled("2ndPage", options!!.n2ndPage, "query", "integer", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         if (options?.reportDate != null) {
-            headerParams["Report-Date"] = ValueSerializer.serializeStyled("Report-Date", options!!.reportDate, "header", "LocalDate", null, "simple", false) as String
+            headerParams["Report-Date"] = ValueSerializer.serializeStyled("Report-Date", options!!.reportDate, "header", "date", null, "simple", false) as String
         }
         return invokeApiForResult<
             List<Pet>,
@@ -219,14 +219,14 @@ class AdoptionsApi :
             "/adoptions/{adoptionId}"
                 .replace(
                     "{" + "adoptionId" + "}",
-                    ValueSerializer.serializeStyled("adoptionId", adoptionId, "path", "Uuid", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("adoptionId", adoptionId, "path", "uuid", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         if (options?.maxFee != null) {
-            ValueSerializer.putQuery(queryParams, "maxFee", ValueSerializer.serializeStyled("maxFee", options!!.maxFee, "query", "BigDecimal", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "maxFee", ValueSerializer.serializeStyled("maxFee", options!!.maxFee, "query", "number", null, "form", true), false)
         }
         if (options?.minFee != null) {
-            ValueSerializer.putQuery(queryParams, "minFee", ValueSerializer.serializeStyled("minFee", options!!.minFee, "query", "BigDecimal", null, "form", true), false)
+            ValueSerializer.putQuery(queryParams, "minFee", ValueSerializer.serializeStyled("minFee", options!!.minFee, "query", "number", null, "form", true), false)
         }
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<
@@ -290,7 +290,7 @@ class AdoptionsApi :
             "/adoptions/{adoptionId}/contract"
                 .replace(
                     "{" + "adoptionId" + "}",
-                    ValueSerializer.serializeStyled("adoptionId", adoptionId, "path", "Uuid", null, "simple", false) as String,
+                    ValueSerializer.serializeStyled("adoptionId", adoptionId, "path", "uuid", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()

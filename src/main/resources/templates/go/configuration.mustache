@@ -31,7 +31,7 @@ type Configuration struct {
 // NewConfigurationBuilder creates a new builder for constructing Configuration instances.
 func NewConfigurationBuilder() *ConfigurationBuilder {
 	return &ConfigurationBuilder{
-		baseURL:        "{{{basePath}}}",
+		baseURL:        "{{{basePathLiteral}}}",
 		defaultHeaders: make(map[string]string),
 	}
 }

@@ -100,14 +100,14 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{/when.exOpenVariantLists}}
   {{#opt.exDiscriminators}}
   @doc "Discriminator property name."
-  def openapi_discriminator_name, do: :{{.}}
+  def openapi_discriminator_name, do: {{{.}}}
 
   {{#when.exMappingBlocks}}
   @doc "Discriminator mapping."
   def openapi_discriminator_mapping do
     %{
   {{#exMappings}}
-      "{{{value}}}" => {{{atom}}}{{comma}}
+      "{{{valueLiteral}}}" => {{{atom}}}{{comma}}
   {{/exMappings}}
     }
   end
@@ -680,15 +680,15 @@ defmodule {{moduleName}}.Models.{{classname}} do
 
 {{#when.discriminatedBase}}
   @doc "Discriminator property name."
-  @spec openapi_discriminator_name() :: :{{#opt.exDiscriminators}}{{.}}{{/opt.exDiscriminators}}
-  def openapi_discriminator_name, do: :{{#opt.exDiscriminators}}{{.}}{{/opt.exDiscriminators}}
+  @spec openapi_discriminator_name() :: {{#opt.exDiscriminators}}{{{.}}}{{/opt.exDiscriminators}}
+  def openapi_discriminator_name, do: {{#opt.exDiscriminators}}{{{.}}}{{/opt.exDiscriminators}}
 
   @doc "Discriminator mapping: each wire value names the subtype it decodes into."
   @spec openapi_discriminator_mapping() :: %{String.t() => {{#exMappings}}{{{atom}}}{{pipe}}{{/exMappings}}}
   def openapi_discriminator_mapping do
     %{
   {{#exMappings}}
-      "{{{value}}}" => {{{atom}}}{{comma}}
+      "{{{valueLiteral}}}" => {{{atom}}}{{comma}}
   {{/exMappings}}
     }
   end

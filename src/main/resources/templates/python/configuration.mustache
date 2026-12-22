@@ -27,7 +27,7 @@ class Configuration:
             .build()
     """
 
-    base_url: str = '{{{basePath}}}'
+    base_url: str = '{{{basePathLiteral}}}'
     """The base URL for all API requests.
 
     Defaults to the first server URL from the OpenAPI specification.
@@ -96,7 +96,7 @@ class ConfigurationBuilder:
     """
 
     def __init__(self) -> None:
-        self._base_url: str = '{{{basePath}}}'
+        self._base_url: str = '{{{basePathLiteral}}}'
         self._default_headers: Dict[str, str] = {}
         self._call_hook: Optional[CallHook] = None
         self._validate_constraints: bool = False

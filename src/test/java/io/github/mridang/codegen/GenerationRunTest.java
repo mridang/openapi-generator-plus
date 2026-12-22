@@ -3,10 +3,13 @@ package io.github.mridang.codegen;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpServer;
+import io.swagger.v3.oas.models.OpenAPI;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -122,6 +125,29 @@ class GenerationRunTest {
             assertFalse(expected.isEmpty());
             assertEquals(expected, tree(alone.resolve(language)), language);
         }
+    }
+
+    @Test
+    void theLastLanguageToAskGetsTheDocumentItselfAndTheOthersGetCopies() {
+        final OpenAPI only = new OpenAPI();
+        assertSame(only, new GenerationRun.Master(only, 1).next());
+        final OpenAPI shared = new OpenAPI();
+        final GenerationRun.Master master = new GenerationRun.Master(shared, 3);
+        final OpenAPI first = master.next();
+        final OpenAPI second = master.next();
+        assertNotSame(shared, first);
+        assertNotSame(shared, second);
+        assertNotSame(first, second);
+        assertSame(shared, master.next());
+        assertThrows(IllegalStateException.class, master::next);
+    }
+
+    @Test
+    void oneLanguageThatStartsFromTheParsedDocumentWritesWhatALanguageThatParsesWrites(@TempDir Path once,
+            @TempDir Path each) throws IOException {
+        assertTrue(GenerationRun.run(SPEC, List.of(job("go", once)), options().parseOnce(true)).get(0).ok());
+        assertTrue(GenerationRun.run(SPEC, List.of(job("go", each)), options().parseOnce(false)).get(0).ok());
+        assertEquals(tree(each.resolve("go")), tree(once.resolve("go")));
     }
 
     @Test

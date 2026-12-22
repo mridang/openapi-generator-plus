@@ -159,7 +159,7 @@ class HealthApi extends BaseApi implements HealthApiInterface {
         'probe',
         probe,
         'path',
-        'ProbeHealthProbeParameter',
+        'object',
         '',
         'simple',
         false,

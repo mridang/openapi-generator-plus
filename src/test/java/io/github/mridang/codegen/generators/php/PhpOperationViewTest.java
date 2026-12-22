@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import java.util.HashMap;
 import java.util.List;
@@ -225,8 +226,12 @@ class PhpOperationViewTest {
     void theOperationIdAndPathAreEscapedForASingleQuotedLiteral() {
         op.operationIdOriginal = "pet's";
         op.path = "/pet's";
-        assertEquals("pet\\'s", view().get("specOperationId"));
-        assertEquals("/pet\\'s", view().get("pathLiteral"));
+        final DecidedOperationView decided = new DecidedOperationView(op, decorators::get)
+                .withLiteralSpelling(PhpModelDescriptor.DESCRIPTOR::stringBody);
+        assertEquals("pet\\'s", decided.opIdLiteral());
+        assertEquals("/pet\\'s", decided.opUrlTemplate());
+        op.path = "/a\tb\"c";
+        assertEquals("/a\tb\"c", decided.opUrlTemplate());
     }
 
     @Test

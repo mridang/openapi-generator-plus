@@ -145,12 +145,11 @@ class BetterPHPCodegenTest {
     }
 
     @Test
-    void aDateParameterIsMarkedInItsTypeAndFormattedInAForm() {
+    void aDateParameterIsFormattedInAForm() {
         CodegenParameter p = new CodegenParameter();
         p.paramName = "day";
         p.isDate = true;
         printedParameter(p, Map.of());
-        assertEquals(" . '|date'", p.vendorExtensions.get("phpDateSuffix"));
         assertEquals("ValueSerializer::formatDateOnly($options->day)", p.vendorExtensions.get("phpFormValue"));
         assertEquals("$options->day", p.vendorExtensions.get("phpStyledValue"));
     }
@@ -375,7 +374,8 @@ class BetterPHPCodegenTest {
         op.responses.add(response);
         return BetterPHPCodegen.responseHeadersView(
                 io.github.mridang.codegen.generators.operation.DecidedResponseHeaders.of(op, "Probe",
-                        new BetterPHPCodegen().responseHeaderDialect()), VARIANT_TEXT);
+                        new BetterPHPCodegen().responseHeaderDialect())
+                        .withLiteralSpelling(PhpModelDescriptor.DESCRIPTOR::stringBody), VARIANT_TEXT);
     }
 
     @Test
@@ -432,8 +432,8 @@ class BetterPHPCodegenTest {
     }
 
     @Test
-    void aListItemEscapesTheWireNameAsTheScalarBranchDoes() {
-        assertEquals("self::parseBool('X-A&#39;B&amp;C', trim($item))",
+    void aListItemWritesTheWireNameAsASingleQuotedLiteral() {
+        assertEquals("self::parseBool('X-A\\'B&C', trim($item))",
                 only(only(responseHeaders("boolean", true, "X-A'B&C"), "headers"), "arrays").get("itemExpression"));
     }
 

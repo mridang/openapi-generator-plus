@@ -1,19 +1,19 @@
 {{#decided.when.isSetCookie}}
-            {{varName}}: headers.values(forName: "{{{wireName}}}").isEmpty ? nil : headers.values(forName: "{{{wireName}}}"){{lineSeparator}}
+            {{varName}}: headers.values(forName: "{{{wireLiteral}}}").isEmpty ? nil : headers.values(forName: "{{{wireLiteral}}}"){{lineSeparator}}
 {{/decided.when.isSetCookie}}
 {{#textListReads}}
-            {{varName}}: headers.values(forName: "{{{wireName}}}").isEmpty ? nil : headers.values(forName: "{{{wireName}}}").flatMap(items){{lineSeparator}}
+            {{varName}}: headers.values(forName: "{{{wireLiteral}}}").isEmpty ? nil : headers.values(forName: "{{{wireLiteral}}}").flatMap(items){{lineSeparator}}
 {{/textListReads}}
 {{#textReads}}
-            {{varName}}: headers.value(forName: "{{{wireName}}}"){{lineSeparator}}
+            {{varName}}: headers.value(forName: "{{{wireLiteral}}}"){{lineSeparator}}
 {{/textReads}}
 {{#parsedListReads}}
-            {{varName}}: try typedList(headers.values(forName: "{{{wireName}}}")) { item in
-                try parse(item, "{{{wireName}}}", "{{{kind}}}") { {{{parseBody}}} }
+            {{varName}}: try typedList(headers.values(forName: "{{{wireLiteral}}}")) { item in
+                try parse(item, "{{{wireLiteral}}}", "{{{kind}}}") { {{{parseBody}}} }
             }{{lineSeparator}}
 {{/parsedListReads}}
 {{#parsedReads}}
-            {{varName}}: try headers.value(forName: "{{{wireName}}}").map { raw in
-                try parse(raw, "{{{wireName}}}", "{{{kind}}}") { {{{parseBody}}} }
+            {{varName}}: try headers.value(forName: "{{{wireLiteral}}}").map { raw in
+                try parse(raw, "{{{wireLiteral}}}", "{{{kind}}}") { {{{parseBody}}} }
             }{{lineSeparator}}
 {{/parsedReads}}

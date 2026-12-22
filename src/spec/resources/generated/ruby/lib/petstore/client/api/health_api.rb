@@ -102,7 +102,7 @@ module Petstore::Client
         end
 
         path = '/health/probe/{probe}'
-        path = path.gsub('{probe}', ::Petstore::Client::ValueSerializer.serialize_styled('probe', probe, :path, 'ProbeHealthProbeParameter', nil, 'simple', false).to_s)
+        path = path.gsub('{probe}', ::Petstore::Client::ValueSerializer.serialize_styled('probe', probe, :path, 'object', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]

@@ -187,4 +187,16 @@ class DocTextTest {
         assertEquals("a <b>\n# c",
                 of(JavaModelDescriptor.DESCRIPTOR).comment("a <b>\nc", "# ", DocText.Escape.NONE));
     }
+
+    @Test
+    void aMarkdownLineKeepsAnAngleBracketAsText() {
+        assertEquals("Cats & \\<API> `x`='y'", DocText.markdownLine(" Cats &\n <API> `x`='y'"));
+        assertEquals("", DocText.markdownLine(null));
+    }
+
+    @Test
+    void anXmlAttributeEscapesOnlyWhatXmlReserves() {
+        assertEquals("https://x/?a=1&#38;b='2'&#34;&#60;`", DocText.xmlAttribute("https://x/?a=1&b='2'\"<`"));
+        assertEquals("", DocText.xmlAttribute(null));
+    }
 }

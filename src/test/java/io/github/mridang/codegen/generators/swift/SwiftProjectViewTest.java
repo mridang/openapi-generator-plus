@@ -29,7 +29,7 @@ class SwiftProjectViewTest {
         properties.put("licenseIsSpdx", true);
         assertEquals("// SPDX-License-Identifier: MIT", view.licenseComment());
         properties.put("licenseId", "A & <B> \"C\"");
-        assertEquals("// SPDX-License-Identifier: A &amp; &lt;B&gt; &quot;C&quot;", view.licenseComment());
+        assertEquals("// SPDX-License-Identifier: A & <B> \"C\"", view.licenseComment());
     }
 
     @Test

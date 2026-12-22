@@ -84,7 +84,7 @@ class Configuration {
 
 /// Builder for creating immutable [Configuration] instances.
 class ConfigurationBuilder {
-  String _baseUrl = '{{{basePath}}}';
+  String _baseUrl = '{{{basePathLiteral}}}';
   final Map<String, String> _defaultHeaders = {};
   CallHook? _callHook;
   bool _validateConstraints = false;

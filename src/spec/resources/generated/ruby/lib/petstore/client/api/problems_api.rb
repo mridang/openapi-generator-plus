@@ -59,7 +59,7 @@ module Petstore::Client
         end
 
         path = '/fallbacks/{fallbackId}'
-        path = path.gsub('{fallbackId}', ::Petstore::Client::ValueSerializer.serialize_styled('fallbackId', fallback_id, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{fallbackId}', ::Petstore::Client::ValueSerializer.serialize_styled('fallbackId', fallback_id, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
@@ -120,7 +120,7 @@ module Petstore::Client
         end
 
         path = '/members/{memberId}'
-        path = path.gsub('{memberId}', ::Petstore::Client::ValueSerializer.serialize_styled('memberId', member_id, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{memberId}', ::Petstore::Client::ValueSerializer.serialize_styled('memberId', member_id, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
@@ -181,7 +181,7 @@ module Petstore::Client
         end
 
         path = '/projects/{projectId}'
-        path = path.gsub('{projectId}', ::Petstore::Client::ValueSerializer.serialize_styled('projectId', project_id, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{projectId}', ::Petstore::Client::ValueSerializer.serialize_styled('projectId', project_id, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
@@ -242,7 +242,7 @@ module Petstore::Client
         end
 
         path = '/ranges/{rangeId}'
-        path = path.gsub('{rangeId}', ::Petstore::Client::ValueSerializer.serialize_styled('rangeId', range_id, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{rangeId}', ::Petstore::Client::ValueSerializer.serialize_styled('rangeId', range_id, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
@@ -303,7 +303,7 @@ module Petstore::Client
         end
 
         path = '/upstreams/{upstreamId}'
-        path = path.gsub('{upstreamId}', ::Petstore::Client::ValueSerializer.serialize_styled('upstreamId', upstream_id, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{upstreamId}', ::Petstore::Client::ValueSerializer.serialize_styled('upstreamId', upstream_id, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]
@@ -366,7 +366,7 @@ module Petstore::Client
         end
 
         path = '/locks/{lockId}'
-        path = path.gsub('{lockId}', ::Petstore::Client::ValueSerializer.serialize_styled('lockId', lock_id, :path, 'String', nil, 'simple', false).to_s)
+        path = path.gsub('{lockId}', ::Petstore::Client::ValueSerializer.serialize_styled('lockId', lock_id, :path, 'string', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
         # @type var header_params: Hash[String, String]

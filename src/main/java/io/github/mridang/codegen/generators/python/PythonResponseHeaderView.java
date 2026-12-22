@@ -30,8 +30,14 @@ public final class PythonResponseHeaderView {
         return header.fieldType();
     }
 
-    public String wireName() {
-        return header.wireName();
+    /** The name of the header as the inside of a string literal. */
+    public String wireLiteral() {
+        return header.wireLiteral();
+    }
+
+    /** The name of the header as documentation. */
+    public String headerNameDoc() {
+        return header.headerNameDoc();
     }
 
     public String kind() {

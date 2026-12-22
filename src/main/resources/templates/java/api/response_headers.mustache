@@ -44,26 +44,26 @@ public final class {{className}} {
 {{/javaHeaders.when.usesIntegral}}
 {{#javaHeaders.fields}}
 
-    /** The {@code {{wireName}}} header. */
+    /** The {{{headerNameDoc}}} header. */
     @Nullable private final {{{fieldType}}} {{varName}};
 {{/javaHeaders.fields}}
 
     private {{className}}(ApiHttpResponse.ResponseHeaders headers) {
 {{#javaHeaders.fields}}
 {{#cookieReads}}
-        this.{{varName}} = readLines(headers, "{{wireName}}");
+        this.{{varName}} = readLines(headers, "{{{wireLiteral}}}");
 {{/cookieReads}}
 {{#textListReads}}
-        this.{{varName}} = readList(headers, "{{wireName}}", (name, value) -> value);
+        this.{{varName}} = readList(headers, "{{{wireLiteral}}}", (name, value) -> value);
 {{/textListReads}}
 {{#parsedListReads}}
-        this.{{varName}} = readList(headers, "{{wireName}}", {{className}}::{{parser}});
+        this.{{varName}} = readList(headers, "{{{wireLiteral}}}", {{className}}::{{parser}});
 {{/parsedListReads}}
 {{#textReads}}
-        this.{{varName}} = read(headers, "{{wireName}}", (name, value) -> value);
+        this.{{varName}} = read(headers, "{{{wireLiteral}}}", (name, value) -> value);
 {{/textReads}}
 {{#parsedReads}}
-        this.{{varName}} = read(headers, "{{wireName}}", {{className}}::{{parser}});
+        this.{{varName}} = read(headers, "{{{wireLiteral}}}", {{className}}::{{parser}});
 {{/parsedReads}}
 {{/javaHeaders.fields}}
     }
@@ -84,7 +84,7 @@ public final class {{className}} {
 {{#javaHeaders.fields}}
 
     /**
-     * Returns the {@code {{wireName}}} header.
+     * Returns the {{{headerNameDoc}}} header.
 {{#headerDescriptions}}
      *
      * <p>{{{.}}}

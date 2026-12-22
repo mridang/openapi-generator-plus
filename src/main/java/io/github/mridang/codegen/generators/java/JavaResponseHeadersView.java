@@ -75,7 +75,8 @@ public final class JavaResponseHeadersView {
             final boolean cookie = header.isSetCookie();
             final boolean array = header.isArray();
             final boolean text = header.isString();
-            item.put("wireName", header.wireName());
+            item.put("wireLiteral", header.wireLiteral());
+            item.put("headerNameDoc", header.headerNameDoc());
             item.put("varName", header.varName());
             item.put("fieldType", header.fieldType());
             item.put("parser", header.parser());

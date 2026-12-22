@@ -119,6 +119,7 @@ import org.openapitools.codegen.meta.features.SchemaSupportFeature;
 import org.openapitools.codegen.meta.features.SecurityFeature;
 import org.openapitools.codegen.meta.features.WireFormatFeature;
 import org.openapitools.codegen.utils.ModelUtils;
+import org.openapitools.codegen.utils.URLPathUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -812,7 +813,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (!author.trim().isEmpty()) {
                     final String name = author.trim();
                     authorsList.add(Map.of(
-                            "name", escapeAuthors ? name.replace("\\", "\\\\").replace("\"", "\\\"") : name));
+                            "name", escapeAuthors ? jsonStringBody(name) : name));
                 }
             }
         }
@@ -1125,8 +1126,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             objs.put("exampleOperationApi", exampleApi);
             objs.put("exampleOperationGroup", exampleGroup);
         }
+        objs.put("basePathLiteral", stringLiteralBody(rawBasePath(objs)));
+        ProjectMetadata.putTexts(objs, openAPI == null || openAPI.getInfo() == null ? null : openAPI.getInfo().getTitle(),
+                this::stringLiteralBody, AbstractBetterCodegen::jsonStringBody);
         objs.put("decided", clientView(objs));
         return super.postProcessSupportingFileData(objs);
+    }
+
+    /**
+     * The default base URL as the document has it. The generator core stores an absolute URL already
+     * escaped by {@code escapeText}, so it is read from the document again and not escaped twice.
+     */
+    private String rawBasePath(Map<String, Object> objs) {
+        final String stored = Objects.toString(objs.get("basePath"), "");
+        if (openAPI == null || openAPI.getServers() == null || URLPathUtils.isRelativeUrl(openAPI.getServers())) {
+            return stored;
+        }
+        final String host = URLPathUtils.getHost(openAPI, serverVariableOverrides());
+        return host.endsWith("/") ? host.substring(0, host.length() - 1) : host;
     }
 
     /**
@@ -1326,6 +1343,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // in sync so any template renders the right header literal.
             entry.put("lowerName", lowered);
             entry.put("nameLower", lowered);
+            entry.put("nameLiteral", stringLiteralBody(name));
+            entry.put("nameLowerLiteral", stringLiteralBody(lowered));
             apiKeyHeaderNamesList.add(entry);
         }
         additionalProperties.put("apiKeyHeaderNames", apiKeyHeaderNamesList);
@@ -1373,6 +1392,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Map<String, Object> serverMap = new HashMap<>();
             serverMap.put("serverIndex", String.valueOf(i));
             serverMap.put("serverUrl", Optional.ofNullable(server.getUrl()).orElse(""));
+            serverMap.put("serverUrlLiteral", stringLiteralBody(Optional.ofNullable(server.getUrl()).orElse("")));
             serverMap.put("serverDescription", server.getDescription());
             serverMap.put("serverDescriptionDoc",
                     server.getDescription() == null ? null : docProseText(server.getDescription()));
@@ -1399,7 +1419,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     final ServerVariable sv = varEntry.getValue();
                     final Map<String, Object> varMap = new HashMap<>();
                     varMap.put("varName", varEntry.getKey());
+                    varMap.put("varNameLiteral", stringLiteralBody(varEntry.getKey()));
                     varMap.put("varDefault", sv.getDefault());
+                    varMap.put("varDefaultLiteral", stringLiteralBody(sv.getDefault()));
                     varMap.put("varDescription", sv.getDescription());
                     Optional.ofNullable(sv.getEnum())
                             .filter(e -> !e.isEmpty())
@@ -3637,19 +3659,43 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /**
      * Renders text as a double-quoted JSON or TOML basic string: backslash,
-     * quote and CR/LF/TAB escaped, whatever the SDK language.
+     * quote and control characters escaped, whatever the SDK language.
      *
      * @param text the raw text
      * @return the quoted literal
      */
     protected static String toDoubleQuotedLiteral(String text) {
-        return "\""
-                + text.replace("\\", "\\\\")
-                        .replace("\"", "\\\"")
-                        .replace("\r", "\\r")
-                        .replace("\n", "\\n")
-                        .replace("\t", "\\t")
-                + "\"";
+        return "\"" + jsonStringBody(text) + "\"";
+    }
+
+    /**
+     * Escapes text for the inside of a JSON or TOML basic string. This is the rule of the manifest
+     * format; the literals of the SDK language are escaped by {@link ModelDescriptor#stringBody(String)}.
+     *
+     * @param text the raw text
+     * @return the text without the quotes around it
+     */
+    protected static String jsonStringBody(String text) {
+        final StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            final char c = text.charAt(i);
+            if (c == '\\') {
+                out.append("\\\\");
+            } else if (c == '"') {
+                out.append("\\\"");
+            } else if (c == '\n') {
+                out.append("\\n");
+            } else if (c == '\r') {
+                out.append("\\r");
+            } else if (c == '\t') {
+                out.append("\\t");
+            } else if (c < 0x20) {
+                out.append(String.format(Locale.ROOT, "\\u%04x", (int) c));
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
     }
 
     /**
@@ -5393,7 +5439,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** Escapes the text for the inside of a string literal written with the language's own quote. */
-    protected final String stringLiteralBody(String text) {
+    protected final String stringLiteralBody(@Nullable String text) {
         return modelDescriptor().stringBody(text);
     }
 
@@ -6078,11 +6124,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private void populateResponseHeaders(CodegenOperation op, Map<String, Object> d, String typeStem) {
         final DecidedResponseHeaders headers =
                 DecidedResponseHeaders.of(additionalProperties, op, typeStem, responseHeaderDialect())
-                        .withDocBlock(this::docBlockText);
+                        .withDocBlock(this::docBlockText)
+                        .withLiteralSpelling(this::stringLiteralBody);
         final List<DecidedResponseHeaders> all = new ArrayList<>();
         all.add(headers);
         all.addAll(DecidedResponseHeaders.ofErrors(additionalProperties, op, typeStem, responseHeaderDialect()).stream()
-                .map(error -> error.withDocBlock(this::docBlockText))
+                .map(error -> error.withDocBlock(this::docBlockText).withLiteralSpelling(this::stringLiteralBody))
                 .collect(Collectors.toList()));
         decidedResponseHeaders.put(op, all);
         d.put("hasResponseHeaders", headers.present());
@@ -6312,6 +6359,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("requiredMultipartBody", body.requiredMultipart());
         // The missing-body error names the first required form field, not the Options object.
         d.put("firstRequiredFormParam", body.firstRequiredField());
+        d.put("firstRequiredFormParamLiteral", stringLiteralBody(body.firstRequiredField()));
 
         // F1062 — per-status success variants for multi-2xx operations.
         SuccessResponses.of(
@@ -6399,7 +6447,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         op.vendorExtensions.put("decided", new DecidedOperationView(op, d::get)
                 .withSignatureType(this::signatureTypeSpelling)
                 .withDocSpelling(this::docProseText, this::docBlockText)
-                .withCodeSpelling(this::urlTemplateText));
+                .withLiteralSpelling(this::stringLiteralBody));
         attachDocViews(op);
     }
 
@@ -6481,16 +6529,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String manifestDescriptionText(String description, String appName) {
         return description;
-    }
-
-    /**
-     * How the language writes the path template of an operation as a literal.
-     *
-     * @param path the path template
-     * @return the literal as it is printed
-     */
-    protected String urlTemplateText(String path) {
-        return path;
     }
 
     /**
@@ -8603,6 +8641,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 variantNames.add(variantName);
                 variant.put("variantName", variantName);
                 variant.put("url", server.url);
+                variant.put("urlLiteral", stringLiteralBody(server.url));
                 variant.put("description", server.description);
                 variant.put("descriptionBlock",
                         server.description == null ? null : docBlockText(server.description));
@@ -8625,6 +8664,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         final Map<String, Object> varMap = new HashMap<>();
                         final String pascalName = NamingConvention.PASCAL_CASE.apply(v.name);
                         varMap.put("name", v.name);
+                        varMap.put("nameLiteral", stringLiteralBody(v.name));
                         varMap.put("camelName", NamingConvention.CAMEL_CASE.apply(v.name));
                         varMap.put("pascalName", pascalName);
                         varMap.put("snakeName", NamingConvention.SNAKE_CASE.apply(v.name));
@@ -9210,7 +9250,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the body of the literal
      */
     protected String scopeStringLiteral(final String name) {
-        return name.replace("\\", "\\\\").replace("\"", "\\\"");
+        return stringLiteralBody(name);
     }
 
     /**
@@ -10200,7 +10240,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String formatDiscriminatorDefaultValue(String mappingName) {
         final String pattern = defaultForm(ModelDescriptor.DefaultForm.DISCRIMINATOR);
-        return pattern != null ? ModelDescriptor.fill(pattern, mappingName) : "\"" + mappingName + "\"";
+        return pattern != null
+                ? ModelDescriptor.fill(pattern, stringLiteralBody(mappingName, pattern.charAt(0)))
+                : "\"" + stringLiteralBody(mappingName, '"') + "\"";
     }
 
     /**
@@ -10307,7 +10349,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (!isQuotedLiteral(literal)) {
             return null;
         }
-        final String wire = literal.substring(1, literal.length() - 1);
+        final String wire = withoutQuoteEscapes(literal.substring(1, literal.length() - 1));
         final Object vars = prop.allowableValues == null ? null : prop.allowableValues.get("enumVars");
         if (!(vars instanceof List)) {
             return null;
@@ -10319,11 +10361,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Map<?, ?> member = (Map<?, ?>) entry;
             final String value = String.valueOf(member.get("value"));
             final String unquoted = isQuotedLiteral(value) ? value.substring(1, value.length() - 1) : value;
-            if (wire.equals(unquoted)) {
+            if (wire.equals(withoutQuoteEscapes(unquoted))) {
                 return String.valueOf(member.get("name"));
             }
         }
         return null;
+    }
+
+    /** A literal body with its quotes bare, so a single-quoted and a double-quoted spelling of one value are equal. */
+    private static String withoutQuoteEscapes(String body) {
+        return body.replace("\\'", "'").replace("\\\"", "\"");
     }
 
     /**
@@ -10415,10 +10462,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     private PipelineInput pipelineInput;
 
-    /** The names outside the models, decided by the shared generator. */
+    /**
+     * The names outside the models, decided by the shared generator. It is asked for with every name, so one
+     * instance serves the run: the descriptor is a constant, and the sanitiser and the input are read on use.
+     * The field has no initialiser, because the constructor of the parent class may ask before it would run.
+     */
     protected final CodeNames codeNames() {
-        return new CodeNames(modelDescriptor(), this::sanitizeName, this::pipelineInput);
+        CodeNames names = codeNames;
+        if (names == null) {
+            names = new CodeNames(modelDescriptor(), this::sanitizeName, this::pipelineInput);
+            codeNames = names;
+        }
+        return names;
     }
+
+    @Nullable
+    private CodeNames codeNames;
 
     @Nullable
     private SharedModelGenerator.Result sharedResult;

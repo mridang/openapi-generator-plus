@@ -53,8 +53,10 @@ class RubySupportValuesTest {
     @Test
     void theDescriptionIsQuotedOrStock() {
         assertEquals(List.of("it\\'s"), put(Map.of("appDescription", "it's")).get("rubyDescriptionLines"));
+        assertEquals(List.of("it\\'s"), put(Map.of("appDescription", "it\\'s")).get("rubyDescriptionLines"));
+        assertEquals("Pet\\'s & <Co> Ruby Gem", put(Map.of("appNameBase", "Pet's & <Co>")).get("rubySummary"));
         assertEquals(List.of("Shop Ruby Gem"), put(Map.of("appNameBase", "Shop")).get("rubyDescriptionLines"));
-        assertEquals(List.of("Pet&#39;s &amp; Co Ruby Gem"),
+        assertEquals(List.of("Pet\\'s & Co Ruby Gem"),
                 put(Map.of("appNameBase", "Pet's & Co")).get("rubyDescriptionLines"));
     }
 
@@ -119,6 +121,13 @@ class RubySupportValuesTest {
         assertEquals("%w[a b]", variable.get("enumLiteral"));
         assertEquals("", variable.get("separator"));
         assertEquals("", row.get("emptyVariables"));
+    }
+
+    @Test
+    void aWordAWordArrayCannotHoldIsWrittenAsAQuotedString() {
+        assertEquals("%w[eu-1 us.2]", RubySupportValues.wordArray(List.of("eu-1", "us.2")));
+        assertEquals("%w[o'neil a&b]", RubySupportValues.wordArray(List.of("o'neil", "a&b")));
+        assertEquals("['a b', 'c]', 'it\\'s', '']", RubySupportValues.wordArray(List.of("a b", "c]", "it's", "")));
     }
 
     @Test

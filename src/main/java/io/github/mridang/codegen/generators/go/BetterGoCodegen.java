@@ -250,7 +250,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         additionalProperties.put(
                 "goStringLiteral",
                 (Mustache.Lambda)
-                        (fragment, writer) -> writer.write(goStringBody(fragment.execute())));
+                        (fragment, writer) -> writer.write(GoModelDescriptor.DESCRIPTOR.stringBody(fragment.execute())));
 
         setModelPackage("");
         setApiPackage("");
@@ -678,7 +678,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     constant.put("constName", constName);
                     constant.put(
                             "literal",
-                            "string".equals(enumBase) ? "\"" + goStringBody(value) + "\"" : value);
+                            "string".equals(enumBase) ? "\"" + GoModelDescriptor.DESCRIPTOR.stringBody(value) + "\"" : value);
                     if (declared != null && declared.get("enumDescription") != null) {
                         constant.put("enumDescription", String.valueOf(declared.get("enumDescription")));
                     }
@@ -1224,11 +1224,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 variable.put("goPlains", OptionalBlock.when(!hasEnum));
                 final String fallback = Objects.toString(variable.get("defaultValue"), "");
                 variable.put("goDefaults",
-                        OptionalBlock.of(fallback.isEmpty() ? null : goStringBody(fallback)));
+                        OptionalBlock.of(fallback.isEmpty() ? null : GoModelDescriptor.DESCRIPTOR.stringBody(fallback)));
                 final Object values = variable.get("enumValues");
                 for (final Object value : values instanceof List ? (List<?>) values : List.of()) {
                     final Map<String, String> constant = (Map<String, String>) value;
-                    constant.put("goValueLiteral", goStringBody(Objects.toString(constant.get("value"), "")));
+                    constant.put("goValueLiteral", GoModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(constant.get("value"), "")));
                 }
             }
         }
@@ -1263,10 +1263,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     static Map<String, Object> operationTexts(final CodegenOperation op, final Map<String, Object> d) {
         final Map<String, Object> texts = new LinkedHashMap<>();
                 texts.put("goRecordSeparated", String.valueOf(OptionalBlock.isSet(d.get("streamRecordSeparated"))));
-        final String specId = op.operationIdOriginal == null || op.operationIdOriginal.isEmpty()
-                ? op.operationId : op.operationIdOriginal;
-        texts.put("goOperationIdLiteral", goStringBody(Objects.toString(specId, "")));
-        texts.put("goUrlTemplateLiteral", goStringBody(Objects.toString(op.path, "")));
         texts.put("goMethodName", OptionalBlock.isSet(d.get("streamOnly"))
                 ? Objects.toString(d.get("streamMethodName"), "") : Objects.toString(op.operationId, ""));
         return texts;
@@ -1533,35 +1529,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return clean;
     }
 
-    /**
-     * Escapes text for the inside of a Go interpreted string literal.
-     *
-     * @param text the raw text
-     * @return the text with backslashes, quotes and control characters escaped
-     */
-    static String goStringBody(String text) {
-        final StringBuilder out = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            final char c = text.charAt(i);
-            if (c == '\\') {
-                out.append("\\\\");
-            } else if (c == '"') {
-                out.append("\\\"");
-            } else if (c == '\n') {
-                out.append("\\n");
-            } else if (c == '\r') {
-                out.append("\\r");
-            } else if (c == '\t') {
-                out.append("\\t");
-            } else if (c < 0x20) {
-                out.append(String.format(Locale.ROOT, "\\x%02x", (int) c));
-            } else {
-                out.append(c);
-            }
-        }
-        return out.toString();
-    }
-
     @Override
     protected boolean plansModelImports() {
         return true;
@@ -1817,7 +1784,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             row.putAll(serverTexts(row));
             row.put("goDescriptions", serverDescriptions(row));
         }
-        data.put("goClient", new GoClientView(data, docText(), BetterGoCodegen::goStringBody));
+        data.put("goClient", new GoClientView(data, docText(), GoModelDescriptor.DESCRIPTOR::stringBody));
         data.put("goDocs", new GoDocsView(data, docText()));
         data.put("goSchemeTests", new GoSchemeTestsView(data, modelDescriptor()::stringLiteral));
         return data;
@@ -1852,15 +1819,15 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 final List<Map<String, Object>> values = new ArrayList<>();
                 final List<?> members = (List<?>) enumValues;
                 for (int i = 0; i < members.size(); i++) {
-                    values.add(Map.of("value", goStringBody(String.valueOf(members.get(i))),
+                    values.add(Map.of("value", GoModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(members.get(i))),
                             "separator", i + 1 < members.size() ? ", " : ""));
                 }
                 enums.add(Map.of("values", values));
             }
             variables.add(Map.of(
-                    "nameLiteral", goStringBody(Objects.toString(variable.get("varName"), "")),
-                    "defaultLiteral", goStringBody(Objects.toString(variable.get("varDefault"), "")),
-                    "descriptionLiteral", goStringBody(Objects.toString(variable.get("varDescription"), "")),
+                    "nameLiteral", GoModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(variable.get("varName"), "")),
+                    "defaultLiteral", GoModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(variable.get("varDefault"), "")),
+                    "descriptionLiteral", GoModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(variable.get("varDescription"), "")),
                     "enums", enums, "openMark", enums.isEmpty() ? "nil" : ""));
         }
         return List.of(Map.of("variables", variables));
@@ -1874,9 +1841,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      */
     static Map<String, Object> serverTexts(final Map<String, Object> server) {
         final Map<String, Object> texts = new LinkedHashMap<>();
-        texts.put("goNameLiteral", goStringBody(Objects.toString(server.get("serverName"), "")));
-        texts.put("goUrlLiteral", goStringBody(Objects.toString(server.get("serverUrl"), "")));
-        texts.put("goDescriptionLiteral", goStringBody(Objects.toString(server.get("serverDescription"), "")));
+        texts.put("goNameLiteral", GoModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(server.get("serverName"), "")));
+        texts.put("goUrlLiteral", GoModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(server.get("serverUrl"), "")));
+        texts.put("goDescriptionLiteral", GoModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(server.get("serverDescription"), "")));
         texts.put("goBrace", "{");
         texts.put("goVariableBlocks", serverVariableBlocks(server.get("serverVariables")));
         return texts;
@@ -1900,7 +1867,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 .rule("checkOpen", "maxProperties", "constraintMaxProperties")
                 .rule("checkOperand", "pattern", "pattern: %{literal}")
                 .rule("checkOperand", "", "limit: %{limit}")
-                .literal(pattern -> "\"" + goStringBody(pattern) + "\"");
+                .literal(pattern -> "\"" + GoModelDescriptor.DESCRIPTOR.stringBody(pattern) + "\"");
     }
 
 
