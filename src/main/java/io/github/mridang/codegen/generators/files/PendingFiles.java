@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.files;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -98,22 +99,65 @@ public final class PendingFiles {
     }
 
     /**
-     * Starts what is waiting and waits until every pending file is written.
+     * Starts what is waiting and waits until every pending file is written. A failure is thrown only after every
+     * group has ended, so nothing is written any more once this returns or throws.
      *
      * @return the files, in the order they were added
      * @throws UncheckedIOException when a file cannot be written
-     * @throws IllegalStateException when a file cannot be rendered; it names the first such file in order
+     * @throws IllegalStateException when a file cannot be rendered; it names the first such file in order, and
+     *     the failures of the later groups are its suppressed ones
      */
+    @SuppressFBWarnings(
+            value = "THROWS_METHOD_THROWS_RUNTIMEEXCEPTION",
+            justification = "A failed group is rethrown as the exception its writer ended with")
     public List<File> writeAll() {
         startAll();
+        final List<File> written = new ArrayList<>();
+        final List<Throwable> failures = join(written);
+        if (failures.isEmpty()) {
+            return written;
+        }
+        final Throwable first = failures.get(0);
+        suppress(first, failures);
+        if (first instanceof Error fatal) {
+            throw fatal;
+        }
+        throw (RuntimeException) first;
+    }
+
+    /**
+     * Ends the pending files of a generation that failed: the files that were not started are dropped, and the
+     * ones that were are waited for, so nothing is written any more once this returns.
+     *
+     * @param cause the failure of the generation; the failures of the files are added to it as suppressed ones
+     */
+    public void abandon(Throwable cause) {
+        waiting.clear();
+        suppress(cause, join(new ArrayList<>()));
+    }
+
+    /** Waits for every started group, adds its files to {@code written}, and returns the failures in order. */
+    private List<Throwable> join(List<File> written) {
         final List<Supplier<List<File>>> due = new ArrayList<>(started);
         started.clear();
-        final List<File> written = new ArrayList<>();
-        for (final Supplier<List<File>> group : due) {
-            written.addAll(group.get());
-        }
         paths.clear();
-        return written;
+        final List<Throwable> failures = new ArrayList<>();
+        for (final Supplier<List<File>> group : due) {
+            try {
+                written.addAll(group.get());
+            } catch (RuntimeException | Error e) {
+                failures.add(e);
+            }
+        }
+        return failures;
+    }
+
+    private static void suppress(Throwable cause, List<Throwable> failures) {
+        for (final Throwable failure : failures) {
+            if (failure != cause) {
+                cause.addSuppressed(failure);
+            }
+        }
     }
 
     private static File write(Pending one) {

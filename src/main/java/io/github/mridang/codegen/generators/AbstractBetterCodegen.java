@@ -10185,6 +10185,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         pendingFiles.writeAll().forEach(this::moveSignature);
     }
 
+    /**
+     * Waits until no file added by {@link #addPendingFile} is being written, after the generation failed.
+     *
+     * @param cause the failure, which takes the failures of the files as suppressed ones
+     */
+    public final void abandonPendingFiles(final Throwable cause) {
+        pendingFiles.abandon(cause);
+    }
+
     /** Writes a rendered text to a file of its own, once, and finishes the file as upstream does its own. */
     protected final void writeCleanFile(final String filePath, final String content) {
         final File file = Path.of(filePath).toFile();
