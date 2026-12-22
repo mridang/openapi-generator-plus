@@ -172,6 +172,27 @@ if [ "$mode" = snapshot ]; then
   snapshot_results="$work/snapshot-results.tsv"
   : > "$snapshot_results"
   snapshot_crashed=0
+  # ALL_AT_ONCE=1 generates every language in one JVM, all at the same time on one pool, into the same
+  # <root>/<name>/<lang>/ folders and crash markers. LANGUAGES sets the order the languages are handed over.
+  if [ "${ALL_AT_ONCE:-}" = 1 ]; then
+    all_langs="$(printf '%s\n' $LANGUAGES | paste -sd, -)"
+    all_results="$work/snapshot-results-all.tsv"
+    log="$work/logs/all.snapshot.log"
+    rc=0
+    "$root/etc/ci-local.sh" java -Dbenchmark.skipFormatter=true -Dbenchmark.many=true \
+      -Dbenchmark.results="$all_results" -cp "$classpath" \
+      io.github.mridang.codegen.generators.BenchmarkRunner "$all_langs" "$spec" "$snapshot_out" > "$log" 2>&1 || rc=$?
+    if [ ! -s "$all_results" ]; then
+      echo "the all-at-once run wrote no result (exit $rc): $log" >&2
+      exit 1
+    fi
+    cp "$all_results" "$snapshot_results"
+    snapshot_crashed="$(grep -c "$(printf '\tno\t')" "$snapshot_results" || true)"
+    for lang in $LANGUAGES; do
+      echo "done  $name  $lang  (all at once)"
+    done
+    LANGUAGES=""
+  fi
   for lang in $LANGUAGES; do
     out="$snapshot_out/$lang"
     marker="$snapshot_out/$lang.crashed"
