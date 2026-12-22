@@ -295,10 +295,8 @@ collection vendorExtensions.dartOp.notesDocs
 collection vendorExtensions.dartOp.operationExampleDocs
 collection vendorExtensions.dartOp.ownItemDecoders
 collection vendorExtensions.dartOp.parameterDocs
-collection vendorExtensions.dartOp.requirementAuth
 collection vendorExtensions.dartOp.responseSummaryDocs
 collection vendorExtensions.dartOp.returnDeserializers
-collection vendorExtensions.dartOp.schemeAuth
 collection vendorExtensions.dartOp.scopeNotes
 collection vendorExtensions.dartOp.successRows
 collection vendorExtensions.dartOp.summaryDocs
@@ -672,8 +670,6 @@ collection vendorExtensions.ex.operationExamples
 collection vendorExtensions.ex.pageOptions
 collection vendorExtensions.ex.plainBodies
 collection vendorExtensions.ex.produces
-collection vendorExtensions.ex.requirementAuths
-collection vendorExtensions.ex.schemeAuths
 collection vendorExtensions.ex.singleFileParameters
 collection goHeader.appNameComments
 collection goHeader.descriptionComments
@@ -2190,8 +2186,6 @@ collection vendorExtensions.rubyOp.choiceBlocks
 collection vendorExtensions.rubyOp.consumes
 collection vendorExtensions.rubyOp.produces
 collection vendorExtensions.rubyOp.prefixes
-collection vendorExtensions.rubyOp.schemeAuths
-collection vendorExtensions.rubyOp.requirementAuths
 collection vendorExtensions.rubyOp.rawBodies
 collection vendorExtensions.rubyOp.recordSeparators
 collection vendorExtensions.rubyOp.typedErrorBlocks

@@ -193,14 +193,17 @@ class ElixirOperationBlocksTest {
         decided.put("hasSecuritySchemes", true);
         decided.put("securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")));
         assertThat(blocks().noAuths()).isFalse();
-        assertThat(blocks().schemeAuths()).containsExactly(Map.of("exSchemes",
-                List.of(Map.of("schemeId", "a", "sep", ", "), Map.of("schemeId", "b", "sep", ""))));
-        assertThat(blocks().requirementAuths()).isEmpty();
+        assertThat(blocks().authenticatorCall()).isEqualTo("scheme_auth(api, [\"a\", \"b\"])");
+        decided.put("scopedCalls", List.of(Map.of("schemes", List.of(Map.of("schemeLiteral", "a", "scopes", List.of(Map.of("literal", "r"), Map.of("literal", "w")))))));
+        assertThat(blocks().authenticatorCall())
+                .isEqualTo("scheme_auth(api, [\"a\", \"b\"], %{ \"a\" => [\"r\", \"w\"] })");
         decided.put("hasAllOfGroup", true);
-        decided.put("securityAlternatives", List.of(Map.of("schemeIds", List.of(Map.of("schemeId", "a")))));
-        assertThat(blocks().schemeAuths()).isEmpty();
-        assertThat(blocks().requirementAuths()).containsExactly(Map.of("exAlternatives",
-                List.of(Map.of("exSchemes", List.of(Map.of("schemeId", "a", "sep", "")), "sep", ""))));
+        decided.put("securityAlternatives", List.of(Map.of("schemeIds", List.of(Map.of("schemeId", "a"))),
+                Map.of("schemeIds", List.of(Map.of("schemeId", "b"), Map.of("schemeId", "c")))));
+        assertThat(blocks().authenticatorCall())
+                .isEqualTo("requirement_auth(api, [[\"a\"], [\"b\", \"c\"]], %{ \"a\" => [\"r\", \"w\"] })");
+        decided.remove("scopedCalls");
+        assertThat(blocks().authenticatorCall()).isEqualTo("requirement_auth(api, [[\"a\"], [\"b\", \"c\"]])");
     }
 
     private static CodegenParameter parameter(String name, boolean required) {

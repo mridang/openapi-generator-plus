@@ -307,7 +307,6 @@ loop tupleFields
 loop fillsDefault
 loop formParams
 loop freeForms
-loop groups
 loop guarded
 loop headerParams
 loop headers
@@ -405,10 +404,8 @@ loop vendorExtensions.dartOp.notesDocs
 loop vendorExtensions.dartOp.operationExampleDocs
 loop vendorExtensions.dartOp.ownItemDecoders
 loop vendorExtensions.dartOp.parameterDocs
-loop vendorExtensions.dartOp.requirementAuth
 loop vendorExtensions.dartOp.responseSummaryDocs
 loop vendorExtensions.dartOp.returnDeserializers
-loop vendorExtensions.dartOp.schemeAuth
 loop vendorExtensions.dartOp.scopeNotes
 loop vendorExtensions.dartOp.successRows
 loop vendorExtensions.dartOp.summaryDocs

@@ -225,7 +225,6 @@ loop vendorExtensions.decided.callErrorResponses
 loop schemaBodies
 loop descriptions
 loop schemes
-loop alternatives
 loop optionals
 loop cursors
 loop plains
@@ -240,8 +239,6 @@ loop vendorExtensions.rubyOp.choiceBlocks
 loop vendorExtensions.rubyOp.consumes
 loop vendorExtensions.rubyOp.produces
 loop vendorExtensions.rubyOp.prefixes
-loop vendorExtensions.rubyOp.schemeAuths
-loop vendorExtensions.rubyOp.requirementAuths
 loop vendorExtensions.rubyOp.rawBodies
 loop vendorExtensions.rubyOp.recordSeparators
 loop vendorExtensions.rubyOp.typedErrorBlocks
