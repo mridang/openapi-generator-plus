@@ -346,6 +346,48 @@ test('every SDK class autoloads from its own file in a fresh process', function 
     expect($checked)->toBeGreaterThan(0);
 })->group('langphp041');
 
+test('the README names the environment variable of every credential', function (): void {
+    $readme = (string) file_get_contents(__DIR__ . '/../README.md');
+
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET`');
+    expect($readme)->toContain('`SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI`');
+})->group('readme001');
+
 test('the README names the published package and the proxy setter that exists', function (): void {
     $root = dirname(__DIR__);
     /** @var array{name: string} $composer */
@@ -428,11 +470,11 @@ test('a configuration has no call hook unless one was set', function (): void {
     expect(Configuration::builder()->callHook(new RecordingCallHook())->callHook(null)->build()->getCallHook())->toBeNull();
 })->group('langphp046');
 
-test('the debug output of a configuration omits its call hook', function (): void {
+test('the string form of a configuration does not print the call hook', function (): void {
     $config = Configuration::builder()->callHook(new RecordingCallHook())->build();
 
     expect(print_r($config, true))->not->toContain('RecordingCallHook');
-})->group('langphp047');
+})->group('hooks022');
 
 test('a configuration built through the builder returns the base URL set on the builder', function (): void {
     $config = Configuration::builder()->baseUrl('https://api.example.test')->build();
@@ -529,7 +571,7 @@ test('a generated SDK ships a quickstart example that builds a client and calls 
     expect($quickstart)->toContain('$client = Client::withToken($host, $token);');
     expect($quickstart)->toContain('$client->documents->searchDocuments();');
     expect($quickstart)->toContain('$client->close();');
-})->group('langswift086');
+})->group('examples001');
 
 test('the quickstart reads the host and token from the environment and holds no literal credential', function (): void {
     $quickstart = examplesRootFile('examples/quickstart.php');
@@ -540,7 +582,7 @@ test('the quickstart reads the host and token from the environment and holds no 
         expect($readme)->toContain($name);
     }
     expect($quickstart)->not->toContain('your-token');
-})->group('langswift087');
+})->group('examples002');
 
 test('the README usage fence and the quickstart hold the same statements line for line', function (): void {
     $readme = examplesRootFile('README.md');
@@ -564,7 +606,7 @@ test('the README usage fence and the quickstart hold the same statements line fo
         assert(is_int($found));
         $position = $found + strlen($statement);
     }
-})->group('langswift088');
+})->group('examples003');
 
 test('every fence in the README and SKILLS tagged with the SDK language declares its kind', function (): void {
     foreach (['README.md', 'SKILLS.md'] as $name) {
@@ -574,7 +616,7 @@ test('every fence in the README and SKILLS tagged with the SDK language declares
             expect(in_array($info, ['php file', 'php statements'], true))->toBeTrue($name . ': ' . $info);
         }
     }
-})->group('langswift089');
+})->group('examples004');
 
 test('no fence tagged with the SDK language holds a placeholder line', function (): void {
     foreach (['README.md', 'SKILLS.md'] as $name) {
@@ -590,7 +632,7 @@ test('no fence tagged with the SDK language holds a placeholder line', function 
             }
         }
     }
-})->group('langswift090');
+})->group('examples005');
 
 test('the SDK Makefile has an examples target that builds every file under examples', function (): void {
     $makefile = examplesRootFile('Makefile');
@@ -599,4 +641,4 @@ test('the SDK Makefile has an examples target that builds every file under examp
     expect($makefile)->toContain("\nexamples-run: examples\n");
     expect($makefile)->toContain("find examples -name '*.php'");
     expect($makefile)->toContain('vendor/bin/phpstan analyse --no-progress --memory-limit=-1 examples');
-})->group('langswift091');
+})->group('examples006');

@@ -1027,7 +1027,7 @@ class DefaultApiClientTest {
         @Test
         @Tag("serializationwire027")
         @DisplayName("sends multipart form data")
-        void sendsMultipartFormData() throws ApiException {
+        void sendsMultipartFormData() throws Exception {
             String chasmUrl = ChasmContainer.getBaseUrl();
 
             Map<String, Object> formFields = new HashMap<>();
@@ -1038,7 +1038,14 @@ class DefaultApiClientTest {
             ApiHttpResponse response = client.sendRequest(
                     "POST", chasmUrl + "/test/echo", new HashMap<>(), formFields);
 
-            assertNotNull(response);
+            JsonNode echoed = new ObjectMapper().readTree(response.body());
+            String contentType = echoed.get("headers").get("content-type").asText();
+            assertTrue(contentType.startsWith("multipart/form-data; boundary="), contentType);
+            String sent = echoed.get("body").asText();
+            assertTrue(sent.contains("Content-Disposition: form-data; name=\"description\""), sent);
+            assertTrue(sent.contains("A test file"), sent);
+            assertTrue(sent.contains("Content-Disposition: form-data; name=\"file\""), sent);
+            assertTrue(sent.contains("file content"), sent);
         }
 
         /**

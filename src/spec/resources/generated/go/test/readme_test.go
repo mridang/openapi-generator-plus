@@ -127,6 +127,55 @@ func TestReadme_ReadmeHasTheSharedSectionsInTheSharedOrder(t *testing.T) {
 	}
 }
 
+// bhv: readme001
+func TestReadme_TheREADMENamesTheEnvironmentVariableOfEveryCredential(t *testing.T) {
+	t.Parallel()
+	readme := readSourceFile(t, "../README.md")
+	for _, name := range []string{
+		"SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET",
+		"SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI",
+	} {
+		if !strings.Contains(readme, "`"+name+"`") {
+			t.Errorf("expected the README to name %s", name)
+		}
+	}
+}
+
 // bhv: metadata001
 func TestReadme_TheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata(t *testing.T) {
 	t.Parallel()
@@ -192,7 +241,7 @@ func goFences(text string) (infos []string, bodies [][]string) {
 	return infos, bodies
 }
 
-// bhv: langswift086
+// bhv: examples001
 func TestQuickstart_AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCallsOneOperation(t *testing.T) {
 	t.Parallel()
 	quickstart := readSourceFile(t, "../examples/quickstart/main.go")
@@ -206,7 +255,7 @@ func TestQuickstart_AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCall
 	}
 }
 
-// bhv: langswift087
+// bhv: examples002
 func TestQuickstart_TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential(t *testing.T) {
 	t.Parallel()
 	quickstart := readSourceFile(t, "../examples/quickstart/main.go")
@@ -224,7 +273,7 @@ func TestQuickstart_TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsN
 	}
 }
 
-// bhv: langswift088
+// bhv: examples003
 func TestReadme_TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForLine(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
@@ -258,7 +307,7 @@ func TestReadme_TheREADMEUsageFenceAndTheQuickstartHoldTheSameStatementsLineForL
 	}
 }
 
-// bhv: langswift089
+// bhv: examples004
 func TestFences_EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresItsKind(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"../README.md", "../SKILLS.md"} {
@@ -271,7 +320,7 @@ func TestFences_EveryFenceInTheREADMEAndSKILLSTaggedWithTheSDKLanguageDeclaresIt
 	}
 }
 
-// bhv: langswift090
+// bhv: examples005
 func TestFences_NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine(t *testing.T) {
 	t.Parallel()
 	for _, name := range []string{"../README.md", "../SKILLS.md"} {
@@ -289,7 +338,7 @@ func TestFences_NoFenceTaggedWithTheSDKLanguageHoldsAPlaceholderLine(t *testing.
 	}
 }
 
-// bhv: langswift091
+// bhv: examples006
 func TestMakefile_TheSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples(t *testing.T) {
 	t.Parallel()
 	makefile := readSourceFile(t, "../Makefile")

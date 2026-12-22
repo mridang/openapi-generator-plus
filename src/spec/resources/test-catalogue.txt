@@ -319,14 +319,11 @@ models706 | Constraint validation is off by default: a request body that breaks 
 models707 | With constraint validation on, a request body that breaks one validation keyword (minLength, maxLength, pattern, minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf, minItems, maxItems, minProperties, maxProperties) is refused before it is sent with the argument error and the message Invalid request body: <path> <rule>, one row per keyword | multi
 models708 | With constraint validation on, a violation inside a held model or a list of models names its path (tier.level, parts[0].level) | multi
 models709 | With constraint validation on, a request body within every constraint is sent and a null or absent value is not checked | multi
-models710 | A three-state Nullable field with no value is unset: it holds neither a value nor null
 models711 | A Nullable field made as null holds null, and is not unset
 models712 | A Nullable field made with a value holds that value
-models713 | Ptr on a Nullable field returns a copy of the value, so changing the copy leaves the field unchanged
 models714 | A Nullable field that holds null is marshalled as null
 models715 | A Nullable field that holds a value is marshalled as the JSON of that value
 models716 | A JSON null decodes to a Nullable field that holds null, not one that is unset
-models717 | A Nullable field whose key is absent from the JSON stays unset
 models718 | A JSON value decodes to a Nullable field that holds that value
 operations001 | A per-call header replaces a default header of the same name
 operations002 | All headers from selector flow through
@@ -398,12 +395,9 @@ operations067 | GetPetTag sends object-valued query and header parameters in the
 operations068 | GetPetTag serializes optional array query params as styled values
 operations069 | Serializes format:date query and header parameters as YYYY-MM-DD
 operations070 | Setting a pet avatar uploads the avatar bytes
-operations071 | Set pet avatar honours the selected request content type
-operations072 | Set pet avatar sends the bytes verbatim under the json selector
 operations073 | Set pet avatar streams raw bytes with declared content type
 operations074 | Setting a pet avatar thumbnail uploads the thumbnail bytes
 operations075 | Set_pet_preferences serialises the date-time form field in the canonical form
-operations076 | SetPetAvatar rejects an unrecognised request content-type
 operations077 | SetPetAvatarThumbnail still sends a byte body as a base64 json string
 operations078 | Test add pet uses configured credentials when no scheme credential is held
 operations079 | Test add pet uses the credential of the scheme the spec requires
@@ -420,7 +414,6 @@ operations089 | Uploading a multipart mock sends the parts and returns the resul
 operations090 | Uploading a pet certificate sends the certificate and returns the result
 operations091 | Uploading a pet document sends the document and returns the result
 operations092 | Upload pet document octet stream selection sends raw bytes not multipart
-operations093 | Upload pet document rejects an undeclared request content type
 operations094 | UploadPetDocument default selection still sends a multipart body
 operations095 | UploadPetDocument sends primitive fields as plain text parts
 operations096 | An operation without parameters or security takes per call headers
@@ -1476,6 +1469,16 @@ hooks018 | An error thrown by start reaches the caller unchanged, nothing is sen
 hooks019 | An error thrown by finish is swallowed and the caller still gets its result or its own error
 hooks020 | chain starts the hooks in order and finishes their observers in reverse order, and a hook that returns nothing is skipped
 hooks021 | The url given to the hook never carries the query string or the fragment
+hooks022 | The string form of a configuration does not print the call hook
+hooks023 | A call hook given to the client reaches every API group
+hooks024 | A hook sees the headers as edited by the hooks before it in the chain
+readme001 | The README names the environment variable of every credential of every security scheme
+examples001 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
+examples002 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
+examples003 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
+examples004 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
+examples005 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
+examples006 | The SDK Makefile has an examples target that builds every file under examples
 telemetry001 | The span is named with the spec operation id and has kind client
 telemetry002 | A 2xx sets http.request.method, url.template, server.address and http.response.status_code and leaves the span status unset
 telemetry003 | A 4xx or 5xx sets error.type to the status code as text and marks the span as an error
@@ -1974,7 +1977,6 @@ langswift014 | A bearer authenticator built from a token provider does not show 
 langswift015 | A debugger dump of a basic authenticator does not reveal the password
 langswift016 | Basic credentials that cannot be encoded are rejected when the authenticator is constructed
 langswift017 | The configuration builder sets the call hook and passing nil clears it
-langswift018 | The string forms of a configuration do not reveal the call hook
 langswift019 | A type-erased value holding a dictionary compares and hashes independently of key order
 langswift020 | The spec directory is part of the test target so its files ship with the test run
 langswift021 | A token provider is called before every request and takes precedence over the environment token
@@ -2000,7 +2002,6 @@ langswift040 | A CA certificate in DER form is accepted and bytes that are not a
 langswift041 | Copying a recursive model keeps its child and can clear it
 langswift042 | The README has each section the generated package promises
 langswift043 | The README names the request context that errors carry
-langswift044 | The README names the environment variable of every authentication scheme
 langswift045 | The README says every operation takes an options struct
 langswift046 | The README lists the license in the package section
 langswift047 | Reading the exchanged flag while a code exchange is in progress is safe under concurrent access
@@ -2034,7 +2035,7 @@ langswift074 | Each documentation comment in the generated sources is one contig
 langswift075 | A redirect chain that finishes inside the timeout budget completes with its final response
 langswift076 | A default configuration has no call hook
 langswift077 | A client built without a hook has none on any API
-langswift078 | A hook given to the client fires with a supplied transport and reaches every API
+langswift078 | A hook given to the client fires with a supplied transport
 langswift079 | A call hook chain stops at the hook whose start throws and starts no later hook
 langswift080 | A call hook chain finishes every observer even when one throws and throws the first error
 langswift081 | CallInfo cuts the query string and the fragment from the url and reads the host
@@ -2042,12 +2043,6 @@ langswift082 | CallInfo reads the lower-case host without port, userinfo or brac
 langswift083 | A per-call max retries replaces the transport limit
 langswift084 | EncodeCookieValue keeps only the unreserved set literal
 langswift085 | An ipv4 or ipv6 address parameter is written as its text unchanged
-langswift086 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
-langswift087 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
-langswift088 | The README Usage fence and the quickstart hold the same statements, line for line, whatever the imports
-langswift089 | Every fence in README.md and SKILLS.md tagged with the SDK language declares its kind, file or statements
-langswift090 | No fence tagged with the SDK language holds a placeholder line such as an ellipsis or a model built from nothing
-langswift091 | The SDK Makefile has an examples target that builds every file under examples
 langkotlin001 | The generated scheme wrapper reads each of its credentials from its own environment variable
 langkotlin002 | A generated scheme wrapper with no credential of its own falls back to the authenticator it was built with
 langkotlin003 | An API key containing a line break or a NUL character is refused when the authenticator is built
@@ -2058,7 +2053,6 @@ langkotlin007 | A generated basic scheme wrapper reads its user and password fro
 langkotlin008 | A token made only of form feeds is rejected as empty
 langkotlin009 | A generated bearer scheme wrapper reads its token from its own environment variable
 langkotlin010 | A failing observer does not stop the other observers from being told the outcome
-langkotlin011 | A hook sees the request as edited by the hooks that ran before it
 langkotlin012 | A CA certificate path that does not exist raises an illegal argument error at build time
 langkotlin013 | A missing CA certificate file is rejected even when certificate verification is disabled
 langkotlin014 | A CA certificate file that holds no valid certificate raises an illegal argument error
@@ -2128,8 +2122,6 @@ langdart023 | a bearer authenticator with no token names the environment variabl
 langdart024 | the scheme name in each generated bearer authenticator test identifies the scheme under test
 langdart025 | an unset environment variable with no other source fails at construction
 langdart026 | a failing observer does not stop the others, and its error is rethrown afterwards
-langdart027 | each observer receives a header map that carries the edits made by the observers before it
-langdart028 | the client passes its call hook to every API group
 langdart029 | a discriminator set to null in a variant payload is refused
 langdart030 | a composed variant round trips through its JSON constructor
 langdart031 | a status-keyed result exposes its variant through typed accessors
@@ -2139,7 +2131,6 @@ langdart034 | the configuration builder is reachable as a static entry point
 langdart035 | the call hook is unset by default
 langdart036 | the builder stores the call hook and returns the builder
 langdart037 | the builder clears the call hook when given null
-langdart038 | the string form of a configuration omits the call hook
 langdart039 | a too-many-redirects refusal is reported on the request that caused it
 langdart040 | a response in a content coding that cannot be decoded is refused
 langdart041 | a quoted charset parameter naming a Windows code page decodes the body with it
@@ -2246,7 +2237,6 @@ langjava038 | The README carries the shared sections in the shared order.
 langjava039 | The README's schema constraints section says what the server validates and the order in which a uniqueItems array is written.
 langjava040 | The README's retries section documents the retry option and does not say requests are never retried.
 langjava041 | The README says every operation takes an options object.
-langjava042 | The README names the environment variable of every credential.
 langjava043 | Without per-call settings a call uses the plain send path with no overrides applied.
 langjava044 | A response body with no charset is decoded as UTF-8.
 langjava045 | An unknown response charset falls back to UTF-8 decoding.
@@ -2263,7 +2253,6 @@ langjava055 | An equals sign in a path value is written unencoded.
 langjava056 | A tilde in each element of a styled array value is left unencoded.
 langjava057 | The project manifest declares a description.
 langjava058 | A composed schema with no matching branch throws a deserialization error.
-langjava059 | The configuration's string form omits the call hook.
 langjava060 | A generated PKCE verifier is 43 unreserved characters and differs on each call.
 langjava061 | A failed first token exchange leaves no session behind and is not repeated.
 langjava062 | An API key built from the environment alone reads the key from its variable when none is passed.
@@ -2360,10 +2349,8 @@ langrust080 | The operation error and its kind view can be matched by variant
 langrust081 | A declared error schema decodes into its own error below the status error
 langrust082 | The explicit token is the one sent, never one read from the environment
 langrust083 | A token provider is called for every request, not once at construction
-langrust084 | Headers edited by one hook are handed on to the next hook.
 langrust085 | A panic in one observer's finish does not stop the other observers from finishing.
-langrust086 | The call hook reaches every API group of the client.
-langrust087 | Configuration carries its call hook and its debug output omits it.
+langrust087 | Configuration carries its call hook and has none by default.
 langrust094 | The operation error sorts a boxed error into the variant that names its type, and any other error into Other with its text kept
 langcsharp049 | The field holding the exchanged token can be read safely across threads
 langcsharp050 | The configured authorization endpoint is kept verbatim in the authorization url
@@ -2397,11 +2384,9 @@ langnode030 | A token provider may return a promise
 langnode031 | A token provider is used in place of the environment variable
 langnode032 | A synchronous token provider also serves the synchronous header getter
 langnode033 | An asynchronous token provider is refused by the synchronous header getter
-langnode034 | Every hook sees the same headers, so a later hook sees an earlier hook's edit
 langnode035 | A failing observer does not stop the other observers
 langnode036 | An error thrown by start propagates unchanged
 langnode037 | A client built with an authenticator, default transport and a client-level signal works
-langnode038 | The client options hand the call hook to every API object
 langnode039 | An operation uses the credential of the scheme its spec names
 langnode040 | A request already running finishes after close
 langnode041 | Generated usage notes import every symbol from the published package
@@ -2434,7 +2419,6 @@ langnode053 | The signal is undefined by default
 langnode054 | The printable form of a configuration omits the signal
 langnode055 | The call hook is undefined by default
 langnode056 | The builder stores the call hook
-langnode057 | The printable form of a configuration omits the call hook
 langnode058 | A credential falls back to the environment when no value is passed
 langnode059 | A missing credential error names the variable when nothing supplies the value
 langnode060 | An OAuth2 credential from the environment with a line break is refused
@@ -2502,7 +2486,6 @@ langphp043 | File upload parameters are typed as the file object the options req
 langphp044 | The test runner configuration runs the hand written spec directory as well as the tests.
 langphp045 | A call hook set on the builder is returned by the configuration.
 langphp046 | A configuration has no call hook unless one was set.
-langphp047 | The debug output of a configuration omits its call hook.
 langphp048 | A secret constructor parameter is marked sensitive so its value is hidden from stack traces and dumps.
 langphp049 | An explicit API key takes precedence over the environment variable and a key provider.
 langcsharp061 | The access token field can be read safely across threads
@@ -2515,7 +2498,6 @@ langphp054 | A bare path or query-only target reduces to the path.
 langnode101 | The builder stores the supplied fetch and fetchOptions
 langphp055 | An injected API client is shared by every API group of a client.
 langphp056 | A client that has not been closed still sends requests.
-langphp057 | A call hook given to the client is passed to every API group.
 langnode102 | A plain request is performed via the global fetch
 langnode103 | Plain requests are still honoured when maxRedirects is set
 langphp058 | A composite authenticator applies the headers, query parameters and cookies of every member.
@@ -2552,7 +2534,6 @@ langcsharp044 | A 307 redirect replays a text body with a bare content type
 langcsharp045 | An operation with no parameters or security leaves transport settings unchanged
 langcsharp046 | An operation with no parameters or security has no auth field in its options
 langcsharp047 | A per-call timeout of zero is refused when the call is built
-langphp065 | A non-string error value is not taken as an error code.
 langnode104 | SerializationError extends the generated error root and Error
 langnode105 | A Decimal field is emitted unquoted in a plain request body
 langnode106 | A numeric-looking string in a free-form map nested in a model stays a string
@@ -2656,7 +2637,6 @@ langjava012 | A corrupt zstd body raises a decoding error that does not blame a 
 langjava013 | A request sent without default headers carries only the headers the caller passed for that request.
 langcsharp065 | Cancelling the client-level token aborts a slow endpoint and reports the cancellation
 langcsharp066 | The builder sets the call hook and the default is none
-langcsharp067 | The string form of a configuration does not print the call hook
 langcsharp068 | A header-located key rejects control characters and non-ASCII text at construction
 langcsharp069 | A key placed in the query is not emitted as a header or cookie
 langpython003 | Every constructor chains the given cause.
@@ -2705,7 +2685,6 @@ langpython045 | A token and a token provider together are rejected.
 langpython046 | The default authenticator alone is enough.
 langpython047 | The scheme credentials are keyword only.
 langpython048 | Each scheme names the scheme it is the credential of.
-langpython049 | The call hook reaches every api group.
 langpython050 | The transport is released when the last of several requests ends.
 langpython051 | Closing with nothing in flight releases the transport at once.
 langpython052 | The variant tuple follows the declaration.
@@ -2714,7 +2693,6 @@ langpython054 | The positional form takes exactly one argument.
 langpython055 | Repr keeps the base url and other header values.
 langpython056 | There is no call hook by default.
 langpython057 | The builder sets the call hook and the configuration reads it back.
-langpython058 | The string form does not print the call hook.
 langpython059 | The environment fills a value that was not passed.
 langpython060 | Strips credential named headers on a cross origin hop.
 langpython061 | Extracts charset parameter.
@@ -2899,7 +2877,6 @@ langruby028 | A client has no call hook by default
 langruby029 | The call hook builder sets the hook and returns the builder
 langruby030 | The call hook builder removes the hook when given nil
 langruby031 | The call hook builder rejects a hook that cannot start a call
-langruby032 | Inspecting a configuration does not print the call hook
 langruby033 | A method the HTTP library does not know, such as QUERY, is sent with its body
 langruby034 | The passthrough query encoder is installed on the connection the client builds
 langruby035 | An encoded plus and an encoded space in a query remain distinct
@@ -2991,7 +2968,7 @@ langgo026 | Composed schema dry food null discriminator property is still reject
 langgo027 | Composed schema treatment marshal rejects avalue that is not avariant.
 langgo028 | Composed schema set avatar thumbnail request typed constructors name their variants.
 langgo029 | Composed schema model with returns acopy and leaves the receiver alone.
-langgo030 | Configuration call hook is held by the configuration and never printed.
+langgo030 | Configuration call hook is held by the configuration and unset by default.
 langgo031 | Default client redirect method rewriting.
 langgo032 | Default client unit validate multipart field name rejects crlf.
 langgo033 | Default client unit drops303 content length on coerced get.
@@ -3080,6 +3057,9 @@ langgo116 | Each per-scheme authenticator behaves the same way for its scheme | 
 langgo126 | A typed error matches every level of its hierarchy above it
 langgo133 | A model decoded straight through encoding/json reports a missing required key with the same error as the SDK deserializer
 langgo134 | A model decoded straight through encoding/json matches keys exactly, so a mis-cased key does not fill the declared field
+langgo135 | A three-state Nullable field with no value is unset: it holds neither a value nor null
+langgo136 | Ptr on a Nullable field returns a copy of the value, so changing the copy leaves the field unchanged
+langgo137 | A Nullable field whose key is absent from the JSON stays unset
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.
@@ -3103,9 +3083,8 @@ langelixir020 | Closing a client releases its transport and its authenticator's 
 langelixir021 | Closing a client works when its authenticator holds no resources to release.
 langelixir022 | A credential keyed to a name that is not a declared security scheme is refused with an argument error.
 langelixir023 | Closing a client releases the authenticator and each scheme credential exactly once.
-langelixir024 | A call hook set on the client reaches the configuration of every API module.
 langelixir025 | Default headers default to an empty map when none are given.
-langelixir026 | No call hook is set by default, and one set later is kept without being printed.
+langelixir026 | No call hook is set by default, and one set later is kept.
 langelixir027 | A wall clock timeout is enforced while the call is waiting for its task to yield.
 langelixir028 | An auth cookie containing a character RFC 6265 forbids raises an argument error.
 langelixir030 | An auth cookie with a space, quote, comma, semicolon, backslash, control or non-ASCII character is refused.
@@ -3119,7 +3098,6 @@ langelixir037 | Call settings are read from the options struct, with explicit op
 langelixir038 | Each 2xx status decodes as the response type declared for that status.
 langelixir039 | A 2xx status that no response row names decodes as the union type.
 langelixir040 | A Retry-After header given in seconds is read as a delay in milliseconds.
-langelixir041 | A non-string error value in an OAuth error response is not taken as an error code.
 langelixir042 | Every call hook observer is finished even when one of them fails.
 langelixir043 | A chain of hooks that return nothing produces no observer state.
 langelixir044 | A credential that is not found in any source raises an error that names its variable.

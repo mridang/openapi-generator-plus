@@ -3009,18 +3009,6 @@ mod tests {
     }
 
     #[test]
-    /* bhv: serializationwire006 */
-    fn empty_binary_body_yields_null() {
-        let body = vec![0x01, 0x02, 0x03];
-        let result = serialize_body(
-            Some(body.clone()),
-            "application/octet-stream",
-        ).unwrap();
-        assert!(result.is_some());
-        assert_eq!(result.unwrap(), body);
-    }
-
-    #[test]
     /* bhv: langrust001 */
     fn a_body_that_is_already_serialized_json_text_is_sent_without_being_serialized_a_second_time() {
         let body = b"{\"key\":\"value\"}".to_vec();

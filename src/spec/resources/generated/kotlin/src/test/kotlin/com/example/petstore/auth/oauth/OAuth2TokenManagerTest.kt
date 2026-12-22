@@ -1088,6 +1088,8 @@ class OAuth2TokenManagerTest {
         assertEquals("invalid_grant", ex.code)
         assertNull(ex.description)
         assertNull(ex.uri)
+
+        assertNull(oauth2ErrorFor("""{"error":7,"error_description":"x"}""").code)
     }
 
     @Test

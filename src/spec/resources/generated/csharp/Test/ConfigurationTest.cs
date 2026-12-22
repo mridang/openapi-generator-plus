@@ -108,7 +108,7 @@ public class ConfigurationTest
     }
 
     [Fact(DisplayName = "the string form of a configuration does not print the call hook")]
-    [Trait("bhv", "langcsharp067")]
+    [Trait("bhv", "hooks022")]
     public void TheStringFormOfAConfigurationDoesNotPrintTheCallHook()
     {
         var config = Configuration.Builder().CallHook(new NoopHook()).Build();

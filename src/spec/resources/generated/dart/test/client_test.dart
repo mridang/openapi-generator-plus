@@ -122,13 +122,26 @@ void main() {
     test(
       'with Token takes a token provider instead of a token',
       tags: ['lifecycle017'],
-      () {
+      () async {
+        final tokens = ['one', 'two'];
+        final seen = <String?>[];
         final client = Client.withToken(
-          host: '/api/v3',
-          tokenProvider: () => 'rotating-token',
+          host: 'https://api.example.com',
+          tokenProvider: () => tokens.removeAt(0),
+          transportOptions: TransportOptionsBuilder()
+              .httpClient(
+                MockClient((request) async {
+                  seen.add(request.headers['Authorization']);
+                  return http.Response('', 204);
+                }),
+              )
+              .build(),
         );
 
-        expect(client, isNotNull);
+        await client.store.deleteOrder(1, null);
+        await client.store.deleteOrder(1, null);
+
+        expect(seen, equals(['Bearer one', 'Bearer two']));
       },
     );
 
@@ -592,6 +605,7 @@ void main() {
         expect(ApiKeyHeaderAuthenticator, isNotNull);
         expect(ApiKeyQueryAuthenticator, isNotNull);
         expect(ApiKeySchemeAuthenticator, isNotNull);
+        expect(ArchiveDigestAuthenticator, isNotNull);
         expect(BrowserAuthImplicitAuthenticator, isNotNull);
         expect(DeviceAuthDeviceAuthorizationAuthenticator, isNotNull);
         expect(InternalApiKeyAuthenticator, isNotNull);
@@ -1474,8 +1488,8 @@ void main() {
     );
 
     test(
-      'the client passes its call hook to every API group',
-      tags: ['langdart028'],
+      'the call hook reaches every API group of the client',
+      tags: ['hooks023'],
       () async {
         final hook = _CountingHook();
         final client = Client.withToken(

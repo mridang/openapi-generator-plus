@@ -45,13 +45,11 @@ node | serializationobject191 | JS numbers are binary doubles and JSON.parse rou
 rust | authbearer026 | BearerAuthenticator takes a fixed token in new(host, token) and a token provider in with_token_provider(host, provider), so one call cannot pass both and the refusal is a compile error with no run-time check to test
 rust | options045 | max_redirects takes an Option<usize>, so a negative count cannot be passed and the compiler rejects it before the builder runs
 swift | authbearer026 | BearerAuthenticator has a token initializer and a tokenProvider initializer as separate overloads, so passing both at once does not compile and no run-time test can observe it
-dart | transport061 | Dart uploads take a binary part as an in-memory Uint8List (abstract_api_client multipart), never a caller-owned stream or file handle, so the SDK holds no handle it could leave open
-elixir | transport061 | Elixir has no caller-supplied stream in a request body: a multipart part is an in-memory binary that build_multipart_body/2 interpolates, and the SDK never opens or reads a file, so there is no handle for it to leave open
+dart | transport061 | A Dart Stream has no close: the SDK only listens to the stream a BodySource holds, and the StreamController or file behind it is never handed to the SDK, so there is nothing the SDK could close; the stream of a raw binary upload is covered by streaming025
 elixir | transport064 | Req buffers each intermediate response in full (raw: true, redirect: false) before the SDK decides on a redirect, so the connection is back in the pool before the refusal is raised and no open response is left for a test to observe
 go | serializationobject223 | Go's time.Duration is int64 nanoseconds, about 292 years (9223372036 s), so the protobuf bound of 315576000000 s cannot be stored and every value past about 292 years is refused as out of range
 java | transport064 | java.net.http reads every response body into a byte[] (BodyHandlers.ofByteArray) before the redirect is judged, so an intermediate response holds no connection or stream and there is nothing to release
 kotlin | servers024 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; ServerVariable is a data class whose enumValues is the List the caller passed, and a frozen copy would turn it into a regular class with hand-written equals, hashCode and copy, a public API change
-kotlin | transport061 | Kotlin request bodies are ByteArray values and the MultipartWriter buffers every part into a ByteArrayOutputStream, so no caller-supplied stream reaches the SDK and there is no handle that could be left open
 kotlin | transport062 | kotlin: the Ktor CIO engine verifies the certificate host name in its own TLS code even when certificate verification is turned off, and no trust manager or setting can skip that check
 ruby | transport064 | Net::HTTP reads each response body in full before Faraday hands it to the SDK, so a refused redirect never holds an intermediate connection or body the SDK has to release
 rust | servers020 | the per-operation server variable is a Rust enum (GetStagingPetInfoServerEnvironment), so a value outside its enum cannot be constructed; the compiler rejects it before the call
@@ -68,7 +66,7 @@ dart | servers026 | D206 (owner decision of 2026-11-29, docs/decisions.md): defe
 dart | servers025 | A Dart const constructor cannot run code, and ServerConfiguration is built by one, so it cannot copy the variables map it is given and the caller's map stays referenced (D206 keeps it that way)
 go | models014 | Go models expose their fields as plain struct fields that a caller can assign, so the language does not freeze a built model; changes are made on a copy through the With methods
 go | models020 | Go models that hold map or slice fields are not comparable and cannot key a Go map or set, so equality is the Equal method alone and there is no hash to make equal models hash alike
-java | auth001 | The java header accessor is synchronous and performs any token fetch itself, so no asynchronous step exists for a synchronous call to refuse; a failed fetch returns headers without an Authorization entry instead
+java | auth001 | The java header accessor is synchronous and performs any token fetch itself, so no asynchronous step exists for a synchronous call to refuse
 java | options059 | The only injectable transport in java is the HttpClient (S9), so there is no separate transport hook that could be left unset or kept on the built options
 kotlin | auth001 | Kotlin has no synchronous header call: getAuthHeaders is a suspend function for every authenticator, so there is no sync path that could return unauthenticated headers
 kotlin | servers026 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; ServerVariable keeps the List the caller passed (as kotlin | servers024), so a later change to that list is seen through the variable
@@ -138,23 +136,18 @@ rust | misc004 | Rust operations take required parameters as positional argument
 rust | misc007 | Rust operations take required path parameters and the options argument positionally, so omitting either is refused by the compiler and no run-time error naming the parameter exists
 rust | misc010 | Rust operations take an options object with required fields as a positional argument, so omitting it is refused by the compiler and no run-time error exists
 rust | misc012 | Rust has no nil value, so a required argument cannot be absent at run time; omitting it is refused by the compiler and no run-time argument error exists
-rust | misc098 | Rust multipart parts hold owned bytes (MultipartValue::Bytes(Vec<u8>)) and take no caller-supplied stream, so there is no stream the SDK could read into the body or leave open
 php | misc283 | PHP has no package root module that could re-export names; each error class is declared once in the Errors namespace.
-elixir | misc098 | Elixir multipart parts take binary content only, so there is no caller-supplied stream for the SDK to read into the body or leave open
 kotlin | misc010 | Kotlin rejects at compile time a call that omits the addPetPhotos options argument, since the parameter has no default value, so no runtime call without it can be made
 swift | misc033 | libcurl on Linux takes its CA bundle from fixed system paths and swift-corelibs-foundation reads URLSessionCertificateAuthorityInfoFile only on Android and raises no server-trust challenge, so a CA file or disabled verification cannot be applied there and the SDK refuses both at construction (D72); no CA can be pinned or trusted in the Linux suite
-python | misc036 | multipart parts are plain values the caller passes in and are read into the request before it is sent, so no caller-owned readable body part exists after a failure
 python | misc051 | operation Options objects are typed, so an option the operation cannot apply is refused by Python as an unknown keyword at construction
 php | misc034 | PHP has one caller transport, the PSR-18 client, so there is no separate HTTP client option to combine with it
 node | misc034 | Node's only caller-supplied HTTP hook is the fetch implementation and there is no separate transport object, so there is no client and transport pair to refuse at build.
 elixir | misc034 | Elixir has no separate caller HTTP client beside a caller transport: a Finch pool and a Req adapter are both keys of one req_options list, which is accepted as given, so there is no client and transport pair to refuse
-elixir | misc036 | A file part is an in-memory {:file, name, content} tuple that the SDK never consumes or closes, so the caller holds no handle that a failed request could leave unreadable
 elixir | misc054 | Elixir maps are immutable, so a later change to the caller's variable cannot reach a call and there is no shared map to copy
 elixir | misc056 | Elixir transport options are a keyword list given once to TransportOptions.new/1, so there is no earlier proxy setting for an empty string to remove
 elixir | misc059 | JSON has no NaN or Infinity literal and Jason refuses them, so a non-finite token lifetime cannot reach the token cache
 elixir | misc060 | BearerAuthenticator.new/2 takes one credential argument that is either a string or a zero-arity function, and ApiKeyAuthenticator takes no provider, so a credential and a provider cannot be supplied together
 elixir | misc277 | Elixir configuration is an immutable struct value with no object identity, so two calls return equal values rather than distinct objects; bhv config 023 asserts the equal values and bhv config 022 that a change does not leak
-elixir | misc101 | Elixir multipart file and raw parts carry their bytes in memory as given to the call and no source is read later, so there is no unreadable source to fail on
 rust | misc047 | Rust unions are enums, so a value that is not one of the variants cannot be built and the compiler admits only variants when serializing, so no run-time error naming the union exists
 rust | misc051 | Rust builders expose only typed setters, so an option the builder does not have cannot be passed and the compiler rejects it before any run-time check
 rust | misc060 | Rust has no API key provider: a credential is a typed value passed in one place, so supplying both an API key and a provider cannot be expressed
@@ -189,7 +182,6 @@ dart | misc085 | the trackingId field is typed UuidValue, which holds only a par
 kotlin | misc075 | The scheme constructor takes one optional parameter per declared scheme, so a credential cannot be keyed to an undeclared scheme; the compiler refuses it
 python | misc145 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; additional_properties is the model's own dict field, so reading it hands back the stored dict rather than a copy
 csharp | serialization129 | TimeSpan stores 100-nanosecond ticks, so a duration with nanosecond precision cannot be held by the model
-rust | misc101 | Rust multipart parts are byte buffers read before the call is made, so no part can fail to read while the request is sent and the call has no source to fail on
 node | misc131 | The node client has no caller-supplied session object: every request goes through fetch with the SDK transport options, so no session can bypass the redirect rules.
 node | misc140 | TypeScript rejects a missing required constructor property at compile time, and the runtime constructor accepts partial data by design, so the check is a compile-time guarantee.
 csharp | misc149 | a C# with-expression accepts only the record's declared members, so an undeclared attribute is a compile-time error and cannot be named at run time
@@ -198,13 +190,10 @@ swift | misc128 | On Linux the SDK refuses a proxy (ConfigurationError.invalidPr
 swift | misc129 | On Linux the SDK refuses a proxy (ConfigurationError.invalidProxy, D74) because the libcurl handle of swift-corelibs-foundation has no proxy option, so no request can be sent through the proxy fixture there; the Apple-only test is in DefaultApiClientAppleTests
 swift | misc149 | copy takes only the model's declared properties as typed parameters, so an undeclared attribute is a compile-time error and no runtime error naming it can occur
 dart | misc139 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; model constructors are const and store a passed map by reference, so a copy cannot be taken without losing const construction
-kotlin | misc098 | Kotlin request bodies are ByteArray values and the MultipartWriter buffers every part into a ByteArrayOutputStream, so no caller-supplied stream reaches the SDK and there is nothing for it to close (transport061 pins the buffering)
 node | misc149 | TypeScript rejects an undeclared property in the typed constructor argument at compile time, so no copy can carry one through the typed API.
 go | misc231 | Go model fields are statically typed, so a model built in code cannot hold a wrong-typed value for a declared property; the wrong-type check runs only when decoding
-elixir | transport091 | Elixir multipart file content is in-memory bytes given to the call and the SDK never opens a caller file or stream, so no caller handle exists that could stay open after the request
 elixir | serialization129 | Elixir Duration holds microseconds at most, so a nanosecond-precision value cannot be built and the nine-digit fraction is never produced from a Duration
 go | misc260 | Go takes server variable overrides as map[string]string, so a nil value for an enum variable cannot be expressed and the type system rules it out
-kotlin | misc101 | Kotlin request bodies and multipart parts are ByteArray or String values read in full before the call (transport061 pins the buffering), so no source can become unreadable during the send and a missing value fails when the caller builds the body
 java | misc149 | The Java copy method takes only the generated typed setters, so an attribute the model does not declare cannot be named at compile time and no refusal can occur
 kotlin | misc149 | Kotlin copy() accepts only the declared parameters as named arguments, so an undeclared attribute is a compile error and never reaches a runtime refusal (misc051 pins the typed arguments)
 dart | misc231 | Dart's typed constructor takes an int for quantity, so a fractional number cannot be passed in code and the compiler refuses it before any run-time check
@@ -218,14 +207,12 @@ php | serialization068 | PHP typed constructor parameters and enum-typed propert
 swift | misc271 | swift-corelibs-foundation ignores connectionProxyDictionary on Linux: libcurl reads http_proxy, https_proxy and all_proxy from the environment itself and the handle exposes no proxy option, so a proxy environment variable does route a request there (D74)
 swift | misc272 | On Linux the SDK refuses a proxy (ConfigurationError.invalidProxy, D74) because the libcurl handle of swift-corelibs-foundation has no proxy option, so no request can be sent through the proxy fixture there; the Apple-only test is in DefaultApiClientAppleTests
 swift | misc283 | Swift has one module with no package root that re-exports a separate error tree, so there is no re-export to test; every error type is visible from the module itself
-kotlin | transport091 | Kotlin upload parts are byte arrays copied before the request is sent and the SDK never opens or holds a caller-supplied stream, so there is no caller stream to leave open
 rust | serialization068 | Rust model fields are statically typed, so a value of the wrong type cannot be constructed and there is no wrong-typed value to keep as given
 kotlin | misc231 | Kotlin types a model property as its declared type, so a model built in code cannot hold a value of the wrong type; the compiler refuses it before any SDK code runs, and the decode half is pinned by bhv serializationobject 095
 kotlin | misc260 | Kotlin's Map of server variable values is typed Map<String, String>, so a nil value cannot be passed to getUrl; the compiler refuses the call before the enum check runs
 php | misc231 | PHP typed properties reject a wrong-typed value at construction, so a model built in code cannot hold one
 java | misc231 | Java builders and setters take the declared property type, so a wrong-typed value cannot be passed to a model built in code and the compiler refuses it; the wrong-type check runs only when decoding
 swift | transport093 | libcurl on Linux takes its CA bundle from fixed system paths and swift-corelibs-foundation reads URLSessionCertificateAuthorityInfoFile only on Android and raises no server-trust challenge, so a CA file or disabled verification cannot be applied there and the SDK refuses both at construction (D72); no CA can be pinned or trusted in the Linux suite
-rust | transport091 | Uploads are passed as in-memory bytes (MultipartValue::Bytes) and the SDK never opens a file or stream handle, so there is no caller-owned handle for it to leave open.
 rust | misc231 | A Rust model field has a fixed declared type, so the compiler refuses a wrong-typed value when a model is built in code; there is no constructor that bypasses the type, and the wrong-type check runs only when decoding
 php | misc139 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; a readonly property returns the stored Ds collection, and Ds has no frozen form, so a copy on every read would change what a read returns
 php | misc145 | D206 (owner decision of 2026-11-29, docs/decisions.md): defensive copies of collections stay as they are in this SDK; the undeclared keys are the stored Ds\Map handle, and Ds has no frozen form, so a copy on every read would change what a read returns
@@ -257,87 +244,6 @@ dart | misc241 | Dart has no time-of-day type: a format: time property is a Stri
 go | operations111 | the trackingId path parameter is typed uuid.UUID, so a non-canonical value cannot be passed to GetOrderByTrackingId; a non-canonical wire value is refused when a model is decoded (misc085)
 go | auth042 | Go has no optional parameters and the zero value of a string is the empty string, so a credential constructor cannot tell an explicitly passed empty string from an omitted one; the environment is read for both (bhv authapikey021)
 go | misc060 | the API-key authenticator takes a fixed key (NewApiKeyAuthenticator) or a provider (NewApiKeyAuthenticatorWithProvider) through separate constructors, so no call can pass both; the same reason as authbearer026
-csharp | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
-csharp | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
-csharp | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
-csharp | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
-dart | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
-dart | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
-dart | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
-dart | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
-elixir | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
-elixir | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
-elixir | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
-elixir | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
-go | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
-go | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
-go | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
-go | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
-java | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
-java | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
-java | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
-java | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
-kotlin | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
-kotlin | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
-kotlin | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
-kotlin | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
-node | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
-node | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
-node | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
-node | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
-php | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
-php | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
-php | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
-php | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
-python | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
-python | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
-python | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
-python | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
-ruby | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
-ruby | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
-ruby | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
-ruby | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
-rust | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
-rust | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
-rust | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
-rust | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
-swift | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
-swift | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
-swift | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
-swift | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
-java | models710 | A Java model field holds either its value or null, and a field that is absent from the input fills the schema default, so a field cannot be observed in a state of its own that is unset; the absent-key case is the default (serializationobject050)
-java | models713 | Java has no accessor that returns a copy of a nullable field, and a String value is immutable, so a copy that changes the field cannot be observed; the field is read through its getter only
-java | models717 | A Java field that is absent from the input is filled with its schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
-kotlin | models710 | A Kotlin model property is a nullable value that a missing key fills with its constructor default, so the property has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
-kotlin | models713 | Kotlin model properties are read-only vals with no pointer accessor, so a copy of a nullable property cannot be changed in place to show that the field keeps its value
-kotlin | models717 | A Kotlin property that is absent from the input takes its constructor default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
-csharp | models710 | A C# property holds its value or null, and a missing key takes the schema default, so the property has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
-csharp | models713 | C# has no pointer-typed property and a string is immutable, so a copy of a nullable property cannot be changed in place to show that the field keeps its value
-csharp | models717 | A C# property that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
-dart | models710 | A Dart field holds its value or null, and a missing key takes the schema default, so the field has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
-dart | models713 | Dart has no pointer type and its fields are final, so a copy of a nullable field cannot be changed in place to show that the field keeps its value
-dart | models717 | A Dart field that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
-python | models710 | A Python attribute holds its value or None, and a missing key takes the schema default, so the attribute has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
-python | models713 | Python has no pointer type and a str is immutable, so a copy of a nullable attribute cannot be changed in place to show that the field keeps its value
-python | models717 | A Python attribute that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
-ruby | models710 | A Ruby attribute holds its value or nil, and a missing key takes the schema default, so the attribute has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
-ruby | models713 | The SDK returns no copy of a nullable attribute: a model attribute is read through its reader and has no pointer accessor, so there is no copy the SDK could change to show that the field keeps its value
-ruby | models717 | A Ruby attribute that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
-php | models710 | A PHP property holds its value or null, and a missing key takes the schema default, so the property has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
-php | models713 | PHP has no pointer type and the SDK returns no copy of a nullable property, so there is no copy the SDK could change to show that the field keeps its value
-php | models717 | A PHP property that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
-node | models710 | A Node property holds its value or null, and a missing key takes the schema default, so the property has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
-node | models713 | Node has no pointer type and strings are immutable, and the SDK returns no copy of a nullable property, so there is no copy the SDK could change to show that the field keeps its value
-node | models717 | A Node property that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
-rust | models710 | A Rust Option field is None or a value, and a missing key takes the serde schema default, so the field has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
-rust | models713 | Rust has no pointer accessor on a model field and the SDK returns no copy of a nullable field, so there is no copy the SDK could change to show that the field keeps its value
-rust | models717 | A Rust field that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
-swift | models710 | A Swift property is an optional value or nil, and a missing key takes the schema default, so the property has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
-swift | models713 | Swift has no pointer accessor on a model property and the SDK returns no copy of a nullable property, so there is no copy the SDK could change to show that the field keeps its value
-swift | models717 | A Swift property that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
-elixir | models710 | An Elixir struct field holds its value or nil, and a missing key takes the schema default, so the field has no unset state of its own to observe; the absent key decodes to the default, which serializationobject050 pins
-elixir | models713 | Elixir values are immutable and the SDK returns no copy of a nullable field, so there is no copy the SDK could change to show that the field keeps its value
-elixir | models717 | An Elixir struct field that is absent from the input takes the schema default, so it has no unset state of its own to stay in; the absent key decodes to the default, which serializationobject050 pins
 rust | sse031 | The Rust reconnect delay is a std::time::Duration, which is unsigned, so a negative delay cannot be written and there is no value to refuse
 swift | *unnumbered | the proxy and CA refusal messages are Swift-only wording that the other SDKs do not have, so the test that pins their text has no counterpart in the other languages
 kotlin | authoauthtwotokenmgr801 | getAccessToken is a suspend function and its callers wait on a kotlinx Mutex, which suspends the coroutine, so no thread, virtual or not, is held while a token request runs; concurrent callers sharing one token request is bhv authoauthtwotokenmgr 027

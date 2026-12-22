@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Test;
 
+use PetstoreClient\BodySource;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\TransportOptions;
 
@@ -730,10 +731,16 @@ test('sends multipart form data', function (): void {
     $chasmUrl = getenv('CHASM_HTTP_URL') ?: '';
 
     $client = new DefaultApiClient();
-    $formData = ['description' => 'A test file', 'file' => 'file content'];
+    $formData = ['description' => 'A test file', 'file' => BodySource::of('file content')];
     $response = $client->sendRequest('POST', $chasmUrl . '/test/echo', [], $formData);
 
-    expect($response)->toBeInstanceOf(\PetstoreClient\ApiHttpResponse::class);
+    /** @var array{headers: array<string, string>, body: string} $echoed */
+    $echoed = json_decode($response->body, true);
+    expect($echoed['headers']['content-type'])->toStartWith('multipart/form-data; boundary=');
+    expect($echoed['body'])->toContain('Content-Disposition: form-data; name="description"');
+    expect($echoed['body'])->toContain('A test file');
+    expect($echoed['body'])->toContain('Content-Disposition: form-data; name="file"');
+    expect($echoed['body'])->toContain('file content');
 })->group('serializationwire027');
 
 /**

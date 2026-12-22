@@ -323,8 +323,8 @@ describe("Configuration", () => {
     expect(Configuration.builder().callHook(hook).build().callHook).toBe(hook);
   });
 
-  // bhv: langnode057
-  test("the printable form of a configuration omits the call hook", () => {
+  // bhv: hooks022
+  test("the string form of a configuration does not print the call hook", () => {
     const config = Configuration.builder()
       .callHook({ start: () => undefined })
       .build();

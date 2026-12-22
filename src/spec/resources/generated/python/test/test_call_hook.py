@@ -76,6 +76,28 @@ class TestChain:
             "finish a",
         ]
 
+    @pytest.mark.bhv("hooks024")
+    def test_a_hook_sees_the_headers_as_edited_by_the_hooks_before_it(self) -> None:
+        seen: dict[str, str] = {}
+
+        class _Setter:
+            def start(
+                self, info: CallInfo, headers: dict[str, str]
+            ) -> Optional[CallObserver]:
+                headers["X-First"] = "1"
+                return None
+
+        class _Reader:
+            def start(
+                self, info: CallInfo, headers: dict[str, str]
+            ) -> Optional[CallObserver]:
+                seen.update(headers)
+                return None
+
+        chain(_Setter(), _Reader()).start(_INFO, {})
+
+        assert seen == {"X-First": "1"}
+
     @pytest.mark.bhv("langpython203")
     def test_a_hook_that_returns_nothing_is_skipped_when_finishing(self) -> None:
         log = _Log()
