@@ -1,5 +1,6 @@
 package io.github.mridang.codegen;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
@@ -20,6 +21,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.SortedMap;
+import java.util.SortedSet;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -206,7 +209,7 @@ public final class DocumentCopier {
             return new HashMap<>();
         }
         if (type == TreeMap.class) {
-            return new TreeMap<>(((TreeMap) map).comparator());
+            return new TreeMap<>(((SortedMap) map).comparator());
         }
         if (isJdk(type)) {
             throw new IllegalStateException("The document holds a map of type " + type.getName() + " at " + where
@@ -215,6 +218,9 @@ public final class DocumentCopier {
         return (Map) instantiate(type, where);
     }
 
+    @SuppressFBWarnings(
+            value = "BC_BAD_CAST_TO_ABSTRACT_COLLECTION",
+            justification = "The class was just compared with TreeSet, so the collection is sorted")
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static Collection newCollection(Collection<?> collection, String where) {
         final Class<?> type = collection.getClass();
@@ -228,7 +234,7 @@ public final class DocumentCopier {
             return new HashSet<>();
         }
         if (type == TreeSet.class) {
-            return new TreeSet<>(((TreeSet) collection).comparator());
+            return new TreeSet<>(((SortedSet) collection).comparator());
         }
         if (isJdk(type)) {
             throw new IllegalStateException("The document holds a collection of type " + type.getName() + " at " + where

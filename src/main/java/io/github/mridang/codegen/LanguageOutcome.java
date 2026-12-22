@@ -1,5 +1,6 @@
 package io.github.mridang.codegen;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.Locale;
 import javax.annotation.Nullable;
 
@@ -86,6 +87,7 @@ public final class LanguageOutcome {
      *
      * @return the error, null when the language was generated
      */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "The outcome exists to hand the failure to the caller")
     @Nullable public Throwable error() {
         return error;
     }

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import com.google.common.base.Splitter;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -142,6 +143,7 @@ public final class GenerateArguments {
      *
      * @return the names as written after {@code -g}
      */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "The list is built unmodifiable in the constructor")
     public List<String> languages() {
         return languages;
     }
@@ -151,6 +153,7 @@ public final class GenerateArguments {
      *
      * @return the jobs, in the order of {@link #languages()}
      */
+    @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "The list is built unmodifiable in the constructor")
     public List<GenerationRun.Job> jobs() {
         return jobs;
     }

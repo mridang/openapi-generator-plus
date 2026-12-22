@@ -425,7 +425,7 @@ public final class GenerationRun {
         if (clean && Files.exists(outputDir)) {
             final List<Path> entries;
             try (Stream<Path> list = Files.list(outputDir)) {
-                entries = list.filter(entry -> !entry.getFileName().toString().equals(".out"))
+                entries = list.filter(entry -> !".out".equals(String.valueOf(entry.getFileName())))
                         .collect(Collectors.toList());
             }
             for (Path entry : entries) {

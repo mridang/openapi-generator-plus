@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.files;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -117,6 +118,9 @@ public final class GenerationPool {
      * @return the results, in the order of {@code items}
      * @throws CancellationException when the scope of the caller was cancelled before the call
      */
+    @SuppressFBWarnings(
+            value = "THROWS_METHOD_THROWS_RUNTIMEEXCEPTION",
+            justification = "A failed unit is rethrown to the caller as the exception a serial run would have thrown")
     public <T, R> List<R> map(List<T> items, Function<? super T, ? extends R> function) {
         final Scope scope = currentScope();
         if (scope.isCancelled()) {
@@ -390,6 +394,7 @@ public final class GenerationPool {
          *
          * @return the failure, null for a value
          */
+        @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "The outcome exists to hand the failure to the caller")
         @Nullable public Throwable error() {
             return error;
         }
@@ -435,7 +440,7 @@ public final class GenerationPool {
 
         private final AtomicReference<T> result = new AtomicReference<>();
 
-        private boolean done;
+        private volatile boolean done;
 
         Blocker(Supplier<T> action) {
             this.action = action;
