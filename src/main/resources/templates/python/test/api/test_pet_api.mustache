@@ -49,16 +49,16 @@ from {{packageName}}.errors import ApiException
 from {{packageName}}.errors.internal_server_error_exception import InternalServerErrorException
 from {{packageName}}.errors.not_found_exception import NotFoundException
 from {{packageName}}.errors.serialization_exception import SerializationException
-from {{packageName}}.models.api_response import ApiResponse
-from {{packageName}}.models.tag import Tag
-from {{packageName}}.models.medication import Medication
-from {{packageName}}.models.pet import Pet, PetStatusEnum
-from {{packageName}}.models.swatch import Swatch
-from {{packageName}}.models.pet_criteria import PetCriteria
-from {{packageName}}.models.pet_treatment import PetTreatment
-from {{packageName}}.models.pet_passport import PetPassport
-from {{packageName}}.models.photo_metadata import PhotoMetadata
-from {{packageName}}.models.set_pet_avatar_thumbnail_request import SetPetAvatarThumbnailRequest
+from {{modelPackage}}.api_response import ApiResponse
+from {{modelPackage}}.tag import Tag
+from {{modelPackage}}.medication import Medication
+from {{modelPackage}}.pet import Pet, PetStatusEnum
+from {{modelPackage}}.swatch import Swatch
+from {{modelPackage}}.pet_criteria import PetCriteria
+from {{modelPackage}}.pet_treatment import PetTreatment
+from {{modelPackage}}.pet_passport import PetPassport
+from {{modelPackage}}.photo_metadata import PhotoMetadata
+from {{modelPackage}}.set_pet_avatar_thumbnail_request import SetPetAvatarThumbnailRequest
 
 
 class _RecordingApiClient:

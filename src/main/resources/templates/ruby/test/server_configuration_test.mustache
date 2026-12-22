@@ -179,7 +179,7 @@ describe {{moduleName}}::ServerConfiguration do
   # bhv: servers502
   it 'looking up a server by a name that no server has fails listing the known names' do
     err = _(-> { {{moduleName}}::Servers.by_name('missing') }).must_raise ArgumentError
-    _(err.message).must_equal "Unknown server name 'missing'. Known names: []"
+    _(err.message).must_equal "Unknown server name 'missing'. Known names: [{{{knownServerNamesLiteral}}}]"
   end
 
   # bhv: servers004

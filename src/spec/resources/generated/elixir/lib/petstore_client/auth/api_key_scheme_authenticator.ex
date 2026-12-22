@@ -32,6 +32,6 @@ defmodule PetstoreClient.Auth.ApiKeySchemeAuthenticator do
         "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY"
       )
 
-    PetstoreClient.Auth.ApiKeyAuthenticator.new(host, "X-Legacy-Key", api_key, :header)
+    PetstoreClient.Auth.ApiKeyAuthenticator.new(host, "X-Legacy'n&Key", api_key, :header)
   end
 end

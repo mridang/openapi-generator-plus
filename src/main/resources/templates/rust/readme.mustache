@@ -152,7 +152,14 @@ use {{packageName}}::models::{{{dataType}}};
 {{/rustClient.binaryOperations}}
 
 async fn download(
-    client: &{{clientClassName}},{{#rustClient.binaryOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.binaryOperations}}
+    client: &{{clientClassName}},
+{{#rustClient.binaryOperations}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.exampleDeclare}}
+    {{{.}}}
+{{/decidedSlot.slotLines.exampleDeclare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{/rustClient.binaryOperations}}
 ) -> Result<u64, Box<dyn std::error::Error + Send + Sync>> {
     let mut stream = client.{{#rustClient.binaryOperations}}{{#rustClient.binaryGroups}}{{clientPropertyName}}{{/rustClient.binaryGroups}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleNoneArgument}}}).await?{{/rustClient.binaryOperations}};
     println!("{}", stream.status_code());
@@ -183,7 +190,14 @@ use {{packageName}}::models::{{{dataType}}};
 {{/rustClient.jsonLinesOperations}}
 
 async fn read_json_lines(
-    client: &{{clientClassName}},{{#rustClient.jsonLinesOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.jsonLinesOperations}}
+    client: &{{clientClassName}},
+{{#rustClient.jsonLinesOperations}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.exampleDeclare}}
+    {{{.}}}
+{{/decidedSlot.slotLines.exampleDeclare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{/rustClient.jsonLinesOperations}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let mut feed = client.{{#rustClient.jsonLinesOperations}}{{#rustClient.jsonLinesGroups}}{{clientPropertyName}}{{/rustClient.jsonLinesGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleNoneArgument}}}, None).await?{{/rustClient.jsonLinesOperations}};
     while let Some(item) = feed.next().await {
@@ -206,7 +220,14 @@ use {{packageName}}::models::{{{dataType}}};
 {{/rustClient.sseOperations}}
 
 async fn read_events(
-    client: &{{clientClassName}},{{#rustClient.sseOperations}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{/rustClient.sseOperations}}
+    client: &{{clientClassName}},
+{{#rustClient.sseOperations}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.exampleDeclare}}
+    {{{.}}}
+{{/decidedSlot.slotLines.exampleDeclare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{/rustClient.sseOperations}}
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let mut feed = client.{{#rustClient.sseOperations}}{{#rustClient.sseGroups}}{{clientPropertyName}}{{/rustClient.sseGroups}}.{{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleNoneArgument}}}, None).await?{{/rustClient.sseOperations}};
     while let Some(item) = feed.next().await {
@@ -231,7 +252,12 @@ use {{packageName}}::{{clientClassName}};
 {{#rustClient.pagedOperations}}
 
 async fn read_everything(
-    client: &{{clientClassName}},{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleDeclare}}}{{/vendorExtensions.decided.opSignatureArgs}}
+    client: &{{clientClassName}},
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.exampleDeclare}}
+    {{{.}}}
+{{/decidedSlot.slotLines.exampleDeclare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 ) -> Result<(), {{packageName}}::Error> {
     let list = client.{{#rustClient.pagedGroups}}{{clientPropertyName}}{{/rustClient.pagedGroups}}.{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleNoneOptions}}}{{/vendorExtensions.decided.opSignatureArgs}});
     let mut items = list.items();
@@ -257,7 +283,7 @@ A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the ne
 
 A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationException`, nothing is sent to it, and such a method cannot resume from a saved position.
 
-The generator finds a paged operation by its names and shape. The operation must be a GET with one JSON 2xx response, and it must match exactly one of these styles. A token cursor is one query parameter among `cursor`, `after`, `page_token`, `next_token`, `continuation_token` and `marker`, paired with a next-cursor property among `next_cursor`, `next_page_token`, `next_token`, `next_marker`, `next_continuation_token`, `continuation_token` and `next` of the same type. An id cursor is one query parameter among `starting_after`, `after_id` and `after`, paired with a boolean `has_more` and a string `last_id` or `next_cursor` property. A `Link` list has a `Link` header declared on the response. An offset list has an `offset` query parameter with a `limit`, and a page-number list has a `page` query parameter with one of `per_page`, `page_size`, `size` or `limit`. A next URL list has no cursor parameter and a string property with `format: uri` or `uri-reference`, or one named `next_url`, `next_uri`, `nextlink` or `next_link`, that is optional or nullable. An operation that matches more than one style is ambiguous, and one that is streamed is never paged; either keeps only its plain method, and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination` (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON object that maps an operation id to `none` or to `{style, requestParam, responseProperty, itemsProperty, hasMoreProperty}`, where the style is `token`, `link`, `id`, `offset`, `page` or `body`) wins over a hint and over inference, and `pagination=off` switches the feature off.
+{{{decided.clientPagingDetection}}}
 
 ### Custom HTTP client
 
@@ -274,13 +300,13 @@ built.
 
 ### Testing your code
 
-Every API group has an interface (`{{#rustClient.firstGroups}}{{classname}}Trait{{/rustClient.firstGroups}}`) and the client has one (`{{clientClassName}}Trait`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#rustClient.firstGroups}}{{apiInterfaceName}}{{/rustClient.firstGroups}}`) and the client has one (`{{clientInterfaceName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```rust file
-use {{packageName}}::api::{{#rustClient.firstGroups}}{{classname}}Trait{{/rustClient.firstGroups}};
+use {{packageName}}::api::{{#rustClient.firstGroups}}{{apiInterfaceName}}{{/rustClient.firstGroups}};
 
 // Code under test takes the group trait, never the generated struct.
-fn use_group<A: {{#rustClient.firstGroups}}{{classname}}Trait{{/rustClient.firstGroups}}>(_api: &A) {}
+fn use_group<A: {{#rustClient.firstGroups}}{{apiInterfaceName}}{{/rustClient.firstGroups}}>(_api: &A) {}
 
 // A fake implements the trait; the compiler lists the operations it still has to implement.
 // use_group(&MyFake);
@@ -405,7 +431,7 @@ fn timed_client() -> Result<{{clientClassName}}, ConfigurationException> {
 }
 ```
 
-`start(info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `operation_id` (as written in the spec), `method`, `url_template`, `url` (without query string and fragment), `server_address` and `clock`, the clock the client was built with. It returns the observer to call when the call ends, or `None`. `finish(outcome)` runs exactly once on every way the call can end, with `status_code` (`0` when no response arrived), the lower-cased response `headers` (`None` when no response arrived), the `error` the caller receives (`None` on success) and `duration`, the time on the client's clock from right after `start` returns to the moment the outcome is known, before `finish` runs (zero when a hook refused the call before it starts); a call whose future is dropped finishes with `CallCancelled`. An error thrown by `start` (a panic) reaches the caller unchanged, nothing is sent and `finish` is not called; an error thrown by `finish` is swallowed. The hook never changes the result or the error of the call. Combine several hooks with `call_hook::chain(vec![first, second])`: they start in the order given and finish in the reverse order. Set a hook with `Client::with_call_hook` or `ConfigurationBuilder::call_hook`.
+`start(info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `operation_id` (as written in the spec), `method`, `url_template`, `url` (without query string and fragment), `server_address` and `clock`, the clock the client was built with. It returns the observer to call when the call ends, or `None`. `finish(outcome)` runs exactly once on every way the call can end, with `status_code` (`0` when no response arrived), the lower-cased response `headers` (`None` when no response arrived), the `error` the caller receives (`None` on success) and `duration`, the time on the client's clock from right after `start` returns to the moment the outcome is known, before `finish` runs (zero when a hook refused the call before it starts); a call whose future is dropped finishes with `CallCancelled`. An error thrown by `start` (a panic) reaches the caller unchanged, nothing is sent and `finish` is not called; an error thrown by `finish` is swallowed. The hook never changes the result or the error of the call. Combine several hooks with `call_hook::chain(vec![first, second])`: they start in the order given and finish in the reverse order. Set a hook with `{{clientClassName}}::with_call_hook` or `ConfigurationBuilder::call_hook`.
 
 {{#decided.clientWhen.hasOpenTelemetryAdapter}}
 `OpenTelemetryCallHook` is the hook that records one span, one request count and one duration histogram per call with the OpenTelemetry API. Enable the `opentelemetry` feature (the SDK itself does not need the OpenTelemetry SDK), then pass `OpenTelemetryCallHook::new()` for the global providers or `OpenTelemetryCallHook::with_providers(&tracer_provider, &meter_provider)` for your own.

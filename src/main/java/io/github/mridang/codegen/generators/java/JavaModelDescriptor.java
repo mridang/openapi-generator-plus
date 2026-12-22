@@ -373,28 +373,22 @@ public final class JavaModelDescriptor {
      */
     static ShapeCodec shapeCodec() {
         final ShapeCodec codec = ShapeCodec.declare();
-        copies(codec, "copyParameter", "%{name}", "%{name}", "", "            ", "            ");
-        copies(codec, "copyNullableParameter", "%{name}", "%{name}",
-                "%{name} == null ? null : ", "%{name} == null\n            ? null\n            : ", "                ");
+        copies(codec, "copyParameter", "%{name}", "%{name}", "");
+        copies(codec, "copyNullableParameter", "%{name}", "%{name}", "%{name} == null ? null : ");
         copies(codec, "copyNullableProperty", "builder.%{name}", "builder.%{name}",
-                "builder.%{name} == null ? null : ",
-                "builder.%{name} == null\n            ? null\n            : ", "                ");
-        copies(codec, "copySetterArgument", "%{name}", "%{name}",
-                "%{name} == null ? null : ", "%{name} == null\n          ? null\n          : ", "              ");
+                "builder.%{name} == null ? null : ");
+        copies(codec, "copySetterArgument", "%{name}", "%{name}", "%{name} == null ? null : ");
         final String present = "java.util.Objects.requireNonNull(builder.%{name}, \"%{name} is required\")";
-        copies(codec, "copyRequiredProperty", present, "\n                " + present, "", "", "            ");
+        copies(codec, "copyRequiredProperty", present, present, "");
         return codec;
     }
 
-    private static void copies(ShapeCodec codec, String set, String value, String element, String bytesGuard,
-            String collectionGuard, String indent) {
-        final String open = collectionGuard.isBlank() ? "java.util.Collections.unmodifiable"
-                : collectionGuard + "java.util.Collections.unmodifiable";
-        final String close = "(\n" + indent + "new java.util.";
-        codec.rule(set, "bytes,!list,!map", bytesGuard + value + ".clone()")
-                .rule(set, "list,!unique", open + "List" + close + "ArrayList<>(" + element + "))")
-                .rule(set, "list,unique", open + "Set" + close + "LinkedHashSet<>(" + element + "))")
-                .rule(set, "map", open + "Map" + close + "LinkedHashMap<>(" + element + "))")
+    private static void copies(ShapeCodec codec, String set, String value, String element, String guard) {
+        final String open = guard + "java.util.Collections.unmodifiable";
+        codec.rule(set, "bytes,!list,!map", guard + value + ".clone()")
+                .rule(set, "list,!unique", open + "List(new java.util.ArrayList<>(" + element + "))")
+                .rule(set, "list,unique", open + "Set(new java.util.LinkedHashSet<>(" + element + "))")
+                .rule(set, "map", open + "Map(new java.util.LinkedHashMap<>(" + element + "))")
                 .rule(set, "!bytes,!list,!map", value);
     }
 }

@@ -21,14 +21,29 @@ impl Fake{{classname}} {
 }
 
 #[allow(unused_variables)]
-impl {{classname}}Trait for Fake{{classname}} {
+impl {{apiInterfaceName}} for Fake{{classname}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.when.deprecations}}
     #[allow(deprecated)]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.streamMethodName}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
@@ -45,7 +60,22 @@ impl {{classname}}Trait for Fake{{classname}} {
     #[allow(deprecated)]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
@@ -60,7 +90,22 @@ impl {{classname}}Trait for Fake{{classname}} {
     #[allow(deprecated)]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.httpInfoName}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareServer}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareServer}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,
@@ -76,7 +121,17 @@ impl {{classname}}Trait for Fake{{classname}} {
     #[allow(deprecated)]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.pagesMethodName}}(
-        &self,{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declare}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.declareOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
 
 {{#vendorExtensions.rust.when.multipleConsumes}}
         request_content_type: Option<&str>,

@@ -97,9 +97,9 @@ class ReadmeTest {
         int end = readme.indexOf("\n### ", start + 4);
         String section = end < 0 ? readme.substring(start) : readme.substring(start, end);
 {{#javaFiles.firstGroups}}
-        assertTrue(section.contains("{{classname}}Interface"));
+        assertTrue(section.contains("{{apiInterfaceName}}"));
 {{/javaFiles.firstGroups}}
-        assertTrue(section.contains("{{clientClassName}}Interface"));
+        assertTrue(section.contains("{{clientInterfaceName}}"));
     }
 {{#javaFiles.environmentTables}}
 

@@ -40,6 +40,7 @@ class GetMemoResponseHeaders:
     # A line that closes */ early, and one that holds \"\"\" triple quotes.
     x_revision: Optional[int] = None
     #: The labels of the memo
+    #: Example: >>> ["C:\\users\\Nina","*/*"]
     x_labels: Optional[List[str]] = None
     #: Whether the memo is archived
     #: Example: >>> false

@@ -1629,6 +1629,9 @@ fn the_skills_guide_documents_the_retries_in_its_configuration_section() {
         configuration.contains("`Retry-After`"),
         "the retries must name the Retry-After header"
     );
+    for name in ["`offset`", "`page`", "`has_more`", "`next_url`"] {
+        assert!(skills.contains(name), "the skills guide names {name}");
+    }
 }
 
 #[test]

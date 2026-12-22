@@ -32,41 +32,80 @@ public final class PaginationDetector {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PaginationDetector.class);
 
-    /** Request parameter names of a token cursor, compared without case, {@code _} and {@code -}. */
-    private static final Set<String> PAGINATION_TOKEN_REQUEST = Set.of(
-            "cursor", "after", "pagetoken", "nexttoken", "continuationtoken", "marker");
+    /* The names of each style, spelled and ordered as the documentation lists them (#640). A name of the document
+     * is compared without case, underscore and hyphen, so next_token matches nextToken. */
 
-    /** Response property names of a next-page token, compared without case, {@code _} and {@code -}. */
-    private static final Set<String> PAGINATION_TOKEN_RESPONSE = Set.of(
-            "nextcursor", "nextpagetoken", "nexttoken", "nextmarker", "nextcontinuationtoken",
-            "continuationtoken", "next");
+    /** Request parameter names of a token cursor. */
+    private static final List<String> TOKEN_REQUEST = List.of(
+            "cursor", "after", "page_token", "next_token", "continuation_token", "marker");
 
-    /** Tier 2: the id-cursor request parameters, compared like the token names. */
-    private static final Set<String> PAGINATION_ID_REQUEST = Set.of("startingafter", "afterid", "after");
+    /** Response property names of a next-page token. */
+    private static final List<String> TOKEN_RESPONSE = List.of(
+            "next_cursor", "next_page_token", "next_token", "next_marker", "next_continuation_token",
+            "continuation_token", "next");
+
+    /** Tier 2: the id-cursor request parameters. */
+    private static final List<String> ID_REQUEST = List.of("starting_after", "after_id", "after");
 
     /** Tier 2: the response properties that carry the id of the last item, the next cursor. */
-    private static final Set<String> PAGINATION_ID_RESPONSE = Set.of("lastid", "nextcursor");
+    private static final List<String> ID_RESPONSE = List.of("last_id", "next_cursor");
 
     /** Tier 4: the offset request parameter. */
-    private static final Set<String> PAGINATION_OFFSET_REQUEST = Set.of("offset");
+    private static final List<String> OFFSET_REQUEST = List.of("offset");
 
     /** Tier 4: the page request parameter of page-number paging. */
-    private static final Set<String> PAGINATION_PAGE_REQUEST = Set.of("page");
+    private static final List<String> PAGE_REQUEST = List.of("page");
 
     /** Tier 4: the limit parameter of offset paging. */
-    private static final Set<String> PAGINATION_LIMIT = Set.of("limit");
+    private static final List<String> LIMIT = List.of("limit");
 
     /** Tier 4: the page-size parameters of page-number paging. */
-    private static final Set<String> PAGINATION_PAGE_SIZE = Set.of("perpage", "pagesize", "size", "limit");
+    private static final List<String> PAGE_SIZE = List.of("per_page", "page_size", "size", "limit");
 
     /** Tiers 2 and 4: the boolean response property that says whether a further page exists. */
-    private static final Set<String> PAGINATION_HAS_MORE = Set.of("hasmore");
+    private static final List<String> HAS_MORE = List.of("has_more");
 
     /** Tier 5: the next-URL response property names, besides a string with format uri or uri-reference. */
-    private static final Set<String> PAGINATION_NEXT_URL = Set.of("nexturl", "nexturi", "nextlink");
+    private static final List<String> NEXT_URL = List.of("next_url", "next_uri", "nextlink", "next_link");
 
     /** The styles an override may name. */
-    private static final Set<String> PAGINATION_STYLES = Set.of("token", "link", "offset", "page", "id", "body");
+    private static final List<String> STYLES = List.of("token", "link", "id", "offset", "page", "body");
+
+    /**
+     * How the generator finds a paged operation, as the readme and the agent reference of every SDK say it. The
+     * names are the lists the detector compares with, so the documents cannot name another set.
+     *
+     * @return one paragraph of Markdown
+     */
+    public static String documentation() {
+        return "The generator finds a paged operation by its names and shape. The operation must be a GET with one JSON"
+                + " 2xx response, and it must match exactly one of these styles. A token cursor is one query parameter"
+                + " among " + listed(TOKEN_REQUEST, "and") + ", paired with a next-cursor property among "
+                + listed(TOKEN_RESPONSE, "and") + " of the same type. An id cursor is one query parameter among "
+                + listed(ID_REQUEST, "and") + ", paired with a boolean " + listed(HAS_MORE, "or") + " and a string "
+                + listed(ID_RESPONSE, "or") + " property. A `Link` list has a `Link` header declared on the response."
+                + " An offset list has an " + listed(OFFSET_REQUEST, "or") + " query parameter with a "
+                + listed(LIMIT, "or") + ", and a page-number list has a " + listed(PAGE_REQUEST, "or")
+                + " query parameter with one of " + listed(PAGE_SIZE, "or") + ". A next URL list has no cursor"
+                + " parameter and a string property with `format: uri` or `uri-reference`, or one named "
+                + listed(NEXT_URL, "or") + ", that is optional or nullable. An operation that matches more than one"
+                + " style is ambiguous, and one that is streamed is never paged; either keeps only its plain method,"
+                + " and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination`"
+                + " (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON"
+                + " object that maps an operation id to `none` or to `{style, requestParam, responseProperty,"
+                + " itemsProperty, hasMoreProperty}`, where the style is " + listed(STYLES, "or") + ") wins over a"
+                + " hint and over inference, and `pagination=off` switches the feature off.";
+    }
+
+    /** The names in code font, separated by commas and, before the last one, by the word. */
+    private static String listed(List<String> names, String last) {
+        final StringBuilder out = new StringBuilder();
+        for (int i = 0; i < names.size(); i++) {
+            out.append(i == 0 ? "" : i == names.size() - 1 ? " " + last + " " : ", ")
+                    .append('`').append(names.get(i)).append('`');
+        }
+        return out.toString();
+    }
 
     private final String mode;
 
@@ -212,7 +251,7 @@ public final class PaginationDetector {
             }
             final Map<String, Object> o = (Map<String, Object>) override;
             final String style = String.valueOf(o.get("style")).toLowerCase(Locale.ROOT);
-            if (!PAGINATION_STYLES.contains(style)) {
+            if (!STYLES.contains(style)) {
                 throw new NotPaged("its override names the style " + o.get("style")
                         + ", and only token, link, offset, page, id and body are supported");
             }
@@ -303,18 +342,18 @@ public final class PaginationDetector {
      */
     @Nullable
     private PaginationPlan inferPagination(CodegenOperation op) {
-        final List<CodegenParameter> tokenRequest = queryNamed(op, PAGINATION_TOKEN_REQUEST);
-        final List<CodegenParameter> idRequest = queryNamed(op, PAGINATION_ID_REQUEST);
-        final List<CodegenParameter> offsetRequest = queryNamed(op, PAGINATION_OFFSET_REQUEST);
-        final List<CodegenParameter> pageRequest = queryNamed(op, PAGINATION_PAGE_REQUEST);
-        final boolean limitParam = !queryNamed(op, PAGINATION_LIMIT).isEmpty();
-        final boolean pageSizeParam = !queryNamed(op, PAGINATION_PAGE_SIZE).isEmpty();
+        final List<CodegenParameter> tokenRequest = queryNamed(op, TOKEN_REQUEST);
+        final List<CodegenParameter> idRequest = queryNamed(op, ID_REQUEST);
+        final List<CodegenParameter> offsetRequest = queryNamed(op, OFFSET_REQUEST);
+        final List<CodegenParameter> pageRequest = queryNamed(op, PAGE_REQUEST);
+        final boolean limitParam = !queryNamed(op, LIMIT).isEmpty();
+        final boolean pageSizeParam = !queryNamed(op, PAGE_SIZE).isEmpty();
         final CodegenResponse success = successResponse(op);
         final CodegenProperty schema = jsonSchema(success);
         final List<CodegenProperty> props = schema == null || schema.isArray ? List.of() : propertiesOf(schema);
-        final List<CodegenProperty> tokenResponse = namedProperties(props, PAGINATION_TOKEN_RESPONSE);
-        final List<CodegenProperty> idResponse = namedProperties(props, PAGINATION_ID_RESPONSE);
-        final List<CodegenProperty> hasMore = booleanNamed(props, PAGINATION_HAS_MORE);
+        final List<CodegenProperty> tokenResponse = namedProperties(props, TOKEN_RESPONSE);
+        final List<CodegenProperty> idResponse = namedProperties(props, ID_RESPONSE);
+        final List<CodegenProperty> hasMore = booleanNamed(props, HAS_MORE);
         final List<CodegenProperty> nextUrl = nextUrlProperties(props);
         final String hasMoreName = hasMore.isEmpty() ? null : hasMore.getFirst().baseName;
         final boolean link = success != null && declaresLink(success);
@@ -368,12 +407,18 @@ public final class PaginationDetector {
         return matches.getFirst();
     }
 
+    /** Whether a name of the document is one of the listed names, without case, underscore and hyphen. */
+    private static boolean named(List<String> names, @Nullable String name) {
+        final String key = pagingKey(name);
+        return names.stream().anyMatch(listed -> pagingKey(listed).equals(key));
+    }
+
     /** The query parameters whose names are in the set, compared without case, {@code _} and {@code -}. */
-    private static List<CodegenParameter> queryNamed(CodegenOperation op, Set<String> names) {
+    private static List<CodegenParameter> queryNamed(CodegenOperation op, List<String> names) {
         final List<CodegenParameter> found = new ArrayList<>();
         if (op.queryParams != null) {
             for (final CodegenParameter p : op.queryParams) {
-                if (names.contains(pagingKey(p.baseName))) {
+                if (named(names, p.baseName)) {
                     found.add(p);
                 }
             }
@@ -382,10 +427,10 @@ public final class PaginationDetector {
     }
 
     /** The properties whose names are in the set, compared without case, {@code _} and {@code -}. */
-    private static List<CodegenProperty> namedProperties(List<CodegenProperty> props, Set<String> names) {
+    private static List<CodegenProperty> namedProperties(List<CodegenProperty> props, List<String> names) {
         final List<CodegenProperty> found = new ArrayList<>();
         for (final CodegenProperty p : props) {
-            if (names.contains(pagingKey(p.baseName))) {
+            if (named(names, p.baseName)) {
                 found.add(p);
             }
         }
@@ -393,7 +438,7 @@ public final class PaginationDetector {
     }
 
     /** The boolean properties whose names are in the set. */
-    private static List<CodegenProperty> booleanNamed(List<CodegenProperty> props, Set<String> names) {
+    private static List<CodegenProperty> booleanNamed(List<CodegenProperty> props, List<String> names) {
         final List<CodegenProperty> found = new ArrayList<>();
         for (final CodegenProperty p : namedProperties(props, names)) {
             if (p.isBoolean) {
@@ -411,7 +456,7 @@ public final class PaginationDetector {
     private static List<CodegenProperty> nextUrlProperties(List<CodegenProperty> props) {
         final List<CodegenProperty> found = new ArrayList<>();
         for (final CodegenProperty p : props) {
-            final boolean named = p.isString && PAGINATION_NEXT_URL.contains(pagingKey(p.baseName));
+            final boolean named = p.isString && named(NEXT_URL, p.baseName);
             if (named && (!p.required || p.isNullable)) {
                 found.add(p);
             }

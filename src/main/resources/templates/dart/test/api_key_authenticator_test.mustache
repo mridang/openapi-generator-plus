@@ -442,10 +442,10 @@ void main() {
       expect(
         () => ApiKeyHeaderAuthenticator(
           host: 'https://api.example.com',
-          environment: const {'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY': ''},
+          environment: const {'{{envVarPrefix}}_API_KEY_HEADER_API_KEY': ''},
         ),
         throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
-            contains('SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY'))),
+            contains('{{envVarPrefix}}_API_KEY_HEADER_API_KEY'))),
       );
     });
 
@@ -453,10 +453,10 @@ void main() {
       expect(
         () => ApiKeyQueryAuthenticator(
           host: 'https://api.example.com',
-          environment: const {'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY': ''},
+          environment: const {'{{envVarPrefix}}_API_KEY_QUERY_API_KEY': ''},
         ),
         throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
-            contains('SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY'))),
+            contains('{{envVarPrefix}}_API_KEY_QUERY_API_KEY'))),
       );
     });
 
@@ -464,10 +464,10 @@ void main() {
       expect(
         () => SessionCookieAuthenticator(
           host: 'https://api.example.com',
-          environment: const {'SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY': ''},
+          environment: const {'{{envVarPrefix}}_SESSION_COOKIE_API_KEY': ''},
         ),
         throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
-            contains('SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY'))),
+            contains('{{envVarPrefix}}_SESSION_COOKIE_API_KEY'))),
       );
     });
 
@@ -475,10 +475,10 @@ void main() {
       expect(
         () => InternalApiKeyAuthenticator(
           host: 'https://api.example.com',
-          environment: const {'SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY': ''},
+          environment: const {'{{envVarPrefix}}_INTERNAL_API_KEY_API_KEY': ''},
         ),
         throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
-            contains('SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY'))),
+            contains('{{envVarPrefix}}_INTERNAL_API_KEY_API_KEY'))),
       );
     });
 

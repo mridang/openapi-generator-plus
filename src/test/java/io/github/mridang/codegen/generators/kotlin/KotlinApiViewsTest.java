@@ -199,15 +199,16 @@ class KotlinApiViewsTest {
             final CodegenParameter path = new CodegenParameter();
             path.description = "an id";
             path.isDeprecated = true;
-            path.vendorExtensions.put("pluralExamples", List.of("one"));
+            path.vendorExtensions.put("pluralExamples", List.of(Map.of("summary", "Any */* of /*", "value", "image/*")));
             op.pathParams.add(path);
             op.bodyParam = new CodegenParameter();
         }, "");
         final Map<String, Object> path = items(view, "pathParams").get(0);
         assertEquals("l:an id", path.get("doc"));
         assertEquals(" (deprecated)", path.get("requiredDocWithDefault"));
-        assertEquals(List.of("one"), path.get("ktExamples"));
+        assertEquals(List.of("Example — Any * / * of / *: `image/ *`"), path.get("ktExamples"));
         assertEquals("l:", items(view, "body").get(0).get("doc"));
+        assertEquals(List.of(), items(view, "body").get(0).get("ktExamples"));
     }
 
     @Test

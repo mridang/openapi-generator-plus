@@ -24,6 +24,11 @@ public struct Category: Codable, Sendable, Equatable, Hashable {
   /// ```json
   /// GreatDane
   /// ```
+  /// ## Any breed, as in */*
+  ///
+  /// ```json
+  /// */*
+  /// ```
   public let name: String?
   /// A free-form value, or null. An anyOf of untyped branches.
   public let annotation: AnyCodable?

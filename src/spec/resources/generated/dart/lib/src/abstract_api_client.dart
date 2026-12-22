@@ -954,7 +954,7 @@ abstract class AbstractApiClient
         'www-authenticate',
         'x-api-key',
         'x-internal-key',
-        'x-legacy-key',
+        'x-legacy\'n&key',
       };
       var hops = 0;
       var currentMethod = method;

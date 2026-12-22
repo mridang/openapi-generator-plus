@@ -592,10 +592,14 @@ class TestDeepObjectSerialization:
 
     @pytest.mark.bhv("langpython207")
     def test_each_model_property_is_written_under_its_name_key(self) -> None:
-        from petstore_client.models.category import Category
+        from pydantic import BaseModel
+
+        class Kennel(BaseModel):
+            id: int
+            name: str
 
         result = ValueSerializer.serialize_deep_object(
-            "filter", Category(id=3, name="Dogs")
+            "filter", Kennel(id=3, name="Dogs")
         )
         assert result["filter[id]"] == "3"
         assert result["filter[name]"] == "Dogs"

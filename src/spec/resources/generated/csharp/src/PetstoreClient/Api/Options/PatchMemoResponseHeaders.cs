@@ -15,6 +15,7 @@ public sealed class PatchMemoResponseHeaders
     public int? XRevision { get; private init; }
 
     /// <summary>The labels of the memo</summary>
+    /// <example>Example: ["C:\\users\\Nina","*/*"]</example>
     public List<string>? XLabels { get; private init; }
 
     /// <summary>Whether the memo is archived</summary>

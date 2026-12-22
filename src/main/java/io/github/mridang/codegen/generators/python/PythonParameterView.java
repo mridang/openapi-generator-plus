@@ -69,8 +69,16 @@ public final class PythonParameterView {
         return deprecations() ? " (deprecated)" : "";
     }
 
+    /** The named examples of the parameter, each as the lines the docstring of its operation prints. */
     public List<Map<String, Object>> examples() {
-        return examplesOf(parameter.vendorExtensions.get("pluralExamples"), comment);
+        final List<Map<String, Object>> rows = examplesOf(parameter.vendorExtensions.get("pluralExamples"), comment);
+        for (final Map<String, Object> row : rows) {
+            row.put("summaryLine", PythonOperationView.docstringText("# " + PythonOperationView.text(row, "summary")));
+            row.put("descriptionLine",
+                    PythonOperationView.docstringText("# " + PythonOperationView.text(row, "description")));
+            row.put("valueLine", PythonOperationView.docstringText("# >>> " + PythonOperationView.text(row, "value")));
+        }
+        return rows;
     }
 
     public boolean requiredNullableChecks() {

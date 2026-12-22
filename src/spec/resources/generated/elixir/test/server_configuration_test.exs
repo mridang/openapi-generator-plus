@@ -128,7 +128,7 @@ defmodule PetstoreClient.ServerConfigurationTest do
     @tag bhv: "servers502"
     test "looking up a server by a name that no server has fails listing the known names" do
       assert_raise ArgumentError,
-                   ~s(Unknown server name 'missing'. Known names: []),
+                   "Unknown server name 'missing'. Known names: []",
                    fn -> PetstoreClient.Servers.by_name("missing") end
     end
 

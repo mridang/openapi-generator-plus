@@ -56,7 +56,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
     # passes its endpoints to the flow in the right places.
     @tag bhv: "authscheme015"
     test "an empty authorization code environment variable counts as unset and fails naming it" do
-      name = "{{envVarPrefix}}_CLIENT_ID"
+      name = "{{envClientIdVariable}}"
       on_exit(fn -> System.delete_env(name) end)
       System.put_env(name, "")
 

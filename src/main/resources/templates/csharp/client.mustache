@@ -28,7 +28,7 @@ namespace {{packageName}};
 /// var client = new {{clientClassName}}(authenticator, transport);
 /// </code>
 /// </summary>
-public sealed class {{clientClassName}} : I{{clientClassName}}
+public sealed class {{clientClassName}} : {{clientInterfaceName}}
 {
     private readonly DefaultApiClient _apiClient;
 
@@ -37,7 +37,7 @@ public sealed class {{clientClassName}} : I{{clientClassName}}
     public {{classname}} {{clientPropertyName}} { get; }
 
     /// <inheritdoc/>
-    I{{classname}} I{{clientClassName}}.{{clientPropertyName}} => {{clientPropertyName}};
+    {{apiInterfaceName}} {{clientInterfaceName}}.{{clientPropertyName}} => {{clientPropertyName}};
 
 {{/csApiGroups}}
     /// <summary>

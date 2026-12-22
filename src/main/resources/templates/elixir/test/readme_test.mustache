@@ -9,9 +9,9 @@ defmodule {{moduleName}}.ReadmeTest do
     [section | _] = String.split(rest, "\n### ", parts: 2)
 
 {{#ex.firstGroups}}
-    assert section =~ "{{moduleName}}.Api.{{classname}}Behaviour"
+    assert section =~ "{{moduleName}}.Api.{{apiInterfaceName}}"
 {{/ex.firstGroups}}
-    assert section =~ "{{moduleName}}.ClientBehaviour"
+    assert section =~ "{{moduleName}}.{{clientInterfaceName}}"
     assert section =~ "@behaviour"
   end
 
@@ -27,6 +27,10 @@ defmodule {{moduleName}}.ReadmeTest do
   @tag bhv: "metadata001"
   test "the README carries an API information section with the spec metadata" do
     assert File.read!("README.md") =~ "\n## API information\n"
+
+    for name <- ["`offset`", "`page`", "`has_more`", "`next_url`"] do
+      assert File.read!("README.md") =~ name
+    end
   end
 {{#elixirView.when.generateExamples}}
 

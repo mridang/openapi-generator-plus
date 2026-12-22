@@ -348,7 +348,7 @@ class ConfigurationTest {
             val text = config.toString()
 
             assertFalse(text.contains("s3cret"), text)
-            assertTrue(text.contains("Authorization=***"), text)
+            assertTrue(text.contains("Authorization={{secretPlaceholder}}"), text)
             assertTrue(text.contains("X-Trace=visible"), text)
         }
     }

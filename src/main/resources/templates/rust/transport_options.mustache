@@ -152,7 +152,7 @@ pub(crate) fn is_sensitive_header(name: &str) -> bool {
         || {{/sensitiveHeaderNames}}{{#sensitiveHeaderWords}}lower.contains("{{word}}"){{or}}{{/sensitiveHeaderWords}}
 }
 
-/// Copies a header map for printing with every credential value masked as `***`.
+/// Copies a header map for printing with every credential value masked as `{{secretPlaceholder}}`.
 pub(crate) fn redact_headers(headers: &HashMap<String, String>) -> std::collections::BTreeMap<String, String> {
     headers
         .iter()
@@ -163,7 +163,7 @@ pub(crate) fn redact_headers(headers: &HashMap<String, String>) -> std::collecti
         .collect()
 }
 
-/// Replaces the userinfo of a URL string with `***@` so a proxy credential never
+/// Replaces the userinfo of a URL string with `{{secretPlaceholder}}@` so a proxy credential never
 /// reaches an error message. It works on the raw text, so it also masks a string
 /// that does not parse as a URL.
 pub(crate) fn mask_userinfo(raw: &str) -> String {
@@ -178,7 +178,7 @@ pub(crate) fn mask_userinfo(raw: &str) -> String {
     }
 }
 
-/// Masks the password in a proxy URL's userinfo as `***`.
+/// Masks the password in a proxy URL's userinfo as `{{secretPlaceholder}}`.
 fn redact_proxy(proxy: &str) -> String {
     match reqwest::Url::parse(proxy) {
         Ok(mut url) => {
@@ -194,7 +194,7 @@ fn redact_proxy(proxy: &str) -> String {
 
 impl std::fmt::Debug for TransportOptions {
     /// Renders every setting while masking the proxy password and the value of
-    /// any credential-bearing default header as `***`.
+    /// any credential-bearing default header as `{{secretPlaceholder}}`.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("TransportOptions")
             .field("verify_ssl", &self.verify_ssl)

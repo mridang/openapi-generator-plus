@@ -51,15 +51,15 @@ test('a basic authenticator masks the password in its debug output', function ()
     $printR = print_r($auth, true);
 
     expect($varDump)->not->toContain('s3cret');
-    expect($varDump)->toContain('***');
+    expect($varDump)->toContain('{{secretPlaceholder}}');
     expect($printR)->not->toContain('s3cret');
-    expect($printR)->toContain('***');
+    expect($printR)->toContain('{{secretPlaceholder}}');
     // Username is non-secret and should still be visible for debugging.
     expect($printR)->toContain('alice');
 })->group('authbasic020');
 /**
  * Asserts that the password never leaks through print_r()'s use of
- * __debugInfo(): the literal secret is absent and the masked '***'
+ * __debugInfo(): the literal secret is absent and the masked '{{secretPlaceholder}}'
  * placeholder is present.
  */
 test('redacts secret', function (): void {
@@ -68,7 +68,7 @@ test('redacts secret', function (): void {
     $printR = print_r($auth, true);
 
     expect($printR)->not->toContain('s3cret');
-    expect($printR)->toContain('***');
+    expect($printR)->toContain('{{secretPlaceholder}}');
 })->group('authbasic006');
 
 test('a secret constructor parameter is marked sensitive and hidden from traces and dumps', function (): void {
@@ -105,7 +105,7 @@ test('the redacted repr shows host and username and masks the password', functio
 
     expect($printR)->toContain('[host] => https://api.example.com');
     expect($printR)->toContain('[username] => alice');
-    expect($printR)->toContain('[password] => ***');
+    expect($printR)->toContain('[password] => {{secretPlaceholder}}');
 })->group('authbasic010');
 
 test('generated scheme wrapper emits a basic header and masks the password', function (): void {
@@ -368,9 +368,9 @@ test('a password property is masked in the string and debug forms of a model', f
     $printR = print_r($auth, true);
 
     expect($varDump)->not->toContain('s3cret');
-    expect($varDump)->toContain('***');
+    expect($varDump)->toContain('{{secretPlaceholder}}');
     expect($printR)->not->toContain('s3cret');
-    expect($printR)->toContain('***');
+    expect($printR)->toContain('{{secretPlaceholder}}');
     // Username is non-secret and should still be visible for debugging.
     expect($printR)->toContain('alice');
 })->group('serialization112');
@@ -470,7 +470,7 @@ test('a malformed credential fails at construction and the string form masks the
     }
     $printed = print_r(new DigestAuthenticator('https://api.example.com', 'Mufasa', $secret), true);
     expect($printed)->not->toContain($secret);
-    expect($printed)->toContain('***');
+    expect($printed)->toContain('{{secretPlaceholder}}');
     expect($printed)->toContain('Mufasa');
 })->group('authdigest706');
 {{/phpSupport.digests}}

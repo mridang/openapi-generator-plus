@@ -42,7 +42,7 @@ impl ApiKeySchemeAuthenticator {
         let api_key = api_key.as_str();
         Ok(Self(ApiKeyAuthenticator::new(
             host,
-            "X-Legacy-Key",
+            "X-Legacy'n&Key",
             api_key,
             ApiKeyLocation::Header,
         )?))
