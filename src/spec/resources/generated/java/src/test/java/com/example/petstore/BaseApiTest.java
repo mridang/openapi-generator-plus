@@ -441,6 +441,28 @@ public class BaseApiTest {
     }
   }
 
+  /** A token authenticator whose cached token another call renews once t1 has been sent. */
+  static class RenewedElsewhereAuthenticator extends RotatingTokenAuthenticator {
+
+    final java.util.List<String> refused = new java.util.ArrayList<>();
+
+    RenewedElsewhereAuthenticator() {
+      super(false);
+    }
+
+    @Override
+    public void invalidateRefusedToken(String refusedToken) {
+      refused.add(refusedToken);
+    }
+
+    @Override
+    public Map<String, String> getAuthHeaders() {
+      Map<String, String> sent = super.getAuthHeaders();
+      token = 2;
+      return sent;
+    }
+  }
+
   private static void callWith(
       ApiClient client, @Nullable Authenticator auth, @Nullable Object body, String contentType)
       throws ApiException {
@@ -472,6 +494,19 @@ public class BaseApiTest {
       assertEquals("Bearer t1", client.sentHeaders.get(0).get("Authorization"));
       assertEquals("Bearer t2", client.sentHeaders.get(1).get("Authorization"));
       assertEquals(1, auth.invalidations);
+    }
+
+    @Test
+    @Tag("authintegration021")
+    @DisplayName(
+        "a 401 replays with the token another call has renewed and drops only the refused one")
+    void a401ReplaysWithTheTokenAnotherCallHasRenewed() throws ApiException {
+      var client = new ScriptedApiClient(401, 200);
+      var auth = new RenewedElsewhereAuthenticator();
+      callWith(client, auth, "{}", "application/json");
+      assertEquals(java.util.List.of("t1"), auth.refused);
+      assertEquals("Bearer t1", client.sentHeaders.get(0).get("Authorization"));
+      assertEquals("Bearer t2", client.sentHeaders.get(1).get("Authorization"));
     }
 
     @Test

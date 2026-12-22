@@ -333,6 +333,26 @@ class OAuth2TokenManagerTest {
         }
 
     @Test
+    @Tag("authoauthtwotokenmgr049")
+    @DisplayName("only the refused token is dropped and a newer one is kept")
+    fun onlyTheRefusedTokenIsDroppedAndANewerOneIsKept() {
+        val client = FakeApiClient()
+        client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
+        client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
+        val manager = OAuth2TokenManager()
+        manager.apiClient = client
+        val params = mapOf("grant_type" to "client_credentials")
+
+        val served =
+            listOf("none", "older", "tok1", "tok1").map { refused ->
+                manager.invalidateRefusedToken(refused)
+                runBlocking { manager.getAccessToken("https://auth.example.com/token", params) }
+            }
+
+        assertEquals(listOf("tok1", "tok1", "tok2", "tok2"), served)
+    }
+
+    @Test
     @Tag("authoauthtwotokenmgr035")
     @DisplayName("token request is a form post accepting json")
     fun tokenRequestIsAFormPostAcceptingJson() {

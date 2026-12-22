@@ -289,6 +289,29 @@ class _RotatingAuth extends BaseAuthenticator
     invalidations++;
     generation++;
   }
+
+  @override
+  void invalidateRefusedToken(String refusedToken) => invalidateAccessToken();
+}
+
+/// A token authenticator whose cached token another call renews once t1 has
+/// been sent.
+class _RenewedElsewhereAuth extends _RotatingAuth {
+  final List<String> refused = [];
+
+  @override
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
+    final sent = authHeaders();
+    generation = 2;
+    return sent;
+  }
+
+  @override
+  void invalidateRefusedToken(String refusedToken) {
+    refused.add(refusedToken);
+  }
 }
 
 /// An authenticator whose header differs on every call, to show a retry asks
@@ -5385,6 +5408,23 @@ void main() {
           client.sentHeaders.map((h) => h['Authorization']),
           equals(['Bearer t1', 'Bearer t2']),
         );
+      },
+    );
+
+    test(
+      'a 401 replays with the token another call has renewed and drops only the refused one',
+      tags: ['authintegration021'],
+      () async {
+        final auth = _RenewedElsewhereAuth();
+        final client = _ScriptedApiClient([_reply(401), _reply(200)]);
+        final api = _RecordingApi(client, authenticator: auth);
+
+        await api.invokeApi(method: 'GET', path: '/x');
+
+        expect(auth.refused, equals(['t1']));
+        expect(auth.invalidations, equals(0));
+        expect(client.sentHeaders.first['Authorization'], equals('Bearer t1'));
+        expect(client.sentHeaders.last['Authorization'], equals('Bearer t2'));
       },
     );
 

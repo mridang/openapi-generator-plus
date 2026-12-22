@@ -508,6 +508,26 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       refute PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
     end
 
+    @tag bhv: "authoauthtwotokenmgr049"
+    test "only the refused token is dropped and a newer one is kept" do
+      alias PetstoreClient.Auth.OAuth.OAuth2TokenManager
+
+      {:ok, manager} = OAuth2TokenManager.start_link()
+      OAuth2TokenManager.set_api_client(manager, NumberingCountingApiClient.new())
+      url = "http://localhost:8080/oauth/token"
+
+      served =
+        for refused <- ["none", "older", "tok1", "tok1"] do
+          OAuth2TokenManager.invalidate_refused_token(manager, refused)
+
+          OAuth2TokenManager.get_access_token(manager, url, %{
+            "grant_type" => "client_credentials"
+          })
+        end
+
+      assert served == ["tok1", "tok1", "tok2", "tok2"]
+    end
+
     @tag bhv: "authoauthtwotokenmgr027"
     test "single flight refresh coalesces concurrent callers" do
       counting_client = CountingApiClient.new()
