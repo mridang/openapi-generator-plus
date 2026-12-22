@@ -3217,8 +3217,10 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * common HTTP methods.
    *
    * <p>Request body example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
-   * Request body example: A memo kept as a file {@code https://example.com/memos/m1.json} Response
-   * 200 example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
+   * Request body example: A memo kept as a file {@code https://example.com/memos/m1.json} Request
+   * body example: A memo that names C:\{@literal u}sers\Nina and *{@literal /}* C:\{@literal
+   * u}sers\Nina\*{@literal /}* Response 200 example: A short memo {@code
+   * {"memoId":"m1","text":"Restock on Friday"}}
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}
@@ -3237,8 +3239,10 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * common HTTP methods.
    *
    * <p>Request body example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
-   * Request body example: A memo kept as a file {@code https://example.com/memos/m1.json} Response
-   * 200 example: A short memo {@code {"memoId":"m1","text":"Restock on Friday"}}
+   * Request body example: A memo kept as a file {@code https://example.com/memos/m1.json} Request
+   * body example: A memo that names C:\{@literal u}sers\Nina and *{@literal /}* C:\{@literal
+   * u}sers\Nina\*{@literal /}* Response 200 example: A short memo {@code
+   * {"memoId":"m1","text":"Restock on Friday"}}
    *
    * @param memoId The memo whose revisions are read or changed (required) Example — Example: {@code
    *     m1}

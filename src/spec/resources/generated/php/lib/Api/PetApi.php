@@ -1804,6 +1804,7 @@ class PetApi extends BaseApi implements PetApiInterface
      * @param int $petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @example 1 Small breed ID
      * @example 42 Large breed ID
+     * @example 7 Any id of a list kept in C:\users\Nina or under *_/*
      * @param GetPetByIdOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong

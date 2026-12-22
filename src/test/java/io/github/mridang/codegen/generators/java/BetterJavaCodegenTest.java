@@ -966,6 +966,8 @@ class BetterJavaCodegenTest {
                         "{\"accept\":\"*{@literal /}*\"}",
                         BetterJavaCodegen.javadocCode("{\"accept\":\"*/*\"}", docText)),
                 () -> org.junit.jupiter.api.Assertions.assertEquals(
+                        "C:\\{@literal u}sers", BetterJavaCodegen.javadocCode("C:\\users", docText)),
+                () -> org.junit.jupiter.api.Assertions.assertEquals(
                         "{@code {\"accept\":\"text\"}}",
                         BetterJavaCodegen.javadocCode("{\"accept\":\"text\"}", docText)));
     }

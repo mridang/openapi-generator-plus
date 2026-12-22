@@ -30,6 +30,9 @@ class Category(ApiModel):
     # Large breed
     # Working or guard breed dogs
     # >>> GreatDane
+    # Any breed, as in */*
+    #
+    # >>> */*
     name: Optional[StrictStr] = Field(default=None, alias="name")
     annotation: Optional[object] = Field(
         default=None,

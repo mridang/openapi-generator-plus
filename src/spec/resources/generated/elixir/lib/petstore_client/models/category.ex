@@ -20,6 +20,10 @@ defmodule PetstoreClient.Models.Category do
 
       GreatDane
 
+  ## Any breed, as in */*
+
+      */*
+
   """
 
   @type t :: %__MODULE__{

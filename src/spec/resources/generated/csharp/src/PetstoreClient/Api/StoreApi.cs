@@ -3225,6 +3225,10 @@ public class StoreApi : BaseApi, IStoreApi
     /// <para>https://example.com/memos/m1.json</para>
     /// </example>
     /// <example>
+    /// <para>Request body example: A memo that names C:\users\Nina and */*</para>
+    /// <para>C:\users\Nina\*/*</para>
+    /// </example>
+    /// <example>
     /// <para>Response 200 example: A short memo</para>
     /// <para>{"memoId":"m1","text":"Restock on Friday"}</para>
     /// </example>
@@ -3284,6 +3288,10 @@ public class StoreApi : BaseApi, IStoreApi
     /// <example>
     /// <para>Request body example: A memo kept as a file</para>
     /// <para>https://example.com/memos/m1.json</para>
+    /// </example>
+    /// <example>
+    /// <para>Request body example: A memo that names C:\users\Nina and */*</para>
+    /// <para>C:\users\Nina\*/*</para>
     /// </example>
     /// <example>
     /// <para>Response 200 example: A short memo</para>

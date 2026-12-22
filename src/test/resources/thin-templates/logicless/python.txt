@@ -139,7 +139,6 @@ loop queryParams
 loop requiredParams
 loop serverVariables
 loop variants
-loop vendorExtensions.decided.callExposedExtensions
 loop vendorExtensions.decided.callSignatureNoServer
 loop vendorExtensions.decided.callSignatureNoServerNoOptions
 loop vendorExtensions.op.errorSchemaResponses
@@ -291,3 +290,4 @@ loop sensitiveHeaderWords
 template python/secret_string.mustache
 template python/test/test_secret_string.mustache
 loop vendorExtensions.py.orderedTable
+loop vendorExtensions.py.extensionLines

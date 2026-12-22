@@ -1728,6 +1728,7 @@ collection vendorExtensions.py.mediaRangePrefixes
 collection vendorExtensions.py.notes
 collection vendorExtensions.py.partHeaders
 collection vendorExtensions.py.produces
+collection vendorExtensions.py.extensionLines
 collection vendorExtensions.py.responseSummaries
 collection vendorExtensions.py.seeAlso
 collection vendorExtensions.py.successResponses

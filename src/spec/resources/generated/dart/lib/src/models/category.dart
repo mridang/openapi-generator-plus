@@ -27,6 +27,11 @@ class Category {
   /// ```json
   /// GreatDane
   /// ```
+  /// ## Any breed, as in */*
+  ///
+  /// ```json
+  /// */*
+  /// ```
   final String? name;
 
   /// A free-form value, or null. An anyOf of untyped branches.

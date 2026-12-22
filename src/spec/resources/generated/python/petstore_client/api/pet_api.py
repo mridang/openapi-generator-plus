@@ -2659,6 +2659,9 @@ class PetApi(BaseApi):
         # Large breed ID
         # A common large-breed pet identifier
         # >>> 42
+        # Any id of a list kept in C:\\users\\Nina or under */*
+        # An id read from C:\\users\\Nina, whatever the type */* is
+        # >>> 7
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: Pet
         :raises ApiException: if fails to make API call

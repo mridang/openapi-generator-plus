@@ -2976,6 +2976,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * {"memoId":"m1","text":"Restock on Friday"}
      * Request body example: A memo kept as a file
      * https://example.com/memos/m1.json
+     * Request body example: A memo that names C:\users\Nina and *_/*
+     * C:\users\Nina\*_/*
      * Response 200 example: A short memo
      * {"memoId":"m1","text":"Restock on Friday"}
      * @param string $memoId The memo whose revisions are read or changed

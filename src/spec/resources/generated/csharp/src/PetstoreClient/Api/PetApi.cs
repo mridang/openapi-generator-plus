@@ -2218,6 +2218,7 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="petId">ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</param>
     /// <example>Small breed ID: 1</example>
     /// <example>Large breed ID: 42</example>
+    /// <example>Any id of a list kept in C:\users\Nina or under */*: 7</example>
     /// <param name="server">Optional per-operation server override.</param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>

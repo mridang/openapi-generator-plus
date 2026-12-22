@@ -1148,6 +1148,7 @@ module Petstore::Client
       # @param pet_id [Integer] ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # Example for +pet_id+ — Small breed ID: 1
       # Example for +pet_id+ — Large breed ID: 42
+      # Example for +pet_id+ — Any id of a list kept in C:\users\Nina or under */*: 7
       # @param options [GetPetByIdOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Pet]
       # @raise [ApiException] if fails to make API call

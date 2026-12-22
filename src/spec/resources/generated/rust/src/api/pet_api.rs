@@ -2470,6 +2470,11 @@ impl PetApi {
     /// ```json
     /// 42
     /// ```
+    /// ### `pet_id` — Any id of a list kept in C:\users\Nina or under */*
+    /// An id read from C:\users\Nina, whatever the type */* is
+    /// ```json
+    /// 7
+    /// ```
     pub async fn get_pet_by_id(
         &self,
         pet_id: i64,

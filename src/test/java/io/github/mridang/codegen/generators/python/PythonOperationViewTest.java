@@ -303,4 +303,22 @@ class PythonOperationViewTest {
                 expression.startsWith("ValueSerializer.nested_encoding({'b': "), expression);
         org.junit.jupiter.api.Assertions.assertEquals("None", PythonOperationView.nestedExpression(null));
     }
+
+    @Test
+    void anExampleIsWrittenAsLinesOfTheDocstring() {
+        decorators.put("operationExamples", List.of(
+                Map.of("heading", "Request body", "summary", "A \\N path", "value", "C:\\Users\\me\\"),
+                Map.of("heading", "Response 200", "summary", "x\"\"\"y", "value", "\"\"\"")));
+        assertEquals("Request body example: A \\\\N path", view().examples().get(0).get("headingLine"));
+        assertEquals("# >>> C:\\\\Users\\\\me\\\\", view().examples().get(0).get("valueLine"));
+        assertEquals("Response 200 example: x\\\"\\\"\\\"y", view().examples().get(1).get("headingLine"));
+        assertEquals("# >>> \\\"\\\"\\\"", view().examples().get(1).get("valueLine"));
+    }
+
+    @Test
+    void anExposedExtensionIsOneLineOfTheDocstring() {
+        assertEquals(List.of(), view().extensionLines());
+        decorators.put("exposedExtensions", List.of(Map.of("name", "x-path", "value", "C:\\Users \"\"\"")));
+        assertEquals(List.of("Extension x-path: C:\\\\Users \\\"\\\"\\\""), view().extensionLines());
+    }
 }

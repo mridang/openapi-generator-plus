@@ -2359,6 +2359,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes. (required)
    * @example petId: Small breed ID - 1
    * @example petId: Large breed ID - 42
+   * @example petId: Any id of a list kept in C:\users\Nina or under *\/* - 7
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return Pet
    * @throws {ApiException} if fails to make API call

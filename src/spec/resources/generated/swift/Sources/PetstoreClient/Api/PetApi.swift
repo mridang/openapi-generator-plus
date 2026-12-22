@@ -1363,6 +1363,12 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// ```json
   /// 42
   /// ```
+  ///
+  /// ### `petId` — Any id of a list kept in C:\users\Nina or under */*
+  /// An id read from C:\users\Nina, whatever the type */* is
+  /// ```json
+  /// 7
+  /// ```
   @available(*, deprecated, message: "This operation is deprecated.")
   public func getPetById(
     petId: Int64, server: (any GetPetByIdServer)? = nil, options: GetPetByIdOptions? = nil

@@ -30,6 +30,7 @@ final class GetMemoResponseHeaders
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
      * @param list<string>|null $xLabels The `X-Labels` header: The labels of the memo
+     *     Example: ["C:\users\Nina","*_/*"]
      * @param bool|null $xArchived The `X-Archived` header: Whether the memo is archived
      *     Example: false
      * @param \DateTime|null $xExpiresAt The `X-Expires-At` header: When the memo expires

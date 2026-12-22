@@ -18,7 +18,7 @@ from petstore_client._types import ApiModel, hash_model
 
 class WireNameShapes(ApiModel):
     """
-    Ends a comment early with \\*/ or opens one with /\\*, holds a regex ^[a-z]+$, a generic List<String>, #{interpolation}, $variable, \(swift) and an @example tag.
+    Ends a comment early with \\*/ or opens one with /\\*, holds a regex ^[a-z]+$, a generic List<String>, #{interpolation}, $variable, \\(swift) and an @example tag.
     """
 
     parent: Optional[StrictStr] = Field(

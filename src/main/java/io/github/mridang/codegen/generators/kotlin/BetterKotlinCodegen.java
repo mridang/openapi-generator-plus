@@ -974,7 +974,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             if (p.description != null && p.description.isBlank()) {
                 param.remove("description");
             }
-            final List<Map<String, Object>> examples = kdocExamples(p);
+            final List<String> examples =
+                    KotlinApiViews.exampleLines(p.vendorExtensions.get("pluralExamples"));
             param.put("hasPluralExamples", !examples.isEmpty());
             if (examples.isEmpty()) {
                 param.remove("pluralExamples");
@@ -1048,7 +1049,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                             };
                         })
                 .fields((item, list) -> list ? "List<" + item + ">" : item)
-                .descriptions(text -> kdocLine(text));
+                .descriptions(docText()::line);
     }
 
     @Override
@@ -1070,30 +1071,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         context.put("extraImports", new ArrayList<>(extraImports));
         KotlinOptionsViews.responseHeaders(headers, context, docText()::comment);
         return super.responseHeadersFiles(op, headers, context);
-    }
-
-    /**
-     * The named examples of a parameter as KDoc-safe single-line entries: a
-     * comment terminator or a line break inside a summary or value would end or
-     * break the comment.
-     */
-    private static List<Map<String, Object>> kdocExamples(CodegenParameter p) {
-        final List<Map<String, Object>> result = new ArrayList<>();
-        if (p.examples == null || p.examples.isEmpty()) {
-            return result;
-        }
-        for (final Map<String, Object> example : io.github.mridang.codegen.generators.model.DocExamples.named(p.examples)) {
-            final Map<String, Object> entry = new HashMap<>();
-            entry.put("summary", kdocLine(String.valueOf(example.get("summary"))));
-            entry.put("value", kdocLine(String.valueOf(example.get("value"))));
-            result.add(entry);
-        }
-        return result;
-    }
-
-    private static String kdocLine(String text) {
-        final String safe = text.replace("*/", "* /").replace("/*", "/ *");
-        return safe.replaceAll("\\s*[\\r\\n]+\\s*", " ");
     }
 
     /**

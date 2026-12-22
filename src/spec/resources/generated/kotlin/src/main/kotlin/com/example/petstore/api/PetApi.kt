@@ -1432,6 +1432,7 @@ class PetApi :
      * @param petId ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. (required)
      * Example — Small breed ID: `1`
      * Example — Large breed ID: `42`
+     * Example — Any id of a list kept in C:\users\Nina or under * / *: `7`
      * @param options the per-call timeout, headers, maxRetries and rawQuery
      * @param server the server to send the request to; when null the default server is used
      * @return Pet

@@ -2448,6 +2448,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// ```json
   /// 42
   /// ```
+  /// ### `petId` — Any id of a list kept in C:\users\Nina or under */*
+  /// An id read from C:\users\Nina, whatever the type */* is
+  /// ```json
+  /// 7
+  /// ```
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @Deprecated('This operation is deprecated.')

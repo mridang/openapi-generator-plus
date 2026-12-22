@@ -210,13 +210,13 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#vendorExtensions.kt.pathParams}}
      * @param {{parameter.paramName}} {{{doc}}}{{{requiredDocWithDefault}}}
 {{#ktExamples}}
-     * Example — {{{summary}}}: `{{{value}}}`
+     * {{{.}}}
 {{/ktExamples}}
 {{/vendorExtensions.kt.pathParams}}
 {{#vendorExtensions.kt.body}}
      * @param {{parameter.paramName}} {{{doc}}}{{{requiredDoc}}}
 {{#ktExamples}}
-     * Example — {{{summary}}}: `{{{value}}}`
+     * {{{.}}}
 {{/ktExamples}}
 {{/vendorExtensions.kt.body}}
 {{#vendorExtensions.kt.optionsDocLine}}

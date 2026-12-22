@@ -239,17 +239,17 @@ class {{classname}}(BaseApi):
 {{#pathParams}}
         :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{#vendorExtensions.py.examples}}
-        # {{{summary}}}
-        # {{{pyComment}}}
-        # >>> {{{value}}}
+        {{{summaryLine}}}
+        {{{descriptionLine}}}
+        {{{valueLine}}}
 {{/vendorExtensions.py.examples}}
 {{/pathParams}}
 {{#vendorExtensions.py.bodies}}
         :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
 {{#vendorExtensions.py.examples}}
-        # {{{summary}}}
-        # {{{pyComment}}}
-        # >>> {{{value}}}
+        {{{summaryLine}}}
+        {{{descriptionLine}}}
+        {{{valueLine}}}
 {{/vendorExtensions.py.examples}}
 {{/vendorExtensions.py.bodies}}
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call

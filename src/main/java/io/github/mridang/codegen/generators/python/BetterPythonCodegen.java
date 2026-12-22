@@ -1458,7 +1458,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     @Override
     protected String docBlockText(final String text) {
-        return DocText.Escape.RST_STAR.apply(docText().comment(text, ""));
+        return DocText.Escape.RST_STAR.apply(docText().comment(text, "", DocText.Escape.DOCSTRING_TEXT));
     }
 
     @Override

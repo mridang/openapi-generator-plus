@@ -3763,6 +3763,10 @@ impl StoreApi {
     /// ```json
     /// https://example.com/memos/m1.json
     /// ```
+    /// Request body example: A memo that names C:\users\Nina and */*
+    /// ```json
+    /// C:\users\Nina\*/*
+    /// ```
     /// Response 200 example: A short memo
     /// ```json
     /// {"memoId":"m1","text":"Restock on Friday"}

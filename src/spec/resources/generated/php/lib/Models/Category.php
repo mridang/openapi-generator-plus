@@ -28,6 +28,7 @@ class Category implements \Ds\Hashable, \Stringable
     /** @example Dogs */
     /** @example Chihuahua Small breed */
     /** @example GreatDane Large breed */
+    /** @example *_/* Any breed, as in *_/* */
     #[SerializedName('name')]
     public readonly ?string $name;
 
