@@ -63,12 +63,13 @@ import javax.annotation.Nullable;
  *       {@code kind} of a Tag Object, which the model has no field for, move to the carriers
  *       {@link #SERVER_NAME}, {@link #TAG_SUMMARY}, {@link #TAG_PARENT} and {@link #TAG_KIND}
  *       that the shared generator reads; no template reads a carrier;
- *   <li>the {@code summary} of a Response Object is dropped from the parsed copy; the generator
- *       reads it from the document as written ({@code RawSpecReader}).
+ *   <li>every other field 3.2 adds (the {@code summary} of a Response Object, the 3.2 fields of a
+ *       Security Scheme Object) is removed from the parsed copy by {@link ReadableDocument}; the
+ *       generator reads the ones it supports from the document as written ({@code RawSpecReader}).
  * </ul>
  *
  * <p>The parsed document keeps {@code openapi: 3.2.x} as its version. Everything else in the
- * document is read by the 3.1 reader, which reports each field it does not know.
+ * document is read by the 3.1 reader, which reports each field no version of OpenAPI knows.
  */
 @SuppressFBWarnings(
         value = {"PATH_TRAVERSAL_IN", "IMPROPER_UNICODE"},
@@ -263,6 +264,9 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         if (file != null) {
             // The tree is converted in place below, so the raw reader gets a copy of the original.
             SpecDocuments.offer(file, tree.deepCopy());
+        } else if (location != null) {
+            SpecDocuments.remember(location, auth);
+            SpecDocuments.offer(location, tree.deepCopy());
         }
         final ObjectNode root = (ObjectNode) tree;
         final String version = root.get("openapi").asText().trim();
@@ -283,6 +287,37 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             result.getOpenAPI().setOpenapi(version);
         }
         return result;
+    }
+
+    /**
+     * Reads a 3.1 document again when the stock reader reported something in it that OpenAPI 3.1
+     * allows: an operation with no {@code responses}, or a boolean schema (#598). The tree gets the
+     * form {@link ReadableDocument} describes and goes through the stock reader once more, so only
+     * a document the reader refused pays for the second read.
+     *
+     * @param location where the document was read from
+     * @param auth the authorisation the document was read with, or null
+     * @param options the options of the first read
+     * @return the second result, or null when the document holds nothing to rewrite
+     */
+    @Nullable static SwaggerParseResult reread31(final String location,
+            @Nullable final List<AuthorizationValue> auth, final ParseOptions options) {
+        final JsonNode tree = SpecDocuments.treeAt(location);
+        if (!(tree instanceof ObjectNode)) {
+            return null;
+        }
+        final ObjectNode root = tree.deepCopy();
+        ReadableDocument.adapt(root, false, null, root.arrayNode());
+        if (root.equals(tree)) {
+            return null;
+        }
+        resolveReferences(root, locationUri(location), "");
+        try {
+            return new OpenAPIV3Parser()
+                    .readContents(Json.mapper().writeValueAsString(root), auth, options, null);
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     /**
@@ -341,6 +376,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             externals.inline(root);
         }
         final JsonNode components = root.get("components");
+        inlineContentReferences(root, root, false);
         inlineMediaTypes(root, components == null ? null : components.get("mediaTypes"));
         if (components instanceof ObjectNode objectNode) {
             objectNode.remove("mediaTypes");
@@ -351,10 +387,6 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         carryDefaultMappings(root);
         rewritePrefixItems(root);
         rewriteMediaTypes(root, false, "#", warnings);
-        if (!warnings.isEmpty()) {
-            root.set(LOADER_WARNINGS, warnings);
-        }
-        carryServerNames(root);
         final JsonNode tags = root.get("tags");
         if (tags instanceof ArrayNode) {
             for (final JsonNode tag : tags) {
@@ -365,7 +397,10 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                 }
             }
         }
-        dropResponseSummaries(root);
+        ReadableDocument.adapt(root, true, base == null ? null : locationUri(base), warnings);
+        if (!warnings.isEmpty()) {
+            root.set(LOADER_WARNINGS, warnings);
+        }
     }
 
     /**
@@ -597,12 +632,19 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         }
     }
 
-    private static void warn(final ArrayNode warnings, final String pointer, final String message) {
+    static void warn(final ArrayNode warnings, final String pointer, final String message) {
         warnings.addObject().put("pointer", pointer).put("message", message);
     }
 
-    private static String escape(final String segment) {
+    static String escape(final String segment) {
         return segment.replace("~", "~0").replace("/", "~1");
+    }
+
+    /** The name a JSON pointer segment stands for: its percent-encoding and then its escapes undone. */
+    static String unescape(final String segment) {
+        final String decoded = segment.indexOf('%') < 0 ? segment
+                : java.net.URLDecoder.decode(segment.replace("+", "%2B"), StandardCharsets.UTF_8);
+        return decoded.replace("~1", "/").replace("~0", "~");
     }
 
     /**
@@ -709,6 +751,20 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         if (components != null) {
             rewritePathItemParameters(root, components.get("pathItems"), "#/components/pathItems/",
                     unsupported, warnings);
+            rewriteCallbackParameters(root, components.get("callbacks"), "#/components/callbacks/",
+                    unsupported, warnings);
+        }
+    }
+
+    /** Rewrites the parameters of each Callback Object, which is a map of path items. */
+    private static void rewriteCallbackParameters(final ObjectNode root,
+            @Nullable final JsonNode callbacks, final String prefix, final Set<String> unsupported,
+            final ArrayNode warnings) {
+        if (callbacks instanceof ObjectNode) {
+            for (final Map.Entry<String, JsonNode> callback : callbacks.properties()) {
+                rewritePathItemParameters(root, callback.getValue(),
+                        prefix + escape(callback.getKey()) + "/", unsupported, warnings);
+            }
         }
     }
 
@@ -738,6 +794,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                     rewriteParameterList(own, pointer + "/" + field + "/parameters", unsupported,
                             warnings);
                     checkQueryStringExclusive(root, shared, own, pointer + "/" + field, warnings);
+                    rewriteCallbackParameters(root, operation.get("callbacks"),
+                            pointer + "/" + field + "/callbacks/", unsupported, warnings);
                 }
             }
         }
@@ -885,7 +943,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
     }
 
     /** Returns the reference resolved against the base, or null when it is not a URI reference. */
-    @Nullable static String resolveReference(final String reference, final URI base) {
+    @Nullable public static String resolveReference(final String reference, final URI base) {
         final int hash = reference.indexOf('#');
         final String document = hash < 0 ? reference : reference.substring(0, hash);
         final String fragment = hash < 0 ? "" : reference.substring(hash);
@@ -905,7 +963,68 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
     }
 
     private static boolean sameDocument(final URI a, final URI b) {
-        return a.normalize().toString().equals(b.normalize().toString());
+        // By component: a resolved file URI is written file:/spec.yaml and a path's own file:///spec.yaml.
+        return a.normalize().equals(b.normalize());
+    }
+
+    /**
+     * Replaces every Media Type Object that refers to one outside {@code components.mediaTypes},
+     * such as the media type of a reusable response, with a copy of its target. A reference that
+     * points at nothing in this document is left for {@link ReadableDocument} to report.
+     */
+    private static void inlineContentReferences(
+            final JsonNode node, final ObjectNode root, final boolean nameKeyed) {
+        if (node instanceof ObjectNode) {
+            final JsonNode content = nameKeyed ? null : node.get("content");
+            if (content instanceof ObjectNode object) {
+                for (final String mediaType : names(content)) {
+                    JsonNode target = content.get(mediaType);
+                    for (int hops = 0; hops < 32 && localReference(target) != null; hops++) {
+                        target = root.at(localReference(target));
+                    }
+                    if (target instanceof ObjectNode && localReference(content.get(mediaType)) != null
+                            && localReference(target) == null) {
+                        object.set(mediaType, target.deepCopy());
+                    }
+                }
+            }
+            for (final Map.Entry<String, JsonNode> field : node.properties()) {
+                inlineContentReferences(field.getValue(), root, !nameKeyed && isNameKeyed(field.getKey()));
+            }
+        } else {
+            for (final JsonNode child : node) {
+                inlineContentReferences(child, root, false);
+            }
+        }
+    }
+
+    private static List<String> names(final JsonNode object) {
+        final List<String> names = new ArrayList<>();
+        object.fieldNames().forEachRemaining(names::add);
+        return names;
+    }
+
+    /** The JSON pointer of a reference into this document, or null for any other node. */
+    @Nullable private static com.fasterxml.jackson.core.JsonPointer localReference(final JsonNode node) {
+        final JsonNode ref = node.get("$ref");
+        if (ref == null || !ref.isTextual() || !ref.asText().startsWith("#/")) {
+            return null;
+        }
+        return localPointer(ref.asText());
+    }
+
+    /**
+     * Returns the JSON pointer a local reference names.
+     *
+     * @param reference a reference that starts with {@code #/}
+     * @return the pointer, its percent-encoding undone
+     */
+    public static com.fasterxml.jackson.core.JsonPointer localPointer(final String reference) {
+        final StringBuilder pointer = new StringBuilder();
+        for (final String segment : reference.substring(2).split("/", -1)) {
+            pointer.append('/').append(escape(unescape(segment)));
+        }
+        return com.fasterxml.jackson.core.JsonPointer.compile(pointer.toString());
     }
 
     /** Replaces every reference to a reusable Media Type Object with a copy of it. */
@@ -1239,67 +1358,10 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
     }
 
     /** Moves a field to its carrier, replacing a carrier the document set itself. */
-    private static void carry(final ObjectNode object, final String field, final String carrier) {
+    static void carry(final ObjectNode object, final String field, final String carrier) {
         final JsonNode value = object.remove(field);
         if (value != null) {
             object.set(carrier, value);
-        }
-    }
-
-    /** Carries the {@code name} of every Server Object: the root, path-item and operation lists. */
-    private static void carryServerNames(final ObjectNode root) {
-        carryNames(root.get("servers"));
-        final JsonNode paths = root.get("paths");
-        if (paths == null) {
-            return;
-        }
-        for (final JsonNode pathItem : paths) {
-            carryNames(pathItem.get("servers"));
-            for (final String method : OPERATION_FIELDS) {
-                final JsonNode operation = pathItem.get(method);
-                if (operation != null) {
-                    carryNames(operation.get("servers"));
-                }
-            }
-        }
-    }
-
-    private static void carryNames(@Nullable final JsonNode servers) {
-        if (servers instanceof ArrayNode) {
-            for (final JsonNode server : servers) {
-                if (server instanceof ObjectNode objectNode) {
-                    carry(objectNode, "name", SERVER_NAME);
-                }
-            }
-        }
-    }
-
-    /** Drops {@code summary} from every Response Object of every operation and the components. */
-    private static void dropResponseSummaries(final ObjectNode root) {
-        final JsonNode paths = root.get("paths");
-        if (paths != null) {
-            for (final JsonNode pathItem : paths) {
-                for (final String method : OPERATION_FIELDS) {
-                    final JsonNode operation = pathItem.get(method);
-                    if (operation != null) {
-                        dropSummaries(operation.get("responses"));
-                    }
-                }
-            }
-        }
-        final JsonNode components = root.get("components");
-        if (components != null) {
-            dropSummaries(components.get("responses"));
-        }
-    }
-
-    private static void dropSummaries(@Nullable final JsonNode responses) {
-        if (responses instanceof ObjectNode) {
-            for (final JsonNode response : responses) {
-                if (response instanceof ObjectNode objectNode && !response.has("$ref")) {
-                    objectNode.remove("summary");
-                }
-            }
         }
     }
 
@@ -1314,8 +1376,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
     @SuppressFBWarnings(
             value = "REC_CATCH_EXCEPTION",
             justification = "RemoteUrl.urlToString declares Exception; any failure means not read")
-    @Nullable private static String readContent(
-            final String location, final List<AuthorizationValue> auth) {
+    @Nullable static String readContent(
+            final String location, @Nullable final List<AuthorizationValue> auth) {
         try {
             final String lower = location.toLowerCase(Locale.ROOT);
             if (lower.startsWith("http:") || lower.startsWith("https:")) {
@@ -1340,7 +1402,7 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      * Returns the file a location names when it is a local file that exists, or null for a URL, a
      * classpath resource or a missing file.
      */
-    @Nullable private static Path localFile(final String location) {
+    @Nullable static Path localFile(final String location) {
         try {
             final String lower = location.toLowerCase(Locale.ROOT);
             if (lower.startsWith("http:") || lower.startsWith("https:")) {

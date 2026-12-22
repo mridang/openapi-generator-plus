@@ -71,6 +71,9 @@ public final class ShapeMatrixGenerator {
   /** The summary of the 200 response of the 3.2 example operation, which the parser drops. */
   static final String EXAMPLE_SUMMARY = "Example response summary";
 
+  /** The summary of the reusable response of the 3.2 document, which has no description. */
+  static final String DONE_SUMMARY = "Done response summary";
+
   /** The title that a TITLE_CLASH row gives its schema, the same as its inline branch's title. */
   static final String TRACING_TITLE = "Tracing Configuration";
 
@@ -394,6 +397,7 @@ public final class ShapeMatrixGenerator {
     realSpecShapes(em);
     nameCoincidences(em);
     streamAndUnionShapes(em);
+    jsonSchemaShapes(em);
     if (document32) {
       referencedComponents(em);
       constructShapes(em);
@@ -449,6 +453,28 @@ public final class ShapeMatrixGenerator {
           "MatrixForm", obj("schema", ref("AnchorModel"))));
       components.put("pathItems", em.pathItems);
       components.put("parameters", em.parameters);
+      components.put("responses", obj("MatrixDone", obj("summary", DONE_SUMMARY)));
+      components.put(
+          "securitySchemes",
+          obj(
+              "matrixLogin",
+              obj(
+                  "type",
+                  "oauth2",
+                  "deprecated",
+                  true,
+                  "oauth2MetadataUrl",
+                  SERVER + "/.well-known/oauth-authorization-server",
+                  "flows",
+                  obj(
+                      "deviceAuthorization",
+                      obj(
+                          "deviceAuthorizationUrl",
+                          SERVER + "/device",
+                          "tokenUrl",
+                          SERVER + "/token",
+                          "scopes",
+                          obj())))));
     }
     doc.put("components", components);
     return doc;
@@ -1621,16 +1647,135 @@ public final class ShapeMatrixGenerator {
   }
 
   /**
+   * The JSON Schema 2020-12 and OpenAPI 3.1 spellings that 3.0 has no form for: keywords beside a
+   * schema reference (#599), typed and closed unevaluated properties (#592, #600), binary content
+   * without a schema or a type (#595), and a schema written as a boolean and an operation without
+   * responses (#598).
+   */
+  private static void jsonSchemaShapes(Emitter em) {
+    Map<String, Object> bark = obj("bark", obj("type", "string"));
+    component(
+        em,
+        "JsRefSiblings",
+        obj("$ref", SCHEMA_REF + "AnchorModel", "properties", bark, "required", list("bark")));
+    component(em, "JsRefEnum", obj("$ref", SCHEMA_REF + "AnchorEnum", "enum", list("alpha")));
+    component(
+        em,
+        "JsUnevaluatedTyped",
+        obj(
+            "allOf",
+            list(ref("AnchorModel")),
+            "unevaluatedProperties",
+            obj("type", "integer")));
+    component(
+        em,
+        "JsUnevaluatedPatterns",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj("label", obj("type", "string")),
+            "patternProperties",
+            obj("^x-", obj("type", "string")),
+            "unevaluatedProperties",
+            false));
+    em.schemas.put("JsAnything", true);
+    component(
+        em,
+        "JsHolder",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj(
+                "siblings",
+                ref("JsRefSiblings"),
+                "inlineSiblings",
+                obj("$ref", SCHEMA_REF + "AnchorModel", "properties", bark),
+                "narrowed",
+                ref("JsRefEnum"),
+                "typed",
+                ref("JsUnevaluatedTyped"),
+                "inlineTyped",
+                obj(
+                    "$ref",
+                    SCHEMA_REF + "AnchorModel",
+                    "unevaluatedProperties",
+                    obj("type", "integer")),
+                "patterns",
+                ref("JsUnevaluatedPatterns"),
+                "anything",
+                ref("JsAnything"))));
+    em.paths.put(
+        "/json-schema/shapes",
+        obj(
+            "get",
+            obj(
+                "operationId",
+                "jsShapes",
+                "parameters",
+                list(obj("name", "anything", "in", "query", "schema", true)),
+                "responses",
+                obj("200", obj("description", "ok", "content", json(ref("JsHolder"))))),
+            "delete",
+            obj("operationId", "jsWithoutResponses")));
+    em.paths.put(
+        "/json-schema/binary",
+        obj(
+            "post",
+            obj(
+                "operationId",
+                "jsBinary",
+                "requestBody",
+                obj("required", true, "content", obj("application/octet-stream", obj())),
+                "responses",
+                obj("200", obj("description", "ok", "content", obj("image/png", obj()))))));
+    em.paths.put(
+        "/json-schema/parts",
+        obj(
+            "post",
+            obj(
+                "operationId",
+                "jsParts",
+                "requestBody",
+                requestBody(
+                    "multipart/form-data",
+                    obj(
+                        "type",
+                        "object",
+                        "properties",
+                        obj(
+                            "photo",
+                            obj(),
+                            "avatar",
+                            obj("contentMediaType", "image/png"),
+                            "label",
+                            obj("type", "string")))),
+                "responses",
+                ok())));
+  }
+
+  /**
    * The 3.2 references and constructs of the fixed block: a path item with a query method and an
    * additional operation that the parser extension moves out of the referenced path item, a
    * parameter and a querystring parameter that components holds, a response summary, and a $ref to
-   * the document's own absolute $self URL, and a relative $ref that resolves against $self.
+   * the document's own absolute $self URL, and a relative $ref that resolves against $self. The
+   * path item also names its server and its security scheme by URI, and answers with a reusable
+   * response that has a summary and no description.
    */
   private static void referencedComponents(Emitter em) {
     em.pathItems.put(
         "MatrixPathItems",
         obj(
-            "get", obj("operationId", "fixedPathItemGet", "responses", ok()),
+            "servers", list(obj("url", SERVER + "/items", "name", "items")),
+            "get",
+                obj(
+                    "operationId",
+                    "fixedPathItemGet",
+                    "security",
+                    list(obj("#/components/securitySchemes/matrixLogin", list())),
+                    "responses",
+                    obj("200", obj("$ref", "#/components/responses/MatrixDone"))),
             "query", obj("operationId", "fixedPathItemQuery", "responses", ok()),
             "additionalOperations",
                 obj("REPORT", obj("operationId", "fixedPathItemReport", "responses", ok()))));
