@@ -6387,6 +6387,10 @@ public class DefaultApiClientUnitTest
             new Dictionary<string, string>(),
             null,
             true,
+            true,
+            null,
+            null,
+            null,
             CancellationToken.None
         );
         await SendGet(client);

@@ -3789,16 +3789,10 @@ class TestCollectionDecoding:
         decoded = ObjectSerializer().deserialize('[null, "b"]', 'List[str]')
 
         assert decoded[0] is None
-        assert decoded[1] == 'b'
-
-    @pytest.mark.bhv("serialization065")
-    def test_a_null_inside_a_map_of_text_values_is_kept_in_its_own_position(self) -> None:
-        decoded = ObjectSerializer().deserialize('{"a":null,"b":"c"}', 'Dict[str, str]')
+        assert decoded[1] == X:null,"b":"c"}', 'Dict[str, str]')
 
         assert decoded == {'a': None, 'b': 'c'}
 
-    @pytest.mark.bhv("serialization065")
-    def test_a_null_inside_a_list_of_timestamps_is_kept_in_its_own_position(self) -> None:
         decoded = ObjectSerializer().deserialize('[null, "2024-01-02T03:04:05+00:00"]', 'List[datetime]')
 
         assert decoded[0] is None

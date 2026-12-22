@@ -3479,7 +3479,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "é\tb.txt")
 
     assert cd ==
-             "Content-Disposition: form-data; name=\"file\"; filename=\"__b.txt\"; " <>
+             ~s(Content-Disposition: form-data; name="file"; filename="__b.txt"; ) <>
                "filename*=UTF-8''%C3%A9%09b.txt"
   end
 
@@ -3516,7 +3516,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   @tag bhv: "serializationwire512"
   test "a multipart filename of ascii characters with a tab has no filename star" do
     cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "a\tb.txt")
-    assert cd == "Content-Disposition: form-data; name=\"file\"; filename=\"a\tb.txt\""
+    assert cd == ~s(Content-Disposition: form-data; name="file"; filename="a\tb.txt")
   end
 
   @tag bhv: "serializationwire042"

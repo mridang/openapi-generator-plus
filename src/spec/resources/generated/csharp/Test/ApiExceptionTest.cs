@@ -312,7 +312,7 @@ public class ApiExceptionTest
 
         Assert.Equal("GET", ex.RequestMethod);
         Assert.Equal("/items/7", ex.RequestPath);
-        Assert.Contains("GET /items/7", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("\nRequest: GET /items/7", ex.ToString(), StringComparison.Ordinal);
     }
 
     [Fact(

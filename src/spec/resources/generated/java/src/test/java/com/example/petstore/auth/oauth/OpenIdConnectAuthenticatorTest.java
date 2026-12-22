@@ -172,7 +172,7 @@ class OpenIdConnectAuthenticatorTest {
   void discoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders() throws Exception {
     List<String> defaultHeaders = new java.util.concurrent.CopyOnWriteArrayList<>();
     com.sun.net.httpserver.HttpServer server =
-        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
     String base = "http://127.0.0.1:" + server.getAddress().getPort();
     server.createContext(
         "/.well-known/openid-configuration",

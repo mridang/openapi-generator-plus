@@ -537,7 +537,7 @@
 @type PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.t() :: %PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator{api_client: term() | nil, client_id: String.t(), client_secret: String.t(), delegate: term() | nil, discovery_cache: pid(), discovery_expiry: integer() | nil, host: String.t(), openid_connect_url: String.t(), redirect_uri: String.t(), scopes: [String.t()]}
 @type PetstoreClient.BodySource.kind() :: :bytes | :file | :factory | :once | :multipart
 @type PetstoreClient.BodySource.t() :: %PetstoreClient.BodySource{kind: kind(), length: non_neg_integer() | nil, replayable: boolean(), source: term()}
-@type PetstoreClient.ByteStream.t() :: %PetstoreClient.ByteStream{closer: (-> :ok), counters: :atomics.atomics_ref(), headers: PetstoreClient.ResponseHeaders.t(), source: Enumerable.t(), status_code: integer()}
+@type PetstoreClient.ByteStream.t() :: %PetstoreClient.ByteStream{closer: (-> :ok), counters: :atomics.atomics_ref(), headers: PetstoreClient.ResponseHeaders.t(), request_path: String.t() | nil, source: Enumerable.t(), status_code: integer()}
 @type PetstoreClient.CallHook.headers() :: %{optional(String.t()) => String.t()}
 @type PetstoreClient.CallHook.t() :: module() | {module(), term()}
 @type PetstoreClient.CallInfo.t() :: %PetstoreClient.CallInfo{clock: module(), method: String.t(), operation_id: String.t(), server_address: String.t(), url: String.t(), url_template: String.t()}
@@ -3738,7 +3738,7 @@ defstruct PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator [:access_token, 
 defstruct PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator [:client_auth_method, :client_id, :client_secret, :host, :password, :refresh_url, :scopes, :token_manager, :token_url, :username]
 defstruct PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator [:api_client, :client_id, :client_secret, :delegate, :discovery_cache, :discovery_expiry, :host, :openid_connect_url, :redirect_uri, :scopes]
 defstruct PetstoreClient.BodySource [:kind, :length, :replayable, :source]
-defstruct PetstoreClient.ByteStream [:closer, :counters, :headers, :source, :status_code]
+defstruct PetstoreClient.ByteStream [:closer, :counters, :headers, :request_path, :source, :status_code]
 defstruct PetstoreClient.CallInfo [:clock, :method, :operation_id, :server_address, :url, :url_template]
 defstruct PetstoreClient.CallOutcome [:duration, :error, :headers, :status_code]
 defstruct PetstoreClient.CancellationToken [:ref]

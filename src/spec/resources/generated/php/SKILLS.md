@@ -518,6 +518,7 @@ Every operation takes an options object as its last argument, including one with
 
 ```php file
 use PetstoreClient\Client;
+use PetstoreClient\Errors\CancelledException;
 use PetstoreClient\Api\Options\SearchDocumentsOptions;
 
 function searchDocumentsWithinTwoSeconds(Client $client): void

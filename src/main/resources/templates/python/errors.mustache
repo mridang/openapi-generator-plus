@@ -101,7 +101,7 @@ class ApiException({{rootErrorClassName}}):
         self._response_body = response_body
         self._error_body = error_body
         self._request_method = request_method
-        self._request_path = request_path
+        self._request_path = request_path.split('?', 1)[0] if request_path is not None else None
         # Same chaining a `raise ... from cause` produces, so the cause is
         # reachable as `__cause__` however the error was constructed.
         if cause is not None:

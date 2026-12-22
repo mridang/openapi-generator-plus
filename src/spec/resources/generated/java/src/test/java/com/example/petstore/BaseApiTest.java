@@ -482,7 +482,7 @@ public class BaseApiTest {
       List<String> sent = new java.util.concurrent.CopyOnWriteArrayList<>();
       com.sun.net.httpserver.HttpServer server =
           com.sun.net.httpserver.HttpServer.create(
-              new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+              new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
       server.createContext(
           "/test/echo",
           exchange -> {

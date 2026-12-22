@@ -1058,7 +1058,7 @@ class BaseApiTest {
                 }
             assertEquals(
                 "API returned status code 404\nHTTP status code: 404\nRequest: GET /items/3\n" +
-                    "Response headers: {\"Content-Type\":\"application/json\"}\nResponse body: {}",
+                    "Response headers: {\"content-type\":\"application/json\"}\nResponse body: {}",
                 ex.toString(),
             )
         }

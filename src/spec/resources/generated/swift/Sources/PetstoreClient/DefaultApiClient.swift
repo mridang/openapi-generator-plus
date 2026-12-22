@@ -1460,7 +1460,8 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
 
   /// Builds a `Content-Disposition` header value for a file part.
   ///
-  /// Emits an ASCII-safe `filename="..."` (with non-ASCII chars replaced by `_`)
+  /// Emits an ASCII-safe `filename="..."` (every character outside printable
+  /// ASCII becomes `_`)
   /// and, when the original filename contains non-ASCII codepoints, an additional
   /// RFC 5987 `filename*=UTF-8''<percent-encoded>` parameter for clients that
   /// support extended encoding.
