@@ -3002,6 +3002,13 @@ describe Petstore::Client::ObjectSerializer do
       _(Petstore::Client::ObjectSerializer.stringify(IPAddr.new('2001:0DB8::1'))).must_equal('2001:db8::1')
     end
 
+    # bhv: serializationparam505
+    it 'a deep object parameter built from a model keeps its declaration order' do
+      order = Petstore::Client::Models::Order.new(id: 1, complete: true)
+      result = Petstore::Client::ValueSerializer.serialize_deep_object('order', order)
+      _(result.keys).must_equal ['order[id]', 'order[status]', 'order[complete]']
+    end
+
     # bhv: serializationparam106
     it 'a null style path parameter behaves like the simple style' do
       _(Petstore::Client::ObjectSerializer.stringify(BigDecimal('12.345678901234567890123')))

@@ -22,6 +22,7 @@ use PetstoreClient\Models\Pet;
 use PetstoreClient\Models\PetPassport;
 use PetstoreClient\Models\PhotoMetadataLocation;
 use PetstoreClient\Models\Priority;
+use PetstoreClient\Models\ReadingShape;
 use PetstoreClient\Models\RequiredNullable;
 use PetstoreClient\Models\SetPetAvatarRequest;
 use PetstoreClient\Models\StrictTag;
@@ -29,6 +30,7 @@ use PetstoreClient\Models\StockItem;
 use PetstoreClient\Models\Swatch;
 use PetstoreClient\Models\Tag;
 use PetstoreClient\Models\TreeNode;
+use PetstoreClient\ValueSerializer;
 
 test('a geo point tuple round-trips through a JSON array with its elements in order', function (): void {
     $point = new GeoPoint(1.5, -2.25, 'north');
@@ -2909,10 +2911,17 @@ test('an empty JSON array decodes to an empty collection distinct from an absent
 
     expect($decoded)->not->toBeNull();
     expect($decoded)->toHaveCount(0);
+    expect(ObjectSerializer::serialize($decoded))->toBe('[]');
+
+    $shape = ObjectSerializer::deserialize('[]', ReadingShape::class);
+    \assert($shape instanceof ReadingShape);
+    expect($shape->getMatchedInstances())->toHaveCount(1);
+    expect(ObjectSerializer::serialize($shape))->toBe('[]');
 
     $channels = ObjectSerializer::deserialize('[]', \PetstoreClient\Models\WorkspaceChannels::class);
     \assert($channels instanceof \PetstoreClient\Models\WorkspaceChannels);
     expect($channels->getActualInstance())->toBeInstanceOf(\Ds\Vector::class);
+    expect(ObjectSerializer::serialize($channels))->toBe('[]');
 })->group('serialization027');
 
 test('a floating point field decodes any finite JSON number to its exact numeric value', function (): void {
@@ -5077,6 +5086,12 @@ test('every model round-trips random schema-valid values through JSON', function
         }
     }
 })->group('serialization850');
+
+test('a deep object parameter built from a model keeps its declaration order', function (): void {
+    $order = new Order(id: 1, complete: true);
+    expect(array_keys(ValueSerializer::serializeDeepObject('order', $order)))
+        ->toBe(['order[id]', 'order[status]', 'order[complete]']);
+})->group('serializationparam505');
 
 test('a union value in a list and a union default serialise to the branch wire value', function (): void {
     $json = str_replace(' ', '', ObjectSerializer::serialize(new Defaults()));

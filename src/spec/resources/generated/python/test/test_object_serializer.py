@@ -897,6 +897,16 @@ class TestNativeValueFormats:
         )
         assert ObjectSerializer.stringify(Decimal("1E+3")) == "1000"
 
+    @pytest.mark.bhv("serializationparam505")
+    def test_a_deep_object_parameter_built_from_a_model_keeps_its_declaration_order(
+        self,
+    ) -> None:
+        from petstore_client.value_serializer import ValueSerializer
+
+        assert list(
+            ValueSerializer.serialize_deep_object("order", Order(id=1, complete=True))
+        ) == ["order[id]", "order[status]", "order[complete]"]
+
     @pytest.mark.bhv("misc245")
     def test_a_time_of_day_in_a_plain_object_is_serialized_as_a_json_string(
         self,

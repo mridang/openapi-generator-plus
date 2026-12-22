@@ -21,6 +21,7 @@ import {
   plainDate,
   reattachAdditionalProperties,
 } from "../src/object-serializer.js";
+import { ValueSerializer } from "../src/value-serializer.js";
 import {
   OpenAPIException,
   SerializationException,
@@ -8478,6 +8479,19 @@ function roundTripObject(
   }
   return result;
 }
+
+// bhv: serializationparam505
+test("a deep object parameter built from a model keeps its declaration order", () => {
+  const order = new Order({ id: 1n, complete: true });
+  expect(
+    Object.keys(
+      ValueSerializer.serializeDeepObject(
+        "order",
+        order as unknown as Record<string, unknown>,
+      ),
+    ),
+  ).toEqual(["order[id]", "order[status]", "order[complete]"]);
+});
 
 // bhv: serialization852
 test("a union value in a list and a union default serialise to the branch wire value", () => {

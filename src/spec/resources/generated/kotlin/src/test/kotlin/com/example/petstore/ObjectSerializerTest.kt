@@ -746,6 +746,19 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @Tag("serializationparam505")
+        @DisplayName("a deep object parameter built from a model keeps its declaration order")
+        fun deepObjectBuiltFromAModelKeepsItsDeclarationOrder() {
+            val order =
+                com.example.petstore.models
+                    .Order(id = 1L, complete = true)
+            assertEquals(
+                listOf("order[id]", "order[status]", "order[complete]"),
+                ValueSerializer.serializeDeepObject("order", order).keys.toList(),
+            )
+        }
+
+        @Test
         @Tag("serialization852")
         @DisplayName("a union value in a list and a union default serialise to the branch wire value")
         fun aUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue() {
