@@ -45,8 +45,8 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
   /// If [refreshUrl] is null, the [tokenUrl] is used for refresh requests.
   ///
   /// Each credential not passed is read from its environment variable (default
-  /// `{{envVarPrefix}}_CLIENT_ID`, `{{envVarPrefix}}_CLIENT_SECRET` and
-  /// `{{envVarPrefix}}_REDIRECT_URI`, or the names given). An empty variable
+  /// `{{envClientIdVariable}}`, `{{envClientSecretVariable}}` and
+  /// `{{envRedirectUriVariable}}`, or the names given). An empty variable
   /// counts as unset.
   OAuth2AuthorizationCodeAuthenticator({
     required String host,
@@ -63,14 +63,14 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
     Map<String, String>? environment,
   })  : _host = host,
         _clientId = requireCredential(clientId,
-            clientIdVariable ?? '{{envVarPrefix}}_CLIENT_ID', 'clientId', environment),
+            clientIdVariable ?? '{{envClientIdVariable}}', 'clientId', environment),
         _clientSecret = requireCredential(clientSecret,
-            clientSecretVariable ?? '{{envVarPrefix}}_CLIENT_SECRET', 'clientSecret', environment),
+            clientSecretVariable ?? '{{envClientSecretVariable}}', 'clientSecret', environment),
         _authorizationUrl = authorizationUrl,
         _tokenUrl = tokenUrl,
         _refreshUrl = refreshUrl ?? tokenUrl,
         _redirectUri = requireCredential(redirectUri,
-            redirectUriVariable ?? '{{envVarPrefix}}_REDIRECT_URI', 'redirectUri', environment),
+            redirectUriVariable ?? '{{envRedirectUriVariable}}', 'redirectUri', environment),
         _scopes = scopes,
         _tokenManager = OAuth2TokenManager();
 

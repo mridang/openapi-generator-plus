@@ -3574,7 +3574,7 @@ public sealed class SchemeAuthenticatorTest
             );
 
             Assert.Single(Carried(auth));
-            Assert.Equal(ExplicitValue("apiKey"), auth.GetAuthHeaders()["X-Legacy-Key"]);
+            Assert.Equal(ExplicitValue("apiKey"), auth.GetAuthHeaders()["X-Legacy'n&Key"]);
         }
     }
 

@@ -5,7 +5,7 @@
  * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
- * A line that closes *_/ early, and one that holds """ triple quotes.
+ * A line that closes *_/ early, and one that holds ""' triple quotes.
  *
  * The version of the OpenAPI document: 2.4.1
  *
@@ -2976,6 +2976,8 @@ class StoreApi extends BaseApi implements StoreApiInterface
      * {"memoId":"m1","text":"Restock on Friday"}
      * Request body example: A memo kept as a file
      * https://example.com/memos/m1.json
+     * Request body example: A memo that names C:\users\Nina and *_/*
+     * C:\users\Nina\*_/*
      * Response 200 example: A short memo
      * {"memoId":"m1","text":"Restock on Friday"}
      * @param string $memoId The memo whose revisions are read or changed

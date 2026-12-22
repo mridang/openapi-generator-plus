@@ -12,6 +12,8 @@ class GetMemoResponseHeaders {
   final int? xRevision;
 
   /// The labels of the memo
+  ///
+  /// Example: `["C:\\users\\Nina","*/*"]`
   final List<String>? xLabels;
 
   /// Whether the memo is archived

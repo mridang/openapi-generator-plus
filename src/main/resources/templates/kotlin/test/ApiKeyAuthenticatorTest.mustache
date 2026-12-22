@@ -193,7 +193,7 @@ class ApiKeyAuthenticatorTest {
 
     /**
      * The default toString() must mask the stored API key: the secret value
-     * must be absent and a *** redaction marker present.
+     * must be absent and a {{secretPlaceholder}} redaction marker present.
      */
     @Test
     @Tag("authapikey010")
@@ -204,7 +204,7 @@ class ApiKeyAuthenticatorTest {
         )
         val repr = auth.toString()
         assertFalse(repr.contains("abc123"))
-        assertTrue(repr.contains("***"))
+        assertTrue(repr.contains("{{secretPlaceholder}}"))
     }
 
     @Test
@@ -215,7 +215,7 @@ class ApiKeyAuthenticatorTest {
             "https://api.example.com", "X-API-Key", "abc123", ApiKeyLocation.COOKIE
         )
         assertEquals(
-            "ApiKeyAuthenticator(host=https://api.example.com, keyParamName=X-API-Key, apiKey=***, location=COOKIE)",
+            "ApiKeyAuthenticator(host=https://api.example.com, keyParamName=X-API-Key, apiKey={{secretPlaceholder}}, location=COOKIE)",
             auth.toString(),
         )
     }
@@ -254,7 +254,7 @@ class ApiKeyAuthenticatorTest {
             SessionCookieAuthenticator("https://api.example.com", "a\r\nb")
         }
         assertEquals(
-            "SessionCookieAuthenticator(host=https://api.example.com, keyParamName=SESSION_ID, apiKey=***, location=COOKIE)",
+            "SessionCookieAuthenticator(host=https://api.example.com, keyParamName=SESSION_ID, apiKey={{secretPlaceholder}}, location=COOKIE)",
             SessionCookieAuthenticator("https://api.example.com", "k4").toString(),
         )
         assertFalse(ApiKeyHeaderAuthenticator("https://api.example.com", "k1").toString().contains("k1"))
@@ -313,11 +313,11 @@ class ApiKeyAuthenticatorTest {
     @DisplayName("generated API key scheme wrappers mask the key in their debug output")
     fun generatedAPIKeySchemeWrappersMaskTheKeyInTheirDebugOutput() {
         assertEquals(
-            "ApiKeyHeaderAuthenticator(host=https://api.example.com, keyParamName=X-API-Key, apiKey=***, location=HEADER)",
+            "ApiKeyHeaderAuthenticator(host=https://api.example.com, keyParamName=X-API-Key, apiKey={{secretPlaceholder}}, location=HEADER)",
             ApiKeyHeaderAuthenticator("https://api.example.com", "k1").toString(),
         )
         assertEquals(
-            "ApiKeyQueryAuthenticator(host=https://api.example.com, keyParamName=api_key, apiKey=***, location=QUERY)",
+            "ApiKeyQueryAuthenticator(host=https://api.example.com, keyParamName=api_key, apiKey={{secretPlaceholder}}, location=QUERY)",
             ApiKeyQueryAuthenticator("https://api.example.com", "k3").toString(),
         )
     }
@@ -336,12 +336,12 @@ class ApiKeyAuthenticatorTest {
     @Tag("authscheme012")
     @DisplayName("an empty API key scheme environment variable counts as unset and fails naming it")
     fun anEmptyAPIKeySchemeEnvironmentVariableCountsAsUnsetAndFailsNamingIt() {
-        val ex = withEnvironment(mapOf("{{envVarPrefix}}_API_KEY" to "")) {
+        val ex = withEnvironment(mapOf("{{envApiKeyVariable}}" to "")) {
             assertThrows(IllegalArgumentException::class.java) {
                 ApiKeyAuthenticator("https://api.example.com", "X-API-Key", null, ApiKeyLocation.HEADER)
             }
         }
-        assertTrue(ex.message!!.contains("{{envVarPrefix}}_API_KEY"), ex.message)
+        assertTrue(ex.message!!.contains("{{envApiKeyVariable}}"), ex.message)
     }
 
     @Test
@@ -388,11 +388,11 @@ class ApiKeyAuthenticatorTest {
     @Tag("authapikey021")
     @DisplayName("an API key is read from the environment when none is passed and a passed key wins")
     fun anAPIKeyIsReadFromTheEnvironmentWhenNoneIsPassedAndAPassedKeyWins() = runBlocking {
-        val auth = withEnvironment(mapOf("{{envVarPrefix}}_API_KEY" to "from-env")) {
+        val auth = withEnvironment(mapOf("{{envApiKeyVariable}}" to "from-env")) {
             ApiKeyAuthenticator("https://api.example.com", "X-API-Key", location = ApiKeyLocation.HEADER)
         }
         assertEquals("from-env", auth.getAuthHeaders()["X-API-Key"])
-        val explicit = withEnvironment(mapOf("{{envVarPrefix}}_API_KEY" to "from-env")) {
+        val explicit = withEnvironment(mapOf("{{envApiKeyVariable}}" to "from-env")) {
             ApiKeyAuthenticator("https://api.example.com", "X-API-Key", "explicit", ApiKeyLocation.HEADER)
         }
         assertEquals("explicit", explicit.getAuthHeaders()["X-API-Key"])
@@ -402,7 +402,7 @@ class ApiKeyAuthenticatorTest {
     @Tag("serializationobject187")
     @DisplayName("an explicit key wins over the environment")
     fun explicitKeyWinsAndAMissingKeyFails() {
-        val auth = withEnvironment(mapOf("{{envVarPrefix}}_API_KEY" to "from-env")) {
+        val auth = withEnvironment(mapOf("{{envApiKeyVariable}}" to "from-env")) {
             ApiKeyAuthenticator("https://api.example.com", "api_key", "explicit", ApiKeyLocation.QUERY)
         }
         assertEquals("explicit", auth.getQueryParams()["api_key"])
@@ -411,7 +411,7 @@ class ApiKeyAuthenticatorTest {
                 ApiKeyAuthenticator("https://api.example.com", "api_key", location = ApiKeyLocation.QUERY)
             }
         }
-        assertTrue(ex.message!!.contains("{{envVarPrefix}}_API_KEY"), ex.message)
+        assertTrue(ex.message!!.contains("{{envApiKeyVariable}}"), ex.message)
     }
 
     @Test
@@ -437,7 +437,7 @@ class ApiKeyAuthenticatorTest {
     @Tag("authscheme009")
     @DisplayName("a credential passed explicitly wins over its environment variable")
     fun explicitArgumentWinsOverEnvironment() = runBlocking {
-        val env = mapOf("{{envVarPrefix}}_API_KEY" to "from-env")
+        val env = mapOf("{{envApiKeyVariable}}" to "from-env")
         val explicit = withEnvironment(env) {
             ApiKeyAuthenticator("https://api.example.com", "k", "explicit", ApiKeyLocation.HEADER)
         }

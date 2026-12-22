@@ -48,6 +48,7 @@ public final class GoClientView {
             final Map<String, Object> row = new HashMap<>();
             row.put("baseName", group.get("baseName") == null ? file.get("baseName") : group.get("baseName"));
             row.put("classname", group.get("classname"));
+            row.put("apiInterfaceName", group.get("apiInterfaceName"));
             row.put("operation", group.get("operation") == null ? List.of() : group.get("operation"));
             groups.add(row);
         }

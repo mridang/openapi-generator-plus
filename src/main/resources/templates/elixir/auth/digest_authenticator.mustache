@@ -24,7 +24,7 @@ defmodule {{moduleName}}.Auth.DigestAuthenticator do
 
   # The remembered challenge and the nonce count live in a process that every
   # copy of this struct shares, as the token manager's token does. The password
-  # is masked as `***` in the Inspect representation; see the impl below.
+  # is masked as `{{secretPlaceholder}}` in the Inspect representation; see the impl below.
   # `cnonce_source` draws each answer's client nonce; a test fixes it.
   defstruct [:host, :username, :password, :state, :cnonce_source]
 
@@ -41,9 +41,9 @@ defmodule {{moduleName}}.Auth.DigestAuthenticator do
 
     * `host` - API base URL.
     * `username` - The username. `nil` reads it from the environment variable
-      `{{envVarPrefix}}_USERNAME`.
+      `{{envUsernameVariable}}`.
     * `password` - The password. `nil` reads it from the environment variable
-      `{{envVarPrefix}}_PASSWORD`.
+      `{{envPasswordVariable}}`.
 
   Raises `ArgumentError` when the username is empty, either credential holds a
   line break or NUL, or the username holds a double quote.

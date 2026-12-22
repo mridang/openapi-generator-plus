@@ -35,6 +35,11 @@ pub struct Category {
     /// ```json
     /// GreatDane
     /// ```
+    /// ## Any breed, as in */*
+    ///
+    /// ```json
+    /// */*
+    /// ```
     #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// A free-form value, or null. An anyOf of untyped branches.

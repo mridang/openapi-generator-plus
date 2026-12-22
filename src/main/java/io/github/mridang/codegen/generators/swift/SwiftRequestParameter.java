@@ -107,11 +107,6 @@ public final class SwiftRequestParameter {
         return direct() ? "options." + parameter.paramName : "val";
     }
 
-    /** The extra indentation of the statements that write the value. */
-    public String indent() {
-        return direct() ? "" : "    ";
-    }
-
     /** One item when a required text path value is checked. */
     public boolean textPathGuards() {
         return parameter.required && parameter.isString;

@@ -132,7 +132,7 @@ func (a *OAuth2ImplicitAuthenticator) BuildAuthorizationURL(state string) string
 // String implements fmt.Stringer so the default string/format representation
 // never leaks the access token. Without this, fmt.Printf("%+v", auth) would
 // reflect and print the unexported accessToken field into application logs. The
-// token reads as *** once set and stays empty before the authorization redirect.
+// token reads as {{secretPlaceholder}} once set and stays empty before the authorization redirect.
 func (a *OAuth2ImplicitAuthenticator) String() string {
 	masked := ""
 	if a.token() != "" {

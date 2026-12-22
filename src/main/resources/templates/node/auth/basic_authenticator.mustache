@@ -6,15 +6,15 @@ import { resolveCredential } from './credentials{{importFileExtension}}';
 import { base64Encode, utf8Bytes } from '../bytes{{importFileExtension}}';
 
 /** The environment variables read when no user name or password is passed. */
-const USERNAME_VARIABLE = '{{envVarPrefix}}_USERNAME';
-const PASSWORD_VARIABLE = '{{envVarPrefix}}_PASSWORD';
+const USERNAME_VARIABLE = '{{envUsernameVariable}}';
+const PASSWORD_VARIABLE = '{{envPasswordVariable}}';
 
 /**
  * Authenticator for HTTP Basic authentication.
  *
  * Each of the user name and the password is the explicit argument, or else
- * the environment variable `{{envVarPrefix}}_USERNAME` or
- * `{{envVarPrefix}}_PASSWORD`, read once here (an empty variable counts as unset).
+ * the environment variable `{{envUsernameVariable}}` or
+ * `{{envPasswordVariable}}`, read once here (an empty variable counts as unset).
  * A missing value fails here, when the authenticator is built.
  */
 export class BasicAuthenticator extends BaseAuthenticator {

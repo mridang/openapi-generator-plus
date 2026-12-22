@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.NamingConvention;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -959,6 +960,11 @@ public final class DecidedModel {
         private java.util.function.UnaryOperator<String> docSpelling = java.util.function.UnaryOperator.identity();
         private io.github.mridang.codegen.generators.PresenceSyntax syntax =
                 new io.github.mridang.codegen.generators.PresenceSyntax();
+
+        /** Each form as a block of one line, or none when the form is empty. */
+        public Map<String, List<String>> fieldLines() {
+            return OptionalBlock.lines(fieldText());
+        }
 
         /** The field in each form the language declares by presence, by form name. */
         public Map<String, String> fieldText() {

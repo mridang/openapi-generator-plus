@@ -148,7 +148,12 @@ import {{invokerPackage}}.{{clientClassName}};
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}};
 {{/bodyModels}}
-{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}import java.io.IOException;
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/decidedSlot.slotLines.optionsImport}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -183,7 +188,12 @@ import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}};
 {{/bodyModels}}
-{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/decidedSlot.slotLines.optionsImport}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
+
 class JsonLinesFeed {
     static void read({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         try (JsonLinesStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{group}}.{{vendorExtensions.op.streamMethodName}}({{#passed}}{{lead}}{{paramName}}{{/passed}})) {
@@ -208,7 +218,12 @@ import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}};
 {{/bodyModels}}
-{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/decidedSlot.slotLines.optionsImport}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
+
 class SseFeed {
     static void read({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         try (SseStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{group}}.{{vendorExtensions.op.streamMethodName}}({{#passed}}{{lead}}{{paramName}}{{/passed}})) {
@@ -237,7 +252,12 @@ import {{invokerPackage}}.{{clientClassName}};
 {{#itemModels}}
 import {{modelPackage}}.{{{.}}};
 {{/itemModels}}
-{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/decidedSlot.slotLines.optionsImport}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
+
 class ListEverything {
     static void read({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         {{{vendorExtensions.op.pagination.paginatorType}}} list = client.{{group}}.{{vendorExtensions.op.pagesMethodName}}({{#passed}}{{lead}}{{paramName}}{{/passed}});
@@ -255,9 +275,13 @@ class ListEverything {
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{rootErrorClassName}}`, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `Stream.limit`.
 
+How each style ends and resumes: an id list passes the `last_id` or `next_cursor` of each page as the starting cursor of the next request and ends when a declared `has_more` is false. An offset list starts at the offset you pass, sends the offset past the items it received on each next request, and ends on an empty page or when a declared `has_more` is false. A page-number list sends the page you pass, or none, and then asks for the page after each one, and ends on an empty page or when a declared `has_more` is false. A next URL list takes the URL in the body of each page, follows it only within the origin of the client, and ends when the property is absent, `null` or empty. A cursor, offset or page that does not advance raises `PaginationException` as a token cursor does.
+
 A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the next URL from the header of each response. A next URL that leaves the scheme, host or port of the client is refused with `PaginationException` and nothing, no credentials either, is sent to it; such a method has no starting cursor, so it cannot resume.
 
-The generator finds a paged operation by its names: a GET with one JSON 2xx response that has one array property, and either one cursor query parameter among `cursor`, `after`, `page_token`, `next_token`, `continuation_token` and `marker` paired with one next-cursor property among `next_cursor`, `next_page_token`, `next_token`, `next_marker`, `next_continuation_token`, `continuation_token` and `next` of the same type, or a `Link` header declared on the response. An operation that is ambiguous, or is streamed, keeps only its plain method, and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination` (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON object that maps an operation id to `none` or to `{style, requestParam, responseProperty, itemsProperty}`) wins over a hint and over inference, and `pagination=off` switches the feature off.
+A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationException`, nothing is sent to it, and such a method cannot resume from a saved position.
+
+{{{decided.clientPagingDetection}}}
 
 ### Custom HTTP client
 
@@ -270,20 +294,20 @@ at `build()`, as does a client whose redirect policy is not `Redirect.NEVER`.
 
 ### Testing your code
 
-Every API group has an interface (`{{#javaFiles.firstGroups}}{{classname}}Interface{{/javaFiles.firstGroups}}`) and the client has one (`{{clientClassName}}Interface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`{{#javaFiles.firstGroups}}{{apiInterfaceName}}{{/javaFiles.firstGroups}}`) and the client has one (`{{clientInterfaceName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```java file
 {{#javaFiles.groups}}
-import {{apiPackage}}.{{classname}}Interface;
+import {{apiPackage}}.{{apiInterfaceName}};
 {{/javaFiles.groups}}
-import {{invokerPackage}}.{{clientClassName}}Interface;
+import {{invokerPackage}}.{{clientInterfaceName}};
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 
 final class FakeExample {
     // Code under test takes the group interface, never the generated class.
-    static void use({{#javaFiles.firstGroups}}{{classname}}Interface{{/javaFiles.firstGroups}} api) {}
+    static void use({{#javaFiles.firstGroups}}{{apiInterfaceName}}{{/javaFiles.firstGroups}} api) {}
 
     // A fake is any implementation of the interface; this one records every call it receives.
     static <T> T fake(Class<T> type, List<String> calls) {
@@ -298,12 +322,12 @@ final class FakeExample {
 
     public static void main(String[] args) {
         List<String> calls = new ArrayList<>();
-        use(fake({{#javaFiles.firstGroups}}{{classname}}Interface{{/javaFiles.firstGroups}}.class, calls));
+        use(fake({{#javaFiles.firstGroups}}{{apiInterfaceName}}{{/javaFiles.firstGroups}}.class, calls));
 
-        {{clientClassName}}Interface client = new {{clientClassName}}Interface() {
+        {{clientInterfaceName}} client = new {{clientInterfaceName}}() {
 {{#javaFiles.groups}}            @Override
-            public {{classname}}Interface get{{clientAccessorSuffix}}() {
-                return fake({{classname}}Interface.class, calls);
+            public {{apiInterfaceName}} get{{clientAccessorSuffix}}() {
+                return fake({{apiInterfaceName}}.class, calls);
             }
 
 {{/javaFiles.groups}}            @Override

@@ -31,7 +31,9 @@ func (h *PatchMemoResponseHeaders) XRevision() *int32 {
 
 // XLabels returns the X-Labels response header, or nil when the response did not carry it.
 //
-// The labels of the memo
+// # The labels of the memo
+//
+// Example: ["C:\\users\\Nina","*/*"]
 func (h *PatchMemoResponseHeaders) XLabels() []string {
 	return h.xLabels
 }

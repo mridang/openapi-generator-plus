@@ -17,7 +17,7 @@ private val CNONCE_RANDOM = SecureRandom()
  * `MD5-sess`, `SHA-256` and `SHA-256-sess` are supported with `qop=auth` or without a `qop`.
  *
  * Each credential is the first of: the argument, the environment variable
- * `{{envVarPrefix}}_USERNAME` or `{{envVarPrefix}}_PASSWORD` (read once, here; an empty
+ * `{{envUsernameVariable}}` or `{{envPasswordVariable}}` (read once, here; an empty
  * value counts as unset). When one is missing, building the authenticator fails.
  *
  * @param host the base URL of the API
@@ -34,8 +34,8 @@ open class DigestAuthenticator internal constructor(
 ) : BaseAuthenticator() {
 
     /**
-     * Creates an authenticator that reads `{{envVarPrefix}}_USERNAME` and
-     * `{{envVarPrefix}}_PASSWORD` for a credential that is not passed.
+     * Creates an authenticator that reads `{{envUsernameVariable}}` and
+     * `{{envPasswordVariable}}` for a credential that is not passed.
      *
      * @param host the base URL of the API
      * @param username the Digest username
@@ -46,7 +46,7 @@ open class DigestAuthenticator internal constructor(
         host: String,
         username: String? = null,
         password: String? = null,
-    ) : this(host, username, password, "{{envVarPrefix}}_USERNAME", "{{envVarPrefix}}_PASSWORD")
+    ) : this(host, username, password, "{{envUsernameVariable}}", "{{envPasswordVariable}}")
 
     private val username: String =
         if (username != null && username.isEmpty()) {

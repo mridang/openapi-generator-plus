@@ -4429,6 +4429,10 @@ defmodule PetstoreClient.Api.PetApi do
 
       42
 
+  ### `pet_id` example — Any id of a list kept in C:\\users\\Nina or under */*
+
+      7
+
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).

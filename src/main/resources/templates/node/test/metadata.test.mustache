@@ -24,6 +24,9 @@ describe('Metadata', () => {
     test('the README carries an API information section with the spec metadata', () => {
       const readme = fs.readFileSync(path.resolve(__dirname, '..', 'README.md'), 'utf-8');
       expect(readme).toContain('\n## API information\n');
+      for (const name of ['`offset`', '`page`', '`has_more`', '`next_url`']) {
+        expect(readme).toContain(name);
+      }
     });
 
     // bhv: mocking009
@@ -34,9 +37,9 @@ describe('Metadata', () => {
       const end = readme.indexOf('\n### ', start + 4);
       const section = end < 0 ? readme.slice(start) : readme.slice(start, end);
 {{#firstApis}}
-      expect(section).toContain('{{classname}}Interface');
+      expect(section).toContain('{{apiInterfaceName}}');
 {{/firstApis}}
-      expect(section).toContain('{{clientClassName}}Interface');
+      expect(section).toContain('{{clientInterfaceName}}');
     });
 
     // bhv: langnode082

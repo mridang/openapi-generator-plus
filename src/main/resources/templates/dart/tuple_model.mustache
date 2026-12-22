@@ -1,6 +1,13 @@
 {{! A tuple schema (D188, #85) is a Dart 3 record with one field per item, in order. The record has no fromJson factory, so its codec is two top-level functions named after the class: the decoder reads a JSON array of exactly the item count, and the encoder writes the items in index order. A null encodes to null, so an optional property needs no extra check. }}
 {{#vendorExtensions.dartModel.tuples}}
-{{#vendorExtensions.importGroups}}{{{separator}}}{{#lines}}{{{.}}}{{/lines}}{{/vendorExtensions.importGroups}}
+{{#vendorExtensions.importGroups}}
+{{#spaced}}
+
+{{/spaced}}
+{{#lines}}
+{{{.}}}
+{{/lines}}
+{{/vendorExtensions.importGroups}}
 
 {{#descriptions}}
 /// {{{.}}}

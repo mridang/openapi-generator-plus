@@ -94,8 +94,8 @@ func (e *SerializationException) RequestPath() string {
 	return e.requestPath
 }
 
-// is{{errorPrefix}}Exception brands SerializationException as a {{rootErrorClassName}}.
-func (e *SerializationException) is{{errorPrefix}}Exception() {}
+// is{{rootErrorClassName}} brands SerializationException as a {{rootErrorClassName}}.
+func (e *SerializationException) is{{rootErrorClassName}}() {}
 
 // Error implements the error interface.
 func (e *SerializationException) Error() string {

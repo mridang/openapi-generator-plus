@@ -273,9 +273,9 @@ func (e *ApiException) Unwrap() error {
 	return e.cause
 }
 
-// is{{errorPrefix}}Exception brands ApiException, and every type embedding it, as a
+// is{{rootErrorClassName}} brands ApiException, and every type embedding it, as a
 // {{rootErrorClassName}}.
-func (e *ApiException) is{{errorPrefix}}Exception() {}
+func (e *ApiException) is{{rootErrorClassName}}() {}
 
 // maxRenderedBodyBytes is the most response-body bytes Error shows; the whole
 // body stays on ResponseBody.
@@ -318,7 +318,7 @@ func isSecretResponseHeader(name string) bool {
 
 // compactHeadersJSON renders headers as compact JSON with sorted keys and no
 // HTML escaping, the form every SDK uses on the "Response headers:" line. The
-// value of every credential-bearing header is shown as ***; ResponseHeaders
+// value of every credential-bearing header is shown as {{secretPlaceholder}}; ResponseHeaders
 // keeps the real values.
 func compactHeadersJSON(headers ResponseHeaders) string {
 	shown := make(map[string]any, len(headers.values))

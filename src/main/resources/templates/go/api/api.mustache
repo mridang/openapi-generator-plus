@@ -30,30 +30,30 @@ type {{serverTypeName}} interface {
 {{#variants}}
 {{#serverVariables}}{{#goEnums}}
 
-// {{serverTypeName}}{{enumTypeName}} represents valid values for the {{name}} server variable.
-type {{serverTypeName}}{{enumTypeName}} string
+// {{serverEnumTypeName}} represents valid values for the {{name}} server variable.
+type {{serverEnumTypeName}} string
 
 const (
 {{#enumValues}}
-	{{serverTypeName}}{{enumTypeName}}{{{identifierPart}}} {{serverTypeName}}{{enumTypeName}} = "{{{goValueLiteral}}}"
+	{{serverEnumTypeName}}{{{identifierPart}}} {{serverEnumTypeName}} = "{{{goValueLiteral}}}"
 {{/enumValues}}
 )
 {{/goEnums}}{{/serverVariables}}
 {{/variants}}
 {{#variants}}
 
-// {{serverTypeName}}{{variantName}} is a server variant for {{serverTypeName}}.
+// {{serverVariantTypeName}} is a server variant for {{serverTypeName}}.
 {{#goDescriptionComments}}
 // {{{.}}}
 {{/goDescriptionComments}}
-type {{serverTypeName}}{{variantName}} struct {
+type {{serverVariantTypeName}} struct {
 {{#serverVariables}}
 	{{pascalName}} {{{variableType}}}
 {{/serverVariables}}
 }
 
 // GetUrl returns the server URL.
-func (s {{serverTypeName}}{{variantName}}) GetUrl() string {
+func (s {{serverVariantTypeName}}) GetUrl() string {
 	url := "{{{urlLiteral}}}"
 {{#serverVariables}}
 	value{{pascalName}} := {{#goEnums}}string(s.{{pascalName}}){{/goEnums}}{{#goPlains}}s.{{pascalName}}{{/goPlains}}
@@ -99,9 +99,9 @@ func New{{operations.classname}}(apiClient ApiClient, config *Configuration, aut
 	return api
 }
 
-// {{operations.classname}}Interface is the set of operations {{operations.classname}} provides. Depend
+// {{operations.apiInterfaceName}} is the set of operations {{operations.classname}} provides. Depend
 // on it instead of the struct to substitute a fake in your own tests.
-type {{operations.classname}}Interface interface {
+type {{operations.apiInterfaceName}} interface {
 {{#operations.operation}}
 {{#vendorExtensions.go.when.streaming}}
 	{{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*{{{returnType}}}, error)
@@ -116,7 +116,7 @@ type {{operations.classname}}Interface interface {
 {{/operations.operation}}
 }
 
-var _ {{operations.classname}}Interface = (*{{operations.classname}})(nil)
+var _ {{operations.apiInterfaceName}} = (*{{operations.classname}})(nil)
 {{#operations.operation}}
 
 {{#vendorExtensions.go.summaries}}

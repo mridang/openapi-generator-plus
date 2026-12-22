@@ -4,7 +4,7 @@ namespace {{invokerPackage}};
 {{#apiInfo}}
 {{#apis}}
 {{#operations}}
-use {{apiPackage}}\{{classname}}Interface;
+use {{apiPackage}}\{{apiInterfaceName}};
 {{/operations}}
 {{/apis}}
 {{/apiInfo}}
@@ -15,13 +15,13 @@ use {{apiPackage}}\{{classname}}Interface;
  * own tests; a fake client built from fake groups opens no connection, and closing it does
  * nothing. It is not the PSR-18 `Psr\Http\Client\ClientInterface`.
  */
-interface {{clientClassName}}Interface
+interface {{clientInterfaceName}}
 {
 {{#apiInfo}}
 {{#apis}}
 {{#operations}}
     /** API operations for the {{classname}} group. */
-    public function get{{clientAccessorSuffix}}(): {{classname}}Interface;
+    public function get{{clientAccessorSuffix}}(): {{apiInterfaceName}};
 
 {{/operations}}
 {{/apis}}

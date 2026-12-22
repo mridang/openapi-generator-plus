@@ -1917,7 +1917,7 @@ describe 'DefaultApiClientUnit' do
     end
     _(names).must_include 'x-api-key'
     _(names).must_include 'x-internal-key'
-    _(names).must_include 'x-legacy-key'
+    _(names).must_include 'x-legacy\'n&key'
   end
 
   # bhv: redirects012
@@ -1976,14 +1976,14 @@ describe 'DefaultApiClientUnit' do
     headers = {
       'X-API-Key' => 'secret-api-key-value',
       'X-Internal-Key' => 'secret-api-key-value',
-      'X-Legacy-Key' => 'secret-api-key-value'
+      'X-Legacy\'n&Key' => 'secret-api-key-value'
     }
     client.send_request(:GET, 'http://localhost/start', headers, nil)
     _(captured_followup_headers).wont_be_nil
     lc = captured_followup_headers.transform_keys(&:downcase)
     _(lc.key?('x-api-key')).must_equal false
     _(lc.key?('x-internal-key')).must_equal false
-    _(lc.key?('x-legacy-key')).must_equal false
+    _(lc.key?('x-legacy\'n&key')).must_equal false
   end
 
   # ── Bucket T4: explicit CA cert that cannot be read fails fast ──

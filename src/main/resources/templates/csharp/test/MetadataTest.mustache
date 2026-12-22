@@ -8,6 +8,8 @@ namespace Test;
 
 public class MetadataTest
 {
+    private static readonly string[] PagingNames = ["`offset`", "`page`", "`has_more`", "`next_url`"];
+
     private readonly ObjectSerializer _serializer = new();
 
     private static object? NoObject() => null;
@@ -295,6 +297,10 @@ public class MetadataTest
         var readme = {{builtin.File}}.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
 
         Assert.Contains("## API information", readme, StringComparison.Ordinal);
+        Assert.All(
+            PagingNames,
+            name => Assert.Contains(name, readme, StringComparison.Ordinal)
+        );
     }
 
     [Fact(DisplayName = "the README names the environment variable of every credential")]
@@ -388,9 +394,9 @@ public class MetadataTest
         string section = end < 0 ? readme[start..] : readme[start..end];
 
 {{#csFirstApiGroups}}
-        Assert.Contains("I{{classname}}", section, StringComparison.Ordinal);
+        Assert.Contains("{{apiInterfaceName}}", section, StringComparison.Ordinal);
 {{/csFirstApiGroups}}
-        Assert.Contains("I{{clientClassName}}", section, StringComparison.Ordinal);
+        Assert.Contains("{{clientInterfaceName}}", section, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "the readme names the versioning policy the package follows")]
@@ -462,6 +468,10 @@ public class MetadataTest
         var section = end < 0 ? skills.Substring(start) : skills.Substring(start, end - start);
 
         Assert.Contains("### Retries", section, StringComparison.Ordinal);
+        Assert.All(
+            PagingNames,
+            name => Assert.Contains(name, skills, StringComparison.Ordinal)
+        );
     }
 
     [Fact(DisplayName = "equality includes additional properties")]

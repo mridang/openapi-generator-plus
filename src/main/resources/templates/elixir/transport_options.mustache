@@ -148,7 +148,7 @@ defmodule {{moduleName}}.TransportOptions do
   # The proxy URL may carry `user:pass@` credentials, the default headers may
   # carry credentials too, and req_options carry caller hooks (an adapter, a
   # plug, an auth tuple), so the Inspect representation masks all three as
-  # `***` (the struct itself keeps the real values).
+  # `{{secretPlaceholder}}` (the struct itself keeps the real values).
   defimpl Inspect do
     def inspect(options, opts) do
       masked = %{
@@ -172,7 +172,7 @@ defmodule {{moduleName}}.TransportOptions do
   def redact_proxy(proxy), do: proxy
 
   # An error message names the offending proxy value, so its userinfo
-  # (`user:pass@`, with or without a scheme) is replaced by `***@`.
+  # (`user:pass@`, with or without a scheme) is replaced by `{{secretPlaceholder}}@`.
   @spec mask_userinfo(String.t()) :: String.t()
   defp mask_userinfo(proxy) do
     Regex.replace(~r{\A((?:[a-zA-Z][a-zA-Z0-9+.-]*://)?)[^/@]*@}, proxy, "\\1{{secretPlaceholder}}@")

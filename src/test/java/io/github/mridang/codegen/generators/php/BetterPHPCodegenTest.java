@@ -733,18 +733,19 @@ class BetterPHPCodegenTest {
         options.put("authors", "Ada Lovelace <ada@example.com>; Bob \"B\" Smith");
 
         assertEquals(
-                "    \"homepage\": \"https://example.com\",\n"
-                        + "    \"authors\": [{\"name\": \"Ada Lovelace\", \"email\": \"ada@example.com\"},"
-                        + " {\"name\": \"Bob \\\"B\\\" Smith\"}],\n"
-                        + "    \"support\": {\"source\": \"https://github.com/acme/sdk\","
+                List.of(
+                        "\"homepage\": \"https://example.com\"",
+                        "\"authors\": [{\"name\": \"Ada Lovelace\", \"email\": \"ada@example.com\"},"
+                        + " {\"name\": \"Bob \\\"B\\\" Smith\"}]",
+                        "\"support\": {\"source\": \"https://github.com/acme/sdk\","
                         + " \"docs\": \"https://docs.example.com\","
-                        + " \"issues\": \"https://github.com/acme/sdk/issues\"},\n",
+                        + " \"issues\": \"https://github.com/acme/sdk/issues\"}"),
                 BetterPHPCodegen.composerExtras(options));
     }
 
     @Test
     void writesNoPackageMetadataWhenNoOptionIsSet() {
-        assertEquals("", BetterPHPCodegen.composerExtras(new HashMap<>()));
+        assertEquals(List.of(), BetterPHPCodegen.composerExtras(new HashMap<>()));
     }
 
     @Test
@@ -1180,9 +1181,9 @@ class BetterPHPCodegenTest {
                     "        '200': {description: ok}",
                     "");
 
-    /** A PHP docblock reads a parameter description with the triple quotes raw. */
+    /** The quotes of a description are not escaped; the one without a partner would open a string in the docblock. */
     @Test
-    void phpParamDocKeepsRawTripleQuotes(@TempDir Path tmp) throws IOException {
+    void phpParamDocKeepsItsQuotesAndPairsThem(@TempDir Path tmp) throws IOException {
         final Path spec = tmp.resolve("openapi.yaml");
         Files.writeString(spec, QUOTED_PARAM_SPEC);
         final Path out = tmp.resolve("out");
@@ -1190,7 +1191,7 @@ class BetterPHPCodegenTest {
                 "php-plus", Map.of("skipFormatter", "true"), out, spec.toString());
 
         final String doc = lineHolding(out, "triple quotes");
-        assertTrue(doc.contains("Holds \"\"\" triple quotes"), doc);
+        assertTrue(doc.contains("Holds \"\"' triple quotes"), doc);
         assertFalse(doc.contains("Holds \\\"\\\"\\\""), doc);
     }
 

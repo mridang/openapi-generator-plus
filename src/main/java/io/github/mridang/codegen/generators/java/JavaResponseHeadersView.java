@@ -91,7 +91,7 @@ public final class JavaResponseHeadersView {
             item.put("headerDescriptions", header.hasDescription()
                     ? List.of(docText.comment(DocText.Unescape.DOUBLE_QUOTED.apply(description == null ? "" : description)))
                     : List.of());
-            item.put("headerExamples", header.hasExample() ? List.of(header.example()) : List.of());
+            item.put("headerExamples", header.hasExample() ? List.of(header.headerExampleDoc()) : List.of());
             out.add(item);
         }
         return out;

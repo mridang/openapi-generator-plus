@@ -52,7 +52,7 @@ val authenticator = BearerAuthenticator("https://api.example.com", "your-token")
 val client = {{clientClassName}}(authenticator)
 ```
 
-A credential you pass wins; when you pass none, the authenticator reads `{{envTokenVariable}}` (Basic auth: `{{envVarPrefix}}_USERNAME` and `{{envVarPrefix}}_PASSWORD`, API key: `{{envVarPrefix}}_API_KEY`) once, when it is built, and an empty value counts as unset. A missing credential fails right there with an `IllegalArgumentException` naming the variable. A token that rotates takes `BearerAuthenticator(host, tokenProvider = { currentToken() })`, called on every request (`ApiKeyAuthenticator` has `apiKeyProvider`); a provider is used only when no argument and no environment variable is set.
+A credential you pass wins; when you pass none, the authenticator reads `{{envTokenVariable}}` (Basic auth: `{{envUsernameVariable}}` and `{{envPasswordVariable}}`, API key: `{{envApiKeyVariable}}`) once, when it is built, and an empty value counts as unset. A missing credential fails right there with an `IllegalArgumentException` naming the variable. A token that rotates takes `BearerAuthenticator(host, tokenProvider = { currentToken() })`, called on every request (`ApiKeyAuthenticator` has `apiKeyProvider`); a provider is used only when no argument and no environment variable is set.
 
 {{#kotlinClient.schemeVariables}}
 The authenticator generated for a security scheme reads its own variable instead:
@@ -295,7 +295,12 @@ import {{invokerPackage}}.errors.ServerException
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}}
 {{/bodyModels}}
-{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}
+{{#arguments}}
+{{#argument.decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/argument.decidedSlot.slotLines.optionsImport}}
+{{/arguments}}
+
 /* Operations are suspend functions, so they must be called from a coroutine. */
 suspend fun {{operation.operationId}}OrReport(client: {{clientClassName}}{{#arguments}}, {{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/arguments}}) {
     try {
@@ -405,7 +410,12 @@ import {{invokerPackage}}.{{clientClassName}}
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}}
 {{/bodyModels}}
-{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}import java.io.FileOutputStream
+{{#arguments}}
+{{#argument.decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/argument.decidedSlot.slotLines.optionsImport}}
+{{/arguments}}
+import java.io.FileOutputStream
 import java.nio.file.Path
 
 suspend fun saveTo(client: {{clientClassName}}{{#arguments}}, {{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/arguments}}, target: Path) {
@@ -433,7 +443,12 @@ import {{invokerPackage}}.{{clientClassName}}
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}}
 {{/bodyModels}}
-{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}
+{{#arguments}}
+{{#argument.decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/argument.decidedSlot.slotLines.optionsImport}}
+{{/arguments}}
+
 suspend fun readJsonLines(client: {{clientClassName}}{{#arguments}}, {{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/arguments}}) {
     client.{{property}}.{{operation.vendorExtensions.op.streamMethodName}}({{#arguments}}{{separator}}{{argument.paramName}}{{/arguments}}).use { feed ->
         feed.items().collect { println(it) }
@@ -450,7 +465,12 @@ import {{invokerPackage}}.{{clientClassName}}
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}}
 {{/bodyModels}}
-{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}
+{{#arguments}}
+{{#argument.decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/argument.decidedSlot.slotLines.optionsImport}}
+{{/arguments}}
+
 suspend fun readEvents(client: {{clientClassName}}{{#arguments}}, {{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/arguments}}) {
     client.{{property}}.{{operation.vendorExtensions.op.streamMethodName}}({{#arguments}}{{separator}}{{argument.paramName}}{{/arguments}}).use { feed ->
         feed.events().collect { println(it.data) }
@@ -477,7 +497,12 @@ import {{invokerPackage}}.{{clientClassName}}
 {{#itemModels}}
 import {{modelPackage}}.{{{.}}}
 {{/itemModels}}
-{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}
+{{#arguments}}
+{{#argument.decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/argument.decidedSlot.slotLines.optionsImport}}
+{{/arguments}}
+
 suspend fun listEverything(client: {{clientClassName}}{{#arguments}}, {{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/arguments}}) {
     val list: {{{operation.vendorExtensions.op.pagination.paginatorType}}} = client.{{property}}.{{operation.vendorExtensions.op.pagesMethodName}}({{#arguments}}{{separator}}{{argument.paramName}}{{/arguments}})
     list.items().collect { item: {{{operation.vendorExtensions.op.pagination.itemType}}} -> println(item) }
@@ -497,7 +522,7 @@ A list that is followed by a `Link` header (`rel="next"`, RFC 8288) takes the ne
 
 A list whose page body carries the next URL in a property (a next URL list) is followed in the same way as a `Link` list: the URL is taken from the body of each response, a next URL that leaves the scheme, host or port of the client is refused with `PaginationException`, nothing is sent to it, and such a method cannot resume from a saved position.
 
-The generator finds a paged operation by its names and shape. The operation must be a GET with one JSON 2xx response, and it must match exactly one of these styles. A token cursor is one query parameter among `cursor`, `after`, `page_token`, `next_token`, `continuation_token` and `marker`, paired with a next-cursor property among `next_cursor`, `next_page_token`, `next_token`, `next_marker`, `next_continuation_token`, `continuation_token` and `next` of the same type. An id cursor is one query parameter among `starting_after`, `after_id` and `after`, paired with a boolean `has_more` and a string `last_id` or `next_cursor` property. A `Link` list has a `Link` header declared on the response. An offset list has an `offset` query parameter with a `limit`, and a page-number list has a `page` query parameter with one of `per_page`, `page_size`, `size` or `limit`. A next URL list has no cursor parameter and a string property with `format: uri` or `uri-reference`, or one named `next_url`, `next_uri`, `nextlink` or `next_link`, that is optional or nullable. An operation that matches more than one style is ambiguous, and one that is streamed is never paged; either keeps only its plain method, and the generation log names it and says why. The `x-fern-pagination` and `x-speakeasy-pagination` (cursor type) extensions are read as hints. The generator option `paginationOverrides` (a JSON object that maps an operation id to `none` or to `{style, requestParam, responseProperty, itemsProperty, hasMoreProperty}`, where the style is `token`, `link`, `id`, `offset`, `page` or `body`) wins over a hint and over inference, and `pagination=off` switches the feature off.
+{{{decided.clientPagingDetection}}}
 
 ### Custom HTTP client
 

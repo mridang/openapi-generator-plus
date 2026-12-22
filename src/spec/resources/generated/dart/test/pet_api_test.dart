@@ -2479,7 +2479,7 @@ void main() {
           request.response
             ..statusCode = 200
             ..headers.contentType = ContentType.json
-            ..write('{"id":7,"name":"Rex","photoUrls":[]}')
+            ..write('{"available":7}')
             ..close();
         });
 
@@ -2487,7 +2487,7 @@ void main() {
           final config = ConfigurationBuilder()
               .baseUrl('http://localhost:${server.port}')
               .build();
-          final api = PetApi(
+          final api = StoreApi(
             apiClient: DefaultApiClient(),
             config: config,
             schemeAuthenticators: {
@@ -2498,7 +2498,7 @@ void main() {
             },
           );
 
-          await api.getPetById(7, null, null);
+          await api.getInventory(null);
 
           expect(received.containsKey('authorization'), isFalse);
           expect(received.containsKey('x-api-key'), isFalse);
