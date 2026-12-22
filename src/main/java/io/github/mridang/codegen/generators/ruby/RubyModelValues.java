@@ -217,7 +217,9 @@ final class RubyModelValues {
         LIST_BYTE("byte[]"),
         LIST_UUID("uuid[]"),
         MAP_BYTE("byte{}"),
-        MAP_UUID("uuid{}");
+        MAP_UUID("uuid{}"),
+        LIST_INT32("int32[]"),
+        MAP_INT32("int32{}");
 
         /** The spelling of the format in the formats hash of a model class. */
         private final String spelling;
@@ -266,16 +268,16 @@ final class RubyModelValues {
             formats.add(Format.INT32);
         }
         if (shape.list()) {
-            addItemFormats(formats, shape.item(), Format.LIST_BYTE, Format.LIST_UUID);
+            addItemFormats(formats, shape.item(), Format.LIST_BYTE, Format.LIST_UUID, Format.LIST_INT32);
         }
         if (shape.map()) {
-            addItemFormats(formats, shape.item(), Format.MAP_BYTE, Format.MAP_UUID);
+            addItemFormats(formats, shape.item(), Format.MAP_BYTE, Format.MAP_UUID, Format.MAP_INT32);
         }
         return formats;
     }
 
     private static void addItemFormats(final List<Format> formats, @Nullable final Shape item, final Format bytes,
-            final Format uuid) {
+            final Format uuid, final Format int32) {
         if (item == null) {
             return;
         }
@@ -284,6 +286,9 @@ final class RubyModelValues {
         }
         if (item.uuid()) {
             formats.add(uuid);
+        }
+        if (item.int32()) {
+            formats.add(int32);
         }
     }
 
@@ -347,6 +352,7 @@ final class RubyModelValues {
                     "type", text(decided.additionalPropertiesType()),
                     "byteBlocks", when(shape.bytes()),
                     "uuidBlocks", when(shape.uuid()),
+                    "int32Blocks", when(shape.int32()),
                     "nullableBlocks", when(shape.nullable())));
         }
         view.put("types", types);

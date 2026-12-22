@@ -119,6 +119,17 @@
 		}
 	}
 {{/vendorExtensions.decided.when.queryDeepObject}}
+{{#vendorExtensions.decided.queryStrings}}
+	{{{vendorExtensions.go.nilGuard}}}{
+		entries, err := serializeQueryString("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, map[string]string{ {{#forms}}"{{{name}}}": "{{{form}}}"{{{separator}}}{{/forms}} }, map[string]bool{ {{#reserved}}"{{{name}}}": true{{{separator}}}{{/reserved}} })
+		if err != nil {
+			return nil, err
+		}
+		for k, v := range entries {
+			queryParams[k] = v
+		}
+	}
+{{/vendorExtensions.decided.queryStrings}}
 {{#vendorExtensions.decided.when.queryContent}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		/* The same serializer as request bodies (no HTML escaping, canonical

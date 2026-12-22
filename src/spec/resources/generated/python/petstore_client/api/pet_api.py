@@ -12,7 +12,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from enum import Enum
 from typing import Any, Dict, List, Mapping, Optional, Protocol
-from pydantic import StrictInt, StrictStr
+from pydantic import StrictStr
 
 from petstore_client.models.adoption import Adoption
 from petstore_client.models.api_response import ApiResponse
@@ -40,6 +40,7 @@ from petstore_client.models.set_pet_avatar_thumbnail_request import (
 )
 from dataclasses import replace as _replace_options
 from datetime import date
+from petstore_client._types import Int64
 from petstore_client.body_source import BodySource
 from petstore_client.byte_stream import ByteStream
 from petstore_client.paginator import Paginator
@@ -273,7 +274,7 @@ class PetApiProtocol(Protocol):
 
     async def add_pet_label(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet_label: PetLabel,
         options: Optional[AddPetLabelOptions] = None,
     ) -> None:
@@ -282,7 +283,7 @@ class PetApiProtocol(Protocol):
 
     async def add_pet_label_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet_label: PetLabel,
         options: Optional[AddPetLabelOptions] = None,
     ) -> "ApiResult[None]":
@@ -291,7 +292,7 @@ class PetApiProtocol(Protocol):
 
     async def add_pet_label_form(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AddPetLabelFormOptions,
     ) -> None:
         """The ``add_pet_label_form`` operation."""
@@ -299,7 +300,7 @@ class PetApiProtocol(Protocol):
 
     async def add_pet_label_form_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AddPetLabelFormOptions,
     ) -> "ApiResult[None]":
         """The ``add_pet_label_form`` operation with its status code, headers and body."""
@@ -307,7 +308,7 @@ class PetApiProtocol(Protocol):
 
     async def add_pet_photos(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> List[Photo]:
         """The ``add_pet_photos`` operation."""
@@ -315,7 +316,7 @@ class PetApiProtocol(Protocol):
 
     async def add_pet_photos_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> "ApiResult[List[Photo]]":
         """The ``add_pet_photos`` operation with its status code, headers and body."""
@@ -323,7 +324,7 @@ class PetApiProtocol(Protocol):
 
     async def add_pet_treatment(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet_treatment: PetTreatment,
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> PetTreatment:
@@ -332,7 +333,7 @@ class PetApiProtocol(Protocol):
 
     async def add_pet_treatment_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet_treatment: PetTreatment,
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> "ApiResult[PetTreatment]":
@@ -341,7 +342,7 @@ class PetApiProtocol(Protocol):
 
     async def append_pet_note(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[AppendPetNoteOptions] = None,
     ) -> None:
         """The ``append_pet_note`` operation."""
@@ -349,7 +350,7 @@ class PetApiProtocol(Protocol):
 
     async def append_pet_note_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[AppendPetNoteOptions] = None,
     ) -> "ApiResult[None]":
         """The ``append_pet_note`` operation with its status code, headers and body."""
@@ -357,7 +358,7 @@ class PetApiProtocol(Protocol):
 
     async def attach_pet_files(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> ApiResponse:
         """The ``attach_pet_files`` operation."""
@@ -365,7 +366,7 @@ class PetApiProtocol(Protocol):
 
     async def attach_pet_files_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> "ApiResult[ApiResponse]":
         """The ``attach_pet_files`` operation with its status code, headers and body."""
@@ -373,7 +374,7 @@ class PetApiProtocol(Protocol):
 
     async def attach_pet_image(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> ApiResponse:
         """The ``attach_pet_image`` operation."""
@@ -381,7 +382,7 @@ class PetApiProtocol(Protocol):
 
     async def attach_pet_image_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> "ApiResult[ApiResponse]":
         """The ``attach_pet_image`` operation with its status code, headers and body."""
@@ -405,7 +406,7 @@ class PetApiProtocol(Protocol):
 
     async def delete_pet(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[DeletePetOptions] = None,
     ) -> None:
         """The ``delete_pet`` operation."""
@@ -413,7 +414,7 @@ class PetApiProtocol(Protocol):
 
     async def delete_pet_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[DeletePetOptions] = None,
     ) -> "ApiResult[None]":
         """The ``delete_pet`` operation with its status code, headers and body."""
@@ -421,8 +422,8 @@ class PetApiProtocol(Protocol):
 
     async def download_pet_document(
         self,
-        pet_id: StrictInt,
-        document_id: StrictInt,
+        pet_id: Int64,
+        document_id: Int64,
         options: Optional[DownloadPetDocumentOptions] = None,
     ) -> ByteStream:
         """The ``download_pet_document`` operation."""
@@ -430,8 +431,8 @@ class PetApiProtocol(Protocol):
 
     async def download_pet_document_with_http_info(
         self,
-        pet_id: StrictInt,
-        document_id: StrictInt,
+        pet_id: Int64,
+        document_id: Int64,
         options: Optional[DownloadPetDocumentOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """The ``download_pet_document`` operation with its status code, headers and body."""
@@ -469,7 +470,7 @@ class PetApiProtocol(Protocol):
 
     async def get_external_pet_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetExternalPetInfoServer"] = None,
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> Pet:
@@ -478,7 +479,7 @@ class PetApiProtocol(Protocol):
 
     async def get_external_pet_info_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetExternalPetInfoServer"] = None,
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
@@ -487,7 +488,7 @@ class PetApiProtocol(Protocol):
 
     async def get_multi_server_pet_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetMultiServerPetInfoServer"] = None,
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> Pet:
@@ -496,7 +497,7 @@ class PetApiProtocol(Protocol):
 
     async def get_multi_server_pet_info_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetMultiServerPetInfoServer"] = None,
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
@@ -505,7 +506,7 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_avatar(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[GetPetAvatarOptions] = None,
     ) -> ByteStream:
         """The ``get_pet_avatar`` operation."""
@@ -513,7 +514,7 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_avatar_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[GetPetAvatarOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """The ``get_pet_avatar`` operation with its status code, headers and body."""
@@ -521,7 +522,7 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_avatar_thumbnail(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> bytes:
         """The ``get_pet_avatar_thumbnail`` operation."""
@@ -529,7 +530,7 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_avatar_thumbnail_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> "ApiResult[bytes]":
         """The ``get_pet_avatar_thumbnail`` operation with its status code, headers and body."""
@@ -537,7 +538,7 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_by_id(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> Pet:
@@ -546,7 +547,7 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_by_id_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> "ApiResult[Pet]":
@@ -585,7 +586,7 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_passport(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> PetPassport:
         """The ``get_pet_passport`` operation."""
@@ -593,7 +594,7 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_passport_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> "ApiResult[PetPassport]":
         """The ``get_pet_passport`` operation with its status code, headers and body."""
@@ -601,8 +602,8 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_photo(
         self,
-        pet_id: StrictInt,
-        photo_id: StrictInt,
+        pet_id: Int64,
+        photo_id: Int64,
         options: Optional[GetPetPhotoOptions] = None,
     ) -> ByteStream:
         """The ``get_pet_photo`` operation."""
@@ -610,8 +611,8 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_photo_with_http_info(
         self,
-        pet_id: StrictInt,
-        photo_id: StrictInt,
+        pet_id: Int64,
+        photo_id: Int64,
         options: Optional[GetPetPhotoOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """The ``get_pet_photo`` operation with its status code, headers and body."""
@@ -619,8 +620,8 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_photo_jpeg(
         self,
-        pet_id: StrictInt,
-        photo_id: StrictInt,
+        pet_id: Int64,
+        photo_id: Int64,
         options: Optional[GetPetPhotoJpegOptions] = None,
     ) -> ByteStream:
         """The ``get_pet_photo_jpeg`` operation."""
@@ -628,8 +629,8 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_photo_jpeg_with_http_info(
         self,
-        pet_id: StrictInt,
-        photo_id: StrictInt,
+        pet_id: Int64,
+        photo_id: Int64,
         options: Optional[GetPetPhotoJpegOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """The ``get_pet_photo_jpeg`` operation with its status code, headers and body."""
@@ -637,8 +638,8 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_photo_png(
         self,
-        pet_id: StrictInt,
-        photo_id: StrictInt,
+        pet_id: Int64,
+        photo_id: Int64,
         options: Optional[GetPetPhotoPngOptions] = None,
     ) -> ByteStream:
         """The ``get_pet_photo_png`` operation."""
@@ -646,8 +647,8 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_photo_png_with_http_info(
         self,
-        pet_id: StrictInt,
-        photo_id: StrictInt,
+        pet_id: Int64,
+        photo_id: Int64,
         options: Optional[GetPetPhotoPngOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """The ``get_pet_photo_png`` operation with its status code, headers and body."""
@@ -655,7 +656,7 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_summary(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         as_of: date,
         options: GetPetSummaryOptions,
     ) -> StrictStr:
@@ -664,7 +665,7 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_summary_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         as_of: date,
         options: GetPetSummaryOptions,
     ) -> "ApiResult[StrictStr]":
@@ -673,7 +674,7 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_tag(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         tag_name: StrictStr,
         options: Optional[GetPetTagOptions] = None,
     ) -> Pet:
@@ -682,7 +683,7 @@ class PetApiProtocol(Protocol):
 
     async def get_pet_tag_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         tag_name: StrictStr,
         options: Optional[GetPetTagOptions] = None,
     ) -> "ApiResult[Pet]":
@@ -691,7 +692,7 @@ class PetApiProtocol(Protocol):
 
     async def get_staging_pet_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetStagingPetInfoServer"] = None,
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> Pet:
@@ -700,7 +701,7 @@ class PetApiProtocol(Protocol):
 
     async def get_staging_pet_info_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetStagingPetInfoServer"] = None,
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
@@ -937,7 +938,7 @@ class PetApiProtocol(Protocol):
 
     async def read_pet_as_machine(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> Pet:
         """The ``read_pet_as_machine`` operation."""
@@ -945,7 +946,7 @@ class PetApiProtocol(Protocol):
 
     async def read_pet_as_machine_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> "ApiResult[Pet]":
         """The ``read_pet_as_machine`` operation with its status code, headers and body."""
@@ -953,7 +954,7 @@ class PetApiProtocol(Protocol):
 
     async def record_pet_catalog_entry(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> None:
@@ -962,7 +963,7 @@ class PetApiProtocol(Protocol):
 
     async def record_pet_catalog_entry_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> "ApiResult[None]":
@@ -971,7 +972,7 @@ class PetApiProtocol(Protocol):
 
     async def register_pet_webhook(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: RegisterPetWebhookOptions,
     ) -> None:
         """The ``register_pet_webhook`` operation."""
@@ -979,7 +980,7 @@ class PetApiProtocol(Protocol):
 
     async def register_pet_webhook_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: RegisterPetWebhookOptions,
     ) -> "ApiResult[None]":
         """The ``register_pet_webhook`` operation with its status code, headers and body."""
@@ -987,7 +988,7 @@ class PetApiProtocol(Protocol):
 
     async def schedule_pet_reminder(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: SchedulePetReminderOptions,
         pet_label: Optional[PetLabel] = None,
     ) -> None:
@@ -996,7 +997,7 @@ class PetApiProtocol(Protocol):
 
     async def schedule_pet_reminder_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: SchedulePetReminderOptions,
         pet_label: Optional[PetLabel] = None,
     ) -> "ApiResult[None]":
@@ -1026,7 +1027,7 @@ class PetApiProtocol(Protocol):
 
     async def set_pet_avatar(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         set_pet_avatar_request: SetPetAvatarRequest,
         options: Optional[SetPetAvatarOptions] = None,
     ) -> None:
@@ -1035,7 +1036,7 @@ class PetApiProtocol(Protocol):
 
     async def set_pet_avatar_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         set_pet_avatar_request: SetPetAvatarRequest,
         options: Optional[SetPetAvatarOptions] = None,
     ) -> "ApiResult[None]":
@@ -1044,7 +1045,7 @@ class PetApiProtocol(Protocol):
 
     async def set_pet_avatar_jpeg(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[SetPetAvatarJpegOptions] = None,
     ) -> None:
@@ -1053,7 +1054,7 @@ class PetApiProtocol(Protocol):
 
     async def set_pet_avatar_jpeg_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[SetPetAvatarJpegOptions] = None,
     ) -> "ApiResult[None]":
@@ -1062,7 +1063,7 @@ class PetApiProtocol(Protocol):
 
     async def set_pet_avatar_png(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[SetPetAvatarPngOptions] = None,
     ) -> None:
@@ -1071,7 +1072,7 @@ class PetApiProtocol(Protocol):
 
     async def set_pet_avatar_png_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[SetPetAvatarPngOptions] = None,
     ) -> "ApiResult[None]":
@@ -1080,7 +1081,7 @@ class PetApiProtocol(Protocol):
 
     async def set_pet_avatar_thumbnail(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Optional[SetPetAvatarThumbnailOptions] = None,
     ) -> None:
@@ -1089,7 +1090,7 @@ class PetApiProtocol(Protocol):
 
     async def set_pet_avatar_thumbnail_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Optional[SetPetAvatarThumbnailOptions] = None,
     ) -> "ApiResult[None]":
@@ -1098,7 +1099,7 @@ class PetApiProtocol(Protocol):
 
     async def set_pet_preferences(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> ApiResponse:
         """The ``set_pet_preferences`` operation."""
@@ -1106,7 +1107,7 @@ class PetApiProtocol(Protocol):
 
     async def set_pet_preferences_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> "ApiResult[ApiResponse]":
         """The ``set_pet_preferences`` operation with its status code, headers and body."""
@@ -1114,7 +1115,7 @@ class PetApiProtocol(Protocol):
 
     async def update_pet(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet: Pet,
         options: Optional[UpdatePetOptions] = None,
     ) -> Pet:
@@ -1123,7 +1124,7 @@ class PetApiProtocol(Protocol):
 
     async def update_pet_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet: Pet,
         options: Optional[UpdatePetOptions] = None,
     ) -> "ApiResult[Pet]":
@@ -1132,7 +1133,7 @@ class PetApiProtocol(Protocol):
 
     async def upload_pet_certificate(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> ApiResponse:
         """The ``upload_pet_certificate`` operation."""
@@ -1140,7 +1141,7 @@ class PetApiProtocol(Protocol):
 
     async def upload_pet_certificate_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> "ApiResult[ApiResponse]":
         """The ``upload_pet_certificate`` operation with its status code, headers and body."""
@@ -1148,7 +1149,7 @@ class PetApiProtocol(Protocol):
 
     async def upload_pet_document(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> ApiResponse:
         """The ``upload_pet_document`` operation."""
@@ -1156,7 +1157,7 @@ class PetApiProtocol(Protocol):
 
     async def upload_pet_document_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> "ApiResult[ApiResponse]":
         """The ``upload_pet_document`` operation with its status code, headers and body."""
@@ -1164,7 +1165,7 @@ class PetApiProtocol(Protocol):
 
     async def upload_pet_document_octet(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> ApiResponse:
@@ -1173,7 +1174,7 @@ class PetApiProtocol(Protocol):
 
     async def upload_pet_document_octet_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> "ApiResult[ApiResponse]":
@@ -1182,7 +1183,7 @@ class PetApiProtocol(Protocol):
 
     async def upload_pet_scan(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[UploadPetScanOptions] = None,
         request_content_type: Optional[str] = None,
@@ -1192,7 +1193,7 @@ class PetApiProtocol(Protocol):
 
     async def upload_pet_scan_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[UploadPetScanOptions] = None,
         request_content_type: Optional[str] = None,
@@ -1287,7 +1288,7 @@ class PetApi(BaseApi):
 
     async def add_pet_label(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet_label: PetLabel,
         options: Optional[AddPetLabelOptions] = None,
     ) -> None:
@@ -1309,7 +1310,7 @@ class PetApi(BaseApi):
 
     async def add_pet_label_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet_label: PetLabel,
         options: Optional[AddPetLabelOptions] = None,
     ) -> "ApiResult[None]":
@@ -1362,7 +1363,7 @@ class PetApi(BaseApi):
 
     async def add_pet_label_form(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AddPetLabelFormOptions,
     ) -> None:
         """Add a label to a pet
@@ -1381,7 +1382,7 @@ class PetApi(BaseApi):
 
     async def add_pet_label_form_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AddPetLabelFormOptions,
     ) -> "ApiResult[None]":
         """Add a label to a pet (with HTTP info)
@@ -1434,7 +1435,7 @@ class PetApi(BaseApi):
 
     async def add_pet_photos(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> List[Photo]:
         """Add photos to the pet's gallery
@@ -1465,7 +1466,7 @@ class PetApi(BaseApi):
 
     async def add_pet_photos_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AddPetPhotosOptions,
     ) -> "ApiResult[List[Photo]]":
         """Add photos to the pet's gallery (with HTTP info)
@@ -1527,7 +1528,7 @@ class PetApi(BaseApi):
 
     async def add_pet_treatment(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet_treatment: PetTreatment,
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> PetTreatment:
@@ -1559,7 +1560,7 @@ class PetApi(BaseApi):
 
     async def add_pet_treatment_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet_treatment: PetTreatment,
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> "ApiResult[PetTreatment]":
@@ -1610,7 +1611,7 @@ class PetApi(BaseApi):
 
     async def append_pet_note(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[AppendPetNoteOptions] = None,
     ) -> None:
         """Appends a note to a pet, where every option is optional and the body is a form
@@ -1627,7 +1628,7 @@ class PetApi(BaseApi):
 
     async def append_pet_note_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[AppendPetNoteOptions] = None,
     ) -> "ApiResult[None]":
         """Appends a note to a pet, where every option is optional and the body is a form (with HTTP info)
@@ -1675,7 +1676,7 @@ class PetApi(BaseApi):
 
     async def attach_pet_files(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> ApiResponse:
         """Attach files in a multipart/mixed request
@@ -1705,7 +1706,7 @@ class PetApi(BaseApi):
 
     async def attach_pet_files_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AttachPetFilesOptions,
     ) -> "ApiResult[ApiResponse]":
         """Attach files in a multipart/mixed request (with HTTP info)
@@ -1764,7 +1765,7 @@ class PetApi(BaseApi):
 
     async def attach_pet_image(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> ApiResponse:
         """Upload an image whose content type the caller chooses
@@ -1794,7 +1795,7 @@ class PetApi(BaseApi):
 
     async def attach_pet_image_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: AttachPetImageOptions,
     ) -> "ApiResult[ApiResponse]":
         """Upload an image whose content type the caller chooses (with HTTP info)
@@ -1938,7 +1939,7 @@ class PetApi(BaseApi):
 
     async def delete_pet(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[DeletePetOptions] = None,
     ) -> None:
         """Deletes a pet
@@ -1957,7 +1958,7 @@ class PetApi(BaseApi):
 
     async def delete_pet_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[DeletePetOptions] = None,
     ) -> "ApiResult[None]":
         """Deletes a pet (with HTTP info)
@@ -1994,13 +1995,7 @@ class PetApi(BaseApi):
             # raises rather than emitting a malformed header.
             cookie_value = str(
                 ValueSerializer.serialize_styled(
-                    "api_key",
-                    options.api_key,
-                    "cookie",
-                    "string",
-                    None,
-                    "form",
-                    True,
+                    "api_key", options.api_key, "cookie", "string", None, "form", True
                 )
             )
             if not _is_valid_cookie_value(cookie_value):
@@ -2036,8 +2031,8 @@ class PetApi(BaseApi):
 
     async def download_pet_document(
         self,
-        pet_id: StrictInt,
-        document_id: StrictInt,
+        pet_id: Int64,
+        document_id: Int64,
         options: Optional[DownloadPetDocumentOptions] = None,
     ) -> ByteStream:
         """Download a vet document
@@ -2070,8 +2065,8 @@ class PetApi(BaseApi):
 
     async def download_pet_document_with_http_info(
         self,
-        pet_id: StrictInt,
-        document_id: StrictInt,
+        pet_id: Int64,
+        document_id: Int64,
         options: Optional[DownloadPetDocumentOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """Download a vet document (with HTTP info)
@@ -2106,13 +2101,7 @@ class PetApi(BaseApi):
             "{" + "documentId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "documentId",
-                    document_id,
-                    "path",
-                    "integer",
-                    None,
-                    "simple",
-                    False,
+                    "documentId", document_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -2345,7 +2334,7 @@ class PetApi(BaseApi):
 
     async def get_external_pet_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetExternalPetInfoServer"] = None,
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> Pet:
@@ -2376,7 +2365,7 @@ class PetApi(BaseApi):
 
     async def get_external_pet_info_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetExternalPetInfoServer"] = None,
         options: Optional[GetExternalPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
@@ -2425,7 +2414,7 @@ class PetApi(BaseApi):
 
     async def get_multi_server_pet_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetMultiServerPetInfoServer"] = None,
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> Pet:
@@ -2456,7 +2445,7 @@ class PetApi(BaseApi):
 
     async def get_multi_server_pet_info_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetMultiServerPetInfoServer"] = None,
         options: Optional[GetMultiServerPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
@@ -2505,7 +2494,7 @@ class PetApi(BaseApi):
 
     async def get_pet_avatar(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[GetPetAvatarOptions] = None,
     ) -> ByteStream:
         """Get the pet's profile photo
@@ -2536,7 +2525,7 @@ class PetApi(BaseApi):
 
     async def get_pet_avatar_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[GetPetAvatarOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """Get the pet's profile photo (with HTTP info)
@@ -2581,7 +2570,7 @@ class PetApi(BaseApi):
 
     async def get_pet_avatar_thumbnail(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> bytes:
         """Get the pet's avatar thumbnail as base64
@@ -2612,7 +2601,7 @@ class PetApi(BaseApi):
 
     async def get_pet_avatar_thumbnail_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[GetPetAvatarThumbnailOptions] = None,
     ) -> "ApiResult[bytes]":
         """Get the pet's avatar thumbnail as base64 (with HTTP info)
@@ -2658,7 +2647,7 @@ class PetApi(BaseApi):
 
     async def get_pet_by_id(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> Pet:
@@ -2701,7 +2690,7 @@ class PetApi(BaseApi):
 
     async def get_pet_by_id_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetPetByIdServer"] = None,
         options: Optional[GetPetByIdOptions] = None,
     ) -> "ApiResult[Pet]":
@@ -2926,13 +2915,7 @@ class PetApi(BaseApi):
                     "note",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "note",
-                            options.note,
-                            "query",
-                            "string",
-                            None,
-                            "form",
-                            True,
+                            "note", options.note, "query", "string", None, "form", True
                         ),
                         False,
                     ),
@@ -2946,13 +2929,7 @@ class PetApi(BaseApi):
                     "rank",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "rank",
-                            options.rank,
-                            "query",
-                            "integer",
-                            None,
-                            "form",
-                            True,
+                            "rank", options.rank, "query", "integer", None, "form", True
                         ),
                         False,
                     ),
@@ -2978,7 +2955,7 @@ class PetApi(BaseApi):
 
     async def get_pet_passport(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> PetPassport:
         """Get the pet's passport
@@ -3009,7 +2986,7 @@ class PetApi(BaseApi):
 
     async def get_pet_passport_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[GetPetPassportOptions] = None,
     ) -> "ApiResult[PetPassport]":
         """Get the pet's passport (with HTTP info)
@@ -3055,8 +3032,8 @@ class PetApi(BaseApi):
 
     async def get_pet_photo(
         self,
-        pet_id: StrictInt,
-        photo_id: StrictInt,
+        pet_id: Int64,
+        photo_id: Int64,
         options: Optional[GetPetPhotoOptions] = None,
     ) -> ByteStream:
         """Get a photo or its metadata
@@ -3089,8 +3066,8 @@ class PetApi(BaseApi):
 
     async def get_pet_photo_with_http_info(
         self,
-        pet_id: StrictInt,
-        photo_id: StrictInt,
+        pet_id: Int64,
+        photo_id: Int64,
         options: Optional[GetPetPhotoOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """Get a photo or its metadata (with HTTP info)
@@ -3149,8 +3126,8 @@ class PetApi(BaseApi):
 
     async def get_pet_photo_jpeg(
         self,
-        pet_id: StrictInt,
-        photo_id: StrictInt,
+        pet_id: Int64,
+        photo_id: Int64,
         options: Optional[GetPetPhotoJpegOptions] = None,
     ) -> ByteStream:
         """Get a photo or its metadata
@@ -3183,8 +3160,8 @@ class PetApi(BaseApi):
 
     async def get_pet_photo_jpeg_with_http_info(
         self,
-        pet_id: StrictInt,
-        photo_id: StrictInt,
+        pet_id: Int64,
+        photo_id: Int64,
         options: Optional[GetPetPhotoJpegOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """Get a photo or its metadata (with HTTP info)
@@ -3243,8 +3220,8 @@ class PetApi(BaseApi):
 
     async def get_pet_photo_png(
         self,
-        pet_id: StrictInt,
-        photo_id: StrictInt,
+        pet_id: Int64,
+        photo_id: Int64,
         options: Optional[GetPetPhotoPngOptions] = None,
     ) -> ByteStream:
         """Get a photo or its metadata
@@ -3277,8 +3254,8 @@ class PetApi(BaseApi):
 
     async def get_pet_photo_png_with_http_info(
         self,
-        pet_id: StrictInt,
-        photo_id: StrictInt,
+        pet_id: Int64,
+        photo_id: Int64,
         options: Optional[GetPetPhotoPngOptions] = None,
     ) -> "ApiResult[ByteStream]":
         """Get a photo or its metadata (with HTTP info)
@@ -3337,7 +3314,7 @@ class PetApi(BaseApi):
 
     async def get_pet_summary(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         as_of: date,
         options: GetPetSummaryOptions,
     ) -> StrictStr:
@@ -3374,7 +3351,7 @@ class PetApi(BaseApi):
 
     async def get_pet_summary_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         as_of: date,
         options: GetPetSummaryOptions,
     ) -> "ApiResult[StrictStr]":
@@ -3449,13 +3426,7 @@ class PetApi(BaseApi):
             # raises rather than emitting a malformed header.
             cookie_value = str(
                 ValueSerializer.serialize_styled(
-                    "session",
-                    options.session,
-                    "cookie",
-                    "string",
-                    None,
-                    "form",
-                    True,
+                    "session", options.session, "cookie", "string", None, "form", True
                 )
             )
             if not _is_valid_cookie_value(cookie_value):
@@ -3485,7 +3456,7 @@ class PetApi(BaseApi):
 
     async def get_pet_tag(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         tag_name: StrictStr,
         options: Optional[GetPetTagOptions] = None,
     ) -> Pet:
@@ -3517,7 +3488,7 @@ class PetApi(BaseApi):
 
     async def get_pet_tag_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         tag_name: StrictStr,
         options: Optional[GetPetTagOptions] = None,
     ) -> "ApiResult[Pet]":
@@ -3732,7 +3703,7 @@ class PetApi(BaseApi):
 
     async def get_staging_pet_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetStagingPetInfoServer"] = None,
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> Pet:
@@ -3763,7 +3734,7 @@ class PetApi(BaseApi):
 
     async def get_staging_pet_info_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         server: Optional["GetStagingPetInfoServer"] = None,
         options: Optional[GetStagingPetInfoOptions] = None,
     ) -> "ApiResult[Pet]":
@@ -4699,13 +4670,7 @@ class PetApi(BaseApi):
                     "page",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "page",
-                            options.page,
-                            "query",
-                            "integer",
-                            None,
-                            "form",
-                            True,
+                            "page", options.page, "query", "integer", None, "form", True
                         ),
                         False,
                     ),
@@ -5009,7 +4974,7 @@ class PetApi(BaseApi):
 
     async def read_pet_as_machine(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> Pet:
         """Reads a pet as a machine client
@@ -5041,7 +5006,7 @@ class PetApi(BaseApi):
 
     async def read_pet_as_machine_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> "ApiResult[Pet]":
         """Reads a pet as a machine client (with HTTP info)
@@ -5093,7 +5058,7 @@ class PetApi(BaseApi):
 
     async def record_pet_catalog_entry(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> None:
@@ -5113,7 +5078,7 @@ class PetApi(BaseApi):
 
     async def record_pet_catalog_entry_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         options: Optional[RecordPetCatalogEntryOptions] = None,
     ) -> "ApiResult[None]":
@@ -5167,7 +5132,7 @@ class PetApi(BaseApi):
 
     async def register_pet_webhook(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: RegisterPetWebhookOptions,
     ) -> None:
         """Registers a callback for a pet, with a uri query parameter and a required uri form field
@@ -5184,7 +5149,7 @@ class PetApi(BaseApi):
 
     async def register_pet_webhook_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: RegisterPetWebhookOptions,
     ) -> "ApiResult[None]":
         """Registers a callback for a pet, with a uri query parameter and a required uri form field (with HTTP info)
@@ -5246,13 +5211,7 @@ class PetApi(BaseApi):
                     "filter",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "filter",
-                            options.filter,
-                            "query",
-                            "any",
-                            None,
-                            "form",
-                            True,
+                            "filter", options.filter, "query", "any", None, "form", True
                         ),
                         False,
                     ),
@@ -5280,7 +5239,7 @@ class PetApi(BaseApi):
 
     async def schedule_pet_reminder(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: SchedulePetReminderOptions,
         pet_label: Optional[PetLabel] = None,
     ) -> None:
@@ -5301,7 +5260,7 @@ class PetApi(BaseApi):
 
     async def schedule_pet_reminder_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: SchedulePetReminderOptions,
         pet_label: Optional[PetLabel] = None,
     ) -> "ApiResult[None]":
@@ -5471,13 +5430,7 @@ class PetApi(BaseApi):
                     "ids",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "ids",
-                            options.ids,
-                            "query",
-                            "array",
-                            "multi",
-                            "form",
-                            True,
+                            "ids", options.ids, "query", "array", "multi", "form", True
                         ),
                         False,
                     ),
@@ -5569,7 +5522,7 @@ class PetApi(BaseApi):
 
     async def set_pet_avatar(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         set_pet_avatar_request: SetPetAvatarRequest,
         options: Optional[SetPetAvatarOptions] = None,
     ) -> None:
@@ -5591,7 +5544,7 @@ class PetApi(BaseApi):
 
     async def set_pet_avatar_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         set_pet_avatar_request: SetPetAvatarRequest,
         options: Optional[SetPetAvatarOptions] = None,
     ) -> "ApiResult[None]":
@@ -5644,7 +5597,7 @@ class PetApi(BaseApi):
 
     async def set_pet_avatar_jpeg(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[SetPetAvatarJpegOptions] = None,
     ) -> None:
@@ -5666,7 +5619,7 @@ class PetApi(BaseApi):
 
     async def set_pet_avatar_jpeg_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[SetPetAvatarJpegOptions] = None,
     ) -> "ApiResult[None]":
@@ -5720,7 +5673,7 @@ class PetApi(BaseApi):
 
     async def set_pet_avatar_png(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[SetPetAvatarPngOptions] = None,
     ) -> None:
@@ -5742,7 +5695,7 @@ class PetApi(BaseApi):
 
     async def set_pet_avatar_png_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[SetPetAvatarPngOptions] = None,
     ) -> "ApiResult[None]":
@@ -5796,7 +5749,7 @@ class PetApi(BaseApi):
 
     async def set_pet_avatar_thumbnail(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Optional[SetPetAvatarThumbnailOptions] = None,
     ) -> None:
@@ -5818,7 +5771,7 @@ class PetApi(BaseApi):
 
     async def set_pet_avatar_thumbnail_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         set_pet_avatar_thumbnail_request: SetPetAvatarThumbnailRequest,
         options: Optional[SetPetAvatarThumbnailOptions] = None,
     ) -> "ApiResult[None]":
@@ -5871,7 +5824,7 @@ class PetApi(BaseApi):
 
     async def set_pet_preferences(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> ApiResponse:
         """Update a pet's notification preferences
@@ -5902,7 +5855,7 @@ class PetApi(BaseApi):
 
     async def set_pet_preferences_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: SetPetPreferencesOptions,
     ) -> "ApiResult[ApiResponse]":
         """Update a pet's notification preferences (with HTTP info)
@@ -5998,7 +5951,7 @@ class PetApi(BaseApi):
 
     async def update_pet(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet: Pet,
         options: Optional[UpdatePetOptions] = None,
     ) -> Pet:
@@ -6032,7 +5985,7 @@ class PetApi(BaseApi):
 
     async def update_pet_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         pet: Pet,
         options: Optional[UpdatePetOptions] = None,
     ) -> "ApiResult[Pet]":
@@ -6085,7 +6038,7 @@ class PetApi(BaseApi):
 
     async def upload_pet_certificate(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> ApiResponse:
         """Upload the pet's adoption certificate
@@ -6116,7 +6069,7 @@ class PetApi(BaseApi):
 
     async def upload_pet_certificate_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: UploadPetCertificateOptions,
     ) -> "ApiResult[ApiResponse]":
         """Upload the pet's adoption certificate (with HTTP info)
@@ -6169,7 +6122,7 @@ class PetApi(BaseApi):
 
     async def upload_pet_document(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> ApiResponse:
         """Attach a vet document or health record
@@ -6200,7 +6153,7 @@ class PetApi(BaseApi):
 
     async def upload_pet_document_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         options: UploadPetDocumentOptions,
     ) -> "ApiResult[ApiResponse]":
         """Attach a vet document or health record (with HTTP info)
@@ -6265,7 +6218,7 @@ class PetApi(BaseApi):
 
     async def upload_pet_document_octet(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> ApiResponse:
@@ -6299,7 +6252,7 @@ class PetApi(BaseApi):
 
     async def upload_pet_document_octet_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[UploadPetDocumentOctetOptions] = None,
     ) -> "ApiResult[ApiResponse]":
@@ -6353,7 +6306,7 @@ class PetApi(BaseApi):
 
     async def upload_pet_scan(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[UploadPetScanOptions] = None,
         request_content_type: Optional[str] = None,
@@ -6390,7 +6343,7 @@ class PetApi(BaseApi):
 
     async def upload_pet_scan_with_http_info(
         self,
-        pet_id: StrictInt,
+        pet_id: Int64,
         body: BodySource,
         options: Optional[UploadPetScanOptions] = None,
         request_content_type: Optional[str] = None,

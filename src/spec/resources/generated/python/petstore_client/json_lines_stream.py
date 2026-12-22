@@ -39,6 +39,16 @@ def _boundary_of(content_type: Optional[str]) -> Optional[str]:
     return found.group(1) if found.group(1) is not None else found.group(2)
 
 
+def _frames_records(content_type: Optional[str], declared: bool) -> bool:
+    """Whether a body is framed in records: what its Content-Type says, or what the operation
+    declares when the media type names no framing."""
+    media_type = (content_type or "").split(";", 1)[0].strip().lower()
+    kind = re.split(r"[/+]", media_type)[-1]
+    if kind in ("x-ndjson", "jsonl", "jsonlines") or media_type == "multipart/mixed":
+        return False
+    return declared or kind == "json-seq"
+
+
 class JsonLinesStream(Generic[T]):
     """The items of a JSON Lines response, decoded one line at a time as they arrive.
 
@@ -85,24 +95,23 @@ class JsonLinesStream(Generic[T]):
             max_line_bytes: The longest line accepted, in bytes.
             method: The HTTP method, for errors.
             path: The request path, for errors.
-            record_separated: True for a JSON text sequence (RFC 7464), False for JSON Lines.
+            record_separated: True for a JSON text sequence (RFC 7464), False for JSON Lines, when the
+                response Content-Type names neither.
         """
         self._source = source
         self._lines = LineReader(source, max_line_bytes)
         self._decoder = decoder
         self._method = method
         self._path = path
-        self._record_separated = record_separated
+        self._record_separated = _frames_records(
+            source.headers.get("content-type"), record_separated
+        )
         self._line_number = 0
         self._record: Optional[str] = None
         self._record_number = 0
         self._saw_separator = False
         self._max_line_bytes = max_line_bytes
-        boundary = (
-            None
-            if record_separated
-            else _boundary_of(source.headers.get("content-type"))
-        )
+        boundary = _boundary_of(source.headers.get("content-type"))
         self._multipart = boundary is not None
         self._boundary = boundary or ""
         self._part_lines: Optional[list[str]] = None

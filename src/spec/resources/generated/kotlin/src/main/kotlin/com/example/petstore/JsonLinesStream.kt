@@ -47,7 +47,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * @param maxLineBytes the longest a line may be
  * @param method the HTTP method of the request, for errors
  * @param path the path of the request, for errors
- * @param recordSeparated true for a JSON text sequence (RFC 7464), false for JSON Lines
+ * @param recordSeparated true for a JSON text sequence (RFC 7464), false for JSON Lines, when the
+ *   response `Content-Type` names neither
  */
 class JsonLinesStream<T>(
     private val source: ByteStream,
@@ -55,7 +56,7 @@ class JsonLinesStream<T>(
     private val maxLineBytes: Int,
     private val method: String,
     private val path: String,
-    private val recordSeparated: Boolean = false,
+    recordSeparated: Boolean = false,
 ) : AutoCloseable {
     private val lines = LineReader(source, maxLineBytes)
     private val closedByCaller = AtomicBoolean()
@@ -68,7 +69,21 @@ class JsonLinesStream<T>(
     private var sawRecordSeparator = false
 
     private val contentType = source.headers["content-type"].orEmpty().split(';')
-    private val multipart = !recordSeparated && contentType[0].trim().lowercase() == "multipart/mixed"
+    private val multipart = contentType[0].trim().lowercase() == "multipart/mixed"
+
+    /** Whether the body is framed in records: what its media type says, or what the operation declares when it names no framing. */
+    private val recordSeparated: Boolean =
+        when (
+            contentType[0]
+                .trim()
+                .lowercase()
+                .substringAfterLast('/')
+                .substringAfterLast('+')
+        ) {
+            "json-seq" -> true
+            "x-ndjson", "jsonl", "jsonlines" -> false
+            else -> recordSeparated && !multipart
+        }
     private val boundary: String? =
         contentType
             .drop(1)

@@ -4,6 +4,9 @@
 {{#deepObject}}
             queryParams.putAll(ValueSerializer.serializeDeepObject("{{{wire}}}", {{{read}}}))
 {{/deepObject}}
+{{#queryStrings}}
+            queryParams.putAll(ValueSerializer.serializeQueryString("{{{wire}}}", {{{read}}}, mapOf<String, String>({{#forms}}"{{{name}}}" to "{{{form}}}"{{{separator}}}{{/forms}}), setOf<String>({{#reserved}}"{{{name}}}"{{{separator}}}{{/reserved}})))
+{{/queryStrings}}
 {{#content}}
             queryParams["{{{wire}}}"] = objectSerializer.serialize({{{read}}})
 {{/content}}

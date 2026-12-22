@@ -190,13 +190,7 @@ class HealthApi(BaseApi):
             "{" + "probe" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "probe",
-                    probe,
-                    "path",
-                    "object",
-                    None,
-                    "simple",
-                    False,
+                    "probe", probe, "path", "object", None, "simple", False
                 )
             ),
         )

@@ -11,9 +11,9 @@ from __future__ import annotations
 
 from typing import Optional
 
-from pydantic import ConfigDict, Field, StrictInt, StrictStr
+from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import hash_model
+from petstore_client._types import Int32, hash_model
 from petstore_client.models.vessel import Vessel
 
 
@@ -24,11 +24,9 @@ class Boat(Vessel):
 
     vessel_type: Optional[StrictStr] = Field(default="boat", alias="vesselType")
     registration: StrictStr = Field(alias="registration")
-    oar_count: Optional[StrictInt] = Field(
-        default=None, alias="oarCount", ge=-2147483648, le=2147483647
-    )
+    oar_count: Optional[Int32] = Field(default=None, alias="oarCount")
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

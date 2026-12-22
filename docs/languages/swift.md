@@ -31,7 +31,7 @@ On Linux the package uses `FoundationNetworking`. The transport is `URLSession` 
 | `number` / `decimal`, `string` / `decimal` | `ExactDecimal`, the SDK's own type: a Foundation `Decimal` and the decimal places it was written with | Exact up to 38 significant digits (D135); a longer number fails to decode instead of being rounded. The digits are read from the JSON text, never through a `Double`, and `12.50` is written back as `12.50`. Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
 | `boolean` | `Bool` | |
 | `array` | `[T]` | |
-| `array` with `uniqueItems` | `Set<T>` | The order on the wire is unspecified. |
+| `array` with `uniqueItems` | `Set<T>` | Strings are written in code point order and numbers in numeric order. |
 | `object` with `additionalProperties` | `[String: T]` | Key order is not kept.. `T` is the declared value type; a free-form bucket keeps the any-type |
 | free-form `object`, any type | `AnyCodable` | An SDK type, because `Codable` has no `Any`. |
 | nullable | `Optional<T>` | |

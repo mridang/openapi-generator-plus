@@ -309,6 +309,7 @@ loop byteScalars
 loop byteLists
 loop byteBlocks
 loop uuidBlocks
+loop int32Blocks
 loop nullableBlocks
 loop types
 loop samples
@@ -443,4 +444,7 @@ loop sensitiveHeaderWords
 template ruby/secret_string.mustache
 template ruby/test/secret_string_test.mustache
 loop vendorExtensions.rubyOp.orderedTable
+loop vendorExtensions.decided.queryStrings
+loop forms
+loop reserved
 loop httpInfoCalls

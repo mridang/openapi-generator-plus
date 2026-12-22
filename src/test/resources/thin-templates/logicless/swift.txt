@@ -371,3 +371,6 @@ loop sensitiveHeaderWords
 template swift/secret_string.mustache
 template swift/test/SecretStringTests.mustache
 loop checkTables
+loop queryStrings
+loop forms
+loop reserved

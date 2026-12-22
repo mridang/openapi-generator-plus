@@ -431,7 +431,8 @@ loop docLines
 loop durationBlocks
 loop fieldRows
 loop int64Blocks
-loop int64Decoders
+loop integerBlocks
+loop integerDecoders
 loop libraries
 loop mapping
 loop memberRows
@@ -531,4 +532,7 @@ loop sensitiveHeaderWords
 loop vendorExtensions.nodeView.secretBlocks
 template node/secret_string.mustache
 template node/test/secret-string.test.mustache
+loop vendorExtensions.decided.queryStrings
+loop forms
+loop reserved
 loop decided.clientSecuritySchemeEnvVars

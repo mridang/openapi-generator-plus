@@ -377,13 +377,7 @@ class AdoptionsApi(BaseApi):
             "{" + "adoptionId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "adoptionId",
-                    adoption_id,
-                    "path",
-                    "uuid",
-                    None,
-                    "simple",
-                    False,
+                    "adoptionId", adoption_id, "path", "uuid", None, "simple", False
                 )
             ),
         )
@@ -497,13 +491,7 @@ class AdoptionsApi(BaseApi):
             "{" + "adoptionId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "adoptionId",
-                    adoption_id,
-                    "path",
-                    "uuid",
-                    None,
-                    "simple",
-                    False,
+                    "adoptionId", adoption_id, "path", "uuid", None, "simple", False
                 )
             ),
         )

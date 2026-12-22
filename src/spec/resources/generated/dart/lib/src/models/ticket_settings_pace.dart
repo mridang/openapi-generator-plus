@@ -54,7 +54,7 @@ class TicketSettingsPace {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is TicketMood || v is TicketTempo || false)) {
       throw SerializationException(
         'Cannot serialize TicketSettingsPace: ${v.runtimeType} is not a variant of TicketSettingsPace',

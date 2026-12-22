@@ -54,7 +54,7 @@ class TitledMembers {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is Note || v is Tagged || false)) {
       throw SerializationException(
         'Cannot serialize TitledMembers: ${v.runtimeType} is not a variant of TitledMembers',

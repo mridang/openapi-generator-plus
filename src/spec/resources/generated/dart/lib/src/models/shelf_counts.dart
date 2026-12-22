@@ -48,7 +48,7 @@ class ShelfCounts {
       json['counts'] = wireListOrNull(counts, counts);
     }
     if (byBin != null) {
-      json['byBin'] = byBin;
+      json['byBin'] = wireValue(byBin);
     }
     return json;
   }

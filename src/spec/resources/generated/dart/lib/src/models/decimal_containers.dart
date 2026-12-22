@@ -66,7 +66,7 @@ class DecimalContainers {
       json['uniqueAmounts'] = wireListOrNull(uniqueAmounts, uniqueAmounts);
     }
     if (amountsByName != null) {
-      json['amountsByName'] = amountsByName;
+      json['amountsByName'] = wireValue(amountsByName);
     }
     return json;
   }

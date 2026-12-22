@@ -2032,6 +2032,8 @@ tags:
   serialization131:
   serialization850:
   serialization851:
+  serialization870:
+  serialization871:
   enums012:
   streaming001:
   streaming008:
@@ -2094,6 +2096,7 @@ tags:
   streaming025:
   streaming026:
   streaming027:
+  streaming045:
   pagination001:
   pagination002:
   pagination003:
@@ -2134,6 +2137,7 @@ tags:
   serializationparam501:
   serializationparam502:
   serializationparam503:
+  serializationparam504:
   serializationwire501:
   serializationwire502:
   serializationwire503:

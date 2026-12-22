@@ -55,9 +55,9 @@ class Freeform {
     }
     /* A declared property is authoritative: an additionalProperties entry
      * whose key equals a declared wire name is dropped, so no key is written
-     * twice and the typed value wins. */
-    for (final entry in additionalProperties.entries) {
-      json.putIfAbsent(entry.key, () => entry.value);
+     * twice and the typed value wins. The others follow in ascending key order. */
+    for (final entry in entriesInKeyOrder(additionalProperties)) {
+      json.putIfAbsent(entry.key, () => wireValue(entry.value));
     }
     return json;
   }

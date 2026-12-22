@@ -123,6 +123,23 @@ class ShapeMatrixDimensionsTest {
   }
 
   @Test
+  void aTupleInAMultipartBodyIsExpectedAsAnArrayInA32Document() {
+    Row row =
+        new Row(
+            0,
+            Feature.TUPLE_PREFIX_ITEMS,
+            Slot.REQUEST_BODY_MULTIPART,
+            NameStyle.PLAIN,
+            false,
+            false,
+            false,
+            false);
+    assertTrue(row.expectedFacts(true).contains("type:array"));
+    assertFalse(row.expectedFacts(true).contains("prefixItems"));
+    assertTrue(row.expectedFacts(false).contains("prefixItems"));
+  }
+
+  @Test
   void aTupleIsExpectedAsAnArrayInA31DocumentAndAnObjectInA32Document() {
     Row row =
         new Row(

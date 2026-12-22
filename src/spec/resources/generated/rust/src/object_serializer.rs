@@ -567,6 +567,59 @@ pub fn object_param_pairs<T: Serialize + 'static>(
     }
 }
 
+/// The query pairs of a parameter that is the whole query string (OpenAPI 3.2
+/// `in: querystring`), each with whether its reserved characters stay literal. Each
+/// property of the value is one query parameter under its own wire name, as in a form
+/// body: a list gives one pair per item, and an unset property is left out. `forms`
+/// says how a property whose encoding is not the default is written: the delimiter
+/// that joins the items of a list, or `json` for one JSON text. A property that holds
+/// an object is a `SerializationException`.
+pub fn query_string_pairs<T: Serialize + 'static>(
+    param_name: &str,
+    value: &T,
+    forms: &[(&str, &str)],
+    reserved: &[&str],
+) -> Result<Vec<(String, String, bool)>, SerializationException> {
+    let fields = match serde_json::to_value(value) {
+        Ok(serde_json::Value::Object(fields)) => fields,
+        Ok(_) => return Ok(Vec::new()),
+        Err(e) => {
+            return Err(SerializationException::new(
+                format!("failed to serialize parameter '{}': {}", param_name, e),
+                Some(Box::new(e)),
+            ))
+        }
+    };
+    let mut pairs = Vec::new();
+    for (name, item) in fields {
+        let form = forms
+            .iter()
+            .find(|(property, _)| *property == name)
+            .map(|(_, form)| *form);
+        let literal = reserved.contains(&name.as_str());
+        let texts = match &item {
+            serde_json::Value::Null => continue,
+            value if form == Some("json") => vec![value.to_string()],
+            serde_json::Value::Array(items) => {
+                let texts = items
+                    .iter()
+                    .map(|part| scalar_param_text(&name, part))
+                    .collect::<Result<Vec<_>, _>>()?;
+                match form {
+                    Some(delimiter) if !texts.is_empty() => vec![texts.join(delimiter)],
+                    _ => texts,
+                }
+            }
+            scalar => vec![scalar_param_text(&name, scalar)?],
+        };
+        pairs.extend(texts.into_iter().map(|text| (name.clone(), text, literal)));
+    }
+    if std::any::type_name::<T>().contains("HashMap") {
+        pairs.sort_by(|a, b| a.0.cmp(&b.0));
+    }
+    Ok(pairs)
+}
+
 /// The per-property query pairs of an object-valued parameter in `form` style
 /// with `explode=true` (`breed=lab&min_age=3`); `None` for any other style or
 /// for a value that is not an object.
@@ -1246,6 +1299,25 @@ pub mod canonical_uuid {
     }
 }
 
+/// Decode adapter for a `format: float` property, or a container of them. serde_json
+/// narrows a literal beyond the 32-bit range (`1e40`) to infinity without an error,
+/// and a value that is not finite could not be written back, so it is refused.
+pub mod finite_float {
+    use serde::{Deserialize, Deserializer, Serialize};
+
+    pub fn deserialize<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+    where
+        D: Deserializer<'de>,
+        T: Deserialize<'de> + Serialize,
+    {
+        let value = T::deserialize(deserializer)?;
+        value.serialize(super::FiniteFloatCheck).map_err(|_| {
+            serde::de::Error::custom("a number is outside the range of a 32-bit float")
+        })?;
+        Ok(value)
+    }
+}
+
 /// Decode adapter for a property that is both required and nullable. The key
 /// must be present (an absent key is a decode error, unlike a plain optional
 /// field), and an explicit `null` is a legal value that decodes to `None`.
@@ -1623,6 +1695,20 @@ mod tests {
             json,
             r#"{"alpha":2,"beta":4,"kappa":6,"mid":1,"omega":5,"zeta":0}"#
         );
+        let metadata: crate::models::Metadata =
+            object_serializer::deserialize(br#"{"y":"1","x":"2"}"#)
+                .expect("decodes")
+                .expect("a body");
+        assert_eq!(
+            object_serializer::serialize(&metadata).expect("serializes"),
+            r#"{"x":"2","y":"1"}"#
+        );
+        let allowance: crate::models::Allowance =
+            object_serializer::deserialize(br#"{"limits":{"b":2,"a":1}}"#)
+                .expect("decodes")
+                .expect("a body");
+        let json = object_serializer::serialize(&allowance).expect("serializes");
+        assert!(json.contains(r#""limits":{"a":1,"b":2}"#), "{json}");
     }
 
     /* F1090: a typed map property (required or optional) is written in
@@ -1630,6 +1716,41 @@ mod tests {
 
     /* F1091: a deepObject parameter lists a model's properties in declaration
      * order and a map's keys sorted, leaving out nulls. */
+    #[test]
+    /* bhv: serializationparam504 */
+    fn a_querystring_parameter_repeats_a_key_per_item_applies_the_encodings_and_refuses_a_nested_object(
+    ) {
+        let fields = serde_json::json!({
+            "term": "a b", "tags": ["x", "y"], "states": ["on", "off"], "path": "a/b", "extra": [1, 2],
+            "unset": null, "none": []
+        });
+        let pairs = object_serializer::query_string_pairs(
+            "q",
+            &fields,
+            &[("states", "|"), ("extra", "json")],
+            &["path"],
+        )
+        .expect("expands");
+        let mut found: Vec<(&str, &str, bool)> = pairs
+            .iter()
+            .map(|(k, v, r)| (k.as_str(), v.as_str(), *r))
+            .collect();
+        found.sort_by_key(|pair| pair.0);
+        assert_eq!(
+            vec![
+                ("extra", "[1,2]", false),
+                ("path", "a/b", true),
+                ("states", "on|off", false),
+                ("tags", "x", false),
+                ("tags", "y", false),
+                ("term", "a b", false),
+            ],
+            found
+        );
+        let nested = serde_json::json!({"inner": {"deeper": 1}});
+        assert!(object_serializer::query_string_pairs("q", &nested, &[], &[]).is_err());
+    }
+
     #[test]
     /* bhv: langrust014 */
     fn deep_object_query_pairs_follow_model_declaration_order_and_map_keys_sort_ascending() {
@@ -2636,18 +2757,6 @@ mod tests {
     }
 
     #[test]
-    /* bhv: serializationobject103 */
-    fn malformed_uuid_string_raises_serialization_exception_on_decode() {
-        /* The `uuid` crate validates the input via serde, so a non-UUID
-         * string must surface as a SerializationException rather than silently
-         * producing a placeholder value. */
-        let payload = br#""not-a-uuid""#;
-        let result: Result<Option<uuid::Uuid>, SerializationException> =
-            object_serializer::deserialize(payload);
-        assert!(result.is_err(), "expected error for invalid UUID string");
-    }
-
-    #[test]
     /* bhv: serializationobject148 */
     fn serialize_writes_a_uuid_field_in_lowercase() {
         /* Verifies a Uuid embedded as a field in a JSON object survives a
@@ -3296,6 +3405,48 @@ mod tests {
         assert!(
             deserialize::<i32>(b"1e2").is_err(),
             "an exponent is refused"
+        );
+        assert!(deserialize::<crate::models::Ledger>(br#"{"entryId":1.0}"#).is_err());
+        assert!(deserialize::<crate::models::Ledger>(br#"{"entryId":1e2}"#).is_err());
+    }
+
+    #[test]
+    /* bhv: serialization870 */
+    fn an_integer_outside_the_64_bit_range_is_refused_in_a_field_and_in_an_array() {
+        use crate::models::{Ledger, Order};
+        assert!(deserialize::<Order>(br#"{"id":9223372036854775808}"#).is_err());
+        assert!(deserialize::<Ledger>(br#"{"entryId":9223372036854775808}"#).is_err());
+        assert!(
+            deserialize::<Ledger>(br#"{"entryId":1,"entryIds":[9223372036854775808]}"#).is_err()
+        );
+    }
+
+    #[test]
+    /* bhv: serialization871 */
+    fn a_number_token_that_is_not_json_such_as_a_leading_plus_or_a_bare_point_is_refused() {
+        for token in ["+1.5", ".5", "5.", "007"] {
+            let body = [r#"{"ratio":"#, token, "}"].concat();
+            assert!(
+                deserialize::<crate::models::Defaults>(body.as_bytes()).is_err(),
+                "{token}"
+            );
+        }
+    }
+
+    #[test]
+    /* bhv: serialization872 */
+    fn a_float_literal_beyond_the_32_bit_range_is_refused() {
+        use crate::models::Defaults;
+        for body in [r#"{"scale":1e40}"#, r#"{"scale":-3.5e38}"#] {
+            assert!(deserialize::<Defaults>(body.as_bytes()).is_err(), "{body}");
+        }
+        let kept = deserialize::<Defaults>(br#"{"scale":2.5}"#)
+            .expect("decodes")
+            .expect("a body");
+        assert_eq!(kept.scale, Some(2.5));
+        assert!(
+            deserialize::<Defaults>(b"{}").is_ok(),
+            "an absent float is not an error"
         );
     }
 

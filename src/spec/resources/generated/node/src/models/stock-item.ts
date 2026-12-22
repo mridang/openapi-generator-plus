@@ -9,7 +9,8 @@
 
 import { Availability } from "./availability.js";
 import { Priority } from "./priority.js";
-import { Expose } from "class-transformer";
+import { Expose, Transform } from "class-transformer";
+import { ObjectSerializer, decodeWithSource } from "../object-serializer.js";
 
 export class StockItem {
   /**
@@ -62,6 +63,18 @@ export class StockItem {
    * Quantity grid as an array of integer arrays
    */
   @Expose({ name: "matrix" })
+  /* An array, set or map of integers: each element is read from its exact digits. */
+  @Transform(
+    ({ obj }) =>
+      decodeWithSource(obj, "matrix", (x: unknown) =>
+        ObjectSerializer.deserializeArray(x, (x: unknown) =>
+          ObjectSerializer.deserializeArray(x, (x: unknown) =>
+            ObjectSerializer.deserializeLeaf<number>(x, "int32"),
+          ),
+        ),
+      ),
+    { toClassOnly: true },
+  )
   readonly matrix?: Array<Array<number>>;
 
   constructor(data?: Partial<StockItem>) {

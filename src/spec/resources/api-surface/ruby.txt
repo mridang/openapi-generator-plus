@@ -1280,7 +1280,9 @@ Petstore::Client::JsonLinesStream#status_code() [doc return: Integer]
 Petstore::Client::JsonLinesStream#to_s() [doc return: String]
 Petstore::Client::JsonLinesStream.new(source:, decoder:, max_line_bytes:, method:, path:, record_separated: ?) [doc param source: ByteStream; param decoder: #call, nil; param max_line_bytes: Integer; param method: String; param path: String; param record_separated: Boolean; return: JsonLinesStream]
 Petstore::Client::JsonLinesStream::BOUNDARY_PARAMETER = Regexp
+Petstore::Client::JsonLinesStream::LINE_MEDIA_TYPE = Regexp
 Petstore::Client::JsonLinesStream::MULTIPART_MIXED = Regexp
+Petstore::Client::JsonLinesStream::RECORD_MEDIA_TYPE = Regexp
 Petstore::Client::JsonLinesStream::RECORD_SEPARATOR = "\u001E"
 Petstore::Client::Models::AccessRefusal#attribute error: AccessRefusalError
 Petstore::Client::Models::AccessRefusal#inspect() [doc return: String]
@@ -1722,6 +1724,7 @@ Petstore::Client::Models::Counters#inspect() [doc return: String]
 Petstore::Client::Models::Counters#to_s()
 Petstore::Client::Models::Counters#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Counters]
 Petstore::Client::Models::Counters::ADDITIONAL_PROPERTIES = true
+Petstore::Client::Models::Counters::ADDITIONAL_PROPERTIES_FORMAT = "int32"
 Petstore::Client::Models::Counters::ADDITIONAL_PROPERTIES_TYPE = "Integer"
 Petstore::Client::Models::Counters::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::Counters::JSON_KEY_MAP = Hash
@@ -3242,6 +3245,7 @@ Petstore::Client::Models::Sensors#inspect() [doc return: String]
 Petstore::Client::Models::Sensors#to_s()
 Petstore::Client::Models::Sensors#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Sensors]
 Petstore::Client::Models::Sensors::ADDITIONAL_PROPERTIES = true
+Petstore::Client::Models::Sensors::ADDITIONAL_PROPERTIES_FORMAT = "int32"
 Petstore::Client::Models::Sensors::ADDITIONAL_PROPERTIES_TYPE = "Integer"
 Petstore::Client::Models::Sensors::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::Sensors::JSON_KEY_MAP = Hash

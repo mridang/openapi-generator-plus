@@ -713,6 +713,11 @@ class TestNativeValueFormats:
         assert ObjectSerializer().serialize(restored) == '{"ledger":"12.50"}'
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('{"ledger": 12.50}', "NativeValues")
+        for text in ("1e2", "+1.5", ".5", "5.", " 1.5", "1_000", "1.5\n", "\u0661"):
+            with pytest.raises(SerializationException):
+                ObjectSerializer().deserialize(
+                    json.dumps({"ledger": text}), "NativeValues"
+                )
 
     @pytest.mark.bhv("serializationobject412")
     def test_a_number_the_native_decimal_cannot_hold_fails_with_the_serialization_error_never_rounded(
@@ -1486,6 +1491,23 @@ class TestUuidRoundtrip:
         u = uuid.UUID("12345678-1234-5678-1234-567812345678")
         result = ObjectSerializer().serialize(u)
         assert json.loads(result) == "12345678-1234-5678-1234-567812345678"
+        for form in (
+            "{3f2504e0-4f89-11d3-9a0c-0305e82c3301}",
+            "3f2504e04f8911d39a0c0305e82c3301",
+            "urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+            "",
+            " 3f2504e0-4f89-11d3-9a0c-0305e82c3301 ",
+            "3f2504e0-4f89-11d3-9a0c-0305e82c3301\n",
+            "not-a-uuid",
+        ):
+            with pytest.raises(SerializationException):
+                ObjectSerializer().deserialize(
+                    '{"trackingId":' + json.dumps(form) + "}", "Order"
+                )
+            with pytest.raises(SerializationException):
+                ObjectSerializer().deserialize(
+                    "[" + json.dumps(form) + "]", "List[uuid.UUID]"
+                )
 
     @pytest.mark.bhv("misc247")
     def test_a_uuid_string_with_the_wrong_segment_lengths_is_rejected(self) -> None:
@@ -1975,6 +1997,15 @@ class TestWireNamesMapsAndFreeForm:
             ObjectSerializer().serialize({"b": 1, "a": 2, "c": 3})
             == '{"a":2,"b":1,"c":3}'
         )
+        metadata = ObjectSerializer().deserialize('{"y":"1","x":"2"}', "Metadata")
+        assert ObjectSerializer().serialize(metadata) == '{"x":"2","y":"1"}'
+        assert list(metadata.additional_properties) == ["y", "x"], (
+            "the model itself is not changed"
+        )
+        allowance = ObjectSerializer().deserialize(
+            '{"limits":{"b":2,"a":1}}', "Allowance"
+        )
+        assert '"limits":{"a":1,"b":2}' in ObjectSerializer().serialize(allowance)
 
     @pytest.mark.bhv("misc249")
     def test_a_free_form_object_field_keeps_its_object_and_integer_entries_through_a_json_round_trip(
@@ -3824,7 +3855,7 @@ class TestResponseLeavesAreStrict:
     @pytest.mark.bhv("serializationobject089")
     def test_incomplete_json_object_raises_serialization_error(self, leaf: str) -> None:
         with pytest.raises(SerializationException):
-            ObjectSerializer().deserialize('{"a":%s}' % leaf, "Dict[str, StrictInt]")
+            ObjectSerializer().deserialize('{"a":%s}' % leaf, "Dict[str, Int32]")
 
     @pytest.mark.parametrize("leaf", ['"5"', "7.0", "true"])
     @pytest.mark.bhv("serialization033")
@@ -3832,34 +3863,36 @@ class TestResponseLeavesAreStrict:
         self, leaf: str
     ) -> None:
         with pytest.raises(SerializationException):
-            ObjectSerializer().deserialize("[1,%s]" % leaf, "List[StrictInt]")
+            ObjectSerializer().deserialize("[1,%s]" % leaf, "List[Int32]")
 
     @pytest.mark.bhv("langpython167")
     def test_nested_array_of_integers_rejects_a_quoted_leaf(self) -> None:
         with pytest.raises(SerializationException):
-            ObjectSerializer().deserialize('[[1,2],["3"]]', "List[List[StrictInt]]")
+            ObjectSerializer().deserialize('[[1,2],["3"]]', "List[List[Int32]]")
 
     @pytest.mark.parametrize("payload", ["[[1],null]", "[null]"])
     @pytest.mark.bhv("serializationobject121")
     def test_rejects_a_null_element_in_an_array_of_models(self, payload: str) -> None:
         with pytest.raises(SerializationException):
-            ObjectSerializer().deserialize(payload, "List[List[StrictInt]]")
+            ObjectSerializer().deserialize(payload, "List[List[Int32]]")
 
     @pytest.mark.bhv("serializationobject122")
     def test_a_null_element_of_a_map_of_int32_or_of_a_nested_int32_array_is_rejected(
         self,
     ) -> None:
         with pytest.raises(SerializationException):
-            ObjectSerializer().deserialize('{"a":null}', "Dict[str, StrictInt]")
+            ObjectSerializer().deserialize('{"a":null}', "Dict[str, Int32]")
 
     @pytest.mark.bhv("langpython168")
     def test_integers_are_still_accepted(self) -> None:
-        assert ObjectSerializer().deserialize(
-            '{"a":5,"b":0}', "Dict[str, StrictInt]"
-        ) == {"a": 5, "b": 0}
-        assert ObjectSerializer().deserialize(
-            "[[1,2],[3]]", "List[List[StrictInt]]"
-        ) == [[1, 2], [3]]
+        assert ObjectSerializer().deserialize('{"a":5,"b":0}', "Dict[str, Int32]") == {
+            "a": 5,
+            "b": 0,
+        }
+        assert ObjectSerializer().deserialize("[[1,2],[3]]", "List[List[Int32]]") == [
+            [1, 2],
+            [3],
+        ]
 
     @pytest.mark.bhv("serializationobject123")
     def test_rejects_a_null_value_in_a_map_of_models(self) -> None:
@@ -3877,10 +3910,10 @@ class TestResponseLeavesAreStrict:
             ObjectSerializer().deserialize('[1.5,"2.5"]', "List[LaxFloat]")
         assert ObjectSerializer().deserialize("[1.5,2]", "List[LaxFloat]") == [1.5, 2.0]
 
-    @pytest.mark.parametrize("klass", ["StrictInt", "StrictBool", "StrictStr"])
+    @pytest.mark.parametrize("klass", ["Int32", "StrictBool", "StrictStr"])
     @pytest.mark.bhv("langpython169")
     def test_scalar_response_rejects_a_value_of_another_type(self, klass: str) -> None:
-        wrong = {"StrictInt": '"5"', "StrictBool": '"false"', "StrictStr": "5"}[klass]
+        wrong = {"Int32": '"5"', "StrictBool": '"false"', "StrictStr": "5"}[klass]
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize(wrong, klass)
 
@@ -3888,7 +3921,7 @@ class TestResponseLeavesAreStrict:
     def test_a_top_level_body_that_is_a_json_scalar_decodes_to_a_value_of_that_scalars_own_type(
         self,
     ) -> None:
-        assert ObjectSerializer().deserialize("5", "StrictInt") == 5
+        assert ObjectSerializer().deserialize("5", "Int32") == 5
         assert ObjectSerializer().deserialize("false", "StrictBool") is False
         assert ObjectSerializer().deserialize('"x"', "StrictStr") == "x"
 
@@ -4417,6 +4450,31 @@ class TestObjectSerializerBehaviours:
             ObjectSerializer().deserialize('{"id": 1.0}', Tag)
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('{"id": 1e2}', Tag)
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"quantity": 1.0}', "Order")
+
+    @pytest.mark.bhv("serialization870")
+    @pytest.mark.parametrize(
+        ("payload", "klass"),
+        [
+            ('{"id":9223372036854775808}', "Order"),
+            ('{"entryId":9223372036854775808}', "Ledger"),
+            ('{"entryId":1,"entryIds":[9223372036854775808]}', "Ledger"),
+        ],
+    )
+    def test_an_integer_outside_the_64_bit_range_is_refused_in_a_field_and_in_an_array(
+        self, payload: str, klass: str
+    ) -> None:
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize(payload, klass)
+
+    @pytest.mark.bhv("serialization871")
+    @pytest.mark.parametrize("token", ["+1.5", ".5", "5.", "007"])
+    def test_a_number_token_that_is_not_json_such_as_a_leading_plus_or_a_bare_point_is_refused(
+        self, token: str
+    ) -> None:
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"ratio":' + token + "}", "Defaults")
 
     @pytest.mark.bhv("serialization036")
     def test_a_whole_number_floating_point_value_is_written_with_a_decimal_point_so_one_is_written_1_0(
@@ -4693,6 +4751,17 @@ class TestEnumMemberNames:
         assert json.loads(ObjectSerializer().serialize({"values": {10, 2, 1}}))[
             "values"
         ] == [1, 2, 10]
+        urls = [f"https://example.com/{index:02}" for index in range(40)]
+        record = ObjectSerializer().deserialize(
+            json.dumps({"name": "x", "photoUrls": urls[::-1]}), "Pet"
+        )
+        assert json.loads(ObjectSerializer().serialize(record))["photoUrls"] == urls
+        amounts = ObjectSerializer().deserialize(
+            '{"uniqueAmounts":[10.5,9.25,1.50]}', "DecimalContainers"
+        )
+        assert '"uniqueAmounts":[1.50,9.25,10.5]' in ObjectSerializer().serialize(
+            amounts
+        )
 
     @pytest.mark.bhv("misc112")
     def test_decoding_an_array_that_must_be_unique_drops_repeated_elements_keeping_one_copy_of_each(
@@ -4750,6 +4819,8 @@ class TestEnumMemberNames:
         for wire in ("2147483648", "-2147483649", "1.5"):
             with pytest.raises(SerializationException):
                 ObjectSerializer().deserialize('{"quantity":' + wire + "}", "Order")
+            with pytest.raises(SerializationException):
+                ObjectSerializer().deserialize('{"x":' + wire + "}", "Counters")
 
     @pytest.mark.bhv("misc117")
     def test_serializing_an_absent_value_writes_the_json_literal_null(self) -> None:

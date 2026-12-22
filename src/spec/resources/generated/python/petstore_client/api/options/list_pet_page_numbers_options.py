@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pydantic import StrictInt
+from petstore_client._types import Int32
 from typing import Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
@@ -32,8 +32,8 @@ class ListPetPageNumbersOptions:
     may hold only URL query characters and complete percent-encodings.
     """
 
-    page: Optional[StrictInt] = None
-    per_page: Optional[StrictInt] = None
+    page: Optional[Int32] = None
+    per_page: Optional[Int32] = None
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
     max_retries: Optional[int] = None

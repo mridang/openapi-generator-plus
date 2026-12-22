@@ -54,7 +54,7 @@ class TracingConfiguration {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is String || v is TracingConfiguration2 || false)) {
       throw SerializationException(
         'Cannot serialize TracingConfiguration: ${v.runtimeType} is not a variant of TracingConfiguration',

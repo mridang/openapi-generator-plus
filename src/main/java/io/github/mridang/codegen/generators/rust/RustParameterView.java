@@ -79,6 +79,16 @@ public final class RustParameterView {
         return !parameter.required && decided().queryDeepObject();
     }
 
+    /** The whole query a required parameter gives, when it is one. */
+    public List<Object> requiredQueryStrings() {
+        return parameter.required ? decided().queryStrings() : List.of();
+    }
+
+    /** The whole query an optional parameter gives, when it is one. */
+    public List<Object> optionalQueryStrings() {
+        return parameter.required ? List.of() : decided().queryStrings();
+    }
+
     public boolean requiredQueryContent() {
         return parameter.required && decided().queryContent();
     }

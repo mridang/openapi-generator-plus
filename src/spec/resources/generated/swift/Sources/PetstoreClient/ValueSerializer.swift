@@ -838,6 +838,56 @@ internal enum ValueSerializer {
     }
   }
 
+  /// Serialize a parameter that is the whole query string (OpenAPI 3.2 `in: querystring`).
+  ///
+  /// Each property of the value is one query parameter under its own wire name, as in a form
+  /// body: a list gives one pair per item, and an unset property is left out.
+  ///
+  /// - Parameters:
+  ///   - paramName: The parameter name, for the error message.
+  ///   - value: The model or dictionary to serialize.
+  ///   - forms: How a property whose encoding is not the default is written, by name: the
+  ///     delimiter that joins the items of a list, or `json` for one JSON text.
+  ///   - reserved: The properties whose reserved characters stay literal.
+  /// - Returns: The query parameters in the order of the properties.
+  /// - Throws: A ``SerializationException`` when a property holds an object.
+  static func serializeQueryString(
+    _ paramName: String, value: any Encodable, forms: [String: String], reserved: Set<String>
+  ) throws -> [(key: String, value: Any?)] {
+    let json = try ObjectSerializer.serialize(value)
+    let fields = try JSONDecoder().decode([String: AnyCodable].self, from: Data(json.utf8))
+    func text(_ name: String, _ part: Any) throws -> String {
+      if part is [Any] || part is [String: Any] {
+        throw SerializationException(
+          message: "Parameter '\(paramName)' has a nested value under '\(name)', "
+            + "which cannot be written in this style")
+      }
+      return ObjectSerializer.stringify(part)
+    }
+    var pairs: [(key: String, value: Any?)] = []
+    for name in ObjectSerializer.topLevelKeyOrder(json) {
+      guard let field = fields[name], !(field.value is NSNull) else { continue }
+      let form = forms[name]
+      let written: Any
+      if form == "json" {
+        written = try ObjectSerializer.serialize(field)
+      } else if let items = field.value as? [Any] {
+        if items.isEmpty { continue }
+        let texts = try items.map { try text(name, $0) }
+        if let form = form {
+          written = texts.joined(separator: form)
+        } else {
+          written = texts
+        }
+      } else {
+        written = try text(name, field.value)
+      }
+      pairs.append(
+        (key: name, value: maybeAllowReserved(written, allowReserved: reserved.contains(name))))
+    }
+    return pairs
+  }
+
   /// Serialize a deepObject-style query parameter.
   ///
   /// Produces a dictionary of flattened keys in the form `paramName[key]` to

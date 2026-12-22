@@ -621,6 +621,12 @@ module {{moduleName}}
       # format of a map property's elements.
       ADDITIONAL_PROPERTIES_FORMAT = 'uuid'
 {{/uuidBlocks}}
+{{#int32Blocks}}
+
+      # The wire format of additional property values, applied like the
+      # format of a map property's elements.
+      ADDITIONAL_PROPERTIES_FORMAT = 'int32'
+{{/int32Blocks}}
 {{#nullableBlocks}}
 
       # The value schema is nullable, so a null extra is kept.

@@ -1715,10 +1715,20 @@ describe {{moduleName}}::ObjectSerializer do
 
     # bhv: serializationobject103
     it 'malformed UUID string raises Serialization Exception on decode' do
-      json = '{"identifier":"not-a-uuid"}'
-      _(proc {
-        {{moduleName}}::ObjectSerializer.deserialize(json, 'TestFormatModel')
-      }).must_raise({{moduleName}}::Errors::SerializationException)
+      [
+        'not-a-uuid',
+        '{3f2504e0-4f89-11d3-9a0c-0305e82c3301}',
+        '3f2504e04f8911d39a0c0305e82c3301',
+        'urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301',
+        '',
+        ' 3f2504e0-4f89-11d3-9a0c-0305e82c3301 ',
+        "3f2504e0-4f89-11d3-9a0c-0305e82c3301\n"
+      ].each do |form|
+        json = JSON.generate({ 'identifier' => form })
+        _(proc {
+          {{moduleName}}::ObjectSerializer.deserialize(json, 'TestFormatModel')
+        }).must_raise({{moduleName}}::Errors::SerializationException)
+      end
     end
 
     # bhv: serializationobject080
@@ -2798,6 +2808,9 @@ describe {{moduleName}}::ObjectSerializer do
         assert_raises({{moduleName}}::Errors::SerializationException) do
           {{moduleName}}::ObjectSerializer.deserialize("{\"quantity\":#{wire}}", '{{moduleName}}::Models::Order')
         end
+        assert_raises({{moduleName}}::Errors::SerializationException) do
+          {{moduleName}}::ObjectSerializer.deserialize("{\"x\":#{wire}}", '{{moduleName}}::Models::Counters')
+        end
       end
     end
 
@@ -2939,6 +2952,9 @@ describe {{moduleName}}::ObjectSerializer do
       _(model.ledger).must_equal(BigDecimal('12.5'))
       _(encode(model)).must_equal('{"ledger":"12.50"}')
       assert_raises({{moduleName}}::Errors::SerializationException) { decode('{"ledger":12.50}') }
+      ['1e2', '+1.5', '.5', '5.', ' 1.5', '1_000', '1.5\n'].each do |text|
+        assert_raises({{moduleName}}::Errors::SerializationException, text) { decode(%({"ledger":"#{text}"})) }
+      end
     end
 
     # bhv: serializationobject412
@@ -3097,6 +3113,10 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
     first = {{moduleName}}::ObjectSerializer.serialize({ 'b' => 1, 'a' => 2, 'c' => 3 })
     _(first).must_equal('{"a":2,"b":1,"c":3}')
     _(first).must_equal({{moduleName}}::ObjectSerializer.serialize({ 'c' => 3, 'a' => 2, 'b' => 1 }))
+    metadata = {{moduleName}}::ObjectSerializer.deserialize('{"y":"1","x":"2"}', '{{moduleName}}::Models::Metadata')
+    _({{moduleName}}::ObjectSerializer.serialize(metadata)).must_equal('{"x":"2","y":"1"}')
+    allowance = {{moduleName}}::ObjectSerializer.deserialize('{"limits":{"b":2,"a":1}}', '{{moduleName}}::Models::Allowance')
+    _({{moduleName}}::ObjectSerializer.serialize(allowance)).must_include('"limits":{"a":1,"b":2}')
   end
 
   # bhv: serialization011
@@ -3202,6 +3222,30 @@ describe {{moduleName}}::ObjectSerializer, 'wire contract for scalars, container
   it 'an integer field refuses any number written with a fraction or an exponent even when whole' do
     _(proc { {{moduleName}}::ObjectSerializer.deserialize('1.0', 'Integer') }).must_raise({{moduleName}}::Errors::SerializationException)
     _(proc { {{moduleName}}::ObjectSerializer.deserialize('1e2', 'Integer') }).must_raise({{moduleName}}::Errors::SerializationException)
+    assert_raises({{moduleName}}::Errors::SerializationException) do
+      {{moduleName}}::ObjectSerializer.deserialize('{"quantity":1.0}', '{{moduleName}}::Models::Order')
+    end
+  end
+
+  # bhv: serialization870
+  it 'an integer outside the 64 bit range is refused in a field and in an array' do
+    assert_raises({{moduleName}}::Errors::SerializationException) do
+      {{moduleName}}::ObjectSerializer.deserialize('{"id":9223372036854775808}', '{{moduleName}}::Models::Order')
+    end
+    ['{"entryId":9223372036854775808}', '{"entryId":1,"entryIds":[9223372036854775808]}'].each do |json|
+      assert_raises({{moduleName}}::Errors::SerializationException) do
+        {{moduleName}}::ObjectSerializer.deserialize(json, '{{moduleName}}::Models::Ledger')
+      end
+    end
+  end
+
+  # bhv: serialization871
+  it 'a number token that is not JSON such as a leading plus or a bare point is refused' do
+    %w[+1.5 .5 5. 007].each do |token|
+      assert_raises({{moduleName}}::Errors::SerializationException, token) do
+        {{moduleName}}::ObjectSerializer.deserialize("{\"ratio\":#{token}}", '{{moduleName}}::Models::Defaults')
+      end
+    end
   end
 
   # bhv: serialization033

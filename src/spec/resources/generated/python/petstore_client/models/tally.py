@@ -15,7 +15,6 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     SerializationInfo,
-    StrictInt,
     TypeAdapter,
     ValidationError,
     field_validator,
@@ -23,7 +22,7 @@ from pydantic import (
     model_validator,
 )
 
-from petstore_client._types import ApiModel, hash_model, lenient_init
+from petstore_client._types import ApiModel, Int32, hash_model, lenient_init
 
 
 class Tally(ApiModel):
@@ -42,13 +41,13 @@ class Tally(ApiModel):
     # `get_discriminator_value` in `ObjectSerializer._deserialize_composed`,
     # which gives us the same explicit-error guarantee as the native form
     # without needing a template-level overhaul of the child models.
-    actual_instance: Optional[Union[Dict[str, StrictInt], Medication]] = None
+    actual_instance: Optional[Union[Dict[str, Int32], Medication]] = None
     # Declared-order tuple (NOT a set): the serializer trials these candidate
     # schemas in order and the model validators promise "first declared
     # variant wins". A set literal would iterate in hash order and break that
     # contract, so we preserve the oneOf declaration order here.
     one_of_schemas: ClassVar[Tuple[str, ...]] = (
-        "Dict[str, StrictInt]",
+        "Dict[str, Int32]",
         "Medication",
     )
 
@@ -125,7 +124,7 @@ class Tally(ApiModel):
         # Python matches that behaviour for cross-SDK parity. The no-match
         # case is still an error.
         try:
-            TypeAdapter(Dict[str, StrictInt]).validate_python(v)
+            TypeAdapter(Dict[str, Int32]).validate_python(v)
             return v
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
@@ -133,7 +132,7 @@ class Tally(ApiModel):
             return v
         error_messages.append(f"Error! Input type `{type(v)}` is not `Medication`")
         raise ValueError(
-            "No match found when setting `actual_instance` in Tally with oneOf schemas: Dict[str, StrictInt], Medication. Details: "
+            "No match found when setting `actual_instance` in Tally with oneOf schemas: Dict[str, Int32], Medication. Details: "
             + ", ".join(error_messages)
         )
 

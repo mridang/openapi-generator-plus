@@ -12,9 +12,9 @@ from __future__ import annotations
 from enum import Enum
 from typing import Dict, List, Optional, Set
 
-from pydantic import ConfigDict, Field, StrictInt, StrictStr
+from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import ApiModel, JsonNumber, LaxFloat, hash_model
+from petstore_client._types import ApiModel, Int32, JsonNumber, LaxFloat, hash_model
 
 
 class AllowanceGradeEnum(int, Enum):
@@ -69,9 +69,7 @@ class Allowance(ApiModel):
     """
 
     label: Optional[StrictStr] = Field(default=None, alias="label")
-    count: Optional[StrictInt] = Field(
-        default=None, alias="count", ge=-2147483648, le=2147483647
-    )
+    count: Optional[Int32] = Field(default=None, alias="count")
     ratio: Optional[LaxFloat] = Field(default=None, alias="ratio")
     grade: Optional[AllowanceGradeEnum] = Field(default=None, alias="grade")
     offset: Optional[AllowanceOffsetEnum] = Field(default=None, alias="offset")
@@ -81,12 +79,10 @@ class Allowance(ApiModel):
     confirmed: Optional[AllowanceConfirmedEnum] = Field(
         default=AllowanceConfirmedEnum.TRUE, alias="confirmed"
     )
-    step: Optional[StrictInt] = Field(
-        default=None, alias="step", ge=-2147483648, le=2147483647
-    )
+    step: Optional[Int32] = Field(default=None, alias="step")
     fee: Optional[JsonNumber] = Field(default=None, alias="fee")
     codes: Optional[List[StrictStr]] = Field(default=None, alias="codes")
-    limits: Optional[Dict[str, StrictInt]] = Field(default=None, alias="limits")
+    limits: Optional[Dict[str, Int32]] = Field(default=None, alias="limits")
     tier: Optional[AllowanceTier] = Field(default=None, alias="tier")
     parts: Optional[List[AllowanceTier]] = Field(default=None, alias="parts")
     rows: Optional[List[List[AllowanceTier]]] = Field(default=None, alias="rows")
@@ -99,7 +95,7 @@ class Allowance(ApiModel):
     )
     badges: Optional[Set[AllowanceBadge]] = Field(default=None, alias="badges")
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

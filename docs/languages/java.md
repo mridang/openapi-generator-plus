@@ -20,7 +20,7 @@ Java 21 is a long-term-support release, and it is the floor because the generate
 | `string`, `format: date-time` | `java.time.OffsetDateTime` | keeps the offset |
 | `string`, `format: time` | `java.time.LocalTime` | no offset |
 | `string`, `format: duration` | `java.time.Duration` | sent and read as a protobuf-JSON duration string such as `3600s`, the same as the other SDKs; calendar durations (months, years) cannot be held |
-| `string`, `format: uuid` | `java.util.UUID` | written in lower case |
+| `string`, `format: uuid` | `java.util.UUID` | written in lower case; only the 8-4-4-4-12 form is read |
 | `string`, `format: byte` | `byte[]` | base64 on the wire |
 | `string`, `format: binary` | `BodySource` for a raw request body; `ByteStream` (an `InputStream`) for a response | the response body is read as you consume it and the request body is sent as it is read, see Streaming |
 | `string`, `format: uri` | `java.net.URI` | `uri-reference` and `uri-template` stay `String` |
@@ -35,7 +35,7 @@ Java 21 is a long-term-support release, and it is the floor because the generate
 | `number`, no format, or `format: decimal` | `java.math.BigDecimal` | exact; the serializer round-trips the JSON number so no precision is lost Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
 | `boolean` | `Boolean` | |
 | `array` | `java.util.List` | built as an `ArrayList`, copied into an unmodifiable list when the model is built |
-| `array` with `uniqueItems` | `java.util.Set` | built as a `LinkedHashSet`, so it keeps insertion order; the SDK does not sort it |
+| `array` with `uniqueItems` | `java.util.Set` | Built as a `LinkedHashSet`. Strings are written in code point order and numbers in numeric order. |
 | `object` with `additionalProperties` | `java.util.Map` | built as a `HashMap`. `T` is the declared value type; a free-form bucket keeps the any-type |
 | free-form `object` | `Object` | whatever Jackson decodes: maps, lists and scalars |
 | nullable property | the boxed type | no separate "absent" state; a required and nullable property must be present when decoding and is always written, `null` included |
