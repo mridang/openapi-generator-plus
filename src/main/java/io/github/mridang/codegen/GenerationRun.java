@@ -276,7 +276,7 @@ public final class GenerationRun {
                 stub = Files.createTempFile("codegen-stub-", ".yaml");
                 Files.writeString(stub, STUB_DOCUMENT);
             }
-            final Shared shared = new Shared(spec, master, stub == null ? null : stub.toString());
+            final Shared shared = new Shared(spec, master, stub == null ? null : stub.toString(), jobs.size() == 1);
             return finish(jobs, GenerationPool.shared().mapSettled(jobs,
                     job -> GenerationPool.isolated(job.name(), () -> generate(shared, job, options))));
         } catch (IOException e) {
@@ -349,10 +349,14 @@ public final class GenerationRun {
 
         @Nullable private final String stub;
 
-        Shared(String spec, @Nullable OpenAPI master, @Nullable String stub) {
+        /** Whether one language runs alone, so that it can change the master copy itself. */
+        private final boolean alone;
+
+        Shared(String spec, @Nullable OpenAPI master, @Nullable String stub, boolean alone) {
             this.spec = spec;
             this.master = master;
             this.stub = stub;
+            this.alone = alone;
         }
     }
 
@@ -381,11 +385,14 @@ public final class GenerationRun {
         return result.getOpenAPI();
     }
 
-    /** Hands the language its own copy of the document and points it at the real file, which it never parsed. */
+    /**
+     * Hands the language a document of its own and points it at the real file, which it never parsed. A language that
+     * runs alone gets the master copy itself, because no other one reads it.
+     */
     @SuppressWarnings("deprecation")
-    private static void startFromCopy(ClientOptInput input, String spec, OpenAPI master) {
-        input.getConfig().setInputSpec(spec);
-        input.openAPI(DocumentCopier.copy(master));
+    private static void startFromMaster(ClientOptInput input, Shared shared, OpenAPI master) {
+        input.getConfig().setInputSpec(shared.spec);
+        input.openAPI(shared.alone ? master : DocumentCopier.copy(master));
     }
 
     private static LanguageOutcome generate(Shared shared, Job job, Options options) {
@@ -401,7 +408,7 @@ public final class GenerationRun {
             });
             final OpenAPI master = shared.master;
             if (master != null) {
-                startFromCopy(input, shared.spec, master);
+                startFromMaster(input, shared, master);
             }
             final DefaultGenerator generator = new OnceWritingGenerator(options.dryRun);
             generator.setGenerateMetadata(options.generateMetadata);
