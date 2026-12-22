@@ -768,6 +768,21 @@ class ModelResolverTest {
     }
 
     @Test
+    void anAllOfOfOneReferenceThatTypesItsExtrasIsAModelOfItsOwn() {
+        Map<String, Schema<?>> c = components();
+        c.put("Base", object(props("a", string(null))));
+        Schema<Object> typed = new Schema<>();
+        typed.setAllOf(new java.util.ArrayList<>(java.util.List.of(new Schema<>().$ref("#/components/schemas/Base"))));
+        typed.setAdditionalProperties(string(null));
+        Schema<Object> bare = new Schema<>();
+        bare.setAllOf(new java.util.ArrayList<>(java.util.List.of(new Schema<>().$ref("#/components/schemas/Base"))));
+        c.put("Holder", object(props("typed", typed, "bare", bare)));
+        ObjectModel holder = objectAt(ModelResolver.resolve(c), "Holder");
+        assertEquals(new TypeNode.Ref(ModelId.of("Base")), field(holder, "bare").type());
+        assertFalse(field(holder, "typed").type().equals(field(holder, "bare").type()));
+    }
+
+    @Test
     void aPropertyIsDeprecatedWhenItsOnlyRealUnionMemberIs() {
         Schema<?> member = string(null);
         member.setDeprecated(true);

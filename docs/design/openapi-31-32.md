@@ -102,7 +102,7 @@ Every 3.1 and 3.2 construct, what happens today, and the plan. "Shared" means on
 | C43 | `enum` containing `null` | 3.1 | typed enum (run) | keep; test | #98 |
 | C44 | `$ref` beside other keywords | 3.1 | schema siblings kept (run, python) | keep; test | #81 |
 | C45 | `$defs`, `$anchor`, `$dynamicRef` | 3.1 | pointer `$ref` into `$defs` works; `$dynamicRef` becomes any (run); `$anchor` references not verified | warn on `$dynamicRef` and `$anchor`; document the pointer form | #82 |
-| C46 | boolean schemas, typeless schemas | 3.1 | any type (run) | keep; test | #98 |
+| C46 | boolean schemas, typeless schemas | 3.1 | any type (run) in a property; a boolean component, media type, parameter or header schema was refused by the reader and loads since D310 | keep; test | #98, #598 |
 | C47 | component and inline schema names that are not PascalCase | 3.0, 3.1 | property type keeps the raw name in 10 of 12 languages (run) | shared fix first (R1); not an OpenAPI construct but it blocks C39 | #98 |
 | C48 | `prefixItems` | 3.1 | degraded to an array of any (existing rule, petstore `GeoPoint`) | keep the decision of `NormalizePrefixItemsRule` (Gap AZ): no portable fixed-length mixed tuple in twelve languages; decline #85 | #85 |
 | C49 | `not`, `contains`, `minContains`, `unevaluatedItems`, `dependentRequired`, `dependentSchemas`, `if`/`then`/`else`, `propertyNames`, `contentSchema` | 3.1 | ignored, no warning (run) | validation-only keywords: declined by S3, warn once per keyword with the pointer | #82, #86 |
