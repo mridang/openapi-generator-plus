@@ -271,7 +271,6 @@ final class KotlinRequestViews {
         final boolean nullableOptions = OptionalBlock.isSet(decided.optionsMayBeAbsent());
         row.put("guards", param.required ? List.of() : List.of(Map.of(
                 "probe", "options" + (nullableOptions ? "?." : ".") + param.paramName)));
-        row.put("indent", param.required ? "        " : "            ");
         row.put("value", (param.required || !nullableOptions ? "options." : "options!!.") + param.paramName);
         final boolean reserved = OptionalBlock.isSet(decided.formAllowReserved());
         row.put("reserved", String.valueOf(reserved));

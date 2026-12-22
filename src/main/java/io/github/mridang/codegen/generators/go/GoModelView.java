@@ -374,6 +374,11 @@ public final class GoModelView {
             return field.wireLiteral();
         }
 
+        /** Each form as a block of one line, or none when the form is empty. */
+        public Map<String, List<String>> fieldLines() {
+            return OptionalBlock.lines(fieldText());
+        }
+
         public Map<String, String> fieldText() {
             return field.fieldText();
         }

@@ -432,3 +432,5 @@ loop equalities
 loop hashes
 loop toJsonOverrides
 loop decided.clientApiKeyHeaderLiterals
+loop openKeyScopes
+loop spaced

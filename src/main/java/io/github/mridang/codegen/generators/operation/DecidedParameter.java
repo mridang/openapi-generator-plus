@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.operation;
 
+import io.github.mridang.codegen.generators.OptionalBlock;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.UnaryOperator;
@@ -132,6 +134,11 @@ public final class DecidedParameter {
         final Object operation = parameter.vendorExtensions.get("op");
         final Object call = operation instanceof Map ? ((Map<?, ?>) operation).get(CALL_NAME) : null;
         return quoted.apply(requiredText(parameter, Objects.toString(call, "")));
+    }
+
+    /** Each form as a block of one line, or none when the form is empty. */
+    public Map<String, List<String>> paramLines() {
+        return OptionalBlock.lines(paramText());
     }
 
     /** The parameter in each form the language declares by presence, by form name. */

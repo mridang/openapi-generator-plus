@@ -1038,17 +1038,13 @@ class BetterJavaCodegenTest {
         assertEquals(
                 Map.of(
                         "markSetOnCopy",
-                        "\n    builder.tagIsSet = true;",
+                        "builder.tagIsSet = true;",
                         "markSetOnSet",
-                        "\n      this.tagIsSet = true;",
+                        "this.tagIsSet = true;",
                         "setFlag",
-                        "\n    private boolean tagIsSet;",
+                        "private boolean tagIsSet;",
                         "requireSet",
-                        """
-                                            if (!tagIsSet) {
-                                              throw new IllegalArgumentException("tag is required");
-                                            }
-                                      """,
+                        "tag",
                         "superArgument",
                         "builder.tag"),
                 write.apply(true, true));

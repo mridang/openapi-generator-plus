@@ -1241,8 +1241,8 @@ class BetterDartCodegenTest {
     assertThat(BetterDartCodegen.importGroups(
             List.of(List.of(), List.of("import 'a';", "import 'b';"), List.of("import 'c';"))))
         .containsExactly(
-            Map.of("separator", "", "lines", List.of("import 'a';\n", "import 'b';")),
-            Map.of("separator", "\n\n", "lines", List.of("import 'c';")));
+            Map.of("spaced", List.of(), "lines", List.of("import 'a';", "import 'b';")),
+            Map.of("spaced", List.of(true), "lines", List.of("import 'c';")));
   }
 
   @Test

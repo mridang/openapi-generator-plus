@@ -402,3 +402,9 @@ loop nestedClasses
 loop httpInfoCalled
 loop decided.clientApiKeyHeaderLiterals
 loop vendorExtensions.javaModel.plainDoc
+loop decidedSlot.slotLines.optionsImport
+loop decidedSlot.slotLines.pageOptionsDeclaration
+loop fieldLines.markSetOnCopy
+loop fieldLines.markSetOnSet
+loop fieldLines.requireSet
+loop fieldLines.setFlag

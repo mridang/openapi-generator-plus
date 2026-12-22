@@ -243,7 +243,7 @@ public final class JavaModelView {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final DecidedModel.Variant variant : decided().variants()) {
             final Map<String, Object> row = new HashMap<>();
-            row.put("lead", out.isEmpty() ? "" : ",\n    ");
+            row.put("lead", out.isEmpty() ? "" : ", ");
             row.put("typeText", variant.typeText());
             row.put("name", variant.name());
             row.put("tests", when(variant.testable()));
@@ -292,10 +292,11 @@ public final class JavaModelView {
         final Map<String, Object> row = new HashMap<>();
         row.put("name", property.name);
         row.put("lead", first ? "" : ", ");
-        row.put("andLead", first ? "" : "\n        && ");
+        row.put("andLead", first ? "" : " && ");
         row.put("wireLiteral", field.wireLiteral());
         row.put("bareType", field.bareType());
         row.put("fieldText", field.fieldText());
+        row.put("fieldLines", field.fieldLines());
         row.put("coded", field.coded());
         row.put("equality", field.equality());
         row.put("annotationLines", field.annotationLines());

@@ -374,3 +374,8 @@ template go/test/secret_string_test.mustache
 loop vendorExtensions.go.orderedTable
 loop vendorExtensions.go.checkedParts
 loop decided.clientApiKeyHeaderLiterals
+loop decidedSlot.slotLines.pageBase
+loop decidedSlot.slotLines.pageDoc
+loop fieldLines.maskNullable
+loop fieldLines.maskPointer
+loop fieldLines.maskValue

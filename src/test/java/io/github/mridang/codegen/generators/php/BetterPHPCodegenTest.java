@@ -733,18 +733,19 @@ class BetterPHPCodegenTest {
         options.put("authors", "Ada Lovelace <ada@example.com>; Bob \"B\" Smith");
 
         assertEquals(
-                "    \"homepage\": \"https://example.com\",\n"
-                        + "    \"authors\": [{\"name\": \"Ada Lovelace\", \"email\": \"ada@example.com\"},"
-                        + " {\"name\": \"Bob \\\"B\\\" Smith\"}],\n"
-                        + "    \"support\": {\"source\": \"https://github.com/acme/sdk\","
+                List.of(
+                        "\"homepage\": \"https://example.com\"",
+                        "\"authors\": [{\"name\": \"Ada Lovelace\", \"email\": \"ada@example.com\"},"
+                        + " {\"name\": \"Bob \\\"B\\\" Smith\"}]",
+                        "\"support\": {\"source\": \"https://github.com/acme/sdk\","
                         + " \"docs\": \"https://docs.example.com\","
-                        + " \"issues\": \"https://github.com/acme/sdk/issues\"},\n",
+                        + " \"issues\": \"https://github.com/acme/sdk/issues\"}"),
                 BetterPHPCodegen.composerExtras(options));
     }
 
     @Test
     void writesNoPackageMetadataWhenNoOptionIsSet() {
-        assertEquals("", BetterPHPCodegen.composerExtras(new HashMap<>()));
+        assertEquals(List.of(), BetterPHPCodegen.composerExtras(new HashMap<>()));
     }
 
     @Test

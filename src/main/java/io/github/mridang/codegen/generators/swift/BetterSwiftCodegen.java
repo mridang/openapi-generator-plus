@@ -895,11 +895,11 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .form("pageArgument", "*", "%{name}: %{name}")
                 .form("pageArgument", "options", "%{name}: pageOptions")
                 .form("recordedPath", "*", "")
-                .form("recordedPath", "path", "            String(describing: %{name}),\n")
+                .form("recordedPath", "path", "String(describing: %{name}),")
                 .form("recordedOptions", "*", "")
-                .form("recordedOptions", "options", "        call += \" options=set\"\n")
+                .form("recordedOptions", "options", "call += \" options=set\"")
                 .form("recordedOptions", "options?",
-                        "        call += options == nil ? \" options=none\" : \" options=set\"\n");
+                        "call += options == nil ? \" options=none\" : \" options=set\"");
     }
 
     @Override

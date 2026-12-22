@@ -84,7 +84,7 @@ class DartModelViewTest {
         .containsEntry("extraConstructors", List.of())
         .containsEntry("emptyConstructors", List.of())
         .containsEntry("constructorInitializer", "")
-        .containsEntry("equalityScope", "")
+        .containsEntry("openKeyScopes", List.of())
         .containsEntry("dumpScope", "")
         .containsEntry("copies", List.of(true))
         .containsEntry("decoders", List.of(true))
@@ -114,7 +114,7 @@ class DartModelViewTest {
     assertThat(declared).containsEntry("untypedExtras", List.of());
     assertThat(declared)
         .containsEntry("constructorInitializer", " : _additionalProperties = additionalProperties")
-        .containsEntry("equalityScope", " (including the\n  /// additionalProperties map)")
+        .containsEntry("openKeyScopes", List.of(true))
         .containsEntry("dumpScope", " and the additionalProperties map");
     assertThat((List<?>) declared.get("equalities")).hasSize(2).last().isEqualTo(Map.of("terminator", ";",
         "term", "const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties)"));

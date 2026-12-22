@@ -372,3 +372,5 @@ template swift/secret_string.mustache
 template swift/test/SecretStringTests.mustache
 loop checkTables
 loop decided.clientApiKeyHeaderLiterals
+loop decidedSlot.slotLines.recordedOptions
+loop decidedSlot.slotLines.recordedPath

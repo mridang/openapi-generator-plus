@@ -1452,8 +1452,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * recognised before a model, so neither is mistaken for a model class.
      */
     static String elementArgument(CodegenProperty element) {
-        // Every element ends with a line break, which the formatter of the generated SDK removes.
-        return elementFunction(element) + "\n";
+        return elementFunction(element);
     }
 
     private static String elementFunction(CodegenProperty element) {

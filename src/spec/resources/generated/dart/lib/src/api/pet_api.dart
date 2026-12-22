@@ -1175,7 +1175,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
-
       deserialize: (body) =>
           deserializeList(body, Photo.fromJson) as List<Photo>,
     );
@@ -1971,7 +1970,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
     );
   }
@@ -2110,7 +2108,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
     );
   }
@@ -4144,7 +4141,6 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: pageUrl != null ? null : options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
     );
   }

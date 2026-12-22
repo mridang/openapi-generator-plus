@@ -2,21 +2,21 @@
         if ({{{probe}}} != null) {
 {{/guards}}
 {{#styled}}
-{{indent}}ValueSerializer.putQuery(formBody, "{{{wire}}}", ValueSerializer.serializeStyled("{{{wire}}}", {{{value}}}, "query", "{{{schemaTag}}}", null, "{{{style}}}", {{explode}}), {{reserved}})
+        ValueSerializer.putQuery(formBody, "{{{wire}}}", ValueSerializer.serializeStyled("{{{wire}}}", {{{value}}}, "query", "{{{schemaTag}}}", null, "{{{style}}}", {{explode}}), {{reserved}})
 {{/styled}}
 {{#encoded}}
-{{indent}}formBody["{{{wire}}}"] =
-{{indent}}    ValueSerializer.encodedPart(
-{{indent}}        {{{value}}},
-{{indent}}        {{{typeExpression}}},
-{{indent}}        {{{headersExpression}}},
+        formBody["{{{wire}}}"] =
+            ValueSerializer.encodedPart(
+                {{{value}}},
+                {{{typeExpression}}},
+                {{{headersExpression}}},
 {{#nestedArguments}}
-{{indent}}        {{{.}}},
+                {{{.}}},
 {{/nestedArguments}}
-{{indent}}    )
+            )
 {{/encoded}}
 {{#plain}}
-{{indent}}formBody["{{{wire}}}"] = {{{valueExpression}}}
+        formBody["{{{wire}}}"] = {{{valueExpression}}}
 {{/plain}}
 {{#guards}}
         }

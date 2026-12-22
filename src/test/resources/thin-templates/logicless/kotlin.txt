@@ -454,3 +454,5 @@ loop vendorExtensions.kotlinOrdered
 loop nestedArguments
 loop decided.clientApiKeyHeaderLiterals
 loop sensitiveHeaderWords
+loop argument.decidedSlot.slotLines.optionsImport
+loop argument.decidedSlot.slotLines.pageOptions

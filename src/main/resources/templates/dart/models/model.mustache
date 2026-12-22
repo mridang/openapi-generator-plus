@@ -3,7 +3,14 @@
 {{#dartModels}}
 {{>tuple_model}}
 {{#vendorExtensions.dartModel.unless.positional}}
-{{#vendorExtensions.importGroups}}{{{separator}}}{{#lines}}{{{.}}}{{/lines}}{{/vendorExtensions.importGroups}}
+{{#vendorExtensions.importGroups}}
+{{#spaced}}
+
+{{/spaced}}
+{{#lines}}
+{{{.}}}
+{{/lines}}
+{{/vendorExtensions.importGroups}}
 
 {{#vendorExtensions.dartModel.enumerations}}
 /// {{{enumDoc}}}
@@ -284,7 +291,8 @@
   }
 
 {{/copies}}
-  /// Value-equality based on all declared fields{{{equalityScope}}}. List, Map and Uint8List
+  /// Value-equality based on all declared fields{{#openKeyScopes}} (including the
+  /// additionalProperties map){{/openKeyScopes}}. List, Map and Uint8List
   /// fields are compared element-wise via `DeepCollectionEquality` (Dart's
   /// built-in `==` on those is identity), so two instances decoded from
   /// identical JSON are equal and usable as Set/Map keys.

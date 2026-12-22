@@ -278,7 +278,6 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
     );
   }

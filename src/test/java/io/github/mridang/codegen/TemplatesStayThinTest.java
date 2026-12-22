@@ -2,6 +2,7 @@ package io.github.mridang.codegen;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.helpers.JavaLayoutScanner;
 import io.github.mridang.codegen.generators.helpers.LogiclessTemplates;
 import io.github.mridang.codegen.generators.helpers.ThinBaseline;
 import io.github.mridang.codegen.generators.helpers.ThinTemplateScanner;
@@ -70,6 +71,20 @@ public class TemplatesStayThinTest {
         "Every template is logicless. Add a `template <path>` line for each new file to"
             + " src/test/resources/thin-templates/logicless/<lang>.txt:\n  "
             + String.join("\n  ", unfinished));
+  }
+
+  @Test
+  void noGeneratorClassWritesLayoutForATemplate() throws IOException {
+    final List<String> problems =
+        JavaLayoutScanner.problems(
+            Paths.get("src/main/java/io/github/mridang/codegen/generators"),
+            Files.readAllLines(
+                Paths.get("src/test/resources/thin-templates/java-layout.tsv"), StandardCharsets.UTF_8));
+    assertTrue(
+        problems.isEmpty(),
+        "A generator class writes a line break or an indentation. Hand the template a word or a list and"
+            + " write the lines there (see \"Logicless templates\" in generators/AGENTS.md):\n  "
+            + String.join("\n  ", problems));
   }
 
   private static void printSummary(

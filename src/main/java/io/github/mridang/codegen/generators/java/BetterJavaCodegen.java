@@ -647,18 +647,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     protected PresenceSyntax fieldSyntax() {
         return new PresenceSyntax()
                 .form("markSetOnCopy", "*", "")
-                .form("markSetOnCopy", "requiredNullable", "\n    builder.%{name}IsSet = true;")
+                .form("markSetOnCopy", "requiredNullable", "builder.%{name}IsSet = true;")
                 .form("markSetOnSet", "*", "")
-                .form("markSetOnSet", "requiredNullable", "\n      this.%{name}IsSet = true;")
+                .form("markSetOnSet", "requiredNullable", "this.%{name}IsSet = true;")
                 .form("setFlag", "*", "")
-                .form("setFlag", "requiredNullable", "\n    private boolean %{name}IsSet;")
+                .form("setFlag", "requiredNullable", "private boolean %{name}IsSet;")
                 .form("requireSet", "*", "")
-                .form("requireSet", "requiredNullable",
-                        """
-                              if (!%{name}IsSet) {
-                                throw new IllegalArgumentException("%{name} is required");
-                              }
-                        """)
+                .form("requireSet", "requiredNullable", "%{name}")
                 .form("superArgument", "*", "builder.%{name}")
                 .form("superArgument", "required",
                         "java.util.Objects.requireNonNull(builder.%{name}, \"%{name} is required\")")
@@ -688,11 +683,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 .form("unlessOptions", "options", "")
                 .form("pageOptionsDeclaration", "*", "")
                 .form("pageOptionsDeclaration", "options",
-                        "        final %{type} pageOptions = options.copy();")
+                        "final %{type} pageOptions = options.copy();")
                 .form("pageOptionsDeclaration", "options?",
-                        "        final %{type} pageOptions = options == null ? new %{type}() : options.copy();")
+                        "final %{type} pageOptions = options == null ? new %{type}() : options.copy();")
                 .form("optionsImport", "*", "")
-                .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type};\n");
+                .form("optionsImport", "options", "import " + apiPackage() + ".options.%{type};");
     }
 
     /** Java ships an adapter on the OpenTelemetry API, an optional dependency of the SDK. */

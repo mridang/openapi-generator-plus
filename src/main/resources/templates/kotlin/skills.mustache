@@ -295,7 +295,12 @@ import {{invokerPackage}}.errors.ServerException
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}}
 {{/bodyModels}}
-{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}
+{{#arguments}}
+{{#argument.decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/argument.decidedSlot.slotLines.optionsImport}}
+{{/arguments}}
+
 /* Operations are suspend functions, so they must be called from a coroutine. */
 suspend fun {{operation.operationId}}OrReport(client: {{clientClassName}}{{#arguments}}, {{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/arguments}}) {
     try {
@@ -405,7 +410,12 @@ import {{invokerPackage}}.{{clientClassName}}
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}}
 {{/bodyModels}}
-{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}import java.io.FileOutputStream
+{{#arguments}}
+{{#argument.decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/argument.decidedSlot.slotLines.optionsImport}}
+{{/arguments}}
+import java.io.FileOutputStream
 import java.nio.file.Path
 
 suspend fun saveTo(client: {{clientClassName}}{{#arguments}}, {{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/arguments}}, target: Path) {
@@ -433,7 +443,12 @@ import {{invokerPackage}}.{{clientClassName}}
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}}
 {{/bodyModels}}
-{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}
+{{#arguments}}
+{{#argument.decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/argument.decidedSlot.slotLines.optionsImport}}
+{{/arguments}}
+
 suspend fun readJsonLines(client: {{clientClassName}}{{#arguments}}, {{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/arguments}}) {
     client.{{property}}.{{operation.vendorExtensions.op.streamMethodName}}({{#arguments}}{{separator}}{{argument.paramName}}{{/arguments}}).use { feed ->
         feed.items().collect { println(it) }
@@ -450,7 +465,12 @@ import {{invokerPackage}}.{{clientClassName}}
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}}
 {{/bodyModels}}
-{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}
+{{#arguments}}
+{{#argument.decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/argument.decidedSlot.slotLines.optionsImport}}
+{{/arguments}}
+
 suspend fun readEvents(client: {{clientClassName}}{{#arguments}}, {{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/arguments}}) {
     client.{{property}}.{{operation.vendorExtensions.op.streamMethodName}}({{#arguments}}{{separator}}{{argument.paramName}}{{/arguments}}).use { feed ->
         feed.events().collect { println(it.data) }
@@ -477,7 +497,12 @@ import {{invokerPackage}}.{{clientClassName}}
 {{#itemModels}}
 import {{modelPackage}}.{{{.}}}
 {{/itemModels}}
-{{#arguments}}{{{argument.decidedSlot.slotText.optionsImport}}}{{/arguments}}
+{{#arguments}}
+{{#argument.decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/argument.decidedSlot.slotLines.optionsImport}}
+{{/arguments}}
+
 suspend fun listEverything(client: {{clientClassName}}{{#arguments}}, {{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/arguments}}) {
     val list: {{{operation.vendorExtensions.op.pagination.paginatorType}}} = client.{{property}}.{{operation.vendorExtensions.op.pagesMethodName}}({{#arguments}}{{separator}}{{argument.paramName}}{{/arguments}})
     list.items().collect { item: {{{operation.vendorExtensions.op.pagination.itemType}}} -> println(item) }

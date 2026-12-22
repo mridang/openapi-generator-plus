@@ -1178,7 +1178,8 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
 
 {{/vendorExtensions.nodeView.passwordTables}}
   /**
-   * Value-equality across all declared fields{{{vendorExtensions.nodeView.equalityScope}}}. Two instances are equal when
+   * Value-equality across all declared fields{{#vendorExtensions.nodeView.openKeyScopes}} (including the
+   * additionalProperties index keys){{/vendorExtensions.nodeView.openKeyScopes}}. Two instances are equal when
    * every field deep-equals the other's. Arrays, plain objects, Sets, Maps,
    * Uint8Arrays and Date values are compared structurally; nested model fields
    * fall through to their own {@link equals} when present, otherwise to a

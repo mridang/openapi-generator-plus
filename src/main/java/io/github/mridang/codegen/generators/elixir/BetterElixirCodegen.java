@@ -327,9 +327,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         } else if (param.isQueryParam) {
             final String format = param.collectionFormat == null || param.collectionFormat.isEmpty()
                     ? "nil" : ":" + param.collectionFormat;
-            text.put("value", values + ".maybe_allow_reserved(\n            " + styled
+            text.put("value", values + ".maybe_allow_reserved(" + styled
                     + encodedValue(param, moduleName, option) + ", :query, \"" + decided.schemaTag() + "\", " + format
-                    + tail + ",\n            " + decided.allowReserved() + ")");
+                    + tail + ", " + decided.allowReserved() + ")");
             text.put("nilGuard", decided.queryRequiredNullable() ? "" : " or is_nil(" + option + ")");
         } else if (param.isFormParam) {
             text.put("formValue", formValue(param, decided, moduleName, String.valueOf(wire)));

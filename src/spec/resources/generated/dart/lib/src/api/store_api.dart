@@ -1331,7 +1331,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
@@ -1397,7 +1396,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeMapFromJson(body, (Object? e) => readInt32(e))
               as Map<String, int>,
@@ -1600,7 +1598,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
@@ -2301,7 +2298,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
@@ -2370,7 +2366,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeArrayFromJson(
                 body,
@@ -2682,7 +2677,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeArrayFromJson(body, (Object? e) => readDecimalValue(e))
               as List<Decimal>,
@@ -3270,7 +3264,6 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
-
       deserialize: (body) =>
           deserializeList(body, Order.fromJson) as List<Order>,
     );

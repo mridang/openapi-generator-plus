@@ -752,7 +752,10 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
   public Builder toBuilder() {
     Builder builder = new Builder();
 {{#vendorExtensions.javaModel.properties}}
-    builder.{{name}} = this.{{name}};{{{fieldText.markSetOnCopy}}}
+    builder.{{name}} = this.{{name}};
+{{#fieldLines.markSetOnCopy}}
+    {{{.}}}
+{{/fieldLines.markSetOnCopy}}
 {{/vendorExtensions.javaModel.properties}}
 {{#vendorExtensions.javaModel.extras}}
     builder.additionalProperties.putAll(this.additionalProperties);
@@ -770,7 +773,10 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
 {{#vendorExtensions.javaModel.properties}}
-    @Nullable private {{{bareType}}} {{name}}{{#defaults}} = {{{.}}}{{/defaults}};{{{fieldText.setFlag}}}
+    @Nullable private {{{bareType}}} {{name}}{{#defaults}} = {{{.}}}{{/defaults}};
+{{#fieldLines.setFlag}}
+    {{{.}}}
+{{/fieldLines.setFlag}}
 {{/vendorExtensions.javaModel.properties}}
 {{#vendorExtensions.javaModel.extras}}
     private final java.util.Map<String, {{{.}}}> additionalProperties = new java.util.LinkedHashMap<>();
@@ -799,7 +805,10 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
     {{{.}}}
 {{/itemDeserializers}}
     public Builder {{name}}({{#nullables}}{{{.}}} {{/nullables}}{{{bareType}}} {{name}}) {
-      this.{{name}} = {{{coded.copySetterArgument}}};{{{fieldText.markSetOnSet}}}
+      this.{{name}} = {{{coded.copySetterArgument}}};
+{{#fieldLines.markSetOnSet}}
+      {{{.}}}
+{{/fieldLines.markSetOnSet}}
       return this;
     }
 {{#secretOverloads}}
@@ -925,7 +934,14 @@ public class {{classname}}{{#vendorExtensions.javaModel.parents}} extends {{{.}}
             "Unknown property '" + unknownProperty + "' on {{classname}} (unevaluatedProperties:false)");
       }
 {{/vendorExtensions.javaModel.when.closed}}
-{{#vendorExtensions.javaModel.properties}}{{{fieldText.requireSet}}}{{/vendorExtensions.javaModel.properties}}    }
+{{#vendorExtensions.javaModel.properties}}
+{{#fieldLines.requireSet}}
+      if (!{{{.}}}IsSet) {
+        throw new IllegalArgumentException("{{{.}}} is required");
+      }
+{{/fieldLines.requireSet}}
+{{/vendorExtensions.javaModel.properties}}
+    }
 
     /**
      * Builds the instance.

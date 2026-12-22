@@ -398,6 +398,6 @@ public final class NodeModelDescriptor {
                 .rule("decode", "asIs", "(x: unknown) => x as %{type}")
                 .rule("decode", "object", "%{ref}")
                 .rule("decode", "union", "%{ref}")
-                .rule("decode", "", "\n");
+                .rule("decode", "", "");
     }
 }

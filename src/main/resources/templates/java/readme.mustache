@@ -148,7 +148,12 @@ import {{invokerPackage}}.{{clientClassName}};
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}};
 {{/bodyModels}}
-{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}import java.io.IOException;
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/decidedSlot.slotLines.optionsImport}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -183,7 +188,12 @@ import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}};
 {{/bodyModels}}
-{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/decidedSlot.slotLines.optionsImport}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
+
 class JsonLinesFeed {
     static void read({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         try (JsonLinesStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{group}}.{{vendorExtensions.op.streamMethodName}}({{#passed}}{{lead}}{{paramName}}{{/passed}})) {
@@ -208,7 +218,12 @@ import {{modelPackage}}.{{{vendorExtensions.op.streamItem}}};
 {{#bodyModels}}
 import {{modelPackage}}.{{{.}}};
 {{/bodyModels}}
-{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/decidedSlot.slotLines.optionsImport}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
+
 class SseFeed {
     static void read({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         try (SseStream<{{{vendorExtensions.op.streamItem}}}> feed = client.{{group}}.{{vendorExtensions.op.streamMethodName}}({{#passed}}{{lead}}{{paramName}}{{/passed}})) {
@@ -237,7 +252,12 @@ import {{invokerPackage}}.{{clientClassName}};
 {{#itemModels}}
 import {{modelPackage}}.{{{.}}};
 {{/itemModels}}
-{{#vendorExtensions.decided.callSignatureNoServer}}{{{decidedSlot.slotText.optionsImport}}}{{/vendorExtensions.decided.callSignatureNoServer}}
+{{#vendorExtensions.decided.callSignatureNoServer}}
+{{#decidedSlot.slotLines.optionsImport}}
+{{{.}}}
+{{/decidedSlot.slotLines.optionsImport}}
+{{/vendorExtensions.decided.callSignatureNoServer}}
+
 class ListEverything {
     static void read({{clientClassName}} client{{#vendorExtensions.decided.callSignatureNoServer}}, {{{dataType}}} {{paramName}}{{/vendorExtensions.decided.callSignatureNoServer}}) {
         {{{vendorExtensions.op.pagination.paginatorType}}} list = client.{{group}}.{{vendorExtensions.op.pagesMethodName}}({{#passed}}{{lead}}{{paramName}}{{/passed}});
