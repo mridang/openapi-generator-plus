@@ -33,6 +33,10 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
     case invalidRawQuery
     /// The response size limit is not a positive number of bytes.
     case invalidMaxResponseBytes(Int)
+    /// A stream setting is out of range: `maxReconnects` below -1, a negative
+    /// `reconnectDelay` or a `maxEventBytes` that is not positive. The value is
+    /// the complete message.
+    case invalidStreamOption(String)
     /// A content decoder name is not an HTTP token, or is `identity`.
     case invalidContentDecoderName(String)
     /// An argument is malformed: bad credentials, a missing required
@@ -65,6 +69,8 @@ public enum ConfigurationException: Error, LocalizedError, Equatable {
             return "Invalid raw query: must hold only URL query characters and complete percent-encodings"
         case .invalidMaxResponseBytes(let value):
             return "Invalid maxResponseBytes: must be a positive number of bytes (got \(value))"
+        case .invalidStreamOption(let message):
+            return message
         case .invalidContentDecoderName(let name):
             return "Invalid content decoder name: must be an HTTP token other than identity (got '\(name)')"
         case .invalidArgument(let reason):

@@ -72,6 +72,8 @@ defmodule PetstoreClient.JsonLinesStream do
   @spec open((keyword() -> {:ok, map()} | {:error, Exception.t()}), keyword(), keyword()) ::
           {:ok, t()} | {:error, Exception.t()}
   def open(opener, opts, settings) do
+    EventStream.validate_options!(opts)
+
     case opener.(EventStream.request_options(opts, [], [])) do
       {:ok, %{data: %ByteStream{} = source}} ->
         {:ok,

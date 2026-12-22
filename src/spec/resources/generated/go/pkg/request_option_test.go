@@ -13,6 +13,7 @@ package petstore
 
 import (
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 )
@@ -98,6 +99,18 @@ func TestRequestOption_APerCallTimeoutBelowOneMillisecondIsRefused(t *testing.T)
 	for _, timeout := range []time.Duration{0, -time.Second, time.Microsecond} {
 		if _, err := newCallSettings([]RequestOption{WithTimeout(timeout)}); !errors.Is(err, ErrInvalidTimeout) {
 			t.Errorf("expected ErrInvalidTimeout for %v, got %v", timeout, err)
+		}
+	}
+}
+
+// bhv: options070
+func TestRequestOption_APerCallTimeoutIsRefusedWithTheMessageOfTheTransportOptions(t *testing.T) {
+	t.Parallel()
+	for _, timeout := range []time.Duration{0, -time.Second, time.Microsecond} {
+		_, err := newCallSettings([]RequestOption{WithTimeout(timeout)})
+		want := fmt.Sprintf("invalid timeout: must be a positive number of milliseconds (got %v)", timeout)
+		if err == nil || err.Error() != want {
+			t.Errorf("expected %q, got %v", want, err)
 		}
 	}
 }

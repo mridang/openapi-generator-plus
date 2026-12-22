@@ -412,18 +412,11 @@ final class SseStream implements \IteratorAggregate, \Stringable
         if (!$headers instanceof \PetstoreClient\ResponseHeaders || !in_array($status, [429, 502, 503, 504], true)) {
             return null;
         }
-        $value = trim($headers->getFirstHeader('retry-after') ?? '');
-        if ($value === '') {
-            return null;
-        }
-        if (ctype_digit($value)) {
-            return min(60, (int) $value) * 1000;
-        }
-        $at = strtotime($value);
-        if ($at === false) {
-            return null;
-        }
+        $seconds = AbstractApiClient::retryAfterSeconds(
+            $headers->getFirstHeader('retry-after'),
+            $this->clock->now()->getTimestamp()
+        );
 
-        return min(60, max(0, $at - $this->clock->now()->getTimestamp())) * 1000;
+        return $seconds === null ? null : (int) ($seconds * 1000);
     }
 }

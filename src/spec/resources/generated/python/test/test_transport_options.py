@@ -4,6 +4,7 @@ import sys
 
 import pytest
 from types import MappingProxyType
+from typing import Any
 
 if sys.version_info >= (3, 11):
     import tomllib
@@ -126,10 +127,10 @@ class TestTransportOptions:
         assert opts.follow_redirects is True
         assert opts.max_redirects is None
 
-    @pytest.mark.parametrize("value", [-1, 0])
+    @pytest.mark.parametrize("value", [-1, 0, 0.5, float("nan"), float("inf"), "30"])
     @pytest.mark.bhv("options033")
     def test_rejects_a_non_positive_timeout_with_the_canonical_message(
-        self, value: int
+        self, value: Any
     ) -> None:
         message = (
             f"Invalid timeout: must be a positive number of milliseconds (got {value})"
