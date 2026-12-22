@@ -6,8 +6,8 @@ COPY pom.xml .
 
 RUN mvn dependency:go-offline
 
-# The CLI jar comes first on the class path, so it must be the version the code is compiled with: both read
-# openapi-generator.version from pom.xml.
+# The CLI jar holds the upstream classes the generator runs against, so it must be the version the code is
+# compiled with: both read openapi-generator.version from pom.xml.
 RUN mvn --batch-mode --no-transfer-progress dependency:copy \
     -Dartifact="org.openapitools:openapi-generator-cli:$(mvn --quiet help:evaluate -Dexpression=openapi-generator.version -DforceStdout)" \
     -DoutputDirectory=/opt/cli -Dmdep.stripVersion=true
