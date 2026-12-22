@@ -1,3 +1,2 @@
 # Thin-template baseline: template, violation key, count. It only shrinks.
 # Lower it with: etc/ci-local.sh mvn -Dtest=TemplatesStayThinTest -Dthin.update=true test
-rust/object_serializer.mustache	unparseable	1
