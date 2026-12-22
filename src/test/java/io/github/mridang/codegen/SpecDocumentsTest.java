@@ -6,6 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
+import com.sun.net.httpserver.HttpServer;
+import io.swagger.v3.parser.core.models.AuthorizationValue;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.io.IOException;
@@ -87,5 +93,45 @@ class SpecDocumentsTest {
         write(dir, "openapi: 3.1.0\nx: 1\n");
         assertEquals("3.1.0", java.util.Objects.requireNonNull(SpecDocuments.tree(file)).get("openapi").asText());
         assertEquals(2, SpecDocuments.treeParses(file));
+    }
+
+    @Test
+    @DisplayName("a document at a URL is read once, with the authorisation it was read with")
+    void readsAUrlOnceWithItsAuthorisation() throws IOException {
+        final AtomicInteger reads = new AtomicInteger();
+        final HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/openapi.yaml", exchange -> {
+            reads.incrementAndGet();
+            final boolean allowed = "secret".equals(exchange.getRequestHeaders().getFirst("X-Key"));
+            final byte[] body = "openapi: 3.1.0\n".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(allowed ? 200 : 401, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        server.start();
+        try {
+            final String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/openapi.yaml";
+            assertNull(SpecDocuments.treeAt(url));
+            SpecDocuments.remember(url, List.of(new AuthorizationValue("X-Key", "secret", "header")));
+            reads.set(0);
+            final JsonNode tree = SpecDocuments.treeAt(url);
+            assertEquals("3.1.0", java.util.Objects.requireNonNull(tree).get("openapi").asText());
+            assertSame(tree, SpecDocuments.treeAt(url));
+            assertEquals(1, reads.get());
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    @DisplayName("a tree offered for a URL replaces the one kept before")
+    void keepsAnOfferedTreeForAUrl() {
+        final String url = "http://127.0.0.1:1/openapi.yaml";
+        final JsonNode first = JsonNodeFactory.instance.objectNode().put("openapi", "3.2.0");
+        final JsonNode second = JsonNodeFactory.instance.objectNode().put("openapi", "3.2.1");
+        SpecDocuments.offer(url, first);
+        assertSame(first, SpecDocuments.treeAt(url));
+        SpecDocuments.offer(url, second);
+        assertSame(second, SpecDocuments.treeAt(url));
     }
 }
