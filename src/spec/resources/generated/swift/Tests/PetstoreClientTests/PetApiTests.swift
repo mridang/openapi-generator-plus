@@ -1688,7 +1688,7 @@ final class PetApiTests {
       Issue.record("expected invalidArgument")
       return
     }
-    #expect(message.contains("'xCorrelationId'"))
+    #expect(message.contains("'X-Correlation-Id'"))
   }
 
   // bhv: misc010
