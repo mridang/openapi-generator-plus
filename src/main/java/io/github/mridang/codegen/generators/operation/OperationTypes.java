@@ -30,7 +30,7 @@ public final class OperationTypes {
     private static final Logger LOGGER = LoggerFactory.getLogger(OperationTypes.class);
 
     private final SharedModelGenerator.Result models;
-    private final Set<String> warned = new HashSet<>();
+    private final Set<String> warned = Collections.synchronizedSet(new HashSet<>());
 
     /**
      * Decides operation types against the models of one generation.

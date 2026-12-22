@@ -114,6 +114,19 @@ class GenerationRunTest {
         }
     }
 
+    /** A language that runs alone changes the parsed document itself, and one that has company changes a copy. */
+    @Test
+    void aLanguageThatRunsAloneWritesWhatItWritesNextToAnotherOne(@TempDir Path alone, @TempDir Path together)
+            throws IOException {
+        GenerationRun.run(SPEC, List.of(job("go", together), job("python", together)), options().parseOnce(true));
+        for (String language : List.of("go", "python")) {
+            GenerationRun.run(SPEC, List.of(job(language, alone)), options().parseOnce(true));
+            final Map<String, String> expected = tree(together.resolve(language));
+            assertFalse(expected.isEmpty());
+            assertEquals(expected, tree(alone.resolve(language)), language);
+        }
+    }
+
     @Test
     void theLastLanguageToAskGetsTheDocumentItselfAndTheOthersGetCopies() {
         final OpenAPI only = new OpenAPI();
