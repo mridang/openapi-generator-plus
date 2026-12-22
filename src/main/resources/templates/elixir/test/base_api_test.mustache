@@ -3804,12 +3804,12 @@ defmodule {{moduleName}}.Api.BaseApiTest do
           {"0", 0},
           {"7", 7000},
           {"1.5", 1500},
-          {"99999999999999999999", 60000},
-          {"Sun, 06 Nov 1994 08:49:47 GMT", 10000},
-          {"Sunday, 06-Nov-94 08:49:47 GMT", 10000},
-          {"Sun Nov  6 08:49:47 1994", 10000},
+          {"99999999999999999999", 60_000},
+          {"Sun, 06 Nov 1994 08:49:47 GMT", 10_000},
+          {"Sunday, 06-Nov-94 08:49:47 GMT", 10_000},
+          {"Sun Nov  6 08:49:47 1994", 10_000},
           {"Sun, 06 Nov 1994 08:49:00 GMT", 0},
-          {"Sunday, 06-Nov-01 08:49:47 GMT", 60000}
+          {"Sunday, 06-Nov-01 08:49:47 GMT", 60_000}
         ] do
       assert {value, retry_after.(value)} == {value, millis}
     end

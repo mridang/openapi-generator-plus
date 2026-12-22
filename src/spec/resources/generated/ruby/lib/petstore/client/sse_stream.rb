@@ -32,6 +32,9 @@ module Petstore::Client
     # The longest a reconnect waits, in milliseconds, before jitter.
     MAX_RECONNECT_DELAY_MS = 30_000
 
+    # The longest wait a +Retry-After+ header may ask for, in milliseconds.
+    RETRY_AFTER_CAP_MS = 60_000
+
     # The statuses of a failed reconnect that are tried again.
     RECONNECTABLE_STATUSES = [408, 429, *(500..599).to_a].freeze
 
@@ -281,7 +284,7 @@ module Petstore::Client
       return nil unless [429, 502, 503, 504].include?(failure.status_code)
 
       seconds = DefaultApiClient.retry_after_seconds(failure.response_headers&.get('retry-after'), @clock.now)
-      seconds && (seconds * 1000).to_i
+      seconds && [(seconds * 1000).to_i, RETRY_AFTER_CAP_MS].min
     end
 
     def pause(millis)

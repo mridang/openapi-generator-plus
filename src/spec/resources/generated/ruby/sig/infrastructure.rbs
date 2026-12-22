@@ -400,6 +400,7 @@ module Petstore::Client
   class SseStream
     include Enumerable[ServerSentEvent]
     MAX_RECONNECT_DELAY_MS: Integer
+    RETRY_AFTER_CAP_MS: Integer
     RECONNECTABLE_STATUSES: Array[Integer]
     def self.open: (opener: _Opener, decoder: (^(String) -> untyped)?, terminator: String?, options: StreamOptions?, has_body: bool, method: String, path: String, ?single_use_body: bool, ?clock: untyped, ?jitter: bool) -> SseStream
     def self.connect_to: (_Opener, String, String, String) -> ByteStream
