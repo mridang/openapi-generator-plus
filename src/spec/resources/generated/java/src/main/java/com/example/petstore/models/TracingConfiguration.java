@@ -12,7 +12,7 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** TracingConfiguration. */
+/** TracingConfiguration is a union type (oneOf). */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = TracingConfiguration.TracingConfigurationDeserializer.class)
 public class TracingConfiguration {

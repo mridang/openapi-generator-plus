@@ -16,7 +16,7 @@ import (
 	"fmt"
 )
 
-// Vehicle is a union type (oneOf).
+// Vehicle is a model class generated from the OpenAPI schema.
 type Vehicle struct {
 	value any
 }

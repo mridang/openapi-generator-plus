@@ -9,21 +9,13 @@
 {{#declaringFields}}
 /// Typed enum for {{classname}}.{{.}}.
 {{/declaringFields}}
-{{#standaloneDescriptions}}
+{{#standaloneDocs}}
 /// {{{.}}}
-{{/standaloneDescriptions}}
-{{#when.standaloneUndescribed}}
-/// {{typeName}} is an enumeration of allowed values.
-{{/when.standaloneUndescribed}}
+{{/standaloneDocs}}
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum {{typeName}} {
 {{#members}}
-{{#docs}}
-    /// {{{.}}}
-{{/docs}}
-{{#undocumented}}
-    /// Represents the value {{{literal}}}.
-{{/undocumented}}
+    /// {{{doc}}}
 {{#defaultAttributes}}
     #[default]
 {{/defaultAttributes}}

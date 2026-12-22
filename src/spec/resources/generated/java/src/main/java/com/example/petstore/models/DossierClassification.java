@@ -15,16 +15,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** DossierClassification. */
+/** DossierClassification is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = DossierClassification.Builder.class)
 public class DossierClassification {
 
   /** Allowed values for the {@code template} property. */
   public enum TemplateEnum {
-    /** The {@code "confidential"} value. */
+    /** Represents the value {@code "confidential"}. */
     CONFIDENTIAL("confidential"),
-    /** The {@code "open"} value. */
+    /** Represents the value {@code "open"}. */
     OPEN("open");
 
     private final String value;

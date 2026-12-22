@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Ledger do
   @moduledoc """
-  Model for Ledger.
+  Ledger is a model class generated from the OpenAPI schema.
 
   """
 

@@ -15,7 +15,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
 /**
- * Account.
+ * Account is a model class generated from the OpenAPI schema.
  *
  * @see <a href="https://example.com/docs/account">Account {@literal <}docs{@literal >} {@literal &}
  *     "notes" it's here</a>

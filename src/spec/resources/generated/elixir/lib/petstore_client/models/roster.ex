@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Roster do
   @moduledoc """
-  Model for Roster.
+  Roster is a model class generated from the OpenAPI schema.
 
   """
 

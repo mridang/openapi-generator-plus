@@ -21,6 +21,7 @@ import (
 type EnumFlagsFlagEnum bool
 
 const (
+	// Represents the value true.
 	EnumFlagsFlagEnumTrue EnumFlagsFlagEnum = true
 )
 
@@ -79,7 +80,9 @@ func (v EnumFlagsFlagEnum) MarshalJSON() ([]byte, error) {
 type EnumFlagsRatioEnum float64
 
 const (
+	// Represents the value 1.5.
 	EnumFlagsRatioEnumNumber1Dot5 EnumFlagsRatioEnum = 1.5
+	// Represents the value 2.5.
 	EnumFlagsRatioEnumNumber2Dot5 EnumFlagsRatioEnum = 2.5
 )
 

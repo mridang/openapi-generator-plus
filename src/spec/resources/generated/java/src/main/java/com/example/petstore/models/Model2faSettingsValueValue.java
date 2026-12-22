@@ -14,16 +14,16 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** Model2faSettingsValueValue. */
+/** Model2faSettingsValueValue is a union type (anyOf). */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = Model2faSettingsValueValue.Model2faSettingsValueValueDeserializer.class)
 public class Model2faSettingsValueValue {
 
   /** Allowed values for the {@code modes} property. */
   public enum ModesEnum {
-    /** The {@code "low"} value. */
+    /** Represents the value {@code "low"}. */
     LOW("low"),
-    /** The {@code "high"} value. */
+    /** Represents the value {@code "high"}. */
     HIGH("high");
 
     private final String value;

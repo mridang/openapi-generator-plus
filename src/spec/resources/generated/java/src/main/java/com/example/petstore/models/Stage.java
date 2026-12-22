@@ -10,11 +10,11 @@
 
 package com.example.petstore.models;
 
-/** Stage. */
+/** Stage is an enumeration of allowed values. */
 public enum Stage {
   /** Waiting. */
   ON_HOLD("paused"),
-  /** The {@code "active"} value. */
+  /** Represents the value {@code "active"}. */
   ACTIVE("active"),
   /** Running. */
   ACTIVE2("live");

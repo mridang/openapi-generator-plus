@@ -18,14 +18,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @typedoc "One of the allowed enum atoms for {{classname}}."
   @type t :: {{#members}}:"{{name}}"{{pipe}}{{/members}}
 {{#members}}
-{{#exDocs}}
   @doc """
-  {{{.}}}
+  {{{exDoc}}}
   """
-{{/exDocs}}
-{{#exUndocumented}}
-  @doc "Enum value `{{name}}`"
-{{/exUndocumented}}
   def {{name}}, do: :"{{name}}"
 
 {{/members}}
@@ -62,12 +57,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDeprecations}}
   @moduledoc deprecated: "This schema is deprecated."
   {{/exDeprecations}}
-  {{#exDescriptions}}
-  @moduledoc "{{{.}}}"
-  {{/exDescriptions}}
-  {{#when.exUndescribed}}
-  @moduledoc "Union type for {{classname}} (oneOf)."
-  {{/when.exUndescribed}}
+  @moduledoc "{{{exModelDoc}}}"
 
   @typedoc "A value of any of the oneOf variants."
   @type t :: term()
@@ -293,12 +283,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDeprecations}}
   @moduledoc deprecated: "This schema is deprecated."
   {{/exDeprecations}}
-  {{#exDescriptions}}
-  @moduledoc "{{{.}}}"
-  {{/exDescriptions}}
-  {{#when.exUndescribed}}
-  @moduledoc "Union type for {{classname}} (anyOf)."
-  {{/when.exUndescribed}}
+  @moduledoc "{{{exModelDoc}}}"
 
   @typedoc "A value of any of the anyOf variants."
   @type t :: term()
@@ -453,9 +438,8 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDeprecations}}
   @moduledoc deprecated: "This schema is deprecated."
   {{/exDeprecations}}
-  {{#exDescriptions}}
   @moduledoc """
-  {{{.}}}
+  {{{exModelDoc}}}
 {{#exExampleSets}}{{#exExamples}}
 
   ## {{{decidedDoc.docSummary}}}
@@ -478,33 +462,6 @@ defmodule {{moduleName}}.Models.{{classname}} do
   See [{{{text}}}]({{{url}}})
   {{/exExternalDocs}}
   """
-  {{/exDescriptions}}
-  {{#when.exUndescribed}}
-  @moduledoc """
-  Model for {{classname}}.
-{{#exExampleSets}}{{#exExamples}}
-
-  ## {{{decidedDoc.docSummary}}}
-
-      {{{decidedDoc.docValue}}}
-{{/exExamples}}{{/exExampleSets}}
-{{#exStructFields}}{{#exDeprecations}}
-
-  **Deprecated field** `{{name}}` — this property is deprecated.
-{{/exDeprecations}}{{/exStructFields}}
-{{#exStructFields}}{{#exReadOnlys}}
-
-  **Read-only field** `{{name}}` — set by the server; it is sent and received like any other field.
-{{/exReadOnlys}}{{#exWriteOnlys}}
-
-  **Write-only field** `{{name}}` — never returned by the server; it is sent and received like any other field.
-{{/exWriteOnlys}}{{/exStructFields}}
-  {{#exExternalDocs}}
-
-  See [{{{text}}}]({{{url}}})
-  {{/exExternalDocs}}
-  """
-  {{/when.exUndescribed}}
 
   {{#when.hasSecrets}}
   alias {{moduleName}}.SecretString
@@ -518,14 +475,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
     @type t :: {{#members}}:"{{name}}"{{pipe}}{{/members}}
 {{#members}}
 
-{{#exDocs}}
     @doc """
-    {{{.}}}
+    {{{exDoc}}}
     """
-{{/exDocs}}
-{{#exUndocumented}}
-    @doc "Enum value `{{name}}`"
-{{/exUndocumented}}
     def {{name}}, do: :"{{name}}"
 {{/members}}
 

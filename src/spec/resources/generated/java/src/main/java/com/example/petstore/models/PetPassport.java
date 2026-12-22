@@ -15,7 +15,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** PetPassport. */
+/** PetPassport is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = PetPassport.Builder.class)
 public class PetPassport {
 

@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
 
-/** DecimalContainers. */
+/** DecimalContainers is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = DecimalContainers.Builder.class)
 public class DecimalContainers {

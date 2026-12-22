@@ -15,7 +15,7 @@ class Phase2(str, Enum):
     Phase2
     """
 
-    WARMUP = "warmup"
+    WARMUP = "*/warmup"
     STEADY = "steady"
 
     def __str__(self) -> str:

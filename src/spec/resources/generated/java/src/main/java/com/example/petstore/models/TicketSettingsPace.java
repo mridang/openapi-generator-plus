@@ -12,7 +12,7 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** TicketSettingsPace. */
+/** TicketSettingsPace is a union type (oneOf). */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = TicketSettingsPace.TicketSettingsPaceDeserializer.class)
 public class TicketSettingsPace {

@@ -210,7 +210,6 @@ loop exDeprecations
 loop exDescriptionDocs
 loop exDescriptions
 loop exDeviceTests
-loop exDocs
 loop exEnforcedFields
 loop exEnvironments
 loop exExampleSets
@@ -241,7 +240,6 @@ loop exStructFields
 loop exSuperArguments
 loop exTypedAdditionalProperties
 loop exUndefaulted
-loop exUndocumented
 loop exUrls
 loop exValueTypes
 loop exVariableMaps

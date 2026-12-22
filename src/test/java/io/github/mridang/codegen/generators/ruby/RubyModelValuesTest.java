@@ -69,9 +69,9 @@ class RubyModelValuesTest {
 
     @Test
     void aDescriptionReplacesTheStockSentence() {
-        assertEquals(List.of(DOC.comment("A pet")), view(decided(pet()), "A pet").get("descriptions"));
-        assertEquals(NO, view(decided(pet()), "A pet").get("undescribed"));
-        assertEquals(YES, view(decided(pet()), null).get("undescribed"));
+        assertEquals(DOC.comment("A pet"), view(decided(pet()), "A pet").get("modelDoc"));
+        assertTrue(String.valueOf(view(decided(pet()), null).get("modelDoc")).endsWith(
+                " is a model class generated from the OpenAPI schema."));
     }
 
     @Test
@@ -79,7 +79,7 @@ class RubyModelValuesTest {
         final Map<?, ?> described = (Map<?, ?>) ((List<?>) view(decided(enumOf("open")), "States").get("enumerations")).get(0);
         assertEquals(DOC.comment("States"), described.get("docLine"));
         final Map<?, ?> stock = (Map<?, ?>) ((List<?>) view(decided(enumOf("open")), null).get("enumerations")).get(0);
-        assertTrue(((String) stock.get("docLine")).startsWith("Enumeration of allowed values for "));
+        assertTrue(((String) stock.get("docLine")).endsWith(" is an enumeration of allowed values."));
     }
 
     @Test

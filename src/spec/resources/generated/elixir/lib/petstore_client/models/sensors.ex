@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Sensors do
   @moduledoc """
-  Model for Sensors.
+  Sensors is a model class generated from the OpenAPI schema.
 
   """
 

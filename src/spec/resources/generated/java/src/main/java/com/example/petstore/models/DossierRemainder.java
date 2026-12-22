@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** DossierRemainder. */
+/** DossierRemainder is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = DossierRemainder.Builder.class)
 public class DossierRemainder {
 

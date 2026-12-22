@@ -12,7 +12,7 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** TitledDiscriminatedMembers. */
+/** TitledDiscriminatedMembers is a union type (oneOf). */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = TitledDiscriminatedMembers.TitledDiscriminatedMembersDeserializer.class)
 public class TitledDiscriminatedMembers {

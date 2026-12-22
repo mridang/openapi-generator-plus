@@ -21,7 +21,9 @@ import (
 type WorkspaceOutcomeEnum string
 
 const (
-	WorkspaceOutcomeEnumReservedName   WorkspaceOutcomeEnum = "reserved_name"
+	// Represents the value "reserved_name".
+	WorkspaceOutcomeEnumReservedName WorkspaceOutcomeEnum = "reserved_name"
+	// Represents the value "invalid_profile".
 	WorkspaceOutcomeEnumInvalidProfile WorkspaceOutcomeEnum = "invalid_profile"
 )
 

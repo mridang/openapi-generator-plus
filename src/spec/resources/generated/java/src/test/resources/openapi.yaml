@@ -6628,7 +6628,8 @@ components:
     # A string enum behind a hyphenated key, used as a nullable anyOf and as a property with a default.
     Phase-2:
       type: string
-      enum: [warmup, steady]
+      # A value that ends a block comment stays text in the doc line of its member (#605).
+      enum: ['*/warmup', steady]
     PhaseHolder:
       type: object
       properties:

@@ -21,6 +21,7 @@ import (
 type TextEntryTypeEnum string
 
 const (
+	// Represents the value "entry".
 	TextEntryTypeEnumEntry TextEntryTypeEnum = "entry"
 )
 

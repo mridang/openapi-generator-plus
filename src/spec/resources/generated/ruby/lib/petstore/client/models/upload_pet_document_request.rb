@@ -20,7 +20,7 @@ require_relative 'swatch'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for UploadPetDocumentRequest.
+    # UploadPetDocumentRequest is a model class generated from the OpenAPI schema.
     class UploadPetDocumentRequest < Dry::Struct
       # Allowed values of the document_type property.
       class DocumentTypeEnum

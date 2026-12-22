@@ -15,13 +15,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** StampedRecord. */
+/** StampedRecord is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = StampedRecord.Builder.class)
 public class StampedRecord {
 
   /** Allowed values for the {@code object} property. */
   public enum ObjectEnum {
-    /** The {@code "stamp"} value. */
+    /** Represents the value {@code "stamp"}. */
     STAMP("stamp");
 
     private final String value;

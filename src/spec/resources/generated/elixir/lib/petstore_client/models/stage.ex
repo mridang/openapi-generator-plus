@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Stage do
   @moduledoc """
-  Enumeration of allowed values for Stage.
+  Stage is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:on_hold`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -23,7 +23,9 @@ defmodule PetstoreClient.Models.Stage do
   """
   def on_hold, do: :on_hold
 
-  @doc "Enum value `active`"
+  @doc """
+  Represents the value "active".
+  """
   def active, do: :active
 
   @doc """

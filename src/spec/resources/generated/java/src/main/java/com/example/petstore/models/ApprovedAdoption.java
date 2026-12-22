@@ -15,7 +15,7 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 import javax.annotation.Nullable;
 
-/** ApprovedAdoption. */
+/** ApprovedAdoption is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
     use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NONE)
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = ApprovedAdoption.Builder.class)

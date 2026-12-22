@@ -22,9 +22,12 @@ import (
 type PetStatusEnum string
 
 const (
+	// Represents the value "available".
 	PetStatusEnumAvailable PetStatusEnum = "available"
-	PetStatusEnumPending   PetStatusEnum = "pending"
-	PetStatusEnumSold      PetStatusEnum = "sold"
+	// Represents the value "pending".
+	PetStatusEnumPending PetStatusEnum = "pending"
+	// Represents the value "sold".
+	PetStatusEnumSold PetStatusEnum = "sold"
 )
 
 // AllPetStatusEnumValues returns all allowed values.

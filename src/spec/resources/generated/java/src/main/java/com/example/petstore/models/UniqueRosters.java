@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Set;
 import javax.annotation.Nullable;
 
-/** UniqueRosters. */
+/** UniqueRosters is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = UniqueRosters.Builder.class)
 public class UniqueRosters {
 

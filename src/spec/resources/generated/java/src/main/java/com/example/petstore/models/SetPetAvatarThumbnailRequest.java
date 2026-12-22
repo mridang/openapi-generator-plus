@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 
-/** SetPetAvatarThumbnailRequest. */
+/** SetPetAvatarThumbnailRequest is a union type (oneOf). */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = SetPetAvatarThumbnailRequest.SetPetAvatarThumbnailRequestDeserializer.class)
 public class SetPetAvatarThumbnailRequest {

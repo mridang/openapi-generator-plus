@@ -28,9 +28,12 @@ import (
 type DefaultsModeEnum string
 
 const (
-	DefaultsModeEnumLow    DefaultsModeEnum = "low"
+	// Represents the value "low".
+	DefaultsModeEnumLow DefaultsModeEnum = "low"
+	// Represents the value "medium".
 	DefaultsModeEnumMedium DefaultsModeEnum = "medium"
-	DefaultsModeEnumHigh   DefaultsModeEnum = "high"
+	// Represents the value "high".
+	DefaultsModeEnumHigh DefaultsModeEnum = "high"
 )
 
 // AllDefaultsModeEnumValues returns all allowed values.
@@ -90,9 +93,12 @@ func (v DefaultsModeEnum) MarshalJSON() ([]byte, error) {
 type DefaultsModesEnum string
 
 const (
-	DefaultsModesEnumLow    DefaultsModesEnum = "low"
+	// Represents the value "low".
+	DefaultsModesEnumLow DefaultsModesEnum = "low"
+	// Represents the value "medium".
 	DefaultsModesEnumMedium DefaultsModesEnum = "medium"
-	DefaultsModesEnumHigh   DefaultsModesEnum = "high"
+	// Represents the value "high".
+	DefaultsModesEnumHigh DefaultsModesEnum = "high"
 )
 
 // AllDefaultsModesEnumValues returns all allowed values.

@@ -279,8 +279,6 @@ loop vendorExtensions.javaModel.description
 loop vendorExtensions.javaModel.members
 loop vendorExtensions.javaModel.nestedEnums
 loop vendorExtensions.javaModel.deprecatedDoc
-loop vendorExtensions.javaModel.describedLinkedDoc
-loop vendorExtensions.javaModel.describedDoc
 loop vendorExtensions.javaModel.linkedDoc
 loop vendorExtensions.javaModel.elements
 loop vendorExtensions.javaModel.discriminatorDefaults
@@ -297,7 +295,6 @@ loop vendorExtensions.importLines
 loop descriptions
 loop links
 loop docs
-loop undocumented
 loop members
 loop tests
 loop anyValues
@@ -404,3 +401,4 @@ loop vendorExtensions.javaOp.positionalBody
 loop nestedClasses
 loop httpInfoCalled
 loop decided.clientApiKeyHeaderLiterals
+loop vendorExtensions.javaModel.plainDoc

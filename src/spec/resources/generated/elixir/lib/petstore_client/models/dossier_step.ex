@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierStep do
   @moduledoc """
-  Model for DossierStep.
+  DossierStep is a model class generated from the OpenAPI schema.
 
   """
 
@@ -20,10 +20,14 @@ defmodule PetstoreClient.Models.DossierStep do
     @typedoc "One of the allowed enum atoms for DossierStep.effect."
     @type t :: :attach | :detach
 
-    @doc "Enum value `attach`"
+    @doc """
+    Represents the value "attach".
+    """
     def attach, do: :attach
 
-    @doc "Enum value `detach`"
+    @doc """
+    Represents the value "detach".
+    """
     def detach, do: :detach
 
     @doc "All allowed values as atoms."

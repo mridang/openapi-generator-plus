@@ -21,7 +21,9 @@ import (
 type DossierStepEffectEnum string
 
 const (
+	// Represents the value "attach".
 	DossierStepEffectEnumAttach DossierStepEffectEnum = "attach"
+	// Represents the value "detach".
 	DossierStepEffectEnumDetach DossierStepEffectEnum = "detach"
 )
 

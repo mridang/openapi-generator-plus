@@ -17,18 +17,18 @@ import java.io.InputStream;
 import java.time.OffsetDateTime;
 import javax.annotation.Nullable;
 
-/** UploadPetDocumentRequest. */
+/** UploadPetDocumentRequest is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = UploadPetDocumentRequest.Builder.class)
 public class UploadPetDocumentRequest {
 
   /** Allowed values for the {@code documentType} property. */
   public enum DocumentTypeEnum {
-    /** The {@code "health_certificate"} value. */
+    /** Represents the value {@code "health_certificate"}. */
     HEALTH_CERTIFICATE("health_certificate"),
-    /** The {@code "vaccination_record"} value. */
+    /** Represents the value {@code "vaccination_record"}. */
     VACCINATION_RECORD("vaccination_record"),
-    /** The {@code "microchip_record"} value. */
+    /** Represents the value {@code "microchip_record"}. */
     MICROCHIP_RECORD("microchip_record");
 
     private final String value;

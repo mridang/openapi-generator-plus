@@ -10,11 +10,11 @@
 
 package com.example.petstore.models;
 
-/** Phase2. */
+/** Phase2 is an enumeration of allowed values. */
 public enum Phase2 {
-  /** The {@code "warmup"} value. */
-  WARMUP("warmup"),
-  /** The {@code "steady"} value. */
+  /** Represents the value "*{@literal /}warmup". */
+  WARMUP("*/warmup"),
+  /** Represents the value {@code "steady"}. */
   STEADY("steady");
 
   private final String value;

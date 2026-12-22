@@ -19,6 +19,7 @@ import io.swagger.v3.oas.models.media.Schema;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
@@ -56,7 +57,9 @@ class DartModelViewTest {
     assertThat((List<?>) declared.get("members")).hasSize(2);
     assertThat(declared)
         .containsEntry("toStringExpression", "value")
-        .containsEntry("undescribed", List.of(true));
+        .containsEntry("enumDoc", "null is an enumeration of allowed values.");
+    assertThat((List<?>) declared.get("members")).first().asInstanceOf(InstanceOfAssertFactories.MAP)
+        .containsEntry("doc", "Represents the value 'on'.");
     assertThat(view.objects()).isEmpty();
     assertThat(view.tuples()).isEmpty();
     assertThat(view.oneOfs()).isEmpty();
@@ -69,7 +72,7 @@ class DartModelViewTest {
     CodegenModel model = new CodegenModel();
     model.description = "A pet";
     Map<String, Object> declared = only(view(decide(props("Pet", object(props("name", string(null)))), "Pet"), model).objects());
-    assertThat(declared).containsEntry("descriptions", List.of("A pet")).containsEntry("undescribed", List.of());
+    assertThat(declared).containsEntry("modelDoc", "null A pet");
   }
 
   @Test

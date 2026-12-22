@@ -22,9 +22,12 @@ import (
 type UploadPetDocumentRequestDocumentTypeEnum string
 
 const (
+	// Represents the value "health_certificate".
 	UploadPetDocumentRequestDocumentTypeEnumHealthCertificate UploadPetDocumentRequestDocumentTypeEnum = "health_certificate"
+	// Represents the value "vaccination_record".
 	UploadPetDocumentRequestDocumentTypeEnumVaccinationRecord UploadPetDocumentRequestDocumentTypeEnum = "vaccination_record"
-	UploadPetDocumentRequestDocumentTypeEnumMicrochipRecord   UploadPetDocumentRequestDocumentTypeEnum = "microchip_record"
+	// Represents the value "microchip_record".
+	UploadPetDocumentRequestDocumentTypeEnumMicrochipRecord UploadPetDocumentRequestDocumentTypeEnum = "microchip_record"
 )
 
 // AllUploadPetDocumentRequestDocumentTypeEnumValues returns all allowed values.

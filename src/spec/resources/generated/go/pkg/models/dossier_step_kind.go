@@ -20,9 +20,9 @@ import (
 type DossierStepKind string
 
 const (
-	/* DossierStepKindReview represents the value "review". */
+	// Represents the value "review".
 	DossierStepKindReview DossierStepKind = "review"
-	/* DossierStepKindApprove represents the value "approve". */
+	// Represents the value "approve".
 	DossierStepKindApprove DossierStepKind = "approve"
 )
 

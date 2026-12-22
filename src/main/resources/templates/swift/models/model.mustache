@@ -3,12 +3,7 @@ import Foundation
 
 {{#models}}
 {{#model.vendorExtensions.swiftModel.enumerations}}
-{{#descriptions}}
-/// {{{.}}}
-{{/descriptions}}
-{{#undescribed}}
-/// {{modelName}} is an enumeration of allowed values.
-{{/undescribed}}
+/// {{{enumDoc}}}
 {{#enumBody}}
 {{>models/enum_body}}
 {{/enumBody}}

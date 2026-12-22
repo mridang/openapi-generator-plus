@@ -199,9 +199,6 @@ loop vendorExtensions.go.examples
 loop vendorExtensions.go.externalDocs
 loop vendorExtensions.go.mediaRangePrefixes
 loop vendorExtensions.go.notesComments
-loop vendorExtensions.go.anyOfNotes
-loop vendorExtensions.go.objectNotes
-loop vendorExtensions.go.oneOfNotes
 loop vendorExtensions.go.undeclaredNotes
 loop vendorExtensions.go.rangeSuccesses
 loop vendorExtensions.go.requiredGuards
@@ -241,7 +238,6 @@ loop models
 loop presetFields
 loop standard
 loop unchecked
-loop undocumented
 loop vars
 loop vendorExtensions.go.constructorArguments
 loop vendorExtensions.go.decimalFields

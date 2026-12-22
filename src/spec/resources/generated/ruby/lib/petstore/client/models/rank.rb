@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Enumeration of allowed values for Rank.
+    # Rank is an enumeration of allowed values.
     class Rank
       # The lowest rank.
       LOW = 1

@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.OffsetDateTime;
 import javax.annotation.Nullable;
 
-/** PhotoMetadata. */
+/** PhotoMetadata is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = PhotoMetadata.Builder.class)
 public class PhotoMetadata {
 

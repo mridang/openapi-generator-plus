@@ -22,7 +22,7 @@ type Stage string
 const (
 	// Waiting.
 	StageOnHold Stage = "paused"
-	/* StageActive represents the value "active". */
+	// Represents the value "active".
 	StageActive Stage = "active"
 	// Running.
 	StageActive2 Stage = "live"

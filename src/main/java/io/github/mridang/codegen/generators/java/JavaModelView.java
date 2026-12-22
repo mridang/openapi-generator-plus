@@ -92,14 +92,9 @@ public final class JavaModelView {
         return plain() && decided().object();
     }
 
-    /** The description of an enum that has one. */
-    public List<String> description() {
-        return descriptions();
-    }
-
-    /** One item when the model has no description. */
-    public boolean undescribed() {
-        return descriptions().isEmpty();
+    /** The doc comment of the type: its description, or the sentence that stands for one. */
+    public String modelDoc() {
+        return descriptions().isEmpty() ? decided().fallbackDoc(model.classname) : descriptions().getFirst();
     }
 
     /** The members of a top-level enum. */
@@ -113,10 +108,9 @@ public final class JavaModelView {
             final DecidedModel.Member member = members.get(i);
             final Map<String, Object> row = new HashMap<>();
             final String doc = member.doc();
-            row.put("docs", doc == null || doc.isEmpty()
-                    ? List.of()
-                    : List.of(docText.comment(docText.singleLine(DocText.Unescape.DOUBLE_QUOTED.apply(doc)))));
-            row.put("undocumented", when(doc == null || doc.isEmpty()));
+            row.put("doc", doc == null || doc.isEmpty()
+                    ? DecidedModel.Member.fallbackDoc(BetterJavaCodegen.javadocCode(member.literal(), docText))
+                    : docText.comment(docText.singleLine(DocText.Unescape.DOUBLE_QUOTED.apply(doc))));
             row.put("literal", member.literal());
             row.put("name", member.name());
             row.put("end", i == members.size() - 1 ? ";" : ",");
@@ -174,29 +168,19 @@ public final class JavaModelView {
         return List.of(Map.of("descriptions", descriptions(), "links", links()));
     }
 
-    /** The doc comment of a described class with a link to more documentation. */
-    public List<Map<String, Object>> describedLinkedDoc() {
-        if (deprecated() || descriptions().isEmpty() || links().isEmpty()) {
+    /** The doc comment of a class with a link to more documentation. */
+    public List<Map<String, Object>> linkedDoc() {
+        if (deprecated() || links().isEmpty()) {
             return List.of();
         }
         final Map<String, Object> doc = new HashMap<>(links().getFirst());
-        doc.put("commentText", descriptions().getFirst());
+        doc.put("commentText", modelDoc());
         return List.of(doc);
     }
 
-    /** The one-line doc comment of a described class. */
-    public List<String> describedDoc() {
-        return deprecated() || !links().isEmpty() ? List.of() : descriptions();
-    }
-
-    /** The doc comment of a class that has a link and no description. */
-    public List<Map<String, Object>> linkedDoc() {
-        return deprecated() || !descriptions().isEmpty() ? List.of() : links();
-    }
-
-    /** One item when the doc comment is only the name of the class. */
-    public boolean nameDoc() {
-        return !deprecated() && descriptions().isEmpty() && links().isEmpty();
+    /** The one-line doc comment of a class with no link. */
+    public List<String> plainDoc() {
+        return deprecated() || !links().isEmpty() ? List.of() : List.of(modelDoc());
     }
 
     private List<CodegenProperty> vars() {

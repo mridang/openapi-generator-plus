@@ -15,7 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.annotation.Nullable;
 
-/** PlanShelvesRequest. */
+/** PlanShelvesRequest is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = PlanShelvesRequest.Builder.class)
 public class PlanShelvesRequest {

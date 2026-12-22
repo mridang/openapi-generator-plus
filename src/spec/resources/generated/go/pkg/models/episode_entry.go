@@ -21,6 +21,7 @@ import (
 type EpisodeEntryTypeEnum string
 
 const (
+	// Represents the value "episode".
 	EpisodeEntryTypeEnumEpisode EpisodeEntryTypeEnum = "episode"
 )
 

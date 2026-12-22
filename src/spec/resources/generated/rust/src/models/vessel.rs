@@ -12,7 +12,7 @@
 use super::Boat;
 use super::Ship;
 
-/// Vessel is a union type (oneOf).
+/// Vessel is a model class generated from the OpenAPI schema.
 /* Discriminated oneOf — variant structs carry the discriminator
  * field themselves (initialised by their `new()`), so we use
  * `untagged` for `Serialize` and let each variant's own rename'd

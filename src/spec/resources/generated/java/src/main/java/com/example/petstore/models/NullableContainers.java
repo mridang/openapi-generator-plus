@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
-/** NullableContainers. */
+/** NullableContainers is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = NullableContainers.Builder.class)
 public class NullableContainers {

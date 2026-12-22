@@ -20,19 +20,19 @@ import (
 type Availability string
 
 const (
-	/* AvailabilityAvailable represents the value "Available". */
+	// Represents the value "Available".
 	AvailabilityAvailable Availability = "Available"
-	/* AvailabilitySold represents the value "Sold". */
+	// Represents the value "Sold".
 	AvailabilitySold Availability = "Sold"
-	/* AvailabilityOnHold represents the value "on-hold". */
+	// Represents the value "on-hold".
 	AvailabilityOnHold Availability = "on-hold"
-	/* AvailabilityOclock represents the value "o'clock". */
+	// Represents the value "o'clock".
 	AvailabilityOclock Availability = "o'clock"
-	/* AvailabilityAB represents the value "a\\b". */
+	// Represents the value "a\\b".
 	AvailabilityAB Availability = "a\\b"
-	/* AvailabilityEq represents the value "$eq". */
+	// Represents the value "$eq".
 	AvailabilityEq Availability = "$eq"
-	/* AvailabilityX represents the value "#{x}". */
+	// Represents the value "#{x}".
 	AvailabilityX Availability = "#{x}"
 )
 

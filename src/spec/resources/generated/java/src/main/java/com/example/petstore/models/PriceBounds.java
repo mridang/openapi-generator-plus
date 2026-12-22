@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import javax.annotation.Nullable;
 
-/** PriceBounds. */
+/** PriceBounds is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = PriceBounds.Builder.class)
 public class PriceBounds {
 

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.TicketMood do
   @moduledoc """
-  Enumeration of allowed values for TicketMood.
+  TicketMood is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:calm`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -18,10 +18,14 @@ defmodule PetstoreClient.Models.TicketMood do
 
   @typedoc "One of the allowed enum atoms for TicketMood."
   @type t :: :calm | :urgent
-  @doc "Enum value `calm`"
+  @doc """
+  Represents the value "calm".
+  """
   def calm, do: :calm
 
-  @doc "Enum value `urgent`"
+  @doc """
+  Represents the value "urgent".
+  """
   def urgent, do: :urgent
 
   @doc "All allowed values as atoms."

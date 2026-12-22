@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.FulfilmentState do
   @moduledoc """
-  Enumeration of allowed values for FulfilmentState.
+  FulfilmentState is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:pending`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -18,10 +18,14 @@ defmodule PetstoreClient.Models.FulfilmentState do
 
   @typedoc "One of the allowed enum atoms for FulfilmentState."
   @type t :: :pending | :shipped
-  @doc "Enum value `pending`"
+  @doc """
+  Represents the value "pending".
+  """
   def pending, do: :pending
 
-  @doc "Enum value `shipped`"
+  @doc """
+  Represents the value "shipped".
+  """
   def shipped, do: :shipped
 
   @doc "All allowed values as atoms."

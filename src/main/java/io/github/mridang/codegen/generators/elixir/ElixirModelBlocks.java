@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DecidedModel.Field;
 import io.github.mridang.codegen.generators.model.DecidedModel.Member;
 import io.github.mridang.codegen.generators.model.DecidedModel.Variant;
+import io.github.mridang.codegen.generators.model.DocText;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -70,12 +71,14 @@ public final class ElixirModelBlocks {
         return OptionalBlock.when(decided != null && decided.notedDeprecated());
     }
 
-    public List<String> exDescriptions() {
-        return OptionalBlock.of(model.description);
+    /** The first line of the moduledoc: the description, or the sentence that stands for one. */
+    public String exModelDoc() {
+        return model.description == null ? fallbackDoc() : model.description;
     }
 
-    public boolean exUndescribed() {
-        return model.description == null;
+    private String fallbackDoc() {
+        return decided == null ? classname() + " is a model class generated from the OpenAPI schema."
+                : decided.fallbackDoc(classname());
     }
 
     public List<String> exDescriptionLines() {
@@ -85,7 +88,7 @@ public final class ElixirModelBlocks {
 
     /** The first line of the moduledoc of an enumeration: its description, or the sentence that stands for it. */
     public String exEnumerationDocLine() {
-        return docLine("Enumeration of allowed values for " + classname() + ".");
+        return docLine(fallbackDoc());
     }
 
     /** The first line of the moduledoc of a tuple model: its description, or the sentence that stands for it. */
@@ -150,9 +153,8 @@ public final class ElixirModelBlocks {
             row.put("pipe", last ? "" : " | ");
             row.put("comma", last ? "" : ",");
             row.put("spacedComma", last ? "" : ", ");
-            row.put("exDocs", OptionalBlock.isSet(member.doc()) ? OptionalBlock.of(member.docLine())
-                    : Collections.emptyList());
-            row.put("exUndocumented", OptionalBlock.when(!OptionalBlock.isSet(member.doc())));
+            row.put("exDoc", OptionalBlock.isSet(member.doc()) ? member.docLine()
+                    : Member.fallbackDoc(DocText.Escape.HEREDOC.apply(member.literal())));
             rows.add(row);
         }
         return rows;

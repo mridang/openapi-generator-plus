@@ -84,18 +84,16 @@ public final class SwiftModelView {
         return model.classname;
     }
 
-    private boolean described() {
-        return OptionalBlock.isSet(model.description);
+    /** The first doc line of the type: its name and its description, or the sentence that stands for one. */
+    public String modelDoc() {
+        return OptionalBlock.isSet(model.description) ? model.classname + " " + comment.apply(model.description)
+                : required().fallbackDoc(model.classname);
     }
 
-    /** The description as comment text, when the schema has one. */
-    public List<String> descriptions() {
-        return OptionalBlock.of(described() ? comment.apply(model.description) : null);
-    }
-
-    /** One item when the schema has no description, for the default sentence. */
-    public List<Boolean> undescribed() {
-        return when(!described());
+    /** The first doc line of an enumeration: its description, or the sentence that stands for one. */
+    public String enumDoc() {
+        return OptionalBlock.isSet(model.description) ? comment.apply(model.description)
+                : required().fallbackDoc(model.classname);
     }
 
     /** One item when the schema is deprecated. */

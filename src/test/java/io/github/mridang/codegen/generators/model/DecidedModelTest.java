@@ -493,4 +493,20 @@ class DecidedModelTest {
         return java.util.Objects.requireNonNull(
                 SharedModelGenerator.generate(components, javaBuilder().build()).models().get(ModelId.of("Pet")));
     }
+
+    @Test
+    void anUndescribedModelIsDocumentedByItsKind() {
+        assertEquals("Level is an enumeration of allowed values.", enumModel(enumOf("a")).fallbackDoc("Level"));
+        assertEquals("Pet is a model class generated from the OpenAPI schema.", noteTarget().fallbackDoc("Pet"));
+        assertEquals("Pet is a union type (oneOf).", union(java(), "type", "a").fallbackDoc("Pet"));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Any", new Schema<Object>().addAnyOfItem(string(null)).addAnyOfItem(new IntegerSchema()));
+        assertEquals("Any is a union type (anyOf).", java.util.Objects.requireNonNull(
+                SharedModelGenerator.generate(components, java()).models().get(ModelId.of("Any"))).fallbackDoc("Any"));
+    }
+
+    @Test
+    void anUndescribedMemberIsDocumentedByItsValue() {
+        assertEquals("Represents the value \"on\".", DecidedModel.Member.fallbackDoc("\"on\""));
+    }
 }

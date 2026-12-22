@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** ReadingLevel. */
+/** ReadingLevel is a union type (anyOf). */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = ReadingLevel.ReadingLevelDeserializer.class)
 public class ReadingLevel {

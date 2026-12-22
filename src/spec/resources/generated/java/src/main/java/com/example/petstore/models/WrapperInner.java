@@ -16,15 +16,15 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** WrapperInner. */
+/** WrapperInner is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = WrapperInner.Builder.class)
 public class WrapperInner {
 
   /** Allowed values for the {@code modes} property. */
   public enum ModesEnum {
-    /** The {@code "low"} value. */
+    /** Represents the value {@code "low"}. */
     LOW("low"),
-    /** The {@code "high"} value. */
+    /** Represents the value {@code "high"}. */
     HIGH("high");
 
     private final String value;

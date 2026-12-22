@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.math.BigDecimal;
 import javax.annotation.Nullable;
 
-/** NullableBalance. */
+/** NullableBalance is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = NullableBalance.Builder.class)
 public class NullableBalance {
 

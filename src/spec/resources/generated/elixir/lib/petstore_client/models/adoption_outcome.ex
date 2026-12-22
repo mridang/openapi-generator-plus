@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.AdoptionOutcome do
   @moduledoc """
-  Model for AdoptionOutcome.
+  AdoptionOutcome is a model class generated from the OpenAPI schema.
 
   """
 

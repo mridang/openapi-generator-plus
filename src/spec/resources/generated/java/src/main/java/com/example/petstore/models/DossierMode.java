@@ -10,11 +10,11 @@
 
 package com.example.petstore.models;
 
-/** DossierMode. */
+/** DossierMode is an enumeration of allowed values. */
 public enum DossierMode {
-  /** The {@code "default"} value. */
+  /** Represents the value {@code "default"}. */
   DEFAULT_VALUE("default"),
-  /** The {@code "strict"} value. */
+  /** Represents the value {@code "strict"}. */
   STRICT("strict");
 
   private final String value;

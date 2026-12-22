@@ -72,7 +72,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 }
 {{/vendorExtensions.go.when.structTuples}}
 {{#vendorExtensions.go.when.enums}}
-// {{classname}} {{{vendorExtensions.go.enumSummary}}}
+// {{{vendorExtensions.go.modelDoc}}}
 type {{classname}} {{{rawType}}}
 
 const (
@@ -80,9 +80,6 @@ const (
 {{#docs}}
 	// {{{.}}}
 {{/docs}}
-{{#undocumented}}
-	/* {{classname}}{{name}} represents the value {{{literal}}}. */
-{{/undocumented}}
 	{{classname}}{{name}} {{classname}} = {{{literal}}}
 {{/vendorExtensions.go.members}}
 )
@@ -146,12 +143,7 @@ func (v {{classname}}) MarshalJSON() ([]byte, error) {
 }
 {{/vendorExtensions.go.when.enums}}
 {{#vendorExtensions.go.when.objects}}
-{{#vendorExtensions.go.descriptions}}
-// {{classname}} {{{.}}}
-{{/vendorExtensions.go.descriptions}}
-{{#vendorExtensions.go.objectNotes}}
-{{{.}}}
-{{/vendorExtensions.go.objectNotes}}
+// {{{vendorExtensions.go.modelDoc}}}
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: This schema is deprecated.
@@ -478,12 +470,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{/vendorExtensions.decided.unless.openProperties}}
 {{/vendorExtensions.go.when.objects}}
 {{#vendorExtensions.go.when.exclusiveUnions}}
-{{#vendorExtensions.go.descriptions}}
-// {{classname}} {{{.}}}
-{{/vendorExtensions.go.descriptions}}
-{{#vendorExtensions.go.oneOfNotes}}
-{{{.}}}
-{{/vendorExtensions.go.oneOfNotes}}
+// {{{vendorExtensions.go.modelDoc}}}
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: This schema is deprecated.
@@ -612,12 +599,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 }
 {{/vendorExtensions.go.when.exclusiveUnions}}
 {{#vendorExtensions.go.when.bases}}
-{{#vendorExtensions.go.descriptions}}
-// {{classname}} {{{.}}}
-{{/vendorExtensions.go.descriptions}}
-{{#vendorExtensions.go.oneOfNotes}}
-{{{.}}}
-{{/vendorExtensions.go.oneOfNotes}}
+// {{{vendorExtensions.go.modelDoc}}}
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: This schema is deprecated.
@@ -746,12 +728,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 }
 {{/vendorExtensions.go.when.bases}}
 {{#vendorExtensions.go.when.inclusiveUnions}}
-{{#vendorExtensions.go.descriptions}}
-// {{classname}} {{{.}}}
-{{/vendorExtensions.go.descriptions}}
-{{#vendorExtensions.go.anyOfNotes}}
-{{{.}}}
-{{/vendorExtensions.go.anyOfNotes}}
+// {{{vendorExtensions.go.modelDoc}}}
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: This schema is deprecated.

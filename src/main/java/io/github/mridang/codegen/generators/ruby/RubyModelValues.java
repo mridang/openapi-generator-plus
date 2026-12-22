@@ -99,19 +99,23 @@ final class RubyModelValues {
     }
 
     private void putDocs(final Map<String, Object> view, final CodegenModel model, final DecidedModel decided) {
-        view.put("descriptions", comments(model.description));
-        view.put("undescribed", when(!isSet(model.description)));
+        view.put("modelDoc", modelDoc(model, decided));
         view.put("deprecations", when(decided.notedDeprecated()));
         view.put("links", model.externalDocumentation == null ? List.of() : List.of(Map.of(
                 "url", text(model.externalDocumentation.getUrl()),
                 "explanation", line(model.externalDocumentation.getDescription()))));
     }
 
+    /** The first comment line of the class: its description, or the sentence that stands for one. */
+    private String modelDoc(final CodegenModel model, final DecidedModel decided) {
+        return isSet(model.description) ? text(doc.comment(text(model.description)))
+                : decided.fallbackDoc(model.classname);
+    }
+
     private Map<String, Object> enumeration(final CodegenModel model, final DecidedModel decided) {
         final Map<String, Object> view = new HashMap<>();
         view.put("typeName", decided.typeName());
-        view.put("docLine", isSet(model.description)
-                ? text(doc.comment(text(model.description))) : "Enumeration of allowed values for " + model.classname + ".");
+        view.put("docLine", modelDoc(model, decided));
         view.put("members", members(decided));
         view.put("rawType", text(decided.rawType()));
         return view;

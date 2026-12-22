@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Enumeration of allowed values for QuotaRolesValue.
+    # QuotaRolesValue is an enumeration of allowed values.
     class QuotaRolesValue
       ADMIN = 'admin'
       GUEST = 'guest'

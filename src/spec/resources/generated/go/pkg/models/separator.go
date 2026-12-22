@@ -20,13 +20,13 @@ import (
 type Separator string
 
 const (
-	/* SeparatorSPACE1 represents the value " ". */
+	// Represents the value " ".
 	SeparatorSPACE1 Separator = " "
-	/* SeparatorVALUE00400040 represents the value "@@". */
+	// Represents the value "@@".
 	SeparatorVALUE00400040 Separator = "@@"
-	/* SeparatorAB represents the value "a-b". */
+	// Represents the value "a-b".
 	SeparatorAB Separator = "a-b"
-	/* SeparatorAB2 represents the value "a_b". */
+	// Represents the value "a_b".
 	SeparatorAB2 Separator = "a_b"
 )
 

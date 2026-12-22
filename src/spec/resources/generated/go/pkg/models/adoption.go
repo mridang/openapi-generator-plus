@@ -23,8 +23,11 @@ import (
 type AdoptionStatusEnum string
 
 const (
-	AdoptionStatusEnumPending  AdoptionStatusEnum = "pending"
+	// Represents the value "pending".
+	AdoptionStatusEnumPending AdoptionStatusEnum = "pending"
+	// Represents the value "approved".
 	AdoptionStatusEnumApproved AdoptionStatusEnum = "approved"
+	// Represents the value "rejected".
 	AdoptionStatusEnumRejected AdoptionStatusEnum = "rejected"
 )
 
@@ -85,7 +88,9 @@ func (v AdoptionStatusEnum) MarshalJSON() ([]byte, error) {
 type AdoptionClassEnum string
 
 const (
-	AdoptionClassEnumEconomy  AdoptionClassEnum = "economy"
+	// Represents the value "economy".
+	AdoptionClassEnumEconomy AdoptionClassEnum = "economy"
+	// Represents the value "business".
 	AdoptionClassEnumBusiness AdoptionClassEnum = "business"
 )
 

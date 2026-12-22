@@ -2,24 +2,13 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#exDeprecations}}
   @moduledoc deprecated: "This schema is deprecated."
   {{/exDeprecations}}
-  {{#exDescriptions}}
   @moduledoc """
-  {{{.}}}
+  {{{exModelDoc}}}
   {{#exExternalDocs}}
 
   See [{{{text}}}]({{{url}}})
   {{/exExternalDocs}}
   """
-  {{/exDescriptions}}
-  {{#when.exUndescribed}}
-  @moduledoc """
-  Model for {{classname}}.
-  {{#exExternalDocs}}
-
-  See [{{{text}}}]({{{url}}})
-  {{/exExternalDocs}}
-  """
-  {{/when.exUndescribed}}
 
   @type t :: %__MODULE__{}
 

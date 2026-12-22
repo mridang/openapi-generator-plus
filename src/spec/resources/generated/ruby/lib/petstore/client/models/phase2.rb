@@ -19,9 +19,9 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Enumeration of allowed values for Phase2.
+    # Phase2 is an enumeration of allowed values.
     class Phase2
-      WARMUP = 'warmup'
+      WARMUP = '*/warmup'
       STEADY = 'steady'
 
       # Frozen set of all allowed values, used for validation.

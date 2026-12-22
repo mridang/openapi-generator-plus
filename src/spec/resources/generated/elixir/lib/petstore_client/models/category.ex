@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Category do
   @moduledoc """
-  Model for Category.
+  Category is a model class generated from the OpenAPI schema.
 
   ## Small breed
 

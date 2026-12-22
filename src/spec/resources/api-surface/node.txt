@@ -4179,7 +4179,7 @@ const PackageRootsUiControlEnum: { readonly Input: "input"; }
 const PetFoodType: { readonly Dry: "dry"; readonly Wet: "wet"; }
 const PetStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
 const PetWithOwnerStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
-const Phase2: { readonly Warmup: "warmup"; readonly Steady: "steady"; }
+const Phase2: { readonly Warmup: "*/warmup"; readonly Steady: "steady"; }
 const Priority: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
 const ProbeHealthProbeParameter: new () => ProbeHealthProbeParameter
 const ProbeHealthProbeParameterVariants: readonly string[]

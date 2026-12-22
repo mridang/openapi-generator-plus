@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Enumeration of allowed values for TicketMood.
+    # TicketMood is an enumeration of allowed values.
     class TicketMood
       CALM = 'calm'
       URGENT = 'urgent'

@@ -10,11 +10,11 @@
 
 package com.example.petstore.models;
 
-/** QuotaRolesValue. */
+/** QuotaRolesValue is an enumeration of allowed values. */
 public enum QuotaRolesValue {
-  /** The {@code "admin"} value. */
+  /** Represents the value {@code "admin"}. */
   ADMIN("admin"),
-  /** The {@code "guest"} value. */
+  /** Represents the value {@code "guest"}. */
   GUEST("guest");
 
   private final String value;

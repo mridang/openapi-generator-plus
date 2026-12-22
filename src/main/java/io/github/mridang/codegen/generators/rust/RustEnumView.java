@@ -58,25 +58,18 @@ public final class RustEnumView {
     }
 
 
-    public List<String> descriptions() {
-        return OptionalBlock.of(
-                OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description)) : null);
+    /** The first doc line of the enum: its description, or the sentence that stands for one. */
+    public String enumDoc() {
+        return OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description))
+                : decided.fallbackDoc(decided.typeName());
     }
 
-    public boolean undescribed() {
-        return !OptionalBlock.isSet(model.description);
+    /** The first doc line of an enum no property declares; a declared one is documented by its property. */
+    public List<String> standaloneDocs() {
+        return OptionalBlock.isSet(decided.declaringField()) ? List.of() : List.of(enumDoc());
     }
 
-    /** The description of an enum no property declares; a declared one is documented by its property. */
-    public List<String> standaloneDescriptions() {
-        return OptionalBlock.isSet(decided.declaringField()) ? List.of() : descriptions();
-    }
-
-    public boolean standaloneUndescribed() {
-        return !OptionalBlock.isSet(decided.declaringField()) && !OptionalBlock.isSet(model.description);
-    }
-
-    /** The members, each with its doc line or none, and the first marked as the default. */
+    /** The members, each with its doc line, and the first marked as the default. */
     public List<Map<String, Object>> members() {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final DecidedModel.Member member : decided.members()) {
@@ -90,8 +83,8 @@ public final class RustEnumView {
         final Map<String, Object> row = new HashMap<>();
         row.put("name", name);
         row.put("literal", literal);
-        row.put("docs", OptionalBlock.of(OptionalBlock.isSet(doc) ? docText.line(RustTexts.text(doc)) : null));
-        row.put("undocumented", OptionalBlock.when(!OptionalBlock.isSet(doc)));
+        row.put("doc", OptionalBlock.isSet(doc) ? docText.line(RustTexts.text(doc))
+                : DecidedModel.Member.fallbackDoc(literal));
         row.put("defaultAttributes", OptionalBlock.when(first));
         return row;
     }

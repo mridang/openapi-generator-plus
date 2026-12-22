@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Car do
   @moduledoc """
-  Model for Car.
+  Car is a model class generated from the OpenAPI schema.
 
   """
 

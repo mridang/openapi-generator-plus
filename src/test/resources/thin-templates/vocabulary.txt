@@ -259,7 +259,6 @@ collection triedDecoders
 collection typeChecks
 collection typedExtras
 collection undescribed
-collection undocumented
 collection unkeyed
 collection untypedExtras
 collection urls
@@ -614,7 +613,6 @@ collection exDeprecations
 collection exDescriptionDocs
 collection exDescriptions
 collection exDeviceTests
-collection exDocs
 collection exEnforcedFields
 collection exEnvironments
 collection exExampleSets
@@ -645,7 +643,6 @@ collection exStructFields
 collection exSuperArguments
 collection exTypedAdditionalProperties
 collection exUndefaulted
-collection exUndocumented
 collection exUrls
 collection exValueTypes
 collection exVariableMaps
@@ -702,9 +699,6 @@ collection vendorExtensions.go.examples
 collection vendorExtensions.go.externalDocs
 collection vendorExtensions.go.mediaRangePrefixes
 collection vendorExtensions.go.notesComments
-collection vendorExtensions.go.anyOfNotes
-collection vendorExtensions.go.objectNotes
-collection vendorExtensions.go.oneOfNotes
 collection vendorExtensions.go.undeclaredNotes
 collection vendorExtensions.go.rangeSuccesses
 collection vendorExtensions.go.requiredGuards
@@ -971,8 +965,6 @@ collection vendorExtensions.javaModel.undescribed
 collection vendorExtensions.javaModel.members
 collection vendorExtensions.javaModel.nestedEnums
 collection vendorExtensions.javaModel.deprecatedDoc
-collection vendorExtensions.javaModel.describedLinkedDoc
-collection vendorExtensions.javaModel.describedDoc
 collection vendorExtensions.javaModel.linkedDoc
 collection vendorExtensions.javaModel.elements
 collection vendorExtensions.javaModel.discriminatorDefaults
@@ -1636,7 +1628,6 @@ collection vendorExtensions.rust.statusArms
 collection bytesList
 collection bytesScalar
 collection declaringFields
-collection standaloneDescriptions
 collection vendorExtensions.modelImportLines
 collection vendorExtensions.rust.debugFields
 collection vendorExtensions.rust.decided
@@ -2256,8 +2247,6 @@ collection instanceTypes
 collection vendorExtensions.rubyM.defaultedFiles
 collection vendorExtensions.rubyM.parentFiles
 collection vendorExtensions.rubyM.enumerations
-collection vendorExtensions.rubyM.descriptions
-collection vendorExtensions.rubyM.undescribed
 collection vendorExtensions.rubyM.deprecations
 collection vendorExtensions.rubyM.links
 collection vendorExtensions.rubyM.exclusiveUnions
@@ -2557,3 +2546,5 @@ collection httpInfoCalled
 collection httpInfoCalls
 collection toJsonOverrides
 collection rubyApiKeyHeaderList
+collection standaloneDocs
+collection vendorExtensions.javaModel.plainDoc

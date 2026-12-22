@@ -20,11 +20,11 @@ import (
 type Swatch string
 
 const (
-	/* SwatchRed represents the value "red". */
+	// Represents the value "red".
 	SwatchRed Swatch = "red"
-	/* SwatchGreen represents the value "green". */
+	// Represents the value "green".
 	SwatchGreen Swatch = "green"
-	/* SwatchBlue represents the value "blue". */
+	// Represents the value "blue".
 	SwatchBlue Swatch = "blue"
 )
 

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.SetPetPreferencesRequest do
   @moduledoc """
-  Model for SetPetPreferencesRequest.
+  SetPetPreferencesRequest is a model class generated from the OpenAPI schema.
 
   """
 

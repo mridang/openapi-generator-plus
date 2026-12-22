@@ -15,13 +15,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** EnumFlags. */
+/** EnumFlags is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = EnumFlags.Builder.class)
 public class EnumFlags {
 
   /** Allowed values for the {@code flag} property. */
   public enum FlagEnum {
-    /** The {@code true} value. */
+    /** Represents the value {@code true}. */
     TRUE_VALUE(true);
 
     private final boolean value;
@@ -70,9 +70,9 @@ public class EnumFlags {
 
   /** Allowed values for the {@code ratio} property. */
   public enum RatioEnum {
-    /** The {@code 1.5D} value. */
+    /** Represents the value {@code 1.5D}. */
     NUMBER_1_DOT_5(1.5D),
-    /** The {@code 2.5D} value. */
+    /** Represents the value {@code 2.5D}. */
     NUMBER_2_DOT_5(2.5D);
 
     private final double value;

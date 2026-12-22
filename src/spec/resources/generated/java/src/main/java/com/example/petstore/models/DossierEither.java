@@ -13,7 +13,7 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** DossierEither. */
+/** DossierEither is a union type (anyOf). */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = DossierEither.DossierEitherDeserializer.class)
 public class DossierEither {

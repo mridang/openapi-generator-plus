@@ -20,7 +20,7 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 import javax.annotation.Nullable;
 
-/** FormatDefaults. */
+/** FormatDefaults is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = FormatDefaults.Builder.class)
 public class FormatDefaults {
 

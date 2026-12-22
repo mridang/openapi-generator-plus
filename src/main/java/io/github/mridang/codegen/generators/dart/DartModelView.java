@@ -72,6 +72,10 @@ public final class DartModelView {
         out.put("descriptions", has(model.description)
                 ? List.of(docs.comment(text(model.description))) : List.of());
         out.put("undescribed", OptionalBlock.when(!has(model.description)));
+        final String fallback = decided().fallbackDoc(model.classname);
+        out.put("modelDoc", has(model.description)
+                ? model.classname + " " + docs.comment(text(model.description)) : fallback);
+        out.put("enumDoc", has(model.description) ? docs.comment(text(model.description)) : fallback);
     }
 
     /** The flags of the shared views this view reads, by name, printed when they are set. */
@@ -138,8 +142,8 @@ public final class DartModelView {
         for (final DecidedModel.Member member : view.members()) {
             final Map<String, Object> row = new HashMap<>();
             final String doc = member.doc();
-            row.put("docs", has(doc) ? List.of(docs.line(text(doc))) : List.of());
-            row.put("undocumented", OptionalBlock.when(!has(doc)));
+            row.put("doc", has(doc) ? docs.line(text(doc))
+                    : DecidedModel.Member.fallbackDoc(text(member.literal())));
             row.put("literal", text(member.literal()));
             row.put("name", text(member.name()));
             members.add(row);

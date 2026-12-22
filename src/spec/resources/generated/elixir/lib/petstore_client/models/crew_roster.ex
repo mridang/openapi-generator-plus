@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.CrewRoster do
   @moduledoc """
-  Model for CrewRoster.
+  CrewRoster is a model class generated from the OpenAPI schema.
 
   """
 

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.TrackEntry do
   @moduledoc """
-  Model for TrackEntry.
+  TrackEntry is a model class generated from the OpenAPI schema.
 
   **Deprecated field** `legacy_code` — this property is deprecated.
 
@@ -22,7 +22,9 @@ defmodule PetstoreClient.Models.TrackEntry do
     @typedoc "One of the allowed enum atoms for TrackEntry.type."
     @type t :: :track
 
-    @doc "Enum value `track`"
+    @doc """
+    Represents the value "track".
+    """
     def track, do: :track
 
     @doc "All allowed values as atoms."
@@ -51,7 +53,9 @@ defmodule PetstoreClient.Models.TrackEntry do
     @typedoc "One of the allowed enum atoms for TrackEntry.medium."
     @type t :: :audio
 
-    @doc "Enum value `audio`"
+    @doc """
+    Represents the value "audio".
+    """
     def audio, do: :audio
 
     @doc "All allowed values as atoms."

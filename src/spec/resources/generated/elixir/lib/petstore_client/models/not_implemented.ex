@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.NotImplemented do
   @moduledoc """
-  Model for NotImplemented.
+  NotImplemented is a model class generated from the OpenAPI schema.
 
   """
 

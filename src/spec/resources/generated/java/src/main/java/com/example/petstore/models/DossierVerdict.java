@@ -12,7 +12,7 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** DossierVerdict. */
+/** DossierVerdict is a union type (oneOf). */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = DossierVerdict.DossierVerdictDeserializer.class)
 public class DossierVerdict {

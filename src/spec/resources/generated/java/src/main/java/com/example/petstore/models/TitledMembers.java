@@ -13,16 +13,16 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** TitledMembers. */
+/** TitledMembers is a union type (oneOf). */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = TitledMembers.TitledMembersDeserializer.class)
 public class TitledMembers {
 
   /** Allowed values for the {@code modes} property. */
   public enum ModesEnum {
-    /** The {@code "low"} value. */
+    /** Represents the value {@code "low"}. */
     LOW("low"),
-    /** The {@code "high"} value. */
+    /** Represents the value {@code "high"}. */
     HIGH("high");
 
     private final String value;

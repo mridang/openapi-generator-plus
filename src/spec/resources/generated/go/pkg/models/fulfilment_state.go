@@ -20,9 +20,9 @@ import (
 type FulfilmentState string
 
 const (
-	/* FulfilmentStatePending represents the value "pending". */
+	// Represents the value "pending".
 	FulfilmentStatePending FulfilmentState = "pending"
-	/* FulfilmentStateShipped represents the value "shipped". */
+	// Represents the value "shipped".
 	FulfilmentStateShipped FulfilmentState = "shipped"
 )
 

@@ -88,30 +88,10 @@ public final class GoModelView {
         return OptionalBlock.of(isSet(model.description) ? doc.comment(model.description) : null);
     }
 
-    /** One item when the model has no description, for the generated sentence. */
-    public boolean undescribed() {
-        return !isSet(model.description);
-    }
-
-    /** The summary an enumeration's comment states: its description, or the generated sentence. */
-    public String enumSummary() {
-        return String.join("", descriptions()) + (undescribed() ? "is an enumeration of allowed values." : "");
-    }
-
-    /** The comment line a model class without a description gets, as a list of one line or none. */
-    public List<String> objectNotes() {
-        return undescribed() ? List.of("// " + model.classname + " is a model class generated from the OpenAPI schema.")
-                : List.of();
-    }
-
-    /** The comment line a union without a description gets, when it is a oneOf union. */
-    public List<String> oneOfNotes() {
-        return undescribed() ? List.of("// " + model.classname + " is a union type (oneOf).") : List.of();
-    }
-
-    /** The comment line a union without a description gets, when it is an anyOf union. */
-    public List<String> anyOfNotes() {
-        return undescribed() ? List.of("// " + model.classname + " is a union type (anyOf).") : List.of();
+    /** The first comment of the type: its name and its description, or the sentence that stands for one. */
+    public String modelDoc() {
+        return isSet(model.description) ? model.classname + " " + doc.comment(model.description)
+                : decided.fallbackDoc(model.classname);
     }
 
     /** The comment lines that say what the model does with keys it does not declare, in the order they are printed. */
@@ -316,8 +296,9 @@ public final class GoModelView {
         Member(String name, String literal, @javax.annotation.Nullable String text, DocText doc) {
             this.name = name;
             this.literal = literal;
-            this.docs = OptionalBlock.of(isSet(text)
-                    ? doc.line(DocText.Unescape.DOUBLE_QUOTED.apply(Objects.requireNonNull(text))) : null);
+            this.docs = List.of(isSet(text)
+                    ? doc.line(DocText.Unescape.DOUBLE_QUOTED.apply(Objects.requireNonNull(text)))
+                    : DecidedModel.Member.fallbackDoc(literal));
         }
 
         public String name() {
@@ -328,14 +309,9 @@ public final class GoModelView {
             return literal;
         }
 
-        /** The description of the member as one line of a comment, when it has one. */
+        /** The description of the member as one line of a comment, or the sentence that stands for it. */
         public List<String> docs() {
             return java.util.Collections.unmodifiableList(docs);
-        }
-
-        /** One item when the member has no description, for the generated sentence. */
-        public List<Boolean> undocumented() {
-            return OptionalBlock.when(docs.isEmpty());
         }
     }
 

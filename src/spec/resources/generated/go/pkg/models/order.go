@@ -23,8 +23,11 @@ import (
 type OrderStatusEnum string
 
 const (
-	OrderStatusEnumPlaced    OrderStatusEnum = "placed"
-	OrderStatusEnumApproved  OrderStatusEnum = "approved"
+	// Represents the value "placed".
+	OrderStatusEnumPlaced OrderStatusEnum = "placed"
+	// Represents the value "approved".
+	OrderStatusEnumApproved OrderStatusEnum = "approved"
+	// Represents the value "delivered".
 	OrderStatusEnumDelivered OrderStatusEnum = "delivered"
 )
 

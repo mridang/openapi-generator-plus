@@ -17,13 +17,13 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** LinesEntry. */
+/** LinesEntry is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = LinesEntry.Builder.class)
 public class LinesEntry {
 
   /** Allowed values for the {@code type} property. */
   public enum TypeEnum {
-    /** The {@code "entry"} value. */
+    /** Represents the value {@code "entry"}. */
     ENTRY("entry");
 
     private final String value;

@@ -9,8 +9,8 @@
 
 /// Phase2 is an enumeration of allowed values.
 enum Phase2 {
-  /// Represents the value 'warmup'.
-  warmup('warmup'),
+  /// Represents the value '*/warmup'.
+  warmup('*/warmup'),
 
   /// Represents the value 'steady'.
   steady('steady');

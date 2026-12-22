@@ -18,16 +18,24 @@ defmodule PetstoreClient.Models.Coverage do
 
   @typedoc "One of the allowed enum atoms for Coverage."
   @type t :: :basic | :_try | :class | :gold
-  @doc "Enum value `basic`"
+  @doc """
+  Represents the value "basic".
+  """
   def basic, do: :basic
 
-  @doc "Enum value `_try`"
+  @doc """
+  Represents the value "try".
+  """
   def _try, do: :_try
 
-  @doc "Enum value `class`"
+  @doc """
+  Represents the value "class".
+  """
   def class, do: :class
 
-  @doc "Enum value `gold`"
+  @doc """
+  Represents the value "gold﻿".
+  """
   def gold, do: :gold
 
   @doc "All allowed values as atoms."

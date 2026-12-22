@@ -15,7 +15,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** EpisodeEntry. */
+/** EpisodeEntry is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
     use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NONE)
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = EpisodeEntry.Builder.class)
@@ -25,7 +25,7 @@ public class EpisodeEntry extends CatalogEntry {
 
   /** Allowed values for the {@code type} property. */
   public enum TypeEnum {
-    /** The {@code "episode"} value. */
+    /** Represents the value {@code "episode"}. */
     EPISODE("episode");
 
     private final String value;

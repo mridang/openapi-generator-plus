@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.EnumFlags do
   @moduledoc """
-  Model for EnumFlags.
+  EnumFlags is a model class generated from the OpenAPI schema.
 
   """
 
@@ -20,10 +20,14 @@ defmodule PetstoreClient.Models.EnumFlags do
     @typedoc "One of the allowed enum atoms for EnumFlags.ratio."
     @type t :: :number_1_dot_5 | :number_2_dot_5
 
-    @doc "Enum value `number_1_dot_5`"
+    @doc """
+    Represents the value 1.5.
+    """
     def number_1_dot_5, do: :number_1_dot_5
 
-    @doc "Enum value `number_2_dot_5`"
+    @doc """
+    Represents the value 2.5.
+    """
     def number_2_dot_5, do: :number_2_dot_5
 
     @doc "All allowed values as atoms."
@@ -54,7 +58,9 @@ defmodule PetstoreClient.Models.EnumFlags do
     @typedoc "One of the allowed enum atoms for EnumFlags.flag."
     @type t :: :_true
 
-    @doc "Enum value `_true`"
+    @doc """
+    Represents the value true.
+    """
     def _true, do: :_true
 
     @doc "All allowed values as atoms."

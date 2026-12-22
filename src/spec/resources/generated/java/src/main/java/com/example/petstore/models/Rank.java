@@ -10,11 +10,11 @@
 
 package com.example.petstore.models;
 
-/** Rank. */
+/** Rank is an enumeration of allowed values. */
 public enum Rank {
   /** The lowest rank. */
   LOW(1),
-  /** The {@code 2} value. */
+  /** Represents the value {@code 2}. */
   MEDIUM(2),
   /** The highest rank. */
   HIGH(3);

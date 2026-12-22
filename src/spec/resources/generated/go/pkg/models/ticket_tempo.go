@@ -20,9 +20,9 @@ import (
 type TicketTempo int
 
 const (
-	/* TicketTempoNumber1 represents the value 1. */
+	// Represents the value 1.
 	TicketTempoNumber1 TicketTempo = 1
-	/* TicketTempoNumber2 represents the value 2. */
+	// Represents the value 2.
 	TicketTempoNumber2 TicketTempo = 2
 )
 

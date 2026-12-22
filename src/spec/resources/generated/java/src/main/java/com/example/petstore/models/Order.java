@@ -17,17 +17,17 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 import javax.annotation.Nullable;
 
-/** Order. */
+/** Order is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Order.Builder.class)
 public class Order {
 
   /** Allowed values for the {@code status} property. */
   public enum StatusEnum {
-    /** The {@code "placed"} value. */
+    /** Represents the value {@code "placed"}. */
     PLACED("placed"),
-    /** The {@code "approved"} value. */
+    /** Represents the value {@code "approved"}. */
     APPROVED("approved"),
-    /** The {@code "delivered"} value. */
+    /** Represents the value {@code "delivered"}. */
     DELIVERED("delivered");
 
     private final String value;

@@ -16,15 +16,15 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import javax.annotation.Nullable;
 
-/** SubmitTicket. */
+/** SubmitTicket is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = SubmitTicket.Builder.class)
 public class SubmitTicket {
 
   /** Allowed values for the {@code replyChannels} property. */
   public enum ReplyChannelsEnum {
-    /** The {@code "text"} value. */
+    /** Represents the value {@code "text"}. */
     TEXT("text"),
-    /** The {@code "audio"} value. */
+    /** Represents the value {@code "audio"}. */
     AUDIO("audio");
 
     private final String value;

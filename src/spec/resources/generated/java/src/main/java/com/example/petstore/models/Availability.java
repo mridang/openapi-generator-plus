@@ -12,19 +12,19 @@ package com.example.petstore.models;
 
 /** Stock availability, non-lowercase string enum. */
 public enum Availability {
-  /** The {@code "Available"} value. */
+  /** Represents the value {@code "Available"}. */
   AVAILABLE("Available"),
-  /** The {@code "Sold"} value. */
+  /** Represents the value {@code "Sold"}. */
   SOLD("Sold"),
-  /** The {@code "on-hold"} value. */
+  /** Represents the value {@code "on-hold"}. */
   ON_HOLD("on-hold"),
-  /** The {@code "o'clock"} value. */
+  /** Represents the value {@code "o'clock"}. */
   OCLOCK("o'clock"),
-  /** The {@code "a\\b"} value. */
+  /** Represents the value {@code "a\\b"}. */
   A_B("a\\b"),
-  /** The {@code "$eq"} value. */
+  /** Represents the value {@code "$eq"}. */
   EQ("$eq"),
-  /** The {@code "#{x}"} value. */
+  /** Represents the value {@code "#{x}"}. */
   X("#{x}");
 
   private final String value;

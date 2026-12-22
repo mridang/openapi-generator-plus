@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.UploadPetDocumentRequest do
   @moduledoc """
-  Model for UploadPetDocumentRequest.
+  UploadPetDocumentRequest is a model class generated from the OpenAPI schema.
 
   """
 
@@ -20,13 +20,19 @@ defmodule PetstoreClient.Models.UploadPetDocumentRequest do
     @typedoc "One of the allowed enum atoms for UploadPetDocumentRequest.documentType."
     @type t :: :health_certificate | :vaccination_record | :microchip_record
 
-    @doc "Enum value `health_certificate`"
+    @doc """
+    Represents the value "health_certificate".
+    """
     def health_certificate, do: :health_certificate
 
-    @doc "Enum value `vaccination_record`"
+    @doc """
+    Represents the value "vaccination_record".
+    """
     def vaccination_record, do: :vaccination_record
 
-    @doc "Enum value `microchip_record`"
+    @doc """
+    Represents the value "microchip_record".
+    """
     def microchip_record, do: :microchip_record
 
     @doc "All allowed values as atoms."

@@ -12,11 +12,11 @@ package com.example.petstore.models;
 
 /** Task priority, integer-backed enum. */
 public enum Priority {
-  /** The {@code 1} value. */
+  /** Represents the value {@code 1}. */
   NUMBER_1(1),
-  /** The {@code 2} value. */
+  /** Represents the value {@code 2}. */
   NUMBER_2(2),
-  /** The {@code 3} value. */
+  /** Represents the value {@code 3}. */
   NUMBER_3(3);
 
   private final int value;

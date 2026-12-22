@@ -51,19 +51,16 @@ class RustEnumViewTest {
     @Test
     void anUndescribedEnumGetsTheStockText() {
         final RustEnumView view = view(enumOf("on"));
-        assertEquals(true, view.undescribed());
-        assertEquals(YES, view.when().getOrDefault("standaloneUndescribed", java.util.List.of()));
-        assertEquals(List.of(), view.descriptions());
-        assertEquals(List.of(), view.standaloneDescriptions());
+        assertEquals("Status is an enumeration of allowed values.", view.enumDoc());
+        assertEquals(List.of("Status is an enumeration of allowed values."), view.standaloneDocs());
     }
 
     @Test
     void aDescribedEnumIsDocumentedWithItsDescription() {
         model.description = "one\ntwo";
         final RustEnumView view = view(enumOf("on"));
-        assertEquals(List.of("one\n/// two"), view.descriptions());
-        assertEquals(List.of("one\n/// two"), view.standaloneDescriptions());
-        assertEquals(false, view.undescribed());
+        assertEquals("one\n/// two", view.enumDoc());
+        assertEquals(List.of("one\n/// two"), view.standaloneDocs());
     }
 
     @Test
@@ -74,13 +71,10 @@ class RustEnumViewTest {
     }
 
     @Test
-    void aMemberIsDocumentedWithItsTextOrNotAtAll() {
+    void aMemberIsDocumentedWithItsTextOrItsValue() {
         final DocText docText = new DocText(RustModelDescriptor.DESCRIPTOR);
-        final Map<String, Object> documented = RustEnumView.member("On", "\"on\"", "Lit", false, docText);
-        assertEquals(List.of("Lit"), documented.get("docs"));
-        assertEquals(NO, documented.get("undocumented"));
-        final Map<String, Object> bare = RustEnumView.member("On", "\"on\"", null, false, docText);
-        assertEquals(List.of(), bare.get("docs"));
-        assertEquals(YES, bare.get("undocumented"));
+        assertEquals("Lit", RustEnumView.member("On", "\"on\"", "Lit", false, docText).get("doc"));
+        assertEquals("Represents the value \"on\".",
+                RustEnumView.member("On", "\"on\"", null, false, docText).get("doc"));
     }
 }

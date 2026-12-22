@@ -21,7 +21,9 @@ import (
 type DossierOriginSystemEnum string
 
 const (
-	DossierOriginSystemEnumPortal  DossierOriginSystemEnum = "portal"
+	// Represents the value "portal".
+	DossierOriginSystemEnumPortal DossierOriginSystemEnum = "portal"
+	// Represents the value "courier".
 	DossierOriginSystemEnumCourier DossierOriginSystemEnum = "courier"
 )
 

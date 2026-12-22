@@ -131,22 +131,12 @@ class GoModelViewTest {
   }
 
   @Test
-  @SuppressWarnings("NullAway")
-  void theCommentOfAnUndescribedModelIsTheGeneratedSentenceOfItsKind() {
-    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
-    model.classname = "Pet";
+  void aMemberWithoutADescriptionIsDocumentedOnALineItsValueCannotEnd() {
     final io.github.mridang.codegen.generators.model.DocText doc =
         new io.github.mridang.codegen.generators.model.DocText(new BetterGoCodegen().modelDescriptor());
-    final GoModelView undescribed = new GoModelView(model, null, doc);
-    assertThat(undescribed.objectNotes()).containsExactly("// Pet is a model class generated from the OpenAPI schema.");
-    assertThat(undescribed.oneOfNotes()).containsExactly("// Pet is a union type (oneOf).");
-    assertThat(undescribed.anyOfNotes()).containsExactly("// Pet is a union type (anyOf).");
-    assertThat(undescribed.enumSummary()).isEqualTo("is an enumeration of allowed values.");
-    model.description = "A pet.";
-    final GoModelView described = new GoModelView(model, null, doc);
-    assertThat(described.objectNotes()).isEmpty();
-    assertThat(described.oneOfNotes()).isEmpty();
-    assertThat(described.enumSummary()).isEqualTo(doc.comment("A pet."));
+    assertThat(new GoModelView.Member("Any", "\"*/*\"", null, doc).docs())
+        .containsExactly("Represents the value \"*/*\".");
+    assertThat(new GoModelView.Member("Any", "\"*/*\"", "Every type.", doc).docs()).containsExactly("Every type.");
   }
 
   @Test
@@ -154,7 +144,7 @@ class GoModelViewTest {
     assertThat(render(work, "colour.go")).contains("// Colour A colour.")
         .doesNotContain("is an enumeration of allowed values");
     assertThat(render(work, "size.go")).contains("// Size is an enumeration of allowed values.")
-        .contains("represents the value");
+        .contains("\t// Represents the value ");
   }
 
   @Test

@@ -20,9 +20,9 @@ import (
 type DossierMode string
 
 const (
-	/* DossierModeDefault represents the value "default". */
+	// Represents the value "default".
 	DossierModeDefault DossierMode = "default"
-	/* DossierModeStrict represents the value "strict". */
+	// Represents the value "strict".
 	DossierModeStrict DossierMode = "strict"
 )
 

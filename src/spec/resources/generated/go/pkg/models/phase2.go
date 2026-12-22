@@ -20,9 +20,9 @@ import (
 type Phase2 string
 
 const (
-	/* Phase2Warmup represents the value "warmup". */
-	Phase2Warmup Phase2 = "warmup"
-	/* Phase2Steady represents the value "steady". */
+	// Represents the value "*/warmup".
+	Phase2Warmup Phase2 = "*/warmup"
+	// Represents the value "steady".
 	Phase2Steady Phase2 = "steady"
 )
 

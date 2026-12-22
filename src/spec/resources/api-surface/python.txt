@@ -4211,7 +4211,7 @@ petstore_client.models.pet_with_owner.PetWithOwner.tags: list[petstore_client.mo
 petstore_client.models.pet_with_owner.PetWithOwner.thumbnail_ref: str | None (alias 'thumbnailRef')
 petstore_client.models.pet_with_owner.PetWithOwner.weight_kg: decimal.Decimal | None (alias 'weightKg')
 petstore_client.models.phase2.Phase2.STEADY = 'steady'
-petstore_client.models.phase2.Phase2.WARMUP = 'warmup'
+petstore_client.models.phase2.Phase2.WARMUP = '*/warmup'
 petstore_client.models.phase2.Phase2.__format__(self, format_spec)
 petstore_client.models.phase2.Phase2.__new__(cls, value)
 petstore_client.models.phase2.Phase2.__repr__(self)

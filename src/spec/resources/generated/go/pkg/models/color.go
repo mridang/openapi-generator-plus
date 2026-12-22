@@ -20,11 +20,11 @@ import (
 type Color string
 
 const (
-	/* ColorRed represents the value "red". */
+	// Represents the value "red".
 	ColorRed Color = "red"
-	/* ColorGreen represents the value "green". */
+	// Represents the value "green".
 	ColorGreen Color = "green"
-	/* ColorBlue represents the value "blue". */
+	// Represents the value "blue".
 	ColorBlue Color = "blue"
 )
 

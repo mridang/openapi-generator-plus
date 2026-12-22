@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierFormType do
   @moduledoc """
-  Enumeration of allowed values for DossierFormType.
+  DossierFormType is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:dossier_form_type_unknown`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -18,13 +18,19 @@ defmodule PetstoreClient.Models.DossierFormType do
 
   @typedoc "One of the allowed enum atoms for DossierFormType."
   @type t :: :dossier_form_type_unknown | :dossier_form_type_short | :dossier_form_type_long
-  @doc "Enum value `dossier_form_type_unknown`"
+  @doc """
+  Represents the value "DOSSIER_FORM_TYPE_UNKNOWN".
+  """
   def dossier_form_type_unknown, do: :dossier_form_type_unknown
 
-  @doc "Enum value `dossier_form_type_short`"
+  @doc """
+  Represents the value "DOSSIER_FORM_TYPE_SHORT".
+  """
   def dossier_form_type_short, do: :dossier_form_type_short
 
-  @doc "Enum value `dossier_form_type_long`"
+  @doc """
+  Represents the value "DOSSIER_FORM_TYPE_LONG".
+  """
   def dossier_form_type_long, do: :dossier_form_type_long
 
   @doc "All allowed values as atoms."

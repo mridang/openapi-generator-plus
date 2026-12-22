@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
-/** ReadingShape. */
+/** ReadingShape is a union type (anyOf). */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = ReadingShape.ReadingShapeDeserializer.class)
 public class ReadingShape {

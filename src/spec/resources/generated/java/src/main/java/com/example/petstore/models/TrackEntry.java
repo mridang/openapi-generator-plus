@@ -15,7 +15,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
 import javax.annotation.Nullable;
 
-/** TrackEntry. */
+/** TrackEntry is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.annotation.JsonTypeInfo(
     use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NONE)
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = TrackEntry.Builder.class)
@@ -25,7 +25,7 @@ public class TrackEntry extends CatalogEntry {
 
   /** Allowed values for the {@code type} property. */
   public enum TypeEnum {
-    /** The {@code "track"} value. */
+    /** Represents the value {@code "track"}. */
     TRACK("track");
 
     private final String value;
@@ -74,7 +74,7 @@ public class TrackEntry extends CatalogEntry {
 
   /** Allowed values for the {@code medium} property. */
   public enum MediumEnum {
-    /** The {@code "audio"} value. */
+    /** Represents the value {@code "audio"}. */
     AUDIO("audio");
 
     private final String value;

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PetEventPage do
   @moduledoc """
-  Model for PetEventPage.
+  PetEventPage is a model class generated from the OpenAPI schema.
 
   """
 

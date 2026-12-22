@@ -10,11 +10,11 @@
 
 package com.example.petstore.models;
 
-/** TicketTempo. */
+/** TicketTempo is an enumeration of allowed values. */
 public enum TicketTempo {
-  /** The {@code 1} value. */
+  /** Represents the value {@code 1}. */
   NUMBER_1(1),
-  /** The {@code 2} value. */
+  /** Represents the value {@code 2}. */
   NUMBER_2(2);
 
   private final int value;

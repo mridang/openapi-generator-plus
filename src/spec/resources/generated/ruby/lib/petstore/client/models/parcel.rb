@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Union type for Parcel.
+    # Parcel is a union type (oneOf).
     module Parcel
       class << self
         # List of class defined in oneOf (OpenAPI v3)

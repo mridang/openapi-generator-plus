@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.AppendPetNoteRequest do
   @moduledoc """
-  Model for AppendPetNoteRequest.
+  AppendPetNoteRequest is a model class generated from the OpenAPI schema.
 
   """
 

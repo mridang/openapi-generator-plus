@@ -20,11 +20,11 @@ import (
 type Priority int
 
 const (
-	/* PriorityNumber1 represents the value 1. */
+	// Represents the value 1.
 	PriorityNumber1 Priority = 1
-	/* PriorityNumber2 represents the value 2. */
+	// Represents the value 2.
 	PriorityNumber2 Priority = 2
-	/* PriorityNumber3 represents the value 3. */
+	// Represents the value 3.
 	PriorityNumber3 Priority = 3
 )
 

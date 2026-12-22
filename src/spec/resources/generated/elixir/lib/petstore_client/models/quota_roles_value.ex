@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.QuotaRolesValue do
   @moduledoc """
-  Enumeration of allowed values for QuotaRolesValue.
+  QuotaRolesValue is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:admin`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -18,10 +18,14 @@ defmodule PetstoreClient.Models.QuotaRolesValue do
 
   @typedoc "One of the allowed enum atoms for QuotaRolesValue."
   @type t :: :admin | :guest
-  @doc "Enum value `admin`"
+  @doc """
+  Represents the value "admin".
+  """
   def admin, do: :admin
 
-  @doc "Enum value `guest`"
+  @doc """
+  Represents the value "guest".
+  """
   def guest, do: :guest
 
   @doc "All allowed values as atoms."

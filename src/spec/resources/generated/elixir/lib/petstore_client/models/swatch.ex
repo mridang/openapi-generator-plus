@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Swatch do
   @moduledoc """
-  Enumeration of allowed values for Swatch.
+  Swatch is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:red`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -18,13 +18,19 @@ defmodule PetstoreClient.Models.Swatch do
 
   @typedoc "One of the allowed enum atoms for Swatch."
   @type t :: :red | :green | :blue
-  @doc "Enum value `red`"
+  @doc """
+  Represents the value "red".
+  """
   def red, do: :red
 
-  @doc "Enum value `green`"
+  @doc """
+  Represents the value "green".
+  """
   def green, do: :green
 
-  @doc "Enum value `blue`"
+  @doc """
+  Represents the value "blue".
+  """
   def blue, do: :blue
 
   @doc "All allowed values as atoms."

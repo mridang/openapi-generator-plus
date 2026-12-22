@@ -51,7 +51,7 @@ final class PhpModelView {
         final boolean inclusive = classLike && view.inclusiveUnion();
         out.put("enumerations", enumeration
                 ? List.of(enumeration(view, text, description(model,
-                        model.classname + " is an enumeration of allowed values.")))
+                        view.fallbackDoc(model.classname))))
                 : List.of());
         out.put("tuples", positional ? List.of(tuple(model)) : List.of());
         final Map<String, Object> form = new HashMap<>();

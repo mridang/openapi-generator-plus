@@ -21,7 +21,9 @@ import (
 type TaggedModesEnum string
 
 const (
-	TaggedModesEnumLow  TaggedModesEnum = "low"
+	// Represents the value "low".
+	TaggedModesEnumLow TaggedModesEnum = "low"
+	// Represents the value "high".
 	TaggedModesEnumHigh TaggedModesEnum = "high"
 )
 

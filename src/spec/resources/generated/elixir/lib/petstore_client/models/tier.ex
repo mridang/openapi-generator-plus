@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Tier do
   @moduledoc """
-  Enumeration of allowed values for Tier.
+  Tier is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:small`) and as the canonical
   wire value via `value/1` when wire interop is needed.

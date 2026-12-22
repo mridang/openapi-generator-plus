@@ -12,7 +12,7 @@ package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** LabelFilter. */
+/** LabelFilter is a union type (oneOf). */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     using = LabelFilter.LabelFilterDeserializer.class)
 public class LabelFilter {

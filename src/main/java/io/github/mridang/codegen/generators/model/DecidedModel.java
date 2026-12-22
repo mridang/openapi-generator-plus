@@ -1034,6 +1034,17 @@ public final class DecidedModel {
             return doc == null ? null : docSpelling.apply(doc);
         }
 
+        /**
+         * What the documentation says of a member the document gives no description, the same sentence in every
+         * language.
+         *
+         * @param value the literal of the member, safe for the comment it is printed in
+         * @return the sentence
+         */
+        public static String fallbackDoc(String value) {
+            return "Represents the value " + value + ".";
+        }
+
         public String name() {
             return name;
         }
@@ -1912,6 +1923,26 @@ public final class DecidedModel {
     @Nullable
     public String docLine() {
         return doc == null ? null : docSpelling.apply(doc);
+    }
+
+    /**
+     * What the documentation says of a model the document gives no description, the same sentence in every
+     * language.
+     *
+     * @param printedName the name of the generated type
+     * @return the sentence
+     */
+    public String fallbackDoc(String printedName) {
+        if (enumeration()) {
+            return printedName + " is an enumeration of allowed values.";
+        }
+        if (exclusiveUnion()) {
+            return printedName + " is a union type (oneOf).";
+        }
+        if (inclusiveUnion()) {
+            return printedName + " is a union type (anyOf).";
+        }
+        return printedName + " is a model class generated from the OpenAPI schema.";
     }
 
     /**

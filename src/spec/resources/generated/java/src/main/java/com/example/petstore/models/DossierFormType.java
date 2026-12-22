@@ -10,13 +10,13 @@
 
 package com.example.petstore.models;
 
-/** DossierFormType. */
+/** DossierFormType is an enumeration of allowed values. */
 public enum DossierFormType {
-  /** The {@code "DOSSIER_FORM_TYPE_UNKNOWN"} value. */
+  /** Represents the value {@code "DOSSIER_FORM_TYPE_UNKNOWN"}. */
   DOSSIER_FORM_TYPE_UNKNOWN("DOSSIER_FORM_TYPE_UNKNOWN"),
-  /** The {@code "DOSSIER_FORM_TYPE_SHORT"} value. */
+  /** Represents the value {@code "DOSSIER_FORM_TYPE_SHORT"}. */
   DOSSIER_FORM_TYPE_SHORT("DOSSIER_FORM_TYPE_SHORT"),
-  /** The {@code "DOSSIER_FORM_TYPE_LONG"} value. */
+  /** Represents the value {@code "DOSSIER_FORM_TYPE_LONG"}. */
   DOSSIER_FORM_TYPE_LONG("DOSSIER_FORM_TYPE_LONG");
 
   private final String value;

@@ -21,6 +21,7 @@ import (
 type StampedRecordObjectEnum string
 
 const (
+	// Represents the value "stamp".
 	StampedRecordObjectEnumStamp StampedRecordObjectEnum = "stamp"
 )
 

@@ -10,20 +10,10 @@ package {{modelPackage}};
 
 {{/vendorExtensions.javaModel.when.importBlocks}}
 {{#vendorExtensions.javaModel.when.enumerationFlag}}
-{{#vendorExtensions.javaModel.description}}
-/** {{{.}}} */
-{{/vendorExtensions.javaModel.description}}
-{{#vendorExtensions.javaModel.when.undescribed}}
-/** {{classname}}. */
-{{/vendorExtensions.javaModel.when.undescribed}}
+/** {{{vendorExtensions.javaModel.modelDoc}}} */
 public enum {{classname}} {
   {{#vendorExtensions.javaModel.members}}
-  {{#docs}}
-  /** {{{.}}} */
-  {{/docs}}
-  {{#undocumented}}
-  /** The {@code {{{literal}}}} value. */
-  {{/undocumented}}
+  /** {{{doc}}} */
   {{{name}}}({{{literal}}}){{end}}
 {{/vendorExtensions.javaModel.members}}
 

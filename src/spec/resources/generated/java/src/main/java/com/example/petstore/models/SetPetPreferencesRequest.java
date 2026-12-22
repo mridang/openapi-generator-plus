@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 
-/** SetPetPreferencesRequest. */
+/** SetPetPreferencesRequest is a model class generated from the OpenAPI schema. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(
     builder = SetPetPreferencesRequest.Builder.class)
 public class SetPetPreferencesRequest {

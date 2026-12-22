@@ -12,13 +12,13 @@ package com.example.petstore.models;
 
 /** Insurance cover, including values that are keywords in some languages. */
 public enum Coverage {
-  /** The {@code "basic"} value. */
+  /** Represents the value {@code "basic"}. */
   BASIC("basic"),
-  /** The {@code "try"} value. */
+  /** Represents the value {@code "try"}. */
   TRY_VALUE("try"),
-  /** The {@code "class"} value. */
+  /** Represents the value {@code "class"}. */
   CLASS_VALUE("class"),
-  /** The {@code "gold﻿"} value. */
+  /** Represents the value {@code "gold﻿"}. */
   GOLD("gold﻿");
 
   private final String value;

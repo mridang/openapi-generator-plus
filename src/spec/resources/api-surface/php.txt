@@ -3401,7 +3401,7 @@ PetstoreClient\Models\PetWithOwnerStatusEnum::public static function cases(): ar
 PetstoreClient\Models\PetWithOwnerStatusEnum::public static function from(string|int $value): static
 PetstoreClient\Models\PetWithOwnerStatusEnum::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\Phase2::case STEADY = 'steady'
-PetstoreClient\Models\Phase2::case WARMUP = 'warmup'
+PetstoreClient\Models\Phase2::case WARMUP = '*/warmup'
 PetstoreClient\Models\Phase2::public readonly string $name
 PetstoreClient\Models\Phase2::public readonly string $value
 PetstoreClient\Models\Phase2::public static function cases(): array

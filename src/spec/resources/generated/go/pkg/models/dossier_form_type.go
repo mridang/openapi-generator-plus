@@ -20,11 +20,11 @@ import (
 type DossierFormType string
 
 const (
-	/* DossierFormTypeDOSSIERFORMTYPEUNKNOWN represents the value "DOSSIER_FORM_TYPE_UNKNOWN". */
+	// Represents the value "DOSSIER_FORM_TYPE_UNKNOWN".
 	DossierFormTypeDOSSIERFORMTYPEUNKNOWN DossierFormType = "DOSSIER_FORM_TYPE_UNKNOWN"
-	/* DossierFormTypeDOSSIERFORMTYPESHORT represents the value "DOSSIER_FORM_TYPE_SHORT". */
+	// Represents the value "DOSSIER_FORM_TYPE_SHORT".
 	DossierFormTypeDOSSIERFORMTYPESHORT DossierFormType = "DOSSIER_FORM_TYPE_SHORT"
-	/* DossierFormTypeDOSSIERFORMTYPELONG represents the value "DOSSIER_FORM_TYPE_LONG". */
+	// Represents the value "DOSSIER_FORM_TYPE_LONG".
 	DossierFormTypeDOSSIERFORMTYPELONG DossierFormType = "DOSSIER_FORM_TYPE_LONG"
 )
 

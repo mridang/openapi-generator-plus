@@ -109,13 +109,11 @@ public final class RustModelView {
         return !decided.positional() && decided.inclusiveUnion();
     }
 
-    public List<String> descriptions() {
-        return OptionalBlock.of(
-                OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description)) : null);
-    }
-
-    public boolean undescribed() {
-        return !OptionalBlock.isSet(model.description);
+    /** The first doc line of the type: its name and its description, or the sentence that stands for one. */
+    public String modelDoc() {
+        return OptionalBlock.isSet(model.description)
+                ? model.classname + " " + docText.comment(RustTexts.text(model.description))
+                : model().fallbackDoc(model.classname);
     }
 
     public List<Map<String, Object>> externalDocs() {

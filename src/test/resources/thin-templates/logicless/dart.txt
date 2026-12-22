@@ -367,7 +367,6 @@ loop triedDecoders
 loop typeChecks
 loop typedExtras
 loop undescribed
-loop undocumented
 loop unkeyed
 loop untypedExtras
 loop urls

@@ -20,9 +20,9 @@ import (
 type QuotaRolesValue string
 
 const (
-	/* QuotaRolesValueAdmin represents the value "admin". */
+	// Represents the value "admin".
 	QuotaRolesValueAdmin QuotaRolesValue = "admin"
-	/* QuotaRolesValueGuest represents the value "guest". */
+	// Represents the value "guest".
 	QuotaRolesValueGuest QuotaRolesValue = "guest"
 )
 

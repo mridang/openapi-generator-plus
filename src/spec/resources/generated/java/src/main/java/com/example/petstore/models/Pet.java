@@ -31,11 +31,11 @@ public class Pet {
 
   /** Allowed values for the {@code status} property. */
   public enum StatusEnum {
-    /** The {@code "available"} value. */
+    /** Represents the value {@code "available"}. */
     AVAILABLE("available"),
-    /** The {@code "pending"} value. */
+    /** Represents the value {@code "pending"}. */
     PENDING("pending"),
-    /** The {@code "sold"} value. */
+    /** Represents the value {@code "sold"}. */
     SOLD("sold");
 
     private final String value;

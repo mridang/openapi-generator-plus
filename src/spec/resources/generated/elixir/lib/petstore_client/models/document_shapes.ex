@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DocumentShapes do
   @moduledoc """
-  Model for DocumentShapes.
+  DocumentShapes is a model class generated from the OpenAPI schema.
 
   """
 
@@ -20,10 +20,14 @@ defmodule PetstoreClient.Models.DocumentShapes do
     @typedoc "One of the allowed enum atoms for DocumentShapes.mode."
     @type t :: :on | :off
 
-    @doc "Enum value `on`"
+    @doc """
+    Represents the value "on".
+    """
     def on, do: :on
 
-    @doc "Enum value `off`"
+    @doc """
+    Represents the value "off".
+    """
     def off, do: :off
 
     @doc "All allowed values as atoms."
@@ -54,16 +58,24 @@ defmodule PetstoreClient.Models.DocumentShapes do
     @typedoc "One of the allowed enum atoms for DocumentShapes.direction."
     @type t :: :asc | :desc | :asc2 | :desc2
 
-    @doc "Enum value `asc`"
+    @doc """
+    Represents the value "ASC".
+    """
     def asc, do: :asc
 
-    @doc "Enum value `desc`"
+    @doc """
+    Represents the value "DESC".
+    """
     def desc, do: :desc
 
-    @doc "Enum value `asc2`"
+    @doc """
+    Represents the value "asc".
+    """
     def asc2, do: :asc2
 
-    @doc "Enum value `desc2`"
+    @doc """
+    Represents the value "desc".
+    """
     def desc2, do: :desc2
 
     @doc "All allowed values as atoms."

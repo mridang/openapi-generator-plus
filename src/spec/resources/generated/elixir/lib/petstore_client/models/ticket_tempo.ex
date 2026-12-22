@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.TicketTempo do
   @moduledoc """
-  Enumeration of allowed values for TicketTempo.
+  TicketTempo is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:number_1`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -18,10 +18,14 @@ defmodule PetstoreClient.Models.TicketTempo do
 
   @typedoc "One of the allowed enum atoms for TicketTempo."
   @type t :: :number_1 | :number_2
-  @doc "Enum value `number_1`"
+  @doc """
+  Represents the value 1.
+  """
   def number_1, do: :number_1
 
-  @doc "Enum value `number_2`"
+  @doc """
+  Represents the value 2.
+  """
   def number_2, do: :number_2
 
   @doc "All allowed values as atoms."

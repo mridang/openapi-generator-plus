@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.StrictTag do
   @moduledoc """
-  Model for StrictTag.
+  StrictTag is a model class generated from the OpenAPI schema.
 
   """
 

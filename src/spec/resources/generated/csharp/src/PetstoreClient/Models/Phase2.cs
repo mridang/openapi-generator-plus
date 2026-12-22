@@ -42,7 +42,7 @@ internal sealed class Phase2Converter : JsonConverter<Phase2>
         );
         return value switch
         {
-            "warmup" => Phase2.Warmup,
+            "*/warmup" => Phase2.Warmup,
             "steady" => Phase2.Steady,
             _ => throw new JsonException($"Unknown value '{value}' for enum Phase2."),
         };
@@ -54,7 +54,7 @@ internal sealed class Phase2Converter : JsonConverter<Phase2>
             writer,
             value switch
             {
-                Phase2.Warmup => "warmup",
+                Phase2.Warmup => "*/warmup",
                 Phase2.Steady => "steady",
                 _ => throw new JsonException($"Unknown value '{value}' for enum Phase2."),
             },
