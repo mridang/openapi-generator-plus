@@ -22,6 +22,11 @@ struct GeoPointTupleBox: Codable, Sendable {
 
   init(from decoder: Decoder) throws {
     var container = try decoder.unkeyedContainer()
+    guard container.count == 3 else {
+      throw DecodingError.dataCorruptedError(
+        in: container,
+        debugDescription: "Expected an array of 3 elements, found \(container.count ?? 0)")
+    }
     let element1 = try container.decode((Double).self)
     let element2 = try container.decode((Double).self)
     let element3 = try container.decode((String).self)

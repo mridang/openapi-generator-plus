@@ -3214,7 +3214,7 @@ class PetApiTest {
                     assertThrows(IllegalArgumentException::class.java) {
                         runBlocking { api.deletePet(1L, DeletePetOptions(apiKey = value)) }
                     }
-                assertTrue(ex.message!!.contains("percent-encode"), "got: ${ex.message}")
+                assertEquals("Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", ex.message)
             }
             assertEquals(0, requests)
         }

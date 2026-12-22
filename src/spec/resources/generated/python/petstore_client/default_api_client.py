@@ -23,7 +23,6 @@ import base64
 import contextlib
 import contextvars
 import gzip
-import mimetypes
 import re
 import socket
 import ssl
@@ -608,12 +607,66 @@ def _sanitize_multipart_field_name(name: str) -> str:
     return name.replace("\\", "\\\\").replace('"', '\\"')
 
 
+_FILE_MEDIA_TYPES = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "gif": "image/gif",
+    "webp": "image/webp",
+    "avif": "image/avif",
+    "heic": "image/heic",
+    "bmp": "image/bmp",
+    "svg": "image/svg+xml",
+    "tif": "image/tiff",
+    "tiff": "image/tiff",
+    "ico": "image/x-icon",
+    "pdf": "application/pdf",
+    "json": "application/json",
+    "xml": "application/xml",
+    "yaml": "application/yaml",
+    "yml": "application/yaml",
+    "zip": "application/zip",
+    "gz": "application/gzip",
+    "gzip": "application/gzip",
+    "tar": "application/x-tar",
+    "7z": "application/x-7z-compressed",
+    "rtf": "application/rtf",
+    "txt": "text/plain",
+    "md": "text/markdown",
+    "csv": "text/csv",
+    "html": "text/html",
+    "htm": "text/html",
+    "css": "text/css",
+    "js": "text/javascript",
+    "mp3": "audio/mpeg",
+    "m4a": "audio/mp4",
+    "aac": "audio/aac",
+    "flac": "audio/flac",
+    "wav": "audio/wav",
+    "ogg": "audio/ogg",
+    "mp4": "video/mp4",
+    "webm": "video/webm",
+    "mov": "video/quicktime",
+    "avi": "video/x-msvideo",
+    "doc": "application/msword",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "xls": "application/vnd.ms-excel",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "ppt": "application/vnd.ms-powerpoint",
+    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+}
+
+
 def _guess_content_type(filename: Optional[str]) -> str:
-    """Guess a Content-Type from a filename, defaulting to octet-stream."""
-    if not filename:
-        return "application/octet-stream"
-    guessed, _ = mimetypes.guess_type(filename)
-    return guessed or "application/octet-stream"
+    """Return the media type of a multipart file part from the extension of its name.
+
+    Every SDK carries the same table and asks neither the platform nor a library, so a name has one
+    type on every host. A missing or unknown extension is ``application/octet-stream``.
+    """
+    _, dot, extension = (filename or "").rpartition(".")
+    return _FILE_MEDIA_TYPES.get(
+        extension.lower() if dot else "", "application/octet-stream"
+    )
 
 
 def _is_text_content_type(content_type: str) -> bool:
@@ -2240,7 +2293,7 @@ class DefaultApiClient:
 
         Accepts strings, bytes, a :class:`BodySource` (a file part, streamed), ``(filename, content)``
         tuples whose content is bytes or a :class:`BodySource`, and pydantic model instances. The
-        per-part ``Content-Type`` is derived from the filename extension via :mod:`mimetypes`,
+        per-part ``Content-Type`` is derived from the filename extension,
         falling back to ``application/octet-stream``.
 
         Args:

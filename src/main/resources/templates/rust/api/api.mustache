@@ -187,9 +187,6 @@ impl {{classname}} {
     /// returns once the response headers have arrived, and a status that is not a
     /// success raises the usual typed error. There is no buffered form of this
     /// operation.
-{{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
-{{/vendorExtensions.rust.when.deprecations}}
 {{#vendorExtensions.rust.externalDocs}}
     /// See <{{{url}}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
@@ -220,6 +217,9 @@ impl {{classname}} {
 {{#vendorExtensions.decided.opExposedExtensions}}
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
+{{#vendorExtensions.rust.when.deprecations}}
+    #[deprecated(note = "This operation is deprecated.")]
+{{/vendorExtensions.rust.when.deprecations}}
     pub async fn {{vendorExtensions.op.streamMethodName}}(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
@@ -281,9 +281,6 @@ impl {{classname}} {
 {{#vendorExtensions.rust.responseSummaries}}
     /// {{{.}}}
 {{/vendorExtensions.rust.responseSummaries}}
-{{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
-{{/vendorExtensions.rust.when.deprecations}}
 {{#vendorExtensions.rust.externalDocs}}
     /// See <{{{url}}}> {{{descriptionLine}}}
 {{/vendorExtensions.rust.externalDocs}}
@@ -331,6 +328,9 @@ impl {{classname}} {
 {{#vendorExtensions.decided.opExposedExtensions}}
     /// Extension {{{name}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
+{{#vendorExtensions.rust.when.deprecations}}
+    #[deprecated(note = "This operation is deprecated.")]
+{{/vendorExtensions.rust.when.deprecations}}
     pub async fn {{operationId}}(
         &self,
 {{#vendorExtensions.decided.opSignatureArgs}}
@@ -399,7 +399,7 @@ impl {{classname}} {
 
     /// Performs the {{operationId}} operation and returns the full API result.
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     pub async fn {{vendorExtensions.op.httpInfoName}}(
         &self,
@@ -542,11 +542,6 @@ impl {{classname}} {
         if {{paramName}}.is_empty() {
             return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}"))));
         }
-        /* A `.` or `..` segment is path navigation (RFC 3986 section 5.2.4): the
-         * URL parser would collapse it and silently re-route the request. */
-        if {{paramName}} == "." || {{paramName}} == ".." {
-            return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Path parameter '{}' must not be '.' or '..'", "{{{vendorExtensions.wireLiteral}}}"))));
-        }
 {{/vendorExtensions.rust.when.requiredString}}
 {{/pathParams}}
 
@@ -583,6 +578,7 @@ impl {{classname}} {
             "{{style}}",
             {{isExplode}},
         ) {
+            value_serializer::reject_dot_segment("{{{vendorExtensions.wireLiteral}}}", &v)?;
             /* `serialize_styled` already percent-encodes path segments (preserving
              * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
              * serializer output directly — re-encoding here would double-encode
@@ -895,7 +891,7 @@ impl {{classname}} {
             });
             if !cookie_value_valid {
                 return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
-                    "Cookie value for '{}' contains characters forbidden by RFC 6265",
+                    "Cookie value for '{}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
                     "{{{vendorExtensions.wireLiteral}}}"
                 ))));
             }
@@ -941,7 +937,7 @@ impl {{classname}} {
                     });
                     if !cookie_value_valid {
                         return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!(
-                            "Cookie value for '{}' contains characters forbidden by RFC 6265",
+                            "Cookie value for '{}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
                             "{{{vendorExtensions.wireLiteral}}}"
                         ))));
                     }
@@ -1277,7 +1273,7 @@ impl {{classname}} {
     /// The page after each one is the URL that its body names, followed only within the origin of the client.
 {{/vendorExtensions.rust.when.pagingBody}}
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     pub fn {{vendorExtensions.op.pagesMethodName}}(
         &self,
@@ -1429,7 +1425,7 @@ pub trait {{apiInterfaceName}} {
 {{#operation}}
 {{#vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.streamMethodName}}(
         &self,
@@ -1457,7 +1453,7 @@ pub trait {{apiInterfaceName}} {
 {{/vendorExtensions.rust.when.opStreamOnly}}
 {{#vendorExtensions.rust.unless.opStreamOnly}}
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{operationId}}(
         &self,
@@ -1482,7 +1478,7 @@ pub trait {{apiInterfaceName}} {
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> impl Future<Output = Result<{{{vendorExtensions.rust.resultPayload}}}, crate::Error>>;
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.httpInfoName}}(
         &self,
@@ -1508,7 +1504,7 @@ pub trait {{apiInterfaceName}} {
     ) -> impl Future<Output = Result<ApiResult<{{{vendorExtensions.rust.resultPayload}}}>, crate::Error>>;
 {{#vendorExtensions.rust.when.opHasPagesMethod}}
 {{#vendorExtensions.rust.when.deprecations}}
-    #[deprecated]
+    #[deprecated(note = "This operation is deprecated.")]
 {{/vendorExtensions.rust.when.deprecations}}
     fn {{vendorExtensions.op.pagesMethodName}}(
         &self,

@@ -184,7 +184,7 @@ Where: `value_serializer.mustache`, `base_api.mustache`, `auth/oauth/*`.
 Test: `value_serializer_test.mustache`, `base_api_test.mustache`.
 
 ### Path parameters (D48, Resolved: required-parameter message)
-Rule: a path value of exactly `.` or `..` is rejected with `ArgumentError`; an empty required path parameter is rejected at the operation layer with `Missing the required parameter '<x>' when calling <Class>.<operation>`, so the serializer's own throw is a dead safety net.
+Rule: a path segment written as exactly `.` or `..` is rejected with `ArgumentError`; an empty required path parameter is rejected at the operation layer with `Missing the required parameter '<x>' when calling <Class>.<operation>`, so the serializer's own throw is a dead safety net.
 Why: a dot segment changes the URL path; only go is forced to a different message shape.
 Where: `value_serializer.mustache`, `api/api.mustache`.
 Test: `value_serializer_test.mustache`, `test/api/*`.

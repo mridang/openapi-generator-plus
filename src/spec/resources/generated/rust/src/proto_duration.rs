@@ -109,7 +109,7 @@ fn parse_message(s: &str) -> Result<TimeDelta, String> {
      * nanosecond count (which overflows an i64 past ~292 years). Bounding the
      * seconds first keeps both constructors and the addition within chrono's
      * range, so none of them can panic. */
-    if secs > MAX_SECONDS {
+    if secs > MAX_SECONDS || (secs == MAX_SECONDS && nanos > 0) {
         return Err(format!("protobuf-JSON duration: out of range in {s:?}"));
     }
     let magnitude = TimeDelta::seconds(secs) + TimeDelta::nanoseconds(nanos);

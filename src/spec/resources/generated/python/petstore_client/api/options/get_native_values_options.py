@@ -19,7 +19,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class GetNativeValuesOptions:
-    """Options for the get_native_values operation.
+    r"""Options for the get_native_values operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a

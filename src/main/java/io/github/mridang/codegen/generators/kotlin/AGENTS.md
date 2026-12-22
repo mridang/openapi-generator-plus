@@ -211,7 +211,7 @@ Where: `KotlinModelDescriptor` (the default forms).
 Test: `GenerateKotlinClientTest` golden and generated `ObjectSerializerTest`.
 
 ### Parameter encoding (D47, D48, D49, D51, D81)
-Rule: object-valued parameters are converted to a wire-keyed map through `ObjectSerializer.toWireMap` and expanded by the shared expanders; a path value of exactly `.` or `..` is rejected with `IllegalArgumentException`; `allowReserved` leaves the RFC 3986 query-legal reserved set literal and percent-encodes `#`, `[` and `]`; `format: byte` parameters are Base64-encoded in `stringify`; `format: time` is `HH:mm:ss` plus `.SSS` only when the millisecond part is non-zero, through a `LocalTime` serializer.
+Rule: object-valued parameters are converted to a wire-keyed map through `ObjectSerializer.toWireMap` and expanded by the shared expanders; a path segment written as exactly `.` or `..` is rejected with `IllegalArgumentException`; `allowReserved` leaves the RFC 3986 query-legal reserved set literal and percent-encodes `#`, `[` and `]`; `format: byte` parameters are Base64-encoded in `stringify`; `format: time` is `HH:mm:ss` plus `.SSS` only when the millisecond part is non-zero, through a `LocalTime` serializer.
 Why: one encoding across the twelve.
 Where: `value_serializer.mustache`, `object_serializer.mustache`, `api/api.mustache`.
 Test: generated `ValueSerializerTest`, `ObjectSerializerTest`.

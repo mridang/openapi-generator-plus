@@ -52,7 +52,6 @@ A `prefixItems` tuple (a fixed-length array whose positions have their own types
 |---|---|
 | `symfony/http-client` | the default HTTP client |
 | `symfony/serializer`, `symfony/property-access`, `symfony/property-info`, `phpdocumentor/reflection-docblock` | JSON decoding into typed models |
-| `symfony/mime` | multipart bodies |
 | `symfony/uid` | the UUID type |
 | `brick/math` | `BigDecimal`, the exact type of `format: decimal` |
 | `php-ds/php-ds` | `\Ds\Vector`, `\Ds\Set` and `\Ds\Map`; installing the PECL `ext-ds` replaces the userland classes with native ones |

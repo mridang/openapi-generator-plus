@@ -48,7 +48,7 @@ These rules are the same in all twelve SDKs whatever type a language uses. They 
 
 Integers are strict. A response or request value for an `integer` property is rejected, not rounded or truncated, when it is fractional, quoted, a boolean or outside the range of the declared size. This holds for fields, for elements of arrays and maps, and for a top-level value.
 
-Dates and times are exact on the wire. A `date-time` is written as `YYYY-MM-DDTHH:MM:SS.SSS+00:00`: three fractional digits, a numeric offset, never `Z`. It is read only as an RFC 3339 value with an offset, and the host clock and time zone are never consulted.
+Dates and times are exact on the wire. A `date-time` is written as `YYYY-MM-DDTHH:MM:SS.SSS+00:00`: three fractional digits, a numeric offset, never `Z`. It is read only as an RFC 3339 value with an offset, by one grammar in every language: `T` and `Z` in either case, any number of fraction digits (those the type cannot hold are cut off), a day that exists, and no hour 24 or second 60. A `date` is read only as `YYYY-MM-DD` and a `time` only as `HH:MM:SS` with an optional fraction. The host clock and time zone are never consulted.
 
 A `password` is held as the SDK's `SecretString` in Java, Kotlin and C# (D288): the model's field, builder and constructor take it, the plain string stays accepted where the language allows an overload or a conversion (Java builder, C# implicit conversion), every text, debug or collection form prints `***`, and the JSON written and read is the plain string, so the wire is unchanged. The other nine languages still hold a plain string; the row shows their current type.
 
@@ -114,7 +114,7 @@ A `prefixItems` tuple is the positional type of the language, wherever a 3.1 or 
 
 An OpenAPI 3.1 `type` array such as `[string, integer]` is the same union with one variant per type, and `type: 'null'` is the any-type that may be null (D183). A union can be the type of a model property; the property then holds whatever the union holds, a scalar and a list included, and writes it back unchanged.
 
-A discriminator with a `defaultMapping` decodes a payload whose discriminator is missing or not in the mapping as the default variant (D187). Variants without a discriminator are tried in declaration order. In an `anyOf` the later declared variant wins when several match. An operation with several `2xx` responses of different shapes decodes the body as the schema of the status that arrived and returns a generated union of them.
+A discriminator with a `defaultMapping` decodes a payload whose discriminator is missing or not in the mapping as the default variant (D187). Variants without a discriminator are tried in declaration order, and a `oneOf` is the first one that can be read; a key the variant does not declare is ignored, so a variant with only optional properties reads any object. In an `anyOf` the later declared variant wins when several match. An operation with several `2xx` responses of different shapes decodes the body as the schema of the status that arrived and returns a generated union of them.
 
 `allOf` with a discriminator is also language-shaped: inheritance in Java, C#, Node, Python, Ruby, PHP and Dart; a sealed interface with flattened data classes in Kotlin; an embedded base struct and a decoding function in Go; an internally tagged enum in Rust; a protocol and an enum in Swift; flattened structs and a dispatch function in Elixir.
 

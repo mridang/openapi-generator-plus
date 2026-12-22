@@ -169,26 +169,20 @@ class ProbeHealthProbeParameter(
                         "ProbeHealthProbeParameter can only be deserialized from JSON",
                     )
             val element = jsonDecoder.decodeJsonElement()
-            // Decode variants with a STRICT Json (ignoreUnknownKeys = false) rather
-            // than the SDK's lenient decoder. Two variants that differ ONLY by an
-            // optional field would otherwise both decode against the first variant —
-            // the lenient decoder silently drops the discriminating extra key — so the
-            // union mis-resolves to whichever variant is declared first. Strict
-            // decoding rejects a payload carrying keys the candidate variant does not
-            // declare, so each variant only matches a payload shaped exactly like it.
-            // The contextual module is copied so @Contextual variant fields still
-            // resolve their serializers.
-            val strictJson =
+            // Decode the variants with ignoreUnknownKeys, as every model is decoded: a variant ignores a key it
+            // does not declare, so a field the server adds later does not break the union. The contextual module
+            // is copied so @Contextual variant fields still resolve their serializers.
+            val lenientJson =
                 kotlinx.serialization.json.Json(jsonDecoder.json) {
-                    ignoreUnknownKeys = false
+                    ignoreUnknownKeys = true
                 }
             // Try each declared variant against the raw payload; the first that
             // decodes without error wins. A payload matching no variant is spec
             // drift and fails loud rather than yielding an empty wrapper.
             try {
                 return ProbeHealthProbeParameter(
-                    strictJson.decodeFromJsonElement(
-                        strictJson.serializersModule.serializer<String>(),
+                    lenientJson.decodeFromJsonElement(
+                        lenientJson.serializersModule.serializer<String>(),
                         element,
                     ),
                 )
@@ -197,39 +191,13 @@ class ProbeHealthProbeParameter(
             }
             try {
                 return ProbeHealthProbeParameter(
-                    strictJson.decodeFromJsonElement(
-                        strictJson.serializersModule.serializer<Long>(),
+                    lenientJson.decodeFromJsonElement(
+                        lenientJson.serializersModule.serializer<Long>(),
                         element,
                     ),
                 )
             } catch (_: Exception) {
                 // variant did not match; fall through to the next
-            }
-            // Base64 fallback for format:byte variants. A base64 scalar arrives as a
-            // JSON STRING and an array of base64 values as a JSON array of strings —
-            // neither of which the generic loop above can decode, because the reified
-            // serializer<ByteArray>() expects a JSON int-array (its built-in wire form)
-            // rather than a base64 string. The scalar branch is tried FIRST so a lone
-            // base64 string deserializes to the scalar ByteArray variant and is never
-            // mis-parsed element-by-element into a List<ByteArray>. These attempts only
-            // succeed for genuine base64 payloads, so unions without a byte variant are
-            // unaffected (they have already failed loud above).
-            try {
-                return ProbeHealthProbeParameter(
-                    strictJson.decodeFromJsonElement(Base64ByteArraySerializer, element),
-                )
-            } catch (_: Exception) {
-                // not a base64 scalar; try the array-of-base64 form
-            }
-            try {
-                return ProbeHealthProbeParameter(
-                    strictJson.decodeFromJsonElement(
-                        kotlinx.serialization.builtins.ListSerializer(Base64ByteArraySerializer),
-                        element,
-                    ),
-                )
-            } catch (_: Exception) {
-                // not an array of base64 values either; fall through to fail loud
             }
             throw kotlinx.serialization.SerializationException(
                 "No oneOf variant of ProbeHealthProbeParameter matched the response body",

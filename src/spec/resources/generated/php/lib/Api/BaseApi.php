@@ -1001,7 +1001,8 @@ class BaseApi
                         }
                         if (preg_match('/\A[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*\z/', $v) !== 1) {
                             throw new \InvalidArgumentException(
-                                "Cookie value for '$k' contains characters forbidden by RFC 6265"
+                                /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                                "Cookie value for '$k' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
                             );
                         }
                         $cookieParts[] = $k . '=' . $v;

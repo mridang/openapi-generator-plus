@@ -356,7 +356,7 @@ func cookiePairs(name string, value any, explode bool) (string, error) {
 	if rv := reflect.ValueOf(value); rv.Kind() == reflect.Pointer && rv.IsNil() {
 		return "", nil
 	}
-	invalid := fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, name)
+	invalid := fmt.Errorf("%w: cookie value for '%s' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", ErrInvalidCookie, name)
 	if items, isArray := toStringSlice(value); isArray {
 		if len(items) == 0 {
 			return "", nil
@@ -717,9 +717,7 @@ func serializeObject(paramName string, pairs [][2]string, location, style string
 }
 
 // requirePathParam returns ErrMissingRequiredParameter when a path parameter is
-// nil or an empty string, and ErrInvalidPathParameter when it is exactly "." or
-// "..", which a URL parser would resolve as a dot segment and so re-route the
-// request to a different endpoint (RFC 3986 section 5.2.4).
+// nil or an empty string.
 //
 // Path parameters are required components of the URL — accepting an empty
 // string would silently produce a malformed URL like `/resource//details`,
@@ -744,9 +742,6 @@ func requirePathParam(paramName string, value any) error {
 	}
 	if d, ok := value.(civil.Date); ok && d.IsZero() {
 		return fmt.Errorf("%w: path parameter '%s' must not be empty", ErrMissingRequiredParameter, paramName)
-	}
-	if rv.Kind() == reflect.String && (rv.String() == "." || rv.String() == "..") {
-		return fmt.Errorf("%w: path parameter '%s' must not be '.' or '..'", ErrInvalidPathParameter, paramName)
 	}
 	return nil
 }
@@ -777,14 +772,22 @@ func serializeStyled(paramName string, value any, location, schemaType, collecti
 // serializeStyledChecked is serializeStyled that also reports a value the
 // style cannot carry: an object-valued parameter with a property that is itself
 // an object or an array has no encoding in any style, so it fails with a
-// *SerializationException and no request is sent.
+// *SerializationException and no request is sent. A path segment written as
+// exactly "." or ".." is ErrInvalidPathParameter, because a URL parser would
+// resolve it as a dot segment and re-route the request to a different endpoint
+// (RFC 3986 section 5.2.4): the simple style can yield both and the label style
+// turns "." into "..", while the matrix style never yields one.
 func serializeStyledChecked(paramName string, value any, location, schemaType, collectionFormat, style string, explode bool) (any, error) {
 	if style != "" && value != nil {
 		if err := rejectNestedObjectLeaf(value); err != nil {
 			return nil, err
 		}
 	}
-	return serializeStyledValue(paramName, value, location, schemaType, collectionFormat, style, explode), nil
+	written := serializeStyledValue(paramName, value, location, schemaType, collectionFormat, style, explode)
+	if location == "path" && (written == "." || written == "..") {
+		return nil, fmt.Errorf("%w: path parameter '%s' must not be '.' or '..'", ErrInvalidPathParameter, paramName)
+	}
+	return written, nil
 }
 
 // rejectNestedObjectLeaf returns a *SerializationException when value is an object

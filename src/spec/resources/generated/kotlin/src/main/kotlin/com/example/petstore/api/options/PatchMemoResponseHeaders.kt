@@ -72,7 +72,8 @@ class PatchMemoResponseHeaders(
             value: String,
         ): OffsetDateTime =
             try {
-                OffsetDateTime.parse(value)
+                com.example.petstore.ObjectSerializer
+                    .parseDateTime(value)
             } catch (e: DateTimeParseException) {
                 throw SerializationException("Response header '$name' is not a valid date-time: '$value'", e)
             }

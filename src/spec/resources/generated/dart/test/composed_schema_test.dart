@@ -189,6 +189,39 @@ void main() {
     );
 
     test(
+      'a oneof with no discriminator decodes as the first declared variant that can read the payload',
+      tags: ['unions050'],
+      () {
+        for (final (json, text) in <(Map<String, dynamic>, String?)>[
+          ({'number': 3}, null),
+          ({'text': 'a', 'later': 1}, 'a'),
+          ({'other': 1}, null),
+        ]) {
+          final choice = SlotChoice.fromJson(json);
+          expect(choice.isTextChoice, isTrue);
+          expect(choice.asTextChoice!.text, equals(text));
+        }
+      },
+    );
+
+    test(
+      'a base64 string or an empty array is refused by a union with no byte variant',
+      tags: ['unions051'],
+      () {
+        for (final Object json in <Object>['YWJj', <dynamic>[]]) {
+          expect(
+            () => SlotChoice.fromJson(json),
+            throwsA(isA<SerializationException>()),
+          );
+          expect(
+            () => PetTreatment.fromJson(json),
+            throwsA(isA<SerializationException>()),
+          );
+        }
+      },
+    );
+
+    test(
       'a discriminator mapping entry that names a schema outside the union is ignored',
       tags: ['unions702'],
       () {

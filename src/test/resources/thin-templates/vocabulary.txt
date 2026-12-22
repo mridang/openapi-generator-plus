@@ -1200,8 +1200,9 @@ collection ktPropertyExamples
 collection ktRawEnums
 collection ktRawNestedEnums
 collection ktReadOnly
-collection ktStrictTyped
-collection ktStrictUntyped
+collection ktReadTyped
+collection ktReadUntyped
+collection ktByteBlocks
 collection ktStringEnums
 collection ktStringNestedEnums
 collection ktTestable
@@ -1692,6 +1693,8 @@ collection rustClient.manifestDescriptions
 # Lists the logicless python templates loop over, built by the python view classes.
 collection pyHeader.appNames
 collection pyHeader.descriptions
+collection pyAttributeSections
+collection pyAttributes
 collection pyDateTimes
 collection pyDeprecations
 collection pyDescribed
@@ -2075,6 +2078,9 @@ collection vendorExtensions.nodeView.closedOverBlocks
 collection vendorExtensions.nodeView.compositeBlocks
 collection vendorExtensions.nodeView.dateBlocks
 collection vendorExtensions.nodeView.dateItemBlocks
+collection vendorExtensions.nodeView.dateTimeItemBlocks
+collection vendorExtensions.nodeView.tupleRefs
+collection vendorExtensions.nodeView.tupleItemRefs
 collection vendorExtensions.nodeView.dateTimeBlocks
 collection vendorExtensions.nodeView.decimalNumberBlocks
 collection vendorExtensions.nodeView.decimalNumberNames
@@ -2520,6 +2526,7 @@ collection kotlinInfo.constraintParts
 collection partModels
 
 # Secret values (D288) and the one shared header rule: lists Java prepares.
+collection fileMediaTypes
 collection sensitiveHeaderNames
 collection sensitiveHeaderWords
 collection secretImports

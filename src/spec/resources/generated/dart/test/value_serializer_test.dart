@@ -22,8 +22,28 @@ void main() {
       tags: ['misc250'],
       () {
         expect(
-          serializeValue(['a,b', 'c'], 'path', 'array', 'csv'),
+          serializeStyled(
+            'ids',
+            ['a,b', 'c'],
+            'path',
+            'array',
+            '',
+            'simple',
+            false,
+          ),
           equals('a,b,c'),
+        );
+        expect(
+          serializeStyled(
+            'ids',
+            ['a,b', 'c'],
+            'path',
+            'array',
+            '',
+            'label',
+            false,
+          ),
+          equals('.a,b,c'),
         );
       },
     );
@@ -984,6 +1004,18 @@ void main() {
           ),
           equals('breed=lab,min_age=3'),
         );
+        expect(
+          serializeStyled(
+            'X-Criteria',
+            criteria,
+            'path',
+            'object',
+            '',
+            'simple',
+            true,
+          ),
+          equals('breed=lab,min_age=3'),
+        );
       },
     );
 
@@ -1462,6 +1494,29 @@ void main() {
           ),
           equals('.hidden'),
         );
+        expect(
+          serializeStyled('id', '..', 'path', 'string', '', 'label', false),
+          equals('...'),
+        );
+        expect(
+          serializeStyled('id', '.', 'path', 'string', '', 'matrix', false),
+          equals(';id=.'),
+        );
+        expect(
+          serializeStyled('id', '..', 'path', 'string', '', 'matrix', false),
+          equals(';id=..'),
+        );
+        expect(
+          () =>
+              serializeStyled('id', '.', 'path', 'string', '', 'label', false),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              "Path parameter 'id' must not be '.' or '..'",
+            ),
+          ),
+        );
       },
     );
 
@@ -1863,18 +1918,32 @@ void main() {
       'an object valued parameter in a delimited style alternates keys and values joined by the delimiter',
       tags: ['serialization016'],
       () {
-        expect(
-          serializeStyled(
-            'color',
-            {'R': '100', 'G': '200'},
-            'query',
-            'object',
-            '',
-            'form',
-            false,
-          ),
-          equals('R,100,G,200'),
-        );
+        for (final explode in [false, true]) {
+          expect(
+            serializeStyled(
+              'color',
+              {'R': '100', 'G': '200'},
+              'query',
+              'object',
+              '',
+              'pipeDelimited',
+              explode,
+            ),
+            equals('R|100|G|200'),
+          );
+          expect(
+            serializeStyled(
+              'color',
+              {'R': '100', 'G': '200'},
+              'query',
+              'object',
+              '',
+              'spaceDelimited',
+              explode,
+            ),
+            equals('R 100 G 200'),
+          );
+        }
       },
     );
 
@@ -1977,9 +2046,9 @@ void main() {
       tags: ['serializationparam502'],
       () {
         final namesRegion = isA<ArgumentError>().having(
-          (e) => e.toString(),
-          'text',
-          contains("'region'"),
+          (e) => e.message,
+          'message',
+          "Cookie value for 'region' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it",
         );
         expect(
           () => cookiePairs('region', ['a b'], false),

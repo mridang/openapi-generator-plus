@@ -9,13 +9,19 @@
 
 from __future__ import annotations
 
-from datetime import date
 from typing import Dict, List, Optional
 
 from pydantic import ConfigDict, Field, StrictBool, StrictStr
 
 from petstore_client._duration import ProtobufDuration
-from petstore_client._types import ApiModel, Int32, LaxFloat, OffsetDateTime, hash_model
+from petstore_client._types import (
+    ApiModel,
+    CalendarDate,
+    Int32,
+    LaxFloat,
+    OffsetDateTime,
+    hash_model,
+)
 
 
 class SetPetPreferencesRequest(ApiModel):
@@ -26,7 +32,7 @@ class SetPetPreferencesRequest(ApiModel):
     nickname: StrictStr = Field(alias="nickname")
     tags: Optional[List[StrictStr]] = Field(default=None, alias="tags")
     note: Optional[StrictStr] = Field(default=None, alias="note")
-    renewal_date: Optional[date] = Field(default=None, alias="renewalDate")
+    renewal_date: Optional[CalendarDate] = Field(default=None, alias="renewalDate")
     reminder: Optional[OffsetDateTime] = Field(default=None, alias="reminder")
     interval_days: Optional[Int32] = Field(default=None, alias="intervalDays")
     ratio: Optional[LaxFloat] = Field(default=None, alias="ratio")

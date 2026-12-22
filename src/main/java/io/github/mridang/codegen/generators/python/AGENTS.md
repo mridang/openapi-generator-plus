@@ -1,6 +1,6 @@
 # Python SDK generator
 
-This generator emits a Python client package: pydantic v2 models, an `async` operation API per tag, a synchronous `DefaultApiClient` on a urllib3 `PoolManager` that the async layer calls through `asyncio.to_thread`, frozen-dataclass `Configuration` and `TransportOptions`, and the shared authenticator, error and serializer set. The generated tests run on pytest with `pytest-asyncio`; the quality gates are `ruff check`, `ruff format --check` and `mypy` (non-strict, default rule set) over sources and tests. The generated `pyproject.toml` declares `requires-python = ">=3.10"` (the oldest non-end-of-life CPython, F1087; `[tool.mypy] python_version = "3.10"` checks it) and the specs pin the test image to `python:3.14-alpine`; runtime dependencies are `urllib3`, `python_dateutil` and `pydantic`, with `brotli` and `zstandard` as an optional `[compression]` extra.
+This generator emits a Python client package: pydantic v2 models, an `async` operation API per tag, a synchronous `DefaultApiClient` on a urllib3 `PoolManager` that the async layer calls through `asyncio.to_thread`, frozen-dataclass `Configuration` and `TransportOptions`, and the shared authenticator, error and serializer set. The generated tests run on pytest with `pytest-asyncio`; the quality gates are `ruff check`, `ruff format --check` and `mypy` (non-strict, default rule set) over sources and tests. The generated `pyproject.toml` declares `requires-python = ">=3.10"` (the oldest non-end-of-life CPython, F1087; `[tool.mypy] python_version = "3.10"` checks it) and the specs pin the test image to `python:3.14-alpine`; runtime dependencies are `urllib3` and `pydantic`, with `brotli` and `zstandard` as an optional `[compression]` extra.
 
 ## Read first
 
@@ -226,8 +226,8 @@ Where: `BetterPythonCodegen.java` (`typeMapping`), `_types.mustache`, `object_se
 Test: `test_object_serializer.mustache`.
 
 ### Scalar formats (D57, D62, D81, D51, D58, F-base64)
-Rule: `date-time` decodes only RFC 3339 with an offset (regex gate then `isoparse`; the alias is strict, so epoch numbers and space separators fail); `uri` is `UrlStr`, an `AfterValidator` on `str` that returns the original text; `time` is `HH:mm:ss`, plus `.SSS` only when the millisecond part is non-zero (truncated, not rounded); `format: byte` parameters are base64-encoded in `stringify`; malformed base64 on decode raises (`b64decode(validate=True)`).
-Why: pydantic's `HttpUrl` normalises and re-encodes `https://example.com` with a trailing slash; dateutil's `parse()` is lenient.
+Rule: `date-time` decodes only RFC 3339 with an offset (`_types.parse_date_time`: a regex gate, then `datetime.fromisoformat` on the normalised text; a `format: date` goes through `parse_date`, a `format: time` through `parse_time`; the alias is strict, so epoch numbers and space separators fail); `uri` is `UrlStr`, an `AfterValidator` on `str` that returns the original text; `time` is `HH:mm:ss`, plus `.SSS` only when the millisecond part is non-zero (truncated, not rounded); `format: byte` parameters are base64-encoded in `stringify`; malformed base64 on decode raises (`b64decode(validate=True)`).
+Why: pydantic's `HttpUrl` normalises and re-encodes `https://example.com` with a trailing slash; `dateutil`, which fills missing fields from today, is no longer a dependency (#616).
 Where: `_types.mustache`, `object_serializer.mustache`, `BetterPythonCodegen.java` (`typeMapping`, `postProcessModelProperty`).
 Test: `test_object_serializer.mustache`.
 
@@ -238,7 +238,7 @@ Where: `_types.mustache`, `object_serializer.mustache` (`parse_json`, `default=`
 Test: `test_object_serializer.mustache`.
 
 ### Parameter encoding (D47, D48, D49, D53, D78, D82, D90)
-Rule: object-valued query and header parameters become a wire-keyed map via `json.loads(self.serialize(model))` and expand per style and explode; a path value of exactly `.` or `..` raises `ValueError`; `allowReserved` keeps `safe="/?@!$&'()*+,;=:"` (so `#`, `[`, `]` are percent-encoded); query, form and multipart parts are built in one in-order pass (`quote(safe='')`, or `encode_query_allowing_reserved` for `AllowReservedValue`); sets and tuples expand like lists; multipart filename fallback is `_` per code point.
+Rule: object-valued query and header parameters become a wire-keyed map via `json.loads(self.serialize(model))` and expand per style and explode; a path segment written as exactly `.` or `..` raises `ValueError`; `allowReserved` keeps `safe="/?@!$&'()*+,;=:"` (so `#`, `[`, `]` are percent-encoded); query, form and multipart parts are built in one in-order pass (`quote(safe='')`, or `encode_query_allowing_reserved` for `AllowReservedValue`); sets and tuples expand like lists; multipart filename fallback is `_` per code point.
 Why: declaration order and one encoder make the wire bytes identical to the other eleven.
 FORCED: urllib3 rewrites a literal `[` and `]` after the SDK encodes them (the value is preserved, the bytes differ); this is documented in the `value_serializer` allowReserved doc and in the shared forced list.
 Where: `value_serializer.mustache`, `base_api.mustache`, `default_api_client.mustache`, `api/api.mustache`.
@@ -430,6 +430,8 @@ Test: `BetterPythonCodegenTest` (new), `test_object_serializer.mustache` (`TestE
 Rule: `postProcessModels` puts `model.oneOf` and `model.anyOf` back in spec order (the parent keeps them sorted), so `one_of_schemas`, `any_of_schemas` and the union annotations follow declaration order and a payload that fits several variants resolves to the first declared one. Test: `test_composed_schema.mustache` (`TestAnyOfTreatmentRecord`).
 
 ### Docs and layout
+
+- **Options docs (#626).** An Options dataclass lists each described parameter in an `Attributes:` section of its docstring, with the description escaped as D243 says; a class with no described parameter has no section. Test: `GeneratePythonClientTest.theOptionsClassDocumentsItsParameters`.
 Rule: the README opens with Installation and Usage (linking SKILLS.md), then Configuration (timeouts, proxy, request id, Custom HTTP client, retries, OAuth2, response compression, raw responses, cancellation), Package, type mapping, Caveats, Not supported (now also XML bodies, Link Objects, mutual TLS) and a final Development section; the SKILLS model sample passes the required fields and its Configuration has Custom Transport Options, Custom HTTP client, retries, timeouts, request id, compression and cancellation at `###`; an options class keeps the examples of its parameters as comments; the operation docstring (the main method and the stream-only method, not `_with_http_info`, through `api/operation_doc_examples.mustache`) ends with one `<heading> example: <summary>` line, the description and a `# >>> <value>` line per request-body and 2xx response example (D169), then one `Extension <name>: <value>` line per extension the `exposedExtensions` option names (D170), and a typed response-headers field doc adds `Example: >>> <value>`; `make lint` also runs `ruff format --check .`.
 Where: `readme.mustache`, `skills.mustache`, `api/options.mustache`, `api/operation_doc_examples.mustache`, `api/response_headers.mustache`, `makefile.mustache`. Test: `test_metadata.mustache`, `PythonFormattingSpec` (`pluralExamplesShouldBeAttributedToParameter`, `optionalParameterExamplesShouldBeKept`).
 

@@ -186,14 +186,9 @@ public final class SwiftRequestParameter {
         return plainQuery() && optionsRequired() && !parameter.required;
     }
 
-    /** One item when the query value may be sent empty. */
-    public boolean emptyValueQueries() {
-        return plainQuery() && parameter.isAllowEmptyValue;
-    }
-
     /** One item when the query value is written as a deep object. */
     public List<Boolean> deepObjectQueries() {
-        return when(plainQuery() && !parameter.isAllowEmptyValue && decided().queryDeepObject());
+        return when(plainQuery() && decided().queryDeepObject());
     }
 
     /** One item when the query value is the whole query. */
@@ -203,13 +198,13 @@ public final class SwiftRequestParameter {
 
     /** One item when the query value is written as a document. */
     public List<Boolean> contentQueries() {
-        return when(plainQuery() && !parameter.isAllowEmptyValue && !decided().queryDeepObject()
+        return when(plainQuery() && !decided().queryDeepObject()
                 && decided().queryContent());
     }
 
     /** One item when the query value is written with its style. */
     public List<Boolean> styledQueries() {
-        return when(plainQuery() && !parameter.isAllowEmptyValue && !decided().queryDeepObject()
+        return when(plainQuery() && !decided().queryDeepObject()
                 && !decided().queryContent() && !decided().queryString());
     }
 

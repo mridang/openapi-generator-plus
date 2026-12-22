@@ -27,6 +27,8 @@ import {
   TitledDiscriminatedMembers,
   TracingConfiguration2,
   TracingConfigurationVariants,
+  SlotChoice,
+  TextChoice,
 } from "../src/models/index.js";
 
 describe("Composed Schema", () => {
@@ -209,6 +211,32 @@ describe("Composed Schema", () => {
       ...TracingConfigurationVariants,
     ]);
     expect(tracing).toBeInstanceOf(TracingConfiguration2);
+  });
+
+  // bhv: unions050
+  test("a oneof with no discriminator decodes as the first declared variant that can read the payload", () => {
+    const cases: Array<[Record<string, unknown>, string | undefined]> = [
+      [{ number: 3 }, undefined],
+      [{ text: "a", later: 1 }, "a"],
+      [{ other: 1 }, undefined],
+    ];
+    for (const [data, text] of cases) {
+      const choice = ObjectSerializer.deserialize(data, SlotChoice)!;
+      expect(choice.getActualInstance()).toBeInstanceOf(TextChoice);
+      expect(choice.asTextChoice()!.text).toBe(text);
+    }
+  });
+
+  // bhv: unions051
+  test("a base64 string or an empty array is refused by a union with no byte variant", () => {
+    for (const data of ["YWJj", []]) {
+      expect(() => ObjectSerializer.deserialize(data, SlotChoice)).toThrow(
+        SerializationException,
+      );
+      expect(() => ObjectSerializer.deserialize(data, PetTreatment)).toThrow(
+        SerializationException,
+      );
+    }
   });
 
   // bhv: unions702

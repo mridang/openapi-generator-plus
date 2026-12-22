@@ -4588,6 +4588,13 @@ async fn an_auth_cookie_with_a_character_rfc_6265_forbids_raises_an_argument_err
         "{}",
         err
     );
+    assert!(
+        err.to_string().ends_with(
+            "Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
+        ),
+        "got: {}",
+        err
+    );
 }
 
 struct LegalCookieAuthenticator;

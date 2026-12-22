@@ -14,6 +14,8 @@ package models
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
+	"strings"
 	"time"
 )
 
@@ -60,14 +62,22 @@ func (d DateTime) MarshalText() ([]byte, error) {
 	return []byte(d.String()), nil
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler. Parsing is lenient about
-// what the server may send: the "Z" designator or any numeric offset (so
-// "+00:00" too), and a fraction of zero to nine digits, are all accepted.
-// Anything that is not an RFC 3339 date-time is rejected.
+// rfc3339DateTime is the one RFC 3339 date-time grammar of all twelve SDKs. It
+// is checked first because time.Parse alone also reads a one-digit hour and a
+// comma before the fraction, and refuses a lower-case "t" or "z".
+var rfc3339DateTime = regexp.MustCompile(
+	`^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$`)
+
+// UnmarshalText implements encoding.TextUnmarshaler. It reads any RFC 3339
+// spelling: "T" and "Z" in either case, any numeric offset and a fraction of
+// any length, of which nine digits are kept. Anything else is rejected.
 func (d *DateTime) UnmarshalText(text []byte) error {
+	if !rfc3339DateTime.Match(text) {
+		return fmt.Errorf("date-time: %q is not an RFC 3339 date-time", string(text))
+	}
 	// RFC3339Nano's fraction ("9"s) is optional on parse, so it also covers
 	// values with no fraction and with 3, 6 or 9 digits.
-	t, err := time.Parse(time.RFC3339Nano, string(text))
+	t, err := time.Parse(time.RFC3339Nano, strings.ToUpper(string(text)))
 	if err != nil {
 		return fmt.Errorf("date-time: %q is not an RFC 3339 date-time: %w", string(text), err)
 	}

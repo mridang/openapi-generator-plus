@@ -329,8 +329,9 @@ loop ktRawEnums
 loop ktRawNestedEnums
 loop ktReadOnly
 loop ktStatuses
-loop ktStrictTyped
-loop ktStrictUntyped
+loop ktReadTyped
+loop ktReadUntyped
+loop ktByteBlocks
 loop ktStringEnums
 loop ktStringNestedEnums
 loop ktSuperArguments
@@ -448,6 +449,7 @@ loop vendorExtensions.ktRequest.templatedPaths
 loop vendorExtensions.op.successVariants
 loop kotlinInfo.constraintParts
 loop partModels
+loop fileMediaTypes
 loop sensitiveHeaderNames
 template kotlin/secret_string.mustache
 template kotlin/test/SecretStringTest.mustache

@@ -49,7 +49,7 @@ class PythonModelDescriptorTest {
     /** Each row is a type, a format (empty for none) and the pydantic type a required field prints. */
     private static final List<String[]> SCALARS = List.of(
             new String[] {"string", "", "StrictStr"},
-            new String[] {"string", "date", "date"},
+            new String[] {"string", "date", "CalendarDate"},
             new String[] {"string", "date-time", "OffsetDateTime"},
             new String[] {"string", "uuid", "CanonicalUuid"},
             new String[] {"string", "uri", "UrlStr"},

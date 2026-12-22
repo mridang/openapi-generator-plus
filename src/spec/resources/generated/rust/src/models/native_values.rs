@@ -60,7 +60,12 @@ pub struct NativeValues {
     )]
     pub wait: Option<chrono::TimeDelta>,
     /// Example: `2024-02-29`
-    #[serde(rename = "since", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "since",
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "crate::object_serializer::naive_date::deserialize"
+    )]
     pub since: Option<chrono::NaiveDate>,
     /// Example: `example.com`
     #[serde(rename = "host", skip_serializing_if = "Option::is_none")]

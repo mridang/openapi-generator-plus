@@ -1558,7 +1558,7 @@ func (a *PetApi) DeletePetWithHTTPInfo(ctx context.Context, petId int64, options
 			cookieValue = fmt.Sprintf("%v", styledValue)
 		}
 		if !isValidCookieValue(cookieValue) {
-			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "api_key")
+			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", ErrInvalidCookie, "api_key")
 		}
 		cookieParts = append(cookieParts, fmt.Sprintf("api_key=%s", cookieValue))
 	}
@@ -3654,7 +3654,7 @@ func (a *PetApi) GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asO
 			cookieValue = fmt.Sprintf("%v", styledValue)
 		}
 		if !isValidCookieValue(cookieValue) {
-			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "session")
+			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", ErrInvalidCookie, "session")
 		}
 		cookieParts = append(cookieParts, fmt.Sprintf("session=%s", cookieValue))
 	}

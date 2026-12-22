@@ -1519,6 +1519,54 @@ class ObjectSerializerTest {
             assertThrowsExactly(SerializationException::class.java) {
                 serializer.deserialize<com.example.petstore.models.Order>("{\"shipDate\":\"2024-01-01 12:00:00Z\"}")
             }
+            for (text in listOf(
+                "2024-01-01T10:00:00",
+                "2024-01-02",
+                "01/02/2024 10:00",
+                "tomorrow",
+                "10:00",
+                "1700000000",
+                "2024-02-30T03:04:05Z",
+                "2024-01-02T24:00:00Z",
+                "2016-12-31T23:59:60Z",
+                "2024-01-02T03:04Z",
+                "2024-01-02T03:04:05+0100",
+                "2024-01-02T03:04:05+01",
+                "2024-01-02T03:04:05+25:00",
+                "2024-01-02 03:04:05Z",
+                "2024-01-02T03:04:05,123Z",
+                "-2024-01-02T03:04:05Z",
+                " 2024-01-02T03:04:05Z",
+                "2024-01-02T03:04:05Z\\n",
+            )) {
+                assertThrows(SerializationException::class.java, {
+                    serializer.deserialize<com.example.petstore.models.Order>("{\"shipDate\":\"$text\"}")
+                }, text)
+            }
+            for (text in listOf(
+                "2024-01-01T10:00:00",
+                "2024-01-02",
+                "01/02/2024 10:00",
+                "tomorrow",
+                "10:00",
+                "1700000000",
+                "2024-02-30T03:04:05Z",
+                "2024-01-02T24:00:00Z",
+                "2016-12-31T23:59:60Z",
+                "2024-01-02T03:04Z",
+                "2024-01-02T03:04:05+0100",
+                "2024-01-02T03:04:05+01",
+                "2024-01-02T03:04:05+25:00",
+                "2024-01-02 03:04:05Z",
+                "2024-01-02T03:04:05,123Z",
+                "-2024-01-02T03:04:05Z",
+                " 2024-01-02T03:04:05Z",
+                "2024-01-02T03:04:05Z\\n",
+            )) {
+                assertThrows(SerializationException::class.java, {
+                    serializer.deserialize<com.example.petstore.models.Defaults>("{\"stamps\":[\"$text\"]}")
+                }, text)
+            }
         }
 
         @Test
@@ -2584,6 +2632,19 @@ class ObjectSerializerTest {
             }
             assertThrows(SerializationException::class.java) {
                 serializer.deserialize<com.example.petstore.models.GeoPoint>("[1.5,2.5,\"x\",true]")
+            }
+        }
+
+        @Test
+        @Tag("serializationobject012")
+        @DisplayName("a tuple property with a missing or an extra or a mistyped item is refused")
+        fun aTuplePropertyWithAMissingOrAnExtraOrAMistypedItemIsRefused() {
+            for (location in listOf("[1.5,2.5]", "[1.5,2.5,\"x\",true]", "[\"a\",2.5,\"x\"]")) {
+                assertThrows(SerializationException::class.java) {
+                    serializer.deserialize<com.example.petstore.models.Pet>(
+                        "{\"name\":\"x\",\"photoUrls\":[],\"location\":$location}",
+                    )
+                }
             }
         }
 
@@ -4051,6 +4112,98 @@ class ObjectSerializerTest {
         }
 
         @Test
+        @Tag("serializationobject401")
+        @DisplayName("a date value that is not an exact YYYY MM DD calendar day is rejected")
+        fun aDateValueThatIsNotAnExactYYYYMMDDCalendarDayIsRejected() {
+            for (text in listOf(
+                "2024-02-30",
+                "2024-1-5",
+                "2024-01-15T10:00:00Z",
+                "20240115",
+                "monday",
+                "15",
+                "-2024-01-15",
+                "2024-01-15\\n",
+            )) {
+                assertThrows(SerializationException::class.java, {
+                    serializer.deserialize<com.example.petstore.models.NativeValues>("{\"since\":\"$text\"}")
+                }, text)
+            }
+            for (text in listOf(
+                "2024-02-30",
+                "2024-1-5",
+                "2024-01-15T10:00:00Z",
+                "20240115",
+                "monday",
+                "15",
+                "-2024-01-15",
+                "2024-01-15\\n",
+            )) {
+                assertThrows(SerializationException::class.java, {
+                    serializer.deserialize<com.example.petstore.models.Defaults>("{\"dates\":[\"$text\"]}")
+                }, text)
+            }
+            assertEquals(LocalDate.of(2024, 2, 29), serializer.deserialize<LocalDate>("\"2024-02-29\""))
+        }
+
+        @Test
+        @Tag("serialization132")
+        @DisplayName("a time value that is not an exact HH MM SS time of day is rejected")
+        fun aTimeValueThatIsNotAnExactHHMMSSTimeOfDayIsRejected() {
+            for (text in listOf(
+                "10:30",
+                "noon",
+                "24:00:00",
+                "10:30:60",
+                "10:30:00Z",
+                "2024-01-15T10:30:00Z",
+                "10:30:00,5",
+                "10:30:00\\n",
+            )) {
+                assertThrows(SerializationException::class.java, {
+                    serializer.deserialize<com.example.petstore.models.EdgeCases>("{\"cutoff\":\"$text\"}")
+                }, text)
+            }
+            assertEquals(
+                java.time.LocalTime.of(10, 30, 0, 500_000_000),
+                serializer.deserialize<java.time.LocalTime>("\"10:30:00.5000000001\""),
+            )
+        }
+
+        @Test
+        @Tag("serialization133")
+        @DisplayName("a trailing line feed is not accepted after a byte uuid duration or uri value")
+        fun aTrailingLineFeedIsNotAcceptedAfterAByteUuidDurationOrUriValue() {
+            assertThrows(SerializationException::class.java) {
+                serializer.deserialize<com.example.petstore.models.PetPassport>("{\"thumbnail\":\"AQID\\n\"}")
+            }
+            assertThrows(SerializationException::class.java) {
+                serializer.deserialize<com.example.petstore.models.Order>("{\"trackingId\":\"0d0c4d0e-3b1c-4a7e-9d5a-2f6f0c9b1a11\\n\"}")
+            }
+            assertThrows(SerializationException::class.java) {
+                serializer.deserialize<com.example.petstore.models.NativeValues>("{\"wait\":\"3s\\n\"}")
+            }
+            assertThrows(SerializationException::class.java) {
+                serializer.deserialize<com.example.petstore.models.NativeValues>("{\"homepage\":\"https://example.com/a\\n\"}")
+            }
+        }
+
+        @Test
+        @Tag("serialization134")
+        @DisplayName("a duration with a tenth fraction digit or with a fraction at the protobuf bound is rejected")
+        fun aDurationWithATenthFractionDigitOrWithAFractionAtTheProtobufBoundIsRejected() {
+            for (text in listOf(
+                "1.2345678901s",
+                "315576000000.000000001s",
+                "-315576000000.000000001s",
+            )) {
+                assertThrows(SerializationException::class.java, {
+                    serializer.deserialize<com.example.petstore.models.NativeValues>("{\"wait\":\"$text\"}")
+                }, text)
+            }
+        }
+
+        @Test
         @Tag("serialization039")
         @DisplayName("a date time is read from any RFC 3339 spelling to the same instant whatever its offset")
         fun rfc3339SpellingsDecodeToTheSameInstant() {
@@ -4059,6 +4212,22 @@ class ObjectSerializerTest {
             val fraction = serializer.deserialize<OffsetDateTime>("\"2024-01-01T12:30:45.000Z\"")
             assertEquals(z!!.toInstant(), offset!!.toInstant())
             assertEquals(z.toInstant(), fraction!!.toInstant())
+            val whole = OffsetDateTime.parse("2024-01-02T03:04:05Z")
+            for (text in listOf(
+                "2024-01-02T03:04:05Z",
+                "2024-01-02t03:04:05z",
+                "2024-01-02T03:04:05-00:00",
+                "2024-01-02T04:04:05+01:00",
+            )) {
+                assertTrue(whole.isEqual(serializer.deserialize<OffsetDateTime>("\"$text\"")), text)
+            }
+            for (text in listOf(
+                "2024-01-02T03:04:05.5Z",
+                "2024-01-02T03:04:05.500000000Z",
+                "2024-01-02T03:04:05.5000000001Z",
+            )) {
+                assertTrue(whole.plusNanos(500_000_000).isEqual(serializer.deserialize<OffsetDateTime>("\"$text\"")), text)
+            }
         }
 
         @Test

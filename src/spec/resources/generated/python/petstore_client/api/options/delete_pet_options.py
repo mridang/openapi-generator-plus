@@ -17,7 +17,7 @@ from petstore_client.transport_options import _validated_call_headers
 
 @dataclass(frozen=True)
 class DeletePetOptions:
-    """Options for the delete_pet operation.
+    r"""Options for the delete_pet operation.
 
     Besides the operation's own parameters, every Options object carries four
     per-call settings that override the client's for this call only: a
@@ -30,6 +30,9 @@ class DeletePetOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        api_key: Session cookie used for authentication
     """
 
     api_key: Optional[StrictStr] = None

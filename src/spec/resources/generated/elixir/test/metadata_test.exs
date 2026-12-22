@@ -27,7 +27,7 @@ defmodule PetstoreClient.Models.MetadataTest do
 
     @tag bhv: "models004"
     test "deserializes additional string properties" do
-      json = ~s({"createdAt":"2024-01-01T00:00:00+0000","customField":"hello"})
+      json = ~s({"createdAt":"2024-01-01T00:00:00+00:00","customField":"hello"})
       metadata = PetstoreClient.ObjectSerializer.deserialize(json, "Metadata")
 
       assert %PetstoreClient.Models.Metadata{} = metadata
@@ -36,7 +36,7 @@ defmodule PetstoreClient.Models.MetadataTest do
 
     @tag bhv: "models009"
     test "additional properties with a declared value type are exposed as a string keyed map of it" do
-      json = ~s({"createdAt":"2024-01-01T00:00:00+0000","customField":"hello"})
+      json = ~s({"createdAt":"2024-01-01T00:00:00+00:00","customField":"hello"})
       metadata = PetstoreClient.ObjectSerializer.deserialize(json, "Metadata")
 
       assert is_map(metadata.additional_properties)

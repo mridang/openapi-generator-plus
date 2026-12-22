@@ -1524,19 +1524,59 @@ internal class ObjectSerializer(
             return max
         }
 
+        // The one RFC 3339 date-time grammar of all twelve SDKs, matched against the
+        // whole text. [0-9] rather than a digit class keeps other scripts' digits out.
+        private val rfc3339DateTime =
+            Regex(
+                "([0-9]{4}-[0-9]{2}-[0-9]{2})[Tt]((?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9])(\\.[0-9]+)?" +
+                    "([Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])",
+            )
+        private val fullDate = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
+        private val partialTime = Regex("((?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9])(\\.[0-9]+)?")
+
+        /**
+         * Reads a `format: date-time` value: exactly the RFC 3339 grammar, a real calendar day and
+         * fields in range. A fraction beyond nanoseconds is cut off.
+         *
+         * @throws java.time.format.DateTimeParseException when the text is anything else
+         */
+        internal fun parseDateTime(text: String): OffsetDateTime {
+            val match =
+                rfc3339DateTime.matchEntire(text)
+                    ?: throw java.time.format.DateTimeParseException("not an RFC 3339 date-time", text, 0)
+            val groups = match.groupValues
+            return OffsetDateTime.parse("${groups[1]}T${groups[2]}${groups[3].take(10)}${groups[4].uppercase()}")
+        }
+
+        // Reads a `format: date` value: exactly YYYY-MM-DD, naming a real calendar day.
+        private fun parseDate(text: String): LocalDate {
+            if (!fullDate.matches(text)) {
+                throw java.time.format.DateTimeParseException("not a YYYY-MM-DD date", text, 0)
+            }
+            return LocalDate.parse(text)
+        }
+
+        // Reads a `format: time` value: exactly HH:MM:SS with an optional fraction.
+        private fun parseTime(text: String): java.time.LocalTime {
+            val match =
+                partialTime.matchEntire(text)
+                    ?: throw java.time.format.DateTimeParseException("not an HH:MM:SS time", text, 0)
+            val (time, fraction) = match.destructured
+            return java.time.LocalTime.parse(time + fraction.take(10))
+        }
+
         private object OffsetDateTimeSerializer : KSerializer<OffsetDateTime> {
             override val descriptor = PrimitiveSerialDescriptor("OffsetDateTime", PrimitiveKind.STRING)
 
             // Encode with the canonical date-time wire form (DATE_TIME_FORMATTER):
             // a fixed three-digit millisecond fraction and a numeric offset.
-            // Decoding stays lenient: ISO_OFFSET_DATE_TIME accepts both the
-            // canonical form and a `Z` designator or a variable fraction.
+            // Decoding takes any RFC 3339 spelling and nothing else (parseDateTime).
             override fun serialize(
                 encoder: Encoder,
                 value: OffsetDateTime,
             ) = encoder.encodeString(DATE_TIME_FORMATTER.format(value))
 
-            override fun deserialize(decoder: Decoder): OffsetDateTime = OffsetDateTime.parse(decoder.decodeString(), DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+            override fun deserialize(decoder: Decoder): OffsetDateTime = parseDateTime(decoder.decodeString())
         }
 
         // Preserve arbitrary precision through serialize via
@@ -1577,7 +1617,7 @@ internal class ObjectSerializer(
                 value: LocalDate,
             ) = encoder.encodeString(DateTimeFormatter.ISO_LOCAL_DATE.format(value))
 
-            override fun deserialize(decoder: Decoder): LocalDate = LocalDate.parse(decoder.decodeString(), DateTimeFormatter.ISO_LOCAL_DATE)
+            override fun deserialize(decoder: Decoder): LocalDate = parseDate(decoder.decodeString())
         }
 
         /* `format: time` is a java.time.LocalTime: written as HH:mm:ss, or
@@ -1590,7 +1630,7 @@ internal class ObjectSerializer(
                 value: java.time.LocalTime,
             ) = encoder.encodeString(formatTime(value))
 
-            override fun deserialize(decoder: Decoder): java.time.LocalTime = java.time.LocalTime.parse(decoder.decodeString(), DateTimeFormatter.ISO_LOCAL_TIME)
+            override fun deserialize(decoder: Decoder): java.time.LocalTime = parseTime(decoder.decodeString())
         }
 
         /* OpenAPI `format: uuid` is represented as kotlin.uuid.Uuid in

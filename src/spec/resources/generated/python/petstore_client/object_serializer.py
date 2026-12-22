@@ -29,7 +29,6 @@ from typing import (
     overload,
 )
 
-from dateutil.parser import isoparse, parse
 from pydantic import BaseModel, StrictBool, StrictStr, TypeAdapter, ValidationError
 
 # The protobuf-JSON duration helpers live in a tiny dependency-free module so
@@ -43,7 +42,6 @@ from petstore_client._duration import (
 )
 from petstore_client._types import (
     EXACT_NUMBER_CONTEXT,
-    RFC3339_DATE_TIME_PATTERN,
     CanonicalUuid,
     DecimalStr,
     Int32,
@@ -55,6 +53,9 @@ from petstore_client._types import (
     PreciseFloat,
     exact_number_marker,
     format_time_of_day,
+    parse_date,
+    parse_date_time,
+    parse_time,
     resolve_exact_numbers,
 )
 
@@ -503,7 +504,7 @@ class ObjectSerializer:
             dt = obj if obj.tzinfo is not None else obj.replace(tzinfo=timezone.utc)
             # Emit with millisecond precision so a sub-second instant is not
             # silently truncated to whole seconds on the wire. The decode path
-            # (dateutil.parser.parse) accepts the fraction, so dropping it on
+            # accepts the fraction, so dropping it on
             # encode would make the round-trip lossy and asymmetric. timespec=
             # 'milliseconds' always renders exactly three fractional digits,
             # matching the cross-SDK common denominator.
@@ -734,36 +735,31 @@ class ObjectSerializer:
         elif klass is object:
             return data
         elif klass == datetime.date:
-            return parse(data).date()
+            if isinstance(data, datetime.date):
+                return data
+            if not isinstance(data, str):
+                raise ValueError(f"{data!r} is not a YYYY-MM-DD date")
+            return parse_date(data)
         elif klass == datetime.datetime:
-            # Item 5 — the top-level / container date-time decode path must
-            # apply the SAME tz-awareness rule that model fields enforce via
-            # pydantic AwareDatetime. dateutil.parser.parse happily returns a
-            # NAIVE datetime for an offset-less string like '2024-01-01T00:00:00',
-            # which would let a container-typed value (e.g. List[datetime] /
-            # Dict[str, datetime]) slip through naive while the identical value
-            # on a model field is rejected. Reject naive results here so both
-            # paths decode by one consistent AwareDatetime rule.
+            # A bare or container date-time takes the rule of a model field: only an
+            # RFC 3339 text with an offset, so nothing resolves against the host
+            # clock or zone. A datetime object must be offset-aware.
             if isinstance(data, datetime.datetime):
-                parsed = data
-            else:
-                # Only RFC 3339 is accepted: free text such as 'tomorrow' or
-                # '10:00' would otherwise resolve against the host clock/zone.
-                if not isinstance(data, str) or not RFC3339_DATE_TIME_PATTERN.match(
-                    data
-                ):
-                    raise ValueError(f"{data!r} is not an RFC 3339 date-time")
-                parsed = isoparse(data.upper())
-            if parsed.tzinfo is None or parsed.tzinfo.utcoffset(parsed) is None:
-                raise ValueError(
-                    "Naive datetime is not allowed; an offset-aware date-time "
-                    "(AwareDatetime) is required"
-                )
-            return parsed
+                if data.utcoffset() is None:
+                    raise ValueError(
+                        "Naive datetime is not allowed; an offset-aware date-time "
+                        "(AwareDatetime) is required"
+                    )
+                return data
+            if not isinstance(data, str):
+                raise ValueError(f"{data!r} is not an RFC 3339 date-time")
+            return parse_date_time(data)
         elif klass == datetime.time:
             if isinstance(data, datetime.time):
                 return data
-            return datetime.time.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError(f"{data!r} is not an HH:MM:SS time")
+            return parse_time(data)
         elif klass == datetime.timedelta:
             if isinstance(data, datetime.timedelta):
                 return data

@@ -366,6 +366,7 @@ loop vendorExtensions.go.streamMethods
 loop vendorExtensions.go.fixedContentTypes
 loop vendorExtensions.op.scopedCalls
 loop scopes
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 loop vendorExtensions.go.secretFields

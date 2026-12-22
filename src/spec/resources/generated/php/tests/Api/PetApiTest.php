@@ -1326,7 +1326,7 @@ test('delete pet cookie param with a character outside cookie octet fails before
 
     expect(fn () => $api->deletePet(1, new DeletePetOptions(apiKey: $value)))
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        ->toThrow(\InvalidArgumentException::class, "Cookie value for 'api_key' contains characters forbidden by RFC 6265");
+        ->toThrow(\InvalidArgumentException::class, "Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it");
     expect($captured->headers)->toBe([]);
 })->group('operations028')->with([
     'space' => ['a b'],

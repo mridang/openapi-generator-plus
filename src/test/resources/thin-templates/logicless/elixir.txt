@@ -278,6 +278,7 @@ loop vendorExtensions.ex.pageOptions
 loop vendorExtensions.ex.plainBodies
 loop vendorExtensions.ex.produces
 loop vendorExtensions.ex.singleFileParameters
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template elixir/secret_string.mustache

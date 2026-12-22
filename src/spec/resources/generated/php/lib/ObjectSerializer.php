@@ -106,6 +106,9 @@ class ObjectSerializer
      */
     private static ?array $unionPath = null;
 
+    /** Whether the payload a union's build() is deciding on is the JSON text `[]`, which no model reads. */
+    private static bool $emptyList = false;
+
     /** @var string|null the per-process marker of a number-shaped decimal on its way to json_encode */
     private static ?string $decimalMarker = null;
 
@@ -839,7 +842,8 @@ class ObjectSerializer
      */
     public static function parseRfc3339(string $text): \DateTime
     {
-        $pattern = '/\A(\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2})(?:\.(\d+))?([Zz]|[+-]\d{2}:\d{2})\z/';
+        $pattern = '/\A(\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2})(?:\.(\d+))?'
+            . '([Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)\z/';
         if (preg_match($pattern, $text, $parts) !== 1) {
             throw new \InvalidArgumentException(
                 sprintf("Invalid date-time '%s': expected RFC 3339 with a time-zone offset", $text)
@@ -926,20 +930,31 @@ class ObjectSerializer
     }
 
     /**
-     * Parse a `format: time` wire string (e.g. `14:30:00` or
-     * `14:30:00.123456789`) into a \DateTimeImmutable with today's date
-     * implied.
+     * Parse a `format: time` wire string: exactly `HH:MM:SS` with an optional
+     * fraction (e.g. `14:30:00.123456789`), each field in range. The date of
+     * the result is 1970-01-01 in UTC, so the host clock and time zone are
+     * never consulted. A fraction beyond microseconds is truncated, since
+     * \DateTimeImmutable keeps six digits.
      *
-     * @throws \Exception when the text is not a time
+     * @throws \InvalidArgumentException when the text is not a time of day
      */
     public static function parseTime(string $text): \DateTimeImmutable
     {
-        try {
-            return new \DateTimeImmutable($text);
-        } catch (\Exception) {
-            $cleaned = preg_replace('/(:\d{2}.\d{6})\d*/', '$1', $text);
-            return new \DateTimeImmutable((string) $cleaned);
+        $pattern = '/\A((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(?:\.(\d+))?\z/';
+        $parsed = preg_match($pattern, $text, $parts) === 1
+            ? \DateTimeImmutable::createFromFormat(
+                '!H:i:s.u',
+                $parts[1] . '.' . substr(str_pad($parts[2] ?? '', 6, '0'), 0, 6),
+                new \DateTimeZone('UTC')
+            )
+            : false;
+        if ($parsed === false) {
+            throw new \InvalidArgumentException(
+                sprintf("Invalid time '%s': expected HH:MM:SS with an optional fraction", $text)
+            );
         }
+
+        return $parsed;
     }
 
     /**
@@ -1032,12 +1047,13 @@ class ObjectSerializer
              * normalizes to an empty array (SKIP_NULL_VALUES), and PHP's
              * json_encode([]) yields `[]` — which protobuf-JSON servers
              * reject. Force object encoding for the empty-array case so the
-             * wire form matches the `{}` the other SDKs send. */
+             * wire form matches the `{}` the other SDKs send. A \Ds list, and a
+             * union that holds only lists, is a JSON array and stays `[]`. */
             /* Slashes, non-ASCII text and U+2028/U+2029 go out literally, like
              * the other SDKs (and this class's own query-value encoding),
              * instead of as \/ and \uXXXX escapes. */
             $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_LINE_TERMINATORS;
-            if ($sanitized === []) {
+            if ($sanitized === [] && !self::isListValue($data)) {
                 $flags |= JSON_FORCE_OBJECT;
             }
             $json = json_encode($sanitized, $flags);
@@ -1189,7 +1205,7 @@ class ObjectSerializer
         }
 
         return match ($format) {
-            'uri' => preg_match('/^[A-Za-z][A-Za-z0-9+.\-]*:[^\s]*$/', $text) === 1 && parse_url($text) !== false,
+            'uri' => preg_match('/\A[A-Za-z][A-Za-z0-9+.\-]*:[^\s]*\z/', $text) === 1 && parse_url($text) !== false,
             'ipv4' => filter_var($text, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false,
             'ipv6' => filter_var($text, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false,
             default => true,
@@ -1466,7 +1482,7 @@ class ObjectSerializer
             $bigIntText = false;
             if (!$decoded && is_string($data)) {
                 $bigIntText = ($class === 'int' || $class === 'integer')
-                    && preg_match('/^\s*-?\d+\s*$/', $data) === 1;
+                    && preg_match('/\A\s*-?\d+\s*\z/', $data) === 1;
                 $data = json_decode(
                     $data,
                     true,
@@ -1723,11 +1739,14 @@ class ObjectSerializer
                 : $data;
             $outerUnionPath = self::$unionPath;
             self::$unionPath = $path;
+            $outerEmptyList = self::$emptyList;
+            self::$emptyList = !$decoded && is_string($data) && self::isEmptyListText($payload, $data);
             try {
                 /** @var object $built */
                 $built = $class::build($payload);
             } finally {
                 self::$unionPath = $outerUnionPath;
+                self::$emptyList = $outerEmptyList;
             }
             return $built;
         }
@@ -1744,7 +1763,7 @@ class ObjectSerializer
                 if ($payload === null) {
                     return null;
                 }
-                if (!is_array($payload)) {
+                if (!is_array($payload) || (self::isEmptyListText($payload, $data) && !self::isListClass($class))) {
                     throw new \InvalidArgumentException(
                         sprintf('Expected a JSON object, got %s', get_debug_type($payload))
                     );
@@ -1775,7 +1794,10 @@ class ObjectSerializer
         }
 
         try {
-            if ($decoded && !is_array($data)) {
+            if (
+                ($decoded && !is_array($data))
+                || ($data === [] && self::$emptyList && !self::isListClass($class))
+            ) {
                 throw new \InvalidArgumentException(
                     sprintf('Expected a JSON object, got %s', get_debug_type($data))
                 );
@@ -1802,6 +1824,48 @@ class ObjectSerializer
         } catch (\Throwable $e) {
             throw new SerializationException(self::decodeFailureMessage($e, $data), 0, $e);
         }
+    }
+
+    /**
+     * Whether a JSON body is an empty array. json_decode reads `[]` and `{}` as the same empty
+     * PHP array, so only the text can tell them apart, and a model is never read from an array.
+     */
+    private static function isEmptyListText(mixed $payload, string $text): bool
+    {
+        return $payload === [] && str_starts_with(ltrim($text), '[');
+    }
+
+    /**
+     * Whether a class is a collection written as a JSON array, which an empty array is a value of.
+     */
+    private static function isListClass(string $class): bool
+    {
+        return is_a($class, \Ds\Sequence::class, true) || is_a($class, \Ds\Set::class, true);
+    }
+
+    /**
+     * Whether a value is written as a JSON array: a list or a set, or a union that holds only such values.
+     */
+    private static function isListValue(mixed $value): bool
+    {
+        if (!is_object($value)) {
+            return false;
+        }
+        if (method_exists($value, 'getMatchedInstances')) {
+            /** @var array<int, mixed> $instances */
+            $instances = $value->getMatchedInstances();
+            foreach ($instances as $instance) {
+                if (!self::isListValue($instance)) {
+                    return false;
+                }
+            }
+            return $instances !== [];
+        }
+        if (method_exists($value, 'getActualInstance')) {
+            return self::isListValue($value->getActualInstance());
+        }
+
+        return self::isListClass($value::class);
     }
 
     /**
@@ -3276,7 +3340,7 @@ class ObjectSerializer
      */
     public static function parseProtobufDuration(string $value): \DateInterval
     {
-        if (preg_match('/^(-?)(\d+)(?:\.(\d{1,9}))?s$/', $value, $m) !== 1) {
+        if (preg_match('/\A(-?)(\d+)(?:\.(\d{1,9}))?s\z/', $value, $m) !== 1) {
             throw new SerializationException(
                 "Invalid protobuf-JSON duration '$value': "
                 . 'expected "<seconds>[.<fraction>]s"'

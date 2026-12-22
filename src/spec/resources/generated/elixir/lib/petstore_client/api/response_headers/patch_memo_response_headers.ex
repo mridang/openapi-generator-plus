@@ -96,8 +96,8 @@ defmodule PetstoreClient.Api.ResponseHeaders.PatchMemoResponseHeaders do
   defp parse_boolean(value, wire_name, kind), do: invalid!(wire_name, kind, value)
 
   defp parse_date_time(value, wire_name, kind) do
-    case DateTime.from_iso8601(value) do
-      {:ok, date_time, _offset} -> date_time
+    case PetstoreClient.ObjectSerializer.parse_date_time(value) do
+      {:ok, date_time} -> date_time
       _ -> invalid!(wire_name, kind, value)
     end
   end

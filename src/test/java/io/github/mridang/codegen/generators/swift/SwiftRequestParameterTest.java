@@ -219,8 +219,7 @@ class SwiftRequestParameterTest {
         final CodegenParameter p = parameter(true, true);
         assertEquals(1, row(p).styledQueries().size());
         p.isAllowEmptyValue = true;
-        assertEquals(1, row(p).when().getOrDefault("emptyValueQueries", java.util.List.of()).size());
-        assertEquals(0, row(p).styledQueries().size());
+        assertEquals(1, row(p).styledQueries().size());
         assertEquals(0, row(p).deepObjectQueries().size());
         assertEquals(0, row(p).contentQueries().size());
     }

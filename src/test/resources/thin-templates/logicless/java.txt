@@ -395,6 +395,7 @@ loop vendorExtensions.decided.callSignatureNoServer
 loop javaFiles.constrainedParts
 loop partModels
 loop secretOverloads
+loop fileMediaTypes
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template java/secret_string.mustache

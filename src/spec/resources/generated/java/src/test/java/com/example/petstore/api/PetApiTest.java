@@ -3100,7 +3100,10 @@ class PetApiTest {
             new CapturingApiClient(), Configuration.builder().baseUrl("http://localhost").build());
 
     assertThatThrownBy(() -> petApi.deletePet(1L, new DeletePetOptions().apiKey("bad\u0001value")))
-        .isExactlyInstanceOf(IllegalArgumentException.class);
+        .isExactlyInstanceOf(IllegalArgumentException.class)
+        .hasMessage(
+            "Cookie value for 'api_key' contains characters outside the RFC 6265"
+                + " cookie-octet set; percent-encode the value before passing it");
   }
 
   @Test
