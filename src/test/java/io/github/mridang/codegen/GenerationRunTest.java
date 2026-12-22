@@ -8,8 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sun.net.httpserver.HttpServer;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -139,6 +142,37 @@ class GenerationRunTest {
         final List<LanguageOutcome> outcomes = GenerationRun.run(root.resolve("absent.yaml").toString(),
                 List.of(job("go", root)), options().parseOnce(true));
         assertFalse(outcomes.get(0).ok());
+    }
+
+    /** Every language, from the 3.2 fixture, with the validation a run does unless it is switched off. */
+    private static void generateLedger(String spec, Path root) {
+        final List<GenerationRun.Job> jobs = Stream.of("csharp", "dart", "elixir", "go", "java", "kotlin", "node",
+                "php", "python", "ruby", "rust", "swift").map(l -> job(l, root)).collect(Collectors.toList());
+        for (LanguageOutcome outcome : GenerationRun.run(spec, jobs,
+                new GenerationRun.Options().generateMetadata(false))) {
+            assertTrue(outcome.ok(), () -> outcome.name() + ": " + outcome.error());
+        }
+    }
+
+    @Test
+    void aValidated32DocumentGivesTheSameSdkFromAUrlAndFromAFile(@TempDir Path fromFile, @TempDir Path fromUrl)
+            throws IOException {
+        final Path folder = Path.of("src/spec/resources/specs/oas32");
+        final HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        server.createContext("/", exchange -> {
+            final byte[] body = Files.readAllBytes(folder.resolve(exchange.getRequestURI().getPath().substring(1)));
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        server.start();
+        try {
+            generateLedger(folder.resolve("openapi.yaml").toString(), fromFile);
+            generateLedger("http://127.0.0.1:" + server.getAddress().getPort() + "/openapi.yaml", fromUrl);
+        } finally {
+            server.stop(0);
+        }
+        assertEquals(tree(fromFile), tree(fromUrl));
     }
 
     @Test

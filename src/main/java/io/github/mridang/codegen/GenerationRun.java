@@ -165,6 +165,8 @@ public final class GenerationRun {
 
         @Nullable private Boolean validateSpec;
 
+        @Nullable private String auth;
+
         private boolean generateMetadata = true;
 
         private boolean cleanOutput;
@@ -204,6 +206,18 @@ public final class GenerationRun {
          */
         public Options validateSpec(boolean value) {
             this.validateSpec = value;
+            return this;
+        }
+
+        /**
+         * Sets the authorisation a document at a URL is read with, in the form of the {@code --auth} option. The
+         * parser keeps no text of the document, so the run reads it again for the values the parser drops.
+         *
+         * @param value the encoded headers, or null for none
+         * @return these options
+         */
+        public Options auth(@Nullable String value) {
+            this.auth = value;
             return this;
         }
 
@@ -254,6 +268,7 @@ public final class GenerationRun {
     public static List<LanguageOutcome> run(String spec, List<Job> jobs, Options options) {
         refuseMixedUnicodeIdentifiers(jobs);
         sizeNameCaches();
+        SpecDocuments.remember(spec, AuthParser.parse(options.auth));
         Path stub = null;
         try {
             final OpenAPI document = options.parseOnce ? parseOnce(spec, options) : null;
