@@ -1345,7 +1345,8 @@ describe Petstore::Client::Api::PetApi do
           file: Petstore::Client::BodySource.once(StringIO.new('fake-cert-data'))
         )
         result = api.upload_pet_certificate(1, options)
-        _(result).wont_be_nil
+        _(result.code).must_equal 200
+        _(result.message).must_equal 'success'
       ensure
         server.close
         thread.join(2)

@@ -847,7 +847,9 @@ test('serializes JSON body for POST', function (): void {
 })->group('serializationwire022');
 
 test('sends no body when null', function (): void {
-    makeBaseApiTestableApi()->call(
+    $client = new CapturingApiClient();
+    $client->capturedBody = 'not called';
+    (new TestableApi($client, new Configuration('http://localhost')))->call(
         'GET',
         '/test/echo',
         [],
@@ -856,7 +858,10 @@ test('sends no body when null', function (): void {
         ['application/json'],
         'application/json'
     );
-    expect(true)->toBeTrue();
+    expect($client->capturedBody)->toBeNull();
+    $names = array_map(strtolower(...), array_keys($client->capturedHeaders));
+    expect($names)->not->toContain('content-type');
+    expect($names)->not->toContain('content-length');
 })->group('operations016');
 
 test('find pets by status omitting status sends no status key in query', function (): void {

@@ -40,6 +40,13 @@ fn a_default_constructed_or_built_configuration_uses_the_base_url_from_the_spec(
 }
 
 #[test]
+/* bhv: misc276 */
+fn the_default_configuration_and_builder_both_use_the_base_url_declared_in_the_specification() {
+    assert_eq!(Configuration::default().base_url(), "/api/v3");
+    assert_eq!(Configuration::builder().build().base_url(), "/api/v3");
+}
+
+#[test]
 /* bhv: config019 */
 fn the_default_configuration_factory_returns_the_spec_base_url() {
     let config = Configuration::builder().build();

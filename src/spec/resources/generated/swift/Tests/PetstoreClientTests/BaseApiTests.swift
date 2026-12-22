@@ -2130,13 +2130,11 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    // deletePet is a void operation
-    do {
-      try await api.deletePet(petId: 1)
-      // Success - void operation returns no value
-    } catch {
-      // OK - chasm may not have matching mapping
-    }
+    let result = try await api.deletePetWithHTTPInfo(petId: 1)
+    #expect(result.statusCode == 200)
+    #expect(result.data == nil)
+    try await api.deletePet(petId: 1)
+    #expect(mockClient.calls == 2)
   }
 
   // MARK: - BinaryResponseTests

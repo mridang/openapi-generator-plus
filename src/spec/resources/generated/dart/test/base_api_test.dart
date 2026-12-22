@@ -4134,9 +4134,7 @@ void main() {
             config: config,
             schemeAuthenticators: {'adminBasic': auth},
           );
-          try {
-            await api.deletePet(1, null);
-          } catch (_) {}
+          await expectLater(api.deletePet(1, null), completes);
         } finally {
           await server.close();
         }
@@ -4164,9 +4162,7 @@ void main() {
             config: config,
             schemeAuthenticators: {'adminBasic': auth},
           );
-          try {
-            await api.deletePet(1, null);
-          } catch (_) {}
+          await expectLater(api.deletePet(1, null), completes);
         } finally {
           await server.close();
         }

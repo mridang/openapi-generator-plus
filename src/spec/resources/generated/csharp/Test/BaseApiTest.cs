@@ -3433,16 +3433,17 @@ public class BaseApiTest
     [Trait("bhv", "serializationwire002")]
     public async global::System.Threading.Tasks.Task AppendsQueryParamsToURL()
     {
-        await Api()
-            .CallAsync<object>(
-                "GET",
-                "/test/echo",
-                new Dictionary<string, object?> { { "foo", "bar" } },
-                new Dictionary<string, string>(),
-                null,
-                ["application/json"],
-                "application/json"
-            );
+        var client = new CapturingApiClient();
+        await new TestableApi(client, "http://localhost").CallAsync<object>(
+            "GET",
+            "/test/echo",
+            new Dictionary<string, object?> { { "foo", "bar" } },
+            new Dictionary<string, string>(),
+            null,
+            ["application/json"],
+            "application/json"
+        );
+        Assert.Equal("http://localhost/test/echo?foo=bar", client.CapturedUrl!.AbsoluteUri);
     }
 
     [Fact(DisplayName = "an application json response is parsed to an object")]
@@ -3756,16 +3757,17 @@ public class BaseApiTest
     [Trait("bhv", "serializationwire016")]
     public async global::System.Threading.Tasks.Task IncludesEmptyValueParamInQueryStringWhenValueIsEmptyString()
     {
-        await Api()
-            .CallAsync<object>(
-                "GET",
-                "/test/echo",
-                new Dictionary<string, object?> { { "filter", "" } },
-                new Dictionary<string, string>(),
-                null,
-                ["application/json"],
-                "application/json"
-            );
+        var client = new CapturingApiClient();
+        await new TestableApi(client, "http://localhost").CallAsync<object>(
+            "GET",
+            "/test/echo",
+            new Dictionary<string, object?> { { "filter", "" } },
+            new Dictionary<string, string>(),
+            null,
+            ["application/json"],
+            "application/json"
+        );
+        Assert.Equal("http://localhost/test/echo?filter=", client.CapturedUrl!.AbsoluteUri);
     }
 
     [Fact(DisplayName = "octet stream binary response roundtrips exactly via base 64 decode")]
