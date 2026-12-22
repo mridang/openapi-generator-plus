@@ -5,10 +5,10 @@ import '{{errorPrefixSnake}}_exception.dart';
 /// cursor that was just sent, so asking again would loop forever, or a `Link`
 /// header pointed to another origin, so following it would send the
 /// credentials there. It is not a network error and not an API error: it is a
-/// direct child of [{{errorPrefix}}Exception], and the items already delivered
+/// direct child of [{{rootErrorClassName}}], and the items already delivered
 /// are complete and correct. A failed page request raises the SDK error of that
 /// failure instead.
-class PaginationException extends {{errorPrefix}}Exception {
+class PaginationException extends {{rootErrorClassName}} {
   /// Creates an exception. [message] says what made the list impossible to
   /// follow and never holds a query string; [requestPath] is the path of the
   /// request that returned the page, without its query.

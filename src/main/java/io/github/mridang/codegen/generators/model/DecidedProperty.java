@@ -41,15 +41,11 @@ public final class DecidedProperty {
         if (key.startsWith("ext:")) {
             return property.vendorExtensions.get(key.substring(4));
         }
-        switch (key) {
-            case "name":
-                return property.name;
-            case "type":
-                return property.dataType;
-            case "wire":
-                return property.baseName;
-            default:
-                return null;
-        }
+        return switch (key) {
+            case "name" -> property.name;
+            case "type" -> property.dataType;
+            case "wire" -> property.baseName;
+            default -> null;
+        };
     }
 }

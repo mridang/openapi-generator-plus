@@ -380,8 +380,8 @@ final class RubyOperationValues {
     /** One argument as a method signature declares it, from its decided slot. */
     private static String parameterText(final DecidedOperationView.Argument argument) {
         final Object slot = argument.get("decidedSlot");
-        return slot instanceof DecidedArgumentSlot
-                ? Objects.toString(((DecidedArgumentSlot) slot).slotText().get("parameter"), "") : "";
+        return slot instanceof DecidedArgumentSlot decidedArgumentSlot
+                ? Objects.toString(decidedArgumentSlot.slotText().get("parameter"), "") : "";
     }
 
     /**
@@ -396,11 +396,11 @@ final class RubyOperationValues {
         final String mark = isSet(rbs.get("optionalMarks")) ? "?" : "";
         final List<?> options = RubyClientValues.list(rbs.get("optionsBlocks"));
         if (!options.isEmpty()) {
-            return mark + "Options::" + options.get(0) + mark + " options";
+            return mark + "Options::" + options.getFirst() + mark + " options";
         }
         final List<?> values = RubyClientValues.list(rbs.get("valueBlocks"));
         if (!values.isEmpty()) {
-            return values.get(0) + mark + " " + Objects.toString(paramName, "");
+            return values.getFirst() + mark + " " + Objects.toString(paramName, "");
         }
         return "";
     }

@@ -124,6 +124,12 @@ class RubySupportValuesTest {
     }
 
     @Test
+    void aWordAWordArrayCannotHoldIsWrittenAsAQuotedString() {
+        assertEquals("%w[eu-1 us.2]", RubySupportValues.wordArray(List.of("eu-1", "us.2")));
+        assertEquals("['a b', 'c]', 'it\\'s', '']", RubySupportValues.wordArray(List.of("a b", "c]", "it's", "")));
+    }
+
+    @Test
     void aDescribedServerIsASingleQuotedLiteral() {
         final Map<?, ?> row = (Map<?, ?>) ((List<?>) put(Map.of("serverConfigs", List.of(Map.of(
                 "serverIndex", 0, "serverUrl", "https://x", "serverDescription", "it's", "serverName", "main"))))

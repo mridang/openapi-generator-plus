@@ -499,10 +499,16 @@ describe 'Client' do
 {{/streams}}
 {{#calls}}
     _(listed).must_include '{{.}}'
-    _(listed).must_include '{{.}}_with_http_info'
-    _(group).must_respond_to :{{.}}
-    _(group).must_respond_to :{{.}}_with_http_info
 {{/calls}}
+{{#httpInfoCalls}}
+    _(listed).must_include '{{.}}'
+{{/httpInfoCalls}}
+{{#calls}}
+    _(group).must_respond_to :{{.}}
+{{/calls}}
+{{#httpInfoCalls}}
+    _(group).must_respond_to :{{.}}
+{{/httpInfoCalls}}
 {{/members}}
 {{/rubyGroups}}
   end

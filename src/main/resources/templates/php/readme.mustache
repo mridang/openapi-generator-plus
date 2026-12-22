@@ -73,7 +73,7 @@ use {{invokerPackage}}\{{clientClassName}};
 {{>usage_statements}}
 ```
 
-Closing the client is graceful: a request already sent finishes, every later request fails with a `\LogicException` (`client closed`), and only the transport the SDK built is released, never a client you supplied. Calling `close()` twice is harmless. Streams that are still open are cancelled. Errors derive from `{{errorPrefix}}Exception`; `NetworkException` and `NetworkTimeoutException` mean no HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See [SKILLS.md](SKILLS.md) for authentication, servers and error handling.
+Closing the client is graceful: a request already sent finishes, every later request fails with a `\LogicException` (`client closed`), and only the transport the SDK built is released, never a client you supplied. Calling `close()` twice is harmless. Streams that are still open are cancelled. Errors derive from `{{rootErrorClassName}}`; `NetworkException` and `NetworkTimeoutException` mean no HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See [SKILLS.md](SKILLS.md) for authentication, servers and error handling.
 
 ### Raw responses
 
@@ -111,7 +111,7 @@ Every operation takes an options object as its last argument, even one with no q
 {{#phpDocs.exampleOperations}}
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
-use {{invokerPackage}}\Api\Options\{{vendorExtensions.op.optionsClassName}};
+use {{apiPackage}}\Options\{{vendorExtensions.op.optionsClassName}};
 
 function {{operationId}}WithinTwoSeconds({{clientClassName}} $client): void
 {
@@ -245,7 +245,7 @@ The SDK does not log. To log requests and responses, wrap your own PSR-18 client
 
 ### Cancellation
 
-Every operation's options object takes a `cancellationToken` (a `CancellationToken`, with `cancel()` and `isCancelled()`). A client-level token goes in `TransportOptions::builder()->cancellationToken($token)` and is linked with the per-call one; either one cancels the call. A cancelled call raises `CancelledException` (message `The call was cancelled`), never `NetworkTimeoutException`, and it is not an `{{errorPrefix}}Exception`, so a catch of SDK errors never swallows it. A call whose token is already cancelled is refused before any request is sent, a token request included. With the bundled Symfony transport a request in flight is aborted (the token is checked while the client waits and reads, at least about once a second), which also ends a stream at its next read, for as long as its body is open, or a paged iteration; with a PSR-18 client the token is checked before each request is sent, with a custom `ApiClient` when the call starts, and a request already handed to either runs to its end. An authenticator receives the token of the call it authenticates as the argument of `getAuthHeaders()`. PHP runs one call at a time, so a token is cancelled from a signal handler or from code that runs during the call (an authenticator, a hook, a fiber).
+Every operation's options object takes a `cancellationToken` (a `CancellationToken`, with `cancel()` and `isCancelled()`). A client-level token goes in `TransportOptions::builder()->cancellationToken($token)` and is linked with the per-call one; either one cancels the call. A cancelled call raises `CancelledException` (message `The call was cancelled`), never `NetworkTimeoutException`, and it is not an `{{rootErrorClassName}}`, so a catch of SDK errors never swallows it. A call whose token is already cancelled is refused before any request is sent, a token request included. With the bundled Symfony transport a request in flight is aborted (the token is checked while the client waits and reads, at least about once a second), which also ends a stream at its next read, for as long as its body is open, or a paged iteration; with a PSR-18 client the token is checked before each request is sent, with a custom `ApiClient` when the call starts, and a request already handed to either runs to its end. An authenticator receives the token of the call it authenticates as the argument of `getAuthHeaders()`. PHP runs one call at a time, so a token is cancelled from a signal handler or from code that runs during the call (an authenticator, a hook, a fiber).
 
 {{#phpDocs.exampleOperations}}
 {{#phpDocs.exampleOperations}}
@@ -253,7 +253,7 @@ Every operation's options object takes a `cancellationToken` (a `CancellationTok
 use {{invokerPackage}}\{{clientClassName}};
 use {{invokerPackage}}\CancellationToken;
 use {{invokerPackage}}\CancelledException;
-use {{invokerPackage}}\Api\Options\{{vendorExtensions.op.optionsClassName}};
+use {{apiPackage}}\Options\{{vendorExtensions.op.optionsClassName}};
 
 function {{operationId}}Cancelled({{clientClassName}} $client): bool
 {
@@ -281,7 +281,7 @@ use {{invokerPackage}}\{{clientClassName}};
 {{#phpDocs.binaryOperations}}
 {{#phpDocs.binarySignature}}
 {{#imports}}
-use {{invokerPackage}}\Api\Options\{{{.}}};
+use {{apiPackage}}\Options\{{{.}}};
 {{/imports}}
 {{/phpDocs.binarySignature}}
 
@@ -314,7 +314,7 @@ use {{invokerPackage}}\{{clientClassName}};
 {{#phpDocs.jsonLinesOperations}}
 {{#phpDocs.jsonLinesSignature}}
 {{#imports}}
-use {{invokerPackage}}\Api\Options\{{{.}}};
+use {{apiPackage}}\Options\{{{.}}};
 {{/imports}}
 {{/phpDocs.jsonLinesSignature}}
 
@@ -334,7 +334,7 @@ use {{invokerPackage}}\{{clientClassName}};
 {{#phpDocs.sseOperations}}
 {{#phpDocs.sseSignature}}
 {{#imports}}
-use {{invokerPackage}}\Api\Options\{{{.}}};
+use {{apiPackage}}\Options\{{{.}}};
 {{/imports}}
 {{/phpDocs.sseSignature}}
 
@@ -365,7 +365,7 @@ use {{invokerPackage}}\{{clientClassName}};
 {{#phpDocs.pagedOperations}}
 {{#phpDocs.pagedSignature}}
 {{#imports}}
-use {{invokerPackage}}\Api\Options\{{{.}}};
+use {{apiPackage}}\Options\{{{.}}};
 {{/imports}}
 {{/phpDocs.pagedSignature}}
 
@@ -383,7 +383,7 @@ function listEverything({{clientClassName}} $client{{#phpDocs.pagedSignature}}, 
 ```
 {{/phpDocs.hasPagedOperation}}
 
-The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: stop the loop when you have enough.
+The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{rootErrorClassName}}`, after its items were delivered, instead of looping. There is no total limit and no collect-all: stop the loop when you have enough.
 
 How each style ends and resumes: an id list passes the `last_id` or `next_cursor` of each page as the starting cursor of the next request and ends when a declared `has_more` is false. An offset list starts at the offset you pass, sends the offset past the items it received on each next request, and ends on an empty page or when a declared `has_more` is false. A page-number list sends the page you pass, or none, and then asks for the page after each one, and ends on an empty page or when a declared `has_more` is false. A next URL list takes the URL in the body of each page, follows it only within the origin of the client, and ends when the property is absent, `null` or empty. A cursor, offset or page that does not advance raises `PaginationException` as a token cursor does.
 

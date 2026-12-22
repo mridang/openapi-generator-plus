@@ -32,7 +32,7 @@ public final class ElixirModelBlocks {
     ElixirModelBlocks(CodegenModel model, UnaryOperator<String> singleLine) {
         this.model = model;
         final Object view = model.vendorExtensions.get("decided");
-        this.decided = view instanceof DecidedModel ? (DecidedModel) view : null;
+        this.decided = view instanceof DecidedModel decidedModel ? decidedModel : null;
         this.singleLine = singleLine;
     }
 

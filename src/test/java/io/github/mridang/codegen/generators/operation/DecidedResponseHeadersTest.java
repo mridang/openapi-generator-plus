@@ -21,22 +21,19 @@ import org.openapitools.codegen.CodegenResponse;
 class DecidedResponseHeadersTest {
 
     private static ResponseHeaderDialect dialect(SetCookie setCookie) {
-        return ResponseHeaderDialect.of(setCookie, (kind, declared) -> {
-                    switch (kind) {
-                        case INTEGER:
-                            return Value.of("int", Parser.INTEGER, "parseInt");
-                        case LONG:
-                            return Value.of("long", Parser.LONG, "parseLong");
-                        case NUMBER:
-                            return Value.of(declared, Parser.DOUBLE, "parseDouble");
-                        case BOOLEAN:
-                            return Value.of("bool", Parser.BOOLEAN, "parseBool");
-                        case DATE_TIME:
-                            return Value.of("instant", Parser.DATE_TIME, "parseInstant");
-                        default:
-                            return Value.text("text");
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        setCookie,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case INTEGER -> Value.of("int", Parser.INTEGER, "parseInt");
+                                case LONG -> Value.of("long", Parser.LONG, "parseLong");
+                                case NUMBER -> Value.of(declared, Parser.DOUBLE, "parseDouble");
+                                case BOOLEAN -> Value.of("bool", Parser.BOOLEAN, "parseBool");
+                                case DATE_TIME ->
+                                        Value.of("instant", Parser.DATE_TIME, "parseInstant");
+                                default -> Value.text("text");
+                            };
+                        })
                 .fields((item, list) -> list ? item + "[]" : item);
     }
 

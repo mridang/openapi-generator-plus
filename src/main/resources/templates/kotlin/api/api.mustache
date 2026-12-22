@@ -254,7 +254,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
     @Deprecated("This operation is deprecated.")
 {{/vendorExtensions.kt.deprecated}}
     override suspend fun {{operationId}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): {{{vendorExtensions.decided.callReturnOrUnit}}} {
-        {{{vendorExtensions.kt.returnPrefix}}}{{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}
+        {{{vendorExtensions.kt.returnPrefix}}}{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}
             {{argument.paramName}},{{/vendorExtensions.kt.signature}}{{#vendorExtensions.kt.selects}}
             requestContentType,{{/vendorExtensions.kt.selects}}
         {{{vendorExtensions.kt.callEnd}}}
@@ -274,14 +274,14 @@ class {{classname}} : BaseApi, {{classname}}Interface {
     @Deprecated("This operation is deprecated.")
 {{/vendorExtensions.kt.deprecated}}
 {{#vendorExtensions.kt.urlPaged}}
-    override suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> =
+    override suspend fun {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> =
         {{operationId}}Page({{#vendorExtensions.kt.signature}}{{argument.paramName}}, {{/vendorExtensions.kt.signature}}null{{{vendorExtensions.kt.contentTypeCallArgument}}})
 
     /* One page of the list: the first when pageUrl is null, else the URL the Link header named. */
     private suspend fun {{operationId}}Page({{#vendorExtensions.kt.signature}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}, {{/vendorExtensions.kt.signature}}pageUrl: String?{{{vendorExtensions.kt.contentTypeParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> {
 {{/vendorExtensions.kt.urlPaged}}
 {{#vendorExtensions.kt.cursorPaged}}
-    override suspend fun {{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> {
+    override suspend fun {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{argument.paramName}}: {{{argument.dataType}}}{{{argument.decidedSlot.slotText.nullMark}}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeParameter}}}): ApiResult<{{{vendorExtensions.decided.callReturnOrUnit}}}> {
 {{/vendorExtensions.kt.cursorPaged}}
 {{>api/operation_prelude}}
 {{#vendorExtensions.kt.urlPaged}}

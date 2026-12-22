@@ -234,10 +234,17 @@ class BetterGoCodegenTest {
     final Path spec = work.resolve("openapi.yaml");
     Files.writeString(
         spec,
-        "openapi: 3.1.0\n"
-            + "info:\n  title: Empty\n  version: '1'\n"
-            + "paths: {}\n"
-            + "components:\n  schemas:\n    Blank:\n      allOf: [{type: object}, {type: object}]\n");
+        """
+        openapi: 3.1.0
+        info:
+          title: Empty
+          version: '1'
+        paths: {}
+        components:
+          schemas:
+            Blank:
+              allOf: [{type: object}, {type: object}]
+        """);
     final Path out = work.resolve("out");
     ProbeGenerator.generate(
         "go-plus", Map.of("packageName", "empty", "skipFormatter", "true"), out, spec.toString());

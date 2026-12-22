@@ -250,9 +250,9 @@ end
 
 ## Error Handling
 
-Every failure the SDK raises or returns is one of the exceptions listed by `{{moduleName}}.Errors.{{errorPrefix}}Exception.exceptions/0`, and `{{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?/1` is true for each of them: that is the root to catch last. Every error for an HTTP response or a network failure derives from `ApiException`; encoding and decoding failures are `SerializationException`, and the token flows add `OAuth2ServerException` (the token endpoint answered 4xx or 5xx) and `OAuth2TokenException` (it answered unusably). The error hierarchy is:
+Every failure the SDK raises or returns is one of the exceptions listed by `{{moduleName}}.Errors.{{rootErrorClassName}}.exceptions/0`, and `{{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?/1` is true for each of them: that is the root to catch last. Every error for an HTTP response or a network failure derives from `ApiException`; encoding and decoding failures are `SerializationException`, and the token flows add `OAuth2ServerException` (the token endpoint answered 4xx or 5xx) and `OAuth2TokenException` (it answered unusably). The error hierarchy is:
 
-- `{{errorPrefix}}Exception` (root grouping: `exceptions/0` and `{{errorPrefixSnake}}_error?/1`)
+- `{{rootErrorClassName}}` (root grouping: `exceptions/0` and `{{errorPrefixSnake}}_error?/1`)
   - `SerializationException` (a body could not be encoded or decoded)
   - `OAuth2ServerException` (token endpoint answered 4xx or 5xx)
   - `OAuth2TokenException` (token endpoint answered unusably)
@@ -301,7 +301,7 @@ defmodule ErrorHandling do
           {{moduleName}}.Errors.ServerException.server_error?(e) ->
             IO.puts("Server error: #{e.message}")
 
-          {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(e) ->
+          {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(e) ->
             IO.puts("SDK error: #{Exception.message(e)}")
 
           true ->
@@ -390,7 +390,7 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 defmodule ExportLines do
 {{#ex.jsonLinesStreamCalls}}
   def run(client{{#exArguments}}, {{paramName}}{{/exArguments}}) do
-    {:ok, stream} = {{moduleName}}.Api.{{classname}}.{{operationId}}_stream(client.{{clientPropertyName}}{{#exArguments}}, {{paramName}}{{/exArguments}})
+    {:ok, stream} = {{moduleName}}.Api.{{classname}}.{{streamMethodName}}(client.{{clientPropertyName}}{{#exArguments}}, {{paramName}}{{/exArguments}})
 
     try do
       Enum.each(stream, fn item -> IO.inspect(item) end)
@@ -408,7 +408,7 @@ end
 defmodule FollowEvents do
 {{#ex.sseStreamCalls}}
   def run(client{{#exArguments}}, {{paramName}}{{/exArguments}}) do
-    {:ok, stream} = {{moduleName}}.Api.{{classname}}.{{operationId}}_stream(client.{{clientPropertyName}}{{#exArguments}}, {{paramName}}{{/exArguments}}, max_reconnects: 3)
+    {:ok, stream} = {{moduleName}}.Api.{{classname}}.{{streamMethodName}}(client.{{clientPropertyName}}{{#exArguments}}, {{paramName}}{{/exArguments}}, max_reconnects: 3)
 
     try do
       Enum.each(stream, fn item -> IO.inspect(item) end)
@@ -445,7 +445,7 @@ end
 ```
 {{/decided.clientWhen.hasPagedOperation}}
 
-The cursor you pass to the function is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the enumeration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a member of the `{{errorPrefix}}Exception` family, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `Enum.take/2`.
+The cursor you pass to the function is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the enumeration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a member of the `{{rootErrorClassName}}` family, after its items were delivered, instead of looping. There is no total limit and no collect-all: use `Enum.take/2`.
 
 How each style ends and resumes: an id list passes the `last_id` or `next_cursor` of each page as the starting cursor of the next request and ends when a declared `has_more` is false. An offset list starts at the offset you pass, sends the offset past the items it received on each next request, and ends on an empty page or when a declared `has_more` is false. A page-number list sends the page you pass, or none, and then asks for the page after each one, and ends on an empty page or when a declared `has_more` is false. A next URL list takes the URL in the body of each page, follows it only within the origin of the client, and ends when the property is absent, `null` or empty. A cursor, offset or page that does not advance raises `PaginationException` as a token cursor does.
 

@@ -44,7 +44,7 @@ public final class PythonParameterView {
 
     private boolean decided(Predicate<DecidedParameter> question) {
         final Object view = parameter.vendorExtensions.get("decided");
-        return view instanceof DecidedParameter && question.test((DecidedParameter) view);
+        return view instanceof DecidedParameter decidedParameter && question.test(decidedParameter);
     }
 
     public boolean requiredFlag() {
@@ -165,13 +165,13 @@ public final class PythonParameterView {
      */
     public String partTypeExpression() {
         final Object option = parameter.vendorExtensions.get("partTypeOption");
-        if (option instanceof CodegenParameter) {
+        if (option instanceof CodegenParameter codegenParameter) {
             final List<String> allowed = new ArrayList<>();
             for (final Object choice : partChoices()) {
                 allowed.add("'" + PythonModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(choice)) + "'");
             }
             return "ValueSerializer.part_content_type('" + PythonModelDescriptor.DESCRIPTOR.stringBody(parameter.baseName)
-                    + "', options." + ((CodegenParameter) option).paramName + ", [" + String.join(", ", allowed) + "])";
+                    + "', options." + codegenParameter.paramName + ", [" + String.join(", ", allowed) + "])";
         }
         final Object type = decidedView() == null ? null : decidedView().partContentType();
         return type == null ? "None" : "'" + PythonModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(type)) + "'";
@@ -221,7 +221,7 @@ public final class PythonParameterView {
     @javax.annotation.Nullable
     private DecidedParameter decidedView() {
         final Object view = parameter.vendorExtensions.get("decided");
-        return view instanceof DecidedParameter ? (DecidedParameter) view : null;
+        return view instanceof DecidedParameter decidedParameter ? decidedParameter : null;
     }
 
     public boolean partEncodedFlag() {
@@ -272,13 +272,13 @@ public final class PythonParameterView {
     public String partNestedLiteral() {
         final Object view = parameter.vendorExtensions.get("decided");
         return PythonOperationView.nestedExpression(
-                view instanceof DecidedParameter ? ((DecidedParameter) view).partNested() : null);
+                view instanceof DecidedParameter decidedParameter ? decidedParameter.partNested() : null);
     }
 
     /** The fixed headers of a multipart part, each with the separator that follows it. */
     public List<Map<String, Object>> partHeaders() {
         final Object view = parameter.vendorExtensions.get("decided");
         return PythonOperationView.separated(
-                view instanceof DecidedParameter ? ((DecidedParameter) view).partHeaders() : null, ", ");
+                view instanceof DecidedParameter decidedParameter ? decidedParameter.partHeaders() : null, ", ");
     }
 }

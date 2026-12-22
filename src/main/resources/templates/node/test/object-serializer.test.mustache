@@ -14,7 +14,7 @@ import {
   plainDate,
   reattachAdditionalProperties,
 } from '../src/object-serializer{{importFileExtension}}';
-import { {{errorPrefix}}Exception, SerializationException } from '../src/errors/index{{importFileExtension}}';
+import { {{rootErrorClassName}}, SerializationException } from '../src/errors/index{{importFileExtension}}';
 import { NativeValues, Account, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, ParcelSeal, ParcelSealKeyed, Letter, Packet, EnumFlags } from '../src/models/index{{importFileExtension}}';
 // SetPetAvatarThumbnailRequest is a non-discriminated oneOf rendered as a
 // bare type alias (Array<Buffer> | Buffer), so it is a type-only import.
@@ -30,13 +30,13 @@ import * as RoundTripModels from '../src/models/index{{importFileExtension}}';
 
 describe('ObjectSerializer', () => {
   describe('unified exception hierarchy', () => {
-    // SerializationException must extend the branded {{errorPrefix}}Exception root so
+    // SerializationException must extend the branded {{rootErrorClassName}} root so
     // callers can catch every SDK-originated error — transport and serde
-    // alike — with a single `instanceof {{errorPrefix}}Exception` check.
+    // alike — with a single `instanceof {{rootErrorClassName}}` check.
     // bhv: langnode104
     test('serialization Error extends the generated error root and Error', () => {
       const err = new SerializationException('boom');
-      expect(err).toBeInstanceOf({{errorPrefix}}Exception);
+      expect(err).toBeInstanceOf({{rootErrorClassName}});
       expect(err).toBeInstanceOf(Error);
       expect(err.name).toBe('SerializationException');
     });
@@ -248,7 +248,7 @@ describe('ObjectSerializer', () => {
           caught = e;
         }
         expect((caught as Error).constructor).toBe(SerializationException);
-        expect(caught).toBeInstanceOf({{errorPrefix}}Exception);
+        expect(caught).toBeInstanceOf({{rootErrorClassName}});
       }
     });
 

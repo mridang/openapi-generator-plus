@@ -1,15 +1,15 @@
 package io.github.mridang.codegen;
 
+import io.github.mridang.codegen.rules.KeepTitledSchemasApartRule;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.util.Map;
-import org.openapitools.codegen.OpenAPINormalizer;
 
 /**
  * The stock normaliser with {@link SpecPreChecks} run first, so the checks see the document
  * before the stock OpenAPI 3.1 rewrite drops keywords from array schemas. Every generator
  * selects it unless the caller names another normaliser class.
  */
-public class PreNormalizer extends OpenAPINormalizer {
+public class PreNormalizer extends StableOpenAPINormalizer {
 
     /**
      * Constructs the normaliser.
@@ -36,5 +36,6 @@ public class PreNormalizer extends OpenAPINormalizer {
         new io.github.mridang.codegen.rules.DropStructuredEnumRule()
                 .apply(this.openAPI, java.util.Collections.emptyMap(), LOGGER);
         super.normalize();
+        KeepTitledSchemasApartRule.mark(this.openAPI, LOGGER);
     }
 }

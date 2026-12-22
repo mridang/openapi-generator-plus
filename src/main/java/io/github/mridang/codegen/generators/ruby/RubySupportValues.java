@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
 
@@ -20,6 +22,8 @@ import org.openapitools.codegen.CodegenModel;
  * here.
  */
 final class RubySupportValues {
+
+    private static final Pattern PLAIN_WORD = Pattern.compile("[\\w.:/-]+");
 
     private static final List<String> CHECK_KINDS = List.of("MinLength", "MaxLength", "Pattern", "Minimum", "Maximum",
             "ExclusiveMinimum", "ExclusiveMaximum", "MultipleOf", "MinItems", "MaxItems", "MinProperties",
@@ -62,11 +66,6 @@ final class RubySupportValues {
 
     private void flag(final String key, final String property) {
         data.put(key, when(isSet(read.apply(property))));
-    }
-
-    private void value(final String key, final String property) {
-        final Object value = read.apply(property);
-        data.put(key, OptionalBlock.of(isSet(value) ? value : null));
     }
 
     private void putGemspec() {
@@ -120,10 +119,9 @@ final class RubySupportValues {
         final List<String> plain = new ArrayList<>();
         for (final Object entry : list(read.apply("models"))) {
             final Object model = entry instanceof Map ? ((Map<?, ?>) entry).get("model") : null;
-            if (model instanceof CodegenModel) {
-                final CodegenModel codegen = (CodegenModel) model;
+            if (model instanceof CodegenModel codegen) {
                 final Object decided = codegen.vendorExtensions.get("decided");
-                final boolean tuple = decided instanceof DecidedModel && ((DecidedModel) decided).positional();
+                final boolean tuple = decided instanceof DecidedModel decidedModel && decidedModel.positional();
                 (tuple ? tuples : plain).add(text(codegen.classFilename));
             }
         }
@@ -179,6 +177,20 @@ final class RubySupportValues {
         return isSet(value) ? "'" + quoted(value) + "'" : "nil";
     }
 
+    /**
+     * The Ruby array of the words: the `%w[]` form when every word is plain, and quoted strings
+     * otherwise, because `%w[]` splits at white space and ends at a closing bracket.
+     *
+     * @param words the words as the document writes them
+     * @return the array literal
+     */
+    static String wordArray(final List<String> words) {
+        if (words.stream().allMatch(word -> PLAIN_WORD.matcher(word).matches())) {
+            return "%w[" + String.join(" ", words) + "]";
+        }
+        return words.stream().map(word -> "'" + quoted(word) + "'").collect(Collectors.joining(", ", "[", "]"));
+    }
+
     private static Map<String, Object> variables(final List<?> variables) {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (int i = 0; i < variables.size(); i++) {
@@ -192,7 +204,7 @@ final class RubySupportValues {
             for (final Object word : list(variable.get("varEnumValues"))) {
                 declared.add(text(word));
             }
-            row.put("enumLiteral", enumerated ? "%w[" + String.join(" ", declared) + "]" : "[]");
+            row.put("enumLiteral", enumerated ? wordArray(declared) : "[]");
             row.put("separator", separator(i, variables.size(), ","));
             rows.add(row);
         }

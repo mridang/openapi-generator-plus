@@ -56,7 +56,7 @@
         $path = str_replace('{' . '{{{vendorExtensions.wireLiteral}}}' . '}', $pathValue, $path);
 {{/pathParams}}
 {{#vendorExtensions.phpView.serverOverrides}}
-        if ($server instanceof \{{invokerPackage}}\Api\{{vendorExtensions.op.serverClassName}}) {
+        if ($server instanceof \{{apiPackage}}\{{vendorExtensions.op.serverClassName}}) {
             $serverUrl = $server->getUrl();
             if (str_starts_with($serverUrl, 'http://') || str_starts_with($serverUrl, 'https://')) {
                 $path = $serverUrl . $path;

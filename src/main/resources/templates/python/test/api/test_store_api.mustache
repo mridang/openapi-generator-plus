@@ -19,7 +19,7 @@ from {{packageName}}.api.store_api import StoreApi
 from {{packageName}}.configuration import Configuration
 from {{packageName}}.default_api_client import DefaultApiClient
 from {{packageName}}.transport_options import TransportOptions
-from {{packageName}}.errors import {{errorPrefix}}Exception
+from {{packageName}}.errors import {{rootErrorClassName}}
 from {{packageName}}.errors import SerializationException
 from {{packageName}}.errors.bad_gateway_exception import BadGatewayException
 from {{packageName}}.errors.bad_request_exception import BadRequestException
@@ -246,7 +246,7 @@ class TestStoreApiErrorHandling:
         self, status: int, error_class: type
     ) -> None:
         api, _ = _create_mock_server(status, 'application/json', '{"message":"refused"}')
-        with pytest.raises({{errorPrefix}}Exception) as exc_info:
+        with pytest.raises({{rootErrorClassName}}) as exc_info:
             await api.get_order_by_id(1)
         assert type(exc_info.value) is error_class
 
@@ -267,7 +267,7 @@ class TestStoreApiErrorHandling:
         self, status: int, error_class: type
     ) -> None:
         api, _ = _create_mock_server(status, 'application/json', '{"message":"refused"}')
-        with pytest.raises({{errorPrefix}}Exception) as exc_info:
+        with pytest.raises({{rootErrorClassName}}) as exc_info:
             await api.delete_order(1)
         assert type(exc_info.value) is error_class
 

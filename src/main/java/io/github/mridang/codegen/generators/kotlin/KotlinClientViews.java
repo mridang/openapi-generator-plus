@@ -42,12 +42,12 @@ final class KotlinClientViews {
         schemes(out, data, singleLine);
         final List<Map<String, Object>> headers = apiKeyHeaders(rows(data.get("apiKeyHeaderNames")));
         out.put("apiKeyHeaders", headers);
-        out.put("firstApiKeyHeaders", headers.isEmpty() ? List.of() : List.of(headers.get(0)));
+        out.put("firstApiKeyHeaders", headers.isEmpty() ? List.of() : List.of(headers.getFirst()));
         out.put("sensitiveWordTests", sensitiveWordTests(
                 io.github.mridang.codegen.generators.SensitiveValues.SENSITIVE_HEADER_WORDS));
         final List<Map<?, ?>> errors =
                 OptionalBlock.isSet(data.get("hasErrorSchemas")) ? rows(data.get("errorSchemas")) : List.of();
-        out.put("firstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.get(0)));
+        out.put("firstErrorSchemas", errors.isEmpty() ? List.of() : List.of(errors.getFirst()));
         out.put("servers", servers(rows(data.get("serverConfigs"))));
         groups(out, data);
         examples(out, data);
@@ -159,7 +159,7 @@ final class KotlinClientViews {
             schemes.add(row);
         }
         out.put("schemes", schemes);
-        out.put("firstSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.get(0)));
+        out.put("firstSchemes", schemes.isEmpty() ? List.of() : List.of(schemes.getFirst()));
         final List<Map<String, Object>> descriptions = new ArrayList<>();
         final boolean described = OptionalBlock.isSet(data.get("hasSecuritySchemeDescriptions"));
         if (described) {
@@ -266,8 +266,8 @@ final class KotlinClientViews {
         }
         out.put("groups", groups);
         out.put("firstGroups",
-                groups.isEmpty() || !(apis.get(0).get("operations") instanceof Map)
-                        ? List.of() : List.of(groups.get(0)));
+                groups.isEmpty() || !(apis.getFirst().get("operations") instanceof Map)
+                        ? List.of() : List.of(groups.getFirst()));
         out.put("operations", operations);
         out.put("groupMethods", groupMethods);
         out.put("firstOperations", firstOperations);
@@ -278,7 +278,7 @@ final class KotlinClientViews {
         for (final Object item : operations) {
             final CodegenOperation op = (CodegenOperation) item;
             final Object call = op.vendorExtensions.get("decided");
-            final boolean streamOnly = call instanceof DecidedOperationView && ((DecidedOperationView) call).callStreamOnly();
+            final boolean streamOnly = call instanceof DecidedOperationView decidedOperationView && decidedOperationView.callStreamOnly();
             final Map<String, Object> row = new LinkedHashMap<>();
             row.put("operation", op);
             row.put("streamOnly", OptionalBlock.when(streamOnly));
@@ -295,8 +295,8 @@ final class KotlinClientViews {
         final Map<String, Object> row = new LinkedHashMap<>();
         row.put("operation", op);
         final Object call = op.vendorExtensions.get("decided");
-        final boolean scopes = call instanceof DecidedOperationView
-                && OptionalBlock.isSet(((DecidedOperationView) call).callScopeSummary());
+        final boolean scopes = call instanceof DecidedOperationView decidedOperationView
+                && OptionalBlock.isSet(decidedOperationView.callScopeSummary());
         row.put("scope", scopes ? decorator(op, "scopeSummary") : "none");
         return row;
     }
@@ -326,8 +326,8 @@ final class KotlinClientViews {
     private static List<Map<String, Object>> example(
             Map<String, Object> data, boolean shown, String operation, String group) {
         final Object op = data.get(operation);
-        return shown && op instanceof CodegenOperation
-                ? List.of(call((CodegenOperation) op, data.get(group))) : List.of();
+        return shown && op instanceof CodegenOperation codegenOperation
+                ? List.of(call(codegenOperation, data.get(group))) : List.of();
     }
 
     static Map<String, Object> call(CodegenOperation op, @Nullable Object group) {
@@ -341,8 +341,8 @@ final class KotlinClientViews {
         final Object call = op.vendorExtensions.get("decided");
         final List<Map<String, Object>> arguments = new ArrayList<>();
         final List<Object> options = new ArrayList<>();
-        if (call instanceof DecidedOperationView) {
-            for (final DecidedOperationView.Argument argument : ((DecidedOperationView) call).callSignatureNoServer()) {
+        if (call instanceof DecidedOperationView decidedOperationView) {
+            for (final DecidedOperationView.Argument argument : decidedOperationView.callSignatureNoServer()) {
                 final Map<String, Object> row = new LinkedHashMap<>();
                 row.put("argument", argument);
                 row.put("separator", arguments.isEmpty() ? "" : ", ");
@@ -366,11 +366,11 @@ final class KotlinClientViews {
         if (!(models instanceof List) || ((List<?>) models).isEmpty()) {
             return List.of();
         }
-        final CodegenModel first = ((ModelMap) ((List<?>) models).get(0)).getModel();
+        final CodegenModel first = ((ModelMap) ((List<?>) models).getFirst()).getModel();
         if (first.isEnum || first.vars.isEmpty()) {
             return List.of();
         }
-        final CodegenProperty property = first.vars.get(0);
+        final CodegenProperty property = first.vars.getFirst();
         final Map<String, Object> row = new LinkedHashMap<>();
         row.put("classname", first.classname);
         row.put("property", property);

@@ -659,17 +659,17 @@ class BetterJavaCodegenTest {
   /** A scheme whose name keeps an acronym gets a file named after its class, which the compiler requires. */
   @Test
   void aSchemeAuthenticatorFileIsNamedAfterItsClass() throws IOException {
-    final String spec = String.join(
-        "\n",
-        "openapi: 3.0.3",
-        "info: {title: t, version: '1'}",
-        "paths: {}",
-        "components:",
-        "  securitySchemes:",
-        "    HTTPBearer:",
-        "      type: http",
-        "      scheme: bearer",
-        "");
+        final String spec =
+                """
+                        openapi: 3.0.3
+                        info: {title: t, version: '1'}
+                        paths: {}
+                        components:
+                          securitySchemes:
+                            HTTPBearer:
+                              type: http
+                              scheme: bearer
+                        """;
     final Path out = Files.createTempDirectory("java-scheme-file-name").toAbsolutePath();
     final Path file = Files.createTempFile("java-scheme-file-name", ".yaml");
     Files.writeString(file, spec, StandardCharsets.UTF_8);
@@ -682,37 +682,37 @@ class BetterJavaCodegenTest {
   /** A discriminator default on an enum-typed property is the enum member, not the string literal. */
   @Test
   void aDiscriminatorDefaultOnAnEnumIsTheMemberInJava() throws IOException {
-    final String spec = String.join(
-        "\n",
-        "openapi: 3.0.3",
-        "info: {title: t, version: '1'}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Sink:",
-        "      oneOf:",
-        "        - $ref: '#/components/schemas/HttpSink'",
-        "        - $ref: '#/components/schemas/QueueSink'",
-        "      discriminator:",
-        "        propertyName: type",
-        "        mapping:",
-        "          http: HttpSink",
-        "          queue: QueueSink",
-        "    HttpSink:",
-        "      type: object",
-        "      required: [type]",
-        "      properties:",
-        "        type:",
-        "          type: string",
-        "          enum: [http]",
-        "    QueueSink:",
-        "      type: object",
-        "      required: [type]",
-        "      properties:",
-        "        type:",
-        "          type: string",
-        "          enum: [queue]",
-        "");
+        final String spec =
+                """
+                        openapi: 3.0.3
+                        info: {title: t, version: '1'}
+                        paths: {}
+                        components:
+                          schemas:
+                            Sink:
+                              oneOf:
+                                - $ref: '#/components/schemas/HttpSink'
+                                - $ref: '#/components/schemas/QueueSink'
+                              discriminator:
+                                propertyName: type
+                                mapping:
+                                  http: HttpSink
+                                  queue: QueueSink
+                            HttpSink:
+                              type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [http]
+                            QueueSink:
+                              type: object
+                              required: [type]
+                              properties:
+                                type:
+                                  type: string
+                                  enum: [queue]
+                        """;
     final Path out = Files.createTempDirectory("java-enum-discriminator").toAbsolutePath();
     final Path file = Files.createTempFile("java-enum-discriminator", ".yaml");
     Files.writeString(file, spec, StandardCharsets.UTF_8);
@@ -730,20 +730,20 @@ class BetterJavaCodegenTest {
   /** A property with a blank description has no description: no empty Javadoc block is written. */
   @Test
   void aBlankPropertyDescriptionIsNoDescriptionInJava() throws IOException {
-    final String spec = String.join(
-        "\n",
-        "openapi: 3.1.0",
-        "info: {title: t, version: '1'}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Sink:",
-        "      type: object",
-        "      properties:",
-        "        friendlyName:",
-        "          type: string",
-        "          description: ''",
-        "");
+        final String spec =
+                """
+                        openapi: 3.1.0
+                        info: {title: t, version: '1'}
+                        paths: {}
+                        components:
+                          schemas:
+                            Sink:
+                              type: object
+                              properties:
+                                friendlyName:
+                                  type: string
+                                  description: ''
+                        """;
     final Path out = Files.createTempDirectory("java-blank-description").toAbsolutePath();
     final Path file = Files.createTempFile("java-blank-description", ".yaml");
     Files.writeString(file, spec, StandardCharsets.UTF_8);
@@ -761,21 +761,21 @@ class BetterJavaCodegenTest {
   /** A null default on a nullable uri property is the null literal, not the string "null". */
   @Test
   void aNullDefaultOnANullableUriIsTheNullLiteralInJava() throws IOException {
-    final String spec = String.join(
-        "\n",
-        "openapi: 3.1.0",
-        "info: {title: t, version: '1'}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Settings:",
-        "      type: object",
-        "      properties:",
-        "        logo:",
-        "          type: [string, \"null\"]",
-        "          format: uri",
-        "          default: null",
-        "");
+        final String spec =
+                """
+                        openapi: 3.1.0
+                        info: {title: t, version: '1'}
+                        paths: {}
+                        components:
+                          schemas:
+                            Settings:
+                              type: object
+                              properties:
+                                logo:
+                                  type: [string, "null"]
+                                  format: uri
+                                  default: null
+                        """;
     final Path out = Files.createTempDirectory("java-null-uri-default").toAbsolutePath();
     final Path file = Files.createTempFile("java-null-uri-default", ".yaml");
     Files.writeString(file, spec, StandardCharsets.UTF_8);
@@ -864,27 +864,30 @@ class BetterJavaCodegenTest {
   @Test
   void aPropertyNamedObjectOfAnAllOfModelIsNotNumbered(@TempDir final Path dir) throws IOException {
     final Path file = dir.resolve("openapi.yaml");
-    Files.writeString(file, String.join("\n",
-        "openapi: 3.1.0",
-        "info:",
-        "  title: Probe",
-        "  version: '1'",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Base:",
-        "      type: object",
-        "      properties:",
-        "        id:",
-        "          type: string",
-        "    Stamped:",
-        "      allOf:",
-        "        - $ref: '#/components/schemas/Base'",
-        "        - type: object",
-        "          properties:",
-        "            object:",
-        "              type: string",
-        ""), StandardCharsets.UTF_8);
+        Files.writeString(
+                file,
+                """
+                            openapi: 3.1.0
+                            info:
+                              title: Probe
+                              version: '1'
+                            paths: {}
+                            components:
+                              schemas:
+                                Base:
+                                  type: object
+                                  properties:
+                                    id:
+                                      type: string
+                                Stamped:
+                                  allOf:
+                                    - $ref: '#/components/schemas/Base'
+                                    - type: object
+                                      properties:
+                                        object:
+                                          type: string
+                            """,
+                StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("java-plus", Map.of("skipFormatter", "true"), out, file.toString());
 
@@ -898,12 +901,12 @@ class BetterJavaCodegenTest {
   /** A numbered operation name such as submitTicket_0 is public API, so Checkstyle must not reject it. */
   @Test
   void theCheckstyleSuppressionsAllowANumberedOperationName() throws IOException {
-    final String spec = String.join(
-        "\n",
-        "openapi: 3.0.3",
-        "info: {title: t, version: '1'}",
-        "paths: {}",
-        "");
+        final String spec =
+                """
+                        openapi: 3.0.3
+                        info: {title: t, version: '1'}
+                        paths: {}
+                        """;
     final Path out = Files.createTempDirectory("java-suppressions").toAbsolutePath();
     final Path file = Files.createTempFile("java-suppressions", ".yaml");
     Files.writeString(file, spec, StandardCharsets.UTF_8);
@@ -925,21 +928,21 @@ class BetterJavaCodegenTest {
   /** The SKILLS.md model example names a type from the models package, so it must import that package. */
   @Test
   void theSkillsModelExampleImportsEveryModel() throws IOException {
-    final String spec = String.join(
-        "\n",
-        "openapi: 3.0.3",
-        "info: {title: t, version: '1'}",
-        "paths: {}",
-        "components:",
-        "  schemas:",
-        "    Refusal:",
-        "      type: object",
-        "      properties:",
-        "        error:",
-        "          type: object",
-        "          properties:",
-        "            code: {type: string}",
-        "");
+        final String spec =
+                """
+                        openapi: 3.0.3
+                        info: {title: t, version: '1'}
+                        paths: {}
+                        components:
+                          schemas:
+                            Refusal:
+                              type: object
+                              properties:
+                                error:
+                                  type: object
+                                  properties:
+                                    code: {type: string}
+                        """;
     final Path out = Files.createTempDirectory("java-skills-import").toAbsolutePath();
     final Path file = Files.createTempFile("java-skills-import", ".yaml");
     Files.writeString(file, spec, StandardCharsets.UTF_8);
@@ -1038,12 +1041,21 @@ class BetterJavaCodegenTest {
                         "superArgument", "java.util.Objects.requireNonNull(builder.tag, \"tag is required\")"),
                 write.apply(true, false));
         assertEquals(
-                Map.of("markSetOnCopy", "\n    builder.tagIsSet = true;",
-                        "markSetOnSet", "\n      this.tagIsSet = true;",
-                        "setFlag", "\n    private boolean tagIsSet;",
-                        "requireSet", "      if (!tagIsSet) {\n"
-                                + "        throw new IllegalArgumentException(\"tag is required\");\n      }\n",
-                        "superArgument", "builder.tag"),
+                Map.of(
+                        "markSetOnCopy",
+                        "\n    builder.tagIsSet = true;",
+                        "markSetOnSet",
+                        "\n      this.tagIsSet = true;",
+                        "setFlag",
+                        "\n    private boolean tagIsSet;",
+                        "requireSet",
+                        """
+                                            if (!tagIsSet) {
+                                              throw new IllegalArgumentException("tag is required");
+                                            }
+                                      """,
+                        "superArgument",
+                        "builder.tag"),
                 write.apply(true, true));
     }
 

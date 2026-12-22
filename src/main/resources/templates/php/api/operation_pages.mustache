@@ -14,7 +14,7 @@
         /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
         $pages = Paginator::ofCursor(
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
-            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.forwardCursor}}}),
+            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.forwardCursor}}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?{{{vendorExtensions.op.pagination.phpCursorParamType}}} => $page->{{vendorExtensions.op.pagination.responsePropertyName}},
             '{{{vendorExtensions.decided.opUrlTemplate}}}'
@@ -27,7 +27,7 @@
         /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
         $pages = Paginator::ofCursor(
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
-            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.forwardCursor}}}),
+            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageCursor): ApiResult => $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.forwardCursor}}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?{{{vendorExtensions.op.pagination.phpCursorParamType}}} => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}} === false ? null : $page->{{vendorExtensions.op.pagination.responsePropertyName}},
             '{{{vendorExtensions.decided.opUrlTemplate}}}'
@@ -40,7 +40,7 @@
         /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
         $pages = Paginator::ofOffset(
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
-            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageOffset): ApiResult => $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.forwardOffset}}}),
+            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageOffset): ApiResult => $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.forwardOffset}}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
 {{#vendorExtensions.phpView.hasMore}}
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?bool => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}},
@@ -58,7 +58,7 @@
         /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
         $pages = Paginator::ofPage(
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
-            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageNumber): ApiResult => $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.forwardNumber}}}),
+            fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageNumber): ApiResult => $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.forwardNumber}}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
 {{#vendorExtensions.phpView.hasMore}}
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?bool => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}},

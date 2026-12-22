@@ -49,14 +49,16 @@ public class ScriptableRuleTest extends BaseRuleTest<ScriptableRule> {
             .path("/b", new PathItem());
 
         String jsModule =
-            "export function apply(openAPI, ruleConfig, logger) {\n" +
-                "  const original = openAPI.getPaths();\n" +
-                "  const updated  = new Paths();\n" +
-                "  for (const entry of original.entrySet()) {\n" +
-                "    updated.put('/foo' + entry.getKey(), entry.getValue());\n" +
-                "  }\n" +
-                "  openAPI.setPaths(updated);\n" +
-                "}\n";
+                """
+            export function apply(openAPI, ruleConfig, logger) {
+              const original = openAPI.getPaths();
+              const updated  = new Paths();
+              for (const entry of original.entrySet()) {
+                updated.put('/foo' + entry.getKey(), entry.getValue());
+              }
+              openAPI.setPaths(updated);
+            }
+            """;
 
         Path scriptFile = Files.createTempFile("prefix-rule", ".mjs");
         Files.writeString(scriptFile, jsModule);

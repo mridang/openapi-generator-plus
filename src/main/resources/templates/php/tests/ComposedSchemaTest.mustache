@@ -557,20 +557,20 @@ test('a binary value or a list of binary values is written as a list of base64 t
 })->group('misc049');
 
 test('when a payload matches several union variants decoding picks the first declared variant', function (): void {
-    $record = \{{invokerPackage}}\Models\TreatmentRecord::build(['drugName' => 'a', 'procedureName' => 'b']);
+    $record = \{{modelPackage}}\TreatmentRecord::build(['drugName' => 'a', 'procedureName' => 'b']);
 
-    expect($record->getActualInstance())->toBeInstanceOf(\{{invokerPackage}}\Models\Surgery::class);
+    expect($record->getActualInstance())->toBeInstanceOf(\{{modelPackage}}\Surgery::class);
 })->group('misc291');
 
 test('a union wrapper serializes to the bare variant payload and reading it back restores the value', function (): void {
-    $medication = new \{{invokerPackage}}\Models\Medication('Amoxicillin', notes: 'from-medication');
-    $treatment = \{{invokerPackage}}\Models\PetTreatment::fromMedication($medication);
+    $medication = new \{{modelPackage}}\Medication('Amoxicillin', notes: 'from-medication');
+    $treatment = \{{modelPackage}}\PetTreatment::fromMedication($medication);
 
     $serialized = ObjectSerializer::serialize($treatment);
 
     expect(json_decode($serialized, true))->toBe(json_decode(ObjectSerializer::serialize($medication), true));
-    $restored = ObjectSerializer::deserialize($serialized, \{{invokerPackage}}\Models\PetTreatment::class);
-    /** @var \{{invokerPackage}}\Models\Medication $restoredMedication */
+    $restored = ObjectSerializer::deserialize($serialized, \{{modelPackage}}\PetTreatment::class);
+    /** @var \{{modelPackage}}\Medication $restoredMedication */
     $restoredMedication = $restored?->getActualInstance();
     expect($restoredMedication->drugName)->toBe('Amoxicillin');
 })->group('misc292');

@@ -57,7 +57,7 @@ public final class GoClientView {
     /** The first API group, when the client has one. */
     public List<Map<String, Object>> firstApiGroups() {
         final List<Map<String, Object>> groups = apiGroups();
-        return groups.isEmpty() ? List.of() : List.of(groups.get(0));
+        return groups.isEmpty() ? List.of() : List.of(groups.getFirst());
     }
 
     /** The error schema tests: the first schema, which the single-schema tests use, and all of them. */
@@ -67,7 +67,7 @@ public final class GoClientView {
         if (!isSet(decided.clientHasErrorSchemas()) || schemas.isEmpty()) {
             return List.of();
         }
-        return List.of(Map.of("first", List.of(schemas.get(0)), "schemas", schemas));
+        return List.of(Map.of("first", List.of(schemas.getFirst()), "schemas", schemas));
     }
 
     /** One item when the API declares a Digest scheme. */
@@ -145,8 +145,8 @@ public final class GoClientView {
      * {@code Ptr()}, so a check reads the value and never the null state (D289). Other fields read as they are.
      */
     private static String access(@Nullable Object decided) {
-        if (decided instanceof DecidedModel.Field) {
-            return Objects.toString(((DecidedModel.Field) decided).fieldText().get("access"), "");
+        if (decided instanceof DecidedModel.Field field) {
+            return Objects.toString(field.fieldText().get("access"), "");
         }
         return "";
     }

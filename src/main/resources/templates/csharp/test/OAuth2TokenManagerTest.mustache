@@ -713,7 +713,7 @@ public class OAuth2TokenManagerTest
             () => manager.GetAccessTokenAsync(
                 new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
-        Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
+        Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
     }
 
     [Fact(DisplayName = "a 2 xx token response that is not AJSON object is refused and its body is not echoed")]
@@ -991,12 +991,12 @@ public class OAuth2TokenManagerTest
     public void TheOAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiError()
     {
         var tokenError = new OAuth2TokenException("missing access_token");
-        Assert.IsAssignableFrom<{{errorPrefix}}Exception>(tokenError);
+        Assert.IsAssignableFrom<{{rootErrorClassName}}>(tokenError);
         Assert.IsAssignableFrom<Exception>(tokenError);
         Assert.IsNotAssignableFrom<ApiException>(tokenError);
 
         var serverError = new OAuth2ServerException(400, "invalid_grant", null, null, "{}");
-        Assert.IsAssignableFrom<{{errorPrefix}}Exception>(serverError);
+        Assert.IsAssignableFrom<{{rootErrorClassName}}>(serverError);
         Assert.IsAssignableFrom<Exception>(serverError);
         Assert.IsNotAssignableFrom<ApiException>(serverError);
     }

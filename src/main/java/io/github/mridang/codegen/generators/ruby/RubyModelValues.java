@@ -67,10 +67,9 @@ final class RubyModelValues {
      */
     void put(final CodegenModel model) {
         final Object attached = model.vendorExtensions.get("decided");
-        if (!(attached instanceof DecidedModel)) {
+        if (!(attached instanceof DecidedModel decided)) {
             return;
         }
-        final DecidedModel decided = (DecidedModel) attached;
         final Map<String, Object> view = new HashMap<>();
         view.put("defaultedFiles", decided.defaultedFiles());
         final String parentFile = decided.parentFile();
@@ -155,7 +154,7 @@ final class RubyModelValues {
 
     private static void putDiscriminator(final Map<String, Object> view, final DecidedModel decided) {
         final String discriminator = decided.discriminator();
-        view.put("discriminators", OptionalBlock.of(isSet(discriminator) ? Map.of(
+        view.put("discriminators", OptionalBlock.of(discriminator != null && isSet(discriminator) ? Map.of(
                 "symbol", symbol(discriminator), "literal", decided.discriminatorLiteral()) : null));
         final List<DecidedModel.Mapping> mapping = decided.allMapping();
         final List<Map<String, Object>> rows = new ArrayList<>();
@@ -303,8 +302,7 @@ final class RubyModelValues {
             final CodegenProperty property = model.vars.get(i);
             final Object attachedField = property.vendorExtensions.get("decided");
             final Map<String, Object> row = property(property);
-            if (attachedField instanceof DecidedModel.Field) {
-                final DecidedModel.Field field = (DecidedModel.Field) attachedField;
+            if (attachedField instanceof DecidedModel.Field field) {
                 row.put("decidedFields", List.of(field(field)));
                 row.put("separator", separator(i, model.vars.size(), ","));
                 final Shape shape = field.shape();

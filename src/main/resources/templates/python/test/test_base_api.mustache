@@ -46,7 +46,7 @@ from {{packageName}}.auth.digest_authenticator import DigestAuthenticator
 {{/decided.clientWhen.hasDigestAuth}}
 from {{packageName}}.auth.http_aware_authenticator import HttpAwareAuthenticator
 from {{packageName}}.api_http_response import ResponseHeaders
-from {{packageName}}.errors import ApiException, NetworkException, {{errorPrefix}}Exception
+from {{packageName}}.errors import ApiException, NetworkException, {{rootErrorClassName}}
 from {{packageName}}.errors.network_timeout_exception import NetworkTimeoutException
 from {{packageName}}.errors.service_unavailable_exception import ServiceUnavailableException
 from {{packageName}}.errors.stream_exception import StreamException
@@ -654,7 +654,7 @@ class TestExceptionHierarchy:
                            ['application/json'], 'application/json', None)
         assert isinstance(exc_info.value, ClientException)
         assert isinstance(exc_info.value, ApiException)
-        assert isinstance(exc_info.value, {{errorPrefix}}Exception)
+        assert isinstance(exc_info.value, {{rootErrorClassName}})
 
     @pytest.mark.bhv("errors031")
     async def test_internal_server_error_exception_is_a_server_exception(self, api: Any) -> None:
@@ -663,7 +663,7 @@ class TestExceptionHierarchy:
                            ['application/json'], 'application/json', None)
         assert isinstance(exc_info.value, ServerException)
         assert isinstance(exc_info.value, ApiException)
-        assert isinstance(exc_info.value, {{errorPrefix}}Exception)
+        assert isinstance(exc_info.value, {{rootErrorClassName}})
 
 
 class TestSuccessDeserialization:
@@ -3129,7 +3129,7 @@ class OAuthStubAuthenticator(StubAuthenticator):
     def get_auth_headers(self) -> dict[str, str]:
         self.fetches += 1
         if self._fail_second_fetch and self.fetches > 1:
-            raise {{errorPrefix}}Exception('token endpoint refused')
+            raise {{rootErrorClassName}}('token endpoint refused')
         return {'Authorization': f'Bearer {self.token}'}
 
 
@@ -5058,9 +5058,9 @@ class TestPagedLists:
     async def test_a_repeated_cursor_failure_is_a_pagination_error_and_is_not_a_network_error_or_an_api_error(
         self, raw_server: Any
     ) -> None:
-        assert PaginationException.__bases__ == ({{errorPrefix}}Exception,)
+        assert PaginationException.__bases__ == ({{rootErrorClassName}},)
         server = _PagedServer(raw_server, lambda request, number: _PagedReply('{"items":[],"next_cursor":"c1"}'))
-        with pytest.raises({{errorPrefix}}Exception) as failure:
+        with pytest.raises({{rootErrorClassName}}) as failure:
             await _names(_pet_api(server).list_pet_catalog_pages(ListPetCatalogOptions(cursor='c1')))
         assert isinstance(failure.value, PaginationException)
         assert not isinstance(failure.value, (ApiException, NetworkException))

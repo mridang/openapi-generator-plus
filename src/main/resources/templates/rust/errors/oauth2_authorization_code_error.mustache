@@ -41,5 +41,5 @@ impl fmt::Display for OAuth2AuthorizationCodeException {
 
 /* A caller mistake, not an API failure: like `ConfigurationException` it is a
  * plain `std::error::Error` and deliberately not part of the SDK error
- * hierarchy rooted at `{{errorPrefix}}Exception`. */
+ * hierarchy rooted at `{{rootErrorClassName}}`. */
 impl std::error::Error for OAuth2AuthorizationCodeException {}

@@ -13,7 +13,7 @@ import type { ChallengeAuthenticator } from '../auth/digest-authenticator{{impor
 {{/decided.clientDigestAuthBlocks}}
 /* Imported through the errors barrel, which loads every status-specific
  * error, so ApiException.fromResponse knows them all. */
-import { ApiException, NetworkTimeoutException, SerializationException, {{errorPrefix}}Exception } from '../errors/index{{importFileExtension}}';
+import { ApiException, NetworkTimeoutException, SerializationException, {{rootErrorClassName}} } from '../errors/index{{importFileExtension}}';
 import type { ErrorSchemas } from '../errors/index{{importFileExtension}}';
 import { AbstractApiClient } from '../abstract-api-client{{importFileExtension}}';
 import type { ApiStreamResponse } from '../api-stream-response{{importFileExtension}}';
@@ -753,7 +753,7 @@ export abstract class BaseApi {
         try {
           freshAuthHeaders = await BaseApi.untilAborted(effectiveAuth.getAuthHeadersAsync(), signal);
         } catch (error) {
-          if (!(error instanceof {{errorPrefix}}Exception)) {
+          if (!(error instanceof {{rootErrorClassName}})) {
             throw error;
           }
           freshAuthHeaders = null;
@@ -947,7 +947,7 @@ export abstract class BaseApi {
       try {
         freshAuthHeaders = await BaseApi.untilAborted(effectiveAuth.getAuthHeadersAsync(), signal);
       } catch (error) {
-        if (!(error instanceof {{errorPrefix}}Exception)) {
+        if (!(error instanceof {{rootErrorClassName}})) {
           throw error;
         }
         freshAuthHeaders = null;

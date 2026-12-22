@@ -252,6 +252,17 @@ class CodeNamesTest {
     }
 
     @Test
+    void anHttpInfoMethodTakesTheSuffixOfItsLanguage() {
+        assertAll(
+                () -> assertEquals("getPetWithHttpInfo", CodeNames.httpInfoName("getPet", "WithHttpInfo")),
+                () -> assertEquals("get_pet_with_http_info", CodeNames.httpInfoName("get_pet", "_with_http_info")),
+                () -> assertEquals("enum__with_http_info", CodeNames.httpInfoName("enum_", "_with_http_info")),
+                () -> assertEquals("getPetWithHttpInfoAsync", CodeNames.httpInfoName("getPet", "WithHttpInfoAsync")),
+                () -> assertEquals("", CodeNames.httpInfoName(null, "WithHttpInfo")),
+                () -> assertEquals("", CodeNames.httpInfoName("", "WithHttpInfo")));
+    }
+
+    @Test
     void aStreamMethodDropsTheEscapeOfAReservedWord() {
         assertAll(
                 () -> assertEquals("replaceBlobStream", CodeNames.streamMethodName("replaceBlob")),

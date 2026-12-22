@@ -494,7 +494,7 @@ public final class GoModelView {
         /** The members of the inline enum the property declares. */
         public List<Member> members() {
             final Object declared = property.vendorExtensions.get("decidedEnum");
-            return declared instanceof DecidedModel ? GoModelView.members((DecidedModel) declared, doc) : List.of();
+            return declared instanceof DecidedModel decidedModel ? GoModelView.members(decidedModel, doc) : List.of();
         }
 
         /** The description of the property, when it has one. */

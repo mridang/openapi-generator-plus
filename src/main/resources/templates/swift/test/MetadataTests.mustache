@@ -460,7 +460,7 @@ import Testing
     @Test("the skills guide names the root error and the error types that are siblings of the API error")
     func testTheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError() throws {
         let text = try skillsGuide()
-        #expect(text.contains("- `{{errorPrefix}}Exception` (root)"))
+        #expect(text.contains("- `{{rootErrorClassName}}` (root)"))
         #expect(text.contains("  - `SerializationException`"))
         #expect(text.contains("  - `OAuth2ServerException`"))
         #expect(text.contains("  - `OAuth2TokenException`"))

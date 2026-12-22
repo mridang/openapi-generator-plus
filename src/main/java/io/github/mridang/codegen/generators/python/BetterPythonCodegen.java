@@ -31,7 +31,6 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -703,6 +702,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     @Override
+    protected String httpInfoSuffix() {
+        return "_with_http_info";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 
@@ -1145,7 +1149,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         entry.put("module", packageName + (spec.isOAuth() ? ".auth.oauth." : ".auth.")
                 + NamingConvention.SNAKE_CASE.apply(className));
         entry.put("envParams", envParams);
-        entry.put("firstEnvName", envParams.get(0).get("envName"));
+        entry.put("firstEnvName", envParams.getFirst().get("envName"));
         entry.put("isBearer", bearer);
         entry.put("isBasic", spec.kind() == SchemeKind.BASIC);
         entry.put("isApiKey", spec.kind() == SchemeKind.API_KEY);
@@ -1281,7 +1285,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final List<CodegenParameter> optionsParams = options.parameters();
         final Map<String, Object> context = options.context();
         final ImportPlanner.Plan plan = planImportsOf(
-                optionsParams.stream().map(p -> p.dataType).collect(Collectors.toList()));
+                optionsParams.stream().map(p -> p.dataType).toList());
         /* The template prints the per-call settings, which are Optional and a Mapping (F827). */
         final List<String> imports = new ArrayList<>(plan.lines());
         imports.add("from dataclasses import dataclass");
@@ -1314,7 +1318,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 "pyFields",
                 headers.headers().stream()
                         .map(header -> new PythonResponseHeaderView(header, text -> docText().comment(text)))
-                        .collect(Collectors.toList()));
+                        .toList());
         return super.responseHeadersFiles(op, headers, context);
     }
 
@@ -1386,20 +1390,25 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     private static ResponseHeaderDialect.Value responseHeaderValue(ResponseHeaderDialect.Kind kind) {
-        switch (kind) {
-            case INTEGER:
-            case LONG:
-                return ResponseHeaderDialect.Value.of("int", ResponseHeaderDialect.Parser.NONE, "_to_int");
-            case NUMBER:
-                return ResponseHeaderDialect.Value.of("float", ResponseHeaderDialect.Parser.NONE, "_to_float");
-            case BOOLEAN:
-                return ResponseHeaderDialect.Value.of("bool", ResponseHeaderDialect.Parser.NONE, "_to_bool");
-            case DATE_TIME:
-                return ResponseHeaderDialect.Value.of(
-                        "datetime.datetime", ResponseHeaderDialect.Parser.DATE_TIME, "_to_datetime");
-            default:
-                return ResponseHeaderDialect.Value.of("str", ResponseHeaderDialect.Parser.NONE, "_to_str");
-        }
+        return switch (kind) {
+            case INTEGER, LONG ->
+                    ResponseHeaderDialect.Value.of(
+                            "int", ResponseHeaderDialect.Parser.NONE, "_to_int");
+            case NUMBER ->
+                    ResponseHeaderDialect.Value.of(
+                            "float", ResponseHeaderDialect.Parser.NONE, "_to_float");
+            case BOOLEAN ->
+                    ResponseHeaderDialect.Value.of(
+                            "bool", ResponseHeaderDialect.Parser.NONE, "_to_bool");
+            case DATE_TIME ->
+                    ResponseHeaderDialect.Value.of(
+                            "datetime.datetime",
+                            ResponseHeaderDialect.Parser.DATE_TIME,
+                            "_to_datetime");
+            default ->
+                    ResponseHeaderDialect.Value.of(
+                            "str", ResponseHeaderDialect.Parser.NONE, "_to_str");
+        };
     }
 
     @Override

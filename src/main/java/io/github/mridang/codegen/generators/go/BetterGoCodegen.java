@@ -219,6 +219,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * all in the root package directory.
      */
     @Override
+    protected String httpInfoSuffix() {
+        return "WithHTTPInfo";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
         packageName = getPropertyOrDefault("packageName", packageName);
@@ -977,16 +982,19 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     /** The behaviour id that names a scheme's FailsNamingAVariableThatIsEmptyOrUnset test, or empty. */
     private static String failsNamingId(final String baseClass, final boolean secondBearer, final boolean secondApiKey) {
         switch (baseClass) {
-            case "OAuth2ClientCredentialsAuthenticator":
+            case "OAuth2ClientCredentialsAuthenticator" -> {
                 return "authscheme013";
-            case "OAuth2PasswordAuthenticator":
+            }
+            case "OAuth2PasswordAuthenticator" -> {
                 return "authscheme014";
-            case "OAuth2AuthorizationCodeAuthenticator":
+            }
+            case "OAuth2AuthorizationCodeAuthenticator" -> {
                 return "authscheme015";
-            case "OAuth2ImplicitAuthenticator":
+            }
+            case "OAuth2ImplicitAuthenticator" -> {
                 return "authscheme016";
-            default:
-                break;
+            }
+            default -> {}
         }
         if (secondBearer) {
             return "authscheme011";
@@ -1600,9 +1608,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         final CodegenModel model = modelMap.getModel();
         modelMap.put("goModels", List.of(model));
         final Object decided = model.vendorExtensions.get("decided");
-        if (decided instanceof DecidedModel) {
+        if (decided instanceof DecidedModel decidedModel) {
             model.vendorExtensions.put("goDecided", List.of(decided));
-            model.vendorExtensions.put("go", new GoModelView(model, (DecidedModel) decided, docText()));
+            model.vendorExtensions.put("go", new GoModelView(model, decidedModel, docText()));
         }
         for (final CodegenProperty property : model.vars) {
             property.vendorExtensions.put("go", new GoModelView.Property(property, docText()));
@@ -1658,32 +1666,53 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* The parser of a number takes the bit size of the type. */
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.MARKED, (kind, declared) -> {
-                    switch (kind) {
-                        case INTEGER:
-                            return ResponseHeaderDialect.Value.of("int32", ResponseHeaderDialect.Parser.INTEGER, "32");
-                        case LONG:
-                            return ResponseHeaderDialect.Value.of("int64", ResponseHeaderDialect.Parser.LONG, "64");
-                        case NUMBER:
-                            return "float32".equals(declared)
-                                    ? ResponseHeaderDialect.Value.of("float32", ResponseHeaderDialect.Parser.FLOAT, "32")
-                                    : ResponseHeaderDialect.Value.of("float64", ResponseHeaderDialect.Parser.DOUBLE, "64");
-                        case BOOLEAN:
-                            return ResponseHeaderDialect.Value.of("bool", ResponseHeaderDialect.Parser.BOOLEAN, "64");
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of(
-                                    "models.DateTime", ResponseHeaderDialect.Parser.DATE_TIME, "64");
-                        default:
-                            return ResponseHeaderDialect.Value.of("string", ResponseHeaderDialect.Parser.NONE, "64");
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.MARKED,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case INTEGER ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "int32",
+                                                ResponseHeaderDialect.Parser.INTEGER,
+                                                "32");
+                                case LONG ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "int64", ResponseHeaderDialect.Parser.LONG, "64");
+                                case NUMBER ->
+                                        "float32".equals(declared)
+                                                ? ResponseHeaderDialect.Value.of(
+                                                        "float32",
+                                                        ResponseHeaderDialect.Parser.FLOAT,
+                                                        "32")
+                                                : ResponseHeaderDialect.Value.of(
+                                                        "float64",
+                                                        ResponseHeaderDialect.Parser.DOUBLE,
+                                                        "64");
+                                case BOOLEAN ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "bool", ResponseHeaderDialect.Parser.BOOLEAN, "64");
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "models.DateTime",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                "64");
+                                default ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "string", ResponseHeaderDialect.Parser.NONE, "64");
+                            };
+                        })
                 .fields((item, list) -> (list ? "[]" : "*") + item)
-                .fieldNames((wireName, getter) -> {
-                    final String field = getter.isEmpty()
-                            ? "value"
-                            : getter.substring(0, 1).toLowerCase(Locale.ROOT) + getter.substring(1);
-                    return reservedWords.contains(field.toLowerCase(Locale.ROOT)) ? field + "Value" : field;
-                });
+                .fieldNames(
+                        (wireName, getter) -> {
+                            final String field =
+                                    getter.isEmpty()
+                                            ? "value"
+                                            : getter.substring(0, 1).toLowerCase(Locale.ROOT)
+                                                    + getter.substring(1);
+                            return reservedWords.contains(field.toLowerCase(Locale.ROOT))
+                                    ? field + "Value"
+                                    : field;
+                        });
     }
 
     @Override
@@ -1701,8 +1730,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     /** Names the local variable that holds each variant of the union a model is, if it is one. */
     private void nameVariantVariables(final ModelMap model) {
         final Object view = model.getModel().vendorExtensions.get("decided");
-        if (view instanceof DecidedModel) {
-            for (final DecidedModel.Variant variant : ((DecidedModel) view).variants()) {
+        if (view instanceof DecidedModel decidedModel) {
+            for (final DecidedModel.Variant variant : decidedModel.variants()) {
                 variant.localName(goVarName(variant.name()));
             }
         }

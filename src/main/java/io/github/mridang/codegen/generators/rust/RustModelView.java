@@ -36,7 +36,7 @@ public final class RustModelView {
     /** The decisions of the model, as the one context its file is written in. */
     public List<DecidedModel> decided() {
         final Object decided = model.vendorExtensions.get("decided");
-        return decided instanceof DecidedModel ? List.of((DecidedModel) decided) : List.of();
+        return decided instanceof DecidedModel decidedModel ? List.of(decidedModel) : List.of();
     }
 
     public boolean importsFlag() {

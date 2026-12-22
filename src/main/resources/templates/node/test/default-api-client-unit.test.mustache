@@ -14,7 +14,7 @@ import { JsonLinesStream } from '../src/json-lines-stream{{importFileExtension}}
 import { SseStream } from '../src/sse-stream{{importFileExtension}}';
 import { DefaultApiClient, SENSITIVE_HEADER_NAMES } from '../src/default-api-client{{importFileExtension}}';
 import { ApiException } from '../src/errors/api-exception{{importFileExtension}}';
-import { {{errorPrefix}}Exception, NetworkException, NetworkTimeoutException, ResponseTooLargeException, StreamException } from '../src/errors/index{{importFileExtension}}';
+import { {{rootErrorClassName}}, NetworkException, NetworkTimeoutException, ResponseTooLargeException, StreamException } from '../src/errors/index{{importFileExtension}}';
 import { ClientException } from '../src/errors/client-exception{{importFileExtension}}';
 import { TransportOptions } from '../src/transport-options{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
@@ -533,7 +533,7 @@ describe('DefaultApiClient CA certificate fail-fast', () => {
       caught = e;
     }
     expect((caught as Error).constructor).toBe(TypeError);
-    expect(caught).not.toBeInstanceOf({{errorPrefix}}Exception);
+    expect(caught).not.toBeInstanceOf({{rootErrorClassName}});
     expect((caught as Error).message).toMatch(/^failed to read CA certificate from "\/nonexistent\/ca\.pem": \S/);
     expect(((caught as Error).cause as Error).message).toMatch(/ENOENT/);
   });
@@ -952,7 +952,7 @@ describe('DefaultApiClient transport-failure responseHeaders', () => {
       caught = e;
     }
     expect((caught as Error).constructor).toBe(Error);
-    expect(caught).not.toBeInstanceOf({{errorPrefix}}Exception);
+    expect(caught).not.toBeInstanceOf({{rootErrorClassName}});
   });
 
   // bhv: errors040
@@ -969,7 +969,7 @@ describe('DefaultApiClient transport-failure responseHeaders', () => {
     // fetch's TypeError may come from another realm, so match it by name.
     expect((caught as Error).name).toBe('TypeError');
     expect(caught).not.toBeInstanceOf(NetworkException);
-    expect(caught).not.toBeInstanceOf({{errorPrefix}}Exception);
+    expect(caught).not.toBeInstanceOf({{rootErrorClassName}});
   });
 
   // bhv: headers031
@@ -986,7 +986,7 @@ describe('DefaultApiClient transport-failure responseHeaders', () => {
     // fetch's TypeError may come from another realm, so match it by name.
     expect((caught as Error).name).toBe('TypeError');
     expect(caught).not.toBeInstanceOf(NetworkException);
-    expect(caught).not.toBeInstanceOf({{errorPrefix}}Exception);
+    expect(caught).not.toBeInstanceOf({{rootErrorClassName}});
   });
 
   // bhv: transport030
