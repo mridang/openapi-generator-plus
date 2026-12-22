@@ -74,7 +74,7 @@ public struct {{modelName}}: Codable, Sendable, Equatable, Hashable {
 
     /* A tuple is not Hashable and an optional tuple is not Equatable, so a model that holds one compares and hashes it here. */
     public static func == (lhs: {{modelName}}, rhs: {{modelName}}) -> Bool {
-        return {{#storedFields}}{{#tuples}}ObjectSerializer.sameTuple{{.}}(lhs.{{name}}, rhs.{{name}}){{/tuples}}{{#singles}}lhs.{{name}} == rhs.{{name}}{{/singles}}{{{conjunction}}}{{/storedFields}}
+        return {{#storedFields}}{{{equality}}}{{{conjunction}}}{{/storedFields}}
     }
 
     public func hash(into hasher: inout Hasher) {

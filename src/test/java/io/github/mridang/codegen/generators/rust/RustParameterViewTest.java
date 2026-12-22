@@ -207,4 +207,123 @@ class RustParameterViewTest {
                 "Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(val)?))",
                 view().cookieValueArgument());
     }
+
+    private RustParameterView partView() {
+        parameter.paramName = "file";
+        parameter.required = true;
+        parameter.vendorExtensions.put(
+                "decided",
+                DecidedParameter.of(parameter, "String", "get", false)
+                        .withSyntax(new io.github.mridang.codegen.generators.PresenceSyntax()
+                                .form("partValue", "required", "opts.%{name}")
+                                .form("partValue", "optional", "val")
+                                .form("partBorrowed", "required", "&opts.%{name}")
+                                .form("partBorrowed", "optional", "val")));
+        return new RustParameterView(parameter);
+    }
+
+    @Test
+    void aListOfFilesIsOneListOfFileParts() {
+        parameter.isArray = true;
+        parameter.items = new CodegenProperty();
+        parameter.items.isFile = true;
+        assertEquals(
+                "MultipartValue::List(opts.file.iter().map(|b| MultipartValue::File(b.clone())).collect())",
+                partView().partValueExpression());
+    }
+
+    @Test
+    void aListOfValuesIsOneListOfTextParts() {
+        parameter.isArray = true;
+        assertEquals(
+                "MultipartValue::List(opts.file.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v)))"
+                        + ".collect())",
+                partView().partValueExpression());
+    }
+
+    @Test
+    void aFileIsOneFilePartAndAnOptionalOneReadsTheBoundValue() {
+        parameter.isFile = true;
+        assertEquals("MultipartValue::File(opts.file.clone())", partView().partValueExpression());
+        parameter.required = false;
+        parameter.vendorExtensions.put(
+                "decided",
+                DecidedParameter.of(parameter, "String", "get", false)
+                        .withSyntax(new io.github.mridang.codegen.generators.PresenceSyntax()
+                                .form("partValue", "required", "opts.%{name}")
+                                .form("partValue", "optional", "val")));
+        assertEquals("MultipartValue::File(val.clone())", new RustParameterView(parameter).partValueExpression());
+    }
+
+    @Test
+    void aPrimitiveIsOneTextPartOfTheBorrowedValue() {
+        parameter.isPrimitiveType = true;
+        assertEquals(
+                "MultipartValue::Text(object_serializer::stringify(&opts.file))", partView().partValueExpression());
+    }
+
+    @Test
+    void anObjectIsOneJsonPartOfTheBorrowedValue() {
+        assertEquals(
+                "MultipartValue::Json(object_serializer::serialize(&opts.file)?)", partView().partValueExpression());
+    }
+
+    @Test
+    void aNestedNamedPartIsOneNestedBody() {
+        parameter.isFormParam = true;
+        parameter.vendorExtensions.put("partEncoded", true);
+        parameter.vendorExtensions.put("nested", Map.of("named", Map.of("a", Map.of())));
+        assertEquals(
+                "MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: "
+                        + "object_serializer::serialize(&opts.file)?, named: &[(\"a\", "
+                        + "crate::api_client::PartEncoding { content_type: None, headers: &[] })] } }",
+                partView().partValueExpression());
+    }
+
+    @Test
+    void aListOfNestedNamedPartsIsOneBodyPerElement() {
+        parameter.isFormParam = true;
+        parameter.isArray = true;
+        parameter.vendorExtensions.put("partEncoded", true);
+        parameter.vendorExtensions.put("nested", Map.of("named", Map.of("a", Map.of())));
+        assertEquals(
+                "MultipartValue::List(opts.file.iter().map(|element| -> Result<MultipartValue, "
+                        + "crate::errors::configuration_exception::ConfigurationException> { "
+                        + "Ok(MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: "
+                        + "object_serializer::serialize(element)?, named: &[(\"a\", "
+                        + "crate::api_client::PartEncoding { content_type: None, headers: &[] })] } }) })"
+                        + ".collect::<Result<Vec<_>, _>>()?)",
+                partView().partValueExpression());
+    }
+
+    @Test
+    void aNestedPositionalPartIsOneOrderedBody() {
+        parameter.isFormParam = true;
+        parameter.isArray = true;
+        parameter.items = new CodegenProperty();
+        parameter.vendorExtensions.put("partEncoded", true);
+        parameter.vendorExtensions.put("nested", Map.of("item", Map.of()));
+        assertEquals(
+                "MultipartValue::Nested { body: crate::api_client::NestedBody::Ordered { items: "
+                        + "opts.file.iter().map(|element| -> Result<MultipartValue, "
+                        + "crate::errors::configuration_exception::ConfigurationException> { "
+                        + "Ok(MultipartValue::Text(object_serializer::stringify(element))) })"
+                        + ".collect::<Result<Vec<_>, _>>()?, prefix: &[], item: "
+                        + "Some(&crate::api_client::PartEncoding { content_type: None, headers: &[] }) } }",
+                partView().partValueExpression());
+    }
+
+    @Test
+    void aRequiredCookieIsReadFromTheOptions() {
+        parameter.paramName = "session";
+        assertEquals("Some(&object_serializer::stringify(&opts.session))", view().requiredCookieValueArgument());
+        final java.util.LinkedHashMap<String, org.openapitools.codegen.CodegenMediaType> content =
+                new java.util.LinkedHashMap<>();
+        content.put("application/json", new org.openapitools.codegen.CodegenMediaType(
+                new CodegenProperty(), new java.util.LinkedHashMap<>(), new java.util.HashMap<>()));
+        parameter.setContent(content);
+        assertEquals(
+                "Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(&opts.session)?))",
+                view().requiredCookieValueArgument());
+    }
 }

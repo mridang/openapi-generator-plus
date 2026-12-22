@@ -98,6 +98,10 @@ public final class SwiftApiFile {
                 "serverVariables", variables,
                 "descriptions", OptionalBlock.of(described ? comment.apply(String.valueOf(description)) : null),
                 "undescribed", OptionalBlock.when(!described),
+                "docLine", described
+                        ? comment.apply(String.valueOf(description))
+                        : "Server variant for "
+                                + com.samskivert.mustache.Escapers.HTML.escape(Objects.toString(typeName, "")) + ".",
                 "templatedUrls", OptionalBlock.when(!variables.isEmpty()),
                 "fixedUrls", OptionalBlock.when(variables.isEmpty()));
     }

@@ -217,9 +217,22 @@ public final class RustOperationView {
             final Map<String, Object> row = RustTexts.copy(response);
             row.put("withSchema", when(is(row.get("hasSchema"))));
             row.put("withoutSchema", when(!is(row.get("hasSchema"))));
+            row.put("docLink", errorDocLink(row));
             rows.add(row);
         }
         return rows;
+    }
+
+    /** The doc text of one error row: the schema error and its body, or the status error alone. */
+    static String errorDocLink(final Map<String, Object> row) {
+        final String status = RustTexts.text(row.get("statusClassName"));
+        if (!is(row.get("hasSchema"))) {
+            return "[`" + status + "`](crate::errors::" + status + ")";
+        }
+        final String schemaError = RustTexts.text(row.get("schemaClassName"));
+        final String schema = RustTexts.text(row.get("schemaName"));
+        return "[`" + schemaError + "`](crate::errors::" + schemaError + "), a " + status + " with a [`" + schema
+                + "`](crate::models::" + schema + ") body";
     }
 
     /** The return type as the request records it, empty when the operation returns nothing. */
@@ -571,6 +584,15 @@ public final class RustOperationView {
 
 
 
+
+    /** The clause that ends an offset or page list at the flag of the page, empty when the page has none. */
+    public String hasMoreClause() {
+        if (!is(decided().pagingHasHasMore())) {
+            return "";
+        }
+        final String property = RustTexts.text(RustTexts.copy(decorators().get("pagination")).get("hasMorePropertyName"));
+        return " or when `" + com.samskivert.mustache.Escapers.HTML.escape(property) + "` is false";
+    }
 
     public boolean readsHasMoreFlag() {
         return !is(decided().pagingToken()) && is(decided().pagingHasHasMore());

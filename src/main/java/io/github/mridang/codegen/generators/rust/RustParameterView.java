@@ -196,6 +196,52 @@ public final class RustParameterView {
         return dynamicEncoded() ? "MultipartValue::encoded_chosen(" : "";
     }
 
+    /** The text a part form of the parameter is written as, empty when the language declares none. */
+    private String partForm(final String name) {
+        return decided().paramText().getOrDefault(name, "");
+    }
+
+    /**
+     * The value expression of a multipart part: a list of files, a list of texts, one file, one text, one JSON
+     * body or a nested encoding (OpenAPI 3.2, #69), by the kind of the parameter.
+     */
+    public String partValueExpression() {
+        final String value = partForm("partValue");
+        final String borrowed = partForm("partBorrowed");
+        final String wrapped = "-> Result<MultipartValue, crate::errors::configuration_exception::"
+                + "ConfigurationException> { Ok(";
+        if (fileListPart()) {
+            return "MultipartValue::List(" + value + ".iter().map(|b| MultipartValue::File(b.clone())).collect())";
+        }
+        if (textListPart()) {
+            return "MultipartValue::List(" + value
+                    + ".iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect())";
+        }
+        if (filePart()) {
+            return "MultipartValue::File(" + value + ".clone())";
+        }
+        if (textPart()) {
+            return "MultipartValue::Text(object_serializer::stringify(" + borrowed + "))";
+        }
+        if (nestedNamedPart()) {
+            return "MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: "
+                    + "object_serializer::serialize(" + borrowed + ")?, named: &[" + nestedNamed() + "] } }";
+        }
+        if (nestedNamedList()) {
+            return "MultipartValue::List(" + value + ".iter().map(|element| " + wrapped
+                    + "MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: "
+                    + "object_serializer::serialize(element)?, named: &[" + nestedNamed()
+                    + "] } }) }).collect::<Result<Vec<_>, _>>()?)";
+        }
+        if (nestedPositional()) {
+            return "MultipartValue::Nested { body: crate::api_client::NestedBody::Ordered { items: " + value
+                    + ".iter().map(|element| " + wrapped + nestedElementPart()
+                    + ") }).collect::<Result<Vec<_>, _>>()?, prefix: &[" + nestedPrefix() + "], item: "
+                    + nestedItem() + " } }";
+        }
+        return "MultipartValue::Json(object_serializer::serialize(" + borrowed + ")?)";
+    }
+
     /** The item list argument of a styled value: the items of an array, otherwise None. */
     public String itemsArgument() {
         return parameter.isArray ? "Some(&items)" : "None";
@@ -224,6 +270,14 @@ public final class RustParameterView {
                 : "Some(&object_serializer::stringify(val))";
     }
 
+
+    /** The value argument of a required cookie, read from the options: the JSON of a content parameter, or the plain value. */
+    public String requiredCookieValueArgument() {
+        final String value = "&opts." + RustTexts.text(parameter.paramName);
+        return decided().queryContent()
+                ? "Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(" + value + ")?))"
+                : "Some(&object_serializer::stringify(" + value + "))";
+    }
 
     public List<Map<String, Object>> partHeaders() {
         return RustTexts.separated(decided().partHeaders());

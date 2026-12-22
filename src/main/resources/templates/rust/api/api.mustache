@@ -84,7 +84,7 @@ impl {{serverTypeName}}{{enumTypeName}} {
 {{/variants}}
 {{#variants}}
 
-/// {{#descriptions}}{{{.}}}{{/descriptions}}{{#undescribed}}Server variant for {{serverTypeName}}.{{/undescribed}}
+/// {{{docLine}}}
 #[derive(Debug, Clone)]
 pub struct {{serverTypeName}}{{variantName}} {
 {{#serverVariables}}
@@ -268,7 +268,7 @@ impl {{classname}} {
     ///
     /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
 {{#vendorExtensions.rust.errorResponses}}
-    /// * HTTP {{status}}: {{#withSchema}}[`{{{schemaClassName}}}`](crate::errors::{{{schemaClassName}}}), a {{{statusClassName}}} with a [`{{{schemaName}}}`](crate::models::{{{schemaName}}}) body{{/withSchema}}{{#withoutSchema}}[`{{{statusClassName}}}`](crate::errors::{{{statusClassName}}}){{/withoutSchema}}
+    /// * HTTP {{status}}: {{{docLink}}}
 {{/vendorExtensions.rust.errorResponses}}
 {{/vendorExtensions.rust.when.opHasErrorResponses}}
 {{#vendorExtensions.rust.parameterExamples}}
@@ -723,7 +723,7 @@ impl {{classname}} {
 {{#vendorExtensions.decided.unless.cookieStyle}}
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "{{{vendorExtensions.wireLiteral}}}",
-            {{#vendorExtensions.decided.when.queryContent}}Some(&object_serializer::encode_content_cookie(&object_serializer::serialize(&opts.{{paramName}})?)){{/vendorExtensions.decided.when.queryContent}}{{#vendorExtensions.decided.unless.queryContent}}Some(&object_serializer::stringify(&opts.{{paramName}})){{/vendorExtensions.decided.unless.queryContent}},
+            {{{vendorExtensions.rust.requiredCookieValueArgument}}},
             None,
             "cookie",
             "{{{dataType}}}",
@@ -839,7 +839,7 @@ impl {{classname}} {
         if let Some(opts) = options {
 {{/vendorExtensions.rust.unless.opRequiredMultipartBody}}
 {{#formParams}}
-{{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{{vendorExtensions.rust.partEncoderOpener}}}{{#vendorExtensions.rust.when.fileListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|b| MultipartValue::File(b.clone())).collect()){{/vendorExtensions.rust.when.fileListPart}}{{#vendorExtensions.rust.when.textListPart}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|v| MultipartValue::Text(object_serializer::stringify(v))).collect()){{/vendorExtensions.rust.when.textListPart}}{{#vendorExtensions.rust.when.filePart}}MultipartValue::File({{{vendorExtensions.decided.paramText.partValue}}}.clone()){{/vendorExtensions.rust.when.filePart}}{{#vendorExtensions.rust.when.textPart}}MultipartValue::Text(object_serializer::stringify({{{vendorExtensions.decided.paramText.partBorrowed}}})){{/vendorExtensions.rust.when.textPart}}{{#vendorExtensions.rust.when.jsonPart}}MultipartValue::Json(object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?){{/vendorExtensions.rust.when.jsonPart}}{{#vendorExtensions.rust.when.nestedNamedPart}}MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize({{{vendorExtensions.decided.paramText.partBorrowed}}})?, named: &[{{{vendorExtensions.rust.nestedNamed}}}] } }{{/vendorExtensions.rust.when.nestedNamedPart}}{{#vendorExtensions.rust.when.nestedNamedList}}MultipartValue::List({{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|element| -> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok(MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize(element)?, named: &[{{{vendorExtensions.rust.nestedNamed}}}] } }) }).collect::<Result<Vec<_>, _>>()?){{/vendorExtensions.rust.when.nestedNamedList}}{{#vendorExtensions.rust.when.nestedPositional}}MultipartValue::Nested { body: crate::api_client::NestedBody::Ordered { items: {{{vendorExtensions.decided.paramText.partValue}}}.iter().map(|element| -> Result<MultipartValue, crate::errors::configuration_exception::ConfigurationException> { Ok({{{vendorExtensions.rust.nestedElementPart}}}) }).collect::<Result<Vec<_>, _>>()?, prefix: &[{{{vendorExtensions.rust.nestedPrefix}}}], item: {{{vendorExtensions.rust.nestedItem}}} } }{{/vendorExtensions.rust.when.nestedPositional}}{{#vendorExtensions.rust.when.staticEncoded}}, {{{vendorExtensions.rust.staticPartContentType}}}, &[{{#vendorExtensions.rust.partHeaders}}("{{name}}", r#"{{{value}}}"#){{{separator}}}{{/vendorExtensions.rust.partHeaders}}]){{/vendorExtensions.rust.when.staticEncoded}}{{#vendorExtensions.rust.when.dynamicEncoded}}, {{{vendorExtensions.rust.partContentTypeArgument}}}, {{{vendorExtensions.rust.partHeadersArgument}}}){{/vendorExtensions.rust.when.dynamicEncoded}}));{{{vendorExtensions.decided.paramText.partClose}}}
+{{{vendorExtensions.decided.paramText.partOpen}}}multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{{vendorExtensions.rust.partEncoderOpener}}}{{{vendorExtensions.rust.partValueExpression}}}{{#vendorExtensions.rust.when.staticEncoded}}, {{{vendorExtensions.rust.staticPartContentType}}}, &[{{#vendorExtensions.rust.partHeaders}}("{{name}}", r#"{{{value}}}"#){{{separator}}}{{/vendorExtensions.rust.partHeaders}}]){{/vendorExtensions.rust.when.staticEncoded}}{{#vendorExtensions.rust.when.dynamicEncoded}}, {{{vendorExtensions.rust.partContentTypeArgument}}}, {{{vendorExtensions.rust.partHeadersArgument}}}){{/vendorExtensions.rust.when.dynamicEncoded}}));{{{vendorExtensions.decided.paramText.partClose}}}
 {{/formParams}}
 {{#vendorExtensions.rust.unless.opRequiredMultipartBody}}
         }
@@ -1110,11 +1110,11 @@ impl {{classname}} {
 {{/vendorExtensions.rust.when.pagingId}}
 {{#vendorExtensions.rust.when.pagingOffset}}
     /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is the offset where the list starts,
-    /// and the offset of each next page is the offset plus the items received. The list ends on an empty page{{#vendorExtensions.rust.when.pagingHasHasMore}} or when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.rust.when.pagingHasHasMore}}.
+    /// and the offset of each next page is the offset plus the items received. The list ends on an empty page{{{vendorExtensions.rust.hasMoreClause}}}.
 {{/vendorExtensions.rust.when.pagingOffset}}
 {{#vendorExtensions.rust.when.pagingPage}}
     /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is the page where the list starts,
-    /// and the page after each one is the page after the one just read. The list ends on an empty page{{#vendorExtensions.rust.when.pagingHasHasMore}} or when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.rust.when.pagingHasHasMore}}.
+    /// and the page after each one is the page after the one just read. The list ends on an empty page{{{vendorExtensions.rust.hasMoreClause}}}.
 {{/vendorExtensions.rust.when.pagingPage}}
 {{#vendorExtensions.rust.when.pagingLink}}
     /// The page after each one is the `rel="next"` link of its `Link` header,
