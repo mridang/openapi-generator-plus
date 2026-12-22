@@ -3527,9 +3527,9 @@ class AbstractBetterCodegenTest {
                     "    Pet: {type: object, properties: {name: {type: string}}}",
                     "    Job: {type: object, properties: {id: {type: string}}}"));
             codegen.processOpenAPI(openAPI);
-            final io.swagger.v3.oas.models.PathItem items = openAPI.getPaths().get("/items");
+            final io.swagger.v3.oas.models.PathItem items = Objects.requireNonNull(openAPI.getPaths().get("/items"));
             final Object union = items.getPost().getExtensions().get("x-success-union");
-            final io.swagger.v3.oas.models.Operation query = openAPI.getPaths().get("/items QUERY").getPost();
+            final io.swagger.v3.oas.models.Operation query = Objects.requireNonNull(openAPI.getPaths().get("/items QUERY")).getPost();
             assertAll(language,
                     () -> assertEquals("itemspost",
                             items.getPost().getOperationId().replace("_", "").toLowerCase(Locale.ROOT)),
@@ -3571,7 +3571,7 @@ class AbstractBetterCodegenTest {
                     "    Pet: {type: object, properties: {name: {type: string}}}",
                     "    Job: {type: object, properties: {id: {type: string}}}"));
             codegen.setOpenAPI(openAPI);
-            final io.swagger.v3.oas.models.PathItem items = openAPI.getPaths().get("/items");
+            final io.swagger.v3.oas.models.PathItem items = Objects.requireNonNull(openAPI.getPaths().get("/items"));
             final org.openapitools.codegen.CodegenOperation second =
                     codegen.fromOperation("/items", "get", items.getGet(), new ArrayList<>());
             final org.openapitools.codegen.CodegenOperation first =
