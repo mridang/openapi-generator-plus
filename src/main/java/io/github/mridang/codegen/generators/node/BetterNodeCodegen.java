@@ -74,9 +74,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     /** The type of bytes. */
     private static final Pattern BYTES_TYPE = Pattern.compile("\\bUint8Array\\b");
 
-    /** The string type and nothing else. */
-    private static final Pattern ONLY_STRING = Pattern.compile("^string$");
-
     /** The string type a type starts with. */
     private static final Pattern LEADING_STRING = Pattern.compile("^string");
 
@@ -1821,7 +1818,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     static String dateInputType(CodegenParameter p, String type) {
         if (p.isDate) {
-            return ONLY_STRING.matcher(type).replaceFirst("string | Date");
+            return "string".equals(type) ? "string | Date" : type;
         }
         if (p.isArray && p.items != null && p.items.isDate) {
             return type.replace("<string>", "<string | Date>");

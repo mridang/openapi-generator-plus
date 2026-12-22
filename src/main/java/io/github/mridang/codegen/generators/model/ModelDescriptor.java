@@ -2413,7 +2413,8 @@ public final class ModelDescriptor {
      * separator ({@code 9_000_000_000}); any other text is returned as it is.
      */
     public String groupDigits(String text) {
-        if (groupMinDigits <= 0 || !INTEGER.matcher(text).matches() || text.replace("-", "").length() < groupMinDigits) {
+        int digits = text.replace("-", "").length();
+        if (groupMinDigits <= 0 || digits < groupMinDigits || !INTEGER.matcher(text).matches()) {
             return text;
         }
         StringBuilder grouped = new StringBuilder(text.length() + text.length() / 3);
