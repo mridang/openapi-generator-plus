@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -77,6 +78,7 @@ final class FileMediaTypes {
         return ROWS;
     }
 
+    @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "The extensions of the table are ASCII")
     private static List<Row> rows(String... pairs) {
         final List<Row> rows = new ArrayList<>();
         for (final String pair : pairs) {
