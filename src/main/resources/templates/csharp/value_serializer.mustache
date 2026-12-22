@@ -320,7 +320,8 @@ internal static class ValueSerializer
     /// permits in a query, <c>: / ? @ ! $ &#38; ' ( ) * + , ; =</c>, are restored
     /// after <see cref="Uri.EscapeDataString(string)"/> over-encodes them; <c>#</c>,
     /// <c>[</c> and <c>]</c> stay percent-encoded so a literal <c>#</c> can never
-    /// start a fragment and truncate the query.
+    /// start a fragment and truncate the query. A <c>%</c> is always written
+    /// <c>%25</c>, also when two hexadecimal digits follow it.
     /// </remarks>
     public static string EncodeQueryAllowingReserved(string value)
     {
@@ -328,21 +329,9 @@ internal static class ValueSerializer
         {
             return value;
         }
-        /* Existing %XX escapes are kept exactly as written: only the text between
-           them is encoded, so a query that already carries %20 is not encoded
-           a second time into %2520. */
-        string[] parts = System.Text.RegularExpressions.Regex.Split(value, "(%[0-9A-Fa-f]{2})");
-        var builder = new System.Text.StringBuilder(value.Length);
-        for (int i = 0; i < parts.Length; i++)
-        {
-            builder.Append(i % 2 == 1 ? parts[i] : EncodeQueryText(parts[i]));
-        }
-        return builder.ToString();
-    }
-
-    private static string EncodeQueryText(string text)
-    {
-        string encoded = {{builtin.Uri}}.EscapeDataString(text);
+        /* A percent sign is always written %25, so a value that looks
+           percent-encoded reaches the server as the caller wrote it. */
+        string encoded = {{builtin.Uri}}.EscapeDataString(value);
         return encoded
             .Replace("%3A", ":", StringComparison.Ordinal)
             .Replace("%2F", "/", StringComparison.Ordinal)

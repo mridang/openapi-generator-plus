@@ -310,12 +310,12 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         final String tail = ", \"" + param.style + "\", " + param.isExplode + ")";
         final Map<String, String> text = new HashMap<>();
         if (param.isPathParam) {
+            final String reserved = decided.pathAllowReserved() ? " |> " + values + ".allow_reserved_in_path()" : "";
             text.put("value", decided.queryContent()
-                    ? "URI.encode(" + moduleName + ".ObjectSerializer.serialize(" + param.paramName
-                            + "), &URI.char_unreserved?/1)"
+                    ? values + ".encode_path_segment(" + moduleName + ".ObjectSerializer.serialize("
+                            + param.paramName + "))" + reserved
                     : styled + encodedValue(param, moduleName, param.paramName) + ", :path, \"" + decided.schemaTag()
-                            + "\", nil" + tail + " |> to_string()"
-                            + (decided.pathAllowReserved() ? " |> " + values + ".allow_reserved_in_path()" : ""));
+                            + "\", nil" + tail + " |> to_string()" + reserved);
         } else if (param.isHeaderParam) {
             text.put("value", decided.queryContent()
                     ? moduleName + ".ObjectSerializer.serialize(" + option + ")"

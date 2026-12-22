@@ -355,7 +355,9 @@ export class ValueSerializer {
    * `]` are always percent-encoded, as are spaces, control characters and
    * non-ASCII. `encodeURIComponent` already leaves the unreserved set (and
    * `! ' ( ) *`) alone and encodes a space as `%20`; here the remaining
-   * query-legal reserved characters are restored.
+   * query-legal reserved characters are restored. A `%` is always written
+   * `%25`, so a value that looks percent-encoded reaches the server as the
+   * caller wrote it and is never read as an escape.
    *
    * This output is the contract. FORCED exception: the WHATWG URL parser
    * used by fetch rewrites a literal `'` in the query to `%27` after this
@@ -364,7 +366,6 @@ export class ValueSerializer {
    */
   static encodeQueryAllowingReserved(value: string): string {
     return encodeURIComponent(value)
-      .replace(/%25(?=[0-9A-Fa-f]{2})/g, "%")
       .replace(/%3A/g, ":")
       .replace(/%2F/g, "/")
       .replace(/%3F/g, "?")

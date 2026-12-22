@@ -53,6 +53,34 @@ class RawSpecReaderTest {
     }
 
     @Test
+    @DisplayName("an operation parameter that overrides a path-level one through a reference is read as written")
+    void readsTheParametersThatOverrideThroughAReference(@TempDir final Path dir) throws IOException {
+        final String spec = write(dir, "openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths:\n  /p:\n"
+                + "    parameters:\n      - $ref: '#/components/parameters/Trace'\n"
+                + "      - {name: size, in: query, schema: {type: string}}\n"
+                + "    get:\n      operationId: getP\n      parameters:\n"
+                + "        - {name: X-Trace, in: header, schema: {type: integer}}\n"
+                + "        - {name: size, in: query, schema: {type: integer}}\n"
+                + "        - {name: other, in: query, schema: {type: string}}\n"
+                + "      responses:\n        '204': {description: done}\n"
+                + "    delete:\n      operationId: deleteP\n"
+                + "      responses:\n        '204': {description: done}\n"
+                + "components:\n  parameters:\n"
+                + "    Trace: {name: X-Trace, in: header, schema: {type: string}}\n").toString();
+
+        final Map<String, List<io.swagger.v3.oas.models.parameters.Parameter>> overriding =
+                RawSpecReader.overridingParameters(spec);
+
+        assertEquals(Set.of("GET /p"), overriding.keySet());
+        final List<io.swagger.v3.oas.models.parameters.Parameter> own = Objects.requireNonNull(overriding.get("GET /p"));
+        assertEquals(1, own.size());
+        assertEquals("X-Trace", own.get(0).getName());
+        assertEquals("header", own.get(0).getIn());
+        assertEquals("integer", Objects.requireNonNull(own.get(0).getSchema()).getType());
+        assertTrue(RawSpecReader.overridingParameters(null).isEmpty());
+    }
+
+    @Test
     @DisplayName("the document is parsed once for all readers and read again when the file changes")
     void readsTheDocumentOnceUntilItChanges(@TempDir final Path dir) throws IOException {
         final String first = write(dir, "openapi: 3.0.3\ncomponents:\n  schemas:\n    A:\n      type: object\n").toString();

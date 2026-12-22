@@ -294,6 +294,67 @@ public final class RawSpecReader {
     }
 
     /**
+     * Returns, for every operation, the parameters it wrote that override a parameter of its path
+     * item where one of the two is a reference (#833), keyed by {@code "METHOD path"} with the
+     * path as the document writes it. A parameter overrides another when both have the same
+     * {@code name} and {@code in} after a reference into this document is followed. Two
+     * parameters that are both written in place are left out, because the parser already keeps
+     * the one of the operation.
+     *
+     * @param location the path or URL of the specification, or null
+     * @return the overriding parameters in document order, empty when there are none
+     */
+    public static Map<String, List<Parameter>> overridingParameters(@Nullable final String location) {
+        final Map<String, List<Parameter>> overriding = new LinkedHashMap<>();
+        final JsonNode root = read(location);
+        final JsonNode paths = root == null ? null : root.get("paths");
+        if (root == null || paths == null || !paths.isObject() || !root.path("openapi").asText("").startsWith("3.")) {
+            return overriding;
+        }
+        final String base = OpenApi32ParserExtension.baseLocation(root, location);
+        final boolean plain = root.path("openapi").asText("").startsWith("3.0");
+        for (final Map.Entry<String, JsonNode> entry : paths.properties()) {
+            final JsonNode item = target(root, entry.getValue(), base, false);
+            final JsonNode shared = item.path("parameters");
+            if (!shared.isArray() || shared.isEmpty()) {
+                continue;
+            }
+            for (final String field : OPERATION_FIELDS) {
+                final List<Parameter> own = new java.util.ArrayList<>();
+                for (final JsonNode parameter : item.path(field).path("parameters")) {
+                    if (overrides(root, parameter, shared, base)) {
+                        own.add((plain ? Json.mapper() : io.swagger.v3.core.util.Json31.mapper())
+                                .convertValue(parameter, Parameter.class));
+                    }
+                }
+                if (!own.isEmpty()) {
+                    overriding.put(field.toUpperCase(Locale.ROOT) + " " + entry.getKey(), own);
+                }
+            }
+        }
+        return overriding;
+    }
+
+    /** Whether a parameter has the name and location of a shared one, with a reference on either side. */
+    private static boolean overrides(final JsonNode root, final JsonNode parameter, final JsonNode shared,
+            @Nullable final String base) {
+        final JsonNode own = target(root, parameter, base, false);
+        final String name = text(own.get("name"));
+        final String in = text(own.get("in"));
+        if (name == null || in == null) {
+            return false;
+        }
+        for (final JsonNode candidate : shared) {
+            final JsonNode other = target(root, candidate, base, false);
+            if (name.equals(text(other.get("name"))) && in.equals(text(other.get("in")))
+                    && (parameter.has("$ref") || candidate.has("$ref"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Returns the keys of the component schemas as the document written them, before the inliner
      * adds any (#305). A key the document wrote is never renamed to make room for a generated one.
      *

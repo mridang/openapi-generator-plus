@@ -568,10 +568,9 @@ public class BaseApi: @unchecked Sendable {
         }
 
         /* Build query string */
-        let queryString = Self.buildQueryString(queryParams)
-        if !queryString.isEmpty {
-            requestURL = requestURL + "?" + queryString
-        }
+        /* A path that already carries a query, such as a next link, takes the
+         * built pairs after `&`. */
+        requestURL = Self.appendRawQuery(requestURL, Self.buildQueryString(queryParams))
         /* The per-call raw query goes after everything the SDK encoded, as written. */
         requestURL = Self.appendRawQuery(requestURL, params.rawQuery)
 

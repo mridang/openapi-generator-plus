@@ -1268,6 +1268,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         io.github.mridang.codegen.SpecPreChecks.clear(openAPI);
         new InlinePathItemReferencesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // #833: a parameter of an operation replaces the path-level one it overrides, also through a $ref.
+        new io.github.mridang.codegen.rules.OverridePathParametersRule(
+                RawSpecReader.overridingParameters(getInputSpec()))
+                .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // #719: a field of an exploded object and a query parameter of one name cannot both be sent.
+        io.github.mridang.codegen.rules.ExplodedQueryFieldCollisionRule.check(openAPI);
         // D156: the summary and description written beside a $ref override the target's text.
         new ApplyReferenceOverridesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);

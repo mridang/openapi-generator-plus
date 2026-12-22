@@ -145,7 +145,7 @@ describe('ServerConfiguration', () => {
     expect((caught as Error).constructor).toBe(TypeError);
     expect(caught).not.toBeInstanceOf({{rootErrorClassName}});
     expect((caught as Error).message).toBe(
-      "Invalid value 'dev' for server variable 'env'. Allowed values: prod, staging"
+      "Invalid value 'dev' for server variable 'env'. Allowed values: [prod, staging]"
     );
   });
 
@@ -189,7 +189,7 @@ describe('ServerConfiguration', () => {
     );
     expect(() => config.getUrl()).toThrow(TypeError);
     expect(() => config.getUrl()).toThrow(
-      "Invalid value 'dev' for server variable 'env'. Allowed values: prod, staging"
+      "Invalid value 'dev' for server variable 'env'. Allowed values: [prod, staging]"
     );
   });
 
@@ -248,7 +248,7 @@ describe('ServerConfiguration misc behaviours', () => {
       env: new ServerVariable('dev', null, ['prod', 'staging']),
     });
     expect(() => config.getUrl()).toThrow(
-      "Invalid value 'dev' for server variable 'env'. Allowed values: prod, staging",
+      "Invalid value 'dev' for server variable 'env'. Allowed values: [prod, staging]",
     );
   });
 
@@ -319,6 +319,9 @@ describe('ServerConfiguration misc substitution behaviours', () => {
       env: new ServerVariable('prod', null, ['prod', 'dev']),
     });
     expect(() => config.getUrl({ env: null as unknown as string })).toThrow(TypeError);
+    expect(() => config.getUrl({ env: null as unknown as string })).toThrow(
+      "Invalid value 'null' for server variable 'env'. Allowed values: [prod, dev]"
+    );
   });
 
   // bhv: misc261
