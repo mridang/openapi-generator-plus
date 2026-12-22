@@ -31,6 +31,12 @@ class SearchPetsByOwnerOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        owner: The owner of the pets to search for; a manager is written \`"the boss"\` in the records.
+        tags: Tags the pets must carry.
+        ids: Pet ids to match.
+        owners: Tag objects the pets must match.
     """
 
     # Example for `owner`: Example

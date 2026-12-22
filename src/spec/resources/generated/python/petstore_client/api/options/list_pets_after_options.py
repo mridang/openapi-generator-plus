@@ -30,6 +30,10 @@ class ListPetsAfterOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        starting_after: The id of the last pet of the previous page
+        limit: The number of pets on a page
     """
 
     starting_after: Optional[StrictStr] = None

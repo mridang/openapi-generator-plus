@@ -31,6 +31,10 @@ class AttachPetImageOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        image_content_type: The content type of the image part, one of those its encoding declares.
+        note_x_note_id: The value of the X-Note-Id header of the note part.
     """
 
     image: BodySource

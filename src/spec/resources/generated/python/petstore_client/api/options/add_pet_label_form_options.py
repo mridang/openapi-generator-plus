@@ -30,6 +30,9 @@ class AddPetLabelFormOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        label: The label text.
     """
 
     label: StrictStr

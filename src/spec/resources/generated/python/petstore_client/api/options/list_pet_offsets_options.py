@@ -30,6 +30,10 @@ class ListPetOffsetsOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        offset: The offset of the first pet on the page
+        limit: The number of pets on a page
     """
 
     offset: Optional[StrictInt] = None

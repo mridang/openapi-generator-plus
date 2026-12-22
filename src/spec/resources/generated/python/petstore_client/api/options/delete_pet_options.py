@@ -30,6 +30,9 @@ class DeletePetOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        api_key: Session cookie used for authentication
     """
 
     api_key: Optional[StrictStr] = None

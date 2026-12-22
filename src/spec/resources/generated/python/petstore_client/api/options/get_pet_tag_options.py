@@ -31,6 +31,11 @@ class GetPetTagOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        revision: Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon.
+        criteria: Object-valued query parameter, form style exploded (the OAS default for query)
+        fingerprint: Opaque bytes, base64 on the wire (OAS format byte)
     """
 
     colors: Optional[List[StrictStr]] = None

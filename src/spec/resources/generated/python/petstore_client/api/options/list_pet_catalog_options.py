@@ -31,6 +31,11 @@ class ListPetCatalogOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        bucket: Bucket to filter the catalog by, an integer enum with non-contiguous values
+        limit: The number of pets on a page
+        cursor: Where to continue, as returned in next\_cursor of the previous page
     """
 
     bucket: Optional[Bucket] = None

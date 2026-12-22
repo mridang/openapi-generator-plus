@@ -31,6 +31,12 @@ class FindPetsByStatusOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        status: Status values that need to be considered for filter
+        filter: Filter criteria as key-value pairs
+        born_after: Only return pets born on or after this date
+        report_date: Reference date for the report
     """
 
     # Example for `status`: Available only

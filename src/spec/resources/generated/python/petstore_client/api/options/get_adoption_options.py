@@ -30,6 +30,9 @@ class GetAdoptionOptions:
     ``raw_query``: Query text appended after the encoded query parameters
     exactly as written, for a parameter the specification does not declare. It
     may hold only URL query characters and complete percent-encodings.
+
+    Attributes:
+        max_fee: Highest fee in USD the caller will pay
     """
 
     max_fee: Optional[JsonNumber] = None

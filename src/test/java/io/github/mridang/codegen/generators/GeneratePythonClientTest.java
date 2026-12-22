@@ -62,4 +62,21 @@ class GeneratePythonClientTest {
         .as("deprecated status param must carry a deprecation marker in Options")
         .endsWith("# .. deprecated:: This parameter is deprecated.\n    ");
   }
+
+  /**
+   * Issue #626: the Options dataclass documents each parameter with the description of the
+   * specification, escaped for a docstring (D243), and writes no section when nothing is described.
+   */
+  @Test
+  @ResourceLock(value = "generated-python", mode = ResourceAccessMode.READ)
+  void theOptionsClassDocumentsItsParameters() throws IOException {
+    final Path options = OUTPUT_DIR.resolve("petstore_client/api/options");
+    assertThat(Files.readString(options.resolve("get_pet_summary_options.py")))
+        .contains("    Attributes:\n        session: Session token")
+        .contains("        days: Extra dates to summarise\n    \"\"\"");
+    assertThat(Files.readString(options.resolve("find_pets_by_status_options.py")))
+        .contains("        status: Status values that need to be considered for filter\n");
+    assertThat(Files.readString(options.resolve("get_external_pet_info_options.py")))
+        .doesNotContain("Attributes:");
+  }
 }

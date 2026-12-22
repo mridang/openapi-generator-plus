@@ -1332,6 +1332,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             options.rows().get(i).put("vendorExtensions", optionsParams.get(i).vendorExtensions);
             options.rows().get(i).remove("description");
         }
+        final List<Map<String, Object>> described = options.rows().stream()
+                .filter(row -> row.containsKey("pyDescription"))
+                .toList();
+        context.put(
+                "pyAttributeSections",
+                described.isEmpty() ? List.of() : List.of(Map.of("pyAttributes", described)));
         return true;
     }
 
@@ -1341,6 +1347,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 "pyExamples",
                 PythonParameterView.examplesOf(row.get("pluralExamples"), text -> docText().comment(text)));
         row.put("pyDeprecations", OptionalBlock.when(Boolean.TRUE.equals(row.get("deprecated"))));
+        final Object description = row.get("description");
+        if (OptionalBlock.isSet(description)) {
+            row.put(
+                    "pyDescription",
+                    tagLineText(DocText.Unescape.DOUBLE_QUOTED.apply(String.valueOf(description))));
+        }
         final boolean nullable = Boolean.TRUE.equals(row.get("requiredNullable"));
         row.put("pyNullableTypes", OptionalBlock.when(nullable));
         row.put("pyPlainTypes", OptionalBlock.when(!nullable));
