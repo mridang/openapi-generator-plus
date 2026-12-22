@@ -169,6 +169,9 @@ class PreNormalizerTest {
                                 - type: object
                                   properties:
                                     start: {type: array, prefixItems: [{type: number}, {type: number}]}
+                                - type: object
+                                  properties:
+                                    guide: {type: string}
                         """);
         final Schema<?> track = Objects.requireNonNull(api.getComponents().getSchemas().get("Track"));
         final Schema<?> tour = Objects.requireNonNull(api.getComponents().getSchemas().get("Tour"));
@@ -182,7 +185,8 @@ class PreNormalizerTest {
             assertTrue(NormalizePrefixItemsRule.isTuple(tuple), tuple.toString());
             assertEquals("object", tuple.getType());
         }
-        assertEquals(List.of("end"), property(values, "item1").getEnum());
+        // The rule for constants saw the position, which it reaches only as a property.
+        assertEquals("string", property(values, "item1").getType());
     }
 
     private static Schema<?> property(Schema<?> owner, String name) {
