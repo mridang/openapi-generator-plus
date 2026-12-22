@@ -373,7 +373,7 @@ class GoOperationViewTest {
   void aPlainOperationNamesItsTwoMethodsInTheClientTest() {
     final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();
     operation.operationId = "ping";
-    operation.vendorExtensions.put("op", java.util.Map.of());
+    operation.vendorExtensions.put("op", java.util.Map.of("httpInfoName", "pingWithHTTPInfo"));
     final GoOperationView view = new GoOperationView(operation, new io.github.mridang.codegen.generators.model.DocText(
         new BetterGoCodegen().modelDescriptor()), null);
     assertThat(view.plainMethodNames()).isEqualTo("\"ping\", \"pingWithHTTPInfo\", ");

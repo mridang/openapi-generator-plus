@@ -463,3 +463,4 @@ loop suppliedHeaders
 loop unsupplied
 loop typed
 loop untyped
+loop httpInfoCalls
