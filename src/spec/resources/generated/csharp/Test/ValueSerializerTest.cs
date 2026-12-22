@@ -1763,22 +1763,22 @@ public class ValueSerializerTest
     [Trait("bhv", "serialization015")]
     public void AnObjectValuedPathOrQueryParameterIsWrittenWithThePrefixSeparatorsAndExplodeOfItsStyle()
     {
-        var category = new Category { Id = 3, Name = "lab" };
+        var probe = new SerializerProbeModel { Name = "lab", Count = 3 };
         Assert.Equal(
-            ";id=3;name=lab;type=standard",
-            ValueSerializer.SerializeStyled("c", category, "query", "object", null, "matrix", true)
+            ";name=lab;count=3",
+            ValueSerializer.SerializeStyled("c", probe, "query", "object", null, "matrix", true)
         );
         Assert.Equal(
-            ";c=id,3,name,lab,type,standard",
-            ValueSerializer.SerializeStyled("c", category, "query", "object", null, "matrix", false)
+            ";c=name,lab,count,3",
+            ValueSerializer.SerializeStyled("c", probe, "query", "object", null, "matrix", false)
         );
         Assert.Equal(
-            ".id=3.name=lab.type=standard",
-            ValueSerializer.SerializeStyled("c", category, "query", "object", null, "label", true)
+            ".name=lab.count=3",
+            ValueSerializer.SerializeStyled("c", probe, "query", "object", null, "label", true)
         );
         Assert.Equal(
-            ".id,3,name,lab,type,standard",
-            ValueSerializer.SerializeStyled("c", category, "query", "object", null, "label", false)
+            ".name,lab,count,3",
+            ValueSerializer.SerializeStyled("c", probe, "query", "object", null, "label", false)
         );
     }
 
@@ -1786,21 +1786,21 @@ public class ValueSerializerTest
         DisplayName = "an object valued parameter in a delimited style alternates keys and values joined by the delimiter"
     )]
     [Trait("bhv", "serialization016")]
-    [InlineData("spaceDelimited", "id 3 name lab type standard")]
-    [InlineData("pipeDelimited", "id|3|name|lab|type|standard")]
+    [InlineData("spaceDelimited", "name lab count 3")]
+    [InlineData("pipeDelimited", "name|lab|count|3")]
     public void AnObjectValuedParameterInADelimitedStyleAlternatesKeysAndValuesJoinedByTheDelimiter(
         string style,
         string expected
     )
     {
-        var category = new Category { Id = 3, Name = "lab" };
+        var probe = new SerializerProbeModel { Name = "lab", Count = 3 };
         Assert.Equal(
             expected,
-            ValueSerializer.SerializeStyled("c", category, "query", "object", null, style, false)
+            ValueSerializer.SerializeStyled("c", probe, "query", "object", null, style, false)
         );
         Assert.Equal(
             expected,
-            ValueSerializer.SerializeStyled("c", category, "query", "object", null, style, true)
+            ValueSerializer.SerializeStyled("c", probe, "query", "object", null, style, true)
         );
     }
 
@@ -1815,13 +1815,13 @@ public class ValueSerializerTest
         string style
     )
     {
-        var category = new Category { Id = 3, Name = "lab" };
+        var probe = new SerializerProbeModel { Name = "lab", Count = 3 };
         string text = Assert.IsType<string>(
-            ValueSerializer.SerializeStyled("c", category, "query", "object", null, style, false)
+            ValueSerializer.SerializeStyled("c", probe, "query", "object", null, style, false)
         );
         Assert.True(
-            text.IndexOf("id", StringComparison.Ordinal)
-                < text.IndexOf("name", StringComparison.Ordinal)
+            text.IndexOf("name", StringComparison.Ordinal)
+                < text.IndexOf("count", StringComparison.Ordinal)
         );
     }
 
@@ -1851,12 +1851,9 @@ public class ValueSerializerTest
         Assert.Throws<SerializationException>(() =>
             ValueSerializer.SerializeStyled("c", listed, "query", "object", null, "form", true)
         );
-        var model = new NativeValues
-        {
-            Addresses = new List<System.Net.IPAddress> { System.Net.IPAddress.IPv6Loopback },
-        };
+        var model = new SerializerProbeListModel { Names = ["a"] };
         Assert.Throws<SerializationException>(() =>
-            ValueSerializer.SerializeStyled("c", model, "query", "NativeValues", null, "form", true)
+            ValueSerializer.SerializeStyled("c", model, "query", "object", null, "form", true)
         );
     }
 

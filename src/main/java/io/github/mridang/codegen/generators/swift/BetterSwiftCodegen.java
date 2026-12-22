@@ -519,6 +519,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
         final String testDir = Path.of("Tests", packageName + "Tests").toString();
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
+            filePlan.add("test/LoopbackHelper.mustache", testDir, "LoopbackHelper.swift");
             filePlan.add(
                             "test/DefaultApiClientUnitTests.mustache",
                             testDir,

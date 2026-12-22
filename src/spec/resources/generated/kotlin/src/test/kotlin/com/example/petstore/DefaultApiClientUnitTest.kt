@@ -25,6 +25,8 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
@@ -32,6 +34,13 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+
+// File-scoped, because Kotlin prohibits a nested class inside a JUnit @Nested inner class.
+@Serializable
+internal data class WireNamedFixture(
+    @SerialName("2fa")
+    val n2fa: Boolean? = null,
+)
 
 class DefaultApiClientUnitTest {
     private fun mockClient(
@@ -453,12 +462,7 @@ class DefaultApiClientUnitTest {
                     bodyBytes = runBlocking { request.body.toByteArray() }
                 })
             val apiClient = DefaultApiClient(client)
-            val form: Map<String, Any?> =
-                mapOf(
-                    "edge" to
-                        com.example.petstore.models
-                            .EdgeCases(n2fa = true),
-                )
+            val form: Map<String, Any?> = mapOf("part" to WireNamedFixture(n2fa = true))
             runBlocking {
                 apiClient.sendRequest("POST", "http://localhost/upload", mapOf("Content-Type" to "multipart/form-data"), form)
             }

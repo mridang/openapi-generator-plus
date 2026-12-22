@@ -708,9 +708,9 @@ import Testing
     "an object valued parameter built from a model is written under each wire name in every style")
   func testAnObjectValuedParameterBuiltFromAModelIsWrittenUnderEachWireNameInEveryStyle() throws {
     let fields = try #require(
-      try? ValueSerializer.objectFields(Category(id: 1, name: "x"), of: "p")?.get())
-    #expect(fields.map { $0.name }.contains("id"))
-    #expect(fields.map { $0.name }.contains("name"))
+      try? ValueSerializer.objectFields(Criteria(breed: "lab", minAge: 3), of: "p")?.get())
+    #expect(fields.map { $0.name }.contains("breed"))
+    #expect(fields.map { $0.name }.contains("min_age"))
   }
 
   /* An unset style behaves like simple, and a decimal value is written in plain notation with no exponent. */

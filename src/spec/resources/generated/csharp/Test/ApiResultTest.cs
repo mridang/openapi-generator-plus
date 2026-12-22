@@ -130,15 +130,15 @@ public class ApiResultTest
     public void AResultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied()
     {
         var headers = new Dictionary<string, string> { ["X-Request-Id"] = "42" };
-        var result = new ApiResult<Freeform>(
+        var result = new ApiResult<SerializerProbeModel>(
             200,
-            new Freeform { Label = "x" },
-            "{\"label\":\"x\"}",
+            new SerializerProbeModel { Name = "x" },
+            "{\"name\":\"x\"}",
             ResponseHeaders.From(headers)
         );
 
-        Assert.Equal("x", result.Data!.Label);
-        Assert.Equal("{\"label\":\"x\"}", result.RawBody);
+        Assert.Equal("x", result.Data!.Name);
+        Assert.Equal("{\"name\":\"x\"}", result.RawBody);
         Assert.Equal(
             "42",
             (result.Headers.GetValues("X-Request-Id") is [var first11, ..] ? first11 : null)!
