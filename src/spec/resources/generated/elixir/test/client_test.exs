@@ -1,6 +1,8 @@
 defmodule PetstoreClient.ClientTest do
   use ExUnit.Case, async: true
 
+  alias PetstoreClient.ServerConfiguration
+
   @tag bhv: "lifecycle012"
   test "construct with authenticator only" do
     authenticator = PetstoreClient.Auth.BearerAuthenticator.new("/api/v3", "test-token")
@@ -1495,6 +1497,30 @@ defmodule PetstoreClient.ClientTest do
 
     assert_raise ArgumentError, fn ->
       PetstoreClient.Client.new(authenticator, nil, [], unknown: 1)
+    end
+  end
+
+  describe "the hostile third global server" do
+    @tag bhv: "servers021"
+    test "a server URL with special characters in its defaults and enum values resolves them raw" do
+      server = PetstoreClient.Servers.server_2()
+      assert ServerConfiguration.url(server) == "https://o'neil.example.com/api"
+
+      assert ServerConfiguration.url(server, %{"tenant" => "a&b"}) ==
+               "https://a&b.example.com/api"
+    end
+
+    @tag bhv: "servers013"
+    test "the third global server keeps its hostile text unchanged" do
+      config = PetstoreClient.Servers.server_2()
+      tenant = config.variables["tenant"]
+
+      assert config.url_template == "https://{tenant}.example.com/api"
+      assert config.description == ~S(Bob's "sandbox" & co: $5 #{x} a*/b)
+      assert tenant.default_value == "o'neil"
+      assert tenant.description == ~S(Tenant's "id")
+      assert tenant.enum_values == ["o'neil", "a&b"]
+      assert ServerConfiguration.url(config) == "https://o'neil.example.com/api"
     end
   end
 end
