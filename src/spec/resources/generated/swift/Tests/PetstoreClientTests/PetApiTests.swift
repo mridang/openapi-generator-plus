@@ -1932,7 +1932,8 @@ final class PetApiTests {
       return
     }
     #expect(
-      message == "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName")
+      message
+        == "Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName")
     #expect(mockClient.lastURL.isEmpty)
   }
 
