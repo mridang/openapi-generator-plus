@@ -1101,6 +1101,32 @@ class ValueSerializerTest {
         }
 
         @Test
+        @Tag("serializationparam504")
+        @DisplayName("a querystring parameter repeats a key per item applies the encodings and refuses a nested object")
+        fun queryStringRepeatsAKeyPerItemAppliesTheEncodingsAndRefusesANestedObject() {
+            val fields =
+                mapOf(
+                    "term" to "a b",
+                    "tags" to listOf("x", "y"),
+                    "states" to listOf("on", "off"),
+                    "path" to "a/b",
+                    "extra" to listOf(1, 2),
+                    "unset" to null,
+                    "none" to emptyList<String>(),
+                )
+            val result = ValueSerializer.serializeQueryString("q", fields, mapOf("states" to "|", "extra" to "json"), setOf("path"))
+            assertEquals(setOf("term", "tags", "states", "path", "extra"), result.keys)
+            assertEquals("a b", result["term"])
+            assertEquals(listOf("x", "y"), result["tags"])
+            assertEquals("on|off", result["states"])
+            assertEquals("[1,2]", result["extra"])
+            assertEquals(ValueSerializer.maybeAllowReserved("a/b", true), result["path"])
+            assertThrows({{invokerPackage}}.errors.SerializationException::class.java) {
+                ValueSerializer.serializeQueryString("q", mapOf("inner" to mapOf("deeper" to 1)), emptyMap(), emptySet())
+            }
+        }
+
+        @Test
         @Tag("serializationparam111")
         @DisplayName("a deep Object parameter writes each property as name key")
         fun deepObjectWritesEachPropertyAsNameKey() {

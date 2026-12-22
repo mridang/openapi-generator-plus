@@ -2557,3 +2557,13 @@ collection hasBase64
 collection httpInfoCalled
 collection httpInfoCalls
 collection toJsonOverrides
+collection vendorExtensions.cs.dispatches
+collection vendorExtensions.cs.trials
+collection vendorExtensions.javaModel.dispatches
+collection vendorExtensions.javaModel.trials
+collection queryStringValue
+collection queryStrings
+collection forms
+collection reserved
+collection vendorExtensions.rust.requiredQueryStrings
+collection vendorExtensions.rust.optionalQueryStrings

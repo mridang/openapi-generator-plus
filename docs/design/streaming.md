@@ -129,7 +129,7 @@ Decided now so that 3.2 is additive later (the specification page is in section 
 | Document version | JSON Lines (and the other sequential types) | `text/event-stream` |
 |---|---|---|
 | 3.0 and 3.1 | `schema` is the schema of each item; a spec that wrote `schema` as an array of the item reads as the item type | `schema` is the schema of the `data` payload |
-| 3.2 | `itemSchema` is the schema of each item; `schema`, when also present, describes the whole body read as an array and is ignored by the SDK | `itemSchema` is the event envelope (`data`, `event`, `id`, `retry`); `contentSchema` on `data` is the schema of the decoded payload |
+| 3.2 | `itemSchema` is the schema of each item; `schema`, when also present, describes the whole body read as an array and is ignored by the SDK; an array `schema` alone reads as its `items` | `itemSchema` is the event envelope (`data`, `event`, `id`, `retry`); `contentSchema` on `data` is the schema of the decoded payload |
 | any | the registered extension `x-oai-itemSchema` is read as `itemSchema` by the Java detector (never by a template), so a 3.0 or 3.1 document can carry it | same |
 
 The pinned swagger-parser rejected 3.2 when this was first written (issue #50); that premise is probably stale and is re-checked when the parser is next bumped. A document that has neither schema gives a stream of raw lines (JSON Lines) or raw strings (`data`).

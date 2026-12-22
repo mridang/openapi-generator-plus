@@ -634,6 +634,21 @@ describe('ValueSerializer', () => {
       ).toBe('2024-01-01T00:00:00.000+00:00');
     });
 
+    // bhv: serializationparam504
+    test('a querystring parameter repeats a key per item applies the encodings and refuses a nested object', () => {
+      const fields = { term: 'a b', tags: ['x', 'y'], states: ['on', 'off'], path: 'a/b', extra: [1, 2], unset: null, none: [] };
+      expect(ValueSerializer.serializeQueryString('q', fields, { states: '|', extra: 'json' }, ['path'])).toEqual({
+        term: 'a b',
+        tags: ['x', 'y'],
+        states: 'on|off',
+        path: ValueSerializer.maybeAllowReserved('a/b', true),
+        extra: '[1,2]'
+      });
+      expect(() => ValueSerializer.serializeQueryString('q', { inner: { deeper: 1 } }, {}, [])).toThrow(
+        SerializationException
+      );
+    });
+
     // bhv: serializationparam111
     test('a deep Object parameter writes each property as name key', () => {
       expect(ValueSerializer.serializeDeepObject('criteria', criteria as unknown as Record<string, unknown>)).toEqual({

@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.operation;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.Content;
@@ -135,9 +136,8 @@ public final class MixedStreamResponses {
 
     private static boolean isStreaming(String mediaType) {
         String bare = DecidedStream.baseMediaType(mediaType);
-        return bare.equals("text/event-stream") || bare.equals("application/x-ndjson")
-                || bare.equals("application/jsonl") || bare.equals("application/jsonlines")
-                || bare.equals("application/json-seq") || bare.endsWith("+json-seq");
+        return bare.equals("text/event-stream") || StreamedMediaTypeRule.isJsonLines(bare)
+                || StreamedMediaTypeRule.isJsonSeq(bare);
     }
 
     private static boolean isJsonOrBinary(OpenAPI openAPI, String mediaType, @Nullable MediaType media) {

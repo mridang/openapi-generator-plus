@@ -99,7 +99,7 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
      * @param method the HTTP method of the request, for errors
      * @param path the path of the request, for errors
      * @param recordSeparated {@code true} for a JSON text sequence (RFC 7464), {@code false} for
-     *     JSON Lines
+     *     JSON Lines, when the response {@code Content-Type} names neither
      */
     public JsonLinesStream(
             ByteStream source,
@@ -113,12 +113,12 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
         this.decoder = decoder;
         this.method = method;
         this.path = path;
-        this.recordSeparated = recordSeparated;
         this.maxLineBytes = maxLineBytes;
         String contentType = source.getHeaders().firstValue("content-type").orElse("");
         String[] parameters = contentType.split(";", -1);
-        this.multipart = !recordSeparated
-                && parameters[0].trim().toLowerCase(Locale.ROOT).equals("multipart/mixed");
+        String mediaType = parameters[0].trim().toLowerCase(Locale.ROOT);
+        this.recordSeparated = framesRecords(mediaType, recordSeparated);
+        this.multipart = mediaType.equals("multipart/mixed");
         String found = "";
         for (int index = 1; index < parameters.length; index++) {
             String parameter = parameters[index].trim();
@@ -131,6 +131,19 @@ public final class JsonLinesStream<T> implements Iterator<T>, AutoCloseable {
             }
         }
         this.boundary = found.isEmpty() ? null : found;
+    }
+
+    /**
+     * Whether a body is framed in records: what its media type says, or what the operation declares
+     * when the media type names no framing.
+     */
+    private static boolean framesRecords(String mediaType, boolean declared) {
+        String kind = mediaType.substring(Math.max(mediaType.lastIndexOf('/'), mediaType.lastIndexOf('+')) + 1);
+        return switch (kind) {
+            case "json-seq" -> true;
+            case "x-ndjson", "jsonl", "jsonlines" -> false;
+            default -> declared && !mediaType.equals("multipart/mixed");
+        };
     }
 
     /**

@@ -312,3 +312,7 @@ template rust/workspace/core_cargo_toml.mustache
 template rust/workspace/core_lib.mustache
 template rust/workspace/root_cargo_toml.mustache
 template rust/workspace/root_models_mod.mustache
+loop vendorExtensions.rust.requiredQueryStrings
+loop vendorExtensions.rust.optionalQueryStrings
+loop forms
+loop reserved

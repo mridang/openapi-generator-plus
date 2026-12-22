@@ -636,6 +636,10 @@ public final class DartOperationView {
     static void decideQueryParameters(CodegenOperation op) {
         for (final CodegenParameter p : op.queryParams) {
             final DecidedParameter parameter = (DecidedParameter) Objects.requireNonNull(p.vendorExtensions.get("decided"));
+            if (parameter.queryString()) {
+                p.vendorExtensions.put("dartQuery", Map.of());
+                continue;
+            }
             p.vendorExtensions.put("dartQuery", query(
                     OptionalBlock.isSet(parameter.queryRequiredNullable()), p.isAllowEmptyValue, OptionalBlock.isSet(parameter.queryDeepObject())));
         }

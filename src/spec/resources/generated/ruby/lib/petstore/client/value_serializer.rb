@@ -559,6 +559,47 @@ module Petstore::Client
       acc
     end
 
+    # Serialize a parameter that is the whole query string (OpenAPI 3.2 +in: querystring+).
+    #
+    # Each property of the value is one query parameter under its own wire name, as in a form body: a
+    # list gives one pair per item, and an unset property is left out.
+    #
+    # @param param_name [String] the parameter name, for the error message
+    # @param value [Object] the hash or model to serialize
+    # @param forms [Hash{String => String}] how a property whose encoding is not the default is written:
+    #   the delimiter that joins the items of a list, or +json+ for one JSON text
+    # @param reserved [Array<String>] the properties whose reserved characters stay literal
+    # @return [Hash{String => Object}] the query parameters in the order of the properties
+    def self.serialize_query_string(param_name, value, forms, reserved)
+      # @type var entries: Hash[String, untyped]
+      entries = {}
+      fields = JSON.parse(ObjectSerializer.serialize(value))
+      return entries unless fields.is_a?(Hash)
+
+      fields.each do |name, item|
+        next if item.nil? || (item.is_a?(Array) && item.empty?)
+
+        entries[name] = maybe_allow_reserved(query_string_value(param_name, name, item, forms[name]), reserved.include?(name))
+      end
+      entries
+    end
+
+    # The text of one property of a querystring parameter, or the texts of the items of a list.
+    def self.query_string_value(param_name, name, item, form)
+      return JSON.generate(item) if form == 'json'
+
+      parts = item.is_a?(Array) ? item : [item]
+      if parts.any? { |part| part.is_a?(Hash) || part.is_a?(Array) }
+        raise ::Petstore::Client::Errors::SerializationException.new(
+          "Parameter '#{param_name}' has a nested value under '#{name}', which cannot be written in this style", nil
+        )
+      end
+      texts = parts.map { |part| ObjectSerializer.stringify(part) }
+      return texts.first unless item.is_a?(Array)
+
+      form.nil? ? texts : texts.join(form)
+    end
+
     # Drop the time of day from a DateTime or Time, in an array as well.
     #
     # @param value [Object, nil] the parameter value

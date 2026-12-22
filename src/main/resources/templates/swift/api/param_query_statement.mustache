@@ -3,6 +3,11 @@
                 queryParams[k] = v
             }
 {{/deepObjectQueries}}
+{{#queryStrings}}
+            for (k, v) in try ValueSerializer.serializeQueryString("{{{wire}}}", value: val, forms: [{{#forms}}"{{{name}}}": "{{{form}}}"{{{separator}}}{{/forms}}] as [String: String], reserved: [{{#reserved}}"{{{name}}}"{{{separator}}}{{/reserved}}]) {
+                queryParams[k] = v
+            }
+{{/queryStrings}}
 {{#contentQueries}}
             /* Serialize through ObjectSerializer so a Date-bearing content param
              * emits RFC 3339 via the shared date-strategy encoder, matching every

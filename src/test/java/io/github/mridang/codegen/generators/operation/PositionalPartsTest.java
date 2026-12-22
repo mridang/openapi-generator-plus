@@ -195,4 +195,20 @@ class PositionalPartsTest {
         assertNull(PositionalParts.nestedOf(map("contentType", "application/json",
                 OpenApi32ParserExtension.NESTED_ENCODING_CARRIER, map("b", map("contentType", "text/plain")))));
     }
+
+    @Test
+    @DisplayName("an array body the loader marked is ordered without an encoding, and only as the first media type")
+    void aMarkedBodyIsOrdered() {
+        final RequestBody marked = multipart(new ArraySchema(), map(OpenApi32ParserExtension.ORDERED_BODY, true));
+        final RequestBody second = new RequestBody().content(new Content()
+                .addMediaType("application/json", new MediaType().schema(new ObjectSchema())));
+        second.getContent().putAll(marked.getContent());
+
+        assertAll(
+                () -> assertTrue(PositionalParts.isOrderedBody(marked, new OpenAPI())),
+                () -> assertTrue(!PositionalParts.isOrderedBody(second, new OpenAPI())),
+                () -> assertTrue(!PositionalParts.isOrderedBody(
+                        multipart(new ArraySchema(), map()), new OpenAPI())),
+                () -> assertTrue(!PositionalParts.isOrderedBody(null, new OpenAPI())));
+    }
 }

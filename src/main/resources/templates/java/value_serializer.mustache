@@ -883,4 +883,57 @@ final class ValueSerializer {
         }
         return new java.util.TreeMap<>(result);
     }
+
+    /**
+     * Serialize a parameter that is the whole query string (OpenAPI 3.2 {@code in: querystring}).
+     *
+     * <p>Each property of the value is one query parameter under its own wire name, as in a form body: a list gives
+     * one pair per item, and an unset property is left out.</p>
+     *
+     * @param paramName the parameter name, for the error message
+     * @param value     the map or model value to serialize; a model is read through its JSON form
+     * @param forms     how a property whose encoding is not the default is written, by name: the delimiter that joins
+     *                  the items of a list, or {@code json} for one JSON text
+     * @param reserved  the properties whose reserved characters stay literal
+     * @return the query parameters in the order of the properties
+     * @throws SerializationException when a property holds an object, or a list holds an object or a list
+     */
+    public static Map<String, Object> serializeQueryString(
+            String paramName, @Nullable Object value, Map<String, String> forms, java.util.Set<String> reserved) {
+        Map<String, Object> result = new LinkedHashMap<>();
+        ObjectSerializer serializer = new ObjectSerializer();
+        Map<?, ?> fields = value == null ? null : serializer.deserialize(serializer.serialize(value), Map.class);
+        if (fields == null) {
+            return result;
+        }
+        for (Map.Entry<?, ?> field : fields.entrySet()) {
+            String name = String.valueOf(field.getKey());
+            Object item = field.getValue();
+            String form = forms.get(name);
+            Object written;
+            if (item == null || (item instanceof Collection<?> none && none.isEmpty())) {
+                continue;
+            }
+            if ("json".equals(form)) {
+                written = serializer.serialize(item);
+            } else if (item instanceof Collection<?> items) {
+                List<String> texts = items.stream()
+                        .map(part -> queryStringText(paramName, name, part))
+                        .collect(Collectors.toList());
+                written = form == null ? texts : String.join(form, texts);
+            } else {
+                written = queryStringText(paramName, name, item);
+            }
+            result.put(name, maybeAllowReserved(written, reserved.contains(name)));
+        }
+        return result;
+    }
+
+    private static String queryStringText(String paramName, String name, @Nullable Object part) {
+        if (part instanceof Map<?, ?> || part instanceof Collection<?>) {
+            throw new SerializationException("Parameter '" + paramName + "' has a nested value under '" + name
+                    + "', which cannot be written in this style");
+        }
+        return ObjectSerializer.stringify(part);
+    }
 }

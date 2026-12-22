@@ -490,6 +490,37 @@ void main() {
       );
     });
 
+    test('a querystring parameter repeats a key per item applies the encodings and refuses a nested object', tags: ['serializationparam504'], () {
+      final result = serializeQueryString(
+        'q',
+        <String, Object?>{
+          'term': 'a b',
+          'tags': <String>['x', 'y'],
+          'states': <String>['on', 'off'],
+          'path': 'a/b',
+          'extra': <int>[1, 2],
+          'unset': null,
+          'none': <String>[],
+        },
+        <String, String>{'states': '|', 'extra': 'json'},
+        <String>{'path'},
+      );
+      expect(result.remove('path'), isA<AllowReservedValue>());
+      expect(
+        result,
+        equals(<String, Object>{
+          'term': 'a b',
+          'tags': <String>['x', 'y'],
+          'states': 'on|off',
+          'extra': '[1,2]',
+        }),
+      );
+      expect(
+        () => serializeQueryString('q', <String, Object?>{'inner': <String, Object?>{'deeper': 1}}, <String, String>{}, <String>{}),
+        throwsA(isA<SerializationException>()),
+      );
+    });
+
     test('a deep Object parameter writes each property as name key', tags: ['serializationparam111'], () {
       expect(
         serializeDeepObject('filter', <String, Object?>{'status': 'active', 'type': 'dog'}),

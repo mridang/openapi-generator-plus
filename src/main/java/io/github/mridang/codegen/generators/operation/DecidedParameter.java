@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -14,6 +15,8 @@ public final class DecidedParameter {
 
     /** How a query parameter is written. The constants are in order of precedence. */
     public enum Query {
+        /** An object that is the whole query, written as the form body of its properties (OpenAPI 3.2). */
+        QUERY_STRING,
         /** An object written as bracketed keys. */
         DEEP_OBJECT,
         /** A value written by the codec of the media type its {@code content} declares. */
@@ -32,6 +35,10 @@ public final class DecidedParameter {
          * @return the kind
          */
         static Query of(CodegenParameter parameter) {
+            if (parameter.vendorExtensions != null
+                    && parameter.vendorExtensions.get(QueryStringEncoding.QUERY_STRING) != null) {
+                return QUERY_STRING;
+            }
             if (parameter.isDeepObject) {
                 return DEEP_OBJECT;
             }
@@ -142,6 +149,19 @@ public final class DecidedParameter {
     /** How the parameter is written when it is a query parameter. */
     public Query query() {
         return query;
+    }
+
+    public boolean queryString() {
+        return query == Query.QUERY_STRING;
+    }
+
+    /**
+     * One item when the parameter is the whole query: the {@code forms} of the properties whose encoding is not the
+     * default, each with a {@code name} and a {@code form}, and the {@code reserved} properties whose reserved
+     * characters stay literal.
+     */
+    public List<Object> queryStrings() {
+        return queryString() ? List.of(parameter.vendorExtensions.get(QueryStringEncoding.QUERY_STRING)) : List.of();
     }
 
     public boolean queryDeepObject() {

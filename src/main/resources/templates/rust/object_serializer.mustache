@@ -479,6 +479,56 @@ pub fn object_param_pairs<T: Serialize + 'static>(
     }
 }
 
+/// The query pairs of a parameter that is the whole query string (OpenAPI 3.2
+/// `in: querystring`), each with whether its reserved characters stay literal. Each
+/// property of the value is one query parameter under its own wire name, as in a form
+/// body: a list gives one pair per item, and an unset property is left out. `forms`
+/// says how a property whose encoding is not the default is written: the delimiter
+/// that joins the items of a list, or `json` for one JSON text. A property that holds
+/// an object is a `SerializationException`.
+pub fn query_string_pairs<T: Serialize + 'static>(
+    param_name: &str,
+    value: &T,
+    forms: &[(&str, &str)],
+    reserved: &[&str],
+) -> Result<Vec<(String, String, bool)>, SerializationException> {
+    let fields = match serde_json::to_value(value) {
+        Ok(serde_json::Value::Object(fields)) => fields,
+        Ok(_) => return Ok(Vec::new()),
+        Err(e) => {
+            return Err(SerializationException::new(
+                format!("failed to serialize parameter '{}': {}", param_name, e),
+                Some(Box::new(e)),
+            ))
+        }
+    };
+    let mut pairs = Vec::new();
+    for (name, item) in fields {
+        let form = forms.iter().find(|(property, _)| *property == name).map(|(_, form)| *form);
+        let literal = reserved.contains(&name.as_str());
+        let texts = match &item {
+            serde_json::Value::Null => continue,
+            value if form == Some("json") => vec![value.to_string()],
+            serde_json::Value::Array(items) => {
+                let texts = items
+                    .iter()
+                    .map(|part| scalar_param_text(&name, part))
+                    .collect::<Result<Vec<_>, _>>()?;
+                match form {
+                    Some(delimiter) if !texts.is_empty() => vec![texts.join(delimiter)],
+                    _ => texts,
+                }
+            }
+            scalar => vec![scalar_param_text(&name, scalar)?],
+        };
+        pairs.extend(texts.into_iter().map(|text| (name.clone(), text, literal)));
+    }
+    if std::any::type_name::<T>().contains("HashMap") {
+        pairs.sort_by(|a, b| a.0.cmp(&b.0));
+    }
+    Ok(pairs)
+}
+
 /// The per-property query pairs of an object-valued parameter in `form` style
 /// with `explode=true` (`breed=lab&min_age=3`); `None` for any other style or
 /// for a value that is not an object.
@@ -1601,6 +1651,28 @@ mod tests {
 
     /* F1091: a deepObject parameter lists a model's properties in declaration
      * order and a map's keys sorted, leaving out nulls. */
+    #[test]
+    /* bhv: serializationparam504 */
+    fn a_querystring_parameter_repeats_a_key_per_item_applies_the_encodings_and_refuses_a_nested_object() {
+        let fields = serde_json::json!({
+            "term": "a b", "tags": ["x", "y"], "states": ["on", "off"], "path": "a/b", "extra": [1, 2],
+            "unset": null, "none": []
+        });
+        let pairs = object_serializer::query_string_pairs("q", &fields, &[("states", "|"), ("extra", "json")], &["path"])
+            .expect("expands");
+        let mut found: Vec<(&str, &str, bool)> = pairs.iter().map(|(k, v, r)| (k.as_str(), v.as_str(), *r)).collect();
+        found.sort_by_key(|pair| pair.0);
+        assert_eq!(
+            vec![
+                ("extra", "[1,2]", false), ("path", "a/b", true), ("states", "on|off", false),
+                ("tags", "x", false), ("tags", "y", false), ("term", "a b", false),
+            ],
+            found
+        );
+        let nested = serde_json::json!({"inner": {"deeper": 1}});
+        assert!(object_serializer::query_string_pairs("q", &nested, &[], &[]).is_err());
+    }
+
     #[test]
     /* bhv: langrust014 */
     fn deep_object_query_pairs_follow_model_declaration_order_and_map_keys_sort_ascending() {
