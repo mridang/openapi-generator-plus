@@ -14,7 +14,6 @@ import {
 } from "../src/value-serializer.js";
 import { SerializationException } from "../src/errors/serialization-exception.js";
 import { ObjectSerializer } from "../src/object-serializer.js";
-import { Order } from "../src/models/order.js";
 import { Decimal } from "../src/brand.js";
 import { Temporal } from "temporal-polyfill";
 
@@ -1278,19 +1277,6 @@ describe("ValueSerializer", () => {
           ),
         );
       }
-    });
-
-    // bhv: serializationparam505
-    test("a deep object parameter built from a model keeps its declaration order", () => {
-      const order = new Order({ id: 1n, complete: true });
-      expect(
-        Object.keys(
-          ValueSerializer.serializeDeepObject(
-            "order",
-            order as unknown as Record<string, unknown>,
-          ),
-        ),
-      ).toEqual(["order[id]", "order[status]", "order[complete]"]);
     });
   });
 

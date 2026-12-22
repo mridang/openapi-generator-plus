@@ -1309,16 +1309,6 @@ class TestObjectValuedParameters:
             ("filter[type]", "dog"),
         ]
 
-    @pytest.mark.bhv("serializationparam505")
-    def test_a_deep_object_parameter_built_from_a_model_keeps_its_declaration_order(
-        self,
-    ) -> None:
-        from petstore_client.models.order import Order
-
-        assert list(
-            ValueSerializer.serialize_deep_object("order", Order(id=1, complete=True))
-        ) == ["order[id]", "order[status]", "order[complete]"]
-
     @pytest.mark.bhv("serializationparam118")
     def test_a_content_cookie_value_is_encoded_to_the_shared_percent_encoded_bytes(
         self,

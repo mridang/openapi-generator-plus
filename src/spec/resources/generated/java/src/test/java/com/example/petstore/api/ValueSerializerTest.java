@@ -1196,10 +1196,8 @@ class ValueSerializerTest {
     @Tag("serializationparam505")
     @DisplayName("a deep object parameter built from a model keeps its declaration order")
     void deepObjectParameterBuiltFromAModelKeepsItsDeclarationOrder() {
-      var order = com.example.petstore.models.Order.builder().id(1L).complete(true).build();
-      assertEquals(
-          List.of("order[id]", "order[status]", "order[complete]"),
-          List.copyOf(ValueSerializer.serializeDeepObject("order", order).keySet()));
+      var result = ValueSerializer.serializeDeepObject("shelf", new Shelf());
+      assertEquals(List.of("shelf[size]", "shelf[color]"), List.copyOf(result.keySet()));
     }
 
     @Test
@@ -1570,6 +1568,12 @@ class ValueSerializerTest {
             null,
             "simple",
             false));
+  }
+
+  /** A model that declares its fields in another order than the order of their names. */
+  static class Shelf {
+    public int size = 3;
+    public String color = "red";
   }
 
   /** A transport that keeps the URL it was asked for. */

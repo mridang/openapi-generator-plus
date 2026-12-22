@@ -462,7 +462,7 @@ class ObjectSerializer
         $items = $set->toArray();
         $count = count($items);
 
-        $strings = array_values(array_filter($items, static fn (mixed $item): bool => is_string($item)));
+        $strings = array_values(array_filter($items, is_string(...)));
         if (count($strings) === $count) {
             sort($strings, SORT_STRING);
 

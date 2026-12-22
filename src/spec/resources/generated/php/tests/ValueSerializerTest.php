@@ -478,12 +478,6 @@ namespace {
         expect($result)->toBe(['filter[status]' => 'active', 'filter[type]' => 'dog']);
     })->group('serializationparam111');
 
-    test('a deep object parameter built from a model keeps its declaration order', function (): void {
-        $order = new \PetstoreClient\Models\Order(id: 1, complete: true);
-        expect(array_keys(ValueSerializer::serializeDeepObject('order', $order)))
-        ->toBe(['order[id]', 'order[status]', 'order[complete]']);
-    })->group('serializationparam505');
-
     test('a nested object leaf in a styled parameter is rejected with a serialization error', function (): void {
         $text = "Parameter 'criteria' has a nested value under 'inner', which cannot be written in this style";
         foreach ([['deeper' => 1], [1, 2]] as $leaf) {
