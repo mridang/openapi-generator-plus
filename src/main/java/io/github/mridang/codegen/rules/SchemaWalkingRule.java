@@ -23,7 +23,8 @@ import org.slf4j.Logger;
  * Base of the rules that rewrite individual schemas of a document: it visits every schema
  * reachable from the components and the paths exactly once (children before the schema's own
  * rewrite is not guaranteed; a subclass sees each schema once, parents first) and hands it to
- * {@link #visit}.
+ * {@link #visit}. The schemas of a schema are its properties, its items, its additional
+ * properties, the value schemas of its pattern properties and the members of its compositions.
  */
 abstract class SchemaWalkingRule implements CustomNormalizationRule {
 
@@ -212,6 +213,14 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
         walk(schema.getItems(), logger);
         if (schema.getAdditionalProperties() instanceof Schema) {
             walk((Schema) schema.getAdditionalProperties(), logger);
+        }
+        // The value schema of a pattern types the extra properties (D185), so it is a schema of the
+        // model like the one of additionalProperties.
+        final Map<String, Schema> patterns = schema.getPatternProperties();
+        if (patterns != null) {
+            for (Schema child : new ArrayList<Schema>(patterns.values())) {
+                walk(child, logger);
+            }
         }
         walkList(schema.getAllOf(), logger);
         walkList(schema.getAnyOf(), logger);

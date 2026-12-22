@@ -19,6 +19,7 @@ import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
+import io.swagger.v3.parser.OpenAPIV3Parser;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -130,6 +131,92 @@ class NormalizePrefixItemsRuleTest extends BaseRuleTest<NormalizePrefixItemsRule
         assertNull(inner.getPrefixItems());
         assertEquals("object", inner.getType());
         assertEquals(List.of("item0"), List.copyOf(inner.getProperties().keySet()));
+    }
+
+    private static OpenAPI parsed(String rest) {
+        return new OpenAPIV3Parser()
+                .readContents("openapi: 3.1.0\ninfo: {title: t, version: '1'}\n" + rest, null, null)
+                .getOpenAPI();
+    }
+
+    @Test
+    @DisplayName("a parsed tuple in the items of a property and in a response is rewritten")
+    void aParsedNestedTupleIsRewritten() {
+        final OpenAPI api =
+                parsed(
+                        """
+                        paths:
+                          /points:
+                            get:
+                              operationId: getPoint
+                              responses:
+                                '200':
+                                  description: ok
+                                  content:
+                                    application/json:
+                                      schema: {type: [array, 'null'], prefixItems: [{type: number}, {type: string}]}
+                        components:
+                          schemas:
+                            Track:
+                              type: object
+                              properties:
+                                points:
+                                  type: array
+                                  items: {type: array, prefixItems: [{type: number}, {type: number}]}
+                        """);
+
+        rule.apply(api, Map.of(), logger);
+
+        final Schema<?> track = Objects.requireNonNull(api.getComponents().getSchemas().get("Track"));
+        final Schema<?> point = Objects.requireNonNull(slot(track, "points").getItems());
+        assertNull(point.getPrefixItems());
+        assertEquals(Set.of("object"), point.getTypes());
+        assertEquals(List.of("item0", "item1"), List.copyOf(point.getProperties().keySet()));
+        assertEquals(true, point.getExtensions().get(NormalizePrefixItemsRule.X_TUPLE));
+        final Schema<?> response = Objects.requireNonNull(Objects.requireNonNull(
+                        Objects.requireNonNull(api.getPaths().get("/points")).getGet().getResponses().get("200"))
+                .getContent().get("application/json")).getSchema();
+        assertNull(response.getPrefixItems());
+        assertEquals(Set.of("object", "null"), response.getTypes());
+        assertEquals(List.of("item0", "item1"), response.getRequired());
+    }
+
+    @Test
+    @DisplayName("a parsed component and its property are tuples, and multipart parts are a list")
+    void aParsedComponentIsATupleAndMultipartPartsAreAList() {
+        final OpenAPI api =
+                parsed(
+                        """
+                        paths:
+                          /parts:
+                            post:
+                              operationId: sendParts
+                              requestBody:
+                                content:
+                                  multipart/mixed:
+                                    schema: {type: array, prefixItems: [{type: string}, {type: string}]}
+                              responses:
+                                '204': {description: ok}
+                        components:
+                          schemas:
+                            GeoPoint: {type: array, prefixItems: [{type: number}, {type: number}]}
+                            Letter:
+                              type: object
+                              properties:
+                                route: {type: array, prefixItems: [{type: string}, {type: integer}]}
+                        """);
+
+        rule.apply(api, Map.of(), logger);
+
+        final Schema<?> point = Objects.requireNonNull(api.getComponents().getSchemas().get("GeoPoint"));
+        final Schema<?> letter = Objects.requireNonNull(api.getComponents().getSchemas().get("Letter"));
+        assertTrue(NormalizePrefixItemsRule.isTuple(point));
+        assertTrue(NormalizePrefixItemsRule.isTuple(slot(letter, "route")));
+        final Schema<?> parts = Objects.requireNonNull(Objects.requireNonNull(api.getPaths().get("/parts"))
+                .getPost().getRequestBody().getContent().get("multipart/mixed")).getSchema();
+        assertNull(parts.getPrefixItems());
+        assertEquals(Set.of("array"), parts.getTypes());
+        assertEquals(Set.of("string"), Objects.requireNonNull(parts.getItems()).getTypes());
     }
 
     @Test

@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.auth;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.swagger.v3.oas.models.Components;
@@ -50,6 +51,34 @@ class SecurityRequirementsTest {
             ids.add((String) entry.get("schemeId"));
         }
         return ids;
+    }
+
+    @Test
+    @DisplayName("an operation whose security lists only empty requirements is anonymous, like an empty list")
+    void onlyEmptyRequirementsAreAnonymous() {
+        final io.swagger.v3.oas.models.OpenAPI spec = securedSpec(List.of(requirement("aBearer")));
+        final io.swagger.v3.oas.models.Operation none = new io.swagger.v3.oas.models.Operation();
+        none.setSecurity(List.of());
+        final io.swagger.v3.oas.models.Operation empty = new io.swagger.v3.oas.models.Operation();
+        empty.setSecurity(List.of(requirement()));
+        final io.swagger.v3.oas.models.Operation optional = new io.swagger.v3.oas.models.Operation();
+        optional.setSecurity(List.of(requirement(), requirement("zKey")));
+        final io.swagger.v3.oas.models.Operation inherited = new io.swagger.v3.oas.models.Operation();
+        assertAll(
+                () -> assertTrue(SecurityRequirements.isAnonymous(none, spec)),
+                () -> assertTrue(SecurityRequirements.isAnonymous(empty, spec)),
+                () -> assertFalse(SecurityRequirements.isAnonymous(optional, spec)),
+                () -> assertFalse(SecurityRequirements.isAnonymous(inherited, spec)));
+    }
+
+    @Test
+    @DisplayName("a document whose security lists only empty requirements makes its operations anonymous")
+    void aDocumentOfEmptyRequirementsIsAnonymous() {
+        final io.swagger.v3.oas.models.Operation inherited = new io.swagger.v3.oas.models.Operation();
+        assertAll(
+                () -> assertTrue(SecurityRequirements.isAnonymous(inherited, securedSpec(List.of(requirement())))),
+                () -> assertTrue(SecurityRequirements.isAnonymous(inherited, securedSpec(List.of()))),
+                () -> assertFalse(SecurityRequirements.isAnonymous(inherited, securedSpec(null))));
     }
 
     @Test

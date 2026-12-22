@@ -58,7 +58,7 @@ import org.slf4j.Logger;
  * and no name (#544). The tuple is a list there, of the type all its positions share, or of any value when
  * they differ.
  *
- * <p>The rule runs in the normalisers before the stock OpenAPI 3.1 rewrite, which builds a new array schema
+ * <p>The rule runs in {@code SpecPreChecks}, before the stock OpenAPI 3.1 rewrite, which builds a new array schema
  * without the {@code prefixItems} (#679), and once more in {@code preprocessOpenAPI} for a document that
  * another normaliser class read. A document the 3.2 loader read arrives with its tuples already rewritten.
  */

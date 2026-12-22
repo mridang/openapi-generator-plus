@@ -125,6 +125,18 @@ class SpecPreChecksTest {
     }
 
     @Test
+    @DisplayName("a prefixItems tuple in the items of a property is the tuple model it is in a component")
+    void nestedTuplesAreTupleModels(@TempDir final Path dir) throws IOException {
+        final String track = "    Item: {type: object, properties: {points: {type: array, items: POINT}}}\n";
+        assertSameSdk(dir,
+                returning(track.replace("POINT",
+                        "{type: array, prefixItems: [{type: number, format: double}, {type: string}]}")),
+                returning(track.replace("POINT", "{type: object, x-generator-tuple: true,"
+                        + " required: [item0, item1], additionalProperties: false,"
+                        + " properties: {item0: {type: number, format: double}, item1: {type: string}}}")));
+    }
+
+    @Test
     @DisplayName("binary content without a schema or a type is what format: binary is")
     void binaryContentIsBinary(@TempDir final Path dir) throws IOException {
         final String document = HEAD + "paths:\n"
