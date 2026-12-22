@@ -51,7 +51,7 @@ class RubySupportValuesTest {
     }
 
     @Test
-    void theSummaryIsQuoted() {
+    void theSummaryNamesTheApplication() {
         assertEquals("Pet\\'s & <Co> Ruby Gem", put(Map.of("appNameBase", "Pet's & <Co>")).get("rubySummary"));
     }
 
