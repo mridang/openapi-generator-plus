@@ -250,24 +250,30 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             final String type = toModuleTypespec(argument.type, moduleName);
             names.append(", ").append(name);
             switch (argument.role) {
-                case OPTIONS:
-                    types.append(", ").append(options).append(optionsRequired ? ".t()" : ".t() | nil");
+                case OPTIONS -> {
+                    types.append(", ")
+                            .append(options)
+                            .append(optionsRequired ? ".t()" : ".t() | nil");
                     params.append(", ").append(name).append(optionsRequired ? "" : " \\\\ nil");
                     fakeParams.append(", _").append(name).append(optionsRequired ? "" : " \\\\ nil");
                     cursor.append(", %{page_options | ").append(cursorParam).append(": cursor}");
                     page.append(", page_options");
                     continue;
-                case BODY:
-                    fakeParams.append(", _").append(name).append(argument.optional ? " \\\\ nil" : "");
+                }
+                case BODY -> {
+                    fakeParams
+                            .append(", _")
+                            .append(name)
+                            .append(argument.optional ? " \\\\ nil" : "");
                     types.append(", ").append(type).append(argument.optional ? " | nil" : "");
                     params.append(", ").append(name).append(argument.optional ? " \\\\ nil" : "");
-                    break;
-                default:
+                }
+                default -> {
                     types.append(", ").append(type);
                     params.append(", ").append(name);
                     fakeParams.append(", ").append(name);
                     fakePathArgs.append(name).append(", ");
-                    break;
+                }
             }
             cursor.append(", ").append(name);
             page.append(", ").append(name);
@@ -1564,26 +1570,37 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
-                    switch (kind) {
-                        case INTEGER:
-                        case LONG:
-                            return ResponseHeaderDialect.Value.of(
-                                    "integer()", ResponseHeaderDialect.Parser.INTEGER, "parse_integer");
-                        case NUMBER:
-                            return ResponseHeaderDialect.Value.of(
-                                    "float()", ResponseHeaderDialect.Parser.DOUBLE, "parse_number");
-                        case BOOLEAN:
-                            return ResponseHeaderDialect.Value.of(
-                                    "boolean()", ResponseHeaderDialect.Parser.BOOLEAN, "parse_boolean");
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of(
-                                    "DateTime.t()", ResponseHeaderDialect.Parser.DATE_TIME, "parse_date_time");
-                        default:
-                            return ResponseHeaderDialect.Value.of(
-                                    "String.t()", ResponseHeaderDialect.Parser.NONE, "parse_string");
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case INTEGER, LONG ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "integer()",
+                                                ResponseHeaderDialect.Parser.INTEGER,
+                                                "parse_integer");
+                                case NUMBER ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "float()",
+                                                ResponseHeaderDialect.Parser.DOUBLE,
+                                                "parse_number");
+                                case BOOLEAN ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "boolean()",
+                                                ResponseHeaderDialect.Parser.BOOLEAN,
+                                                "parse_boolean");
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "DateTime.t()",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                "parse_date_time");
+                                default ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "String.t()",
+                                                ResponseHeaderDialect.Parser.NONE,
+                                                "parse_string");
+                            };
+                        })
                 .fields((item, list) -> list ? "[" + item + "]" : item)
                 .fieldNames((wireName, varName) -> NamingConvention.SNAKE_CASE.apply(varName));
     }

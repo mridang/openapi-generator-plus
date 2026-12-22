@@ -54,24 +54,14 @@ public abstract class TypeNode {
          */
         @javax.annotation.Nullable
         public ScalarKind fallback() {
-            switch (this) {
-                case INT16:
-                    return INT32;
-                case NUMBER:
-                    return FLOAT64;
-                case TIME:
-                case DURATION:
-                case IPV4:
-                case IPV6:
-                case PASSWORD:
-                    return STRING;
-                case BINARY:
-                    return BYTES;
-                case OBJECT:
-                    return ANY;
-                default:
-                    return null;
-            }
+            return switch (this) {
+                case INT16 -> INT32;
+                case NUMBER -> FLOAT64;
+                case TIME, DURATION, IPV4, IPV6, PASSWORD -> STRING;
+                case BINARY -> BYTES;
+                case OBJECT -> ANY;
+                default -> null;
+            };
         }
 
         /**
@@ -85,18 +75,10 @@ public abstract class TypeNode {
 
         /** True for the integer and number kinds. */
         public boolean isNumeric() {
-            switch (this) {
-                case INT16:
-                case INT32:
-                case INT64:
-                case FLOAT32:
-                case FLOAT64:
-                case DECIMAL:
-                case NUMBER:
-                    return true;
-                default:
-                    return false;
-            }
+            return switch (this) {
+                case INT16, INT32, INT64, FLOAT32, FLOAT64, DECIMAL, NUMBER -> true;
+                default -> false;
+            };
         }
     }
 
@@ -176,22 +158,21 @@ public abstract class TypeNode {
 
         /** True for kinds a language holds by value (a null guard is needed for them). */
         public boolean valueType() {
-            switch (kind) {
-                case BOOL:
-                case INT32:
-                case INT64:
-                case FLOAT32:
-                case FLOAT64:
-                case DECIMAL:
-                case DATE:
-                case DATE_TIME:
-                case TIME:
-                case DURATION:
-                case UUID:
-                    return true;
-                default:
-                    return false;
-            }
+            return switch (kind) {
+                case BOOL,
+                        INT32,
+                        INT64,
+                        FLOAT32,
+                        FLOAT64,
+                        DECIMAL,
+                        DATE,
+                        DATE_TIME,
+                        TIME,
+                        DURATION,
+                        UUID ->
+                        true;
+                default -> false;
+            };
         }
 
         @Override

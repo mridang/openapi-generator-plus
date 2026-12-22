@@ -2576,17 +2576,21 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header read as a string is typed string, so a format the parser does not read never gives a
          * property the value cannot be assigned to. */
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
-                    switch (kind) {
-                        case STRING:
-                            return ResponseHeaderDialect.Value.text("string");
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of(
-                                    "DateTimeOffset", ResponseHeaderDialect.Parser.DATE_TIME, null);
-                        default:
-                            return ResponseHeaderDialect.Value.of(declared, ResponseHeaderDialect.Parser.NONE, null);
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case STRING -> ResponseHeaderDialect.Value.text("string");
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "DateTimeOffset",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                null);
+                                default ->
+                                        ResponseHeaderDialect.Value.of(
+                                                declared, ResponseHeaderDialect.Parser.NONE, null);
+                            };
+                        })
                 .fields((item, list) -> list ? "List<" + item + ">" : item)
                 .fieldNames((wireName, varName) -> NamingConvention.PASCAL_CASE.apply(varName));
     }

@@ -1622,27 +1622,42 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header of any other schema (a date, a uuid) is read as the string it is on the wire, so its
          * reader is typed String; a date-time is a Time. A number is read as the type its schema maps to. */
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.MARKED, (kind, declared) -> {
-                    switch (kind) {
-                        case STRING:
-                            return ResponseHeaderDialect.Value.of(
-                                    "String", ResponseHeaderDialect.Parser.NONE, kind.key());
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of(
-                                    "Time", ResponseHeaderDialect.Parser.DATE_TIME, kind.key());
-                        case NUMBER:
-                            return "BigDecimal".equals(declared)
-                                    ? ResponseHeaderDialect.Value.of(
-                                            declared, ResponseHeaderDialect.Parser.DECIMAL, "decimal")
-                                    : ResponseHeaderDialect.Value.of(
-                                            declared, ResponseHeaderDialect.Parser.DOUBLE, "float");
-                        default:
-                            return ResponseHeaderDialect.Value.of(
-                                    declared, ResponseHeaderDialect.Parser.NONE, kind.key());
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.MARKED,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case STRING ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "String",
+                                                ResponseHeaderDialect.Parser.NONE,
+                                                kind.key());
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "Time",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                kind.key());
+                                case NUMBER ->
+                                        "BigDecimal".equals(declared)
+                                                ? ResponseHeaderDialect.Value.of(
+                                                        declared,
+                                                        ResponseHeaderDialect.Parser.DECIMAL,
+                                                        "decimal")
+                                                : ResponseHeaderDialect.Value.of(
+                                                        declared,
+                                                        ResponseHeaderDialect.Parser.DOUBLE,
+                                                        "float");
+                                default ->
+                                        ResponseHeaderDialect.Value.of(
+                                                declared,
+                                                ResponseHeaderDialect.Parser.NONE,
+                                                kind.key());
+                            };
+                        })
                 .fields((item, list) -> list ? "Array<" + item + ">" : item)
-                .docTypes((item, list) -> io.github.mridang.codegen.generators.model.RbsSpelling.of(list ? "Array<" + item + ">" : item));
+                .docTypes(
+                        (item, list) ->
+                                io.github.mridang.codegen.generators.model.RbsSpelling.of(
+                                        list ? "Array<" + item + ">" : item));
     }
 
     @Override

@@ -870,23 +870,31 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         /* A header read as a string is a String whatever its format (a uuid, a date), so the value is
          * assignable; a date-time is a Date. The description arrives escaped for a string literal; a doc
          * comment wants it as written, one `///` line per line. */
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES, (kind, declared) -> {
-                    switch (kind) {
-                        case STRING:
-                            return ResponseHeaderDialect.Value.text("String");
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of("Date", ResponseHeaderDialect.Parser.DATE_TIME, null);
-                        default:
-                            return ResponseHeaderDialect.Value.of(
-                                    declared,
-                                    "ExactDecimal".equals(declared)
-                                            ? ResponseHeaderDialect.Parser.DECIMAL
-                                            : ResponseHeaderDialect.Parser.NONE,
-                                    null);
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.LINES,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case STRING -> ResponseHeaderDialect.Value.text("String");
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "Date",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                null);
+                                default ->
+                                        ResponseHeaderDialect.Value.of(
+                                                declared,
+                                                "ExactDecimal".equals(declared)
+                                                        ? ResponseHeaderDialect.Parser.DECIMAL
+                                                        : ResponseHeaderDialect.Parser.NONE,
+                                                null);
+                            };
+                        })
                 .fields((item, list) -> list ? "[" + item + "]" : item)
-                .descriptions(text -> text.replace("\\\"", "\"").replace("\r", "").replace("\n", "\n    /// "));
+                .descriptions(
+                        text ->
+                                text.replace("\\\"", "\"")
+                                        .replace("\r", "")
+                                        .replace("\n", "\n    /// "));
     }
 
 

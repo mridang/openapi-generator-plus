@@ -76,16 +76,12 @@ public final class ModelInvariants {
     private static final Pattern KEBAB_FILE_NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_.-]*");
     /** The identifier kind a name of the given description is cased and escaped as. */
     private static ModelDescriptor.CasingKind casingOf(String kind) {
-        switch (kind) {
-            case "field":
-                return ModelDescriptor.CasingKind.FIELD;
-            case "member":
-                return ModelDescriptor.CasingKind.ENUM_MEMBER;
-            case "file":
-                return ModelDescriptor.CasingKind.FILE;
-            default:
-                return ModelDescriptor.CasingKind.TYPE;
-        }
+        return switch (kind) {
+            case "field" -> ModelDescriptor.CasingKind.FIELD;
+            case "member" -> ModelDescriptor.CasingKind.ENUM_MEMBER;
+            case "file" -> ModelDescriptor.CasingKind.FILE;
+            default -> ModelDescriptor.CasingKind.TYPE;
+        };
     }
 
     private static void checkName(ModelId id, String name, String kind, ModelDescriptor d, List<String> out) {

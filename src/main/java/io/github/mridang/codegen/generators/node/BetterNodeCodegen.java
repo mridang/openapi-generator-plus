@@ -918,26 +918,30 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         if (node instanceof TypeNode.Scalar scalar) {
             switch (scalar.kind()) {
-                case STRING:
+                case STRING -> {
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<string>(x, 'string')";
-                case BOOL:
+                }
+                case BOOL -> {
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<boolean>(x, 'boolean')";
-                case INT32:
+                }
+                case INT32 -> {
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'int32')";
-                case INT64:
+                }
+                case INT64 -> {
                     return scalar.origin() == TypeNode.Origin.UNFORMATTED_INTEGER
                             ? "(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'int64')"
                             : "(x: unknown) => ObjectSerializer.deserializeLeaf<bigint>(x, 'bigint')";
-                case FLOAT32:
-                case FLOAT64:
-                case NUMBER:
+                }
+                case FLOAT32, FLOAT64, NUMBER -> {
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'double')";
-                case DATE_TIME:
+                }
+                case DATE_TIME -> {
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<Date | null>(x, 'date')";
-                case BYTES:
+                }
+                case BYTES -> {
                     return "(x: unknown) => ObjectSerializer.deserializeLeaf<Uint8Array>(x, 'byte')";
-                default:
-                    break;
+                }
+                default -> {}
             }
         }
         return "(x: unknown) => x as " + text;
@@ -2098,27 +2102,18 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         for (int i = 0; i < text.length(); i++) {
             final char c = text.charAt(i);
             switch (c) {
-                case '"':
-                    out.append("\\\"");
-                    break;
-                case '\\':
-                    out.append("\\\\");
-                    break;
-                case '\n':
-                    out.append("\\n");
-                    break;
-                case '\r':
-                    out.append("\\r");
-                    break;
-                case '\t':
-                    out.append("\\t");
-                    break;
-                default:
+                case '"' -> out.append("\\\"");
+                case '\\' -> out.append("\\\\");
+                case '\n' -> out.append("\\n");
+                case '\r' -> out.append("\\r");
+                case '\t' -> out.append("\\t");
+                default -> {
                     if (c < 0x20) {
                         out.append(String.format(Locale.ROOT, "\\u%04x", (int) c));
                     } else {
                         out.append(c);
                     }
+                }
             }
         }
         return out.toString();
@@ -2501,30 +2496,43 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header is text on the wire, so a format the kind does not parse (a date, a uuid) stays a
          * string; a date-time is a Date. */
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.MARKED, (kind, declared) -> {
-                    switch (kind) {
-                        case LONG:
-                            return "bigint".equals(declared)
-                                    ? ResponseHeaderDialect.Value.of(
-                                            "bigint", ResponseHeaderDialect.Parser.INT64, "parseInt64Header")
-                                    : ResponseHeaderDialect.Value.of(
-                                            "number", ResponseHeaderDialect.Parser.INTEGER, "parseIntegerHeader");
-                        case INTEGER:
-                            return ResponseHeaderDialect.Value.of(
-                                    "number", ResponseHeaderDialect.Parser.INTEGER, "parseIntegerHeader");
-                        case NUMBER:
-                            return ResponseHeaderDialect.Value.of(
-                                    "number", ResponseHeaderDialect.Parser.DOUBLE, "parseNumberHeader");
-                        case BOOLEAN:
-                            return ResponseHeaderDialect.Value.of(
-                                    "boolean", ResponseHeaderDialect.Parser.BOOLEAN, "parseBooleanHeader");
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of(
-                                    "Date", ResponseHeaderDialect.Parser.DATE_TIME, "parseDateTimeHeader");
-                        default:
-                            return ResponseHeaderDialect.Value.text("string");
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.MARKED,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case LONG ->
+                                        "bigint".equals(declared)
+                                                ? ResponseHeaderDialect.Value.of(
+                                                        "bigint",
+                                                        ResponseHeaderDialect.Parser.INT64,
+                                                        "parseInt64Header")
+                                                : ResponseHeaderDialect.Value.of(
+                                                        "number",
+                                                        ResponseHeaderDialect.Parser.INTEGER,
+                                                        "parseIntegerHeader");
+                                case INTEGER ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "number",
+                                                ResponseHeaderDialect.Parser.INTEGER,
+                                                "parseIntegerHeader");
+                                case NUMBER ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "number",
+                                                ResponseHeaderDialect.Parser.DOUBLE,
+                                                "parseNumberHeader");
+                                case BOOLEAN ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "boolean",
+                                                ResponseHeaderDialect.Parser.BOOLEAN,
+                                                "parseBooleanHeader");
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "Date",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                "parseDateTimeHeader");
+                                default -> ResponseHeaderDialect.Value.text("string");
+                            };
+                        })
                 .fields((item, list) -> list ? "Array<" + item + ">" : item)
                 .fieldNames((wireName, varName) -> toParamName(wireName));
     }

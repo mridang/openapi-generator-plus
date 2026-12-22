@@ -303,14 +303,11 @@ final class KotlinModelViews {
      * @return the name of the block
      */
     static String equalityKey(DecidedModel.Equality.Mode mode, boolean present) {
-        switch (mode) {
-            case DEFAULT:
-                return "standard";
-            case VALUE_BASED:
-                return "valueBased";
-            default:
-                return stem(mode) + (present ? "Present" : "Nullable");
-        }
+        return switch (mode) {
+            case DEFAULT -> "standard";
+            case VALUE_BASED -> "valueBased";
+            default -> stem(mode) + (present ? "Present" : "Nullable");
+        };
     }
 
     /**
@@ -325,20 +322,14 @@ final class KotlinModelViews {
     }
 
     private static String stem(DecidedModel.Equality.Mode mode) {
-        switch (mode) {
-            case CONTENT:
-                return "content";
-            case LIST_CONTENT:
-                return "listContent";
-            case MAP_CONTENT:
-                return "mapContent";
-            case NUMERIC:
-                return "numeric";
-            case DEEP:
-                return "deep";
-            default:
-                return "plain";
-        }
+        return switch (mode) {
+            case CONTENT -> "content";
+            case LIST_CONTENT -> "listContent";
+            case MAP_CONTENT -> "mapContent";
+            case NUMERIC -> "numeric";
+            case DEEP -> "deep";
+            default -> "plain";
+        };
     }
 
     /**

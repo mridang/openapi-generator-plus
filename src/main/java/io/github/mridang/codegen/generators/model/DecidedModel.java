@@ -984,24 +984,26 @@ public final class DecidedModel {
 
         /** The field in each form the language declares by presence, by form name. */
         public Map<String, String> fieldText() {
-            return syntax.write(required, nullable, defaultText != null, false, key -> {
-                switch (key) {
-                    case "name":
-                        return name;
-                    case "type":
-                        return typeText;
-                    case "value":
-                        return valueTypeText;
-                    case "default":
-                        // A form that prints the default is read only for a field that has one; the text of
-                        // another field is printed and not used, so an empty placeholder keeps it printable.
-                        return defaultText == null ? "" : defaultText;
-                    case "wire":
-                        return wireName;
-                    default:
-                        return null;
-                }
-            });
+            return syntax.write(
+                    required,
+                    nullable,
+                    defaultText != null,
+                    false,
+                    key -> {
+                        return switch (key) {
+                            case "name" -> name;
+                            case "type" -> typeText;
+                            case "value" -> valueTypeText;
+                            case "default" ->
+                                    // A form that prints the default is read only for a field that
+                                    // has one; the text of
+                                    // another field is printed and not used, so an empty
+                                    // placeholder keeps it printable.
+                                    defaultText == null ? "" : defaultText;
+                            case "wire" -> wireName;
+                            default -> null;
+                        };
+                    });
         }
 
         /** The description of the field as the language writes it in one line of documentation. */

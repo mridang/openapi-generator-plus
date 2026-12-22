@@ -111,18 +111,13 @@ public final class DecidedResponseHeaders extends DecidedClient {
         }
         String code = response.code == null ? "" : response.code.toUpperCase(Locale.ROOT);
         if (code.length() == 3 && code.endsWith("XX") && Character.isDigit(code.charAt(0))) {
-            switch (code.charAt(0)) {
-                case '1':
-                    return "Informational";
-                case '3':
-                    return "Redirection";
-                case '4':
-                    return "Client";
-                case '5':
-                    return "Server";
-                default:
-                    return "Range" + code.charAt(0);
-            }
+            return switch (code.charAt(0)) {
+                case '1' -> "Informational";
+                case '3' -> "Redirection";
+                case '4' -> "Client";
+                case '5' -> "Server";
+                default -> "Range" + code.charAt(0);
+            };
         }
         return code.replaceAll("[^0-9A-Z]", "");
     }

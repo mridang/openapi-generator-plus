@@ -716,20 +716,14 @@ public final class ModelRenderer {
         if (own != null) {
             return own;
         }
-        switch (kind) {
-            case BOOL:
-                return descriptor.scalarText(TypeNode.ScalarKind.BOOL);
-            case INT32:
-                return descriptor.scalarText(TypeNode.ScalarKind.INT32);
-            case INT64:
-                return descriptor.scalarText(TypeNode.ScalarKind.INT64);
-            case FLOAT64:
-                return descriptor.scalarText(TypeNode.ScalarKind.FLOAT64);
-            case DECIMAL:
-                return descriptor.scalarText(TypeNode.ScalarKind.DECIMAL);
-            default:
-                return descriptor.scalarText(TypeNode.ScalarKind.STRING);
-        }
+        return switch (kind) {
+            case BOOL -> descriptor.scalarText(TypeNode.ScalarKind.BOOL);
+            case INT32 -> descriptor.scalarText(TypeNode.ScalarKind.INT32);
+            case INT64 -> descriptor.scalarText(TypeNode.ScalarKind.INT64);
+            case FLOAT64 -> descriptor.scalarText(TypeNode.ScalarKind.FLOAT64);
+            case DECIMAL -> descriptor.scalarText(TypeNode.ScalarKind.DECIMAL);
+            default -> descriptor.scalarText(TypeNode.ScalarKind.STRING);
+        };
     }
 
     private DecidedModel.Field field(ModelId owner, int index, Model.Field declared, Set<String> printed) {

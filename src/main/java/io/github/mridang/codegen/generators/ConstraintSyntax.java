@@ -203,20 +203,13 @@ public final class ConstraintSyntax {
 
     private String placeholder(String name, Map<String, Object> check) {
         final String keyword = String.valueOf(check.get("keyword"));
-        switch (name) {
-            case "keyword":
-                return keyword;
-            case "Keyword":
-                return Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1);
-            case "limit":
-            case "limitDouble":
-            case "integerLimit":
-            case "pattern":
-                return String.valueOf(check.get(name));
-            case "literal":
-                return literal.apply(String.valueOf(check.get("pattern")));
-            default:
-                throw new IllegalArgumentException("Unknown constraint placeholder " + name);
-        }
+        return switch (name) {
+            case "keyword" -> keyword;
+            case "Keyword" -> Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1);
+            case "limit", "limitDouble", "integerLimit", "pattern" ->
+                    String.valueOf(check.get(name));
+            case "literal" -> literal.apply(String.valueOf(check.get("pattern")));
+            default -> throw new IllegalArgumentException("Unknown constraint placeholder " + name);
+        };
     }
 }

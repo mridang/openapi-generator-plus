@@ -55,33 +55,34 @@ public final class EnumModel extends Model {
         boolean allNumbers = values.stream().allMatch(Number.class::isInstance);
         boolean allWhole = allNumbers && values.stream().allMatch(v -> isWhole((Number) v));
         String t = type == null ? "" : type;
-        switch (t) {
-            case "string":
-                return Literal.Kind.STRING;
-            case "boolean":
-                return allBoolean ? Literal.Kind.BOOL : Literal.Kind.STRING;
-            case "integer":
+        return switch (t) {
+            case "string" -> Literal.Kind.STRING;
+            case "boolean" -> allBoolean ? Literal.Kind.BOOL : Literal.Kind.STRING;
+            case "integer" -> {
                 if (!allNumbers) {
-                    return Literal.Kind.STRING;
+                    yield Literal.Kind.STRING;
                 }
-                return allWhole ? wholeKind(values) : Literal.Kind.FLOAT64;
-            case "number":
+                yield allWhole ? wholeKind(values) : Literal.Kind.FLOAT64;
+            }
+            case "number" -> {
                 if (!allNumbers) {
-                    return Literal.Kind.STRING;
+                    yield Literal.Kind.STRING;
                 }
-                return Literal.Kind.FLOAT64;
-            default:
+                yield Literal.Kind.FLOAT64;
+            }
+            default -> {
                 if (values.isEmpty()) {
-                    return Literal.Kind.STRING;
+                    yield Literal.Kind.STRING;
                 }
                 if (allBoolean) {
-                    return Literal.Kind.BOOL;
+                    yield Literal.Kind.BOOL;
                 }
                 if (allWhole) {
-                    return wholeKind(values);
+                    yield wholeKind(values);
                 }
-                return allNumbers ? Literal.Kind.FLOAT64 : Literal.Kind.STRING;
-        }
+                yield allNumbers ? Literal.Kind.FLOAT64 : Literal.Kind.STRING;
+            }
+        };
     }
 
     private static Literal.Kind wholeKind(List<?> values) {

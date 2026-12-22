@@ -110,22 +110,16 @@ public final class ShapeCodec {
             final Shape item = shape.item();
             return item == null ? "" : render(body.substring(5), item, name, wire);
         }
-        switch (body) {
-            case "type":
-                return shape.typeText();
-            case "raw":
-                return String.valueOf(shape.rawText());
-            case "ref":
-                return String.valueOf(shape.refName());
-            case "fn":
-                return functionStem(shape.typeText());
-            case "name":
-                return name;
-            case "wire":
-                return wire;
-            default:
-                throw new IllegalArgumentException("Unknown shape codec placeholder " + body);
-        }
+        return switch (body) {
+            case "type" -> shape.typeText();
+            case "raw" -> String.valueOf(shape.rawText());
+            case "ref" -> String.valueOf(shape.refName());
+            case "fn" -> functionStem(shape.typeText());
+            case "name" -> name;
+            case "wire" -> wire;
+            default ->
+                    throw new IllegalArgumentException("Unknown shape codec placeholder " + body);
+        };
     }
 
     /** The stem of the names of the functions that read and write a tuple of the given type. */
@@ -147,41 +141,41 @@ public final class ShapeCodec {
     }
 
     private static boolean flag(String name, Shape shape) {
-        switch (name) {
-            case "list": return shape.list();
-            case "map": return shape.map();
-            case "tuple": return shape.tuple();
-            case "object": return shape.object();
-            case "enumeration": return shape.enumeration();
-            case "union": return shape.union();
-            case "nullable": return shape.nullable();
-            case "unique": return shape.unique();
-            case "castable": return shape.castable();
-            case "projected": return shape.projected();
-            case "named": return shape.named();
-            case "asIs": return shape.asIs();
-            case "int32": return shape.int32();
-            case "int64": return shape.int64();
-            case "unformattedInteger": return shape.unformattedInteger();
-            case "floating": return shape.floating();
-            case "floatLike": return shape.floatLike();
-            case "decimal": return shape.decimal();
-            case "declaredDecimalNumber": return shape.declaredDecimalNumber();
-            case "decimalString": return shape.decimalString();
-            case "bool": return shape.bool();
-            case "text": return shape.text();
-            case "uri": return shape.uri();
-            case "ipv4": return shape.ipv4();
-            case "ipv6": return shape.ipv6();
-            case "uuid": return shape.uuid();
-            case "date": return shape.date();
-            case "dateTime": return shape.dateTime();
-            case "time": return shape.time();
-            case "duration": return shape.duration();
-            case "bytes": return shape.bytes();
-            case "secret": return shape.secret();
-            default: throw new IllegalArgumentException("Unknown shape flag " + name);
-        }
+        return switch (name) {
+            case "list" -> shape.list();
+            case "map" -> shape.map();
+            case "tuple" -> shape.tuple();
+            case "object" -> shape.object();
+            case "enumeration" -> shape.enumeration();
+            case "union" -> shape.union();
+            case "nullable" -> shape.nullable();
+            case "unique" -> shape.unique();
+            case "castable" -> shape.castable();
+            case "projected" -> shape.projected();
+            case "named" -> shape.named();
+            case "asIs" -> shape.asIs();
+            case "int32" -> shape.int32();
+            case "int64" -> shape.int64();
+            case "unformattedInteger" -> shape.unformattedInteger();
+            case "floating" -> shape.floating();
+            case "floatLike" -> shape.floatLike();
+            case "decimal" -> shape.decimal();
+            case "declaredDecimalNumber" -> shape.declaredDecimalNumber();
+            case "decimalString" -> shape.decimalString();
+            case "bool" -> shape.bool();
+            case "text" -> shape.text();
+            case "uri" -> shape.uri();
+            case "ipv4" -> shape.ipv4();
+            case "ipv6" -> shape.ipv6();
+            case "uuid" -> shape.uuid();
+            case "date" -> shape.date();
+            case "dateTime" -> shape.dateTime();
+            case "time" -> shape.time();
+            case "duration" -> shape.duration();
+            case "bytes" -> shape.bytes();
+            case "secret" -> shape.secret();
+            default -> throw new IllegalArgumentException("Unknown shape flag " + name);
+        };
     }
 
     /** The sets of a codec applied to one shape, as a map a template looks expressions up in. */

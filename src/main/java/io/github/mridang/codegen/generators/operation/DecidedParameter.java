@@ -107,16 +107,12 @@ public final class DecidedParameter {
         if (key.startsWith("ext:")) {
             return parameter.vendorExtensions.get(key.substring(4));
         }
-        switch (key) {
-            case "name":
-                return parameter.paramName;
-            case "type":
-                return parameter.dataType;
-            case "wire":
-                return parameter.baseName;
-            default:
-                return null;
-        }
+        return switch (key) {
+            case "name" -> parameter.paramName;
+            case "type" -> parameter.dataType;
+            case "wire" -> parameter.baseName;
+            default -> null;
+        };
     }
 
     /** How the parameter is written when it is a query parameter. */

@@ -1043,34 +1043,50 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header read as a string is typed String whatever its format (a uuid, a date), so the value is
          * assignable; a date-time is an OffsetDateTime. */
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
-                    switch (kind) {
-                        case INTEGER:
-                            return ResponseHeaderDialect.Value.of(
-                                    declared, ResponseHeaderDialect.Parser.INTEGER, "parseInteger");
-                        case LONG:
-                            return ResponseHeaderDialect.Value.of(
-                                    "Long", ResponseHeaderDialect.Parser.LONG, "parseLong");
-                        case BOOLEAN:
-                            return ResponseHeaderDialect.Value.of(
-                                    declared, ResponseHeaderDialect.Parser.BOOLEAN, "parseBoolean");
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of(
-                                    "OffsetDateTime", ResponseHeaderDialect.Parser.DATE_TIME, "parseDateTime");
-                        case NUMBER:
-                            if (declared.endsWith("BigDecimal")) {
-                                return ResponseHeaderDialect.Value.of(
-                                        declared, ResponseHeaderDialect.Parser.DECIMAL, "parseDecimal");
-                            }
-                            return declared.endsWith("Float")
-                                    ? ResponseHeaderDialect.Value.of(
-                                            declared, ResponseHeaderDialect.Parser.FLOAT, "parseFloat")
-                                    : ResponseHeaderDialect.Value.of(
-                                            declared, ResponseHeaderDialect.Parser.DOUBLE, "parseDouble");
-                        default:
-                            return ResponseHeaderDialect.Value.text("String");
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case INTEGER ->
+                                        ResponseHeaderDialect.Value.of(
+                                                declared,
+                                                ResponseHeaderDialect.Parser.INTEGER,
+                                                "parseInteger");
+                                case LONG ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "Long",
+                                                ResponseHeaderDialect.Parser.LONG,
+                                                "parseLong");
+                                case BOOLEAN ->
+                                        ResponseHeaderDialect.Value.of(
+                                                declared,
+                                                ResponseHeaderDialect.Parser.BOOLEAN,
+                                                "parseBoolean");
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "OffsetDateTime",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                "parseDateTime");
+                                case NUMBER -> {
+                                    if (declared.endsWith("BigDecimal")) {
+                                        yield ResponseHeaderDialect.Value.of(
+                                                declared,
+                                                ResponseHeaderDialect.Parser.DECIMAL,
+                                                "parseDecimal");
+                                    }
+                                    yield declared.endsWith("Float")
+                                            ? ResponseHeaderDialect.Value.of(
+                                                    declared,
+                                                    ResponseHeaderDialect.Parser.FLOAT,
+                                                    "parseFloat")
+                                            : ResponseHeaderDialect.Value.of(
+                                                    declared,
+                                                    ResponseHeaderDialect.Parser.DOUBLE,
+                                                    "parseDouble");
+                                }
+                                default -> ResponseHeaderDialect.Value.text("String");
+                            };
+                        })
                 .fields((item, list) -> list ? "List<" + item + ">" : item)
                 .descriptions(text -> kdocLine(text));
     }

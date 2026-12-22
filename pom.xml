@@ -531,7 +531,7 @@
                 <arg>-Xlint:-path</arg>
                 <arg>-Xlint:-this-escape</arg>
                 <arg>-Werror</arg>
-                <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:NullAway:ERROR -Xep:MissingOverride:ERROR -Xep:InvalidBlockTag:ERROR -Xep:InvalidInlineTag:ERROR -Xep:NonApiType:ERROR -Xep:StatementSwitchToExpressionSwitch:OFF -Xep:StringConcatToTextBlock:OFF -XepOpt:NullAway:AnnotatedPackages=io.github.mridang</arg>
+                <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:NullAway:ERROR -Xep:MissingOverride:ERROR -Xep:InvalidBlockTag:ERROR -Xep:InvalidInlineTag:ERROR -Xep:NonApiType:ERROR -Xep:StringConcatToTextBlock:OFF -XepOpt:NullAway:AnnotatedPackages=io.github.mridang</arg>
                 <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED</arg>
                 <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED</arg>
                 <arg>-J--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED</arg>

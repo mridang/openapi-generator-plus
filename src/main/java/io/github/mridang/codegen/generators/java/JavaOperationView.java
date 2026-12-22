@@ -777,16 +777,14 @@ public final class JavaOperationView {
         @Override
         @Nullable
         public Object get(String name) {
-            switch (name) {
-                case "lead":
-                    return lead;
-                case "serverQualifiers":
-                    return OptionalBlock.when(OptionalBlock.isSet(values.get("isServer")));
-                case "optionsArguments":
-                    return OptionalBlock.when(OptionalBlock.isSet(values.get("isOptions")));
-                default:
-                    return values.get(name);
-            }
+            return switch (name) {
+                case "lead" -> lead;
+                case "serverQualifiers" ->
+                        OptionalBlock.when(OptionalBlock.isSet(values.get("isServer")));
+                case "optionsArguments" ->
+                        OptionalBlock.when(OptionalBlock.isSet(values.get("isOptions")));
+                default -> values.get(name);
+            };
         }
     }
 
@@ -801,18 +799,13 @@ public final class JavaOperationView {
         @Override
         @Nullable
         public Object get(String name) {
-            switch (name) {
-                case "paramName":
-                    return parameter.paramName;
-                case "vendorExtensions":
-                    return parameter.vendorExtensions;
-                case "deprecatedMarks":
-                    return OptionalBlock.when(parameter.isDeprecated);
-                case "deprecatedNote":
-                    return parameter.isDeprecated ? " (deprecated)" : "";
-                default:
-                    return null;
-            }
+            return switch (name) {
+                case "paramName" -> parameter.paramName;
+                case "vendorExtensions" -> parameter.vendorExtensions;
+                case "deprecatedMarks" -> OptionalBlock.when(parameter.isDeprecated);
+                case "deprecatedNote" -> parameter.isDeprecated ? " (deprecated)" : "";
+                default -> null;
+            };
         }
     }
 }

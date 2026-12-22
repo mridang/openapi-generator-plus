@@ -1422,20 +1422,25 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     private static ResponseHeaderDialect.Value responseHeaderValue(ResponseHeaderDialect.Kind kind) {
-        switch (kind) {
-            case INTEGER:
-            case LONG:
-                return ResponseHeaderDialect.Value.of("int", ResponseHeaderDialect.Parser.NONE, "_to_int");
-            case NUMBER:
-                return ResponseHeaderDialect.Value.of("float", ResponseHeaderDialect.Parser.NONE, "_to_float");
-            case BOOLEAN:
-                return ResponseHeaderDialect.Value.of("bool", ResponseHeaderDialect.Parser.NONE, "_to_bool");
-            case DATE_TIME:
-                return ResponseHeaderDialect.Value.of(
-                        "datetime.datetime", ResponseHeaderDialect.Parser.DATE_TIME, "_to_datetime");
-            default:
-                return ResponseHeaderDialect.Value.of("str", ResponseHeaderDialect.Parser.NONE, "_to_str");
-        }
+        return switch (kind) {
+            case INTEGER, LONG ->
+                    ResponseHeaderDialect.Value.of(
+                            "int", ResponseHeaderDialect.Parser.NONE, "_to_int");
+            case NUMBER ->
+                    ResponseHeaderDialect.Value.of(
+                            "float", ResponseHeaderDialect.Parser.NONE, "_to_float");
+            case BOOLEAN ->
+                    ResponseHeaderDialect.Value.of(
+                            "bool", ResponseHeaderDialect.Parser.NONE, "_to_bool");
+            case DATE_TIME ->
+                    ResponseHeaderDialect.Value.of(
+                            "datetime.datetime",
+                            ResponseHeaderDialect.Parser.DATE_TIME,
+                            "_to_datetime");
+            default ->
+                    ResponseHeaderDialect.Value.of(
+                            "str", ResponseHeaderDialect.Parser.NONE, "_to_str");
+        };
     }
 
     @Override
