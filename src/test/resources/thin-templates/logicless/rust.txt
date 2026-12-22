@@ -327,3 +327,7 @@ loop decidedSlot.slotLines.optionsDoc
 loop decidedSlot.slotLines.pageOptionsLine
 loop vendorExtensions.decided.paramLines.objectPairsNote
 loop vendorExtensions.decided.paramLines.optionalGuard
+loop vendorExtensions.rust.requiredQueryStrings
+loop vendorExtensions.rust.optionalQueryStrings
+loop forms
+loop reserved

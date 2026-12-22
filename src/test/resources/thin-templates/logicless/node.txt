@@ -532,4 +532,7 @@ loop vendorExtensions.nodeView.secretBlocks
 template node/secret_string.mustache
 template node/test/secret-string.test.mustache
 loop vendorExtensions.nodeView.openKeyScopes
+loop vendorExtensions.decided.queryStrings
+loop forms
+loop reserved
 loop decided.clientSecuritySchemeEnvVars

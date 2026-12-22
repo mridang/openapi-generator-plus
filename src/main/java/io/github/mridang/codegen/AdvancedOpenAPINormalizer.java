@@ -111,6 +111,11 @@ public class AdvancedOpenAPINormalizer extends StableOpenAPINormalizer {
         getLogger().info("All custom normalizations applied.");
     }
 
+    @Override
+    protected Filter createFilter(OpenAPI openApi, String filters) {
+        return new PreNormalizer.DeclaredMethodFilter(filters);
+    }
+
     /**
      * Applies a given rule if its corresponding key is present in the
      * configuration. This helper method standardizes how each rule is

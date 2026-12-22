@@ -296,6 +296,17 @@ class EventStreamTest {
     }
 
     @Test
+    @Tag("streaming045")
+    @DisplayName("a JSON stream is read in the framing of its response content type")
+    void ajsonStreamIsReadInTheFramingOfItsResponseContentType() {
+        List<String> lines = new ArrayList<>();
+        new JsonLinesStream<>(bytes("1\n2\n", "application/jsonl"), line -> line, 1024, "GET", "/items", true)
+                .forEachRemaining(lines::add);
+        assertEquals(List.of("1", "2"), lines);
+        assertEquals(List.of("1", "2"), parts("\u001e1\n\u001e2\n", "application/json-seq; charset=utf-8"));
+    }
+
+    @Test
     @Tag("streaming005")
     @DisplayName("a line or event longer than the limit raises a serialization error and ends the stream")
     void lineOrEventLongerThanTheLimitRaisesASerializationErrorAndEndsTheStream() {

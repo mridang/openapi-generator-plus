@@ -1,5 +1,9 @@
 package io.github.mridang.codegen;
 
+import org.slf4j.LoggerFactory;
+import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.Operation;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -47,6 +51,41 @@ class PreNormalizerTest {
 
         assertNull(actions.getOneOf());
         assertEquals(List.of("A", "B"), actions.getEnum());
+    }
+
+    /** The operation ids that survive a FILTER of a path with a GET, a POST, a QUERY and a LINK operation. */
+    private static List<String> kept(String filter) {
+        final OpenAPI api = new OpenAPI().paths(new io.swagger.v3.oas.models.Paths());
+        api.getPaths().addPathItem("/search", new PathItem()
+                .get(new Operation().operationId("opGet")).post(new Operation().operationId("opPost")));
+        for (final String method : List.of("QUERY", "LINK")) {
+            final Operation operation = new Operation().operationId("op" + method);
+            operation.addExtension(OpenApi32ParserExtension.OPERATION_METHOD, method);
+            api.getPaths().addPathItem("/search " + method, new PathItem().post(operation));
+        }
+        new PreNormalizer(api, Map.of("FILTER", filter)).normalize();
+        return api.getPaths().values().stream().flatMap(item -> item.readOperations().stream())
+                .filter(operation -> !Boolean.TRUE.equals(operation.getExtensions() == null
+                        ? null : operation.getExtensions().get("x-internal")))
+                .map(Operation::getOperationId).collect(java.util.stream.Collectors.toList());
+    }
+
+    @Test
+    @DisplayName("FILTER matches a QUERY or custom method by the method and the path it declares")
+    void filterMatchesTheDeclaredMethod() {
+        assertEquals(List.of("opQUERY"), kept("method:query"));
+        assertEquals(List.of("opLINK"), kept("method:LINK"));
+        assertEquals(List.of("opPost"), kept("method:post"));
+        assertEquals(List.of("opGet", "opPost", "opQUERY", "opLINK"), kept("path:/search"));
+    }
+
+    @Test
+    @DisplayName("the warning pass reports a dangling reference in a run with the default normaliser")
+    void theWarningPassRunsByDefault() {
+        final OpenAPI api = normalise("    A: {type: object, properties: {b: {$ref: '#/components/schemas/B'}}}\n");
+
+        assertThrows(IllegalStateException.class,
+                () -> SpecWarnings.failWhenStrict(api, true, LoggerFactory.getLogger(PreNormalizerTest.class)));
     }
 
     @Test

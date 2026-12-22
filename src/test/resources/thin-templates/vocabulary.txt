@@ -2586,3 +2586,13 @@ collection spaced
 collection vendorExtensions.nodeView.openKeyScopes
 collection vendorExtensions.decided.paramLines.optionalGuard
 collection vendorExtensions.decided.paramLines.objectPairsNote
+collection vendorExtensions.cs.dispatches
+collection vendorExtensions.cs.trials
+collection vendorExtensions.javaModel.dispatches
+collection vendorExtensions.javaModel.trials
+collection queryStringValue
+collection queryStrings
+collection forms
+collection reserved
+collection vendorExtensions.rust.requiredQueryStrings
+collection vendorExtensions.rust.optionalQueryStrings

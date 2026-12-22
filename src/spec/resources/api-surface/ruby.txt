@@ -1280,7 +1280,9 @@ Petstore::Client::JsonLinesStream#status_code() [doc return: Integer]
 Petstore::Client::JsonLinesStream#to_s() [doc return: String]
 Petstore::Client::JsonLinesStream.new(source:, decoder:, max_line_bytes:, method:, path:, record_separated: ?) [doc param source: ByteStream; param decoder: #call, nil; param max_line_bytes: Integer; param method: String; param path: String; param record_separated: Boolean; return: JsonLinesStream]
 Petstore::Client::JsonLinesStream::BOUNDARY_PARAMETER = Regexp
+Petstore::Client::JsonLinesStream::LINE_MEDIA_TYPE = Regexp
 Petstore::Client::JsonLinesStream::MULTIPART_MIXED = Regexp
+Petstore::Client::JsonLinesStream::RECORD_MEDIA_TYPE = Regexp
 Petstore::Client::JsonLinesStream::RECORD_SEPARATOR = "\u001E"
 Petstore::Client::Models::AccessRefusal#attribute error: AccessRefusalError
 Petstore::Client::Models::AccessRefusal#inspect() [doc return: String]

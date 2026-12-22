@@ -163,15 +163,26 @@ func (s *JsonLinesStream[T]) next() (item T, ok bool, err error) {
 	}
 }
 
-// chooseMode picks part mode for a multipart/mixed response that is not read in record
-// mode, and takes its boundary from the Content-Type, quoted or bare.
+// framesRecords reports whether a body is framed in records: what its media type says,
+// or what the operation declares when the media type names no framing.
+func framesRecords(mediaType string, declared bool) bool {
+	switch mediaType[strings.LastIndexAny(mediaType, "/+")+1:] {
+	case "json-seq":
+		return true
+	case "x-ndjson", "jsonl", "jsonlines":
+		return false
+	}
+	return declared && mediaType != "multipart/mixed"
+}
+
+// chooseMode takes the framing of the body from the Content-Type of the response. It picks
+// part mode for a multipart/mixed response, and takes its boundary, quoted or bare.
 func (s *JsonLinesStream[T]) chooseMode() {
 	s.modeChosen = true
-	if s.recordSeparated {
-		return
-	}
 	segments := strings.Split(s.source.Headers.Get("content-type"), ";")
-	if !strings.EqualFold(strings.TrimSpace(segments[0]), "multipart/mixed") {
+	mediaType := strings.ToLower(strings.TrimSpace(segments[0]))
+	s.recordSeparated = framesRecords(mediaType, s.recordSeparated)
+	if mediaType != "multipart/mixed" {
 		return
 	}
 	s.multipart = true

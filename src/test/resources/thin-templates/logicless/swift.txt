@@ -373,3 +373,6 @@ template swift/test/SecretStringTests.mustache
 loop checkTables
 loop decidedSlot.slotLines.recordedOptions
 loop decidedSlot.slotLines.recordedPath
+loop queryStrings
+loop forms
+loop reserved

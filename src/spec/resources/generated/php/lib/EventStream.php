@@ -69,9 +69,10 @@ final class EventStream
      * The items of a JSON Lines body: blank lines are skipped, a line that does not decode raises a
      * SerializationException naming its 1-based number and ends the generator, and so does a line
      * longer than the limit. Leaving the generator closes the source. With $recordSeparated the body
-     * is a JSON text sequence (RFC 7464) and the same generator reads its records instead. Otherwise,
-     * when the response Content-Type is multipart/mixed (a sequential multipart body, one item per
-     * part), the same generator reads its parts instead.
+     * is a JSON text sequence (RFC 7464) and the same generator reads its records instead; a response
+     * Content-Type that names JSON Lines or a JSON text sequence decides over it. Otherwise, when the
+     * response Content-Type is multipart/mixed (a sequential multipart body, one item per part), the
+     * same generator reads its parts instead.
      *
      * @param \Closure(string): mixed|null $decoder decodes one line, or null to hand it over as it is
      *
@@ -80,12 +81,12 @@ final class EventStream
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public static function jsonLines(ByteStream $source, ?\Closure $decoder, int $maxLineBytes, string $method, string $path, bool $recordSeparated = false): \Generator
     {
-        if ($recordSeparated) {
+        $contentType = $source->headers->getFirstHeader('content-type');
+        if (self::framesRecords($contentType ?? '', $recordSeparated)) {
             yield from self::records($source, $decoder, $maxLineBytes, $method, $path);
 
             return;
         }
-        $contentType = $source->headers->getFirstHeader('content-type');
         if ($contentType !== null && preg_match('~^\s*multipart/mixed\s*(?:;|$)~i', $contentType) === 1) {
             $boundary = '';
             if (preg_match('~;\s*boundary\s*=\s*(?:"([^"]*)"|([^;\s]*))~i', $contentType, $found) === 1) {
@@ -125,6 +126,21 @@ final class EventStream
         } finally {
             $source->close();
         }
+    }
+
+    /**
+     * Whether a body is framed in records: what its Content-Type says, or what the operation declares
+     * when the media type names no framing.
+     */
+    private static function framesRecords(string $contentType, bool $declared): bool
+    {
+        $mediaType = strtolower(trim(explode(';', $contentType, 2)[0]));
+
+        return match (preg_replace('~^.*[/+]~', '', $mediaType)) {
+            'json-seq' => true,
+            'x-ndjson', 'jsonl', 'jsonlines' => false,
+            default => $declared && $mediaType !== 'multipart/mixed',
+        };
     }
 
     /**

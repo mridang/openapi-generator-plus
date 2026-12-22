@@ -851,4 +851,89 @@ internal static class ValueSerializer
 
         return result;
     }
+
+    /// <summary>
+    /// Serializes a parameter that is the whole query string (OpenAPI 3.2 <c>in: querystring</c>). Each property of
+    /// the value is one query parameter under its own wire name, as in a form body: a list gives one pair per item,
+    /// and an unset property is left out.
+    /// </summary>
+    /// <param name="paramName">The parameter name, for the error message.</param>
+    /// <param name="value">The dictionary or model to serialize.</param>
+    /// <param name="forms">How a property whose encoding is not the default is written, by name: the delimiter that
+    /// joins the items of a list, or <c>json</c> for one JSON text.</param>
+    /// <param name="reserved">The properties whose reserved characters stay literal.</param>
+    /// <returns>The query parameters in the order of the properties.</returns>
+    /// <exception cref="SerializationException">When a property holds an object.</exception>
+    public static Dictionary<string, object> SerializeQueryString(
+        string paramName,
+        object value,
+        IReadOnlyDictionary<string, string> forms,
+        IReadOnlyCollection<string> reserved
+    )
+    {
+        Dictionary<string, object> result = [];
+        using System.Text.Json.JsonDocument document = System.Text.Json.JsonDocument.Parse(
+            FieldSerializer.Serialize(value)
+        );
+        if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Object)
+        {
+            return result;
+        }
+        foreach (System.Text.Json.JsonProperty property in document.RootElement.EnumerateObject())
+        {
+            System.Text.Json.JsonElement item = property.Value;
+            bool list = item.ValueKind == System.Text.Json.JsonValueKind.Array;
+            if (
+                item.ValueKind == System.Text.Json.JsonValueKind.Null
+                || (list && item.GetArrayLength() == 0)
+            )
+            {
+                continue;
+            }
+            string? form = forms.TryGetValue(property.Name, out string? declared) ? declared : null;
+            object written;
+            if (form == "json")
+            {
+                written = item.GetRawText();
+            }
+            else if (list)
+            {
+                List<string> texts =
+                [
+                    .. item.EnumerateArray()
+                        .Select(part => QueryStringText(paramName, property.Name, part)),
+                ];
+                written = form == null ? texts : string.Join(form, texts);
+            }
+            else
+            {
+                written = QueryStringText(paramName, property.Name, item);
+            }
+            result[property.Name] = reserved.Contains(property.Name)
+                ? new AllowReservedValue(written)
+                : written;
+        }
+        return result;
+    }
+
+    private static string QueryStringText(
+        string paramName,
+        string name,
+        System.Text.Json.JsonElement part
+    )
+    {
+        return part.ValueKind switch
+        {
+            System.Text.Json.JsonValueKind.Object or System.Text.Json.JsonValueKind.Array =>
+                throw new SerializationException(
+                    "Parameter '"
+                        + paramName
+                        + "' has a nested value under '"
+                        + name
+                        + "', which cannot be written in this style"
+                ),
+            System.Text.Json.JsonValueKind.String => part.GetString()!,
+            _ => part.GetRawText(),
+        };
+    }
 }

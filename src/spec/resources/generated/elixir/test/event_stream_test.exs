@@ -210,6 +210,15 @@ defmodule PetstoreClient.EventStreamTest do
     assert error.message =~ "no boundary"
   end
 
+  @tag bhv: "streaming045"
+  test "a JSON stream is read in the framing of its response content type" do
+    lines =
+      "1\n2\n" |> bytes("application/jsonl") |> JsonLinesStream.from_source(& &1, 1024, true)
+
+    assert Enum.to_list(lines) == ["1", "2"]
+    assert parts("\x1e1\n\x1e2\n", "application/json-seq; charset=utf-8") == ["1", "2"]
+  end
+
   @tag bhv: "streaming005"
   test "a line or event longer than the limit raises a serialization error and ends the stream" do
     lines =

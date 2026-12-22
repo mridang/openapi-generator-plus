@@ -1056,6 +1056,25 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return out;
         }
 
+        /** How a wrapping union reads its discriminator, when it declares one. */
+        public List<Map<String, Object>> dispatches() {
+            final List<Map<String, Object>> out = new ArrayList<>();
+            for (final DecidedModel.Dispatch dispatch : decided().dispatches()) {
+                final String property = dispatch.property();
+                final String other = dispatch.defaultType() == null
+                        ? "null => throw new JsonException(\"Missing discriminator property '" + property + "'\"),"
+                        : "_ => JsonSerializer.Deserialize<" + dispatch.defaultType() + ">(raw, options),";
+                out.add(Map.of("property", property, "entries", dispatch.mapping(), "fallback", other,
+                        "refusals", OptionalBlock.when(dispatch.defaultType() == null)));
+            }
+            return out;
+        }
+
+        /** One item when a wrapping union has no discriminator, so its variants are tried in order. */
+        public List<Boolean> trials() {
+            return OptionalBlock.when(decided().dispatches().isEmpty());
+        }
+
         /** One row per variant of a wrapping union. */
         public List<Map<String, Object>> variantRows() {
             final List<Map<String, Object>> out = new ArrayList<>();

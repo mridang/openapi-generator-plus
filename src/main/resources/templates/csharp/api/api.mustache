@@ -443,6 +443,16 @@ public class {{classname}} : BaseApi, {{apiInterfaceName}}
             }
         }
 {{/vendorExtensions.decided.when.queryDeepObject}}
+{{#vendorExtensions.decided.queryStrings}}
+        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
+        {
+            foreach (KeyValuePair<string, object> entry in ValueSerializer.SerializeQueryString(
+                "{{{vendorExtensions.wireLiteral}}}", options.{{vendorExtensions.pascalName}}, new Dictionary<string, string> { {{#forms}}["{{{name}}}"] = "{{{form}}}"{{{separator}}}{{/forms}} }, [{{#reserved}}"{{{name}}}"{{{separator}}}{{/reserved}}]))
+            {
+                queryParams[entry.Key] = entry.Value;
+            }
+        }
+{{/vendorExtensions.decided.queryStrings}}
 {{#vendorExtensions.decided.when.queryRequiredNullable}}
         if (options.{{vendorExtensions.pascalName}} == null)
         {

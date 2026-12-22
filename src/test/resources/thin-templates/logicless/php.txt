@@ -546,4 +546,7 @@ template php/ordered_parts.mustache
 loop vendorExtensions.phpView.orderedTable
 loop valuesBlock
 loop composerExtras
+loop vendorExtensions.decided.queryStrings
+loop forms
+loop reserved
 loop decided.clientSecuritySchemeEnvVars

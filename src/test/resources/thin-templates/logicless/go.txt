@@ -379,3 +379,6 @@ loop decidedSlot.slotLines.pageDoc
 loop fieldLines.maskNullable
 loop fieldLines.maskPointer
 loop fieldLines.maskValue
+loop vendorExtensions.decided.queryStrings
+loop forms
+loop reserved

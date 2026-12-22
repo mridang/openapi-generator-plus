@@ -1396,6 +1396,52 @@ public final class DecidedModel {
         return discriminatorMapping;
     }
 
+    private List<Dispatch> dispatches = Collections.emptyList();
+
+    /** Records the discriminator of a union that wraps its variants instead of being their base. */
+    void dispatching(String property, List<Mapping> mapping, @Nullable String defaultType) {
+        this.dispatches = List.of(new Dispatch(property, mapping, defaultType));
+    }
+
+    /**
+     * How a union that wraps its variants reads its discriminator: one item when the document declares one and a
+     * variant belongs to another union too, so the language cannot make this union its base; empty for every other
+     * model.
+     */
+    public List<Dispatch> dispatches() {
+        return dispatches;
+    }
+
+    /** The discriminator of a wrapping union: its property, the type each value selects and the default type. */
+    public static final class Dispatch {
+        private final String property;
+        private final List<Mapping> mapping;
+        @Nullable
+        private final String defaultType;
+
+        Dispatch(String property, List<Mapping> mapping, @Nullable String defaultType) {
+            this.property = property;
+            this.mapping = Collections.unmodifiableList(mapping);
+            this.defaultType = defaultType;
+        }
+
+        /** The property on the wire. */
+        public String property() {
+            return property;
+        }
+
+        /** The types the values select, in order of value. */
+        public List<Mapping> mapping() {
+            return mapping;
+        }
+
+        /** The type of a payload whose property is missing or has another value, or null when it is an error. */
+        @Nullable
+        public String defaultType() {
+            return defaultType;
+        }
+    }
+
     private List<Mapping> plainMapping = Collections.emptyList();
 
     /** Records the mapped values that select a variant which is no model (a free-form object). */
@@ -1419,11 +1465,16 @@ public final class DecidedModel {
      * plain variants of {@link #plainMapping()}, with the last entry flagged.
      */
     public List<Mapping> allMapping() {
+        return merged(discriminatorMapping, plainMapping);
+    }
+
+    /** The values of both lists in order of value, with the last entry flagged; the first list wins a tie. */
+    static List<Mapping> merged(List<Mapping> models, List<Mapping> plain) {
         final java.util.TreeMap<String, Mapping> byValue = new java.util.TreeMap<>();
-        for (Mapping entry : discriminatorMapping) {
+        for (Mapping entry : models) {
             byValue.put(entry.value(), entry);
         }
-        for (Mapping entry : plainMapping) {
+        for (Mapping entry : plain) {
             byValue.putIfAbsent(entry.value(), entry);
         }
         final List<Mapping> out = new ArrayList<>();
@@ -2152,6 +2203,7 @@ public final class DecidedModel {
         this.declaringField = from.declaringField;
         this.discriminatorMapping = from.discriminatorMapping;
         this.plainMapping = from.plainMapping;
+        this.dispatches = from.dispatches;
         this.additionalShape = from.additionalShape;
         this.modelFiles = from.modelFiles;
         this.typeRefs = from.typeRefs;
