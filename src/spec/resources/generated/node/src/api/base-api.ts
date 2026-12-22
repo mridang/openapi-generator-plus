@@ -751,10 +751,15 @@ export abstract class BaseApi {
     const renewableAuth = callHeaderNames.has("authorization")
       ? null
       : effectiveAuth;
+    /* The credential of the last attempt, as the authenticator produced it: a hook may
+     * replace a header, which says nothing about the token to drop. A retry of the
+     * transport asks for the headers again, so it may carry a newer token than the first one. */
+    let sentHeaders: Record<string, string> = {};
     if (effectiveAuth) {
       const authHeaders = withoutCallHeaders(
         await BaseApi.untilAborted(effectiveAuth.getAuthHeadersAsync(), signal),
       );
+      sentHeaders = authHeaders;
       overlay(authHeaders);
       const cookies = effectiveAuth.getCookieParams();
       const cookieEntries = Object.entries(cookies);
@@ -842,9 +847,6 @@ export abstract class BaseApi {
         requestOptions?.signal,
       ].filter((s): s is AbortSignal => s != null);
       const signal = signals.length > 1 ? AbortSignal.any(signals) : signals[0];
-      /* The credential of the last attempt: a retry of the transport asks for
-       * the headers again, so it may carry a newer token than the first one. */
-      let sentHeaders = headers;
       const sendOptions = {
         ...(signal ? { signal } : {}),
         ...(callTimeout !== undefined ? { timeout: callTimeout } : {}),

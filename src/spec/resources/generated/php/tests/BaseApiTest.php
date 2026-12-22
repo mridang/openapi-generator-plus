@@ -596,61 +596,70 @@ test('a 401 drops the token and replays the request once with fresh headers', fu
 })->group('retries001');
 
 /**
- * A token authenticator whose cached token another call renews once t1 has been sent.
+ * A token authenticator whose cached token another call renews once t1 has been sent. The tokens
+ * it is asked to drop are recorded in $refused, a null for a drop of whatever is cached.
+ *
+ * @param \ArrayObject<int, string|null> $refused
  */
-final class RenewedElsewhereAuthenticator implements Authenticator
+function renewedElsewhereAuthenticator(\ArrayObject $refused): Authenticator
 {
-    /** @var list<string|null> */
-    public array $refused = [];
+    return new class ($refused) implements Authenticator {
+        private string $token = 't1';
 
-    private string $token = 't1';
+        /** @param \ArrayObject<int, string|null> $refused */
+        public function __construct(private readonly \ArrayObject $refused)
+        {
+        }
 
-    public function getHost(): string
-    {
-        return '';
-    }
+        public function getHost(): string
+        {
+            return '';
+        }
 
-    /** @return array<string, string> */
-    public function getAuthHeaders(?\PetstoreClient\CancellationToken $cancellationToken = null): array
-    {
-        $sent = $this->token;
-        $this->token = 't2';
+        /** @return array<string, string> */
+        public function getAuthHeaders(?\PetstoreClient\CancellationToken $cancellationToken = null): array
+        {
+            $sent = $this->token;
+            $this->token = 't2';
 
-        return ['Authorization' => 'Bearer ' . $sent];
-    }
+            return ['Authorization' => 'Bearer ' . $sent];
+        }
 
-    /** @return array<string, string> */
-    public function getQueryParams(): array
-    {
-        return [];
-    }
+        /** @return array<string, string> */
+        public function getQueryParams(): array
+        {
+            return [];
+        }
 
-    /** @return array<string, string> */
-    public function getCookieParams(): array
-    {
-        return [];
-    }
+        /** @return array<string, string> */
+        public function getCookieParams(): array
+        {
+            return [];
+        }
 
-    public function invalidateAccessToken(): void
-    {
-        $this->refused[] = null;
-    }
+        public function invalidateAccessToken(): void
+        {
+            $this->refused[] = null;
+        }
 
-    public function invalidateRefusedToken(string $refusedToken): void
-    {
-        $this->refused[] = $refusedToken;
-    }
+        public function invalidateRefusedToken(string $refusedToken): void
+        {
+            $this->refused[] = $refusedToken;
+        }
+    };
 }
 
 test('a 401 replays with the token another call has renewed and drops only the refused one', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
-    $auth = new RenewedElsewhereAuthenticator();
+    /** @var \ArrayObject<int, string|null> $refused */
+    $refused = new \ArrayObject();
+    $auth = renewedElsewhereAuthenticator($refused);
     $api = new TestableApi(tokenRotatingApiClient($requests), new Configuration('http://localhost'), $auth);
 
     $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object');
 
-    expect($auth->refused)->toBe(['t1']);
+    expect($refused->getArrayCopy())->toBe(['t1']);
     expect(array_map(static fn (array $r): string => $r['headers']['Authorization'] ?? '', $requests->getArrayCopy()))
         ->toBe(['Bearer t1', 'Bearer t2']);
 })->group('authintegration021');
@@ -658,13 +667,15 @@ test('a 401 replays with the token another call has renewed and drops only the r
 test('a 401 to a request signed by two schemes renews the token and replays it', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
-    $auth = new RenewedElsewhereAuthenticator();
+    /** @var \ArrayObject<int, string|null> $refused */
+    $refused = new \ArrayObject();
+    $auth = renewedElsewhereAuthenticator($refused);
     $schemes = ['bearer' => $auth, 'key' => new TestAuthenticator(headers: ['X-Key' => 'k'])];
     $api = new TestableApi(tokenRotatingApiClient($requests), new Configuration('http://localhost'), null, $schemes);
 
     $api->callWithRequirements(['application/json'], [['key', 'bearer']]);
 
-    expect($auth->refused)->toBe(['t1']);
+    expect($refused->getArrayCopy())->toBe(['t1']);
     expect($requests)->toHaveCount(2);
 })->group('langphp080');
 

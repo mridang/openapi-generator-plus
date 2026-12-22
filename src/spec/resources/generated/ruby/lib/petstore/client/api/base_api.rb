@@ -266,7 +266,7 @@ module Petstore::Client
             # once. A body that cannot be replayed (a single-use stream, or a
             # multipart body with a single-use file part) is not sent again,
             # and a failed re-authentication leaves the 401 as is.
-            drop_refused_token(renewable_auth, sent_headers)
+            drop_refused_token(renewable_auth, sent_headers, hook_delta)
             renewed = begin
               fresh_headers.call(true)
             rescue ::Petstore::Client::Errors::OpenAPIException
@@ -556,9 +556,13 @@ module Petstore::Client
       # Drops the access token that a request sent with +headers+ was refused
       # with. A newer token that another call has obtained meanwhile is kept. An
       # authenticator without +invalidate_refused_token+, or a request without a
-      # Bearer token, drops whatever token is cached.
-      def drop_refused_token(auth, headers)
+      # Bearer token, drops whatever token is cached. An Authorization header
+      # that a hook set or removed is the hook's, not the authenticator's, so it
+      # names no token either.
+      def drop_refused_token(auth, headers, hook_delta)
+        hooked = hook_delta ? hook_delta[:set].keys + hook_delta[:removed] : []
         value = headers.find { |name, _| name.casecmp?('Authorization') }&.last.to_s
+        value = '' if hooked.any? { |name| name.casecmp?('Authorization') }
         if value.start_with?('Bearer ') && auth.respond_to?(:invalidate_refused_token)
           auth.invalidate_refused_token(value.delete_prefix('Bearer '))
         else

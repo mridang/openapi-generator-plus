@@ -397,7 +397,7 @@ func newTransport() (*petstore.TransportOptions, error) {
 
 `petstore.WithClock(clock)`, a client option passed to any `NewClient` constructor, injects the clock the SDK reads time from and waits on: a `Clock` (by default the system clock) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. A call hook reads the same clock as `CallInfo.Clock`. `petstore.NewTransportOptionsBuilder().Jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
-A 401 on an OAuth2 or OpenID Connect request calls `InvalidateRefusedToken` on the authenticator with the token that request carried, so a newer token that another call has fetched is kept (the refresh token is kept too), and replays the request once; a second 401 is an `UnauthorizedException`.
+A 401 on an OAuth2 or OpenID Connect request calls `InvalidateRefusedToken` on the authenticator with the token that request carried, so a newer token that another call has fetched is kept, or `InvalidateAccessToken` when the request carried no Bearer token (the refresh token is kept), and replays the request once; a second 401 is an `UnauthorizedException`.
 
 ### Streaming
 

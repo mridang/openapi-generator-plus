@@ -1007,6 +1007,8 @@ class BaseApi
         /* Builds the headers of one attempt. A retry calls it again, so every
          * attempt is a fresh request carrying the authenticator's current
          * headers (a token refreshed meanwhile is picked up). */
+        /** @var array<string, string> $credential */
+        $credential = [];
         $buildHeaders = function () use (
             $accepts,
             $contentType,
@@ -1014,6 +1016,7 @@ class BaseApi
             $headerParams,
             $effectiveAuth,
             $callHeaders,
+            &$credential,
             $method,
             $url,
         ): array {
@@ -1021,7 +1024,8 @@ class BaseApi
             $headers = $this->mergeHeaders($headers, $this->config->defaultHeaders);
             $headers = $this->mergeHeaders($headers, $headerParams);
             if ($effectiveAuth instanceof Authenticator) {
-                $headers = $this->mergeHeaders($headers, $effectiveAuth->getAuthHeaders(CancellationScope::current()));
+                $credential = $effectiveAuth->getAuthHeaders(CancellationScope::current());
+                $headers = $this->mergeHeaders($headers, $credential);
                 $cookies = $effectiveAuth->getCookieParams();
                 if ($cookies !== []) {
                     /* RFC 6265 — don't URL-encode cookie name/value; most cookie
@@ -1137,15 +1141,12 @@ class BaseApi
                     $maxRetries,
                     $renewableAuth,
                     $errorSchemas,
+                    $credential,
                     $statusCode,
                     $responseHeaders,
                     $idleTimeoutMs
                 );
             } else {
-                $sentHeaders = [];
-                $headersForSend = static function () use ($headersForAttempt, &$sentHeaders): array {
-                    return $sentHeaders = $headersForAttempt();
-                };
                 /* A transport that derives from AbstractApiClient also retries a
                  * transient failure (TransportOptions::$maxRetries); any other
                  * ApiClient implementation sends once. */
@@ -1153,12 +1154,12 @@ class BaseApi
                     ? $this->apiClient->sendWithRetries(
                         $method,
                         $url,
-                        $headersForSend,
+                        $headersForAttempt,
                         $serializedBody,
                         $timeout,
                         $maxRetries
                     )
-                    : $this->apiClient->sendRequest($method, $url, $headersForSend(), $serializedBody);
+                    : $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
                 $statusCode = $response->statusCode;
                 $responseHeaders = $response->headers;
 
@@ -1172,7 +1173,7 @@ class BaseApi
                      * Drop it, obtain a new one (a refresh grant first) and replay the
                      * request once. A body that cannot be replayed (a stream) is not
                      * retried, and a failed re-authentication leaves the 401 as is. */
-                    $this->dropRefusedToken($this->renewableAuthenticators($renewableAuth), $sentHeaders);
+                    $this->dropRefusedToken($this->renewableAuthenticators($renewableAuth), $credential);
                     try {
                         $retryAuthHeaders = $renewableAuth->getAuthHeaders(CancellationScope::current());
                     } catch (\PetstoreClient\Errors\OpenAPIException) {
@@ -1247,6 +1248,7 @@ class BaseApi
      * @param \Closure(): array<string, string> $headersForAttempt builds the request headers for one attempt
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
+     * @param array<string, string> $credential the headers the authenticator gave the last attempt
      * @param int                         $statusCode      set to the status that arrived
      * @param ResponseHeaders|null     $responseHeaders set to the headers that arrived
      * @param-out int                     $statusCode
@@ -1265,18 +1267,15 @@ class BaseApi
         ?int $maxRetries,
         ?Authenticator $effectiveAuth,
         array $errorSchemas,
+        array &$credential,
         int &$statusCode,
         ?ResponseHeaders &$responseHeaders,
         ?int $idleTimeoutMs = null,
     ): ApiResult {
-        $sentHeaders = [];
-        $headersForSend = static function () use ($headersForAttempt, &$sentHeaders): array {
-            return $sentHeaders = $headersForAttempt();
-        };
         $stream = $this->callStreaming(
             $method,
             $url,
-            $headersForSend,
+            $headersForAttempt,
             $serializedBody,
             $timeout,
             $maxRetries,
@@ -1293,7 +1292,7 @@ class BaseApi
         ) {
             /* The same replay as a buffered call: drop the cached token, obtain a new one and send
              * the request once more. The refused response is closed unread. */
-            $this->dropRefusedToken($this->renewableAuthenticators($effectiveAuth), $sentHeaders);
+            $this->dropRefusedToken($this->renewableAuthenticators($effectiveAuth), $credential);
             try {
                 $retryAuthHeaders = $effectiveAuth->getAuthHeaders(CancellationScope::current());
             } catch (\PetstoreClient\Errors\OpenAPIException) {

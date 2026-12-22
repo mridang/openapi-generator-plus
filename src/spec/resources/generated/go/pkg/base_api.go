@@ -492,6 +492,9 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	var bodyContentType string
 	bodyBuilt := false
 	hook := b.config.CallHook()
+	/* The credential of the last attempt, as the authenticator produced it: a hook may
+	 * replace a header, which says nothing about the token a 401 refused. */
+	var sentAuth map[string]string
 	buildAttempt := func() (string, map[string]string, error) {
 		freshAuth := map[string]struct{}{}
 		attemptURL := requestURL
@@ -571,6 +574,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			} else {
 				authHeaders = effectiveAuth.AuthHeaders()
 			}
+			sentAuth = authHeaders
 			mergeHeaders(headers, authHeaders)
 			for name := range authHeaders {
 				freshAuth[strings.ToLower(name)] = struct{}{}
@@ -838,7 +842,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			}
 		}
 		if response.StatusCode == http.StatusUnauthorized && canReplay && !replayed {
-			dropRefusedToken(invalidator, headers)
+			dropRefusedToken(invalidator, sentAuth)
 			replayed = true
 			lastFailure = failure
 			continue
