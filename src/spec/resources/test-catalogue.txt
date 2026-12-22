@@ -1101,6 +1101,7 @@ errors059 | A 403 response maps to the forbidden error
 errors060 | A 404 response maps to the not found error
 errors061 | A bad request error is a client error, an API error and an OpenAPI error
 authoauthtwotokenmgr047 | An OAuth2 server error without an error code names the status and the raw body
+authoauthtwotokenmgr048 | An exchange waits for a token request in flight, and the session it brings is the one that is kept
 errors064 | An empty error message renders the default text, like a missing one
 errors065 | The error text cuts a long response body at 1 KiB and counts the bytes left out
 errors066 | A 429 response becomes a too-many-requests error that is a client error
@@ -3167,6 +3168,8 @@ langcsharp072 | A token provider also serves the synchronous header getter
 langcsharp073 | A typed value carries its data unchanged
 langcsharp074 | Every HTTP status maps to the exception class for that status
 langcsharp075 | An item holding a comma stays one item of a repeated query value
+langcsharp076 | A call that joined a token request outlives the cancellation of the call that started it, and a joiner that is cancelled leaves the request running
+langcsharp077 | A call that waited for a failed exchange is served by the session the exchange kept
 serialization131 | An integer with no format is 64-bit: a value above 2^31 decodes exactly into its field.
 serialization132 | A format: time value is read only as HH:MM:SS with an optional fraction, each field in range, so 10:30, noon, 24:00:00, a time with an offset and a date-time are refused and the host clock is never consulted.
 serialization133 | A trailing line feed is not accepted after a byte, uuid, duration or uri value: the whole text must match the format.
