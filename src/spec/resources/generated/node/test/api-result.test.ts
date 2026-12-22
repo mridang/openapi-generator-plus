@@ -12,7 +12,7 @@ import { ApiResult } from "../src/api-result.js";
 
 describe("ApiResult", () => {
   // bhv: results003
-  it("exposes status Code data raw Body and headers", () => {
+  it("exposes statusCode data rawBody and headers", () => {
     const result: ApiResult<{ id: number }> = {
       statusCode: 200,
       data: { id: 42 },
@@ -27,7 +27,7 @@ describe("ApiResult", () => {
   });
 
   // bhv: results001
-  it("allows nil data for empty responses", () => {
+  it("an API result allows null data for an empty response", () => {
     // apiresult-rawbody-nullability: the transport always produces a body
     // string (possibly empty), so rawBody is non-null even when data is absent.
     const result: ApiResult<unknown> = {
@@ -44,7 +44,7 @@ describe("ApiResult", () => {
   });
 
   // bhv: results002
-  it("exposes headers", () => {
+  it("an API result exposes the response headers", () => {
     const result: ApiResult<unknown> = {
       statusCode: 200,
       data: undefined,

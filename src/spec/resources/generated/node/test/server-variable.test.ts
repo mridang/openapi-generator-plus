@@ -22,7 +22,7 @@ describe("ServerVariable", () => {
   });
 
   // bhv: servers018
-  it("enum Values are exposed for validation", () => {
+  it("enumValues are exposed for validation", () => {
     const variable = new ServerVariable("prod", "deployment environment", [
       "prod",
       "staging",

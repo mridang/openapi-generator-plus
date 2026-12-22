@@ -8,7 +8,7 @@ import { ApiKeyHeaderAuthenticator, ApiKeyQueryAuthenticator, InternalApiKeyAuth
 
 describe('ApiKeyAuthenticator', () => {
   // bhv: authapikey014
-  it('valid header key passes', () => {
+  it('a valid header API key is accepted at construction', () => {
     const auth = new ApiKeyAuthenticator('https://api.example.com', 'X-Api-Key', 'abc123', ApiKeyLocation.HEADER);
     expect(auth.getAuthHeaders()).toEqual({ 'X-Api-Key': 'abc123' });
   });
@@ -20,7 +20,7 @@ describe('ApiKeyAuthenticator', () => {
   });
 
   // bhv: authapikey013
-  it('valid cookie key passes', () => {
+  it('a valid cookie API key is accepted at construction', () => {
     const auth = new ApiKeyAuthenticator('https://api.example.com', 'SESSION_ID', 'abc123', ApiKeyLocation.COOKIE);
     expect(auth.getCookieParams()).toEqual({ SESSION_ID: 'abc123' });
     expect(auth.getAuthHeaders()).toEqual({});
@@ -119,7 +119,7 @@ describe('ApiKeyAuthenticator', () => {
   });
 
   // bhv: authapikey016
-  it('valid query key passes', () => {
+  it('a valid query API key is accepted at construction', () => {
     const auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', 'abc123', ApiKeyLocation.QUERY);
     expect(auth.getQueryParams()).toEqual({ api_key: 'abc123' });
     expect(auth.getAuthHeaders()).toEqual({});
@@ -252,7 +252,7 @@ describe('ApiKeyAuthenticator', () => {
   });
 
   // bhv: authapikey010
-  it('redacts the API key in to String', () => {
+  it('redacts the API key in toString', () => {
     // authenticator-secret-in-default-string-repr: console.log / util.inspect
     // / JSON.stringify must never leak the live credential.
     const auth = new ApiKeyAuthenticator('https://api.example.com', 'X-Api-Key', 'key-secret-xyz', ApiKeyLocation.HEADER);

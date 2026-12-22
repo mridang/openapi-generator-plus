@@ -20,7 +20,7 @@ import {
 
 describe("ApiKeyAuthenticator", () => {
   // bhv: authapikey014
-  it("valid header key passes", () => {
+  it("a valid header API key is accepted at construction", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "X-Api-Key",
@@ -42,7 +42,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey013
-  it("valid cookie key passes", () => {
+  it("a valid cookie API key is accepted at construction", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "SESSION_ID",
@@ -260,7 +260,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey016
-  it("valid query key passes", () => {
+  it("a valid query API key is accepted at construction", () => {
     const auth = new ApiKeyAuthenticator(
       "https://api.example.com",
       "api_key",
@@ -485,7 +485,7 @@ describe("ApiKeyAuthenticator", () => {
   });
 
   // bhv: authapikey010
-  it("redacts the API key in to String", () => {
+  it("redacts the API key in toString", () => {
     // authenticator-secret-in-default-string-repr: console.log / util.inspect
     // / JSON.stringify must never leak the live credential.
     const auth = new ApiKeyAuthenticator(
