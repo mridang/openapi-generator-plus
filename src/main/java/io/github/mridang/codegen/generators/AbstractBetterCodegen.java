@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.github.mridang.codegen.generators.model.DecidedProperty;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -15,6 +16,7 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import com.samskivert.mustache.Template;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedErrors;
@@ -1061,6 +1063,34 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /** The round-trip description that is being made on the pool, and the models it is made of. */
+    @Nullable
+    private Supplier<Map<String, Object>> startedRoundTrips;
+
+    @Nullable
+    private List<ModelMap> roundTripModels;
+
+    /**
+     * Describes the finished models for the round-trip test on the pool, while the operations are decided. The
+     * stage of the operations changes neither the component schemas nor what a model is.
+     *
+     * @param models the finished models, which are handed to the supporting files later
+     */
+    public final void startRoundTrips(final List<ModelMap> models) {
+        final OpenAPI document = openAPI;
+        roundTripModels = models;
+        startedRoundTrips = GenerationPool.shared().start(() -> RoundTripSchemas.describe(document, models));
+    }
+
+    /** The description that was started for these models, or one made now for any other list. */
+    final Map<String, Object> roundTrips(final List<ModelMap> models) {
+        final Supplier<Map<String, Object>> started = startedRoundTrips;
+        final boolean same = models == roundTripModels;
+        startedRoundTrips = null;
+        roundTripModels = null;
+        return started != null && same ? started.get() : RoundTripSchemas.describe(openAPI, models);
+    }
+
     /**
      * Hands the templates the example operation: the first operation, in the order the
      * documents are generated, that needs no path, query, header, cookie or body parameter and
@@ -1110,7 +1140,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final Object models = objs.get("models");
         if (models instanceof List) {
-            objs.putAll(RoundTripSchemas.describe(openAPI, (List<ModelMap>) models));
+            objs.putAll(roundTrips((List<ModelMap>) models));
             decideRoundTripRows(objs);
         }
         for (final String[] kind : new String[][] {{"streamsBinary", "binaryStream"}, {"streamsSse", "sseStream"},

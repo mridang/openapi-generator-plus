@@ -101,6 +101,7 @@ public class OnceWritingGenerator extends DefaultGenerator {
             super.generateApis(files, allOperations, allModels);
             return;
         }
+        cleaning.config.startRoundTrips(allModels);
         cleaning.startEach = true;
         super.generateApis(files, allOperations, allModels);
         cleaning.startEach = false;
