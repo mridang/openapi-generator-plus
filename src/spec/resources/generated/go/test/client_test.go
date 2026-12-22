@@ -677,28 +677,28 @@ func TestClient_TheCallHookReachesEveryAPIGroupOfTheClient(t *testing.T) {
 	}
 	want := configOf(client.Pet)
 	if configOf(client.Adoptions) != want {
-		t.Error("expected the Adoptions group to hold the configuration with the hook")
+		t.Error("expected every api group to hold the configuration with the hook")
 	}
 	if configOf(client.Documents) != want {
-		t.Error("expected the Documents group to hold the configuration with the hook")
+		t.Error("expected every api group to hold the configuration with the hook")
 	}
 	if configOf(client.Health) != want {
-		t.Error("expected the Health group to hold the configuration with the hook")
+		t.Error("expected every api group to hold the configuration with the hook")
 	}
 	if configOf(client.Notices) != want {
-		t.Error("expected the Notices group to hold the configuration with the hook")
+		t.Error("expected every api group to hold the configuration with the hook")
 	}
 	if configOf(client.Pet) != want {
-		t.Error("expected the Pet group to hold the configuration with the hook")
+		t.Error("expected every api group to hold the configuration with the hook")
 	}
 	if configOf(client.Problems) != want {
-		t.Error("expected the Problems group to hold the configuration with the hook")
+		t.Error("expected every api group to hold the configuration with the hook")
 	}
 	if configOf(client.Store) != want {
-		t.Error("expected the Store group to hold the configuration with the hook")
+		t.Error("expected every api group to hold the configuration with the hook")
 	}
 	if configOf(client.Tasks) != want {
-		t.Error("expected the Tasks group to hold the configuration with the hook")
+		t.Error("expected every api group to hold the configuration with the hook")
 	}
 }
 

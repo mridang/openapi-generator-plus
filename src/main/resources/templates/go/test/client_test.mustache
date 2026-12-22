@@ -547,7 +547,7 @@ func TestClient_TheCallHookReachesEveryAPIGroupOfTheClient(t *testing.T) {
 	want := configOf(client.Pet)
 {{#goClient.apiGroups}}
 	if configOf(client.{{baseName}}) != want {
-		t.Error("expected the {{baseName}} group to hold the configuration with the hook")
+		t.Error("expected every api group to hold the configuration with the hook")
 	}
 {{/goClient.apiGroups}}
 }
