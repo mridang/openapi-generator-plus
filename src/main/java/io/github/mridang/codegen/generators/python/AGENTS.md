@@ -502,7 +502,7 @@ Owner decisions of 2026-11-17, realised in Python's idiom.
 
 ```bash
 etc/ci-local.sh check Python
-etc/ci-local.sh mvn -B test -Dtest='GeneratePythonClientTest' -DforkCount=0 -Djacoco.skip=true -DfailIfNoTests=false
+etc/ci-local.sh gradle test --tests GeneratePythonClientTest
 etc/ci-local.sh check --quick
 ```
 
