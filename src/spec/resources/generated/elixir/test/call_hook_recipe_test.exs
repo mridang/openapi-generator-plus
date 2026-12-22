@@ -346,7 +346,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
   end
 
   @tag bhv: "telemetry002"
-  test "a 2xx response sets the method URL template server address and status code span unset" do
+  test "a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset" do
     assert {:ok, _} = call(ok_client(), template("t002"), [], [], [{"a", "1"}])
 
     span = next_span()
@@ -607,7 +607,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
   end
 
   @tag bhv: "telemetry013"
-  test "the span ends exactly once also when the call throws" do
+  test "the span ends exactly once, also when the call fails" do
     assert catch_exit(call(ExitingApiClient, template("t013"))) == :shutdown
     next_span()
     refute_receive {:span, _another}, 100

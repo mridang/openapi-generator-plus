@@ -163,8 +163,8 @@ import Testing
   }
 
   // bhv: authoauthtwotokenmgr028
-  @Test("stores refresh token")
-  func testStoresRefreshToken() async throws {
+  @Test("the refresh token from the token response is stored")
+  func testTheRefreshTokenFromTheTokenResponseIsStored() async throws {
     let client = MockApiClient()
     client.responses.append(
       makeResponse(
@@ -220,8 +220,8 @@ import Testing
   }
 
   // bhv: authoauthtwotokenmgr021
-  @Test("refetches token when expired")
-  func testRefetchesTokenWhenExpired() async throws {
+  @Test("an expired token is fetched again on the next call")
+  func testAnExpiredTokenIsFetchedAgainOnTheNextCall() async throws {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":0}"))
     client.responses.append(makeResponse(body: "{\"access_token\":\"tok2\",\"expires_in\":3600}"))
@@ -297,8 +297,8 @@ import Testing
    * non-2xx answer an OAuth2ServerException, and a transport failure passes
    * through as the NetworkException / NetworkTimeoutException it already is. */
   // bhv: authoauthtwotokenmgr037
-  @Test("token transport failure propagates network exception")
-  func testTokenTransportFailurePropagatesNetworkException() async {
+  @Test("a transport failure during the token request surfaces as a network error")
+  func testATransportFailureDuringTheTokenRequestSurfacesAsANetworkError() async {
     let params = ["grant_type": "client_credentials"]
     let tokenURL = "https://auth.example.com/token"
 
@@ -1004,8 +1004,8 @@ import Testing
   }
 
   // bhv: authoauthtwotokenmgr011
-  @Test("expires in negative skips caching")
-  func testExpiresInNegativeSkipsCaching() async throws {
+  @Test("a token response with a negative lifetime is not cached")
+  func testATokenResponseWithANegativeLifetimeIsNotCached() async throws {
     // D1: a negative expires_in (e.g. -1) must mark the token as
     // immediately stale so the very next call refetches.
     let client = MockApiClient()
@@ -1073,8 +1073,8 @@ import Testing
   }
 
   // bhv: authoauthtwotokenmgr031
-  @Test("throws when token request fails")
-  func testThrowsWhenTokenRequestFails() async {
+  @Test("a failed token request raises an error")
+  func testAFailedTokenRequestRaisesAnError() async {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"error\":\"invalid_client\"}", statusCode: 401))
 
@@ -1095,8 +1095,8 @@ import Testing
   /// A 2xx response whose body omits access_token must surface as the typed
   /// OAuth2TokenException.missingAccessToken, not silently cache an empty token.
   // bhv: authoauthtwotokenmgr036
-  @Test("token response missing access token throws typed error")
-  func testTokenResponseMissingAccessTokenThrowsTypedError() async {
+  @Test("a token response without an access token raises the typed token error")
+  func testATokenResponseWithoutAnAccessTokenRaisesTheTypedTokenError() async {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "{\"refresh_token\":\"x\"}"))
 
@@ -1151,8 +1151,8 @@ import Testing
   /// A 2xx response whose body is not a token JSON object must surface as
   /// OAuth2TokenException.invalidResponse, not a foreign DecodingError.
   // bhv: authoauthtwotokenmgr001
-  @Test("a 2 xx token response that is not JSON raises OAuth2 token error")
-  func testA2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError() async {
+  @Test("a 2xx token response that is not JSON raises the OAuth2 token error")
+  func testA2xxTokenResponseThatIsNotJSONRaisesTheOAuth2TokenError() async {
     let client = MockApiClient()
     client.responses.append(makeResponse(body: "<html>not json</html>"))
 
@@ -1179,7 +1179,7 @@ import Testing
 
   /* A 2xx token body that is not JSON is not echoed into the error message. */
   // bhv: authoauthtwotokenmgr041
-  @Test("a 2 xx token response that is not AJSON object is refused and its body is not echoed")
+  @Test("a 2xx token response that is not a JSON object is refused and its body is not echoed")
   func testA2xxTokenResponseThatIsNotAJSONObjectIsRefusedAndItsBodyIsNotEchoed() async {
     let secret = ["sec", "ret-token-41"].joined()
     let client = MockApiClient()

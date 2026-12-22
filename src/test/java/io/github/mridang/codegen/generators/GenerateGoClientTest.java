@@ -19,7 +19,7 @@ class GenerateGoClientTest {
 
   @Test
   @ResourceLock(value = "generated-go", mode = ResourceAccessMode.READ_WRITE)
-  void generate() throws IOException {
+  void generatesTheGoClientFromThePetstoreSpec() throws IOException {
     ClientGenerator.generateClient("go-plus", Map.of("packageName", "petstore"), OUTPUT_DIR);
   }
 

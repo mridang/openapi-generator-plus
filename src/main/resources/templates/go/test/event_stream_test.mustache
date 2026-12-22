@@ -504,7 +504,7 @@ func TestEventStream_AnSSEReconnectWaitsTheServerRetryValueElseADelayThatDoubles
 }
 
 // bhv: sse009
-func TestEventStream_AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure(t *testing.T) {
+func TestEventStream_AnSSEGETStreamStopsAfterFiveConsecutiveFailedReconnectsByDefaultAndRaisesTheLastFailure(t *testing.T) {
 	t.Parallel()
 	script := scripted("")
 	stream := sseOf(t, script.open, fast())

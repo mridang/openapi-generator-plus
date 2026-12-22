@@ -66,7 +66,7 @@ defmodule PetstoreClient.ApiErrorTest do
   end
 
   @tag bhv: "errors021"
-  test "null headers and body mark transport no response" do
+  test "an error with no headers and no body marks a transport failure with no response" do
     # apierror-responsebody-headers-nullable-split: nil is distinct from an
     # empty header map / empty body so a pre-response transport failure can
     # be encoded.
@@ -83,7 +83,7 @@ defmodule PetstoreClient.ApiErrorTest do
   end
 
   @tag bhv: "errors019"
-  test "is an Exception subclass with status in its string form" do
+  test "an API error carries its status in its string form" do
     err = PetstoreClient.Errors.ApiException.exception(status_code: 500, message: "boom")
 
     assert %PetstoreClient.Errors.ApiException{} = err
@@ -154,7 +154,7 @@ defmodule PetstoreClient.ApiErrorTest do
   end
 
   @tag bhv: "errors065"
-  test "the error text cuts a long response body at 1 Ki B and counts the bytes left out" do
+  test "the error text cuts a long response body at 1 KiB and counts the bytes left out" do
     body = String.duplicate("a", 3_000)
 
     err =
@@ -384,7 +384,7 @@ defmodule PetstoreClient.ApiErrorTest do
   end
 
   @tag bhv: "errors010"
-  test "from Response keeps a scalar json body as the error body" do
+  test "an error built from a response keeps a scalar JSON body as the error body" do
     err = PetstoreClient.Errors.ApiException.from_response(500, %{}, ~s("overloaded"))
 
     assert err.error_body == "overloaded"
@@ -400,7 +400,7 @@ defmodule PetstoreClient.ApiErrorTest do
   end
 
   @tag bhv: "errors012"
-  test "from Response without a request keeps the plain message" do
+  test "an error built from a response without a request keeps the plain message" do
     err = PetstoreClient.Errors.ApiException.from_response(500, %{}, ~s({"k":"v"}))
 
     assert err.request_method == nil
@@ -408,7 +408,7 @@ defmodule PetstoreClient.ApiErrorTest do
   end
 
   @tag bhv: "errors008"
-  test "a BOM prefixed error body is parsed" do
+  test "an error body that starts with a BOM is parsed" do
     body = <<0xEF, 0xBB, 0xBF>> <> ~s({"code":1})
     err = PetstoreClient.Errors.ApiException.from_response(404, %{}, body)
 
@@ -427,7 +427,7 @@ defmodule PetstoreClient.ApiErrorTest do
   end
 
   @tag bhv: "errors017"
-  test "get Typed Error Body throws Serialization Exception for malformed JSON" do
+  test "the typed error body of a malformed JSON body raises a serialization error" do
     err =
       PetstoreClient.Errors.ApiException.exception(
         status_code: 500,
@@ -532,7 +532,7 @@ defmodule PetstoreClient.ApiErrorTest do
   end
 
   @tag bhv: "errors016"
-  test "get Typed Error Body returns null for an empty response body" do
+  test "the typed error body of an empty response body is nothing" do
     err =
       PetstoreClient.Errors.ApiException.exception(
         status_code: 500,
@@ -678,7 +678,7 @@ defmodule PetstoreClient.ApiErrorTest do
 
   describe "SDK error grouping" do
     @tag bhv: "errors025"
-    test "serialization Exception is a Open APIException" do
+    test "a serialization error is a root error of the SDK" do
       api_error = PetstoreClient.Errors.ApiException.exception(status_code: 500, message: "boom")
       typed_error = PetstoreClient.Errors.BadRequestException.exception(%{message: "nope"})
       serialization_error = %PetstoreClient.Errors.SerializationException{message: "bad json"}
@@ -713,7 +713,7 @@ defmodule PetstoreClient.ApiErrorTest do
     end
 
     @tag bhv: "errors018"
-    test "a typed error is an API error and the branded root of the SDK error family" do
+    test "a typed error is an API error and the root error of the SDK" do
       modules = PetstoreClient.Errors.OpenAPIException.exceptions()
 
       assert PetstoreClient.Errors.ApiException in modules
@@ -864,7 +864,7 @@ defmodule PetstoreClient.ApiErrorTest do
     end
 
     @tag bhv: "errors033"
-    test "not Found Error is Client Error is Api Error" do
+    test "a not-found error is a client error and an API error" do
       err = PetstoreClient.Errors.ApiException.from_response(404, %{}, nil)
 
       assert %PetstoreClient.Errors.NotFoundException{} = err

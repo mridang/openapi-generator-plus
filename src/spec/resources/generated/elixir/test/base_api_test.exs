@@ -398,7 +398,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "errors048"
-  test "a 418 throws Client Exception", %{state: state} do
+  test "a 418 response raises the generic client error", %{state: state} do
     assert {:error, error} =
              PetstoreClient.Api.BaseApi.invoke_api(
                state,
@@ -499,7 +499,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "operations015"
-  test "returns nil when the return type is nil", %{state: state} do
+  test "an operation with no return type returns nothing", %{state: state} do
     assert {:ok, nil} =
              PetstoreClient.Api.BaseApi.invoke_api(
                state,
@@ -1152,7 +1152,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "errors032"
-  test "invalid enum value throws error" do
+  test "an invalid enum value raises an error" do
     assert_raise ArgumentError, fn ->
       PetstoreClient.Configuration.from_server(
         PetstoreClient.Servers.server_1(),
@@ -1193,7 +1193,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "options002"
-  test "null options omits allow Empty Value param" do
+  test "options with no value leave out the allowEmptyValue parameter" do
     {:ok, name} = CapturingApiClient.start()
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.PetApi.new(CapturingApiClient, config)
@@ -1208,7 +1208,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "serializationwire001"
-  test "allow Empty Value param omitted when value is null in options" do
+  test "an allowEmptyValue query parameter is omitted when its value is null" do
     {:ok, name} = CapturingApiClient.start()
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.PetApi.new(CapturingApiClient, config)
@@ -1229,7 +1229,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "operations003"
-  test "allow Empty Value param included when value is empty string" do
+  test "an allowEmptyValue query parameter is sent when its value is an empty string" do
     {:ok, name} = CapturingApiClient.start()
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.PetApi.new(CapturingApiClient, config)
@@ -1249,7 +1249,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "operations007"
-  test "collapses double slash when base Url has trailing slash" do
+  test "a base URL with a trailing slash does not produce a double slash in the request URL" do
     # Gap Z — base_url='http://x/' + path='/y' must produce 'http://x/y',
     # not 'http://x//y' which most servers route to 404.
     {:ok, name} = CapturingApiClient.start()
@@ -1712,7 +1712,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "operations014"
-  test "passes binary body as is", %{state: state} do
+  test "a binary request body is sent as is", %{state: state} do
     body = <<0x01, 0x02, 0x03>>
 
     result =
@@ -1949,7 +1949,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   # Cookie injection via authenticator
 
   @tag bhv: "authintegration017"
-  test "sets Cookie header from auth cookies", %{state: state} do
+  test "authentication cookies are sent in the Cookie header", %{state: state} do
     auth = %TestAuthenticator{
       host_url: "",
       headers: %{},
@@ -2634,7 +2634,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "serializationwire006"
-  test "empty binary body yields null" do
+  test "an empty binary response body yields no value" do
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     state = %{config: config, api_client: EmptyBinaryApiClient}
 
@@ -2664,7 +2664,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "operations010"
-  test "empty body yields null" do
+  test "an empty response body yields no value" do
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     state = %{config: config, api_client: EmptyJsonApiClient}
 
@@ -2714,7 +2714,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "operations013"
-  test "null body POST does not send Content Type" do
+  test "a request with a null body sends no Content-Type header" do
     {:ok, name} = CapturingHeadersApiClient.start()
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     state = %{config: config, api_client: CapturingHeadersApiClient}
@@ -2897,7 +2897,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "serializationwire032"
-  test "decodes iso 8859 1 body to utf 8 when charset declared" do
+  test "a response body with a declared ISO-8859-1 charset is decoded to UTF-8 text" do
     result =
       PetstoreClient.DefaultApiClient.decode_text_body(
         <<0xE9>>,
@@ -3804,7 +3804,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "serializationwire009"
-  test "expands array query params" do
+  test "an array query parameter is expanded into one pair per element by default" do
     {:ok, name} = UrlCapturingApiClient.start()
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     state = %{config: config, api_client: UrlCapturingApiClient}
@@ -3888,7 +3888,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   # Typed error body accessor (item #7)
 
   @tag bhv: "errors029"
-  test "get Typed Error Body deserializes the raw body into the requested type" do
+  test "the typed error body decodes the raw body into the requested type" do
     err =
       PetstoreClient.Errors.ApiException.exception(
         status_code: 400,
@@ -3903,7 +3903,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "errors028"
-  test "get typed error body returns null for empty body" do
+  test "the typed error body of an empty body is nothing" do
     err =
       PetstoreClient.Errors.ApiException.exception(
         status_code: 500,
@@ -4052,7 +4052,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "operations016"
-  test "sends no body when null" do
+  test "a null body sends no request body" do
     {:ok, name} = BodyCapturingApiClient.start()
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     state = %{config: config, api_client: BodyCapturingApiClient}
@@ -4116,7 +4116,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   # set_pet_preferences declares optional `tags` and `note`; only `nickname`
   # (required) is supplied here, so neither optional key must appear.
   @tag bhv: "serializationwire011"
-  test "form optional null field is omitted" do
+  test "an optional form field that is null is left out of the form body" do
     {:ok, name} = BodyCapturingApiClient.start()
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.PetApi.new(BodyCapturingApiClient, config)
@@ -4314,7 +4314,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   # Behavior #3: a space in a form-body value encodes as `+`, not %20
   # (form-urlencoded media type).
   @tag bhv: "serializationwire012"
-  test "a form urlencoded body encodes a space as plus not 20" do
+  test "a form-urlencoded body encodes a space as a plus and not as %20" do
     {:ok, name} = BodyCapturingApiClient.start()
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     state = %{config: config, api_client: BodyCapturingApiClient}
@@ -4610,7 +4610,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   # or defaulting to an "unknown" member. The Pet model declares an inline
   # `status` enum (available | pending | sold).
   @tag bhv: "serializationobject182"
-  test "unknown enum value on deserialize throws" do
+  test "decoding an unknown enum value fails" do
     assert_raise PetstoreClient.Errors.SerializationException, fn ->
       PetstoreClient.ObjectSerializer.deserialize(
         ~s({"name":"rex","photoUrls":[],"status":"banana"}),
@@ -4760,7 +4760,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "retries002"
-  test "a bearer authenticator never replays" do
+  test "a 401 with a static bearer authenticator is not replayed" do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
 
     bearer = PetstoreClient.Auth.BearerAuthenticator.new("https://api.example.com", "t")
@@ -4974,7 +4974,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "retries018"
-  test "max Retries 0 sends the request once" do
+  test "a retry limit of 0 sends the request once" do
     state = retry_state([{503, [{"retry-after", "0"}]}, 200], max_retries: 0)
 
     assert {:error, %PetstoreClient.Errors.ServiceUnavailableException{status_code: 503}} =
@@ -5493,7 +5493,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "retries007"
-  test "does not replay other statuses" do
+  test "statuses outside the retryable set are not replayed" do
     for status <- [200, 301, 400, 401, 404, 422, 501, 600] do
       refute PetstoreClient.Api.BaseApi.retryable_status?(status)
     end
@@ -5537,7 +5537,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "retries022"
-  test "retry After as an HTTP date is honoured" do
+  test "a Retry-After header given as an HTTP date is honoured" do
     now = ~U[1994-11-06 08:49:00Z]
     retry_after = &PetstoreClient.Api.BaseApi.retry_after_ms(&1, now)
 
@@ -5613,7 +5613,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "retries023"
-  test "retry After is capped at 60 seconds" do
+  test "a Retry-After delay is capped at 60 seconds" do
     now = ~U[1994-11-06 08:49:00Z]
     retry_after = &PetstoreClient.Api.BaseApi.retry_after_ms(&1, now)
 
@@ -5867,7 +5867,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "hooks003"
-  test "server Address is the host without port and without the brackets of an IPv6 literal" do
+  test "the server address is the host without the port and without the brackets of an IPv6 literal" do
     for {base_url, host} <- [
           {"https://API.Example.com:8443", "api.example.com"},
           {"http://example.org", "example.org"},
@@ -6063,7 +6063,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "hooks013"
-  test "finish gets status 0 null headers and the network error when no response arrived" do
+  test "the finish hook gets status 0, no headers and the network error when no response arrived" do
     state =
       hooked(
         retry_state([{:transport_error, :econnrefused}], max_retries: 0, clock: RecordingClock),

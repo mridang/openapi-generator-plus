@@ -22,7 +22,7 @@ import (
 )
 
 // bhv: models008
-func TestMetadata_SerializeEmptyMetadata(t *testing.T) {
+func TestMetadata_AModelWithNoFieldsSetSerializesWithoutError(t *testing.T) {
 	t.Parallel()
 	original := models.NewMetadata()
 
@@ -41,7 +41,7 @@ func TestMetadata_SerializeEmptyMetadata(t *testing.T) {
 }
 
 // bhv: models010
-func TestMetadata_TestDeclaredPropertyWinsOverCollidingAdditionalProperty(t *testing.T) {
+func TestMetadata_ADeclaredPropertyWinsOverACollidingAdditionalProperty(t *testing.T) {
 	t.Parallel()
 	var metadata models.Metadata
 	if err := json.Unmarshal([]byte(`{"createdAt":"2024-01-15T10:30:00.000+00:00"}`), &metadata); err != nil {
@@ -176,7 +176,7 @@ func TestMetadata_EqualityIncludesAdditionalProperties(t *testing.T) {
 }
 
 // bhv: models003
-func TestMetadata_DeserializeEmptyObject(t *testing.T) {
+func TestMetadata_AnEmptyJSONObjectDecodesToAnEmptyModel(t *testing.T) {
 	t.Parallel()
 	jsonData := []byte(`{}`)
 
@@ -435,7 +435,7 @@ func TestMetadata_FileHeaderPrintsTheInfoDescriptionWithoutBackslashEscapedQuote
 }
 
 // bhv: models011
-func TestMetadata_TestRoundTripPreservesAdditionalProperties(t *testing.T) {
+func TestMetadata_ARoundTripPreservesAdditionalProperties(t *testing.T) {
 	t.Parallel()
 	original := models.Metadata{AdditionalProperties: map[string]string{"customField": "hello", "anotherField": "world"}}
 

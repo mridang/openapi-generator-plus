@@ -3,7 +3,7 @@ defmodule PetstoreClient.Models.MetadataTest do
 
   describe "typed additional properties" do
     @tag bhv: "models008"
-    test "serialize empty metadata" do
+    test "a model with no fields set serializes without error" do
       metadata = %PetstoreClient.Models.Metadata{}
       json = PetstoreClient.ObjectSerializer.serialize(metadata)
 
@@ -11,7 +11,7 @@ defmodule PetstoreClient.Models.MetadataTest do
     end
 
     @tag bhv: "models003"
-    test "deserialize empty object" do
+    test "an empty JSON object decodes to an empty model" do
       metadata = PetstoreClient.ObjectSerializer.deserialize("{}", "Metadata")
 
       assert metadata != nil
@@ -133,7 +133,7 @@ defmodule PetstoreClient.Models.MetadataTest do
     end
 
     @tag bhv: "models011"
-    test "test round trip preserves additional properties" do
+    test "a round trip preserves additional properties" do
       metadata = %PetstoreClient.Models.Metadata{
         additional_properties: %{"customField" => "hello", "anotherField" => "world"}
       }
@@ -154,7 +154,7 @@ defmodule PetstoreClient.Models.MetadataTest do
     end
 
     @tag bhv: "models010"
-    test "test declared property wins over colliding additional property" do
+    test "a declared property wins over a colliding additional property" do
       metadata = %PetstoreClient.Models.Metadata{
         created_at: "2024-01-01T00:00:00+00:00",
         additional_properties: %{"createdAt" => "x", "other" => "y"}

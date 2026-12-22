@@ -459,7 +459,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
   end
 
   @tag bhv: "retries019"
-  test "each call starts a fresh timeout budget" do
+  test "the timeout budget starts afresh for every call" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
     chain = "#{chasm_url}/test/redirect/chain/1"
 
@@ -619,7 +619,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
   end
 
   @tag bhv: "transport012"
-  test "injects custom User Agent header" do
+  test "the configured User-Agent header is sent" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
 
     transport = PetstoreClient.TransportOptions.new(user_agent: "MyApp/1.0")
@@ -813,7 +813,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
   end
 
   @tag bhv: "redirects008"
-  test "returns redirect when disabled" do
+  test "a redirect response is returned to the caller when following redirects is disabled" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
 
     transport = PetstoreClient.TransportOptions.new(follow_redirects: false)
@@ -832,7 +832,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
   end
 
   @tag bhv: "redirects005"
-  test "redirect 303 switches to GET and drops body" do
+  test "a 303 redirect switches the method to GET and drops the body" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
 
     transport =
@@ -1050,7 +1050,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
   # RFC 7231 §6.4.7 / RFC 7538. Regression test: ensure the follow-up
   # request after a 307 still carries the multipart form parts.
   @tag bhv: "retries012"
-  test "multipart body replayed on 307 redirect" do
+  test "a multipart body is replayed on a 307 redirect" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
 
     transport =
@@ -1366,7 +1366,7 @@ defmodule PetstoreClient.DefaultApiClientTest do
   end
 
   @tag bhv: "lifecycle023"
-  test "calling send after close throws the invalid state error" do
+  test "sending a request after the client is closed raises the invalid-state error" do
     client = PetstoreClient.DefaultApiClient.new()
     assert PetstoreClient.DefaultApiClient.close(client) == :ok
 

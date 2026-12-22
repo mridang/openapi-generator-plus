@@ -42,7 +42,7 @@ use petstore::TransportOptionsBuilder;
 
 #[test]
 /* bhv: lifecycle012 */
-fn construct_with_authenticator_only() {
+fn a_client_is_built_with_an_authenticator_alone() {
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
 
     let client = Client::new(Box::new(authenticator), None);
@@ -147,7 +147,7 @@ fn api_key_query_accepts_non_ascii() {
 
 #[test]
 /* bhv: lifecycle001 */
-fn api_groups_are_accessible() {
+fn the_client_exposes_every_api_group() {
     let authenticator = BearerAuthenticator::new("/api/v3", "test-token").unwrap();
 
     let client = Client::new(Box::new(authenticator), None);

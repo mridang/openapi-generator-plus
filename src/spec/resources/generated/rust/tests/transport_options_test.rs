@@ -27,7 +27,7 @@ fn verify_ssl_defaults_to_true() {
 
 #[test]
 /* bhv: options018 */
-fn ca_cert_path_defaults_to_null() {
+fn the_ca_certificate_path_is_unset_by_default() {
     let opts = TransportOptionsBuilder::new()
         .build()
         .expect("valid transport options");
@@ -39,7 +39,7 @@ fn ca_cert_path_defaults_to_null() {
 
 #[test]
 /* bhv: options032 */
-fn proxy_defaults_to_null() {
+fn the_proxy_is_unset_by_default() {
     let opts = TransportOptionsBuilder::new()
         .build()
         .expect("valid transport options");
@@ -71,7 +71,7 @@ fn follow_redirects_defaults_to_true() {
 
 #[test]
 /* bhv: options025 */
-fn max_redirects_defaults_to_null() {
+fn the_redirect_limit_is_unset_by_default() {
     let opts = TransportOptionsBuilder::new()
         .build()
         .expect("valid transport options");
@@ -156,7 +156,7 @@ fn inject_request_id_defaults_to_false() {
 
 #[test]
 /* bhv: config010 */
-fn builder_sets_all_fields() {
+fn every_field_that_is_set_is_read_back() {
     let ca_cert = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/certs/ca.pem").to_string();
     let opts = TransportOptionsBuilder::new()
         .verify_ssl(false)
@@ -213,7 +213,7 @@ fn a_malformed_proxy_url_fails_construction_with_an_invalid_proxy_url_error() {
 
 #[test]
 /* bhv: options024 */
-fn invalid_proxy_url_throws_error() {
+fn an_invalid_proxy_url_is_refused() {
     for (proxy, message) in [
         ("not-a-valid-url", "Invalid proxy URL: not-a-valid-url"),
         (
@@ -409,7 +409,7 @@ fn ca_file_rejection(name: &str, contents: &str) -> String {
 
 #[test]
 /* bhv: errors039 */
-fn garbage_pem_ca_cert_path_throws_argument_error_at_construction() {
+fn a_ca_certificate_file_that_is_not_pem_is_refused_at_construction() {
     let reason = ca_file_rejection("no-pem", "this is not a certificate\n");
     assert!(
         reason.starts_with("failed to parse CA certificate from ")
@@ -619,7 +619,7 @@ fn modifying_source_map_does_not_affect_built_options() {
 
 #[test]
 /* bhv: config006 */
-fn builder_produces_independent_instances() {
+fn two_instances_built_separately_are_independent_of_each_other() {
     let first = TransportOptionsBuilder::new()
         .verify_ssl(false)
         .build()
@@ -646,7 +646,7 @@ fn the_timeout_defaults_to_60000_ms_which_is_60_seconds() {
 
 #[test]
 /* bhv: options036 */
-fn setting_timeout_to_5000_is_accessible() {
+fn a_timeout_that_is_set_is_read_back() {
     let opts = TransportOptionsBuilder::new()
         .timeout(Some(5000))
         .build()
@@ -724,7 +724,7 @@ fn a_proxy_url_carrying_credentials_is_accepted() {
 
 #[test]
 /* bhv: options034 */
-fn setting_proxy_is_supported_on_all_platforms() {
+fn a_proxy_that_is_set_is_read_back() {
     // Proxy configuration must not panic on any platform.
     let opts = TransportOptionsBuilder::new()
         .proxy("http://proxy.example.com:8080")
@@ -736,7 +736,7 @@ fn setting_proxy_is_supported_on_all_platforms() {
 /// The README names the real builder setter, not another language's accessor.
 #[test]
 /* bhv: options044 */
-fn readme_names_the_builder_setter_that_rejects_a_socks_proxy() {
+fn the_readme_names_the_builder_setter_that_rejects_a_socks_proxy() {
     let readme = include_str!("../README.md");
     assert!(
         readme.contains(
@@ -771,7 +771,7 @@ fn inspect_masks_the_proxy_password_and_sensitive_default_headers() {
 
 #[test]
 /* bhv: options026 */
-fn max_retries_defaults_to_2() {
+fn the_retry_limit_defaults_to_2() {
     let opts = TransportOptionsBuilder::new()
         .build()
         .expect("valid transport options");

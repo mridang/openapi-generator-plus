@@ -418,7 +418,7 @@ async fn times_out_on_slow_endpoint() {
 
 #[tokio::test]
 /* bhv: transport012 */
-async fn injects_custom_user_agent_header() {
+async fn the_configured_user_agent_header_is_sent() {
     let chasm_url = testcontainers_helper::chasm_http_url();
     let transport = TransportOptionsBuilder::new()
         .user_agent("MyApp/1.0")
@@ -532,7 +532,7 @@ async fn follows_redirects_when_enabled() {
 
 #[tokio::test]
 /* bhv: redirects008 */
-async fn returns_redirect_when_disabled() {
+async fn a_redirect_response_is_returned_to_the_caller_when_following_redirects_is_disabled() {
     let chasm_url = testcontainers_helper::chasm_http_url();
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(false)
@@ -550,7 +550,7 @@ async fn returns_redirect_when_disabled() {
 /// Gap T3: 303 forces follow-up to GET and drops the body per RFC 7231 §6.4.4.
 #[tokio::test]
 /* bhv: redirects005 */
-async fn redirect_303_switches_to_get_and_drops_body() {
+async fn a_303_redirect_switches_the_method_to_get_and_drops_the_body() {
     let chasm_url = testcontainers_helper::chasm_http_url();
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
@@ -712,7 +712,7 @@ async fn a_307_from_https_to_http_with_a_body_raises_an_error_since_the_body_is_
 /// uploads that hit a 307 were silently re-sent without a body.
 #[tokio::test]
 /* bhv: retries012 */
-async fn multipart_body_replayed_on_307_redirect() {
+async fn a_multipart_body_is_replayed_on_a_307_redirect() {
     let chasm_url = testcontainers_helper::chasm_http_url();
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)

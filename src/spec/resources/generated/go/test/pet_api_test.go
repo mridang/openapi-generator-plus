@@ -406,7 +406,7 @@ func TestPetApi_FindPetsByStatusExplicitEmptyStatusSendsStatusKeyInQuery(t *test
 // An optional query parameter that allows an empty value is sent as the bare
 // key when the caller passes an empty string.
 // bhv: operations003
-func TestPetApi_AllowEmptyValueParamIncludedWhenValueIsEmptyString(t *testing.T) {
+func TestPetApi_AnAllowEmptyValueQueryParameterIsSentWhenItsValueIsAnEmptyString(t *testing.T) {
 	t.Parallel()
 	var capturedQuery string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2027,7 +2027,7 @@ func TestPetApi_ErrorHandlingRaisesTheServerErrorForAFailingPetCall(t *testing.T
 // method (not a silent nil / zero-valued struct), while WithHTTPInfo reports
 // nil Data.
 // bhv: operations036
-func TestPetApi_EmptyBodyOnABodyReturningOpThrowsApiError(t *testing.T) {
+func TestPetApi_AnEmptyBodyOnAnOperationThatReturnsAValueRaisesAnAPIError(t *testing.T) {
 	t.Parallel()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -2382,7 +2382,7 @@ func TestPetApi_AClientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction(t *testin
 // with a nil Auth) must fall back to the client's Configuration credentials. A
 // nil options pointer must not panic.
 // bhv: operations081
-func TestPetApi_TestAddPetUsingConfiguredCredentials(t *testing.T) {
+func TestPetApi_AddingAPetUsesTheConfiguredCredentials(t *testing.T) {
 	t.Parallel()
 	var capturedAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2789,7 +2789,7 @@ func TestPetApi_AMalformed2xxJSONBodyPropagatesTheDeserializationError(t *testin
 }
 
 // bhv: operations138
-func TestPetApi_AnErrorResponseIsThrownAsTheExceptionClassForItsStatusThroughTheTypedRoutes(t *testing.T) {
+func TestPetApi_AnErrorResponseIsRaisedAsTheErrorTypeOfItsStatusThroughTheTypedRoutes(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		status int

@@ -38,7 +38,7 @@ func TestTransportOptions_VerifySslDefaultsToTrue(t *testing.T) {
 }
 
 // bhv: options018
-func TestTransportOptions_CaCertPathDefaultsToNull(t *testing.T) {
+func TestTransportOptions_TheCACertificatePathIsUnsetByDefault(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -50,7 +50,7 @@ func TestTransportOptions_CaCertPathDefaultsToNull(t *testing.T) {
 }
 
 // bhv: options032
-func TestTransportOptions_ProxyDefaultsToNull(t *testing.T) {
+func TestTransportOptions_TheProxyIsUnsetByDefault(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -78,7 +78,7 @@ func TestTransportOptions_RejectsANonPositiveTimeoutWithTheCanonicalMessage(t *t
 }
 
 // bhv: options026
-func TestTransportOptions_MaxRetriesDefaultsTo2(t *testing.T) {
+func TestTransportOptions_TheRetryLimitDefaultsTo2(t *testing.T) {
 	t.Parallel()
 	defaults, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -101,7 +101,7 @@ func TestTransportOptions_MaxRetriesDefaultsTo2(t *testing.T) {
 }
 
 // bhv: options007
-func TestTransportOptions_ANegativeMaxRetriesIsRejected(t *testing.T) {
+func TestTransportOptions_ANegativeRetryLimitIsRefused(t *testing.T) {
 	t.Parallel()
 	_, err := petstore.NewTransportOptionsBuilder().MaxRetries(-1).Build()
 	if !errors.Is(err, petstore.ErrInvalidMaxRetries) {
@@ -140,7 +140,7 @@ func TestTransportOptions_FollowRedirectsDefaultsToTrue(t *testing.T) {
 }
 
 // bhv: options025
-func TestTransportOptions_MaxRedirectsDefaultsToNull(t *testing.T) {
+func TestTransportOptions_TheRedirectLimitIsUnsetByDefault(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -232,7 +232,7 @@ func TestTransportOptions_InjectRequestIdDefaultsToFalse(t *testing.T) {
 }
 
 // bhv: config010
-func TestTransportOptions_BuilderSetsAllFields(t *testing.T) {
+func TestTransportOptions_EveryFieldThatIsSetIsReadBack(t *testing.T) {
 	t.Parallel()
 	customAgent := "CustomAgent/2.0"
 	customTimeout := 30000
@@ -302,7 +302,7 @@ func TestTransportOptions_FollowRedirectsDefaultsToTrueWithNullMaxRedirects(t *t
 }
 
 // bhv: options024
-func TestTransportOptions_InvalidProxyURLThrowsError(t *testing.T) {
+func TestTransportOptions_AnInvalidProxyURLIsRefused(t *testing.T) {
 	t.Parallel()
 	for _, proxy := range []string{"not-a-valid-url", "ftp://proxy.example.com:21", "http://", "socks5://proxy.example.com:1080"} {
 		opts, err := petstore.NewTransportOptionsBuilder().
@@ -460,7 +460,7 @@ func TestTransportOptions_ModifyingSourceMapDoesNotAffectBuiltOptions(t *testing
 }
 
 // bhv: config006
-func TestTransportOptions_BuilderProducesIndependentInstances(t *testing.T) {
+func TestTransportOptions_TwoInstancesBuiltSeparatelyAreIndependentOfEachOther(t *testing.T) {
 	t.Parallel()
 	builder := petstore.NewTransportOptionsBuilder().VerifySsl(false)
 	first, err := builder.Build()
@@ -500,7 +500,7 @@ func TestTransportOptions_TheTimeoutDefaultsTo60000MsWhichIs60Seconds(t *testing
 }
 
 // bhv: options036
-func TestTransportOptions_SettingTimeoutTo5000IsAccessible(t *testing.T) {
+func TestTransportOptions_ATimeoutThatIsSetIsReadBack(t *testing.T) {
 	t.Parallel()
 	timeout := 5000
 	opts, err := petstore.NewTransportOptionsBuilder().Timeout(&timeout).Build()
@@ -600,7 +600,7 @@ func TestTransportOptions_SettingProxyIsSupportedOnAllPlatforms(t *testing.T) {
 // mistake just like a missing one: Build reports it, naming the file, instead of
 // the first request failing or silently falling back to the system trust store.
 // bhv: errors039
-func TestTransportOptions_GarbagePEMCaCertPathThrowsArgumentErrorAtConstruction(t *testing.T) {
+func TestTransportOptions_ACACertificateFileThatIsNotPEMIsRefusedAtConstruction(t *testing.T) {
 	t.Parallel()
 	path := filepath.Join(t.TempDir(), "ca.pem")
 	if err := os.WriteFile(path, []byte("this is not a certificate"), 0o600); err != nil {

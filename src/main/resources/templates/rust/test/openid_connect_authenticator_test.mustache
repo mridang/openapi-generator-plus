@@ -285,7 +285,7 @@ async fn the_authorization_url_always_requests_the_openid_scope_once() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc010 */
-async fn fetches_discovery_document() {
+async fn the_discovery_document_is_fetched() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"#,
@@ -328,7 +328,7 @@ async fn does_not_send_the_transport_default_headers_to_the_discovery_endpoint()
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc027 */
-async fn throws_when_discovery_returns_a_non_2xx_status() {
+async fn discovery_that_returns_a_non_2xx_status_raises_an_error() {
     let client = Arc::new(FakeApiClient::new());
     // Server returns 500 with an HTML body that is not valid discovery JSON.
     client.enqueue("<html><body>Internal Server Error</body></html>", 500);
@@ -349,7 +349,7 @@ async fn throws_when_discovery_returns_a_non_2xx_status() {
 /// A 404 from discovery is a `NotFoundException`.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc007 */
-async fn discovery404_raises_not_found_exception() {
+async fn a_404_from_the_discovery_endpoint_raises_a_not_found_error() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue("missing", 404);
     let mut auth = create_authenticator();
@@ -492,7 +492,7 @@ async fn get_auth_headers_returns_bearer_after_exchange() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc025 */
-async fn throws_when_discovery_missing_authorization_endpoint() {
+async fn a_discovery_document_without_an_authorization_endpoint_is_refused() {
     let client = Arc::new(FakeApiClient::new());
     // Missing authorization_endpoint must produce an error rather than build a
     // delegate with a null/empty endpoint URL.
@@ -519,7 +519,7 @@ async fn throws_when_discovery_missing_authorization_endpoint() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc026 */
-async fn throws_when_discovery_missing_token_endpoint() {
+async fn a_discovery_document_without_a_token_endpoint_is_refused() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize"}"#,
@@ -600,14 +600,14 @@ async fn a_max_age_beyond_one_year_is_clamped_to_one_year() {
 
 #[test]
 /* bhv: authoauthtwoauthcode014 */
-fn get_host_returns_configured_host() {
+fn the_authenticator_reports_the_host_it_was_configured_with() {
     let auth = create_authenticator();
     assert_eq!("https://api.example.com", auth.host());
 }
 
 #[test]
 /* bhv: authbasic006 */
-fn redacts_secret() {
+fn the_string_form_of_the_authenticator_masks_its_secret() {
     let auth = create_authenticator();
     let debug = format!("{:?}", auth);
     assert!(!debug.contains("my-client-secret"));
@@ -917,7 +917,7 @@ async fn rediscovery_keeps_the_pkce_verifier_of_the_authorization_url() {
  * (trailing slash aside), is accepted. */
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoidc024 */
-async fn throws_when_discovery_issuer_does_not_match_the_discovery_url() {
+async fn a_discovery_issuer_that_does_not_match_the_discovery_url_is_refused() {
     for (issuer, accepted) in [
         (Some("https://auth.example.com"), true),
         (Some("https://auth.example.com/"), true),

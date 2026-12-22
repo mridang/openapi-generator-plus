@@ -2,7 +2,7 @@ defmodule PetstoreClient.ClientTest do
   use ExUnit.Case, async: true
 
   @tag bhv: "lifecycle012"
-  test "construct with authenticator only" do
+  test "a client is built with an authenticator alone" do
     authenticator = PetstoreClient.Auth.BearerAuthenticator.new("/api/v3", "test-token")
 
     client = PetstoreClient.Client.new(authenticator)
@@ -592,7 +592,7 @@ defmodule PetstoreClient.ClientTest do
   end
 
   @tag bhv: "lifecycle006"
-  test "the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230" do
+  test "a bearer authenticator refuses a token with CR, LF or non-ASCII characters" do
     assert_raise ArgumentError, fn ->
       PetstoreClient.Auth.BearerAuthenticator.new("/api/v3", "tok\r\nInjected: yes")
     end
@@ -603,7 +603,7 @@ defmodule PetstoreClient.ClientTest do
   end
 
   @tag bhv: "lifecycle005"
-  test "bearer rejects empty token" do
+  test "a bearer authenticator refuses an empty token" do
     # bearer-no-empty-token-guard: an empty/whitespace token would emit a
     # bare "Authorization: Bearer " header, sending the request
     # unauthenticated, so new/2 must reject it.
@@ -727,7 +727,7 @@ defmodule PetstoreClient.ClientTest do
   end
 
   @tag bhv: "lifecycle001"
-  test "api groups are accessible" do
+  test "the client exposes every API group" do
     authenticator = PetstoreClient.Auth.BearerAuthenticator.new("/api/v3", "test-token")
 
     client = PetstoreClient.Client.new(authenticator)

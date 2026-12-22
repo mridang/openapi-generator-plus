@@ -1077,7 +1077,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam009 */
-    fn array_joins_with_space_for_ssv() {
+    fn an_array_is_joined_with_spaces_for_space_separated_values() {
         let items: Vec<String> = vec!["a".into(), "b".into(), "c".into()];
         let result = super::serialize_array_value(&items, "query", "ssv");
         assert_eq!(unwrap_single(result), "a b c");
@@ -1085,7 +1085,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam010 */
-    fn array_joins_with_tab_for_tsv() {
+    fn an_array_is_joined_with_tabs_for_tab_separated_values() {
         let items: Vec<String> = vec!["a".into(), "b".into(), "c".into()];
         let result = super::serialize_array_value(&items, "query", "tsv");
         assert_eq!(unwrap_single(result), "a\tb\tc");
@@ -1177,7 +1177,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam005 */
-    fn array_joins_with_comma() {
+    fn an_array_is_joined_with_commas() {
         let items: Vec<String> = vec!["a".into(), "b".into(), "c".into()];
         let result = super::serialize_array_value(&items, "header", "");
         assert_eq!(unwrap_single(result), "a,b,c");
@@ -1714,28 +1714,28 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam092 */
-    fn a_space_is_encoded_as_20() {
+    fn a_space_is_encoded_as_percent_20() {
         let result = super::serialize_value(Some("a b"), "path", "string", "");
         assert_eq!(result.unwrap(), "a%20b");
     }
 
     #[test]
     /* bhv: serializationparam091 */
-    fn slash_encoded() {
+    fn a_slash_is_percent_encoded() {
         let result = super::serialize_value(Some("a/b"), "path", "string", "");
         assert_eq!(result.unwrap(), "a%2Fb");
     }
 
     #[test]
     /* bhv: serializationparam079 */
-    fn question_mark_encoded() {
+    fn a_question_mark_is_percent_encoded() {
         let result = super::serialize_value(Some("a?b"), "path", "string", "");
         assert_eq!(result.unwrap(), "a%3Fb");
     }
 
     #[test]
     /* bhv: serializationparam043 */
-    fn hash_encoded() {
+    fn a_hash_is_percent_encoded() {
         let result = super::serialize_value(Some("a#b"), "path", "string", "");
         assert_eq!(result.unwrap(), "a%23b");
     }
@@ -1763,14 +1763,14 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam103 */
-    fn unicode_encoded_as_utf_8_percent() {
+    fn a_unicode_character_is_percent_encoded_as_its_utf_8_bytes() {
         let result = super::serialize_value(Some("日本"), "path", "string", "");
         assert_eq!(result.unwrap(), "%E6%97%A5%E6%9C%AC");
     }
 
     #[test]
     /* bhv: serializationparam034 */
-    fn empty_string_preserved() {
+    fn an_empty_string_is_kept_as_an_empty_value() {
         let result = super::serialize_value(Some(""), "path", "string", "");
         assert_eq!(result.unwrap(), "");
     }
@@ -1784,7 +1784,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam089 */
-    fn simple_style_encodes_value() {
+    fn the_simple_style_encodes_the_value() {
         let result = super::serialize_styled(
             "color",
             Some("a b"),
@@ -1910,7 +1910,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam059 */
-    fn matrix_style_encodes_value() {
+    fn the_matrix_style_encodes_the_value() {
         let result = super::serialize_styled(
             "color",
             Some("a b"),
@@ -1926,7 +1926,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam053 */
-    fn label_style_encodes_value() {
+    fn the_label_style_encodes_the_value() {
         let result = super::serialize_styled(
             "color",
             Some("a b"),

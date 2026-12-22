@@ -17,8 +17,8 @@ import Testing
   // MARK: - oneOf with discriminator: PetFood
 
   // bhv: unions012
-  @Test("pet food deserialize dry food")
-  func testPetFoodDeserializeDryFood() throws {
+  @Test("a PetFood payload with the dry discriminator decodes to DryFood")
+  func testAPetFoodPayloadWithTheDryDiscriminatorDecodesToDryFood() throws {
     let jsonData = Data("{\"foodType\":\"dry\",\"weightKg\":2.5}".utf8)
 
     let food = try JSONDecoder().decode(PetFood.self, from: jsonData)
@@ -27,8 +27,8 @@ import Testing
   }
 
   // bhv: unions013
-  @Test("pet food deserialize wet food")
-  func testPetFoodDeserializeWetFood() throws {
+  @Test("a PetFood payload with the wet discriminator decodes to WetFood")
+  func testAPetFoodPayloadWithTheWetDiscriminatorDecodesToWetFood() throws {
     let jsonData = Data("{\"foodType\":\"wet\",\"volumeMl\":400}".utf8)
 
     let food = try JSONDecoder().decode(PetFood.self, from: jsonData)
@@ -104,8 +104,8 @@ import Testing
   /// catch-all anyOf-style match nor silently return nil. The message
   /// must surface the offending discriminator value for diagnostics.
   // bhv: unions016
-  @Test("raises serialization error for unknown discriminator value")
-  func testRaisesSerializationErrorForUnknownDiscriminatorValue() {
+  @Test("an unknown discriminator value raises a serialization error")
+  func testAnUnknownDiscriminatorValueRaisesASerializationError() {
     let jsonData = Data("{\"foodType\":\"unknown\",\"weightKg\":1.0}".utf8)
     do {
       _ = try JSONDecoder().decode(PetFood.self, from: jsonData)
@@ -163,8 +163,8 @@ import Testing
   }
 
   // bhv: unions024
-  @Test("throws when discriminator value is empty")
-  func testThrowsWhenDiscriminatorValueIsEmpty() {
+  @Test("an empty discriminator value is refused")
+  func testAnEmptyDiscriminatorValueIsRefused() {
     // An empty discriminator value matches no listed subtype and must
     // fail decoding rather than route to a structurally-fitting variant.
     let jsonData = Data("{\"foodType\":\"\",\"weightKg\":2.5}".utf8)
@@ -205,8 +205,8 @@ import Testing
   }
 
   // bhv: unions020
-  @Test("serializes dry food back to JSON")
-  func testSerializesDryFoodBackToJSON() throws {
+  @Test("a DryFood serializes back to JSON")
+  func testADryFoodSerializesBackToJSON() throws {
     let jsonData = Data("{\"foodType\":\"dry\",\"weightKg\":2.5}".utf8)
     let food = try JSONDecoder().decode(PetFood.self, from: jsonData)
 
@@ -370,8 +370,8 @@ import Testing
   // MARK: - anyOf without discriminator: PetTreatment
 
   // bhv: unions014
-  @Test("pet treatment deserialize medication")
-  func testPetTreatmentDeserializeMedication() throws {
+  @Test("a PetTreatment payload decodes to a Medication")
+  func testAPetTreatmentPayloadDecodesToAMedication() throws {
     // Medication schema has fields: drugName (required), dosage (optional).
     // A medication-only payload must still decode to exactly the Medication
     // variant, with no Surgery variant retained.
@@ -386,8 +386,8 @@ import Testing
   }
 
   // bhv: unions006
-  @Test("any of deserializes surgery")
-  func testAnyOfDeserializesSurgery() throws {
+  @Test("an anyOf payload decodes into the matching variant")
+  func testAnAnyOfPayloadDecodesIntoTheMatchingVariant() throws {
     // A surgery-only payload must still decode to exactly the Surgery
     // variant, with no Medication variant retained.
     let jsonData = Data("{\"procedureName\":\"Spay\",\"durationMinutes\":45}".utf8)
@@ -400,8 +400,8 @@ import Testing
   }
 
   // bhv: unions007
-  @Test("any of no matching variant throws")
-  func testAnyOfNoMatchingVariantThrows() {
+  @Test("an anyOf payload that matches no variant is refused")
+  func testAnAnyOfPayloadThatMatchesNoVariantIsRefused() {
     // oneof-nondiscriminator-no-match-silent: a payload matching neither
     // Medication nor Surgery must surface as a decoding error rather than
     // a silently-empty union.
@@ -680,8 +680,8 @@ import Testing
   }
 
   // bhv: unions021
-  @Test("serializes pet with owner to JSON")
-  func testSerializesPetWithOwnerToJSON() throws {
+  @Test("a PetWithOwner serializes to JSON")
+  func testAPetWithOwnerSerializesToJSON() throws {
     let pet = PetWithOwner(
       name: "Fido", photoUrls: ["http://example.com/fido.jpg"], ownerName: "John Doe")
 

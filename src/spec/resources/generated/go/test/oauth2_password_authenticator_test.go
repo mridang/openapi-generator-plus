@@ -71,7 +71,7 @@ func createPasswordAuthenticator() *oauth.OAuth2PasswordAuthenticator {
 }
 
 // bhv: authoauthtwopassword014
-func TestOAuth2PasswordAuthenticator_SendsPasswordGrantType(t *testing.T) {
+func TestOAuth2PasswordAuthenticator_TheTokenRequestUsesThePasswordGrantType(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
 		responses: []fakePasswordResponse{
@@ -114,7 +114,7 @@ func TestOAuth2PasswordAuthenticator_ThePasswordSchemeWrapperSendsTheSpecScopesA
 }
 
 // bhv: authoauthtwopassword016
-func TestOAuth2PasswordAuthenticator_SendsUsernameAndPassword(t *testing.T) {
+func TestOAuth2PasswordAuthenticator_TheTokenRequestCarriesTheUsernameAndPassword(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
 		responses: []fakePasswordResponse{
@@ -136,7 +136,7 @@ func TestOAuth2PasswordAuthenticator_SendsUsernameAndPassword(t *testing.T) {
 }
 
 // bhv: authoauthtwoclientcred011
-func TestOAuth2PasswordAuthenticator_SendsClientIdAndSecret(t *testing.T) {
+func TestOAuth2PasswordAuthenticator_TheTokenRequestCarriesTheClientIdAndClientSecret(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
 		responses: []fakePasswordResponse{
@@ -158,7 +158,7 @@ func TestOAuth2PasswordAuthenticator_SendsClientIdAndSecret(t *testing.T) {
 }
 
 // bhv: authoauthtwoclientcred008
-func TestOAuth2PasswordAuthenticator_ReturnsAuthorizationBearerHeader(t *testing.T) {
+func TestOAuth2PasswordAuthenticator_TheAccessTokenIsReturnedAsABearerAuthorizationHeader(t *testing.T) {
 	t.Parallel()
 	client := &fakePasswordClient{
 		responses: []fakePasswordResponse{
@@ -203,7 +203,7 @@ func TestOAuth2PasswordAuthenticator_UsesRefreshTokenOnSubsequentCalls(t *testin
 }
 
 // bhv: authoauthtwoauthcode014
-func TestOAuth2PasswordAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
+func TestOAuth2PasswordAuthenticator_TheAuthenticatorReportsTheHostItWasConfiguredWith(t *testing.T) {
 	t.Parallel()
 	authObj := createPasswordAuthenticator()
 
@@ -213,7 +213,7 @@ func TestOAuth2PasswordAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) 
 }
 
 // bhv: authbasic006
-func TestOAuth2PasswordAuthenticator_RedactsSecret(t *testing.T) {
+func TestOAuth2PasswordAuthenticator_TheStringFormOfTheAuthenticatorMasksItsSecret(t *testing.T) {
 	t.Parallel()
 	authObj := createPasswordAuthenticator()
 	for _, s := range []string{authObj.String(), fmt.Sprintf("%v", authObj), fmt.Sprintf("%+v", authObj), fmt.Sprintf("%#v", authObj), fmt.Sprintf("%v", *authObj), fmt.Sprintf("%+v", *authObj), fmt.Sprintf("%#v", *authObj)} {

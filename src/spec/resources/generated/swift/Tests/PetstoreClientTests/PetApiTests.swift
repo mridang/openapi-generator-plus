@@ -1095,8 +1095,8 @@ final class PetApiTests {
   // than returning a silent nil or crashing — Swift is the canonical
   // throwing side and this pins that contract.
   // bhv: operations036
-  @Test("empty body on a body returning op throws api error")
-  func testEmptyBodyOnABodyReturningOpThrowsApiError() async {
+  @Test("an empty body on an operation that returns a value raises an API error")
+  func testAnEmptyBodyOnAnOperationThatReturnsAValueRaisesAnAPIError() async {
     let mockApi = petApiForMock(statusCode: 200, body: "")
     var caught: ApiException? = nil
     do {
@@ -1114,8 +1114,7 @@ final class PetApiTests {
 
   /* A malformed 2xx body fails loud with a serialization error, never as the raw string. */
   // bhv: operations127
-  @Test(
-    "a malformed 2 xx body fails with a serialization error instead of returning the raw string")
+  @Test("a malformed 2xx body fails with a serialization error instead of returning the raw string")
   func testAMalformed2xxBodyFailsWithASerializationErrorInsteadOfReturningTheRawString()
     async throws
   {
@@ -1138,11 +1137,8 @@ final class PetApiTests {
 
   /* An error status is thrown as the class for that status, through the typed routes. */
   // bhv: operations138
-  @Test(
-    "an error response is thrown as the exception class for its status through the typed routes")
-  func testAnErrorResponseIsThrownAsTheExceptionClassForItsStatusThroughTheTypedRoutes()
-    async throws
-  {
+  @Test("an error response is raised as the error type of its status through the typed routes")
+  func testAnErrorResponseIsRaisedAsTheErrorTypeOfItsStatusThroughTheTypedRoutes() async throws {
     let mockApi = petApiForMock(statusCode: 404, body: "{\"message\":\"Item not found\"}")
     let error = await #expect(throws: NotFoundException.self) {
       _ = try await mockApi.getPetById(petId: 1)
@@ -1718,8 +1714,8 @@ final class PetApiTests {
   }
 
   // bhv: operations052
-  @Test("get pet by name throws when required path param is empty")
-  func testGetPetByNameThrowsWhenRequiredPathParamIsEmpty() async throws {
+  @Test("an empty required path parameter is refused")
+  func testAnEmptyRequiredPathParameterIsRefused() async throws {
     let mockClient = MockApiClient()
     mockClient.responseStatusCode = 200
     mockClient.responseBody = "[]"

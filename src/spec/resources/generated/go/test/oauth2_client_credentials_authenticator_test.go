@@ -116,7 +116,7 @@ func TestOAuth2ClientCredentialsAuthenticator_SchemeWrapperSendsTheSpecScopesToT
 }
 
 // bhv: authoauthtwoclientcred011
-func TestOAuth2ClientCredentialsAuthenticator_SendsClientIdAndSecret(t *testing.T) {
+func TestOAuth2ClientCredentialsAuthenticator_TheTokenRequestCarriesTheClientIdAndClientSecret(t *testing.T) {
 	t.Parallel()
 	client := &fakeClientCredsClient{
 		responses: []fakeClientCredsResponse{
@@ -138,7 +138,7 @@ func TestOAuth2ClientCredentialsAuthenticator_SendsClientIdAndSecret(t *testing.
 }
 
 // bhv: authoauthtwoclientcred013
-func TestOAuth2ClientCredentialsAuthenticator_SendsScopes(t *testing.T) {
+func TestOAuth2ClientCredentialsAuthenticator_TheTokenRequestSendsTheConfiguredScopes(t *testing.T) {
 	t.Parallel()
 	client := &fakeClientCredsClient{
 		responses: []fakeClientCredsResponse{
@@ -157,7 +157,7 @@ func TestOAuth2ClientCredentialsAuthenticator_SendsScopes(t *testing.T) {
 }
 
 // bhv: authoauthtwoclientcred008
-func TestOAuth2ClientCredentialsAuthenticator_ReturnsAuthorizationBearerHeader(t *testing.T) {
+func TestOAuth2ClientCredentialsAuthenticator_TheAccessTokenIsReturnedAsABearerAuthorizationHeader(t *testing.T) {
 	t.Parallel()
 	client := &fakeClientCredsClient{
 		responses: []fakeClientCredsResponse{
@@ -239,7 +239,7 @@ func TestOAuth2ClientCredentialsAuthenticator_WhenTheTokenRequestFailsTheHeaderC
 }
 
 // bhv: authoauthtwoclientcred003
-func TestOAuth2ClientCredentialsAuthenticator_CachesTokenAcrossCalls(t *testing.T) {
+func TestOAuth2ClientCredentialsAuthenticator_AFetchedTokenIsReusedAcrossCalls(t *testing.T) {
 	t.Parallel()
 	// The token manager caches the access token until expiry, so two
 	// consecutive header requests reuse the same token and issue only a single
@@ -289,7 +289,7 @@ func TestOAuth2ClientCredentialsAuthenticator_OneTokenIsRequestedAndCachedPerSco
 }
 
 // bhv: authoauthtwoauthcode014
-func TestOAuth2ClientCredentialsAuthenticator_GetHostReturnsConfiguredHost(t *testing.T) {
+func TestOAuth2ClientCredentialsAuthenticator_TheAuthenticatorReportsTheHostItWasConfiguredWith(t *testing.T) {
 	t.Parallel()
 	authObj := createClientCredentialsAuthenticator()
 
@@ -299,7 +299,7 @@ func TestOAuth2ClientCredentialsAuthenticator_GetHostReturnsConfiguredHost(t *te
 }
 
 // bhv: authbasic006
-func TestOAuth2ClientCredentialsAuthenticator_RedactsSecret(t *testing.T) {
+func TestOAuth2ClientCredentialsAuthenticator_TheStringFormOfTheAuthenticatorMasksItsSecret(t *testing.T) {
 	t.Parallel()
 	authObj := createClientCredentialsAuthenticator()
 	for _, s := range []string{authObj.String(), fmt.Sprintf("%v", authObj), fmt.Sprintf("%+v", authObj), fmt.Sprintf("%#v", authObj), fmt.Sprintf("%v", *authObj), fmt.Sprintf("%+v", *authObj), fmt.Sprintf("%#v", *authObj)} {

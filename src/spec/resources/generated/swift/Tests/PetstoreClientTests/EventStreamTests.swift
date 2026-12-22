@@ -132,21 +132,21 @@ import Testing
 
   /* A JSON Lines stream yields one decoded item per line and skips blank lines. */
   // bhv: streaming002
-  @Test("AJSON lines stream yields one decoded item per line and skips blank lines")
+  @Test("a JSON Lines stream yields one decoded item per line and skips blank lines")
   func testAJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines() async throws {
     #expect(try await lines("a\n\n  \nb\nc\n") == ["a", "b", "c"])
   }
 
   /* A JSON Lines stream accepts CRLF line ends and a last line without a newline. */
   // bhv: streaming003
-  @Test("AJSON lines stream accepts CRLF line ends and a last line without a newline")
+  @Test("a JSON Lines stream accepts CRLF line ends and a last line without a newline")
   func testAJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline() async throws {
     #expect(try await lines("a\r\nb\r\nc") == ["a", "b", "c"])
   }
 
   /* A JSON Lines line that does not decode raises a serialization error naming the 1-based line and ends the stream after the items before it. */
   // bhv: streaming004
-  @Test("AJSON lines line that does not decode raises a serialization error naming its line")
+  @Test("a JSON Lines line that does not decode raises a serialization error naming its line")
   func testAJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine() async throws {
     let stream = JsonLinesStream<Int>(
       source: bytes("1\n2\nnope\n4\n"), decode: { [self] in try number($0) }, maxLineBytes: 1024,

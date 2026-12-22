@@ -191,7 +191,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoidc010"
-    test "fetches discovery document" do
+    test "the discovery document is fetched" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -394,7 +394,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoidc027"
-    test "throws when discovery returns a non 2xx status" do
+    test "discovery that returns a non-2xx status raises an error" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -420,7 +420,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     # authorization/token endpoint must raise rather than silently building
     # a delegate with empty endpoint URLs.
     @tag bhv: "authoidc025"
-    test "throws when discovery missing authorization endpoint" do
+    test "a discovery document without an authorization endpoint is refused" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -445,7 +445,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoidc026"
-    test "throws when discovery missing token endpoint" do
+    test "a discovery document without a token endpoint is refused" do
       fake_client =
         FakeApiClient.new([
           %PetstoreClient.ApiHttpResponse{
@@ -533,7 +533,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoidc024"
-    test "throws when discovery issuer does not match the discovery url" do
+    test "a discovery issuer that does not match the discovery URL is refused" do
       for doc <- [
             %{
               "issuer" => "https://evil.example.com",
@@ -668,7 +668,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoidc007"
-    test "discovery404 raises not found exception" do
+    test "a 404 from the discovery endpoint raises a not-found error" do
       fake_client =
         FakeApiClient.new([%PetstoreClient.ApiHttpResponse{status_code: 404, body: "missing"}])
 
@@ -797,7 +797,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoauthcode014"
-    test "get host returns configured host" do
+    test "the authenticator reports the host it was configured with" do
       auth = create_authenticator()
 
       assert PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.host(auth) ==
@@ -861,7 +861,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     end
 
     @tag bhv: "authbasic006"
-    test "redacts secret" do
+    test "the string form of the authenticator masks its secret" do
       auth = create_authenticator()
 
       refute inspect(auth) =~ "my-client-secret"

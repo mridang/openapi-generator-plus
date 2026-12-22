@@ -64,8 +64,8 @@ import Testing
   }
 
   // bhv: config011
-  @Test("builder sets base url")
-  func testBuilderSetsBaseUrl() {
+  @Test("the base URL that is set is read back")
+  func testTheBaseURLThatIsSetIsReadBack() {
     let config = ConfigurationBuilder()
       .baseURL("https://custom.example.com")
       .build()
@@ -241,8 +241,8 @@ import Testing
   }
 
   // bhv: config016
-  @Test("invalid server variable enum value throws")
-  func testInvalidServerVariableEnumValueThrows() {
+  @Test("a server variable value outside its enum is refused")
+  func testAServerVariableValueOutsideItsEnumIsRefused() {
     let server = ServerConfiguration(
       urlTemplate: "https://{env}.example.com",
       variables: [
@@ -271,8 +271,8 @@ import Testing
   }
 
   // bhv: config006
-  @Test("builder produces independent instances")
-  func testBuilderProducesIndependentInstances() {
+  @Test("two instances built separately are independent of each other")
+  func testTwoInstancesBuiltSeparatelyAreIndependentOfEachOther() {
     let builder = ConfigurationBuilder().baseURL("https://example.com")
     let first = builder.build()
     let second = builder.build()
@@ -284,8 +284,8 @@ import Testing
   }
 
   // bhv: config005
-  @Test("builder produces correct defaults")
-  func testBuilderProducesCorrectDefaults() {
+  @Test("a configuration built with no settings has the documented defaults")
+  func testAConfigurationBuiltWithNoSettingsHasTheDocumentedDefaults() {
     let config = Configuration.builder().build()
     #expect(config.defaultHeaders.isEmpty)
     #expect(config.baseURL == Configuration.default().baseURL)
@@ -304,8 +304,8 @@ import Testing
   }
 
   // bhv: config010
-  @Test("builder sets all fields")
-  func testBuilderSetsAllFields() {
+  @Test("every field that is set is read back")
+  func testEveryFieldThatIsSetIsReadBack() {
     let config = Configuration.builder()
       .baseURL("https://example.com")
       .defaultHeader(name: "X-A", value: "1")

@@ -91,8 +91,8 @@ import Testing
     }
 
     // bhv: authoauthtwoauthcode007
-    @Test("builds authorization url with state")
-    func testBuildsAuthorizationUrlWithState() throws {
+    @Test("the authorization URL carries the state value")
+    func testTheAuthorizationURLCarriesTheStateValue() throws {
         let auth = createAuthenticator()
 
         let url = try auth.buildAuthorizationURL(state: "my-state")
@@ -153,8 +153,8 @@ import Testing
     /* A request made before setAccessToken is a wrong call order: authHeaders
      * throws ConfigurationException.invalidState, never a trap. */
     // bhv: authoauthtwoimplicit012
-    @Test("throws when access token not set")
-    func testThrowsWhenAccessTokenNotSet() async {
+    @Test("a request fails when the access token is not set")
+    func testARequestFailsWhenTheAccessTokenIsNotSet() async {
         let auth = createAuthenticator()
 
         let error = await #expect(throws: ConfigurationException.self) {
@@ -171,7 +171,7 @@ import Testing
      * ConfigurationException.invalidArgument, never a trap, and is not stored. */
     @Test(arguments: [XMLSafeArgument("CRLF injected", "tok\r\nInjected: yes"), XMLSafeArgument("non-ASCII", "ñoño"), XMLSafeArgument("NUL", "tok\u{0}")])
     // bhv: authoauthtwoimplicit013
-    func testThrowsWhenAccessTokenSetToEmpty(token: XMLSafeArgument) async {
+    func testAnEmptyAccessTokenIsRefused(token: XMLSafeArgument) async {
         let auth = createAuthenticator()
         let error = #expect(throws: ConfigurationException.self) {
             try auth.setAccessToken(token.value)
@@ -201,16 +201,16 @@ import Testing
     }
 
     // bhv: authoauthtwoauthcode014
-    @Test("get host returns configured host")
-    func testGetHostReturnsConfiguredHost() {
+    @Test("the authenticator reports the host it was configured with")
+    func testTheAuthenticatorReportsTheHostItWasConfiguredWith() {
         let auth = createAuthenticator()
 
         #expect(auth.host() == "https://api.example.com")
     }
 
     // bhv: authbasic006
-    @Test("redacts secret")
-    func testRedactsSecret() async throws {
+    @Test("the string form of the authenticator masks its secret")
+    func testTheStringFormOfTheAuthenticatorMasksItsSecret() async throws {
         let auth = createAuthenticator()
         try auth.setAccessToken("implicit-tok")
         let description = String(describing: auth)
@@ -226,8 +226,8 @@ import Testing
 
     /* The authorize URL parameters are emitted in the fixed cross-SDK order. */
     // bhv: auth014
-    @Test("the authorization URL encodes spaces between scopes as 20 never as a plus sign")
-    func testTheAuthorizationURLEncodesSpacesBetweenScopesAs20NeverAsAPlusSign() throws {
+    @Test("the authorization URL encodes spaces between scopes as %20 and never as a plus sign")
+    func testTheAuthorizationURLEncodesSpacesBetweenScopesAsPercent20AndNeverAsAPlusSign() throws {
         let auth = createAuthenticator()
 
         let url = try auth.buildAuthorizationURL(state: "s")

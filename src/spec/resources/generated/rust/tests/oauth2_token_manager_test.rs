@@ -209,7 +209,7 @@ fn pairs_of(expected: &[(&str, &str)]) -> Vec<(String, String)> {
 /// A 2xx token response that is not JSON is an OAuth2TokenException.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr001 */
-async fn a_2xx_token_response_that_is_not_json_raises_oauth2_token_error() {
+async fn a_2xx_token_response_that_is_not_json_raises_the_oauth2_token_error() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue("<html>gateway</html>", 200);
     let manager = OAuth2TokenManager::new();
@@ -393,7 +393,7 @@ async fn extracts_access_token_from_response() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr028 */
-async fn stores_refresh_token() {
+async fn the_refresh_token_from_the_token_response_is_stored() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}"#,
@@ -441,7 +441,7 @@ async fn returns_cached_token_when_not_expired() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr021 */
-async fn refetches_token_when_expired() {
+async fn an_expired_token_is_fetched_again_on_the_next_call() {
     let client = Arc::new(FakeApiClient::new());
     // First token with a zero lifetime (stale at once, so the next call refetches)
     client.enqueue(r#"{"access_token":"tok1","expires_in":0}"#, 200);
@@ -543,7 +543,7 @@ async fn throws_when_no_api_client_injected() {
 /// through as the `NetworkException` / `NetworkTimeoutException` it already is.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr037 */
-async fn token_transport_failure_propagates_network_exception() {
+async fn a_transport_failure_during_the_token_request_surfaces_as_a_network_error() {
     let mut params = HashMap::new();
     params.insert("grant_type".to_string(), "client_credentials".to_string());
 
@@ -893,7 +893,7 @@ async fn expires_in_as_float_is_floored() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr011 */
-async fn expires_in_negative_skips_caching() {
+async fn a_token_response_with_a_negative_lifetime_is_not_cached() {
     // D1: a negative expires_in (e.g. -1) must mark the token as
     // immediately stale so the very next call refetches.
     let client = Arc::new(FakeApiClient::new());
@@ -1094,7 +1094,7 @@ async fn token_endpoint_redirect_is_rejected() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr031 */
-async fn throws_when_token_request_fails() {
+async fn a_failed_token_request_raises_an_error() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"error":"invalid_client"}"#, 401);
 
@@ -1117,7 +1117,7 @@ async fn throws_when_token_request_fails() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr036 */
-async fn token_response_missing_access_token_throws_typed_error() {
+async fn a_token_response_without_an_access_token_raises_the_typed_token_error() {
     // A 2xx response whose body omits access_token must surface as the typed
     // OAuth2TokenException, not silently cache an empty token.
     let client = Arc::new(FakeApiClient::new());

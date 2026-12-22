@@ -56,8 +56,8 @@ import Testing
 
   /* An empty accept array yields the empty string for Accept, which means no Accept value is sent. */
   // bhv: headers027
-  @Test("returns empty string for empty accept array")
-  func testReturnsEmptyStringForEmptyAcceptArray() {
+  @Test("an empty accept list yields an empty string")
+  func testAnEmptyAcceptListYieldsAnEmptyString() {
     let hs = HeaderSelector()
     let headers = hs.selectHeaders(accept: [], contentType: "application/json", isMultipart: false)
 
@@ -176,8 +176,8 @@ import Testing
   }
 
   // bhv: headers010
-  @Test("filters out empty entries")
-  func testFiltersOutEmptyEntries() {
+  @Test("empty entries are dropped")
+  func testEmptyEntriesAreDropped() {
     let hs = HeaderSelector()
     let headers = hs.selectHeaders(
       accept: ["", "image/png", "", "application/json"],
@@ -189,8 +189,8 @@ import Testing
   }
 
   // bhv: headers008
-  @Test("drops whitespace only entries")
-  func testDropsWhitespaceOnlyEntries() {
+  @Test("whitespace-only entries are dropped")
+  func testWhitespaceOnlyEntriesAreDropped() {
     let hs = HeaderSelector()
     let headers = hs.selectHeaders(
       accept: ["   ", "application/json"],

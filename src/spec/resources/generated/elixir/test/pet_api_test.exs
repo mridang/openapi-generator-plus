@@ -1175,7 +1175,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   # back with an empty body must surface a typed ApiException from the plain
   # (non-_with_http_info) convenience method, not a silent nil.
   @tag bhv: "operations036"
-  test "empty body on a body returning op throws Api Error" do
+  test "an empty body on an operation that returns a value raises an API error" do
     api = new_pet_api_for_mock(200, "application/json", "")
 
     assert {:error, %PetstoreClient.Errors.ApiException{} = error} =
@@ -2291,7 +2291,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   @tag bhv: "operations052"
-  test "get pet by name throws when required path param is empty" do
+  test "an empty required path parameter is refused" do
     {:ok, name} = PathCapturingApiClient.start()
     config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     api = PetstoreClient.Api.PetApi.new(PathCapturingApiClient, config)

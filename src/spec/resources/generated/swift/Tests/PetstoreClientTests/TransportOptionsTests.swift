@@ -35,15 +35,15 @@ import Testing
   }
 
   // bhv: options018
-  @Test("ca cert path defaults to null")
-  func testCaCertPathDefaultsToNull() throws {
+  @Test("the CA certificate path is unset by default")
+  func testTheCACertificatePathIsUnsetByDefault() throws {
     let opts = try TransportOptionsBuilder().build()
     #expect(opts.caCertPath == nil)
   }
 
   // bhv: options032
-  @Test("proxy defaults to null")
-  func testProxyDefaultsToNull() throws {
+  @Test("the proxy is unset by default")
+  func testTheProxyIsUnsetByDefault() throws {
     let opts = try TransportOptionsBuilder().build()
     #expect(opts.proxy == nil)
   }
@@ -63,8 +63,8 @@ import Testing
   }
 
   // bhv: options025
-  @Test("max redirects defaults to null")
-  func testMaxRedirectsDefaultsToNull() throws {
+  @Test("the redirect limit is unset by default")
+  func testTheRedirectLimitIsUnsetByDefault() throws {
     let opts = try TransportOptionsBuilder().build()
     #expect(opts.maxRedirects == nil)
   }
@@ -99,8 +99,8 @@ import Testing
   }
 
   // bhv: options026
-  @Test("max retries defaults to 2")
-  func testMaxRetriesDefaultsTo2() throws {
+  @Test("the retry limit defaults to 2")
+  func testTheRetryLimitDefaultsTo2() throws {
     #expect(try TransportOptionsBuilder().build().maxRetries == 2)
   }
 
@@ -112,8 +112,8 @@ import Testing
   }
 
   // bhv: options007
-  @Test("a negative max retries is rejected")
-  func testANegativeMaxRetriesIsRejected() throws {
+  @Test("a negative retry limit is refused")
+  func testANegativeRetryLimitIsRefused() throws {
     #expect(throws: ConfigurationException.self) {
       try TransportOptionsBuilder().maxRetries(-1).build()
     }
@@ -230,8 +230,8 @@ import Testing
   }
 
   // bhv: config010
-  @Test("builder sets all fields")
-  func testBuilderSetsAllFields() throws {
+  @Test("every field that is set is read back")
+  func testEveryFieldThatIsSetIsReadBack() throws {
     let opts = try TransportOptionsBuilder()
       .verifySsl(false)
       .caCertPath("/path/to/ca.pem")
@@ -268,8 +268,8 @@ import Testing
   }
 
   // bhv: options024
-  @Test("invalid proxy URL throws error")
-  func testInvalidProxyURLThrowsError() throws {
+  @Test("an invalid proxy URL is refused")
+  func testAnInvalidProxyURLIsRefused() throws {
     #expect(throws: ConfigurationException.invalidProxy("Invalid proxy URL: not a valid url")) {
       try TransportOptionsBuilder().proxy("not a valid url").build()
     }
@@ -468,8 +468,8 @@ import Testing
   /* The README names the real setter, `TransportOptionsBuilder.proxy(_:)`,
      and not another language's accessor. */
   // bhv: options044
-  @Test("README names the builder setter that rejects ASOCKS proxy")
-  func testREADMENamesTheBuilderSetterThatRejectsASOCKSProxy() throws {
+  @Test("the README names the builder setter that rejects a SOCKS proxy")
+  func testTheREADMENamesTheBuilderSetterThatRejectsASOCKSProxy() throws {
     let readme = try String(
       contentsOf: URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("README.md"),
@@ -550,8 +550,8 @@ import Testing
   }
 
   // bhv: config006
-  @Test("builder produces independent instances")
-  func testBuilderProducesIndependentInstances() throws {
+  @Test("two instances built separately are independent of each other")
+  func testTwoInstancesBuiltSeparatelyAreIndependentOfEachOther() throws {
     let builder = TransportOptionsBuilder()
       .verifySsl(false)
     let first = try builder.build()
@@ -573,8 +573,8 @@ import Testing
   }
 
   // bhv: options036
-  @Test("setting timeout to 5000 is accessible")
-  func testSettingTimeoutTo5000IsAccessible() throws {
+  @Test("a timeout that is set is read back")
+  func testATimeoutThatIsSetIsReadBack() throws {
     let opts = try TransportOptionsBuilder().timeout(5000).build()
     #expect(opts.timeout == 5000)
   }

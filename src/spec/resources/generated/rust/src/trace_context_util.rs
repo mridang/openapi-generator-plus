@@ -110,7 +110,7 @@ mod tests {
 
     #[test]
     /* bhv: tracing007 */
-    fn no_op_without_tracer() {
+    fn adding_trace_context_does_nothing_when_no_tracer_is_active() {
         let mut headers = HashMap::new();
         headers.insert("X-Existing".to_string(), "value".to_string());
 
@@ -123,7 +123,7 @@ mod tests {
 
     #[test]
     /* bhv: tracing003 */
-    fn empty_headers_do_not_cause_exception() {
+    fn empty_headers_are_accepted() {
         let mut headers = HashMap::new();
 
         /* Should not panic with empty headers map */

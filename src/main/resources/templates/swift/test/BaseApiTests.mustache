@@ -455,8 +455,8 @@ import Testing
     // MARK: - Error hierarchy
 
     // bhv: errors033
-    @Test("not found error is client error is api error")
-    func testNotFoundErrorIsClientErrorIsApiError() async throws {
+    @Test("a not-found error is a client error and an API error")
+    func testANotFoundErrorIsAClientErrorAndAnAPIError() async throws {
         let mockClient = MockApiClient()
         mockClient.responseStatusCode = 404
         mockClient.responseBody = "{\"message\":\"not found\"}"
@@ -474,8 +474,8 @@ import Testing
     }
 
     // bhv: errors031
-    @Test("internal server error exception is a server exception")
-    func testInternalServerErrorExceptionIsAServerException() async throws {
+    @Test("an internal server error is a server error")
+    func testAnInternalServerErrorIsAServerError() async throws {
         let mockClient = MockApiClient()
         mockClient.responseStatusCode = 500
         mockClient.responseBody = "{\"message\":\"internal\"}"
@@ -905,8 +905,8 @@ import Testing
 
     /* A bearer token is not one this SDK fetched, so a 401 is never replayed. */
     // bhv: retries002
-    @Test("a bearer authenticator never replays")
-    func testABearerAuthenticatorNeverReplays() async throws {
+    @Test("a 401 with a static bearer authenticator is not replayed")
+    func testA401WithAStaticBearerAuthenticatorIsNotReplayed() async throws {
         let client = ScriptedApiClient(statuses: [401, 200])
         let auth = try BearerAuthenticator(host: "https://example.com", token: "static-token")
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -1070,8 +1070,8 @@ import Testing
     }
 
     // bhv: hooks009
-    @Test("the plain and the with http info variant of an operation call the hook once each")
-    func testThePlainAndTheWithHttpInfoVariantOfAnOperationCallTheHookOnceEach() async throws {
+    @Test("the plain and the with-HTTP-info variant of an operation call the hook once each")
+    func testThePlainAndTheWithHTTPInfoVariantOfAnOperationCallTheHookOnceEach() async throws {
         let hook = RecordingHook()
         let api = hookedApi(hook, transport: ScriptedTransport([.status(200), .status(200)]))
 
@@ -1153,8 +1153,8 @@ import Testing
     }
 
     // bhv: hooks013
-    @Test("finish gets status 0 null headers and the network error when no response arrived")
-    func testFinishGetsStatus0NullHeadersAndTheNetworkErrorWhenNoResponseArrived() async throws {
+    @Test("the finish hook gets status 0, no headers and the network error when no response arrived")
+    func testTheFinishHookGetsStatus0NoHeadersAndTheNetworkErrorWhenNoResponseArrived() async throws {
         let hook = RecordingHook()
         let failure = NetworkException(statusCode: 0, message: "connection refused")
         let transport = ScriptedTransport([.fail(failure)])
@@ -1189,8 +1189,8 @@ import Testing
     }
 
     // bhv: hooks015
-    @Test("finish gets the cancellation and the call rethrows it never as the timeout error")
-    func testFinishGetsTheCancellationAndTheCallRethrowsItNeverAsTheTimeoutError() async throws {
+    @Test("the finish hook gets the cancellation and the call raises it again, never as the timeout error")
+    func testTheFinishHookGetsTheCancellationAndTheCallRaisesItAgainNeverAsTheTimeoutError() async throws {
         let hook = RecordingHook()
         let transport = ScriptedTransport([.fail(CancellationError())])
 
@@ -1370,8 +1370,8 @@ import Testing
     }
 
     // bhv: serializationwire006
-    @Test("empty binary body yields null")
-    func testEmptyBinaryBodyYieldsNull() async throws {
+    @Test("an empty binary response body yields no value")
+    func testAnEmptyBinaryResponseBodyYieldsNoValue() async throws {
         let mockClient = MockApiClient()
         mockClient.responseBody = ""
         mockClient.responseHeaders = ["Content-Type": "application/octet-stream"]
@@ -1385,8 +1385,8 @@ import Testing
     }
 
     // bhv: operations016
-    @Test("sends no body when null")
-    func testSendsNoBodyWhenNull() {
+    @Test("a null body sends no request body")
+    func testANullBodySendsNoRequestBody() {
         let result = try? BaseApi.serializeBody(nil, contentType: "application/json")
         #expect(result == nil) // nil body serializes to nil
     }
@@ -1411,8 +1411,8 @@ import Testing
     // '%20', matching the 9-SDK majority. A literal '+' in the value must be
     // percent-encoded to %2B so the two are unambiguous on the wire.
     // bhv: serializationwire012
-    @Test("a form urlencoded body encodes a space as plus not 20")
-    func testAFormUrlencodedBodyEncodesASpaceAsPlusNot20() {
+    @Test("a form-urlencoded body encodes a space as a plus and not as %20")
+    func testAFormUrlencodedBodyEncodesASpaceAsAPlusAndNotAsPercent20() {
         let params: [String: Any] = ["q": "a b c"]
         let result = try? BaseApi.serializeBody(params, contentType: "application/x-www-form-urlencoded")
         let str = result.flatMap { String(data: $0, encoding: .utf8) }
@@ -1446,8 +1446,8 @@ import Testing
     // MARK: - URL trailing-slash collapse
 
     // bhv: operations007
-    @Test("collapses double slash when base url has trailing slash")
-    func testCollapsesDoubleSlashWhenBaseUrlHasTrailingSlash() async throws {
+    @Test("a base URL with a trailing slash does not produce a double slash in the request URL")
+    func testABaseURLWithATrailingSlashDoesNotProduceADoubleSlashInTheRequestURL() async throws {
         // baseUrl='http://host/' + path='/pet/1' must produce
         // 'http://host/pet/1', not 'http://host//pet/1' which most servers
         // route to 404.
@@ -1461,8 +1461,8 @@ import Testing
     // MARK: - 418 Teapot (unrecognized status)
 
     // bhv: errors048
-    @Test("a 418 throws client exception")
-    func testA418ThrowsClientException() async throws {
+    @Test("a 418 response raises the generic client error")
+    func testA418ResponseRaisesTheGenericClientError() async throws {
         let mockClient = MockApiClient()
         mockClient.responseStatusCode = 418
         mockClient.responseBody = "{\"error\":\"teapot\"}"
@@ -1608,8 +1608,8 @@ import Testing
     // MARK: - Query parameter serialization
 
     // bhv: serializationwire002
-    @Test("appends query params to URL")
-    func testAppendsQueryParamsToURL() async throws {
+    @Test("query parameters are appended to the request URL")
+    func testQueryParametersAreAppendedToTheRequestURL() async throws {
         let mockClient = MockApiClient()
         mockClient.responseBody = "[]"
 
@@ -1666,8 +1666,8 @@ import Testing
     }
 
     // bhv: options002
-    @Test("null options omits allow empty value param")
-    func testNullOptionsOmitsAllowEmptyValueParam() async throws {
+    @Test("options with no value leave out the allowEmptyValue parameter")
+    func testOptionsWithNoValueLeaveOutTheAllowEmptyValueParameter() async throws {
         let mockClient = MockApiClient()
         mockClient.responseBody = "[]"
 
@@ -1699,8 +1699,8 @@ import Testing
     }
 
     // bhv: operations003
-    @Test("allow empty value param included when value is empty string")
-    func testAllowEmptyValueParamIncludedWhenValueIsEmptyString() async throws {
+    @Test("an allowEmptyValue query parameter is sent when its value is an empty string")
+    func testAnAllowEmptyValueQueryParameterIsSentWhenItsValueIsAnEmptyString() async throws {
         let mockClient = MockApiClient()
         mockClient.responseBody = "[]"
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -1780,8 +1780,8 @@ import Testing
     }
 
     // bhv: errors032
-    @Test("invalid enum value throws error")
-    func testInvalidEnumValueThrowsError() {
+    @Test("an invalid enum value raises an error")
+    func testAnInvalidEnumValueRaisesAnError() {
         #expect(throws: (any Error).self) { try ConfigurationBuilder()
             .server(Servers.server1, variables: ["environment": "invalid"])
             .build()
@@ -2006,8 +2006,8 @@ import Testing
 
     /* A duration fraction is never trimmed below three digits, so 1.5 seconds is written 1.500s and never 1.5s. */
     // bhv: misc256
-    @Test("a duration fraction is never trimmed below three digits so 15 seconds is 1500 s")
-    func testADurationFractionIsNeverTrimmedBelowThreeDigitsSo15SecondsIs1500s() throws {
+    @Test("a duration fraction is never trimmed below three digits so 1.5 seconds is written 1.500s")
+    func testADurationFractionIsNeverTrimmedBelowThreeDigitsSo1Point5SecondsIsWritten1Point500s() throws {
         #expect(try ObjectSerializer.encodeDuration(.milliseconds(1500)) == "1.500s")
         #expect(try ObjectSerializer.encodeDuration(.milliseconds(1100)) == "1.100s")
     }
@@ -2030,8 +2030,8 @@ import Testing
     // MARK: - Returns nil for void operations
 
     // bhv: operations015
-    @Test("returns nil when the return type is nil")
-    func testReturnsNilWhenTheReturnTypeIsNil() async throws {
+    @Test("an operation with no return type returns nothing")
+    func testAnOperationWithNoReturnTypeReturnsNothing() async throws {
         let mockClient = MockApiClient()
         mockClient.responseBody = ""
 
@@ -2503,8 +2503,8 @@ import Testing
     }
 
     // bhv: operations081
-    @Test("test add pet using configured credentials")
-    func testTestAddPetUsingConfiguredCredentials() async throws {
+    @Test("adding a pet uses the configured credentials")
+    func testAddingAPetUsesTheConfiguredCredentials() async throws {
         let mockClient = MockApiClient()
         mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
         let config = ConfigurationBuilder().baseURL("https://example.com").build()
@@ -2610,8 +2610,8 @@ import Testing
     // MARK: - getTypedErrorBody
 
     // bhv: errors029
-    @Test("get typed error body deserializes the raw body into the requested type")
-    func testGetTypedErrorBodyDeserializesTheRawBodyIntoTheRequestedType() async throws {
+    @Test("the typed error body decodes the raw body into the requested type")
+    func testTheTypedErrorBodyDecodesTheRawBodyIntoTheRequestedType() async throws {
         let mockClient = MockApiClient()
         mockClient.responseStatusCode = 404
         mockClient.responseBody = "{\"message\":\"missing\"}"
@@ -2630,8 +2630,8 @@ import Testing
     }
 
     // bhv: errors028
-    @Test("get typed error body returns null for empty body")
-    func testGetTypedErrorBodyReturnsNullForEmptyBody() {
+    @Test("the typed error body of an empty body is nothing")
+    func testTheTypedErrorBodyOfAnEmptyBodyIsNothing() {
         let err = ApiException(statusCode: 500, message: "boom", responseBody: nil)
         struct Empty: Codable, Sendable {}
         #expect((try? err.getTypedErrorBody(Empty.self)) == nil)
@@ -2716,8 +2716,8 @@ import Testing
     // A clean cookie value passes the guard and the request is dispatched,
     // guarding that the RFC-6265 check does not reject legitimate values.
     // bhv: operations014
-    @Test("passes binary body as is")
-    func testPassesBinaryBodyAsIs() async throws {
+    @Test("a binary request body is sent as is")
+    func testABinaryRequestBodyIsSentAsIs() async throws {
         let mockClient = MockApiClient()
         mockClient.responseBody = ""
         let config = ConfigurationBuilder().baseURL("https://example.com").build()

@@ -19,7 +19,7 @@ func readSourceFile(t *testing.T, path string) string {
 }
 
 // bhv: options044
-func TestReadme_READMENamesTheBuilderSetterThatRejectsASOCKSProxy(t *testing.T) {
+func TestReadme_TheREADMENamesTheBuilderSetterThatRejectsASOCKSProxy(t *testing.T) {
 	t.Parallel()
 	readme := readSourceFile(t, "../README.md")
 	if !strings.Contains(readme, "`TransportOptionsBuilder.Proxy(...)` accepts only `http://` and `https://` URLs.") {

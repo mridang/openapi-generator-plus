@@ -668,8 +668,7 @@ async fn a_malformed_2xx_json_body_propagates_the_deserialization_error() {
  * route, not as a generic ApiException. */
 #[tokio::test]
 /* bhv: operations138 */
-async fn an_error_response_is_thrown_as_the_exception_class_for_its_status_through_the_typed_routes(
-) {
+async fn an_error_response_is_raised_as_the_error_type_of_its_status_through_the_typed_routes() {
     let (api, _) = new_pet_api_for_mock(500, "application/json", r#"{"message":"boom"}"#);
     let err = api
         .get_pet_by_id(1, None, None)
@@ -1093,7 +1092,7 @@ async fn error_handling_returns_a_not_found_error_for_a_missing_pet() {
 /// the empty result with `data == None`.
 #[tokio::test]
 /* bhv: operations036 */
-async fn empty_body_on_a_body_returning_op_throws_api_error() {
+async fn an_empty_body_on_an_operation_that_returns_a_value_raises_an_api_error() {
     let (api, _) = new_pet_api_for_mock(200, "application/json", "");
 
     let result = api.get_pet_by_id(1, None, None).await;
@@ -1472,7 +1471,7 @@ async fn add_pet_request_with(credentials: Credentials) -> String {
 /// the configured credential and no per-call one.
 #[tokio::test]
 /* bhv: operations081 */
-async fn test_add_pet_using_configured_credentials() {
+async fn adding_a_pet_uses_the_configured_credentials() {
     let (_api, rx, base_url) = new_pet_api_for_capture();
     let config = ConfigurationBuilder::new().base_url(&base_url).build();
     let api = PetApi::new(
@@ -1689,7 +1688,7 @@ async fn get_pet_by_name_empty_required_string_query_param_throws() {
 /// value, so the call is refused with the canonical message before sending.
 #[tokio::test]
 /* bhv: operations052 */
-async fn get_pet_by_name_throws_when_required_path_param_is_empty() {
+async fn an_empty_required_path_parameter_is_refused() {
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
         .build();

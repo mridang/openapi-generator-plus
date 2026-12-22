@@ -74,7 +74,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoauthcode007"
-    test "builds authorization url with state" do
+    test "the authorization URL carries the state value" do
       auth = create_authenticator()
 
       url =
@@ -126,7 +126,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoimplicit012"
-    test "throws when access token not set" do
+    test "a request fails when the access token is not set" do
       auth = create_authenticator()
 
       assert_raise RuntimeError, ~r/Must set the access token before making API requests/, fn ->
@@ -135,7 +135,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoimplicit013"
-    test "throws when access token set to empty" do
+    test "an empty access token is refused" do
       auth = create_authenticator()
       auth = PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.set_access_token(auth, "")
 
@@ -194,7 +194,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
     end
 
     @tag bhv: "authoauthtwoauthcode014"
-    test "get host returns configured host" do
+    test "the authenticator reports the host it was configured with" do
       auth = create_authenticator()
 
       assert PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.host(auth) ==
@@ -202,7 +202,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
     end
 
     @tag bhv: "authbasic006"
-    test "redacts secret" do
+    test "the string form of the authenticator masks its secret" do
       auth = create_authenticator()
 
       auth =

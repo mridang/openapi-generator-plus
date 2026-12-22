@@ -52,7 +52,7 @@ fn negative_duration_carries_the_sign() {
 
 #[test]
 /* bhv: serializationobject113 */
-fn parses_negative_durations() {
+fn a_negative_duration_is_parsed() {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
 
@@ -278,7 +278,7 @@ fn a_big_decimal_number_field_serializes_as_an_unquoted_json_number() {
 
 #[test]
 /* bhv: serializationobject064 */
-fn deserialize_time_as_date_time_immutable_preserves_time_portion() {
+fn a_time_value_keeps_its_time_of_day_when_decoded() {
     use chrono::NaiveTime;
     use serde::{Deserialize, Serialize};
 
@@ -486,7 +486,7 @@ fn array_of_byte_field_round_trips_through_base64() {
 
 #[test]
 /* bhv: serializationobject184 */
-fn iso8601_duration_string_rejected() {
+fn an_iso_8601_duration_string_is_refused() {
     use petstore::proto_duration;
     use serde::Deserialize;
 
@@ -661,7 +661,7 @@ fn invalid_base64_in_a_byte_field_throws_serialization_exception() {
 
 #[test]
 /* bhv: serializationobject106 */
-fn negative_fractional_duration() {
+fn a_negative_fractional_duration_keeps_its_sign_and_fraction() {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
 
@@ -1150,7 +1150,8 @@ fn a_durations_fractional_seconds_use_the_shortest_group_of_three_six_or_nine_di
 
 #[test]
 /* bhv: misc256 */
-fn a_duration_fraction_is_never_trimmed_below_three_digits_so_1_5_seconds_is_1_500s() {
+fn a_duration_fraction_is_never_trimmed_below_three_digits_so_1_point_5_seconds_is_written_1_point_500s(
+) {
     use chrono::Duration;
     use petstore::proto_duration;
     assert_eq!(

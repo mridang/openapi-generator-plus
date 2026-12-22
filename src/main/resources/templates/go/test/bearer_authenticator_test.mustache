@@ -44,7 +44,7 @@ func TestBearerAuthenticator_AlreadyPrefixedTokenIsNotDoubled(t *testing.T) {
 }
 
 // bhv: authbearer007
-func TestBearerAuthenticator_LowercaseBearerPrefixIsStripped(t *testing.T) {
+func TestBearerAuthenticator_ALowercaseBearerPrefixOnTheTokenIsStripped(t *testing.T) {
 	t.Parallel()
 	a := mustBearer(t, "https://api.example.com", "bearer xyz")
 	headers := a.AuthHeaders()
@@ -152,7 +152,7 @@ func TestBearerAuthenticator_TheBearerAuthenticatorNamesItselfWithTheTokenMasked
 // authenticator-secret-in-default-string-repr: the bearer token must not leak
 // through the default string/format representation.
 // bhv: authbearer011
-func TestBearerAuthenticator_RedactsTheTokenInToString(t *testing.T) {
+func TestBearerAuthenticator_TheStringFormOfTheBearerAuthenticatorMasksTheToken(t *testing.T) {
 	t.Parallel()
 	a := mustBearer(t, "https://api.example.com", "super-secret-token")
 	for _, s := range []string{a.String(), fmt.Sprintf("%v", a), fmt.Sprintf("%+v", a), fmt.Sprintf("%#v", a), fmt.Sprintf("%v", *a), fmt.Sprintf("%+v", *a), fmt.Sprintf("%#v", *a)} {

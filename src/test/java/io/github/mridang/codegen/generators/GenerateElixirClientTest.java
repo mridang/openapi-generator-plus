@@ -19,7 +19,7 @@ class GenerateElixirClientTest {
 
   @Test
   @ResourceLock(value = "generated-elixir", mode = ResourceAccessMode.READ_WRITE)
-  void generate() throws IOException {
+  void generatesTheElixirClientFromThePetstoreSpec() throws IOException {
     ClientGenerator.generateClient(
         "elixir-plus",
         Map.of(

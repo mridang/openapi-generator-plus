@@ -94,7 +94,7 @@ fn omits_an_empty_state_from_the_authorization_url() {
 
 #[test]
 /* bhv: authoauthtwoauthcode007 */
-fn builds_authorization_url_with_state() {
+fn the_authorization_url_carries_the_state_value() {
     let auth = create_authenticator();
 
     let url = auth.build_authorization_url("my-state");
@@ -119,7 +119,7 @@ async fn get_auth_headers_returns_bearer_after_set_access_token() {
 /// degrades to an empty map.
 #[tokio::test]
 /* bhv: authoauthtwoimplicit012 */
-async fn throws_when_access_token_not_set() {
+async fn a_request_fails_when_the_access_token_is_not_set() {
     let auth = create_authenticator();
     let err = auth
         .try_auth_headers()
@@ -195,14 +195,14 @@ async fn an_implicit_access_token_may_contain_a_tab() {
 
 #[test]
 /* bhv: authoauthtwoauthcode014 */
-fn get_host_returns_configured_host() {
+fn the_authenticator_reports_the_host_it_was_configured_with() {
     let auth = create_authenticator();
     assert_eq!("https://api.example.com", auth.host());
 }
 
 #[test]
 /* bhv: authbasic006 */
-fn redacts_secret() {
+fn the_string_form_of_the_authenticator_masks_its_secret() {
     let auth = create_authenticator();
     auth.set_access_token("implicit-tok").unwrap();
     let debug = format!("{:?}", auth);
