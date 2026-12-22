@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.elixir;
 import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.operation.AuthenticatorSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -210,35 +211,13 @@ public final class ElixirOperationBlocks {
     }
 
 
-    public List<Map<String, Object>> requirementAuths() {
-        if (!isSet(view.opHasSecuritySchemes()) || !isSet(view.opHasAllOfGroup())) {
-            return List.of();
-        }
-        final Object declared = view.opSecurityAlternatives();
-        final List<?> alternatives = declared instanceof List ? (List<?>) declared : List.of();
-        final List<Map<String, Object>> rows = new ArrayList<>();
-        for (int i = 0; i < alternatives.size(); i++) {
-            final Object ids = ((Map<?, ?>) alternatives.get(i)).get("schemeIds");
-            rows.add(Map.of("exSchemes", schemeRows(ids), "sep", i + 1 < alternatives.size() ? ", " : ""));
-        }
-        return List.of(Map.of("exAlternatives", rows));
-    }
-
-    public List<Map<String, Object>> schemeAuths() {
-        if (!isSet(view.opHasSecuritySchemes()) || isSet(view.opHasAllOfGroup())) {
-            return List.of();
-        }
-        return List.of(Map.of("exSchemes", schemeRows(view.opSecuritySchemeOrder())));
-    }
-
-    private static List<Map<String, String>> schemeRows(@Nullable Object schemes) {
-        final List<?> list = schemes instanceof List ? (List<?>) schemes : List.of();
-        final List<Map<String, String>> rows = new ArrayList<>();
-        for (int i = 0; i < list.size(); i++) {
-            rows.add(Map.of("schemeId", text(((Map<?, ?>) list.get(i)).get("schemeId")),
-                    "sep", i + 1 < list.size() ? ", " : ""));
-        }
-        return rows;
+    /** The lookup of the credential of an operation that names schemes, with the scopes it asks for. */
+    public String authenticatorCall() {
+        final String module = text(moduleName) + ".Api.BaseApi.";
+        return view.callAuthenticator(AuthenticatorSyntax.quoted("\"")
+                .scheme(module + "scheme_auth(api, [", "]")
+                .requirement(module + "requirement_auth(api, [", "]")
+                .scopes(", %{ ", " => ", " }"));
     }
 
     public boolean noAuths() {

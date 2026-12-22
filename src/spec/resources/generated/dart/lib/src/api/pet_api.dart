@@ -911,6 +911,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     PetLabel petLabel,
     AddPetLabelOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/label';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -952,7 +957,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: [],
       contentType: 'application/json',
       returnType: '',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -981,6 +986,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     AddPetLabelFormOptions options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     ArgumentError.checkNotNull(options.label, 'label');
     if (options.label == '') {
       throw ArgumentError(
@@ -1045,7 +1055,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: [],
       contentType: 'application/x-www-form-urlencoded',
       returnType: '',
-      auth: null,
+      auth: auth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
@@ -1088,6 +1098,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     AddPetPhotosOptions options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     ArgumentError.checkNotNull(options.files, 'files');
 
     ArgumentError.checkNotNull(options.metadata, 'metadata');
@@ -1154,7 +1169,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'multipart/form-data',
       returnType: 'List<Photo>',
-      auth: null,
+      auth: auth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
@@ -1204,11 +1219,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     PetTreatment petTreatment,
     AddPetTreatmentOptions? options,
   ) async {
-    final Authenticator? auth = schemeAuthenticator(const [
-      'petStoreBasic',
-      'petStoreBearer',
-    ]);
-
     var path = '/pet/{petId}/treatment';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1250,7 +1260,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'PetTreatment',
-      auth: auth,
+      auth: null,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -1274,6 +1284,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     AppendPetNoteOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/notes/append';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1336,7 +1351,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: [],
       contentType: 'application/x-www-form-urlencoded',
       returnType: '',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -1378,6 +1393,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     AttachPetFilesOptions options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     ArgumentError.checkNotNull(options.file, 'file');
 
     var path = '/pet/{petId}/attachments';
@@ -1444,7 +1464,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'multipart/mixed',
       returnType: 'ApiResponse',
-      auth: null,
+      auth: auth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
@@ -1488,6 +1508,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     AttachPetImageOptions options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     ArgumentError.checkNotNull(options.image, 'image');
 
     var path = '/pet/{petId}/images';
@@ -1565,7 +1590,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'multipart/form-data',
       returnType: 'ApiResponse',
-      auth: null,
+      auth: auth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
@@ -1786,6 +1811,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int documentId,
     DownloadPetDocumentOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/documents/{documentId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1847,7 +1877,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       body: requestBody,
       accepts: ['application/octet-stream'],
       contentType: 'application/json',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -1889,6 +1919,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     DateTime bornOn,
     FindPetsBornOnOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/born-on/{bornOn}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1930,7 +1965,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'List<Pet>',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -1988,6 +2023,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
     FindPetsByStatusOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/findByStatus';
 
     final queryParams = <String, Object?>{};
@@ -2064,7 +2104,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'List<Pet>',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -2109,6 +2149,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     GetExternalPetInfoServer? server,
     GetExternalPetInfoOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/external';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2156,7 +2201,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Pet',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -2204,6 +2249,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     GetMultiServerPetInfoServer? server,
     GetMultiServerPetInfoOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/multi';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2251,7 +2301,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Pet',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -2299,6 +2349,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     GetPetAvatarOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/avatar';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2339,7 +2394,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       body: requestBody,
       accepts: ['image/jpeg', 'image/png'],
       contentType: 'application/json',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -2383,6 +2438,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     GetPetAvatarThumbnailOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/avatar/thumbnail';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2424,7 +2484,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Uint8List',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -2490,6 +2550,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     GetPetByIdServer? server,
     GetPetByIdOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2537,7 +2602,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Pet',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -2575,6 +2640,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     String name,
     GetPetByNameOptions options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     if (name == '') {
       throw ArgumentError(
         "Missing the required parameter 'name' when calling PetApi.getPetByName",
@@ -2651,7 +2721,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Pet',
-      auth: null,
+      auth: auth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
@@ -2688,6 +2758,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   Future<ApiResult<Pet>> getPetByNoteWithHttpInfo(
     GetPetByNoteOptions options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     if (options.note == '') {
       throw ArgumentError(
         "Missing the required parameter 'note' when calling PetApi.getPetByNote",
@@ -2746,7 +2821,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Pet',
-      auth: null,
+      auth: auth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
@@ -2791,6 +2866,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     GetPetPassportOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/passport';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2832,7 +2912,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json', 'application/vnd.petstore.passport+json'],
       contentType: 'application/json',
       returnType: 'PetPassport',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -2883,6 +2963,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int photoId,
     GetPetPhotoOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/photos/{photoId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2944,7 +3029,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       body: requestBody,
       accepts: ['image/jpeg', 'image/png', 'application/json'],
       contentType: 'application/json',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -2994,6 +3079,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int photoId,
     GetPetPhotoJpegOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/photos/{photoId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -3055,7 +3145,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       body: requestBody,
       accepts: ['image/jpeg'],
       contentType: 'application/json',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -3105,6 +3195,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int photoId,
     GetPetPhotoPngOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/photos/{photoId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -3166,7 +3261,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       body: requestBody,
       accepts: ['image/png'],
       contentType: 'application/json',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -3219,6 +3314,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     DateTime asOf,
     GetPetSummaryOptions options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     ArgumentError.checkNotNull(options.session, 'session');
     if (options.session == '') {
       throw ArgumentError(
@@ -3320,7 +3420,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['text/plain'],
       contentType: 'application/json',
       returnType: 'String',
-      auth: null,
+      auth: auth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
@@ -3366,6 +3466,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     String tagName,
     GetPetTagOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     if (tagName == '') {
       throw ArgumentError(
         "Missing the required parameter 'tagName' when calling PetApi.getPetTag",
@@ -3548,7 +3653,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Pet',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -3592,6 +3697,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     GetStagingPetInfoServer? server,
     GetStagingPetInfoOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/staging';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -3639,7 +3749,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Pet',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -4899,6 +5009,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
     RecordPetCatalogEntryOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/catalog-entries';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -4941,7 +5056,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: [],
       contentType: 'application/json',
       returnType: '',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -4966,6 +5081,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     RegisterPetWebhookOptions options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     ArgumentError.checkNotNull(options.callbackUri, 'callbackUri');
     if (options.callbackUri == '') {
       throw ArgumentError(
@@ -5065,7 +5185,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: [],
       contentType: 'application/x-www-form-urlencoded',
       returnType: '',
-      auth: null,
+      auth: auth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
@@ -5094,6 +5214,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     PetLabel? petLabel,
     SchedulePetReminderOptions options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     ArgumentError.checkNotNull(options.channel, 'channel');
     if (options.channel == '') {
       throw ArgumentError(
@@ -5169,7 +5294,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: [],
       contentType: 'application/json',
       returnType: '',
-      auth: null,
+      auth: auth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
@@ -5384,6 +5509,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     SetPetAvatarRequest setPetAvatarRequest,
     SetPetAvatarOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/avatar';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -5425,7 +5555,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: [],
       contentType: 'application/json',
       returnType: '',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -5455,6 +5585,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     BodySource body,
     SetPetAvatarJpegOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/avatar';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -5497,7 +5632,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       contentType: 'image/jpeg',
       returnType: '',
       rawBody: true,
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -5527,6 +5662,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     BodySource body,
     SetPetAvatarPngOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/avatar';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -5569,7 +5709,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       contentType: 'image/png',
       returnType: '',
       rawBody: true,
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -5603,6 +5743,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
     SetPetAvatarThumbnailOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/avatar/thumbnail';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -5644,7 +5789,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: [],
       contentType: 'application/json',
       returnType: '',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -5688,6 +5833,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     SetPetPreferencesOptions options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     ArgumentError.checkNotNull(options.nickname, 'nickname');
     if (options.nickname == '') {
       throw ArgumentError(
@@ -5803,7 +5953,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/x-www-form-urlencoded',
       returnType: 'ApiResponse',
-      auth: null,
+      auth: auth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
@@ -5849,6 +5999,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     Pet pet,
     UpdatePetOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -5890,7 +6045,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Pet',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -5935,6 +6090,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     UploadPetCertificateOptions options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     ArgumentError.checkNotNull(options.file, 'file');
 
     var path = '/pet/{petId}/certificate';
@@ -5994,7 +6154,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'multipart/form-data',
       returnType: 'ApiResponse',
-      auth: null,
+      auth: auth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
@@ -6040,6 +6200,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     int petId,
     UploadPetDocumentOptions options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     ArgumentError.checkNotNull(options.file, 'file');
 
     var path = '/pet/{petId}/documents';
@@ -6117,7 +6282,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['application/json'],
       contentType: 'multipart/form-data',
       returnType: 'ApiResponse',
-      auth: null,
+      auth: auth,
       timeout: options.timeout,
       callHeaders: options.headers,
       maxRetries: options.maxRetries,
@@ -6169,6 +6334,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     BodySource body,
     UploadPetDocumentOctetOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/documents';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -6211,7 +6381,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       contentType: 'application/octet-stream',
       returnType: 'ApiResponse',
       rawBody: true,
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -6270,6 +6440,11 @@ class PetApi extends BaseApi implements PetApiInterface {
     UploadPetScanOptions? options, [
     String? requestContentType,
   ]) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/pet/{petId}/scan';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -6338,7 +6513,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       accepts: ['*/*'],
       contentType: requestContentType ?? 'application/octet-stream',
       rawBody: true,
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,

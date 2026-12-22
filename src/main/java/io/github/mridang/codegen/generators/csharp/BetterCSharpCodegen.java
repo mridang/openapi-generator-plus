@@ -1912,7 +1912,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
 
         private boolean combines() {
-            return op.hasAuthMethods && call().callCombinesSchemes();
+            return call().callNamesSchemes() && call().callCombinesSchemes();
         }
 
         /** The credential of an operation whose security combines schemes, with each alternative. */
@@ -1934,22 +1934,24 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The names of the schemes of an operation that takes the first credential it finds. */
         public List<String> schemeAuths() {
-            if (!op.hasAuthMethods || combines()) {
+            if (!call().callNamesSchemes() || combines()) {
                 return List.of();
             }
             final List<String> names = new ArrayList<>();
-            op.authMethods.forEach(method -> names.add("\"" + method.name + "\""));
+            for (final Object scheme : rows(call().callSchemeOrder())) {
+                names.add("\"" + ((Map<?, ?>) scheme).get("schemeId") + "\"");
+            }
             return List.of(String.join(", ", names));
         }
 
         /** The credential of an operation that is declared anonymous. */
         public boolean anonymousAuths() {
-            return !op.hasAuthMethods && call().callAnonymous();
+            return !call().callNamesSchemes() && call().callAnonymous();
         }
 
         /** The credential of an operation that declares nothing about security. */
         public boolean nullAuths() {
-            return !op.hasAuthMethods && !call().callAnonymous();
+            return !call().callNamesSchemes() && !call().callAnonymous();
         }
 
         /** The argument of a binary request body, which is sent as it is. */

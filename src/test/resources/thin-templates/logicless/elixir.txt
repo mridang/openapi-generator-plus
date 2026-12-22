@@ -196,7 +196,6 @@ loop ex.serverConfigs
 loop ex.sseStreamCalls
 loop ex.summaries
 loop ex.termsOfService
-loop exAlternatives
 loop exAncestorClassNamesSeparated
 loop exArguments
 loop exBasics
@@ -236,7 +235,6 @@ loop exPrefixes
 loop exReadOnlys
 loop exRequiredNullableFields
 loop exRequiredValueFields
-loop exSchemes
 loop exSecretFields
 loop exStatusesSeparated
 loop exStructFields
@@ -280,10 +278,7 @@ loop vendorExtensions.ex.operationExamples
 loop vendorExtensions.ex.pageOptions
 loop vendorExtensions.ex.plainBodies
 loop vendorExtensions.ex.produces
-loop vendorExtensions.ex.requirementAuths
-loop vendorExtensions.ex.schemeAuths
 loop vendorExtensions.ex.singleFileParameters
-loop vendorExtensions.op.scopedCalls
 loop schemes
 loop scopes
 loop sensitiveHeaderNames

@@ -406,10 +406,8 @@ loop vendorExtensions.dartOp.notesDocs
 loop vendorExtensions.dartOp.operationExampleDocs
 loop vendorExtensions.dartOp.ownItemDecoders
 loop vendorExtensions.dartOp.parameterDocs
-loop vendorExtensions.dartOp.requirementAuth
 loop vendorExtensions.dartOp.responseSummaryDocs
 loop vendorExtensions.dartOp.returnDeserializers
-loop vendorExtensions.dartOp.schemeAuth
 loop vendorExtensions.dartOp.scopeNotes
 loop vendorExtensions.dartOp.successRows
 loop vendorExtensions.dartOp.summaryDocs
@@ -426,7 +424,6 @@ loop vendorExtensions.dartStyledCookies
 loop vendorExtensions.dartUnguarded
 loop vendorExtensions.decided.opErrorSchemaResponses
 loop writeOnlyNotes
-loop vendorExtensions.op.scopedCalls
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template dart/secret_string.mustache

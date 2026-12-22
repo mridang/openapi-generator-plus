@@ -326,7 +326,7 @@ class DartOperationViewTest {
     assertThat(view.authArgument()).isEqualTo("null");
     keys.put("securityNone", true);
     assertThat(view.authArgument()).isEqualTo("noAuth");
-    op.hasAuthMethods = true;
+    keys.put("hasSecuritySchemes", true);
     assertThat(view.authArgument()).isEqualTo("auth");
   }
 
@@ -413,22 +413,24 @@ class DartOperationViewTest {
   }
 
   @Test
-  void schemesAreRequiredTogetherOrOneByOne() {
-    CodegenSecurity key = new CodegenSecurity();
-    key.name = "key";
-    op.authMethods = List.of(key);
-    assertThat(view.requirementAuth()).isEmpty();
-    assertThat(view.schemeAuth()).containsExactly(
-        Map.of("schemes", List.of(Map.of("name", "key", "separator", ""))));
+  void theCredentialOfASecuredOperationIsOneLookup() {
+    keys.put("hasSecuritySchemes", true);
+    keys.put("securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b")));
+    assertThat(view.authenticatorCall()).isEqualTo("schemeAuthenticator(const ['a', 'b'])");
+    keys.put("scopedCalls", List.of(Map.of("schemes", List.of(
+        Map.of("schemeLiteral", "a", "scopes", List.of(Map.of("literal", "r"), Map.of("literal", "w"))),
+        Map.of("schemeLiteral", "b", "scopes", List.of(Map.of("literal", "x")))))));
+    assertThat(view.authenticatorCall())
+        .isEqualTo("schemeAuthenticator(const ['a', 'b'], scopes: const { 'a': ['r', 'w'], 'b': ['x'] })");
     keys.put("hasAllOfGroup", true);
-    deco.put("securityGroups", List.of(
-        Map.of("schemes", List.of(Map.of("name", "a"), Map.of("name", "b"))),
-        Map.of("schemes", List.of(Map.of("name", "c")))));
-    assertThat(view.schemeAuth()).isEmpty();
-    assertThat(view.requirementAuth()).containsExactly(Map.of("groups", List.of(
-        Map.of("schemes", List.of(Map.of("name", "a", "separator", ", "), Map.of("name", "b", "separator", "")),
-            "separator", ", "),
-        Map.of("schemes", List.of(Map.of("name", "c", "separator", "")), "separator", ""))));
+    keys.put("securityAlternatives", List.of(
+        Map.of("schemeIds", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))),
+        Map.of("schemeIds", List.of(Map.of("schemeId", "c")))));
+    assertThat(view.authenticatorCall()).isEqualTo("requirementAuthenticator(const <List<String>>[['a', 'b'], ['c']],"
+        + " scopes: const { 'a': ['r', 'w'], 'b': ['x'] })");
+    keys.remove("scopedCalls");
+    assertThat(view.authenticatorCall())
+        .isEqualTo("requirementAuthenticator(const <List<String>>[['a', 'b'], ['c']])");
   }
 
   @Test
@@ -436,7 +438,7 @@ class DartOperationViewTest {
     assertThat(view.when().getOrDefault("schemeSecured", java.util.List.of())).isEmpty();
     assertThat(view.when().getOrDefault("serverSelection", java.util.List.of())).isEmpty();
     assertThat(view.when().getOrDefault("cookiesFlag", java.util.List.of())).isEmpty();
-    op.hasAuthMethods = true;
+    keys.put("hasSecuritySchemes", true);
     op.servers = List.of(new org.openapitools.codegen.CodegenServer());
     op.cookieParams = List.of(new CodegenParameter());
     assertThat(view.when().getOrDefault("schemeSecured", java.util.List.of())).hasSize(1);

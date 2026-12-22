@@ -106,15 +106,12 @@ class DecidedOperationViewTest {
     void readsTheFlagsOfTheOperation() {
         assertFalse(view.opDeprecated());
         assertFalse(view.opFormFields());
-        assertFalse(view.opAuthMethods());
 
         operation.isDeprecated = true;
         operation.formParams.add(new CodegenParameter());
-        operation.hasAuthMethods = true;
 
         assertTrue(view.opDeprecated());
         assertTrue(view.opFormFields());
-        assertTrue(view.opAuthMethods());
     }
 
     @Test

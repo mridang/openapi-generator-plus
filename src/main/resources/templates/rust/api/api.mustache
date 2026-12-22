@@ -414,7 +414,7 @@ impl {{classname}} {
         }
 {{/vendorExtensions.rust.when.multipleConsumes}}
         let request_content_type = request_content_type.unwrap_or("{{{vendorExtensions.op.effectiveConsumes}}}");
-{{#vendorExtensions.rust.when.opAuthMethods}}
+{{#vendorExtensions.rust.when.callNamesSchemes}}
         /* The credential of the first security alternative this operation lists
          * whose schemes the client all holds (an alternative that names two
          * schemes sends both credentials); otherwise None, and the base client
@@ -426,7 +426,7 @@ impl {{classname}} {
         let credential = self.base.authenticator_for_scoped_alternatives(&[{{#vendorExtensions.rust.securityAlternatives}}&[{{#schemes}}"{{schemeId}}"{{{separator}}}{{/schemes}}]{{{separator}}}{{/vendorExtensions.rust.securityAlternatives}}], &[{{#schemes}}("{{{schemeLiteral}}}", &[{{#scopes}}"{{{literal}}}"{{{separator}}}{{/scopes}}]){{{separator}}}{{/schemes}}]);
 {{/vendorExtensions.op.scopedCalls}}
         let auth: Option<&dyn Authenticator> = credential.as_deref();
-{{/vendorExtensions.rust.when.opAuthMethods}}
+{{/vendorExtensions.rust.when.callNamesSchemes}}
 {{#pathParams}}
 {{#vendorExtensions.rust.when.requiredString}}
         if {{paramName}}.is_empty() {
@@ -1012,12 +1012,12 @@ impl {{classname}} {
 {{#vendorExtensions.rust.unless.opHasErrorSchemaResponses}}
             error_schemas: &[],
 {{/vendorExtensions.rust.unless.opHasErrorSchemaResponses}}
-{{#vendorExtensions.rust.when.opAuthMethods}}
+{{#vendorExtensions.rust.when.callNamesSchemes}}
             /* Secured operation: pass the resolved per-call authenticator (or
              * None for no override, which lets BaseApi fall back to the
              * client-level authenticator). */
             auth,
-{{/vendorExtensions.rust.when.opAuthMethods}}
+{{/vendorExtensions.rust.when.callNamesSchemes}}
 {{#vendorExtensions.rust.when.securityNone}}
             /* security-none suppression: this operation is declared
              * `security: []` (explicitly unauthenticated). Pass the no-auth
@@ -1027,8 +1027,9 @@ impl {{classname}} {
             auth: Some(crate::api::base_api::no_auth_sentinel()),
 {{/vendorExtensions.rust.when.securityNone}}
 {{#vendorExtensions.rust.when.securityInherited}}
-            /* This operation inherits the global security requirement; pass
-             * None so BaseApi falls back to the client-level authenticator. */
+            /* This operation names no scheme the client can hold a credential
+             * for; pass None so BaseApi falls back to the client-level
+             * authenticator. */
             auth: None,
 {{/vendorExtensions.rust.when.securityInherited}}
         };
@@ -1058,12 +1059,12 @@ impl {{classname}} {
         self.base
             .invoke_api_for_sse::<{{{vendorExtensions.op.streamItem}}}>(
                 params,
-{{#vendorExtensions.rust.when.opAuthMethods}}
+{{#vendorExtensions.rust.when.callNamesSchemes}}
                 credential.clone(),
-{{/vendorExtensions.rust.when.opAuthMethods}}
-{{#vendorExtensions.rust.unless.opAuthMethods}}
+{{/vendorExtensions.rust.when.callNamesSchemes}}
+{{#vendorExtensions.rust.unless.callNamesSchemes}}
                 None,
-{{/vendorExtensions.rust.unless.opAuthMethods}}
+{{/vendorExtensions.rust.unless.callNamesSchemes}}
                 stream_options,
                 {{{rustApi.terminatorArgument}}},
                 {{{vendorExtensions.rust.untypedStreamFlag}}},

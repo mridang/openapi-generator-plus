@@ -301,11 +301,11 @@ public final class RustOperationView {
 
 
     public boolean securityNone() {
-        return !is(decided().opAuthMethods()) && is(decided().opSecurityNone());
+        return !decided().callNamesSchemes() && is(decided().opSecurityNone());
     }
 
     public boolean securityInherited() {
-        return !is(decided().opAuthMethods()) && !is(decided().opSecurityNone());
+        return !decided().callNamesSchemes() && !is(decided().opSecurityNone());
     }
 
     public List<Map<String, Object>> securityAlternatives() {

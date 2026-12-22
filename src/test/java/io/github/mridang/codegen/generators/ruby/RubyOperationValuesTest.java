@@ -24,6 +24,10 @@ import org.openapitools.codegen.CodegenProperty;
 
 class RubyOperationValuesTest {
 
+    private static final List<Map<String, Object>> SCOPED_CALLS = List.of(Map.of("schemes", List.of(
+            Map.of("schemeLiteral", "a", "scopes", List.of(Map.of("literal", "r"), Map.of("literal", "w"))),
+            Map.of("schemeLiteral", "b", "scopes", List.of(Map.of("literal", "x"))))));
+
     private static final DocText DOC = new DocText(RubyModelDescriptor.DESCRIPTOR);
     private static final RubyOperationValues VALUES = new RubyOperationValues(DOC);
     private static final List<Boolean> YES = List.of(true);
@@ -311,20 +315,14 @@ class RubyOperationValuesTest {
 
     @Test
     void anOperationWithoutSchemesUsesTheDefaultAuthenticator() {
-        assertEquals("nil", decide(operation(), Map.of(), Map.of("moduleName", "Petstore")).get("anonymousAuthArg"));
+        assertEquals("nil",
+                decide(operation(), Map.of(), Map.of("moduleName", "Petstore")).get("authenticatorArgument"));
     }
 
     @Test
     void anAnonymousOperationUsesNoAuthOfItsModule() {
         assertEquals("::Petstore::Api::BaseApi::NO_AUTH", decide(operation(), Map.of("securityNone", true),
-                Map.of("moduleName", "Petstore")).get("anonymousAuthArg"));
-    }
-
-    @Test
-    void anOperationThatNamesSchemesWritesNoAnonymousAuthArgument() {
-        final Map<?, ?> view = decide(operation(), Map.of("hasSecuritySchemes", true,
-                "securitySchemeOrder", List.of(Map.of("schemeId", "a"))), Map.of("moduleName", "Petstore"));
-        assertEquals("", view.get("anonymousAuthArg"));
+                Map.of("moduleName", "Petstore")).get("authenticatorArgument"));
     }
 
     @Test
@@ -359,26 +357,26 @@ class RubyOperationValuesTest {
     }
 
     @Test
-    void anOperationThatNamesSchemesListsThemInOrder() {
-        final Map<?, ?> view = decide(operation(), Map.of("hasSecuritySchemes", true,
-                "securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b'c"))));
-        assertEquals(List.of(Map.of("schemes", List.of(Map.of("id", "a", "separator", ", "),
-                Map.of("id", "b\\'c", "separator", "")))), view.get("schemeAuths"));
-        assertEquals(List.of(), view.get("requirementAuths"));
+    void anOperationThatNamesSchemesLooksThemUpInOrder() {
+        final Map<String, Object> decorators = new HashMap<>(Map.of("hasSecuritySchemes", true,
+                "securitySchemeOrder", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))));
+        assertEquals("scheme_authenticator('a', 'b')", decide(operation(), decorators).get("authenticatorArgument"));
+        decorators.put("scopedCalls", SCOPED_CALLS);
+        assertEquals("scheme_authenticator('a', 'b', scopes: { 'a' => ['r', 'w'], 'b' => ['x'] })",
+                decide(operation(), decorators).get("authenticatorArgument"));
     }
 
     @Test
-    void anOperationThatCombinesSchemesListsItsRequirements() {
-        final Map<?, ?> view = decide(operation(), Map.of("hasSecuritySchemes", true, "hasAllOfGroup", true,
+    void anOperationThatCombinesSchemesLooksUpItsRequirements() {
+        final Map<String, Object> decorators = new HashMap<>(Map.of("hasSecuritySchemes", true, "hasAllOfGroup", true,
                 "securityAlternatives", List.of(
                         Map.of("schemeIds", List.of(Map.of("schemeId", "a"), Map.of("schemeId", "b"))),
                         Map.of("schemeIds", List.of(Map.of("schemeId", "c"))))));
-        assertEquals(List.of(Map.of("alternatives", List.of(
-                Map.of("schemes", List.of(Map.of("id", "a", "separator", ", "), Map.of("id", "b", "separator", "")),
-                        "separator", ", "),
-                Map.of("schemes", List.of(Map.of("id", "c", "separator", "")), "separator", "")))),
-                view.get("requirementAuths"));
-        assertEquals(List.of(), view.get("schemeAuths"));
+        assertEquals("requirement_authenticator(['a', 'b'], ['c'])",
+                decide(operation(), decorators).get("authenticatorArgument"));
+        decorators.put("scopedCalls", SCOPED_CALLS);
+        assertEquals("requirement_authenticator(['a', 'b'], ['c'], scopes: { 'a' => ['r', 'w'], 'b' => ['x'] })",
+                decide(operation(), decorators).get("authenticatorArgument"));
     }
 
     @Test

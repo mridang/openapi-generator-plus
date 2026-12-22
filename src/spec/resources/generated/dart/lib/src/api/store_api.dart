@@ -695,6 +695,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     int orderId,
     DeleteOrderOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/store/order/{orderId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -736,7 +741,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       accepts: [],
       contentType: 'application/json',
       returnType: '',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -1438,6 +1443,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     String pathParam,
     GetLedgerEntryOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     if (accountId == '') {
       throw ArgumentError(
         "Missing the required parameter 'accountId' when calling StoreApi.getLedgerEntry",
@@ -1526,7 +1536,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'ApiResponse',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -1937,6 +1947,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     int orderId,
     GetOrderByIdOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/store/order/{orderId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1978,7 +1993,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Order',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -2971,6 +2986,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     Order? order,
     PlaceOrderOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/store/order';
 
     final queryParams = <String, Object?>{};
@@ -2991,7 +3011,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       accepts: ['application/json'],
       contentType: 'application/json',
       returnType: 'Order',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -3272,6 +3292,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
     Allowance allowance,
     SubmitAllowanceOptions? options,
   ) async {
+    final Authenticator? auth = schemeAuthenticator(const [
+      'petStoreBasic',
+      'petStoreBearer',
+    ]);
+
     var path = '/store/allowance';
 
     final queryParams = <String, Object?>{};
@@ -3292,7 +3317,7 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       accepts: [],
       contentType: 'application/json',
       returnType: '',
-      auth: null,
+      auth: auth,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,

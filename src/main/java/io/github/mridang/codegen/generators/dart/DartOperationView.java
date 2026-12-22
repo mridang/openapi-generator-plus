@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.dart;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.operation.AuthenticatorSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -358,7 +359,7 @@ public final class DartOperationView {
 
     /** What the call passes as its authenticator. */
     public String authArgument() {
-        if (op.hasAuthMethods) {
+        if (schemeSecured()) {
             return "auth";
         }
         return OptionalBlock.isSet(decided().opSecurityNone()) ? "noAuth" : "null";
@@ -485,31 +486,16 @@ public final class DartOperationView {
 
     /** Printed when the operation declares security schemes. */
     public boolean schemeSecured() {
-        return op.hasAuthMethods;
+        return OptionalBlock.isSet(decided().opHasSecuritySchemes());
     }
 
-    /** The requirement groups of an operation that needs several schemes at once. */
-    public List<Map<String, Object>> requirementAuth() {
-        if (!OptionalBlock.isSet(decided().opHasAllOfGroup())) {
-            return List.of();
-        }
-        final Object value = deco().get("securityGroups");
-        final List<Map<String, Object>> groups = new ArrayList<>();
-        if (value instanceof List) {
-            final List<?> rows = (List<?>) value;
-            for (int i = 0; i < rows.size(); i++) {
-                groups.add(Map.of(
-                        "schemes", separated(((Map<?, ?>) rows.get(i)).get("schemes"), "name"),
-                        "separator", i == rows.size() - 1 ? "" : ", "));
-            }
-        }
-        return List.of(Map.of("groups", groups));
-    }
-
-    /** The schemes of an operation any one of which authorises it. */
-    public List<Map<String, Object>> schemeAuth() {
-        return OptionalBlock.isSet(decided().opHasAllOfGroup())
-                ? List.of() : List.of(Map.of("schemes", separated(op.authMethods, "name")));
+    /** The lookup of the credential of a secured operation, with the scopes it asks for. */
+    public String authenticatorCall() {
+        return ((DecidedOperationView) Objects.requireNonNull(op.vendorExtensions.get("decided")))
+                .callAuthenticator(AuthenticatorSyntax.quoted("'")
+                        .scheme("schemeAuthenticator(const [", "]")
+                        .requirement("requirementAuthenticator(const <List<String>>[", "]")
+                        .scopes(", scopes: const { ", ": ", " }"));
     }
 
     /** Printed when the operation has servers of its own to choose from. */

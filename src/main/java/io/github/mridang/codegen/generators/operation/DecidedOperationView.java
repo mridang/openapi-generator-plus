@@ -148,11 +148,6 @@ public final class DecidedOperationView {
         return io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE.apply(operation.operationId);
     }
 
-    /** Whether the operation declares security schemes. */
-    public boolean opAuthMethods() {
-        return operation.hasAuthMethods;
-    }
-
     /** The operation id as the document writes it. */
     @Nullable
     public String opIdAsWritten() {
@@ -633,6 +628,17 @@ public final class DecidedOperationView {
     @Nullable
     public Object callSchemeOrder() {
         return decided.apply("securitySchemeOrder");
+    }
+
+    /**
+     * The expression that finds the credential of the call: the value for a call without credentials, the value
+     * that leaves the choice to the client, or the lookup by scheme or by requirement with the scopes it asks for.
+     *
+     * @param syntax how the language writes the lookups
+     * @return the expression on one line
+     */
+    public String callAuthenticator(AuthenticatorSyntax syntax) {
+        return syntax.expression(this, decided.apply("scopedCalls"), literalBody);
     }
 
     /** The accepted requirements, each with the schemes it needs. */
