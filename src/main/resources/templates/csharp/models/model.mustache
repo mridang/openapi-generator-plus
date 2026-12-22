@@ -75,15 +75,15 @@ namespace {{packageName}}.Models;
 /// {{{open}}}{{{first}}}{{{close}}}
 /// </summary>
 {{/vendorExtensions.cs.descriptionTexts}}
-{{#vendorExtensions.cs.when.deprecations}}
-/// <remarks>Deprecated.</remarks>
-{{/vendorExtensions.cs.when.deprecations}}
+{{#vendorExtensions.cs.deprecationRemarkLines}}
+{{{.}}}
+{{/vendorExtensions.cs.deprecationRemarkLines}}
 {{#vendorExtensions.cs.externalLinks}}
 /// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
 {{/vendorExtensions.cs.externalLinks}}
-{{#vendorExtensions.cs.when.deprecations}}
-[Obsolete("This schema is deprecated.")]
-{{/vendorExtensions.cs.when.deprecations}}
+{{#vendorExtensions.cs.deprecatedAttributeLines}}
+{{{.}}}
+{{/vendorExtensions.cs.deprecatedAttributeLines}}
 {{#vendorExtensions.cs.when.discriminated}}
 [JsonConverter(typeof({{classname}}Converter))]
 public abstract record {{classname}}
@@ -263,15 +263,15 @@ namespace {{packageName}}.Models;
 /// {{{open}}}{{{first}}}{{{close}}}
 /// </summary>
 {{/vendorExtensions.cs.descriptionTexts}}
-{{#vendorExtensions.cs.when.deprecations}}
-/// <remarks>Deprecated.</remarks>
-{{/vendorExtensions.cs.when.deprecations}}
+{{#vendorExtensions.cs.deprecationRemarkLines}}
+{{{.}}}
+{{/vendorExtensions.cs.deprecationRemarkLines}}
 {{#vendorExtensions.cs.externalLinks}}
 /// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
 {{/vendorExtensions.cs.externalLinks}}
-{{#vendorExtensions.cs.when.deprecations}}
-[Obsolete("This schema is deprecated.")]
-{{/vendorExtensions.cs.when.deprecations}}
+{{#vendorExtensions.cs.deprecatedAttributeLines}}
+{{{.}}}
+{{/vendorExtensions.cs.deprecatedAttributeLines}}
 [JsonConverter(typeof({{classname}}Converter))]
 public record {{classname}}
 {
@@ -434,12 +434,12 @@ namespace {{packageName}}.Models;
 {{#vendorExtensions.cs.externalLinks}}
 /// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
 {{/vendorExtensions.cs.externalLinks}}
-{{#vendorExtensions.decided.when.closed}}
-[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-{{/vendorExtensions.decided.when.closed}}
-{{#vendorExtensions.decided.when.discriminatedBase}}
-[JsonConverter(typeof({{classname}}Converter))]
-{{/vendorExtensions.decided.when.discriminatedBase}}
+{{#vendorExtensions.cs.closedLines}}
+{{{.}}}
+{{/vendorExtensions.cs.closedLines}}
+{{#vendorExtensions.cs.converterLines}}
+{{{.}}}
+{{/vendorExtensions.cs.converterLines}}
 public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorExtensions.cs.parentText}}}{{{vendorExtensions.cs.decodeHookText}}}
 {
 {{#vendorExtensions.decided.when.discriminatedBase}}
@@ -500,10 +500,10 @@ public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorEx
     [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
     public Dictionary<string, global::System.Text.Json.JsonElement> AdditionalPropertiesWire { get; init; } = new();
 {{/vendorExtensions.decided.when.typedAdditionalProperties}}
-{{#vendorExtensions.decided.unless.typedAdditionalProperties}}
+{{#vendorExtensions.cs.when.untypedAdditionalProperties}}
     [JsonExtensionData]
     public {{{vendorExtensions.decided.additionalPropertiesMapType}}} AdditionalProperties { get; init; } = new();
-{{/vendorExtensions.decided.unless.typedAdditionalProperties}}
+{{/vendorExtensions.cs.when.untypedAdditionalProperties}}
 {{/vendorExtensions.decided.when.openProperties}}
 
 {{#vendorExtensions.decided.when.discriminatedBase}}
@@ -518,7 +518,7 @@ public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorEx
 {{#vars}}{{>decode_guard}}{{/vars}}    }
 
 {{/vendorExtensions.decided.when.discriminatedBase}}
-{{#vendorExtensions.decided.unless.discriminatedBase}}
+{{#vendorExtensions.cs.when.ownDeserialization}}
 {{#vendorExtensions.decided.when.guardsAny}}
 {{#vendorExtensions.decided.when.composesBase}}
     /// <summary>
@@ -533,7 +533,7 @@ public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorEx
 {{#vars}}{{>decode_guard}}{{/vars}}    }
 
 {{/vendorExtensions.decided.when.composesBase}}
-{{#vendorExtensions.decided.unless.composesBase}}
+{{#vendorExtensions.cs.when.standaloneDeserialization}}
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -544,19 +544,19 @@ public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorEx
     {
 {{#vars}}{{>decode_guard}}{{/vars}}    }
 
-{{/vendorExtensions.decided.unless.composesBase}}
+{{/vendorExtensions.cs.when.standaloneDeserialization}}
 {{/vendorExtensions.decided.when.guardsAny}}
-{{/vendorExtensions.decided.unless.discriminatedBase}}
-    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.decided.when.openProperties}}
-    /// (including the AdditionalProperties dictionary){{/vendorExtensions.decided.when.openProperties}}. Generated so
+{{/vendorExtensions.cs.when.ownDeserialization}}
+    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.cs.openPropertyDocLines}}
+    /// {{{.}}}{{/vendorExtensions.cs.openPropertyDocLines}}. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals({{classname}}? other)
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || {{{vendorExtensions.cs.emptyEqualityText}}}{{#vars}}{{>property_equality}}{{/vars}}{{#vendorExtensions.decided.when.openProperties}}
-                    && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/vendorExtensions.decided.when.openProperties}});
+                || {{{vendorExtensions.cs.emptyEqualityText}}}{{#vars}}{{>property_equality}}{{/vars}}{{#vendorExtensions.cs.structuralEqualsCalls}}
+                    && global::{{packageName}}.{{{.}}}{{/vendorExtensions.cs.structuralEqualsCalls}});
     }
 
     public override int GetHashCode()
@@ -587,7 +587,7 @@ public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorEx
     }
 }
 {{/vendorExtensions.decided.when.hasNotedRequired}}
-{{#vendorExtensions.decided.unless.hasNotedRequired}}
+{{#vendorExtensions.cs.when.declarationWithoutRequiredNote}}
 {{#vendorExtensions.cs.when.deprecations}}
 /// <remarks>Deprecated.</remarks>
 [Obsolete("This schema is deprecated.")]
@@ -595,18 +595,18 @@ public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorEx
 {{#vendorExtensions.cs.externalLinks}}
 /// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
 {{/vendorExtensions.cs.externalLinks}}
-{{#vendorExtensions.decided.when.closed}}
-[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-{{/vendorExtensions.decided.when.closed}}
-{{#vendorExtensions.decided.when.discriminatedBase}}
-[JsonConverter(typeof({{classname}}Converter))]
-{{/vendorExtensions.decided.when.discriminatedBase}}
+{{#vendorExtensions.cs.closedLines}}
+{{{.}}}
+{{/vendorExtensions.cs.closedLines}}
+{{#vendorExtensions.cs.converterLines}}
+{{{.}}}
+{{/vendorExtensions.cs.converterLines}}
 public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorExtensions.cs.parentText}}}
 {
 {{#vendorExtensions.decided.when.discriminatedBase}}
-{{>allof_base_converter}}{{/vendorExtensions.decided.when.discriminatedBase}}{{#vendorExtensions.cs.when.baseConstructors}}
-    protected {{classname}}() { }
-{{/vendorExtensions.cs.when.baseConstructors}}{{#vendorExtensions.decided.when.composesBase}}
+{{>allof_base_converter}}{{/vendorExtensions.decided.when.discriminatedBase}}{{#vendorExtensions.cs.baseConstructorLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.baseConstructorLines}}{{#vendorExtensions.decided.when.composesBase}}
     {{{vendorExtensions.cs.constructorModifier}}}{{classname}}()
     {
 {{#vendorExtensions.cs.inheritedDefaults}}{{! keeps the line break }}
@@ -637,10 +637,10 @@ public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorEx
     [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
     public Dictionary<string, global::System.Text.Json.JsonElement> AdditionalPropertiesWire { get; init; } = new();
 {{/vendorExtensions.decided.when.typedAdditionalProperties}}
-{{#vendorExtensions.decided.unless.typedAdditionalProperties}}
+{{#vendorExtensions.cs.when.untypedAdditionalProperties}}
     [JsonExtensionData]
     public {{{vendorExtensions.decided.additionalPropertiesMapType}}} AdditionalProperties { get; init; } = new();
-{{/vendorExtensions.decided.unless.typedAdditionalProperties}}
+{{/vendorExtensions.cs.when.untypedAdditionalProperties}}
 {{/vendorExtensions.decided.when.openProperties}}
 
 {{#vendorExtensions.decided.when.discriminatedBase}}
@@ -655,14 +655,14 @@ public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorEx
 {{#vars}}{{>decode_guard}}{{/vars}}    }
 
 {{/vendorExtensions.decided.when.discriminatedBase}}
-    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.decided.when.openProperties}}
-    /// (including the AdditionalProperties dictionary){{/vendorExtensions.decided.when.openProperties}}.</summary>
+    /// <summary>Value-equality based on all declared fields{{#vendorExtensions.cs.openPropertyDocLines}}
+    /// {{{.}}}{{/vendorExtensions.cs.openPropertyDocLines}}.</summary>
     public virtual bool Equals({{classname}}? other)
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || {{{vendorExtensions.cs.emptyEqualityText}}}{{#vars}}{{>property_equality}}{{/vars}}{{#vendorExtensions.decided.when.openProperties}}
-                    && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/vendorExtensions.decided.when.openProperties}});
+                || {{{vendorExtensions.cs.emptyEqualityText}}}{{#vars}}{{>property_equality}}{{/vars}}{{#vendorExtensions.cs.structuralEqualsCalls}}
+                    && global::{{packageName}}.{{{.}}}{{/vendorExtensions.cs.structuralEqualsCalls}});
     }
 
     public override int GetHashCode()
@@ -692,7 +692,7 @@ public {{{vendorExtensions.cs.abstractModifier}}}record {{classname}}{{{vendorEx
         return sb.ToString();
     }
 }
-{{/vendorExtensions.decided.unless.hasNotedRequired}}
+{{/vendorExtensions.cs.when.declarationWithoutRequiredNote}}
 {{/vendorExtensions.decided.when.object}}
 {{/csModel}}
 {{/models}}

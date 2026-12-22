@@ -13,9 +13,9 @@ public sealed class {{className}}
 {{#descriptions}}
     /// <summary>{{{open}}}{{{first}}}{{{close}}}</summary>
 {{/descriptions}}
-{{#decided.unless.hasDescription}}
-    /// <summary>The {{{headerNameDoc}}} response header, or null when the response does not carry it.</summary>
-{{/decided.unless.hasDescription}}
+{{#undescribedLines}}
+    {{{.}}}
+{{/undescribedLines}}
 {{#examples}}
     /// <example>{{{open}}}Example: {{{first}}}{{{close}}}</example>
 {{/examples}}
@@ -37,9 +37,9 @@ public sealed class {{className}}
         return new {{className}}
         {
 {{#csHeaders}}
-{{#decided.when.isSetCookie}}
-            {{fieldName}} = headers.GetValues("{{{wireLiteral}}}") is { Count: > 0 } header{{index}} ? [.. header{{index}}] : null,
-{{/decided.when.isSetCookie}}
+{{#setCookieLines}}
+            {{{.}}}
+{{/setCookieLines}}
 {{#when.listReads}}
             {{fieldName}} = headers.GetValues("{{{wireLiteral}}}") is { Count: > 0 } header{{index}}
                 ? [.. header{{index}}.SelectMany(line => line.Split(',')).Select(item => item.Trim()){{#itemReads}}.Select(item => {{{.}}}){{/itemReads}}]

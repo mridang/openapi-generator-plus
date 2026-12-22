@@ -92,11 +92,17 @@ class CSharpResponseHeaderTest {
         final CSharpResponseHeader header = header("Set-Cookie", typed("string"), null);
         assertEquals(List.of(true), header.decided().when().getOrDefault("isSetCookie", java.util.List.of()));
         assertEquals(List.of(), header.when().getOrDefault("listReads", java.util.List.of()));
+        assertEquals(List.of(header.fieldName() + " = headers.GetValues(\"Set-Cookie\") is { Count: > 0 } header0"
+                + " ? [.. header0] : null,"), header.setCookieLines());
+        assertEquals(List.of(), header(typed("string")).setCookieLines());
     }
 
     @Test
     void aMissingDescriptionHasADefaultSummary() {
         assertEquals(List.of(true), header(typed("string")).decided().unless().getOrDefault("hasDescription", java.util.List.of()));
+        assertEquals(List.of("/// <summary>The X-Thing response header, or null when the response does not carry it.</summary>"),
+                header(typed("string")).undescribedLines());
+        assertEquals(List.of(), header("X-Thing", typed("string"), "How many").undescribedLines());
         final CSharpResponseHeader described = header("X-Thing", typed("string"), "How many");
         assertEquals(List.of(), described.decided().unless().getOrDefault("hasDescription", java.util.List.of()));
         assertEquals("How many", described.descriptions().get(0).first());

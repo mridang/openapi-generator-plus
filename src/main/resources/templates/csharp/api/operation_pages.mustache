@@ -40,22 +40,22 @@
 {{#pathParams}}
     /// <param name="{{paramName}}">{{#vendorExtensions.cs.descriptionTexts}}{{{open}}}{{{first}}}{{{close}}}{{/vendorExtensions.cs.descriptionTexts}}{{{vendorExtensions.cs.deprecatedSuffix}}}</param>
 {{/pathParams}}
-{{#vendorExtensions.cs.when.optionsArguments}}
-    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
-{{/vendorExtensions.cs.when.optionsArguments}}
+{{#vendorExtensions.cs.optionsArgumentLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.optionsArgumentLines}}
     /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The paginator over the items.</returns>
-{{#vendorExtensions.cs.when.deprecations}}
-    [Obsolete("This operation is deprecated.")]
-{{/vendorExtensions.cs.when.deprecations}}
+{{#vendorExtensions.cs.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.cs.deprecationLines}}
     public {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.cs.pagesAsyncName}}({{#vendorExtensions.cs.paginatorArguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.paginatorArguments}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default)
     {
-{{#vendorExtensions.cs.when.callOptionsRequired}}
-        ArgumentNullException.ThrowIfNull(options);
-{{/vendorExtensions.cs.when.callOptionsRequired}}
-{{#vendorExtensions.cs.when.cursorOptions}}
-        {{{vendorExtensions.cs.optionsType}}} pageOptions = options{{#vendorExtensions.cs.unless.callOptionsRequired}} ?? new {{{vendorExtensions.cs.optionsType}}}(){{/vendorExtensions.cs.unless.callOptionsRequired}};
-{{/vendorExtensions.cs.when.cursorOptions}}
+{{#vendorExtensions.cs.optionNullGuardLines}}
+        {{{.}}}
+{{/vendorExtensions.cs.optionNullGuardLines}}
+{{#vendorExtensions.cs.cursorPageOptionLines}}
+        {{{.}}}
+{{/vendorExtensions.cs.cursorPageOptionLines}}
 {{#vendorExtensions.cs.when.tokenPages}}
         return {{{vendorExtensions.op.pagination.paginatorType}}}.OfCursor<{{{returnType}}}>(
             pageOptions.{{vendorExtensions.op.pagination.csRequestParamPascal}},
@@ -108,7 +108,7 @@
             Config.BaseUrl,
             (pageUrl, pageToken) =>
                 {{operationId}}PageAsync({{#vendorExtensions.decided.callSignature}}{{paramName}}, {{/vendorExtensions.decided.callSignature}}pageUrl, pageToken),
-            page => page{{#vendorExtensions.cs.when.itemsMembers}}.{{vendorExtensions.op.pagination.itemsPropertyName}}{{/vendorExtensions.cs.when.itemsMembers}},
+            page => page{{{vendorExtensions.cs.itemsMemberAccess}}},
             "{{{vendorExtensions.decided.opUrlTemplate}}}",
             cancellationToken
         );

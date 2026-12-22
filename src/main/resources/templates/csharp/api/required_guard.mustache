@@ -1,6 +1,6 @@
-{{#vendorExtensions.cs.when.requiredChecks}}
-        RequireOption(options.{{{vendorExtensions.pascalName}}}, nameof(options) + "." + nameof(options.{{{vendorExtensions.pascalName}}}), "{{{vendorExtensions.missingMessage}}}");
-{{/vendorExtensions.cs.when.requiredChecks}}
+{{#vendorExtensions.cs.requiredCheck}}
+        {{{.}}}
+{{/vendorExtensions.cs.requiredCheck}}
 {{#vendorExtensions.cs.when.emptyNullableChecks}}
         if (options.{{{vendorExtensions.pascalName}}} is { Length: 0 })
         {
