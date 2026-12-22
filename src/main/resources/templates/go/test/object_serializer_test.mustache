@@ -6110,6 +6110,14 @@ func TestObjectSerializer_AGeoPointTupleRefusesAnArrayThatIsNotExactlyThreeEleme
 	}
 }
 
+// bhv: serializationobject012
+func TestObjectSerializer_ATuplePropertyWithAMissingOrAnExtraOrAMistypedItemIsRefused(t *testing.T) {
+	t.Parallel()
+	for _, location := range []string{`[1.5,2.5]`, `[1.5,2.5,"x",true]`, `["a",2.5,"x"]`} {
+		assertRejected(t, `{"name":"x","photoUrls":[],"location":`+location+`}`, &models.Pet{})
+	}
+}
+
 // A tuple declared inline in a property keeps its element order and round trips.
 // bhv: serializationobject012
 func TestObjectSerializer_AnInlineTupleInAPropertyKeepsItsOrderAndRoundTrips(t *testing.T) {

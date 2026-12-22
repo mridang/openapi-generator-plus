@@ -2094,6 +2094,15 @@ describe Petstore::Client::ObjectSerializer do
   # carried as a plain array and returns unchanged.
   describe 'prefixItems tuple property' do
     # bhv: serializationobject012
+    it 'a tuple property with a missing or an extra or a mistyped item is refused' do
+      ['[1.5,2.5]', '[1.5,2.5,"x",true]', '["a",2.5,"x"]'].each do |location|
+        json = %({"name":"x","photoUrls":[],"location":#{location}})
+        _(proc { Petstore::Client::ObjectSerializer.deserialize(json, 'Pet') })
+          .must_raise(Petstore::Client::Errors::SerializationException)
+      end
+    end
+
+    # bhv: serializationobject012
     it 'a tuple of prefix items keeps its mixed items in order' do
       json = '{"name":"Rex","photoUrls":["u"],"location":[1.5,2.5,"depot"]}'
       pet = Petstore::Client::ObjectSerializer.deserialize(json, 'Pet')

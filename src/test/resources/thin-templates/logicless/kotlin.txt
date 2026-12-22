@@ -329,8 +329,9 @@ loop ktRawEnums
 loop ktRawNestedEnums
 loop ktReadOnly
 loop ktStatuses
-loop ktStrictTyped
-loop ktStrictUntyped
+loop ktReadTyped
+loop ktReadUntyped
+loop ktByteBlocks
 loop ktStringEnums
 loop ktStringNestedEnums
 loop ktSuperArguments

@@ -589,6 +589,17 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject012"
+    test "a tuple property with a missing or an extra or a mistyped item is refused" do
+      for location <- ["[1.5,2.5]", ~s([1.5,2.5,"x",true]), ~s(["a",2.5,"x"])] do
+        json = ~s({"name":"x","photoUrls":[],"location":) <> location <> "}"
+
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, "Pet")
+        end
+      end
+    end
+
+    @tag bhv: "serializationobject012"
     test "a tuple declared inline in a property keeps its order and round trips" do
       letter =
         PetstoreClient.ObjectSerializer.deserialize(

@@ -1211,8 +1211,9 @@ collection ktPropertyExamples
 collection ktRawEnums
 collection ktRawNestedEnums
 collection ktReadOnly
-collection ktStrictTyped
-collection ktStrictUntyped
+collection ktReadTyped
+collection ktReadUntyped
+collection ktByteBlocks
 collection ktStringEnums
 collection ktStringNestedEnums
 collection ktTestable
@@ -2091,6 +2092,8 @@ collection vendorExtensions.nodeView.compositeBlocks
 collection vendorExtensions.nodeView.dateBlocks
 collection vendorExtensions.nodeView.dateItemBlocks
 collection vendorExtensions.nodeView.dateTimeItemBlocks
+collection vendorExtensions.nodeView.tupleRefs
+collection vendorExtensions.nodeView.tupleItemRefs
 collection vendorExtensions.nodeView.dateTimeBlocks
 collection vendorExtensions.nodeView.decimalNumberBlocks
 collection vendorExtensions.nodeView.decimalNumberNames

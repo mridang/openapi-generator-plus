@@ -4246,6 +4246,22 @@ public static class ObjectSerializerTest
             );
         }
 
+        [Theory(
+            DisplayName = "a tuple property with a missing or an extra or a mistyped item is refused"
+        )]
+        [Trait("bhv", "serializationobject012")]
+        [InlineData("[1.5,2.5]")]
+        [InlineData("[1.5,2.5,\"x\",true]")]
+        [InlineData("[\"a\",2.5,\"x\"]")]
+        public void ATuplePropertyWithAMissingOrAnExtraOrAMistypedItemIsRefused(string location)
+        {
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Pet>(
+                    "{\"name\":\"x\",\"photoUrls\":[],\"location\":" + location + "}"
+                )
+            );
+        }
+
         [Fact(
             DisplayName = "a tuple declared inline in a property keeps its order and round trips"
         )]

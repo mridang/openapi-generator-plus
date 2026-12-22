@@ -367,6 +367,9 @@ final class NodeModelBlocks {
         view.put("dateTimeBlocks", when(shape != null && shape.dateTime()));
         view.put("dateBlocks", when(shape != null && shape.date()));
         view.put("dateTimeItemBlocks", when(shape != null && list && itemIs(shape, Shape::dateTime)));
+        view.put("tupleRefs", OptionalBlock.of(shape != null && shape.arity() > 0 ? shape.typeText() : null));
+        view.put("tupleItemRefs", OptionalBlock.of(
+                list && item != null && item.arity() > 0 ? item.typeText() : null));
         view.put("dateItemBlocks", when(shape != null && list && itemIs(shape, Shape::date)));
         view.put("objectItemBlocks", when(shape != null && list && itemIs(shape, Shape::object)));
         view.put("textItemBlocks", when(shape != null && list && itemIs(shape, Shape::plainText)));

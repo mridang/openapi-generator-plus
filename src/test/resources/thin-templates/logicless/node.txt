@@ -470,6 +470,8 @@ loop vendorExtensions.nodeView.compositeBlocks
 loop vendorExtensions.nodeView.dateBlocks
 loop vendorExtensions.nodeView.dateItemBlocks
 loop vendorExtensions.nodeView.dateTimeItemBlocks
+loop vendorExtensions.nodeView.tupleRefs
+loop vendorExtensions.nodeView.tupleItemRefs
 loop vendorExtensions.nodeView.dateTimeBlocks
 loop vendorExtensions.nodeView.decimalNumberBlocks
 loop vendorExtensions.nodeView.decimalNumberNames

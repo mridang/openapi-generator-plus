@@ -153,8 +153,8 @@ final class KotlinModelViews {
             row.put("ktTestable", variant.testable() ? List.of(variant) : List.of());
             row.put("ktUntyped", untyped ? List.of(variant) : List.of());
             row.put("ktTyped", !untyped ? List.of(variant) : List.of());
-            row.put("ktStrictUntyped", !raw && untyped ? List.of(variant) : List.of());
-            row.put("ktStrictTyped", !raw && !untyped ? List.of(variant) : List.of());
+            row.put("ktReadUntyped", !raw && untyped ? List.of(variant) : List.of());
+            row.put("ktReadTyped", !raw && !untyped ? List.of(variant) : List.of());
             rows.add(row);
             final Map<String, Object> factory = new LinkedHashMap<>();
             factory.put("variant", variant);
@@ -162,6 +162,7 @@ final class KotlinModelViews {
             factories.add(factory);
         }
         out.put("ktVariants", rows);
+        out.put("ktByteBlocks", OptionalBlock.when(variants.stream().anyMatch(DecidedModel.Variant::rawBytes)));
         out.put("ktCompanions", OptionalBlock.of(factories.isEmpty() ? null : Map.of("ktFactories", factories)));
     }
 

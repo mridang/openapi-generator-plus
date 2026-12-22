@@ -222,6 +222,31 @@ fn an_empty_object_sent_to_a_union_decodes_as_the_variant_built_from_it() {
 }
 
 #[test]
+/* bhv: unions050 */
+fn a_oneof_with_no_discriminator_decodes_as_the_first_declared_variant_that_can_read_the_payload() {
+    for (payload, text) in [
+        (r#"{"number":3}"#, None),
+        (r#"{"text":"a","later":1}"#, Some("a".to_string())),
+        (r#"{"other":1}"#, None),
+    ] {
+        let choice: SlotChoice = serde_json::from_str(payload).expect("failed to deserialize the union");
+        match choice {
+            SlotChoice::TextChoice(variant) => assert_eq!(text, variant.text, "{}", payload),
+            other => panic!("expected a TextChoice for {}, got {:?}", payload, other),
+        }
+    }
+}
+
+#[test]
+/* bhv: unions051 */
+fn a_base64_string_or_an_empty_array_is_refused_by_a_union_with_no_byte_variant() {
+    for payload in [r#""YWJj""#, "[]"] {
+        assert!(serde_json::from_str::<SlotChoice>(payload).is_err());
+        assert!(serde_json::from_str::<PetTreatment>(payload).is_err());
+    }
+}
+
+#[test]
 /* bhv: unions702 */
 fn a_discriminator_mapping_entry_that_names_a_schema_outside_the_union_is_ignored() {
     let json_data = r#"{"foodType":"medication","drugName":"Amoxicillin"}"#;

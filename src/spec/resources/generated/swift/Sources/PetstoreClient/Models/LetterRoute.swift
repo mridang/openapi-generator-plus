@@ -22,6 +22,11 @@ struct LetterRouteTupleBox: Codable, Sendable {
 
   init(from decoder: Decoder) throws {
     var container = try decoder.unkeyedContainer()
+    guard container.count == 2 else {
+      throw DecodingError.dataCorruptedError(
+        in: container,
+        debugDescription: "Expected an array of 2 elements, found \(container.count ?? 0)")
+    }
     let element1 = try container.decode((String).self)
     let element2 = try container.decode((Int).self)
     value = (element1, element2)

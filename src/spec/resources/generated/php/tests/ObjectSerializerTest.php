@@ -49,6 +49,12 @@ test('a geo point tuple refuses a JSON array with more elements than its arity',
         ->toThrow(SerializationException::class);
 })->group('serializationobject012');
 
+test('a tuple property with a missing or an extra or a mistyped item is refused', function (string $location): void {
+    $json = '{"name":"x","photoUrls":[],"location":' . $location . '}';
+    expect(fn (): mixed => ObjectSerializer::deserialize($json, Pet::class))
+        ->toThrow(SerializationException::class);
+})->with(['[1.5,2.5]', '[1.5,2.5,"x",true]', '["a",2.5,"x"]'])->group('serializationobject012');
+
 test('a tuple declared inline in a property keeps its order and round trips', function (): void {
     /** @var Letter $letter */
     $letter = ObjectSerializer::deserialize('{"kind":"letter","route":["depot",3]}', Letter::class);

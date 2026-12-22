@@ -1,3 +1,5 @@
+from typing import Optional
+
 import pytest
 from pydantic import ValidationError
 
@@ -14,6 +16,7 @@ from petstore_client.models.shape import Shape
 from petstore_client.models.circle import Circle
 from petstore_client.models.medication import Medication
 from petstore_client.models.surgery import Surgery
+from petstore_client.models.text_choice import TextChoice
 from petstore_client.models.pet_treatment import PetTreatment
 from petstore_client.models.set_pet_avatar_thumbnail_request import (
     SetPetAvatarThumbnailRequest,
@@ -171,6 +174,31 @@ class TestOneOfPetFood:
 
         tracing = ObjectSerializer().deserialize("{}", "TracingConfiguration")
         assert isinstance(tracing.actual_instance, TracingConfiguration2)
+
+    @pytest.mark.parametrize(
+        "json_str, text",
+        [
+            ('{"number":3}', None),
+            ('{"text":"a","later":1}', "a"),
+            ('{"other":1}', None),
+        ],
+    )
+    @pytest.mark.bhv("unions050")
+    def test_a_oneof_with_no_discriminator_decodes_as_the_first_declared_variant_that_can_read_the_payload(
+        self, json_str: str, text: Optional[str]
+    ) -> None:
+        choice = ObjectSerializer().deserialize(json_str, "SlotChoice")
+        assert isinstance(choice.actual_instance, TextChoice)
+        assert choice.actual_instance.text == text
+
+    @pytest.mark.parametrize("json_str", ['"YWJj"', "[]"])
+    @pytest.mark.parametrize("union", ["SlotChoice", "PetTreatment"])
+    @pytest.mark.bhv("unions051")
+    def test_a_base64_string_or_an_empty_array_is_refused_by_a_union_with_no_byte_variant(
+        self, json_str: str, union: str
+    ) -> None:
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize(json_str, union)
 
     @pytest.mark.bhv("unions702")
     def test_a_discriminator_mapping_entry_outside_the_union_is_ignored(self) -> None:

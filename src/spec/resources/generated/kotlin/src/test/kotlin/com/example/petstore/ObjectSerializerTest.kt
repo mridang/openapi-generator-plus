@@ -2622,6 +2622,19 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject012")
+        @DisplayName("a tuple property with a missing or an extra or a mistyped item is refused")
+        fun aTuplePropertyWithAMissingOrAnExtraOrAMistypedItemIsRefused() {
+            for (location in listOf("[1.5,2.5]", "[1.5,2.5,\"x\",true]", "[\"a\",2.5,\"x\"]")) {
+                assertThrows(SerializationException::class.java) {
+                    serializer.deserialize<com.example.petstore.models.Pet>(
+                        "{\"name\":\"x\",\"photoUrls\":[],\"location\":$location}",
+                    )
+                }
+            }
+        }
+
+        @Test
+        @Tag("serializationobject012")
         @DisplayName("a tuple declared inline in a property keeps its order and round trips")
         fun inlineTupleInPropertyKeepsItsOrderAndRoundTrips() {
             val decoded =

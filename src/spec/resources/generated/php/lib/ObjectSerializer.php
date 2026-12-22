@@ -106,6 +106,9 @@ class ObjectSerializer
      */
     private static ?array $unionPath = null;
 
+    /** Whether the payload a union's build() is deciding on is the JSON text `[]`, which no model reads. */
+    private static bool $emptyList = false;
+
     /** @var string|null the per-process marker of a number-shaped decimal on its way to json_encode */
     private static ?string $decimalMarker = null;
 
@@ -1672,11 +1675,14 @@ class ObjectSerializer
                 : $data;
             $outerUnionPath = self::$unionPath;
             self::$unionPath = $path;
+            $outerEmptyList = self::$emptyList;
+            self::$emptyList = !$decoded && is_string($data) && self::isEmptyListText($payload, $data);
             try {
                 /** @var object $built */
                 $built = $class::build($payload);
             } finally {
                 self::$unionPath = $outerUnionPath;
+                self::$emptyList = $outerEmptyList;
             }
             return $built;
         }
@@ -1693,7 +1699,7 @@ class ObjectSerializer
                 if ($payload === null) {
                     return null;
                 }
-                if (!is_array($payload)) {
+                if (!is_array($payload) || self::isEmptyListText($payload, $data)) {
                     throw new \InvalidArgumentException(
                         sprintf('Expected a JSON object, got %s', get_debug_type($payload))
                     );
@@ -1724,7 +1730,7 @@ class ObjectSerializer
         }
 
         try {
-            if ($decoded && !is_array($data)) {
+            if (($decoded && !is_array($data)) || ($data === [] && self::$emptyList)) {
                 throw new \InvalidArgumentException(
                     sprintf('Expected a JSON object, got %s', get_debug_type($data))
                 );
@@ -1751,6 +1757,15 @@ class ObjectSerializer
         } catch (\Throwable $e) {
             throw new SerializationException(self::decodeFailureMessage($e, $data), 0, $e);
         }
+    }
+
+    /**
+     * Whether a JSON body is an empty array. json_decode reads `[]` and `{}` as the same empty
+     * PHP array, so only the text can tell them apart, and a model is never read from an array.
+     */
+    private static function isEmptyListText(mixed $payload, string $text): bool
+    {
+        return $payload === [] && str_starts_with(ltrim($text), '[');
     }
 
     /**

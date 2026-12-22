@@ -46,15 +46,21 @@ import Testing
     #expect(decoded == original)
   }
 
-  /* A tuple property must hold exactly its arity: a shorter or longer JSON array is refused. */
+  /* A tuple property must hold exactly its items, each of its type; the box that reads a tuple as a response
+     or a union variant holds to the same rule. */
   // bhv: serializationobject012
-  @Test(arguments: [
-    #"{"name":"Rex","photoUrls":[],"location":[1.5,2.25]}"#,
-    #"{"name":"Rex","photoUrls":[],"location":[1.5,2.25,"north","extra"]}"#,
-  ])
-  func testATuplePropertyWhoseArrayIsNotExactlyItsArityIsRefused(json: String) throws {
+  @Test(
+    "a tuple property with a missing or an extra or a mistyped item is refused",
+    arguments: [
+      #"[1.5,2.25]"#, #"[1.5,2.25,"north","extra"]"#, #"["a",2.25,"north"]"#,
+    ])
+  func testATuplePropertyWithAMissingOrAnExtraOrAMistypedItemIsRefused(location: String) throws {
+    let json = "{\"name\":\"Rex\",\"photoUrls\":[],\"location\":\(location)}"
     #expect(throws: (any Error).self) {
       try ObjectSerializer.decodeFromData(Data(json.utf8), as: Pet.self)
+    }
+    #expect(throws: (any Error).self) {
+      try JSONDecoder().decode(GeoPointTupleBox.self, from: Data(location.utf8))
     }
   }
 

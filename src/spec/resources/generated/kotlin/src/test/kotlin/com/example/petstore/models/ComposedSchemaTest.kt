@@ -173,6 +173,37 @@ class ComposedSchemaTest {
         }
 
         @Test
+        @Tag("unions050")
+        @DisplayName("a oneof with no discriminator decodes as the first declared variant that can read the payload")
+        fun aOneofWithNoDiscriminatorDecodesAsTheFirstDeclaredVariantThatCanReadThePayload() {
+            val cases =
+                mapOf(
+                    """{"number":3}""" to null,
+                    """{"text":"a","later":1}""" to "a",
+                    """{"other":1}""" to null,
+                )
+            for ((payload, text) in cases) {
+                val choice = json.decodeFromString<SlotChoice>(payload)
+                assertTrue(choice.isTextChoice, payload)
+                assertEquals(text, choice.asTextChoice()!!.text)
+            }
+        }
+
+        @Test
+        @Tag("unions051")
+        @DisplayName("a base64 string or an empty array is refused by a union with no byte variant")
+        fun aBase64StringOrAnEmptyArrayIsRefusedByAUnionWithNoByteVariant() {
+            for (payload in listOf("\"YWJj\"", "[]")) {
+                assertThrows(kotlinx.serialization.SerializationException::class.java) {
+                    json.decodeFromString<SlotChoice>(payload)
+                }
+                assertThrows(kotlinx.serialization.SerializationException::class.java) {
+                    json.decodeFromString<PetTreatment>(payload)
+                }
+            }
+        }
+
+        @Test
         @Tag("unions702")
         @DisplayName("a discriminator mapping entry that names a schema outside the union is ignored")
         fun testMappingEntryOutsideTheUnionIsIgnored() {

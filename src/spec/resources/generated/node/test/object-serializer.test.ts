@@ -26,6 +26,7 @@ import {
   SerializationException,
 } from "../src/errors/index.js";
 import {
+  GeoPoint,
   NativeValues,
   Account,
   BinaryVault,
@@ -4675,6 +4676,27 @@ describe("toBinary", () => {
         2,
         "hq",
       ]);
+    });
+
+    // bhv: serializationobject012
+    test("a tuple property with a missing or an extra or a mistyped item is refused", () => {
+      for (const location of [
+        [1.5, 2.5],
+        [1.5, 2.5, "x", true],
+        ["a", 2.5, "x"],
+        [1.5, null, "x"],
+        "oops",
+      ]) {
+        expect(() =>
+          ObjectSerializer.deserialize(
+            { name: "x", photoUrls: [], location },
+            Pet,
+          ),
+        ).toThrow(SerializationException);
+        expect(() => ObjectSerializer.deserialize(location, GeoPoint)).toThrow(
+          SerializationException,
+        );
+      }
     });
 
     // bhv: serializationobject012

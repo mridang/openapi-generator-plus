@@ -1098,6 +1098,20 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
     must not decode silently. Elements with a declared format are left to their own handling, and
     nested containers are skipped. }}
 {{#vars}}
+{{#vendorExtensions.nodeView.tupleRefs}}
+    if (this.{{name}} != null) {
+      checkTuple(this.{{name}}, {{.}}, '{{name}}');
+    }
+{{/vendorExtensions.nodeView.tupleRefs}}
+{{#vendorExtensions.nodeView.tupleItemRefs}}
+    if (this.{{name}} != null) {
+      for (const __e of this.{{name}} as Iterable<unknown>) {
+        if (__e != null) {
+          checkTuple(__e, {{.}}, '{{name}} element');
+        }
+      }
+    }
+{{/vendorExtensions.nodeView.tupleItemRefs}}
 {{#vendorExtensions.nodeView.dateItemBlocks}}
     if (this.{{name}} != null) {
       const dates = Array.from(this.{{name}} as Iterable<unknown>, (__e) =>

@@ -466,6 +466,28 @@ defmodule PetstoreClient.ComposedSchemaTest do
       assert length(String.split(serialized, ~s("notes"))) == 2
     end
 
+    @tag bhv: "unions050"
+    test "a oneof with no discriminator decodes as the first declared variant that can read the payload" do
+      for {json, text} <- [
+            {~s({"number":3}), nil},
+            {~s({"text":"a","later":1}), "a"},
+            {~s({"other":1}), nil}
+          ] do
+        choice = PetstoreClient.ObjectSerializer.deserialize(json, "SlotChoice")
+        assert PetstoreClient.Models.SlotChoice.text_choice?(choice)
+        assert choice.text == text
+      end
+    end
+
+    @tag bhv: "unions051"
+    test "a base64 string or an empty array is refused by a union with no byte variant" do
+      for json <- [~s("YWJj"), "[]"], union <- ["SlotChoice", "PetTreatment"] do
+        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+          PetstoreClient.ObjectSerializer.deserialize(json, union)
+        end
+      end
+    end
+
     @tag bhv: "unions007"
     test "any of no matching variant throws" do
       # oneof-nondiscriminator-no-match-silent: a body matching neither

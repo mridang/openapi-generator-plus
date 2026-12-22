@@ -124,6 +124,9 @@ public final class NodeModelDescriptor {
     }
 
     private static void checks(final Shape s, final java.util.List<String> uses) {
+        if (s.arity() > 0 || (s.list() && s.item() != null && s.item().arity() > 0)) {
+            uses.add("checkTuple");
+        }
         if (s.decimalNumber() || s.decimalString()) {
             uses.add("Decimal");
         }
@@ -364,6 +367,7 @@ public final class NodeModelDescriptor {
             .importFor("isIpv4Address", "../object-serializer.js#isIpv4Address")
             .importFor("isIpv6Address", "../object-serializer.js#isIpv6Address")
             .importFor("isTemporalValue", "../object-serializer.js#isTemporalValue")
+            .importFor("checkTuple", "../object-serializer.js#checkTuple")
             .importFor("plainDate", "../object-serializer.js#plainDate")
             .importFor("reattachAdditionalProperties", "../object-serializer.js#reattachAdditionalProperties")
             .generatedImportLine("import { {name} } from './{file}.js';")

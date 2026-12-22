@@ -9,6 +9,7 @@
 
 import { LetterRoute } from "./letter-route.js";
 import { Expose } from "class-transformer";
+import { checkTuple } from "../object-serializer.js";
 
 export class Letter {
   /**
@@ -106,6 +107,9 @@ export class Letter {
       throw new TypeError(
         `pages is outside the 32-bit integer range, got ${this.pages}`,
       );
+    }
+    if (this.route != null) {
+      checkTuple(this.route, LetterRoute, "route");
     }
   }
 

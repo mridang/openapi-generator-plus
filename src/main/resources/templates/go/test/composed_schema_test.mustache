@@ -169,6 +169,47 @@ func TestComposedSchema_AnEmptyObjectSentToAUnionDecodesAsTheVariantBuiltFromIt(
 	}
 }
 
+// bhv: unions050
+func TestComposedSchema_AOneofWithNoDiscriminatorDecodesAsTheFirstDeclaredVariantThatCanReadThePayload(t *testing.T) {
+	t.Parallel()
+	for payload, text := range map[string]string{
+		`{"number":3}`:           "",
+		`{"text":"a","later":1}`: "a",
+		`{"other":1}`:            "",
+	} {
+		var choice models.SlotChoice
+		if err := json.Unmarshal([]byte(payload), &choice); err != nil {
+			t.Fatalf("%s: unexpected error: %v", payload, err)
+		}
+		variant, ok := choice.AsTextChoice()
+		if !ok {
+			t.Fatalf("%s: expected a TextChoice, got %+v", payload, choice)
+		}
+		got := ""
+		if variant.Text != nil {
+			got = *variant.Text
+		}
+		if got != text {
+			t.Errorf("%s: expected text %q, got %q", payload, text, got)
+		}
+	}
+}
+
+// bhv: unions051
+func TestComposedSchema_ABase64StringOrAnEmptyArrayIsRefusedByAUnionWithNoByteVariant(t *testing.T) {
+	t.Parallel()
+	for _, payload := range []string{`"YWJj"`, `[]`} {
+		var choice models.SlotChoice
+		if err := json.Unmarshal([]byte(payload), &choice); err == nil {
+			t.Errorf("%s: expected SlotChoice to refuse it, got %+v", payload, choice)
+		}
+		var treatment models.PetTreatment
+		if err := json.Unmarshal([]byte(payload), &treatment); err == nil {
+			t.Errorf("%s: expected PetTreatment to refuse it, got %+v", payload, treatment)
+		}
+	}
+}
+
 // bhv: unions702
 func TestComposedSchema_AMappingEntryOutsideTheUnionIsIgnored(t *testing.T) {
 	t.Parallel()

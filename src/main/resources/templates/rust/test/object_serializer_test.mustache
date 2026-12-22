@@ -2669,6 +2669,17 @@ fn a_union_value_inside_a_list_and_a_union_default_serialise_to_the_branchs_wire
 
 #[test]
 /* bhv: serializationobject012 */
+fn a_tuple_property_with_a_missing_or_an_extra_or_a_mistyped_item_is_refused() {
+    use {{packageName}}::models::Pet;
+
+    for location in [r#"[1.5,2.5]"#, r#"[1.5,2.5,"x",true]"#, r#"["a",2.5,"x"]"#] {
+        let json = format!(r#"{{"name":"x","photoUrls":[],"location":{}}}"#, location);
+        assert!(serde_json::from_str::<Pet>(&json).is_err(), "{} must be refused", location);
+    }
+}
+
+#[test]
+/* bhv: serializationobject012 */
 fn a_tuple_declared_inline_in_a_property_keeps_its_order_and_round_trips() {
     use {{packageName}}::models::Letter;
 

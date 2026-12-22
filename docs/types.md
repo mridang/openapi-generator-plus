@@ -114,7 +114,7 @@ A `prefixItems` tuple is a list of that any-type, with the positional types in i
 
 An OpenAPI 3.1 `type` array such as `[string, integer]` is the same union with one variant per type, and `type: 'null'` is the any-type that may be null (D183). A union can be the type of a model property; the property then holds whatever the union holds, a scalar and a list included, and writes it back unchanged.
 
-A discriminator with a `defaultMapping` decodes a payload whose discriminator is missing or not in the mapping as the default variant (D187). Variants without a discriminator are tried in declaration order. In an `anyOf` the later declared variant wins when several match. An operation with several `2xx` responses of different shapes decodes the body as the schema of the status that arrived and returns a generated union of them.
+A discriminator with a `defaultMapping` decodes a payload whose discriminator is missing or not in the mapping as the default variant (D187). Variants without a discriminator are tried in declaration order, and a `oneOf` is the first one that can be read; a key the variant does not declare is ignored, so a variant with only optional properties reads any object. In an `anyOf` the later declared variant wins when several match. An operation with several `2xx` responses of different shapes decodes the body as the schema of the status that arrived and returns a generated union of them.
 
 `allOf` with a discriminator is also language-shaped: inheritance in Java, C#, Node, Python, Ruby, PHP and Dart; a sealed interface with flattened data classes in Kotlin; an embedded base struct and a decoding function in Go; an internally tagged enum in Rust; a protocol and an enum in Swift; flattened structs and a dispatch function in Elixir.
 

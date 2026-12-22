@@ -1783,6 +1783,26 @@ void main() {
     );
 
     test(
+      'a tuple property with a missing or an extra or a mistyped item is refused',
+      tags: ['serializationobject012'],
+      () {
+        for (final location in <String>[
+          '[1.5,2.5]',
+          '[1.5,2.5,"x",true]',
+          '["a",2.5,"x"]',
+        ]) {
+          expect(
+            () => deserialize<Pet>(
+              '{"name":"n","photoUrls":[],"location":$location}',
+              Pet.fromJson,
+            ),
+            throwsA(isA<SerializationException>()),
+          );
+        }
+      },
+    );
+
+    test(
       'a tuple declared inline in a property keeps its order and round trips',
       tags: ['serializationobject012'],
       () {

@@ -2,7 +2,7 @@
 
 import { ObjectSerializer } from '../src/object-serializer{{importFileExtension}}';
 import { SerializationException } from '../src/errors/serialization-exception{{importFileExtension}}';
-import { PetWithOwner, PetFood, DryFood, WetFood, PetTreatment, TreatmentRecord, Medication, Surgery, Vehicle, Car, Boat, Truck, Shape, Circle, TitledDiscriminatedMembers, TracingConfiguration2, TracingConfigurationVariants } from '../src/models/index{{importFileExtension}}';
+import { PetWithOwner, PetFood, DryFood, WetFood, PetTreatment, TreatmentRecord, Medication, Surgery, Vehicle, Car, Boat, Truck, Shape, Circle, TitledDiscriminatedMembers, TracingConfiguration2, TracingConfigurationVariants, SlotChoice, TextChoice } from '../src/models/index{{importFileExtension}}';
 
 describe('Composed Schema', () => {
   // -- oneOf with discriminator: PetFood --
@@ -167,6 +167,28 @@ describe('Composed Schema', () => {
   test('an empty object sent to a union decodes as the variant built from it', () => {
     const tracing = ObjectSerializer.deserializeUnion({}, [...TracingConfigurationVariants]);
     expect(tracing).toBeInstanceOf(TracingConfiguration2);
+  });
+
+  // bhv: unions050
+  test('a oneof with no discriminator decodes as the first declared variant that can read the payload', () => {
+    const cases: Array<[Record<string, unknown>, string | undefined]> = [
+      [{ number: 3 }, undefined],
+      [{ text: 'a', later: 1 }, 'a'],
+      [{ other: 1 }, undefined]
+    ];
+    for (const [data, text] of cases) {
+      const choice = ObjectSerializer.deserialize(data, SlotChoice)!;
+      expect(choice.getActualInstance()).toBeInstanceOf(TextChoice);
+      expect(choice.asTextChoice()!.text).toBe(text);
+    }
+  });
+
+  // bhv: unions051
+  test('a base64 string or an empty array is refused by a union with no byte variant', () => {
+    for (const data of ['YWJj', []]) {
+      expect(() => ObjectSerializer.deserialize(data, SlotChoice)).toThrow(SerializationException);
+      expect(() => ObjectSerializer.deserialize(data, PetTreatment)).toThrow(SerializationException);
+    }
   });
 
   // bhv: unions702

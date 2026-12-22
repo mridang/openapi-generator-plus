@@ -1949,6 +1949,8 @@ unions046 | When a payload matches several variants of an anyOf composite, each 
 unions047 | A discriminator value that is not one of the listed mapping names, including an empty value, raises an error with a clear message instead of falling through to another variant.
 unions048 | A union whose discriminator has no mapping matches its variants by shape when the value names none of them
 unions049 | An empty object sent to a union decodes as the variant that can be built from it
+unions050 | A oneOf with no discriminator decodes as the first declared variant that can read the payload, ignoring a key the variant does not declare
+unions051 | A base64 string or an empty array is refused by a union with no byte variant
 unions700 | A discriminated union with a defaultMapping decodes a payload whose discriminator is missing or not in the mapping as the default variant, and a listed value still picks its own variant
 unions701 | A discriminator value that the document maps to a variant with no properties decodes as that plain object, and a value mapped to a model variant still decodes as the model
 unions702 | A discriminator mapping entry that names a schema outside the union is ignored, so its value fails to decode with the SDK's serialization error
