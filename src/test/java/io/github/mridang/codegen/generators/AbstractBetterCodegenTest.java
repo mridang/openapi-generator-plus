@@ -1085,6 +1085,26 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("the failed server lookup of the tests lists the names the document gives its servers")
+    void theKnownServerNamesComeFromTheDocument() {
+        final AbstractBetterCodegen named = codegen("kotlin");
+        named.processOpenAPI(new OpenAPI().servers(List.of(
+                namedServer("$eu"), new io.swagger.v3.oas.models.servers.Server().url("/"), namedServer("us\"1"))));
+        assertEquals("\\$eu, us\\\"1", named.additionalProperties().get("knownServerNamesLiteral"));
+        final AbstractBetterCodegen plain = codegen("kotlin");
+        plain.processOpenAPI(new OpenAPI());
+        assertEquals("", plain.additionalProperties().get("knownServerNamesLiteral"));
+    }
+
+    private static io.swagger.v3.oas.models.servers.Server namedServer(final String name) {
+        final io.swagger.v3.oas.models.servers.Server server =
+                new io.swagger.v3.oas.models.servers.Server().url("https://" + "a.example.org");
+        server.addExtension(
+                io.github.mridang.codegen.OpenApi32ParserExtension.SERVER_NAME, name);
+        return server;
+    }
+
+    @Test
     @DisplayName("each language names the contract type of a class in its own way")
     void contractTypesAreNamedPerLanguage() {
         final Map<String, String> named = new TreeMap<>();

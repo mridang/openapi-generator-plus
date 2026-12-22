@@ -829,6 +829,10 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             "tests",
                             "TransportOptionsTest.php");
             filePlan.add(
+                            "tests/TestAuthenticator.mustache",
+                            "tests",
+                            "TestAuthenticator.php");
+            filePlan.add(
                             "tests/CompositeAuthenticatorTest.mustache",
                             "tests",
                             "CompositeAuthenticatorTest.php");
@@ -954,10 +958,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             "tests/TestableApi.mustache",
                             "tests",
                             "TestableApi.php");
-            filePlan.add(
-                            "tests/TestAuthenticator.mustache",
-                            "tests",
-                            "TestAuthenticator.php");
             filePlan.add(
                             "tests/MetadataTest.mustache",
                             "tests",

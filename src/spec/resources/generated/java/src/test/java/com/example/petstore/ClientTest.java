@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.petstore.auth.ApiKeyAuthenticator;
@@ -1238,5 +1239,44 @@ class ClientTest {
         .forEach(
             wrapper ->
                 assertTrue(Authenticator.class.isAssignableFrom(wrapper), wrapper.getName()));
+  }
+
+  @Test
+  @Tag("servers013")
+  @DisplayName("the third global server keeps its hostile text unchanged")
+  void theThirdGlobalServerKeepsItsHostileTextUnchanged() {
+    ServerConfiguration server = Servers.SERVER_2;
+
+    assertEquals("https://{tenant}.example.com/api", server.getUrlTemplate());
+    assertEquals("Bob's \"sandbox\" & co: $5 #{x} a*/b", server.getDescription());
+    ServerVariable tenant = java.util.Objects.requireNonNull(server.getVariables().get("tenant"));
+    assertEquals("o'neil", tenant.getDefaultValue());
+    assertEquals("Tenant's \"id\"", tenant.getDescription());
+    assertEquals(List.of("o'neil", "a&b"), tenant.getEnumValues());
+  }
+
+  @Test
+  @Tag("servers020")
+  @DisplayName("a per operation server variable value outside its enum is rejected")
+  void perOperationServerVariableValueOutsideItsEnumIsRejected() {
+    ServerConfiguration server = Servers.SERVER_2;
+
+    IllegalArgumentException ex =
+        assertThrowsExactly(
+            IllegalArgumentException.class, () -> server.getUrl(java.util.Map.of("tenant", "dev")));
+    assertTrue(
+        java.util.Objects.requireNonNull(ex.getMessage())
+            .contains("'dev' for server variable 'tenant'"));
+  }
+
+  @Test
+  @Tag("servers021")
+  @DisplayName(
+      "a server URL with special characters in its defaults and enum values resolves them raw")
+  void serverURLWithSpecialCharactersInItsDefaultsAndEnumValuesResolvesThemRaw() {
+    ServerConfiguration server = Servers.SERVER_2;
+
+    assertEquals("https://o'neil.example.com/api", server.getUrl());
+    assertEquals("https://a&b.example.com/api", server.getUrl(java.util.Map.of("tenant", "a&b")));
   }
 }

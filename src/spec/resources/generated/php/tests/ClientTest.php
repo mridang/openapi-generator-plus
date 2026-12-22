@@ -11,6 +11,9 @@ use PetstoreClient\Auth\ApiKeyLocation;
 use PetstoreClient\Auth\BearerAuthenticator;
 use PetstoreClient\Auth\HttpAwareAuthenticator;
 use PetstoreClient\Psr18ApiClient;
+use PetstoreClient\ServerConfiguration;
+use PetstoreClient\Servers;
+use PetstoreClient\ServerVariable;
 use PetstoreClient\TransportOptions;
 use PetstoreClient\Test\RawServer;
 use PetstoreClient\Test\RecordingCallHook;
@@ -1132,3 +1135,35 @@ test('a caller supplied HTTP client or connection pool receives the SDKs request
     }
     expect($stub->requests)->toHaveCount(count($clients));
 })->group('transport092');
+
+test('the third global server keeps its hostile text unchanged', function (): void {
+    $server = Servers::all()[2];
+
+    expect($server->urlTemplate)->toBe('https://{tenant}.example.com/api');
+    expect($server->description)->toBe('Bob\'s "sandbox" & co: $5 #{x} a*/b');
+    $tenant = $server->variables['tenant'];
+    expect($tenant->defaultValue)->toBe('o\'neil');
+    expect($tenant->description)->toBe('Tenant\'s "id"');
+    expect($tenant->enumValues)->toBe(['o\'neil', 'a&b']);
+})->group('servers013');
+
+test('a server URL with special characters in its defaults and enum values resolves them raw', function (): void {
+    $server = Servers::all()[2];
+
+    expect($server->getUrl())->toBe('https://o\'neil.example.com/api');
+    expect($server->getUrl(['tenant' => 'a&b']))->toBe('https://a&b.example.com/api');
+})->group('servers021');
+
+test('the generated server list and its variables cannot be changed after creation', function (): void {
+    $server = Servers::all()[2];
+    expect(function () use ($server): void {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        (new \ReflectionProperty(ServerConfiguration::class, 'urlTemplate'))->setValue($server, 'https://evil.example.com');
+    })->toThrow(\Error::class);
+    expect(function () use ($server): void {
+        $variables = (new \ReflectionProperty(ServerConfiguration::class, 'variables'))->getValue($server);
+        \assert(is_array($variables));
+        $variables['tenant'] = new ServerVariable(defaultValue: 'x');
+        (new \ReflectionProperty(ServerConfiguration::class, 'variables'))->setValue($server, $variables);
+    })->toThrow(\Error::class);
+})->group('servers028');

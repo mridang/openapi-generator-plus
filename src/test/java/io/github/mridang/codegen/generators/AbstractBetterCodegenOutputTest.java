@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.mridang.codegen.generators.helpers.GeneratedReferenceChecker;
 import io.github.mridang.codegen.generators.helpers.ModelOutputRules;
 import io.github.mridang.codegen.generators.helpers.ModelOutputRules.Language;
 import com.google.common.base.Splitter;
@@ -74,6 +75,15 @@ class AbstractBetterCodegenOutputTest {
   private static final Pattern STRING_LITERAL = Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'|`[^`]*`");
 
   private static final Pattern CAPITALISED = Pattern.compile("\\b[A-Z][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*\\b");
+
+  private static final Pattern WORD = Pattern.compile("\\b[A-Za-z_]\\w*\\b");
+
+  private static final Pattern COMMENT = Pattern.compile("(?s)/\\*.*?\\*/|(?m)^\\s*(?://|#).*$");
+
+  /** A type declaration, in any of the twelve languages, or a Go function: the test files of a Go package share both. */
+  private static final Pattern DECLARED_TYPE = Pattern.compile(
+      "\\b(?:class|interface|enum|record|struct|trait|protocol|object|type|module|defmodule|actor|typealias)\\s+"
+          + "(?:class\\s+)?(?:[A-Za-z]\\w*\\.)*([A-Z]\\w*)|(?m)^func ([a-z]\\w*)\\(");
 
   private static final String IDENTIFIER = "[A-Za-z_$][A-Za-z0-9_$]*";
 
@@ -285,6 +295,81 @@ class AbstractBetterCodegenOutputTest {
       }
     }
     assertEquals(List.of(), found);
+  }
+
+  /**
+   * The unit tests that {@code generateUnitTests} writes for any document name only what that document generates
+   * (#637). A name counts when a file of the petstore output with the whole test tree declares it and no file of the
+   * unit test output does, so a helper of the petstore suite and a class behind a condition are both found.
+   */
+  @Test
+  void theUnitTestsNameOnlyWhatTheirDocumentDeclares() throws IOException {
+    Path spec = dir.resolve("one-server.yaml");
+    Files.writeString(spec, """
+        openapi: 3.0.3
+        info: {title: Ledger, version: 1.0.0}
+        servers: [{url: 'https://ledger.example.org'}]
+        paths:
+          /entries:
+            get:
+              operationId: listEntries
+              tags: [ledger]
+              responses:
+                '200':
+                  description: ok
+                  content: {application/json: {schema: {$ref: '#/components/schemas/Entry'}}}
+        components:
+          schemas:
+            Entry: {type: object, properties: {id: {type: string}}}
+        """);
+    Pattern server = Pattern.compile("(?i)(?:\\bservers?(?:\\.|::)all(?:\\(\\))?\\[|\\bserver_?)([1-9])\\b");
+    List<String> found = new ArrayList<>();
+    for (Language language : ModelOutputRules.LANGUAGES) {
+      Path full = dir.resolve("full-" + language.name);
+      Map<String, Object> props = new HashMap<>(BenchmarkRunner.properties(language.name, "Ledger"));
+      props.put("skipFormatter", "true");
+      ClientGenerator.generateClient(language.name + "-plus", props, full);
+      Path unit = dir.resolve("unit-" + language.name);
+      props.put("generateUnitTests", "true");
+      ClientGenerator.generateClient(language.name + "-plus", props, unit, spec.toString());
+      Set<String> missing = declared(sources(full, language.extension));
+      String output = sources(unit, language.extension);
+      missing.removeAll(declared(output));
+      missing.removeAll(Set.of("Error", "Thread", "Ledger"));
+      GeneratedReferenceChecker.check(language.name + "-plus", unit)
+          .forEach(problem -> found.add(language.name + ": " + problem));
+      try (Stream<Path> files = Files.walk(unit)) {
+        for (Path file : files.filter(Files::isRegularFile).sorted().collect(Collectors.toList())) {
+          String path = unit.relativize(file).toString().toLowerCase(java.util.Locale.ROOT);
+          if (!path.contains("test") || !path.endsWith(language.extension)) {
+            continue;
+          }
+          String code = STRING_LITERAL.matcher(COMMENT.matcher(Files.readString(file)).replaceAll("")).replaceAll("''");
+          Matcher word = WORD.matcher(code);
+          Set<String> named = new TreeSet<>();
+          while (word.find()) {
+            if (missing.contains(word.group())) {
+              named.add(word.group());
+            }
+          }
+          Matcher later = server.matcher(code);
+          while (later.find()) {
+            named.add(later.group());
+          }
+          named.forEach(name -> found.add(language.name + "/" + unit.relativize(file) + ": " + name));
+        }
+      }
+    }
+    assertEquals(List.of(), found);
+  }
+
+  private static Set<String> declared(String text) {
+    Set<String> names = new TreeSet<>();
+    Matcher type = DECLARED_TYPE.matcher(text);
+    while (type.find()) {
+      names.add(type.group(1) == null ? type.group(2) : type.group(1));
+    }
+    return names;
   }
 
   /** The literal of {@code text} as a person writes it in the language, without the generator's own escaping. */

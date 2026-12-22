@@ -908,6 +908,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     Boolean.parseBoolean(additionalProperties.get("generateUnitTests").toString());
         }
         additionalProperties.put("generateUnitTests", generateUnitTests);
+        additionalProperties.put("hasUnitTests", emitUnitTests());
         additionalProperties.put("emitUnitTests", emitUnitTests());
         additionalProperties.put("hasOpenTelemetryAdapter", hasOpenTelemetryAdapter());
 
@@ -1369,6 +1370,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     private void processServers(OpenAPI openAPI) {
         final List<Server> servers = openAPI.getServers();
+        additionalProperties.put("knownServerNamesLiteral", "");
         if (servers == null || servers.isEmpty()) {
             additionalProperties.put("hasServers", false);
             return;
@@ -1435,6 +1437,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final boolean anyServerHasVariables =
                 serverList.stream().anyMatch(s -> Boolean.TRUE.equals(s.get("hasVariables")));
         additionalProperties.put("hasAnyServerVariables", anyServerHasVariables);
+        // The names a failed lookup lists, inside a double-quoted literal of the language.
+        additionalProperties.put("knownServerNamesLiteral", stringLiteralBody(
+                serverList.stream().map(s -> s.get("serverName")).filter(Objects::nonNull)
+                        .map(String::valueOf).collect(Collectors.joining(", ")), '"'));
         additionalProperties.put("serverConfigs", serverList);
     }
 

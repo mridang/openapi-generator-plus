@@ -5725,7 +5725,11 @@ public class DefaultApiClientUnitTest
     [Trait("bhv", "misc219")]
     public async global::System.Threading.Tasks.Task AnOperationWithSeveralServersSendsItsRequestToTheServerChosenForIt()
     {
-        var chosen = Servers.Server1.GetUrl();
+        var chosen = new ServerConfiguration(
+            "https://eu.example.com",
+            null,
+            new Dictionary<string, ServerVariable>()
+        ).GetUrl();
         var handler = new SequenceHandler(_ => Respond(200, null));
         var client = new DefaultApiClient(
             new HttpClient(handler),

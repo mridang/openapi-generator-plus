@@ -213,6 +213,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             filePlan.add(
                     "nextest_toml.mustache", Path.of(".config", "nextest").toString(), "default.toml");
             filePlan.add(
+                            "test/raw_server.mustache", "tests", "raw_server.rs");
+            filePlan.add(
                             "test/default_api_client_unit_test.mustache",
                             "tests",
                             "default_api_client_unit_test.rs");
@@ -239,8 +241,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                             "test/testcontainers_helper.mustache",
                             "tests",
                             "testcontainers_helper.rs");
-            filePlan.add(
-                            "test/raw_server.mustache", "tests", "raw_server.rs");
             filePlan.add(
                             "test/testcontainers_helper_test.mustache",
                             "tests",

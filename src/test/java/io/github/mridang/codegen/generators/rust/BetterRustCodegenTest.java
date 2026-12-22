@@ -788,4 +788,16 @@ class BetterRustCodegenTest {
         assertEquals("", fieldForm("constructorParameter", false));
         assertEquals("Some(label)", fieldForm("assignedValue", false));
     }
+
+    /** The unit tests start an in-process TLS server, so a client that asks for them alone needs its crate (#637). */
+    @Test
+    void theUnitTestsAloneDeclareTheCrateTheirServerNeeds(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path out)
+            throws java.io.IOException {
+        io.github.mridang.codegen.generators.ProbeGenerator.generate(
+                "rust-plus", java.util.Map.of("skipFormatter", "true", "generateUnitTests", "true"), out);
+        final String manifest = java.nio.file.Files.readString(out.resolve("Cargo.toml"));
+        org.junit.jupiter.api.Assertions.assertTrue(java.nio.file.Files.exists(out.resolve("tests/raw_server.rs")));
+        org.junit.jupiter.api.Assertions.assertTrue(manifest.contains("rustls = {"), manifest);
+        org.junit.jupiter.api.Assertions.assertFalse(manifest.contains("testcontainers"), manifest);
+    }
 }
