@@ -1070,6 +1070,10 @@ authoidc038 | An id_token whose audience does not contain the client id is rejec
 authoidc039 | An id_token that expired beyond the clock skew is rejected with the OAuth2 token error
 authoidc040 | An id_token that is not a decodable JWT is rejected with the OAuth2 token error
 authoidc041 | A rejected id_token leaves no session behind
+authoidc050 | A discovery document without an issuer is rejected with the message of an issuer that does not match
+authoidc051 | A clear text discovery URL on a host that is not loopback is refused before any request is sent
+authoidc052 | A clear text endpoint is accepted for localhost, an address of 127.0.0.0/8 and ::1, and refused for any other host
+authoidc053 | A max-age with more digits than an integer holds is read as the one-year ceiling
 authscheme009 | A credential passed explicitly wins over its environment variable
 authscheme010 | An empty environment variable for the bearer scheme credential is treated as unset and fails naming the variable
 authscheme011 | An empty environment variable for a bearer scheme credential is treated as unset and fails naming the variable
@@ -2359,7 +2363,6 @@ langrust085 | A panic in one observer's finish does not stop the other observers
 langrust086 | The call hook reaches every API group of the client.
 langrust087 | Configuration carries its call hook and its debug output omits it.
 langrust094 | The operation error sorts a boxed error into the variant that names its type, and any other error into Other with its text kept
-langcsharp048 | A discovery endpoint served in clear text is rejected unless it is a loopback address
 langcsharp049 | The field holding the exchanged token can be read safely across threads
 langcsharp050 | The configured authorization endpoint is kept verbatim in the authorization url
 langnode007 | A key location rejects a value with a carriage return, line feed or NUL
@@ -2477,7 +2480,6 @@ langphp030 | A required cookie parameter is sent when a value is supplied.
 langphp031 | The password authenticator masks its client secret and password in debug output.
 langphp032 | The OpenID Connect authenticator masks its client secret in debug output.
 langphp033 | A third global server keeps its URL, description and variable through a round trip.
-langnode094 | A discovery URL that is not https is refused before any request
 langnode095 | The openid scope is always requested
 langnode096 | A non-2xx discovery response raises an error rather than being parsed
 langnode097 | A discovery issuer that differs only by a trailing slash is accepted

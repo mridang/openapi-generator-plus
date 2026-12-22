@@ -523,7 +523,7 @@ Out of scope, per the closed backlog issues #53, #70, #78, #88 and #90 (S11): ca
 ## Decisions taken in batch 10
 
 - Token type: a token response whose `token_type` is present and not `bearer` (any case) fails with `OAuth2TokenException('Unsupported token_type in token response')`, never echoing the value.
-- OIDC discovery: an `issuer` that differs from the discovery URL without `/.well-known/openid-configuration` (trailing slash ignored) throws `SerializationException`; a document without an issuer is accepted. An authorization or token endpoint must be https or an http loopback host.
+- OIDC discovery: an `issuer` that differs from the discovery URL without `/.well-known/openid-configuration` (trailing slash ignored) throws `SerializationException`, and so does a document without an issuer. The discovery URL (`ArgumentError`) and the authorization and token endpoints must be https or an http loopback host (D305).
 - Passwords: a `format: password` model property prints as `***` in `toString()`; `toJson()` keeps the value.
 - CA errors (D79): `failed to read CA certificate from "<path>": <cause>` and `failed to parse CA certificate from "<path>": <cause or no PEM blocks found>`, both `ArgumentError`.
 - Server URLs: `ServerConfiguration.url` substitutes in one pass, so a value containing `{other}` is never expanded again. Constants are const, so the collections cannot be modified (is pinned by an `UnsupportedError` test; a copy at construction is impossible with const constructors).

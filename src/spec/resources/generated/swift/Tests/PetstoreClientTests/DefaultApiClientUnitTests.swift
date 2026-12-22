@@ -2749,8 +2749,10 @@ import Testing
     var discoveryHeaders: [String: String] = [:]
     let (client, origin) = try makeClient(transport: transport) { request in
       discoveryHeaders = request.allHTTPHeaderFields ?? [:]
+      let issuer = (request.url?.absoluteString ?? "")
+        .replacingOccurrences(of: "/.well-known/openid-configuration", with: "")
       let document = """
-        {"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}
+        {"issuer":"\(issuer)","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}
         """
       return (Data(document.utf8), 200, ["Content-Type": "application/json"])
     }

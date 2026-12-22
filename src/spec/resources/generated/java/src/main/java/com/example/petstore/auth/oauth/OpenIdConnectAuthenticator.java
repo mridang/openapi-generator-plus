@@ -81,7 +81,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
   @Nullable private String discoveredEndpoints;
   private Instant discoveryExpiry = Instant.EPOCH;
 
-  /** The issuer named by the last discovery document, or null when it named none. */
+  /** The issuer named by the last discovery document, or null before the first. */
   @Nullable private String discoveredIssuer;
 
   /** The nonce of the last authorization URL built, until the code exchange uses it. */
@@ -182,9 +182,11 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     if (discovery == null || !discovery.isObject()) {
       throw new SerializationException("OIDC discovery document is not a JSON object");
     }
-    requireMatchingIssuer(discovery);
     String authorizationEndpoint = requireEndpoint(discovery, "authorization_endpoint");
     String tokenEndpoint = requireEndpoint(discovery, "token_endpoint");
+    String issuer = requireMatchingIssuer(discovery);
+    requireSecureEndpoint(authorizationEndpoint, "authorization_endpoint");
+    requireSecureEndpoint(tokenEndpoint, "token_endpoint");
     /* The session (tokens and the exchanged flag) lives in the token
      * manager, which outlives discovery: a document that names the same
      * endpoints keeps the delegate, and one that names new endpoints gets
@@ -220,8 +222,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     }
     delegate = current;
     discoveredEndpoints = endpoints;
-    JsonNode issuer = discovery.get("issuer");
-    discoveredIssuer = issuer != null && issuer.isTextual() ? issuer.asText() : null;
+    discoveredIssuer = issuer;
     current.setApiClient(apiClient);
     discoveryExpiry = clock.instant().plusSeconds(parseMaxAge(response.headers()));
     return current;
@@ -248,37 +249,60 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     if (value.isEmpty()) {
       throw new SerializationException("OIDC discovery document is missing '" + field + "'");
     }
-    if (!isSecureOrLoopback(value)) {
-      throw new SerializationException(
-          "OIDC discovery document field must be an https URL: " + field);
-    }
     return value;
+  }
+
+  /**
+   * Reject a discovered endpoint that would carry the client secret, the code or a token in clear
+   * text: it must be https, or http on a loopback host.
+   */
+  private static void requireSecureEndpoint(String endpoint, String field) {
+    if (!isSecureOrLoopback(endpoint)) {
+      throw new SerializationException(
+          "OIDC discovery document '" + field + "' must be an https URL");
+    }
   }
 
   /**
    * Reject a discovery document whose {@code issuer} differs from the discovery URL without its
    * {@code /.well-known/openid-configuration} suffix (OpenID Connect Discovery 4.3), compared
-   * without a trailing slash. A document without an issuer, or a discovery URL of another shape, is
-   * not checked.
+   * without a trailing slash. A document without an issuer is rejected too, since the issuer is
+   * required; a discovery URL of another shape has no issuer to compare.
+   *
+   * @return the issuer the document names
    */
-  private void requireMatchingIssuer(JsonNode discovery) {
+  private String requireMatchingIssuer(JsonNode discovery) {
     JsonNode issuer = discovery.get("issuer");
     String suffix = "/.well-known/openid-configuration";
-    if (issuer == null || !issuer.isTextual() || !openIdConnectUrl.endsWith(suffix)) {
-      return;
-    }
-    String expected = openIdConnectUrl.substring(0, openIdConnectUrl.length() - suffix.length());
-    if (!stripTrailingSlash(issuer.asText()).equals(stripTrailingSlash(expected))) {
+    String expected =
+        openIdConnectUrl.endsWith(suffix)
+            ? openIdConnectUrl.substring(0, openIdConnectUrl.length() - suffix.length())
+            : null;
+    if (issuer == null
+        || !issuer.isTextual()
+        || (expected != null
+            && !stripTrailingSlash(issuer.asText()).equals(stripTrailingSlash(expected)))) {
       throw new SerializationException(
           "OIDC discovery document issuer does not match the discovery URL");
     }
+    return issuer.asText();
   }
 
   private static String stripTrailingSlash(String url) {
     return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
   }
 
-  /** An https URL, or any URL whose host is a loopback address (RFC 8252 section 8.3). */
+  /**
+   * The hosts clear text is allowed to: {@code localhost}, the addresses of {@code 127.0.0.0/8} and
+   * {@code ::1}. The whole host is matched, so a public name such as {@code 127.example.com} is not
+   * one of them.
+   */
+  private static final Pattern LOOPBACK_HOST =
+      Pattern.compile(
+          "localhost|127(?:\\.(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|\\[::1]",
+          Pattern.CASE_INSENSITIVE);
+
+  /** An https URL, or an http URL whose host is a loopback address (RFC 8252 section 8.3). */
   private static boolean isSecureOrLoopback(String url) {
     try {
       java.net.URI uri = java.net.URI.create(url);
@@ -289,9 +313,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
       String host = uri.getHost();
       return "http".equalsIgnoreCase(scheme)
           && host != null
-          && ("localhost".equalsIgnoreCase(host)
-              || host.equals("127.0.0.1")
-              || host.equals("[::1]"));
+          && LOOPBACK_HOST.matcher(host).matches();
     } catch (IllegalArgumentException invalid) {
       return false;
     }
@@ -311,8 +333,9 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
       if (matcher.find()) {
         try {
           return Math.min(Long.parseLong(matcher.group(1)), MAX_MAX_AGE_SECONDS);
-        } catch (NumberFormatException ignored) {
-          return DEFAULT_MAX_AGE_SECONDS;
+        } catch (NumberFormatException overflow) {
+          /* The pattern matched only digits, so the value is beyond the ceiling. */
+          return MAX_MAX_AGE_SECONDS;
         }
       }
     }

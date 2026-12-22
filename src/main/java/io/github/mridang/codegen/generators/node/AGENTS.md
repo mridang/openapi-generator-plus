@@ -463,7 +463,7 @@ Superseded on 2026-11-17 by "Closing is graceful and idempotent" below: `close()
 Rule: the path parameter token is replaced with a function, so `$&`, `$$`, `$'` and `` $` `` in a value reach the URL as written. Test: `test/api/pet-api.test.mustache` (`getPetByName puts the value ... in the path as written`).
 
 ### OIDC discovery is checked
-Rule: the discovery URL must be https (or an http loopback host: `localhost`, `127.0.0.1`, `[::1]`), else `TypeError('OIDC discovery URL must use https')` before any request; a document `issuer` that differs from the discovery URL minus `/.well-known/openid-configuration` (trailing slash ignored) is a `SerializationException`; `authorization_endpoint` and `token_endpoint` must be https or loopback (`OIDC discovery document field must be an https URL: <field>`). The base OAuth2 constructors do not check their URLs yet.
+Rule: the discovery URL must be https (or an http loopback host: `localhost`, `127.0.0.0/8`, `[::1]`, D305), else `TypeError('OIDC discovery URL must use https')` before any request; a document `issuer` that differs from the discovery URL minus `/.well-known/openid-configuration` (trailing slash ignored), or a document with none, is a `SerializationException`; `authorization_endpoint` and `token_endpoint` must be https or loopback (`OIDC discovery document '<field>' must be an https URL`). The base OAuth2 constructors do not check their URLs yet.
 Where: `auth/oauth/openid_connect_authenticator.mustache`. Test: `test/openid-connect-authenticator.test.mustache`.
 
 ### Error and message details

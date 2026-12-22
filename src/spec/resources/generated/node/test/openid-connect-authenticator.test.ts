@@ -100,6 +100,7 @@ describe("OpenIdConnectAuthenticator", () => {
       {
         statusCode: 200,
         body: JSON.stringify({
+          issuer: "https://auth.example.com",
           authorization_endpoint: "https://auth.example.com/authorize",
           token_endpoint: "https://auth.example.com/token",
         }),
@@ -175,6 +176,7 @@ describe("OpenIdConnectAuthenticator", () => {
       {
         statusCode: 200,
         body: JSON.stringify({
+          issuer: "https://auth.example.com",
           authorization_endpoint: "https://auth.example.com/authorize",
           token_endpoint: "http://auth.example.com/token",
         }),
@@ -188,7 +190,7 @@ describe("OpenIdConnectAuthenticator", () => {
 
     expect(error).toBeInstanceOf(SerializationException);
     expect((error as Error).message).toBe(
-      "OIDC discovery document field must be an https URL: token_endpoint",
+      "OIDC discovery document 'token_endpoint' must be an https URL",
     );
   });
 
@@ -262,6 +264,7 @@ describe("OpenIdConnectAuthenticator", () => {
       {
         statusCode: 200,
         body: JSON.stringify({
+          issuer: "https://auth.example.com",
           authorization_endpoint: "https://auth.example.com/authorize",
           token_endpoint: "https://auth.example.com/token",
         }),
@@ -280,6 +283,7 @@ describe("OpenIdConnectAuthenticator", () => {
       {
         statusCode: 200,
         body: JSON.stringify({
+          issuer: "https://auth.example.com",
           authorization_endpoint: "https://auth.example.com/authorize",
           token_endpoint: "https://auth.example.com/token",
         }),
@@ -340,6 +344,7 @@ describe("OpenIdConnectAuthenticator", () => {
     ): ApiHttpResponse => ({
       statusCode: 200,
       body: JSON.stringify({
+        issuer: "https://auth.example.com",
         authorization_endpoint: "https://auth.example.com/authorize",
         token_endpoint: "https://auth.example.com/token",
       }),
@@ -425,6 +430,7 @@ describe("OpenIdConnectAuthenticator", () => {
         {
           statusCode: 200,
           body: JSON.stringify({
+            issuer: "https://auth.example.com",
             authorization_endpoint: "https://auth.example.com/authorize",
             token_endpoint: "https://auth.example.com/token",
           }),
@@ -445,6 +451,7 @@ describe("OpenIdConnectAuthenticator", () => {
       {
         statusCode: 200,
         body: JSON.stringify({
+          issuer: "https://auth.example.com",
           authorization_endpoint: "https://auth.example.com/authorize",
           token_endpoint: "https://auth.example.com/token",
         }),
@@ -466,6 +473,7 @@ describe("OpenIdConnectAuthenticator", () => {
       {
         statusCode: 200,
         body: JSON.stringify({
+          issuer: "https://auth.example.com",
           authorization_endpoint: "https://auth.example.com/authorize",
           token_endpoint: "https://auth.example.com/token",
         }),
@@ -497,6 +505,7 @@ describe("OpenIdConnectAuthenticator", () => {
       {
         statusCode: 200,
         body: JSON.stringify({
+          issuer: "https://auth.example.com",
           authorization_endpoint: "https://auth.example.com/authorize",
           token_endpoint: "https://auth.example.com/token",
         }),
@@ -586,6 +595,7 @@ describe("OpenIdConnectAuthenticator", () => {
       {
         statusCode: 200,
         body: JSON.stringify({
+          issuer: "https://auth.example.com",
           authorization_endpoint: "https://auth.example.com/authorize",
           token_endpoint: "https://auth.example.com/token",
         }),
@@ -620,6 +630,7 @@ describe("OpenIdConnectAuthenticator", () => {
     ): ApiHttpResponse => ({
       statusCode: 200,
       body: JSON.stringify({
+        issuer: "https://auth.example.com",
         authorization_endpoint: authorizationEndpoint,
         token_endpoint: "https://auth.example.com/token",
       }),
@@ -671,6 +682,23 @@ describe("OpenIdConnectAuthenticator", () => {
 
       expect(second).toContain("https://auth.example.com/authorize-2?");
       expect(mockClient.callCount).toBe(2);
+    });
+
+    // bhv: authoidc053
+    test("a max age too long for an integer is read as the one year ceiling", async () => {
+      /* The second length is past the range of a double, which reads it as Infinity. */
+      for (const digits of ["99999999999999999999", "9".repeat(400)]) {
+        freshAuthenticator();
+        const [, kept] = await urlsAfter(31_535_999, `max-age=${digits}`);
+        expect(kept).toContain("https://auth.example.com/authorize-1?");
+        expect(mockClient.callCount).toBe(1);
+
+        testClock.advance(1000);
+        expect(await authenticator.buildAuthorizationUrl()).toContain(
+          "https://auth.example.com/authorize-2?",
+        );
+        expect(mockClient.callCount).toBe(2);
+      }
     });
 
     // bhv: authoidc030
@@ -764,6 +792,7 @@ describe("OpenIdConnectAuthenticator", () => {
       const document = (n: number): ApiHttpResponse => ({
         statusCode: 200,
         body: JSON.stringify({
+          issuer: "https://auth.example.com",
           authorization_endpoint: `https://auth.example.com/authorize-${n}`,
           token_endpoint: `https://auth.example.com/token-${n}`,
         }),
@@ -835,6 +864,7 @@ describe("OpenIdConnectAuthenticator", () => {
       {
         statusCode: 200,
         body: JSON.stringify({
+          issuer: "https://auth.example.com",
           authorization_endpoint: "https://auth.example.com/authorize",
         }),
         headers: new ResponseHeaders({ "content-type": "application/json" }),
@@ -936,6 +966,7 @@ describe("OpenIdConnectAuthenticator", () => {
       fresh.setApiClient(mockClient);
       mockClient.callCount = 0;
       mockClient.responses = discoveryDocument({
+        issuer: "https://auth.example.com",
         authorization_endpoint: authorizationEndpoint,
         token_endpoint: tokenEndpoint,
       });
@@ -945,7 +976,7 @@ describe("OpenIdConnectAuthenticator", () => {
         .catch((e: unknown) => e);
       expect(error).toBeInstanceOf(SerializationException);
       expect((error as Error).message).toBe(
-        `OIDC discovery document field must be an https URL: ${field}`,
+        `OIDC discovery document '${field}' must be an https URL`,
       );
     }
   });
@@ -968,6 +999,7 @@ describe("OpenIdConnectAuthenticator", () => {
       fresh.setApiClient(mockClient);
       mockClient.callCount = 0;
       mockClient.responses = discoveryDocument({
+        issuer: "https://auth.example.com",
         authorization_endpoint: `${origin}/authorize`,
         token_endpoint: `${origin}/token`,
       });
@@ -977,22 +1009,103 @@ describe("OpenIdConnectAuthenticator", () => {
     }
   });
 
-  // bhv: langnode094
-  test("a discovery URL that is not https is refused before any request", async () => {
-    const insecure = new OpenIdConnectAuthenticator(
+  const authenticatorAt = (
+    discoveryUrl: string,
+  ): OpenIdConnectAuthenticator => {
+    const built = new OpenIdConnectAuthenticator(
       "https://api.example.com",
-      "http://auth.example.com/.well-known/openid-configuration",
+      discoveryUrl,
       "my-client-id",
       "my-client-secret",
       "https://myapp.example.com/callback",
       [],
     );
-    insecure.setApiClient(mockClient);
+    built.setApiClient(mockClient);
+    return built;
+  };
 
-    await expect(insecure.buildAuthorizationUrl()).rejects.toThrow(
-      "OIDC discovery URL must use https",
+  // bhv: authoidc050
+  test("a discovery document without an issuer is rejected", async () => {
+    for (const issuer of [{}, { issuer: null }, { issuer: 7 }]) {
+      mockClient.callCount = 0;
+      mockClient.responses = discoveryDocument({
+        ...issuer,
+        authorization_endpoint: "https://auth.example.com/authorize",
+        token_endpoint: "https://auth.example.com/token",
+      });
+
+      const error = await authenticator
+        .buildAuthorizationUrl()
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(SerializationException);
+      expect((error as Error).message).toBe(
+        "OIDC discovery document issuer does not match the discovery URL",
+      );
+    }
+  });
+
+  // bhv: authoidc051
+  test("a clear text discovery url on a host that is not loopback is refused before any request is sent", async () => {
+    for (const host of [
+      "auth.example.com",
+      "idp.localhost",
+      "127.example.com",
+      "127.0.0.1.example.com",
+      "192.168.1.10",
+    ]) {
+      const insecure = authenticatorAt(
+        `http://${host}/.well-known/openid-configuration`,
+      );
+
+      await expect(insecure.buildAuthorizationUrl()).rejects.toThrow(
+        new TypeError("OIDC discovery URL must use https"),
+      );
+      expect(mockClient.callCount).toBe(0);
+    }
+
+    mockClient.responses = discoveryDocument({
+      issuer: "http://127.0.0.2:8080",
+      authorization_endpoint: "https://auth.example.com/authorize",
+      token_endpoint: "https://auth.example.com/token",
+    });
+    const loopback = authenticatorAt(
+      "http://127.0.0.2:8080/.well-known/openid-configuration",
     );
-    expect(mockClient.callCount).toBe(0);
+    expect(await loopback.buildAuthorizationUrl()).toContain(
+      "https://auth.example.com/authorize?",
+    );
+  });
+
+  // bhv: authoidc052
+  test("a clear text endpoint is accepted on a loopback host only", async () => {
+    const accepted = ["localhost", "127.0.0.1", "127.0.0.2", "[::1]"];
+    const refused = [
+      "idp.localhost",
+      "127.example.com",
+      "127.0.0.1.example.com",
+      "192.168.1.10",
+    ];
+    for (const host of [...accepted, ...refused]) {
+      mockClient.callCount = 0;
+      mockClient.responses = discoveryDocument({
+        issuer: "https://auth.example.com",
+        authorization_endpoint: "https://auth.example.com/authorize",
+        token_endpoint: `http://${host}/token`,
+      });
+      const url = authenticatorAt(
+        "https://auth.example.com/.well-known/openid-configuration",
+      ).buildAuthorizationUrl();
+
+      if (accepted.includes(host)) {
+        expect(await url).toContain("https://auth.example.com/authorize?");
+      } else {
+        await expect(url).rejects.toThrow(
+          new SerializationException(
+            "OIDC discovery document 'token_endpoint' must be an https URL",
+          ),
+        );
+      }
+    }
   });
 
   // bhv: authoauthtwoauthcode025

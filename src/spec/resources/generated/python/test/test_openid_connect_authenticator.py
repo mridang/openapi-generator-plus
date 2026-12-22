@@ -88,10 +88,12 @@ def _without_pkce_and_nonce(url: str) -> str:
     )
 
 
-def _create_authenticator() -> OpenIdConnectAuthenticator:
+def _create_authenticator(
+    discovery_url: str = "https://auth.example.com/.well-known/openid-configuration",
+) -> OpenIdConnectAuthenticator:
     return OpenIdConnectAuthenticator(
         host="https://api.example.com",
-        openid_connect_url="https://auth.example.com/.well-known/openid-configuration",
+        openid_connect_url=discovery_url,
         client_id="oidc_client",
         client_secret="oidc_secret",
         redirect_uri="https://app.example.com/callback",
@@ -316,7 +318,10 @@ class TestOpenIdConnectAuthenticator:
             ApiHttpResponse(
                 status_code=200,
                 body=json.dumps(
-                    {"authorization_endpoint": "https://auth.example.com/authorize"}
+                    {
+                        "issuer": "https://auth.example.com",
+                        "authorization_endpoint": "https://auth.example.com/authorize",
+                    }
                 ),
                 headers=ResponseHeaders({"content-type": "application/json"}),
             )
@@ -392,6 +397,7 @@ class TestOpenIdConnectAuthenticator:
                 status_code=200,
                 body=json.dumps(
                     {
+                        "issuer": "https://auth.example.com",
                         "authorization_endpoint": "https://auth.example.com/authorize",
                         "token_endpoint": "",
                     }
@@ -416,6 +422,7 @@ def _discovery_client(
             status_code=200,
             body=json.dumps(
                 {
+                    "issuer": "https://auth.example.com",
                     "authorization_endpoint": "https://auth.example.com/authorize",
                     "token_endpoint": "https://auth.example.com/token",
                 }
@@ -426,7 +433,7 @@ def _discovery_client(
     return api_client
 
 
-def _client_serving(document: dict[str, str]) -> _ScriptedApiClient:
+def _client_serving(document: Dict[str, Any]) -> _ScriptedApiClient:
     api_client = _ScriptedApiClient(
         ApiHttpResponse(
             status_code=200,
@@ -439,6 +446,7 @@ def _client_serving(document: dict[str, str]) -> _ScriptedApiClient:
 
 class TestDiscoveryDocumentIsChecked:
     _OK = {
+        "issuer": "https://auth.example.com",
         "authorization_endpoint": "https://auth.example.com/authorize",
         "token_endpoint": "https://auth.example.com/token",
     }
@@ -455,7 +463,7 @@ class TestDiscoveryDocumentIsChecked:
         auth = self._authenticator_serving(issuer="https://evil.example.com")
         with pytest.raises(
             SerializationException,
-            match="OIDC discovery issuer does not match the discovery URL",
+            match="OIDC discovery document issuer does not match the discovery URL",
         ):
             auth.build_authorization_url()
 
@@ -504,7 +512,8 @@ class TestDiscoveryDocumentIsChecked:
     ) -> None:
         auth = self._authenticator_serving(**{field: "http://auth.example.com/x"})
         with pytest.raises(
-            SerializationException, match=f"OIDC discovery '{field}' must use https"
+            SerializationException,
+            match=f"OIDC discovery document '{field}' must be an https URL",
         ):
             auth.build_authorization_url()
 
@@ -517,6 +526,105 @@ class TestDiscoveryDocumentIsChecked:
             "http://localhost:8080/authorize?"
         )
 
+    @pytest.mark.parametrize("issuer", [{}, {"issuer": None}, {"issuer": 7}])
+    @pytest.mark.bhv("authoidc050")
+    def test_a_discovery_document_without_an_issuer_is_rejected(
+        self, issuer: Dict[str, Any]
+    ) -> None:
+        document = {name: value for name, value in self._OK.items() if name != "issuer"}
+        auth = _create_authenticator()
+        auth.set_api_client(_client_serving({**document, **issuer}))
+
+        with pytest.raises(SerializationException) as exc_info:
+            auth.build_authorization_url()
+        assert (
+            str(exc_info.value)
+            == "OIDC discovery document issuer does not match the discovery URL"
+        )
+
+    @pytest.mark.parametrize(
+        "host",
+        [
+            "auth.example.com",
+            "idp.localhost",
+            "127.example.com",
+            "127.0.0.1.example.com",
+            "192.168.1.10",
+        ],
+    )
+    @pytest.mark.bhv("authoidc051")
+    def test_a_clear_text_discovery_url_on_a_host_that_is_not_loopback_is_refused_before_any_request_is_sent(
+        self, host: str
+    ) -> None:
+        api_client = _client_serving(self._OK)
+        auth = _create_authenticator(f"http://{host}/.well-known/openid-configuration")
+        auth.set_api_client(api_client)
+
+        with pytest.raises(ValueError) as exc_info:
+            auth.build_authorization_url()
+        assert str(exc_info.value) == "OIDC discovery URL must use https"
+        assert api_client.requests == []
+
+        loopback = _create_authenticator(
+            "http://127.0.0.2:8080/.well-known/openid-configuration"
+        )
+        loopback.set_api_client(
+            _client_serving({**self._OK, "issuer": "http://127.0.0.2:8080"})
+        )
+        assert loopback.build_authorization_url().startswith(
+            "https://auth.example.com/authorize?"
+        )
+
+    @pytest.mark.parametrize(
+        "host, accepted",
+        [
+            ("localhost", True),
+            ("127.0.0.1", True),
+            ("127.0.0.2", True),
+            ("[::1]", True),
+            ("idp.localhost", False),
+            ("127.example.com", False),
+            ("127.0.0.1.example.com", False),
+            ("192.168.1.10", False),
+        ],
+    )
+    @pytest.mark.bhv("authoidc052")
+    def test_a_clear_text_endpoint_is_accepted_on_a_loopback_host_only(
+        self, host: str, accepted: bool
+    ) -> None:
+        auth = self._authenticator_serving(token_endpoint=f"http://{host}/token")
+
+        if accepted:
+            assert auth.build_authorization_url().startswith(
+                "https://auth.example.com/authorize?"
+            )
+            return
+        with pytest.raises(SerializationException) as exc_info:
+            auth.build_authorization_url()
+        assert (
+            str(exc_info.value)
+            == "OIDC discovery document 'token_endpoint' must be an https URL"
+        )
+
+    @pytest.mark.bhv("authoidc053")
+    def test_a_max_age_too_long_for_an_integer_is_read_as_the_one_year_ceiling(
+        self, fake_clock: Any
+    ) -> None:
+        api_client = _discovery_client("max-age=99999999999999999999", clock=fake_clock)
+        auth = _create_authenticator()
+        auth.set_api_client(api_client)
+
+        auth.build_authorization_url()
+        fake_clock.advance(31_535_999)
+        auth.build_authorization_url()
+        assert len(api_client.requests) == 1, (
+            "kept for the year, not for the one-day default"
+        )
+
+        fake_clock.advance(1)
+        auth.build_authorization_url()
+        assert len(api_client.requests) == 2
+
     @pytest.mark.bhv("authoidc032")
     def test_a_discovered_endpoint_that_is_not_https_is_rejected(self) -> None:
         auth = _create_authenticator()
@@ -525,6 +633,7 @@ class TestDiscoveryDocumentIsChecked:
                 status_code=200,
                 body=json.dumps(
                     {
+                        "issuer": "https://auth.example.com",
                         "authorization_endpoint": "http://auth.example.com/authorize",
                         "token_endpoint": "https://auth.example.com/token",
                     }
@@ -706,10 +815,12 @@ class TestDiscoveryCacheLifetime:
         auth = _create_authenticator()
         documents = [
             {
+                "issuer": "https://auth.example.com",
                 "authorization_endpoint": "https://auth.example.com/authorize",
                 "token_endpoint": "https://auth.example.com/token",
             },
             {
+                "issuer": "https://auth.example.com",
                 "authorization_endpoint": "https://auth2.example.com/authorize",
                 "token_endpoint": "https://auth2.example.com/token",
             },
@@ -948,6 +1059,7 @@ class TestOidcPkceAndInvalidation:
                     status_code=200,
                     body=json.dumps(
                         {
+                            "issuer": "https://auth.example.com",
                             "authorization_endpoint": "https://auth.example.com/authorize",
                             "token_endpoint": endpoints["token_endpoint"],
                         }

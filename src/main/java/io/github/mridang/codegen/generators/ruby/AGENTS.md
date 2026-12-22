@@ -348,7 +348,7 @@ Where: `auth/oauth/oauth2_token_manager.mustache`.
 Test: `oauth2_token_manager_test`.
 
 ### Shared transport for credentials, and discovery
-Rule: `Client#initialize` hands its own `ApiClient` to every `HttpAwareAuthenticator` it holds, the default `authenticator` and each scheme credential (removed the per-call authenticator `BaseApi` used to hand it to); an OIDC discovery document with an `issuer` that differs (trailing slash ignored) from the discovery URL minus `/.well-known/openid-configuration` raises `SerializationException`, and a discovered `authorization_endpoint` or `token_endpoint` must be https unless the host is loopback. An absent `issuer` is accepted (partial: the spec requires it).
+Rule: `Client#initialize` hands its own `ApiClient` to every `HttpAwareAuthenticator` it holds, the default `authenticator` and each scheme credential (removed the per-call authenticator `BaseApi` used to hand it to); an OIDC discovery document with an `issuer` that differs (trailing slash ignored) from the discovery URL minus `/.well-known/openid-configuration` raises `SerializationException`, and a discovered `authorization_endpoint` or `token_endpoint` must be https unless the host is loopback. An absent `issuer` is rejected too (D305).
 Where: `client.mustache`, `auth/oauth/openid_connect_authenticator.mustache`.
 Test: `client_test` (the shared transport reaches every credential), `openid_connect_authenticator_test`.
 

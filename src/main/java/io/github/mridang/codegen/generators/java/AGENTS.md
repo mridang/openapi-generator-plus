@@ -373,7 +373,7 @@ Rule: `OAuth2TokenManager` stores `expiry - min(60 s, ceil(expires_in / 2))` and
 Where: `auth/oauth/oauth2_token_manager.mustache`. Test: `OAuth2TokenManagerTest` (`expiresInAppliesOneMarginCappedAtHalfTheLifetime`, `refreshResponseWithoutExpiresInKeepsNoExpiry`, `tokenTypeOtherThanBearerIsRejected`).
 
 ### OIDC discovery is checked
-Rule: a discovery document whose `issuer` (when present) differs from the discovery URL minus `/.well-known/openid-configuration` (trailing slash ignored) raises `SerializationException`; `authorization_endpoint`, `token_endpoint` and the discovery URL must be https unless the host is `localhost`, `127.0.0.1` or `[::1]`. The base OAuth2 constructors do not check their URLs yet.
+Rule: a discovery document with no `issuer`, or whose `issuer` differs from the discovery URL minus `/.well-known/openid-configuration` (trailing slash ignored) raises `SerializationException`; `authorization_endpoint`, `token_endpoint` and the discovery URL must be https unless the host is `localhost`, an address of `127.0.0.0/8` or `[::1]` (D305). The base OAuth2 constructors do not check their URLs yet.
 Where: `auth/oauth/openid_connect_authenticator.mustache`. Test: `OpenIdConnectAuthenticatorTest`.
 
 ### One end-to-end budget for the stale-connection retry (D76)

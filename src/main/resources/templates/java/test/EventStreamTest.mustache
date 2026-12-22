@@ -449,7 +449,7 @@ class EventStreamTest {
     @Test
     @Tag("sse030")
     @DisplayName("a max reconnects below minus one is refused before any request is sent")
-    void aMaxReconnectsBelowMinusOneIsRefusedBeforeAnyRequestIsSent() {
+    void maxReconnectsBelowMinusOneIsRefusedBeforeAnyRequestIsSent() {
         for (int value : new int[] {-2, -5}) {
             Script script = new Script("data: a\n\n");
             IllegalArgumentException refusal =
@@ -464,7 +464,7 @@ class EventStreamTest {
     @Test
     @Tag("sse031")
     @DisplayName("a negative reconnect delay is refused before any request is sent")
-    void aNegativeReconnectDelayIsRefusedBeforeAnyRequestIsSent() {
+    void negativeReconnectDelayIsRefusedBeforeAnyRequestIsSent() {
         for (int value : new int[] {-1}) {
             Script script = new Script("data: a\n\n");
             IllegalArgumentException refusal =
@@ -479,7 +479,7 @@ class EventStreamTest {
     @Test
     @Tag("sse032")
     @DisplayName("a max event bytes of zero or below is refused before any request is sent")
-    void aMaxEventBytesOfZeroOrBelowIsRefusedBeforeAnyRequestIsSent() {
+    void maxEventBytesOfZeroOrBelowIsRefusedBeforeAnyRequestIsSent() {
         for (int value : new int[] {0, -1}) {
             Script script = new Script("data: a\n\n");
             IllegalArgumentException refusal =

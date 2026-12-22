@@ -1224,6 +1224,14 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** A value that was accepted and silently changed the behaviour of a stream now fails before anything is sent. Ruby no longer accepts a `max_event_bytes` of 0. Swift and Rust gain one case on `ConfigurationException` for a stream setting. A Rust `Duration` cannot be negative, so Rust has no refusal for the reconnect delay.
 
+## D305: The OpenID Connect discovery document is checked by one rule
+
+**Context.** [#582](https://github.com/mridang/openapi-generator-plus/issues/582) found the discovery document checked differently in each SDK. Ten accepted a document without an `issuer`. Ten fetched the document over clear text from any host. What counted as a loopback host differed in five ways, and PHP and Swift took any name that starts with `127.`, such as `127.example.com`. A `max-age` too long for an integer was one year in some SDKs and one day in Java, Go and Rust.
+
+**Decision.** The strict reading of OpenID Connect Discovery 1.0 holds in all twelve. The document must name an `issuer`, equal to the discovery URL without `/.well-known/openid-configuration`; a trailing slash is ignored. The discovery URL and both endpoints must be https, or http on a loopback host. A loopback host is `localhost`, an address of `127.0.0.0/8` or `::1`. A discovery URL that is neither is refused as an argument error before any request; an unusable document is the SDK's serialization error, with the same text in every language. An over-long `max-age` is the one-year ceiling.
+
+**Consequences.** An identity provider that omits the issuer no longer works, which the specification does not allow. A discovery URL on plain http works only on the local machine: a test setup that uses a container name or `idp.localhost` needs https or a loopback address. Go gains one sentinel error, `ErrInsecureDiscoveryURL`.
+
 ## Decision numbers in use
 
-D293 and D305 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D306 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

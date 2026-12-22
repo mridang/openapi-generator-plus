@@ -1469,7 +1469,7 @@ public class BaseApiTest {
         @Test
         @Tag("options070")
         @DisplayName("a per call timeout is refused with the message of the transport options")
-        void aPerCallTimeoutIsRefusedWithTheMessageOfTheTransportOptions() {
+        void perCallTimeoutIsRefusedWithTheMessageOfTheTransportOptions() {
             for (int timeout : new int[] {-1, 0}) {
                 IllegalArgumentException error =
                         assertThrows(
