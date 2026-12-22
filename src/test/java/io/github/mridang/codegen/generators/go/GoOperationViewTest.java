@@ -326,6 +326,47 @@ class GoOperationViewTest {
         + " and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID");
   }
 
+  private static GoOperationView operationOf(java.util.Map<String, Object> decisions, @javax.annotation.Nullable String returns,
+      boolean byValue, boolean authenticated) {
+    final org.openapitools.codegen.CodegenOperation operation = new org.openapitools.codegen.CodegenOperation();
+    operation.returnType = returns;
+    operation.hasAuthMethods = authenticated;
+    operation.vendorExtensions.put("op", decisions);
+    if (byValue) {
+      operation.vendorExtensions.put("returnByValue", true);
+    }
+    return new GoOperationView(operation, new DocText(new BetterGoCodegen().modelDescriptor()), null);
+  }
+
+  @Test
+  void aValueReturnIsNamedByItsTypeAndZeroedWithTheEmptyValue() {
+    final GoOperationView byValue = operationOf(java.util.Map.of(), "int32", true, true);
+    assertThat(byValue.signatureReturns()).isEqualTo("int32, ");
+    assertThat(byValue.zeroPrefix()).isEqualTo("empty, ");
+    assertThat(byValue.zeroValue()).isEqualTo("empty");
+    assertThat(byValue.dereference()).isEqualTo("*");
+    final GoOperationView byPointer = operationOf(java.util.Map.of(), "Pet", false, true);
+    assertThat(byPointer.zeroValue()).isEqualTo("nil");
+    assertThat(byPointer.dereference()).isEmpty();
+  }
+
+  @Test
+  void anOperationWithoutSecurityPassesTheNoAuthSentinelAndAnyOtherTheClientsOwn() {
+    assertThat(operationOf(java.util.Map.of("securityNone", true), null, false, false).authArgument())
+        .isEqualTo("noAuth");
+    assertThat(operationOf(java.util.Map.of("securityNone", true), null, false, true).authArgument())
+        .isEqualTo("nil");
+    assertThat(operationOf(java.util.Map.of(), null, false, false).authArgument()).isEqualTo("nil");
+  }
+
+  @Test
+  void severalSuccessResponsesAreDecodedByTheStatusThatArrived() {
+    assertThat(operationOf(java.util.Map.of("hasMultiple2xx", true), null, false, true).decodeCall())
+        .isEqualTo("decodeSuccess(response.StatusCode, []byte(response.Body), &data)");
+    assertThat(operationOf(java.util.Map.of(), null, false, true).decodeCall())
+        .isEqualTo("deserialize([]byte(response.Body), &data)");
+  }
+
   @Test
   void theCallOptionsFollowTheStreamKindAndTheContentTypes() {
     final GoOperationView plain = decidedBy(java.util.Map.of(), null, false);

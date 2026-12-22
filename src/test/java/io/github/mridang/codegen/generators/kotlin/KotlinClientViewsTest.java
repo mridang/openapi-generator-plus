@@ -191,8 +191,7 @@ class KotlinClientViewsTest {
         final CodegenOperation op = new CodegenOperation();
         op.vendorExtensions.put("op", Map.of("pagination", Map.of("isUrlPaged", true, "itemModel", "Pet")));
         final Map<String, Object> out = KotlinClientViews.call(op, Map.of("clientPropertyName", "pet"));
-        assertEquals(List.of(true), out.get("urlPaged"));
-        assertEquals(List.of(), out.get("cursorPaged"));
+        assertEquals("Unit", out.get("pageKeyType"));
         assertEquals(List.of("Pet"), out.get("itemModels"));
         assertEquals("pet", out.get("property"));
     }

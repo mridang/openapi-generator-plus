@@ -83,14 +83,12 @@ class KotlinApiViewsTest {
     void aBinaryStreamIsInvokedAsAStreamAndTakesNoNamedBlock() {
         final Map<String, Object> set = view(Map.of("streamsBinary", true));
         assertEquals(List.of(), set.get("named"));
-        assertEquals(List.of(true), set.get("binaryInvokers"));
-        assertEquals(List.of(), set.get("typedInvokers"));
-        assertEquals(List.of(), set.get("unitInvokers"));
+        assertEquals("invokeApiForStream", set.get("invoker"));
+        assertEquals(List.of(), set.get("typeArguments"));
         final Map<String, Object> unset = view(Map.of());
         assertEquals(List.of(true), unset.get("named"));
-        assertEquals(List.of(), unset.get("binaryInvokers"));
-        assertEquals(List.of(), unset.get("typedInvokers"));
-        assertEquals(List.of(true), unset.get("unitInvokers"));
+        assertEquals("invokeApiForResult<Unit>", unset.get("invoker"));
+        assertEquals(List.of(), unset.get("typeArguments"));
     }
 
     @Test
@@ -135,12 +133,11 @@ class KotlinApiViewsTest {
     void aReturningOperationGetsTheTypedResult() {
         final Map<String, Object> typed = view(Map.of(), op -> op.returnType = "Thing", "");
         assertEquals(List.of(true), typed.get("returns"));
-        assertEquals(List.of("Thing"), typed.get("typedInvokers"));
-        assertEquals(List.of(), typed.get("unitInvokers"));
-        assertEquals(List.of(), typed.get("binaryInvokers"));
+        assertEquals("invokeApiForResult", typed.get("invoker"));
+        assertEquals(List.of("Thing"), typed.get("typeArguments"));
         final Map<String, Object> unit = view(Map.of());
-        assertEquals(List.of(true), unit.get("unitInvokers"));
-        assertEquals(List.of(), unit.get("typedInvokers"));
+        assertEquals("invokeApiForResult<Unit>", unit.get("invoker"));
+        assertEquals(List.of(), unit.get("typeArguments"));
     }
 
     @Test
@@ -389,9 +386,8 @@ class KotlinApiViewsTest {
     void aBinaryStreamIsInvokedAsAStreamWhetherOrNotItReturns() {
         for (final String returnType : new String[] {"Bytes", null}) {
             final Map<String, Object> binary = view(Map.of("streamsBinary", true), op -> op.returnType = returnType, "");
-            assertEquals(List.of(true), binary.get("binaryInvokers"));
-            assertEquals(List.of(), binary.get("typedInvokers"));
-            assertEquals(List.of(), binary.get("unitInvokers"));
+            assertEquals("invokeApiForStream", binary.get("invoker"));
+            assertEquals(List.of(), binary.get("typeArguments"));
         }
     }
 

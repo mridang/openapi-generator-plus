@@ -367,6 +367,9 @@ collection csCopies
 collection csHeaders
 collection csParseErrors
 collection vendorExtensions.cs.summaryTexts
+collection vendorExtensions.cs.equalityJoins
+collection vendorExtensions.cs.streamArguments
+collection vendorExtensions.cs.rawBodyArguments
 collection vendorExtensions.cs.tokenPages
 collection vendorExtensions.cs.idPages
 collection vendorExtensions.cs.offsetPages
@@ -1099,7 +1102,6 @@ collection kotlinApi.tagSummary
 collection kotlinInfo.descriptions
 collection objects
 collection server
-collection vendorExtensions.kt.binaryInvokers
 collection vendorExtensions.kt.body
 collection vendorExtensions.kt.buffered
 collection vendorExtensions.kt.consumes
@@ -1143,8 +1145,7 @@ collection vendorExtensions.kt.successes
 collection vendorExtensions.kt.terminatorArgument
 collection vendorExtensions.kt.token
 collection vendorExtensions.kt.typedErrors
-collection vendorExtensions.kt.typedInvokers
-collection vendorExtensions.kt.unitInvokers
+collection vendorExtensions.kt.typeArguments
 collection vendorExtensions.kt.urlPaged
 collection bareDeprecatedDocs
 collection decimalParsers
@@ -1327,7 +1328,6 @@ collection plain
 collection present
 collection styled
 collection styledAllowEmpty
-collection untyped
 collection validated
 collection vendorExtensions.ktRequest.checks
 collection vendorExtensions.ktRequest.cookies
@@ -1720,7 +1720,6 @@ collection rustClient.summaries
 collection rustClient.termsOfService
 collection vendorExtensions.rust.sentModels
 collection vendorExtensions.rust.slotImports
-collection typed
 collection rustClient.manifestDescriptions
 # Lists the logicless python templates loop over, built by the python view classes.
 collection pyHeader.appNames
@@ -1748,8 +1747,6 @@ collection vendorExtensions.py.notes
 collection vendorExtensions.py.partHeaders
 collection vendorExtensions.py.produces
 collection vendorExtensions.py.responseSummaries
-collection vendorExtensions.py.schemeOrder
-collection vendorExtensions.py.securityAlternatives
 collection vendorExtensions.py.seeAlso
 collection vendorExtensions.py.successResponses
 collection apiInfo.apis
@@ -2265,16 +2262,12 @@ collection vendorExtensions.rubyP.contentQueries
 collection vendorExtensions.rubyP.styledQueries
 collection vendorExtensions.rubyP.contentValues
 collection vendorExtensions.rubyP.styledValues
-collection vendorExtensions.rubyP.reservedPaths
 collection vendorExtensions.rubyP.styledCookies
 collection vendorExtensions.rubyP.plainCookies
 collection vendorExtensions.rubyP.requiredStyledForms
 collection vendorExtensions.rubyP.requiredPlainForms
 collection vendorExtensions.rubyP.optionalStyledForms
 collection vendorExtensions.rubyP.optionalPlainForms
-collection vendorExtensions.rubyP.formReservedMarks
-collection vendorExtensions.rubyP.partMarks
-collection vendorExtensions.rubyP.parts
 collection rubyModelRequireBlocks
 collection modelRequires
 collection rubyDeprecations
@@ -2595,7 +2588,6 @@ collection vendorExtensions.py.orderedTable
 collection vendorExtensions.rubyOp.orderedTable
 collection nestedArguments
 collection vendorExtensions.go.checkedParts
-collection supplied
 collection suppliedHeaders
 collection unsupplied
 collection rustApi.bodySourceImports
@@ -2611,3 +2603,4 @@ collection hasRustVersion
 collection hasBase64
 collection httpInfoCalled
 collection httpInfoCalls
+collection toJsonOverrides

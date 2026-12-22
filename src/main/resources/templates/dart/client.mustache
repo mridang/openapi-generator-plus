@@ -67,7 +67,9 @@ class {{clientClassName}} implements {{clientClassName}}Interface {
     required DefaultApiClient apiClient,
     CallHook? callHook,
   }) : _apiClient = apiClient,
-       {{#dartApiGroups}}{{clientPropertyName}} = _create{{classname}}(host, authenticator, schemes, apiClient, callHook){{{terminator}}}{{/dartApiGroups}}
+{{#dartApiGroups}}
+       {{clientPropertyName}} = _create{{classname}}(host, authenticator, schemes, apiClient, callHook){{{terminator}}}
+{{/dartApiGroups}}
 
   /// Creates a new client from its credentials and transport options.
   ///

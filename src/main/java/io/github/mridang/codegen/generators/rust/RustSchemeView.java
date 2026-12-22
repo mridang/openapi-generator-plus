@@ -140,11 +140,6 @@ public final class RustSchemeView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this, (java.util.function.Function<String, Object>) key -> is(key));
     }
 
-    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, (java.util.function.Function<String, Object>) key -> is(key));
-    }
-
 
     /** Helpers that only the common tests call are dead code in the other modules. */
     public boolean unusedHelpers() {

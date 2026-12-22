@@ -32,7 +32,7 @@
 {{>models/enum_body}}
 
 {{/nestedEnums}}
-{{{declaration}}}
+{{{abstractPrefix}}}class {{classname}}{{{extendsClause}}} {
 {{#variables}}
 {{#descriptions}}
   /// {{{.}}}
@@ -228,7 +228,10 @@
 {{/decoders}}
 
   /// Converts this [{{classname}}] to a JSON map.
-{{{toJsonOverride}}}  Map<String, dynamic> toJson() {
+{{#toJsonOverrides}}
+  @override
+{{/toJsonOverrides}}
+  Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
 {{#modelFields}}
 {{#strictWrites}}
@@ -298,7 +301,10 @@
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is {{classname}}{{#equalities}}{{{lead}}}{{{term}}}{{/equalities}};
+    return other is {{classname}}{{{equalityHead}}}
+{{#equalities}}
+        {{{term}}}{{{terminator}}}
+{{/equalities}}
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length

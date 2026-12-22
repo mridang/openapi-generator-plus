@@ -1694,4 +1694,20 @@ class BetterNodeCodegenTest {
         assertEquals("ValueSerializer.nestedEncoding({ 'b': { contentType: 'text/plain', headers: [] } }, [], null)",
                 BetterNodeCodegen.nestedExpression(java.util.Map.of("named", named)));
     }
+
+    @Test
+    @DisplayName("a per-schema error passes its status to the parent only when the parent is a family")
+    void anErrorSchemaPassesItsStatusOnlyToAFamilyParent() {
+        final Map<String, Object> family = new HashMap<>();
+        family.put("familyParents", List.of(true));
+        new BetterNodeCodegen().decorateErrorSchemaContext(family);
+        assertEquals("statusCode, ", family.get("superStatusArgument"));
+        final Map<String, Object> plain = new HashMap<>();
+        plain.put("familyParents", List.of());
+        new BetterNodeCodegen().decorateErrorSchemaContext(plain);
+        assertEquals("", plain.get("superStatusArgument"));
+        final Map<String, Object> bare = new HashMap<>();
+        new BetterNodeCodegen().decorateErrorSchemaContext(bare);
+        assertEquals("", bare.get("superStatusArgument"));
+    }
 }

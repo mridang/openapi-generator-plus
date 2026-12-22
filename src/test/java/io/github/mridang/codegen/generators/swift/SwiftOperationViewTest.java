@@ -4,6 +4,7 @@ import org.openapitools.codegen.CodegenParameter;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -250,10 +251,10 @@ class SwiftOperationViewTest {
         assertEquals(1, view.when().getOrDefault("untypedStreams", java.util.List.of()).size());
         decorators.put("streamTyped", true);
         decorators.put("streamItem", "Pair");
-        assertEquals(List.of("Pair"), view.opt().getOrDefault("typedStreams", java.util.List.of()));
+        assertEquals("Pair", view.typedStreams());
         decorators.put("streamsTuple", true);
-        assertEquals(List.of("Pair"), view.opt().getOrDefault("tupleStreams", java.util.List.of()));
-        assertEquals(List.of(), view.opt().getOrDefault("typedStreams", java.util.List.of()));
+        assertEquals("Pair", view.tupleStreams());
+        assertNull(view.typedStreams());
     }
 
     @Test
@@ -281,9 +282,9 @@ class SwiftOperationViewTest {
     @Test
     void anOptionalOptionsArgumentIsDefaulted() {
         decorators.put("optionsClassName", "FooOptions");
-        assertEquals(List.of("FooOptions"), view.opt().getOrDefault("defaultedOptions", java.util.List.of()));
+        assertEquals("FooOptions", view.defaultedOptions());
         decorators.put("optionsParamRequired", true);
-        assertEquals(List.of(), view.opt().getOrDefault("defaultedOptions", java.util.List.of()));
+        assertNull(view.defaultedOptions());
         assertEquals(1, view.when().getOrDefault("optionsParamRequired", List.of()).size());
     }
 

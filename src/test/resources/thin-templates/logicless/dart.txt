@@ -298,7 +298,6 @@ loop envVars
 loop errorImports
 loop examples
 loop exports
-loop externalDocs
 loop externalLinks
 loop extraConstructors
 loop extras
@@ -436,3 +435,4 @@ loop vendorExtensions.dartOp.orderedTable
 loop dumps
 loop equalities
 loop hashes
+loop toJsonOverrides

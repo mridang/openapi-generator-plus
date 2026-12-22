@@ -360,7 +360,6 @@ loop variables
 loop bodies
 loop enums
 loop goVariableBlocks
-loop open
 loop options
 loop paths
 loop servers

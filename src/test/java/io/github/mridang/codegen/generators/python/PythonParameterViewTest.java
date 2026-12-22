@@ -78,6 +78,24 @@ class PythonParameterViewTest {
     }
 
     @Test
+    void aQueryParameterKeepingReservedCharactersSaysSo() {
+        final CodegenParameter parameter = query("allowReserved");
+        assertEquals("True", of(parameter).reservedText());
+        assertEquals("False", of(parameter).formReservedText());
+    }
+
+    @Test
+    void aFormParameterKeepingReservedCharactersWrapsItsValue() {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.isFormParam = true;
+        parameter.paramName = "note";
+        parameter.vendorExtensions.put("allowReserved", true);
+        parameter.vendorExtensions.put("decided", DecidedParameter.of(parameter, null, "getX", false));
+        assertEquals("True", of(parameter).formReservedText());
+        assertEquals("ValueSerializer.maybe_allow_reserved(options.note, True)", of(parameter).formValueText());
+    }
+
+    @Test
     void aDeprecatedParameterNamesItsDeprecationInTheDocumentationLine() {
         final CodegenParameter parameter = new CodegenParameter();
         parameter.isDeprecated = true;

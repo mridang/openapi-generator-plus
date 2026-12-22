@@ -657,6 +657,86 @@ final class RubyOperationValues {
                 + parameter.isExplode + ").to_s";
     }
 
+    /**
+     * The expression that fills one path placeholder: a content value is serialized and percent-encoded, and a
+     * styled value is serialized with its style, inside the reserved-character wrapper when the spec allows it.
+     *
+     * @param parameter the path parameter
+     * @param module the module name of the generated gem
+     * @param decided the decided parameter
+     * @param base64 whether the value is base64 encoded
+     * @param uuid whether the value is validated as a UUID
+     * @return the expression
+     */
+    static String pathExpression(final CodegenParameter parameter, final String module,
+            final DecidedParameter decided, final boolean base64, final boolean uuid) {
+        final String prefix = "::" + module + "::";
+        final String name = Objects.toString(parameter.paramName, "");
+        if (decided.queryContent()) {
+            return prefix + "ValueSerializer.encode_path_segment(" + prefix + "ObjectSerializer.serialize(" + name
+                    + "))";
+        }
+        final boolean reserved = decided.pathAllowReserved();
+        return (reserved ? prefix + "ValueSerializer.allow_reserved_in_path(" : "")
+                + prefix + "ValueSerializer.serialize_styled('"
+                + Objects.toString(parameter.vendorExtensions.get("wireLiteral"), "") + "', "
+                + encodedValue(name, module, base64, uuid) + ", :path, '"
+                + Objects.toString(parameter.dataType, "") + "', nil, '" + Objects.toString(parameter.style, "")
+                + "', " + parameter.isExplode + ").to_s"
+                + (reserved ? ")" : "");
+    }
+
+    /**
+     * The expression that fills one form field: its value, inside the reserved-character wrapper when the spec
+     * allows it, and inside the multipart part encoding when the field is one part.
+     *
+     * @param parameter the form parameter
+     * @param module the module name of the generated gem
+     * @param decided the decided parameter
+     * @param value the expression that reads and encodes the value
+     * @param reserved whether reserved characters are allowed
+     * @return the expression
+     */
+    static String formValueExpression(final CodegenParameter parameter, final String module,
+            final DecidedParameter decided, final String value, final boolean reserved) {
+        final String prefix = "::" + module + "::ValueSerializer.";
+        final String read = reserved ? prefix + "maybe_allow_reserved(" + value + ", true)" : value;
+        if (!OptionalBlock.isSet(decided.partEncoded())) {
+            return read;
+        }
+        final String name = Objects.toString(parameter.baseName, "");
+        final Object type = decided.partContentType();
+        final List<?> declared = list(decided.partHeaders());
+        final List<String> pairs = new ArrayList<>();
+        for (final Object entry : declared) {
+            final Map<?, ?> header = (Map<?, ?>) entry;
+            pairs.add("['" + header.get("name") + "', '" + header.get("value") + "']");
+        }
+        final DecidedParameter typeOption = decided.partTypeOption();
+        final String contentType;
+        if (typeOption == null) {
+            contentType = OptionalBlock.isSet(type) ? "'" + type + "'" : "nil";
+        } else {
+            final List<String> allowed = new ArrayList<>();
+            for (final String choice : decided.partChoices()) {
+                allowed.add("'" + choice + "'");
+            }
+            contentType = prefix + "part_content_type('" + name + "', options&." + typeOption.getterName() + ", ["
+                    + String.join(", ", allowed) + "])";
+        }
+        final StringBuilder headers = new StringBuilder("[" + String.join(", ", pairs) + "]");
+        if (!decided.partHeaderOptions().isEmpty()) {
+            headers.insert(0, prefix + "part_headers('" + name + "', ");
+            for (final DecidedParameter.PartHeaderOption header : decided.partHeaderOptions()) {
+                headers.append(", ['").append(header.name()).append("', options&.")
+                        .append(header.option().getterName()).append(']');
+            }
+            headers.append(')');
+        }
+        return prefix + "encoded_part(" + read + ", " + contentType + ", " + headers + ", "
+                + nestedExpression(decided.partNested()) + ")";
+    }
+
     Map<String, Object> parameter(final CodegenParameter parameter, final String module) {
         final DecidedParameter decided = (DecidedParameter) parameter.vendorExtensions.get("decided");
         final Map<String, Object> view = parameterDoc(parameter);
@@ -684,11 +764,10 @@ final class RubyOperationValues {
         final boolean safeNav = parameter.isFormParam && parameter.required;
         view.put("valueExpression", valueExpression(Objects.toString(parameter.paramName, ""), module, base64, uuid,
                 safeNav));
-        view.put("pathValue", encodedValue(Objects.toString(parameter.paramName, ""), module, base64, uuid));
         view.put("cookieValue", cookieValue(parameter, module, decided, Objects.toString(parameter.style, "")));
         view.put("contentValues", when(decided.queryContent()));
         view.put("styledValues", when(!decided.queryContent()));
-        view.put("reservedPaths", when(!decided.queryContent() && decided.pathAllowReserved()));
+        view.put("pathExpression", pathExpression(parameter, module, decided, base64, uuid));
         view.put("placeholder", "{" + parameter.vendorExtensions.get("wireLiteral") + "}");
         final boolean cookieStyle = isSet(decided.cookieStyle());
         view.put("styledCookies", when(cookieStyle));
@@ -700,43 +779,8 @@ final class RubyOperationValues {
         view.put("optionalPlainForms", when(!parameter.required && !styledForm));
         final boolean formReserved = Boolean.TRUE.equals(decided.formAllowReserved());
         view.put("formAllowReserved", String.valueOf(formReserved));
-        view.put("formReservedMarks", when(formReserved));
-        final boolean encoded = OptionalBlock.isSet(decided.partEncoded());
-        view.put("partMarks", when(encoded));
-        List<Map<String, Object>> parts = List.of();
-        if (encoded) {
-            final Object type = decided.partContentType();
-            final List<?> declared = list(decided.partHeaders());
-            final List<Map<String, Object>> headers = new ArrayList<>();
-            for (int i = 0; i < declared.size(); i++) {
-                final Map<?, ?> header = (Map<?, ?>) declared.get(i);
-                headers.add(Map.of("name", header.get("name"), "value", header.get("value"),
-                        "separator", i == declared.size() - 1 ? "" : ", "));
-            }
-            final DecidedParameter typeOption = decided.partTypeOption();
-            final StringBuilder allowed = new StringBuilder();
-            for (final String choice : decided.partChoices()) {
-                allowed.append(allowed.length() == 0 ? "" : ", ").append('\'').append(choice).append('\'');
-            }
-            final List<Map<String, Object>> suppliedHeaders = new ArrayList<>();
-            for (final DecidedParameter.PartHeaderOption header : decided.partHeaderOptions()) {
-                suppliedHeaders.add(Map.of("name", header.name(),
-                        "expression", "options&." + header.option().getterName()));
-            }
-            parts = List.of(Map.ofEntries(
-                    Map.entry("untypedContentType", OptionalBlock.isSet(type) ? "'" + type + "'" : "nil"),
-                    Map.entry("typed", when(typeOption != null)),
-                    Map.entry("untyped", when(typeOption == null)),
-                    Map.entry("typeOption", typeOption == null ? "" : "options&." + typeOption.getterName()),
-                    Map.entry("allowed", allowed.toString()),
-                    Map.entry("partName", parameter.baseName),
-                    Map.entry("headers", headers),
-                    Map.entry("supplied", when(!suppliedHeaders.isEmpty())),
-                    Map.entry("unsupplied", when(suppliedHeaders.isEmpty())),
-                    Map.entry("suppliedHeaders", suppliedHeaders),
-                    Map.entry("nestedLiteral", nestedExpression(decided.partNested()))));
-        }
-        view.put("parts", parts);
+        view.put("formValueExpression", formValueExpression(parameter, module, decided,
+                Objects.toString(view.get("valueExpression"), ""), formReserved));
         return view;
     }
 }

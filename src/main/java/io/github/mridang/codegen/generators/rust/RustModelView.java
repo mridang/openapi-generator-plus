@@ -182,8 +182,6 @@ public final class RustModelView {
         for (final DecidedModel.Field field : model().fields()) {
             final Map<String, Object> row = new HashMap<>();
             row.put("name", field.name());
-            row.put("masked", when(field.redacted()));
-            row.put("shown", when(!field.redacted()));
             row.put("value", field.redacted() ? "&\"***\"" : "&self." + field.name());
             rows.add(row);
         }

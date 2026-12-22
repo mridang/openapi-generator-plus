@@ -223,6 +223,27 @@ class PythonSdkViewTest {
     }
 
     @Test
+    void aStreamOnlyScopedOperationNamesItsStreamMethodAndItsScopes() {
+        final CodegenOperation operation = new CodegenOperation();
+        operation.operationId = "watch_pets";
+        final Map<String, Object> deco = new java.util.HashMap<>();
+        deco.put("streamOnly", true);
+        deco.put("hasScopeSummary", true);
+        deco.put("scopeSummary", "read:pets");
+        operation.vendorExtensions.put("op", deco);
+        operation.vendorExtensions.put("decided",
+                new io.github.mridang.codegen.generators.operation.DecidedOperationView(operation, deco::get));
+        data.put("apiInfo", Map.of("apis", List.of(
+                Map.of("operations", Map.of("classname", "PetApi", "operation", List.of(operation))))));
+        final Map<?, ?> call = (Map<?, ?>) ((List<?>) view.groups().get(0).get("pyOperations")).get(0);
+        assertEquals("False", call.get("pyCallSettingsOnlyText"));
+        assertEquals(YES, call.get("pyStreamOnly"));
+        assertEquals("_stream", call.get("streamSuffix"));
+        assertEquals(NO, call.get("pyNotStreamOnly"));
+        assertEquals("read:pets", call.get("scopeOrNone"));
+    }
+
+    @Test
     void theSchemeCredentialsAreListedWithTheirPosition() {
         assertEquals("", view.schemesNoteText());
         assertEquals("", view.schemesNoteRst());

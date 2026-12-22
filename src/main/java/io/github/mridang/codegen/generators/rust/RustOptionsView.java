@@ -54,11 +54,6 @@ public final class RustOptionsView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this);
     }
 
-    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
-    }
-
     /** The constructor of a struct with required and optional fields. */
     public boolean someRequired() {
         return is("hasRequiredParams") && is("hasOptionalParams");
@@ -139,11 +134,6 @@ public final class RustOptionsView {
         /** The flags of this view and the shared views it reads, by name, printed when they are set. */
         public java.util.Map<String, List<Boolean>> when() {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this);
-        }
-
-        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
-        public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
         }
 
         public boolean asValue() {
