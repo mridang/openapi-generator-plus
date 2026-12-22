@@ -72,7 +72,7 @@ public class BasicAuthenticatorTest
         );
     }
 
-    [Fact(DisplayName = "password is not leaked in default to string")]
+    [Fact(DisplayName = "the string form of a basic authenticator never contains the password")]
     [Trait("bhv", "authbasic005")]
     public void PasswordIsNotLeakedInDefaultToString()
     {
@@ -86,7 +86,7 @@ public class BasicAuthenticatorTest
     /// ToString() must redact the password: the raw secret must be absent and
     /// the masked placeholder present.
     /// </summary>
-    [Fact(DisplayName = "redacts secret")]
+    [Fact(DisplayName = "the string form of a basic authenticator masks the password")]
     [Trait("bhv", "authbasic006")]
     public void RedactsSecret()
     {
@@ -108,7 +108,7 @@ public class BasicAuthenticatorTest
         );
     }
 
-    [Fact(DisplayName = "non ascii credentials are encoded as utf 8")]
+    [Fact(DisplayName = "non-ASCII credentials are encoded as UTF-8")]
     [Trait("bhv", "authbasic004")]
     public void NonAsciiCredentialsAreEncodedAsUtf8()
     {
@@ -192,7 +192,7 @@ public class BasicAuthenticatorTest
     }
 
     [Fact(
-        DisplayName = "the MD 5 answer to the RFC 7616 example challenge has the expected response and field order"
+        DisplayName = "the MD5 answer to the RFC 7616 example challenge has the expected response and field order"
     )]
     [Trait("bhv", "authdigest700")]
     public void TheMD5AnswerToTheRFC7616ExampleChallengeHasTheExpectedResponseAndFieldOrder()

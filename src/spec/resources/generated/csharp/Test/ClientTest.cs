@@ -29,7 +29,7 @@ public sealed class ClientTest : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    [Fact(DisplayName = "construct with authenticator only")]
+    [Fact(DisplayName = "a client can be built with an authenticator alone")]
     [Trait("bhv", "lifecycle012")]
     public void ConstructWithAuthenticatorOnly()
     {
@@ -38,7 +38,7 @@ public sealed class ClientTest : IDisposable
         Assert.NotNull(client);
     }
 
-    [Fact(DisplayName = "construct with authenticator and nil transport options")]
+    [Fact(DisplayName = "a client can be built with an authenticator and null transport options")]
     [Trait("bhv", "lifecycle010")]
     public void ConstructWithAuthenticatorAndNilTransportOptions()
     {
@@ -1348,7 +1348,7 @@ public sealed class ClientTest : IDisposable
         Assert.Throws<ArgumentException>(() => new BearerAuthenticator("/api/v3", "ñoño"));
     }
 
-    [Fact(DisplayName = "bearer rejects empty token")]
+    [Fact(DisplayName = "a bearer authenticator refuses an empty token")]
     [Trait("bhv", "lifecycle005")]
     public void BearerRejectsEmptyToken()
     {
@@ -1359,7 +1359,7 @@ public sealed class ClientTest : IDisposable
         Assert.Throws<ArgumentException>(() => new BearerAuthenticator("/api/v3", "   "));
     }
 
-    [Fact(DisplayName = "api key header rejects crlf and non ascii")]
+    [Fact(DisplayName = "an API key in header mode rejects CRLF and non-ASCII characters")]
     [Trait("bhv", "lifecycle002")]
     public void ApiKeyHeaderRejectsCrlfAndNonAscii()
     {
@@ -1390,7 +1390,7 @@ public sealed class ClientTest : IDisposable
         );
     }
 
-    [Fact(DisplayName = "api key query accepts non ascii")]
+    [Fact(DisplayName = "the API key authenticator in query mode accepts non-ASCII characters")]
     [Trait("bhv", "lifecycle003")]
     public void ApiKeyQueryAcceptsNonAscii()
     {
@@ -1421,7 +1421,7 @@ public sealed class ClientTest : IDisposable
         new() { [key] = value };
 
     [Fact(
-        DisplayName = "the API key authenticator in header mode rejects CRLF and non ASCII characters"
+        DisplayName = "the API key authenticator in header mode rejects CRLF and non-ASCII characters"
     )]
     [Trait("bhv", "lifecycle004")]
     public void TheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters()
@@ -1884,7 +1884,7 @@ public sealed class ClientTest : IDisposable
     }
 
     [Fact(
-        DisplayName = "the implicit flow builds an exact authorize URL with response type token and 20 scopes"
+        DisplayName = "the implicit flow builds an exact authorize URL with response type token and scopes separated by %20"
     )]
     [Trait("bhv", "auth049")]
     public void TheImplicitFlowBuildsAnExactAuthorizeURLWithResponseTypeTokenAnd20Scopes()

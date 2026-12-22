@@ -163,14 +163,14 @@ public static class ObjectSerializerTest
             Assert.Equal("false", ObjectSerializer.Stringify(false));
         }
 
-        [Fact(DisplayName = "integer returns string representation")]
+        [Fact(DisplayName = "an integer is written as its decimal string")]
         [Trait("bhv", "serializationobject091")]
         public void IntegerReturnsStringRepresentation()
         {
             Assert.Equal("42", ObjectSerializer.Stringify(42));
         }
 
-        [Fact(DisplayName = "stringify bytes is padded standard base 64")]
+        [Fact(DisplayName = "a byte array is written as padded standard base64")]
         [Trait("bhv", "serializationobject156")]
         public void StringifyBytesIsPaddedStandardBase64()
         {
@@ -187,14 +187,14 @@ public static class ObjectSerializerTest
             Assert.StartsWith("2024-01-15T10:30:00", result, StringComparison.Ordinal);
         }
 
-        [Fact(DisplayName = "stringify bool")]
+        [Fact(DisplayName = "a boolean is written as true or false")]
         [Trait("bhv", "serializationobject155")]
         public void StringifyBool()
         {
             Assert.Equal("true", ObjectSerializer.Stringify(true));
         }
 
-        [Fact(DisplayName = "stringify string")]
+        [Fact(DisplayName = "a string is written as itself")]
         [Trait("bhv", "serializationobject159")]
         public void StringifyString()
         {
@@ -277,7 +277,7 @@ public static class ObjectSerializerTest
 
     public class ToPathValueTests
     {
-        [Fact(DisplayName = "returns empty string for nil for a path value")]
+        [Fact(DisplayName = "a null path value is written as an empty string")]
         [Trait("bhv", "serializationobject130")]
         public void ReturnsEmptyStringForNilForAPathValue()
         {
@@ -305,7 +305,7 @@ public static class ObjectSerializerTest
             Assert.Equal("true", ObjectSerializer.ToPathValue(true));
         }
 
-        [Fact(DisplayName = "to path value bool")]
+        [Fact(DisplayName = "a boolean path value is written as true or false")]
         [Trait("bhv", "serializationobject166")]
         public void ToPathValueBool()
         {
@@ -405,14 +405,14 @@ public static class ObjectSerializerTest
             Assert.Equal(list, ObjectSerializer.ToQueryValue(list, "multi"));
         }
 
-        [Fact(DisplayName = "to query value string")]
+        [Fact(DisplayName = "a string is written as itself in a query value")]
         [Trait("bhv", "serializationobject167")]
         public void ToQueryValueString()
         {
             Assert.Equal("hello", ObjectSerializer.ToQueryValue("hello", null));
         }
 
-        [Fact(DisplayName = "to query value string slice CSV")]
+        [Fact(DisplayName = "a list of strings is joined with commas in a csv query value")]
         [Trait("bhv", "serializationobject168")]
         public void ToQueryValueStringSliceCSV()
         {
@@ -420,7 +420,7 @@ public static class ObjectSerializerTest
             Assert.Equal("a,b,c", ObjectSerializer.ToQueryValue(values, "csv"));
         }
 
-        [Fact(DisplayName = "to query value string slice SSV")]
+        [Fact(DisplayName = "a list of strings is joined with spaces in an ssv query value")]
         [Trait("bhv", "serializationobject169")]
         public void ToQueryValueStringSliceSSV()
         {
@@ -466,7 +466,7 @@ public static class ObjectSerializerTest
 
     public class ToHeaderValueTests
     {
-        [Fact(DisplayName = "returns empty string for nil for a header value")]
+        [Fact(DisplayName = "a null header value is written as an empty string")]
         [Trait("bhv", "serializationobject130")]
         public void ReturnsEmptyStringForNilForAHeaderValue()
         {
@@ -515,14 +515,14 @@ public static class ObjectSerializerTest
 
     public class ToFormValueTests
     {
-        [Fact(DisplayName = "returns empty string for nil for a form value")]
+        [Fact(DisplayName = "a null form value is written as an empty string for a form field")]
         [Trait("bhv", "serializationobject130")]
         public void ReturnsEmptyStringForNilForAFormValue()
         {
             Assert.Equal("", ObjectSerializer.ToFormValue(null));
         }
 
-        [Fact(DisplayName = "to form value null")]
+        [Fact(DisplayName = "a null form value is written as an empty string")]
         [Trait("bhv", "serializationobject165")]
         public void ToFormValueNull()
         {
@@ -572,7 +572,7 @@ public static class ObjectSerializerTest
 
     public class ToCookieValueTests
     {
-        [Fact(DisplayName = "returns empty string for nil for a cookie value")]
+        [Fact(DisplayName = "a null cookie value is written as an empty string")]
         [Trait("bhv", "serializationobject130")]
         public void ReturnsEmptyStringForNilForACookieValue()
         {
@@ -840,7 +840,7 @@ public static class ObjectSerializerTest
             Assert.Equal(2000, category!.Name!.TakeWhile(c => c == '[').Count());
         }
 
-        [Fact(DisplayName = "truncated JSON raises serialization error")]
+        [Fact(DisplayName = "truncated JSON raises a serialization error")]
         [Trait("bhv", "serializationobject170")]
         public void TruncatedJSONRaisesSerializationError()
         {
@@ -850,7 +850,7 @@ public static class ObjectSerializerTest
             Assert.IsAssignableFrom<OpenAPIException>(ex);
         }
 
-        [Fact(DisplayName = "invalid json structure throws serialization exception")]
+        [Fact(DisplayName = "invalid JSON structure raises a serialization error")]
         [Trait("bhv", "serializationobject095")]
         public void InvalidJsonStructureThrowsSerializationException()
         {
@@ -860,7 +860,9 @@ public static class ObjectSerializerTest
             Assert.IsAssignableFrom<OpenAPIException>(ex);
         }
 
-        [Fact(DisplayName = "wrong primitive type throws serialization exception")]
+        [Fact(
+            DisplayName = "a JSON value of the wrong primitive type raises a serialization error"
+        )]
         [Trait("bhv", "serializationobject180")]
         public void WrongPrimitiveTypeThrowsSerializationException()
         {
@@ -870,7 +872,7 @@ public static class ObjectSerializerTest
             Assert.IsAssignableFrom<OpenAPIException>(ex);
         }
 
-        [Fact(DisplayName = "malformed date time throws serialization exception")]
+        [Fact(DisplayName = "a malformed date-time string raises a serialization error")]
         [Trait("bhv", "serializationobject102")]
         public void MalformedDateTimeThrowsSerializationException()
         {
@@ -882,7 +884,7 @@ public static class ObjectSerializerTest
             Assert.IsAssignableFrom<OpenAPIException>(ex);
         }
 
-        [Fact(DisplayName = "incomplete JSON object raises serialization error")]
+        [Fact(DisplayName = "an incomplete JSON object raises a serialization error")]
         [Trait("bhv", "serializationobject089")]
         public void IncompleteJSONObjectRaisesSerializationError()
         {
@@ -928,7 +930,7 @@ public static class ObjectSerializerTest
             Assert.Equal(int.MaxValue, order!.Quantity);
         }
 
-        [Fact(DisplayName = "decodes an explicit null to nil")]
+        [Fact(DisplayName = "an explicit JSON null decodes to null")]
         [Trait("bhv", "serializationobject049")]
         public void DecodesAnExplicitNullToNil()
         {
@@ -1061,7 +1063,7 @@ public static class ObjectSerializerTest
             Assert.Null(union.ActualInstance);
         }
 
-        [Fact(DisplayName = "thrown serialization error has a cause referencing original error")]
+        [Fact(DisplayName = "a serialization error keeps the original error as its cause")]
         [Trait("bhv", "serializationobject162")]
         public void ThrownSerializationErrorHasACauseReferencingOriginalError()
         {
@@ -1287,7 +1289,7 @@ public static class ObjectSerializerTest
             Assert.Equal("Dogs", category.Name);
         }
 
-        [Fact(DisplayName = "returns nil for empty input")]
+        [Fact(DisplayName = "deserializing empty input returns null")]
         [Trait("bhv", "serializationobject136")]
         public void ReturnsNilForEmptyInput()
         {
@@ -1295,7 +1297,7 @@ public static class ObjectSerializerTest
             Assert.Null(result);
         }
 
-        [Fact(DisplayName = "returns nil for nil input")]
+        [Fact(DisplayName = "deserializing null input returns null")]
         [Trait("bhv", "serializationobject138")]
         public void ReturnsNilForNilInput()
         {
@@ -1349,7 +1351,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "AURI format value must be absolute and a relative empty or non URI string is refused"
+            DisplayName = "a URI-format value must be absolute, and a relative, empty or non-URI string is refused"
         )]
         [Trait("bhv", "serialization049")]
         public void AURIFormatValueMustBeAbsoluteAndARelativeEmptyOrNonURIStringIsRefused()
@@ -1452,7 +1454,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "AJSON null is accepted where a field is optional or nullable and decodes to null"
+            DisplayName = "a JSON null is accepted where a field is optional or nullable and decodes to null"
         )]
         [Trait("bhv", "serialization070")]
         public void AJSONNullIsAcceptedWhereAFieldIsOptionalOrNullableAndDecodesToNull()
@@ -1514,7 +1516,7 @@ public static class ObjectSerializerTest
             Assert.Contains("https://example.com/fido.jpg", pet.PhotoUrls);
         }
 
-        [Fact(DisplayName = "unknown enum value raises serialization error")]
+        [Fact(DisplayName = "an unknown enum value raises a serialization error")]
         [Trait("bhv", "serializationobject172")]
         public void UnknownEnumValueRaisesSerializationError()
         {
@@ -1892,7 +1894,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "AJSON object decodes to a map of its typed values and an empty object to an empty map"
+            DisplayName = "a JSON object decodes to a map of its typed values and an empty object to an empty map"
         )]
         [Trait("bhv", "serialization026")]
         public void AJSONObjectDecodesToAMapOfItsTypedValuesAndAnEmptyObjectToAnEmptyMap()
@@ -1911,7 +1913,7 @@ public static class ObjectSerializerTest
     {
         private readonly ObjectSerializer _serializer = new();
 
-        [Fact(DisplayName = "from json silently ignores unknown extra fields")]
+        [Fact(DisplayName = "a model decoded from JSON silently ignores unknown extra fields")]
         [Trait("bhv", "serializationobject082")]
         public void FromJsonSilentlyIgnoresUnknownExtraFields()
         {
@@ -2073,7 +2075,7 @@ public static class ObjectSerializerTest
             Assert.Equal("5400s", ObjectSerializer.Stringify(ts));
         }
 
-        [Fact(DisplayName = "zero duration stringifies as 0 s")]
+        [Fact(DisplayName = "a zero duration is written as 0s")]
         [Trait("bhv", "serializationobject181")]
         public void ZeroDurationStringifiesAs0s()
         {
@@ -2130,7 +2132,7 @@ public static class ObjectSerializerTest
             );
         }
 
-        [Fact(DisplayName = "format protobuf duration emits whole seconds")]
+        [Fact(DisplayName = "a whole-second duration is written without a fraction")]
         [Trait("bhv", "serializationobject081")]
         public void FormatProtobufDurationEmitsWholeSeconds()
         {
@@ -2154,7 +2156,7 @@ public static class ObjectSerializerTest
             );
         }
 
-        [Fact(DisplayName = "parse protobuf duration parses whole seconds")]
+        [Fact(DisplayName = "a whole-second duration string is parsed to a duration")]
         [Trait("bhv", "serializationobject112")]
         public void ParseProtobufDurationParsesWholeSeconds()
         {
@@ -2222,7 +2224,7 @@ public static class ObjectSerializerTest
             Assert.Equal(TimeSpan.FromHours(1) + TimeSpan.FromTicks(1), parsedTick);
         }
 
-        [Fact(DisplayName = "deserialize raw invalid JSON")]
+        [Fact(DisplayName = "deserializing invalid JSON raises a serialization error")]
         [Trait("bhv", "serializationobject066")]
         public void DeserializeRawInvalidJSON()
         {
@@ -2497,7 +2499,9 @@ public static class ObjectSerializerTest
             Assert.Equal(2.5, dry.WeightKg);
         }
 
-        [Fact(DisplayName = "from json throws when the discriminator property is missing")]
+        [Fact(
+            DisplayName = "a model decoded from JSON without its discriminator property raises a serialization error"
+        )]
         [Trait("bhv", "serializationobject085")]
         public void FromJsonThrowsWhenTheDiscriminatorPropertyIsMissing()
         {
@@ -2610,7 +2614,7 @@ public static class ObjectSerializerTest
 
     public class ResolveOneOfTests
     {
-        [Fact(DisplayName = "resolve one of returns first matching variant")]
+        [Fact(DisplayName = "a oneOf value decodes to the first matching variant")]
         [Trait("bhv", "serializationobject128")]
         public void ResolveOneOfReturnsFirstMatchingVariant()
         {
@@ -2623,7 +2627,7 @@ public static class ObjectSerializerTest
             Assert.Equal("matched", result);
         }
 
-        [Fact(DisplayName = "resolve one of throws when no variant matches")]
+        [Fact(DisplayName = "a oneOf value with no matching variant raises a serialization error")]
         [Trait("bhv", "serializationobject129")]
         public void ResolveOneOfThrowsWhenNoVariantMatches()
         {
@@ -2637,7 +2641,7 @@ public static class ObjectSerializerTest
             );
         }
 
-        [Fact(DisplayName = "resolve any of throws when no variant matches")]
+        [Fact(DisplayName = "an anyOf value with no matching variant raises a serialization error")]
         [Trait("bhv", "serializationobject127")]
         public void ResolveAnyOfThrowsWhenNoVariantMatches()
         {
@@ -3599,7 +3603,7 @@ public static class ObjectSerializerTest
     {
         private readonly ObjectSerializer _serializer = new();
 
-        [Fact(DisplayName = "serializing a non finite double throws serialization exception")]
+        [Fact(DisplayName = "serializing a non-finite double raises a serialization error")]
         [Trait("bhv", "serializationobject153")]
         public void SerializingANonFiniteDoubleThrowsSerializationException()
         {
@@ -4645,7 +4649,7 @@ public static class ObjectSerializerTest
             Assert.Equal("x", pet!.Nickname);
         }
 
-        [Fact(DisplayName = "declared keys decode")]
+        [Fact(DisplayName = "the declared keys of a strict model decode into their fields")]
         [Trait("bhv", "serializationobject047")]
         public void DeclaredKeysDecode()
         {
@@ -4838,7 +4842,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "a top level body that is AJSON scalar decodes to a value of that scalars own type"
+            DisplayName = "a top-level body that is a JSON scalar decodes to a value of its own scalar type"
         )]
         [Trait("bhv", "serialization022")]
         public void ATopLevelBodyThatIsAJSONScalarDecodesToAValueOfThatScalarsOwnType()
@@ -4884,7 +4888,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "AJSON value of the wrong kind for a model list or map is refused with a serialization error"
+            DisplayName = "a JSON value of the wrong kind for a model, list or map is refused with a serialization error"
         )]
         [Trait("bhv", "serialization028")]
         public void AJSONValueOfTheWrongKindForAModelListOrMapIsRefusedWithASerializationError()
@@ -5014,7 +5018,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "a collection of unique values is written as AJSON array of its members"
+            DisplayName = "a collection of unique values is written as a JSON array of its members"
         )]
         [Trait("bhv", "serialization064")]
         public void ACollectionOfUniqueValuesIsWrittenAsAJSONArrayOfItsMembers()
@@ -5309,7 +5313,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "an object with no declared schema is written as AJSON object of its properties"
+            DisplayName = "an object with no declared schema is written as a JSON object of its properties"
         )]
         [Trait("bhv", "misc121")]
         public void AnObjectWithNoDeclaredSchemaIsWrittenAsAJSONObjectOfItsProperties()
@@ -5618,7 +5622,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "AUUID not in canonical form is refused with a type error when built or as a parameter"
+            DisplayName = "a UUID not in canonical form is refused with a type error when built or passed as a parameter"
         )]
         [Trait("bhv", "misc085")]
         public void AUUIDNotInCanonicalFormIsRefusedWithATypeErrorWhenBuiltOrAsAParameter()
@@ -5858,7 +5862,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "an integer backed enum is written as AJSON number and decodes back to its member"
+            DisplayName = "an integer-backed enum is written as a JSON number and decodes back to its member"
         )]
         [Trait("bhv", "serialization101")]
         public void AnIntegerBackedEnumIsWrittenAsAJSONNumberAndDecodesBackToItsMember()
@@ -5898,7 +5902,7 @@ public static class ObjectSerializerTest
         }
 
         [Fact(
-            DisplayName = "AUUID is written in lowercase canonical form and an uppercase one is read as lowercase"
+            DisplayName = "a UUID is written in lowercase canonical form and an uppercase one is read as lowercase"
         )]
         [Trait("bhv", "serialization104")]
         public void AUUIDIsWrittenInLowercaseCanonicalFormAndAnUppercaseOneIsReadAsLowercase()

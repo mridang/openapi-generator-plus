@@ -17,7 +17,7 @@ class GenerateCSharpClientTest {
 
   @Test
   @ResourceLock(value = "generated-csharp", mode = ResourceAccessMode.READ_WRITE)
-  void generate() throws IOException {
+  void theGoldenCSharpClientIsRegeneratedFromThePetstoreSpec() throws IOException {
     ClientGenerator.generateClient(
         "csharp-plus", Map.of("packageName", "PetstoreClient", "sourceFolder", "src"), OUTPUT_DIR);
   }

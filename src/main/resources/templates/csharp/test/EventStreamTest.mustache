@@ -110,21 +110,21 @@ public class EventStreamTest
         return data;
     }
 
-    [Fact(DisplayName = "AJSON lines stream yields one decoded item per line and skips blank lines")]
+    [Fact(DisplayName = "a JSON Lines stream yields one decoded item per line and skips blank lines")]
     [Trait("bhv", "streaming002")]
     public async {{builtin.Task}} AJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines()
     {
         Assert.Equal(["a", "b", "c"], await LinesAsync("a\n\n  \nb\nc\n"));
     }
 
-    [Fact(DisplayName = "AJSON lines stream accepts CRLF line ends and a last line without a newline")]
+    [Fact(DisplayName = "a JSON Lines stream accepts CRLF line ends and a last line without a newline")]
     [Trait("bhv", "streaming003")]
     public async {{builtin.Task}} AJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline()
     {
         Assert.Equal(["a", "b", "c"], await LinesAsync("a\r\nb\r\nc"));
     }
 
-    [Fact(DisplayName = "AJSON lines line that does not decode raises a serialization error naming its line")]
+    [Fact(DisplayName = "a JSON Lines line that does not decode raises a serialization error naming its line")]
     [Trait("bhv", "streaming004")]
     public async {{builtin.Task}} AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine()
     {
@@ -411,7 +411,7 @@ public class EventStreamTest
         Assert.Equal(5000L, SseStream<string>.ReconnectWaitMilliseconds(1, 1000, null, 5000L, 0.0));
     }
 
-    [Fact(DisplayName = "an SSEGET stream stops after five failed reconnects by default and raises the last failure")]
+    [Fact(DisplayName = "an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure")]
     [Trait("bhv", "sse009")]
     public async {{builtin.Task}} AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure()
     {
@@ -443,7 +443,7 @@ public class EventStreamTest
         Assert.Equal(["a", "b", "c"], seen);
     }
 
-    [Fact(DisplayName = "an SSE stream does not reconnect after a 204 a 4 xx or a non event stream response")]
+    [Fact(DisplayName = "an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream")]
     [Trait("bhv", "sse011")]
     public async {{builtin.Task}} AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse()
     {

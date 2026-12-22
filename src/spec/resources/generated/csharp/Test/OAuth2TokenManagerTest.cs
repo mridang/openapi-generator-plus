@@ -424,7 +424,7 @@ public class OAuth2TokenManagerTest
         }
     }
 
-    [Fact(DisplayName = "expires in short lived token does not storm")]
+    [Fact(DisplayName = "a token with a very short expires_in is not refetched on every call")]
     [Trait("bhv", "authoauthtwotokenmgr013")]
     public async global::System.Threading.Tasks.Task ExpiresInShortLivedTokenDoesNotStorm()
     {
@@ -929,7 +929,7 @@ public class OAuth2TokenManagerTest
         Assert.Equal(401, ex.StatusCode);
     }
 
-    [Fact(DisplayName = "a 2 xx token response that is not JSON raises OAuth2 token error")]
+    [Fact(DisplayName = "a 2xx token response that is not JSON raises the OAuth2 token error")]
     [Trait("bhv", "authoauthtwotokenmgr001")]
     public async global::System.Threading.Tasks.Task A2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError()
     {
@@ -952,7 +952,7 @@ public class OAuth2TokenManagerTest
     }
 
     [Fact(
-        DisplayName = "a 2 xx token response that is not AJSON object is refused and its body is not echoed"
+        DisplayName = "a 2xx token response that is not a JSON object is refused and its body is not echoed"
     )]
     [Trait("bhv", "authoauthtwotokenmgr041")]
     public async global::System.Threading.Tasks.Task A2xxTokenResponseThatIsNotAJSONObjectIsRefusedAndItsBodyIsNotEchoed()
@@ -1548,7 +1548,9 @@ public class OAuth2TokenManagerTest
         Assert.Contains("access_denied", message, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "oauth 2 server exception message has three forms")]
+    [Fact(
+        DisplayName = "an OAuth2 server exception message takes one of three forms by which fields the response carries"
+    )]
     [Trait("bhv", "errors046")]
     public void Oauth2ServerExceptionMessageHasThreeForms()
     {

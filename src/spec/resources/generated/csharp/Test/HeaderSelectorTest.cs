@@ -68,7 +68,7 @@ public static class HeaderSelectorTest
             Assert.False(HeaderSelector.IsJsonMime("application/octet-stream"));
         }
 
-        [Fact(DisplayName = "returns false for nil")]
+        [Fact(DisplayName = "a null media type is not a JSON media type")]
         [Trait("bhv", "headers015")]
         public void ReturnsFalseForNil()
         {
@@ -141,7 +141,7 @@ public static class HeaderSelectorTest
             Assert.Equal("application/json", headers["Content-Type"]);
         }
 
-        [Fact(DisplayName = "defaults content type to application json when nil")]
+        [Fact(DisplayName = "the Content-Type defaults to application/json when none is given")]
         [Trait("bhv", "headers002")]
         public void DefaultsContentTypeToApplicationJsonWhenNil()
         {
@@ -149,7 +149,7 @@ public static class HeaderSelectorTest
             Assert.Equal("application/json", headers["Content-Type"]);
         }
 
-        [Fact(DisplayName = "select headers with single accept")]
+        [Fact(DisplayName = "a single accept value is used as the Accept header")]
         [Trait("bhv", "headers023")]
         public void SelectHeadersWithSingleAccept()
         {

@@ -195,7 +195,7 @@ public class ConfigurationTest
         Assert.Contains("X-Custom=value", text, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "builder sets all fields")]
+    [Fact(DisplayName = "the builder carries every field it was given onto the built object")]
     [Trait("bhv", "config010")]
     public void BuilderSetsAllFields()
     {
@@ -321,7 +321,7 @@ public class ConfigurationTest
         );
     }
 
-    [Fact(DisplayName = "builder produces independent instances")]
+    [Fact(DisplayName = "two objects built from one builder are separate instances")]
     [Trait("bhv", "config006")]
     public void BuilderProducesIndependentInstances()
     {
@@ -333,7 +333,7 @@ public class ConfigurationTest
         Assert.Equal(first.BaseUrl, second.BaseUrl);
     }
 
-    [Fact(DisplayName = "base url overrides server")]
+    [Fact(DisplayName = "a base URL set on the builder takes precedence over a chosen server")]
     [Trait("bhv", "config001")]
     public void BaseUrlOverridesServer()
     {
@@ -414,7 +414,7 @@ public class ConfigurationTest
         Assert.Equal("value", config.DefaultHeaders["X-Test"]);
     }
 
-    [Fact(DisplayName = "configuration is immutable")]
+    [Fact(DisplayName = "a built configuration cannot be modified")]
     [Trait("bhv", "config017")]
     public void ConfigurationIsImmutable()
     {
@@ -426,7 +426,7 @@ public class ConfigurationTest
         Assert.Equal("value", config.DefaultHeaders["X-Key"]);
     }
 
-    [Fact(DisplayName = "builder is fluent")]
+    [Fact(DisplayName = "every builder setter returns the same builder so calls chain")]
     [Trait("bhv", "config003")]
     public void BuilderIsFluent()
     {

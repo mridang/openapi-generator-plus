@@ -270,7 +270,7 @@ public class DefaultApiClientTest
         Assert.Contains("\"method\"", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "ACA bundle file trusts every certificate it contains")]
+    [Fact(DisplayName = "a CA bundle file trusts every certificate it contains")]
     [Trait("bhv", "transport066")]
     public async global::System.Threading.Tasks.Task ACABundleFileTrustsEveryCertificateItContains()
     {
@@ -1098,7 +1098,7 @@ public class DefaultApiClientTest
 
     // -- Redirect handling --
 
-    [Fact(DisplayName = "follows redirects when enabled")]
+    [Fact(DisplayName = "a redirect response is followed when redirects are enabled")]
     [Trait("bhv", "redirects004")]
     public async global::System.Threading.Tasks.Task FollowsRedirectsWhenEnabled()
     {
@@ -1117,7 +1117,9 @@ public class DefaultApiClientTest
         Assert.Contains("\"method\"", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "returns redirect when disabled")]
+    [Fact(
+        DisplayName = "a redirect response is returned to the caller when following redirects is disabled"
+    )]
     [Trait("bhv", "redirects008")]
     public async global::System.Threading.Tasks.Task ReturnsRedirectWhenDisabled()
     {

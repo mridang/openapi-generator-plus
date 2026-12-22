@@ -120,7 +120,7 @@ public class MetadataTest
         Assert.Equal("hello", metadata.AdditionalProperties!["customField"]);
     }
 
-    [Fact(DisplayName = "test round trip preserves additional properties")]
+    [Fact(DisplayName = "a round trip preserves additional properties")]
     [Trait("bhv", "models011")]
     public void TestRoundTripPreservesAdditionalProperties()
     {
@@ -244,7 +244,7 @@ public class MetadataTest
     }
 
     [Fact(
-        DisplayName = "a free form additional properties keeps accepting and returning any JSON value"
+        DisplayName = "a free-form additionalProperties keeps accepting and returning any JSON value"
     )]
     [Trait("bhv", "models029")]
     public void AFreeFormAdditionalPropertiesKeepsAcceptingAndReturningAnyJSONValue()
@@ -433,7 +433,7 @@ public class MetadataTest
         );
     }
 
-    [Fact(DisplayName = "README names the builder setter that rejects ASOCKS proxy")]
+    [Fact(DisplayName = "the README names the builder setter that rejects a SOCKS proxy")]
     [Trait("bhv", "options044")]
     public void READMENamesTheBuilderSetterThatRejectsASOCKSProxy()
     {
@@ -731,7 +731,7 @@ public class MetadataTest
         Assert.False(first.Equals(NoObject()));
     }
 
-    [Fact(DisplayName = "to string dumps the fields and the additional properties map")]
+    [Fact(DisplayName = "the string form shows the fields and the additional properties map")]
     [Trait("bhv", "models012")]
     public void ToStringDumpsTheFieldsAndTheAdditionalPropertiesMap()
     {
@@ -745,7 +745,7 @@ public class MetadataTest
         Assert.Contains("AdditionalProperties={customField=hello}", text, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "test declared property wins over colliding additional property")]
+    [Fact(DisplayName = "a declared property wins over a colliding additional property")]
     [Trait("bhv", "models010")]
     public void TestDeclaredPropertyWinsOverCollidingAdditionalProperty()
     {

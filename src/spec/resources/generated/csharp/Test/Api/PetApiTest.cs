@@ -59,7 +59,7 @@ public class PetApiTest
         Assert.NotNull(result.Name);
     }
 
-    [Fact(DisplayName = "test add pet using configured credentials")]
+    [Fact(DisplayName = "add pet sends the configured credentials")]
     [Trait("bhv", "operations081")]
     public async global::System.Threading.Tasks.Task TestAddPetUsingConfiguredCredentials()
     {
@@ -112,7 +112,7 @@ public class PetApiTest
         Assert.DoesNotContain("status=", url, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "null options omits allow empty value param")]
+    [Fact(DisplayName = "null options omit an allowEmptyValue query parameter")]
     [Trait("bhv", "options002")]
     public async global::System.Threading.Tasks.Task NullOptionsOmitsAllowEmptyValueParam()
     {
@@ -1274,7 +1274,7 @@ public class PetApiTest
         }
     }
 
-    [Fact(DisplayName = "test add pet uses the credential of the scheme the spec requires")]
+    [Fact(DisplayName = "add pet uses the credential of the scheme the spec requires")]
     [Trait("bhv", "operations079")]
     public async global::System.Threading.Tasks.Task TestAddPetUsesTheCredentialOfTheSchemeTheSpecRequires()
     {
@@ -1743,7 +1743,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "a request with no body sends no content type header whatever the default headers case"
+        DisplayName = "a request with no body sends no Content-Type header, whatever the case of a default header name"
     )]
     [Trait("bhv", "operations163")]
     public async global::System.Threading.Tasks.Task ARequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase()
@@ -1765,9 +1765,7 @@ public class PetApiTest
         );
     }
 
-    [Fact(
-        DisplayName = "test add pet uses configured credentials when no scheme credential is held"
-    )]
+    [Fact(DisplayName = "add pet uses configured credentials when no scheme credential is held")]
     [Trait("bhv", "operations078")]
     public async global::System.Threading.Tasks.Task TestAddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld()
     {
@@ -1875,7 +1873,7 @@ public class PetApiTest
         }
     }
 
-    [Fact(DisplayName = "test no operation options offers a per call authenticator")]
+    [Fact(DisplayName = "no operation options class offers a per-call authenticator")]
     [Trait("bhv", "operations082")]
     public void TestNoOperationOptionsOffersAPerCallAuthenticator()
     {
@@ -2492,7 +2490,7 @@ public class PetApiTest
     }
 
     [Fact(
-        DisplayName = "a malformed 2 xx body fails with a serialization error instead of returning the raw string"
+        DisplayName = "a malformed 2xx body fails with a serialization error instead of returning the raw string"
     )]
     [Trait("bhv", "operations127")]
     public async global::System.Threading.Tasks.Task AMalformed2xxBodyFailsWithASerializationErrorInsteadOfReturningTheRawString()
@@ -2510,7 +2508,7 @@ public class PetApiTest
         );
     }
 
-    [Fact(DisplayName = "a malformed 2 xx JSON body propagates the deserialization error")]
+    [Fact(DisplayName = "a malformed 2xx JSON body propagates the deserialization error")]
     [Trait("bhv", "operations130")]
     public async global::System.Threading.Tasks.Task AMalformed2xxJSONBodyPropagatesTheDeserializationError()
     {
@@ -3165,7 +3163,7 @@ public class PetApiTest
         Assert.DoesNotContain("%20", wire, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "get pet avatar thumbnail decodes AJSON string literal as base 64 bytes")]
+    [Fact(DisplayName = "get pet avatar thumbnail decodes a JSON string literal as base64 bytes")]
     [Trait("bhv", "operations062")]
     public async global::System.Threading.Tasks.Task GetPetAvatarThumbnailDecodesAJSONStringLiteralAsBase64Bytes()
     {

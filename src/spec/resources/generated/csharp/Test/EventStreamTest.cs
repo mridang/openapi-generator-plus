@@ -173,7 +173,7 @@ public class EventStreamTest
     }
 
     [Fact(
-        DisplayName = "AJSON lines stream yields one decoded item per line and skips blank lines"
+        DisplayName = "a JSON Lines stream yields one decoded item per line and skips blank lines"
     )]
     [Trait("bhv", "streaming002")]
     public async global::System.Threading.Tasks.Task AJSONLinesStreamYieldsOneDecodedItemPerLineAndSkipsBlankLines()
@@ -182,7 +182,7 @@ public class EventStreamTest
     }
 
     [Fact(
-        DisplayName = "AJSON lines stream accepts CRLF line ends and a last line without a newline"
+        DisplayName = "a JSON Lines stream accepts CRLF line ends and a last line without a newline"
     )]
     [Trait("bhv", "streaming003")]
     public async global::System.Threading.Tasks.Task AJSONLinesStreamAcceptsCRLFLineEndsAndALastLineWithoutANewline()
@@ -191,7 +191,7 @@ public class EventStreamTest
     }
 
     [Fact(
-        DisplayName = "AJSON lines line that does not decode raises a serialization error naming its line"
+        DisplayName = "a JSON Lines line that does not decode raises a serialization error naming its line"
     )]
     [Trait("bhv", "streaming004")]
     public async global::System.Threading.Tasks.Task AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNamingItsLine()
@@ -584,7 +584,7 @@ public class EventStreamTest
     }
 
     [Fact(
-        DisplayName = "an SSEGET stream stops after five failed reconnects by default and raises the last failure"
+        DisplayName = "an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure"
     )]
     [Trait("bhv", "sse009")]
     public async global::System.Threading.Tasks.Task AnSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure()
@@ -620,7 +620,7 @@ public class EventStreamTest
     }
 
     [Fact(
-        DisplayName = "an SSE stream does not reconnect after a 204 a 4 xx or a non event stream response"
+        DisplayName = "an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream"
     )]
     [Trait("bhv", "sse011")]
     public async global::System.Threading.Tasks.Task AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse()

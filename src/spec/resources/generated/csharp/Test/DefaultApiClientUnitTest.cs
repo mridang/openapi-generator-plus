@@ -67,7 +67,7 @@ public class DefaultApiClientUnitTest
         Assert.Contains("key", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "returns response headers")]
+    [Fact(DisplayName = "the transport returns the response headers with the response")]
     [Trait("bhv", "transport051")]
     public async global::System.Threading.Tasks.Task ReturnsResponseHeaders()
     {
@@ -169,7 +169,7 @@ public class DefaultApiClientUnitTest
         Assert.DoesNotContain(response.Headers.Names, key => key.Any(char.IsUpper));
     }
 
-    [Fact(DisplayName = "returns non 2 xx status code")]
+    [Fact(DisplayName = "the transport returns the status code of a non-2xx response")]
     [Trait("bhv", "transport050")]
     public async global::System.Threading.Tasks.Task ReturnsNon2xxStatusCode()
     {
@@ -187,7 +187,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("not found", response.Body);
     }
 
-    [Fact(DisplayName = "sends put request")]
+    [Fact(DisplayName = "the transport sends a PUT request with its body")]
     [Trait("bhv", "transport055")]
     public async global::System.Threading.Tasks.Task SendsPutRequest()
     {
@@ -205,7 +205,7 @@ public class DefaultApiClientUnitTest
         Assert.Contains("PUT", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "sends delete request")]
+    [Fact(DisplayName = "the transport sends a DELETE request")]
     [Trait("bhv", "transport053")]
     public async global::System.Threading.Tasks.Task SendsDeleteRequest()
     {
@@ -441,7 +441,9 @@ public class DefaultApiClientUnitTest
         Assert.Null(client.ProxyAuthorizationHeader);
     }
 
-    [Fact(DisplayName = "injects custom user agent")]
+    [Fact(
+        DisplayName = "a custom user agent set in the transport options is sent in the User-Agent header"
+    )]
     [Trait("bhv", "transport041")]
     public async global::System.Threading.Tasks.Task InjectsCustomUserAgent()
     {
@@ -813,7 +815,9 @@ public class DefaultApiClientUnitTest
         Assert.Equal("custom-value", capturedValue);
     }
 
-    [Fact(DisplayName = "no default headers leaves the transport default headers off a request")]
+    [Fact(
+        DisplayName = "a request that opts out of default headers sends none of the transport default headers"
+    )]
     [Trait("bhv", "redirects016")]
     public async global::System.Threading.Tasks.Task NoDefaultHeadersLeavesTheTransportDefaultHeadersOffARequest()
     {
@@ -852,7 +856,9 @@ public class DefaultApiClientUnitTest
         Assert.Equal("SdkDefault/9.9", captured["User-Agent"]);
     }
 
-    [Fact(DisplayName = "caller headers override defaults")]
+    [Fact(
+        DisplayName = "a header the caller passes for a call overrides the default header of the same name"
+    )]
     [Trait("bhv", "options005")]
     public async global::System.Threading.Tasks.Task CallerHeadersOverrideDefaults()
     {
@@ -1359,7 +1365,9 @@ public class DefaultApiClientUnitTest
         );
     }
 
-    [Fact(DisplayName = "multipart non ascii field name preserved as utf 8")]
+    [Fact(
+        DisplayName = "a multipart field name with non-ASCII characters stays UTF-8 in the part header"
+    )]
     [Trait("bhv", "serializationwire046")]
     public async global::System.Threading.Tasks.Task MultipartNonAsciiFieldNamePreservedAsUtf8()
     {
@@ -1598,7 +1606,7 @@ public class DefaultApiClientUnitTest
 
     // -- Gap BI: RFC 5987 filename* for non-ASCII multipart filenames --
 
-    [Fact(DisplayName = "multipart filename non ascii emits rfc 5987")]
+    [Fact(DisplayName = "a non-ASCII multipart filename is written in the RFC 5987 form")]
     [Trait("bhv", "serializationwire044")]
     public void MultipartFilenameNonAsciiEmitsRfc5987()
     {
@@ -1637,7 +1645,7 @@ public class DefaultApiClientUnitTest
         Assert.DoesNotContain("filename*=", directive, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "multipart filename crlf rejected")]
+    [Fact(DisplayName = "a multipart filename with a CR or LF is refused before sending")]
     [Trait("bhv", "serializationwire043")]
     public void MultipartFilenameCrlfRejected()
     {
@@ -1657,7 +1665,9 @@ public class DefaultApiClientUnitTest
         DefaultApiClient.ValidateMultipartFilename("file.png");
     }
 
-    [Fact(DisplayName = "decodes iso 88591 body to utf 8 when charset declared")]
+    [Fact(
+        DisplayName = "a response body with a declared ISO-8859-1 charset is decoded to UTF-8 text"
+    )]
     [Trait("bhv", "serializationwire032")]
     public async global::System.Threading.Tasks.Task DecodesIso88591BodyToUtf8WhenCharsetDeclared()
     {
@@ -1709,7 +1719,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a multipart field or file name with ANUL byte or line break is refused before sending"
+        DisplayName = "a multipart field or file name with a NUL byte or line break is refused before sending"
     )]
     [Trait("bhv", "serialization057")]
     public async global::System.Threading.Tasks.Task AMultipartFieldOrFileNameWithANULByteOrLineBreakIsRefusedBeforeSending()
@@ -1805,7 +1815,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("é", response.Body);
     }
 
-    [Fact(DisplayName = "defaults to UTF 8 when no charset is declared")]
+    [Fact(DisplayName = "a response body with no declared charset is decoded as UTF-8")]
     [Trait("bhv", "serializationwire034")]
     public async global::System.Threading.Tasks.Task DefaultsToUTF8WhenNoCharsetIsDeclared()
     {
@@ -1821,7 +1831,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("héllo", response.Body);
     }
 
-    [Fact(DisplayName = "falls back to utf 8 when charset is unknown")]
+    [Fact(DisplayName = "a response body with an unknown charset is decoded as UTF-8")]
     [Trait("bhv", "serializationwire035")]
     public async global::System.Threading.Tasks.Task FallsBackToUtf8WhenCharsetIsUnknown()
     {
@@ -1842,7 +1852,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("héllo", response.Body);
     }
 
-    [Fact(DisplayName = "decodes bom less utf 16 body as big endian")]
+    [Fact(DisplayName = "a UTF-16 body without a BOM is decoded as big endian")]
     [Trait("bhv", "serializationwire031")]
     public async global::System.Threading.Tasks.Task DecodesBomLessUtf16BodyAsBigEndian()
     {
@@ -1872,7 +1882,7 @@ public class DefaultApiClientUnitTest
         Assert.NotEqual("Doc", Encoding.Unicode.GetString(utf16BeBytes));
     }
 
-    [Fact(DisplayName = "decodes a little endian BOM utf 16 body as little endian")]
+    [Fact(DisplayName = "a UTF-16 body with a little-endian BOM is decoded as little endian")]
     [Trait("bhv", "serializationwire054")]
     public async global::System.Threading.Tasks.Task DecodesALittleEndianBOMUtf16BodyAsLittleEndian()
     {
@@ -1894,7 +1904,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("Doc", response.Body);
     }
 
-    [Fact(DisplayName = "decodes a big endian BOM utf 16 body as big endian")]
+    [Fact(DisplayName = "a UTF-16 body with a big-endian BOM is decoded as big endian")]
     [Trait("bhv", "serializationwire030")]
     public async global::System.Threading.Tasks.Task DecodesABigEndianBOMUtf16BodyAsBigEndian()
     {
@@ -1916,7 +1926,9 @@ public class DefaultApiClientUnitTest
 
     // ---- 3.1: SensitiveHeaderNames default contents ----
 
-    [Fact(DisplayName = "sensitive header names includes static triple")]
+    [Fact(
+        DisplayName = "the sensitive header names include Authorization, Cookie and Proxy-Authorization"
+    )]
     [Trait("bhv", "transport057")]
     public void SensitiveHeaderNamesIncludesStaticTriple()
     {
@@ -2221,7 +2233,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a 3 xx response without a location header is returned unchanged instead of failing"
+        DisplayName = "a 3xx response without a Location header is returned unchanged instead of failing"
     )]
     [Trait("bhv", "redirects031")]
     public async global::System.Threading.Tasks.Task A3xxResponseWithoutALocationHeaderIsReturnedUnchangedInsteadOfFailing()
@@ -2523,7 +2535,7 @@ public class DefaultApiClientUnitTest
         Assert.Single(handler.Requests);
     }
 
-    [Fact(DisplayName = "no redirect false follows redirects as before")]
+    [Fact(DisplayName = "a call that does not turn redirects off follows redirects as before")]
     [Trait("bhv", "redirects014")]
     public async global::System.Threading.Tasks.Task NoRedirectFalseFollowsRedirectsAsBefore()
     {
@@ -2594,7 +2606,7 @@ public class DefaultApiClientUnitTest
         Assert.True(second.Headers.Contains("Cookie"));
     }
 
-    [Fact(DisplayName = "no redirect returns 307 response")]
+    [Fact(DisplayName = "a redirect response is returned as is when the call turns redirects off")]
     [Trait("bhv", "redirects015")]
     public async global::System.Threading.Tasks.Task NoRedirectReturns307Response()
     {
@@ -2786,7 +2798,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Theory(
-        DisplayName = "a 301 or 302 turns APOST follow up into AGET with no body other methods keep theirs"
+        DisplayName = "a 301 or 302 turns a POST follow-up into a GET with no body, and other methods keep theirs"
     )]
     [Trait("bhv", "redirects048")]
     [InlineData(301, "POST", "GET")]
@@ -2849,7 +2861,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a 303 turns a follow up request into AGET except that AHEAD request stays HEAD"
+        DisplayName = "a 303 turns a follow-up request into a GET except that a HEAD request stays HEAD"
     )]
     [Trait("bhv", "redirects051")]
     public async global::System.Threading.Tasks.Task A303TurnsAFollowUpRequestIntoAGETExceptThatAHEADRequestStaysHEAD()
@@ -2906,7 +2918,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Theory(
-        DisplayName = "authorization is kept on same origin redirects and removed when the scheme changes"
+        DisplayName = "Authorization is kept on same-origin redirects and removed when the scheme changes"
     )]
     [Trait("bhv", "redirects053")]
     [InlineData("https://origin.example.com/start", "http://origin.example.com/landed", false)]
@@ -2960,7 +2972,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Theory(
-        DisplayName = "returns the last 3 xx without a location when the redirect budget is used up"
+        DisplayName = "the client returns the last 3xx without a Location when the redirect budget is used up"
     )]
     [Trait("bhv", "redirects023")]
     [InlineData(0)]
@@ -2996,7 +3008,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a 3 xx whose location is absent or unparseable comes back as the redirect response"
+        DisplayName = "a 3xx whose Location is absent or unparseable comes back as the redirect response"
     )]
     [Trait("bhv", "redirects010")]
     public async global::System.Threading.Tasks.Task A3xxWhoseLocationIsAbsentOrUnparseableComesBackAsTheRedirectResponse()
@@ -3039,7 +3051,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("Too many redirects (exceeded 0)", ex.Message);
     }
 
-    [Fact(DisplayName = "psr 18 follows redirect when not suppressed")]
+    [Fact(DisplayName = "a redirect is followed when the call does not suppress redirects")]
     [Trait("bhv", "redirects017")]
     public async global::System.Threading.Tasks.Task Psr18FollowsRedirectWhenNotSuppressed()
     {
@@ -3080,7 +3092,7 @@ public class DefaultApiClientUnitTest
         Assert.True(handler.Contents[0].Disposed, "the refused 3xx response must be released");
     }
 
-    [Fact(DisplayName = "psr 18 timeout budget starts afresh for every call")]
+    [Fact(DisplayName = "the timeout budget starts afresh for every call")]
     [Trait("bhv", "retries019")]
     public async global::System.Threading.Tasks.Task Psr18TimeoutBudgetStartsAfreshForEveryCall()
     {
@@ -3211,7 +3223,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "AHEAD request redirected with a 303 is followed as HEAD rather than converted to GET"
+        DisplayName = "a HEAD request redirected with a 303 is followed as HEAD rather than converted to GET"
     )]
     [Trait("bhv", "misc126")]
     public async global::System.Threading.Tasks.Task AHEADRequestRedirectedWithA303IsFollowedAsHEADRatherThanConvertedToGET()
@@ -3447,7 +3459,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Theory(
-        DisplayName = "a 301302 or 303 that turns APOST into AGET sends no content length or content type"
+        DisplayName = "a 301, 302 or 303 that turns a POST into a GET sends no Content-Length or Content-Type"
     )]
     [Trait("bhv", "redirects041")]
     [InlineData(301)]
@@ -3477,7 +3489,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a 307 redirect of a bodyless POST stays APOST and sends content length zero"
+        DisplayName = "a 307 redirect of a bodyless POST stays a POST and sends Content-Length zero"
     )]
     [Trait("bhv", "redirects042")]
     public async global::System.Threading.Tasks.Task A307RedirectOfABodylessPOSTStaysAPOSTAndSendsContentLengthZero()
@@ -4141,7 +4153,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "ACA certificate path that does not exist fails construction naming the certificate"
+        DisplayName = "a CA certificate path that does not exist fails construction naming the certificate"
     )]
     [Trait("bhv", "errors098")]
     public void ACACertificatePathThatDoesNotExistFailsConstructionNamingTheCertificate()
@@ -4154,7 +4166,9 @@ public class DefaultApiClientUnitTest
         Assert.IsType<System.IO.FileNotFoundException>(ex.InnerException);
     }
 
-    [Fact(DisplayName = "non existent ca cert path throws argument error at construction")]
+    [Fact(
+        DisplayName = "a CA certificate path that does not exist raises an argument error at construction"
+    )]
     [Trait("bhv", "errors041")]
     public void NonExistentCaCertPathThrowsArgumentErrorAtConstruction()
     {
@@ -4518,7 +4532,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "after a dropped connection APOST or PATCH is sent once while QUERY is replayed"
+        DisplayName = "after a dropped connection a POST or PATCH is sent once while QUERY is replayed"
     )]
     [Trait("bhv", "misc161")]
     public async global::System.Threading.Tasks.Task AfterADroppedConnectionAPOSTOrPATCHIsSentOnceWhileQUERYIsReplayed()
@@ -4732,7 +4746,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "ATLS or certificate failure is a network error on the first attempt and is never retried"
+        DisplayName = "a TLS or certificate failure is a network error on the first attempt and is never retried"
     )]
     [Trait("bhv", "misc170")]
     public async global::System.Threading.Tasks.Task ATLSOrCertificateFailureIsANetworkErrorOnTheFirstAttemptAndIsNeverRetried()
@@ -5816,7 +5830,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a redirect that turns the follow up into AGET drops the body and its length"
+        DisplayName = "a redirect that turns the follow-up into a GET drops the body and its length"
     )]
     [Trait("bhv", "misc223")]
     public async global::System.Threading.Tasks.Task ARedirectThatTurnsTheFollowUpIntoAGETDropsTheBodyAndItsLength()
@@ -5869,7 +5883,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a 3 xx response with no location header is returned to the caller as the final response"
+        DisplayName = "a 3xx response with no Location header is returned to the caller as the final response"
     )]
     [Trait("bhv", "misc225")]
     public async global::System.Threading.Tasks.Task A3xxResponseWithNoLocationHeaderIsReturnedToTheCallerAsTheFinalResponse()
@@ -6698,7 +6712,7 @@ public class DefaultApiClientUnitTest
         Assert.Single(handler.Requests);
     }
 
-    [Fact(DisplayName = "max retries 0 sends the request once")]
+    [Fact(DisplayName = "with max retries 0 a failing request is sent once")]
     [Trait("bhv", "retries018")]
     public async global::System.Threading.Tasks.Task MaxRetries0SendsTheRequestOnce()
     {
@@ -7783,7 +7797,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form"
+        DisplayName = "a non-ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form"
     )]
     [Trait("bhv", "serialization124")]
     public void ANonASCIIMultipartFilenameIsSentWithAnASCIIFallbackAndAnRFC5987EncodedForm()
@@ -7794,7 +7808,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a non ASCII multipart field name is preserved as UTF 8 in the part header"
+        DisplayName = "a non-ASCII multipart field name is preserved as UTF-8 in the part header"
     )]
     [Trait("bhv", "serialization126")]
     public async global::System.Threading.Tasks.Task ANonASCIIMultipartFieldNameIsPreservedAsUTF8InThePartHeader()

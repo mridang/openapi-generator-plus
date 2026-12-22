@@ -316,7 +316,7 @@ public class StoreApiTest
         Assert.Equal(Swatch.Red, result);
     }
 
-    [Fact(DisplayName = "test get by swatch sends the enum wire value in path query and header")]
+    [Fact(DisplayName = "get by swatch sends the enum wire value in the path, query and header")]
     [Trait("bhv", "operations122")]
     public async global::System.Threading.Tasks.Task TestGetBySwatchSendsTheEnumWireValueInPathQueryAndHeader()
     {
@@ -469,7 +469,7 @@ public class StoreApiTest
     }
 
     [Fact(
-        DisplayName = "a literal plus sign is sent as 2 b and non ASCII text as percent encoded UTF 8 bytes"
+        DisplayName = "a literal plus sign is sent as %2B and non-ASCII text as percent-encoded UTF-8 bytes"
     )]
     [Trait("bhv", "serialization007")]
     public async global::System.Threading.Tasks.Task ALiteralPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes()
@@ -721,7 +721,7 @@ public class StoreApiTest
         Assert.Equal("?q=%7B%22caption%22%3A%22a%2Fb%3C%C3%A9%22%7D", client.Url!.Query);
     }
 
-    [Fact(DisplayName = "a date time inside AJSON query parameter keeps its wire date time form")]
+    [Fact(DisplayName = "a date-time inside a JSON query parameter keeps its wire date-time form")]
     [Trait("bhv", "misc211")]
     public async global::System.Threading.Tasks.Task ADateTimeInsideAJSONQueryParameterKeepsItsWireDateTimeForm()
     {
@@ -1383,7 +1383,9 @@ public class StoreApiTest
 
     private static readonly string[] MemoMethods = { "PATCH", "HEAD", "OPTIONS", "TRACE" };
 
-    [Fact(DisplayName = "APATCHHEADOPTIONS or TRACE operation is sent with its own HTTP method")]
+    [Fact(
+        DisplayName = "a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method"
+    )]
     [Trait("bhv", "operations166")]
     public async global::System.Threading.Tasks.Task APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod()
     {

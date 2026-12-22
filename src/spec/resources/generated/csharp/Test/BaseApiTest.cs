@@ -629,7 +629,7 @@ public class BaseApiTest
         Assert.Equal("/v2/items/7", ex.RequestPath);
     }
 
-    [Fact(DisplayName = "timeout and max retries reach the transport")]
+    [Fact(DisplayName = "a per-call timeout and max retries reach the transport")]
     [Trait("bhv", "retries009")]
     public async global::System.Threading.Tasks.Task TimeoutAndMaxRetriesReachTheTransport()
     {
@@ -1129,7 +1129,7 @@ public class BaseApiTest
         }
     }
 
-    [Fact(DisplayName = "malformed request URL raises argument error")]
+    [Fact(DisplayName = "a malformed request URL raises an argument error")]
     [Trait("bhv", "errors040")]
     public async global::System.Threading.Tasks.Task MalformedRequestURLRaisesArgumentError()
     {
@@ -2583,7 +2583,7 @@ public class BaseApiTest
         Assert.Equal("client-level-token", client.CapturedHeaders["X-Client-Auth"]);
     }
 
-    [Fact(DisplayName = "forwards auth headers")]
+    [Fact(DisplayName = "the headers an authenticator supplies are sent with the call")]
     [Trait("bhv", "authintegration010")]
     public async global::System.Threading.Tasks.Task ForwardsAuthHeaders()
     {
@@ -2725,7 +2725,7 @@ public class BaseApiTest
         );
     }
 
-    [Fact(DisplayName = "sets cookie header from auth cookies")]
+    [Fact(DisplayName = "authentication cookies are sent in the Cookie header")]
     [Trait("bhv", "authintegration017")]
     public async global::System.Threading.Tasks.Task SetsCookieHeaderFromAuthCookies()
     {
@@ -2747,7 +2747,9 @@ public class BaseApiTest
         Assert.Equal("session=abc123", result!["headers"]?["cookie"]?.GetValue<string>());
     }
 
-    [Fact(DisplayName = "get typed error body deserializes the raw body into the requested type")]
+    [Fact(
+        DisplayName = "the typed error body is the raw body deserialized into the requested type"
+    )]
     [Trait("bhv", "errors029")]
     public void GetTypedErrorBodyDeserializesTheRawBodyIntoTheRequestedType()
     {
@@ -2776,7 +2778,7 @@ public class BaseApiTest
         Assert.Null(ex.GetTypedErrorBody<PetstoreClient.Models.Category>());
     }
 
-    [Fact(DisplayName = "internal server error exception is a server exception")]
+    [Fact(DisplayName = "an internal server error is a server error")]
     [Trait("bhv", "errors031")]
     public async global::System.Threading.Tasks.Task InternalServerErrorExceptionIsAServerException()
     {
@@ -2812,7 +2814,7 @@ public class BaseApiTest
         );
     }
 
-    [Fact(DisplayName = "not found error is client error is api error")]
+    [Fact(DisplayName = "a not-found error is a client error and an API error")]
     [Trait("bhv", "errors033")]
     public async global::System.Threading.Tasks.Task NotFoundErrorIsClientErrorIsApiError()
     {
@@ -2833,7 +2835,7 @@ public class BaseApiTest
         Assert.IsType<OpenAPIException>(ex, exactMatch: false);
     }
 
-    [Fact(DisplayName = "parses JSON error body")]
+    [Fact(DisplayName = "a JSON error body is parsed and kept as structured data on the error")]
     [Trait("bhv", "errors034")]
     public async global::System.Threading.Tasks.Task ParsesJSONErrorBody()
     {
@@ -2921,7 +2923,9 @@ public class BaseApiTest
         Assert.True(client.CapturedHeaders.ContainsKey("Content-Type"));
     }
 
-    [Fact(DisplayName = "allow empty value param included when value is empty string")]
+    [Fact(
+        DisplayName = "an allowEmptyValue query parameter is sent when its value is an empty string"
+    )]
     [Trait("bhv", "operations003")]
     public async global::System.Threading.Tasks.Task AllowEmptyValueParamIncludedWhenValueIsEmptyString()
     {
@@ -2978,7 +2982,7 @@ public class BaseApiTest
         Assert.Equal("https://staging.example.com/api/v3", config.BaseUrl);
     }
 
-    [Fact(DisplayName = "the raw body is a non nil string even for an empty body")]
+    [Fact(DisplayName = "the raw body is a non-null string even for an empty body")]
     [Trait("bhv", "operations006")]
     public async global::System.Threading.Tasks.Task TheRawBodyIsANonNilStringEvenForAnEmptyBody()
     {
@@ -2998,7 +3002,9 @@ public class BaseApiTest
         Assert.Equal("application/json", headers.GetValues("Content-Type")[0]);
     }
 
-    [Fact(DisplayName = "collapses double slash when base url has trailing slash")]
+    [Fact(
+        DisplayName = "a base URL with a trailing slash does not produce a double slash in the request URL"
+    )]
     [Trait("bhv", "operations007")]
     public async global::System.Threading.Tasks.Task CollapsesDoubleSlashWhenBaseUrlHasTrailingSlash()
     {
@@ -3052,7 +3058,7 @@ public class BaseApiTest
         Assert.Equal("https://api.example.com/api/v3", config.BaseUrl);
     }
 
-    [Fact(DisplayName = "empty body yields null")]
+    [Fact(DisplayName = "an empty response body yields a null result")]
     [Trait("bhv", "operations010")]
     public async global::System.Threading.Tasks.Task EmptyBodyYieldsNull()
     {
@@ -3111,7 +3117,7 @@ public class BaseApiTest
         Assert.NotEmpty(decoded);
     }
 
-    [Fact(DisplayName = "null body POST does not send content type")]
+    [Fact(DisplayName = "a POST with a null body sends no Content-Type header")]
     [Trait("bhv", "operations013")]
     public async global::System.Threading.Tasks.Task NullBodyPOSTDoesNotSendContentType()
     {
@@ -3150,7 +3156,7 @@ public class BaseApiTest
         Assert.Equal(new byte[] { 0x01, 0x02, 0x03 }, Assert.IsType<byte[]>(client.CapturedBody));
     }
 
-    [Fact(DisplayName = "returns nil when the return type is nil")]
+    [Fact(DisplayName = "a call with no return type returns null")]
     [Trait("bhv", "operations015")]
     public async global::System.Threading.Tasks.Task ReturnsNilWhenTheReturnTypeIsNil()
     {
@@ -3256,7 +3262,7 @@ public class BaseApiTest
         Assert.Equal("Bearer t2", client.Authorizations[1]);
     }
 
-    [Fact(DisplayName = "a bearer authenticator never replays")]
+    [Fact(DisplayName = "a 401 is not replayed when the authenticator cannot refresh its token")]
     [Trait("bhv", "retries002")]
     public async global::System.Threading.Tasks.Task ABearerAuthenticatorNeverReplays()
     {
@@ -3413,7 +3419,7 @@ public class BaseApiTest
         Assert.Contains(", nc=00000002, ", client.Authorizations[2], StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "allow empty value param omitted when value is null in options")]
+    [Fact(DisplayName = "an allowEmptyValue query parameter is omitted when its value is null")]
     [Trait("bhv", "serializationwire001")]
     public async global::System.Threading.Tasks.Task AllowEmptyValueParamOmittedWhenValueIsNullInOptions()
     {
@@ -3469,7 +3475,7 @@ public class BaseApiTest
         Assert.Equal("Not Found", result!["title"]?.GetValue<string>());
     }
 
-    [Fact(DisplayName = "deserializes JSON response")]
+    [Fact(DisplayName = "a JSON response body is deserialized into the declared return type")]
     [Trait("bhv", "serializationwire004")]
     public async global::System.Threading.Tasks.Task DeserializesJSONResponse()
     {
@@ -3572,7 +3578,7 @@ public class BaseApiTest
         Assert.Contains("{}", client.CapturedBody!.ToString()!, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "expands array query params")]
+    [Fact(DisplayName = "an array query parameter is expanded into one pair per element")]
     [Trait("bhv", "serializationwire009")]
     public async global::System.Threading.Tasks.Task ExpandsArrayQueryParams()
     {
@@ -3632,7 +3638,7 @@ public class BaseApiTest
         Assert.Equal("name=alice", client.CapturedBody.ToString());
     }
 
-    [Fact(DisplayName = "a form urlencoded body encodes a space as plus not 20")]
+    [Fact(DisplayName = "a form-urlencoded body encodes a space as a plus sign and never as %20")]
     [Trait("bhv", "serializationwire012")]
     public async global::System.Threading.Tasks.Task AFormUrlencodedBodyEncodesASpaceAsPlusNot20()
     {
@@ -4031,7 +4037,7 @@ public class BaseApiTest
         Assert.Equal("nickname=rex&tags=a&tags=b", client.CapturedBody.ToString());
     }
 
-    [Fact(DisplayName = "a 418 throws client exception")]
+    [Fact(DisplayName = "a 418 response raises the generic client error")]
     [Trait("bhv", "errors048")]
     public async global::System.Threading.Tasks.Task A418ThrowsClientException()
     {
@@ -4122,7 +4128,7 @@ public class BaseApiTest
         Assert.DoesNotContain("JsonNode", ex.Message, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "a request with no body sends no content type header")]
+    [Fact(DisplayName = "a request with no body sends no Content-Type header")]
     [Trait("bhv", "operations131")]
     public async global::System.Threading.Tasks.Task ARequestWithNoBodySendsNoContentTypeHeader()
     {
@@ -4606,7 +4612,7 @@ public class BaseApiTest
         Assert.Equal("?q=a%2Fb%3Ac", client.Url!.Query);
     }
 
-    [Fact(DisplayName = "separate query parameters encode a space as 20")]
+    [Fact(DisplayName = "separate query parameters encode a space as %20")]
     [Trait("bhv", "misc255")]
     public async global::System.Threading.Tasks.Task SeparateQueryParametersEncodeASpaceAs20()
     {
@@ -4683,7 +4689,7 @@ public class BaseApiTest
     }
 
     [Theory(
-        DisplayName = "a typed error status such as 400404409422 or 500 raises that typed error"
+        DisplayName = "a typed error status such as 400, 404, 409, 422 or 500 raises that typed error"
     )]
     [Trait("bhv", "misc284")]
     [MemberData(nameof(StatusToException))]
