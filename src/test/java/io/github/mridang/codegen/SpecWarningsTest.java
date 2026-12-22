@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("SpecWarnings Tests")
+@org.junit.jupiter.api.parallel.Isolated("sets the strict system property, which every generation in this JVM reads")
 class SpecWarningsTest {
 
     private static final String POINTER = "#/paths/~1pets/get/responses/200/content/application~1json/schema";
@@ -296,5 +297,55 @@ class SpecWarningsTest {
             SpecWarnings.relativeServerWarnings(openAPI, false).stream()
                 .map(SpecWarnings.Warning::getPointer).collect(Collectors.toList()));
         assertTrue(SpecWarnings.relativeServerWarnings(openAPI, true).isEmpty());
+    }
+
+    @Test
+    @DisplayName("a strict run fails on a warning once, whether or not a normaliser reported it")
+    void aStrictRunFailsOnAWarning() {
+        final org.slf4j.Logger logger = org.slf4j.LoggerFactory.getLogger(SpecWarningsTest.class);
+        final OpenAPI openAPI = new OpenAPI().path("bad", new PathItem().get(new Operation()));
+
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+            () -> SpecWarnings.failWhenStrict(openAPI, true, logger));
+        SpecWarnings.report(openAPI, logger);
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+            () -> SpecWarnings.failWhenStrict(openAPI, true, logger));
+        SpecWarnings.failWhenStrict(openAPI, false, logger);
+        assertEquals(null, openAPI.getExtensions());
+    }
+
+    @Test
+    @DisplayName("a generation with strictSpec stops on a construct the loader left out")
+    void aStrictGenerationStops(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) {
+        final String spec = """
+                openapi: 3.2.0
+                info: {title: Probe, version: 1.0.0}
+                paths:
+                  /items:
+                    additionalOperations:
+                      copy: {operationId: copyItem, responses: {'204': {description: ok}}}""";
+        System.setProperty(SpecWarnings.STRICT_PROPERTY, "true");
+        try {
+            final IllegalStateException failure = org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalStateException.class,
+                () -> io.github.mridang.codegen.generators.ProbeGenerator.generateText("go-plus", spec, dir));
+            assertTrue(String.valueOf(failure.getMessage()).contains("additionalOperations/copy"),
+                failure.getMessage());
+        } finally {
+            System.clearProperty(SpecWarnings.STRICT_PROPERTY);
+        }
+    }
+
+    @Test
+    @DisplayName("a reference to a reusable path item is not dangling")
+    void aReusablePathItemIsFound() {
+        final OpenAPI openAPI = new OpenAPI().path("/found", new PathItem().$ref("#/components/pathItems/Closures"))
+            .path("/lost", new PathItem().$ref("#/components/pathItems/Missing"))
+            .components(new io.swagger.v3.oas.models.Components().addPathItem("Closures",
+                new PathItem().get(new Operation())));
+
+        assertEquals(List.of("#/paths/~1lost"), SpecWarnings.collect(openAPI).stream()
+            .filter(warning -> warning.getMessage().contains("dangling"))
+            .map(SpecWarnings.Warning::getPointer).toList());
     }
 }

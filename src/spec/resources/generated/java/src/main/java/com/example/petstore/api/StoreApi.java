@@ -3646,8 +3646,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
       ValueSerializer.putQuery(
           queryParams,
           "at",
-          ValueSerializer.serializeStyled(
-              "at", options.at(), "query", "time", null, "form", true),
+          ValueSerializer.serializeStyled("at", options.at(), "query", "time", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();

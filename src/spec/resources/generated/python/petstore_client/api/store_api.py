@@ -2105,13 +2105,7 @@ class StoreApi(BaseApi):
                     "wait",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "wait",
-                            options.wait,
-                            "query",
-                            "boolean",
-                            None,
-                            "form",
-                            True,
+                            "wait", options.wait, "query", "boolean", None, "form", True
                         ),
                         False,
                     ),
@@ -2302,13 +2296,7 @@ class StoreApi(BaseApi):
             "{" + "trackingId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "trackingId",
-                    tracking_id,
-                    "path",
-                    "uuid",
-                    None,
-                    "simple",
-                    False,
+                    "trackingId", tracking_id, "path", "uuid", None, "simple", False
                 )
             ),
         )
@@ -2410,13 +2398,7 @@ class StoreApi(BaseApi):
                     "asOf",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "asOf",
-                            options.as_of,
-                            "query",
-                            "string",
-                            None,
-                            "form",
-                            True,
+                            "asOf", options.as_of, "query", "string", None, "form", True
                         ),
                         False,
                     ),
@@ -3387,13 +3369,7 @@ class StoreApi(BaseApi):
                     "at",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "at",
-                            options.at,
-                            "query",
-                            "time",
-                            None,
-                            "form",
-                            True,
+                            "at", options.at, "query", "time", None, "form", True
                         ),
                         False,
                     ),
@@ -3663,13 +3639,7 @@ class StoreApi(BaseApi):
             "{" + "ticketCode" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "ticketCode",
-                    ticket_code,
-                    "path",
-                    "string",
-                    None,
-                    "simple",
-                    False,
+                    "ticketCode", ticket_code, "path", "string", None, "simple", False
                 )
             ),
         )

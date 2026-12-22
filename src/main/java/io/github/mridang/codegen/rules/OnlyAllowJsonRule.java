@@ -57,7 +57,8 @@ public class OnlyAllowJsonRule implements CustomNormalizationRule {
 
     private static boolean isAllowedContentType(String contentType) {
         return ALLOWED_TYPES.contains(contentType) || contentType.endsWith("+json")
-            || contentType.endsWith("+json-seq");
+            || StreamedMediaTypeRule.isJsonSeq(contentType)
+            || StreamedMediaTypeRule.isJsonLines(contentType);
     }
 
     /**

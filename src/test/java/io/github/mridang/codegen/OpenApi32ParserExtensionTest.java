@@ -78,7 +78,7 @@ class OpenApi32ParserExtensionTest {
         assertAll(
                 () -> assertEquals("3.2.0", api.getOpenapi()),
                 () -> assertEquals("Ledger Fixture", api.getInfo().getTitle()),
-                () -> assertEquals(8, api.getPaths().keySet().stream()
+                () -> assertEquals(10, api.getPaths().keySet().stream()
                         .map(OpenApi32ParserExtension::resourcePath).distinct().count()));
     }
 
@@ -631,6 +631,14 @@ class OpenApi32ParserExtensionTest {
                                     "the request body example is not documented"),
                             () -> assertTrue(all.contains("https://example.com/ledgers/archived.json"),
                                     "the external example is not documented"),
+                            () -> assertTrue(java.util.regex.Pattern.compile("states['\"][^\\n]{1,6}['\"][|]['\"]")
+                                            .matcher(all).find(),
+                                    "the encoding of a querystring property is not applied"),
+                            () -> assertTrue(all.contains("application/x-ledger-cover")
+                                            && all.contains("application/x-ledger-page"),
+                                    "the encodings of an ordered multipart body are not sent"),
+                            () -> assertTrue(all.contains("application/x-ledger-stamp") && !all.contains("item0"),
+                                    "a multipart tuple is not sent as ordered parts"),
                             () -> assertTrue(all.contains("No such ledger book")
                                             && all.contains("The ledger book was shredded")
                                             && all.contains("The closed ledger book"),
@@ -901,5 +909,245 @@ class OpenApi32ParserExtensionTest {
         assertAll(
                 () -> assertEquals("3.2.0", Objects.requireNonNull(raw).get("openapi").asText()),
                 () -> assertEquals(0, SpecDocuments.treeParses(spec)));
+    }
+
+    /** The tree of a YAML document after the loader has rewritten it, with no other document to read. */
+    private static ObjectNode rewritten(final String... lines) throws IOException {
+        final ObjectNode root = (ObjectNode) Yaml.mapper().readTree(String.join("\n", lines));
+        OpenApi32ParserExtension.toParsable(root, "/specs/openapi.yaml");
+        return root;
+    }
+
+    @Test
+    @DisplayName("a multipart array body, inline, behind a $ref or as itemSchema, is an ordered list")
+    void anOrderedMultipartBodyIsAList() throws IOException {
+        final ObjectNode root = rewritten(
+                "openapi: 3.2.0",
+                "paths:",
+                "  /a:",
+                "    post:",
+                "      requestBody:",
+                "        content:",
+                "          multipart/mixed: {schema: {type: array, items: {type: string}}}",
+                "          multipart/related: {schema: {$ref: '#/components/schemas/Parts'}}",
+                "          multipart/form-data: {itemSchema: {type: integer}}",
+                "components:",
+                "  schemas:",
+                "    Parts: {type: array, items: {type: string}}");
+        final JsonNode content = root.at("/paths/~1a/post/requestBody/content");
+        assertAll(
+                () -> assertTrue(content.at("/multipart~1mixed/x-oas32-ordered").asBoolean()),
+                () -> assertTrue(content.at("/multipart~1related/x-oas32-ordered").asBoolean()),
+                () -> assertTrue(content.at("/multipart~1form-data/x-oas32-ordered").asBoolean()),
+                () -> assertEquals("{\"type\":\"array\",\"items\":{\"type\":\"integer\"}}",
+                        content.at("/multipart~1form-data/schema").toString()));
+    }
+
+    @Test
+    @DisplayName("a multipart tuple is a list, of the shared item type or of any value, and a named body stays an object")
+    void aMultipartTupleIsAList() throws IOException {
+        final ObjectNode root = rewritten(
+                "openapi: 3.2.0",
+                "paths:",
+                "  /a:",
+                "    post:",
+                "      requestBody:",
+                "        content:",
+                "          multipart/mixed: {schema: {type: array, prefixItems: [{type: string}, {type: integer}]}}",
+                "          multipart/related: {schema: {prefixItems: [{type: string}, {type: string}]}}",
+                "          multipart/form-data: {schema: {type: object, properties: {a: {type: string}}}}",
+                "          application/json: {schema: {type: array, prefixItems: [{type: string}]}}");
+        final JsonNode content = root.at("/paths/~1a/post/requestBody/content");
+        assertAll(
+                () -> assertEquals("{\"type\":\"array\",\"items\":{}}",
+                        content.at("/multipart~1mixed/schema").toString()),
+                () -> assertEquals("{\"type\":\"array\",\"items\":{\"type\":\"string\"}}",
+                        content.at("/multipart~1related/schema").toString()),
+                () -> assertFalse(content.at("/multipart~1form-data").has("x-oas32-ordered")),
+                () -> assertTrue(content.at("/application~1json/schema/properties").has("item0")));
+    }
+
+    @Test
+    @DisplayName("an itemSchema of a media type no SDK streams is reported and is not the type of the body")
+    void anItemSchemaThatIsNotStreamedIsReported() throws IOException {
+        final ObjectNode root = rewritten(
+                "openapi: 3.2.0",
+                "paths:",
+                "  /a:",
+                "    get:",
+                "      responses:",
+                "        '200':",
+                "          description: ok",
+                "          content:",
+                "            multipart/byteranges: {itemSchema: {type: object}}",
+                "            application/vnd.acme+jsonl: {itemSchema: {type: integer}}");
+        final JsonNode content = root.at("/paths/~1a/get/responses/200/content");
+        assertAll(
+                () -> assertEquals("{\"schema\":{\"type\":\"string\",\"format\":\"binary\"}}",
+                        content.get("multipart/byteranges").toString()),
+                () -> assertEquals("integer", content.at("/application~1vnd.acme+jsonl/schema/type").asText()),
+                () -> assertEquals(List.of("no SDK reads the items of the media type 'multipart/byteranges'; the"
+                        + " itemSchema is ignored and the body is binary"), loaderMessages(root)));
+    }
+
+    @Test
+    @DisplayName("a querystring parameter takes the schema of a referenced Media Type Object")
+    void aQueryStringFollowsAMediaTypeReference() throws IOException {
+        final ObjectNode root = rewritten(
+                "openapi: 3.2.0",
+                "paths:",
+                "  /a:",
+                "    get:",
+                "      parameters:",
+                "        - name: q",
+                "          in: querystring",
+                "          content:",
+                "            application/x-www-form-urlencoded: {$ref: '#/components/mediaTypes/Form'}",
+                "components:",
+                "  mediaTypes:",
+                "    Form: {schema: {$ref: '#/components/schemas/Filter'}}",
+                "  schemas:",
+                "    Filter: {type: object}");
+        assertEquals("#/components/schemas/Filter",
+                root.at("/paths/~1a/get/parameters/0/schema/$ref").asText());
+    }
+
+    @Test
+    @DisplayName("a discriminator mapping through $self is local, and a bare schema name stays a name")
+    void aMappingResolvesAgainstSelf() throws IOException {
+        final ObjectNode root = (ObjectNode) Yaml.mapper().readTree("""
+                openapi: 3.2.0
+                $self: https://api.example.com/desc/openapi.yaml
+                components:
+                  schemas:
+                    Pet:
+                      discriminator:
+                        propertyName: kind
+                        mapping:
+                          relative: 'openapi.yaml#/components/schemas/Cat'
+                          absolute: 'https://api.example.com/desc/openapi.yaml#/components/schemas/Cat'
+                          local: '#/components/schemas/Cat'
+                          name: Cat""");
+        OpenApi32ParserExtension.toParsable(root, OpenApi32ParserExtension.baseLocation(root, null));
+        final JsonNode mapping = root.at("/components/schemas/Pet/discriminator/mapping");
+        assertAll(
+                () -> assertEquals("#/components/schemas/Cat", mapping.get("relative").asText()),
+                () -> assertEquals("#/components/schemas/Cat", mapping.get("absolute").asText()),
+                () -> assertEquals("#/components/schemas/Cat", mapping.get("local").asText()),
+                () -> assertEquals("Cat", mapping.get("name").asText()));
+    }
+
+    @Test
+    @DisplayName("defaultMapping moves to the schema that declares it, at any depth")
+    void aDefaultMappingIsCarriedByItsSchema() throws IOException {
+        final ObjectNode root = rewritten(
+                "openapi: 3.2.0",
+                "components:",
+                "  schemas:",
+                "    Holder:",
+                "      properties:",
+                "        pet:",
+                "          oneOf: [{$ref: '#/components/schemas/Cat'}]",
+                "          discriminator: {propertyName: kind, defaultMapping: Cat}");
+        final JsonNode pet = root.at("/components/schemas/Holder/properties/pet");
+        assertAll(
+                () -> assertEquals("Cat", pet.get(OpenApi32ParserExtension.DEFAULT_MAPPING).asText()),
+                () -> assertFalse(pet.get("discriminator").has("defaultMapping")));
+    }
+
+    @Test
+    @DisplayName("a path that references another path gets its QUERY and additional operations, with their own ids")
+    void aReferencedPathKeepsItsRelocatedOperations() throws IOException {
+        final ObjectNode root = rewritten(
+                "openapi: 3.2.0",
+                "paths:",
+                "  /search:",
+                "    query: {operationId: querySearch}",
+                "    additionalOperations: {LINK: {operationId: linkSearch}}",
+                "  /find: {$ref: '#/paths/~1search'}",
+                "  /find-again: {$ref: '#/paths/~1find'}");
+        final List<String> ids = new java.util.ArrayList<>();
+        root.get("paths").forEach(item -> ids.add(item.at("/post/operationId").asText()));
+        final List<String> keys = new java.util.ArrayList<>();
+        root.get("paths").fieldNames().forEachRemaining(keys::add);
+        assertAll(
+                () -> assertEquals(List.of("/search", "/search QUERY", "/search LINK", "/find", "/find QUERY",
+                        "/find LINK", "/find-again", "/find-again QUERY", "/find-again LINK"), keys),
+                () -> assertEquals(List.of("", "querySearch", "linkSearch", "", "findQuery", "findLink", "",
+                        "findAgainQuery", "findAgainLink"), ids));
+    }
+
+    @Test
+    @DisplayName("the dataValue of an example beside a parameter's content becomes its value")
+    void anExampleBesideContentKeepsItsDataValue() throws IOException {
+        final ObjectNode root = rewritten(
+                "openapi: 3.2.0",
+                "paths:",
+                "  /a:",
+                "    get:",
+                "      parameters:",
+                "        - name: at",
+                "          in: query",
+                "          content: {application/json: {schema: {type: object}}}",
+                "          examples:",
+                "            north: {dataValue: {lat: 77}}",
+                "            south: {serializedValue: '{\"lat\":-77}'}");
+        assertAll(
+                () -> assertEquals(77, root.at("/paths/~1a/get/parameters/0/examples/north/value/lat").asInt()),
+                () -> assertEquals(-77, root.at("/paths/~1a/get/parameters/0/examples/south/value/lat").asInt()));
+    }
+
+    @Test
+    @DisplayName("the 3.2 constructs of a referenced document are read like the document's own")
+    void constructsOfAnotherDocumentAreRead(@TempDir final Path dir) throws IOException {
+        Files.writeString(dir.resolve("other.yaml"), """
+                openapi: 3.2.0
+                info: {title: Other, version: '1'}
+                components:
+                  mediaTypes:
+                    CatJson: {schema: {$ref: '#/components/schemas/Cat'}}
+                  responses:
+                    Lines:
+                      description: Lines
+                      content: {application/jsonl: {itemSchema: {$ref: '#/components/schemas/Cat'}}}
+                  parameters:
+                    Form:
+                      name: f
+                      in: querystring
+                      content: {application/x-www-form-urlencoded: {schema: {$ref: '#/components/schemas/Cat'}}}
+                  pathItems:
+                    Search:
+                      query: {operationId: searchQuery, responses: {'204': {description: ok}}}
+                  schemas:
+                    Cat: {type: object, properties: {meow: {type: string}}}""");
+        final Path spec = dir.resolve("openapi.yaml");
+        Files.writeString(spec, """
+                openapi: 3.2.0
+                info: {title: T, version: '1'}
+                paths:
+                  /search: {$ref: 'other.yaml#/components/pathItems/Search'}
+                  /lines:
+                    get:
+                      parameters: [{$ref: 'other.yaml#/components/parameters/Form'}]
+                      responses: {'200': {$ref: 'other.yaml#/components/responses/Lines'}}
+                  /cat:
+                    get:
+                      responses:
+                        '200':
+                          description: A cat
+                          content: {application/json: {$ref: 'other.yaml#/components/mediaTypes/CatJson'}}""");
+        final SwaggerParseResult result = readMessages(spec);
+        final OpenAPI api = nn(result.getOpenAPI());
+        final Parameter form = nn(api.getPaths().get("/lines")).getGet().getParameters().get(0);
+        assertAll(
+                () -> assertEquals(List.of(), result.getMessages()),
+                () -> assertEquals("searchQuery",
+                        nn(api.getPaths().get("/search QUERY")).getPost().getOperationId()),
+                () -> assertTrue(mediaType(api, "/lines", "200", "application/jsonl").getSchema()
+                        .getProperties().containsKey("meow")),
+                () -> assertTrue(mediaType(api, "/cat", "200", "application/json").getSchema()
+                        .getProperties().containsKey("meow")),
+                () -> assertEquals("query", form.getIn()),
+                () -> assertTrue(form.getSchema().getProperties().containsKey("meow")));
     }
 }

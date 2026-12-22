@@ -47,13 +47,13 @@ class BinaryContentRuleTest extends BaseRuleTest<BinaryContentRule> {
     void mediaTypesWithoutASchema() {
         final Content content = response("3.1.0", "{application/octet-stream: {}, image/png: {}, application/json: {},"
                 + " application/problem+json: {}, text/csv: {}, application/xml: {}, application/jsonl: {},"
-                + " text/event-stream: {}, application/x-www-form-urlencoded: {}, multipart/mixed: {}}");
+                + " application/vnd.acme+jsonl: {}, text/event-stream: {}, application/x-www-form-urlencoded: {}, multipart/mixed: {}}");
         assertEquals(BINARY, form(Objects.requireNonNull(content.get("application/octet-stream")).getSchema()));
         assertEquals(BINARY, form(Objects.requireNonNull(content.get("image/png")).getSchema()));
         assertEquals("null null", form(Objects.requireNonNull(content.get("application/json")).getSchema()));
         assertEquals("null null", form(Objects.requireNonNull(content.get("application/problem+json")).getSchema()));
-        for (String other : List.of("text/csv", "application/xml", "application/jsonl", "text/event-stream",
-                "application/x-www-form-urlencoded", "multipart/mixed")) {
+        for (String other : List.of("text/csv", "application/xml", "application/jsonl",
+                "application/vnd.acme+jsonl", "text/event-stream", "application/x-www-form-urlencoded", "multipart/mixed")) {
             assertNull(Objects.requireNonNull(content.get(other)).getSchema(), other);
         }
     }

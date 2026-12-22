@@ -1694,4 +1694,17 @@ class BetterCSharpCodegenTest {
                 "global::Acme.ObjectSerializer.StructuralHashCode(this.Tags)", first.get(1).hashTerm());
         org.junit.jupiter.api.Assertions.assertEquals("this.Name", first.get(0).hashTerm());
     }
+
+  @Test
+  void aUnionWhoseVariantsBelongToAnotherUnionReadsItsDiscriminator(
+      @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) throws java.io.IOException {
+    final String text = io.github.mridang.codegen.generators.ProbeGenerator.generateText("csharp-plus",
+        io.github.mridang.codegen.generators.ProbeGenerator.SHARED_VARIANTS_SPEC, directory);
+    assertTrue(text.contains("\"kitty\" => JsonSerializer.Deserialize<Cat>(raw, options)"));
+    assertTrue(text.contains("\"puppy\" => JsonSerializer.Deserialize<Dog>(raw, options)"));
+    assertTrue(text.contains("_ => JsonSerializer.Deserialize<Other>(raw, options)"));
+    assertTrue(text.contains("_ => throw new JsonException($\"Unknown discriminator value for Visitor: '{found}'\")"));
+    assertTrue(text.contains("\"bare\" => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)"));
+    assertTrue(text.contains("_ => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)"));
+  }
 }

@@ -406,7 +406,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async auditShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<AuditShelvesResponse>> {
-    const path = '/store/shelf-audit';
+    const path = "/store/shelf-audit";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -477,7 +477,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async auditr153WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    const path = '/store/tickets/audits';
+    const path = "/store/tickets/audits";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -534,7 +534,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async countShelvesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<CountShelvesResponse>> {
-    const path = '/store/shelf-count';
+    const path = "/store/shelf-count";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -624,7 +624,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'account' when calling StoreApi.createAccount",
       );
     }
-    const path = '/store/account';
+    const path = "/store/account";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -679,7 +679,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'orderId' when calling StoreApi.deleteOrder",
       );
     }
-    let path = '/store/order/{orderId}';
+    let path = "/store/order/{orderId}";
     path = path.replace(
       `{${"orderId"}}`,
       () =>
@@ -724,7 +724,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async exportOrderLinesStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>> {
-    const path = '/store/orders/lines';
+    const path = "/store/orders/lines";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForJsonLines<Order>(
@@ -756,7 +756,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async exportOrderPartsStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>> {
-    const path = '/store/orders/parts';
+    const path = "/store/orders/parts";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForJsonLines<Order>(
@@ -788,7 +788,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async exportOrdersStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>> {
-    const path = '/store/orders/export';
+    const path = "/store/orders/export";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForJsonLines<Order>(
@@ -820,7 +820,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async exportOrdersSequenceStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>> {
-    const path = '/store/orders/sequence';
+    const path = "/store/orders/sequence";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForJsonLines<Order>(
@@ -875,7 +875,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async followOrdersWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>> {
-    const path = '/store/orders/feed';
+    const path = "/store/orders/feed";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -907,7 +907,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async followOrdersStream(
     streamOptions?: StreamOptions,
   ): Promise<SseStream<Order>> {
-    const path = '/store/orders/feed';
+    const path = "/store/orders/feed";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForSse<Order>(
@@ -963,7 +963,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async getAuditTrailWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
-    const path = '/store/audit';
+    const path = "/store/audit";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -1036,7 +1036,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'pathSwatch' when calling StoreApi.getBySwatch",
       );
     }
-    let path = '/store/by-swatch/{pathSwatch}';
+    let path = "/store/by-swatch/{pathSwatch}";
     path = path.replace(
       `{${"pathSwatch"}}`,
       () =>
@@ -1129,7 +1129,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async getDefaultsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Defaults>> {
-    const path = '/store/defaults';
+    const path = "/store/defaults";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -1184,7 +1184,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async getDepartmentWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Department>> {
-    const path = '/store/department';
+    const path = "/store/department";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -1243,7 +1243,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async getGroupedCategoriesWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Category }>>> {
-    const path = '/store/grouped-categories';
+    const path = "/store/grouped-categories";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -1303,7 +1303,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async getInventoryWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<{ [key: string]: number }>> {
-    const path = '/store/inventory';
+    const path = "/store/inventory";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -1388,7 +1388,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'path' when calling StoreApi.getLedgerEntry",
       );
     }
-    let path = '/store/ledgers/{accountId}/{path}';
+    let path = "/store/ledgers/{accountId}/{path}";
     path = path.replace(
       `{${"accountId"}}`,
       () =>
@@ -1484,7 +1484,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async getMatrixWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Array<number>>>> {
-    const path = '/store/matrix';
+    const path = "/store/matrix";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -1569,7 +1569,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'memoId' when calling StoreApi.getMemo",
       );
     }
-    let path = '/store/memos/{memoId}';
+    let path = "/store/memos/{memoId}";
     path = path.replace(
       `{${"memoId"}}`,
       () =>
@@ -1641,7 +1641,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async getNativeAmountWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Decimal>> {
-    const path = '/store/native-values/amount';
+    const path = "/store/native-values/amount";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -1709,7 +1709,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     options?: GetNativeValuesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<NativeValues>> {
-    const path = '/store/native-values';
+    const path = "/store/native-values";
     const queryParams: Record<string, unknown> = {};
     if (options?.address4 != null) {
       queryParams["address4"] = ValueSerializer.maybeAllowReserved(
@@ -1861,7 +1861,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'orderId' when calling StoreApi.getOrderById",
       );
     }
-    let path = '/store/order/{orderId}';
+    let path = "/store/order/{orderId}";
     path = path.replace(
       `{${"orderId"}}`,
       () =>
@@ -1958,7 +1958,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'since' when calling StoreApi.getOrderByTrackingId",
       );
     }
-    let path = '/store/order/by-tracking/{trackingId}';
+    let path = "/store/order/by-tracking/{trackingId}";
     path = path.replace(
       `{${"trackingId"}}`,
       () =>
@@ -2062,7 +2062,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     options?: GetStockItemOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<StockItem>> {
-    const path = '/store/stock-item';
+    const path = "/store/stock-item";
     const queryParams: Record<string, unknown> = {};
     if (options?.asOf != null) {
       queryParams["asOf"] = ValueSerializer.maybeAllowReserved(
@@ -2130,7 +2130,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async getSwatchWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Swatch>> {
-    const path = '/store/swatch';
+    const path = "/store/swatch";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -2191,7 +2191,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async getSwatchGroupsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Swatch }>>> {
-    const path = '/store/swatch-groups';
+    const path = "/store/swatch-groups";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -2256,7 +2256,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async getTimestampGroupsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<{ [key: string]: Date }>>> {
-    const path = '/store/timestamp-groups';
+    const path = "/store/timestamp-groups";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -2315,7 +2315,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async getTreeWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<TreeNode>> {
-    const path = '/store/tree';
+    const path = "/store/tree";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -2396,7 +2396,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'window' when calling StoreApi.getWorkspace",
       );
     }
-    let path = '/store/workspaces/{quote}';
+    let path = "/store/workspaces/{quote}";
     path = path.replace(
       `{${"quote"}}`,
       () =>
@@ -2475,7 +2475,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'memoId' when calling StoreApi.headMemo",
       );
     }
-    let path = '/store/memos/{memoId}/revisions';
+    let path = "/store/memos/{memoId}/revisions";
     path = path.replace(
       `{${"memoId"}}`,
       () =>
@@ -2545,7 +2545,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async listNativeAmountsWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Decimal>>> {
-    const path = '/store/native-values/amounts';
+    const path = "/store/native-values/amounts";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -2617,7 +2617,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'passphrase' when calling StoreApi.lookupAccount",
       );
     }
-    const path = '/store/account/lookup';
+    const path = "/store/account/lookup";
     const queryParams: Record<string, unknown> = {};
     if (options?.passphrase != null) {
       queryParams["passphrase"] = ValueSerializer.maybeAllowReserved(
@@ -2694,7 +2694,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'memoId' when calling StoreApi.optionsMemo",
       );
     }
-    let path = '/store/memos/{memoId}/revisions';
+    let path = "/store/memos/{memoId}/revisions";
     path = path.replace(
       `{${"memoId"}}`,
       () =>
@@ -2792,7 +2792,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'memo' when calling StoreApi.patchMemo",
       );
     }
-    let path = '/store/memos/{memoId}/revisions';
+    let path = "/store/memos/{memoId}/revisions";
     path = path.replace(
       `{${"memoId"}}`,
       () =>
@@ -2870,7 +2870,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     order?: DeepInput<Order>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>> {
-    const path = '/store/order';
+    const path = "/store/order";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -2940,7 +2940,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'slots' when calling StoreApi.planShelves",
       );
     }
-    const path = '/store/shelf-plan';
+    const path = "/store/shelf-plan";
     const queryParams: Record<string, unknown> = {};
     if (options?.labels != null) {
       queryParams["labels"] = ObjectSerializer.serialize(options.labels);
@@ -3008,7 +3008,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async reserveStockWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ReserveStockResponse>> {
-    const path = '/store/reservation';
+    const path = "/store/reservation";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -3107,7 +3107,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     options?: SearchStoreOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Order>>> {
-    const path = '/store/search';
+    const path = "/store/search";
     const queryParams: Record<string, unknown> = {};
     if (options?.q != null) {
       queryParams["q"] = ObjectSerializer.serialize(options.q);
@@ -3191,7 +3191,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'allowance' when calling StoreApi.submitAllowance",
       );
     }
-    const path = '/store/allowance';
+    const path = "/store/allowance";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -3274,7 +3274,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'submitTicket' when calling StoreApi.submitTicket",
       );
     }
-    const path = '/store/tickets';
+    const path = "/store/tickets";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     if (options?.xTicketChannel != null) {
@@ -3348,7 +3348,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async submitTicket_0WithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
-    const path = '/store/tickets/resubmissions';
+    const path = "/store/tickets/resubmissions";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -3415,7 +3415,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'ticketCode' when calling StoreApi.ticketsSettings",
       );
     }
-    let path = '/store/tickets/settings/{ticketCode}';
+    let path = "/store/tickets/settings/{ticketCode}";
     path = path.replace(
       `{${"ticketCode"}}`,
       () =>
@@ -3480,7 +3480,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         "Missing the required parameter 'memoId' when calling StoreApi.traceMemo",
       );
     }
-    let path = '/store/memos/{memoId}/revisions';
+    let path = "/store/memos/{memoId}/revisions";
     path = path.replace(
       `{${"memoId"}}`,
       () =>
@@ -3525,7 +3525,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async watchNoticesStream(
     streamOptions?: StreamOptions,
   ): Promise<SseStream<string>> {
-    const path = '/store/notices';
+    const path = "/store/notices";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForSse<string>(
@@ -3557,7 +3557,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   async watchOrderEnvelopesStream(
     streamOptions?: StreamOptions,
   ): Promise<SseStream<Order>> {
-    const path = '/store/orders/envelopes';
+    const path = "/store/orders/envelopes";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForSse<Order>(
@@ -3592,7 +3592,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
     options?: WatchOrdersOptions,
     streamOptions?: StreamOptions,
   ): Promise<SseStream<Order>> {
-    const path = '/store/orders/events';
+    const path = "/store/orders/events";
     const queryParams: Record<string, unknown> = {};
     if (options?.status != null) {
       queryParams["status"] = ValueSerializer.maybeAllowReserved(

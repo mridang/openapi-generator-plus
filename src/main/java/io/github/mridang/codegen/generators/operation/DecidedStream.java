@@ -25,10 +25,6 @@ public final class DecidedStream {
     /** Response media types that are server-sent events. */
     private static final Set<String> SSE_MEDIA_TYPES = Set.of("text/event-stream");
 
-    /** Response media types that are JSON Lines (one kind, three spellings). */
-    private static final Set<String> JSON_LINES_MEDIA_TYPES =
-            Set.of("application/x-ndjson", "application/jsonl", "application/jsonlines");
-
     /** What the success response of an operation streams. */
     public enum Kind {
         NONE("none"), SSE("sse"), JSON_LINES("jsonlines"), BINARY("binary");
@@ -93,11 +89,11 @@ public final class DecidedStream {
                             kind = Kind.SSE;
                             itemSchema = schema;
                         }
-                    } else if (JSON_LINES_MEDIA_TYPES.contains(mt) || isJsonSeqMediaType(mt)
+                    } else if (StreamedMediaTypeRule.isJsonLines(mt) || StreamedMediaTypeRule.isJsonSeq(mt)
                             || isSequentialMultipart(mt, e.getValue())) {
                         if (open) {
                             kind = Kind.JSON_LINES;
-                            recordSeparated = isJsonSeqMediaType(mt);
+                            recordSeparated = StreamedMediaTypeRule.isJsonSeq(mt);
                             itemSchema = schema;
                         }
                     } else if ("application/octet-stream".equals(mt) || (schema != null && schema.isBinary)) {
@@ -144,7 +140,7 @@ public final class DecidedStream {
                 }
                 for (String key : r.getContent().keySet()) {
                     String mt = baseMediaType(key);
-                    if (SSE_MEDIA_TYPES.contains(mt) || JSON_LINES_MEDIA_TYPES.contains(mt)
+                    if (SSE_MEDIA_TYPES.contains(mt) || StreamedMediaTypeRule.isJsonLines(mt)
                             || isSequentialMultipart(mt, r.getContent().get(key))
                             || mt.equals("application/octet-stream")) {
                         return true;
@@ -168,11 +164,6 @@ public final class DecidedStream {
         int semicolon = mediaType.indexOf(';');
         String bare = semicolon < 0 ? mediaType : mediaType.substring(0, semicolon);
         return bare.trim().toLowerCase(Locale.ROOT);
-    }
-
-    /** A JSON text sequence (RFC 7464) streams like JSON Lines, with records instead of lines. */
-    private static boolean isJsonSeqMediaType(String mt) {
-        return "application/json-seq".equals(mt) || mt.endsWith("+json-seq");
     }
 
     /**

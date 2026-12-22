@@ -176,4 +176,34 @@ public final class ProbeGenerator {
         }
         return text.toString();
     }
+
+    /**
+     * Unions that share their variants: the first is their base, the second has a default, the third has none, and the
+     * last maps a value to a schema with no properties, which is no generated model.
+     */
+    public static final String SHARED_VARIANTS_SPEC = """
+                openapi: 3.2.0
+                info: {title: Probe, version: 1.0.0}
+                paths: {}
+                components:
+                  schemas:
+                    Cat: {type: object, required: [kind], properties: {kind: {type: string}}}
+                    Dog: {type: object, required: [kind], properties: {kind: {type: string}}}
+                    Other: {type: object, properties: {kind: {type: string}}}
+                    Guest:
+                      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}]
+                      discriminator: {propertyName: kind, mapping: {kitty: Cat, puppy: '#/components/schemas/Dog'}}
+                    Pet:
+                      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}, {$ref: '#/components/schemas/Other'}]
+                      discriminator:
+                        propertyName: kind
+                        mapping: {kitty: Cat, puppy: '#/components/schemas/Dog'}
+                        defaultMapping: Other
+                    Visitor:
+                      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Dog'}]
+                      discriminator: {propertyName: kind, mapping: {kitty: Cat, puppy: '#/components/schemas/Dog'}}
+                    Bare: {type: object, additionalProperties: false}
+                    Keeper:
+                      oneOf: [{$ref: '#/components/schemas/Cat'}, {$ref: '#/components/schemas/Bare'}]
+                      discriminator: {propertyName: kind, mapping: {kitty: Cat, bare: '#/components/schemas/Bare'}, defaultMapping: Bare}""";
 }

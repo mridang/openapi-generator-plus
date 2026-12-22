@@ -49,6 +49,12 @@ module Petstore::Client
     # A +multipart/mixed+ media type, parameters ignored.
     MULTIPART_MIXED = %r{\A\s*multipart/mixed\s*(?:;|\z)}i
 
+    # A media type whose body is a JSON text sequence, read in records.
+    RECORD_MEDIA_TYPE = %r{\A[^;]*[/+]json-seq\s*(?:;|\z)}i
+
+    # A media type whose body is JSON Lines, read in lines.
+    LINE_MEDIA_TYPE = %r{\A[^;]*[/+](?:x-ndjson|jsonl|jsonlines)\s*(?:;|\z)}i
+
     # The boundary parameter of a Content-Type, quoted or bare.
     BOUNDARY_PARAMETER = /;\s*boundary\s*=\s*(?:"([^"]*)"|([^;\s]*))/i
 
@@ -57,21 +63,24 @@ module Petstore::Client
     # @param max_line_bytes [Integer] the longest a line may be
     # @param method [String] the HTTP method of the request, for errors
     # @param path [String] the path of the request, for errors
-    # @param record_separated [Boolean] true for a JSON text sequence (RFC 7464), false for JSON Lines
+    # @param record_separated [Boolean] true for a JSON text sequence (RFC 7464), false for JSON Lines,
+    #   when the response Content-Type names neither
     def initialize(source:, decoder:, max_line_bytes:, method:, path:, record_separated: false)
       @source = source
       @lines = EventStream::LineReader.new(source, max_line_bytes)
       @decoder = decoder
       @method = method
       @path = path
-      @record_separated = record_separated
       @line_number = 0
       @record = nil
       @record_number = 0
       @saw_separator = false
       @max_line_bytes = max_line_bytes
       content_type = source.headers.get('content-type').to_s
-      @multipart = !record_separated && content_type.match?(MULTIPART_MIXED)
+      @multipart = content_type.match?(MULTIPART_MIXED)
+      # The media type of the response names the framing; the declared one is for a type that names none.
+      @record_separated = content_type.match?(RECORD_MEDIA_TYPE) ||
+                          (record_separated && !@multipart && !content_type.match?(LINE_MEDIA_TYPE))
       boundary = @multipart ? content_type.match(BOUNDARY_PARAMETER) : nil
       @boundary = (boundary && (boundary[1] || boundary[2])) || ''
       @part = nil

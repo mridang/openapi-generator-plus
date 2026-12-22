@@ -79,4 +79,17 @@ class FilterPathsRuleTest extends BaseRuleTest<FilterPathsRule> {
 
         assertNull(openAPI.getPaths());
     }
+
+    @Test
+    @DisplayName("Should match the path of a QUERY or custom-method operation without its method")
+    void shouldMatchTheResourcePathOfARelocatedOperation() {
+        OpenAPI openAPI = new OpenAPI()
+            .path("/search", new PathItem())
+            .path("/search QUERY", new PathItem())
+            .path("/other LINK", new PathItem());
+
+        rule.apply(openAPI, Map.of(FilterPathsRule.RULE_VALUE_KEY, "^/search$"), logger);
+
+        assertThat(openAPI).hasPaths("/search", "/search QUERY");
+    }
 }

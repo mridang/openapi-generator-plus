@@ -101,28 +101,23 @@ public class TicketProof(object value)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
-            /* Variants are tried in schema declaration order (composedSchemas
-             * keeps it; the bare oneOf set is alphabetical); first match wins. */
-            try
+            /* The document tells the variants apart by this property, so its value decides and not the shape. */
+            string? found =
+                doc.RootElement.ValueKind == JsonValueKind.Object
+                && doc.RootElement.TryGetProperty("method", out JsonElement tag)
+                && tag.ValueKind == JsonValueKind.String
+                    ? tag.GetString()
+                    : null;
+            object? variant = found switch
             {
-                return new TicketProof(
-                    JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)!
-                );
-            }
-            catch (JsonException) { }
-            try
-            {
-                return new TicketProof(JsonSerializer.Deserialize<TicketKeyProof>(raw, options)!);
-            }
-            catch (JsonException) { }
-            /* No schema in the union matched — throw rather than silently
-             * store a raw value (or, like Dart, an empty object). The 7-SDK
-             * majority (Python/Swift/Dart/Go/Rust plus Java/Kotlin/Node here)
-             * surfaces oneOf no-match as a deserialize error so data-shape
-             * bugs fail loudly instead of producing type-confused data. */
-            throw new JsonException(
-                $"JSON did not match any schema in the TicketProof union: {raw}"
-            );
+                "key" => JsonSerializer.Deserialize<TicketKeyProof>(raw, options),
+                "none" => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options),
+                null => throw new JsonException("Missing discriminator property 'method'"),
+                _ => throw new JsonException(
+                    $"Unknown discriminator value for TicketProof: '{found}'"
+                ),
+            };
+            return new TicketProof(variant!);
         }
 
         public override void Write(

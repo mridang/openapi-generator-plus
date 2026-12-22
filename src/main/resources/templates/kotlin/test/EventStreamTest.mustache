@@ -259,6 +259,25 @@ class EventStreamTest {
     }
 
     @Test
+    @Tag("streaming045")
+    @DisplayName("a JSON stream is read in the framing of its response content type")
+    fun ajsonStreamIsReadInTheFramingOfItsResponseContentType() {
+        val lines =
+            runBlocking {
+                JsonLinesStream(
+                    bytes("1\n2\n", contentType = "application/jsonl"),
+                    { it },
+                    1024,
+                    "GET",
+                    "/items",
+                    recordSeparated = true,
+                ).use { it.items().toList() }
+            }
+        assertEquals(listOf("1", "2"), lines)
+        assertEquals(listOf("1", "2"), parts("\u001e1\n\u001e2\n", "application/json-seq; charset=utf-8"))
+    }
+
+    @Test
     @Tag("streaming005")
     @DisplayName("a line or event longer than the limit raises a serialization error and ends the stream")
     fun aLineOrEventLongerThanTheLimitRaisesASerializationErrorAndEndsTheStream() {
