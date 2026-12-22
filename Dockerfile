@@ -1,20 +1,18 @@
-FROM maven:3.9-amazoncorretto-25 AS builder
+FROM gradle:9.1.0-jdk25-corretto AS builder
 
 WORKDIR /app
 
-COPY pom.xml .
+COPY build.gradle settings.gradle gradle.properties ./
 
-RUN mvn dependency:go-offline
+RUN gradle --no-daemon dependencies
 
 # The CLI jar comes first on the class path, so it must be the version the code is compiled with: both read
-# openapi-generator.version from pom.xml.
-RUN mvn --batch-mode --no-transfer-progress dependency:copy \
-    -Dartifact="org.openapitools:openapi-generator-cli:$(mvn --quiet help:evaluate -Dexpression=openapi-generator.version -DforceStdout)" \
-    -DoutputDirectory=/opt/cli -Dmdep.stripVersion=true
+# openapiGeneratorVersion from build.gradle.
+RUN gradle --no-daemon copyOpenapiGeneratorCli
 
 COPY . .
 
-RUN mvn --batch-mode --no-transfer-progress clean install --activate-profiles docker
+RUN gradle --no-daemon jar
 
 FROM eclipse-temurin:25-jre AS runtime
 
@@ -22,9 +20,9 @@ ENV GEN_DIR=/opt/openapi-generator
 
 WORKDIR /local
 
-COPY --from=builder /opt/cli/openapi-generator-cli.jar ${GEN_DIR}/modules/openapi-generator-cli/target/openapi-generator-cli.jar
+COPY --from=builder /app/build/cli/openapi-generator-cli.jar ${GEN_DIR}/modules/openapi-generator-cli/target/openapi-generator-cli.jar
 
-COPY --from=builder /app/target/codegen-plus.jar ./
+COPY --from=builder /app/build/libs/codegen-plus-*.jar ./codegen-plus.jar
 
 COPY ./etc/generator.jvmopts ${GEN_DIR}/generator.jvmopts
 

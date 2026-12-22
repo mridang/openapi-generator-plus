@@ -336,10 +336,10 @@ Callbacks, webhooks, XML bodies, Link Objects and mutual TLS are out of scope (#
 
 ```
 etc/ci-local.sh check Node
-etc/ci-local.sh mvn -B test
+etc/ci-local.sh gradle test
 ```
 
-Language-specific: `mvn verify -Dgroups=node`; inside a generated SDK `npm test`, `npx tsc --noEmit`, `npx eslint .`, `npx prettier --check .` and `npx typedoc --treatWarningsAsErrors`.
+Language-specific: `./gradlew verify -Pgroups=node`; inside a generated SDK `npm test`, `npx tsc --noEmit`, `npx eslint .`, `npx prettier --check .` and `npx typedoc --treatWarningsAsErrors`.
 
 ### Client lifecycle, 429 and redirects (2026-11-16)
 Rule: the `Client` facade has `close()` and `[Symbol.asyncDispose]()`, which close only the `DefaultApiClient` the SDK built (a caller-supplied `fetch` is never called or closed; later requests fail with the closed-client error). HTTP 429 maps to `TooManyRequestsException`, a `ClientException`. Redirects follow RFC 9110 15.4: on 301/302 only POST becomes GET, on 303 everything but HEAD becomes GET, 307/308 keep method and body; a body kept on a non-GET/HEAD method is refused across an https to http downgrade.

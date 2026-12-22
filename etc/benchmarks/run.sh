@@ -13,7 +13,7 @@
 #
 # The spec URL is read from etc/benchmarks/<name>/spec.url. Everything produced lands in a fresh
 # directory under ${TMPDIR:-/tmp}, printed first; nothing is written into the repository except
-# the Maven build output under target/. Exits 1 when any generation crashed, or, in smoke mode,
+# the Gradle build output under build/. Exits 1 when any generation crashed, or, in smoke mode,
 # when any SDK fails its smoke program.
 #
 # Smoke mode starts a Prism mock of the spec (static examples) on a dedicated Docker network. Each
@@ -25,7 +25,7 @@ set -euo pipefail
 
 MOCK_IMAGE="stoplight/prism:5.8.2"
 
-root="$(cd "$(dirname "$0")/../.." && pwd)"
+root="$(cd "$(dirname "$0")/../.." && pwd -P)"
 # shellcheck source=spec-title.sh
 . "$root/etc/benchmarks/spec-title.sh"
 # The one list of languages: snapshot-diff.sh reads the same file, so the two cannot disagree.
@@ -75,12 +75,10 @@ mkdir -p "$work/logs" "$work/sdk" "$work/mock"
 echo "work dir: $work"
 
 # The generator is the test-scope helper ClientGenerator, run through BenchmarkRunner, on the
-# classpath Maven resolves for the test scope. ci-local.sh supplies JDK 25 for both steps. It runs
+# classpath Gradle resolves for the tests. ci-local.sh supplies JDK 25 for both steps. It runs
 # before the spec is fetched or generated, because the local generators are on this classpath.
-"$root/etc/ci-local.sh" mvn -B -q test-compile dependency:build-classpath \
-  -Dmdep.outputFile=target/benchmark.classpath -Dmdep.includeScope=test \
-  > "$work/logs/maven.log" 2>&1 || {
-  echo "maven build failed: $work/logs/maven.log" >&2
+"$root/etc/ci-local.sh" gradle -q benchmarkClasspath > "$work/logs/gradle.log" 2>&1 || {
+  echo "gradle build failed: $work/logs/gradle.log" >&2
   exit 1
 }
 
@@ -88,16 +86,24 @@ echo "work dir: $work"
 # too. The JVM refuses a cache for a class path that holds a folder, so the classes are packed into jars. The
 # jars are kept until a class changes, and the cache for as long as the JVM accepts it for them.
 classpath=""
-for classes in test-classes classes; do
-  jar="$root/target/benchmark-$classes.jar"
-  if [ ! -s "$jar" ] || [ -n "$(find "$root/target/$classes" -newer "$jar" -print -quit)" ]; then
-    "$root/etc/ci-local.sh" java -m jdk.jartool/sun.tools.jar.Main --create --file "$jar" \
-      -C "$root/target/$classes" . >> "$work/logs/aot.log" 2>&1
-  fi
-  classpath="$classpath$jar:"
+IFS=: read -ra entries < "$root/build/benchmark.classpath" || [ "${#entries[@]}" -gt 0 ]
+for entry in "${entries[@]}"; do
+  case "$entry" in
+    "$root"/build/*.jar) ;;
+    "$root"/build/*)
+      [ -d "$entry" ] || continue
+      folder="${entry#"$root"/build/}"
+      jar="$root/build/benchmark-${folder//\//-}.jar"
+      if [ ! -s "$jar" ] || [ -n "$(find "$entry" -newer "$jar" -print -quit)" ]; then
+        "$root/etc/ci-local.sh" java -m jdk.jartool/sun.tools.jar.Main --create --file "$jar" \
+          -C "$entry" . >> "$work/logs/aot.log" 2>&1
+      fi
+      entry="$jar"
+      ;;
+  esac
+  classpath="${classpath:+$classpath:}$entry"
 done
-classpath="$classpath$(cat "$root/target/benchmark.classpath")"
-aot_cache="$root/target/benchmark.aot"
+aot_cache="$root/build/benchmark.aot"
 aot_accepted() {
   "$root/etc/ci-local.sh" java "${jvm_opts[@]}" -XX:AOTMode=on -XX:AOTCache="$aot_cache" -cp "$classpath" \
     -version >> "$work/logs/aot.log" 2>&1

@@ -4,7 +4,7 @@
   etc/test-failures.py <lang>               summary plus failures grouped by message
   etc/test-failures.py <lang> --detail <s>  trimmed stack of the first failing test whose name contains <s>
 
-Reads target/test-reports/<lang>/*.xml (written by the client specs). Prints a few dozen
+Reads build/test-reports/<lang>/*.xml (written by the client specs). Prints a few dozen
 lines at most, so callers never have to read raw test output.
 """
 import re, sys, glob, collections
@@ -24,7 +24,7 @@ def main():
         sys.exit(__doc__)
     lang = sys.argv[1]
     detail = sys.argv[sys.argv.index("--detail") + 1] if "--detail" in sys.argv else None
-    files = glob.glob(f"target/test-reports/{lang}/*.xml")
+    files = glob.glob(f"build/test-reports/{lang}/*.xml")
     if not files:
         sys.exit(f"no reports for {lang}: run its client spec first")
     total = bad = skipped = 0
