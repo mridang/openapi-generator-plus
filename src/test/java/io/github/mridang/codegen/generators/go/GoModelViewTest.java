@@ -225,14 +225,14 @@ class GoModelViewTest {
   }
 
   @Test
-  void aClosedStructRejectsUndeclaredKeysAndTheNotesKeepTheirOrder(@TempDir Path work) throws IOException {
+  void aClosedStructRejectsUndeclaredKeysAndOneWithTypedExtrasKeepsThem(@TempDir Path work) throws IOException {
     final String rejected = "// An undeclared key is rejected (unevaluatedProperties:false).";
     final String kept = "// An undeclared key is kept in AdditionalProperties.";
     final String shut = render(work, "shut.go", CLOSED_SPEC);
     assertThat(shut).contains(rejected).doesNotContain(kept).doesNotContain("// An undeclared key is skipped.");
     final String both = render(work, "both.go", CLOSED_SPEC);
-    assertThat(both).contains(kept).contains(rejected);
-    assertThat(both.indexOf(kept)).isLessThan(both.indexOf(rejected));
+    // additionalProperties evaluates every key, so unevaluatedProperties: false forbids none (#600).
+    assertThat(both).contains(kept).doesNotContain(rejected);
   }
 
   @Test
