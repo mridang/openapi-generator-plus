@@ -3498,7 +3498,7 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    @DisplayName("an operation without an operationId gets its derived id before the success union is named")
+    @DisplayName("an operation without an operationId gets its derived id, from its declared method, before the success union is named")
     void anUnnamedOperationIsNamedBeforeItsDecisions() {
         for (final String language : CODEGENS.keySet()) {
             final AbstractBetterCodegen codegen = codegen(language);
@@ -3518,6 +3518,10 @@ class AbstractBetterCodegenTest {
                     "    get:",
                     "      operationId: listItems",
                     "      responses: {'204': {description: none}}",
+                    "  /items QUERY:",
+                    "    post:",
+                    "      x-oas32-method: QUERY",
+                    "      responses: {'204': {description: none}}",
                     "components:",
                     "  schemas:",
                     "    Pet: {type: object, properties: {name: {type: string}}}",
@@ -3525,9 +3529,12 @@ class AbstractBetterCodegenTest {
             codegen.processOpenAPI(openAPI);
             final io.swagger.v3.oas.models.PathItem items = openAPI.getPaths().get("/items");
             final Object union = items.getPost().getExtensions().get("x-success-union");
+            final io.swagger.v3.oas.models.Operation query = openAPI.getPaths().get("/items QUERY").getPost();
             assertAll(language,
                     () -> assertEquals("itemspost",
                             items.getPost().getOperationId().replace("_", "").toLowerCase(Locale.ROOT)),
+                    () -> assertEquals("itemsquery",
+                            query.getOperationId().replace("_", "").toLowerCase(Locale.ROOT)),
                     () -> assertEquals("listItems", items.getGet().getOperationId()),
                     () -> assertEquals("ItemsPostResponse", codegen.toModelName(String.valueOf(union))));
         }

@@ -8931,8 +8931,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     path.getValue().readOperationsMap().entrySet()) {
                 final String declared = op.getValue().getOperationId();
                 if (declared == null || declared.isBlank()) {
+                    // A 3.2 QUERY or additional operation is held under post in a path item of its own
+                    // (D159); its name comes from the path and the method the document declares (#832).
+                    final String method = io.github.mridang.codegen.OpenApi32ParserExtension
+                            .declaredMethod(op.getValue());
                     op.getValue().setOperationId(getOrGenerateOperationId(
-                            op.getValue(), path.getKey(), op.getKey().name().toLowerCase(Locale.ROOT)));
+                            op.getValue(),
+                            io.github.mridang.codegen.OpenApi32ParserExtension.resourcePath(path.getKey()),
+                            (method == null ? op.getKey().name() : method).toLowerCase(Locale.ROOT)));
                 }
             }
         }

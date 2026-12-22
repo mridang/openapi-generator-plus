@@ -876,7 +876,7 @@ A success response is typed from the same primary type: its schema comes from th
 
 **Status.** The request methods and the primary response typing are generated in all twelve SDKs. The raw-bytes path for a response in a non-primary type with a different schema is verified only by the client specs in CI. Issue [#270](https://github.com/mridang/openapi-generator-plus/issues/270).
 
-**An operation without an `operationId` (#799).** The id is optional. An operation that declares none gets the id the generator derives from its path and method (`textPost` for `POST /text`) before any decision reads it, so its media type methods are named `textPost` and `textPostText`, and an operation with two success bodies gets its result union (`TextPostResponse`) like a named one.
+**An operation without an `operationId` (#799).** The id is optional. An operation that declares none gets the id the generator derives from its path and method (`textPost` for `POST /text`) before any decision reads it, so its media type methods are named `textPost` and `textPostText`, and an operation with two success bodies gets its result union (`TextPostResponse`) like a named one. A 3.2 `QUERY` or additional operation is named from the path and the method the document declares (`thingsQuery`, #832), not from the way the loader holds it.
 
 **The return type follows the primary type (#816).** The method's return type is read from the same primary media type as the response, so a response that declares `text/plain` or `application/xml` before `application/json` returns the JSON model from its plain method. It used to be typed from the first declared media type.
 
