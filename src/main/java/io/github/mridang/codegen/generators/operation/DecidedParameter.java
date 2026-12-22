@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
 
 /**
  * How a parameter is written into a request, decided once and the same way for every language. A template reads
@@ -376,6 +377,73 @@ public final class DecidedParameter {
     /** Whether the items of the value are binary data, each sent as base64. */
     public boolean valueBase64Items() {
         return parameter.items != null && parameter.items.isByteArray;
+    }
+
+    /** The mark a schema tag of a list ends with, after the tag of its items. */
+    private static final String LIST_MARK = "[]";
+
+    /**
+     * What the value serializer of every language is told about the value ({@link #schemaTagOf}).
+     */
+    public String schemaTag() {
+        return schemaTagOf(parameter);
+    }
+
+    /**
+     * What the value serializer of every language is told about a value, from a closed vocabulary that does
+     * not depend on the types of the language (#587): {@code date}, {@code time} or {@code uuid} for such a
+     * string, the name of the generated type for a named enum, one of these with {@code []} for a list whose
+     * items carry it, and otherwise the OpenAPI type ({@code string}, {@code integer}, {@code number},
+     * {@code boolean}, {@code array}, {@code object}, or {@code any} for a schema without a type). The runtime
+     * compares the tag with these words and never with a printed type.
+     *
+     * @param parameter the parameter
+     * @return the tag
+     */
+    public static String schemaTagOf(CodegenParameter parameter) {
+        if (parameter.isArray) {
+            return listTag(parameter.items);
+        }
+        final String carried = carriedTag(parameter.isDate, parameter.isUuid, parameter.dataFormat,
+                parameter.isEnumRef, parameter.dataType);
+        if (carried != null) {
+            return carried;
+        }
+        if (parameter.isMap || parameter.isModel || parameter.isFreeFormObject) {
+            return "object";
+        }
+        if (parameter.isAnyType) {
+            return "any";
+        }
+        if (parameter.isBoolean) {
+            return "boolean";
+        }
+        if (parameter.isInteger || parameter.isLong || parameter.isShort || parameter.isUnboundedInteger) {
+            return "integer";
+        }
+        return parameter.isNumber || parameter.isFloat || parameter.isDouble || parameter.isNumeric ? "number" : "string";
+    }
+
+    private static String listTag(@Nullable CodegenProperty items) {
+        final String carried = items == null || items.isArray ? null
+                : carriedTag(items.isDate, items.isUuid, items.dataFormat, items.isEnumRef, items.dataType);
+        return carried == null ? "array" : carried + LIST_MARK;
+    }
+
+    /** The tag of a value whose text the serializer writes or checks in its own way, or null for any other value. */
+    @Nullable
+    private static String carriedTag(boolean date, boolean uuid, @Nullable String format, boolean enumReference,
+            @Nullable String typeName) {
+        if (date) {
+            return "date";
+        }
+        if (uuid) {
+            return "uuid";
+        }
+        if ("time".equals(format)) {
+            return "time";
+        }
+        return enumReference ? typeName : null;
     }
 
     /** Whether the items of the value are full dates. */

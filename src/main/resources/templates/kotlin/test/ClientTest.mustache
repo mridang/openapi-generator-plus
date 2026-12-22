@@ -36,7 +36,7 @@ class ClientTest {
         override fun getHost(): String = ""
         override suspend fun getAuthHeaders(): Map<String, String> = emptyMap()
     }
-    private val authenticator = BearerAuthenticator("{{{basePath}}}", "test-token")
+    private val authenticator = BearerAuthenticator("{{{basePathLiteral}}}", "test-token")
 
     @Test
     @Tag("lifecycle012")
@@ -84,7 +84,7 @@ class ClientTest {
     fun schemeConstructorTakesOneOptionalCredentialPerScheme() {
         val client =
             {{clientClassName}}(
-                "{{{basePath}}}",
+                "{{{basePathLiteral}}}",
 {{#kotlinClient.schemes}}
                 {{{scheme.argName}}} = null,
 {{/kotlinClient.schemes}}
@@ -108,7 +108,7 @@ class ClientTest {
             }
         val client =
             {{clientClassName}}(
-                "{{{basePath}}}",
+                "{{{basePathLiteral}}}",
                 transportOptions = TransportOptions.builder().httpClient(HttpClient(engine) { followRedirects = false }).build(),
             )
 
@@ -122,10 +122,10 @@ class ClientTest {
     @DisplayName("the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230")
     fun bearerRejectsCrlfAndNonAscii() {
         assertThrows(IllegalArgumentException::class.java) {
-            BearerAuthenticator("{{{basePath}}}", "tok\r\nInjected: yes")
+            BearerAuthenticator("{{{basePathLiteral}}}", "tok\r\nInjected: yes")
         }
         assertThrows(IllegalArgumentException::class.java) {
-            BearerAuthenticator("{{{basePath}}}", "ñoño")
+            BearerAuthenticator("{{{basePathLiteral}}}", "ñoño")
         }
     }
 
@@ -136,13 +136,13 @@ class ClientTest {
         // An empty or whitespace-only token would emit a credential-less
         // "Authorization: Bearer " header (fail-open); reject it up front.
         assertThrows(IllegalArgumentException::class.java) {
-            BearerAuthenticator("{{{basePath}}}", "")
+            BearerAuthenticator("{{{basePathLiteral}}}", "")
         }
         assertThrows(IllegalArgumentException::class.java) {
-            BearerAuthenticator("{{{basePath}}}", "   ")
+            BearerAuthenticator("{{{basePathLiteral}}}", "   ")
         }
         assertThrows(IllegalArgumentException::class.java) {
-            BearerAuthenticator("{{{basePath}}}", "\t")
+            BearerAuthenticator("{{{basePathLiteral}}}", "\t")
         }
     }
 
@@ -154,14 +154,14 @@ class ClientTest {
         // outside printable ASCII + TAB to prevent both header injection
         // (\r\n) and silent UTF-8 mangling that varies per HTTP lib.
         assertThrows(IllegalArgumentException::class.java) {
-            ApiKeyAuthenticator("{{{basePath}}}", "X-Api-Key", "abc\r\nInjected: yes", ApiKeyLocation.HEADER)
+            ApiKeyAuthenticator("{{{basePathLiteral}}}", "X-Api-Key", "abc\r\nInjected: yes", ApiKeyLocation.HEADER)
         }
         assertThrows(IllegalArgumentException::class.java) {
-            ApiKeyAuthenticator("{{{basePath}}}", "X-Api-Key", "kéy", ApiKeyLocation.HEADER)
+            ApiKeyAuthenticator("{{{basePathLiteral}}}", "X-Api-Key", "kéy", ApiKeyLocation.HEADER)
         }
         // Non-header locations accept arbitrary chars.
         assertNotNull(
-            ApiKeyAuthenticator("{{{basePath}}}", "api_key", "kéy", ApiKeyLocation.QUERY).getQueryParams()
+            ApiKeyAuthenticator("{{{basePathLiteral}}}", "api_key", "kéy", ApiKeyLocation.QUERY).getQueryParams()
         )
     }
 
@@ -173,7 +173,7 @@ class ClientTest {
         // non-ASCII key value verbatim and surface it through getQueryParams.
         assertEquals(
             mapOf("api_key" to "kéy"),
-            ApiKeyAuthenticator("{{{basePath}}}", "api_key", "kéy", ApiKeyLocation.QUERY).getQueryParams()
+            ApiKeyAuthenticator("{{{basePathLiteral}}}", "api_key", "kéy", ApiKeyLocation.QUERY).getQueryParams()
         )
     }
 
@@ -397,12 +397,12 @@ class ClientTest {
     @DisplayName("api key header rejects crlf and non ascii")
     fun apiKeyHeaderRejectsDelAndNulAndAcceptsATab() {
         assertThrows(IllegalArgumentException::class.java) {
-            ApiKeyAuthenticator("{{{basePath}}}", "X-Api-Key", "a\u007Fb", ApiKeyLocation.HEADER)
+            ApiKeyAuthenticator("{{{basePathLiteral}}}", "X-Api-Key", "a\u007Fb", ApiKeyLocation.HEADER)
         }
         assertThrows(IllegalArgumentException::class.java) {
-            ApiKeyAuthenticator("{{{basePath}}}", "X-Api-Key", "a\u0000b", ApiKeyLocation.HEADER)
+            ApiKeyAuthenticator("{{{basePathLiteral}}}", "X-Api-Key", "a\u0000b", ApiKeyLocation.HEADER)
         }
-        assertNotNull(ApiKeyAuthenticator("{{{basePath}}}", "X-Api-Key", "a\tb", ApiKeyLocation.HEADER))
+        assertNotNull(ApiKeyAuthenticator("{{{basePathLiteral}}}", "X-Api-Key", "a\tb", ApiKeyLocation.HEADER))
     }
 
     @Test
@@ -765,7 +765,7 @@ class ClientTest {
                 },
             ) { followRedirects = false }
         val transport = TransportOptions.builder().httpClient(custom).build()
-        runCatching { runBlocking { {{clientClassName}}.withToken("{{{basePath}}}", "t", transport, hook).pet.getPetById(1L) } }
+        runCatching { runBlocking { {{clientClassName}}.withToken("{{{basePathLiteral}}}", "t", transport, hook).pet.getPetById(1L) } }
         runCatching { runBlocking { {{clientClassName}}.withAuthenticator(authenticator, transport, hook).pet.getPetById(1L) } }
         assertEquals(2, starts.size)
         custom.close()

@@ -7,7 +7,7 @@ describe {{moduleName}}::Configuration do
   it 'builder produces correct defaults' do
     config = {{moduleName}}::Configuration.builder.build
 
-    _(config.base_url).must_equal('{{{basePath}}}')
+    _(config.base_url).must_equal('{{{basePathLiteral}}}')
     _(config.default_headers).must_equal({})
   end
 
@@ -174,7 +174,7 @@ describe {{moduleName}}::Configuration do
     config = {{moduleName}}::Configuration.default_configuration
 
     _(config).must_be_instance_of({{moduleName}}::Configuration)
-    _(config.base_url).must_equal('{{{basePath}}}')
+    _(config.base_url).must_equal('{{{basePathLiteral}}}')
   end
 
   # bhv: config023
@@ -196,8 +196,8 @@ describe {{moduleName}}::Configuration do
 
   # bhv: misc276
   it 'the default configuration and builder both use the base URL declared in the specification' do
-    _({{moduleName}}::Configuration.default_configuration.base_url).must_equal('{{{basePath}}}')
-    _({{moduleName}}::Configuration.builder.build.base_url).must_equal('{{{basePath}}}')
+    _({{moduleName}}::Configuration.default_configuration.base_url).must_equal('{{{basePathLiteral}}}')
+    _({{moduleName}}::Configuration.builder.build.base_url).must_equal('{{{basePathLiteral}}}')
   end
 
   # bhv: misc277
@@ -219,15 +219,15 @@ describe {{moduleName}}::Configuration do
 
   # bhv: config018
   it 'a default constructed or built configuration uses the base URL from the spec' do
-    _({{moduleName}}::Configuration.default_configuration.base_url).must_equal('{{{basePath}}}')
-    _({{moduleName}}::Configuration.builder.build.base_url).must_equal('{{{basePath}}}')
+    _({{moduleName}}::Configuration.default_configuration.base_url).must_equal('{{{basePathLiteral}}}')
+    _({{moduleName}}::Configuration.builder.build.base_url).must_equal('{{{basePathLiteral}}}')
   end
 
   # bhv: config019
   it 'the default configuration factory returns the spec base URL' do
     config = {{moduleName}}::Configuration.default_configuration
 
-    _(config.base_url).must_equal('{{{basePath}}}')
+    _(config.base_url).must_equal('{{{basePathLiteral}}}')
     _(config.default_headers).must_equal({})
   end
 

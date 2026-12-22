@@ -36,7 +36,7 @@ export const SENSITIVE_HEADER_NAMES: ReadonlySet<string> = new Set<string>([
   '{{name}}',
 {{/sensitiveHeaderNames}}
 {{#decided.clientApiKeyHeaderNames}}
-  '{{nameLower}}',
+  '{{{nameLowerLiteral}}}',
 {{/decided.clientApiKeyHeaderNames}}
 ]);
 

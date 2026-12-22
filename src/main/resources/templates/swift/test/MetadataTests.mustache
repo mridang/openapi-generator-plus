@@ -475,7 +475,7 @@ import Testing
     // bhv: langswift046
     @Test("the README lists the license in the package section")
     func testTheREADMEListsTheLicenseInThePackageSection() throws {
-        #expect(try readme().contains("- License: {{licenseId}}"))
+        #expect(try readme().contains("- License: {{{licenseIdLiteral}}}"))
     }
 
     // bhv: metadata001

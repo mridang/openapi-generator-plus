@@ -59,7 +59,7 @@ public final class KotlinInfo {
                     final Object message = ((Map<?, ?>) check).get("message");
                     final Map<String, Object> row = new LinkedHashMap<>();
                     row.put("check", check);
-                    row.put("messageLiteral", BetterKotlinCodegen.escapeKotlinString(
+                    row.put("messageLiteral", KotlinModelDescriptor.DESCRIPTOR.stringBody(
                             message == null ? "" : String.valueOf(message)));
                     checks.add(row);
                 }

@@ -49,7 +49,7 @@ public final class JavaFilesView {
     }
 
     private static String literal(@Nullable Object text) {
-        return BetterJavaCodegen.escapeForJavaString(String.valueOf(text));
+        return JavaModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(text));
     }
 
     private static String unescaped(@Nullable Object text) {
@@ -103,17 +103,17 @@ public final class JavaFilesView {
 
     /** The homepage, when one is configured. */
     public List<Object> homepages() {
-        return present("homepageUrl");
+        return xml("homepageUrl");
     }
 
     /** The repository, when one is configured. */
     public List<Object> repositories() {
-        return present("repositoryUrl");
+        return xml("repositoryUrl");
     }
 
     /** The issue tracker, when one is configured. */
     public List<Object> issueTrackers() {
-        return present("issueTrackerUrl");
+        return xml("issueTrackerUrl");
     }
 
     /** The organization of the document's contact, when it names one. */
@@ -122,13 +122,24 @@ public final class JavaFilesView {
         if (!OptionalBlock.isSet(name)) {
             return List.of();
         }
-        return List.of(Map.of("name", String.valueOf(name), "urls", present("infoContactUrl")));
+        return List.of(Map.of("name", DocText.Escape.XML.apply(String.valueOf(name)), "urls", xml("infoContactUrl")));
     }
 
     /** One item when authors are configured, holding all of them. */
     public List<Map<String, Object>> developerBlocks() {
-        final List<?> authors = rows("authorList");
+        final List<Map<String, Object>> authors = new ArrayList<>();
+        for (final Object author : rows("authorList")) {
+            final Object name = author instanceof Map ? ((Map<?, ?>) author).get("name") : author;
+            authors.add(Map.of("name", DocText.Escape.XML.apply(String.valueOf(name))));
+        }
         return authors.isEmpty() ? List.of() : List.of(Map.of("developers", authors));
+    }
+
+    /** A configured text as the content of an XML element, or no item when it is not configured. */
+    private List<Object> xml(String key) {
+        final List<Object> texts = new ArrayList<>();
+        present(key).forEach(text -> texts.add(DocText.Escape.XML.apply(String.valueOf(text))));
+        return texts;
     }
 
     private List<Map<?, ?>> groupRows() {
@@ -269,7 +280,7 @@ public final class JavaFilesView {
         for (int i = 0; i < variables.size(); i++) {
             final Map<?, ?> variable = (Map<?, ?>) variables.get(i);
             final Map<String, Object> row = new HashMap<>();
-            row.put("varName", variable.get("varName"));
+            row.put("varNameLiteral", variable.get("varNameLiteral"));
             row.put("defaultLiteral", literal(variable.get("varDefault")));
             final Object description = variable.get("varDescription");
             row.put("descriptionLiteral", quoted(description));

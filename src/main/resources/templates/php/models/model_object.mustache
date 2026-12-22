@@ -8,12 +8,12 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 class {{classname}}{{#parents}} extends {{{.}}}{{/parents}} implements \Ds\Hashable
 {
 {{#discriminations}}
-    private const string DISCRIMINATOR_PROPERTY = '{{{property}}}';
+    private const string DISCRIMINATOR_PROPERTY = '{{{propertyLiteral}}}';
 
     /** @var array<string, class-string> */
     private const array DISCRIMINATOR_MAPPING = [
 {{#mappings}}
-        '{{{value}}}' => {{{reference}}}{{separator}}
+        '{{{valueLiteral}}}' => {{{reference}}}{{separator}}
 {{/mappings}}
     ];
 

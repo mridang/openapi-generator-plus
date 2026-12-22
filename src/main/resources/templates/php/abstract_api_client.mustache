@@ -48,7 +48,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         '{{name}}',
 {{/sensitiveHeaderNames}}
 {{#decided.clientApiKeyHeaderNames}}
-        '{{nameLower}}',
+        '{{{nameLowerLiteral}}}',
 {{/decided.clientApiKeyHeaderNames}}
     ];
 

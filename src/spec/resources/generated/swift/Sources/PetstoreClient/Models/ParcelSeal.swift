@@ -61,12 +61,16 @@ public struct ParcelSeal: Codable, @unchecked Sendable {
     let data = try container.decode(AnyCodable.self)
 
     struct DiscriminatorHelper: Decodable {
-      let kind: String
+      let value: String
+
+      enum CodingKeys: String, CodingKey {
+        case value = "kind"
+      }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
     let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
 
-    switch disc.kind {
+    switch disc.value {
     case "bare":
       let v = try ObjectSerializer.decodeFromData(rawData, as: AnyCodable.self)
       self._value = v
@@ -79,7 +83,7 @@ public struct ParcelSeal: Codable, @unchecked Sendable {
       throw DecodingError.dataCorrupted(
         DecodingError.Context(
           codingPath: decoder.codingPath,
-          debugDescription: "Unknown discriminator value: \(disc.kind)"
+          debugDescription: "Unknown discriminator value: \(disc.value)"
         )
       )
     }

@@ -77,7 +77,7 @@ final class PhpSupportView {
         out.put("noUnitTestsList", unitTests ? "" : " []");
         out.put("integrationTests", OptionalBlock.when(OptionalBlock.isSet(data.get("generateTests"))));
         final Object description = data.get("appDescription");
-        out.put("descriptions", OptionalBlock.of(description == null ? null : jsonText.apply(description.toString())));
+        out.put("descriptions", OptionalBlock.of(description == null ? null : jsonText.apply(DocText.Unescape.DOUBLE_QUOTED.apply(description.toString()))));
         out.put("defaultDescriptions", OptionalBlock.when(description == null));
         out.put("roundTripClasses", roundTripClasses());
         final boolean clientSchemes = client != null && OptionalBlock.isSet(client.clientHasClientSchemes());

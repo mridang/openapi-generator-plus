@@ -31,7 +31,7 @@ class ConfigurationTest {
         @DisplayName("a default constructed or built configuration uses the base URL from the spec")
         fun defaultBuilderUsesSpecBaseUrl() {
             val config = Configuration.builder().build()
-            assertEquals("{{{basePath}}}", config.baseUrl)
+            assertEquals("{{{basePathLiteral}}}", config.baseUrl)
         }
 
         @Test
@@ -81,7 +81,7 @@ class ConfigurationTest {
         @DisplayName("builder produces correct defaults")
         fun builderProducesCorrectDefaults() {
             val config = Configuration.builder().build()
-            assertEquals("{{{basePath}}}", config.baseUrl)
+            assertEquals("{{{basePathLiteral}}}", config.baseUrl)
             assertEquals(emptyMap<String, String>(), config.defaultHeaders)
         }
 
@@ -279,7 +279,7 @@ class ConfigurationTest {
         fun defaultConfigurationUsesSpecBaseUrl() {
             val config = Configuration.defaultConfiguration()
             assertNotNull(config)
-            assertEquals("{{{basePath}}}", config.baseUrl)
+            assertEquals("{{{basePathLiteral}}}", config.baseUrl)
             assertTrue(config.defaultHeaders.isEmpty())
         }
 
@@ -291,7 +291,7 @@ class ConfigurationTest {
             val second = Configuration.defaultConfiguration()
             assertEquals(first.baseUrl, second.baseUrl)
             assertEquals(first.defaultHeaders, second.defaultHeaders)
-            assertEquals("{{{basePath}}}", second.baseUrl)
+            assertEquals("{{{basePathLiteral}}}", second.baseUrl)
         }
 
         @Test
@@ -299,7 +299,7 @@ class ConfigurationTest {
         @DisplayName("there is no process-wide default configuration to set")
         fun thereIsNoProcessWideDefaultConfigurationToSet() {
             Configuration.builder().baseUrl("https://elsewhere.example.com").build()
-            assertEquals("{{{basePath}}}", Configuration.defaultConfiguration().baseUrl)
+            assertEquals("{{{basePathLiteral}}}", Configuration.defaultConfiguration().baseUrl)
         }
 
         @Test
@@ -431,8 +431,8 @@ class ConfigurationTest {
     @Tag("misc276")
     @DisplayName("the default configuration and builder both use the base URL declared in the specification")
     fun theDefaultConfigurationAndBuilderBothUseTheBaseURLDeclaredInTheSpecification() = runBlocking<Unit> {
-        assertEquals("{{{basePath}}}", Configuration.defaultConfiguration().baseUrl)
-        assertEquals("{{{basePath}}}", Configuration.builder().build().baseUrl)
+        assertEquals("{{{basePathLiteral}}}", Configuration.defaultConfiguration().baseUrl)
+        assertEquals("{{{basePathLiteral}}}", Configuration.builder().build().baseUrl)
     }
 
     @Test

@@ -61,12 +61,16 @@ public struct AdoptionResult: Codable, @unchecked Sendable {
     let data = try container.decode(AnyCodable.self)
 
     struct DiscriminatorHelper: Decodable {
-      let outcome: String
+      let value: String
+
+      enum CodingKeys: String, CodingKey {
+        case value = "outcome"
+      }
     }
     let rawData = try ObjectSerializer.encodeToData(data)
     let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
 
-    switch disc.outcome {
+    switch disc.value {
     case "approved":
       let v = try ObjectSerializer.decodeFromData(rawData, as: ApprovedAdoption.self)
       self._value = v
@@ -79,7 +83,7 @@ public struct AdoptionResult: Codable, @unchecked Sendable {
       throw DecodingError.dataCorrupted(
         DecodingError.Context(
           codingPath: decoder.codingPath,
-          debugDescription: "Unknown discriminator value: \(disc.outcome)"
+          debugDescription: "Unknown discriminator value: \(disc.value)"
         )
       )
     }

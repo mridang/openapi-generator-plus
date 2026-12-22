@@ -9,7 +9,7 @@ describe('Configuration', () => {
   test('builder produces correct defaults', () => {
     const config = Configuration.builder().build();
 
-    expect(config.baseUrl).toBe('{{{basePath}}}');
+    expect(config.baseUrl).toBe('{{{basePathLiteral}}}');
     expect(config.defaultHeaders).toEqual({});
   });
 
@@ -159,15 +159,15 @@ describe('Configuration', () => {
 
   // bhv: config018
   test('a default constructed or built configuration uses the base URL from the spec', () => {
-    expect(new Configuration().baseUrl).toBe('{{{basePath}}}');
-    expect(Configuration.builder().build().baseUrl).toBe('{{{basePath}}}');
+    expect(new Configuration().baseUrl).toBe('{{{basePathLiteral}}}');
+    expect(Configuration.builder().build().baseUrl).toBe('{{{basePathLiteral}}}');
   });
 
   // bhv: config019
   test('the default configuration factory returns the spec base URL', () => {
     const config = Configuration.defaultConfiguration();
 
-    expect(config.baseUrl).toBe('{{{basePath}}}');
+    expect(config.baseUrl).toBe('{{{basePathLiteral}}}');
     expect(config.defaultHeaders).toEqual({});
   });
 
@@ -212,7 +212,7 @@ describe('Configuration', () => {
     const config = Configuration.defaultConfiguration();
 
     expect(config).toBeInstanceOf(Configuration);
-    expect(config.baseUrl).toBe('{{{basePath}}}');
+    expect(config.baseUrl).toBe('{{{basePathLiteral}}}');
   });
 
   // bhv: config023
@@ -328,8 +328,8 @@ describe('Configuration debug text misc behaviours', () => {
 describe('Configuration misc default behaviours', () => {
   // bhv: misc276
   test('the default configuration and builder both use the base URL declared in the specification', () => {
-    expect(Configuration.defaultConfiguration().baseUrl).toBe('{{{basePath}}}');
-    expect(new ConfigurationBuilder().build().baseUrl).toBe('{{{basePath}}}');
+    expect(Configuration.defaultConfiguration().baseUrl).toBe('{{{basePathLiteral}}}');
+    expect(new ConfigurationBuilder().build().baseUrl).toBe('{{{basePathLiteral}}}');
   });
 
   // bhv: misc277

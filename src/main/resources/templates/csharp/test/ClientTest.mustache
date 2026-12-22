@@ -15,7 +15,7 @@ namespace Test;
 public sealed class ClientTest : IDisposable
 {
     private readonly BearerAuthenticator _authenticator =
-        new("{{{basePath}}}", "test-token");
+        new("{{{basePathLiteral}}}", "test-token");
 
     public void Dispose()
     {
@@ -770,9 +770,9 @@ public sealed class ClientTest : IDisposable
         // construction (matching the 10-SDK majority), so a malformed token
         // throws when the authenticator is created, not at first use.
         Assert.Throws<ArgumentException>(() =>
-            new BearerAuthenticator("{{{basePath}}}", "tok\r\nInjected: yes"));
+            new BearerAuthenticator("{{{basePathLiteral}}}", "tok\r\nInjected: yes"));
         Assert.Throws<ArgumentException>(() =>
-            new BearerAuthenticator("{{{basePath}}}", "ñoño"));
+            new BearerAuthenticator("{{{basePathLiteral}}}", "ñoño"));
     }
 
     [Fact(DisplayName = "bearer rejects empty token")]
@@ -783,9 +783,9 @@ public sealed class ClientTest : IDisposable
         // bare "Authorization: Bearer " header, sending the request
         // unauthenticated. It must be rejected like the api-key empty guard.
         Assert.Throws<ArgumentException>(() =>
-            new BearerAuthenticator("{{{basePath}}}", ""));
+            new BearerAuthenticator("{{{basePathLiteral}}}", ""));
         Assert.Throws<ArgumentException>(() =>
-            new BearerAuthenticator("{{{basePath}}}", "   "));
+            new BearerAuthenticator("{{{basePathLiteral}}}", "   "));
     }
 
     [Fact(DisplayName = "api key header rejects crlf and non ascii")]
@@ -798,19 +798,19 @@ public sealed class ClientTest : IDisposable
         // (\r\n) and silent UTF-8 mangling that varies per HTTP lib.
         // auth-validation-timing: validation runs eagerly at construction.
         Assert.Throws<ArgumentException>(() =>
-            new ApiKeyAuthenticator("{{{basePath}}}", "X-Api-Key", "abc\r\nInjected: yes", ApiKeyLocation.Header));
+            new ApiKeyAuthenticator("{{{basePathLiteral}}}", "X-Api-Key", "abc\r\nInjected: yes", ApiKeyLocation.Header));
         Assert.Throws<ArgumentException>(() =>
-            new ApiKeyAuthenticator("{{{basePath}}}", "X-Api-Key", "kéy", ApiKeyLocation.Header));
+            new ApiKeyAuthenticator("{{{basePathLiteral}}}", "X-Api-Key", "kéy", ApiKeyLocation.Header));
         // Non-header locations accept arbitrary (non-control) chars.
         Assert.NotNull(
-            new ApiKeyAuthenticator("{{{basePath}}}", "api_key", "kéy", ApiKeyLocation.Query).GetQueryParams());
+            new ApiKeyAuthenticator("{{{basePathLiteral}}}", "api_key", "kéy", ApiKeyLocation.Query).GetQueryParams());
     }
 
     [Fact(DisplayName = "api key query accepts non ascii")]
     [Trait("bhv", "lifecycle003")]
     public void ApiKeyQueryAcceptsNonAscii()
     {
-        var auth = new ApiKeyAuthenticator("{{{basePath}}}", "api_key", "kéy", ApiKeyLocation.Query);
+        var auth = new ApiKeyAuthenticator("{{{basePathLiteral}}}", "api_key", "kéy", ApiKeyLocation.Query);
 
         Assert.Equal(
             new Dictionary<string, string> { ["api_key"] = "kéy" },
@@ -838,9 +838,9 @@ public sealed class ClientTest : IDisposable
     public void TheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters()
     {
         Assert.Throws<ArgumentException>(() =>
-            new ApiKeyAuthenticator("{{{basePath}}}", "X-Api-Key", "abc\r\nInjected: yes", ApiKeyLocation.Header));
+            new ApiKeyAuthenticator("{{{basePathLiteral}}}", "X-Api-Key", "abc\r\nInjected: yes", ApiKeyLocation.Header));
         Assert.Throws<ArgumentException>(() =>
-            new ApiKeyAuthenticator("{{{basePath}}}", "X-Api-Key", "kéy", ApiKeyLocation.Header));
+            new ApiKeyAuthenticator("{{{basePathLiteral}}}", "X-Api-Key", "kéy", ApiKeyLocation.Header));
     }
 
     [Fact(DisplayName = "a valid header key is sent exactly on the wire")]

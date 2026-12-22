@@ -1,6 +1,6 @@
-# {{appNameBase}} SDK
+# {{{appNameBaseMarkdown}}} SDK
 
-Auto-generated Ruby SDK client for the {{appName}} API.
+Auto-generated Ruby SDK client for the {{{appNameMarkdown}}} API.
 {{#rubyInfoBlocks}}
 
 ## API information
@@ -288,7 +288,7 @@ tenant_hook = Class.new do
   end
 end.new
 
-client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePath}}}', 'token', call_hook: tenant_hook)
+client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}', 'token', call_hook: tenant_hook)
 ```
 
 #### OpenTelemetry
@@ -300,7 +300,7 @@ This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTel
 ```
 
 ```rb
-client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePath}}}', 'token', call_hook: TelemetryCallHook.new)
+client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}', 'token', call_hook: TelemetryCallHook.new)
 ```
 
 ### Versioning
@@ -319,7 +319,7 @@ Fails when a dependency has a known vulnerability (`bundle-audit check --update`
 
 - Name: `{{gemName}}`
 - Version: `{{gemVersion}}`
-- License: {{licenseId}}
+- License: {{{licenseIdMarkdown}}}
 {{#rubyRepositoryLinks}}
 - Repository: {{{.}}}
 {{/rubyRepositoryLinks}}
@@ -465,7 +465,7 @@ through a local HTTP-CONNECT bridge or configure it at the OS level.
 
 ### `LICENSE` file is not auto-emitted
 
-The package manifest declares {{licenseId}}, but no `LICENSE` / `LICENSE.md` file
+The package manifest declares {{{licenseIdMarkdown}}}, but no `LICENSE` / `LICENSE.md` file
 is generated alongside the sources. Drop the appropriate license text
 into the generated tree as part of your release pipeline before
 publishing to a registry — most registries warn or block on a missing

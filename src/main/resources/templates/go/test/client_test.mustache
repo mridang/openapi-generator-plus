@@ -26,7 +26,7 @@ import (
 // bhv: lifecycle012
 func TestClient_ConstructWithAuthenticatorOnly(t *testing.T) {
 	t.Parallel()
-	authenticator := mustBearer(t, "{{{basePath}}}", "test-token")
+	authenticator := mustBearer(t, "{{{basePathLiteral}}}", "test-token")
 
 	client := {{packageName}}.New{{clientClassName}}(authenticator, nil)
 
@@ -60,7 +60,7 @@ func TestClient_ConstructWithAuthenticatorAndNilTransportOptions(t *testing.T) {
 	t.Parallel()
 	// A nil transport must fall back to the default builder output, so the
 	// constructor stays usable when callers do not customise transport.
-	authenticator := mustBearer(t, "{{{basePath}}}", "test-token")
+	authenticator := mustBearer(t, "{{{basePathLiteral}}}", "test-token")
 
 	client := {{packageName}}.New{{clientClassName}}(authenticator, nil)
 
@@ -72,7 +72,7 @@ func TestClient_ConstructWithAuthenticatorAndNilTransportOptions(t *testing.T) {
 // bhv: lifecycle011
 func TestClient_ConstructWithAuthenticatorAndTransportOptions(t *testing.T) {
 	t.Parallel()
-	authenticator := mustBearer(t, "{{{basePath}}}", "test-token")
+	authenticator := mustBearer(t, "{{{basePathLiteral}}}", "test-token")
 	transport, buildErr := {{packageName}}.NewTransportOptionsBuilder().Build()
 	if buildErr != nil {
 		t.Fatal(buildErr)
@@ -132,7 +132,7 @@ func TestClient_ApiKeyHeaderRejectsCrlfAndNonAscii(t *testing.T) {
 	}
 
 	// Non-header locations accept arbitrary chars.
-	queryAuth := mustApiKey(t, "{{{basePath}}}", "api_key", "kéy", auth.ApiKeyLocationQuery)
+	queryAuth := mustApiKey(t, "{{{basePathLiteral}}}", "api_key", "kéy", auth.ApiKeyLocationQuery)
 	got := queryAuth.QueryParams()
 	if got["api_key"] != "kéy" {
 		t.Fatalf("expected query param 'kéy', got %v", got)
@@ -142,7 +142,7 @@ func TestClient_ApiKeyHeaderRejectsCrlfAndNonAscii(t *testing.T) {
 // bhv: lifecycle001
 func TestClient_ApiGroupsAreAccessible(t *testing.T) {
 	t.Parallel()
-	authenticator := mustBearer(t, "{{{basePath}}}", "test-token")
+	authenticator := mustBearer(t, "{{{basePathLiteral}}}", "test-token")
 
 	client := {{packageName}}.New{{clientClassName}}(authenticator, nil)
 
@@ -160,7 +160,7 @@ func TestClient_ApiGroupsAreAccessible(t *testing.T) {
 // bhv: langgo023
 func TestClient_ClientSubAccessorsUseShortGroupNames(t *testing.T) {
 	t.Parallel()
-	authenticator := mustBearer(t, "{{{basePath}}}", "test-token")
+	authenticator := mustBearer(t, "{{{basePathLiteral}}}", "test-token")
 
 	client := {{packageName}}.New{{clientClassName}}(authenticator, nil)
 
@@ -280,7 +280,7 @@ func TestClient_ClientWithTokenFailsWhenAcredentialCannotBeResolved(t *testing.T
 
 	for name, build := range map[string]func() (*{{packageName}}.{{clientClassName}}, error){
 		"no host":  func() (*{{packageName}}.{{clientClassName}}, error) { return {{packageName}}.New{{clientClassName}}WithToken("", "token", nil) },
-		"no token": func() (*{{packageName}}.{{clientClassName}}, error) { return {{packageName}}.New{{clientClassName}}WithToken("{{{basePath}}}", "", nil) },
+		"no token": func() (*{{packageName}}.{{clientClassName}}, error) { return {{packageName}}.New{{clientClassName}}WithToken("{{{basePathLiteral}}}", "", nil) },
 	} {
 		client, err := build()
 		if !errors.Is(err, {{packageName}}.ErrMissingCredential) {
@@ -353,7 +353,7 @@ func TestClient_WithTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne(t
 func TestClient_FailsWhenTheClientIsBuiltWithNoTokenAndNoVariable(t *testing.T) {
 	t.Setenv("{{envBaseUrlVariable}}", "")
 
-	if _, err := {{packageName}}.New{{clientClassName}}WithTokenProvider("{{{basePath}}}", nil, nil); !errors.Is(err, auth.ErrInvalidBearerToken) {
+	if _, err := {{packageName}}.New{{clientClassName}}WithTokenProvider("{{{basePathLiteral}}}", nil, nil); !errors.Is(err, auth.ErrInvalidBearerToken) {
 		t.Errorf("expected ErrInvalidBearerToken for a nil provider, got %v", err)
 	}
 	provider := func(context.Context) (string, error) { return "token", nil }
@@ -390,7 +390,7 @@ func TestClient_ReadsTheTokenFromTheEnvironmentWhenNoneIsPassed(t *testing.T) {
 // bhv: lifecycle003
 func TestClient_ApiKeyQueryAcceptsNonAscii(t *testing.T) {
 	t.Parallel()
-	queryAuth := mustApiKey(t, "{{{basePath}}}", "api_key", "kéy", auth.ApiKeyLocationQuery)
+	queryAuth := mustApiKey(t, "{{{basePathLiteral}}}", "api_key", "kéy", auth.ApiKeyLocationQuery)
 	if got := queryAuth.QueryParams()["api_key"]; got != "kéy" {
 		t.Fatalf("expected the non-ASCII query key to pass through, got %q", got)
 	}
@@ -407,7 +407,7 @@ func TestClient_TheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacte
 // bhv: lifecycle005
 func TestClient_BearerRejectsEmptyToken(t *testing.T) {
 	t.Parallel()
-	authenticator, err := auth.NewBearerAuthenticator("{{{basePath}}}", "")
+	authenticator, err := auth.NewBearerAuthenticator("{{{basePathLiteral}}}", "")
 	if !errors.Is(err, auth.ErrInvalidBearerToken) {
 		t.Fatalf("expected ErrInvalidBearerToken for an empty token, got %v", err)
 	}
@@ -420,7 +420,7 @@ func TestClient_BearerRejectsEmptyToken(t *testing.T) {
 func TestClient_TheBearerAuthenticatorRejectsCRLFAndNonASCIICharactersPerRFC7230(t *testing.T) {
 	t.Parallel()
 	for _, bad := range []string{"tok\r\nInjected: yes", "ñoño"} {
-		if _, err := auth.NewBearerAuthenticator("{{{basePath}}}", bad); !errors.Is(err, auth.ErrInvalidBearerToken) {
+		if _, err := auth.NewBearerAuthenticator("{{{basePathLiteral}}}", bad); !errors.Is(err, auth.ErrInvalidBearerToken) {
 			t.Errorf("token %q: expected ErrInvalidBearerToken, got %v", bad, err)
 		}
 	}
@@ -593,7 +593,7 @@ func TestClient_APassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken(t *t
 // bhv: auth040
 func TestClient_AnEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset(t *testing.T) {
 	t.Setenv("{{envTokenVariable}}", "")
-	client, err := {{packageName}}.New{{clientClassName}}WithToken("{{{basePath}}}", "", nil)
+	client, err := {{packageName}}.New{{clientClassName}}WithToken("{{{basePathLiteral}}}", "", nil)
 	if !errors.Is(err, {{packageName}}.ErrMissingCredential) || client != nil {
 		t.Errorf("expected ErrMissingCredential and no client, got %v %v", client, err)
 	}

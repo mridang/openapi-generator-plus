@@ -9,7 +9,7 @@ use {{packageName}}::*;
 fn default_configuration_is_stateless() {
     let config = Configuration::default();
 
-    assert_eq!(config.base_url(), "{{{basePath}}}");
+    assert_eq!(config.base_url(), "{{{basePathLiteral}}}");
     assert!(config.default_headers().is_empty());
 }
 
@@ -18,14 +18,14 @@ fn default_configuration_is_stateless() {
 fn there_is_no_process_wide_default_configuration_to_set() {
     let _ = ConfigurationBuilder::new().base_url("https://elsewhere.example.com").build();
 
-    assert_eq!(Configuration::default().base_url(), "{{{basePath}}}");
+    assert_eq!(Configuration::default().base_url(), "{{{basePathLiteral}}}");
 }
 
 #[test]
 /* bhv: config018 */
 fn a_default_constructed_or_built_configuration_uses_the_base_url_from_the_spec() {
-    assert_eq!(Configuration::default().base_url(), "{{{basePath}}}");
-    assert_eq!(ConfigurationBuilder::new().build().base_url(), "{{{basePath}}}");
+    assert_eq!(Configuration::default().base_url(), "{{{basePathLiteral}}}");
+    assert_eq!(ConfigurationBuilder::new().build().base_url(), "{{{basePathLiteral}}}");
 }
 
 #[test]
@@ -40,7 +40,7 @@ fn the_default_configuration_and_builder_both_use_the_base_url_declared_in_the_s
 fn the_default_configuration_factory_returns_the_spec_base_url() {
     let config = Configuration::builder().build();
 
-    assert_eq!(config.base_url(), "{{{basePath}}}");
+    assert_eq!(config.base_url(), "{{{basePathLiteral}}}");
     assert!(config.default_headers().is_empty());
 }
 
@@ -64,7 +64,7 @@ fn repeated_calls_to_the_default_configuration_factory_return_the_same_base_url(
     let second = Configuration::default();
 
     assert_eq!(first.base_url(), second.base_url());
-    assert_eq!(first.base_url(), "{{{basePath}}}");
+    assert_eq!(first.base_url(), "{{{basePathLiteral}}}");
 }
 
 #[test]
@@ -88,7 +88,7 @@ fn mutating_the_returned_default_headers_does_not_change_the_configuration() {
 fn builder_produces_correct_defaults() {
     let config = ConfigurationBuilder::new().build();
 
-    assert_eq!(config.base_url(), "{{{basePath}}}");
+    assert_eq!(config.base_url(), "{{{basePathLiteral}}}");
     assert!(config.default_headers().is_empty());
 }
 
@@ -96,7 +96,7 @@ fn builder_produces_correct_defaults() {
 /* bhv: config007 */
 fn builder_returns_configuration_builder_instance() {
     let config = ConfigurationBuilder::new().build();
-    assert_eq!(config.base_url(), "{{{basePath}}}");
+    assert_eq!(config.base_url(), "{{{basePathLiteral}}}");
 }
 
 /// `Configuration::builder()` is the static entry point every SDK exposes.

@@ -6,7 +6,7 @@ defmodule {{moduleName}}.ConfigurationTest do
   test "builder produces correct defaults" do
     config = {{moduleName}}.Configuration.new()
 
-    assert config.base_url == "{{{basePath}}}"
+    assert config.base_url == "{{{basePathLiteral}}}"
     assert config.default_headers == %{}
   end
 
@@ -82,23 +82,23 @@ defmodule {{moduleName}}.ConfigurationTest do
 
   @tag bhv: "config018"
   test "a default constructed or built configuration uses the base URL from the spec" do
-    assert {{moduleName}}.Configuration.new().base_url == "{{{basePath}}}"
+    assert {{moduleName}}.Configuration.new().base_url == "{{{basePathLiteral}}}"
 
     built = {{moduleName}}.Configuration.new(default_headers: %{"X-Trace" => "1"})
-    assert built.base_url == "{{{basePath}}}"
+    assert built.base_url == "{{{basePathLiteral}}}"
   end
 
   @tag bhv: "misc276"
   test "the default configuration and builder both use the base URL declared in the specification" do
-    assert {{moduleName}}.Configuration.default().base_url == "{{{basePath}}}"
-    assert {{moduleName}}.Configuration.new().base_url == "{{{basePath}}}"
+    assert {{moduleName}}.Configuration.default().base_url == "{{{basePathLiteral}}}"
+    assert {{moduleName}}.Configuration.new().base_url == "{{{basePathLiteral}}}"
   end
 
   @tag bhv: "config019"
   test "the default configuration factory returns the spec base URL" do
     config = {{moduleName}}.Configuration.default()
 
-    assert config.base_url == "{{{basePath}}}"
+    assert config.base_url == "{{{basePathLiteral}}}"
     assert config.default_headers == %{}
   end
 
@@ -240,7 +240,7 @@ defmodule {{moduleName}}.ConfigurationTest do
   test "default configuration is stateless" do
     config = {{moduleName}}.Configuration.default()
     assert %{{moduleName}}.Configuration{} = config
-    assert config.base_url == "{{{basePath}}}"
+    assert config.base_url == "{{{basePathLiteral}}}"
   end
 
   @tag bhv: "config016"

@@ -14,14 +14,14 @@ class TestConfigurationDefaults:
     def test_a_default_constructed_or_built_configuration_uses_the_base_url_from_the_spec(self) -> None:
         config = Configuration()
 
-        assert config.base_url == '{{{basePath}}}'
+        assert config.base_url == '{{{basePathLiteral}}}'
         assert len(config.default_headers) == 0
 
     @pytest.mark.bhv("config005")
     def test_builder_produces_correct_defaults(self) -> None:
         config = Configuration.builder().build()
 
-        assert config.base_url == '{{{basePath}}}'
+        assert config.base_url == '{{{basePathLiteral}}}'
         assert len(config.default_headers) == 0
 
     @pytest.mark.bhv("config007")
@@ -32,7 +32,7 @@ class TestConfigurationDefaults:
 
     @pytest.mark.bhv("misc276")
     def test_the_default_configuration_and_builder_both_use_the_base_url_declared_in_the_specification(self) -> None:
-        assert Configuration.builder().build().base_url == '{{{basePath}}}'
+        assert Configuration.builder().build().base_url == '{{{basePathLiteral}}}'
 
     @pytest.mark.bhv("misc277")
     def test_each_call_to_the_default_configuration_returns_a_distinct_configuration_object(self) -> None:
@@ -260,13 +260,13 @@ class TestDefaultConfiguration:
         config = Configuration.default_configuration()
 
         assert isinstance(config, Configuration)
-        assert config.base_url == '{{{basePath}}}'
+        assert config.base_url == '{{{basePathLiteral}}}'
 
     @pytest.mark.bhv("config019")
     def test_the_default_configuration_factory_returns_the_spec_base_url(self) -> None:
         config = Configuration.default_configuration()
 
-        assert config.base_url == '{{{basePath}}}'
+        assert config.base_url == '{{{basePathLiteral}}}'
         assert len(config.default_headers) == 0
 
     @pytest.mark.bhv("config023")

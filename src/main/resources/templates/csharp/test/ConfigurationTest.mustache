@@ -11,8 +11,8 @@ public class ConfigurationTest
     [Trait("bhv", "misc276")]
     public void TheDefaultConfigurationAndBuilderBothUseTheBaseURLDeclaredInTheSpecification()
     {
-        Assert.Equal("{{{basePath}}}", Configuration.DefaultConfiguration().BaseUrl);
-        Assert.Equal("{{{basePath}}}", Configuration.Builder().Build().BaseUrl);
+        Assert.Equal("{{{basePathLiteral}}}", Configuration.DefaultConfiguration().BaseUrl);
+        Assert.Equal("{{{basePathLiteral}}}", Configuration.Builder().Build().BaseUrl);
     }
 
     [Fact(DisplayName = "each call to the default configuration returns a distinct configuration object")]
@@ -41,7 +41,7 @@ public class ConfigurationTest
     {
         var config = new Configuration();
 
-        Assert.Equal("{{{basePath}}}", config.BaseUrl);
+        Assert.Equal("{{{basePathLiteral}}}", config.BaseUrl);
         Assert.Empty(config.DefaultHeaders);
     }
 
@@ -51,7 +51,7 @@ public class ConfigurationTest
     {
         var config = Configuration.Builder().Build();
 
-        Assert.Equal("{{{basePath}}}", config.BaseUrl);
+        Assert.Equal("{{{basePathLiteral}}}", config.BaseUrl);
         Assert.Empty(config.DefaultHeaders);
     }
 
@@ -358,7 +358,7 @@ public class ConfigurationTest
         var config = Configuration.DefaultConfiguration();
 
         Assert.IsType<Configuration>(config);
-        Assert.Equal("{{{basePath}}}", config.BaseUrl);
+        Assert.Equal("{{{basePathLiteral}}}", config.BaseUrl);
         Assert.Empty(config.DefaultHeaders);
     }
 
@@ -383,8 +383,8 @@ public class ConfigurationTest
         var second = Configuration.DefaultConfiguration();
 
         Assert.NotSame(first, second);
-        Assert.Equal("{{{basePath}}}", first.BaseUrl);
-        Assert.Equal("{{{basePath}}}", second.BaseUrl);
+        Assert.Equal("{{{basePathLiteral}}}", first.BaseUrl);
+        Assert.Equal("{{{basePathLiteral}}}", second.BaseUrl);
     }
 
     [Fact(DisplayName = "no process wide default configuration exists so each lookup returns a fresh configuration")]

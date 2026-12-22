@@ -78,7 +78,7 @@ class OpenApi32ParserExtensionTest {
         assertAll(
                 () -> assertEquals("3.2.0", api.getOpenapi()),
                 () -> assertEquals("Ledger Fixture", api.getInfo().getTitle()),
-                () -> assertEquals(7, api.getPaths().keySet().stream()
+                () -> assertEquals(8, api.getPaths().keySet().stream()
                         .map(OpenApi32ParserExtension::resourcePath).distinct().count()));
     }
 
@@ -631,6 +631,17 @@ class OpenApi32ParserExtensionTest {
                                     "the request body example is not documented"),
                             () -> assertTrue(all.contains("https://example.com/ledgers/archived.json"),
                                     "the external example is not documented"),
+                            () -> assertTrue(all.contains("No such ledger book")
+                                            && all.contains("The ledger book was shredded")
+                                            && all.contains("The closed ledger book"),
+                                    "a response summary of a component, an override or a reusable path item is missing"),
+                            () -> assertTrue(all.contains(
+                                            "https://auth.example.com/.well-known/oauth-authorization-server")
+                                            && all.contains("https://auth.example.com/device"),
+                                    "the metadata URL or the device flow is missing"),
+                            () -> assertTrue(all.toLowerCase(java.util.Locale.ROOT).replace("_", "")
+                                    .contains("dropledgerclosure"),
+                                    "the operation without responses is missing"),
                             () -> assertTrue(all.contains("x-audience") && all.contains("ledger-team"),
                                     "the exposed extension is not documented"));
                 }));

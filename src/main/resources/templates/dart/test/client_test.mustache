@@ -77,13 +77,13 @@ void main() {
       }
 
       expect(
-        () => {{clientClassName}}.withToken(host: '{{{basePath}}}'),
+        () => {{clientClassName}}.withToken(host: '{{{basePathLiteral}}}'),
         throwsA(isA<ArgumentError>()),
       );
     });
 
     test('an environment credential that is set but empty counts as unset and an empty value is refused', tags: ['misc068'], () {
-      const host = '{{{basePath}}}';
+      const host = '{{{basePathLiteral}}}';
       if ({{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable] != null) {
         expect(() => {{clientClassName}}.withToken(host: host, accessToken: ''), returnsNormally);
         return;
@@ -102,13 +102,13 @@ void main() {
       }
 
       expect(
-        () => {{clientClassName}}.withToken(host: '{{{basePath}}}'),
+        () => {{clientClassName}}.withToken(host: '{{{basePathLiteral}}}'),
         throwsA(isA<ArgumentError>()),
       );
     });
 
     test('construct with authenticator only', tags: ['lifecycle012'], () {
-      final authenticator = BearerAuthenticator(host: '{{{basePath}}}', token: 'test-token');
+      final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
 
       final client = {{clientClassName}}(authenticator: authenticator);
 
@@ -116,7 +116,7 @@ void main() {
     });
 
     test('construct with authenticator and nil transport options', tags: ['lifecycle010'], () {
-      final authenticator = BearerAuthenticator(host: '{{{basePath}}}', token: 'test-token');
+      final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
 
       final client = {{clientClassName}}(authenticator: authenticator, transportOptions: null);
 
@@ -124,7 +124,7 @@ void main() {
     });
 
     test('construct with authenticator and transport options', tags: ['lifecycle011'], () {
-      final authenticator = BearerAuthenticator(host: '{{{basePath}}}', token: 'test-token');
+      final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
       final transport = TransportOptionsBuilder().build();
 
       final client = {{clientClassName}}(authenticator: authenticator, transportOptions: transport);
@@ -133,7 +133,7 @@ void main() {
     });
 
     test('close on a client with a supplied transport leaves that transport usable', tags: ['lifecycle007'], () {
-      final authenticator = BearerAuthenticator(host: '{{{basePath}}}', token: 'test-token');
+      final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
       final transport = TransportOptionsBuilder()
           .httpClient(MockClient((_) async => http.Response('', 200)))
           .build();
@@ -171,13 +171,13 @@ void main() {
           {{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable];
       if (fromEnvironment == null) {
         expect(
-          () => {{clientClassName}}.withToken(host: '{{{basePath}}}'),
+          () => {{clientClassName}}.withToken(host: '{{{basePathLiteral}}}'),
           throwsA(isA<ArgumentError>()),
         );
         return;
       }
 
-      expect({{clientClassName}}.withToken(host: '{{{basePath}}}'), isNotNull);
+      expect({{clientClassName}}.withToken(host: '{{{basePathLiteral}}}'), isNotNull);
     });
 
     test('fails when the client is built with no token and no variable', tags: ['lifecycle013'], () {
@@ -202,11 +202,11 @@ void main() {
 
     test('the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230', tags: ['lifecycle006'], () {
       expect(
-        () => BearerAuthenticator(host: '{{{basePath}}}', token: 'tok\r\nInjected: yes'),
+        () => BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'tok\r\nInjected: yes'),
         throwsArgumentError,
       );
       expect(
-        () => BearerAuthenticator(host: '{{{basePath}}}', token: 'ñoño'),
+        () => BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'ñoño'),
         throwsArgumentError,
       );
     });
@@ -216,11 +216,11 @@ void main() {
       // emit a bare "Authorization: Bearer " header and send the request
       // unauthenticated, so the constructor must reject it.
       expect(
-        () => BearerAuthenticator(host: '{{{basePath}}}', token: ''),
+        () => BearerAuthenticator(host: '{{{basePathLiteral}}}', token: ''),
         throwsArgumentError,
       );
       expect(
-        () => BearerAuthenticator(host: '{{{basePath}}}', token: '   '),
+        () => BearerAuthenticator(host: '{{{basePathLiteral}}}', token: '   '),
         throwsArgumentError,
       );
     });
@@ -231,7 +231,7 @@ void main() {
       // mangling that varies per HTTP lib.
       expect(
         () => ApiKeyAuthenticator(
-          host: '{{{basePath}}}',
+          host: '{{{basePathLiteral}}}',
           keyParamName: 'X-Api-Key',
           apiKey: 'abc\r\nInjected: yes',
           location: ApiKeyLocation.header,
@@ -240,7 +240,7 @@ void main() {
       );
       expect(
         () => ApiKeyAuthenticator(
-          host: '{{{basePath}}}',
+          host: '{{{basePathLiteral}}}',
           keyParamName: 'X-Api-Key',
           apiKey: 'kéy',
           location: ApiKeyLocation.header,
@@ -250,7 +250,7 @@ void main() {
 
       // Non-header locations accept arbitrary chars.
       final queryAuth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'api_key',
         apiKey: 'kéy',
         location: ApiKeyLocation.query,
@@ -261,7 +261,7 @@ void main() {
     test('api key header rejects crlf and non ascii', tags: ['lifecycle002'], () {
       expect(
         () => ApiKeyAuthenticator(
-          host: '{{{basePath}}}',
+          host: '{{{basePathLiteral}}}',
           keyParamName: 'X-Api-Key',
           apiKey: 'abc\ndef',
           location: ApiKeyLocation.header,
@@ -270,7 +270,7 @@ void main() {
       );
       expect(
         () => ApiKeyAuthenticator(
-          host: '{{{basePath}}}',
+          host: '{{{basePathLiteral}}}',
           keyParamName: 'X-Api-Key',
           apiKey: 'naïve',
           location: ApiKeyLocation.header,
@@ -281,7 +281,7 @@ void main() {
 
     test('api key query accepts non ascii', tags: ['lifecycle003'], () {
       final queryAuth = ApiKeyAuthenticator(
-        host: '{{{basePath}}}',
+        host: '{{{basePathLiteral}}}',
         keyParamName: 'api_key',
         apiKey: 'naïve',
         location: ApiKeyLocation.query,
@@ -295,13 +295,13 @@ void main() {
           {{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable];
       if (fromEnvironment == null) {
         expect(
-          () => {{clientClassName}}.withToken(host: '{{{basePath}}}'),
+          () => {{clientClassName}}.withToken(host: '{{{basePathLiteral}}}'),
           throwsA(isA<ArgumentError>()),
         );
         return;
       }
 
-      expect({{clientClassName}}.withToken(host: '{{{basePath}}}'), isNotNull);
+      expect({{clientClassName}}.withToken(host: '{{{basePathLiteral}}}'), isNotNull);
     });
 
 {{#dartFirstSchemes}}
@@ -357,7 +357,7 @@ void main() {
     });
 
     test('api groups are accessible', tags: ['lifecycle001'], () {
-      final authenticator = BearerAuthenticator(host: '{{{basePath}}}', token: 'test-token');
+      final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
 
       final client = {{clientClassName}}(authenticator: authenticator);
 
@@ -595,7 +595,7 @@ void main() {
   });
 
   group('mockable {{clientClassName}}', () {
-    final authenticator = BearerAuthenticator(host: '{{{basePath}}}', token: 'test-token');
+    final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
 
     test('every API group has an interface listing its operations and the with http info variants', tags: ['mocking001'], () {
       final client = {{clientClassName}}(authenticator: authenticator);

@@ -38,7 +38,7 @@
 {{#vendorExtensions.swiftView.when.tokenPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
             start: {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
-            requestPath: "{{{vendorExtensions.swiftView.pathLiteral}}}",
+            requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             fetch: { cursor in
                 let pageOptions = cursor.map { {{{vendorExtensions.swiftView.pageOptionsOperand}}}.withCursor($0) } ?? options
                 return try await self.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.pageArgument}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
@@ -49,7 +49,7 @@
 {{#vendorExtensions.swiftView.when.idPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}>.ofCursor(
             start: {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
-            requestPath: "{{{vendorExtensions.swiftView.pathLiteral}}}",
+            requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             fetch: { cursor in
                 let pageOptions = cursor.map { {{{vendorExtensions.swiftView.pageOptionsOperand}}}.withCursor($0) } ?? options
                 return try await self.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.pageArgument}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
@@ -61,7 +61,7 @@
 {{#vendorExtensions.swiftView.when.offsetPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofOffset(
             start: {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
-            requestPath: "{{{vendorExtensions.swiftView.pathLiteral}}}",
+            requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             fetch: { offset in
                 let pageOptions = offset.map { {{{vendorExtensions.swiftView.pageOptionsOperand}}}.withCursor($0) } ?? options
                 return try await self.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.pageArgument}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
@@ -72,7 +72,7 @@
 {{#vendorExtensions.swiftView.when.numberPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofPage(
             start: {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
-            requestPath: "{{{vendorExtensions.swiftView.pathLiteral}}}",
+            requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             fetch: { page in
                 let pageOptions = page.map { {{{vendorExtensions.swiftView.pageOptionsOperand}}}.withCursor($0) } ?? options
                 return try await self.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.pageArgument}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
@@ -83,7 +83,7 @@
 {{#vendorExtensions.swiftView.when.linkPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Void>.ofLink(
             baseURL: config.baseURL,
-            requestPath: "{{{vendorExtensions.swiftView.pathLiteral}}}",
+            requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             fetch: { pageURL in
                 try await self.{{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: pageURL)
             },
@@ -92,7 +92,7 @@
 {{#vendorExtensions.swiftView.when.bodyPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Void>.ofNextUrl(
             baseURL: config.baseURL,
-            requestPath: "{{{vendorExtensions.swiftView.pathLiteral}}}",
+            requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             fetch: { pageURL in
                 try await self.{{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: pageURL)
             },

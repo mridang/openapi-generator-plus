@@ -45,13 +45,13 @@ class BetterDartCodegenTest {
 
   @Test
   void escapesQuoteDollarAndBackslashInAnApiKeyName() {
-    assertThat(BetterDartCodegen.escapeDartString("X-Api'Key$ident\\x"))
+    assertThat(DartModelDescriptor.DESCRIPTOR.stringBody("X-Api'Key$ident\\x"))
         .isEqualTo("X-Api\\'Key\\$ident\\\\x");
   }
 
   @Test
   void leavesAPlainApiKeyNameUnchanged() {
-    assertThat(BetterDartCodegen.escapeDartString("X-API-Key")).isEqualTo("X-API-Key");
+    assertThat(DartModelDescriptor.DESCRIPTOR.stringBody("X-API-Key")).isEqualTo("X-API-Key");
   }
 
   @Test
@@ -942,11 +942,11 @@ class BetterDartCodegenTest {
   @DisplayName("the value a parameter hands to the serializer is spelled by its date shape")
   void parameterValueForms() {
     assertThat(parameterForms(p -> {}))
-        .containsEntry("pathExpression", "serializeStyled('day', day, 'path','String', '', 'form', false).toString()")
+        .containsEntry("pathExpression", "serializeStyled('day', day, 'path','string', '', 'form', false).toString()")
         .containsEntry("guardedStyledQuery",
-            "maybeAllowReserved(serializeStyled('day', options.day,'query', 'String', '', 'form', false), false)")
-        .containsEntry("headerValue", "'${serializeStyled('day', options.day,'header', 'String', '', 'form', false)}'")
-        .containsEntry("cookieValue", "'${serializeStyled('day', options.day,'cookie', 'String', '', 'form', false)}'")
+            "maybeAllowReserved(serializeStyled('day', options.day,'query', 'string', '', 'form', false), false)")
+        .containsEntry("headerValue", "'${serializeStyled('day', options.day,'header', 'string', '', 'form', false)}'")
+        .containsEntry("cookieValue", "'${serializeStyled('day', options.day,'cookie', 'string', '', 'form', false)}'")
         .containsEntry("formAssignment", "options.day")
         .containsEntry("deepObjectReader", "parameterObject");
     assertThat(parameterExtensions(p -> {}))
@@ -963,16 +963,16 @@ class BetterDartCodegenTest {
     assertThat(parameterForms(p -> p.isDate = true))
         .containsEntry("formAssignment", "stringifyDate(options.day!)")
         .containsEntry("guardedStyledQuery",
-            "maybeAllowReserved(serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'query', 'String', '', 'form', false), false)")
+            "maybeAllowReserved(serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'query', 'date', '', 'form', false), false)")
         .containsEntry("headerValue",
-            "'${serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'header', 'String', '', 'form', false)}'");
+            "'${serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'header', 'date', '', 'form', false)}'");
     assertThat(parameterForms(p -> {
           p.isDate = true;
           p.required = true;
           p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
         }))
         .containsEntry("headerValue",
-            "'${serializeStyled('day', stringifyDate(options.day),'header', 'String', '', 'form', false)}'");
+            "'${serializeStyled('day', stringifyDate(options.day),'header', 'date', '', 'form', false)}'");
     assertThat(parameterForms(p -> {
           p.isDate = true;
           p.required = true;
@@ -980,7 +980,7 @@ class BetterDartCodegenTest {
           p.vendorExtensions.put("op", Map.of("optionsParamRequired", true));
         }))
         .containsEntry("headerValue",
-            "'${serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'header', 'String', '', 'form', false)}'");
+            "'${serializeStyled('day', (options.day == null ? null : stringifyDate(options.day!)),'header', 'date', '', 'form', false)}'");
   }
 
   @Test
@@ -1010,7 +1010,7 @@ class BetterDartCodegenTest {
           p.vendorExtensions.put("formStyled", true);
         }))
         .containsEntry("formAssignment",
-            "maybeAllowReserved(serializeStyled('day', options.day, 'query', 'String', '', 'form', false), false)");
+            "maybeAllowReserved(serializeStyled('day', options.day, 'query', 'string', '', 'form', false), false)");
     assertThat(parameterForms(p -> {
           p.isFormParam = true;
           p.vendorExtensions.put("partEncoded", true);

@@ -8,7 +8,7 @@ final class RubySchemeArguments {
 
     static final SchemeArguments SUPER = SchemeArguments.builder()
             .literal(url -> RubyModelDescriptor.DESCRIPTOR.stringLiteral(String.valueOf(url)))
-            .keyLiteral(BetterRubyCodegen::toRubyStringLiteral)
+            .keyLiteral(RubyModelDescriptor.DESCRIPTOR::stringLiteral)
             .scopes(BetterRubyCodegen::formatRubyScopes)
             .kind(SchemeKind.BASIC, "host", "username", "password")
             .kind(SchemeKind.DIGEST, "host", "username", "password")

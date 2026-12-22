@@ -466,7 +466,7 @@ public final class JavaOperationView {
             for (final Object row : (List<?>) ids) {
                 final Object id = ((Map<?, ?>) row).get("schemeId");
                 out.add(Map.of("lead", out.isEmpty() ? "" : ", ",
-                        "schemeId", BetterJavaCodegen.escapeForJavaString(Objects.toString(id, ""))));
+                        "schemeId", JavaModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(id, ""))));
             }
         }
         return out;
@@ -488,16 +488,6 @@ public final class JavaOperationView {
             out.add(Map.of("lead", out.isEmpty() ? "" : ", ", "prefix", Objects.toString(row.get("prefix"), "")));
         }
         return out;
-    }
-
-    /** The operation id as the document wrote it, as string literal text. */
-    public String specOperationIdLiteral() {
-        return BetterJavaCodegen.escapeForJavaString(call().callSpecOperationId());
-    }
-
-    /** The path template as string literal text. */
-    public String pathLiteral() {
-        return BetterJavaCodegen.escapeForJavaString(operation.path);
     }
 
 
@@ -549,7 +539,7 @@ public final class JavaOperationView {
         if (described.get(PositionalParts.NESTED_NAMED) instanceof Map) {
             for (final Map.Entry<?, ?> entry : ((Map<?, ?>) described.get(PositionalParts.NESTED_NAMED)).entrySet()) {
                 named.add("java.util.Map.entry(\""
-                        + BetterJavaCodegen.escapeForJavaString(String.valueOf(entry.getKey())) + "\", "
+                        + JavaModelDescriptor.DESCRIPTOR.stringBody(String.valueOf(entry.getKey())) + "\", "
                         + partEncodingExpression(entry.getValue()) + ")");
             }
         }
@@ -570,15 +560,15 @@ public final class JavaOperationView {
         final Map<?, ?> part = described instanceof Map ? (Map<?, ?>) described : Map.of();
         final Object contentType = part.get("contentType");
         final String type = contentType == null ? "null"
-                : "\"" + BetterJavaCodegen.escapeForJavaString(Objects.toString(contentType, "")) + "\"";
+                : "\"" + JavaModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(contentType, "")) + "\"";
         final List<String> entries = new ArrayList<>();
         if (part.get("headers") instanceof List) {
             for (final Object row : (List<?>) part.get("headers")) {
                 final Map<?, ?> header = (Map<?, ?>) row;
                 entries.add("java.util.Map.entry(\""
-                        + BetterJavaCodegen.escapeForJavaString(Objects.toString(header.get("name"), ""))
+                        + JavaModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(header.get("name"), ""))
                         + "\", \""
-                        + BetterJavaCodegen.escapeForJavaString(Objects.toString(header.get("value"), ""))
+                        + JavaModelDescriptor.DESCRIPTOR.stringBody(Objects.toString(header.get("value"), ""))
                         + "\")");
             }
         }

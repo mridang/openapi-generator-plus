@@ -103,7 +103,7 @@ class DocumentsApi(BaseApi):
                             "contentTypes",
                             options.content_types,
                             "query",
-                            "List[StrictStr]",
+                            "array",
                             "csv",
                             "form",
                             False,

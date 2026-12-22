@@ -36,7 +36,7 @@ import { Pet } from '../src/models/index{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
 
 describe('{{clientClassName}}', () => {
-  const authenticator = new BearerAuthenticator('{{{basePath}}}', 'test-token');
+  const authenticator = new BearerAuthenticator('{{{basePathLiteral}}}', 'test-token');
 
   // bhv: misc203
   test('calling close on a client that is already closed does nothing and raises no error', async () => {
@@ -83,7 +83,7 @@ describe('{{clientClassName}}', () => {
     const client = new {{clientClassName}}(authenticator, transport);
 
     expect(client).toBeDefined();
-    expect({{clientClassName}}.withToken('{{{basePath}}}', 'test-token', transport)).toBeDefined();
+    expect({{clientClassName}}.withToken('{{{basePathLiteral}}}', 'test-token', transport)).toBeDefined();
     expect({{clientClassName}}.withAuthenticator(authenticator, transport)).toBeDefined();
   });
 
@@ -126,7 +126,7 @@ describe('{{clientClassName}}', () => {
     test('reads the token from the environment when none is passed', () => {
       process.env[variable] = 'from-env';
 
-      expect({{clientClassName}}.withToken('{{{basePath}}}')).toBeDefined();
+      expect({{clientClassName}}.withToken('{{{basePathLiteral}}}')).toBeDefined();
     });
 
     // bhv: lifecycle017
@@ -153,7 +153,7 @@ describe('{{clientClassName}}', () => {
     test('fails when the client is built with no token and no variable', () => {
       delete process.env[variable];
 
-      expect(() => {{clientClassName}}.withToken('{{{basePath}}}')).toThrow(
+      expect(() => {{clientClassName}}.withToken('{{{basePathLiteral}}}')).toThrow(
         new TypeError(`Bearer token is required: pass it explicitly or set ${variable}`)
       );
     });
@@ -162,7 +162,7 @@ describe('{{clientClassName}}', () => {
     test('an empty base URL or token environment value counts as unset and fails naming it', () => {
       process.env[variable] = '';
 
-      expect(() => {{clientClassName}}.withToken('{{{basePath}}}')).toThrow(
+      expect(() => {{clientClassName}}.withToken('{{{basePathLiteral}}}')).toThrow(
         new TypeError(`Bearer token is required: pass it explicitly or set ${variable}`)
       );
     });
@@ -203,15 +203,15 @@ describe('{{clientClassName}}', () => {
     test('an empty variable counts as unset', () => {
       process.env[variable] = '';
 
-      expect(() => {{clientClassName}}.withToken('{{{basePath}}}')).toThrow(TypeError);
+      expect(() => {{clientClassName}}.withToken('{{{basePathLiteral}}}')).toThrow(TypeError);
     });
   });
 
   // bhv: lifecycle039
   test('a client with no host or an empty token is refused at construction', () => {
     expect(() => {{clientClassName}}.withToken('', 'valid-token')).toThrow(TypeError);
-    expect(() => {{clientClassName}}.withToken('{{{basePath}}}', '')).toThrow(TypeError);
-    expect({{clientClassName}}.withToken('{{{basePath}}}', 'valid-token')).toBeDefined();
+    expect(() => {{clientClassName}}.withToken('{{{basePathLiteral}}}', '')).toThrow(TypeError);
+    expect({{clientClassName}}.withToken('{{{basePathLiteral}}}', 'valid-token')).toBeDefined();
   });
 
   // bhv: retries043
@@ -603,27 +603,27 @@ describe('{{clientClassName}}', () => {
 
   // bhv: lifecycle006
   test('the bearer authenticator rejects CR LF and non ASCII characters per RFC 7230', () => {
-    expect(() => new BearerAuthenticator('{{{basePath}}}', 'tok\r\nInjected: yes')).toThrow(TypeError);
-    expect(() => new BearerAuthenticator('{{{basePath}}}', 'ñoño')).toThrow(TypeError);
+    expect(() => new BearerAuthenticator('{{{basePathLiteral}}}', 'tok\r\nInjected: yes')).toThrow(TypeError);
+    expect(() => new BearerAuthenticator('{{{basePathLiteral}}}', 'ñoño')).toThrow(TypeError);
   });
 
   // bhv: lifecycle005
   test('bearer rejects empty token', () => {
     // bearer-no-empty-token-guard: an empty/whitespace token would emit a
     // bare "Authorization: Bearer " header that silently fails auth.
-    expect(() => new BearerAuthenticator('{{{basePath}}}', '')).toThrow(TypeError);
-    expect(() => new BearerAuthenticator('{{{basePath}}}', '   ')).toThrow(TypeError);
+    expect(() => new BearerAuthenticator('{{{basePathLiteral}}}', '')).toThrow(TypeError);
+    expect(() => new BearerAuthenticator('{{{basePathLiteral}}}', '   ')).toThrow(TypeError);
   });
 
   // bhv: lifecycle002
   test('api key header rejects crlf and non ascii', () => {
-    expect(() => new ApiKeyHeaderAuthenticator('{{{basePath}}}', 'abc\r\nInjected: yes')).toThrow(TypeError);
-    expect(() => new ApiKeyHeaderAuthenticator('{{{basePath}}}', 'kéy')).toThrow(TypeError);
+    expect(() => new ApiKeyHeaderAuthenticator('{{{basePathLiteral}}}', 'abc\r\nInjected: yes')).toThrow(TypeError);
+    expect(() => new ApiKeyHeaderAuthenticator('{{{basePathLiteral}}}', 'kéy')).toThrow(TypeError);
   });
 
   // bhv: lifecycle003
   test('api key query accepts non ascii', () => {
-    const query = new ApiKeyQueryAuthenticator('{{{basePath}}}', 'kéy');
+    const query = new ApiKeyQueryAuthenticator('{{{basePathLiteral}}}', 'kéy');
     expect(query.getQueryParams()).toEqual({ api_key: 'kéy' });
   });
 
@@ -631,10 +631,10 @@ describe('{{clientClassName}}', () => {
   test('the API key authenticator in header mode rejects CR LF and non ASCII characters', () => {
     // HEADER location must reject anything outside printable ASCII +
     // TAB to prevent header injection (\r\n) and silent UTF-8 mangling.
-    expect(() => new ApiKeyAuthenticator('{{{basePath}}}', 'X-Api-Key', 'abc\r\nInjected: yes', ApiKeyLocation.HEADER)).toThrow(TypeError);
-    expect(() => new ApiKeyAuthenticator('{{{basePath}}}', 'X-Api-Key', 'kéy', ApiKeyLocation.HEADER)).toThrow(TypeError);
+    expect(() => new ApiKeyAuthenticator('{{{basePathLiteral}}}', 'X-Api-Key', 'abc\r\nInjected: yes', ApiKeyLocation.HEADER)).toThrow(TypeError);
+    expect(() => new ApiKeyAuthenticator('{{{basePathLiteral}}}', 'X-Api-Key', 'kéy', ApiKeyLocation.HEADER)).toThrow(TypeError);
     // Non-header locations accept arbitrary chars.
-    const queryAuth = new ApiKeyAuthenticator('{{{basePath}}}', 'api_key', 'kéy', ApiKeyLocation.QUERY);
+    const queryAuth = new ApiKeyAuthenticator('{{{basePathLiteral}}}', 'api_key', 'kéy', ApiKeyLocation.QUERY);
     expect(queryAuth.getQueryParams()).toEqual({ api_key: 'kéy' });
   });
 
@@ -1055,7 +1055,7 @@ describe('generated documentation', () => {
 });
 
 describe('mockable client', () => {
-  const authenticator = new BearerAuthenticator('{{{basePath}}}', 'test-token');
+  const authenticator = new BearerAuthenticator('{{{basePathLiteral}}}', 'test-token');
 
   // bhv: mocking001
   test('every API group has an interface listing its operations and the with http info variants', () => {

@@ -8,21 +8,21 @@ void main() {
     test('builder produces correct defaults', tags: ['config005'], () {
       final config = ConfigurationBuilder().build();
 
-      expect(config.baseUrl, equals('{{{basePath}}}'));
+      expect(config.baseUrl, equals('{{{basePathLiteral}}}'));
       expect(config.defaultHeaders, isEmpty);
     });
 
     test('default configuration is stateless', tags: ['config014'], () {
       final config = Configuration.defaultConfiguration();
 
-      expect(config.baseUrl, equals('{{{basePath}}}'));
+      expect(config.baseUrl, equals('{{{basePathLiteral}}}'));
       expect(config.defaultHeaders, isEmpty);
     });
 
     test('there is no process-wide default configuration to set', tags: ['config024'], () {
       ConfigurationBuilder().baseUrl('https://elsewhere.example.com').build();
 
-      expect(Configuration.defaultConfiguration().baseUrl, equals('{{{basePath}}}'));
+      expect(Configuration.defaultConfiguration().baseUrl, equals('{{{basePathLiteral}}}'));
     });
 
     test('builder returns configuration builder instance', tags: ['config007'], () {
@@ -278,14 +278,14 @@ void main() {
       final built = ConfigurationBuilder().build();
       final defaults = Configuration.defaultConfiguration();
 
-      expect(built.baseUrl, equals('{{{basePath}}}'));
-      expect(defaults.baseUrl, equals('{{{basePath}}}'));
+      expect(built.baseUrl, equals('{{{basePathLiteral}}}'));
+      expect(defaults.baseUrl, equals('{{{basePathLiteral}}}'));
     });
 
     test('the default configuration factory returns the spec base URL', tags: ['config019'], () {
       final config = Configuration.defaultConfiguration();
 
-      expect(config.baseUrl, equals('{{{basePath}}}'));
+      expect(config.baseUrl, equals('{{{basePathLiteral}}}'));
       expect(config.defaultHeaders, isEmpty);
     });
 
@@ -331,8 +331,8 @@ void main() {
       expect(config.toString(), isNot(contains('_NoopHook')));
     });
     test('the default configuration and builder both use the base URL declared in the specification', tags: ['misc276'], () {
-      expect(Configuration.defaultConfiguration().baseUrl, equals('{{{basePath}}}'));
-      expect(Configuration.builder().build().baseUrl, equals('{{{basePath}}}'));
+      expect(Configuration.defaultConfiguration().baseUrl, equals('{{{basePathLiteral}}}'));
+      expect(Configuration.builder().build().baseUrl, equals('{{{basePathLiteral}}}'));
     });
 
     test('each call to the default configuration returns a distinct configuration object', tags: ['misc277'], () {

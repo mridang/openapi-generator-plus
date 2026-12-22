@@ -32,7 +32,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         // future change surfaces a clear message instead of an opaque force-try
         // crash.
         do {
-            return try BearerAuthenticator(host: "{{{basePath}}}", token: "test-token")
+            return try BearerAuthenticator(host: "{{{basePathLiteral}}}", token: "test-token")
         } catch {
             preconditionFailure("test BearerAuthenticator initialization failed: \(error)")
         }
@@ -208,7 +208,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     func testApiKeyHeaderRejectsCrlfAndNonAscii(apiKey: String) {
         let error = #expect(throws: ConfigurationException.self) {
             _ = try ApiKeyAuthenticator(
-                host: "{{{basePath}}}", keyParamName: "X-API-Key", apiKey: apiKey, location: .header)
+                host: "{{{basePathLiteral}}}", keyParamName: "X-API-Key", apiKey: apiKey, location: .header)
         }
         guard case .invalidArgument? = error else {
             Issue.record("expected ConfigurationException.invalidArgument, got \(String(describing: error))")
@@ -223,7 +223,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         // anything outside printable ASCII + TAB (see
         // ApiKeyAuthenticatorTests); the non-header path must NOT validate
         // (it goes through URL-encoding downstream).
-        let auth = try ApiKeyAuthenticator(host: "{{{basePath}}}", keyParamName: "api_key", apiKey: "kéy", location: .query)
+        let auth = try ApiKeyAuthenticator(host: "{{{basePathLiteral}}}", keyParamName: "api_key", apiKey: "kéy", location: .query)
         #expect(auth.queryParams() == ["api_key": "kéy"])
     }
 
@@ -256,7 +256,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: lifecycle039
     @Test("a client with no host or an empty token is refused at construction")
     func testAClientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction() throws {
-        _ = try {{clientClassName}}.withToken(host: "{{{basePath}}}", accessToken: "abc.def-123")
+        _ = try {{clientClassName}}.withToken(host: "{{{basePathLiteral}}}", accessToken: "abc.def-123")
         _ = try {{clientClassName}}.withToken(
             host: "{{{basePath}}}", accessToken: "abc", transportOptions: try TransportOptionsBuilder().build())
         for token in ["", "   ", "tok\r\nInjected: yes"] {
@@ -284,7 +284,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: lifecycle005
     @Test("bearer rejects empty token")
     func testBearerRejectsEmptyToken() async throws {
-        let auth = try BearerAuthenticator(host: "{{{basePath}}}", token: "abc.def-123")
+        let auth = try BearerAuthenticator(host: "{{{basePathLiteral}}}", token: "abc.def-123")
         let headers = try await auth.authHeaders()
         #expect(headers["Authorization"] == "Bearer abc.def-123")
     }
@@ -634,7 +634,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         for apiKey in ["abc\r\nInjected: yes", "kéy"] {
             #expect(throws: ConfigurationException.self) {
                 _ = try ApiKeyAuthenticator(
-                    host: "{{{basePath}}}",
+                    host: "{{{basePathLiteral}}}",
                     keyParamName: "X-API-Key",
                     apiKey: apiKey,
                     location: .header
@@ -1118,7 +1118,7 @@ private func environmentClient(
 @Suite struct MockingTests {
     private let authenticator: BearerAuthenticator = {
         do {
-            return try BearerAuthenticator(host: "{{{basePath}}}", token: "test-token")
+            return try BearerAuthenticator(host: "{{{basePathLiteral}}}", token: "test-token")
         } catch {
             preconditionFailure("test BearerAuthenticator initialization failed: \(error)")
         }
