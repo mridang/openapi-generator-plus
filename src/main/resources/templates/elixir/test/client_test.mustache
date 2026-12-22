@@ -1,4 +1,3 @@
-{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.ClientTest do
   use ExUnit.Case, async: true
 
@@ -776,11 +775,11 @@ defmodule {{moduleName}}.ClientTest do
     {{clientPropertyName}}_listed =
       {{moduleName}}.Api.{{apiInterfaceName}}.behaviour_info(:callbacks) |> Enum.map(&elem(&1, 0))
 {{#operation}}
-{{#vendorExtensions.ex.unless.opStreamOnly}}
+{{#vendorExtensions.ex.when.bufferedCall}}
     assert :{{operationId}} in {{clientPropertyName}}_listed
     assert :{{vendorExtensions.ex.bangName}} in {{clientPropertyName}}_listed
     assert :{{vendorExtensions.op.httpInfoName}} in {{clientPropertyName}}_listed
-{{/vendorExtensions.ex.unless.opStreamOnly}}
+{{/vendorExtensions.ex.when.bufferedCall}}
 {{#vendorExtensions.ex.when.opStreamOnly}}
     assert :{{vendorExtensions.op.streamMethodName}} in {{clientPropertyName}}_listed
     assert :{{vendorExtensions.ex.streamBangName}} in {{clientPropertyName}}_listed
@@ -838,4 +837,3 @@ defmodule {{moduleName}}.ClientTest do
     end
   end
 end
-{{/elixirView.when.generateTests}}

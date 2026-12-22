@@ -74,10 +74,6 @@ public final class ElixirOperationBlocks {
         return io.github.mridang.codegen.generators.DecidedFlags.when(op, view, this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(op, view, this);
-    }
 
     /** The exposed specification extensions of the operation, none when it has none. */
     public List<?> exOpExposedExtensions() {
@@ -108,6 +104,64 @@ public final class ElixirOperationBlocks {
 
     public List<String> notes() {
         return OptionalBlock.of(isSet(op.notes) ? op.notes : null);
+    }
+
+    /** Whether the operation is a buffered call, which every operation is that is not a stream. */
+    public boolean bufferedCall() {
+        return !isSet(view.opStreamOnly());
+    }
+
+    /** The line that says in the documentation that the operation is deprecated, none when it is not. */
+    public List<String> deprecatedDocLines() {
+        return OptionalBlock.of(isSet(view.opDeprecated()) ? "**Deprecated**: This operation is deprecated." : null);
+    }
+
+    /** The attribute that marks the operation as deprecated, none when it is not deprecated. */
+    public List<String> deprecatedAttributeLines() {
+        return OptionalBlock.of(isSet(view.opDeprecated()) ? "@deprecated \"This operation is deprecated.\"" : null);
+    }
+
+    /** The scope note of the operation, none when it declares no scope summary. */
+    public List<String> scopeSummaryLines() {
+        return OptionalBlock.of(isSet(view.opHasScopeSummary()) ? text(decorators.get("scopesNote")) : null);
+    }
+
+    /** One blank line when the operation has examples, which separates them from the text before. */
+    public List<Boolean> examplesSpacer() {
+        return OptionalBlock.when(isSet(view.opHasOperationExamples()));
+    }
+
+    /** One blank line when the operation has exposed extensions, which separates them from the text before. */
+    public List<Boolean> extensionsSpacer() {
+        return OptionalBlock.when(isSet(view.opHasExposedExtensions()));
+    }
+
+    /** The value that the request body starts with when the operation has form fields or no body, none otherwise. */
+    public List<String> emptyRequestBodies() {
+        return OptionalBlock.of(formBodies() ? "[]" : noBodies() ? "nil" : null);
+    }
+
+    /** The head of the private function that opens a stream, none for a call that is not a stream. */
+    public List<String> streamOpenHeads() {
+        return OptionalBlock.of(isSet(view.opStreamOnly())
+                ? "defp " + op.operationId + "_open(%__MODULE__{} = api" + elixirText("argNames") + ", opts) do" : null);
+    }
+
+    /** The clause that returns the decoded result of a call that declares no result, none when it declares one. */
+    public List<String> plainResultClauses() {
+        return OptionalBlock.of(isSet(view.opReturns()) ? null : "{:ok, result} -> {:ok, result.data}");
+    }
+
+    /** The check that a declared content type is one of the declared ones, none when it has media ranges. */
+    public List<String> plainContentTypeChecks() {
+        return OptionalBlock.of(isSet(view.opHasMediaRangeConsumes()) ? null
+                : "if selected in declared_content_types do");
+    }
+
+    /** One text the function writes for its arguments, by name; empty when the operation has no such text. */
+    private String elixirText(String name) {
+        final Object texts = op.vendorExtensions.get("elixirText");
+        return texts instanceof Map ? text(((Map<?, ?>) texts).get(name)) : "";
     }
 
 
@@ -672,10 +726,6 @@ public final class ElixirOperationBlocks {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this);
         }
 
-        /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
-        public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
-        }
 
         /** One item when the parameter is an argument of the function itself. */
         public List<Boolean> exArguments() {

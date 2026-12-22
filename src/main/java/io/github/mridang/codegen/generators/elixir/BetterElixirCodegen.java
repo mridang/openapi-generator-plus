@@ -1566,7 +1566,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
         context.put("moduleName", moduleName);
-        context.put("elixirHeaders", new ElixirResponseHeaderBlocks(headers, text -> docText().comment(text)));
+        context.put("elixirHeaders",
+                new ElixirResponseHeaderBlocks(headers, moduleName, text -> docText().comment(text)));
         return Map.of("api/response_headers.mustache", Path.of(getOutputDir(), "lib", packageName, "api",
                 "response_headers", NamingConvention.SNAKE_CASE.apply(headers.className()) + ".ex").toString());
     }

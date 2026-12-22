@@ -7,7 +7,7 @@ defmodule Fake{{classname}} do
 
   defp failure, do: {{moduleName}}.Errors.NotFoundException.exception("missing")
 {{#operation}}
-{{#vendorExtensions.ex.unless.opStreamOnly}}
+{{#vendorExtensions.ex.when.bufferedCall}}
 
   @impl true
   def {{operationId}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
@@ -34,7 +34,7 @@ defmodule Fake{{classname}} do
     {{moduleName}}.Paginator.of_cursor(nil, fn _cursor -> {:error, failure()} end, fn _page -> [] end, fn _page -> nil end, "/")
   end
 {{/vendorExtensions.ex.when.opHasPagesMethod}}
-{{/vendorExtensions.ex.unless.opStreamOnly}}
+{{/vendorExtensions.ex.when.bufferedCall}}
 {{#vendorExtensions.ex.when.opStreamOnly}}
   @impl true
   def {{vendorExtensions.op.streamMethodName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do

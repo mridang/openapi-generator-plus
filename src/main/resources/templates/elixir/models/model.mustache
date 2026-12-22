@@ -138,7 +138,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 {{/exClassVariants}}
   @doc "Build the appropriate type from data."
   @spec build({{{exBuildTypespec}}}) :: term()
-  {{#opt.exDiscriminators}}
+  {{#when.exDiscriminated}}
   # The discriminator is read by key, which only a JSON object supports; any
   # other non-nil value is a wire-shape failure, not a raw Access error.
   def build(data) when not is_map(data) and not is_nil(data) do
@@ -146,7 +146,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
           message: "Expected a JSON object for {{classname}}, got #{inspect(data)}"
   end
 
-  {{/opt.exDiscriminators}}
+  {{/when.exDiscriminated}}
   def build(data) do
   {{#opt.exDiscriminators}}
     discriminator_value = data[to_string(openapi_discriminator_name())]
@@ -240,7 +240,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     do: {{moduleName}}.ObjectSerializer.sanitize_for_serialization(value)
 
   {{/when.exUndiscriminated}}
-  {{#opt.exDiscriminators}}
+  {{#when.exDiscriminated}}
   defp do_build_discriminated(data, discriminator_value) do
     {{#when.exMappingBlocks}}
     klass_name = Map.get(openapi_discriminator_mapping(), to_string(discriminator_value))
@@ -280,7 +280,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     end
     {{/when.exNoMappings}}
   end
-  {{/opt.exDiscriminators}}
+  {{/when.exDiscriminated}}
 end
 {{/when.exExclusiveUnions}}
 {{#when.exInclusiveUnions}}

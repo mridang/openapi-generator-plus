@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.StringJoiner;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenModel;
@@ -133,10 +134,6 @@ public final class ElixirClientBlocks {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this, data);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, data);
-    }
 
     public List<?> securitySchemeEnvVars() {
         return list(data.get("securitySchemeEnvVars"));
@@ -353,6 +350,57 @@ public final class ElixirClientBlocks {
 
     public List<Map<String, Object>> authorNames() {
         return separated(list(data.get("authorList")));
+    }
+
+    /** The line that names the authors of the document, comma separated; none when it names none. */
+    public List<String> authorLines() {
+        if (!isSet(data.get("hasAuthors"))) {
+            return Collections.emptyList();
+        }
+        final StringJoiner names = new StringJoiner(", ");
+        for (final Object author : list(data.get("authorList"))) {
+            names.add(Objects.toString(map(author).get("text"), ""));
+        }
+        return List.of("- Authors: " + names);
+    }
+
+    /** The note on the client options that lists the schemes in backticks, empty when the API has none. */
+    public String clientSchemeNote() {
+        if (!isSet(data.get("hasClientSchemes"))) {
+            return "";
+        }
+        final StringJoiner names = new StringJoiner(", ", " (", ")");
+        for (final Map<String, Object> scheme : clientSchemes()) {
+            names.add("`" + Objects.toString(scheme.get("snakeName"), "") + "`");
+        }
+        return names.toString();
+    }
+
+    /** The sentence that says the API declares no security scheme, none when it declares one. */
+    public List<String> schemelessApiLines() {
+        return OptionalBlock.of(isSet(data.get("hasSecuritySchemeEnvVars"))
+                ? null : "This API declares no security scheme, so there are no credential variables.");
+    }
+
+    /** The paragraph on the device authorization flow, none when the API does not use it. */
+    public List<String> oauthDeviceLines() {
+        return OptionalBlock.of(isSet(data.get("hasOAuth2DeviceAuthorization"))
+                ? "The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization/1 to get the user code and verification URI to show to the user, then poll_for_token/2 to wait for the approval."
+                : null);
+    }
+
+    /** The paragraph on HTTP Digest, none when the API does not use it. */
+    public List<String> digestLines() {
+        return OptionalBlock.of(isSet(data.get("hasDigestAuth"))
+                ? "HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library."
+                : null);
+    }
+
+    /** The line that closes the client in the usage example, which an API without an example prints alone. */
+    public List<String> closeWithoutExampleLines() {
+        return OptionalBlock.of(isSet(data.get("hasExampleOperation")) ? null
+                : ":ok = " + Objects.toString(data.get("moduleName"), "") + "."
+                        + Objects.toString(data.get("clientClassName"), "") + ".close(client)");
     }
 
     /** The opening of an Elixir map, which a template cannot write directly before a tag. */
