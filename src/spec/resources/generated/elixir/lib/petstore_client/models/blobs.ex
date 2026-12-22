@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Blobs do
   @moduledoc """
-  Model for Blobs.
+  Blobs is a model class generated from the OpenAPI schema.
 
   """
 

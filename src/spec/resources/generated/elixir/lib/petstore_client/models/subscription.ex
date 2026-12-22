@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Subscription do
   @moduledoc """
-  Model for Subscription.
+  Subscription is a model class generated from the OpenAPI schema.
 
   """
 

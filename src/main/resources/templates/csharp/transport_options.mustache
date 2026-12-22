@@ -265,7 +265,7 @@ public sealed class TransportOptions
         {
             return proxy;
         }
-        string masked = string.Concat(uri.UserInfo.AsSpan(0, colon), ":***");
+        string masked = string.Concat(uri.UserInfo.AsSpan(0, colon), ":{{secretPlaceholder}}");
         return proxy.Replace(uri.UserInfo, masked, StringComparison.Ordinal);
     }
 
@@ -275,7 +275,7 @@ public sealed class TransportOptions
     /// </summary>
     internal static string RedactHeaders(IEnumerable<KeyValuePair<string, string>> headers)
     {
-        return "{" + string.Join(", ", headers.Select(h => h.Key + "=" + (IsSensitiveHeader(h.Key) ? "***" : h.Value))) + "}";
+        return "{" + string.Join(", ", headers.Select(h => h.Key + "=" + (IsSensitiveHeader(h.Key) ? "{{secretPlaceholder}}" : h.Value))) + "}";
     }
 
     private static bool IsSensitiveHeader(string name)
@@ -692,6 +692,6 @@ public sealed class TransportOptionsBuilder
         int length = proxy.AsSpan(start).IndexOfAny('/', '?', '#');
         int end = length < 0 ? proxy.Length : start + length;
         int at = proxy.AsSpan(start, end - start).LastIndexOf('@');
-        return at < 0 ? proxy : $"{proxy[..start]}***@{proxy[(start + at + 1)..]}";
+        return at < 0 ? proxy : $"{proxy[..start]}{{secretPlaceholder}}@{proxy[(start + at + 1)..]}";
     }
 }

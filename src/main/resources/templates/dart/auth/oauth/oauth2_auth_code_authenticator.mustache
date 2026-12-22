@@ -215,7 +215,7 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
   /// interpolation, or `toString()`. Non-secret fields stay visible.
   @override
   String toString() =>
-      '$runtimeType(host: $_host, clientId: $_clientId, clientSecret: ***, '
+      '$runtimeType(host: $_host, clientId: $_clientId, clientSecret: {{secretPlaceholder}}, '
       'authorizationUrl: $_authorizationUrl, tokenUrl: $_tokenUrl, '
       'refreshUrl: $_refreshUrl, redirectUri: $_redirectUri, scopes: $_scopes, '
       'tokenExchanged: $_tokenExchanged)';

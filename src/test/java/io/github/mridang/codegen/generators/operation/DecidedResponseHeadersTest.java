@@ -34,6 +34,7 @@ class DecidedResponseHeadersTest {
                                 default -> Value.text("text");
                             };
                         })
+                .reads((header, text) -> "parse(" + header.wireLiteral() + ", " + header.kind() + ", " + text + ")")
                 .fields((item, list) -> list ? item + "[]" : item);
     }
 
@@ -74,6 +75,15 @@ class DecidedResponseHeadersTest {
 
     private static Header only(SetCookie setCookie, CodegenProperty header) {
         return decide(setCookie, response(true, header)).headers().get(0);
+    }
+
+    @Test
+    void aValueIsReadByTheExpressionOfItsKindAndAStringIsItsText() {
+        for (final Kind kind : Kind.values()) {
+            final String expected = kind == Kind.STRING ? "text" : "parse(X'A, " + kind.key() + ", text)";
+            assertEquals(expected, only(SetCookie.NONE, scalar("X'A", kind)).read("text"));
+            assertEquals(expected, only(SetCookie.NONE, list("X'A", kind)).read("text"));
+        }
     }
 
     @Test

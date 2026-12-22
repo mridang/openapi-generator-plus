@@ -1821,7 +1821,7 @@ defmodule PetstoreClient.DefaultApiClient do
       lowered = String.downcase(to_string(k))
 
       lowered in @sensitive_redirect_headers or
-        String.contains?(lowered, ["key", "token", "secret"])
+        String.contains?(lowered, ["key", "secret", "token"])
     end)
     |> Map.new()
   end

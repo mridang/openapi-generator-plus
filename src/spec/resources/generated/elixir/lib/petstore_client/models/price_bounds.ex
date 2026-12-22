@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PriceBounds do
   @moduledoc """
-  Model for PriceBounds.
+  PriceBounds is a model class generated from the OpenAPI schema.
 
   """
 

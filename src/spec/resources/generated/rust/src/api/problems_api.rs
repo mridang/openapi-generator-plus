@@ -137,7 +137,7 @@ impl ProblemsApi {
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                     format!(
                         "Missing the required parameter '{}' when calling ProblemsApi.get_fallback",
-                        "fallback_id"
+                        "fallbackId"
                     ),
                 ),
             ));
@@ -276,7 +276,7 @@ impl ProblemsApi {
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                     format!(
                         "Missing the required parameter '{}' when calling ProblemsApi.get_member",
-                        "member_id"
+                        "memberId"
                     ),
                 ),
             ));
@@ -412,7 +412,7 @@ impl ProblemsApi {
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                     format!(
                         "Missing the required parameter '{}' when calling ProblemsApi.get_project",
-                        "project_id"
+                        "projectId"
                     ),
                 ),
             ));
@@ -551,7 +551,7 @@ impl ProblemsApi {
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                     format!(
                         "Missing the required parameter '{}' when calling ProblemsApi.get_range",
-                        "range_id"
+                        "rangeId"
                     ),
                 ),
             ));
@@ -689,7 +689,7 @@ impl ProblemsApi {
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                     format!(
                         "Missing the required parameter '{}' when calling ProblemsApi.get_upstream",
-                        "upstream_id"
+                        "upstreamId"
                     ),
                 ),
             ));
@@ -829,7 +829,7 @@ impl ProblemsApi {
                 crate::errors::configuration_exception::ConfigurationException::InvalidArgument(
                     format!(
                         "Missing the required parameter '{}' when calling ProblemsApi.take_lock",
-                        "lock_id"
+                        "lockId"
                     ),
                 ),
             ));

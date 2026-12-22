@@ -335,7 +335,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
     api = {{moduleName}}.Api.StoreApi.new(StubApiClient, config)
 
     assert_raise ArgumentError,
-                 "Missing the required parameter 'order_id' when calling StoreApi.get_order_by_id",
+                 "Missing the required parameter 'orderId' when calling StoreApi.get_order_by_id",
                  fn -> {{moduleName}}.Api.StoreApi.get_order_by_id(api, nil) end
 
     Agent.stop(name)

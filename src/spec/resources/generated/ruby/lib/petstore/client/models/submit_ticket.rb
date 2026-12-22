@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for SubmitTicket.
+    # SubmitTicket is a model class generated from the OpenAPI schema.
     class SubmitTicket < Dry::Struct
       # Allowed values of the reply_channels property.
       class ReplyChannelsEnum

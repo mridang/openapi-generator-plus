@@ -475,7 +475,7 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
         return getClass().getSimpleName() + "(host=" + host
                 + ", openIdConnectUrl=" + openIdConnectUrl
                 + ", clientId=" + clientId
-                + ", clientSecret=***, redirectUri=" + redirectUri
+                + ", clientSecret={{secretPlaceholder}}, redirectUri=" + redirectUri
                 + ", scopes=" + scopes + ")";
     }
 }

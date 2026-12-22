@@ -14,7 +14,7 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
-/// ReadingInlineLevel is a union type (anyOf) of primitive/array variants.
+/// ReadingInlineLevel is a union type (anyOf).
 class ReadingInlineLevel {
   /// The decoded payload. For a `string`/`byte` variant this is a
   /// [Uint8List]; for an array variant a [List]; for an object variant the

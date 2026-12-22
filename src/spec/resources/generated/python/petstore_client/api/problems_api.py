@@ -191,7 +191,7 @@ class ProblemsApi(BaseApi):
         """
         if fallback_id is None or fallback_id == "":
             raise ValueError(
-                "Missing the required parameter 'fallback_id' when calling ProblemsApi.get_fallback"
+                "Missing the required parameter 'fallbackId' when calling ProblemsApi.get_fallback"
             )
 
         path = "/fallbacks/{fallbackId}"
@@ -271,7 +271,7 @@ class ProblemsApi(BaseApi):
         """
         if member_id is None or member_id == "":
             raise ValueError(
-                "Missing the required parameter 'member_id' when calling ProblemsApi.get_member"
+                "Missing the required parameter 'memberId' when calling ProblemsApi.get_member"
             )
 
         path = "/members/{memberId}"
@@ -351,7 +351,7 @@ class ProblemsApi(BaseApi):
         """
         if project_id is None or project_id == "":
             raise ValueError(
-                "Missing the required parameter 'project_id' when calling ProblemsApi.get_project"
+                "Missing the required parameter 'projectId' when calling ProblemsApi.get_project"
             )
 
         path = "/projects/{projectId}"
@@ -431,7 +431,7 @@ class ProblemsApi(BaseApi):
         """
         if range_id is None or range_id == "":
             raise ValueError(
-                "Missing the required parameter 'range_id' when calling ProblemsApi.get_range"
+                "Missing the required parameter 'rangeId' when calling ProblemsApi.get_range"
             )
 
         path = "/ranges/{rangeId}"
@@ -511,7 +511,7 @@ class ProblemsApi(BaseApi):
         """
         if upstream_id is None or upstream_id == "":
             raise ValueError(
-                "Missing the required parameter 'upstream_id' when calling ProblemsApi.get_upstream"
+                "Missing the required parameter 'upstreamId' when calling ProblemsApi.get_upstream"
             )
 
         path = "/upstreams/{upstreamId}"
@@ -593,7 +593,7 @@ class ProblemsApi(BaseApi):
         """
         if lock_id is None or lock_id == "":
             raise ValueError(
-                "Missing the required parameter 'lock_id' when calling ProblemsApi.take_lock"
+                "Missing the required parameter 'lockId' when calling ProblemsApi.take_lock"
             )
 
         path = "/locks/{lockId}"

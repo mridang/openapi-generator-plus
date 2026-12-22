@@ -70,21 +70,17 @@ public final class JavaFilesView {
 
 
 
-    /** The headers that carry an API key. */
-    public List<?> apiKeyHeaders() {
-        return rows("apiKeyHeaderNames");
-    }
-
     /** One item when a header carries an API key, holding all of them. */
     public List<Map<String, Object>> apiKeyHeaderSets() {
         if (!OptionalBlock.isSet(value("hasApiKeyHeaderNames"))) {
             return List.of();
         }
         final List<Map<String, Object>> names = new ArrayList<>();
-        for (final Object header : apiKeyHeaders()) {
+        final List<?> headers = rows("apiKeyHeaderNames");
+        for (final Object header : headers) {
             final Map<String, Object> row = new HashMap<>();
             ((Map<?, ?>) header).forEach((key, item) -> row.put(String.valueOf(key), item));
-            row.put("end", names.size() == apiKeyHeaders().size() - 1 ? "" : ",");
+            row.put("end", names.size() == headers.size() - 1 ? "" : ",");
             names.add(row);
         }
         return List.of(Map.of("names", names));

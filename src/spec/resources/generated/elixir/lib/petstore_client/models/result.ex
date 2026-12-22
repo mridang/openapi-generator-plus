@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Result do
   @moduledoc """
-  Model for Result.
+  Result is a model class generated from the OpenAPI schema.
 
   """
 

@@ -14,7 +14,7 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
-/// RetentionLength is a union type (oneOf) of primitive/array variants.
+/// RetentionLength is a union type (oneOf).
 class RetentionLength {
   /// The decoded payload. For a `string`/`byte` variant this is a
   /// [Uint8List]; for an array variant a [List]; for an object variant the

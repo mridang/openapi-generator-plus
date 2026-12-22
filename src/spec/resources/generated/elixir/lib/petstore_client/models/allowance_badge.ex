@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.AllowanceBadge do
   @moduledoc """
-  Model for AllowanceBadge.
+  AllowanceBadge is a model class generated from the OpenAPI schema.
 
   """
 

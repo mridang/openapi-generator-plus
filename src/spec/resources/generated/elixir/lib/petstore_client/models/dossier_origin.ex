@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierOrigin do
   @moduledoc """
-  Model for DossierOrigin.
+  DossierOrigin is a model class generated from the OpenAPI schema.
 
   """
 
@@ -20,10 +20,10 @@ defmodule PetstoreClient.Models.DossierOrigin do
     @typedoc "One of the allowed enum atoms for DossierOrigin.system."
     @type t :: :portal | :courier
 
-    @doc "Enum value `portal`"
+    @doc "Represents the value \"portal\"."
     def portal, do: :portal
 
-    @doc "Enum value `courier`"
+    @doc "Represents the value \"courier\"."
     def courier, do: :courier
 
     @doc "All allowed values as atoms."

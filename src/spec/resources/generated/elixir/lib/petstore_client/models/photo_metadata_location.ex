@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PhotoMetadataLocation do
   @moduledoc """
-  Model for PhotoMetadataLocation.
+  PhotoMetadataLocation is a model class generated from the OpenAPI schema.
 
   """
 

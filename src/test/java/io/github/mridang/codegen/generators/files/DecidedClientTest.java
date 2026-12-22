@@ -159,7 +159,7 @@ class DecidedClientTest {
   void anApiKeyHeaderWithoutALowerCaseNameIsNotListed() {
     data.put(
         "apiKeyHeaderNames",
-        List.of(Map.of("nameLower", "x-key"), Map.of("nameLower", ""), Map.of("name", "X")));
+        List.of(Map.of("nameLowerLiteral", "x-key"), Map.of("nameLowerLiteral", ""), Map.of("name", "X")));
     assertEquals(List.of("x-key"), client.clientApiKeyHeaderLiterals());
   }
 

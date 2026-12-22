@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.GetStagingPetInfoServerModel do
   @moduledoc """
-  Model for GetStagingPetInfoServerModel.
+  GetStagingPetInfoServerModel is a model class generated from the OpenAPI schema.
 
   """
 

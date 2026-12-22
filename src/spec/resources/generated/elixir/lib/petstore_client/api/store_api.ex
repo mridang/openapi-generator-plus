@@ -1594,7 +1594,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(order_id) do
       raise ArgumentError,
-            "Missing the required parameter 'order_id' when calling StoreApi.delete_order"
+            "Missing the required parameter 'orderId' when calling StoreApi.delete_order"
     end
 
     path = "/store/order/{orderId}"
@@ -2517,7 +2517,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(path_swatch) do
       raise ArgumentError,
-            "Missing the required parameter 'path_swatch' when calling StoreApi.get_by_swatch"
+            "Missing the required parameter 'pathSwatch' when calling StoreApi.get_by_swatch"
     end
 
     path = "/store/by-swatch/{pathSwatch}"
@@ -3149,12 +3149,12 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(account_id) or account_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'account_id' when calling StoreApi.get_ledger_entry"
+            "Missing the required parameter 'accountId' when calling StoreApi.get_ledger_entry"
     end
 
     if is_nil(path_param) or path_param == "" do
       raise ArgumentError,
-            "Missing the required parameter 'path_param' when calling StoreApi.get_ledger_entry"
+            "Missing the required parameter 'path' when calling StoreApi.get_ledger_entry"
     end
 
     path = "/store/ledgers/{accountId}/{path}"
@@ -3458,7 +3458,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(memo_id) or memo_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'memo_id' when calling StoreApi.get_memo"
+            "Missing the required parameter 'memoId' when calling StoreApi.get_memo"
     end
 
     path = "/store/memos/{memoId}"
@@ -3990,7 +3990,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(order_id) do
       raise ArgumentError,
-            "Missing the required parameter 'order_id' when calling StoreApi.get_order_by_id"
+            "Missing the required parameter 'orderId' when calling StoreApi.get_order_by_id"
     end
 
     path = "/store/order/{orderId}"
@@ -4137,7 +4137,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(tracking_id) or tracking_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'tracking_id' when calling StoreApi.get_order_by_tracking_id"
+            "Missing the required parameter 'trackingId' when calling StoreApi.get_order_by_tracking_id"
     end
 
     # required-nested-param-validation: this query param is REQUIRED. A nil
@@ -4147,7 +4147,7 @@ defmodule PetstoreClient.Api.StoreApi do
     # empty value, so only a nil Options struct or an empty string is refused.
     if is_nil(options) or is_nil(options.session_id) or options.session_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'session_id' when calling StoreApi.get_order_by_tracking_id"
+            "Missing the required parameter 'sessionId' when calling StoreApi.get_order_by_tracking_id"
     end
 
     # required-nested-param-validation: this query param is REQUIRED. A nil
@@ -4926,7 +4926,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(quote_) or quote_ == "" do
       raise ArgumentError,
-            "Missing the required parameter 'quote_' when calling StoreApi.get_workspace"
+            "Missing the required parameter 'quote' when calling StoreApi.get_workspace"
     end
 
     # required-nested-param-validation: this query param is REQUIRED. A nil
@@ -5085,7 +5085,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(memo_id) or memo_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'memo_id' when calling StoreApi.head_memo"
+            "Missing the required parameter 'memoId' when calling StoreApi.head_memo"
     end
 
     path = "/store/memos/{memoId}/revisions"
@@ -5493,7 +5493,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(memo_id) or memo_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'memo_id' when calling StoreApi.options_memo"
+            "Missing the required parameter 'memoId' when calling StoreApi.options_memo"
     end
 
     path = "/store/memos/{memoId}/revisions"
@@ -5657,7 +5657,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(memo_id) or memo_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'memo_id' when calling StoreApi.patch_memo"
+            "Missing the required parameter 'memoId' when calling StoreApi.patch_memo"
     end
 
     if is_nil(memo) do
@@ -6719,7 +6719,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(ticket_code) or ticket_code == "" do
       raise ArgumentError,
-            "Missing the required parameter 'ticket_code' when calling StoreApi.tickets_settings"
+            "Missing the required parameter 'ticketCode' when calling StoreApi.tickets_settings"
     end
 
     path = "/store/tickets/settings/{ticketCode}"
@@ -6851,7 +6851,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     if is_nil(memo_id) or memo_id == "" do
       raise ArgumentError,
-            "Missing the required parameter 'memo_id' when calling StoreApi.trace_memo"
+            "Missing the required parameter 'memoId' when calling StoreApi.trace_memo"
     end
 
     path = "/store/memos/{memoId}/revisions"

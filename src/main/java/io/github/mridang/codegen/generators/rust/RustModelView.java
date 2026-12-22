@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.rust;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import io.github.mridang.codegen.generators.model.Shape;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -109,13 +110,12 @@ public final class RustModelView {
         return !decided.positional() && decided.inclusiveUnion();
     }
 
-    public List<String> descriptions() {
-        return OptionalBlock.of(
-                OptionalBlock.isSet(model.description) ? docText.comment(RustTexts.text(model.description)) : null);
-    }
-
-    public boolean undescribed() {
-        return !OptionalBlock.isSet(model.description);
+    /** What the comment of the model says: its description after its name, or the sentence of its kind. */
+    public String docLine() {
+        if (OptionalBlock.isSet(model.description)) {
+            return model.classname + " " + docText.comment(RustTexts.text(model.description));
+        }
+        return (baseUnion() ? ModelSentence.ONE_OF : ModelSentence.of(model())).about(model.classname);
     }
 
     public List<Map<String, Object>> externalDocs() {

@@ -425,6 +425,6 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   @override
   String toString() =>
       '$runtimeType(host: $_host, openIdConnectUrl: $_openIdConnectUrl, '
-      'clientId: $_clientId, clientSecret: ***, redirectUri: $_redirectUri, '
+      'clientId: $_clientId, clientSecret: {{secretPlaceholder}}, redirectUri: $_redirectUri, '
       'scopes: $_scopes)';
 }

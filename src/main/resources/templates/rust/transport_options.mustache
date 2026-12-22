@@ -157,7 +157,7 @@ pub(crate) fn redact_headers(headers: &HashMap<String, String>) -> std::collecti
     headers
         .iter()
         .map(|(name, value)| {
-            let shown = if is_sensitive_header(name) { "***".to_string() } else { value.clone() };
+            let shown = if is_sensitive_header(name) { "{{secretPlaceholder}}".to_string() } else { value.clone() };
             (name.clone(), shown)
         })
         .collect()
@@ -173,7 +173,7 @@ pub(crate) fn mask_userinfo(raw: &str) -> String {
     };
     let authority_end = rest.find(['/', '?', '#']).unwrap_or(rest.len());
     match rest[..authority_end].rfind('@') {
-        Some(at) => format!("{}***@{}", head, &rest[at + 1..]),
+        Some(at) => format!("{}{{secretPlaceholder}}@{}", head, &rest[at + 1..]),
         None => raw.to_string(),
     }
 }
@@ -185,10 +185,10 @@ fn redact_proxy(proxy: &str) -> String {
             if url.password().is_none() {
                 return proxy.to_string();
             }
-            let _ = url.set_password(Some("***"));
+            let _ = url.set_password(Some("{{secretPlaceholder}}"));
             url.to_string()
         }
-        Err(_) => "***".to_string(),
+        Err(_) => "{{secretPlaceholder}}".to_string(),
     }
 }
 

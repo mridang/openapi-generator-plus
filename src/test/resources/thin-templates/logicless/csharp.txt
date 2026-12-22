@@ -336,3 +336,4 @@ loop sensitiveHeaderWords
 template csharp/secret_string.mustache
 template csharp/test/SecretStringTest.mustache
 loop vendorExtensions.cs.orderedTable
+loop itemReads

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ConflictErrorModel do
   @moduledoc """
-  Model for ConflictErrorModel.
+  ConflictErrorModel is a model class generated from the OpenAPI schema.
 
   """
 

@@ -95,14 +95,6 @@ class DartSupportViewsTest {
   }
 
   @Test
-  void apiKeyHeaderLinesAreEscapedAndSkipNamelessRows() {
-    assertThat(DartSupportViews.apiKeyHeaderLines(
-        List.of(Map.of("nameLower", "x-api'key"), Map.of("nameLower", ""))))
-        .containsExactly("x-api\\'key");
-    assertThat(DartSupportViews.apiKeyHeaderLines(null)).isEmpty();
-  }
-
-  @Test
   void theFirstApiGroupIsTheOperationsOfTheFirstApi() {
     Map<String, Object> first = api("pets");
     assertThat(DartSupportViews.firstApiGroups(Map.of("apis", List.of(first, api("store")))))

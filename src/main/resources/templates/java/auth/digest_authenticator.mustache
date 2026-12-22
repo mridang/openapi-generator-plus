@@ -174,7 +174,7 @@ public final class DigestAuthenticator extends BaseAuthenticator implements Chal
      */
     @Override
     public String toString() {
-        return getClass().getSimpleName() + "(host=" + host + ", username=" + username + ", password=***)";
+        return getClass().getSimpleName() + "(host=" + host + ", username=" + username + ", password={{secretPlaceholder}})";
     }
 
     private static boolean isSupported(String algorithm) {

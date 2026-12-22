@@ -2412,7 +2412,7 @@ public class PetApi : BaseApi, IPetApi
             RequireOption(
                 null,
                 nameof(options) + ".XCorrelationId",
-                "Missing the required parameter 'xCorrelationId' when calling PetApi.GetPetByName"
+                "Missing the required parameter 'X-Correlation-Id' when calling PetApi.GetPetByName"
             );
         }
         ArgumentNullException.ThrowIfNull(options);
@@ -2431,12 +2431,12 @@ public class PetApi : BaseApi, IPetApi
         RequireOption(
             options.XCorrelationId,
             nameof(options) + "." + nameof(options.XCorrelationId),
-            "Missing the required parameter 'xCorrelationId' when calling PetApi.GetPetByName"
+            "Missing the required parameter 'X-Correlation-Id' when calling PetApi.GetPetByName"
         );
         if (options.XCorrelationId.ToString().Length == 0)
         {
             throw new ArgumentException(
-                "Missing the required parameter 'xCorrelationId' when calling PetApi.GetPetByName",
+                "Missing the required parameter 'X-Correlation-Id' when calling PetApi.GetPetByName",
                 nameof(options) + "." + nameof(options.XCorrelationId)
             );
         }
@@ -5315,7 +5315,7 @@ public class PetApi : BaseApi, IPetApi
             RequireOption(
                 null,
                 nameof(options) + ".UrlParam",
-                "Missing the required parameter 'urlParam' when calling PetApi.RegisterPetWebhook"
+                "Missing the required parameter 'Url' when calling PetApi.RegisterPetWebhook"
             );
         }
         ArgumentNullException.ThrowIfNull(options);
@@ -5327,7 +5327,7 @@ public class PetApi : BaseApi, IPetApi
         RequireOption(
             options.UrlParam,
             nameof(options) + "." + nameof(options.UrlParam),
-            "Missing the required parameter 'urlParam' when calling PetApi.RegisterPetWebhook"
+            "Missing the required parameter 'Url' when calling PetApi.RegisterPetWebhook"
         );
         string path = "/pet/{petId}/webhooks";
         path = path.Replace(

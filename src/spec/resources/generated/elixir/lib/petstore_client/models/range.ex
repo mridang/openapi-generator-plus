@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Range do
   @moduledoc """
-  Model for Range.
+  Range is a model class generated from the OpenAPI schema.
 
   """
 

@@ -186,7 +186,7 @@ class TransportOptions {
   @override
   String toString() {
     final shownHeaders = _defaultHeaders.map(
-      (name, value) => MapEntry(name, _isSecretHeader(name) ? '***' : value),
+      (name, value) => MapEntry(name, _isSecretHeader(name) ? '{{secretPlaceholder}}' : value),
     );
     return 'TransportOptions(verifySsl: $verifySsl, caCertPath: $caCertPath, '
         'proxy: ${_redactedProxy()}, timeout: $timeout, '
@@ -201,7 +201,7 @@ class TransportOptions {
     final url = proxy;
     if (url == null || url.userInfo.isEmpty) return url?.toString();
     final user = url.userInfo.split(':').first;
-    return url.replace(userInfo: '$user:***').toString();
+    return url.replace(userInfo: '$user:{{secretPlaceholder}}').toString();
   }
 
   static bool _isSecretHeader(String name) {

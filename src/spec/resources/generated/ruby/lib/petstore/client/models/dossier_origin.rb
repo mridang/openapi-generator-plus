@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for DossierOrigin.
+    # DossierOrigin is a model class generated from the OpenAPI schema.
     class DossierOrigin < Dry::Struct
       # Allowed values of the system property.
       class SystemEnum

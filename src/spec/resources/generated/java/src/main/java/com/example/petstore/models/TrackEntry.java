@@ -25,7 +25,7 @@ public class TrackEntry extends CatalogEntry {
 
   /** Allowed values for the {@code type} property. */
   public enum TypeEnum {
-    /** The {@code "track"} value. */
+    /** Represents the value "track". */
     TRACK("track");
 
     private final String value;
@@ -74,7 +74,7 @@ public class TrackEntry extends CatalogEntry {
 
   /** Allowed values for the {@code medium} property. */
   public enum MediumEnum {
-    /** The {@code "audio"} value. */
+    /** Represents the value "audio". */
     AUDIO("audio");
 
     private final String value;

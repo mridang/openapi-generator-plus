@@ -398,7 +398,7 @@ func redactProxyUserinfo(raw string) string {
 	if at < 0 {
 		return raw
 	}
-	return prefix + "***" + authority[at:] + tail
+	return prefix + "{{secretPlaceholder}}" + authority[at:] + tail
 }
 
 // Timeout sets the end-to-end request timeout in milliseconds.

@@ -297,7 +297,6 @@ loop vendorExtensions.importLines
 loop descriptions
 loop links
 loop docs
-loop undocumented
 loop members
 loop tests
 loop anyValues
@@ -321,7 +320,6 @@ loop arrayText
 loop structuralText
 loop redactedText
 loop directText
-loop javaFiles.apiKeyHeaders
 loop javaFiles.apiKeyHeaderSets
 loop javaFiles.descriptions
 loop javaFiles.homepages

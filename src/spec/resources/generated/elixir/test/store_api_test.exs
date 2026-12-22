@@ -383,7 +383,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
     api = PetstoreClient.Api.StoreApi.new(StubApiClient, config)
 
     assert_raise ArgumentError,
-                 "Missing the required parameter 'order_id' when calling StoreApi.get_order_by_id",
+                 "Missing the required parameter 'orderId' when calling StoreApi.get_order_by_id",
                  fn -> PetstoreClient.Api.StoreApi.get_order_by_id(api, nil) end
 
     Agent.stop(name)

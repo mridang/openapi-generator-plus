@@ -21,9 +21,9 @@ public class DossierOrigin {
 
   /** Allowed values for the {@code system} property. */
   public enum SystemEnum {
-    /** The {@code "portal"} value. */
+    /** Represents the value "portal". */
     PORTAL("portal"),
-    /** The {@code "courier"} value. */
+    /** Represents the value "courier". */
     COURIER("courier");
 
     private final String value;

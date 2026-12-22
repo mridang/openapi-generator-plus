@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Enumeration of allowed values for DossierFormType.
+    # DossierFormType is an enumeration of allowed values.
     class DossierFormType
       DOSSIER_FORM_TYPE_UNKNOWN = 'DOSSIER_FORM_TYPE_UNKNOWN'
       DOSSIER_FORM_TYPE_SHORT = 'DOSSIER_FORM_TYPE_SHORT'
