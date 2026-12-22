@@ -193,4 +193,58 @@ class ContentEncodingRuleTest extends BaseRuleTest<ContentEncodingRule> {
         assertFalse(targetSchema(openAPI).getExtensions() != null
             && targetSchema(openAPI).getExtensions().containsKey(ContentEncodingRule.X_IS_BASE64_URL));
     }
+
+    /** A string schema that counts how often it is hashed: a visited set that uses equality hashes every node. */
+    private static final class CountingSchema extends StringSchema {
+        private static final long serialVersionUID = 1L;
+        private final java.util.concurrent.atomic.AtomicInteger hashes;
+
+        CountingSchema(java.util.concurrent.atomic.AtomicInteger hashes) {
+            this.hashes = hashes;
+        }
+
+        @Override
+        public int hashCode() {
+            hashes.incrementAndGet();
+            return super.hashCode();
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return this == other;
+        }
+    }
+
+    @Test
+    @DisplayName("Visited schemas are told apart by identity, not hashed")
+    void visitedSchemasAreNotHashed() {
+        java.util.concurrent.atomic.AtomicInteger hashes = new java.util.concurrent.atomic.AtomicInteger();
+        Schema<?> schema = new CountingSchema(hashes).contentEncoding("base64");
+        OpenAPI openAPI = specWithComponentSchema(schema);
+        rule.apply(openAPI, Map.of(), logger);
+        assertEquals("byte", targetSchema(openAPI).getFormat());
+        assertEquals(0, hashes.get());
+    }
+
+    @Test
+    @DisplayName("Two equal schemas that are different objects are both mapped")
+    void equalSchemasThatAreDifferentObjectsAreBothMapped() {
+        OpenAPI openAPI = new OpenAPI().components(new Components()
+                .addSchemas("A", new StringSchema().contentEncoding("base64"))
+                .addSchemas("B", new StringSchema().contentEncoding("base64")));
+        rule.apply(openAPI, Map.of(), logger);
+        assertEquals("byte", openAPI.getComponents().getSchemas().get("A").getFormat());
+        assertEquals("byte", openAPI.getComponents().getSchemas().get("B").getFormat());
+    }
+
+    @Test
+    @DisplayName("A schema reached twice is mapped once")
+    void aSchemaReachedTwiceIsMappedOnce() {
+        Schema<?> shared = new StringSchema().contentEncoding("base64url");
+        OpenAPI openAPI = new OpenAPI().components(new Components()
+                .addSchemas("A", new ObjectSchema().addProperty("x", shared).addProperty("y", shared)));
+        rule.apply(openAPI, Map.of(), logger);
+        assertEquals("byte", shared.getFormat());
+        assertTrue((Boolean) shared.getExtensions().get(ContentEncodingRule.X_IS_BASE64_URL));
+    }
 }

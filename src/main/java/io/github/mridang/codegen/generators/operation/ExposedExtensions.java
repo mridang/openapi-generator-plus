@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 
 /** The vendor extensions of an operation that the caller asked the SDK to expose. */
 public final class ExposedExtensions {
+    private static final java.util.regex.Pattern COMMA = java.util.regex.Pattern.compile(",");
 
     private ExposedExtensions() {
     }
@@ -42,7 +43,7 @@ public final class ExposedExtensions {
         if (raw == null) {
             return names;
         }
-        for (final String part : java.util.regex.Pattern.compile(",").split(String.valueOf(raw), -1)) {
+        for (final String part : COMMA.split(String.valueOf(raw), -1)) {
             final String name = part.trim();
             if (name.startsWith("x-") && !names.contains(name)) {
                 names.add(name);

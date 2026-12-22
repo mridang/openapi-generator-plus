@@ -37,6 +37,7 @@ import org.slf4j.Logger;
  * nothing is left as it is.
  */
 public class InlineDeepReferencesRule implements CustomNormalizationRule {
+    private static final Pattern NON_IDENTIFIER = Pattern.compile("[^A-Za-z0-9]");
 
     private static final String REF = "$ref";
     private static final String SCHEMAS = "#/components/schemas/";
@@ -141,7 +142,7 @@ public class InlineDeepReferencesRule implements CustomNormalizationRule {
         private String componentName(String ref) {
             final String[] segments = ref.substring("#/components/".length()).split("/", -1);
             final StringBuilder base = new StringBuilder(decode(segments[1]));
-            final String last = decode(segments[segments.length - 1]).replaceAll("[^A-Za-z0-9]", "");
+            final String last = NON_IDENTIFIER.matcher(decode(segments[segments.length - 1])).replaceAll("");
             if (!last.isEmpty()) {
                 base.append(last.substring(0, 1).toUpperCase(Locale.ROOT)).append(last.substring(1));
             }
