@@ -163,9 +163,6 @@ public final class GenerationPool {
      * @param <T> the result type
      * @return waits for the call, then gives its result or throws its failure
      */
-    @SuppressFBWarnings(
-            value = "THROWS_METHOD_THROWS_RUNTIMEEXCEPTION",
-            justification = "A failed call is rethrown to the caller as the exception a serial run would have thrown")
     public <T> Supplier<T> start(Supplier<T> action) {
         final Scope scope = currentScope();
         final Properties settings = SETTINGS.get();
@@ -179,14 +176,19 @@ public final class GenerationPool {
             final ForkJoinTask<Outcome<T>> task = pool.submit(call::get);
             ended = task::join;
         }
-        return () -> {
-            final Outcome<T> outcome = ended.get();
-            final Throwable error = outcome.error();
-            if (error != null) {
-                throw rethrow(error);
-            }
-            return outcome.result();
-        };
+        return () -> resultOf(ended.get());
+    }
+
+    /** The result of a call that ended, or its failure, thrown. */
+    @SuppressFBWarnings(
+            value = "THROWS_METHOD_THROWS_RUNTIMEEXCEPTION",
+            justification = "A failed call is rethrown to the caller as the exception a serial run would have thrown")
+    private static <T> T resultOf(Outcome<T> outcome) {
+        final Throwable error = outcome.error();
+        if (error != null) {
+            throw rethrow(error);
+        }
+        return outcome.result();
     }
 
     /**

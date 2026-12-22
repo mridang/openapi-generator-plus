@@ -101,7 +101,7 @@ public final class SharedData extends AbstractMap<String, Object> {
     }
 
     @Override
-    public boolean equals(@Nullable Object other) {
+    public boolean equals(Object other) {
         return entries.equals(other);
     }
 
