@@ -41,7 +41,7 @@ class Tally {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is Map<String, int> || v is Medication || false)) {
       throw SerializationException(
         'Cannot serialize Tally: ${v.runtimeType} is not a variant of Tally',

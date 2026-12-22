@@ -4215,6 +4215,7 @@ describe 'DefaultApiClientUnit' do
     _(response.body.read(2)).must_equal 'ab'
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
     error = assert_raises({{moduleName}}::Errors::NetworkTimeoutException) { response.body.read(1) }
+    _(error.message.lines.first.chomp).must_equal 'The response body was silent for 300 ms'
     _(error.status_code).must_equal 0
     _(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).must_be :<, 5
     _(server.hits).must_equal 1

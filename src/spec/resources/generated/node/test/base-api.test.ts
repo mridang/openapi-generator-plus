@@ -55,6 +55,7 @@ import { ApiKeyLocation } from "../src/auth/api-key-location.js";
 import {
   Allowance,
   Category,
+  Counters,
   Pet,
   PetCatalogPage,
 } from "../src/models/index.js";
@@ -3103,6 +3104,14 @@ describe("Container response leaves are type-checked", () => {
     await expect(storeApi.getInventory()).rejects.toThrow(
       SerializationException,
     );
+    for (const wire of ["2147483648", "-2147483649", "1.5"]) {
+      expect(() =>
+        ObjectSerializer.deserialize(
+          ObjectSerializer.parseJson(`{"x":${wire}}`),
+          Counters,
+        ),
+      ).toThrow(SerializationException);
+    }
   });
 
   // bhv: langnode024

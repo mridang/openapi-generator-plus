@@ -115,6 +115,18 @@ internal object Base64ByteArraySerializer : KSerializer<ByteArray> {
     }
 }
 
+/* The number grammar of RFC 8259 section 6. The JSON reader hands an unquoted token on as it came, so
+ * `+1.5`, `.5`, `5.` and `007` reach the conversions, which accept all four. */
+private val JSON_NUMBER_TOKEN = Regex("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?")
+
+/* The text of a `type: string` with `format: decimal`: an optional minus sign, ASCII digits and an
+ * optional fraction, the same grammar in every SDK (D96). */
+private val PLAIN_DECIMAL = Regex("-?[0-9]+(\\.[0-9]+)?")
+
+/* The one text form of a `format: uuid`: 8-4-4-4-12 hexadecimal digits in either case (D67). The
+ * standard library also reads the form without hyphens. */
+private val CANONICAL_UUID = Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+
 /*
  * Strict per-field primitive (de)serializers.
  *
@@ -150,6 +162,11 @@ private fun requireJsonNumber(
     if (primitive.isString) {
         throw kotlinx.serialization.SerializationException(
             "Expected a JSON number for $type but found a quoted string: ${primitive.content}",
+        )
+    }
+    if (primitive !is JsonNull && !JSON_NUMBER_TOKEN.matches(primitive.content)) {
+        throw kotlinx.serialization.SerializationException(
+            "Expected a JSON number for $type but found: ${primitive.content}",
         )
     }
     return primitive
@@ -218,10 +235,16 @@ internal object StringDecimalSerializer : KSerializer<BigDecimal> {
             if (element !is JsonPrimitive || !element.isString) {
                 throw kotlinx.serialization.SerializationException("Expected a decimal JSON string")
             }
-            return element.content.toBigDecimalOrNull()
-                ?: throw kotlinx.serialization.SerializationException("Invalid decimal: ${element.content}")
+            return parsePlainDecimal(element.content)
         }
-        return BigDecimal(decoder.decodeString())
+        return parsePlainDecimal(decoder.decodeString())
+    }
+
+    private fun parsePlainDecimal(text: String): BigDecimal {
+        if (!PLAIN_DECIMAL.matches(text)) {
+            throw kotlinx.serialization.SerializationException("Invalid decimal: $text")
+        }
+        return BigDecimal(text)
     }
 }
 
@@ -421,7 +444,7 @@ private fun requireStrictScalar(
                         it >= bounds.first.toBigInteger() && it <= bounds.last.toBigInteger()
                     }
             kind == PrimitiveKind.FLOAT || kind == PrimitiveKind.DOUBLE ->
-                !primitive.isString && primitive.content.toBigDecimalOrNull() != null
+                !primitive.isString && JSON_NUMBER_TOKEN.matches(primitive.content)
             kind == PrimitiveKind.BOOLEAN ->
                 !primitive.isString && (primitive.content == "true" || primitive.content == "false")
             else -> true
@@ -432,6 +455,44 @@ private fun requireStrictScalar(
         )
     }
 }
+
+/**
+ * Refuses an unquoted token that is not JSON anywhere in the tree. The JSON reader keeps an unquoted
+ * word (`abc`) or a malformed number (`007`) as a literal without an error, and a free-form value would
+ * hand it on as a string; only a number, `true`, `false` and `null` may stand without quotes.
+ */
+@PublishedApi
+internal fun rejectMalformedLiterals(element: JsonElement) {
+    when (element) {
+        is JsonNull -> return
+        is JsonObject -> element.values.forEach { rejectMalformedLiterals(it) }
+        is JsonArray -> element.forEach { rejectMalformedLiterals(it) }
+        is JsonPrimitive ->
+            if (!element.isString &&
+                element.content != "true" &&
+                element.content != "false" &&
+                !JSON_NUMBER_TOKEN.matches(element.content)
+            ) {
+                throw SerializationException("Failed to deserialize JSON: unexpected token ${element.content}")
+            }
+    }
+}
+
+/** Orders two strings by code point, the order every SDK writes keys and string sets in. */
+private fun compareCodePoints(
+    a: String,
+    b: String,
+): Int {
+    val left = a.codePoints().toArray()
+    val right = b.codePoints().toArray()
+    for (i in 0 until minOf(left.size, right.size)) {
+        if (left[i] != right[i]) return left[i].compareTo(right[i])
+    }
+    return left.size.compareTo(right.size)
+}
+
+/** The keys of a map and of `additionalProperties` are written in ascending code point order. */
+private val KEY_ORDER: Comparator<String> = Comparator { a, b -> compareCodePoints(a, b) }
 
 /**
  * Validates the scalar leaves of a parsed response against [descriptor]
@@ -621,7 +682,11 @@ internal class ObjectSerializer(
             value is JsonElement -> value
             value is Set<*> -> JsonArray(sortedSetItems(value).map { toWireElement(it) })
             value is Map<*, *> ->
-                JsonObject(value.entries.sortedBy { it.key.toString() }.associate { (k, v) -> k.toString() to toWireElement(v) })
+                JsonObject(
+                    value.entries
+                        .sortedWith(compareBy(KEY_ORDER) { it.key.toString() })
+                        .associate { (k, v) -> k.toString() to toWireElement(v) },
+                )
             value is Collection<*> -> JsonArray(value.map { toWireElement(it) })
             value is TemporalAccessor || value is Uuid || value is java.net.URI -> JsonPrimitive(stringify(value))
             value is BigDecimal -> JsonUnquotedLiteral(value.toPlainString())
@@ -643,22 +708,11 @@ internal class ObjectSerializer(
             else -> values.toList()
         }
 
-    private fun compareCodePoints(
-        a: String,
-        b: String,
-    ): Int {
-        val left = a.codePoints().toArray()
-        val right = b.codePoints().toArray()
-        for (i in 0 until minOf(left.size, right.size)) {
-            if (left[i] != right[i]) return left[i].compareTo(right[i])
-        }
-        return left.size.compareTo(right.size)
-    }
-
     /**
      * If [value] declares a free-form `additionalProperties` map (emitted by the
      * model template for schemas with `additionalProperties: true`), fold its
-     * entries into [encoded] as top-level JSON members. Reads the map
+     * entries into [encoded] as top-level JSON members, in ascending key order
+     * after the declared ones. Reads the map
      * reflectively because the property is @Transient and thus invisible to the
      * serializer. Declared object members already present in [encoded] are never
      * overwritten. The walk descends into every declared property, list element
@@ -692,7 +746,7 @@ internal class ObjectSerializer(
                         merged[name]?.let { merged[name] = mergeAdditionalProperties(it, child) }
                     }
                 }
-                readAdditionalProperties(model)?.forEach { (key, extra) ->
+                readAdditionalProperties(model)?.toSortedMap(KEY_ORDER)?.forEach { (key, extra) ->
                     if (!merged.containsKey(key)) merged[key] = encodeAdditionalValue(model, extra)
                 }
                 JsonObject(merged)
@@ -836,7 +890,7 @@ internal class ObjectSerializer(
             )
         }
         return try {
-            json.parseToJsonElement(text)
+            json.parseToJsonElement(text).also { rejectMalformedLiterals(it) }
         } catch (e: kotlinx.serialization.SerializationException) {
             throw SerializationException("Failed to deserialize JSON: ${e.message}", e)
         }
@@ -891,6 +945,7 @@ internal class ObjectSerializer(
                         }
                     ) as KSerializer<T>
                 val tree = json.parseToJsonElement(stripped)
+                rejectMalformedLiterals(tree)
                 validateScalarLeaves(tree, target.descriptor)
                 rejectUnevaluatedKeys(tree, target.descriptor)
                 json.decodeFromString(target, stripped)
@@ -1090,7 +1145,8 @@ internal class ObjectSerializer(
     ): JsonElement {
         val type = additionalValueType(model) ?: return toJsonElementStatic(value)
         return try {
-            json.encodeToJsonElement(additionalValueCodec(model, type), value)
+            val codec = additionalValueCodec(model, type)
+            stripJsonNulls(json.encodeToJsonElement(codec, value), codec.descriptor)
         } catch (e: OpenAPIException) {
             throw e
         } catch (e: Exception) {
@@ -1307,8 +1363,9 @@ internal class ObjectSerializer(
          * elements are recursed into but never removed (a null array element is a real
          * value, not an absent field) and JsonNull is preserved there. A null under a
          * key the model does not declare is an additional property's value, so it is
-         * kept too. This is applied only to model serialization, never to free-form
-         * Map/List payloads.
+         * kept too. The entries of a map property are written in ascending key order,
+         * so equal maps always produce identical bytes. This is applied only to model
+         * serialization, never to free-form Map/List payloads.
          */
         private fun stripJsonNulls(
             element: JsonElement,
@@ -1320,14 +1377,18 @@ internal class ObjectSerializer(
                 when (element) {
                     is JsonObject -> {
                         val model = descriptor?.takeIf { it.kind == StructureKind.CLASS }
+                        val map = descriptor?.takeIf { it.kind == StructureKind.MAP }
+                        val entries =
+                            if (map == null) element.entries else element.entries.sortedWith(compareBy(KEY_ORDER) { it.key })
                         JsonObject(
-                            element.entries
+                            entries
                                 .filter {
                                     it.value !is JsonNull ||
                                         (model != null && (writesNull(model, it.key) || model.getElementIndex(it.key) < 0))
                                 }.associate { (key, value) ->
                                     val child =
                                         model?.let { m -> m.getElementIndex(key).takeIf { it >= 0 }?.let { m.getElementDescriptor(it) } }
+                                            ?: map?.getElementDescriptor(1)
                                     key to stripJsonNulls(value, child)
                                 },
                         )
@@ -1475,7 +1536,10 @@ internal class ObjectSerializer(
             override fun deserialize(decoder: Decoder): BigDecimal {
                 if (decoder is JsonDecoder) {
                     val element = decoder.decodeJsonElement()
-                    return BigDecimal(element.toString())
+                    if (element !is JsonPrimitive || element.isString || !JSON_NUMBER_TOKEN.matches(element.content)) {
+                        throw kotlinx.serialization.SerializationException("Expected a JSON number but found: $element")
+                    }
+                    return BigDecimal(element.content)
                 }
                 return BigDecimal(decoder.decodeString())
             }
@@ -1520,14 +1584,10 @@ internal class ObjectSerializer(
 
             override fun deserialize(decoder: Decoder): Uuid {
                 val raw = decoder.decodeString()
-                try {
-                    return Uuid.parse(raw)
-                } catch (e: IllegalArgumentException) {
-                    throw kotlinx.serialization.SerializationException(
-                        "Invalid UUID '$raw'",
-                        e,
-                    )
+                if (!CANONICAL_UUID.matches(raw)) {
+                    throw kotlinx.serialization.SerializationException("Invalid UUID '$raw'")
                 }
+                return Uuid.parse(raw)
             }
         }
 
@@ -1742,7 +1802,7 @@ internal class ObjectSerializer(
                 is Map<*, *> ->
                     JsonObject(
                         value.entries
-                            .sortedBy { it.key.toString() }
+                            .sortedWith(compareBy(KEY_ORDER) { it.key.toString() })
                             .associate { (k, v) -> k.toString() to toJsonElementStatic(v) },
                     )
                 is Collection<*> -> JsonArray(value.map { toJsonElementStatic(it) })

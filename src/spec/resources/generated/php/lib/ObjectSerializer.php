@@ -286,7 +286,36 @@ class ObjectSerializer
                 /* A `format: uuid` model field is a Symfony Uuid. Without this
                  * normalizer the object normalizer sees a plain string on decode
                  * and rejects it, and would walk the Uuid object on encode. The
-                 * canonical form is the lowercase RFC 4122 text. */
+                 * canonical form is the lowercase RFC 4122 text. Symfony also reads
+                 * the base58 and base32 spellings, so the decode goes through
+                 * parseUuid, which accepts the hyphenated text only. */
+                new class implements DenormalizerInterface {
+                    /** @param array<string, mixed> $context */
+                    public function denormalize(
+                        mixed $data,
+                        string $type,
+                        ?string $format = null,
+                        array $context = []
+                    ): \Symfony\Component\Uid\Uuid {
+                        return ObjectSerializer::parseUuid($data);
+                    }
+
+                    /** @param array<string, mixed> $context */
+                    public function supportsDenormalization(
+                        mixed $data,
+                        string $type,
+                        ?string $format = null,
+                        array $context = []
+                    ): bool {
+                        return ltrim($type, '\\') === \Symfony\Component\Uid\Uuid::class;
+                    }
+
+                    /** @return array<string, bool> */
+                    public function getSupportedTypes(?string $format): array
+                    {
+                        return [\Symfony\Component\Uid\Uuid::class => true];
+                    }
+                },
                 new UidNormalizer(),
                 /* A tuple model nested in another model is written as its JSON array and read back
                  * through the same length-checked path as a top-level tuple. */
@@ -628,7 +657,9 @@ class ObjectSerializer
              * additionalProperties keys are always JSON strings, and an
              * int|string casts to string cleanly (no phpstan cast.string). */
             $extraType = self::additionalPropertiesType($value::class)[0];
-            foreach ($value->additionalProperties->toArray() as $extraKey => $extraValue) {
+            $extras = $value->additionalProperties->toArray();
+            ksort($extras, SORT_STRING);
+            foreach ($extras as $extraKey => $extraValue) {
                 if (array_key_exists((string) $extraKey, $normalized)) {
                     continue;
                 }
@@ -1533,10 +1564,8 @@ class ObjectSerializer
                     $data = $literal;
                 }
             }
-            if (is_string($data) && $data !== '') {
-                return \Symfony\Component\Uid\Uuid::fromString($data);
-            }
-            return null;
+
+            return $data === null ? null : self::parseUuid($data);
         }
 
         if ($class === 'SplFileObject') {
@@ -2821,6 +2850,24 @@ class ObjectSerializer
         }
 
         return BigDecimal::fromFloatShortest($value);
+    }
+
+    /**
+     * Reads a `format: uuid` value: a string of 8-4-4-4-12 hexadecimal digits in either case, the
+     * one text form every SDK accepts.
+     *
+     * @internal
+     *
+     * @throws \InvalidArgumentException when the value is anything else
+     */
+    public static function parseUuid(mixed $value): \Symfony\Component\Uid\Uuid
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        if (!is_string($value) || preg_match('/\A[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\z/', $value) !== 1) {
+            throw new \InvalidArgumentException('Value is not a UUID: ' . self::describeValue($value));
+        }
+
+        return \Symfony\Component\Uid\Uuid::fromString($value);
     }
 
     /**

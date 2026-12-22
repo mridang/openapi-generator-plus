@@ -9,9 +9,9 @@
 
 from __future__ import annotations
 
-from pydantic import ConfigDict, Field, StrictInt, StrictStr
+from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, Int32, hash_model
 
 
 class WetFood(ApiModel):
@@ -20,9 +20,9 @@ class WetFood(ApiModel):
     """
 
     food_type: StrictStr = Field(default="wet", alias="foodType")
-    volume_ml: StrictInt = Field(alias="volumeMl", ge=-2147483648, le=2147483647)
+    volume_ml: Int32 = Field(alias="volumeMl")
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

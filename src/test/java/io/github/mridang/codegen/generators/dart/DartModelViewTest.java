@@ -132,7 +132,7 @@ class DartModelViewTest {
     open.setAdditionalProperties(new Schema<>());
     Map<String, Object> declared = only(view(decide(props("Pet", open), "Pet"), new CodegenModel()).objects());
     assertThat(declared.get("extras")).isEqualTo(List.of(Map.of("extraType", "dynamic")));
-    assertThat(declared).containsEntry("untypedExtras", List.of(true)).containsEntry("extraValue", "entry.value");
+    assertThat(declared).containsEntry("untypedExtras", List.of(true)).containsEntry("extraValue", "wireValue(entry.value)");
   }
 
   @Test

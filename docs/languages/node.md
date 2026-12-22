@@ -31,7 +31,7 @@ The package runs on Node and on runtimes that have only `fetch`: Deno, Bun, Clou
 | `string` with `format: byte` | `Uint8Array` | Base64 on the wire, converted by the serializer. |
 | `string` with `format: binary`, file upload and download | `BodySource` for a raw request body, `ByteStream` for a download | A multipart file part is a `BodySource`, the same type as a raw binary body, and is streamed. A download is read as you consume it and a raw upload is sent as it is read, see Streaming. |
 | `array` | `Array<T>` | |
-| `array` with `uniqueItems` | `Set<T>` | Written in insertion order. |
+| `array` with `uniqueItems` | `Set<T>` | Strings are written in code point order and numbers in numeric order. |
 | `additionalProperties` map | `{ [key: string]: T }` | `T` is the declared value type; a free-form bucket keeps the any-type |
 | free-form object | `unknown` | |
 | nullable | `T \| null` | A property that is required and nullable is always sent, as `null` when empty. |

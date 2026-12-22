@@ -10,9 +10,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from petstore_client._types import Int64
 from petstore_client.body_source import BodySource
 from petstore_client.models.swatch import Swatch
-from pydantic import AwareDatetime, StrictBool, StrictInt, StrictStr
+from pydantic import AwareDatetime, StrictBool, StrictStr
 from typing import Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
@@ -38,7 +39,7 @@ class UploadPetDocumentOptions:
     document_type: Optional[StrictStr] = None
     notes: Optional[StrictStr] = None
     is_primary: Optional[StrictBool] = None
-    page_count: Optional[StrictInt] = None
+    page_count: Optional[Int64] = None
     taken_at: Optional[AwareDatetime] = None
     swatch: Optional[Swatch] = None
     timeout: Optional[int] = None

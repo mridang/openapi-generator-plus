@@ -1157,6 +1157,8 @@ class ObjectSerializerTest {
             for (String bad : new String[] {"2147483648", "-2147483649", "1.5"}) {
                 assertThrows(SerializationException.class, () ->
                         serializer.deserialize("{\"quantity\":" + bad + "}", {{modelPackage}}.Order.class));
+                assertThrows(SerializationException.class, () ->
+                        serializer.deserialize("{\"x\":" + bad + "}", {{modelPackage}}.Counters.class));
             }
         }
 
@@ -1205,6 +1207,41 @@ class ObjectSerializerTest {
         @DisplayName("fractional number for an int32 field throws instead of truncating")
         void anIntegerFieldRefusesAnyNumberWrittenWithAFractionOrAnExponentEvenWhenWhole() {
             assertCoercionRejected("{\"quantity\":7.5}", {{modelPackage}}.Order.class, "Floating-point value (7.5)");
+            assertCoercionRejected("{\"quantity\":1.0}", {{modelPackage}}.Order.class, "Floating-point value (1.0)");
+            assertCoercionRejected("{\"quantity\":1e2}", {{modelPackage}}.Order.class, "Floating-point value (1e2)");
+            assertCoercionRejected("{\"entryId\":1.0}", {{modelPackage}}.Ledger.class, "Floating-point value (1.0)");
+        }
+
+        @Test
+        @Tag("serialization870")
+        @DisplayName("an integer outside the 64 bit range is refused in a field and in an array")
+        void anIntegerOutsideThe64BitRangeIsRefusedInAFieldAndInAnArray() {
+            assertThrowsExactly(SerializationException.class, () ->
+                    serializer.deserialize("{\"id\":9223372036854775808}", {{modelPackage}}.Order.class));
+            for (String bad : new String[] {
+                "{\"entryId\":9223372036854775808}", "{\"entryId\":1,\"entryIds\":[9223372036854775808]}"
+            }) {
+                assertThrowsExactly(SerializationException.class, () ->
+                        serializer.deserialize(bad, {{modelPackage}}.Ledger.class), bad);
+            }
+        }
+
+        @Test
+        @Tag("serialization871")
+        @DisplayName("a number token that is not JSON such as a leading plus or a bare point is refused")
+        void aNumberTokenThatIsNotJsonSuchAsALeadingPlusOrABarePointIsRefused() {
+            for (String token : new String[] {"+1.5", ".5", "5.", "007"}) {
+                assertThrowsExactly(SerializationException.class, () ->
+                        serializer.deserialize("{\"ratio\":" + token + "}", {{modelPackage}}.Defaults.class), token);
+            }
+        }
+
+        @Test
+        @Tag("serialization872")
+        @DisplayName("a float literal beyond the 32 bit range is refused")
+        void aFloatLiteralBeyondThe32BitRangeIsRefused() {
+            assertThrowsExactly(SerializationException.class, () ->
+                    serializer.deserialize("{\"scale\":1e40}", {{modelPackage}}.Defaults.class));
         }
 
         @Test
@@ -1949,6 +1986,18 @@ class ObjectSerializerTest {
                             serializer.deserialize(
                                     "{\"id\":\"not-a-uuid\"}",
                                     new com.fasterxml.jackson.core.type.TypeReference<UuidHolder>() {}.getType()));
+            for (String form : new String[] {
+                "{3f2504e0-4f89-11d3-9a0c-0305e82c3301}",
+                "3f2504e04f8911d39a0c0305e82c3301",
+                "urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+                "",
+                " 3f2504e0-4f89-11d3-9a0c-0305e82c3301 ",
+                "3f2504e0-4f89-11d3-9a0c-0305e82c3301\\n",
+                "AAECAwQFBgcICQoLDA0ODw=="
+            }) {
+                assertThrowsExactly(SerializationException.class, () ->
+                        serializer.deserialize("{\"trackingId\":\"" + form + "\"}", {{modelPackage}}.Order.class), form);
+            }
         }
     }
 
@@ -3419,7 +3468,12 @@ class ObjectSerializerTest {
         assertEquals("{\"a\":1,\"b\":2}", serializer.serialize(extras));
         {{modelPackage}}.Metadata metadata =
                 {{modelPackage}}.Metadata.builder().putAdditionalProperty("y", "1").putAdditionalProperty("x", "2").build();
-        assertTrue(serializer.serialize(metadata).endsWith("\"x\":\"2\",\"y\":\"1\"}"), serializer.serialize(metadata));
+        assertEquals("{\"x\":\"2\",\"y\":\"1\"}", serializer.serialize(metadata));
+        java.util.Map<String, Integer> limits = new java.util.LinkedHashMap<>();
+        limits.put("b", 2);
+        limits.put("a", 1);
+        String allowance = serializer.serialize({{modelPackage}}.Allowance.builder().limits(limits).build());
+        assertTrue(allowance.contains("\"limits\":{\"a\":1,\"b\":2}"), allowance);
     }
 
     @Test
@@ -3876,6 +3930,9 @@ class ObjectSerializerTest {
             assertEquals(new java.math.BigDecimal("12.50"), decoded.ledger);
             assertEquals("{\"ledger\":\"12.50\"}", serializer.serialize(decoded));
             assertThrowsExactly(SerializationException.class, () -> decode("{\"ledger\":12.50}"));
+            for (String text : new String[] {"1e2", "+1.5", ".5", "5.", " 1.5", "1_000", "1.5\\n"}) {
+                assertThrowsExactly(SerializationException.class, () -> decode("{\"ledger\":\"" + text + "\"}"), text);
+            }
         }
 
         @Test

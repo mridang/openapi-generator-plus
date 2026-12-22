@@ -54,6 +54,10 @@ internal partial class ObjectSerializer
 
     private readonly JsonSerializerOptions _options;
 
+    /// <summary>Whether this thread is inside <see cref="Serialize"/>, which is synchronous.</summary>
+    [ThreadStatic]
+    private static bool s_writing;
+
     public ObjectSerializer()
     {
         _options = CreateDefaultOptions();
@@ -89,7 +93,9 @@ internal partial class ObjectSerializer
             }
             value = wrapper.ActualInstance;
         }
-        value = WithSortedKeys(value);
+        value = InKeyOrder(value);
+        bool nested = s_writing;
+        s_writing = true;
         try
         {
             return JsonSerializer.Serialize(value, _options);
@@ -110,6 +116,10 @@ internal partial class ObjectSerializer
                never leaks a native serde exception and non-finite floats reject
                with the SDK's SerializationException, matching the other SDKs. */
             throw new SerializationException($"Failed to serialize object to JSON: {e.Message}", e);
+        }
+        finally
+        {
+            s_writing = nested;
         }
     }
 
@@ -519,7 +529,12 @@ internal partial class ObjectSerializer
             TypeInfoResolver =
                 new System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver
                 {
-                    Modifiers = { TypedAdditionalProperties, DropExtensionDataCollisions },
+                    Modifiers =
+                    {
+                        TypedAdditionalProperties,
+                        DropExtensionDataCollisions,
+                        MapPropertiesInKeyOrder,
+                    },
                 },
         };
         /* No global JsonStringEnumConverter: every generated enum carries its
@@ -547,6 +562,7 @@ internal partial class ObjectSerializer
         options.Converters.Add(new IPAddressConverter());
         options.Converters.Add(new LiteralStringConverter());
         options.Converters.Add(new FiniteDoubleConverter());
+        options.Converters.Add(new FiniteSingleConverter());
         options.Converters.Add(new HashSetJsonConverterFactory());
         options.Converters.Add(new GeoPointTupleConverter());
         options.Converters.Add(new LetterRouteTupleConverter());
@@ -633,7 +649,7 @@ internal partial class ObjectSerializer
             foreach (DictionaryEntry entry in (IDictionary)bucket.GetValue(owner)!)
             {
                 wire[(string)entry.Key] = JsonSerializer.SerializeToElement(
-                    entry.Value,
+                    InKeyOrder(entry.Value),
                     valueType,
                     options
                 );
@@ -710,29 +726,107 @@ internal partial class ObjectSerializer
     }
 
     /// <summary>
-    /// Returns a plain map (any non-JSON-tree <see cref="IDictionary"/>, at any
-    /// depth) as a <see cref="SortedDictionary{TKey,TValue}"/> keyed by ordinal
-    /// comparison, so its keys are written in ascending order. Models and other
-    /// values are returned unchanged and keep their declared property order.
+    /// Hands the writer every map property of a model in ascending key order, so equal
+    /// models always produce identical bytes. The caller's dictionary is not changed.
     /// </summary>
-    private static object? WithSortedKeys(object? value, int depth = 0)
+    /// <remarks>
+    /// The library also reads the extension-data dictionary through its getter while it decodes
+    /// a model, and adds to the instance it gets, so that one is copied only while writing.
+    /// </remarks>
+    private static void MapPropertiesInKeyOrder(
+        System.Text.Json.Serialization.Metadata.JsonTypeInfo typeInfo
+    )
     {
-        /* A self-referencing dictionary would recurse forever: stop sorting past a sane depth and let
+        if (typeInfo.Kind != System.Text.Json.Serialization.Metadata.JsonTypeInfoKind.Object)
+        {
+            return;
+        }
+        foreach (
+            System.Text.Json.Serialization.Metadata.JsonPropertyInfo property in typeInfo.Properties
+        )
+        {
+            if (
+                property.Get is Func<object, object?> getter
+                && typeof(IEnumerable).IsAssignableFrom(property.PropertyType)
+                && property.PropertyType.IsGenericType
+            )
+            {
+                property.Get = property.IsExtensionData
+                    ? owner => s_writing ? InKeyOrder(getter(owner)) : getter(owner)
+                    : owner => InKeyOrder(getter(owner));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Returns a plain map (any non-JSON-tree <see cref="IDictionary"/>, at any depth, in
+    /// another map or in a list) with its keys in ascending code point order. A
+    /// <see cref="Dictionary{TKey,TValue}"/> stays one of the same type, so its values are
+    /// written as declared. Models and other values are returned unchanged and keep their
+    /// declared property order.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2072",
+        Justification = "The type is the type of a live collection, whose constructor is therefore kept."
+    )]
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
+        "Trimming",
+        "IL2067",
+        Justification = "The type is the type of a live collection, whose constructor is therefore kept."
+    )]
+    private static object? InKeyOrder(object? value, int depth = 0)
+    {
+        /* A self-referencing collection would recurse forever: stop sorting past a sane depth and let
            the JSON writer report the cycle through its own maximum depth. */
-        if (depth > 64 || value is not IDictionary dictionary || value is JsonNode)
+        if (depth > 64 || value is JsonNode)
         {
             return value;
         }
-        SortedDictionary<string, object?> sorted = new(StringComparer.Ordinal);
+        if (
+            value is IList list
+            && value.GetType() is { IsGenericType: true } listType
+            && listType.GetGenericTypeDefinition() == typeof(List<>)
+        )
+        {
+            IList? copy = null;
+            for (int index = 0; index < list.Count; index++)
+            {
+                object? item = InKeyOrder(list[index], depth + 1);
+                if (!ReferenceEquals(item, list[index]) && item is IDictionary or IList)
+                {
+                    copy ??= (IList)Activator.CreateInstance(listType, list)!;
+                    copy[index] = item;
+                }
+            }
+            return copy ?? value;
+        }
+        if (value is not IDictionary dictionary)
+        {
+            return value;
+        }
+        SortedDictionary<string, object?> sorted = new(CodePointComparer.Instance);
         foreach (DictionaryEntry entry in dictionary)
         {
             if (entry.Key is not string key)
             {
                 return value;
             }
-            sorted.Add(key, WithSortedKeys(entry.Value, depth + 1));
+            sorted.Add(key, InKeyOrder(entry.Value, depth + 1));
         }
-        return sorted;
+        if (
+            value.GetType() is not { IsGenericType: true } type
+            || type.GetGenericTypeDefinition() != typeof(Dictionary<,>)
+        )
+        {
+            return sorted;
+        }
+        IDictionary ordered = (IDictionary)Activator.CreateInstance(type)!;
+        foreach (KeyValuePair<string, object?> entry in sorted)
+        {
+            ordered.Add(entry.Key, entry.Value);
+        }
+        return ordered;
     }
 
     private static Dictionary<string, TValue> WithoutDeclaredKeys<TValue>(
@@ -1600,8 +1694,13 @@ internal sealed class SecretStringConverter : JsonConverter<SecretString>
 /// writes it back as a JSON string with the digits it was read with (<c>12.50</c> keeps
 /// its trailing zero). A bare JSON number is rejected.
 /// </summary>
-internal sealed class DecimalStringConverter : JsonConverter<decimal>
+internal sealed partial class DecimalStringConverter : JsonConverter<decimal>
 {
+    /* An optional minus sign, ASCII digits and an optional fraction, the same grammar in every SDK (D96).
+     * [0-9], not \d: in .NET \d also matches non-ASCII digits. */
+    [System.Text.RegularExpressions.GeneratedRegex(@"\A-?[0-9]+(?:\.[0-9]+)?\z")]
+    private static partial System.Text.RegularExpressions.Regex PlainDecimalPattern();
+
     public override decimal Read(
         ref Utf8JsonReader reader,
         Type typeToConvert,
@@ -1614,7 +1713,8 @@ internal sealed class DecimalStringConverter : JsonConverter<decimal>
         }
         string text = reader.GetString()!;
         if (
-            !decimal.TryParse(
+            !PlainDecimalPattern().IsMatch(text)
+            || !decimal.TryParse(
                 text,
                 System.Globalization.NumberStyles.AllowLeadingSign
                     | System.Globalization.NumberStyles.AllowDecimalPoint,
@@ -1660,6 +1760,36 @@ internal sealed class FiniteDoubleConverter : JsonConverter<double>
     }
 
     public override void Write(Utf8JsonWriter writer, double value, JsonSerializerOptions options)
+    {
+        writer.WriteNumberValue(value);
+    }
+}
+
+/// <summary>
+/// Reads a JSON number as a 32-bit float and refuses a literal beyond its range (for example
+/// <c>1e40</c>), which System.Text.Json would otherwise return as infinity without any error.
+/// </summary>
+internal sealed class FiniteSingleConverter : JsonConverter<float>
+{
+    public override float Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options
+    )
+    {
+        if (reader.TokenType != JsonTokenType.Number)
+        {
+            throw new JsonException($"Expected a number but got {reader.TokenType}.");
+        }
+        float value = reader.GetSingle();
+        if (!float.IsFinite(value))
+        {
+            throw new JsonException("A number literal overflows a float.");
+        }
+        return value;
+    }
+
+    public override void Write(Utf8JsonWriter writer, float value, JsonSerializerOptions options)
     {
         writer.WriteNumberValue(value);
     }
@@ -1713,7 +1843,10 @@ internal sealed class HashSetJsonConverter<T> : JsonConverter<HashSet<T>>
         List<T> items = new(value);
         if (typeof(T) == typeof(string))
         {
-            items.Sort((a, b) => CompareCodePoints((string)(object)a!, (string)(object)b!));
+            items.Sort(
+                (a, b) =>
+                    CodePointComparer.Instance.Compare((string?)(object?)a, (string?)(object?)b)
+            );
         }
         else if (IsNumeric(typeof(T)))
         {
@@ -1726,7 +1859,7 @@ internal sealed class HashSetJsonConverter<T> : JsonConverter<HashSet<T>>
             {
                 keyed.Add((JsonSerializer.Serialize(item, options), item));
             }
-            keyed.Sort((a, b) => CompareCodePoints(a.Text, b.Text));
+            keyed.Sort((a, b) => CodePointComparer.Instance.Compare(a.Text, b.Text));
             items = keyed.ConvertAll(entry => entry.Item);
         }
         JsonSerializer.Serialize(writer, items, options);
@@ -1750,15 +1883,25 @@ internal sealed class HashSetJsonConverter<T> : JsonConverter<HashSet<T>>
             _ => false,
         };
     }
+}
 
-    /// <summary>
-    /// Compares two strings by Unicode code point, so a supplementary character
-    /// sorts after U+FFFF, unlike a UTF-16 ordinal comparison.
-    /// </summary>
-    private static int CompareCodePoints(string left, string right)
+/// <summary>
+/// Orders strings by Unicode code point, so a supplementary character sorts after
+/// U+FFFF, unlike a UTF-16 ordinal comparison. Map keys, additional properties and
+/// sets of strings are written in this order.
+/// </summary>
+internal sealed class CodePointComparer : IComparer<string>
+{
+    internal static readonly CodePointComparer Instance = new();
+
+    public int Compare(string? x, string? y)
     {
-        System.Text.StringRuneEnumerator leftRunes = left.EnumerateRunes();
-        System.Text.StringRuneEnumerator rightRunes = right.EnumerateRunes();
+        if (x is null || y is null)
+        {
+            return string.CompareOrdinal(x, y);
+        }
+        System.Text.StringRuneEnumerator leftRunes = x.EnumerateRunes();
+        System.Text.StringRuneEnumerator rightRunes = y.EnumerateRunes();
         while (true)
         {
             bool leftHasNext = leftRunes.MoveNext();

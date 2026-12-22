@@ -10,8 +10,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from petstore_client._types import Int32
 from petstore_client.models.bucket import Bucket
-from pydantic import StrictInt, StrictStr
+from pydantic import StrictStr
 from typing import Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
@@ -34,7 +35,7 @@ class ListPetCatalogOptions:
     """
 
     bucket: Optional[Bucket] = None
-    limit: Optional[StrictInt] = None
+    limit: Optional[Int32] = None
     cursor: Optional[StrictStr] = None
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None

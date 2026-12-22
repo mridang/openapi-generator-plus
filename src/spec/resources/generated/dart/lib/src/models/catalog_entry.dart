@@ -54,7 +54,7 @@ class CatalogEntry {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is TrackEntry || v is EpisodeEntry || false)) {
       throw SerializationException(
         'Cannot serialize CatalogEntry: ${v.runtimeType} is not a variant of CatalogEntry',

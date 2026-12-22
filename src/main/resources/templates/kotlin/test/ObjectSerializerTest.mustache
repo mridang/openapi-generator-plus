@@ -1359,6 +1359,9 @@ class ObjectSerializerTest {
                 assertThrows(SerializationException::class.java, {
                     serializer.deserialize<{{modelPackage}}.Order>("{\"quantity\":$wire}")
                 }, wire)
+                assertThrows(SerializationException::class.java, {
+                    serializer.deserialize<{{modelPackage}}.Counters>("{\"x\":$wire}")
+                }, wire)
             }
         }
 
@@ -1846,6 +1849,18 @@ class ObjectSerializerTest {
             val raw = "{\"id\":\"not-a-uuid\"}"
             assertThrows(SerializationException::class.java) {
                 serializer.deserialize<UuidHolder>(raw)
+            }
+            for (form in listOf(
+                "{3f2504e0-4f89-11d3-9a0c-0305e82c3301}",
+                "3f2504e04f8911d39a0c0305e82c3301",
+                "urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+                "",
+                " 3f2504e0-4f89-11d3-9a0c-0305e82c3301 ",
+                "3f2504e0-4f89-11d3-9a0c-0305e82c3301\\n",
+            )) {
+                assertThrowsExactly(SerializationException::class.java, {
+                    serializer.deserialize<{{modelPackage}}.Order>("{\"trackingId\":\"$form\"}")
+                }, form)
             }
         }
     }
@@ -3486,6 +3501,49 @@ class ObjectSerializerTest {
                 assertThrows(SerializationException::class.java) {
                     serializer.deserialize<{{modelPackage}}.Order>("{\"quantity\":$value}")
                 }
+                assertThrows(SerializationException::class.java) {
+                    serializer.deserialize<{{modelPackage}}.Ledger>("{\"entryId\":$value}")
+                }
+            }
+        }
+
+        @Test
+        @Tag("serialization870")
+        @DisplayName("an integer outside the 64 bit range is refused in a field and in an array")
+        fun anIntegerOutsideThe64BitRangeIsRefused() {
+            assertThrowsExactly(SerializationException::class.java) {
+                serializer.deserialize<{{modelPackage}}.Order>("{\"id\":9223372036854775808}")
+            }
+            for (body in listOf("{\"entryId\":9223372036854775808}", "{\"entryId\":1,\"entryIds\":[9223372036854775808]}")) {
+                assertThrowsExactly(SerializationException::class.java) {
+                    serializer.deserialize<{{modelPackage}}.Ledger>(body)
+                }
+            }
+        }
+
+        @Test
+        @Tag("serialization871")
+        @DisplayName("a number token that is not JSON such as a leading plus or a bare point is refused")
+        fun aNumberTokenThatIsNotJsonIsRefused() {
+            for (token in listOf("+1.5", ".5", "5.", "007")) {
+                assertThrowsExactly(SerializationException::class.java) {
+                    serializer.deserialize<{{modelPackage}}.Defaults>("{\"ratio\":$token}")
+                }
+                assertThrowsExactly(SerializationException::class.java) {
+                    serializer.deserialize<{{modelPackage}}.NativeValues>("{\"amount\":$token}")
+                }
+            }
+            assertThrowsExactly(SerializationException::class.java) {
+                serializer.deserialize<{{modelPackage}}.Freeform>("{\"w\":abc}")
+            }
+        }
+
+        @Test
+        @Tag("serialization872")
+        @DisplayName("a float literal beyond the 32 bit range is refused")
+        fun aFloatLiteralBeyondThe32BitRangeIsRefused() {
+            assertThrowsExactly(SerializationException::class.java) {
+                serializer.deserialize<{{modelPackage}}.Defaults>("{\"scale\":1e40}")
             }
         }
 
@@ -3646,6 +3704,13 @@ class ObjectSerializerTest {
         @DisplayName("keys of maps and additional properties are written in ascending order so output is stable")
         fun mapKeysAreWrittenInAscendingOrder() {
             assertEquals("{\"a\":1,\"b\":2,\"c\":3}", serializer.serialize(linkedMapOf("c" to 3, "a" to 1, "b" to 2)))
+            val metadata = {{modelPackage}}.Metadata().apply {
+                additionalProperties["y"] = "1"
+                additionalProperties["x"] = "2"
+            }
+            assertEquals("{\"x\":\"2\",\"y\":\"1\"}", serializer.serialize(metadata))
+            val allowance = serializer.serialize({{modelPackage}}.Allowance(limits = linkedMapOf("b" to 2, "a" to 1)))
+            assertTrue(allowance.contains("\"limits\":{\"a\":1,\"b\":2}"), allowance)
         }
 
         @Test
@@ -3788,6 +3853,9 @@ class ObjectSerializerTest {
             assertEquals(java.math.BigDecimal("12.50"), decoded.ledger)
             assertEquals("{\"ledger\":\"12.50\"}", serializer.serialize(decoded))
             assertThrowsExactly(SerializationException::class.java) { decode("{\"ledger\":12.50}") }
+            for (text in listOf("1e2", "+1.5", ".5", "5.", " 1.5", "1_000", "1.5\\n")) {
+                assertThrowsExactly(SerializationException::class.java, { decode("{\"ledger\":\"$text\"}") }, text)
+            }
         }
 
         @Test

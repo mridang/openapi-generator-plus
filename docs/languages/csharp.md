@@ -34,7 +34,7 @@ The floor is written once, in the project file above. The support policy is that
 | `number`, no format, or `format: decimal` | `decimal` | exact base-10 arithmetic Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). |
 | `boolean` | `bool` | |
 | `array` | `List<T>` | |
-| `array` with `uniqueItems` | `HashSet<T>` | sent in the set's enumeration order, not sorted |
+| `array` with `uniqueItems` | `HashSet<T>` | Strings are written in code point order and numbers in numeric order. |
 | `object` with `additionalProperties` | `Dictionary<string, T>` | `T` is the declared value type; a free-form bucket keeps the any-type |
 | free-form `object` | `object?` | `System.Text.Json` decodes it as a `JsonElement` |
 | optional or nullable property | `T?` | an absent key and an explicit `null` read the same and neither is written back; a required and nullable property keeps its key and is written as `null` |

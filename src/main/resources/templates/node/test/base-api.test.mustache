@@ -40,7 +40,7 @@ import { DigestAuthenticator } from '../src/auth/digest-authenticator{{importFil
 import { ApiKeyAuthenticator } from '../src/auth/api-key-authenticator{{importFileExtension}}';
 import { OAuth2ClientCredentialsAuthenticator } from '../src/auth/oauth/oauth2-client-credentials-authenticator{{importFileExtension}}';
 import { ApiKeyLocation } from '../src/auth/api-key-location{{importFileExtension}}';
-import { Allowance, Category, Pet, PetCatalogPage } from '../src/models/index{{importFileExtension}}';
+import { Allowance, Category, Counters, Pet, PetCatalogPage } from '../src/models/index{{importFileExtension}}';
 import { ObjectSerializer } from '../src/object-serializer{{importFileExtension}}';
 import { {{rootErrorClassName}}, NetworkException, NetworkTimeoutException, SerializationException } from '../src/errors/index{{importFileExtension}}';
 import { chain } from '../src/call-hook{{importFileExtension}}';
@@ -1904,6 +1904,11 @@ describe('Container response leaves are type-checked', () => {
     client.responseBody = '{"available":3000000000}';
     const storeApi = new StoreApi(client, new Configuration({ baseUrl: 'http://localhost' }));
     await expect(storeApi.getInventory()).rejects.toThrow(SerializationException);
+    for (const wire of ['2147483648', '-2147483649', '1.5']) {
+      expect(() => ObjectSerializer.deserialize(ObjectSerializer.parseJson(`{"x":${wire}}`), Counters)).toThrow(
+        SerializationException,
+      );
+    }
   });
 
   // bhv: langnode024

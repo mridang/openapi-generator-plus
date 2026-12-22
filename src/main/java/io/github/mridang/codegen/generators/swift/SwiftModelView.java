@@ -272,7 +272,12 @@ public final class SwiftModelView {
             return List.of();
         }
         final DecidedModel d = required();
-        return List.of(additional(d.hasFields(), additionalValueType(d)));
+        final var shape = d.additionalShape();
+        final Map<String, Object> additional =
+                new java.util.HashMap<>(additional(d.hasFields(), additionalValueType(d)));
+        additional.put("decodeCall", additionalDecodeCall(
+                shape != null && shape.int32(), d.additionalNullable(), String.valueOf(additional.get("type"))));
+        return List.of(additional);
     }
 
     /**
@@ -296,6 +301,17 @@ public final class SwiftModelView {
     static String additionalInitParameter(boolean hasFields, @Nullable String valueType) {
         final Map<String, Object> additional = additional(hasFields, valueType);
         return additional.get("lead") + "additionalProperties: [String: " + additional.get("type") + "] = [:]";
+    }
+
+    /**
+     * The call that reads one undeclared key. An int32 is an {@code Int} in the API, so it goes through
+     * the reader that holds it to 32 bits, like a declared property.
+     */
+    static String additionalDecodeCall(boolean int32, boolean nullable, String type) {
+        if (int32) {
+            return nullable ? "decodeInt32Nullable(forKey: key)" : "decodeInt32(forKey: key)";
+        }
+        return "decode(" + type + ".self, forKey: key)";
     }
 
     static Map<String, Object> additional(boolean hasFields, @Nullable String valueType) {

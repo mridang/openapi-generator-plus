@@ -9,11 +9,9 @@
 
 from __future__ import annotations
 
-import uuid
-
 from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import ApiModel, OffsetDateTime, hash_model
+from petstore_client._types import ApiModel, CanonicalUuid, OffsetDateTime, hash_model
 
 
 class ApprovedAdoption(ApiModel):
@@ -22,10 +20,10 @@ class ApprovedAdoption(ApiModel):
     """
 
     outcome: StrictStr = Field(default="approved", alias="outcome")
-    adoption_id: uuid.UUID = Field(alias="adoptionId")
+    adoption_id: CanonicalUuid = Field(alias="adoptionId")
     approved_at: OffsetDateTime = Field(alias="approvedAt")
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

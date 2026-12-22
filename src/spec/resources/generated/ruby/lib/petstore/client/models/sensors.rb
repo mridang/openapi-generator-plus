@@ -111,6 +111,10 @@ module Petstore::Client
       # The type of additional property values.
       ADDITIONAL_PROPERTIES_TYPE = 'Integer'
 
+      # The wire format of additional property values, applied like the
+      # format of a map property's elements.
+      ADDITIONAL_PROPERTIES_FORMAT = 'int32'
+
       # Undeclared JSON keys captured on deserialization and re-emitted
       # verbatim on serialization, so a round-trip preserves additional
       # properties (matching the 10 SDKs that round-trip them). Keyed by the

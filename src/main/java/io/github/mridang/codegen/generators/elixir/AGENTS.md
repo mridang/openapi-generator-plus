@@ -61,7 +61,7 @@ Derives, boxing and the union shape do not apply. Elixir is dynamic: a struct ha
 | Sync only | One `get_auth_headers`, no async variant | The HTTP client is synchronous. |
 | Bang names | `vendorExtensions.ex.bangName` and `streamBangName` (`ElixirOperationBlocks`) name the functions that raise; `vendorExtensions.op.streamMethodName` is the operation id and `_stream` | A trailing `!` is the Elixir idiom. Templates print the value and never glue it. |
 | Binary and `format: number` | `format: binary` is raw bytes for a request body and a `ByteStream` (an `Enumerable` of binaries) for a response; bare `number` is the native `float()`; `format: decimal` is `Decimal.t()` from the `decimal` package (D135): `deserialize/2` reads the text with Jason's `floats: :decimals` and every non-decimal target turns a `Decimal` back into a float (`floats/1`), a number decimal is written as a `Jason.Fragment` in plain notation and a string decimal (descriptor `DecimalString`) as a JSON string | Erlang floats are IEEE-754 doubles, and the standard library has no decimal. |
-| uniqueItems | Held as a `MapSet`, sent in the `MapSet`'s own order, not sorted (S6) | The natural collection order is the rule across all languages. |
+| uniqueItems | Held as a `MapSet`, written sorted (S6) | A `MapSet` over 32 members iterates in hash order, so it is always sorted. |
 | Secrets in structs | Structs are transparent maps; the authenticators mask secrets through `defimpl Inspect` | There is no private field. See "Inspect bypass" below. |
 | Deprecation | Deprecated operations carry `@deprecated`; deprecated model fields get a `**Deprecated field**` note in `@moduledoc` | `@deprecated` attaches to functions only, not struct fields. |
 
@@ -93,9 +93,11 @@ Rule: `pattern`, length, range, `multipleOf` and item-count keywords are not che
 
 Opt-in validation (D189): `Configuration.new(validate_constraints: true)` (struct field, default false); the validator is `{{moduleName}}.ConstraintValidator` in `constraint_validator.mustache` (`@moduledoc false`), called first in `BaseApi.invoke_api_for_result/12`; it matches the model struct exactly and raises `ArgumentError`; a pattern is compiled with `Regex.compile/2` (`"u"`) at check time and skipped when it does not compile. `BetterElixirCodegen.constraintHelperUse` sets the `elixirConstraintHas*` flags so an unused private helper is never emitted (`--warnings-as-errors`). Test: `test/api/store_api_test.mustache` (`bhv models 706` to `709`).
 
-### uniqueItems order is unspecified (S6, 2026-11-16)
-
-Rule: `MapSet` values are sent in the `MapSet`'s own order; do not add sorting. Why: the owner decided against sorting, which supersedes the earlier "sorted" wording in F319 and F072. Where: `object_serializer.mustache` (`sanitize_for_serialization` for `%MapSet{}`), `readme.mustache`. Test: `test/object_serializer_test.mustache`.
+### uniqueItems arrays are written sorted (S6)
+Rule: a set of strings is written in code point order and a set of numbers in numeric order, whatever order the members were added in; the README says so and promises nothing for other members.
+Why: equal sets must give equal bytes in all twelve; the rule and its history are in S6 of the shared file.
+Where: `sorted_members/1` in `object_serializer.mustache`, `readme.mustache`.
+Test: catalogue ids `misc111` and `serializationobject015`.
 
 ### Cancellation is a CancellationToken (S7, D202)
 
@@ -221,7 +223,7 @@ Rule: every API group has an interface and the client has one where the language
 
 - Charsets: `shift_jis` and the other `iso-8859-x` labels return the raw bytes, because Erlang's `:unicode` has no multi-charset support (partial).
 - Struct fields are not validated on construction beyond inline enums: untyped fields and wrong-typed scalars pass.
-- Fractional and quoted values are rejected on decode, in containers too (wave 2). A model field or additional property declared `format: int32` is range checked on decode (`int32_key?/1`, `additional_properties_int32?/0`, misc116); int64 and format-less integers are not, because the descriptor is the width-less `integer()`.
+- Fractional and quoted values are rejected on decode, in containers too (wave 2). A model field or additional property declared `format: int32` is range checked on decode (`int32_key?/1`, `additional_properties_int32?/0`, misc116); every other integer is held to the int64 range by `convert_to_type/2` (`serialization870`), in a field and in a container.
 - `format: time` sub-millisecond truncation and `format: uri` validation are parked or not reached. Object-valued query and header parameters are done (D47, D139).
 - The warnings-fatal docs build is not run by any spec (deferred): `makefile.mustache` runs `mix docs --warnings-as-errors`, but no `ElixirLintingSpec` step does.
 - Spec gates differ from the client `Makefile`: `make build` and `make lint` run plain `mix compile`, while `ElixirLintingSpec` adds `--warnings-as-errors`. The client suite does not use `--warnings-as-errors` because it calls deprecated operations.
@@ -426,7 +428,7 @@ Rule: the generator options `repositoryUrl`, `homepageUrl`, `documentationUrl`, 
 Where: `mix_exs.mustache`, `readme.mustache`, `BetterElixirCodegen`. Test: `GenerateElixirClientTest.manifestOptionsReachTheMixProjectAndTheReadme` (the golden is generated with the five options).
 
 ### Container returns are strict (S1)
-Rule: already satisfied by `convert_element/2`: a map or list of integers is checked element by element with the scalar `integer()` clause, so a fractional, quoted or boolean element raises `SerializationException` (`Expected Integer, got 1.5`). The out-of-range element row does not apply to containers: the descriptor is the format-less `integer()` and Elixir integers have no width; only a scalar model field or additional property declared `int32` is range checked (misc116).
+Rule: already satisfied by `convert_element/2`: a map or list of integers is checked element by element with the scalar `integer()` clause, so a fractional, quoted or boolean element raises `SerializationException` (`Expected Integer, got 1.5`). An element outside the int64 range is refused too (`serialization870`); the int32 range applies to a scalar model field or additional property declared `int32` (misc116), because the element descriptor is the width-less `integer()`.
 Test: `test/object_serializer_test.mustache` (map and grid rows).
 
 ### Immutable models

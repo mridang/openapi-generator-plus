@@ -9,14 +9,20 @@
 
 from __future__ import annotations
 
-import uuid
 from decimal import Decimal
 from enum import Enum
 from typing import Optional
 
-from pydantic import ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import ConfigDict, Field, StrictBool, StrictStr
 
-from petstore_client._types import ApiModel, JsonNumber, OffsetDateTime, hash_model
+from petstore_client._types import (
+    ApiModel,
+    CanonicalUuid,
+    Int64,
+    JsonNumber,
+    OffsetDateTime,
+    hash_model,
+)
 
 
 class AdoptionStatusEnum(str, Enum):
@@ -47,8 +53,8 @@ class Adoption(ApiModel):
     An adoption request for a pet
     """
 
-    id: uuid.UUID = Field(alias="id")
-    pet_id: StrictInt = Field(alias="petId")
+    id: CanonicalUuid = Field(alias="id")
+    pet_id: Int64 = Field(alias="petId")
     adopted_at: OffsetDateTime = Field(alias="adoptedAt")
     home_visit: StrictBool = Field(alias="homeVisit")
     status: AdoptionStatusEnum = Field(alias="status")
@@ -58,7 +64,7 @@ class Adoption(ApiModel):
     type: Optional[StrictStr] = Field(default=None, alias="type")
     class_: Optional[AdoptionClassEnum] = Field(default=None, alias="class")
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

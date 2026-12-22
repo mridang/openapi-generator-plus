@@ -16,7 +16,6 @@ from pydantic import (
     ConfigDict,
     Field,
     SerializationInfo,
-    StrictInt,
     StrictStr,
     TypeAdapter,
     ValidationError,
@@ -25,7 +24,7 @@ from pydantic import (
     model_validator,
 )
 
-from petstore_client._types import ApiModel, hash_model, lenient_init
+from petstore_client._types import ApiModel, Int64, hash_model, lenient_init
 
 
 class DefaultsMeasure(ApiModel):
@@ -33,7 +32,7 @@ class DefaultsMeasure(ApiModel):
     DefaultsMeasure
     """
 
-    actual_instance: Optional[Union[StrictStr, StrictInt]] = None
+    actual_instance: Optional[Union[StrictStr, Int64]] = None
     # Retain-all (lossless) semantics: an anyOf payload may satisfy MORE than
     # one variant at once (the schema is documented as matching one variant,
     # another, OR BOTH). `matched_instances` holds EVERY variant the payload
@@ -41,14 +40,14 @@ class DefaultsMeasure(ApiModel):
     # never silently dropped. `actual_instance` keeps pointing at the first
     # match for backward compatibility with single-variant callers and the
     # ObjectSerializer `hasattr(obj, 'actual_instance')` dispatch.
-    matched_instances: List[Union[StrictStr, StrictInt]] = Field(default_factory=list)
+    matched_instances: List[Union[StrictStr, Int64]] = Field(default_factory=list)
     # Declared-order tuple (NOT a set): the serializer trials these candidate
     # schemas in order so retained variants follow the declared order. A set
     # literal would iterate in hash order and make variant resolution
     # non-deterministic.
     any_of_schemas: ClassVar[Tuple[str, ...]] = (
         "StrictStr",
-        "StrictInt",
+        "Int64",
     )
 
     # Pydantic default mode (lenient) is kept here. strict=True was tried
@@ -127,13 +126,13 @@ class DefaultsMeasure(ApiModel):
         except ValidationError:
             pass
         try:
-            TypeAdapter(StrictInt).validate_python(v, strict=True)
+            TypeAdapter(Int64).validate_python(v, strict=True)
             match += 1
         except ValidationError:
             pass
         if match == 0:
             raise ValueError(
-                "No match found when setting `actual_instance` in DefaultsMeasure with anyOf schemas: StrictStr, StrictInt"
+                "No match found when setting `actual_instance` in DefaultsMeasure with anyOf schemas: StrictStr, Int64"
             )
         return v
 

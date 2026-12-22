@@ -1713,10 +1713,20 @@ describe Petstore::Client::ObjectSerializer do
 
     # bhv: serializationobject103
     it 'malformed UUID string raises Serialization Exception on decode' do
-      json = '{"identifier":"not-a-uuid"}'
-      _(proc {
-        Petstore::Client::ObjectSerializer.deserialize(json, 'TestFormatModel')
-      }).must_raise(Petstore::Client::Errors::SerializationException)
+      [
+        'not-a-uuid',
+        '{3f2504e0-4f89-11d3-9a0c-0305e82c3301}',
+        '3f2504e04f8911d39a0c0305e82c3301',
+        'urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301',
+        '',
+        ' 3f2504e0-4f89-11d3-9a0c-0305e82c3301 ',
+        "3f2504e0-4f89-11d3-9a0c-0305e82c3301\n"
+      ].each do |form|
+        json = JSON.generate({ 'identifier' => form })
+        _(proc {
+          Petstore::Client::ObjectSerializer.deserialize(json, 'TestFormatModel')
+        }).must_raise(Petstore::Client::Errors::SerializationException)
+      end
     end
 
     # bhv: serializationobject080
@@ -2793,6 +2803,9 @@ describe Petstore::Client::ObjectSerializer do
         assert_raises(Petstore::Client::Errors::SerializationException) do
           Petstore::Client::ObjectSerializer.deserialize("{\"quantity\":#{wire}}", 'Petstore::Client::Models::Order')
         end
+        assert_raises(Petstore::Client::Errors::SerializationException) do
+          Petstore::Client::ObjectSerializer.deserialize("{\"x\":#{wire}}", 'Petstore::Client::Models::Counters')
+        end
       end
     end
 
@@ -2934,6 +2947,9 @@ describe Petstore::Client::ObjectSerializer do
       _(model.ledger).must_equal(BigDecimal('12.5'))
       _(encode(model)).must_equal('{"ledger":"12.50"}')
       assert_raises(Petstore::Client::Errors::SerializationException) { decode('{"ledger":12.50}') }
+      ['1e2', '+1.5', '.5', '5.', ' 1.5', '1_000', '1.5\n'].each do |text|
+        assert_raises(Petstore::Client::Errors::SerializationException, text) { decode(%({"ledger":"#{text}"})) }
+      end
     end
 
     # bhv: serializationobject412
@@ -3091,6 +3107,10 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
     first = Petstore::Client::ObjectSerializer.serialize({ 'b' => 1, 'a' => 2, 'c' => 3 })
     _(first).must_equal('{"a":2,"b":1,"c":3}')
     _(first).must_equal(Petstore::Client::ObjectSerializer.serialize({ 'c' => 3, 'a' => 2, 'b' => 1 }))
+    metadata = Petstore::Client::ObjectSerializer.deserialize('{"y":"1","x":"2"}', 'Petstore::Client::Models::Metadata')
+    _(Petstore::Client::ObjectSerializer.serialize(metadata)).must_equal('{"x":"2","y":"1"}')
+    allowance = Petstore::Client::ObjectSerializer.deserialize('{"limits":{"b":2,"a":1}}', 'Petstore::Client::Models::Allowance')
+    _(Petstore::Client::ObjectSerializer.serialize(allowance)).must_include('"limits":{"a":1,"b":2}')
   end
 
   # bhv: serialization011
@@ -3195,6 +3215,30 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
   it 'an integer field refuses any number written with a fraction or an exponent even when whole' do
     _(proc { Petstore::Client::ObjectSerializer.deserialize('1.0', 'Integer') }).must_raise(Petstore::Client::Errors::SerializationException)
     _(proc { Petstore::Client::ObjectSerializer.deserialize('1e2', 'Integer') }).must_raise(Petstore::Client::Errors::SerializationException)
+    assert_raises(Petstore::Client::Errors::SerializationException) do
+      Petstore::Client::ObjectSerializer.deserialize('{"quantity":1.0}', 'Petstore::Client::Models::Order')
+    end
+  end
+
+  # bhv: serialization870
+  it 'an integer outside the 64 bit range is refused in a field and in an array' do
+    assert_raises(Petstore::Client::Errors::SerializationException) do
+      Petstore::Client::ObjectSerializer.deserialize('{"id":9223372036854775808}', 'Petstore::Client::Models::Order')
+    end
+    ['{"entryId":9223372036854775808}', '{"entryId":1,"entryIds":[9223372036854775808]}'].each do |json|
+      assert_raises(Petstore::Client::Errors::SerializationException) do
+        Petstore::Client::ObjectSerializer.deserialize(json, 'Petstore::Client::Models::Ledger')
+      end
+    end
+  end
+
+  # bhv: serialization871
+  it 'a number token that is not JSON such as a leading plus or a bare point is refused' do
+    %w[+1.5 .5 5. 007].each do |token|
+      assert_raises(Petstore::Client::Errors::SerializationException, token) do
+        Petstore::Client::ObjectSerializer.deserialize("{\"ratio\":#{token}}", 'Petstore::Client::Models::Defaults')
+      end
+    end
   end
 
   # bhv: serialization033

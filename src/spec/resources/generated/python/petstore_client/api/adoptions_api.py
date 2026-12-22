@@ -284,7 +284,7 @@ class AdoptionsApi(BaseApi):
                             "2ndPage",
                             options.n2nd_page,
                             "query",
-                            "StrictInt",
+                            "Int32",
                             None,
                             "form",
                             True,

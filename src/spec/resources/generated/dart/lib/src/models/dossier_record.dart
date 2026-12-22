@@ -77,7 +77,7 @@ class DossierRecord {
     }
     json['window'] = window;
     if (annotations != null) {
-      json['annotations'] = annotations;
+      json['annotations'] = wireValue(annotations);
     }
     if (steps != null) {
       json['steps'] = wireListOrNull(steps, steps?.map((e) => e.toJson()));

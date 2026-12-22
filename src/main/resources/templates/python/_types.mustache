@@ -6,6 +6,7 @@ import ipaddress
 import math
 import re
 import secrets
+import uuid
 from decimal import Decimal
 from typing import Annotated, Any, Callable, TypeVar
 
@@ -46,6 +47,12 @@ _IPV4_PATTERN = re.compile((_OCTET + r'\.') * 3 + _OCTET)
 # of an embedded IPv4 address: a zone id (`%eth0`), a prefix length (`/64`),
 # brackets and whitespace are all outside this set.
 _IPV6_PATTERN = re.compile(r'[0-9A-Fa-f:.]+')
+
+# The one text form of a `format: uuid`: 8-4-4-4-12 hexadecimal digits.
+_UUID_PATTERN = re.compile(r'[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}')
+
+# The text of a `type: string` decimal. `[0-9]`, not `\d`, which matches any Unicode digit.
+_PLAIN_DECIMAL_PATTERN = re.compile(r'-?[0-9]+(?:\.[0-9]+)?')
 
 
 _InitT = TypeVar('_InitT', bound=Callable[..., None])
@@ -313,12 +320,31 @@ def _validate_ipv6(value: Any) -> Any:
     return value
 
 
+def _validate_uuid(value: Any) -> Any:
+    """Accept only the 8-4-4-4-12 hexadecimal text of a UUID, in either case.
+
+    ``uuid.UUID`` alone also reads the braced, ``urn:uuid:`` and 32-digit forms,
+    which the wire rule refuses.
+    """
+    if isinstance(value, uuid.UUID):
+        return value
+    if not isinstance(value, str) or _UUID_PATTERN.fullmatch(value) is None:
+        raise ValueError(f'{value!r} is not a UUID')
+    return value
+
+
 def _validate_decimal_string(value: Any) -> Any:
-    """Read a ``type: string`` decimal only from a JSON string, never a JSON number."""
+    """Read a ``type: string`` decimal only from a JSON string, never a JSON number.
+
+    The text is a plain decimal: an optional minus sign, ASCII digits and an
+    optional fraction, the same grammar in every SDK.
+    """
     if isinstance(value, Decimal):
         return value
     if not isinstance(value, str):
         raise ValueError(f'a decimal string must be a JSON string, not {type(value).__name__}')
+    if _PLAIN_DECIMAL_PATTERN.fullmatch(value) is None:
+        raise ValueError(f'{value!r} is not a plain decimal number')
     return value
 
 
@@ -392,6 +418,17 @@ LaxFloat = Annotated[
     Field(allow_inf_nan=False),
     PlainSerializer(_finite_float_to_json, return_type=float, when_used='json'),
 ]
+
+
+# Integers. `Strict()` rejects a string, a boolean and a fraction, and the bounds
+# reject a value outside the range of its format, which a Python int would hold.
+# An integer with no format is 64 bits wide (D113).
+Int32 = Annotated[int, Strict(), Field(ge=-(2**31), le=2**31 - 1)]
+Int64 = Annotated[int, Strict(), Field(ge=-(2**63), le=2**63 - 1)]
+
+
+# `format: uuid` fields: the standard-library `uuid.UUID`, read strictly.
+CanonicalUuid = Annotated[uuid.UUID, BeforeValidator(_validate_uuid)]
 
 
 # `format: uri` fields. A plain `str` carrying an AfterValidator that asserts

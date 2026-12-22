@@ -361,7 +361,7 @@ public final class DartModelView {
         out.put("typedExtras", extra && view.typedAdditionalProperties() && additional != null
                 ? List.of(Map.of("shapeCoded", additional.coded())) : List.of());
         out.put("untypedExtras", OptionalBlock.when(extra && !view.typedAdditionalProperties()));
-        out.put("extraValue", additional == null ? "entry.value" : text(additional.coded().get("entryValue")));
+        out.put("extraValue", additional == null ? "wireValue(entry.value)" : text(additional.coded().get("entryValue")));
         out.put("closings", OptionalBlock.when(!view.extended() && view.closed()));
         out.put("copies", OptionalBlock.when(!view.extended() && (hasFields || extra)));
         out.put("dispatchers", view.extended() ? List.of(dispatcher()) : List.of());

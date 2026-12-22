@@ -74,7 +74,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             "from typing import Any", "from typing import Dict", "from typing import List",
             "from typing import Optional", "from pydantic import AwareDatetime",
             "from pydantic import StrictBool", "from pydantic import StrictFloat",
-            "from pydantic import StrictInt", "from pydantic import StrictStr");
+            "from pydantic import StrictStr");
 
 
     protected String packageName = "openapi_client";
@@ -962,7 +962,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 }
                 // A typed default names its module, which no printed type of the model does.
                 for (final CodegenProperty property : model.vars) {
-                    for (final String module : List.of("datetime", "ipaddress")) {
+                    for (final String module : List.of("datetime", "ipaddress", "uuid")) {
                         if (property.defaultValue != null && property.defaultValue.startsWith(module + ".")) {
                             header.add("import " + module);
                         }

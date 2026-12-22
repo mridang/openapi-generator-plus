@@ -94,11 +94,11 @@ Why: spec-faithful and the same in all twelve.
 Where: `models/model.mustache`.
 Test: `ObjectSerializerTest.mustache`, `MetadataTest.mustache`.
 
-### uniqueItems keeps the natural collection order (S6, 2026-11-16)
-Rule: `HashSet<T>` goes on the wire in enumeration order, not sorted; the README says the order is unspecified.
-Why: the D69 proposal to sort was rejected; the order of a set carries no meaning and sorting costs a converter per scalar type. Do not add a sorting converter.
-Where: `BetterCSharpCodegen.getUniqueItemsSetType`, `readme.mustache`.
-Test: `ValueSerializerTest.mustache` (a set expands like an array, D82).
+### uniqueItems arrays are written sorted (S6)
+Rule: a set of strings is written in code point order and a set of numbers in numeric order, whatever order the members were added in; the README says so and promises nothing for other members.
+Why: equal sets must give equal bytes in all twelve; the rule and its history are in S6 of the shared file.
+Where: `HashSetJsonConverter` in `object_serializer.mustache`, `readme.mustache`.
+Test: catalogue ids `misc111` and `serializationobject015`.
 
 ### Cancellation by CancellationToken (S7, 2026-11-16)
 Rule: every operation takes a trailing `CancellationToken cancellationToken = default`, and the builder accepts a token that is linked with it. Cancellation raises `OperationCanceledException`, never `NetworkTimeoutException`; the SDK never rewraps it. The builder token covers a streamed body for its whole life (D202): `HttpBodyStream` links it, so cancelling it aborts an open body and the next read raises `OperationCanceledException` (streaming800).
@@ -352,7 +352,7 @@ Differences from before the shared generator (all intended and harmless): a long
 - A non-JSON success Content-Type on a model-returning operation (D32) and the Model prefix for colliding model names (D45) are open.
 - `format: time` stringify (D81), a default on a `$ref` enum (D60), an absent required discriminator and integer-enum member casing, which come out as `NUMBER_1`, are parked.
 - Object-valued query and header parameters are done (D47, D139): a generated model (`ModelFields`) or any `IDictionary` (`DictionaryFields`, insertion order, null entries left out, a nested dictionary refused) expands per its style.
-- Model `ToString` appends collections raw, so it prints the collection type name (parked); `uniqueItems` order is deliberately unspecified (S6).
+- Model `ToString` appends collections raw, so it prints the collection type name (parked).
 - A `format: binary` response is a `ByteStream` (D119), not bytes; a raw binary request body and a multipart file part are a `BodySource`.
 - A bare `Stream` handed to a custom caller of the transport is single use: it is sent once and a 307 or 308 that needs it again raises `Refusing to replay a streamed request body`; nothing is buffered to replay it.
 - The docfx build is not run by any spec, and the Makefile target vocabulary is not yet agreed across the twelve.
