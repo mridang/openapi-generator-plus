@@ -328,6 +328,7 @@ Callbacks, webhooks, XML bodies, Link Objects and mutual TLS are out of scope (#
 
 These java gaps are known:
 
+- The client does not run on a WebAssembly JS host yet. It stays blocking (D111, D303). The planned route is JSPI with a loader around the Graal Web Image output, tracked in #525 and written up in `docs/design/wasm-and-wasi-support.md`. An async client (#529) is parked.
 - An optional request body can be omitted only on an operation that takes nothing else (`placeOrder()`), because an overload that drops the body from a longer signature makes a literal `null` ambiguous (D26, wave 2). With path, options, server or content-type arguments the body stays `@Nullable`.
 - A model with required properties has no no-argument constructor: it is built with its required-argument constructor or `builder()`, and a missing required property fails in `build()` (D68, wave 2).
 - `refreshUrl` keeps its position in the public OAuth2 constructors; moving it breaks positional callers.
