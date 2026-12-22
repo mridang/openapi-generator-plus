@@ -363,7 +363,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
     abort(
       NetworkTimeoutException(
         statusCode: 0,
-        message: "The response body delivered no data for \(Int(idle * 1000)) ms",
+        message: "The response body was silent for \(Int((idle * 1000).rounded())) ms",
         underlyingError: URLError(.timedOut)))
   }
 

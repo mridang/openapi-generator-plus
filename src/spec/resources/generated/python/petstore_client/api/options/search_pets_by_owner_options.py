@@ -10,8 +10,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from petstore_client._types import Int64
 from petstore_client.models.tag import Tag
-from pydantic import StrictInt, StrictStr
+from pydantic import StrictStr
 from typing import List, Mapping, Optional
 from petstore_client.transport_options import _validated_call_headers
 
@@ -44,7 +45,7 @@ class SearchPetsByOwnerOptions:
     # Example for `ids`: Example
     #
     # >>> [1,2,3]
-    ids: Optional[List[StrictInt]] = None
+    ids: Optional[List[Int64]] = None
     owners: Optional[List[Tag]] = None
     cursor: Optional[StrictStr] = None
     timeout: Optional[int] = None

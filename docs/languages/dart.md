@@ -31,7 +31,7 @@ The package compiles for the Dart VM, for Flutter, and for the web including Web
 | `string` with `format: binary` as a raw request body | `BodySource` | The body is sent as it is read, see Streaming. |
 | `string` with `format: binary` in a success response | `ByteStream`, a `Stream<List<int>>` | The body is read as you consume it, see Streaming. |
 | `array` | `List<T>` | |
-| `array` with `uniqueItems` | `Set<T>` | Order is not specified. |
+| `array` with `uniqueItems` | `Set<T>` | Strings are written in code point order and numbers in numeric order. |
 | `additionalProperties` map | `Map<String, T>` | `T` is the declared value type; a free-form bucket keeps the any-type |
 | free-form object | `Object` | |
 | nullable or optional | `T?` | |

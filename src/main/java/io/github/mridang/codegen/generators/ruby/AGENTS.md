@@ -110,11 +110,11 @@ Why: the one uniform rule in all twelve.
 Where: `models/model.mustache`, `object_serializer.mustache`.
 Test: `object_serializer_test.mustache`, `metadata_test.mustache`.
 
-### uniqueItems order is unspecified (S6, D69)
-Rule: a `Set` is sent in its own iteration order; the SDK does not sort, and `Set` parameters expand like arrays (`value.to_a` at entry).
-Why: decided not to sort; the READMEs document it. Supersedes the sorted-scalars proposal in D69.
-Where: `base_api.mustache`, `getUniqueItemsSetType` in the codegen (`Set<`).
-Test: `base_api_test.mustache`.
+### uniqueItems arrays are written sorted (S6)
+Rule: a set of strings is written in code point order and a set of numbers in numeric order, whatever order the members were added in; the README says so and promises nothing for other members.
+Why: equal sets must give equal bytes in all twelve; the rule and its history are in S6 of the shared file.
+Where: `sort_scalar_set` in `object_serializer.mustache`, `readme.mustache`.
+Test: catalogue ids `misc111` and `serializationobject015`.
 
 ### Dependencies (S10)
 Rule: small pure gems (`tod`, `iso8601`) are accepted; a gem needing a native binary is not a runtime dependency.
@@ -358,7 +358,7 @@ Where: `default_api_client.mustache` (`dispatch`), `infrastructure_rbs.mustache`
 Test: `default_api_client_unit_test`.
 
 ### Docs (partial)
-Rule: the README opens with consumer Installation and Usage, then Configuration (timeout unit, proxy, request id), Custom HTTP client, Raw responses and Cancellation; Not supported lists webhooks, XML bodies and `nodeType`, Link Objects, mutual TLS and automatic retries before the ruby-specific items; build, test and lint moved to a final Development section; the `uniqueItems` text now says the order is unspecified (S6); SKILLS builds the sample model from its required attributes and documents timeouts, request id, cancellation and `*_with_http_info`; a binary response is documented as a `StringIO`.
+Rule: the README opens with consumer Installation and Usage, then Configuration (timeout unit, proxy, request id), Custom HTTP client, Raw responses and Cancellation; Not supported lists webhooks, XML bodies and `nodeType`, Link Objects, mutual TLS and automatic retries before the ruby-specific items; build, test and lint moved to a final Development section; the `uniqueItems` text states the sorted order (S6); SKILLS builds the sample model from its required attributes and documents timeouts, request id, cancellation and `*_with_http_info`; a binary response is documented as a `StringIO`.
 Where: `readme.mustache`, `skills.mustache`.
 Test: `readme_test`, `skills_test`.
 

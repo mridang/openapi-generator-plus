@@ -4523,6 +4523,7 @@ test('the idle timeout raises a network timeout error when the server stalls mid
         $stream->read(1);
         test()->fail('Expected the stalled body to raise');
     } catch (NetworkTimeoutException $e) {
+        expect($e->getMessage())->toBe('The response body was silent for 300 ms');
         expect($e->getStatusCode())->toBe(0);
     }
 

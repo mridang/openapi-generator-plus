@@ -6288,6 +6288,7 @@ class DefaultApiClientUnitTest {
           assertThrows(
               com.example.petstore.errors.NetworkTimeoutException.class,
               () -> response.body().read());
+      assertEquals("The response body was silent for 300 ms", timeout.getMessage());
       assertEquals(0, timeout.getStatusCode());
       assertTrue(
           System.nanoTime() - started < java.util.concurrent.TimeUnit.SECONDS.toNanos(5),

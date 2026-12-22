@@ -9,13 +9,19 @@
 
 from __future__ import annotations
 
-import uuid
 from enum import Enum
 from typing import Optional
 
-from pydantic import ConfigDict, Field, StrictBool, StrictInt
+from pydantic import ConfigDict, Field, StrictBool
 
-from petstore_client._types import ApiModel, OffsetDateTime, hash_model
+from petstore_client._types import (
+    ApiModel,
+    CanonicalUuid,
+    Int32,
+    Int64,
+    OffsetDateTime,
+    hash_model,
+)
 
 
 class OrderStatusEnum(str, Enum):
@@ -36,14 +42,12 @@ class Order(ApiModel):
     """
 
     # Example: 10
-    id: Optional[StrictInt] = Field(default=None, alias="id")
+    id: Optional[Int64] = Field(default=None, alias="id")
     # Example: 198772
-    pet_id: Optional[StrictInt] = Field(default=None, alias="petId")
+    pet_id: Optional[Int64] = Field(default=None, alias="petId")
     # Example: 7
-    quantity: Optional[StrictInt] = Field(
-        default=None, alias="quantity", ge=-2147483648, le=2147483647
-    )
-    tracking_id: Optional[uuid.UUID] = Field(default=None, alias="trackingId")
+    quantity: Optional[Int32] = Field(default=None, alias="quantity")
+    tracking_id: Optional[CanonicalUuid] = Field(default=None, alias="trackingId")
     ship_date: Optional[OffsetDateTime] = Field(default=None, alias="shipDate")
     # Example: 'approved'
     status: Optional[OrderStatusEnum] = Field(
@@ -51,7 +55,7 @@ class Order(ApiModel):
     )
     complete: Optional[StrictBool] = Field(default=None, alias="complete")
 
-    # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
+    # Strict primitives (Item 8 — Int64/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
     # strict=True. populate_by_name keeps both alias and snake_case
     # field-name kwargs working in constructors.

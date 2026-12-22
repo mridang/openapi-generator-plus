@@ -49,7 +49,7 @@ class PlanShelvesRequest {
   /// Converts this [PlanShelvesRequest] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json['slots'] = slots;
+    json['slots'] = wireValue(slots);
     return json;
   }
 

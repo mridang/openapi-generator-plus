@@ -871,13 +871,13 @@ class ObjectSerializerTest {
         @Test
         @Tag("serializationobject015")
         @DisplayName("a unique items array of strings is written in sorted order as sets are")
-        fun scalarSetKeepsItsInsertionOrderOnTheWire() {
+        fun aScalarSetOfAModelIsWrittenSorted() {
             val pet =
                 com.example.petstore.models
                     .Pet(name = "n", photoUrls = linkedSetOf("c", "a", "b"))
             repeat(2) {
                 val json = serializer.serialize(pet)
-                assertTrue(json.contains("\"photoUrls\":[\"c\",\"a\",\"b\"]"), "got: $json")
+                assertTrue(json.contains("\"photoUrls\":[\"a\",\"b\",\"c\"]"), "got: $json")
             }
         }
 
@@ -1700,6 +1700,9 @@ class ObjectSerializerTest {
                 assertThrows(SerializationException::class.java, {
                     serializer.deserialize<com.example.petstore.models.Order>("{\"quantity\":$wire}")
                 }, wire)
+                assertThrows(SerializationException::class.java, {
+                    serializer.deserialize<com.example.petstore.models.Counters>("{\"x\":$wire}")
+                }, wire)
             }
         }
 
@@ -2184,6 +2187,18 @@ class ObjectSerializerTest {
             val raw = "{\"id\":\"not-a-uuid\"}"
             assertThrows(SerializationException::class.java) {
                 serializer.deserialize<UuidHolder>(raw)
+            }
+            for (form in listOf(
+                "{3f2504e0-4f89-11d3-9a0c-0305e82c3301}",
+                "3f2504e04f8911d39a0c0305e82c3301",
+                "urn:uuid:3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+                "",
+                " 3f2504e0-4f89-11d3-9a0c-0305e82c3301 ",
+                "3f2504e0-4f89-11d3-9a0c-0305e82c3301\\n",
+            )) {
+                assertThrowsExactly(SerializationException::class.java, {
+                    serializer.deserialize<com.example.petstore.models.Order>("{\"trackingId\":\"$form\"}")
+                }, form)
             }
         }
     }
@@ -3946,6 +3961,49 @@ class ObjectSerializerTest {
                 assertThrows(SerializationException::class.java) {
                     serializer.deserialize<com.example.petstore.models.Order>("{\"quantity\":$value}")
                 }
+                assertThrows(SerializationException::class.java) {
+                    serializer.deserialize<com.example.petstore.models.Ledger>("{\"entryId\":$value}")
+                }
+            }
+        }
+
+        @Test
+        @Tag("serialization870")
+        @DisplayName("an integer outside the 64 bit range is refused in a field and in an array")
+        fun anIntegerOutsideThe64BitRangeIsRefused() {
+            assertThrowsExactly(SerializationException::class.java) {
+                serializer.deserialize<com.example.petstore.models.Order>("{\"id\":9223372036854775808}")
+            }
+            for (body in listOf("{\"entryId\":9223372036854775808}", "{\"entryId\":1,\"entryIds\":[9223372036854775808]}")) {
+                assertThrowsExactly(SerializationException::class.java) {
+                    serializer.deserialize<com.example.petstore.models.Ledger>(body)
+                }
+            }
+        }
+
+        @Test
+        @Tag("serialization871")
+        @DisplayName("a number token that is not JSON such as a leading plus or a bare point is refused")
+        fun aNumberTokenThatIsNotJsonIsRefused() {
+            for (token in listOf("+1.5", ".5", "5.", "007")) {
+                assertThrowsExactly(SerializationException::class.java) {
+                    serializer.deserialize<com.example.petstore.models.Defaults>("{\"ratio\":$token}")
+                }
+                assertThrowsExactly(SerializationException::class.java) {
+                    serializer.deserialize<com.example.petstore.models.NativeValues>("{\"amount\":$token}")
+                }
+            }
+            assertThrowsExactly(SerializationException::class.java) {
+                serializer.deserialize<com.example.petstore.models.Freeform>("{\"w\":abc}")
+            }
+        }
+
+        @Test
+        @Tag("serialization872")
+        @DisplayName("a float literal beyond the 32 bit range is refused")
+        fun aFloatLiteralBeyondThe32BitRangeIsRefused() {
+            assertThrowsExactly(SerializationException::class.java) {
+                serializer.deserialize<com.example.petstore.models.Defaults>("{\"scale\":1e40}")
             }
         }
 
@@ -4106,6 +4164,18 @@ class ObjectSerializerTest {
         @DisplayName("keys of maps and additional properties are written in ascending order so output is stable")
         fun mapKeysAreWrittenInAscendingOrder() {
             assertEquals("{\"a\":1,\"b\":2,\"c\":3}", serializer.serialize(linkedMapOf("c" to 3, "a" to 1, "b" to 2)))
+            val metadata =
+                com.example.petstore.models.Metadata().apply {
+                    additionalProperties["y"] = "1"
+                    additionalProperties["x"] = "2"
+                }
+            assertEquals("{\"x\":\"2\",\"y\":\"1\"}", serializer.serialize(metadata))
+            val allowance =
+                serializer.serialize(
+                    com.example.petstore.models
+                        .Allowance(limits = linkedMapOf("b" to 2, "a" to 1)),
+                )
+            assertTrue(allowance.contains("\"limits\":{\"a\":1,\"b\":2}"), allowance)
         }
 
         @Test
@@ -4255,6 +4325,9 @@ class ObjectSerializerTest {
             assertEquals(java.math.BigDecimal("12.50"), decoded.ledger)
             assertEquals("{\"ledger\":\"12.50\"}", serializer.serialize(decoded))
             assertThrowsExactly(SerializationException::class.java) { decode("{\"ledger\":12.50}") }
+            for (text in listOf("1e2", "+1.5", ".5", "5.", " 1.5", "1_000", "1.5\\n")) {
+                assertThrowsExactly(SerializationException::class.java, { decode("{\"ledger\":\"$text\"}") }, text)
+            }
         }
 
         @Test

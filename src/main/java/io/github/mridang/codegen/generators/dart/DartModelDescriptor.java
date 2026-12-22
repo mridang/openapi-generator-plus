@@ -350,12 +350,14 @@ public final class DartModelDescriptor {
                 .rule("encodeOpen", "dateTime", "formatDateTimeOffset(")
                 .rule("encodeOpen", "duration", "formatProtobufDuration(")
                 .rule("encodeOpen", "decimalString", "decimalText(")
-                .rule("encodeOpen", "tuple", "%{fn}ToJson(");
+                .rule("encodeOpen", "tuple", "%{fn}ToJson(")
+                .rule("encodeOpen", "any", "wireValue(");
         codec.rule("encodeClose", "bytes", ")")
                 .rule("encodeClose", "dateTime", ")")
                 .rule("encodeClose", "duration", ")")
                 .rule("encodeClose", "decimalString", ")")
                 .rule("encodeClose", "tuple", ")")
+                .rule("encodeClose", "any", ")")
                 .rule("encodeClose", "date", ".toIso8601String().substring(0, 10)")
                 .rule("encodeClose", "uuid", ".toString()")
                 .rule("encodeClose", "secret", ".expose()")
@@ -364,7 +366,10 @@ public final class DartModelDescriptor {
                 .rule("encodeClose", "union", ".toJson()");
         codec.rule("entryValue", "projected",
                         "%{nullable?entry.value == null ? null : }%{self:encodeOpen}entry.value%{nullable?!}%{self:encodeClose}")
-                .rule("entryValue", "!projected", "entry.value");
+                .rule("entryValue", "!projected,!any,!list,!map", "entry.value")
+                .rule("entryValue", "any", "wireValue(entry.value)")
+                .rule("entryValue", "list", "wireJson(entry.value)")
+                .rule("entryValue", "map", "wireJson(entry.value)");
         codec.rule("write", "list", "%{item:writeListOf}")
                 .rule("write", "map", "%{item:writeMapOf}")
                 .rule("write", "!list,!map", "%{self:encodeOpen}%{name}%{self:encodeClose}");
@@ -373,12 +378,13 @@ public final class DartModelDescriptor {
                 .rule("writeListOf", "projected",
                         "wireList(%{name}, %{name}.map((e) => %{nullable?e == null ? null : }%{self:encodeOpen}e%{self:encodeClose}))")
                 .rule("writeListOf", "named", "wireList(%{name}, %{name}.map((e) => e%{nullable??}%{self:encodeClose}))")
-                .rule("writeListOf", "!projected,!named,!list,!map", "wireList(%{name}, %{name})");
+                .rule("writeListOf", "any", "wireList(%{name}, %{name}.map(wireValue))")
+                .rule("writeListOf", "!projected,!named,!list,!map,!any", "wireList(%{name}, %{name})");
         codec.rule("writeMapOf", "projected",
-                        "%{name}.map((k, v) => MapEntry(k, %{nullable?v == null ? null : }%{self:encodeOpen}v%{self:encodeClose}))")
+                        "wireMap(%{name}.map((k, v) => MapEntry(k, %{nullable?v == null ? null : }%{self:encodeOpen}v%{self:encodeClose})))")
                 .rule("writeMapOf", "list", "wireJson(%{name})")
                 .rule("writeMapOf", "map", "wireJson(%{name})")
-                .rule("writeMapOf", "!projected,!list,!map", "%{name}");
+                .rule("writeMapOf", "!projected,!list,!map", "wireValue(%{name})");
         codec.rule("writeOptional", "list", "%{item:writeOptionalListOf}")
                 .rule("writeOptional", "map", "%{item:writeOptionalMapOf}")
                 .rule("writeOptional", "!list,!map",
@@ -389,12 +395,13 @@ public final class DartModelDescriptor {
                         "wireListOrNull(%{name}, %{name}?.map((e) => %{nullable?e == null ? null : }%{self:encodeOpen}e%{self:encodeClose}))")
                 .rule("writeOptionalListOf", "named",
                         "wireListOrNull(%{name}, %{name}?.map((e) => e%{nullable??}%{self:encodeClose}))")
-                .rule("writeOptionalListOf", "!projected,!named,!list,!map", "wireListOrNull(%{name}, %{name})");
+                .rule("writeOptionalListOf", "any", "wireListOrNull(%{name}, %{name}?.map(wireValue))")
+                .rule("writeOptionalListOf", "!projected,!named,!list,!map,!any", "wireListOrNull(%{name}, %{name})");
         codec.rule("writeOptionalMapOf", "projected",
-                        "%{name}?.map((k, v) => MapEntry(k, %{nullable?v == null ? null : }%{self:encodeOpen}v%{self:encodeClose}))")
+                        "wireMapOrNull(%{name}?.map((k, v) => MapEntry(k, %{nullable?v == null ? null : }%{self:encodeOpen}v%{self:encodeClose})))")
                 .rule("writeOptionalMapOf", "list", "wireJson(%{name})")
                 .rule("writeOptionalMapOf", "map", "wireJson(%{name})")
-                .rule("writeOptionalMapOf", "!projected,!list,!map", "%{name}");
+                .rule("writeOptionalMapOf", "!projected,!list,!map", "wireValue(%{name})");
         return codec;
     }
 }

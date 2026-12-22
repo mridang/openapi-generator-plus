@@ -5460,7 +5460,7 @@ class AbstractBetterCodegenTest {
     void aDescriptorLanguageSpellsAMapWithTheMapPattern() {
         final Schema<?> counts = new io.swagger.v3.oas.models.media.MapSchema();
         counts.setAdditionalProperties(new IntegerSchema());
-        assertEquals("Dict[str, StrictInt]", new BetterPythonCodegen().getTypeDeclaration(counts));
+        assertEquals("Dict[str, Int32]", new BetterPythonCodegen().getTypeDeclaration(counts));
     }
 
     @Test
@@ -5560,7 +5560,7 @@ class AbstractBetterCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(
         "ReadingLevel(\"high\")", codegen.schemaDefaults().formatUnionDefault("ReadingLevel", 0, "StrictStr", "\"high\""));
     org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel(7)", codegen.schemaDefaults().formatUnionDefault("ReadingLevel", 1, "StrictInt", "7"));
+        "ReadingLevel(7)", codegen.schemaDefaults().formatUnionDefault("ReadingLevel", 1, "Int64", "7"));
   }
 
   @Test

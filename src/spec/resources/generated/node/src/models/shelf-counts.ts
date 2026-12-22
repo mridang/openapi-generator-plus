@@ -53,7 +53,7 @@ export class ShelfCounts {
   static readonly __requiredNullableFields: ReadonlySet<string> = new Set([]);
 
   @Expose({ name: "counts" })
-  /* An array, set or map of int64 values: each element is read from its exact digits. */
+  /* An array, set or map of integers: each element is read from its exact digits. */
   @Transform(
     ({ obj }) =>
       decodeWithSource(obj, "counts", (x: unknown) =>
@@ -65,7 +65,7 @@ export class ShelfCounts {
   )
   readonly counts?: Array<bigint>;
   @Expose({ name: "byBin" })
-  /* An array, set or map of int64 values: each element is read from its exact digits. */
+  /* An array, set or map of integers: each element is read from its exact digits. */
   @Transform(
     ({ obj }) =>
       decodeWithSource(obj, "byBin", (x: unknown) =>

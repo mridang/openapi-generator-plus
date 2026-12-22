@@ -55,7 +55,7 @@ class ReserveStockResponse {
   Object? toJson() {
     final v = _value;
     if (v == null) return null;
-    if (v is Map) return v;
+    if (v is Map) return wireValue(v);
     if (!(v is Reservation || v is ReservationReceipt || false)) {
       throw SerializationException(
         'Cannot serialize ReserveStockResponse: ${v.runtimeType} is not a variant of ReserveStockResponse',

@@ -286,7 +286,36 @@ class ObjectSerializer
                 /* A `format: uuid` model field is a Symfony Uuid. Without this
                  * normalizer the object normalizer sees a plain string on decode
                  * and rejects it, and would walk the Uuid object on encode. The
-                 * canonical form is the lowercase RFC 4122 text. */
+                 * canonical form is the lowercase RFC 4122 text. Symfony also reads
+                 * the base58 and base32 spellings, so the decode goes through
+                 * parseUuid, which accepts the hyphenated text only. */
+                new class () implements DenormalizerInterface {
+                    /** @param array<string, mixed> $context */
+                    public function denormalize(
+                        mixed $data,
+                        string $type,
+                        ?string $format = null,
+                        array $context = []
+                    ): \Symfony\Component\Uid\Uuid {
+                        return ObjectSerializer::parseUuid($data);
+                    }
+
+                    /** @param array<string, mixed> $context */
+                    public function supportsDenormalization(
+                        mixed $data,
+                        string $type,
+                        ?string $format = null,
+                        array $context = []
+                    ): bool {
+                        return ltrim($type, '\\') === \Symfony\Component\Uid\Uuid::class;
+                    }
+
+                    /** @return array<string, bool> */
+                    public function getSupportedTypes(?string $format): array
+                    {
+                        return [\Symfony\Component\Uid\Uuid::class => true];
+                    }
+                },
                 new UidNormalizer(),
                 /* A tuple model nested in another model is written as its JSON array and read back
                  * through the same length-checked path as a top-level tuple. */
@@ -413,6 +442,50 @@ class ObjectSerializer
         }
     }
 
+    /**
+     * The members of a unique collection in a defined order: code point order for strings
+     * (strcmp compares bytes, which is code point order in UTF-8) and numeric order for
+     * numbers, so equal sets always give identical output. Members of any other kind keep
+     * the order of the set.
+     *
+     * @internal
+     *
+     * @param \Ds\Set<mixed> $set
+     *
+     * @return list<mixed>
+     */
+    public static function sortedSetItems(\Ds\Set $set): array
+    {
+        $items = $set->toArray();
+        $count = count($items);
+
+        $strings = array_values(array_filter($items, static fn (mixed $item): bool => is_string($item)));
+        if (count($strings) === $count) {
+            sort($strings, SORT_STRING);
+
+            return $strings;
+        }
+
+        $numbers = array_values(array_filter(
+            $items,
+            static fn (mixed $item): bool => is_int($item) || is_float($item)
+        ));
+        if (count($numbers) === $count) {
+            sort($numbers, SORT_NUMERIC);
+
+            return $numbers;
+        }
+
+        $decimals = array_values(array_filter($items, static fn (mixed $item): bool => $item instanceof BigNumber));
+        if (count($decimals) === $count) {
+            usort($decimals, static fn (BigNumber $a, BigNumber $b): int => $a->compareTo($b));
+
+            return $decimals;
+        }
+
+        return $items;
+    }
+
     private static function sanitizeNode(mixed $data): mixed
     {
         if (is_scalar($data) || $data === null) {
@@ -459,17 +532,7 @@ class ObjectSerializer
         }
 
         if ($data instanceof \Ds\Set) {
-            /* A unique collection is written in a defined order: code point order for
-             * strings (strcmp compares bytes, which is code point order in UTF-8) and
-             * numeric order for numbers, so equal sets always give identical output. */
-            $items = $data->toArray();
-            usort($items, static fn (mixed $a, mixed $b): int => match (true) {
-                is_string($a) && is_string($b) => strcmp($a, $b),
-                $a instanceof BigNumber && $b instanceof BigNumber => $a->compareTo($b),
-                default => $a <=> $b,
-            });
-
-            return self::sanitizeForSerialization($items);
+            return self::sanitizeForSerialization(self::sortedSetItems($data));
         }
 
         if ($data instanceof \stdClass) {
@@ -628,7 +691,9 @@ class ObjectSerializer
              * additionalProperties keys are always JSON strings, and an
              * int|string casts to string cleanly (no phpstan cast.string). */
             $extraType = self::additionalPropertiesType($value::class)[0];
-            foreach ($value->additionalProperties->toArray() as $extraKey => $extraValue) {
+            $extras = $value->additionalProperties->toArray();
+            ksort($extras, SORT_STRING);
+            foreach ($extras as $extraKey => $extraValue) {
                 if (array_key_exists((string) $extraKey, $normalized)) {
                     continue;
                 }
@@ -1533,10 +1598,8 @@ class ObjectSerializer
                     $data = $literal;
                 }
             }
-            if (is_string($data) && $data !== '') {
-                return \Symfony\Component\Uid\Uuid::fromString($data);
-            }
-            return null;
+
+            return self::parseUuid($data);
         }
 
         if ($class === 'SplFileObject') {
@@ -2821,6 +2884,24 @@ class ObjectSerializer
         }
 
         return BigDecimal::fromFloatShortest($value);
+    }
+
+    /**
+     * Reads a `format: uuid` value: a string of 8-4-4-4-12 hexadecimal digits in either case, the
+     * one text form every SDK accepts.
+     *
+     * @internal
+     *
+     * @throws \InvalidArgumentException when the value is anything else
+     */
+    public static function parseUuid(mixed $value): \Symfony\Component\Uid\Uuid
+    {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        if (!is_string($value) || preg_match('/\A[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\z/', $value) !== 1) {
+            throw new \InvalidArgumentException('Value is not a UUID: ' . self::describeValue($value));
+        }
+
+        return \Symfony\Component\Uid\Uuid::fromString($value);
     }
 
     /**

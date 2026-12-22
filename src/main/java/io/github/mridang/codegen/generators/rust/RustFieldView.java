@@ -149,6 +149,7 @@ public final class RustFieldView {
                 && !shape.duration()
                 && !shape.time()
                 && !shape.uri()
+                && !holdsFloat32()
                 && !shape.declaredDecimal()
                 && !(item != null && item.declaredDecimal()));
     }
@@ -165,6 +166,12 @@ public final class RustFieldView {
         return shape().map() && !shape().freeForm() && !bytes();
     }
 
+
+    /** True for a 32-bit float and for a container of them at any depth. */
+    private boolean holdsFloat32() {
+        final Shape leaf = shape().leaf();
+        return leaf.floating() && RustTexts.text(leaf.typeText()).contains("f32");
+    }
 
     public boolean uuidWithoutDefault() {
         return shape().uuid() && !defaulted();
@@ -192,6 +199,9 @@ public final class RustFieldView {
     private static final String UUID_OPTION =
             ", deserialize_with = \"crate::object_serializer::canonical_uuid::option\"";
 
+    private static final String FINITE_FLOAT =
+            ", deserialize_with = \"crate::object_serializer::finite_float::deserialize\"";
+
     /** The expression one rule set writes the field with, empty when the shape has none. */
     private String coded(String set) {
         return RustTexts.text(field().coded().get(set));
@@ -202,6 +212,7 @@ public final class RustFieldView {
         return (nullableDeserializer()
                         ? ", deserialize_with = \"crate::object_serializer::required_nullable::deserialize\""
                         : "")
+                + (holdsFloat32() ? FINITE_FLOAT : "")
                 + coded("serdeNullable")
                 + (sortedSet() ? SORTED_SET_OPTION : "")
                 + (sortedListSet() ? SORTED_SET_OPTION : "")
@@ -214,7 +225,8 @@ public final class RustFieldView {
                 + (sortedSet() ? SORTED_SET_SERIALIZE : "")
                 + (sortedListSet() ? SORTED_SET_SERIALIZE : "")
                 + (sortedMap() ? SORTED_MAP_SERIALIZE : "")
-                + (shape().uuid() ? UUID_DESERIALIZE : "");
+                + (shape().uuid() ? UUID_DESERIALIZE : "")
+                + (holdsFloat32() ? FINITE_FLOAT : "");
     }
 
     /** The serde options after the rename of an optional field: default, skip, codec, sorted and UUID adapters. */
@@ -227,7 +239,9 @@ public final class RustFieldView {
                 + (sortedListSet() ? SORTED_SET_OPTION : "")
                 + (sortedMap() ? SORTED_MAP_OPTION : "")
                 + (uuidWithoutDefault() ? ", default" : "")
-                + (shape().uuid() ? UUID_OPTION : "");
+                + (holdsFloat32() && withoutDefault() ? ", default" : "")
+                + (shape().uuid() ? UUID_OPTION : "")
+                + (holdsFloat32() ? FINITE_FLOAT : "");
     }
 
     /** The type a discriminator field is declared with: String for an enum shape, else its value type. */

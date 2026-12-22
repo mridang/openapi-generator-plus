@@ -185,7 +185,8 @@ module Petstore::Client
       # @type var openapi_formats: Hash[Symbol, String]
       openapi_formats = {
         count: 'int32',
-        step: 'int32'
+        step: 'int32',
+        limits: 'int32{}'
       }
       OPENAPI_FORMATS = openapi_formats.freeze
 

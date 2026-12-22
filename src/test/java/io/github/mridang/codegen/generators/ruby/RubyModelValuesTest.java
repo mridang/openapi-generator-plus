@@ -1,9 +1,12 @@
 package io.github.mridang.codegen.generators.ruby;
 
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaWithoutCapabilities;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.map;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -122,6 +125,15 @@ class RubyModelValuesTest {
         assertEquals(List.of(RubyModelValues.Format.UUID), RubyModelValues.formats(id, id.shape()));
         final DecidedModel.Field name = decided(pet()).fields().get(0);
         assertEquals(List.of(), RubyModelValues.formats(name, name.shape()));
+    }
+
+    @Test
+    void anInt32KeepsItsFormatInAListAndInAMap() {
+        final Schema<?> count = primitive("integer", "int32");
+        final DecidedModel.Field list = decided(object(Map.of("counts", array(count)))).fields().get(0);
+        assertEquals(List.of(RubyModelValues.Format.LIST_INT32), RubyModelValues.formats(list, list.shape()));
+        final DecidedModel.Field map = decided(object(Map.of("counts", map(count)))).fields().get(0);
+        assertEquals(List.of(RubyModelValues.Format.MAP_INT32), RubyModelValues.formats(map, map.shape()));
     }
 
     private static DecidedModel named(final String name, final Map<String, Schema<?>> components) {
