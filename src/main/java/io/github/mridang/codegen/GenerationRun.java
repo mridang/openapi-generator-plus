@@ -1,6 +1,5 @@
 package io.github.mridang.codegen;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.files.GenerationPool;
 import java.io.File;
 import io.swagger.parser.OpenAPIParser;
@@ -360,7 +359,6 @@ public final class GenerationRun {
          * @param document the document
          * @param languages how many languages will ask for it
          */
-        @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "The run hands its document over on purpose")
         Master(OpenAPI document, int languages) {
             this.document = document;
             this.left = languages;
