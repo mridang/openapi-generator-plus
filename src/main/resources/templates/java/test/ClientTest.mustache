@@ -477,8 +477,10 @@ class ClientTest {
 {{/streamed}}
 {{#called}}
         assertTrue({{clientPropertyName}}Listed.contains("{{.}}"));
-        assertTrue({{clientPropertyName}}Listed.contains("{{.}}WithHttpInfo"));
 {{/called}}
+{{#httpInfoCalled}}
+        assertTrue({{clientPropertyName}}Listed.contains("{{.}}"));
+{{/httpInfoCalled}}
 {{/listings}}
 {{/javaFiles.groupListings}}
     }

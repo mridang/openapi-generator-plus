@@ -861,11 +861,11 @@ describe('generated documentation', () => {
   // bhv: skills001
   test('the skills guide names the root error and the error types that are siblings of the API error', () => {
     for (const name of [
-      '`{{errorPrefix}}Exception` (root)',
+      '`{{rootErrorClassName}}` (root)',
       '`SerializationException`',
       '`OAuth2ServerException`',
       '`OAuth2TokenException`',
-      '} else if (error instanceof {{errorPrefix}}Exception) {',
+      '} else if (error instanceof {{rootErrorClassName}}) {',
     ]) {
       expect(skills).toContain(name);
     }
@@ -913,7 +913,7 @@ describe('generated documentation', () => {
     expect(readme).toContain('## Installation');
     expect(readme).toContain('## Usage');
     expect(readme).toContain('npm install {{npmName}}');
-    expect(readme).toContain('Every error the SDK raises derives from `{{errorPrefix}}Exception`');
+    expect(readme).toContain('Every error the SDK raises derives from `{{rootErrorClassName}}`');
     expect(readme).toContain('[SKILLS.md](SKILLS.md)');
   });
 

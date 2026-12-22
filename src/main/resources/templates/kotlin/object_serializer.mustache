@@ -5,7 +5,7 @@
 package {{invokerPackage}}
 
 import {{invokerPackage}}.errors.SerializationException
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception
+import {{invokerPackage}}.errors.{{rootErrorClassName}}
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialInfo
@@ -510,7 +510,7 @@ internal class ObjectSerializer(
             val modelSerializer = serializer(unwrapped::class.java)
             modelDescriptor = modelSerializer.descriptor
             json.parseToJsonElement(json.encodeToString(modelSerializer, unwrapped))
-        } catch (e: {{errorPrefix}}Exception) {
+        } catch (e: {{rootErrorClassName}}) {
             throw e
         } catch (e: Exception) {
             throw SerializationException("Failed to serialize object to JSON: ${e.message}", e)
@@ -785,7 +785,7 @@ internal class ObjectSerializer(
             validateScalarLeaves(tree, target.descriptor)
             rejectUnevaluatedKeys(tree, target.descriptor)
             json.decodeFromString(target, stripped)
-        } catch (e: {{errorPrefix}}Exception) {
+        } catch (e: {{rootErrorClassName}}) {
             throw e
         } catch (e: Exception) {
             // kotlinx.serialization.SerializationException (malformed JSON,
@@ -952,7 +952,7 @@ internal class ObjectSerializer(
             val decoded = json.decodeFromJsonElement(additionalValueCodec(model, type), raw)
             if (decoded != null) captureAdditionalProperties(decoded, raw)
             decoded
-        } catch (e: {{errorPrefix}}Exception) {
+        } catch (e: {{rootErrorClassName}}) {
             throw e
         } catch (e: Exception) {
             throw SerializationException("Failed to deserialize additional property '$key': ${e.message}", e)
@@ -964,7 +964,7 @@ internal class ObjectSerializer(
         val type = additionalValueType(model) ?: return toJsonElementStatic(value)
         return try {
             json.encodeToJsonElement(additionalValueCodec(model, type), value)
-        } catch (e: {{errorPrefix}}Exception) {
+        } catch (e: {{rootErrorClassName}}) {
             throw e
         } catch (e: Exception) {
             throw SerializationException("Failed to serialize additional property: ${e.message}", e)

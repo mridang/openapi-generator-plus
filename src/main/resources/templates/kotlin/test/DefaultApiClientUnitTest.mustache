@@ -24,7 +24,7 @@ import {{invokerPackage}}.errors.ApiException
 import {{invokerPackage}}.errors.NetworkException
 import {{invokerPackage}}.errors.NetworkTimeoutException
 import {{invokerPackage}}.errors.StreamException
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception
+import {{invokerPackage}}.errors.{{rootErrorClassName}}
 
 class DefaultApiClientUnitTest {
 
@@ -3084,7 +3084,7 @@ class DefaultApiClientUnitTest {
                     apiClient.sendRequest("GET", "http://localhost/test", emptyMap(), null)
                 }
             }
-            assertFalse({{errorPrefix}}Exception::class.java.isInstance(ex), "use-after-close must not be an SDK error")
+            assertFalse({{rootErrorClassName}}::class.java.isInstance(ex), "use-after-close must not be an SDK error")
             assertEquals("ApiClient has been closed and can no longer send requests", ex.message)
         }
 
@@ -3154,7 +3154,7 @@ class DefaultApiClientUnitTest {
             val ex = assertThrowsExactly(IllegalArgumentException::class.java) {
                 DefaultApiClient(transport)
             }
-            assertFalse({{errorPrefix}}Exception::class.java.isInstance(ex), "a configuration mistake must not be an SDK error")
+            assertFalse({{rootErrorClassName}}::class.java.isInstance(ex), "a configuration mistake must not be an SDK error")
             assertNotNull(ex.cause, "the read/parse failure must be kept as the cause")
         }
 

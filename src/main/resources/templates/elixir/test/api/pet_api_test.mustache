@@ -2061,7 +2061,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
         )
       end
 
-    refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+    refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
     assert PathCapturingApiClient.captured_url(name) == ""
     Agent.stop(name)
   end

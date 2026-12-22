@@ -102,29 +102,18 @@ class ScalarDefaultsTest {
     }
 
     private static String sample(TypeNode.ScalarKind kind) {
-        switch (kind) {
-            case DATE:
-                return "2024-01-02";
-            case DATE_TIME:
-                return "2024-01-02T03:04:05Z";
-            case UUID:
-                return "3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f";
-            case URI:
-                return "https://example.com";
-            case TIME:
-                return "08:30:15";
-            case DURATION:
-                return "PT1H30M";
-            case BYTES:
-                return "aGk=";
-            case IPV4:
-                return "192.0.2.1";
-            case IPV6:
-                return "2001:db8::1";
-            case DECIMAL:
-                return "7.25";
-            default:
-                return "text";
-        }
+        return switch (kind) {
+            case DATE -> "2024-01-02";
+            case DATE_TIME -> "2024-01-02T03:04:05Z";
+            case UUID -> "3f2a9c1e-5b7d-4e8a-9c0d-1a2b3c4d5e6f";
+            case URI -> "https://example.com";
+            case TIME -> "08:30:15";
+            case DURATION -> "PT1H30M";
+            case BYTES -> "aGk=";
+            case IPV4 -> "192.0.2.1";
+            case IPV6 -> "2001:db8::1";
+            case DECIMAL -> "7.25";
+            default -> "text";
+        };
     }
 }

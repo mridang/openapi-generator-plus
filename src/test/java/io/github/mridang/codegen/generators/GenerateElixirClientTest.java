@@ -163,14 +163,16 @@ class GenerateElixirClientTest {
     final String petApi = Files.readString(OUTPUT_DIR.resolve("lib/petstore_client/api/pet_api.ex"));
     assertThat(petApi)
         .contains(
-            "Keyword.validate!(opts, [\n"
-                + "        :timeout,\n"
-                + "        :headers,\n"
-                + "        :max_retries,\n"
-                + "        :raw_query,\n"
-                + "        :cancellation_token,\n"
-                + "        :server\n"
-                + "      ])")
+            """
+            Keyword.validate!(opts, [
+                    :timeout,
+                    :headers,
+                    :max_retries,
+                    :raw_query,
+                    :cancellation_token,
+                    :server
+                  ])\
+            """)
         .doesNotContain(", server \\\\ nil")
         .doesNotContain("%__MODULE__{} = api, server");
   }

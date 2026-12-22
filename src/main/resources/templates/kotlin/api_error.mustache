@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * Exception thrown when an API call fails.
  */
-open class ApiException : {{errorPrefix}}Exception {
+open class ApiException : {{rootErrorClassName}} {
     /** The HTTP status code. */
     val statusCode: Int
 

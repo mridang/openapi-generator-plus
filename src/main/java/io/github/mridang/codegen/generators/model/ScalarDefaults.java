@@ -49,32 +49,20 @@ public final class ScalarDefaults {
     /** The default form a kind takes, or null for a kind whose default is a plain literal. */
     @Nullable
     public static ModelDescriptor.DefaultForm formOf(TypeNode.ScalarKind kind) {
-        switch (kind) {
-            case DATE:
-                return ModelDescriptor.DefaultForm.DATE;
-            case DATE_TIME:
-                return ModelDescriptor.DefaultForm.DATE_TIME;
-            case URI:
-                return ModelDescriptor.DefaultForm.URI;
-            case UUID:
-                return ModelDescriptor.DefaultForm.UUID;
-            case TIME:
-                return ModelDescriptor.DefaultForm.TIME;
-            case DURATION:
-                return ModelDescriptor.DefaultForm.DURATION;
-            case BYTES:
-                return ModelDescriptor.DefaultForm.BYTES;
-            case BINARY:
-                return ModelDescriptor.DefaultForm.BINARY;
-            case IPV4:
-                return ModelDescriptor.DefaultForm.IPV4;
-            case IPV6:
-                return ModelDescriptor.DefaultForm.IPV6;
-            case DECIMAL:
-                return ModelDescriptor.DefaultForm.DECIMAL;
-            default:
-                return null;
-        }
+        return switch (kind) {
+            case DATE -> ModelDescriptor.DefaultForm.DATE;
+            case DATE_TIME -> ModelDescriptor.DefaultForm.DATE_TIME;
+            case URI -> ModelDescriptor.DefaultForm.URI;
+            case UUID -> ModelDescriptor.DefaultForm.UUID;
+            case TIME -> ModelDescriptor.DefaultForm.TIME;
+            case DURATION -> ModelDescriptor.DefaultForm.DURATION;
+            case BYTES -> ModelDescriptor.DefaultForm.BYTES;
+            case BINARY -> ModelDescriptor.DefaultForm.BINARY;
+            case IPV4 -> ModelDescriptor.DefaultForm.IPV4;
+            case IPV6 -> ModelDescriptor.DefaultForm.IPV6;
+            case DECIMAL -> ModelDescriptor.DefaultForm.DECIMAL;
+            default -> null;
+        };
     }
 
     /**
@@ -86,28 +74,18 @@ public final class ScalarDefaults {
         if (format == null) {
             return null;
         }
-        switch (format) {
-            case "uri":
-                return TypeNode.ScalarKind.URI;
-            case "uuid":
-                return TypeNode.ScalarKind.UUID;
-            case "time":
-                return TypeNode.ScalarKind.TIME;
-            case "duration":
-                return TypeNode.ScalarKind.DURATION;
-            case "byte":
-                return TypeNode.ScalarKind.BYTES;
-            case "binary":
-                return TypeNode.ScalarKind.BINARY;
-            case "ipv4":
-                return TypeNode.ScalarKind.IPV4;
-            case "ipv6":
-                return TypeNode.ScalarKind.IPV6;
-            case "decimal":
-                return TypeNode.ScalarKind.DECIMAL;
-            default:
-                return null;
-        }
+        return switch (format) {
+            case "uri" -> TypeNode.ScalarKind.URI;
+            case "uuid" -> TypeNode.ScalarKind.UUID;
+            case "time" -> TypeNode.ScalarKind.TIME;
+            case "duration" -> TypeNode.ScalarKind.DURATION;
+            case "byte" -> TypeNode.ScalarKind.BYTES;
+            case "binary" -> TypeNode.ScalarKind.BINARY;
+            case "ipv4" -> TypeNode.ScalarKind.IPV4;
+            case "ipv6" -> TypeNode.ScalarKind.IPV6;
+            case "decimal" -> TypeNode.ScalarKind.DECIMAL;
+            default -> null;
+        };
     }
 
     /**
@@ -153,39 +131,54 @@ public final class ScalarDefaults {
     private static String[] parts(ModelDescriptor descriptor, TypeNode.ScalarKind kind, String value) {
         String text = descriptor.escapeString(value);
         try {
-            switch (kind) {
-                case DATE:
+            return switch (kind) {
+                case DATE -> {
                     LocalDate date = LocalDate.parse(value);
-                    return new String[] {date.toString(), Integer.toString(date.getYear()),
-                        Integer.toString(date.getMonthValue()), Integer.toString(date.getDayOfMonth())};
-                case DATE_TIME:
-                    return instantParts(OffsetDateTime.parse(value));
-                case UUID:
-                    return UUID.matcher(value).matches()
-                            ? new String[] {text, numbers(uuidBytes(java.util.UUID.fromString(value)))} : NONE;
-                case IPV4:
-                case IPV6:
-                    return addressParts(kind, value, text);
-                case BYTES:
-                    return byteParts(text, Base64.getDecoder().decode(value));
-                case BINARY:
-                    return byteParts(text, value.getBytes(StandardCharsets.UTF_8));
-                case TIME:
+                    yield new String[] {
+                        date.toString(),
+                        Integer.toString(date.getYear()),
+                        Integer.toString(date.getMonthValue()),
+                        Integer.toString(date.getDayOfMonth())
+                    };
+                }
+                case DATE_TIME -> instantParts(OffsetDateTime.parse(value));
+                case UUID ->
+                        UUID.matcher(value).matches()
+                                ? new String[] {
+                                    text, numbers(uuidBytes(java.util.UUID.fromString(value)))
+                                }
+                                : NONE;
+                case IPV4, IPV6 -> addressParts(kind, value, text);
+                case BYTES -> byteParts(text, Base64.getDecoder().decode(value));
+                case BINARY -> byteParts(text, value.getBytes(StandardCharsets.UTF_8));
+                case TIME -> {
                     LocalTime time = LocalTime.parse(value);
-                    return new String[] {text, Integer.toString(time.getHour()), Integer.toString(time.getMinute()),
-                        Integer.toString(time.getSecond()), Integer.toString(time.getNano())};
-                case DURATION:
+                    yield new String[] {
+                        text,
+                        Integer.toString(time.getHour()),
+                        Integer.toString(time.getMinute()),
+                        Integer.toString(time.getSecond()),
+                        Integer.toString(time.getNano())
+                    };
+                }
+                case DURATION -> {
                     java.time.Duration duration = java.time.Duration.parse(value);
                     long nanos = duration.toNanos();
-                    return new String[] {text, Long.toString(duration.getSeconds()),
-                        Integer.toString(duration.getNano()), Long.toString(nanos / 1_000), Long.toString(nanos),
-                        Long.toString(duration.getNano() * 1_000_000_000L)};
-                case DECIMAL:
+                    yield new String[] {
+                        text,
+                        Long.toString(duration.getSeconds()),
+                        Integer.toString(duration.getNano()),
+                        Long.toString(nanos / 1_000),
+                        Long.toString(nanos),
+                        Long.toString(duration.getNano() * 1_000_000_000L)
+                    };
+                }
+                case DECIMAL -> {
                     new java.math.BigDecimal(value);
-                    return new String[] {text};
-                default:
-                    return new String[] {text};
-            }
+                    yield new String[] {text};
+                }
+                default -> new String[] {text};
+            };
         } catch (DateTimeParseException | IllegalArgumentException | ArithmeticException e) {
             return NONE;
         }

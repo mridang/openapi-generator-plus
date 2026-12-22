@@ -315,7 +315,7 @@ defmodule {{moduleName}}.ObjectSerializerTest do
     end
 
     # Every wire-shape failure is a SerializationException and part of the
-    # {{errorPrefix}}Exception hierarchy: malformed JSON, a wrong primitive type, a
+    # {{rootErrorClassName}} hierarchy: malformed JSON, a wrong primitive type, a
     # missing required field, an unknown enum value and a malformed date-time
     # or duration.
     @tag bhv: "serializationobject077"
@@ -333,7 +333,7 @@ defmodule {{moduleName}}.ObjectSerializerTest do
             {{moduleName}}.ObjectSerializer.deserialize(json, model)
           end
 
-        assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err),
+        assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err),
                "#{model} #{json} must raise an SDK error"
       end
     end

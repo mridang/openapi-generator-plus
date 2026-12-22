@@ -411,7 +411,7 @@ class TestReadmeAndSkillsText:
     @pytest.mark.bhv("skills001")
     def test_the_skills_guide_names_the_root_error_and_the_error_types_that_are_siblings_of_the_api_error(self) -> None:
         section = self._read('SKILLS.md').split('## Error Handling', 1)[1].split('\n## ', 1)[0]
-        assert '- `{{errorPrefix}}Exception` (root)' in section
+        assert '- `{{rootErrorClassName}}` (root)' in section
         assert '  - `SerializationException`' in section
         assert '  - `OAuth2ServerException`' in section
         assert '  - `OAuth2TokenException`' in section

@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
+import java.util.concurrent.locks.ReentrantLock;
 import javax.annotation.Nullable;
 
 /**
@@ -55,6 +56,8 @@ public class OAuth2TokenManager {
     @Nullable private String    refreshToken;
     private boolean             exchanged;
     private boolean             stopped;
+    /* Held across the token POST: a ReentrantLock parks a virtual thread, where a monitor pins it. */
+    private final ReentrantLock lock = new ReentrantLock();
     /* One manager per scope set an operation asks for, sharing this one's client. */
     private final java.util.Map<String, OAuth2TokenManager> scoped = new java.util.HashMap<>();
     /** The id_token of the last token response: null when it carried none, an
@@ -76,9 +79,14 @@ public class OAuth2TokenManager {
      *
      * @param apiClient the shared API client instance
      */
-    public synchronized void setApiClient(ApiClient apiClient) {
-        this.apiClient = apiClient;
-        this.clock = apiClient == null ? new SystemClock() : apiClient.clock();
+    public void setApiClient(ApiClient apiClient) {
+        lock.lock();
+        try {
+            this.apiClient = apiClient;
+            this.clock = apiClient == null ? new SystemClock() : apiClient.clock();
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**
@@ -86,9 +94,14 @@ public class OAuth2TokenManager {
      * {@link OAuth2TokenException} saying the manager has been stopped;
      * stopping again does nothing.
      */
-    public synchronized void stop() {
-        stopped = true;
-        scoped.values().forEach(OAuth2TokenManager::stop);
+    public void stop() {
+        lock.lock();
+        try {
+            stopped = true;
+            scoped.values().forEach(OAuth2TokenManager::stop);
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**
@@ -99,17 +112,22 @@ public class OAuth2TokenManager {
      * @param scopes the scopes of the set
      * @return the manager of that set
      */
-    public synchronized OAuth2TokenManager forScopes(java.util.Collection<String> scopes) {
-        OAuth2TokenManager manager = scoped.computeIfAbsent(
-                String.join(" ", new java.util.TreeSet<>(scopes)), key -> new OAuth2TokenManager());
-        ApiClient client = apiClient;
-        if (client != null) {
-            manager.setApiClient(client);
+    public OAuth2TokenManager forScopes(java.util.Collection<String> scopes) {
+        lock.lock();
+        try {
+            OAuth2TokenManager manager = scoped.computeIfAbsent(
+                    String.join(" ", new java.util.TreeSet<>(scopes)), key -> new OAuth2TokenManager());
+            ApiClient client = apiClient;
+            if (client != null) {
+                manager.setApiClient(client);
+            }
+            if (stopped) {
+                manager.stop();
+            }
+            return manager;
+        } finally {
+            lock.unlock();
         }
-        if (stopped) {
-            manager.stop();
-        }
-        return manager;
     }
 
     private void requireRunning() {
@@ -121,15 +139,20 @@ public class OAuth2TokenManager {
     /**
      * Get a valid access token, fetching or refreshing as necessary.
      *
-     * <p>This method is synchronized to prevent concurrent token requests.
+     * <p>The manager's lock is held while the token is fetched, so concurrent callers share one token request.
      *
      * @param tokenUrl the OAuth2 token endpoint URL
      * @param params   the token request parameters (grant_type, client_id, etc.)
      * @return a valid access token
      * @throws IllegalStateException if no API client has been injected
      */
-    public synchronized String getAccessToken(String tokenUrl, Map<String, String> params) {
-        return getAccessToken(tokenUrl, params, Collections.emptyMap());
+    public String getAccessToken(String tokenUrl, Map<String, String> params) {
+        lock.lock();
+        try {
+            return getAccessToken(tokenUrl, params, Collections.emptyMap());
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**
@@ -144,9 +167,14 @@ public class OAuth2TokenManager {
      * @param extraHeaders additional headers to include on the token request
      * @return a valid access token
      */
-    public synchronized String getAccessToken(String tokenUrl, Map<String, String> params,
+    public String getAccessToken(String tokenUrl, Map<String, String> params,
             Map<String, String> extraHeaders) {
-        return getAccessToken(tokenUrl, params, extraHeaders, null);
+        lock.lock();
+        try {
+            return getAccessToken(tokenUrl, params, extraHeaders, null);
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**
@@ -166,44 +194,49 @@ public class OAuth2TokenManager {
      * @param refreshUrl   the refresh endpoint URL, or null to use tokenUrl
      * @return a valid access token
      */
-    public synchronized String getAccessToken(String tokenUrl, Map<String, String> params,
+    public String getAccessToken(String tokenUrl, Map<String, String> params,
             Map<String, String> extraHeaders, @Nullable String refreshUrl) {
-        requireRunning();
-        if (accessToken != null
-                && (tokenExpiry == null
-                        || clock.instant().isBefore(tokenExpiry))) {
-            return accessToken;
-        }
-        boolean refreshGrant = "refresh_token".equals(params.get("grant_type"));
-        if (!refreshGrant && refreshToken != null && !refreshToken.isEmpty()) {
-            Map<String, String> refreshParams = new LinkedHashMap<>();
-            refreshParams.put("grant_type", "refresh_token");
-            refreshParams.put("refresh_token", refreshToken);
-            if (params.containsKey("client_id")) {
-                refreshParams.put("client_id", params.get("client_id"));
+        lock.lock();
+        try {
+            requireRunning();
+            if (accessToken != null
+                    && (tokenExpiry == null
+                            || clock.instant().isBefore(tokenExpiry))) {
+                return accessToken;
             }
-            if (params.containsKey("client_secret")) {
-                refreshParams.put("client_secret", params.get("client_secret"));
-            }
-            try {
-                fetchToken(refreshUrl != null ? refreshUrl : tokenUrl, refreshParams, extraHeaders);
-                if (accessToken != null) {
-                    return accessToken;
+            boolean refreshGrant = "refresh_token".equals(params.get("grant_type"));
+            if (!refreshGrant && refreshToken != null && !refreshToken.isEmpty()) {
+                Map<String, String> refreshParams = new LinkedHashMap<>();
+                refreshParams.put("grant_type", "refresh_token");
+                refreshParams.put("refresh_token", refreshToken);
+                if (params.containsKey("client_id")) {
+                    refreshParams.put("client_id", params.get("client_id"));
                 }
-            } catch (java.util.concurrent.CancellationException cancelled) {
-                /* Cancellation is not a refresh failure: let it through
-                 * untouched instead of falling back to the original grant. */
-                throw cancelled;
-            } catch (RuntimeException ignored) {
-                /* Refresh failed (e.g. refresh token revoked or expired). Fall
-                 * back to re-running the original grant below. */
+                if (params.containsKey("client_secret")) {
+                    refreshParams.put("client_secret", params.get("client_secret"));
+                }
+                try {
+                    fetchToken(refreshUrl != null ? refreshUrl : tokenUrl, refreshParams, extraHeaders);
+                    if (accessToken != null) {
+                        return accessToken;
+                    }
+                } catch (java.util.concurrent.CancellationException cancelled) {
+                    /* Cancellation is not a refresh failure: let it through
+                     * untouched instead of falling back to the original grant. */
+                    throw cancelled;
+                } catch (RuntimeException ignored) {
+                    /* Refresh failed (e.g. refresh token revoked or expired). Fall
+                     * back to re-running the original grant below. */
+                }
             }
+            fetchToken(tokenUrl, params, extraHeaders);
+            if (accessToken == null) {
+                throw new OAuth2TokenException("Token fetch did not return an access token");
+            }
+            return accessToken;
+        } finally {
+            lock.unlock();
         }
-        fetchToken(tokenUrl, params, extraHeaders);
-        if (accessToken == null) {
-            throw new OAuth2TokenException("Token fetch did not return an access token");
-        }
-        return accessToken;
     }
 
     /**
@@ -221,9 +254,14 @@ public class OAuth2TokenManager {
      * @param extraHeaders additional headers to include on the token request
      * @return the new access token
      */
-    public synchronized String exchange(String tokenUrl, Map<String, String> params,
+    public String exchange(String tokenUrl, Map<String, String> params,
             Map<String, String> extraHeaders) {
-        return exchange(tokenUrl, params, extraHeaders, null);
+        lock.lock();
+        try {
+            return exchange(tokenUrl, params, extraHeaders, null);
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**
@@ -241,38 +279,43 @@ public class OAuth2TokenManager {
      * @param idTokenCheck a check of the response's id_token, or null for none
      * @return the new access token
      */
-    public synchronized String exchange(String tokenUrl, Map<String, String> params,
+    public String exchange(String tokenUrl, Map<String, String> params,
             Map<String, String> extraHeaders,
             @Nullable java.util.function.Consumer<String> idTokenCheck) {
-        requireRunning();
-        String previousAccessToken = accessToken;
-        Instant previousExpiry = tokenExpiry;
-        String previousRefreshToken = refreshToken;
-        boolean previousExchanged = exchanged;
-        accessToken = null;
-        tokenExpiry = null;
-        refreshToken = null;
-        boolean succeeded = false;
+        lock.lock();
         try {
-            fetchToken(tokenUrl, params, extraHeaders);
-            String token = accessToken;
-            if (token == null) {
-                throw new OAuth2TokenException("Token fetch did not return an access token");
+            requireRunning();
+            String previousAccessToken = accessToken;
+            Instant previousExpiry = tokenExpiry;
+            String previousRefreshToken = refreshToken;
+            boolean previousExchanged = exchanged;
+            accessToken = null;
+            tokenExpiry = null;
+            refreshToken = null;
+            boolean succeeded = false;
+            try {
+                fetchToken(tokenUrl, params, extraHeaders);
+                String token = accessToken;
+                if (token == null) {
+                    throw new OAuth2TokenException("Token fetch did not return an access token");
+                }
+                if (idTokenCheck != null) {
+                    idTokenCheck.accept(lastIdToken);
+                }
+                exchanged = true;
+                succeeded = true;
+                return token;
+            } finally {
+                if (!succeeded) {
+                    /* Restore the previous session; the failure propagates as is. */
+                    accessToken = previousAccessToken;
+                    tokenExpiry = previousExpiry;
+                    refreshToken = previousRefreshToken;
+                    exchanged = previousExchanged;
+                }
             }
-            if (idTokenCheck != null) {
-                idTokenCheck.accept(lastIdToken);
-            }
-            exchanged = true;
-            succeeded = true;
-            return token;
         } finally {
-            if (!succeeded) {
-                /* Restore the previous session; the failure propagates as is. */
-                accessToken = previousAccessToken;
-                tokenExpiry = previousExpiry;
-                refreshToken = previousRefreshToken;
-                exchanged = previousExchanged;
-            }
+            lock.unlock();
         }
     }
 
@@ -281,8 +324,13 @@ public class OAuth2TokenManager {
      *
      * @return true once {@link #exchange(String, Map, Map)} has succeeded
      */
-    public synchronized boolean isExchanged() {
-        return exchanged;
+    public boolean isExchanged() {
+        lock.lock();
+        try {
+            return exchanged;
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**
@@ -290,10 +338,15 @@ public class OAuth2TokenManager {
      * {@link #getAccessToken(String, Map)} fetches a fresh token from the
      * token endpoint. Intended for tests and recovery flows.
      */
-    public synchronized void invalidateAccessToken() {
-        scoped.values().forEach(OAuth2TokenManager::invalidateAccessToken);
-        this.accessToken = null;
-        this.tokenExpiry = null;
+    public void invalidateAccessToken() {
+        lock.lock();
+        try {
+            scoped.values().forEach(OAuth2TokenManager::invalidateAccessToken);
+            this.accessToken = null;
+            this.tokenExpiry = null;
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**
@@ -301,9 +354,14 @@ public class OAuth2TokenManager {
      *
      * @param token the access token to use
      */
-    public synchronized void setAccessToken(String token) {
-        this.accessToken = token;
-        this.tokenExpiry = null;
+    public void setAccessToken(String token) {
+        lock.lock();
+        try {
+            this.accessToken = token;
+            this.tokenExpiry = null;
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**
@@ -311,8 +369,13 @@ public class OAuth2TokenManager {
      *
      * @return the refresh token, or null if not available
      */
-    public synchronized @Nullable String getRefreshToken() {
-        return refreshToken;
+    public @Nullable String getRefreshToken() {
+        lock.lock();
+        try {
+            return refreshToken;
+        } finally {
+            lock.unlock();
+        }
     }
 
     private void fetchToken(String tokenUrl, Map<String, String> params,
@@ -389,9 +452,14 @@ public class OAuth2TokenManager {
      * @param params the request parameters (client_id, scope)
      * @return the body of the 2xx answer
      */
-    synchronized String postDeviceAuthorization(String url, Map<String, String> params) {
-        requireRunning();
-        return postForm(url, params, Collections.emptyMap());
+    String postDeviceAuthorization(String url, Map<String, String> params) {
+        lock.lock();
+        try {
+            requireRunning();
+            return postForm(url, params, Collections.emptyMap());
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**

@@ -46,15 +46,14 @@ public final class Main {
      */
     static int run(String[] args, PrintStream out, PrintStream err) {
         final GenerateArguments arguments = GenerateArguments.parse(args, Main::ours);
-        switch (arguments.kind()) {
-            case DELEGATE:
-                return delegate(args, err);
-            case ERROR:
+        return switch (arguments.kind()) {
+            case DELEGATE -> delegate(args, err);
+            case ERROR -> {
                 err.println(arguments.message());
-                return 2;
-            default:
-                return generate(arguments, out, err);
-        }
+                yield 2;
+            }
+            default -> generate(arguments, out, err);
+        };
     }
 
     private static int generate(GenerateArguments arguments, PrintStream out, PrintStream err) {

@@ -16,22 +16,28 @@ import org.junit.jupiter.api.Test;
 
 class CopyAnnotatedReferencesRuleTest extends BaseRuleTest<CopyAnnotatedReferencesRule> {
 
-    private static final String SPEC = "openapi: 3.1.0\ninfo: {title: t, version: '1'}\npaths: {}\n"
-            + "components:\n  schemas:\n"
-            + "    Colour: {type: string, description: A colour, enum: [red, blue]}\n"
-            + "    Shade: {$ref: '#/components/schemas/Colour', description: The shade}\n"
-            + "    Tint: {$ref: '#/components/schemas/Shade', description: The tint}\n"
-            + "    Hue: {$ref: '#/components/schemas/Colour'}\n"
-            + "    Wrapped: {allOf: [{$ref: '#/components/schemas/Colour'}], description: The wrapped}\n"
-            + "    Bare: {allOf: [{$ref: '#/components/schemas/Shade'}]}\n"
-            + "    Name: {type: string}\n"
-            + "    Label: {$ref: '#/components/schemas/Name', description: The label}\n"
-            + "    Anything: {type: object, additionalProperties: true}\n"
-            + "    Loose: {$ref: '#/components/schemas/Anything', description: The loose}\n"
-            + "    Names: {type: array, items: {type: string}}\n"
-            + "    Listed: {allOf: [{$ref: '#/components/schemas/Names'}]}\n"
-            + "    Pet: {type: object, properties: {name: {type: string}}}\n"
-            + "    Companion: {allOf: [{$ref: '#/components/schemas/Pet'}]}\n";
+    private static final String SPEC =
+            """
+                                       openapi: 3.1.0
+                                       info: {title: t, version: '1'}
+                                       paths: {}
+                                       components:
+                                         schemas:
+                                           Colour: {type: string, description: A colour, enum: [red, blue]}
+                                           Shade: {$ref: '#/components/schemas/Colour', description: The shade}
+                                           Tint: {$ref: '#/components/schemas/Shade', description: The tint}
+                                           Hue: {$ref: '#/components/schemas/Colour'}
+                                           Wrapped: {allOf: [{$ref: '#/components/schemas/Colour'}], description: The wrapped}
+                                           Bare: {allOf: [{$ref: '#/components/schemas/Shade'}]}
+                                           Name: {type: string}
+                                           Label: {$ref: '#/components/schemas/Name', description: The label}
+                                           Anything: {type: object, additionalProperties: true}
+                                           Loose: {$ref: '#/components/schemas/Anything', description: The loose}
+                                           Names: {type: array, items: {type: string}}
+                                           Listed: {allOf: [{$ref: '#/components/schemas/Names'}]}
+                                           Pet: {type: object, properties: {name: {type: string}}}
+                                           Companion: {allOf: [{$ref: '#/components/schemas/Pet'}]}
+                                       """;
 
     private Schema<?> run(final String name) {
         final OpenAPI api = Objects.requireNonNull(

@@ -5,7 +5,7 @@ declare(strict_types=1);
 use {{invokerPackage}}\ResponseHeaders;
 use {{invokerPackage}}\Errors\ApiException;
 use {{invokerPackage}}\Errors\SerializationException;
-use {{invokerPackage}}\Errors\{{errorPrefix}}Exception;
+use {{invokerPackage}}\Errors\{{rootErrorClassName}};
 use {{modelPackage}}\Category;
 
 test('a typed error body that is valid JSON but not an object is refused with a serialization error', function (): void {
@@ -39,7 +39,7 @@ test('a server error is an SDK root error whose cause is the API error it wraps'
     $err = ApiException::fromResponse(503, new ResponseHeaders([]), '{}');
 
     expect($err)->toBeInstanceOf(\{{invokerPackage}}\Errors\ServerException::class);
-    expect($err)->toBeInstanceOf({{errorPrefix}}Exception::class);
+    expect($err)->toBeInstanceOf({{rootErrorClassName}}::class);
 })->group('misc022');
 
 test('a 5xx status with no specific class is a generic server error other statuses a generic error', function (): void {
@@ -117,7 +117,7 @@ test('a typed internal server error is an API error a server error and the brand
     $ex = new ApiException(500, 'boom');
 
     expect($ex)->toBeInstanceOf(\Throwable::class);
-    expect($ex)->toBeInstanceOf({{errorPrefix}}Exception::class);
+    expect($ex)->toBeInstanceOf({{rootErrorClassName}}::class);
 })->group('errors047');
 
 test('a control character in an error body appears escaped in the rendered message', function (): void {
@@ -127,38 +127,38 @@ test('a control character in an error body appears escaped in the rendered messa
 })->group('errors085');
 
 test('a typed error is an API error and the branded root of the SDK error family', function (): void {
-    /* One SDK root: ApiException extends {{errorPrefix}}Exception, so a single
-     * catch on {{errorPrefix}}Exception covers every API/HTTP error. */
+    /* One SDK root: ApiException extends {{rootErrorClassName}}, so a single
+     * catch on {{rootErrorClassName}} covers every API/HTTP error. */
     $ex = new ApiException(500, 'boom');
 
-    expect($ex)->toBeInstanceOf({{errorPrefix}}Exception::class);
+    expect($ex)->toBeInstanceOf({{rootErrorClassName}}::class);
     expect($ex)->toBeInstanceOf(Exception::class);
 })->group('errors018');
 
 test('a typed error is caught by a catch of the SDK base exception class', function (): void {
     /* Full chain: UnauthorizedException → ClientException → ApiException
-     * → {{errorPrefix}}Exception → \Exception. Catching the root must catch the
+     * → {{rootErrorClassName}} → \Exception. Catching the root must catch the
      * 401 typed error. */
     $caught = null;
     try {
         throw new \{{invokerPackage}}\Errors\UnauthorizedException('unauthorized');
-    } catch ({{errorPrefix}}Exception $e) {
+    } catch ({{rootErrorClassName}} $e) {
         $caught = $e;
     }
 
     expect($caught)->toBeInstanceOf(\{{invokerPackage}}\Errors\UnauthorizedException::class);
     expect($caught)->toBeInstanceOf(ApiException::class);
-    expect($caught)->toBeInstanceOf({{errorPrefix}}Exception::class);
+    expect($caught)->toBeInstanceOf({{rootErrorClassName}}::class);
     assert($caught instanceof ApiException);
     expect($caught->getStatusCode())->toBe(401);
 })->group('langphp053');
 
 test('serialization Exception is a Open APIException', function (): void {
     /* Unified hierarchy: serialization failures must also be catchable via
-     * the single {{errorPrefix}}Exception root, not just the native \RuntimeException. */
+     * the single {{rootErrorClassName}} root, not just the native \RuntimeException. */
     $ex = new SerializationException('serialize failed');
 
-    expect($ex)->toBeInstanceOf({{errorPrefix}}Exception::class);
+    expect($ex)->toBeInstanceOf({{rootErrorClassName}}::class);
     expect($ex)->toBeInstanceOf(Exception::class);
 })->group('errors025');
 
@@ -514,9 +514,9 @@ test('every error lives in the errors package and the package root exports it', 
     $namespace = substr($error, 0, (int) strrpos($error, '\\'));
 
     expect($namespace)->toBe('{{invokerPackage}}\\Errors');
-    expect(is_a($error, {{errorPrefix}}Exception::class, true))->toBeTrue();
+    expect(is_a($error, {{rootErrorClassName}}::class, true))->toBeTrue();
 })->group('errors044')->with([
-    {{errorPrefix}}Exception::class,
+    {{rootErrorClassName}}::class,
     ApiException::class,
     \{{invokerPackage}}\Errors\ClientException::class,
     \{{invokerPackage}}\Errors\ServerException::class,
@@ -635,7 +635,7 @@ test('an OAuth2 server error message names the status and the error code', funct
 test('the OAuth2 errors are rooted at the branded base not at Api Error', function (): void {
     $error = new \{{invokerPackage}}\Errors\OAuth2ServerException(400, 'invalid_grant', null, null, '{}');
 
-    expect($error)->toBeInstanceOf({{errorPrefix}}Exception::class);
+    expect($error)->toBeInstanceOf({{rootErrorClassName}}::class);
     expect($error)->not->toBeInstanceOf(ApiException::class);
 })->group('errors045');
 
@@ -675,7 +675,7 @@ test('a bad request error is a client error an API error and an Open API error',
 
     expect($ex)->toBeInstanceOf(\{{invokerPackage}}\Errors\ClientException::class);
     expect($ex)->toBeInstanceOf(ApiException::class);
-    expect($ex)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+    expect($ex)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
 })->group('errors061');
 
 test('an empty error message renders the default text like a missing one', function (): void {
@@ -764,7 +764,7 @@ test('an error the SDK did not raise is not classified as one of its own even wh
     $wrapped = new \RuntimeException('outer', 0, new \RuntimeException('inner'));
 
     expect($wrapped)->not->toBeInstanceOf(ApiException::class);
-    expect($wrapped)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+    expect($wrapped)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
 })->group('errors076');
 
 test('a url written into diagnostics keeps scheme, host, port and path and drops query, userinfo and fragment', function (): void {
@@ -857,7 +857,7 @@ test('every SDK error including serialization network and OAuth errors is the ro
     ];
 
     foreach ($errors as $error) {
-        expect($error)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+        expect($error)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
     }
 })->group('errors094');
 

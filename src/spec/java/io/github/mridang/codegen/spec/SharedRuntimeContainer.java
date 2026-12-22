@@ -97,22 +97,14 @@ final class SharedRuntimeContainer {
    * them here.
    */
   private static String certsDirectory(String language) {
-    switch (language) {
-      case "csharp":
-        return "Test/Resources/certs";
-      case "go":
-        return "testdata/certs";
-      case "java":
-      case "kotlin":
-        return "src/test/resources/certs";
-      case "php":
-      case "rust":
-        return "tests/fixtures/certs";
-      case "swift":
-        return "Tests/Fixtures/certs";
-      default:
-        return "test/fixtures/certs";
-    }
+    return switch (language) {
+      case "csharp" -> "Test/Resources/certs";
+      case "go" -> "testdata/certs";
+      case "java", "kotlin" -> "src/test/resources/certs";
+      case "php", "rust" -> "tests/fixtures/certs";
+      case "swift" -> "Tests/Fixtures/certs";
+      default -> "test/fixtures/certs";
+    };
   }
 
   static GenericContainer<?> getOrCreate(LanguageSpec spec, Path outputDir) {

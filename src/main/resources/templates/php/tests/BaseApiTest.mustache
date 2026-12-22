@@ -56,11 +56,11 @@ use {{apiPackage}}\Options\AttachPetImageOptions;
 use {{apiPackage}}\Options\DeletePetOptions;
 use {{apiPackage}}\Options\GetPetTagOptions;
 use {{apiPackage}}\Options\SetPetPreferencesOptions;
-use {{invokerPackage}}\Models\Allowance;
-use {{invokerPackage}}\Models\AllowanceBadge;
-use {{invokerPackage}}\Models\AllowanceTier;
-use {{invokerPackage}}\Models\Category;
-use {{invokerPackage}}\Models\Pet;
+use {{modelPackage}}\Allowance;
+use {{modelPackage}}\AllowanceBadge;
+use {{modelPackage}}\AllowanceTier;
+use {{modelPackage}}\Category;
+use {{modelPackage}}\Pet;
 
 function makeBaseApiTestableApi(): TestableApi
 {
@@ -190,7 +190,7 @@ test('not Found Error is Client Error is Api Error', function (): void {
         expect($e::class)->toBe(NotFoundException::class);
         expect($e)->toBeInstanceOf(ClientException::class);
         expect($e)->toBeInstanceOf(ApiException::class);
-        expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+        expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
     }
 })->group('errors033');
 
@@ -211,7 +211,7 @@ test('internal Server Error Exception is a Server Exception', function (): void 
         expect($e::class)->toBe(InternalServerErrorException::class);
         expect($e)->toBeInstanceOf(ServerException::class);
         expect($e)->toBeInstanceOf(ApiException::class);
-        expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+        expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
     }
 })->group('errors031');
 
@@ -1137,7 +1137,7 @@ test('a text plain body for a model return is rejected naming the content type',
             \{{invokerPackage}}\Errors\SerializationException::class,
             "Content-Type 'text/plain'"
         );
-})->group('errors035')->with(['\{{invokerPackage}}\Models\Pet', 'int', 'array<string>']);
+})->group('errors035')->with(['\{{modelPackage}}\Pet', 'int', 'array<string>']);
 
 test('an unexpected content type error names the operation rather than the HTTP verb', function (): void {
     $client = new class implements ApiClient {
@@ -1270,7 +1270,7 @@ test('a form encoded body writes date times durations numbers and booleans in ca
     $testApi = new TestableApi($client, $config);
     $testApi->call('POST', '/test/echo', [], [], [
         'at' => new \DateTime('2024-01-15T10:00:00+00:00'),
-        'status' => \{{invokerPackage}}\Models\PetStatusEnum::SOLD,
+        'status' => \{{modelPackage}}\PetStatusEnum::SOLD,
         'ratio' => 1.0,
         'flag' => true,
         'tags' => ['a', null, 'b'],
@@ -3316,7 +3316,7 @@ test('a cancellation or deadline set by the caller surfaces as the callers own e
     );
 
     expect($caught)->toBe($cancel);
-    expect($caught)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+    expect($caught)->not->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
 })->group('misc029');
 
 test('cancelling requests on the underlying HTTP client surfaces the cancellation unwrapped', function (): void {

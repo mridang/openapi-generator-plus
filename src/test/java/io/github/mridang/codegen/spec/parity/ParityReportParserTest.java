@@ -108,8 +108,15 @@ class ParityReportParserTest {
             TestIdIndex.read(
                 "java",
                 "ConfigurationTest",
-                "package com.example;\n\nclass ConfigurationTest {\n  @Test\n  @Tag(\"config007\")\n"
-                    + "  void builderIsFluent() {}\n}\n"));
+                """
+                package com.example;
+
+                class ConfigurationTest {
+                  @Test
+                  @Tag("config007")
+                  void builderIsFluent() {}
+                }
+                """));
 
     ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
 
@@ -165,8 +172,16 @@ class ParityReportParserTest {
             TestIdIndex.read(
                 "java",
                 "ConfigurationTest",
-                "package com.example;\n\nclass ConfigurationTest {\n  @Tag(\"config007\")\n  void builderIsFluent() {}\n"
-                    + "  @Tag(\"config008\")\n  void builderIsFluent() {}\n}\n"));
+                """
+                package com.example;
+
+                class ConfigurationTest {
+                  @Tag("config007")
+                  void builderIsFluent() {}
+                  @Tag("config008")
+                  void builderIsFluent() {}
+                }
+                """));
 
     ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
 
@@ -235,9 +250,16 @@ class ParityReportParserTest {
             TestIdIndex.read(
                 "java",
                 "ObjectSerializerTest",
-                "package com.example;\n\nclass ObjectSerializerTest {\n  class DeserializationErrorWrappingTests {\n"
-                    + "    @Tag(\"serializationobject021\")\n"
-                    + "    void anAbsoluteURIIsAcceptedVerbatim(String uri) {}\n  }\n}\n"));
+                """
+                package com.example;
+
+                class ObjectSerializerTest {
+                  class DeserializationErrorWrappingTests {
+                    @Tag("serializationobject021")
+                    void anAbsoluteURIIsAcceptedVerbatim(String uri) {}
+                  }
+                }
+                """));
 
     ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
 
@@ -268,9 +290,20 @@ class ParityReportParserTest {
             TestIdIndex.read(
                 "java",
                 "SerializerTest",
-                "package com.example;\n\nclass SerializerTest {\n  class FirstTests {\n    @Tag(\"serialization001\")\n"
-                    + "    void sameName() {}\n  }\n  class SecondTests {\n"
-                    + "    @Tag(\"serialization002\")\n    void sameName() {}\n  }\n}\n"));
+                """
+                package com.example;
+
+                class SerializerTest {
+                  class FirstTests {
+                    @Tag("serialization001")
+                    void sameName() {}
+                  }
+                  class SecondTests {
+                    @Tag("serialization002")
+                    void sameName() {}
+                  }
+                }
+                """));
 
     ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
 
@@ -360,12 +393,21 @@ class ParityReportParserTest {
             TestIdIndex.read(
                 "java",
                 "ObjectSerializerTest",
-                "package com.example.petstore;\n\nclass ObjectSerializerTest {\n"
-                    + "  class DefaultTests {\n    @Tag(\"serialization003\")\n"
-                    + "    @DisplayName(\"a value that is not a class is kept\")\n"
-                    + "    void keepsValues() {}\n  }\n"
-                    + "  class NativeValueFormatTests {\n    @Tag(\"serialization004\")\n"
-                    + "    void keepsValues() {}\n  }\n}\n"));
+                """
+                package com.example.petstore;
+
+                class ObjectSerializerTest {
+                  class DefaultTests {
+                    @Tag("serialization003")
+                    @DisplayName("a value that is not a class is kept")
+                    void keepsValues() {}
+                  }
+                  class NativeValueFormatTests {
+                    @Tag("serialization004")
+                    void keepsValues() {}
+                  }
+                }
+                """));
 
     ParitySummary summary = ParityReportParser.parse("java", reports, 1L, index);
 

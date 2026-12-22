@@ -167,14 +167,14 @@ void main() {
       final skills =
           {{builtin.File}}('${Directory.current.path}/SKILLS.md').readAsStringSync();
       for (final name in [
-        '{{errorPrefix}}Exception',
+        '{{rootErrorClassName}}',
         'SerializationException',
         'OAuth2ServerException',
         'OAuth2TokenException',
       ]) {
         expect(skills, contains('`$name`'));
       }
-      expect(skills, contains('on {{errorPrefix}}Exception catch'));
+      expect(skills, contains('on {{rootErrorClassName}} catch'));
     });
   });
 

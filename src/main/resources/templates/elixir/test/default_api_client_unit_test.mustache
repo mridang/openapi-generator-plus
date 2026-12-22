@@ -1815,7 +1815,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
           {{moduleName}}.DefaultApiClient.send_request(client, :get, url, %{}, nil)
         end
 
-      refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+      refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
     end
   end
 
@@ -1832,7 +1832,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
         {{moduleName}}.DefaultApiClient.new(transport)
       end
 
-    refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+    refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
   end
 
   @tag bhv: "transport077"
@@ -1865,7 +1865,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
     assert err.message ==
              "failed to parse CA certificate from #{inspect(path)}: no PEM blocks found or unparseable"
 
-    refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+    refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
   end
 
   # A server that answers with a complete header block promising 100 body bytes,
@@ -1977,7 +1977,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
 
     assert err.status_code == 0
     assert %Req.TransportError{} = err.cause
-    assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+    assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
     assert {{moduleName}}.Errors.ApiException.api_error?(err)
     assert System.monotonic_time(:millisecond) - started < 2_000, "the request must not be retried"
   end
@@ -2034,7 +2034,7 @@ defmodule {{moduleName}}.DefaultApiClientUnitTest do
       end
 
     assert err.status_code == 0
-    assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+    assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
     # A NetworkTimeoutException is a NetworkException, which is an ApiException.
     assert {{moduleName}}.Errors.NetworkException.network_error?(err)
     assert {{moduleName}}.Errors.ApiException.api_error?(err)

@@ -25,11 +25,16 @@ class MergeConditionalPropertiesRuleTest extends BaseRuleTest<MergeConditionalPr
     @Test
     @DisplayName("the properties of then and else become optional properties of the schema")
     void branchPropertiesBecomeOptionalProperties() {
-        final Schema<?> schema = run("      type: object\n      required: [kind]\n"
-                + "      properties: {kind: {type: string}}\n"
-                + "      if: {properties: {kind: {const: a}}}\n"
-                + "      then: {properties: {code: {type: string}}, required: [code]}\n"
-                + "      else: {properties: {postcode: {type: string}}}\n");
+        final Schema<?> schema =
+                run(
+                        """
+                                           type: object
+                                           required: [kind]
+                                           properties: {kind: {type: string}}
+                                           if: {properties: {kind: {const: a}}}
+                                           then: {properties: {code: {type: string}}, required: [code]}
+                                           else: {properties: {postcode: {type: string}}}
+                                     """);
 
         assertEquals(List.of("kind", "code", "postcode"), List.copyOf(schema.getProperties().keySet()));
         assertEquals(List.of("kind"), schema.getRequired());
@@ -41,9 +46,13 @@ class MergeConditionalPropertiesRuleTest extends BaseRuleTest<MergeConditionalPr
     @Test
     @DisplayName("a property the schema declares keeps its own schema")
     void aDeclaredPropertyKeepsItsSchema() {
-        final Schema<?> schema = run("      type: object\n"
-                + "      properties: {kind: {type: string}}\n"
-                + "      then: {properties: {kind: {type: integer}}}\n");
+        final Schema<?> schema =
+                run(
+                        """
+                                           type: object
+                                           properties: {kind: {type: string}}
+                                           then: {properties: {kind: {type: integer}}}
+                                     """);
 
         assertEquals("string",
                 Objects.requireNonNull((Schema<?>) schema.getProperties().get("kind")).getTypes().iterator().next());
@@ -52,9 +61,13 @@ class MergeConditionalPropertiesRuleTest extends BaseRuleTest<MergeConditionalPr
     @Test
     @DisplayName("a property both branches declare differently keeps the then schema")
     void thenWinsOverElse() {
-        final Schema<?> schema = run("      type: object\n"
-                + "      then: {properties: {v: {type: integer}}}\n"
-                + "      else: {properties: {v: {type: string}}}\n");
+        final Schema<?> schema =
+                run(
+                        """
+                                           type: object
+                                           then: {properties: {v: {type: integer}}}
+                                           else: {properties: {v: {type: string}}}
+                                     """);
 
         assertEquals("integer",
                 Objects.requireNonNull((Schema<?>) schema.getProperties().get("v")).getTypes().iterator().next());

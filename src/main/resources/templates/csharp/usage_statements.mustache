@@ -6,9 +6,9 @@ var token =
     ?? throw new InvalidOperationException("{{envTokenVariable}} is not set");
 using var client = {{clientClassName}}.WithToken(host, token);
 {{#csReturningExamples}}
-var result = await client.{{group}}.{{operationId}}Async();
+var result = await client.{{group}}.{{vendorExtensions.cs.asyncName}}();
 Console.WriteLine(result);
 {{/csReturningExamples}}
 {{#csVoidExamples}}
-await client.{{group}}.{{operationId}}Async();
+await client.{{group}}.{{vendorExtensions.cs.asyncName}}();
 {{/csVoidExamples}}

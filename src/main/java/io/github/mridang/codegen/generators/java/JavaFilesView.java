@@ -177,19 +177,20 @@ public final class JavaFilesView {
         final Map<String, Object> row = new HashMap<>();
         row.put("streamed", streamOnly ? List.of(String.valueOf(op.get("streamMethodName"))) : List.of());
         row.put("called", streamOnly ? List.of() : List.of(operation.operationId));
+        row.put("httpInfoCalled", streamOnly ? List.of() : List.of(String.valueOf(op.get("httpInfoName"))));
         return row;
     }
 
     /** The first API group, when there is one. */
     public List<Map<?, ?>> firstGroups() {
         final List<Map<?, ?>> groups = groupRows();
-        return groups.isEmpty() ? List.of() : List.of(groups.get(0));
+        return groups.isEmpty() ? List.of() : List.of(groups.getFirst());
     }
 
     /** The first schema error type, when the document declares one. */
     public List<?> firstErrorSchemas() {
         final List<?> schemas = rows("errorSchemas");
-        return schemas.isEmpty() ? List.of() : List.of(schemas.get(0));
+        return schemas.isEmpty() ? List.of() : List.of(schemas.getFirst());
     }
 
     /** One item when a security scheme reads a credential from the environment, holding the rows. */
@@ -309,15 +310,15 @@ public final class JavaFilesView {
             final CodegenModel model = ((ModelMap) item).getModel();
             final Object decided = model.vendorExtensions.get("decided");
             final Object shape = model.vendorExtensions.get("javaModel");
-            final boolean base = decided instanceof DecidedModel && ((DecidedModel) decided).discriminatedBase();
-            final boolean tuple = shape instanceof JavaModelView && ((JavaModelView) shape).tupleFlag();
+            final boolean base = decided instanceof DecidedModel decidedModel && decidedModel.discriminatedBase();
+            final boolean tuple = shape instanceof JavaModelView javaModelView && javaModelView.tupleFlag();
             /* A oneOf that extends its variants declares no deserializer, as model.mustache does. */
-            final boolean union = shape instanceof JavaModelView && decided instanceof DecidedModel
-                    && ((((JavaModelView) shape).exclusiveUnionFlag()
-                                    && !((DecidedModel) decided).variantsExtendIt())
-                            || ((JavaModelView) shape).inclusiveUnionFlag());
-            final boolean builder = shape instanceof JavaModelView
-                    && ((JavaModelView) shape).objectFlag() && !base;
+            final boolean union = shape instanceof JavaModelView javaModelView && decided instanceof DecidedModel decidedModel
+                    && ((javaModelView.exclusiveUnionFlag()
+                                    && !decidedModel.variantsExtendIt())
+                            || javaModelView.inclusiveUnionFlag());
+            final boolean builder = shape instanceof JavaModelView javaModelView
+                    && javaModelView.objectFlag() && !base;
             final List<Map<String, Object>> nested = new ArrayList<>();
             if (builder) {
                 nested.add(nestedClass("$Builder", REFLECTED_MEMBERS));
@@ -328,8 +329,8 @@ public final class JavaFilesView {
             if (tuple || union) {
                 nested.add(nestedClass("$" + model.vendorExtensions.get("deserializerName"), REFLECTED_MEMBERS));
             }
-            for (final String name : decided instanceof DecidedModel
-                    ? ((DecidedModel) decided).declaredEnumNames() : List.<String>of()) {
+            for (final String name : decided instanceof DecidedModel decidedModel
+                    ? decidedModel.declaredEnumNames() : List.<String>of()) {
                 nested.add(nestedClass("$" + name, REFLECTED_ENUM_MEMBERS));
             }
             final Map<String, Object> row = new HashMap<>();
@@ -343,16 +344,22 @@ public final class JavaFilesView {
     }
 
     /** The member flags of a class registered with its constructors and methods. */
-    private static final String REFLECTED_MEMBERS = "    \"allDeclaredConstructors\": true,\n"
-            + "    \"allDeclaredMethods\": true,\n"
-            + "    \"allPublicConstructors\": true,\n"
-            + "    \"allPublicMethods\": true\n";
+    private static final String REFLECTED_MEMBERS =
+            """
+                "allDeclaredConstructors": true,
+                "allDeclaredMethods": true,
+                "allPublicConstructors": true,
+                "allPublicMethods": true
+            """;
 
     /** The member flags of an enum: its fields and methods. */
-    private static final String REFLECTED_ENUM_MEMBERS = "    \"allDeclaredFields\": true,\n"
-            + "    \"allDeclaredMethods\": true,\n"
-            + "    \"allPublicFields\": true,\n"
-            + "    \"allPublicMethods\": true\n";
+    private static final String REFLECTED_ENUM_MEMBERS =
+            """
+                "allDeclaredFields": true,
+                "allDeclaredMethods": true,
+                "allPublicFields": true,
+                "allPublicMethods": true
+            """;
 
     private static Map<String, Object> nestedClass(String suffix, String members) {
         return Map.of("suffix", suffix, "members", members);

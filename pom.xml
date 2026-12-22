@@ -107,7 +107,7 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.14.0</version>
         <configuration>
-          <release>11</release>
+          <release>${maven.compiler.release}</release>
           <fork>true</fork>
           <meminitial>128m</meminitial>
           <maxmem>512m</maxmem>
@@ -177,9 +177,8 @@
                  Mustache JS engine).
                sun-misc-unsafe-memory-access=allow silences the
                  "sun.misc.Unsafe::objectFieldOffset has been called"
-                 warning from Caffeine 2.9.3 (transitive via
-                 openapi-generator). Caffeine 3.x dropped Unsafe but
-                 we can't bump it without bumping openapi-generator. -->
+                 warning from Guava and Truffle (transitive via
+                 openapi-generator and graalvm). -->
           <argLine>@{jacoco.agent} -Xms512m -Xmx1500m --enable-native-access=ALL-UNNAMED --sun-misc-unsafe-memory-access=allow --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED</argLine>
           <parallel>methods</parallel>
           <useUnlimitedThreads>true</useUnlimitedThreads>
@@ -270,7 +269,7 @@
         <version>3.11.2</version>
         <configuration>
           <doclint>all,-missing</doclint>
-          <source>11</source>
+          <release>${maven.compiler.release}</release>
         </configuration>
         <executions>
           <execution>
@@ -524,7 +523,7 @@
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-compiler-plugin</artifactId>
             <configuration>
-              <release>11</release>
+              <release>${maven.compiler.release}</release>
               <compilerArgs>
                 <arg>-XDcompilePolicy=simple</arg>
                 <arg>--should-stop=ifError=FLOW</arg>
@@ -612,13 +611,13 @@
     <dependency>
       <groupId>org.openapitools</groupId>
       <artifactId>openapi-generator</artifactId>
-      <version>7.22.0</version>
+      <version>${openapi-generator.version}</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
       <groupId>org.openapitools</groupId>
       <artifactId>openapi-generator-core</artifactId>
-      <version>7.22.0</version>
+      <version>${openapi-generator.version}</version>
       <scope>compile</scope>
     </dependency>
     <dependency>
@@ -640,6 +639,10 @@
     </dependency>
   </dependencies>
   <properties>
+    <!-- The one place that sets the OpenAPI Generator version: the Dockerfile reads it too. -->
+    <openapi-generator.version>7.28.0</openapi-generator.version>
+    <!-- The one place that sets the Java version of the class files. -->
+    <maven.compiler.release>25</maven.compiler.release>
     <updateApiSurface>false</updateApiSurface>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <jacoco.agent></jacoco.agent>

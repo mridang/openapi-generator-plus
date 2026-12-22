@@ -150,7 +150,7 @@ void main() {
       expect(
         () => config.url({'env': 'dev'}),
         throwsA(isA<ArgumentError>()
-            .having((e) => e, 'not an SDK exception', isNot(isA<{{errorPrefix}}Exception>()))),
+            .having((e) => e, 'not an SDK exception', isNot(isA<{{rootErrorClassName}}>()))),
       );
     });
   });

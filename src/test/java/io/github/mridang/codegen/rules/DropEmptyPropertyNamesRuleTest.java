@@ -26,8 +26,15 @@ class DropEmptyPropertyNamesRuleTest extends BaseRuleTest<DropEmptyPropertyNames
     @Test
     @DisplayName("a property named with the empty string is removed, and its siblings stay")
     void theEmptyPropertyIsRemoved() {
-        final Schema<?> schema = run("      type: object\n      required: [status, '']\n      properties:\n"
-                + "        status: {type: string}\n        '': {type: string}\n");
+        final Schema<?> schema =
+                run(
+                        """
+                                           type: object
+                                           required: [status, '']
+                                           properties:
+                                             status: {type: string}
+                                             '': {type: string}
+                                     """);
 
         assertEquals(Set.of("status"), schema.getProperties().keySet());
         assertEquals(List.of("status"), schema.getRequired());
@@ -36,8 +43,14 @@ class DropEmptyPropertyNamesRuleTest extends BaseRuleTest<DropEmptyPropertyNames
     @Test
     @DisplayName("a required list that only named the empty string is removed")
     void aRequiredListLeftEmptyIsRemoved() {
-        final Schema<?> schema = run("      type: object\n      required: ['']\n      properties:\n"
-                + "        '': {type: string}\n");
+        final Schema<?> schema =
+                run(
+                        """
+                                           type: object
+                                           required: ['']
+                                           properties:
+                                             '': {type: string}
+                                     """);
 
         assertNull(schema.getRequired());
     }
@@ -45,9 +58,17 @@ class DropEmptyPropertyNamesRuleTest extends BaseRuleTest<DropEmptyPropertyNames
     @Test
     @DisplayName("a nested schema is cleaned too")
     void aNestedSchemaIsCleaned() {
-        final Schema<?> schema = run("      type: object\n      properties:\n        inner:\n"
-                + "          type: object\n          properties:\n            '': {type: string}\n"
-                + "            id: {type: string}\n");
+        final Schema<?> schema =
+                run(
+                        """
+                                           type: object
+                                           properties:
+                                             inner:
+                                               type: object
+                                               properties:
+                                                 '': {type: string}
+                                                 id: {type: string}
+                                     """);
 
         assertEquals(Set.of("id"), Objects.requireNonNull((Schema<?>) schema.getProperties().get("inner")).getProperties().keySet());
     }

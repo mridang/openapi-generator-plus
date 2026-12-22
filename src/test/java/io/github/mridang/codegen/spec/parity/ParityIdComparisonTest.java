@@ -13,8 +13,11 @@ class ParityIdComparisonTest {
 
   private static final TestCatalogue CATALOGUE =
       TestCatalogue.parse(
-          "transport014 | Retries on 503\nretries007 | Backs off between attempts\n"
-              + "authoauth031 | Refreshes an expired token | multi\n");
+          """
+          transport014 | Retries on 503
+          retries007 | Backs off between attempts
+          authoauth031 | Refreshes an expired token | multi
+          """);
 
   private static final Map<String, String> STYLES =
       Map.of(

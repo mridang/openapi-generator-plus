@@ -1122,7 +1122,7 @@ private func environmentClient(
 {{/vendorExtensions.swiftView.when.streamOnly}}
 {{#vendorExtensions.swiftView.when.calls}}
         #expect({{clientPropertyName}}Listed.contains("{{operationId}}"))
-        #expect({{clientPropertyName}}Listed.contains("{{operationId}}WithHTTPInfo"))
+        #expect({{clientPropertyName}}Listed.contains("{{vendorExtensions.op.httpInfoName}}"))
 {{#vendorExtensions.swiftView.when.hasPagesMethod}}
         #expect({{clientPropertyName}}Listed.contains("{{vendorExtensions.op.pagesMethodName}}"))
 {{/vendorExtensions.swiftView.when.hasPagesMethod}}

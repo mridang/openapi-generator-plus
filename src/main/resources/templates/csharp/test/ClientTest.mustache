@@ -559,11 +559,11 @@ public sealed class ClientTest : IDisposable
         var {{clientPropertyName}}Listed = typeof(I{{classname}}).GetMethods().Select(m => m.Name).ToHashSet();
 {{#operation}}
 {{#vendorExtensions.cs.when.callStreamOnly}}
-        Assert.Contains("{{operationId}}StreamAsync", {{clientPropertyName}}Listed);
+        Assert.Contains("{{vendorExtensions.cs.streamAsyncName}}", {{clientPropertyName}}Listed);
 {{/vendorExtensions.cs.when.callStreamOnly}}
 {{#vendorExtensions.cs.unless.callStreamOnly}}
-        Assert.Contains("{{operationId}}Async", {{clientPropertyName}}Listed);
-        Assert.Contains("{{operationId}}WithHttpInfoAsync", {{clientPropertyName}}Listed);
+        Assert.Contains("{{vendorExtensions.cs.asyncName}}", {{clientPropertyName}}Listed);
+        Assert.Contains("{{vendorExtensions.op.httpInfoName}}", {{clientPropertyName}}Listed);
 {{/vendorExtensions.cs.unless.callStreamOnly}}
 {{/operation}}
 {{/csApiGroups}}

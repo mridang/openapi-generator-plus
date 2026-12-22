@@ -1922,7 +1922,7 @@ mod tests {
     }
 
     /// Every wire-shape failure is a `SerializationException` and part of the
-    /// `{{errorPrefix}}Exception` hierarchy: malformed JSON, a wrong primitive type, an
+    /// `{{rootErrorClassName}}` hierarchy: malformed JSON, a wrong primitive type, an
     /// unknown enum value, a missing required field, and a malformed
     /// date-time or duration.
     #[test]
@@ -1934,7 +1934,7 @@ mod tests {
         ) {
             let err = object_serializer::deserialize::<T>(payload)
                 .expect_err(&format!("{} must fail", case));
-            let _: &dyn crate::errors::{{errorPrefix}}Exception = &err;
+            let _: &dyn crate::errors::{{rootErrorClassName}} = &err;
             assert!(!err.to_string().is_empty(), "{}", case);
         }
         assert_serialization_error::<Pet>("malformed JSON", b"{");

@@ -30,8 +30,17 @@ class CollapseUntypedAnyOfRuleTest extends BaseRuleTest<CollapseUntypedAnyOfRule
     @Test
     @DisplayName("an untyped anyOf property with a null branch becomes an untyped nullable property")
     void untypedAnyOfPropertyBecomesUntypedNullable() {
-        final OpenAPI api = parse("    C:\n      type: object\n      properties:\n        annotation:\n"
-                + "          anyOf:\n            - {}\n            - type: \"null\"\n");
+        final OpenAPI api =
+                parse(
+                        """
+                                      C:
+                                        type: object
+                                        properties:
+                                          annotation:
+                                            anyOf:
+                                              - {}
+                                              - type: "null"
+                                  """);
         new NormalizeNullTypeRule().apply(api, Map.of(), logger);
         rule.apply(api, Map.of(), logger);
 
@@ -59,9 +68,19 @@ class CollapseUntypedAnyOfRuleTest extends BaseRuleTest<CollapseUntypedAnyOfRule
     @Test
     @DisplayName("an anyOf of a not-only branch and a null branch becomes an untyped nullable schema")
     void notOnlyBranchWithNullBecomesUntypedNullable() {
-        final OpenAPI api = parse("    C:\n      type: object\n      required: [flag]\n      properties:\n"
-                + "        flag:\n          anyOf:\n            - not: {type: integer}\n              default: x\n"
-                + "            - type: \"null\"\n");
+        final OpenAPI api =
+                parse(
+                        """
+                                      C:
+                                        type: object
+                                        required: [flag]
+                                        properties:
+                                          flag:
+                                            anyOf:
+                                              - not: {type: integer}
+                                                default: x
+                                              - type: "null"
+                                  """);
         new NormalizeNullTypeRule().apply(api, Map.of(), logger);
         rule.apply(api, Map.of(), logger);
 

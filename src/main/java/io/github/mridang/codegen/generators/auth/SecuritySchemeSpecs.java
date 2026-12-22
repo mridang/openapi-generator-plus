@@ -161,7 +161,7 @@ public final class SecuritySchemeSpecs {
     @Nullable
     private SchemeAuthSpec buildOAuthSpec(String schemeName, SecurityScheme scheme) {
         final List<SchemeAuthSpec> all = buildOAuthSpecs(schemeName, scheme);
-        return all.isEmpty() ? null : all.get(0);
+        return all.isEmpty() ? null : all.getFirst();
     }
 
     private List<SchemeAuthSpec> buildOAuthSpecs(final String schemeName, final SecurityScheme scheme) {
@@ -186,14 +186,14 @@ public final class SecuritySchemeSpecs {
             String schemeName, String cls, SecurityScheme scheme, String flow) {
         final var flows = scheme.getFlows() != null ? scheme.getFlows() : new io.swagger.v3.oas.models.security.OAuthFlows();
         switch (flow) {
-            case "clientCredentials": {
+            case "clientCredentials" -> {
                 final var flowSpec = flows.getClientCredentials();
                 return new SchemeAuthSpec(schemeName, cls, "ClientCredentials",
                         "OAuth2ClientCredentialsAuthenticator", true,
                         List.of("host", "clientId", "clientSecret"),
                         null, null, flowSpec.getTokenUrl(), null, null, null, flowSpec.getScopes());
             }
-            case "password": {
+            case "password" -> {
                 final var flowSpec = flows.getPassword();
                 return new SchemeAuthSpec(schemeName, cls, "Password",
                         "OAuth2PasswordAuthenticator", true,
@@ -201,7 +201,7 @@ public final class SecuritySchemeSpecs {
                         null, null, flowSpec.getTokenUrl(), null, flowSpec.getRefreshUrl(), null,
                         flowSpec.getScopes());
             }
-            case "authorizationCode": {
+            case "authorizationCode" -> {
                 final var flowSpec = flows.getAuthorizationCode();
                 return new SchemeAuthSpec(schemeName, cls, "AuthorizationCode",
                         "OAuth2AuthorizationCodeAuthenticator", true,
@@ -209,7 +209,7 @@ public final class SecuritySchemeSpecs {
                         null, null, flowSpec.getTokenUrl(), flowSpec.getAuthorizationUrl(),
                         flowSpec.getRefreshUrl(), null, flowSpec.getScopes());
             }
-            case "implicit": {
+            case "implicit" -> {
                 final var flowSpec = flows.getImplicit();
                 return new SchemeAuthSpec(schemeName, cls, "Implicit",
                         "OAuth2ImplicitAuthenticator", true,
@@ -217,7 +217,7 @@ public final class SecuritySchemeSpecs {
                         null, null, null, flowSpec.getAuthorizationUrl(), null, null,
                         flowSpec.getScopes());
             }
-            case "deviceAuthorization": {
+            case "deviceAuthorization" -> {
                 final RawSpecReader.RawSecurityScheme device = raw.apply(schemeName);
                 if (device != null && device.hasDeviceFlow()) {
                     // D191: a public client; the device code is shown to the user, who approves it elsewhere.
@@ -227,10 +227,8 @@ public final class SecuritySchemeSpecs {
                             null, null, device.deviceTokenUrl(), device.deviceAuthorizationUrl(),
                             device.deviceRefreshUrl(), null, device.deviceScopes());
                 }
-                break;
             }
-            default:
-                break;
+            default -> {}
         }
         LOGGER.warn("Unsupported OAuth2 flow for scheme: {}", schemeName);
         return null;

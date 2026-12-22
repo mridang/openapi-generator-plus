@@ -415,7 +415,7 @@ test('throws when token request fails', function (): void {
     expect(fn () => $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(OAuth2ServerException::class);
-            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{errorPrefix}}Exception::class);
+            expect($e)->toBeInstanceOf(\{{invokerPackage}}\Errors\{{rootErrorClassName}}::class);
         });
 })->group('authoauthtwotokenmgr031');
 

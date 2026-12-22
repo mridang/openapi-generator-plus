@@ -4463,7 +4463,7 @@ extension TraceContextUtilTests {
     func testARepeatedCursorFailureIsAPaginationErrorAndIsNotANetworkErrorOrAnAPIError() async throws {
         let server = try pagedServer { _, _ in .ok("{\"items\":[],\"next_cursor\":\"c1\"}") }
         defer { server.stop() }
-        let root: any {{errorPrefix}}Exception = PaginationException(message: "x")
+        let root: any {{rootErrorClassName}} = PaginationException(message: "x")
         #expect(root is PaginationException)
         do {
             _ = try await names(
@@ -4471,7 +4471,7 @@ extension TraceContextUtilTests {
             Issue.record("the repeated cursor must raise")
         } catch let error {
             #expect(error is PaginationException)
-            #expect(error is any {{errorPrefix}}Exception)
+            #expect(error is any {{rootErrorClassName}})
             #expect(!(error is ApiException))
             #expect(!(error is NetworkException))
         }

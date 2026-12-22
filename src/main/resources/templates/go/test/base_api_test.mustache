@@ -1192,9 +1192,9 @@ func TestBaseApi_GetPetByNameThrowsWhenRequiredPathParamIsEmpty(t *testing.T) {
 	if !errors.Is(err, {{packageName}}.ErrMissingRequiredParameter) {
 		t.Fatalf("expected ErrMissingRequiredParameter, got %v", err)
 	}
-	var root apierrors.{{errorPrefix}}Exception
+	var root apierrors.{{rootErrorClassName}}
 	if errors.As(err, &root) {
-		t.Errorf("a caller mistake must not be a {{errorPrefix}}Exception, got %T", err)
+		t.Errorf("a caller mistake must not be a {{rootErrorClassName}}, got %T", err)
 	}
 	if client.capturedURL != "" {
 		t.Errorf("expected no HTTP call when a path param is empty, got URL %q", client.capturedURL)

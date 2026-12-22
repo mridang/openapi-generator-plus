@@ -29,7 +29,7 @@ defmodule {{moduleName}}.ApiErrorTest do
 
   @tag bhv: "misc283"
   test "the packages root module re exports every error type in the error tree" do
-    assert {{moduleName}}.errors() == {{moduleName}}.Errors.{{errorPrefix}}Exception.exceptions()
+    assert {{moduleName}}.errors() == {{moduleName}}.Errors.{{rootErrorClassName}}.exceptions()
     assert Enum.all?({{moduleName}}.errors(), &Code.ensure_loaded?/1)
   end
 
@@ -563,7 +563,7 @@ defmodule {{moduleName}}.ApiErrorTest do
     assert {{moduleName}}.Errors.ApiException.api_error?(error)
     assert {{moduleName}}.Errors.ApiException.specialises?(error, {{moduleName}}.Errors.{{{parentClassName}}})
     assert {{moduleName}}.Errors.{{{className}}}.typed_error_body(error) == nil
-    assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(error)
+    assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(error)
   end
 {{/ex.firstErrorSchemas}}
 
@@ -574,9 +574,9 @@ defmodule {{moduleName}}.ApiErrorTest do
       typed_error = {{moduleName}}.Errors.BadRequestException.exception(%{message: "nope"})
       serialization_error = %{{moduleName}}.Errors.SerializationException{message: "bad json"}
 
-      assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(api_error)
-      assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(typed_error)
-      assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(serialization_error)
+      assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(api_error)
+      assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(typed_error)
+      assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(serialization_error)
     end
 
     @tag bhv: "errors045"
@@ -586,8 +586,8 @@ defmodule {{moduleName}}.ApiErrorTest do
 
       refute {{moduleName}}.Errors.ApiException.api_error?(token)
       refute {{moduleName}}.Errors.ApiException.api_error?(server)
-      assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(token)
-      assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(server)
+      assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(token)
+      assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(server)
     end
 
     @tag bhv: "errors047"
@@ -596,12 +596,12 @@ defmodule {{moduleName}}.ApiErrorTest do
 
       assert %{{moduleName}}.Errors.InternalServerErrorException{} = err
       assert {{moduleName}}.Errors.ApiException.api_error?(err)
-      assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+      assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
     end
 
     @tag bhv: "errors018"
     test "a typed error is an API error and the branded root of the SDK error family" do
-      modules = {{moduleName}}.Errors.{{errorPrefix}}Exception.exceptions()
+      modules = {{moduleName}}.Errors.{{rootErrorClassName}}.exceptions()
 
       assert {{moduleName}}.Errors.ApiException in modules
       assert {{moduleName}}.Errors.BadRequestException in modules
@@ -614,7 +614,7 @@ defmodule {{moduleName}}.ApiErrorTest do
       errors = {{moduleName}}.errors()
 
       assert {{moduleName}}.Errors.ApiException in errors
-      refute {{moduleName}}.Errors.{{errorPrefix}}Exception in errors
+      refute {{moduleName}}.Errors.{{rootErrorClassName}} in errors
 
       for error <- errors do
         assert Code.ensure_loaded?(error)
@@ -635,8 +635,8 @@ defmodule {{moduleName}}.ApiErrorTest do
           e -> e
         end
 
-      assert caught.__struct__ in {{moduleName}}.Errors.{{errorPrefix}}Exception.exceptions()
-      assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(caught)
+      assert caught.__struct__ in {{moduleName}}.Errors.{{rootErrorClassName}}.exceptions()
+      assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(caught)
     end
 
     @tag bhv: "langelixir007"
@@ -647,7 +647,7 @@ defmodule {{moduleName}}.ApiErrorTest do
             %{{moduleName}}.Errors.OAuth2TokenException{message: "no access_token"},
             %{{moduleName}}.Errors.OAuth2ServerException{status_code: 400, message: "invalid_grant"}
           ] do
-        assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+        assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
       end
     end
 
@@ -694,13 +694,13 @@ defmodule {{moduleName}}.ApiErrorTest do
       refute {{moduleName}}.Errors.ServerException.server_error?(not_found)
       refute {{moduleName}}.Errors.NetworkException.network_error?(not_found)
       assert {{moduleName}}.Errors.ApiException.api_error?(not_found)
-      assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(not_found)
+      assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(not_found)
 
       internal = {{moduleName}}.Errors.InternalServerErrorException.exception(%{message: "boom", status_code: 500})
       assert {{moduleName}}.Errors.ServerException.server_error?(internal)
       refute {{moduleName}}.Errors.ClientException.client_error?(internal)
       assert {{moduleName}}.Errors.ApiException.api_error?(internal)
-      assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(internal)
+      assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(internal)
 
       timeout = {{moduleName}}.Errors.NetworkTimeoutException.exception(message: "timed out")
       assert {{moduleName}}.Errors.NetworkException.network_error?(timeout)
@@ -710,7 +710,7 @@ defmodule {{moduleName}}.ApiErrorTest do
       too_large = {{moduleName}}.Errors.ResponseTooLargeException.exception(status_code: 200, limit: 1024)
       assert {{moduleName}}.Errors.ApiException.api_error?(too_large)
       refute {{moduleName}}.Errors.NetworkException.network_error?(too_large)
-      assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(too_large)
+      assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(too_large)
       assert too_large.message == "Response body exceeds the limit of 1024 bytes"
 
       serialization = %{{moduleName}}.Errors.SerializationException{message: "bad"}
@@ -731,7 +731,7 @@ defmodule {{moduleName}}.ApiErrorTest do
 
       assert %{{moduleName}}.Errors.NotFoundException{} = caught
       assert caught.status_code == 404
-      assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(caught)
+      assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(caught)
       assert {{moduleName}}.Errors.ClientException.client_error?(caught)
     end
 
@@ -751,7 +751,7 @@ defmodule {{moduleName}}.ApiErrorTest do
       assert %{{moduleName}}.Errors.BadRequestException{} = err
       assert {{moduleName}}.Errors.ClientException.client_error?(err)
       assert {{moduleName}}.Errors.ApiException.api_error?(err)
-      assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+      assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
     end
 
     @tag bhv: "errors066"
@@ -862,10 +862,10 @@ defmodule {{moduleName}}.ApiErrorTest do
 
     @tag bhv: "langelixir008"
     test "an exception the SDK did not raise is not classified as an SDK error" do
-      refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(%RuntimeError{message: "unrelated"})
-      refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(%ArgumentError{message: "unrelated"})
-      refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(:not_an_exception)
-      refute {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(%{message: "plain map"})
+      refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(%RuntimeError{message: "unrelated"})
+      refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(%ArgumentError{message: "unrelated"})
+      refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(:not_an_exception)
+      refute {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(%{message: "plain map"})
     end
   end
   @tag bhv: "skills001"
@@ -1076,7 +1076,7 @@ defmodule {{moduleName}}.ApiErrorTest do
 
     assert {{moduleName}}.Errors.ServerException.server_error?(err)
     assert {{moduleName}}.Errors.ApiException.api_error?(err)
-    assert {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(err)
+    assert {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(err)
   end
 
   @tag bhv: "misc023"
