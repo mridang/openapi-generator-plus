@@ -11,9 +11,11 @@ import io.swagger.v3.parser.OpenAPIV3Parser;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 class PreparedOperationsTest {
 
@@ -43,7 +45,7 @@ class PreparedOperationsTest {
             """;
 
     /** A generator that counts what is built, and can fail for one operation. */
-    private static final class Counting extends DefaultCodegen {
+    private static class Counting extends DefaultCodegen {
 
         private final AtomicInteger built = new AtomicInteger();
 
@@ -101,5 +103,30 @@ class PreparedOperationsTest {
                 assertThrows(RuntimeException.class, () -> walk(new Counting("plain"), true));
         assertEquals(upstream.getMessage(), prepared.getMessage());
         assertTrue(String.valueOf(prepared.getMessage()).contains("cannot build plain"));
+    }
+
+    @Test
+    @Timeout(60)
+    @DisplayName("the caller goes on while the operations are built, and waits for them when it needs them")
+    void theCallerDoesNotWait() {
+        final CountDownLatch released = new CountDownLatch(1);
+        final Counting codegen = new Counting("") {
+            @Override
+            public CodegenOperation fromOperation(String path, String method, Operation operation, List<Server> servers) {
+                try {
+                    released.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return super.fromOperation(path, method, operation, servers);
+            }
+        };
+        final OpenAPI openAPI = new OpenAPIV3Parser().readContents(SPEC).getOpenAPI();
+        codegen.setOpenAPI(openAPI);
+        final PreparedOperations prepared = new PreparedOperations(codegen, openAPI.getPaths());
+        assertEquals(0, codegen.built.get());
+        released.countDown();
+        prepared.asConfig();
+        assertEquals(4, codegen.built.get());
     }
 }

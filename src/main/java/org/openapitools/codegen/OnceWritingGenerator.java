@@ -34,6 +34,10 @@ public class OnceWritingGenerator extends DefaultGenerator {
     @Nullable
     private CleaningProcessor cleaning;
 
+    /** The operations that are being built since the models were decided. */
+    @Nullable
+    private PreparedOperations started;
+
     /** Whether the run asked for one thread; every stage then runs as it does upstream. */
     private boolean serial;
 
@@ -57,6 +61,7 @@ public class OnceWritingGenerator extends DefaultGenerator {
             cleaning = new CleaningProcessor(upstream, ours);
             templateProcessor = cleaning;
             ours.whenProcessed(this::hideDocument);
+            ours.whenModelsDecided(this::startOperations);
         }
         return this;
     }
@@ -69,6 +74,14 @@ public class OnceWritingGenerator extends DefaultGenerator {
     private void hideDocument() {
         hidden = openAPI;
         openAPI = new OpenAPI();
+    }
+
+    /** Starts to build the operations while the finished models are decorated. */
+    private void startOperations() {
+        if (!serial && openAPI.getPaths() != null && GlobalSettings.getProperty(CodegenConstants.MODELS) == null
+                && cleaning != null && cleaning.config.readyForParallelBuilding()) {
+            started = new PreparedOperations(cleaning.config, openAPI.getPaths());
+        }
     }
 
     /** A run that asked for one thread runs every stage on the calling thread, one after another. */
@@ -137,7 +150,9 @@ public class OnceWritingGenerator extends DefaultGenerator {
             return super.processPaths(paths);
         }
         final CodegenConfig own = config;
-        config = new PreparedOperations(own, paths).asConfig();
+        final PreparedOperations early = started;
+        started = null;
+        config = (early == null ? new PreparedOperations(own, paths) : early).asConfig();
         try {
             return super.processPaths(paths);
         } finally {

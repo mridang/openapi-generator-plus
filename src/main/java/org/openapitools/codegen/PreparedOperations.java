@@ -13,6 +13,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 /**
@@ -43,6 +44,11 @@ final class PreparedOperations {
 
     private final CodegenConfig config;
 
+    private final Supplier<List<GenerationPool.Outcome<Deque<CodegenOperation>>>> building;
+
+    /** The operations in the order of the document. */
+    private final List<Operation> order;
+
     /** The results that were not taken yet, by the operation of the document, in the order of the calls. */
     private final IdentityHashMap<Operation, Deque<CodegenOperation>> finished = new IdentityHashMap<>();
 
@@ -67,8 +73,14 @@ final class PreparedOperations {
             add(calls, order, path, "options", item.getOptions(), item);
             add(calls, order, path, "trace", item.getTrace(), item);
         });
-        final List<GenerationPool.Outcome<Deque<CodegenOperation>>> outcomes = GenerationPool.shared()
-                .mapSettled(order, operation -> build(operation, calls.getOrDefault(operation, List.of())));
+        building = GenerationPool.shared().start(() -> GenerationPool.shared()
+                .mapSettled(order, operation -> build(operation, calls.getOrDefault(operation, List.of()))));
+        this.order = order;
+    }
+
+    /** Waits for the operations that are still being built. */
+    private void finish() {
+        final List<GenerationPool.Outcome<Deque<CodegenOperation>>> outcomes = building.get();
         for (int i = 0; i < order.size(); i++) {
             final Deque<CodegenOperation> built = outcomes.get(i).value();
             if (built != null) {
@@ -130,6 +142,7 @@ final class PreparedOperations {
      * @return the view
      */
     CodegenConfig asConfig() {
+        finish();
         return ConfigView.answering(config, "fromOperation", arguments -> {
             final Deque<CodegenOperation> built = finished.get((Operation) arguments[2]);
             return built == null ? null : built.poll();

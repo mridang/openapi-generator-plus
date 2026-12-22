@@ -1397,6 +1397,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     @Nullable
+    private Runnable whenModelsDecided;
+
+    /**
+     * Sets what runs once the shared models are final, before the models of the templates are decorated.
+     *
+     * @param action the action of the generator that runs this language
+     */
+    public final void whenModelsDecided(final Runnable action) {
+        whenModelsDecided = action;
+    }
+
+    @Nullable
     private Runnable whenProcessed;
 
     /**
@@ -11015,6 +11027,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         attachDecidedModels(result);
+        if (whenModelsDecided != null) {
+            whenModelsDecided.run();
+        }
         dropTupleModels(result);
         // Names every union variant before any template renders (#299), so the templates read
         // vendorExtensions.variantName and no language names a variant on its own.
