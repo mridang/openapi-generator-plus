@@ -1,9 +1,12 @@
 package org.openapitools.codegen;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.files.FormSchemas;
 import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.github.mridang.codegen.generators.files.GenerationThreads;
 import io.github.mridang.codegen.generators.files.PendingFiles;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Paths;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -12,6 +15,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.api.TemplateProcessor;
 import org.openapitools.codegen.api.TemplatingEngineAdapter;
+import org.openapitools.codegen.config.GlobalSettings;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.OperationsMap;
 
@@ -30,6 +34,17 @@ public class OnceWritingGenerator extends DefaultGenerator {
     @Nullable
     private CleaningProcessor cleaning;
 
+    /** The operations that are being built since the models were decided. */
+    @Nullable
+    private PreparedOperations started;
+
+    /** Whether the run asked for one thread; every stage then runs as it does upstream. */
+    private boolean serial;
+
+    /** The document, while upstream looks at an empty one in its place, see {@link #hideDocument}. */
+    @Nullable
+    private OpenAPI hidden;
+
     /**
      * A generator.
      *
@@ -45,14 +60,34 @@ public class OnceWritingGenerator extends DefaultGenerator {
         if (config instanceof AbstractBetterCodegen ours && templateProcessor instanceof TemplateManager upstream) {
             cleaning = new CleaningProcessor(upstream, ours);
             templateProcessor = cleaning;
+            ours.whenProcessed(this::hideDocument);
+            ours.whenModelsDecided(this::startOperations);
         }
         return this;
+    }
+
+    /**
+     * Hands upstream an empty document from the end of {@code processOpenAPI} to the start of the models. All it
+     * does with the document in between is to search it for the schemas only form bodies use, in a time that is
+     * quadratic in their number; {@link FormSchemas} gives the same answer when the models start.
+     */
+    private void hideDocument() {
+        hidden = openAPI;
+        openAPI = new OpenAPI();
+    }
+
+    /** Starts to build the operations while the finished models are decorated. */
+    private void startOperations() {
+        if (!serial && openAPI.getPaths() != null && GlobalSettings.getProperty(CodegenConstants.MODELS) == null
+                && cleaning != null && cleaning.config.readyForParallelBuilding()) {
+            started = new PreparedOperations(cleaning.config, openAPI.getPaths());
+        }
     }
 
     /** A run that asked for one thread runs every stage on the calling thread, one after another. */
     @Override
     public List<File> generate() {
-        final boolean serial = config != null
+        serial = config != null
                 && GenerationThreads.resolve(config.additionalProperties().get(GenerationThreads.OPTION)) == 1;
         return serial ? GenerationPool.serially(super::generate) : super.generate();
     }
@@ -66,8 +101,31 @@ public class OnceWritingGenerator extends DefaultGenerator {
             return;
         }
         cleaning.inBackground = true;
-        super.generateModels(files, allModels, unusedModels, aliasModels);
+        List<String> onlyInForms = unusedModels;
+        if (hidden != null) {
+            openAPI = hidden;
+            hidden = null;
+            onlyInForms = FormSchemas.usedOnlyInForms(openAPI);
+        }
+        final CodegenConfig own = config;
+        if (!serial && buildsEveryModel() && cleaning.config.readyForParallelBuilding()) {
+            final String skip = GlobalSettings.getProperty(CodegenConstants.SKIP_FORM_MODEL);
+            final boolean leftOut = skip == null || Boolean.parseBoolean(skip);
+            config = new PreparedModels(own, openAPI, leftOut ? onlyInForms : List.of()).asConfig();
+        }
+        try {
+            super.generateModels(files, allModels, onlyInForms, aliasModels);
+        } finally {
+            config = own;
+        }
         cleaning.config.startPendingFiles();
+    }
+
+    /** False when the run names the models or the APIs it wants; upstream decides then. */
+    private static boolean buildsEveryModel() {
+        final String named = GlobalSettings.getProperty(CodegenConstants.MODELS);
+        return (named == null || named.isEmpty())
+                && GlobalSettings.getProperty(CodegenConstants.APIS) == null;
     }
 
     /** The files of an API are written while the next API is decided; what follows waits for them all. */
@@ -77,11 +135,29 @@ public class OnceWritingGenerator extends DefaultGenerator {
             super.generateApis(files, allOperations, allModels);
             return;
         }
+        cleaning.config.startRoundTrips(allModels);
         cleaning.startEach = true;
         super.generateApis(files, allOperations, allModels);
         cleaning.startEach = false;
         cleaning.inBackground = false;
         cleaning.config.finishPendingFiles();
+    }
+
+    /** Builds the operations on the pool first when the language can, then walks the paths as upstream does. */
+    @Override
+    public Map<String, List<CodegenOperation>> processPaths(Paths paths) {
+        if (paths == null || cleaning == null || !cleaning.config.readyForParallelBuilding()) {
+            return super.processPaths(paths);
+        }
+        final CodegenConfig own = config;
+        final PreparedOperations early = started;
+        started = null;
+        config = (early == null ? new PreparedOperations(own, paths) : early).asConfig();
+        try {
+            return super.processPaths(paths);
+        } finally {
+            config = own;
+        }
     }
 
     /** Renders a template, cleans the text, and leaves the writing to the upstream processor. */

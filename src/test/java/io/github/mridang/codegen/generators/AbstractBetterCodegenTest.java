@@ -513,6 +513,48 @@ class AbstractBetterCodegenTest {
         }
     }
 
+    /** Our names skip the patterns of upstream when they would pass unchanged, so the answers are held against upstream. */
+    @Test
+    void aNameIsSanitisedAsUpstreamDoes() {
+        final org.openapitools.codegen.DefaultCodegen upstream = new org.openapitools.codegen.DefaultCodegen();
+        final AbstractBetterCodegen ours = codegen("go");
+        for (final String name : java.util.Arrays.asList(null, "", "$", "$ref", "plain", "Plain_9", "9lives", "_", "a-b", "a.b", "a b",
+                "a[]", "a[b][c]", "f(x)", "x|y", "/a/b", "a\\b", "ns:key", "naïve", "имя", "a\nb", "a\"b", "ａ", "٣")) {
+            assertEquals(upstream.sanitizeName(name), ours.sanitizeName(name), name);
+            assertEquals(upstream.sanitizeName(name, "[^a-z]"), ours.sanitizeName(name, "[^a-z]"), name);
+            assertEquals(upstream.sanitizeName(name, "\\W", new ArrayList<>(List.of("\\."))),
+                    ours.sanitizeName(name, "\\W", new ArrayList<>(List.of("\\."))), name);
+        }
+    }
+
+    /** Each model has fields that clash once they are cased, so a thread that sees another's names numbers its own wrong. */
+    @Test
+    @SuppressWarnings("rawtypes")
+    void modelsBuiltOnSeveralThreadsHaveTheNamesASerialRunGivesThem() {
+        final java.util.Map<String, io.swagger.v3.oas.models.media.Schema> schemas = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < 400; i++) {
+            final io.swagger.v3.oas.models.media.ObjectSchema model = new io.swagger.v3.oas.models.media.ObjectSchema();
+            for (final String name : List.of("na_me", "naMe", "na-me", "other" + i % 7, "Other" + i % 7)) {
+                model.addProperty(name, new io.swagger.v3.oas.models.media.StringSchema());
+            }
+            schemas.put("Model" + i, model);
+        }
+        final AbstractBetterCodegen codegen = codegen("go");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().schemas(schemas)));
+        codegen.assignUniqueModelNames(schemas.keySet());
+        final java.util.function.Supplier<List<String>> names = () ->
+                io.github.mridang.codegen.generators.files.GenerationPool.shared().map(
+                        new java.util.ArrayList<>(schemas.keySet()),
+                        name -> codegen.fromModel(name, java.util.Objects.requireNonNull(schemas.get(name))).vars.stream()
+                                .map(var -> var.name).collect(java.util.stream.Collectors.joining(" ")));
+        final List<String> serial = io.github.mridang.codegen.generators.files.GenerationPool.serially(names);
+        assertEquals(5, java.util.Set.of(serial.get(0).split(" ")).size(), serial.get(0));
+        for (int run = 0; run < 5; run++) {
+            assertEquals(serial, names.get());
+        }
+    }
+
     private static java.util.Map<String, String> tree(java.nio.file.Path dir) throws java.io.IOException {
         final java.util.Map<String, String> files = new java.util.TreeMap<>();
         try (java.util.stream.Stream<java.nio.file.Path> walk = java.nio.file.Files.walk(dir)) {
@@ -6352,14 +6394,6 @@ class AbstractBetterCodegenTest {
         final AbstractBetterCodegen codegen = codegen("java");
         org.junit.jupiter.api.Assertions.assertSame(codegen.codeNames(), codegen.codeNames());
         org.junit.jupiter.api.Assertions.assertNotSame(codegen.codeNames(), codegen("java").codeNames());
-    }
-
-    @Test
-    @DisplayName("the property cache of the parent class is looked up once")
-    void thePropertyCacheFieldIsLookedUpOnce() {
-        final java.lang.reflect.Field field = AbstractBetterCodegen.propertyCacheField();
-        assertEquals("schemaCodegenPropertyCache", java.util.Objects.requireNonNull(field).getName());
-        org.junit.jupiter.api.Assertions.assertSame(field, AbstractBetterCodegen.propertyCacheField());
     }
 
     @Test

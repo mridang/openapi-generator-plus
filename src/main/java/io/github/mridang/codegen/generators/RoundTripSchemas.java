@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +64,8 @@ public final class RoundTripSchemas {
 
     @Nullable private final OpenAPI openAPI;
     private final Map<String, String> classBySchema = new HashMap<>();
+    /** The values of {@link #classBySchema}, which are asked for once per variant of a union. */
+    private final Set<String> classes = new HashSet<>();
     private final Map<String, Map<String, String>> fixedValues = new HashMap<>();
 
     private RoundTripSchemas(@Nullable final OpenAPI openAPI) {
@@ -98,6 +101,7 @@ public final class RoundTripSchemas {
             if (model != null && components.containsKey(model.name)
                     && !isTuple(components.get(model.name))) {
                 classBySchema.put(model.name, model.classname);
+                classes.add(model.classname);
                 present.add(model);
             }
         }
@@ -182,7 +186,7 @@ public final class RoundTripSchemas {
             for (final CodegenDiscriminator.MappedModel mapped : discriminator.getMappedModels()) {
                 if (mapped.getModelName().equals(model.classname)) {
                     variants.add(describeObject(model.classname, schema));
-                } else if (classBySchema.containsValue(mapped.getModelName())) {
+                } else if (classes.contains(mapped.getModelName())) {
                     variants.add(ref(mapped.getModelName()));
                 }
             }
