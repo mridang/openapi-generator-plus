@@ -69,6 +69,9 @@ import org.openapitools.codegen.model.OperationsMap;
 @SuppressWarnings("unused")
 public class BetterPythonCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
 
+    /** A character a Python name cannot hold. */
+    private static final Pattern NOT_A_WORD_CHARACTER = Pattern.compile("[^A-Za-z0-9_]");
+
     /** The library imports the api template writes itself, so a signature type adds no second one. */
     private static final Set<String> API_HEADER_IMPORTS = Set.of(
             "from typing import Any", "from typing import Dict", "from typing import List",
@@ -596,7 +599,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      *     reserved or taken
      */
     String schemeParamName(final String schemeId) {
-        String snake = NamingConvention.SNAKE_CASE.apply(schemeId).replaceAll("[^A-Za-z0-9_]", "_");
+        String snake = NOT_A_WORD_CHARACTER.matcher(NamingConvention.SNAKE_CASE.apply(schemeId)).replaceAll("_");
         if (snake.isEmpty() || Character.isDigit(snake.charAt(0))) {
             snake = "scheme_" + snake;
         }
@@ -1253,11 +1256,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     @Override
     protected List<FileContentFixup> getFileContentFixups() {
-        return List.of(new FileContentFixup(
-                ".py",
-                Pattern.compile("\\{ ('.*?') }"),
-                "{$1}"));
+        return CONTENT_FIXUPS;
     }
+
+    /** Built once, because every written file asks for them. */
+    private static final List<FileContentFixup> CONTENT_FIXUPS =
+            List.of(new FileContentFixup(".py", Pattern.compile("\\{ ('.*?') }"), "{$1}"));
 
     private static final Pattern PYTHON_FROM_IMPORT =
             Pattern.compile("^from (\\S+) import (\\S.*?)\\s*$");

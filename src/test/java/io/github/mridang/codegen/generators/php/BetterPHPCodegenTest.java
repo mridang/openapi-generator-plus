@@ -1586,4 +1586,11 @@ class BetterPHPCodegenTest {
                                 .collect(java.util.stream.Collectors.joining("\n")));
             }
         }
-    }}
+    }
+
+    @Test
+    void anEnumCaseNameKeepsWordsAndDropsOuterUnderscores() {
+        assertEquals("a_b_c", BetterPHPCodegen.toPhpEnumCaseName("a-b__c"));
+        assertEquals("a_b", BetterPHPCodegen.toPhpEnumCaseName("(a b)"));
+    }
+}

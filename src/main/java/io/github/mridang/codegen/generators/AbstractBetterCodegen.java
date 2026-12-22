@@ -196,6 +196,12 @@ import org.slf4j.LoggerFactory;
  */
 public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
+    /** Printable ASCII that needs no escaping in any language. */
+    private static final Pattern SSE_TERMINATOR = Pattern.compile("[ -~&&[^\"'\\\\{}$#]]*");
+
+    /** What a byte array prints when it is written as a text. */
+    private static final Pattern BYTE_ARRAY_TEXT = Pattern.compile("\\[B@[0-9a-fA-F]+");
+
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractBetterCodegen.class);
 
     /** The literal kind of an enum kind: the raw type a descriptor declares is keyed by it. */
@@ -928,7 +934,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         final Object terminator = additionalProperties.get("sseTerminator");
         final String sseTerminator = terminator == null ? "" : terminator.toString();
-        if (!sseTerminator.matches("[ -~&&[^\"'\\\\{}$#]]*")) {
+        if (!SSE_TERMINATOR.matcher(sseTerminator).matches()) {
             throw new IllegalArgumentException("sseTerminator must be printable ASCII without"
                     + " quotes, backslashes, braces, $ or #: " + sseTerminator);
         }
@@ -4117,7 +4123,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // example here (universally, for all 12 generators) makes the templates'
         // `{{#example}}` sections fall through cleanly with no per-language guard.
         Optional.ofNullable(prop.example)
-                .filter(ex -> "null".equals(ex) || ex.matches("\\[B@[0-9a-fA-F]+"))
+                .filter(ex -> "null".equals(ex) || BYTE_ARRAY_TEXT.matcher(ex).matches())
                 .ifPresent(ignored -> prop.example = null);
     }
 

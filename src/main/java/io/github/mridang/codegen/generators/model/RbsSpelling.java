@@ -26,7 +26,7 @@ public final class RbsSpelling {
 
     /** The text with a word replaced wherever it is a whole identifier. */
     public static String word(String text, String word, String replacement) {
-        return Pattern.compile("\\b" + Pattern.quote(word) + "\\b")
+        return Regexes.of("\\b" + Pattern.quote(word) + "\\b")
                 .matcher(text)
                 .replaceAll(Matcher.quoteReplacement(replacement));
     }

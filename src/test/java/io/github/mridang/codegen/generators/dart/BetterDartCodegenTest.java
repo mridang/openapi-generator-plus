@@ -1323,4 +1323,20 @@ class BetterDartCodegenTest {
   private static SecurityScheme httpScheme(final String name) {
     return new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme(name);
   }
+
+  @Test
+  void aTransformIsAppliedToEachValueItIsGiven() {
+    final com.samskivert.mustache.Mustache.Lambda upper =
+        (fragment, out) -> out.write(fragment.execute().toUpperCase(java.util.Locale.ROOT));
+    final Map<String, Object> lambdas = Map.of("upper", upper);
+    assertEquals("A<B", BetterDartCodegen.applyLambda(lambdas, "upper", "a<b"));
+    assertEquals("CD", BetterDartCodegen.applyLambda(lambdas, "upper", "cd"));
+  }
+
+  @Test
+  void theHttpInfoNameDropsTheUnderscoreOfAReservedWord() {
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "enum_";
+    assertEquals("enum", new BetterDartCodegen().httpInfoMethod(op));
+  }
 }
