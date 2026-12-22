@@ -224,7 +224,6 @@ loop formParams
 loop vendorExtensions.decided.callErrorResponses
 loop schemaBodies
 loop descriptions
-loop schemes
 loop optionals
 loop cursors
 loop plains
@@ -321,8 +320,6 @@ loop instanceTypes
 loop vendorExtensions.rubyM.defaultedFiles
 loop vendorExtensions.rubyM.parentFiles
 loop vendorExtensions.rubyM.enumerations
-loop vendorExtensions.rubyM.descriptions
-loop vendorExtensions.rubyM.undescribed
 loop vendorExtensions.rubyM.deprecations
 loop vendorExtensions.rubyM.links
 loop vendorExtensions.rubyM.exclusiveUnions
@@ -441,8 +438,6 @@ loop operations
 loop urls
 loop streams
 loop calls
-loop scopes
-loop vendorExtensions.op.scopedCalls
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template ruby/secret_string.mustache

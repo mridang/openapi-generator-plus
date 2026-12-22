@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DayRestriction do
   @moduledoc """
-  Model for DayRestriction.
+  DayRestriction is a model class generated from the OpenAPI schema.
 
   """
 

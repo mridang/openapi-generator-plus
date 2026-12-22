@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Square do
   @moduledoc """
-  Model for Square.
+  Square is a model class generated from the OpenAPI schema.
 
   """
 

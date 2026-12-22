@@ -372,6 +372,8 @@ collection csExamples
 collection csDeprecations
 collection csCopies
 collection csHeaders
+collection exValueNotes
+collection standaloneDocLines
 collection itemReads
 collection csParseErrors
 collection vendorExtensions.cs.summaryTexts
@@ -600,7 +602,6 @@ collection ex.serverConfigs
 collection ex.sseStreamCalls
 collection ex.summaries
 collection ex.termsOfService
-collection exAlternatives
 collection exAncestorClassNamesSeparated
 collection exArguments
 collection exBasics
@@ -640,14 +641,12 @@ collection exPrefixes
 collection exReadOnlys
 collection exRequiredNullableFields
 collection exRequiredValueFields
-collection exSchemes
 collection exSecretFields
 collection exStatusesSeparated
 collection exStructFields
 collection exSuperArguments
 collection exTypedAdditionalProperties
 collection exUndefaulted
-collection exUndocumented
 collection exUrls
 collection exValueTypes
 collection exVariableMaps
@@ -704,9 +703,6 @@ collection vendorExtensions.go.examples
 collection vendorExtensions.go.externalDocs
 collection vendorExtensions.go.mediaRangePrefixes
 collection vendorExtensions.go.notesComments
-collection vendorExtensions.go.anyOfNotes
-collection vendorExtensions.go.objectNotes
-collection vendorExtensions.go.oneOfNotes
 collection vendorExtensions.go.undeclaredNotes
 collection vendorExtensions.go.rangeSuccesses
 collection vendorExtensions.go.requiredGuards
@@ -1637,7 +1633,6 @@ collection vendorExtensions.rust.statusArms
 collection bytesList
 collection bytesScalar
 collection declaringFields
-collection standaloneDescriptions
 collection vendorExtensions.modelImportLines
 collection vendorExtensions.rust.debugFields
 collection vendorExtensions.rust.decided
@@ -2257,8 +2252,6 @@ collection instanceTypes
 collection vendorExtensions.rubyM.defaultedFiles
 collection vendorExtensions.rubyM.parentFiles
 collection vendorExtensions.rubyM.enumerations
-collection vendorExtensions.rubyM.descriptions
-collection vendorExtensions.rubyM.undescribed
 collection vendorExtensions.rubyM.deprecations
 collection vendorExtensions.rubyM.links
 collection vendorExtensions.rubyM.exclusiveUnions

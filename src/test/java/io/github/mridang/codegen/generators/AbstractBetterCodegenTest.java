@@ -4097,6 +4097,25 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("no template words the documentation of an undescribed model or enum member")
+  void theFallbackSentencesAreDecidedInJava() throws IOException {
+    final Pattern sentence = Pattern.compile("is an enumeration of|is a model class generated|(?:is a |^\\W*U)union type |Union type for "
+        + "|Model for \\{|Model class for \\{|(?i)represents the value|Enum value `|The \\{@code \\{\\{\\{literal");
+    final List<String> worded = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")
+          && !f.toString().matches(".*[/\\\\]tests?[/\\\\].*")).sorted().collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          if (sentence.matcher(line).find()) {
+            worded.add(file + " " + line.strip());
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), worded, "print the sentence of ModelSentence");
+  }
+
+  @Test
   @DisplayName("a manifest value is escaped as a JSON string, whatever the language")
   void jsonEscapingKeepsAManifestValueValid() {
     assertEquals("a\\\"b\\\\c\\nd", AbstractBetterCodegen.jsonStringBody("a\"b\\c\nd"));

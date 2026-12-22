@@ -6,6 +6,7 @@ import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
+import io.github.mridang.codegen.generators.model.ModelSentence;
 import io.github.mridang.codegen.generators.model.Shape;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -99,8 +100,8 @@ final class RubyModelValues {
     }
 
     private void putDocs(final Map<String, Object> view, final CodegenModel model, final DecidedModel decided) {
-        view.put("descriptions", comments(model.description));
-        view.put("undescribed", when(!isSet(model.description)));
+        view.put("docLine", isSet(model.description) ? comments(model.description).getFirst()
+                : ModelSentence.of(decided).about(model.classname));
         view.put("deprecations", when(decided.notedDeprecated()));
         view.put("links", model.externalDocumentation == null ? List.of() : List.of(Map.of(
                 "url", text(model.externalDocumentation.getUrl()),
@@ -111,7 +112,7 @@ final class RubyModelValues {
         final Map<String, Object> view = new HashMap<>();
         view.put("typeName", decided.typeName());
         view.put("docLine", isSet(model.description)
-                ? text(doc.comment(text(model.description))) : "Enumeration of allowed values for " + model.classname + ".");
+                ? text(doc.comment(text(model.description))) : ModelSentence.ENUMERATION.about(model.classname));
         view.put("members", members(decided));
         view.put("rawType", text(decided.rawType()));
         return view;

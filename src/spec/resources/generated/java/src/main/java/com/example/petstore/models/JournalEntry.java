@@ -21,7 +21,7 @@ public class JournalEntry {
 
   /** Allowed values for the {@code type} property. */
   public enum TypeEnum {
-    /** The {@code "entry"} value. */
+    /** Represents the value "entry". */
     ENTRY("entry");
 
     private final String value;

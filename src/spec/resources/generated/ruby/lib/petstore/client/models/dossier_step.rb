@@ -20,7 +20,7 @@ require_relative 'dossier_mode'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for DossierStep.
+    # DossierStep is a model class generated from the OpenAPI schema.
     class DossierStep < Dry::Struct
       # Allowed values of the effect property.
       class EffectEnum

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ProjectNotFound do
   @moduledoc """
-  Model for ProjectNotFound.
+  ProjectNotFound is a model class generated from the OpenAPI schema.
 
   """
 

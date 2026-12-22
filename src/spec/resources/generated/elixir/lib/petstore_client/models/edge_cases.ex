@@ -20,13 +20,13 @@ defmodule PetstoreClient.Models.EdgeCases do
     @typedoc "One of the allowed enum atoms for EdgeCases.phase."
     @type t :: :in_stock | :on_hold | :out_of_stock
 
-    @doc "Enum value `in_stock`"
+    @doc "Represents the value \"In-Stock\"."
     def in_stock, do: :in_stock
 
-    @doc "Enum value `on_hold`"
+    @doc "Represents the value \"on-hold\"."
     def on_hold, do: :on_hold
 
-    @doc "Enum value `out_of_stock`"
+    @doc "Represents the value \"OUT_OF_STOCK\"."
     def out_of_stock, do: :out_of_stock
 
     @doc "All allowed values as atoms."

@@ -1,18 +1,8 @@
-{{#descriptions}}
-/// {{{.}}}
-{{/descriptions}}
-{{#undescribed}}
-/// {{typeName}} is an enumeration of allowed values.
-{{/undescribed}}
+/// {{{docLine}}}
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub enum {{typeName}} {
 {{#members}}
-{{#docs}}
-    /// {{{.}}}
-{{/docs}}
-{{#undocumented}}
-    /// Represents the value {{{literal}}}.
-{{/undocumented}}
+    /// {{{doc}}}
 {{#defaultAttributes}}
     #[default]
 {{/defaultAttributes}}

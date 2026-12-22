@@ -3,6 +3,11 @@ package io.github.mridang.codegen.generators.go;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.ProbeGenerator;
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.swagger.v3.oas.models.media.Schema;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -130,23 +135,31 @@ class GoModelViewTest {
     }
   }
 
+  private static DecidedModel decidedOf(final Schema<?> schema) {
+    return java.util.Objects.requireNonNull(SharedModelGenerator
+        .generate(Map.of("Pet", schema), new BetterGoCodegen().modelDescriptor()).models().get(ModelId.of("Pet")));
+  }
+
   @Test
-  @SuppressWarnings("NullAway")
   void theCommentOfAnUndescribedModelIsTheGeneratedSentenceOfItsKind() {
     final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
     model.classname = "Pet";
     final io.github.mridang.codegen.generators.model.DocText doc =
         new io.github.mridang.codegen.generators.model.DocText(new BetterGoCodegen().modelDescriptor());
-    final GoModelView undescribed = new GoModelView(model, null, doc);
-    assertThat(undescribed.objectNotes()).containsExactly("// Pet is a model class generated from the OpenAPI schema.");
-    assertThat(undescribed.oneOfNotes()).containsExactly("// Pet is a union type (oneOf).");
-    assertThat(undescribed.anyOfNotes()).containsExactly("// Pet is a union type (anyOf).");
-    assertThat(undescribed.enumSummary()).isEqualTo("is an enumeration of allowed values.");
+    assertThat(new GoModelView(model, decidedOf(ModelFixtures.object(Map.of("a", ModelFixtures.plainString()))), doc).docLine())
+        .isEqualTo("Pet is a model class generated from the OpenAPI schema.");
+    assertThat(new GoModelView(model, decidedOf(ModelFixtures.enumOf("a")), doc).docLine())
+        .isEqualTo("Pet is an enumeration of allowed values.");
     model.description = "A pet.";
-    final GoModelView described = new GoModelView(model, null, doc);
-    assertThat(described.objectNotes()).isEmpty();
-    assertThat(described.oneOfNotes()).isEmpty();
-    assertThat(described.enumSummary()).isEqualTo(doc.comment("A pet."));
+    assertThat(new GoModelView(model, decidedOf(ModelFixtures.object(Map.of("a", ModelFixtures.plainString()))), doc).docLine()).isEqualTo("Pet " + doc.comment("A pet."));
+  }
+
+  @Test
+  void theNoteOfAMemberCannotEndItsBlockComment() {
+    final io.github.mridang.codegen.generators.model.DocText doc =
+        new io.github.mridang.codegen.generators.model.DocText(new BetterGoCodegen().modelDescriptor());
+    assertThat(new GoModelView.Member("Any", "\"*/*\"", null, doc).valueNote())
+        .isEqualTo("represents the value \"*\\/*\".");
   }
 
   @Test

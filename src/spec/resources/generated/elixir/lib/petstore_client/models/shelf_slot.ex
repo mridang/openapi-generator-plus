@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ShelfSlot do
   @moduledoc """
-  Model for ShelfSlot.
+  ShelfSlot is a model class generated from the OpenAPI schema.
 
   """
 

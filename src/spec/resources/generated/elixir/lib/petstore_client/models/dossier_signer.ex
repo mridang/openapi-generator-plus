@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierSigner do
   @moduledoc """
-  Model for DossierSigner.
+  DossierSigner is a model class generated from the OpenAPI schema.
 
   """
 

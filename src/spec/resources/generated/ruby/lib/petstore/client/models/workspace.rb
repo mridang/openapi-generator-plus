@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for Workspace.
+    # Workspace is a model class generated from the OpenAPI schema.
     class Workspace < Dry::Struct
       # Allowed values of the outcome property.
       class OutcomeEnum

@@ -353,7 +353,6 @@ loop returning
 loop samples
 loop schemaBodies
 loop schemes
-loop scopes
 loop serverTypeDefs
 loop serverVariables
 loop cookieLines
@@ -366,7 +365,6 @@ loop triedDecoders
 loop typeChecks
 loop typedExtras
 loop undescribed
-loop undocumented
 loop unkeyed
 loop untypedExtras
 loop urls
@@ -422,7 +420,6 @@ loop vendorExtensions.dartStyledCookies
 loop vendorExtensions.dartUnguarded
 loop vendorExtensions.decided.opErrorSchemaResponses
 loop writeOnlyNotes
-loop vendorExtensions.op.scopedCalls
 loop sensitiveHeaderNames
 loop sensitiveHeaderWords
 template dart/secret_string.mustache

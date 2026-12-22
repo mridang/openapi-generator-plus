@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Union type for Model2faSettingsValueValue.
+    # Model2faSettingsValueValue is a union type (anyOf).
     module Model2faSettingsValueValue
       # Composite returned by Model2faSettingsValueValue.build when an anyOf payload
       # satisfies MORE THAN ONE variant at once.

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ParcelSealKeyed do
   @moduledoc """
-  Model for ParcelSealKeyed.
+  ParcelSealKeyed is a model class generated from the OpenAPI schema.
 
   """
 

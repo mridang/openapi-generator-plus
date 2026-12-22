@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.UpstreamFailure do
   @moduledoc """
-  Model for UpstreamFailure.
+  UpstreamFailure is a model class generated from the OpenAPI schema.
 
   """
 

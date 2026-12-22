@@ -96,18 +96,18 @@ class ElixirModelBlocksTest {
 
     @Test
     void theDescriptionIsEitherWrittenOrReplaced() {
-        assertThat(blocks("Mode").when().getOrDefault("exUndescribed", java.util.List.of())).containsExactly(true);
+        model.classname = "Mode";
+        assertThat(blocks("Mode").exDoc()).isEqualTo("Mode is an enumeration of allowed values.");
         assertThat(blocks("Mode").exDescriptionLines()).isEmpty();
         model.description = "a mode";
-        assertThat(blocks("Mode").when().getOrDefault("exUndescribed", java.util.List.of())).isEmpty();
-        assertThat(blocks("Mode").exDescriptions()).containsExactly("a mode");
+        assertThat(blocks("Mode").exDoc()).isEqualTo("a mode");
         assertThat(blocks("Mode").exDescriptionLines()).containsExactly("<a mode>");
     }
 
     @Test
     void theFirstDocLineIsTheDescriptionOrTheSentenceThatStandsForIt() {
         model.classname = "Mode";
-        assertThat(blocks("Mode").exEnumerationDocLine()).isEqualTo("Enumeration of allowed values for Mode.");
+        assertThat(blocks("Mode").exEnumerationDocLine()).isEqualTo("Mode is an enumeration of allowed values.");
         model.classname = "Owner";
         assertThat(blocks("Owner").exTupleDocLine())
                 .isEqualTo("Tuple model for Owner: a JSON array of exactly 3 elements, held as an Elixir tuple of"
@@ -130,7 +130,7 @@ class ElixirModelBlocksTest {
         final List<Map<String, Object>> members = blocks("Mode").members();
         assertThat(members.get(0)).containsEntry("name", "low").containsEntry("pipe", " | ")
                 .containsEntry("comma", ",").containsEntry("spacedComma", ", ")
-                .containsEntry("exUndocumented", List.of(true));
+                .containsEntry("exValueNotes", List.of("\"Represents the value \\\"low\\\".\""));
         assertThat(members.get(1)).containsEntry("pipe", "").containsEntry("comma", "");
         assertThat(blocks("Mode").exFirstMembers()).containsExactly(members.get(0));
     }

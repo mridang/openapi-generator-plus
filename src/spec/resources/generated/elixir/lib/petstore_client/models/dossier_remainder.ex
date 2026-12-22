@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.DossierRemainder do
   @moduledoc """
-  Model for DossierRemainder.
+  DossierRemainder is a model class generated from the OpenAPI schema.
 
   """
 

@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Audit do
   @moduledoc """
-  Model for Audit.
+  Audit is a model class generated from the OpenAPI schema.
 
   """
 

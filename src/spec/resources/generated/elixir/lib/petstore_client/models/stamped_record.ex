@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.StampedRecord do
   @moduledoc """
-  Model for StampedRecord.
+  StampedRecord is a model class generated from the OpenAPI schema.
 
   """
 
@@ -20,7 +20,7 @@ defmodule PetstoreClient.Models.StampedRecord do
     @typedoc "One of the allowed enum atoms for StampedRecord.object."
     @type t :: :stamp
 
-    @doc "Enum value `stamp`"
+    @doc "Represents the value \"stamp\"."
     def stamp, do: :stamp
 
     @doc "All allowed values as atoms."

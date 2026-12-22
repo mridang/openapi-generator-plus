@@ -23,11 +23,11 @@ public class PackageRoots {
 
   /** Allowed values for the {@code kind} property. */
   public enum KindEnum {
-    /** The {@code "alpha"} value. */
+    /** Represents the value "alpha". */
     ALPHA("alpha"),
-    /** The {@code "beta"} value. */
+    /** Represents the value "beta". */
     BETA("beta"),
-    /** The {@code "node"} value. */
+    /** Represents the value "node". */
     NODE("node");
 
     private final String value;
@@ -76,7 +76,7 @@ public class PackageRoots {
 
   /** Allowed values for the {@code uiControl} property. */
   public enum UiControlEnum {
-    /** The {@code "input"} value. */
+    /** Represents the value "input". */
     INPUT("input");
 
     private final String value;

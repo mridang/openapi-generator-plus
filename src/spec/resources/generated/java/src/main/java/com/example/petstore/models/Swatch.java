@@ -10,13 +10,13 @@
 
 package com.example.petstore.models;
 
-/** Swatch. */
+/** Swatch is an enumeration of allowed values. */
 public enum Swatch {
-  /** The {@code "red"} value. */
+  /** Represents the value "red". */
   RED("red"),
-  /** The {@code "green"} value. */
+  /** Represents the value "green". */
   GREEN("green"),
-  /** The {@code "blue"} value. */
+  /** Represents the value "blue". */
   BLUE("blue");
 
   private final String value;

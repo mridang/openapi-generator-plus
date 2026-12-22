@@ -20,7 +20,7 @@ require 'petstore/client/models/shape'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for Square.
+    # Square is a model class generated from the OpenAPI schema.
     class Square < Shape
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {

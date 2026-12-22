@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.WeeklyRestriction do
   @moduledoc """
-  Model for WeeklyRestriction.
+  WeeklyRestriction is a model class generated from the OpenAPI schema.
 
   """
 

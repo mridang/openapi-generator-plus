@@ -1,11 +1,6 @@
 enum {{typeName}} {
 {{#members}}
-{{#docs}}
-  /// {{{.}}}
-{{/docs}}
-{{#undocumented}}
-  /// Represents the value {{{literal}}}.
-{{/undocumented}}
+  /// {{{doc}}}
   {{name}}({{{literal}}}),
 {{/members}}
   ;

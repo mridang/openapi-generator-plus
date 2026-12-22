@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Enumeration of allowed values for Swatch.
+    # Swatch is an enumeration of allowed values.
     class Swatch
       RED = 'red'
       GREEN = 'green'

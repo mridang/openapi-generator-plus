@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Phase2 do
   @moduledoc """
-  Enumeration of allowed values for Phase2.
+  Phase2 is an enumeration of allowed values.
 
   Values are exposed as atoms (e.g. `:warmup`) and as the canonical
   wire value via `value/1` when wire interop is needed.
@@ -18,10 +18,10 @@ defmodule PetstoreClient.Models.Phase2 do
 
   @typedoc "One of the allowed enum atoms for Phase2."
   @type t :: :warmup | :steady
-  @doc "Enum value `warmup`"
+  @doc "Represents the value \"warmup\"."
   def warmup, do: :warmup
 
-  @doc "Enum value `steady`"
+  @doc "Represents the value \"steady\"."
   def steady, do: :steady
 
   @doc "All allowed values as atoms."
