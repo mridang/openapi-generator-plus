@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -647,7 +648,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         resolvePackageLinks();
         final String invokerFolder =
                 Path.of(sourceFolder, invokerPackage.replace(".", "/")).toString();
-        final String clientClassName = (String) additionalProperties.get("clientClassName");
+        final String clientClassName =
+                Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         filePlan.add(
                         "client.mustache", invokerFolder, clientClassName + ".kt");
         filePlan.add(

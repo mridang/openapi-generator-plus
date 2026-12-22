@@ -787,7 +787,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         additionalProperties.put("escapedInvokerPackage", jsonStringBody(invokerPackage));
 
         final String invokerFolder = toSrcPath(invokerPackage);
-        final String clientClassName = (String) additionalProperties.get("clientClassName");
+        final String clientClassName =
+                Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         filePlan.add(
                         "client.mustache", invokerFolder, clientClassName + ".php");
         filePlan.add(
