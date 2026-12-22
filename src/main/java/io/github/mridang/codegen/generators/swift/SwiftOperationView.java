@@ -74,7 +74,7 @@ public final class SwiftOperationView {
     /** The return clause of a signature: the return type after an arrow, or nothing when there is none. */
     public String returnClause() {
         final List<String> types = returns();
-        return types.isEmpty() ? "" : " -> " + types.get(0);
+        return types.isEmpty() ? "" : " -> " + types.getFirst();
     }
 
     /** The arguments of the full signature, each with the separator that follows it. */
@@ -206,7 +206,7 @@ public final class SwiftOperationView {
     public String contentTypeArgument() {
         final String chosen = OptionalBlock.isSet(decorators.get("hasMultipleConsumes")) ? "effectiveRequestContentType" : "";
         final List<String> fixed = fixedContentTypes();
-        return chosen + (fixed.isEmpty() ? "" : "\"" + fixed.get(0) + "\"");
+        return chosen + (fixed.isEmpty() ? "" : "\"" + fixed.getFirst() + "\"");
     }
 
     /** The request content type parameter of a signature, when the caller chooses the type; nothing otherwise. */
@@ -462,7 +462,7 @@ public final class SwiftOperationView {
 
     /** The closure that reads the items of a linked page: the page itself, or the property that holds them. */
     public String pageItemsClosure() {
-        return bodyItems() ? "{ $0 }" : "{ $0." + propertyItems().get(0) + " }";
+        return bodyItems() ? "{ $0 }" : "{ $0." + propertyItems().getFirst() + " }";
     }
 
     /** One item when the body is sent as raw bytes, so the call names the raw body argument; none otherwise. */
@@ -564,10 +564,10 @@ public final class SwiftOperationView {
         final List<Map<String, Object>> examples = new ArrayList<>();
         for (final CodegenParameter p : operation.allParams) {
             final Object decided = p.vendorExtensions.get("decided");
-            if (!(decided instanceof DecidedParameter)) {
+            if (!(decided instanceof DecidedParameter decidedParameter)) {
                 continue;
             }
-            for (final Object row : listOf(((DecidedParameter) decided).namedExamples())) {
+            for (final Object row : listOf(decidedParameter.namedExamples())) {
                 final Map<?, ?> example = (Map<?, ?>) row;
                 examples.add(Map.of(
                         "paramName", p.paramName,

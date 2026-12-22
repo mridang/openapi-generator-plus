@@ -12,7 +12,7 @@ package {{invokerPackage}}.errors;
  */
 {{! The OAuth2 acronym is the protocol's own name. }}
 @SuppressWarnings("checkstyle:AbbreviationAsWordInName")
-public class OAuth2TokenException extends {{errorPrefix}}Exception {
+public class OAuth2TokenException extends {{rootErrorClassName}} {
     @java.io.Serial
     private static final long serialVersionUID = 1L;
 

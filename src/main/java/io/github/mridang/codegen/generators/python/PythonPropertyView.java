@@ -37,7 +37,7 @@ public final class PythonPropertyView {
 
     private boolean field(Predicate<DecidedModel.Field> question) {
         final Object view = property.vendorExtensions.get("decided");
-        return view instanceof DecidedModel.Field && question.test((DecidedModel.Field) view);
+        return view instanceof DecidedModel.Field field && question.test(field);
     }
 
     private boolean when(Predicate<DecidedModel.Field> question) {
@@ -56,16 +56,15 @@ public final class PythonPropertyView {
     /** The decided field, as the context its declaration is written in. */
     public List<DecidedModel.Field> fields() {
         final Object view = property.vendorExtensions.get("decided");
-        return view instanceof DecidedModel.Field ? List.of((DecidedModel.Field) view) : List.of();
+        return view instanceof DecidedModel.Field field ? List.of(field) : List.of();
     }
 
     /** The enum class declared for the property, as no item or one. */
     public List<Map<String, Object>> inlineEnums() {
         final Object view = property.vendorExtensions.get("decidedEnum");
-        if (!(view instanceof DecidedModel)) {
+        if (!(view instanceof DecidedModel enumeration)) {
             return List.of();
         }
-        final DecidedModel enumeration = (DecidedModel) view;
         final Map<String, Object> row = new HashMap<>();
         row.put("typeName", enumeration.typeName());
         row.put("enumClause", enumeration.enumClause());
@@ -91,7 +90,7 @@ public final class PythonPropertyView {
     /** The further arguments of the field declaration. */
     public List<String> annotationLines() {
         final Object view = property.vendorExtensions.get("decided");
-        return view instanceof DecidedModel.Field ? ((DecidedModel.Field) view).annotationLines() : List.of();
+        return view instanceof DecidedModel.Field field ? field.annotationLines() : List.of();
     }
 
     public boolean deprecations() {
@@ -109,10 +108,9 @@ public final class PythonPropertyView {
      */
     public String defaultArgText() {
         final Object view = property.vendorExtensions.get("decided");
-        if (!(view instanceof DecidedModel.Field)) {
+        if (!(view instanceof DecidedModel.Field field)) {
             return "";
         }
-        final DecidedModel.Field field = (DecidedModel.Field) view;
         if (defaulted(field)) {
             return field.deferredDefault()
                     ? "default_factory=lambda: " + field.defaultText() + ", "
@@ -138,10 +136,10 @@ public final class PythonPropertyView {
     /** The deprecated argument of a deprecated field, naming the field and its model, or nothing. */
     public String deprecatedArgText() {
         final Object view = property.vendorExtensions.get("decided");
-        if (!deprecations() || !(view instanceof DecidedModel.Field)) {
+        if (!deprecations() || !(view instanceof DecidedModel.Field field)) {
             return "";
         }
-        return ", deprecated=\"field '" + ((DecidedModel.Field) view).name() + "' on " + classname
+        return ", deprecated=\"field '" + field.name() + "' on " + classname
                 + " is deprecated\"";
     }
 
@@ -164,6 +162,6 @@ public final class PythonPropertyView {
     /** The attribute name of the field, as a string literal. */
     public String nameLiteral() {
         final Object view = property.vendorExtensions.get("decided");
-        return view instanceof DecidedModel.Field ? literal.apply(((DecidedModel.Field) view).name()) : "";
+        return view instanceof DecidedModel.Field field ? literal.apply(field.name()) : "";
     }
 }

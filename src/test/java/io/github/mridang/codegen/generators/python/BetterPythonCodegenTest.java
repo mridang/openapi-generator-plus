@@ -440,25 +440,29 @@ class BetterPythonCodegenTest {
     /** A discriminator value that maps to a variant with no properties still selects that variant. */
     @Test
     void aMappedValueOfAnEmptyVariantIsListedInTheClassMap(@TempDir Path tmp) throws IOException {
-        final String model = pythonModel(tmp, String.join("\n",
-                "    Seal:",
-                "      oneOf:",
-                "        - $ref: '#/components/schemas/Keyed'",
-                "        - $ref: '#/components/schemas/Bare'",
-                "      discriminator:",
-                "        propertyName: kind",
-                "        mapping:",
-                "          keyed: '#/components/schemas/Keyed'",
-                "          bare: '#/components/schemas/Bare'",
-                "    Keyed:",
-                "      type: object",
-                "      required: [kind]",
-                "      properties:",
-                "        kind: {type: string}",
-                "    Bare:",
-                "      type: object",
-                "      additionalProperties: false",
-                ""), "seal.py");
+        final String model =
+                pythonModel(
+                        tmp,
+                        """
+                                                  Seal:
+                                                    oneOf:
+                                                      - $ref: '#/components/schemas/Keyed'
+                                                      - $ref: '#/components/schemas/Bare'
+                                                    discriminator:
+                                                      propertyName: kind
+                                                      mapping:
+                                                        keyed: '#/components/schemas/Keyed'
+                                                        bare: '#/components/schemas/Bare'
+                                                  Keyed:
+                                                    type: object
+                                                    required: [kind]
+                                                    properties:
+                                                      kind: {type: string}
+                                                  Bare:
+                                                    type: object
+                                                    additionalProperties: false
+                                              """,
+                        "seal.py");
         assertTrue(model.contains("'bare': 'object',"), model);
         assertTrue(model.contains("'keyed': 'Keyed',"), model);
     }
@@ -485,13 +489,29 @@ class BetterPythonCodegenTest {
     /** An import names the file of the class it imports, even when an inline schema shares the name and takes the next class. */
     @Test
     void aModelImportNamesTheFileOfItsClassWhenAnInlineSchemaSharesTheName(@TempDir Path tmp) throws IOException {
-        final String holder = pythonModel(
-                tmp,
-                "    link:\n      title: Link\n      type: object\n      properties:\n        href:\n          type: string\n"
-                        + "    Holder:\n      type: object\n      properties:\n        comments:\n          title: Link\n"
-                        + "          type: object\n          properties:\n            href:\n              type: string\n"
-                        + "        self:\n          $ref: '#/components/schemas/link'\n",
-                "holder.py");
+        final String holder =
+                pythonModel(
+                        tmp,
+                        """
+                    link:
+                      title: Link
+                      type: object
+                      properties:
+                        href:
+                          type: string
+                    Holder:
+                      type: object
+                      properties:
+                        comments:
+                          title: Link
+                          type: object
+                          properties:
+                            href:
+                              type: string
+                        self:
+                          $ref: '#/components/schemas/link'
+                """,
+                        "holder.py");
 
         assertTrue(holder.contains("models.link import Link\n"), holder);
         assertFalse(holder.contains("models.link2 import Link\n"), holder);
@@ -500,11 +520,18 @@ class BetterPythonCodegenTest {
     /** A union variant's type is imported in the header of the module, as a property's type is. */
     @Test
     void aUnionVariantTypeIsImported(@TempDir Path tmp) throws IOException {
-        final String stamp = pythonModel(
-                tmp,
-                "    Stamp:\n      oneOf:\n        - type: string\n          format: uuid\n"
-                        + "        - type: string\n          format: date\n",
-                "stamp.py");
+        final String stamp =
+                pythonModel(
+                        tmp,
+                        """
+                    Stamp:
+                      oneOf:
+                        - type: string
+                          format: uuid
+                        - type: string
+                          format: date
+                """,
+                        "stamp.py");
 
         final int header = stamp.indexOf("class Stamp");
         assertTrue(stamp.substring(0, header).contains("\nimport uuid\n"), stamp);
@@ -514,39 +541,68 @@ class BetterPythonCodegenTest {
     /** A uuid default is a UUID, so it matches the field's type. */
     @Test
     void aUuidDefaultIsBuiltAsAUuid(@TempDir Path tmp) throws IOException {
-        final String model = pythonModel(
-                tmp,
-                "    Holder:\n      type: object\n      properties:\n"
-                        + "        id:\n          type: string\n          format: uuid\n"
-                        + "          default: 3f2504e0-4f89-11d3-9a0c-0305e82c3301\n",
-                "holder.py");
+        final String model =
+                pythonModel(
+                        tmp,
+                        """
+                    Holder:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          default: 3f2504e0-4f89-11d3-9a0c-0305e82c3301
+                """,
+                        "holder.py");
         assertTrue(model.contains("default=uuid.UUID('3f2504e0-4f89-11d3-9a0c-0305e82c3301')"), model);
     }
 
     /** A read-only and write-only property writes one json_schema_extra, not two keyword arguments. */
     @Test
     void aReadOnlyWriteOnlyPropertyHasOneSchemaExtra(@TempDir Path tmp) throws IOException {
-        final String model = pythonModel(
-                tmp,
-                "    Holder:\n      type: object\n      properties:\n"
-                        + "        token:\n          type: string\n          readOnly: true\n"
-                        + "          writeOnly: true\n",
-                "holder.py");
+        final String model =
+                pythonModel(
+                        tmp,
+                        """
+                    Holder:
+                      type: object
+                      properties:
+                        token:
+                          type: string
+                          readOnly: true
+                          writeOnly: true
+                """,
+                        "holder.py");
         assertEquals(1, model.split("json_schema_extra=", -1).length - 1, model);
     }
 
     /** The constraint check reads a property by the name the model declares it under, or the check is skipped. */
     @Test
     void theConstraintCheckReadsAPropertyByItsDeclaredName(@TempDir Path tmp) throws IOException {
-        final String validator = pythonModel(
-                tmp,
-                "\n  /holders:\n    post:\n      operationId: addHolder\n      requestBody:\n"
-                        + "        content:\n          application/json:\n"
-                        + "            schema: {$ref: '#/components/schemas/Holder'}\n"
-                        + "      responses:\n        '200': {description: ok}",
-                "    Holder:\n      type: object\n      properties:\n"
-                        + "        Optional:\n          type: string\n          maxLength: 3\n",
-                "_constraint_validator.py");
+        final String validator =
+                pythonModel(
+                        tmp,
+                        """
+
+                  /holders:
+                    post:
+                      operationId: addHolder
+                      requestBody:
+                        content:
+                          application/json:
+                            schema: {$ref: '#/components/schemas/Holder'}
+                      responses:
+                        '200': {description: ok}\
+                """,
+                        """
+                    Holder:
+                      type: object
+                      properties:
+                        Optional:
+                          type: string
+                          maxLength: 3
+                """,
+                        "_constraint_validator.py");
         assertTrue(validator.contains("getattr(value, 'optional', None)"), validator);
     }
 
@@ -690,13 +746,21 @@ class BetterPythonCodegenTest {
         final Path spec = tmp.resolve("spec.yaml");
         Files.writeString(
                 spec,
-                "openapi: 3.0.3\n"
-                        + "info: {title: t, version: '1'}\n"
-                        + "paths: {}\n"
-                        + "components:\n  schemas:\n"
-                        + "    Refusal:\n      type: object\n      required: [error]\n      properties:\n"
-                        + "        error:\n          type: object\n          properties:\n"
-                        + "            code: {type: string}\n");
+                """
+                openapi: 3.0.3
+                info: {title: t, version: '1'}
+                paths: {}
+                components:
+                  schemas:
+                    Refusal:
+                      type: object
+                      required: [error]
+                      properties:
+                        error:
+                          type: object
+                          properties:
+                            code: {type: string}
+                """);
         final Path out = tmp.resolve("out");
         ProbeGenerator.generate(
                 "python-plus", Map.of("packageName", "labels", "skipFormatter", "true"), out, spec.toString());

@@ -254,15 +254,25 @@ class BetterSwiftCodegenTest {
   @Test
   @DisplayName("encode reads a property named container through self, not the local container")
   void encodeReadsAPropertyNamedContainerThroughSelf(@TempDir Path dir) throws IOException {
-    final Path spec = Files.writeString(
-        dir.resolve("spec.yaml"),
-        "openapi: 3.0.3\n"
-            + "info:\n  title: Probe\n  version: 1.0.0\n"
-            + "paths: {}\n"
-            + "components:\n  schemas:\n    Out:\n      type: object\n"
-            + "      required: [container]\n      properties:\n"
-            + "        container:\n          type: string\n",
-        StandardCharsets.UTF_8);
+        final Path spec =
+                Files.writeString(
+                        dir.resolve("spec.yaml"),
+                        """
+        openapi: 3.0.3
+        info:
+          title: Probe
+          version: 1.0.0
+        paths: {}
+        components:
+          schemas:
+            Out:
+              type: object
+              required: [container]
+              properties:
+                container:
+                  type: string
+        """,
+                        StandardCharsets.UTF_8);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("swift-plus", Map.of("skipFormatter", "true", "packageName", "Probe"),
         out, spec.toString());
@@ -275,14 +285,25 @@ class BetterSwiftCodegenTest {
   void aDecimalOrDurationArgumentIsNeverAskedIfItIsEmptyAndADecimalDefaultIsExact(@TempDir Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
-    java.nio.file.Files.writeString(
-        spec,
-        "openapi: 3.0.3\ninfo:\n  title: T\n  version: '1'\npaths:\n  /x:\n    get:\n      operationId: getX\n"
-            + "      parameters:\n"
-            + "        - {name: wait, in: query, required: true, schema: {type: string, format: duration}}\n"
-            + "      responses:\n        '204': {description: ok}\n"
-            + "components:\n  schemas:\n"
-            + "    Holder: {type: object, properties: {amount: {type: number, format: decimal, default: 1.5}}}\n");
+        java.nio.file.Files.writeString(
+                spec,
+                """
+        openapi: 3.0.3
+        info:
+          title: T
+          version: '1'
+        paths:
+          /x:
+            get:
+              operationId: getX
+              parameters:
+                - {name: wait, in: query, required: true, schema: {type: string, format: duration}}
+              responses:
+                '204': {description: ok}
+        components:
+          schemas:
+            Holder: {type: object, properties: {amount: {type: number, format: decimal, default: 1.5}}}
+        """);
     final Path out = dir.resolve("out");
     ProbeGenerator.generate("swift-plus", Map.of("skipFormatter", "true", "packageName", "Probe"), out, spec.toString());
     final String api = java.nio.file.Files.readString(out.resolve("Sources/Probe/Api/DefaultApi.swift"));
@@ -295,17 +316,41 @@ class BetterSwiftCodegenTest {
     void aTupleResponseAndATupleUnionBranchGoThroughTheBox(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path dir)
             throws java.io.IOException {
         final java.nio.file.Path spec = dir.resolve("openapi.yaml");
-        java.nio.file.Files.writeString(spec, "openapi: 3.2.0\ninfo: {title: T, version: '1'}\npaths:\n"
-                + "  /x:\n    get:\n      operationId: getX\n      responses:\n        '200':\n"
-                + "          description: ok\n          content:\n            application/json:\n"
-                + "              schema: {$ref: '#/components/schemas/Pair'}\n"
-                + "  /y:\n    get:\n      operationId: getY\n      responses:\n        '200':\n"
-                + "          description: ok\n          content:\n            text/event-stream:\n"
-                + "              itemSchema: {$ref: '#/components/schemas/Pair'}\n"
-                + "components:\n  schemas:\n    Pair:\n      type: array\n"
-                + "      prefixItems: [{type: string}, {type: integer}]\n      items: false\n"
-                + "    Choice:\n      oneOf:\n        - {$ref: '#/components/schemas/Pair'}\n"
-                + "        - {type: boolean}\n");
+        java.nio.file.Files.writeString(
+                spec,
+                """
+                                              openapi: 3.2.0
+                                              info: {title: T, version: '1'}
+                                              paths:
+                                                /x:
+                                                  get:
+                                                    operationId: getX
+                                                    responses:
+                                                      '200':
+                                                        description: ok
+                                                        content:
+                                                          application/json:
+                                                            schema: {$ref: '#/components/schemas/Pair'}
+                                                /y:
+                                                  get:
+                                                    operationId: getY
+                                                    responses:
+                                                      '200':
+                                                        description: ok
+                                                        content:
+                                                          text/event-stream:
+                                                            itemSchema: {$ref: '#/components/schemas/Pair'}
+                                              components:
+                                                schemas:
+                                                  Pair:
+                                                    type: array
+                                                    prefixItems: [{type: string}, {type: integer}]
+                                                    items: false
+                                                  Choice:
+                                                    oneOf:
+                                                      - {$ref: '#/components/schemas/Pair'}
+                                                      - {type: boolean}
+                                              """);
         final java.nio.file.Path out = dir.resolve("out");
 
         io.github.mridang.codegen.generators.ProbeGenerator.generate(

@@ -8,7 +8,7 @@ import java.util.Objects;
  * every name and every spelling is decided later by {@link ModelDecisions} and rendered by
  * {@link ModelRenderer}.
  */
-public abstract class Model {
+public abstract sealed class Model permits EnumModel, ObjectModel, UnionModel {
 
     private final ModelId id;
     private final String doc;
@@ -118,10 +118,9 @@ public abstract class Model {
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof Field)) {
+            if (!(o instanceof Field f)) {
                 return false;
             }
-            Field f = (Field) o;
             return f.wireName.equals(wireName) && f.type.equals(type) && f.presence == presence
                     && Objects.equals(f.defaultValue, defaultValue) && f.readOnly == readOnly
                     && f.writeOnly == writeOnly && f.deprecated == deprecated && f.doc.equals(doc)
@@ -178,7 +177,7 @@ public abstract class Model {
 
         @Override
         public boolean equals(Object o) {
-            return o instanceof Member && ((Member) o).wireValue.equals(wireValue);
+            return o instanceof Member member && member.wireValue.equals(wireValue);
         }
 
         @Override
@@ -187,39 +186,22 @@ public abstract class Model {
         }
     }
 
-    /** One variant of a union: its wire name, its discriminator value (or null) and its type. */
-    public static final class Variant {
-        private final String wireName;
-        @Nullable
-        private final String discriminatorValue;
-        private final TypeNode type;
-
-        public Variant(String wireName, @Nullable String discriminatorValue, TypeNode type) {
-            this.wireName = Objects.requireNonNull(wireName, "wireName");
-            this.discriminatorValue = discriminatorValue;
-            this.type = Objects.requireNonNull(type, "type");
-        }
-
-        public String wireName() {
-            return wireName;
-        }
-
-        /** The discriminator value, or null when the union has no discriminator. */
-        @Nullable
-        public String discriminatorValue() {
-            return discriminatorValue;
-        }
-
-        public TypeNode type() {
-            return type;
+    /**
+     * One variant of a union: its wire name, its discriminator value (or null) and its type.
+     *
+     * @param discriminatorValue the discriminator value, or null when the union has no discriminator
+     */
+    public record Variant(String wireName, @Nullable String discriminatorValue, TypeNode type) {
+        public Variant {
+            Objects.requireNonNull(wireName, "wireName");
+            Objects.requireNonNull(type, "type");
         }
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof Variant)) {
+            if (!(o instanceof Variant v)) {
                 return false;
             }
-            Variant v = (Variant) o;
             return v.wireName.equals(wireName) && Objects.equals(v.discriminatorValue, discriminatorValue)
                     && v.type.equals(type);
         }

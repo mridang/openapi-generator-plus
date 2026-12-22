@@ -4,7 +4,7 @@
      *
      * Returns the items as a lazy [Paginator]: no request is sent until you first collect its items
      * or its pages, and each next page is requested only when you ask for more. Every page is an
-     * ordinary call of [{{operationId}}WithHttpInfo], with the same options on each page.
+     * ordinary call of [{{vendorExtensions.op.httpInfoName}}], with the same options on each page.
 {{#vendorExtensions.kt.token}}
      * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is where the list
      * starts, and the page after each one is requested with the `{{vendorExtensions.op.pagination.responseProperty}}`
@@ -55,7 +55,7 @@
 {{#vendorExtensions.kt.signature}}{{{argument.decidedSlot.slotText.pageOptions}}}{{/vendorExtensions.kt.signature}}        return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageCursor ->
-                {{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
+                {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next = { page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} },
@@ -66,7 +66,7 @@
 {{#vendorExtensions.kt.signature}}{{{argument.decidedSlot.slotText.pageOptions}}}{{/vendorExtensions.kt.signature}}        return Paginator.ofCursor<{{{vendorExtensions.op.pagination.itemType}}}, {{{vendorExtensions.op.pagination.cursorType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageCursor ->
-                {{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
+                {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageCursor){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next = { page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} },
@@ -78,7 +78,7 @@
 {{#vendorExtensions.kt.signature}}{{{argument.decidedSlot.slotText.pageOptions}}}{{/vendorExtensions.kt.signature}}        return Paginator.ofOffset<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageOffset ->
-                {{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageOffset){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
+                {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageOffset){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
 {{#vendorExtensions.kt.hasMore}}
@@ -91,7 +91,7 @@
 {{#vendorExtensions.kt.signature}}{{{argument.decidedSlot.slotText.pageOptions}}}{{/vendorExtensions.kt.signature}}        return Paginator.ofPage<{{{vendorExtensions.op.pagination.itemType}}}, {{{returnType}}}>(
             start = pageOptions.{{vendorExtensions.op.pagination.requestParamName}},
             fetch = { pageNumber ->
-                {{operationId}}WithHttpInfo({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageNumber){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
+                {{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.kt.signature}}{{separator}}{{{argument.decidedSlot.slotText.pageArgument}}}{{#options}}{{vendorExtensions.op.pagination.requestParamName}} = pageNumber){{/options}}{{/vendorExtensions.kt.signature}}{{{vendorExtensions.kt.contentTypeCallArgument}}})
             },
             items = { page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} },
 {{#vendorExtensions.kt.hasMore}}

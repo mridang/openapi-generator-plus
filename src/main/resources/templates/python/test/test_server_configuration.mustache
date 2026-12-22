@@ -1,6 +1,6 @@
 import pytest
 
-from {{packageName}}.errors import {{errorPrefix}}Exception
+from {{packageName}}.errors import {{rootErrorClassName}}
 from {{packageName}}.server_configuration import ServerConfiguration, ServerVariable
 from {{packageName}}.servers import ALL, by_name
 
@@ -65,7 +65,7 @@ class TestServerConfiguration:
         with pytest.raises(ValueError) as exc_info:
             config.get_url({'env': 'dev'})
         assert type(exc_info.value) is ValueError
-        assert not isinstance(exc_info.value, {{errorPrefix}}Exception)
+        assert not isinstance(exc_info.value, {{rootErrorClassName}})
 
     @pytest.mark.bhv("servers011")
     def test_template_without_variables_is_returned_unchanged(self) -> None:

@@ -8,7 +8,7 @@ use {{invokerPackage}}\{{secretTypeName}};
 {{#phpOptions.imports}}
 
 {{#models}}
-use {{invokerPackage}}\Models\{{{.}}};
+use {{modelPackage}}\{{{.}}};
 {{/models}}
 {{/phpOptions.imports}}
 {{#phpOptions.auth}}

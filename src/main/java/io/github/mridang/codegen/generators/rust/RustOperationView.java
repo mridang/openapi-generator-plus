@@ -79,7 +79,7 @@ public final class RustOperationView {
     /** The body parameter the operation sends, when it is a model an example has to import. */
     public List<Object> sentModels() {
         final Object body = decided().opBodyParameter();
-        return OptionalBlock.of(body instanceof CodegenParameter && ((CodegenParameter) body).isModel ? body : null);
+        return OptionalBlock.of(body instanceof CodegenParameter codegenParameter && codegenParameter.isModel ? body : null);
     }
 
     /** The declared body parameter, when it is a model an example has to import. */
@@ -98,12 +98,12 @@ public final class RustOperationView {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Object slot : RustTexts.items(decided().opSignatureArgs())) {
             final Object view = slot instanceof Map ? ((Map<?, ?>) slot).get("decidedSlot") : slot;
-            if (!(view instanceof DecidedArgumentSlot)) {
+            if (!(view instanceof DecidedArgumentSlot decidedArgumentSlot)) {
                 continue;
             }
             final Map<String, Object> row = RustTexts.copy(slot);
-            row.put("options", when(((DecidedArgumentSlot) view).slotOptions()));
-            row.put("server", when(((DecidedArgumentSlot) view).slotServer()));
+            row.put("options", when(decidedArgumentSlot.slotOptions()));
+            row.put("server", when(decidedArgumentSlot.slotServer()));
             rows.add(row);
         }
         return rows;
@@ -333,7 +333,7 @@ public final class RustOperationView {
      */
     public String orderedMultipart() {
         final List<String> built = orderedBody();
-        return built.isEmpty() ? "None" : "Some(" + built.get(0) + ")";
+        return built.isEmpty() ? "None" : "Some(" + built.getFirst() + ")";
     }
 
     /**
@@ -492,10 +492,9 @@ public final class RustOperationView {
 
     private List<CodegenParameter> body(boolean binary, boolean required) {
         final Object decidedBody = decided().opBodyParameter();
-        if (form() || !(decidedBody instanceof CodegenParameter)) {
+        if (form() || !(decidedBody instanceof CodegenParameter body)) {
             return List.of();
         }
-        final CodegenParameter body = (CodegenParameter) decidedBody;
         final boolean bodyBinary =
                 ((io.github.mridang.codegen.generators.operation.DecidedParameter)
                                 Objects.requireNonNull(body.vendorExtensions.get("decided")))
@@ -633,7 +632,7 @@ public final class RustOperationView {
 
     private static boolean holdsOptions(Object slot) {
         final Object view = slot instanceof Map ? ((Map<?, ?>) slot).get("decidedSlot") : slot;
-        return view instanceof DecidedArgumentSlot && ((DecidedArgumentSlot) view).slotOptions();
+        return view instanceof DecidedArgumentSlot decidedArgumentSlot && decidedArgumentSlot.slotOptions();
     }
 
     public List<Object> requiredOptionsSlots() {

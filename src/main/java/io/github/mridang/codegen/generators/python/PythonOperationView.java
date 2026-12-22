@@ -165,14 +165,14 @@ public final class PythonOperationView {
 
     public List<String> notes() {
         final Object view = operation.vendorExtensions.get("decided");
-        final String notes = view instanceof DecidedOperationView ? ((DecidedOperationView) view).opNotesDoc() : null;
+        final String notes = view instanceof DecidedOperationView decidedOperationView ? decidedOperationView.opNotesDoc() : null;
         return OptionalBlock.of(notes == null || notes.isEmpty() ? null : notes);
     }
 
     public List<?> responseSummaries() {
         final Object view = operation.vendorExtensions.get("decided");
         final Object summaries =
-                view instanceof DecidedOperationView ? ((DecidedOperationView) view).opResponseSummaryDocs() : null;
+                view instanceof DecidedOperationView decidedOperationView ? decidedOperationView.opResponseSummaryDocs() : null;
         return summaries instanceof List ? (List<?>) summaries : List.of();
     }
 
@@ -362,7 +362,7 @@ public final class PythonOperationView {
             return "";
         }
         final StringBuilder out = new StringBuilder(", scopes={ ");
-        for (final Object scheme : entries(((Map<?, ?>) ((List<?>) calls).get(0)).get("schemes"))) {
+        for (final Object scheme : entries(((Map<?, ?>) ((List<?>) calls).getFirst()).get("schemes"))) {
             final Map<?, ?> row = (Map<?, ?>) scheme;
             out.append('"').append(row.get("schemeLiteral")).append("\": (");
             for (final Object scope : entries(row.get("scopes"))) {

@@ -238,7 +238,7 @@ public final class FormFieldEncoding {
             value = schema.getConst();
         }
         if (value == null && schema.getEnum() != null && schema.getEnum().size() == 1) {
-            value = schema.getEnum().get(0);
+            value = schema.getEnum().getFirst();
         }
         if (value == null || value instanceof Map || value instanceof List) {
             return null;

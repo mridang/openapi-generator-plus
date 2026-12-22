@@ -336,6 +336,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     @Override
+    protected String httpInfoSuffix() {
+        return "WithHttpInfoAsync";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 
@@ -1141,14 +1146,14 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         /** The base the record derives from, with the separator before it, or nothing. */
         public String parentText() {
-            return parents().isEmpty() ? "" : " : " + parents().get(0);
+            return parents().isEmpty() ? "" : " : " + parents().getFirst();
         }
 
         /** The decode hook the record implements, with the separator before it, or nothing. */
         public String decodeHookText() {
             return decodeHooks().isEmpty()
                     ? ""
-                    : decodeHooks().get(0) + "global::System.Text.Json.Serialization.IJsonOnDeserialized";
+                    : decodeHooks().getFirst() + "global::System.Text.Json.Serialization.IJsonOnDeserialized";
         }
 
         /** The label of the AdditionalProperties entry in ToString, after a comma when fields come first. */
@@ -1590,9 +1595,29 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     : "ApiResult<" + call().callReturnOrObject() + ">";
         }
 
-        /** The name suffix of a plain method, which says whether it streams or returns the result. */
-        public String plainMethodSuffix() {
-            return call().callStreamOnly() ? "StreamAsync" : "WithHttpInfoAsync";
+        /** The name of the plain method of the operation: the stream method, or the method that returns the result. */
+        public String plainMethodName() {
+            return call().callStreamOnly() ? streamAsyncName() : httpInfoName();
+        }
+
+        /** The name of the method that returns the result with its status code, headers and body. */
+        public String httpInfoName() {
+            return Objects.toString(decorators().get("httpInfoName"), "");
+        }
+
+        /** The name of the method that returns the body: the operation id and the Async suffix. */
+        public String asyncName() {
+            return op.operationId + "Async";
+        }
+
+        /** The name of the method that streams the operation. C# names are never snake case, so no underscore rule applies. */
+        public String streamAsyncName() {
+            return op.operationId + "StreamAsync";
+        }
+
+        /** The name of the method that pages through the operation, with the Async suffix. */
+        public String pagesAsyncName() {
+            return op.operationId + "PagesAsync";
         }
 
         /** The stream options parameter of a plain method that streams, with its separator. */
@@ -2559,17 +2584,21 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     protected ResponseHeaderDialect responseHeaderDialect() {
         /* A header read as a string is typed string, so a format the parser does not read never gives a
          * property the value cannot be assigned to. */
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
-                    switch (kind) {
-                        case STRING:
-                            return ResponseHeaderDialect.Value.text("string");
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of(
-                                    "DateTimeOffset", ResponseHeaderDialect.Parser.DATE_TIME, null);
-                        default:
-                            return ResponseHeaderDialect.Value.of(declared, ResponseHeaderDialect.Parser.NONE, null);
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case STRING -> ResponseHeaderDialect.Value.text("string");
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "DateTimeOffset",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                null);
+                                default ->
+                                        ResponseHeaderDialect.Value.of(
+                                                declared, ResponseHeaderDialect.Parser.NONE, null);
+                            };
+                        })
                 .fields((item, list) -> list ? "List<" + item + ">" : item)
                 .fieldNames((wireName, varName) -> NamingConvention.PASCAL_CASE.apply(varName));
     }

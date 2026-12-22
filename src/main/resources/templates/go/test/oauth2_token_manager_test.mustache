@@ -494,9 +494,9 @@ func TestOAuth2TokenManager_ThrowsWhenNoApiClientInjected(t *testing.T) {
 	if !errors.Is(err, oauth.ErrApiClientNotInjected) {
 		t.Fatalf("expected ErrApiClientNotInjected, got %v", err)
 	}
-	var root apierrors.{{errorPrefix}}Exception
+	var root apierrors.{{rootErrorClassName}}
 	if errors.As(err, &root) {
-		t.Errorf("a wrong call order must not be a {{errorPrefix}}Exception, got %T", err)
+		t.Errorf("a wrong call order must not be a {{rootErrorClassName}}, got %T", err)
 	}
 }
 

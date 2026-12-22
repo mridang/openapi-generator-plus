@@ -5,7 +5,7 @@ package errors
 // server returned the cursor that was just sent, so asking again would loop
 // forever, or a Link header pointed to another origin, so following it would
 // send the credentials there. It is not a network error and not an API error:
-// it satisfies the branded {{errorPrefix}}Exception root directly, and the items
+// it satisfies the branded {{rootErrorClassName}} root directly, and the items
 // already delivered are complete and correct. A failed page request returns the
 // SDK error of that failure instead.
 type PaginationException struct {
@@ -31,7 +31,7 @@ func (e *PaginationException) RequestPath() string {
 	return e.requestPath
 }
 
-// is{{errorPrefix}}Exception brands PaginationException as a {{errorPrefix}}Exception.
+// is{{errorPrefix}}Exception brands PaginationException as a {{rootErrorClassName}}.
 func (e *PaginationException) is{{errorPrefix}}Exception() {}
 
 // Error implements the error interface.

@@ -89,36 +89,27 @@ public final class TestNameNormaliser {
 
   private static String subject(
       String language, String classname, String suiteName, String testName) {
-    switch (language) {
-      case "java":
-      case "kotlin":
-        return className(afterLast(beforeFirst(classname, '$'), '.'));
-      case "csharp":
-      case "php":
-      case "swift":
-      case "elixir":
-      case "dart":
-        return className(afterLast(classname, '.'));
-      case "python":
+    return switch (language) {
+      case "java", "kotlin" -> className(afterLast(beforeFirst(classname, '$'), '.'));
+      case "csharp", "php", "swift", "elixir", "dart" -> className(afterLast(classname, '.'));
+      case "python" -> {
         for (String part : Splitter.on('.').split(classname)) {
           if (part.startsWith("test_")) {
-            return className(part.substring("test_".length()));
+            yield className(part.substring("test_".length()));
           }
         }
-        return className(classname);
-      case "ruby":
-        return rubySubject(classname);
-      case "node":
-        return className(suiteName);
-      case "go":
+        yield className(classname);
+      }
+      case "ruby" -> rubySubject(classname);
+      case "node" -> className(suiteName);
+      case "go" -> {
         Matcher function = GO_FUNCTION.matcher(testName);
-        return className(function.find() ? function.group(1) : testName);
-      case "rust":
-        return className(
-            classname.contains("::") ? afterLast(classname, ':') : rustModule(testName));
-      default:
-        throw new IllegalArgumentException("Unknown language: " + language);
-    }
+        yield className(function.find() ? function.group(1) : testName);
+      }
+      case "rust" ->
+          className(classname.contains("::") ? afterLast(classname, ':') : rustModule(testName));
+      default -> throw new IllegalArgumentException("Unknown language: " + language);
+    };
   }
 
   /** The module of an in-crate test: the path segment before {@code tests}, or the first one. */
@@ -169,30 +160,20 @@ public final class TestNameNormaliser {
   private static String testPart(String language, String testName, String subject) {
     String name = DATA_SET.matcher(testName).replaceAll("");
     switch (language) {
-      case "java":
-      case "kotlin":
+      case "java", "kotlin" -> {
         name = name.replace("[jvm]", "");
         name = PARAMETERS.matcher(name).replaceAll("");
-        break;
-      case "swift":
-        name = PARAMETERS.matcher(name).replaceAll("");
-        break;
-      case "csharp":
-        name = afterLast(beforeFirst(name, '('), '.');
-        break;
-      case "rust":
-        name = afterLast(name, ':');
-        break;
-      case "go":
+      }
+      case "swift" -> name = PARAMETERS.matcher(name).replaceAll("");
+      case "csharp" -> name = afterLast(beforeFirst(name, '('), '.');
+      case "rust" -> name = afterLast(name, ':');
+      case "go" -> {
         if (name.indexOf('_') >= 0) {
           name = name.substring(name.indexOf('_') + 1);
         }
-        break;
-      case "ruby":
-        name = RUBY_CASE.matcher(name).replaceAll("");
-        break;
-      default:
-        break;
+      }
+      case "ruby" -> name = RUBY_CASE.matcher(name).replaceAll("");
+      default -> {}
     }
     name = BRACKETS.matcher(name).replaceAll("");
 

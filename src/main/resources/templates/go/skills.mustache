@@ -261,9 +261,9 @@ func newClient() *{{packageName}}.Client {
 
 ## Error Handling
 
-Every failure the SDK produces satisfies the `{{errorPrefix}}Exception` interface, so one `errors.As` against it catches all of them. It has four direct kinds: `ApiException` (an HTTP response or a transport failure), `SerializationException` (a request or response body that cannot be encoded or decoded), `OAuth2ServerException` (the token endpoint answered with an error) and `OAuth2TokenException` (the token response was unusable). The last two surface from the first authenticated call, so they are siblings of `ApiException`, not subtypes of it: an `ApiException` branch alone lets them escape. The error hierarchy is:
+Every failure the SDK produces satisfies the `{{rootErrorClassName}}` interface, so one `errors.As` against it catches all of them. It has four direct kinds: `ApiException` (an HTTP response or a transport failure), `SerializationException` (a request or response body that cannot be encoded or decoded), `OAuth2ServerException` (the token endpoint answered with an error) and `OAuth2TokenException` (the token response was unusable). The last two surface from the first authenticated call, so they are siblings of `ApiException`, not subtypes of it: an `ApiException` branch alone lets them escape. The error hierarchy is:
 
-- `{{errorPrefix}}Exception` (root interface)
+- `{{rootErrorClassName}}` (root interface)
   - `SerializationException`
   - `OAuth2ServerException`
   - `OAuth2TokenException`
@@ -316,7 +316,7 @@ func {{#firstOperations}}{{vendorExtensions.decided.opLocalName}}OrReport(ctx co
 	var clientErr *{{packageName}}.ClientException
 	var serverErr *{{packageName}}.ServerException
 	var apiErr *{{packageName}}.ApiException
-	var root {{packageName}}.{{errorPrefix}}Exception
+	var root {{packageName}}.{{rootErrorClassName}}
 	if errors.As(err, &notFound) {
 		fmt.Printf("Not found: %s\n", notFound.Error())
 	} else if errors.As(err, &clientErr) {
@@ -525,7 +525,7 @@ func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassNa
 {{/operations}}
 {{/goDocs.pagedLists}}
 
-The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is yielded from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent yields a `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: break out of the loop.
+The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is yielded from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `nil` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent yields a `PaginationException`, a direct child of `{{rootErrorClassName}}`, after its items were delivered, instead of looping. There is no total limit and no collect-all: break out of the loop.
 
 How each style ends and resumes: an id list passes the `last_id` or `next_cursor` of each page as the starting cursor of the next request and ends when a declared `has_more` is false. An offset list starts at the offset you pass, sends the offset past the items it received on each next request, and ends on an empty page or when a declared `has_more` is false. A page-number list sends the page you pass, or none, and then asks for the page after each one, and ends on an empty page or when a declared `has_more` is false. A next URL list takes the URL in the body of each page, follows it only within the origin of the client, and ends when the property is absent, `null` or empty. A cursor, offset or page that does not advance raises `PaginationException` as a token cursor does.
 

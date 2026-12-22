@@ -21,10 +21,18 @@ class NormalizeBooleanAdditionalPropertiesRuleTest
         final OpenAPI api =
                 new OpenAPIV3Parser()
                         .readContents(
-                                "openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths: {}\n"
-                                        + "components:\n  schemas:\n    Closed:\n"
-                                        + "      type: object\n      additionalProperties: false\n"
-                                        + "      properties:\n        id: {type: string}\n",
+                                """
+                                openapi: 3.0.3
+                                info: {title: t, version: '1'}
+                                paths: {}
+                                components:
+                                  schemas:
+                                    Closed:
+                                      type: object
+                                      additionalProperties: false
+                                      properties:
+                                        id: {type: string}
+                                """,
                                 null,
                                 null)
                         .getOpenAPI();
@@ -41,10 +49,16 @@ class NormalizeBooleanAdditionalPropertiesRuleTest
         final OpenAPI api =
                 new OpenAPIV3Parser()
                         .readContents(
-                                "openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths: {}\n"
-                                        + "components:\n  schemas:\n    Typed:\n"
-                                        + "      type: object\n"
-                                        + "      additionalProperties: {type: integer}\n",
+                                """
+                                openapi: 3.0.3
+                                info: {title: t, version: '1'}
+                                paths: {}
+                                components:
+                                  schemas:
+                                    Typed:
+                                      type: object
+                                      additionalProperties: {type: integer}
+                                """,
                                 null,
                                 null)
                         .getOpenAPI();

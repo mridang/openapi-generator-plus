@@ -51,17 +51,13 @@ public class NormalizeTypeArrayRule extends SchemaWalkingRule {
             final Schema member = new Schema();
             member.setType(type);
             switch (type) {
-                case "array":
-                    member.setItems(schema.getItems());
-                    break;
-                case "object":
+                case "array" -> member.setItems(schema.getItems());
+                case "object" -> {
                     member.setProperties((Map<String, Schema>) (Map) schema.getProperties());
                     member.setRequired(schema.getRequired());
                     member.setAdditionalProperties(schema.getAdditionalProperties());
-                    break;
-                default:
-                    member.setFormat(schema.getFormat());
-                    break;
+                }
+                default -> member.setFormat(schema.getFormat());
             }
             members.add(member);
         }

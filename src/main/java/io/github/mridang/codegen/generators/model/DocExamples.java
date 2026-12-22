@@ -57,9 +57,7 @@ public final class DocExamples {
             String summary = entry.getKey();
             String description = null;
             Object value = null;
-            if (exObj instanceof io.swagger.v3.oas.models.examples.Example) {
-                final io.swagger.v3.oas.models.examples.Example ex =
-                        (io.swagger.v3.oas.models.examples.Example) exObj;
+            if (exObj instanceof io.swagger.v3.oas.models.examples.Example ex) {
                 if (ex.getSummary() != null) {
                     summary = ex.getSummary();
                 }

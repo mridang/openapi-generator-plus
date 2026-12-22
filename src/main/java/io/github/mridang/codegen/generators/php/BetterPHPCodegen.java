@@ -572,31 +572,22 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     private static void markConstraintCondition(final Map<String, Object> check, final boolean decimal) {
         final String limit = Objects.toString(check.get("limit"), "");
         final String keyword = Objects.toString(check.get("keyword"), "");
-        final String form;
-        switch (keyword) {
-            case "minimum":
-            case "maximum":
-            case "exclusiveMinimum":
-            case "exclusiveMaximum":
-                form = decimal ? "decimal" + Character.toUpperCase(keyword.charAt(0)) + keyword.substring(1) : keyword;
-                break;
-            case "minItems":
-            case "minProperties":
-                form = "minCount";
-                break;
-            case "maxItems":
-            case "maxProperties":
-                form = "maxCount";
-                break;
-            case "minLength":
-            case "maxLength":
-            case "pattern":
-            case "multipleOf":
-                form = keyword;
-                break;
-            default:
-                throw new IllegalArgumentException("No condition for the constraint " + keyword);
-        }
+
+        final String form =
+                switch (keyword) {
+                    case "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum" ->
+                            decimal
+                                    ? "decimal"
+                                            + Character.toUpperCase(keyword.charAt(0))
+                                            + keyword.substring(1)
+                                    : keyword;
+                    case "minItems", "minProperties" -> "minCount";
+                    case "maxItems", "maxProperties" -> "maxCount";
+                    case "minLength", "maxLength", "pattern", "multipleOf" -> keyword;
+                    default ->
+                            throw new IllegalArgumentException(
+                                    "No condition for the constraint " + keyword);
+                };
         final String value = "pattern".equals(keyword)
                 ? PhpModelDescriptor.DESCRIPTOR.escapeString(Objects.toString(check.get("patternText"), ""))
                 : limit;
@@ -1250,17 +1241,12 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         }
         final String key;
         switch (spec.baseClass()) {
-            case "BearerAuthenticator":
-                key = "bearerScheme";
-                break;
-            case "BasicAuthenticator":
-                key = "basicScheme";
-                break;
-            case "ApiKeyAuthenticator":
-                key = "apiKeyScheme";
-                break;
-            default:
+            case "BearerAuthenticator" -> key = "bearerScheme";
+            case "BasicAuthenticator" -> key = "basicScheme";
+            case "ApiKeyAuthenticator" -> key = "apiKeyScheme";
+            default -> {
                 return;
+            }
         }
         additionalProperties.putIfAbsent(key, first);
     }
@@ -1275,23 +1261,14 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     private void recordOAuthScheme(SchemeAuthSpec spec) {
         final String key;
         switch (spec.baseClass()) {
-            case "OAuth2ClientCredentialsAuthenticator":
-                key = "oauthClientCredentialsScheme";
-                break;
-            case "OAuth2PasswordAuthenticator":
-                key = "oauthPasswordScheme";
-                break;
-            case "OAuth2AuthorizationCodeAuthenticator":
-                key = "oauthAuthCodeScheme";
-                break;
-            case "OAuth2ImplicitAuthenticator":
-                key = "oauthImplicitScheme";
-                break;
-            case "OAuth2DeviceAuthorizationAuthenticator":
-                key = "oauthDeviceAuthorizationScheme";
-                break;
-            default:
+            case "OAuth2ClientCredentialsAuthenticator" -> key = "oauthClientCredentialsScheme";
+            case "OAuth2PasswordAuthenticator" -> key = "oauthPasswordScheme";
+            case "OAuth2AuthorizationCodeAuthenticator" -> key = "oauthAuthCodeScheme";
+            case "OAuth2ImplicitAuthenticator" -> key = "oauthImplicitScheme";
+            case "OAuth2DeviceAuthorizationAuthenticator" -> key = "oauthDeviceAuthorizationScheme";
+            default -> {
                 return;
+            }
         }
         final Map<String, Object> scheme = new HashMap<>();
         scheme.put("className", spec.className());
@@ -1355,7 +1332,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         options.rows().forEach(row -> row.put("isPageCursor", row.get("isCursor")));
         final Map<String, Object> cursor = options.cursorRow();
         context.put("pageCursorType", cursor == null ? "string" : String.valueOf(cursor.get("phpType")));
-        context.put("namespace", invokerPackage + "\\Api\\Options");
+        context.put("namespace", apiPackage + "\\Options");
+        context.put("modelPackage", modelPackage);
         context.put("invokerPackage", invokerPackage);
         injectAuthFieldContext(op, context);
         context.put("authImport", invokerPackage + "\\Auth\\" + getAuthenticatorTypeName());
@@ -2184,22 +2162,27 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.NONE, (kind, declared) -> {
-                    switch (kind) {
-                        case INTEGER:
-                        case LONG:
-                            return ResponseHeaderDialect.Value.of("int", ResponseHeaderDialect.Parser.INTEGER, null);
-                        case NUMBER:
-                            return ResponseHeaderDialect.Value.of("float", ResponseHeaderDialect.Parser.DOUBLE, null);
-                        case BOOLEAN:
-                            return ResponseHeaderDialect.Value.of("bool", ResponseHeaderDialect.Parser.BOOLEAN, null);
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of(
-                                    "\\DateTime", ResponseHeaderDialect.Parser.DATE_TIME, null);
-                        default:
-                            return ResponseHeaderDialect.Value.text("string");
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.NONE,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case INTEGER, LONG ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "int", ResponseHeaderDialect.Parser.INTEGER, null);
+                                case NUMBER ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "float", ResponseHeaderDialect.Parser.DOUBLE, null);
+                                case BOOLEAN ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "bool", ResponseHeaderDialect.Parser.BOOLEAN, null);
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "\\DateTime",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                null);
+                                default -> ResponseHeaderDialect.Value.text("string");
+                            };
+                        })
                 .fields((item, list) -> list ? "array" : item)
                 .docTypes((item, list) -> list ? "list<" + item + ">" : item);
     }
@@ -2280,7 +2263,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
-        context.put("namespace", invokerPackage + "\\Api\\Options");
+        context.put("namespace", apiPackage + "\\Options");
         context.put("invokerPackage", invokerPackage);
         context.put("phpHeaders", responseHeadersView(headers, docText()));
         context.putIfAbsent("apiPackage", apiPackage);

@@ -6,17 +6,17 @@
  * (de)serialization errors (`SerializationException`), and OAuth2
  * token/server errors raised during authentication —
  * ultimately extends this class, so a single `catch (e) { if (e instanceof
- * {{errorPrefix}}Exception) … }` distinguishes errors originating in the SDK from
+ * {{rootErrorClassName}}) … }` distinguishes errors originating in the SDK from
  * unrelated runtime errors.
  *
  * This is the generic-free root; subclasses add their own fields and
  * generics.
  */
-export class {{errorPrefix}}Exception extends Error {
+export class {{rootErrorClassName}} extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
     /* ES2022 cause option preserves any underlying error so callers can
      * drill down via `err.cause` without losing the original stack trace. */
     super(message, options);
-    this.name = '{{errorPrefix}}Exception';
+    this.name = '{{rootErrorClassName}}';
   }
 }

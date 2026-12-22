@@ -7,8 +7,8 @@ import errors_pkg "{{packageName}}/pkg/errors"
 // here so every error type can be named from the package root:
 // errors.As(err, new(*NotFoundException)) works from either package.
 type (
-	// {{errorPrefix}}Exception is the branded root every SDK error satisfies.
-	{{errorPrefix}}Exception = errors_pkg.{{errorPrefix}}Exception
+	// {{rootErrorClassName}} is the branded root every SDK error satisfies.
+	{{rootErrorClassName}} = errors_pkg.{{rootErrorClassName}}
 	// ResponseHeaders are the headers of a response: Get reads one value, Values every line.
 	ResponseHeaders = errors_pkg.ResponseHeaders
 	// ApiException is an HTTP-level failure.

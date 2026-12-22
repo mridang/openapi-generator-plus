@@ -48,35 +48,27 @@ public final class Literal {
 
     /** Returns the literal kind that a scalar of {@code scalar} may carry as a default, if any. */
     public static Optional<Kind> forScalar(TypeNode.ScalarKind scalar) {
-        switch (scalar) {
-            case STRING:
-            case DATE:
-            case DATE_TIME:
-            case TIME:
-            case DURATION:
-            case UUID:
-            case URI:
-            case BYTES:
-            case BINARY:
-            case PASSWORD:
-            case IPV4:
-            case IPV6:
-                return Optional.of(Kind.STRING);
-            case BOOL:
-                return Optional.of(Kind.BOOL);
-            case INT32:
-                return Optional.of(Kind.INT32);
-            case INT64:
-                return Optional.of(Kind.INT64);
-            case FLOAT32:
-            case FLOAT64:
-                return Optional.of(Kind.FLOAT64);
-            case DECIMAL:
-            case NUMBER:
-                return Optional.of(Kind.DECIMAL);
-            default:
-                return Optional.empty();
-        }
+        return switch (scalar) {
+            case STRING,
+                    DATE,
+                    DATE_TIME,
+                    TIME,
+                    DURATION,
+                    UUID,
+                    URI,
+                    BYTES,
+                    BINARY,
+                    PASSWORD,
+                    IPV4,
+                    IPV6 ->
+                    Optional.of(Kind.STRING);
+            case BOOL -> Optional.of(Kind.BOOL);
+            case INT32 -> Optional.of(Kind.INT32);
+            case INT64 -> Optional.of(Kind.INT64);
+            case FLOAT32, FLOAT64 -> Optional.of(Kind.FLOAT64);
+            case DECIMAL, NUMBER -> Optional.of(Kind.DECIMAL);
+            default -> Optional.empty();
+        };
     }
 
     /**
@@ -92,21 +84,13 @@ public final class Literal {
 
     /** Returns true when {@code text} is a valid literal of {@code kind}. */
     public static boolean fits(Kind kind, String text) {
-        switch (kind) {
-            case BOOL:
-                return "true".equals(text) || "false".equals(text);
-            case INT32:
-                return INTEGER.matcher(text).matches() && fitsInt(text);
-            case INT64:
-            case UNFORMATTED_INTEGER:
-                return INTEGER.matcher(text).matches();
-            case FLOAT32:
-            case FLOAT64:
-            case DECIMAL:
-                return isDecimal(text);
-            default:
-                return true;
-        }
+        return switch (kind) {
+            case BOOL -> "true".equals(text) || "false".equals(text);
+            case INT32 -> INTEGER.matcher(text).matches() && fitsInt(text);
+            case INT64, UNFORMATTED_INTEGER -> INTEGER.matcher(text).matches();
+            case FLOAT32, FLOAT64, DECIMAL -> isDecimal(text);
+            default -> true;
+        };
     }
 
     private static boolean fitsInt(String text) {
@@ -137,10 +121,9 @@ public final class Literal {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Literal)) {
+        if (!(o instanceof Literal other)) {
             return false;
         }
-        Literal other = (Literal) o;
         return other.kind == kind && other.value.equals(value);
     }
 

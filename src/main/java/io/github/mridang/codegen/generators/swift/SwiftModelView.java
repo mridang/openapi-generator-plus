@@ -40,7 +40,7 @@ public final class SwiftModelView {
     @Nullable
     private DecidedModel decided() {
         final Object decided = model.vendorExtensions.get("decided");
-        return decided instanceof DecidedModel ? (DecidedModel) decided : null;
+        return decided instanceof DecidedModel decidedModel ? decidedModel : null;
     }
 
     private DecidedModel required() {

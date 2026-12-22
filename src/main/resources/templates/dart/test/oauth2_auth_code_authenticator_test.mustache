@@ -385,7 +385,7 @@ void main() {
       expect(
         () => auth.authHeaders(),
         throwsA(isA<StateError>()
-            .having((e) => e, 'not an SDK exception', isNot(isA<{{errorPrefix}}Exception>()))),
+            .having((e) => e, 'not an SDK exception', isNot(isA<{{rootErrorClassName}}>()))),
       );
     });
 

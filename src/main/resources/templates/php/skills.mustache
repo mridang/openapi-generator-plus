@@ -230,9 +230,9 @@ $client = new {{clientClassName}}($fake);
 
 An `ApiException` carries `getRequestMethod()` and `getRequestPath()` (no query string) next to `getStatusCode()`.
 
-Every failure the SDK raises derives from `{{errorPrefix}}Exception`; catching it handles them all. It has four direct subtypes: `ApiException` (an HTTP response or transport failure), `SerializationException` (a request or response body that cannot be encoded or decoded), `OAuth2ServerException` (the token endpoint answered with an error) and `OAuth2TokenException` (the token response was unusable). The last two are raised from the first authenticated call, so they are siblings of `ApiException`, not subclasses. The error hierarchy is:
+Every failure the SDK raises derives from `{{rootErrorClassName}}`; catching it handles them all. It has four direct subtypes: `ApiException` (an HTTP response or transport failure), `SerializationException` (a request or response body that cannot be encoded or decoded), `OAuth2ServerException` (the token endpoint answered with an error) and `OAuth2TokenException` (the token response was unusable). The last two are raised from the first authenticated call, so they are siblings of `ApiException`, not subclasses. The error hierarchy is:
 
-- `{{errorPrefix}}Exception` (root)
+- `{{rootErrorClassName}}` (root)
   - `SerializationException`
   - `OAuth2ServerException`
   - `OAuth2TokenException`
@@ -263,12 +263,12 @@ Every failure the SDK raises derives from `{{errorPrefix}}Exception`; catching i
 
 {{#phpSupport.firstGroups}}{{#phpDocs.firstOperations}}```php file
 use {{invokerPackage}}\{{clientClassName}};
-use {{invokerPackage}}\Api\Options\{{vendorExtensions.op.optionsClassName}};
+use {{apiPackage}}\Options\{{vendorExtensions.op.optionsClassName}};
 use {{invokerPackage}}\Errors\ApiException;
 use {{invokerPackage}}\Errors\NotFoundException;
 use {{invokerPackage}}\Errors\ClientException;
 use {{invokerPackage}}\Errors\ServerException;
-use {{invokerPackage}}\Errors\{{errorPrefix}}Exception;
+use {{invokerPackage}}\Errors\{{rootErrorClassName}};
 
 function {{operationId}}OrReport({{clientClassName}} $client{{#phpDocs.firstSignature}}, {{{declaration}}}{{/phpDocs.firstSignature}}): void
 {
@@ -282,7 +282,7 @@ function {{operationId}}OrReport({{clientClassName}} $client{{#phpDocs.firstSign
         echo "Server error: " . $e->getMessage();
     } catch (ApiException $e) {
         echo "API error: " . $e->getMessage();
-    } catch ({{errorPrefix}}Exception $e) {
+    } catch ({{rootErrorClassName}} $e) {
         echo "SDK error: " . $e->getMessage();
     }
 }
@@ -334,7 +334,7 @@ use {{invokerPackage}}\{{clientClassName}};
 {{#phpDocs.binaryOperations}}
 {{#phpDocs.binarySignature}}
 {{#imports}}
-use {{invokerPackage}}\Api\Options\{{{.}}};
+use {{apiPackage}}\Options\{{{.}}};
 {{/imports}}
 {{/phpDocs.binarySignature}}
 
@@ -367,7 +367,7 @@ use {{invokerPackage}}\{{clientClassName}};
 {{#phpDocs.jsonLinesOperations}}
 {{#phpDocs.jsonLinesSignature}}
 {{#imports}}
-use {{invokerPackage}}\Api\Options\{{{.}}};
+use {{apiPackage}}\Options\{{{.}}};
 {{/imports}}
 {{/phpDocs.jsonLinesSignature}}
 
@@ -387,7 +387,7 @@ use {{invokerPackage}}\{{clientClassName}};
 {{#phpDocs.sseOperations}}
 {{#phpDocs.sseSignature}}
 {{#imports}}
-use {{invokerPackage}}\Api\Options\{{{.}}};
+use {{apiPackage}}\Options\{{{.}}};
 {{/imports}}
 {{/phpDocs.sseSignature}}
 
@@ -418,7 +418,7 @@ use {{invokerPackage}}\{{clientClassName}};
 {{#phpDocs.pagedOperations}}
 {{#phpDocs.pagedSignature}}
 {{#imports}}
-use {{invokerPackage}}\Api\Options\{{{.}}};
+use {{apiPackage}}\Options\{{{.}}};
 {{/imports}}
 {{/phpDocs.pagedSignature}}
 
@@ -438,7 +438,7 @@ function listEverything({{clientClassName}} $client{{#phpDocs.pagedSignature}}, 
 
 Pagination covers the token cursor, id cursor, offset, page number, `Link` header and next URL in the body styles. The override option and the vendor hints are as described in the readme.
 
-The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{errorPrefix}}Exception`, after its items were delivered, instead of looping. There is no total limit and no collect-all: stop the loop when you have enough.
+The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `{{rootErrorClassName}}`, after its items were delivered, instead of looping. There is no total limit and no collect-all: stop the loop when you have enough.
 
 How each style ends and resumes: an id list passes the `last_id` or `next_cursor` of each page as the starting cursor of the next request and ends when a declared `has_more` is false. An offset list starts at the offset you pass, sends the offset past the items it received on each next request, and ends on an empty page or when a declared `has_more` is false. A page-number list sends the page you pass, or none, and then asks for the page after each one, and ends on an empty page or when a declared `has_more` is false. A next URL list takes the URL in the body of each page, follows it only within the origin of the client, and ends when the property is absent, `null` or empty. A cursor, offset or page that does not advance raises `PaginationException` as a token cursor does.
 
@@ -479,7 +479,7 @@ Every operation takes an options object as its last argument, including one with
 {{#phpDocs.exampleOperations}}
 ```php file
 use {{invokerPackage}}\{{clientClassName}};
-use {{invokerPackage}}\Api\Options\{{vendorExtensions.op.optionsClassName}};
+use {{apiPackage}}\Options\{{vendorExtensions.op.optionsClassName}};
 
 function {{operationId}}WithinTwoSeconds({{clientClassName}} $client): void
 {
@@ -491,7 +491,7 @@ function {{operationId}}WithinTwoSeconds({{clientClassName}} $client): void
 
 ### Cancellation
 
-Pass a `CancellationToken` in the options of a call (`cancellationToken:`) or to the transport (`TransportOptions::builder()->cancellationToken($token)`); the two are linked and either one cancels the call. `cancel()` makes the call raise `CancelledException`, never `NetworkTimeoutException` and never an `{{errorPrefix}}Exception`; `isCancelled()` reads the state. An already cancelled token refuses the call before any request, a token request included. The bundled Symfony transport aborts a request in flight, a stream at its next read for as long as its body is open, or a paged iteration; a PSR-18 client is checked before each request only, and a custom `ApiClient` when the call starts. An authenticator receives the token of the call it authenticates as the argument of `getAuthHeaders()`.
+Pass a `CancellationToken` in the options of a call (`cancellationToken:`) or to the transport (`TransportOptions::builder()->cancellationToken($token)`); the two are linked and either one cancels the call. `cancel()` makes the call raise `CancelledException`, never `NetworkTimeoutException` and never an `{{rootErrorClassName}}`; `isCancelled()` reads the state. An already cancelled token refuses the call before any request, a token request included. The bundled Symfony transport aborts a request in flight, a stream at its next read for as long as its body is open, or a paged iteration; a PSR-18 client is checked before each request only, and a custom `ApiClient` when the call starts. An authenticator receives the token of the call it authenticates as the argument of `getAuthHeaders()`.
 
 ### Raw responses, timeouts and the request id
 
@@ -507,10 +507,10 @@ Each API group is exposed as a typed property on the client (e.g., `$client->{{#
 
 ## Models
 
-Models are generated as PHP classes under the `{{invokerPackage}}\Models` namespace. They are immutable: properties are `readonly` and `withX()` returns a changed copy. A `oneOf` or `anyOf` wrapper has `fromX()`, `isX()` and `asX()` per variant, and an operation with several 2xx responses returns such a wrapper decoded by the status code that arrived.
+Models are generated as PHP classes under the `{{modelPackage}}` namespace. They are immutable: properties are `readonly` and `withX()` returns a changed copy. A `oneOf` or `anyOf` wrapper has `fromX()`, `isX()` and `asX()` per variant, and an operation with several 2xx responses returns such a wrapper decoded by the status code that arrived.
 
 {{#phpDocs.firstFields}}```php file
-use {{invokerPackage}}\Models\{{classname}};
+use {{modelPackage}}\{{classname}};
 
 function with{{pascalName}}From({{classname}} $model, {{classname}} $other): {{classname}}
 {

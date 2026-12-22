@@ -36,75 +36,126 @@ class TestIdIndexTest {
   /** Each language's generated idiom for one test, and the name its runner reports. */
   private static final List<List<String>> LANGUAGES =
       List.of(
-        List.of(
-            "java",
-            "package com.example;\n\nclass RetryTest {\n  @Test\n  @Tag(\"transport014\")\n"
-                + "  @DisplayName(\"retries on 503\")\n  void retriesOn503() {}\n}\n",
-            "com.example.RetryTest",
-            "retriesOn503()"),
-        List.of(
-            "kotlin",
-            "package com.example\n\nclass RetryTest {\n  @Test\n  @Tag(\"transport014\")\n  @DisplayName(\n"
-                + "    \"retries on \" +\n      \"503\",\n  )\n  fun retriesWhenUnavailable() {}\n}\n",
-            "com.example.RetryTest",
-            "retries on 503[jvm]"),
-        List.of(
-            "csharp",
-            "public class RetryTest\n{\n    [Fact(DisplayName = \"retries on 503\")]\n"
-                + "    [Trait(\"bhv\", \"transport014\")]\n    public async Task RetriesOn503()\n    {\n    }\n}\n",
-            "Test.RetryTest",
-            "Test.RetryTest.RetriesOn503"),
-        List.of(
-            "php",
-            "test('retries on 503', function (int $status): void {\n    expect(f('(', \"}\"))->toBe(1);\n"
-                + "})->with([503])->group('transport014');\n",
-            "P\\Tests\\RetryTest",
-            "retries on 503 with data set \"(503)\""),
-        List.of(
-            "python",
-            "class TestRetry:\n    @pytest.mark.bhv(\"transport014\")\n"
-                + "    async def test_retries_on_503(self) -> None:\n        pass\n",
-            "test.test_retry.TestRetry",
-            "test_retries_on_503[a-b]"),
-        List.of(
-            "ruby",
-            "describe 'retries' do\n  # bhv: transport014\n  it 'retries on 503' do\n  end\nend\n",
-            "RetryTest",
-            "test_0003_retries on 503"),
-        List.of(
-            "node",
-            "describe('retries', () => {\n  // bhv: transport014\n  test.each([\n    ['a'],\n  ])"
-                + "('retries on 503 %s', async (x) => {});\n});\n",
-            "retries",
-            "retries retries on 503 a"),
-        List.of(
-            "dart",
-            "group('retries', () {\n  test(\n      'retries on '\n      '503', tags: ['transport014'], () {});\n});\n",
-            "retry_test",
-            "retries retries on 503"),
-        List.of(
-            "go",
-            "package retry\n\n// bhv: transport014\nfunc TestRetry_RetriesOn503(t *testing.T) {\n}\n",
-            "example.com/retry",
-            "TestRetry_RetriesOn503/case_one"),
-        List.of(
-            "rust",
-            "mod tests {\n    #[tokio::test]\n    /* bhv: transport014 */\n"
-                + "    async fn retries_on_503() {\n    }\n}\n",
-            "retry_test",
-            "tests::retries_on_503"),
-        List.of(
-            "swift",
-            "@Suite final class RetryTests {\n    // bhv: transport014\n"
-                + "    @Test(\"retries on 503\", arguments: [503])\n    func testRetriesOn503(status: Int) {\n    }\n}\n",
-            "RetryTests",
-            "testRetriesOn503(status:)"),
-        List.of(
-            "elixir",
-            "describe \"retries\" do\n  @tag bhv: \"transport014\"\n  test \"retries on 503\", %{api: api} do\n"
-                + "  end\nend\n",
-            "Elixir.RetryTest",
-            "test retries retries on 503"));
+          List.of(
+              "java",
+              """
+            package com.example;
+
+            class RetryTest {
+              @Test
+              @Tag("transport014")
+              @DisplayName("retries on 503")
+              void retriesOn503() {}
+            }
+            """,
+              "com.example.RetryTest",
+              "retriesOn503()"),
+          List.of(
+              "kotlin",
+              """
+            package com.example
+
+            class RetryTest {
+              @Test
+              @Tag("transport014")
+              @DisplayName(
+                "retries on " +
+                  "503",
+              )
+              fun retriesWhenUnavailable() {}
+            }
+            """,
+              "com.example.RetryTest",
+              "retries on 503[jvm]"),
+          List.of(
+              "csharp",
+              """
+            public class RetryTest
+            {
+                [Fact(DisplayName = "retries on 503")]
+                [Trait("bhv", "transport014")]
+                public async Task RetriesOn503()
+                {
+                }
+            }
+            """,
+              "Test.RetryTest",
+              "Test.RetryTest.RetriesOn503"),
+          List.of(
+              "php",
+              """
+            test('retries on 503', function (int $status): void {
+                expect(f('(', "}"))->toBe(1);
+            })->with([503])->group('transport014');
+            """,
+              "P\\Tests\\RetryTest",
+              "retries on 503 with data set \"(503)\""),
+          List.of(
+              "python",
+              """
+            class TestRetry:
+                @pytest.mark.bhv("transport014")
+                async def test_retries_on_503(self) -> None:
+                    pass
+            """,
+              "test.test_retry.TestRetry",
+              "test_retries_on_503[a-b]"),
+          List.of(
+              "ruby",
+              "describe 'retries' do\n  # bhv: transport014\n  it 'retries on 503' do\n  end\nend\n",
+              "RetryTest",
+              "test_0003_retries on 503"),
+          List.of(
+              "node",
+              "describe('retries', () => {\n  // bhv: transport014\n  test.each([\n    ['a'],\n  ])"
+                  + "('retries on 503 %s', async (x) => {});\n});\n",
+              "retries",
+              "retries retries on 503 a"),
+          List.of(
+              "dart",
+              "group('retries', () {\n  test(\n      'retries on '\n      '503', tags: ['transport014'], () {});\n});\n",
+              "retry_test",
+              "retries retries on 503"),
+          List.of(
+              "go",
+              "package retry\n\n// bhv: transport014\nfunc TestRetry_RetriesOn503(t *testing.T) {\n}\n",
+              "example.com/retry",
+              "TestRetry_RetriesOn503/case_one"),
+          List.of(
+              "rust",
+              """
+            mod tests {
+                #[tokio::test]
+                /* bhv: transport014 */
+                async fn retries_on_503() {
+                }
+            }
+            """,
+              "retry_test",
+              "tests::retries_on_503"),
+          List.of(
+              "swift",
+              """
+            @Suite final class RetryTests {
+                // bhv: transport014
+                @Test("retries on 503", arguments: [503])
+                func testRetriesOn503(status: Int) {
+                }
+            }
+            """,
+              "RetryTests",
+              "testRetriesOn503(status:)"),
+          List.of(
+              "elixir",
+              """
+            describe "retries" do
+              @tag bhv: "transport014"
+              test "retries on 503", %{api: api} do
+              end
+            end
+            """,
+              "Elixir.RetryTest",
+              "test retries retries on 503"));
 
   /** The golden SDK of every language whose tests carry a behaviour id. */
   private static final List<String> GOLDEN_LANGUAGES =
@@ -149,9 +200,18 @@ class TestIdIndexTest {
             TestIdIndex.read(
                 "java",
                 "SerializerTest",
-                "class SerializerTest {\n  class PathTests {\n    @Tag(\"paths001\")\n"
-                    + "    void returnsTheString() {}\n  }\n  class QueryTests {\n    @Tag(\"query001\")\n"
-                    + "    void returnsTheString() {}\n  }\n}\n"));
+                """
+                class SerializerTest {
+                  class PathTests {
+                    @Tag("paths001")
+                    void returnsTheString() {}
+                  }
+                  class QueryTests {
+                    @Tag("query001")
+                    void returnsTheString() {}
+                  }
+                }
+                """));
 
     assertThat(index.lookup("SerializerTest$QueryTests", "returnsTheString()").id())
         .contains("query001");
@@ -166,11 +226,21 @@ class TestIdIndexTest {
             TestIdIndex.read(
                 "kotlin",
                 "BaseApiTest",
-                "class BaseApiTest {\n    @Test\n    @Tag(\"auth046\")\n"
-                    + "    @DisplayName(\"an operation that inherits security sends it\")\n"
-                    + "    fun inherits() =\n        helper()\n\n    @Test\n    @Tag(\"auth015\")\n"
-                    + "    @DisplayName(\"an operation with empty security sends none\")\n"
-                    + "    fun suppresses() {\n    }\n}\n"));
+                """
+                class BaseApiTest {
+                    @Test
+                    @Tag("auth046")
+                    @DisplayName("an operation that inherits security sends it")
+                    fun inherits() =
+                        helper()
+
+                    @Test
+                    @Tag("auth015")
+                    @DisplayName("an operation with empty security sends none")
+                    fun suppresses() {
+                    }
+                }
+                """));
 
     assertThat(index.lookup("BaseApiTest", "an operation that inherits security sends it").id())
         .contains("auth046");
@@ -185,11 +255,21 @@ class TestIdIndexTest {
             TestIdIndex.read(
                 "kotlin",
                 "ApiKeyAuthenticatorTest",
-                "class ApiKeyAuthenticatorTest {\n    @Test\n    @Tag(\"authapikey015\")\n"
-                    + "    @DisplayName(\"valid query key is exposed in query params\")\n"
-                    + "    fun validQueryKeyPasses() {\n    }\n\n    @Test\n"
-                    + "    @Tag(\"authapikey016\")\n    @DisplayName(\"valid query key passes\")\n"
-                    + "    fun validQueryKeyPassesAndIsExposed() {\n    }\n}\n"));
+                """
+                class ApiKeyAuthenticatorTest {
+                    @Test
+                    @Tag("authapikey015")
+                    @DisplayName("valid query key is exposed in query params")
+                    fun validQueryKeyPasses() {
+                    }
+
+                    @Test
+                    @Tag("authapikey016")
+                    @DisplayName("valid query key passes")
+                    fun validQueryKeyPassesAndIsExposed() {
+                    }
+                }
+                """));
 
     assertThat(index.lookup("ApiKeyAuthenticatorTest", "valid query key passes[jvm]").id())
         .contains("authapikey016");
@@ -207,8 +287,12 @@ class TestIdIndexTest {
             TestIdIndex.read(
                 "node",
                 "selector",
-                "// bhv: headers001\ntest('returns false', () => {});\n"
-                    + "// bhv: headers002\ntest('json returns false', () => {});\n"));
+                """
+                // bhv: headers001
+                test('returns false', () => {});
+                // bhv: headers002
+                test('json returns false', () => {});
+                """));
 
     assertThat(index.lookup("", "HeaderSelector json returns false").id()).contains("headers002");
     assertThat(index.lookup("", "HeaderSelector returns false").id()).contains("headers001");
@@ -231,8 +315,12 @@ class TestIdIndexTest {
             TestIdIndex.read(
                 "node",
                 "selector",
-                "// bhv: headers001\ntest('returns false', () => {});\n"
-                    + "// bhv: headers002\ntest('returns false', () => {});\n"));
+                """
+                // bhv: headers001
+                test('returns false', () => {});
+                // bhv: headers002
+                test('returns false', () => {});
+                """));
 
     TestIdIndex.Lookup lookup = index.lookup("", "returns false");
 
@@ -294,8 +382,16 @@ class TestIdIndexTest {
             TestIdIndex.read(
                 "java",
                 "SerializerTest",
-                "class SerializerTest {\n  class PathTests {\n    @Tag(\"paths001\")\n"
-                    + "    void returnsTheString() {}\n  }\n  class QueryTests {\n  }\n}\n"));
+                """
+                class SerializerTest {
+                  class PathTests {
+                    @Tag("paths001")
+                    void returnsTheString() {}
+                  }
+                  class QueryTests {
+                  }
+                }
+                """));
 
     assertThat(index.lookup("SerializerTest$QueryTests", "returnsTheString()").id()).isEmpty();
     assertThat(index.lookup("SerializerTest$PathTests", "returnsTheString()").id())
@@ -335,8 +431,15 @@ class TestIdIndexTest {
             TestIdIndex.read(
                 "java",
                 "ApiExceptionTest",
-                "package com.example.petstore;\n\nclass ApiExceptionTest {\n  @Test\n"
-                    + "  @Tag(\"misc023\")\n  void keepsACause() {}\n}\n"));
+                """
+                package com.example.petstore;
+
+                class ApiExceptionTest {
+                  @Test
+                  @Tag("misc023")
+                  void keepsACause() {}
+                }
+                """));
 
     assertThat(index.lookup("com.example.ApiExceptionTest", "keepsACause()").id()).isEmpty();
   }
@@ -368,12 +471,21 @@ class TestIdIndexTest {
             TestIdIndex.read(
                 "java",
                 "ObjectSerializerTest",
-                "package com.example.petstore;\n\nclass ObjectSerializerTest {\n"
-                    + "  class DefaultTests {\n    @Tag(\"serialization003\")\n"
-                    + "    @DisplayName(\"a value that is not a class is kept\")\n"
-                    + "    void keepsValues() {}\n  }\n"
-                    + "  class NativeValueFormatTests {\n    @Tag(\"serialization004\")\n"
-                    + "    void keepsValues() {}\n  }\n}\n"));
+                """
+                package com.example.petstore;
+
+                class ObjectSerializerTest {
+                  class DefaultTests {
+                    @Tag("serialization003")
+                    @DisplayName("a value that is not a class is kept")
+                    void keepsValues() {}
+                  }
+                  class NativeValueFormatTests {
+                    @Tag("serialization004")
+                    void keepsValues() {}
+                  }
+                }
+                """));
 
     assertThat(
             index.lookup("com.example.petstore.ObjectSerializerTest$NativeValueFormatTests", "keepsValues()")

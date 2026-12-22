@@ -120,10 +120,9 @@ final class RubySupportValues {
         final List<String> plain = new ArrayList<>();
         for (final Object entry : list(read.apply("models"))) {
             final Object model = entry instanceof Map ? ((Map<?, ?>) entry).get("model") : null;
-            if (model instanceof CodegenModel) {
-                final CodegenModel codegen = (CodegenModel) model;
+            if (model instanceof CodegenModel codegen) {
                 final Object decided = codegen.vendorExtensions.get("decided");
-                final boolean tuple = decided instanceof DecidedModel && ((DecidedModel) decided).positional();
+                final boolean tuple = decided instanceof DecidedModel decidedModel && decidedModel.positional();
                 (tuple ? tuples : plain).add(text(codegen.classFilename));
             }
         }

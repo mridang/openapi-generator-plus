@@ -649,39 +649,40 @@ class BetterNodeCodegenTest {
         }
     }
 
-    private static final String DATE_SPEC = String.join("\n",
-            "openapi: 3.0.3",
-            "info: {title: Dates, version: 1.0.0}",
-            "paths:",
-            "  /bookings:",
-            "    post:",
-            "      operationId: createBooking",
-            "      parameters:",
-            "        - {name: since, in: query, schema: {type: string, format: date}}",
-            "        - name: days",
-            "          in: query",
-            "          schema: {type: array, items: {type: string, format: date}}",
-            "      requestBody:",
-            "        content:",
-            "          application/json:",
-            "            schema: {$ref: '#/components/schemas/Booking'}",
-            "      responses:",
-            "        '200':",
-            "          description: ok",
-            "          content:",
-            "            application/json:",
-            "              schema: {$ref: '#/components/schemas/Booking'}",
-            "components:",
-            "  schemas:",
-            "    Booking:",
-            "      type: object",
-            "      required: [checkIn]",
-            "      properties:",
-            "        checkIn: {type: string, format: date}",
-            "        holidays: {type: array, items: {type: string, format: date}}",
-            "        ratio: {type: number, format: double}",
-            "        stamp: {type: string, format: date-time}",
-            "");
+    private static final String DATE_SPEC =
+            """
+                                            openapi: 3.0.3
+                                            info: {title: Dates, version: 1.0.0}
+                                            paths:
+                                              /bookings:
+                                                post:
+                                                  operationId: createBooking
+                                                  parameters:
+                                                    - {name: since, in: query, schema: {type: string, format: date}}
+                                                    - name: days
+                                                      in: query
+                                                      schema: {type: array, items: {type: string, format: date}}
+                                                  requestBody:
+                                                    content:
+                                                      application/json:
+                                                        schema: {$ref: '#/components/schemas/Booking'}
+                                                  responses:
+                                                    '200':
+                                                      description: ok
+                                                      content:
+                                                        application/json:
+                                                          schema: {$ref: '#/components/schemas/Booking'}
+                                            components:
+                                              schemas:
+                                                Booking:
+                                                  type: object
+                                                  required: [checkIn]
+                                                  properties:
+                                                    checkIn: {type: string, format: date}
+                                                    holidays: {type: array, items: {type: string, format: date}}
+                                                    ratio: {type: number, format: double}
+                                                    stamp: {type: string, format: date-time}
+                                            """;
 
     private static String generatedFile(Path out, String relative) throws IOException {
         return Files.readString(out.resolve(relative), StandardCharsets.UTF_8);
@@ -748,33 +749,33 @@ class BetterNodeCodegenTest {
         assertTrue(model.contains("new Booking({ ...this, ...patch })"), model);
     }
 
-    private static final String BYTE_SPEC = String.join(
-            "\n",
-            "openapi: 3.0.3",
-            "info: {title: Bytes, version: 1.0.0}",
-            "servers:",
-            "  - url: https://example.test",
-            "paths:",
-            "  /scans:",
-            "    post:",
-            "      operationId: uploadScan",
-            "      requestBody:",
-            "        content:",
-            "          application/octet-stream:",
-            "            schema: {type: string, format: binary}",
-            "      responses:",
-            "        '200':",
-            "          description: ok",
-            "          content:",
-            "            application/octet-stream:",
-            "              schema: {type: string, format: binary}",
-            "components:",
-            "  schemas:",
-            "    Scan:",
-            "      type: object",
-            "      properties:",
-            "        thumbnail: {type: string, format: byte}",
-            "");
+    private static final String BYTE_SPEC =
+            """
+                                            openapi: 3.0.3
+                                            info: {title: Bytes, version: 1.0.0}
+                                            servers:
+                                              - url: https://example.test
+                                            paths:
+                                              /scans:
+                                                post:
+                                                  operationId: uploadScan
+                                                  requestBody:
+                                                    content:
+                                                      application/octet-stream:
+                                                        schema: {type: string, format: binary}
+                                                  responses:
+                                                    '200':
+                                                      description: ok
+                                                      content:
+                                                        application/octet-stream:
+                                                          schema: {type: string, format: binary}
+                                            components:
+                                              schemas:
+                                                Scan:
+                                                  type: object
+                                                  properties:
+                                                    thumbnail: {type: string, format: byte}
+                                            """;
 
     @Test
     void aBinaryValueIsAUint8ArrayAndNoGeneratedSourceNamesBuffer() throws IOException {
@@ -828,30 +829,31 @@ class BetterNodeCodegenTest {
         assertTrue(api.contains("ValueSerializer.stringifyDates("), api);
     }
 
-    private static final String MODEL_ARRAY_SPEC = String.join("\n",
-            "openapi: 3.0.3",
-            "info: {title: Credit notes, version: 1.0.0}",
-            "paths:",
-            "  /credit-notes/preview/lines:",
-            "    get:",
-            "      operationId: previewLines",
-            "      parameters:",
-            "        - {name: amount, in: query, schema: {type: integer}}",
-            "        - name: lines",
-            "          in: query",
-            "          explode: true",
-            "          schema:",
-            "            type: array",
-            "            items: {$ref: '#/components/schemas/LineItemParams'}",
-            "      responses:",
-            "        '200': {description: ok}",
-            "components:",
-            "  schemas:",
-            "    LineItemParams:",
-            "      type: object",
-            "      properties:",
-            "        amount: {type: integer}",
-            "");
+    private static final String MODEL_ARRAY_SPEC =
+            """
+                                                   openapi: 3.0.3
+                                                   info: {title: Credit notes, version: 1.0.0}
+                                                   paths:
+                                                     /credit-notes/preview/lines:
+                                                       get:
+                                                         operationId: previewLines
+                                                         parameters:
+                                                           - {name: amount, in: query, schema: {type: integer}}
+                                                           - name: lines
+                                                             in: query
+                                                             explode: true
+                                                             schema:
+                                                               type: array
+                                                               items: {$ref: '#/components/schemas/LineItemParams'}
+                                                         responses:
+                                                           '200': {description: ok}
+                                                   components:
+                                                     schemas:
+                                                       LineItemParams:
+                                                         type: object
+                                                         properties:
+                                                           amount: {type: integer}
+                                                   """;
 
     @Test
     void aModelArrayParameterImportsItsElementModelIntoTheOptionsFile() throws IOException {
@@ -877,26 +879,27 @@ class BetterNodeCodegenTest {
         assertTrue(paginator.contains("let sent: C | undefined = start ?? undefined;"), paginator);
     }
 
-    private static final String RENAMED_FIELD_SPEC = String.join("\n",
-            "openapi: 3.0.3",
-            "info: {title: Renamed, version: 1.0.0}",
-            "paths:",
-            "  /things:",
-            "    get:",
-            "      operationId: getThing",
-            "      responses:",
-            "        '200':",
-            "          description: ok",
-            "          content:",
-            "            application/json:",
-            "              schema: {$ref: '#/components/schemas/Thing'}",
-            "components:",
-            "  schemas:",
-            "    Thing:",
-            "      type: object",
-            "      properties:",
-            "        equals: {type: string, enum: [a, b], default: a}",
-            "");
+    private static final String RENAMED_FIELD_SPEC =
+            """
+                                                     openapi: 3.0.3
+                                                     info: {title: Renamed, version: 1.0.0}
+                                                     paths:
+                                                       /things:
+                                                         get:
+                                                           operationId: getThing
+                                                           responses:
+                                                             '200':
+                                                               description: ok
+                                                               content:
+                                                                 application/json:
+                                                                   schema: {$ref: '#/components/schemas/Thing'}
+                                                     components:
+                                                       schemas:
+                                                         Thing:
+                                                           type: object
+                                                           properties:
+                                                             equals: {type: string, enum: [a, b], default: a}
+                                                     """;
 
     @Test
     void aFieldRenamedForItsNameReadsTheRenamedFieldInItsDefaultAndInEquals() throws IOException {
@@ -913,34 +916,35 @@ class BetterNodeCodegenTest {
         assertFalse(thing.contains("this.equals ==="), thing);
     }
 
-    private static final String SCHEME_SPEC = String.join("\n",
-            "openapi: 3.1.0",
-            "info: {title: Acme Billing SDK, version: 1.0.0}",
-            "paths:",
-            "  /invoices:",
-            "    get:",
-            "      operationId: listInvoices",
-            "      security:",
-            "        - partnerToken: []",
-            "      responses:",
-            "        '200': {description: ok}",
-            "components:",
-            "  securitySchemes:",
-            "    partnerToken: {type: http, scheme: bearer}",
-            "    serviceToken: {type: http, scheme: bearer}",
-            "    ledgerKey: {type: apiKey, in: header, name: X-Ledger-Key}",
-            "    adminLogin: {type: http, scheme: basic}",
-            "  schemas:",
-            "    Colour:",
-            "      type: string",
-            "      enum: [red, dark-green]",
-            "    Paint:",
-            "      type: object",
-            "      properties:",
-            "        colour:",
-            "          $ref: '#/components/schemas/Colour'",
-            "          default: dark-green",
-            "");
+    private static final String SCHEME_SPEC =
+            """
+                                              openapi: 3.1.0
+                                              info: {title: Acme Billing SDK, version: 1.0.0}
+                                              paths:
+                                                /invoices:
+                                                  get:
+                                                    operationId: listInvoices
+                                                    security:
+                                                      - partnerToken: []
+                                                    responses:
+                                                      '200': {description: ok}
+                                              components:
+                                                securitySchemes:
+                                                  partnerToken: {type: http, scheme: bearer}
+                                                  serviceToken: {type: http, scheme: bearer}
+                                                  ledgerKey: {type: apiKey, in: header, name: X-Ledger-Key}
+                                                  adminLogin: {type: http, scheme: basic}
+                                                schemas:
+                                                  Colour:
+                                                    type: string
+                                                    enum: [red, dark-green]
+                                                  Paint:
+                                                    type: object
+                                                    properties:
+                                                      colour:
+                                                        $ref: '#/components/schemas/Colour'
+                                                        default: dark-green
+                                              """;
 
     private static Path generateSchemeSpec(String name, Map<String, Object> extra) throws IOException {
         final Path out = Path.of("target", "node-scheme-spec", name).toAbsolutePath();
@@ -1130,52 +1134,52 @@ class BetterNodeCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(true, property.items.vendorExtensions.get("isUnionItem"));
   }
 
-    private static final String HEALTH_PING_SPEC = String.join(
-            "\n",
-            "openapi: 3.0.3",
-            "info:",
-            "  title: Probe",
-            "  version: 1.0.0",
-            "paths:",
-            "  /ping:",
-            "    get:",
-            "      operationId: ping",
-            "      tags: [Health]",
-            "      responses:",
-            "        '200':",
-            "          description: ok",
-            "          content:",
-            "            text/plain:",
-            "              schema:",
-            "                type: string",
-            "");
+    private static final String HEALTH_PING_SPEC =
+            """
+                                                   openapi: 3.0.3
+                                                   info:
+                                                     title: Probe
+                                                     version: 1.0.0
+                                                   paths:
+                                                     /ping:
+                                                       get:
+                                                         operationId: ping
+                                                         tags: [Health]
+                                                         responses:
+                                                           '200':
+                                                             description: ok
+                                                             content:
+                                                               text/plain:
+                                                                 schema:
+                                                                   type: string
+                                                   """;
 
-    private static final String HEALTH_MODEL_SPEC = String.join(
-            "\n",
-            "openapi: 3.0.3",
-            "info:",
-            "  title: Probe",
-            "  version: 1.0.0",
-            "paths:",
-            "  /pet:",
-            "    get:",
-            "      operationId: getPet",
-            "      tags: [Health]",
-            "      responses:",
-            "        '200':",
-            "          description: ok",
-            "          content:",
-            "            application/json:",
-            "              schema:",
-            "                $ref: '#/components/schemas/Pet'",
-            "components:",
-            "  schemas:",
-            "    Pet:",
-            "      type: object",
-            "      properties:",
-            "        name:",
-            "          type: string",
-            "");
+    private static final String HEALTH_MODEL_SPEC =
+            """
+                                                    openapi: 3.0.3
+                                                    info:
+                                                      title: Probe
+                                                      version: 1.0.0
+                                                    paths:
+                                                      /pet:
+                                                        get:
+                                                          operationId: getPet
+                                                          tags: [Health]
+                                                          responses:
+                                                            '200':
+                                                              description: ok
+                                                              content:
+                                                                application/json:
+                                                                  schema:
+                                                                    $ref: '#/components/schemas/Pet'
+                                                    components:
+                                                      schemas:
+                                                        Pet:
+                                                          type: object
+                                                          properties:
+                                                            name:
+                                                              type: string
+                                                    """;
 
     @Test
     void anApiImportsObjectSerializerOnlyWhenAnOperationUsesIt() throws IOException {
@@ -1191,34 +1195,35 @@ class BetterNodeCodegenTest {
         return generatedFile(out, "src/api/health-api.ts");
     }
 
-    private static final String HYPHENATED_MAPPING_SPEC = String.join("\n",
-            "openapi: 3.0.3",
-            "info: {title: t, version: '1'}",
-            "paths: {}",
-            "components:",
-            "  schemas:",
-            "    Sink:",
-            "      oneOf:",
-            "        - $ref: '#/components/schemas/AppPortalSink'",
-            "        - $ref: '#/components/schemas/EventCatalogSink'",
-            "      discriminator:",
-            "        propertyName: type",
-            "        mapping:",
-            "          app-portal: AppPortalSink",
-            "          event-catalog: EventCatalogSink",
-            "    AppPortalSink:",
-            "      type: object",
-            "      required: [type]",
-            "      properties:",
-            "        type:",
-            "          type: string",
-            "    EventCatalogSink:",
-            "      type: object",
-            "      required: [type]",
-            "      properties:",
-            "        type:",
-            "          type: string",
-            "");
+    private static final String HYPHENATED_MAPPING_SPEC =
+            """
+                                                          openapi: 3.0.3
+                                                          info: {title: t, version: '1'}
+                                                          paths: {}
+                                                          components:
+                                                            schemas:
+                                                              Sink:
+                                                                oneOf:
+                                                                  - $ref: '#/components/schemas/AppPortalSink'
+                                                                  - $ref: '#/components/schemas/EventCatalogSink'
+                                                                discriminator:
+                                                                  propertyName: type
+                                                                  mapping:
+                                                                    app-portal: AppPortalSink
+                                                                    event-catalog: EventCatalogSink
+                                                              AppPortalSink:
+                                                                type: object
+                                                                required: [type]
+                                                                properties:
+                                                                  type:
+                                                                    type: string
+                                                              EventCatalogSink:
+                                                                type: object
+                                                                required: [type]
+                                                                properties:
+                                                                  type:
+                                                                    type: string
+                                                          """;
 
     /** A mapping key with a hyphen is quoted, so the emitted object literal stays valid TypeScript. */
     @Test
@@ -1233,12 +1238,22 @@ class BetterNodeCodegenTest {
     /** A discriminator value that maps to a variant with no properties is listed, so it decodes. */
     @Test
     void aMappedValueOfAnEmptyVariantIsListedInTheMapping() throws IOException {
-        final String spec = HYPHENATED_MAPPING_SPEC
-                .replace("AppPortalSink", "Keyed").replace("EventCatalogSink", "Bare")
-                .replace("app-portal", "keyed").replace("event-catalog", "bare")
-                .replace("    Bare:\n      type: object\n      required: [type]\n      properties:\n"
-                        + "        type:\n          type: string\n",
-                        "    Bare:\n      type: object\n      additionalProperties: false\n");
+        final String spec =
+                HYPHENATED_MAPPING_SPEC
+                        .replace("AppPortalSink", "Keyed")
+                        .replace("EventCatalogSink", "Bare")
+                        .replace("app-portal", "keyed")
+                        .replace("event-catalog", "bare")
+                        .replace(
+                                """
+                             Bare:
+                               type: object
+                               required: [type]
+                               properties:
+                                 type:
+                                   type: string
+                         """,
+                                "    Bare:\n      type: object\n      additionalProperties: false\n");
         final Path out = Files.createTempDirectory("node-empty-variant").toAbsolutePath();
         final Path file = Files.createTempFile("node-empty-variant", ".yaml");
         Files.writeString(file, spec, StandardCharsets.UTF_8);
@@ -1251,21 +1266,21 @@ class BetterNodeCodegenTest {
     /** A null default on a nullable uri property is the null literal, not the string "null". */
     @Test
     void aNullDefaultOnANullableUriIsTheNullLiteral() throws IOException {
-        final String spec = String.join(
-                "\n",
-                "openapi: 3.1.0",
-                "info: {title: t, version: '1'}",
-                "paths: {}",
-                "components:",
-                "  schemas:",
-                "    Settings:",
-                "      type: object",
-                "      properties:",
-                "        logo:",
-                "          type: [string, \"null\"]",
-                "          format: uri",
-                "          default: null",
-                "");
+        final String spec =
+                """
+                            openapi: 3.1.0
+                            info: {title: t, version: '1'}
+                            paths: {}
+                            components:
+                              schemas:
+                                Settings:
+                                  type: object
+                                  properties:
+                                    logo:
+                                      type: [string, "null"]
+                                      format: uri
+                                      default: null
+                            """;
         final Path out = Files.createTempDirectory("node-null-uri-default").toAbsolutePath();
         final Path file = Files.createTempFile("node-null-uri-default", ".yaml");
         Files.writeString(file, spec, StandardCharsets.UTF_8);
@@ -1278,26 +1293,26 @@ class BetterNodeCodegenTest {
     /** A decimal, a single-precision float and a union default are each written once, from the descriptor. */
     @Test
     void numericAndUnionDefaultsAreWrittenOnceFromTheDescriptor() throws IOException {
-        final String spec = String.join(
-                "\n",
-                "openapi: 3.1.0",
-                "info: {title: t, version: '1'}",
-                "paths: {}",
-                "components:",
-                "  schemas:",
-                "    Settings:",
-                "      type: object",
-                "      properties:",
-                "        ratio: {type: number, default: 1.5}",
-                "        scale: {type: number, format: float, default: 0.25}",
-                "        measure:",
-                "          anyOf: [{type: string}, {type: integer}]",
-                "          default: 7",
-                "        object:",
-                "          type: string",
-                "          const: response.deleted",
-                "          default: response.deleted",
-                "");
+        final String spec =
+                """
+                            openapi: 3.1.0
+                            info: {title: t, version: '1'}
+                            paths: {}
+                            components:
+                              schemas:
+                                Settings:
+                                  type: object
+                                  properties:
+                                    ratio: {type: number, default: 1.5}
+                                    scale: {type: number, format: float, default: 0.25}
+                                    measure:
+                                      anyOf: [{type: string}, {type: integer}]
+                                      default: 7
+                                    object:
+                                      type: string
+                                      const: response.deleted
+                                      default: response.deleted
+                            """;
         final Path out = Files.createTempDirectory("node-numeric-defaults").toAbsolutePath();
         final Path file = Files.createTempFile("node-numeric-defaults", ".yaml");
         Files.writeString(file, spec, StandardCharsets.UTF_8);
@@ -1513,24 +1528,24 @@ class BetterNodeCodegenTest {
     /** An alias of a union has no constructor, so its default is the value itself. */
     @Test
     void aDefaultOfAnAliasUnionIsTheBareValue() throws IOException {
-        final String spec = String.join(
-                "\n",
-                "openapi: 3.1.0",
-                "info: {title: t, version: '1'}",
-                "paths: {}",
-                "components:",
-                "  schemas:",
-                "    Mixed:",
-                "      oneOf:",
-                "        - type: string",
-                "        - type: integer",
-                "    Settings:",
-                "      type: object",
-                "      properties:",
-                "        value:",
-                "          allOf: [{$ref: '#/components/schemas/Mixed'}]",
-                "          default: plain",
-                "");
+        final String spec =
+                """
+                            openapi: 3.1.0
+                            info: {title: t, version: '1'}
+                            paths: {}
+                            components:
+                              schemas:
+                                Mixed:
+                                  oneOf:
+                                    - type: string
+                                    - type: integer
+                                Settings:
+                                  type: object
+                                  properties:
+                                    value:
+                                      allOf: [{$ref: '#/components/schemas/Mixed'}]
+                                      default: plain
+                            """;
         final Path out = Path.of("target", "node-alias-union-default").toAbsolutePath();
         final Path file = Files.createTempFile("node-alias-default", ".yaml");
         Files.writeString(file, spec, StandardCharsets.UTF_8);
@@ -1538,42 +1553,42 @@ class BetterNodeCodegenTest {
         assertFalse(generatedFile(out, "src/models/settings.ts").contains("new Mixed("));
     }
 
-    private static final String PARCEL_SPEC = String.join(
-            "\n",
-            "openapi: 3.0.3",
-            "info: {title: t, version: '1'}",
-            "paths:",
-            "  /parcel:",
-            "    get:",
-            "      operationId: getParcel",
-            "      responses:",
-            "        '200':",
-            "          description: ok",
-            "          content: {application/json: {schema: {$ref: '#/components/schemas/Letter'}}}",
-            "        '201':",
-            "          description: made",
-            "          content: {application/json: {schema: {$ref: '#/components/schemas/Packet'}}}",
-            "components:",
-            "  schemas:",
-            "    Parcel:",
-            "      oneOf:",
-            "        - $ref: '#/components/schemas/Letter'",
-            "        - $ref: '#/components/schemas/Packet'",
-            "    Letter:",
-            "      type: object",
-            "      required: [route]",
-            "      properties:",
-            "        route: {$ref: '#/components/schemas/Route'}",
-            "    Packet:",
-            "      type: object",
-            "      required: [weight]",
-            "      properties:",
-            "        weight: {type: integer}",
-            "    Route:",
-            "      type: object",
-            "      properties:",
-            "        stop: {type: string}",
-            "");
+    private static final String PARCEL_SPEC =
+            """
+                                              openapi: 3.0.3
+                                              info: {title: t, version: '1'}
+                                              paths:
+                                                /parcel:
+                                                  get:
+                                                    operationId: getParcel
+                                                    responses:
+                                                      '200':
+                                                        description: ok
+                                                        content: {application/json: {schema: {$ref: '#/components/schemas/Letter'}}}
+                                                      '201':
+                                                        description: made
+                                                        content: {application/json: {schema: {$ref: '#/components/schemas/Packet'}}}
+                                              components:
+                                                schemas:
+                                                  Parcel:
+                                                    oneOf:
+                                                      - $ref: '#/components/schemas/Letter'
+                                                      - $ref: '#/components/schemas/Packet'
+                                                  Letter:
+                                                    type: object
+                                                    required: [route]
+                                                    properties:
+                                                      route: {$ref: '#/components/schemas/Route'}
+                                                  Packet:
+                                                    type: object
+                                                    required: [weight]
+                                                    properties:
+                                                      weight: {type: integer}
+                                                  Route:
+                                                    type: object
+                                                    properties:
+                                                      stop: {type: string}
+                                              """;
 
     private static Path generateParcel(final String name) throws IOException {
         final Path out = Path.of("target", name).toAbsolutePath();
@@ -1586,9 +1601,23 @@ class BetterNodeCodegenTest {
     @Test
     void theRuntimePropertyNamesAreTheDeclaredOnes(@TempDir final Path tmp) throws IOException {
         final Path spec = tmp.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
-                + "components:\n  schemas:\n    Holder:\n      type: object\n      properties:\n"
-                + "        With:\n          type: string\n", StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                                openapi: 3.1.0
+                                info:
+                                  title: Probe
+                                  version: '1'
+                                paths: {}
+                                components:
+                                  schemas:
+                                    Holder:
+                                      type: object
+                                      properties:
+                                        With:
+                                          type: string
+                                """,
+                StandardCharsets.UTF_8);
         final Path out = tmp.resolve("out");
         ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, spec.toString());
         final String model = generatedFile(out, "src/models/holder.ts");
@@ -1599,11 +1628,30 @@ class BetterNodeCodegenTest {
     @Test
     void theWireNameMapKeysAnInheritedObjectByItsDeclaredName(@TempDir final Path tmp) throws IOException {
         final Path spec = tmp.resolve("openapi.yaml");
-        Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: Probe\n  version: '1'\npaths: {}\n"
-                + "components:\n  schemas:\n    Base:\n      type: object\n      properties:\n"
-                + "        object:\n          type: string\n    Stamped:\n      allOf:\n"
-                + "        - $ref: '#/components/schemas/Base'\n        - type: object\n          properties:\n"
-                + "            id:\n              type: string\n", StandardCharsets.UTF_8);
+        Files.writeString(
+                spec,
+                """
+                                openapi: 3.1.0
+                                info:
+                                  title: Probe
+                                  version: '1'
+                                paths: {}
+                                components:
+                                  schemas:
+                                    Base:
+                                      type: object
+                                      properties:
+                                        object:
+                                          type: string
+                                    Stamped:
+                                      allOf:
+                                        - $ref: '#/components/schemas/Base'
+                                        - type: object
+                                          properties:
+                                            id:
+                                              type: string
+                                """,
+                StandardCharsets.UTF_8);
         final Path out = tmp.resolve("out");
         ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, spec.toString());
         final String model = generatedFile(out, "src/models/stamped.ts");

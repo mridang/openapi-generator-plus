@@ -477,14 +477,14 @@ public final class PhpOperationView {
      */
     private static String partTypeExpression(final CodegenParameter part, final DecidedParameter decided) {
         final Object option = part.vendorExtensions.get("partTypeOption");
-        if (option instanceof CodegenParameter) {
+        if (option instanceof CodegenParameter codegenParameter) {
             final List<String> allowed = new ArrayList<>();
             for (final String type : decided.partChoices()) {
                 allowed.add("'" + PhpModelDescriptor.DESCRIPTOR.escapeString(type) + "'");
             }
             return "ValueSerializer::partContentType('"
                     + PhpModelDescriptor.DESCRIPTOR.escapeString(part.baseName) + "', $options->"
-                    + ((CodegenParameter) option).paramName + ", [" + String.join(", ", allowed) + "])";
+                    + codegenParameter.paramName + ", [" + String.join(", ", allowed) + "])";
         }
         final String declaredType = Objects.toString(decided.partContentType(), "");
         return declaredType.isEmpty()

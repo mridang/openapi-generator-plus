@@ -108,7 +108,7 @@ type {{operations.classname}}Interface interface {
 {{/vendorExtensions.go.when.streaming}}
 {{#vendorExtensions.go.when.unary}}
 	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{{vendorExtensions.go.signatureReturns}}}error)
-	{{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error)
+	{{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error)
 {{/vendorExtensions.go.when.unary}}
 {{#vendorExtensions.decided.when.opHasPagesMethod}}
 {{>api/operation_pages_interface}}
@@ -238,7 +238,7 @@ func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendo
 {{#vendorExtensions.go.opt.emptyValues}}
 	var empty {{{.}}}
 {{/vendorExtensions.go.opt.emptyValues}}
-	result, err := a.{{operationId}}WithHTTPInfo(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
+	result, err := a.{{vendorExtensions.op.httpInfoName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions...)
 	if err != nil {
 		return {{{vendorExtensions.go.zeroPrefix}}}err
 	}
@@ -257,13 +257,13 @@ func (a *{{operations.classname}}) {{operationId}}(ctx context.Context, {{#vendo
 {{/vendorExtensions.go.when.returningNothingFlag}}
 }
 
-// {{operationId}}WithHTTPInfo performs the {{operationId}} operation and returns the full API result.
+// {{vendorExtensions.op.httpInfoName}} performs the {{operationId}} operation and returns the full API result.
 {{#vendorExtensions.go.when.deprecations}}
 //
 // Deprecated: This operation is deprecated.
 {{/vendorExtensions.go.when.deprecations}}
 {{#vendorExtensions.go.when.urlPagedFlag}}
-func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error) {
+func (a *{{operations.classname}}) {{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error) {
 	return a.fetch{{operationId}}Page(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}nil, callOptions...)
 }
 
@@ -272,7 +272,7 @@ func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Conte
 func (a *{{operations.classname}}) fetch{{operationId}}Page(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL *string, callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.go.resultType}}}], callErr error) {
 {{/vendorExtensions.go.when.urlPagedFlag}}
 {{#vendorExtensions.go.when.directlySent}}
-func (a *{{operations.classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.go.resultType}}}], callErr error) {
+func (a *{{operations.classname}}) {{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.go.resultType}}}], callErr error) {
 {{/vendorExtensions.go.when.directlySent}}
 {{>api/operation_prelude}}
 {{#vendorExtensions.go.when.urlPagedFlag}}

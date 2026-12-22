@@ -52,7 +52,7 @@ final class NodeModelBlocks {
         final Map<String, Object> view = new HashMap<>();
         imports(model, view);
         final Object found = model.vendorExtensions.get("decided");
-        final DecidedModel decided = found instanceof DecidedModel ? (DecidedModel) found : null;
+        final DecidedModel decided = found instanceof DecidedModel decidedModel ? decidedModel : null;
         kinds(decided, view);
         for (final CodegenProperty property : model.vars) {
             property(property);
@@ -240,10 +240,9 @@ final class NodeModelBlocks {
             names.add(property.name);
             wireNames.add(text(property.vendorExtensions.get("wireLiteral")));
             final Object found = property.vendorExtensions.get("decided");
-            if (!(found instanceof DecidedModel.Field)) {
+            if (!(found instanceof DecidedModel.Field field)) {
                 continue;
             }
-            final DecidedModel.Field field = (DecidedModel.Field) found;
             tupleTypes.add(field.typeText());
             if (field.writesNull()) {
                 writesNull.add(property.name);
@@ -303,11 +302,11 @@ final class NodeModelBlocks {
     void property(CodegenProperty property) {
         final Map<String, Object> view = new HashMap<>();
         final Object enumeration = property.vendorExtensions.get("decidedEnum");
-        view.put("enumDeclarations", enumeration instanceof DecidedModel ? List.of(Map.of(
-                "typeName", text(((DecidedModel) enumeration).typeName()),
-                "memberRows", members((DecidedModel) enumeration))) : List.of());
-        final Object found = property.vendorExtensions.get("decided");
-        final DecidedModel.Field field = found instanceof DecidedModel.Field ? (DecidedModel.Field) found : null;
+        view.put("enumDeclarations", enumeration instanceof DecidedModel decidedModel ? List.of(Map.of(
+                "typeName", text(decidedModel.typeName()),
+                "memberRows", members(decidedModel))) : List.of());
+        final DecidedModel.Field field =
+                property.vendorExtensions.get("decided") instanceof DecidedModel.Field found ? found : null;
         final boolean redeclared = field != null && field.redeclared();
         view.put("declarations", redeclared && field != null ? List.of(declaration(property, field)) : List.of());
         view.put("defaults", OptionalBlock.of(field != null && OptionalBlock.isSet(field.defaultText()) ? field.defaultText() : null));

@@ -153,10 +153,9 @@ public final class ObjectModel extends Model {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof ObjectModel)) {
+        if (!(o instanceof ObjectModel m)) {
             return false;
         }
-        ObjectModel m = (ObjectModel) o;
         return m.id().equals(id()) && m.doc().equals(doc()) && m.fields.equals(fields)
                 && Objects.equals(m.additionalProperties, additionalProperties)
                 && m.positional == positional && m.closed == closed && Objects.equals(m.parent, parent) && Objects.equals(m.discriminator, discriminator);

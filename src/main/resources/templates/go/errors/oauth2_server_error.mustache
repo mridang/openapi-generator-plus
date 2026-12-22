@@ -58,7 +58,7 @@ func (e *OAuth2ServerException) RawBody() string {
 	return e.rawBody
 }
 
-// is{{errorPrefix}}Exception brands OAuth2ServerException as a {{errorPrefix}}Exception.
+// is{{errorPrefix}}Exception brands OAuth2ServerException as a {{rootErrorClassName}}.
 func (e *OAuth2ServerException) is{{errorPrefix}}Exception() {}
 
 // Error implements the error interface.
