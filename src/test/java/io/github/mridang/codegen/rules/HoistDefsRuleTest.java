@@ -69,4 +69,15 @@ class HoistDefsRuleTest extends BaseRuleTest<HoistDefsRule> {
     private static <T> T nn(@Nullable T value) {
         return Objects.requireNonNull(value);
     }
+
+    @Test
+    @DisplayName("owners are visited in the order of the components, then the definitions they hoisted")
+    void hoistedDefinitionsAreVisitedAfterTheComponentsThatWereThere() {
+        final OpenAPI api = run("    A:\n      $defs:\n        Inner:\n          $defs:\n"
+                + "            Deep: {type: string}\n          type: object\n"
+                + "    B:\n      $defs:\n        Inner: {type: integer}\n");
+        @SuppressWarnings("rawtypes") final Map<String, Schema> schemas = api.getComponents().getSchemas();
+
+        assertEquals(java.util.List.of("A", "B", "Inner", "BInner", "Deep"), new java.util.ArrayList<>(schemas.keySet()));
+    }
 }

@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators;
 
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -122,5 +124,13 @@ class DecidedFlagsTest {
     assertEquals(List.of(), DecidedFlags.value(data).get("absent"));
     assertEquals(List.of(false), DecidedFlags.value(new View()).get("no"));
     assertEquals(List.of(), DecidedFlags.value(new View()).get("nothing"));
+  }
+
+  @Test
+  void aFlagIsLookedUpOncePerClassAndName() {
+    final View view = new View();
+    assertSame(DecidedFlags.flagOf(view, "yes"), DecidedFlags.flagOf(new View(), "yes"));
+    assertNull(DecidedFlags.flagOf(view, "absent"));
+    assertNull(DecidedFlags.flagOf(view, "absent"));
   }
 }

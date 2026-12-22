@@ -6,7 +6,9 @@ import java.util.AbstractMap;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 
@@ -137,10 +139,32 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
   }
 
 
+  /** The public methods looked up by name for each view class, a miss included. */
+  private static final ClassValue<ConcurrentHashMap<String, Optional<Method>>> FLAGS =
+      new ClassValue<>() {
+        @Override
+        protected ConcurrentHashMap<String, Optional<Method>> computeValue(Class<?> type) {
+          return new ConcurrentHashMap<>();
+        }
+      };
+
+  /**
+   * The public no-argument method a view has under a name. It is looked up once for each class and
+   * name, the miss included: a lookup that fails costs an exception with a stack trace, and a
+   * template asks every view of a call about every flag.
+   */
   @Nullable
-  private static Method flagOf(Object view, String key) {
+  static Method flagOf(Object view, String key) {
+    return FLAGS
+        .get(view.getClass())
+        .computeIfAbsent(key, name -> Optional.ofNullable(lookup(view.getClass(), name)))
+        .orElse(null);
+  }
+
+  @Nullable
+  private static Method lookup(Class<?> type, String key) {
     try {
-      return view.getClass().getMethod(key);
+      return type.getMethod(key);
     } catch (NoSuchMethodException e) {
       return null;
     }

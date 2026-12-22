@@ -256,4 +256,40 @@ class SecurityRequirementsTest {
         final List<org.openapitools.codegen.CodegenSecurity> listed = List.of(method("a"));
         assertEquals(listed, SecurityRequirements.inSchemeOrder(listed, null));
     }
+
+    @Test
+    @DisplayName("the held schemes are decided once for a document, not for each operation")
+    void theHeldSchemesAreDecidedOncePerDocument() {
+        final java.util.concurrent.atomic.AtomicInteger lookups = new java.util.concurrent.atomic.AtomicInteger();
+        final SecurityRequirements counting = new SecurityRequirements(new SecuritySchemeSpecs(name -> {
+            lookups.incrementAndGet();
+            return null;
+        }));
+        final OpenAPI spec = securedSpec(List.of(requirement("oauth")));
+        spec.getComponents().addSecuritySchemes("oauth", new io.swagger.v3.oas.models.security.SecurityScheme()
+                .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.OAUTH2)
+                .flows(new io.swagger.v3.oas.models.security.OAuthFlows().clientCredentials(
+                        new io.swagger.v3.oas.models.security.OAuthFlow().tokenUrl("https://example.test/token"))));
+        counting.securitySchemeOrder(new io.swagger.v3.oas.models.Operation(), spec);
+        final int afterFirst = lookups.get();
+        for (int operation = 0; operation < 10; operation++) {
+            counting.securitySchemeOrder(new io.swagger.v3.oas.models.Operation(), spec);
+            counting.securityAlternatives(new io.swagger.v3.oas.models.Operation(), spec);
+            counting.securityGroups(new io.swagger.v3.oas.models.Operation(), spec);
+        }
+        assertEquals(afterFirst, lookups.get());
+        assertTrue(afterFirst > 0);
+    }
+
+    @Test
+    @DisplayName("a document whose schemes change is decided again")
+    void aChangedDocumentIsDecidedAgain() {
+        final OpenAPI spec = securedSpec(List.of(requirement("zKey", "extra")));
+        assertEquals(List.of("zKey"), schemeIds(requirements.securitySchemeOrder(new io.swagger.v3.oas.models.Operation(), spec)));
+        spec.getComponents().addSecuritySchemes("extra", new io.swagger.v3.oas.models.security.SecurityScheme()
+                .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.APIKEY)
+                .in(io.swagger.v3.oas.models.security.SecurityScheme.In.QUERY)
+                .name("k"));
+        assertEquals(List.of("zKey", "extra"), schemeIds(requirements.securitySchemeOrder(new io.swagger.v3.oas.models.Operation(), spec)));
+    }
 }

@@ -6,6 +6,20 @@ set -euo pipefail
 GEN_DIR=${GEN_DIR:-/opt/openapi-generator}
 JAVA_OPTS=${JAVA_OPTS:-"-DloggerPath=conf/log4j.properties"}
 
+# The upstream name caches (camelize, underscore, escape: 200 entries for 5 s; sanitizeName: 500 entries
+# for 10 s) are far smaller than the names of a large document (7,000 schemas), so every lookup misses
+# and the name is computed again. They are sized by system properties that are read when the upstream
+# class loads, before any code of this generator runs, so they can only be set on the command line.
+# The cached values are pure functions of the name, so the size changes the time and never the output.
+case "${JAVA_OPTS}" in
+    *namecache.cachesize*) ;;
+    *) JAVA_OPTS="${JAVA_OPTS} -Dorg.openapitools.codegen.utils.namecache.cachesize=${CODEGEN_NAME_CACHE_SIZE:-65536}" ;;
+esac
+case "${JAVA_OPTS}" in
+    *namecache.expireafter.seconds*) ;;
+    *) JAVA_OPTS="${JAVA_OPTS} -Dorg.openapitools.codegen.utils.namecache.expireafter.seconds=${CODEGEN_NAME_CACHE_SECONDS:-3600}" ;;
+esac
+
 cli="${GEN_DIR}/modules/openapi-generator-cli"
 codegen="${cli}/target/openapi-generator-cli.jar"
 
