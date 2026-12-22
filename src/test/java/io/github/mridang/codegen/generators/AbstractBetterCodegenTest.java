@@ -77,6 +77,8 @@ import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenProperty;
+import org.openapitools.codegen.DefaultCodegen;
+import org.openapitools.codegen.model.EnumVarMap;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.CodegenServer;
@@ -2394,16 +2396,16 @@ class AbstractBetterCodegenTest {
 
     /* The enum member names and descriptions an author supplies (issues 149 and 150). */
 
-    private static List<Map<String, Object>> enumVars(
+    private static List<EnumVarMap> enumVars(
             String language, List<Object> values, Map<String, Object> extensions, String datatype) {
         final AbstractBetterCodegen codegen = codegen(language);
-        final List<Map<String, Object>> vars = codegen.buildEnumVars(values, datatype);
+        final List<EnumVarMap> vars = codegen.buildEnumVars(values, datatype);
         codegen.postProcessEnumVars(vars);
         codegen.updateEnumVarsWithExtensions(vars, extensions, datatype);
         return vars;
     }
 
-    private static List<String> names(List<Map<String, Object>> vars) {
+    private static List<String> names(List<EnumVarMap> vars) {
         return vars.stream().map(v -> String.valueOf(v.get("name"))).collect(Collectors.toList());
     }
 
@@ -2429,7 +2431,7 @@ class AbstractBetterCodegenTest {
     void everyDescriptionSpellingApplies() {
         for (final String key :
                 List.of("x-enum-descriptions", "x-enumDescriptions", "x-enumdescriptions")) {
-            final List<Map<String, Object>> vars =
+            final List<EnumVarMap> vars =
                     enumVars("java", List.of("s", "m"), ext(key, List.of("One.", "Two.")), "String");
             assertEquals("One.", vars.get(0).get("enumDescription"), key);
             assertEquals("Two.", vars.get(1).get("enumDescription"), key);
@@ -2451,7 +2453,7 @@ class AbstractBetterCodegenTest {
     void integerObjectKeyMatches() {
         final Map<String, Object> names = new java.util.LinkedHashMap<>();
         names.put("2", "Mid");
-        final List<Map<String, Object>> vars =
+        final List<EnumVarMap> vars =
                 enumVars("java", List.of(1, 2, 3), ext("x-enumNames", names), "Integer");
         assertEquals("MID", vars.get(1).get("name"));
         assertEquals("2", vars.get(1).get("wire"));
@@ -2519,7 +2521,7 @@ class AbstractBetterCodegenTest {
     @Test
     @DisplayName("two supplied names equal after casing are made distinct and keep their wires")
     void collidingSuppliedNamesGetSuffixes() {
-        final List<Map<String, Object>> vars =
+        final List<EnumVarMap> vars =
                 enumVars("java", List.of("p", "q"), ext("x-enumNames", List.of("Active", "active")), "String");
         assertEquals(List.of("ACTIVE", "ACTIVE2"), names(vars));
         assertEquals("q", vars.get(1).get("wire"));
@@ -2542,7 +2544,7 @@ class AbstractBetterCodegenTest {
     @DisplayName("without any key the members and entries are exactly the derived ones")
     void noKeysChangesNothing() {
         for (final String lang : CODEGENS.keySet()) {
-            final List<Map<String, Object>> vars =
+            final List<EnumVarMap> vars =
                     enumVars(lang, List.of("on-hold", "b"), new HashMap<>(), "String");
             assertEquals(codegen(lang).toEnumVarName("on-hold", "String"), vars.get(0).get("name"), lang);
             assertFalse(vars.get(0).containsKey("enumDescription"), lang);
@@ -2562,7 +2564,7 @@ class AbstractBetterCodegenTest {
         schema.addExtension("x-enumnames", names);
         for (final String lang : CODEGENS.keySet()) {
             final AbstractBetterCodegen codegen = codegen(lang);
-            final List<Map<String, Object>> vars =
+            final List<EnumVarMap> vars =
                     enumVars(lang, List.of("paused", "active", "live"), names("x-enumnames", names), "String");
             for (final Map<String, Object> var : vars) {
                 if (var.get("wire") == null) {
@@ -5515,5 +5517,13 @@ class AbstractBetterCodegenTest {
         assertEquals(
                 List.of(Map.of("className", "A", "oauth2MetadataUrlLiteral", "https://x/'a'")),
                 codegen.additionalProperties().get("oauth2MetadataUrlSchemes"));
+    }
+
+    @Test
+    void theUpstreamPropertyCacheIsStillThere() throws NoSuchFieldException {
+        /* It is cleared by reflection, and a missing field is ignored there, so an upstream rename
+           would silently bring back property names settled inside another model. */
+        assertTrue(Map.class.isAssignableFrom(
+                DefaultCodegen.class.getDeclaredField("schemaCodegenPropertyCache").getType()));
     }
 }

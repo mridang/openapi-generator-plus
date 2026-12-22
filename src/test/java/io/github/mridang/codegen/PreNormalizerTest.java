@@ -25,7 +25,8 @@ class PreNormalizerTest {
                                 null,
                                 null)
                         .getOpenAPI();
-        new PreNormalizer(api, Map.of()).normalize();
+        // The generator sets this rule for every document from OpenAPI 3.1 on.
+        new PreNormalizer(api, Map.of("NORMALIZE_31SPEC", "true")).normalize();
         return api;
     }
 
@@ -42,5 +43,48 @@ class PreNormalizerTest {
 
         assertNull(actions.getOneOf());
         assertEquals(List.of("A", "B"), actions.getEnum());
+    }
+
+    @Test
+    @DisplayName("a map keeps the nullable union its value is written as")
+    void aMapKeepsItsNullableUnionValue() {
+        final OpenAPI api =
+                normalise(
+                        "    Counts:\n      type: object\n      additionalProperties:\n"
+                                + "        anyOf:\n          - {type: integer}\n          - {type: 'null'}\n");
+        final Schema<?> counts =
+                Objects.requireNonNull(api.getComponents().getSchemas().get("Counts"));
+        final Schema<?> value = (Schema<?>) Objects.requireNonNull(counts.getAdditionalProperties());
+
+        assertEquals(1, Objects.requireNonNull(value.getAnyOf()).size());
+    }
+
+    @Test
+    @DisplayName("an untyped property is the empty schema")
+    void anUntypedPropertyIsTheEmptySchema() {
+        final OpenAPI api =
+                normalise(
+                        "    Box:\n      type: object\n      properties:\n"
+                                + "        anything: {description: Any JSON value}\n");
+        final Schema<?> box =
+                Objects.requireNonNull(api.getComponents().getSchemas().get("Box"));
+
+        assertEquals(new Schema<>(), box.getProperties().get("anything"));
+    }
+
+    @Test
+    @DisplayName("a string that is a oneOf of references keeps its oneOf")
+    void aStringKeepsItsOneOf() {
+        final OpenAPI api =
+                normalise(
+                        "    Verdict:\n      type: string\n      oneOf:\n"
+                                + "        - {$ref: '#/components/schemas/Yes'}\n"
+                                + "        - {$ref: '#/components/schemas/No'}\n"
+                                + "    Yes: {type: string, description: Passed}\n"
+                                + "    No: {type: string, description: Failed}\n");
+        final Schema<?> verdict =
+                Objects.requireNonNull(api.getComponents().getSchemas().get("Verdict"));
+
+        assertEquals(2, Objects.requireNonNull(verdict.getOneOf()).size());
     }
 }

@@ -102,6 +102,7 @@ import org.openapitools.codegen.CodegenServer;
 import org.openapitools.codegen.CodegenServerVariable;
 import org.openapitools.codegen.CodegenType;
 import org.openapitools.codegen.DefaultCodegen;
+import org.openapitools.codegen.model.EnumVarMap;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
@@ -147,6 +148,7 @@ import io.github.mridang.codegen.generators.model.PropertyNames;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeRef;
 import io.github.mridang.codegen.generators.model.TypeNode;
+import io.github.mridang.codegen.rules.KeepTitledSchemasApartRule;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
 import io.github.mridang.codegen.rules.DropInternalOperationsRule;
@@ -4603,6 +4605,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Leaves the import set alone. The import table holds templates ({@code {base}.SecretString})
+     * that the import planner resolves for the types a file really names, so a mapped type that
+     * upstream adds here would be printed unresolved, or twice.
+     */
+    @Override
+    protected void addImportMappedType(Set<String> imports, String dataType) {
+        // The import planner owns the mapped imports.
+    }
+
+    /**
      * Gives every constant of one enum a distinct name: a later constant
      * whose name equals an earlier one gets a {@code _2}, {@code _3}
      * suffix in declaration order ({@code 2}, {@code 3} for a name
@@ -4611,7 +4623,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * before the upstream pass so that pass finds nothing to rename.
      */
     @Override
-    protected void postProcessEnumVars(List<Map<String, Object>> enumVars) {
+    protected void postProcessEnumVars(List<EnumVarMap> enumVars) {
         EnumMembers.dedupe(enumVars, "name");
         EnumMembers.renameReserved(enumVars, reservedEnumMembers());
         super.postProcessEnumVars(enumVars);
@@ -4655,8 +4667,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * either key.
      */
     @Override
-    protected List<Map<String, Object>> buildEnumVars(List<Object> values, String dataType) {
-        final List<Map<String, Object>> enumVars = super.buildEnumVars(values, dataType);
+    protected List<EnumVarMap> buildEnumVars(List<Object> values, String dataType) {
+        final List<EnumVarMap> enumVars = super.buildEnumVars(values, dataType);
         int next = 0;
         for (int i = 0; i < values.size() && next < enumVars.size(); i++) {
             if (values.get(i) == null) {
@@ -4679,7 +4691,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     protected void updateEnumVarsWithExtensions(
-            List<Map<String, Object>> enumVars,
+            List<EnumVarMap> enumVars,
             Map<String, Object> vendorExtensions,
             String dataType) {
         if (vendorExtensions == null || vendorExtensions.isEmpty()) {
@@ -4731,7 +4743,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private String winningEnumKey(
             Map<String, Object> extensions,
             List<String> spellings,
-            List<Map<String, Object>> enumVars) {
+            List<EnumVarMap> enumVars) {
         String winner = null;
         for (final String spelling : spellings) {
             if (!extensions.containsKey(spelling)) {
@@ -4813,7 +4825,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return ((String) raw).trim();
     }
 
-    private static String enumLabel(List<Map<String, Object>> enumVars) {
+    private static String enumLabel(List<EnumVarMap> enumVars) {
         final List<String> wires = new ArrayList<>();
         for (final Map<String, Object> entry : enumVars) {
             if (entry.get("wire") != null) {
@@ -4866,7 +4878,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<Object> values = new ArrayList<Object>(enumSchema.getEnum());
         @SuppressWarnings("unchecked")
         final Map<String, Object> extensions = (Map<String, Object>) enumSchema.getExtensions();
-        final List<Map<String, Object>> enumVars = buildEnumVars(values, datatype);
+        final List<EnumVarMap> enumVars = buildEnumVars(values, datatype);
         postProcessEnumVars(enumVars);
         updateEnumVarsWithExtensions(enumVars, extensions, datatype);
         for (final Map<String, Object> entry : enumVars) {
@@ -7269,6 +7281,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public void preprocessOpenAPI(OpenAPI openAPI) {
+        if (openAPI != null) {
+            KeepTitledSchemasApartRule.clear(openAPI, LOGGER);
+        }
         if (openAPI != null && openAPI.getComponents() != null
                 && openAPI.getComponents().getSchemas() != null) {
             liftInlineEnumsOfComponentContainers(openAPI.getComponents().getSchemas());
@@ -7759,9 +7774,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (prop.allowableValues == null) {
             return null;
         }
-        final List<Map<String, Object>> members;
+        final List<EnumVarMap> members;
         if (prop.allowableValues.get("enumVars") instanceof List) {
-            members = (List<Map<String, Object>>) prop.allowableValues.get("enumVars");
+            members = (List<EnumVarMap>) prop.allowableValues.get("enumVars");
         } else if (prop.allowableValues.get("values") instanceof List) {
             /* A const is built with its values only: name its one member as enumMemberName would. */
             members = buildEnumVars((List<Object>) prop.allowableValues.get("values"), prop.dataType);

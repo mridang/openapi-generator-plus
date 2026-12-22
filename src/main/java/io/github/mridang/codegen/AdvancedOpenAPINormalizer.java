@@ -6,7 +6,6 @@ import ch.qos.logback.core.Appender;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.rules.*;
 import io.swagger.v3.oas.models.OpenAPI;
-import org.openapitools.codegen.OpenAPINormalizer;
 import org.slf4j.LoggerFactory;
 
 import javax.annotation.Nullable;
@@ -21,7 +20,7 @@ import java.util.Map;
  * normalization logic has completed, ensuring a consistent and predictable
  * transformation pipeline.
  */
-public class AdvancedOpenAPINormalizer extends OpenAPINormalizer {
+public class AdvancedOpenAPINormalizer extends StableOpenAPINormalizer {
 
     private static final String RULE_STRIP_PARAMS = "STRIP_PARAMS";
     private static final String RULE_CLEAN_EMPTY_REQUEST_BODIES = "CLEAN_EMPTY_REQUEST_BODIES";
@@ -107,6 +106,7 @@ public class AdvancedOpenAPINormalizer extends OpenAPINormalizer {
             RULE_EXCLUDE_TAGS, FilterOperationsRule.Target.TAGS, true));
         applyRule(RULE_SCRIPTABLE, new ScriptableRule());
         applyRule(RULE_GARBAGE_COLLECT, new GarbageCollectComponentsRule());
+        KeepTitledSchemasApartRule.mark(this.openAPI, getLogger());
 
         getLogger().info("All custom normalizations applied.");
     }
