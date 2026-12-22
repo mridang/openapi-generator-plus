@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import java.io.IOException;
@@ -478,7 +479,7 @@ class RawSpecReaderTest {
         final Map<String, Schema> schemas = new LinkedHashMap<>();
         schemas.put("Letter", letterModel());
         schemas.put("Letter_route", new Schema<>().type("array"));
-        schemas.put("Parcel", new Schema<>().addProperty("legs", new Schema<>().type("array")
+        schemas.put("Parcel", new Schema<>().addProperty("legs", new ArraySchema()
                 .items(new Schema<>().$ref("#/components/schemas/Letter_route"))));
         for (int i = 0; i < 40; i++) {
             schemas.put("Filler" + i, new Schema<>().type("string"));
