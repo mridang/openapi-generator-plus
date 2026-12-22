@@ -3079,6 +3079,7 @@ langgo136 | Ptr on a Nullable field returns a copy of the value, so changing the
 langgo137 | A Nullable field whose key is absent from the JSON stays unset
 langgo138 | A call that waits for the token request of another call leaves when its own context ends, and Stop does not wait for that request
 langgo139 | A request signed by a security requirement that names several schemes renews the token of the scheme that caches one when it is refused with 401, and sends the request again
+langgo140 | A call that waits for the discovery request of another call leaves when its own context ends, and the session is read and changed without waiting for that request
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.
