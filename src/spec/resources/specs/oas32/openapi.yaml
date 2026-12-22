@@ -21,6 +21,12 @@ openapi: 3.2.0
 #   - a cookie parameter uses style: cookie (#65)
 #   - a path parameter allows reserved characters (#66)
 #   - examples of a parameter and a request body, one external, and an exposed extension (#64, #93)
+#   - a reusable path item has a named server, and its responses, a component
+#     and an override beside a reference carry a summary (#572, #581)
+#   - security schemes use deprecated, oauth2MetadataUrl and the device flow (#572)
+#   - a security requirement names its scheme by URI (#574)
+#   - a response has no description, an operation has no responses, and boolean
+#     schemas stand for a component, a parameter and a body (#597, #598)
 $self: shared/openapi.yaml
 jsonSchemaDialect: https://spec.openapis.org/oas/3.2/dialect/2025-09-17
 info:
@@ -191,8 +197,11 @@ paths:
       responses:
         '204':
           description: Read
+  /ledgers/closures:
+    $ref: '#/components/pathItems/LedgerClosures'
 components:
   schemas:
+    LedgerNote: true
     LedgerFilter:
       type: object
       properties:
@@ -213,3 +222,66 @@ components:
     LedgerJson:
       schema:
         $ref: 'common.yaml#/components/schemas/Ledger'
+  responses:
+    LedgerMissing:
+      summary: No such ledger book
+  pathItems:
+    LedgerClosures:
+      servers:
+        - url: https://closures.example.com/v1
+          name: closures-region
+      get:
+        tags:
+          - audits
+        operationId: readLedgerClosure
+        security:
+          - '#/components/securitySchemes/ledgerLogin':
+              - ledger.read
+        parameters:
+          - name: reason
+            in: query
+            schema: true
+        responses:
+          '200':
+            summary: The closed ledger book
+            content:
+              application/json:
+                schema:
+                  $ref: 'common.yaml#/components/schemas/Ledger'
+          '404':
+            $ref: '#/components/responses/LedgerMissing'
+          '410':
+            $ref: '#/components/responses/LedgerMissing'
+            summary: The ledger book was shredded
+      put:
+        tags:
+          - audits
+        operationId: noteLedgerClosure
+        requestBody:
+          content:
+            application/json:
+              schema: true
+        responses:
+          '200':
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/LedgerNote'
+      delete:
+        tags:
+          - audits
+        operationId: dropLedgerClosure
+  securitySchemes:
+    ledgerBasic:
+      type: http
+      scheme: basic
+      deprecated: true
+    ledgerLogin:
+      type: oauth2
+      oauth2MetadataUrl: https://auth.example.com/.well-known/oauth-authorization-server
+      flows:
+        deviceAuthorization:
+          deviceAuthorizationUrl: https://auth.example.com/device
+          tokenUrl: https://auth.example.com/token
+          scopes:
+            ledger.read: Read the ledger books

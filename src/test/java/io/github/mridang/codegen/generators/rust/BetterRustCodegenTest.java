@@ -306,7 +306,7 @@ class BetterRustCodegenTest {
     }
 
     private static String healthApi(String name, String spec) throws IOException {
-        final Path out = Path.of("target", "rust-api-imports", name).toAbsolutePath();
+        final Path out = Path.of("build", "rust-api-imports", name).toAbsolutePath();
         final Path file = Files.createTempFile("rust-imports", ".yaml");
         Files.writeString(file, spec, StandardCharsets.UTF_8);
         ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, file.toString());
@@ -356,7 +356,7 @@ class BetterRustCodegenTest {
   @Test
   @DisplayName("a model imports the siblings its types name, never itself and never a sibling named only by an enum variant")
   void aModelImportsOnlyTheSiblingsItsTypesName() throws IOException {
-    final Path out = Path.of("target", "rust-sibling-imports").toAbsolutePath();
+    final Path out = Path.of("build", "rust-sibling-imports").toAbsolutePath();
     final Path file = Files.createTempFile("rust-sibling", ".yaml");
     Files.writeString(file, SIBLING_SPEC, StandardCharsets.UTF_8);
     ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, file.toString());
@@ -410,7 +410,7 @@ class BetterRustCodegenTest {
                                   format: uri
                                   default: https://example.com/logo.png
                         """;
-    final Path out = Path.of("target", "rust-uri-default").toAbsolutePath();
+    final Path out = Path.of("build", "rust-uri-default").toAbsolutePath();
     final Path file = Files.createTempFile("rust-uri-default", ".yaml");
     Files.writeString(file, spec, StandardCharsets.UTF_8);
     ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, file.toString());
@@ -537,7 +537,7 @@ class BetterRustCodegenTest {
                                            """;
 
   private static String model(final String file) throws IOException {
-    final Path out = Path.of("target", "rust-models", file).toAbsolutePath();
+    final Path out = Path.of("build", "rust-models", file).toAbsolutePath();
     final Path spec = Files.createTempFile("rust-models", ".yaml");
     Files.writeString(spec, MODEL_SPEC, StandardCharsets.UTF_8);
     ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, spec.toString());
