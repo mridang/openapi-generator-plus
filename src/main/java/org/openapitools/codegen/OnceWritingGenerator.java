@@ -1,6 +1,8 @@
 package org.openapitools.codegen;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.files.GenerationPool;
+import io.github.mridang.codegen.generators.files.GenerationThreads;
 import io.github.mridang.codegen.generators.files.PendingFiles;
 import java.io.File;
 import java.io.IOException;
@@ -46,6 +48,14 @@ public class OnceWritingGenerator extends DefaultGenerator {
             templateProcessor = cleaning;
         }
         return this;
+    }
+
+    /** A run that asked for one thread runs every stage on the calling thread, one after another. */
+    @Override
+    public List<File> generate() {
+        final boolean serial = config != null
+                && GenerationThreads.resolve(config.additionalProperties().get(GenerationThreads.OPTION)) == 1;
+        return serial ? GenerationPool.serially(super::generate) : super.generate();
     }
 
     /** The model files are complete when the models are; they are written while the operations are decided. */

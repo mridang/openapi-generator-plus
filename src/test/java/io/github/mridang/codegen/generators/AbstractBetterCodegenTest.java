@@ -448,20 +448,28 @@ class AbstractBetterCodegenTest {
         assertEquals("Tag", codegen.toModelName("tag"));
     }
 
+    /**
+     * The run on one thread is serial in every stage, so it is the reference. The matrix has enough models for
+     * several units of each stage, and the templates of Kotlin print through lambdas.
+     */
     @Test
     void generatingTwiceOnOneThreadAndOnEightGivesTheSameFiles(@org.junit.jupiter.api.io.TempDir java.nio.file.Path root)
             throws java.io.IOException {
-        final java.util.List<String> languages = java.util.List.of("java", "php");
-        for (final String language : languages) {
+        final java.nio.file.Path matrix = root.resolve("matrix.json");
+        ShapeMatrixGenerator.main(new String[] {"3.1", matrix.toString()});
+        for (final String language : java.util.List.of("java", "php", "kotlin", "go")) {
             final java.util.List<java.nio.file.Path> runs = new java.util.ArrayList<>();
             for (final String threads : new String[] {"1", "8", "8"}) {
                 final java.nio.file.Path out = root.resolve(language + "-" + runs.size());
                 ClientGenerator.generateClient(language + "-plus",
-                        java.util.Map.of("skipFormatter", "true", "generationThreads", threads), out);
+                        java.util.Map.of("skipFormatter", "true", "generationThreads", threads), out,
+                        matrix.toString());
                 runs.add(out);
             }
-            assertEquals(tree(runs.get(0)), tree(runs.get(1)), language);
-            assertEquals(tree(runs.get(1)), tree(runs.get(2)), language);
+            final java.util.Map<String, String> serial = tree(runs.get(0));
+            assertTrue(serial.size() > 2000, language + ": " + serial.size());
+            assertEquals(serial, tree(runs.get(1)), language);
+            assertEquals(serial, tree(runs.get(2)), language);
         }
     }
 

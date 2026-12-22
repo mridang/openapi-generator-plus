@@ -170,10 +170,17 @@ public final class GenerationPool {
         final Scope scope = currentScope();
         final Properties settings = SETTINGS.get();
         final AtomicInteger noFailure = new AtomicInteger(Integer.MAX_VALUE);
-        final ForkJoinTask<Outcome<T>> task = pool.submit(
-                () -> unit(action, 0, Supplier::get, scope, settings, noFailure, false));
+        final Supplier<Outcome<T>> call = () -> unit(action, 0, Supplier::get, scope, settings, noFailure, false);
+        final Supplier<Outcome<T>> ended;
+        if (scope.serial) {
+            final Outcome<T> now = call.get();
+            ended = () -> now;
+        } else {
+            final ForkJoinTask<Outcome<T>> task = pool.submit(call::get);
+            ended = task::join;
+        }
         return () -> {
-            final Outcome<T> outcome = task.join();
+            final Outcome<T> outcome = ended.get();
             final Throwable error = outcome.error();
             if (error != null) {
                 throw rethrow(error);
@@ -229,6 +236,25 @@ public final class GenerationPool {
     }
 
     /**
+     * Runs a call as one that asked for one thread: every list it hands to a pool, and every call it starts, runs
+     * on the calling thread, one after another in list order. The result is the reference a run on several
+     * threads must equal. Other runs in the JVM are not affected.
+     *
+     * @param action the call
+     * @param <T> the result type
+     * @return what the call returned
+     */
+    public static <T> T serially(Supplier<T> action) {
+        final Scope saved = CURRENT.get();
+        CURRENT.set(new Scope(saved == null ? MAIN : saved.name(), true));
+        try {
+            return action.get();
+        } finally {
+            restore(saved);
+        }
+    }
+
+    /**
      * The scope of the calling thread: the language it runs for, or the default scope on a thread that runs for
      * none.
      *
@@ -247,6 +273,13 @@ public final class GenerationPool {
         }
         final Properties settings = SETTINGS.get();
         final AtomicInteger firstFailure = new AtomicInteger(Integer.MAX_VALUE);
+        if (scope.serial) {
+            final List<Outcome<R>> outcomes = new ArrayList<>(items.size());
+            for (int i = 0; i < items.size(); i++) {
+                outcomes.add(unit(items.get(i), i, function, scope, settings, firstFailure, cancelling));
+            }
+            return Collections.unmodifiableList(outcomes);
+        }
         final Supplier<List<Outcome<R>>> stream = () -> IntStream.range(0, items.size())
                 .parallel()
                 .<Outcome<R>>mapToObj(index -> unit(items.get(index), index, function, scope, settings, firstFailure, cancelling))
@@ -350,8 +383,16 @@ public final class GenerationPool {
 
         private final AtomicBoolean cancelled = new AtomicBoolean();
 
+        /** Whether the units run on the thread that asks for them, see {@link GenerationPool#serially}. */
+        private final boolean serial;
+
         private Scope(String name) {
+            this(name, false);
+        }
+
+        private Scope(String name, boolean serial) {
             this.name = name;
+            this.serial = serial;
         }
 
         /**
