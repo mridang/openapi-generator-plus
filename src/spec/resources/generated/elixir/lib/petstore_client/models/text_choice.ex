@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.TextChoice do
   @moduledoc """
-  Model for TextChoice.
+  TextChoice is a model class generated from the OpenAPI schema.
 
   """
 

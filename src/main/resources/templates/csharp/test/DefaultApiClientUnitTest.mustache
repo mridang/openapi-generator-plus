@@ -1869,7 +1869,7 @@ public class DefaultApiClientUnitTest
     public void SensitiveHeaderNamesIncludesApiKeyHeaderNames()
     {
         {{#decided.clientApiKeyHeaderNames}}
-        Assert.Contains("{{name}}", DefaultApiClient.SensitiveHeaderNames);
+        Assert.Contains("{{{nameLiteral}}}", DefaultApiClient.SensitiveHeaderNames);
         {{/decided.clientApiKeyHeaderNames}}
     }
 
@@ -1880,7 +1880,7 @@ public class DefaultApiClientUnitTest
         // Use the first spec-declared API-key header for the assertion.
         string[] apiKeyHeaderNames =
         [
-            {{#decided.clientApiKeyHeaderNames}}"{{name}}", {{/decided.clientApiKeyHeaderNames}}
+            {{#decided.clientApiKeyHeaderNames}}"{{{nameLiteral}}}", {{/decided.clientApiKeyHeaderNames}}
         ];
         string apiKeyHeader = apiKeyHeaderNames[0];
 
@@ -4751,7 +4751,7 @@ public class DefaultApiClientUnitTest
     {
         string[] apiKeyHeaderNames =
         [
-            {{#decided.clientApiKeyHeaderNames}}"{{name}}", {{/decided.clientApiKeyHeaderNames}}
+            {{#decided.clientApiKeyHeaderNames}}"{{{nameLiteral}}}", {{/decided.clientApiKeyHeaderNames}}
         ];
         string apiKeyHeader = apiKeyHeaderNames[0];
         HttpRequestMessage? sent = null;

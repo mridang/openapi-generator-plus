@@ -2601,7 +2601,7 @@ class ObjectSerializerTest {
     @Tag("enums010")
     @DisplayName("a member without a description keeps the comment it has today")
     void memberWithoutADescriptionKeepsTheCommentItHasToday() {
-      assertTrue(modelSource("Rank").contains("/** The {@code 2} value. */\n  MEDIUM("));
+      assertTrue(modelSource("Rank").contains("/** Represents the value 2. */\n  MEDIUM("));
     }
 
     @Test

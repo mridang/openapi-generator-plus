@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.ShelfCounts do
   @moduledoc """
-  Model for ShelfCounts.
+  ShelfCounts is a model class generated from the OpenAPI schema.
 
   """
 

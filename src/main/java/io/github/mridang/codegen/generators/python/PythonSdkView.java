@@ -92,18 +92,6 @@ public final class PythonSdkView {
         return PythonOperationView.separated(list("apiKeyHeaderNames"), ", ");
     }
 
-    /** The API-key header names of the spec in lower case, as string literals. */
-    public List<String> apiKeyHeaderLiterals() {
-        final List<String> out = new ArrayList<>();
-        for (final Object header : list("apiKeyHeaderNames")) {
-            final Object name = header instanceof Map ? ((Map<?, ?>) header).get("nameLower") : null;
-            if (name != null && !name.toString().isEmpty()) {
-                out.add(literal.apply(name.toString()));
-            }
-        }
-        return out;
-    }
-
     /** The first declared error schema, as no item or one. */
     public List<?> firstErrorSchemas() {
         final List<?> schemas = list("errorSchemas");

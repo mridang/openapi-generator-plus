@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.PetPageNumberPage do
   @moduledoc """
-  Model for PetPageNumberPage.
+  PetPageNumberPage is a model class generated from the OpenAPI schema.
 
   """
 

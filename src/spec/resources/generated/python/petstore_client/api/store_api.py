@@ -1065,7 +1065,7 @@ class StoreApi(BaseApi):
         """
         if order_id is None:
             raise ValueError(
-                "Missing the required parameter 'order_id' when calling StoreApi.delete_order"
+                "Missing the required parameter 'orderId' when calling StoreApi.delete_order"
             )
 
         path = "/store/order/{orderId}"
@@ -1416,7 +1416,7 @@ class StoreApi(BaseApi):
         """
         if path_swatch is None:
             raise ValueError(
-                "Missing the required parameter 'path_swatch' when calling StoreApi.get_by_swatch"
+                "Missing the required parameter 'pathSwatch' when calling StoreApi.get_by_swatch"
             )
 
         path = "/store/by-swatch/{pathSwatch}"
@@ -1746,7 +1746,7 @@ class StoreApi(BaseApi):
         """
         if account_id is None or account_id == "":
             raise ValueError(
-                "Missing the required parameter 'account_id' when calling StoreApi.get_ledger_entry"
+                "Missing the required parameter 'accountId' when calling StoreApi.get_ledger_entry"
             )
 
         if path is None or path == "":
@@ -1920,7 +1920,7 @@ class StoreApi(BaseApi):
         """
         if memo_id is None or memo_id == "":
             raise ValueError(
-                "Missing the required parameter 'memo_id' when calling StoreApi.get_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.get_memo"
             )
 
         path = "/store/memos/{memoId}"
@@ -2207,7 +2207,7 @@ class StoreApi(BaseApi):
         """
         if order_id is None:
             raise ValueError(
-                "Missing the required parameter 'order_id' when calling StoreApi.get_order_by_id"
+                "Missing the required parameter 'orderId' when calling StoreApi.get_order_by_id"
             )
 
         path = "/store/order/{orderId}"
@@ -2280,12 +2280,12 @@ class StoreApi(BaseApi):
         """
         if tracking_id is None or tracking_id == "":
             raise ValueError(
-                "Missing the required parameter 'tracking_id' when calling StoreApi.get_order_by_tracking_id"
+                "Missing the required parameter 'trackingId' when calling StoreApi.get_order_by_tracking_id"
             )
 
         if options is None or options.session_id is None or options.session_id == "":
             raise ValueError(
-                "Missing the required parameter 'session_id' when calling StoreApi.get_order_by_tracking_id"
+                "Missing the required parameter 'sessionId' when calling StoreApi.get_order_by_tracking_id"
             )
 
         if options is None or options.since is None:
@@ -2768,7 +2768,7 @@ class StoreApi(BaseApi):
         """
         if memo_id is None or memo_id == "":
             raise ValueError(
-                "Missing the required parameter 'memo_id' when calling StoreApi.head_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.head_memo"
             )
 
         path = "/store/memos/{memoId}/revisions"
@@ -2979,7 +2979,7 @@ class StoreApi(BaseApi):
         """
         if memo_id is None or memo_id == "":
             raise ValueError(
-                "Missing the required parameter 'memo_id' when calling StoreApi.options_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.options_memo"
             )
 
         path = "/store/memos/{memoId}/revisions"
@@ -3069,7 +3069,7 @@ class StoreApi(BaseApi):
         """
         if memo_id is None or memo_id == "":
             raise ValueError(
-                "Missing the required parameter 'memo_id' when calling StoreApi.patch_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.patch_memo"
             )
 
         if memo is None:
@@ -3633,7 +3633,7 @@ class StoreApi(BaseApi):
         """
         if ticket_code is None or ticket_code == "":
             raise ValueError(
-                "Missing the required parameter 'ticket_code' when calling StoreApi.tickets_settings"
+                "Missing the required parameter 'ticketCode' when calling StoreApi.tickets_settings"
             )
 
         path = "/store/tickets/settings/{ticketCode}"
@@ -3699,7 +3699,7 @@ class StoreApi(BaseApi):
         """
         if memo_id is None or memo_id == "":
             raise ValueError(
-                "Missing the required parameter 'memo_id' when calling StoreApi.trace_memo"
+                "Missing the required parameter 'memoId' when calling StoreApi.trace_memo"
             )
 
         path = "/store/memos/{memoId}/revisions"

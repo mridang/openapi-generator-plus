@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.WarehouseStockEntryCafe do
   @moduledoc """
-  Model for WarehouseStockEntryCafe.
+  WarehouseStockEntryCafe is a model class generated from the OpenAPI schema.
 
   """
 

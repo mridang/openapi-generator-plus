@@ -49,14 +49,20 @@ class DartModelViewTest {
     return rows.get(0);
   }
 
+  private static CodegenModel named(String name) {
+    CodegenModel model = new CodegenModel();
+    model.classname = name;
+    return model;
+  }
+
   @Test
   void anEnumPrintsItsMembersAndOnlyItsOwnDeclaration() {
-    DartModelView view = view(decide(props("Status", enumOf("on", "off")), "Status"), new CodegenModel());
+    DartModelView view = view(decide(props("Status", enumOf("on", "off")), "Status"), named("Status"));
     Map<String, Object> declared = only(view.enumerations());
     assertThat((List<?>) declared.get("members")).hasSize(2);
     assertThat(declared)
         .containsEntry("toStringExpression", "value")
-        .containsEntry("undescribed", List.of(true));
+        .containsEntry("docLine", "Status is an enumeration of allowed values.");
     assertThat(view.objects()).isEmpty();
     assertThat(view.tuples()).isEmpty();
     assertThat(view.oneOfs()).isEmpty();
@@ -67,9 +73,11 @@ class DartModelViewTest {
   @Test
   void aDescribedModelPrintsItsDescription() {
     CodegenModel model = new CodegenModel();
+    model.classname = "Pet";
     model.description = "A pet";
     Map<String, Object> declared = only(view(decide(props("Pet", object(props("name", string(null)))), "Pet"), model).objects());
-    assertThat(declared).containsEntry("descriptions", List.of("A pet")).containsEntry("undescribed", List.of());
+    assertThat(declared).containsEntry("descriptions", List.of("A pet")).containsEntry("undescribed", List.of())
+        .containsEntry("docLine", "Pet A pet");
   }
 
   @Test

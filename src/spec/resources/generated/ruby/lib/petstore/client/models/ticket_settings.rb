@@ -20,7 +20,7 @@ require_relative 'ticket_mood'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for TicketSettings.
+    # TicketSettings is a model class generated from the OpenAPI schema.
     class TicketSettings < Dry::Struct
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {

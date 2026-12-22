@@ -6,21 +6,11 @@
 {{#vendorExtensions.importGroups}}{{{separator}}}{{#lines}}{{{.}}}{{/lines}}{{/vendorExtensions.importGroups}}
 
 {{#vendorExtensions.dartModel.enumerations}}
-{{#descriptions}}
-/// {{{.}}}
-{{/descriptions}}
-{{#undescribed}}
-/// {{classname}} is an enumeration of allowed values.
-{{/undescribed}}
+/// {{{docLine}}}
 {{>models/enum_body}}
 {{/vendorExtensions.dartModel.enumerations}}
 {{#vendorExtensions.dartModel.objects}}
-{{#descriptions}}
-/// {{classname}} {{{.}}}
-{{/descriptions}}
-{{#undescribed}}
-/// {{classname}} is a model class generated from the OpenAPI schema.
-{{/undescribed}}
+/// {{{docLine}}}
 {{#externalLinks}}
 /// See <{{{url}}}> {{{text}}}
 {{/externalLinks}}
@@ -324,12 +314,7 @@
 }
 {{/vendorExtensions.dartModel.objects}}
 {{#vendorExtensions.dartModel.valueOneOfs}}
-{{#descriptions}}
-/// {{classname}} {{{.}}}
-{{/descriptions}}
-{{#undescribed}}
-/// {{classname}} is a union type (oneOf) of primitive/array variants.
-{{/undescribed}}
+/// {{{docLine}}}
 {{#deprecations}}
 @Deprecated('This schema is deprecated.')
 {{/deprecations}}
@@ -409,12 +394,7 @@ class {{classname}} {
 }
 {{/vendorExtensions.dartModel.valueOneOfs}}
 {{#vendorExtensions.dartModel.oneOfs}}
-{{#descriptions}}
-/// {{classname}} {{{.}}}
-{{/descriptions}}
-{{#undescribed}}
-/// {{classname}} is a union type (oneOf).
-{{/undescribed}}
+/// {{{docLine}}}
 {{#deprecations}}
 @Deprecated('This schema is deprecated.')
 {{/deprecations}}
@@ -529,12 +509,7 @@ class {{classname}} {
 }
 {{/vendorExtensions.dartModel.oneOfs}}
 {{#vendorExtensions.dartModel.valueAnyOfs}}
-{{#descriptions}}
-/// {{classname}} {{{.}}}
-{{/descriptions}}
-{{#undescribed}}
-/// {{classname}} is a union type (anyOf) of primitive/array variants.
-{{/undescribed}}
+/// {{{docLine}}}
 {{#deprecations}}
 @Deprecated('This schema is deprecated.')
 {{/deprecations}}
@@ -614,12 +589,7 @@ class {{classname}} {
 }
 {{/vendorExtensions.dartModel.valueAnyOfs}}
 {{#vendorExtensions.dartModel.anyOfs}}
-{{#descriptions}}
-/// {{classname}} {{{.}}}
-{{/descriptions}}
-{{#undescribed}}
-/// {{classname}} is a union type (anyOf).
-{{/undescribed}}
+/// {{{docLine}}}
 {{#deprecations}}
 @Deprecated('This schema is deprecated.')
 {{/deprecations}}

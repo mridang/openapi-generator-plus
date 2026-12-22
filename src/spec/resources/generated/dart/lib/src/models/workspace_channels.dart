@@ -14,7 +14,7 @@ import 'package:collection/collection.dart';
 
 import '../object_serializer.dart';
 
-/// WorkspaceChannels is a union type (anyOf) of primitive/array variants.
+/// WorkspaceChannels is a union type (anyOf).
 class WorkspaceChannels {
   /// The decoded payload. For a `string`/`byte` variant this is a
   /// [Uint8List]; for an array variant a [List]; for an object variant the

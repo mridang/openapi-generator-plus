@@ -3,12 +3,7 @@
   /** Allowed values for the {@code {{declaringField}}} property. */
   public enum {{typeName}} {
     {{#members}}
-    {{#docs}}
-    /** {{{.}}} */
-    {{/docs}}
-    {{#undocumented}}
-    /** The {@code {{{literal}}}} value. */
-    {{/undocumented}}
+    /** {{{doc}}} */
     {{{name}}}({{{literal}}}){{end}}
     {{/members}}
 

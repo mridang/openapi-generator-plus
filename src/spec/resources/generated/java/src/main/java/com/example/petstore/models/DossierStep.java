@@ -22,9 +22,9 @@ public class DossierStep {
 
   /** Allowed values for the {@code effect} property. */
   public enum EffectEnum {
-    /** The {@code "attach"} value. */
+    /** Represents the value "attach". */
     ATTACH("attach"),
-    /** The {@code "detach"} value. */
+    /** Represents the value "detach". */
     DETACH("detach");
 
     private final String value;

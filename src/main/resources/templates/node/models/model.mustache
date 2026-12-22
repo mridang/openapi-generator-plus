@@ -1174,7 +1174,7 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
     const masked: Record<string, unknown> = { ...(this as unknown as Record<string, unknown>) };
 {{#names}}
     if (masked['{{.}}'] != null) {
-      masked['{{.}}'] = '***';
+      masked['{{.}}'] = '{{secretPlaceholder}}';
     }
 {{/names}}
     return `{{classname}} ${inspect(masked, options)}`;

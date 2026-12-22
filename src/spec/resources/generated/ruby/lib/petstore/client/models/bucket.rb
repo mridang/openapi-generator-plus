@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Enumeration of allowed values for Bucket.
+    # Bucket is an enumeration of allowed values.
     class Bucket
       NUMBER_0 = 0
       NUMBER_1 = 1

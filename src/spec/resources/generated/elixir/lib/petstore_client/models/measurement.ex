@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Measurement do
   @moduledoc """
-  Model for Measurement.
+  Measurement is a model class generated from the OpenAPI schema.
 
   """
 

@@ -4053,7 +4053,7 @@ class AbstractBetterCodegenTest {
   @DisplayName("no template prints a raw text of the specification inside a string literal")
   void noRawWireNameInsideAStringLiteral() throws IOException {
     final Pattern rawTag = Pattern.compile("\\{\\{\\{?(?:baseName|(?:[\\w.]+\\.)?(?:wireName|varName|varDefault|serverUrl|basePath"
-        + "|discriminator|discriminatorName|discriminatorProperty|discriminatorValue|typeProperty|tagKey))\\}?\\}\\}|<%baseName%>");
+        + "|discriminator|discriminatorName|discriminatorProperty|discriminatorValue|typeProperty|tagKey|nameLower|lowerName))\\}?\\}\\}|<%baseName%>");
     /* A url or a path is specification text in the api files; elsewhere the names are links and imports. */
     final Pattern rawApiTag = Pattern.compile("\\{\\{\\{?(?:path|url)\\}?\\}\\}");
     final Pattern mustacheTag = Pattern.compile("\\{\\{[^{}]*\\}\\}|<%[^%]*%>");
@@ -4080,6 +4080,64 @@ class AbstractBetterCodegenTest {
       }
     }
     assertTrue(raw.isEmpty(), "raw text inside a string literal, print the literal beside it (wireLiteral, opUrlTemplate, urlLiteral): " + raw);
+  }
+
+  @Test
+  @DisplayName("no runtime template types the sensitive header words or the secret placeholder by hand")
+  void theSensitiveWordsAndThePlaceholderAreTheDecidedOnes() throws IOException {
+    final Pattern words = Pattern.compile("contains\\w*\\??\\([^)]*[\"'](?:key|token|secret)[\"']|[\"'](?:key|token|secret)[\"'] in |key\\|token\\|secret");
+    final Pattern placeholder = Pattern.compile("[\"'`].*(?<!\\*)\\*{3}(?!\\*).*[\"'`]");
+    final Pattern testPath = Pattern.compile("[/\\\\]tests?[/\\\\]");
+    final List<String> typed = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")
+          && !testPath.matcher(f.toString()).find()
+          && !f.endsWith("readme.mustache") && !f.endsWith("skills.mustache")).sorted().collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          final String code = line.strip();
+          if (!isCommentLine(code) && !code.startsWith("assert!") && (words.matcher(code).find() || placeholder.matcher(code).find())) {
+            typed.add(file + " " + code);
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), typed, "print sensitiveHeaderWords and secretPlaceholder");
+  }
+
+  @Test
+  @DisplayName("no template words the documentation of an undescribed model or enum member")
+  void theFallbackSentencesAreDecidedInJava() throws IOException {
+    final Pattern sentence = Pattern.compile("is an enumeration of|is a model class generated|(?:is a |^\\W*U)union type |Union type for "
+        + "|Model for \\{|Model class for \\{|(?i)represents the value|Enum value `|The \\{@code \\{\\{\\{literal");
+    final List<String> worded = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")
+          && !f.toString().matches(".*[/\\\\]tests?[/\\\\].*")).sorted().collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          if (sentence.matcher(line).find()) {
+            worded.add(file + " " + line.strip());
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), worded, "print the sentence of ModelSentence");
+  }
+
+  @Test
+  @DisplayName("no template names the missing parameter of a call by itself")
+  void theMissingParameterMessageIsDecidedInJava() throws IOException {
+    final Pattern worded = Pattern.compile("Missing the required parameter '\\{\\{|Missing the required parameter '\\{}'[^\"]*\", \"(?!\\{\\{\\{vendorExtensions\\.(?:missingName|op\\.firstRequiredFormParamLiteral)}}})");
+    final List<String> found = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")).sorted().collect(Collectors.toList())) {
+        for (final String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+          if (worded.matcher(line).find()) {
+            found.add(file + " " + line.strip());
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), found, "print missingMessage or missingName");
   }
 
   @Test

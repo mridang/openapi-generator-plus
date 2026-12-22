@@ -134,7 +134,7 @@ class BetterJavaCodegenTest {
         assertEquals(1, harvested.size(),
                 "only apiKey schemes with in=header must be harvested");
         assertEquals("X-Api-Key", harvested.get(0).get("name"));
-        assertEquals("x-api-key", harvested.get(0).get("lowerName"),
+        assertEquals("x-api-key", harvested.get(0).get("nameLowerLiteral"),
                 "lowercased mirror must be emitted for the runtime sensitive-header set");
         Boolean flag = (Boolean) codegen.additionalProperties().get("hasApiKeyHeaderNames");
         assertNotNull(flag);

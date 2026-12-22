@@ -111,11 +111,11 @@ class OAuth2ImplicitAuthenticator(HttpAwareAuthenticator):
     def __repr__(self) -> str:
         """Redacts the access token so it never leaks into logs or tracebacks.
 
-        The token is shown as the literal ``***`` once set (``None`` before
+        The token is shown as the literal ``{{secretPlaceholder}}`` once set (``None`` before
         the redirect) while non-sensitive fields remain visible to keep the
         representation useful for debugging.
         """
-        token = '***' if self._access_token is not None else None
+        token = '{{secretPlaceholder}}' if self._access_token is not None else None
         return (
             f"{type(self).__name__}(host={self._host!r}, "
             f"client_id={self._client_id!r}, "

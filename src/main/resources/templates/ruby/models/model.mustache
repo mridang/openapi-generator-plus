@@ -49,12 +49,7 @@ module {{moduleName}}
     end
 {{/vendorExtensions.rubyM.enumerations}}
 {{#vendorExtensions.rubyM.exclusiveUnions}}
-{{#vendorExtensions.rubyM.descriptions}}
-    # {{{.}}}
-{{/vendorExtensions.rubyM.descriptions}}
-{{#vendorExtensions.rubyM.undescribed}}
-    # Union type for {{classname}}.
-{{/vendorExtensions.rubyM.undescribed}}
+    # {{{vendorExtensions.rubyM.docLine}}}
 {{#vendorExtensions.rubyM.deprecations}}
     # @deprecated This schema is deprecated.
 {{/vendorExtensions.rubyM.deprecations}}
@@ -226,12 +221,7 @@ module {{moduleName}}
     end
 {{/vendorExtensions.rubyM.exclusiveUnions}}
 {{#vendorExtensions.rubyM.inclusiveUnions}}
-{{#vendorExtensions.rubyM.descriptions}}
-    # {{{.}}}
-{{/vendorExtensions.rubyM.descriptions}}
-{{#vendorExtensions.rubyM.undescribed}}
-    # Union type for {{classname}}.
-{{/vendorExtensions.rubyM.undescribed}}
+    # {{{vendorExtensions.rubyM.docLine}}}
 {{#vendorExtensions.rubyM.deprecations}}
     # @deprecated This schema is deprecated.
 {{/vendorExtensions.rubyM.deprecations}}
@@ -426,12 +416,7 @@ module {{moduleName}}
     end
 {{/vendorExtensions.rubyM.tuples}}
 {{#vendorExtensions.rubyM.classes}}
-    {{#vendorExtensions.rubyM.descriptions}}
-    # {{{.}}}
-    {{/vendorExtensions.rubyM.descriptions}}
-    {{#vendorExtensions.rubyM.undescribed}}
-    # Model class for {{classname}}.
-    {{/vendorExtensions.rubyM.undescribed}}
+    # {{{vendorExtensions.rubyM.docLine}}}
     {{#vendorExtensions.rubyM.deprecations}}
     # @deprecated This schema is deprecated.
     {{/vendorExtensions.rubyM.deprecations}}
@@ -542,7 +527,7 @@ module {{moduleName}}
 
         fields = self.class::ATTRIBUTE_MAP.keys.map do |name|
           value = send(name)
-          "#{name}=#{PASSWORD_ATTRIBUTES.key?(name) && !value.nil? ? '***' : value.inspect}"
+          "#{name}=#{PASSWORD_ATTRIBUTES.key?(name) && !value.nil? ? '{{secretPlaceholder}}' : value.inspect}"
         end
         "#<#{self.class.name} #{fields.join(' ')}>"
       end
@@ -701,12 +686,7 @@ module {{moduleName}}
     end
 {{/vendorExtensions.rubyM.classes}}
 {{#vendorExtensions.rubyM.emptyClasses}}
-    {{#vendorExtensions.rubyM.descriptions}}
-    # {{{.}}}
-    {{/vendorExtensions.rubyM.descriptions}}
-    {{#vendorExtensions.rubyM.undescribed}}
-    # Model class for {{classname}}.
-    {{/vendorExtensions.rubyM.undescribed}}
+    # {{{vendorExtensions.rubyM.docLine}}}
     {{#vendorExtensions.rubyM.deprecations}}
     # @deprecated This schema is deprecated.
     {{/vendorExtensions.rubyM.deprecations}}

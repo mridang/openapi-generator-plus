@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Token do
   @moduledoc """
-  Model for Token.
+  Token is a model class generated from the OpenAPI schema.
 
   """
 

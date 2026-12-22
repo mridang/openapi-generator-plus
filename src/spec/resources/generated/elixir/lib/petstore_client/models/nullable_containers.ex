@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.NullableContainers do
   @moduledoc """
-  Model for NullableContainers.
+  NullableContainers is a model class generated from the OpenAPI schema.
 
   """
 

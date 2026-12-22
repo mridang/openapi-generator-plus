@@ -21,7 +21,7 @@ public class EnumFlags {
 
   /** Allowed values for the {@code flag} property. */
   public enum FlagEnum {
-    /** The {@code true} value. */
+    /** Represents the value true. */
     TRUE_VALUE(true);
 
     private final boolean value;
@@ -70,9 +70,9 @@ public class EnumFlags {
 
   /** Allowed values for the {@code ratio} property. */
   public enum RatioEnum {
-    /** The {@code 1.5D} value. */
+    /** Represents the value 1.5D. */
     NUMBER_1_DOT_5(1.5D),
-    /** The {@code 2.5D} value. */
+    /** Represents the value 2.5D. */
     NUMBER_2_DOT_5(2.5D);
 
     private final double value;

@@ -23,11 +23,11 @@ public class Order {
 
   /** Allowed values for the {@code status} property. */
   public enum StatusEnum {
-    /** The {@code "placed"} value. */
+    /** Represents the value "placed". */
     PLACED("placed"),
-    /** The {@code "approved"} value. */
+    /** Represents the value "approved". */
     APPROVED("approved"),
-    /** The {@code "delivered"} value. */
+    /** Represents the value "delivered". */
     DELIVERED("delivered");
 
     private final String value;

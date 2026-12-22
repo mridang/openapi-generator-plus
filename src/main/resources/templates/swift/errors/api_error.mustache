@@ -172,7 +172,7 @@ public class ApiException: {{rootErrorClassName}}, LocalizedError, @unchecked Se
             let secret =
                 secretNames.contains(lower) || {{#sensitiveHeaderWords}}lower.contains("{{word}}"){{or}}{{/sensitiveHeaderWords}}
             /* A header sent once is a string; a repeated header is an array of every value. */
-            let lines = headers.values(forName: name).map { secret ? "***" : $0 }
+            let lines = headers.values(forName: name).map { secret ? "{{secretPlaceholder}}" : $0 }
             shown[name] = lines.count == 1 ? lines[0] : lines
         }
         return shown

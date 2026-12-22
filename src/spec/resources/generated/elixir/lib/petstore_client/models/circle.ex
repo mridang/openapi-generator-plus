@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Circle do
   @moduledoc """
-  Model for Circle.
+  Circle is a model class generated from the OpenAPI schema.
 
   """
 

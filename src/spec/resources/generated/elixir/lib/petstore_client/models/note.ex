@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.Note do
   @moduledoc """
-  Model for Note.
+  Note is a model class generated from the OpenAPI schema.
 
   """
 

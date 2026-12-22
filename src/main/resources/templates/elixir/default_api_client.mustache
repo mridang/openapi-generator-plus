@@ -1699,7 +1699,7 @@ defmodule {{moduleName}}.DefaultApiClient do
   defp strip_sensitive_headers(headers) when is_map(headers) do
     Enum.reject(headers, fn {k, _v} ->
       lowered = String.downcase(to_string(k))
-      lowered in @sensitive_redirect_headers or String.contains?(lowered, ["key", "token", "secret"])
+      lowered in @sensitive_redirect_headers or String.contains?(lowered, [{{#sensitiveHeaderWords}}"{{word}}"{{comma}}{{/sensitiveHeaderWords}}])
     end)
     |> Map.new()
   end

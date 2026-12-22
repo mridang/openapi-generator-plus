@@ -22,9 +22,9 @@ public class SubmitTicket {
 
   /** Allowed values for the {@code replyChannels} property. */
   public enum ReplyChannelsEnum {
-    /** The {@code "text"} value. */
+    /** Represents the value "text". */
     TEXT("text"),
-    /** The {@code "audio"} value. */
+    /** Represents the value "audio". */
     AUDIO("audio");
 
     private final String value;

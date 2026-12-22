@@ -10,7 +10,7 @@
 
 defmodule PetstoreClient.Models.UploadPetCertificateRequest do
   @moduledoc """
-  Model for UploadPetCertificateRequest.
+  UploadPetCertificateRequest is a model class generated from the OpenAPI schema.
 
   """
 
