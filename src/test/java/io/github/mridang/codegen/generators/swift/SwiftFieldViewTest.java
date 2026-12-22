@@ -39,6 +39,7 @@ class SwiftFieldViewTest {
     void aTupleIsComparedByItsArityAndAnyOtherPropertyByEquality() {
         assertEquals("ObjectSerializer.sameTuple3(lhs.pair, rhs.pair)", SwiftFieldView.equality("pair", 3));
         assertEquals("lhs.name == rhs.name", SwiftFieldView.equality("name", null));
+        assertEquals("lhs.`default` == rhs.`default`", SwiftFieldView.equality("`default`", null));
     }
 
     @Test

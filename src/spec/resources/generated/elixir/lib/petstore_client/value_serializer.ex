@@ -78,13 +78,8 @@ defmodule PetstoreClient.ValueSerializer do
   # A `format: date` parameter writes only the calendar date of a date-time
   # value, for a single value and for each element of an array alike. Any
   # other schema type passes the value through unchanged.
-  defp date_only_value(value, schema_type)
-       when schema_type in ["Date", "Date.t()"] and is_list(value),
-       do: Enum.map(value, &calendar_date/1)
-
-  defp date_only_value(value, schema_type) when schema_type in ["Date", "Date.t()"],
-    do: calendar_date(value)
-
+  defp date_only_value(value, "date[]") when is_list(value), do: Enum.map(value, &calendar_date/1)
+  defp date_only_value(value, "date"), do: calendar_date(value)
   defp date_only_value(value, _schema_type), do: value
 
   defp calendar_date(%DateTime{} = dt), do: DateTime.to_date(dt)
@@ -614,16 +609,9 @@ defmodule PetstoreClient.ValueSerializer do
     enum_wire_value(value, schema_type) || value
   end
 
-  # Peels one Elixir array-container level ("[Inner]") to recover the element
-  # type used for per-item enum resolution; non-array descriptors pass through.
-  defp enum_element_type("[" <> rest) when is_binary(rest) do
-    String.replace_suffix(rest, "]", "")
-  end
-
-  # A `uniqueItems` array parameter is typed "MapSet.t(Inner)"; its element is Inner.
-  defp enum_element_type("MapSet.t(" <> rest) when is_binary(rest) do
-    String.replace_suffix(rest, ")", "")
-  end
+  # A list of enum values is told as the enum's name with "[]"; its element is the enum.
+  defp enum_element_type(schema_type) when is_binary(schema_type),
+    do: String.replace_suffix(schema_type, "[]", "")
 
   defp enum_element_type(schema_type), do: schema_type
 

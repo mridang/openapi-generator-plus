@@ -1,6 +1,6 @@
-# {{appNameBase}} SDK
+# {{{appNameBaseMarkdown}}} SDK
 
-Auto-generated Rust SDK client for the {{appName}} API.
+Auto-generated Rust SDK client for the {{{appNameMarkdown}}} API.
 
 {{#decided.clientWhen.hasInfoBlock}}
 ## API information
@@ -502,7 +502,7 @@ cargo deny check
 - Version: `{{packageVersion}}`
 - Edition: `2021`
 - MSRV: `1.89`
-- License: {{licenseId}}
+- License: {{{licenseIdMarkdown}}}
 {{#decided.clientWhen.hasAuthors}}
 - Authors: {{#rustClient.authors}}{{{name}}}{{{separator}}}{{/rustClient.authors}}
 {{/decided.clientWhen.hasAuthors}}
@@ -623,7 +623,7 @@ through a local HTTP-CONNECT bridge or configure it at the OS level.
 
 ### `LICENSE` file is not auto-emitted
 
-The package manifest declares {{licenseId}}, but no `LICENSE` / `LICENSE.md` file
+The package manifest declares {{{licenseIdMarkdown}}}, but no `LICENSE` / `LICENSE.md` file
 is generated alongside the sources. Drop the appropriate license text
 into the generated tree as part of your release pipeline before
 publishing to a registry — most registries warn or block on a missing

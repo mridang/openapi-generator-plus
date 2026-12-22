@@ -335,4 +335,59 @@ class DecidedParameterTest {
         org.junit.jupiter.api.Assertions.assertEquals("<>", view.paramDocLine());
     }
 
+    private static CodegenParameter typed(java.util.function.Consumer<CodegenParameter> arrange) {
+        final CodegenParameter parameter = new CodegenParameter();
+        parameter.dataType = "Printed<Type>";
+        arrange.accept(parameter);
+        return parameter;
+    }
+
+    private static CodegenParameter listOf(java.util.function.Consumer<org.openapitools.codegen.CodegenProperty> arrange) {
+        final org.openapitools.codegen.CodegenProperty items = new org.openapitools.codegen.CodegenProperty();
+        items.dataType = "Printed<Item>";
+        arrange.accept(items);
+        return typed(p -> {
+            p.isArray = true;
+            p.items = items;
+        });
+    }
+
+    @Test
+    void theSchemaTagSaysHowTheTextIsWrittenAndNeverThePrintedType() {
+        assertEquals("date", DecidedParameter.schemaTagOf(typed(p -> p.isDate = true)));
+        assertEquals("date[]", DecidedParameter.schemaTagOf(listOf(i -> i.isDate = true)));
+        assertEquals("time", DecidedParameter.schemaTagOf(typed(p -> p.dataFormat = "time")));
+        assertEquals("time[]", DecidedParameter.schemaTagOf(listOf(i -> i.dataFormat = "time")));
+        assertEquals("uuid", DecidedParameter.schemaTagOf(typed(p -> {
+            p.isString = true;
+            p.isUuid = true;
+        })));
+        assertEquals("uuid[]", DecidedParameter.schemaTagOf(listOf(i -> i.isUuid = true)));
+    }
+
+    @Test
+    void theSchemaTagOfANamedEnumIsItsName() {
+        assertEquals("Color", DecidedParameter.schemaTagOf(typed(p -> {
+            p.isEnumRef = true;
+            p.dataType = "Color";
+        })));
+        assertEquals("Color[]", DecidedParameter.schemaTagOf(listOf(i -> {
+            i.isEnumRef = true;
+            i.dataType = "Color";
+        })));
+    }
+
+    @Test
+    void theSchemaTagOfAnyOtherValueIsItsOpenApiType() {
+        assertEquals("string", DecidedParameter.schemaTagOf(typed(p -> p.isString = true)));
+        assertEquals("string", DecidedParameter.schemaTagOf(typed(p -> p.isDateTime = true)));
+        assertEquals("integer", DecidedParameter.schemaTagOf(typed(p -> p.isLong = true)));
+        assertEquals("number", DecidedParameter.schemaTagOf(typed(p -> p.isDouble = true)));
+        assertEquals("boolean", DecidedParameter.schemaTagOf(typed(p -> p.isBoolean = true)));
+        assertEquals("object", DecidedParameter.schemaTagOf(typed(p -> p.isModel = true)));
+        assertEquals("any", DecidedParameter.schemaTagOf(typed(p -> p.isAnyType = true)));
+        assertEquals("array", DecidedParameter.schemaTagOf(listOf(i -> i.isString = true)));
+        assertEquals("array", DecidedParameter.schemaTagOf(listOf(i -> i.isArray = true)));
+        assertEquals("array", DecidedParameter.schemaTagOf(typed(p -> p.isArray = true)));
+    }
 }

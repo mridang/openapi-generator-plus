@@ -667,7 +667,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -737,7 +737,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Map<String, Object> formBody = new LinkedHashMap<>();
@@ -815,7 +815,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Map<String, Object> formBody = new LinkedHashMap<>();
@@ -929,7 +929,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -1023,7 +1023,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Map<String, Object> formBody = new LinkedHashMap<>();
@@ -1101,7 +1101,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Map<String, Object> formBody = new LinkedHashMap<>();
@@ -1185,7 +1185,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Map<String, Object> formBody = new LinkedHashMap<>();
@@ -1395,7 +1395,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     java.util.StringJoiner cookieJoiner = new java.util.StringJoiner("; ");
@@ -1403,7 +1403,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
       String apiKeyCookieValue =
           String.valueOf(
               ValueSerializer.serializeStyled(
-                  "api_key", options.apiKey(), "cookie", "String", null, "form", true));
+                  "api_key", options.apiKey(), "cookie", "string", null, "form", true));
       /* RFC 6265 — the value is sent exactly as given when every character is a
        * legal cookie-octet (a value the caller percent-encoded stays as written),
        * and is refused before any request otherwise: the SDK never encodes a
@@ -1536,12 +1536,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false))
+                        "petId", petId, "path", "integer", null, "simple", false))
             .replace(
                 "{" + "documentId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "documentId", documentId, "path", "Long", null, "simple", false));
+                        "documentId", documentId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -1635,7 +1635,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "bornOn" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "bornOn", bornOn, "path", "LocalDate", null, "simple", false));
+                        "bornOn", bornOn, "path", "date", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -1736,7 +1736,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "status",
           ValueSerializer.serializeStyled(
-              "status", options.status(), "query", "String", null, "form", true),
+              "status", options.status(), "query", "string", null, "form", true),
           false);
     }
     if (options != null && options.filter() != null) {
@@ -1747,7 +1747,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "bornAfter",
           ValueSerializer.serializeStyled(
-              "bornAfter", options.bornAfter(), "query", "LocalDate", null, "form", true),
+              "bornAfter", options.bornAfter(), "query", "date", null, "form", true),
           false);
     }
     if (options != null && options.n2ndPage() != null) {
@@ -1755,7 +1755,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "2ndPage",
           ValueSerializer.serializeStyled(
-              "2ndPage", options.n2ndPage(), "query", "Integer", null, "form", true),
+              "2ndPage", options.n2ndPage(), "query", "integer", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -1764,13 +1764,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           "Report-Date",
           (String)
               ValueSerializer.serializeStyled(
-                  "Report-Date",
-                  options.reportDate(),
-                  "header",
-                  "LocalDate",
-                  null,
-                  "simple",
-                  false));
+                  "Report-Date", options.reportDate(), "header", "date", null, "simple", false));
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
@@ -1900,7 +1894,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     if (server != null) {
       String serverUrl = server.getUrl();
       if (serverUrl.startsWith("http://") || serverUrl.startsWith("https://")) {
@@ -2037,7 +2031,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     if (server != null) {
       String serverUrl = server.getUrl();
       if (serverUrl.startsWith("http://") || serverUrl.startsWith("https://")) {
@@ -2143,7 +2137,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -2243,7 +2237,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -2402,7 +2396,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     if (server != null) {
       String serverUrl = server.getUrl();
       if (serverUrl.startsWith("http://") || serverUrl.startsWith("https://")) {
@@ -2483,14 +2477,14 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "name" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "name", name, "path", "String", null, "simple", false));
+                        "name", name, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options.category() != null) {
       ValueSerializer.putQuery(
           queryParams,
           "category",
           ValueSerializer.serializeStyled(
-              "category", options.category(), "query", "String", null, "form", true),
+              "category", options.category(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -2502,7 +2496,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                   "X-Correlation-Id",
                   options.xCorrelationId(),
                   "header",
-                  "String",
+                  "string",
                   null,
                   "simple",
                   false));
@@ -2572,7 +2566,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "note",
           ValueSerializer.serializeStyled(
-              "note", options.note(), "query", "String", null, "form", true),
+              "note", options.note(), "query", "string", null, "form", true),
           false);
     }
     if (options.rank() == null) {
@@ -2582,7 +2576,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "rank",
           ValueSerializer.serializeStyled(
-              "rank", options.rank(), "query", "Long", null, "form", true),
+              "rank", options.rank(), "query", "integer", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -2687,7 +2681,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -2797,12 +2791,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false))
+                        "petId", petId, "path", "integer", null, "simple", false))
             .replace(
                 "{" + "photoId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "photoId", photoId, "path", "Long", null, "simple", false));
+                        "photoId", photoId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -2911,12 +2905,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false))
+                        "petId", petId, "path", "integer", null, "simple", false))
             .replace(
                 "{" + "photoId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "photoId", photoId, "path", "Long", null, "simple", false));
+                        "photoId", photoId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -3025,12 +3019,12 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false))
+                        "petId", petId, "path", "integer", null, "simple", false))
             .replace(
                 "{" + "photoId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "photoId", photoId, "path", "Long", null, "simple", false));
+                        "photoId", photoId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -3112,19 +3106,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false))
+                        "petId", petId, "path", "integer", null, "simple", false))
             .replace(
                 "{" + "asOf" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "asOf", asOf, "path", "LocalDate", null, "matrix", false));
+                        "asOf", asOf, "path", "date", null, "matrix", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options.days() != null) {
       ValueSerializer.putQuery(
           queryParams,
           "days",
           ValueSerializer.serializeStyled(
-              "days", options.days(), "query", "List<LocalDate>", "multi", "form", true),
+              "days", options.days(), "query", "date[]", "multi", "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -3133,7 +3127,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
       String sessionCookieValue =
           String.valueOf(
               ValueSerializer.serializeStyled(
-                  "session", options.session(), "cookie", "String", null, "form", true));
+                  "session", options.session(), "cookie", "string", null, "form", true));
       /* RFC 6265 — the value is sent exactly as given when every character is a
        * legal cookie-octet (a value the caller percent-encoded stays as written),
        * and is refused before any request otherwise: the SDK never encodes a
@@ -3255,19 +3249,19 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "matrix", false))
+                        "petId", petId, "path", "integer", null, "matrix", false))
             .replace(
                 "{" + "tagName" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "tagName", tagName, "path", "String", null, "label", false));
+                        "tagName", tagName, "path", "string", null, "label", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.colors() != null) {
       ValueSerializer.putQuery(
           queryParams,
           "colors",
           ValueSerializer.serializeStyled(
-              "colors", options.colors(), "query", "List<String>", "pipes", "pipeDelimited", false),
+              "colors", options.colors(), "query", "array", "pipes", "pipeDelimited", false),
           false);
     }
     if (options != null && options.sizes() != null) {
@@ -3275,7 +3269,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "sizes",
           ValueSerializer.serializeStyled(
-              "sizes", options.sizes(), "query", "List<String>", "ssv", "spaceDelimited", false),
+              "sizes", options.sizes(), "query", "array", "ssv", "spaceDelimited", false),
           false);
     }
     if (options != null && options.filter() != null) {
@@ -3283,7 +3277,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "filter",
           ValueSerializer.serializeStyled(
-              "filter", options.filter(), "query", "String", null, "form", true),
+              "filter", options.filter(), "query", "string", null, "form", true),
           false);
     }
     if (options != null && options.revision() != null) {
@@ -3291,7 +3285,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "revision",
           ValueSerializer.serializeStyled(
-              "revision", options.revision(), "query", "String", null, "form", true),
+              "revision", options.revision(), "query", "string", null, "form", true),
           true);
     }
     if (options != null && options.criteria() != null) {
@@ -3299,7 +3293,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "criteria",
           ValueSerializer.serializeStyled(
-              "criteria", options.criteria(), "query", "PetCriteria", null, "form", true),
+              "criteria", options.criteria(), "query", "object", null, "form", true),
           false);
     }
     if (options != null && options.criteriaCsv() != null) {
@@ -3307,7 +3301,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "criteriaCsv",
           ValueSerializer.serializeStyled(
-              "criteriaCsv", options.criteriaCsv(), "query", "PetCriteria", null, "form", false),
+              "criteriaCsv", options.criteriaCsv(), "query", "object", null, "form", false),
           false);
     }
     if (options != null && options.criteriaDeep() != null) {
@@ -3319,7 +3313,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "fingerprint",
           ValueSerializer.serializeStyled(
-              "fingerprint", options.fingerprint(), "query", "byte[]", null, "form", true),
+              "fingerprint", options.fingerprint(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -3328,13 +3322,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           "X-Criteria",
           (String)
               ValueSerializer.serializeStyled(
-                  "X-Criteria",
-                  options.xCriteria(),
-                  "header",
-                  "PetCriteria",
-                  null,
-                  "simple",
-                  false));
+                  "X-Criteria", options.xCriteria(), "header", "object", null, "simple", false));
     }
     if (options != null && options.xFingerprint() != null) {
       headerParams.put(
@@ -3344,7 +3332,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                   "X-Fingerprint",
                   options.xFingerprint(),
                   "header",
-                  "byte[]",
+                  "string",
                   null,
                   "simple",
                   false));
@@ -3476,7 +3464,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     if (server != null) {
       String serverUrl = server.getUrl();
       if (serverUrl.startsWith("http://") || serverUrl.startsWith("https://")) {
@@ -3571,7 +3559,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "cursor",
           ValueSerializer.serializeStyled(
-              "cursor", options.cursor(), "query", "String", null, "form", true),
+              "cursor", options.cursor(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -3669,7 +3657,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "limit",
           ValueSerializer.serializeStyled(
-              "limit", options.limit(), "query", "Integer", null, "form", true),
+              "limit", options.limit(), "query", "integer", null, "form", true),
           false);
     }
     if (options != null && options.cursor() != null) {
@@ -3677,7 +3665,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "cursor",
           ValueSerializer.serializeStyled(
-              "cursor", options.cursor(), "query", "String", null, "form", true),
+              "cursor", options.cursor(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -3803,7 +3791,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "since",
           ValueSerializer.serializeStyled(
-              "since", options.since(), "query", "String", null, "form", true),
+              "since", options.since(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -3935,7 +3923,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "limit",
           ValueSerializer.serializeStyled(
-              "limit", options.limit(), "query", "Integer", null, "form", true),
+              "limit", options.limit(), "query", "integer", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -4066,7 +4054,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "cursor",
           ValueSerializer.serializeStyled(
-              "cursor", options.cursor(), "query", "String", null, "form", true),
+              "cursor", options.cursor(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -4162,7 +4150,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "limit",
           ValueSerializer.serializeStyled(
-              "limit", options.limit(), "query", "Integer", null, "form", true),
+              "limit", options.limit(), "query", "integer", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -4293,7 +4281,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "pos",
           ValueSerializer.serializeStyled(
-              "pos", options.pos(), "query", "String", null, "form", true),
+              "pos", options.pos(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -4420,7 +4408,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "offset",
           ValueSerializer.serializeStyled(
-              "offset", options.offset(), "query", "Integer", null, "form", true),
+              "offset", options.offset(), "query", "integer", null, "form", true),
           false);
     }
     if (options != null && options.limit() != null) {
@@ -4428,7 +4416,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "limit",
           ValueSerializer.serializeStyled(
-              "limit", options.limit(), "query", "Integer", null, "form", true),
+              "limit", options.limit(), "query", "integer", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -4556,7 +4544,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "page",
           ValueSerializer.serializeStyled(
-              "page", options.page(), "query", "Integer", null, "form", true),
+              "page", options.page(), "query", "integer", null, "form", true),
           false);
     }
     if (options != null && options.perPage() != null) {
@@ -4564,7 +4552,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "per_page",
           ValueSerializer.serializeStyled(
-              "per_page", options.perPage(), "query", "Integer", null, "form", true),
+              "per_page", options.perPage(), "query", "integer", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -4692,7 +4680,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "starting_after",
           ValueSerializer.serializeStyled(
-              "starting_after", options.startingAfter(), "query", "String", null, "form", true),
+              "starting_after", options.startingAfter(), "query", "string", null, "form", true),
           false);
     }
     if (options != null && options.limit() != null) {
@@ -4700,7 +4688,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "limit",
           ValueSerializer.serializeStyled(
-              "limit", options.limit(), "query", "Integer", null, "form", true),
+              "limit", options.limit(), "query", "integer", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -5018,7 +5006,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -5158,7 +5146,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -5229,14 +5217,14 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options.callbackUri() != null) {
       ValueSerializer.putQuery(
           queryParams,
           "callbackUri",
           ValueSerializer.serializeStyled(
-              "callbackUri", options.callbackUri(), "query", "URI", null, "form", true),
+              "callbackUri", options.callbackUri(), "query", "string", null, "form", true),
           false);
     }
     if (options.filter() != null) {
@@ -5244,7 +5232,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "filter",
           ValueSerializer.serializeStyled(
-              "filter", options.filter(), "query", "Object", null, "form", true),
+              "filter", options.filter(), "query", "any", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -5322,14 +5310,14 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options.snoozeMinutes() != null) {
       ValueSerializer.putQuery(
           queryParams,
           "snoozeMinutes",
           ValueSerializer.serializeStyled(
-              "snoozeMinutes", options.snoozeMinutes(), "query", "Long", null, "form", true),
+              "snoozeMinutes", options.snoozeMinutes(), "query", "integer", null, "form", true),
           false);
     }
     if (options.channel() != null) {
@@ -5337,7 +5325,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "channel",
           ValueSerializer.serializeStyled(
-              "channel", options.channel(), "query", "String", null, "form", true),
+              "channel", options.channel(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -5402,7 +5390,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "owner",
           ValueSerializer.serializeStyled(
-              "owner", options.owner(), "query", "String", null, "form", true),
+              "owner", options.owner(), "query", "string", null, "form", true),
           false);
     }
     if (options.tags() != null) {
@@ -5410,7 +5398,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "tags",
           ValueSerializer.serializeStyled(
-              "tags", options.tags(), "query", "List<String>", "multi", "form", true),
+              "tags", options.tags(), "query", "array", "multi", "form", true),
           false);
     }
     if (options.ids() != null) {
@@ -5418,7 +5406,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "ids",
           ValueSerializer.serializeStyled(
-              "ids", options.ids(), "query", "List<Long>", "multi", "form", true),
+              "ids", options.ids(), "query", "array", "multi", "form", true),
           false);
     }
     if (options.owners() != null) {
@@ -5426,7 +5414,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "owners",
           ValueSerializer.serializeStyled(
-              "owners", options.owners(), "query", "List<Tag>", "multi", "form", true),
+              "owners", options.owners(), "query", "array", "multi", "form", true),
           false);
     }
     if (options.cursor() != null) {
@@ -5434,7 +5422,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           queryParams,
           "cursor",
           ValueSerializer.serializeStyled(
-              "cursor", options.cursor(), "query", "String", null, "form", true),
+              "cursor", options.cursor(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -5573,7 +5561,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -5686,7 +5674,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -5799,7 +5787,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -5915,7 +5903,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -5991,7 +5979,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Map<String, Object> formBody = new LinkedHashMap<>();
@@ -6028,7 +6016,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
           formBody,
           "aliases",
           ValueSerializer.serializeStyled(
-              "aliases", options.aliases(), "query", "List<String>", null, "pipeDelimited", false),
+              "aliases", options.aliases(), "query", "array", null, "pipeDelimited", false),
           false);
     }
     if (options.limits() != null) {
@@ -6150,7 +6138,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -6222,7 +6210,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Map<String, Object> formBody = new LinkedHashMap<>();
@@ -6299,7 +6287,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Map<String, Object> formBody = new LinkedHashMap<>();
@@ -6434,7 +6422,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -6603,7 +6591,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
                 "{" + "petId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "petId", petId, "path", "Long", null, "simple", false));
+                        "petId", petId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     /* This operation declares more than one request content-type. The

@@ -1913,7 +1913,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -2053,7 +2053,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -2213,7 +2213,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -2374,7 +2374,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -2503,7 +2503,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -2660,7 +2660,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -2820,7 +2820,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -3119,7 +3119,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -3143,7 +3143,7 @@ defmodule PetstoreClient.Api.PetApi do
             "api_key",
             options.api_key,
             :cookie,
-            "String.t()",
+            "string",
             nil,
             "form",
             true
@@ -3330,7 +3330,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -3346,7 +3346,7 @@ defmodule PetstoreClient.Api.PetApi do
           "documentId",
           document_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -3490,7 +3490,7 @@ defmodule PetstoreClient.Api.PetApi do
           "bornOn",
           born_on,
           :path,
-          "Date.t()",
+          "date",
           nil,
           "simple",
           false
@@ -3643,7 +3643,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "status",
                  options.status,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -3673,7 +3673,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "bornAfter",
                  options.born_after,
                  :query,
-                 "Date.t()",
+                 "date",
                  nil,
                  "form",
                  true
@@ -3695,7 +3695,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "2ndPage",
                  options.n2nd_page,
                  :query,
-                 "integer()",
+                 "integer",
                  nil,
                  "form",
                  true
@@ -3718,7 +3718,7 @@ defmodule PetstoreClient.Api.PetApi do
             "Report-Date",
             options.report_date,
             :header,
-            "Date.t()",
+            "date",
             nil,
             "simple",
             false
@@ -3871,7 +3871,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -4044,7 +4044,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -4225,7 +4225,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -4379,7 +4379,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -4550,7 +4550,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -4726,7 +4726,7 @@ defmodule PetstoreClient.Api.PetApi do
           "name",
           name,
           :path,
-          "String.t()",
+          "string",
           nil,
           "simple",
           false
@@ -4746,7 +4746,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "category",
                  options.category,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -4769,7 +4769,7 @@ defmodule PetstoreClient.Api.PetApi do
             "X-Correlation-Id",
             options.x_correlation_id,
             :header,
-            "String.t()",
+            "string",
             nil,
             "simple",
             false
@@ -4917,7 +4917,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "note",
                  options.note,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -4939,7 +4939,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "rank",
                  options.rank,
                  :query,
-                 "integer()",
+                 "integer",
                  nil,
                  "form",
                  true
@@ -5089,7 +5089,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -5264,7 +5264,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -5280,7 +5280,7 @@ defmodule PetstoreClient.Api.PetApi do
           "photoId",
           photo_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -5455,7 +5455,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -5471,7 +5471,7 @@ defmodule PetstoreClient.Api.PetApi do
           "photoId",
           photo_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -5646,7 +5646,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -5662,7 +5662,7 @@ defmodule PetstoreClient.Api.PetApi do
           "photoId",
           photo_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -5829,7 +5829,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -5845,7 +5845,7 @@ defmodule PetstoreClient.Api.PetApi do
           "asOf",
           as_of,
           :path,
-          "Date.t()",
+          "date",
           nil,
           "matrix",
           false
@@ -5865,7 +5865,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "days",
                  options.days,
                  :query,
-                 "[Date.t()]",
+                 "date[]",
                  :multi,
                  "form",
                  true
@@ -5892,7 +5892,7 @@ defmodule PetstoreClient.Api.PetApi do
             "session",
             options.session,
             :cookie,
-            "String.t()",
+            "string",
             nil,
             "form",
             true
@@ -6059,7 +6059,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "matrix",
           false
@@ -6075,7 +6075,7 @@ defmodule PetstoreClient.Api.PetApi do
           "tagName",
           tag_name,
           :path,
-          "String.t()",
+          "string",
           nil,
           "label",
           false
@@ -6095,7 +6095,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "colors",
                  options.colors,
                  :query,
-                 "[String.t()]",
+                 "array",
                  :pipes,
                  "pipeDelimited",
                  false
@@ -6117,7 +6117,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "sizes",
                  options.sizes,
                  :query,
-                 "[String.t()]",
+                 "array",
                  :ssv,
                  "spaceDelimited",
                  false
@@ -6144,7 +6144,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "filter",
                  options.filter,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -6166,7 +6166,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "revision",
                  options.revision,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -6188,7 +6188,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "criteria",
                  options.criteria,
                  :query,
-                 "PetCriteria",
+                 "object",
                  nil,
                  "form",
                  true
@@ -6210,7 +6210,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "criteriaCsv",
                  options.criteria_csv,
                  :query,
-                 "PetCriteria",
+                 "object",
                  nil,
                  "form",
                  false
@@ -6243,7 +6243,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "fingerprint",
                  PetstoreClient.ObjectSerializer.encode_base64_param(options.fingerprint),
                  :query,
-                 "binary()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -6266,7 +6266,7 @@ defmodule PetstoreClient.Api.PetApi do
             "X-Criteria",
             options.x_criteria,
             :header,
-            "PetCriteria",
+            "object",
             nil,
             "simple",
             false
@@ -6286,7 +6286,7 @@ defmodule PetstoreClient.Api.PetApi do
             "X-Fingerprint",
             PetstoreClient.ObjectSerializer.encode_base64_param(options.x_fingerprint),
             :header,
-            "binary()",
+            "string",
             nil,
             "simple",
             false
@@ -6434,7 +6434,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -6588,7 +6588,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "cursor",
                  options.cursor,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -6746,7 +6746,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "limit",
                  options.limit,
                  :query,
-                 "integer()",
+                 "integer",
                  nil,
                  "form",
                  true
@@ -6768,7 +6768,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "cursor",
                  options.cursor,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -6933,7 +6933,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "since",
                  options.since,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -7099,7 +7099,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "limit",
                  options.limit,
                  :query,
-                 "integer()",
+                 "integer",
                  nil,
                  "form",
                  true
@@ -7269,7 +7269,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "cursor",
                  options.cursor,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -7410,7 +7410,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "limit",
                  options.limit,
                  :query,
-                 "integer()",
+                 "integer",
                  nil,
                  "form",
                  true
@@ -7573,7 +7573,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "pos",
                  options.pos,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -7742,7 +7742,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "offset",
                  options.offset,
                  :query,
-                 "integer()",
+                 "integer",
                  nil,
                  "form",
                  true
@@ -7764,7 +7764,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "limit",
                  options.limit,
                  :query,
-                 "integer()",
+                 "integer",
                  nil,
                  "form",
                  true
@@ -7934,7 +7934,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "page",
                  options.page,
                  :query,
-                 "integer()",
+                 "integer",
                  nil,
                  "form",
                  true
@@ -7956,7 +7956,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "per_page",
                  options.per_page,
                  :query,
-                 "integer()",
+                 "integer",
                  nil,
                  "form",
                  true
@@ -8123,7 +8123,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "starting_after",
                  options.starting_after,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -8145,7 +8145,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "limit",
                  options.limit,
                  :query,
-                 "integer()",
+                 "integer",
                  nil,
                  "form",
                  true
@@ -8570,7 +8570,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -8744,7 +8744,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -8890,7 +8890,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -8910,7 +8910,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "callbackUri",
                  options.callback_uri,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -8932,7 +8932,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "filter",
                  options.filter,
                  :query,
-                 "any()",
+                 "any",
                  nil,
                  "form",
                  true
@@ -9087,7 +9087,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -9108,7 +9108,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "snoozeMinutes",
                  options.snooze_minutes,
                  :query,
-                 "integer()",
+                 "integer",
                  nil,
                  "form",
                  true
@@ -9130,7 +9130,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "channel",
                  options.channel,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -9278,7 +9278,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "owner",
                  options.owner,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -9300,7 +9300,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "tags",
                  options.tags,
                  :query,
-                 "[String.t()]",
+                 "array",
                  :multi,
                  "form",
                  true
@@ -9322,7 +9322,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "ids",
                  options.ids,
                  :query,
-                 "[integer()]",
+                 "array",
                  :multi,
                  "form",
                  true
@@ -9344,7 +9344,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "owners",
                  options.owners,
                  :query,
-                 "[Tag]",
+                 "array",
                  :multi,
                  "form",
                  true
@@ -9366,7 +9366,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "cursor",
                  options.cursor,
                  :query,
-                 "String.t()",
+                 "string",
                  nil,
                  "form",
                  true
@@ -9562,7 +9562,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -9715,7 +9715,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -9865,7 +9865,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -10033,7 +10033,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -10192,7 +10192,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -10262,7 +10262,7 @@ defmodule PetstoreClient.Api.PetApi do
                  "aliases",
                  options.aliases,
                  :query,
-                 "[String.t()]",
+                 "array",
                  nil,
                  "pipeDelimited",
                  false
@@ -10431,7 +10431,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -10585,7 +10585,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -10740,7 +10740,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -10935,7 +10935,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false
@@ -11113,7 +11113,7 @@ defmodule PetstoreClient.Api.PetApi do
           "petId",
           pet_id,
           :path,
-          "integer()",
+          "integer",
           nil,
           "simple",
           false

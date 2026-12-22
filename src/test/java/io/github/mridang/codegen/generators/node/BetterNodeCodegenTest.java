@@ -62,7 +62,7 @@ class BetterNodeCodegenTest {
     void requestValuesOfAQueryParameter() {
         assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', options.kind, 'query', 'string', null, 'form', false), false)",
                 requestValues(p -> p.isQueryParam = true).get("query"));
-        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', ValueSerializer.stringifyDate(options.kind), 'query', 'string', 'csv', 'form', false), true)",
+        assertEquals("ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled('kind', ValueSerializer.stringifyDate(options.kind), 'query', 'date', 'csv', 'form', false), true)",
                 requestValues(p -> {
                     p.isQueryParam = true;
                     p.isDate = true;
@@ -398,17 +398,17 @@ class BetterNodeCodegenTest {
 
     @Test
     void quotesAPlainName() {
-        assertEquals("'X-Api-Key'", BetterNodeCodegen.quoteSingle("X-Api-Key"));
+        assertEquals("'X-Api-Key'", NodeModelDescriptor.DESCRIPTOR.stringLiteral("X-Api-Key"));
     }
 
     @Test
     void escapesQuoteAndBackslash() {
-        assertEquals("'X-Api\\'Key\\\\'", BetterNodeCodegen.quoteSingle("X-Api'Key\\"));
+        assertEquals("'X-Api\\'Key\\\\'", NodeModelDescriptor.DESCRIPTOR.stringLiteral("X-Api'Key\\"));
     }
 
     @Test
     void leavesDollarLiteral() {
-        assertEquals("'$apiKey'", BetterNodeCodegen.quoteSingle("$apiKey"));
+        assertEquals("'$apiKey'", NodeModelDescriptor.DESCRIPTOR.stringLiteral("$apiKey"));
     }
 
     @Test
@@ -647,12 +647,6 @@ class BetterNodeCodegenTest {
                 "authors", "authorsJson", "issueTrackerUrl", "issueTrackerUrlJson", "documentationUrl")) {
             assertFalse(props.containsKey(key), key);
         }
-    }
-
-    @Test
-    void jsonEscapingKeepsAManifestValueValid() {
-        assertEquals("a\\\"b\\\\c\\nd", BetterNodeCodegen.jsonEscape("a\"b\\c\nd"));
-        assertEquals("\\u0001", BetterNodeCodegen.jsonEscape("\u0001"));
     }
 
     private static final String DATE_SPEC =

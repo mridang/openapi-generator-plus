@@ -85,7 +85,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
   async pingHealthWithHttpInfo(
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<string>> {
-    const path = `/health/ping`;
+    const path = "/health/ping";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -155,7 +155,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
         "Missing the required parameter 'probe' when calling HealthApi.probeHealth",
       );
     }
-    let path = `/health/probe/{probe}`;
+    let path = "/health/probe/{probe}";
     path = path.replace(
       `{${"probe"}}`,
       () =>
@@ -163,7 +163,7 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
           "probe",
           probe,
           "path",
-          "ProbeHealthProbeParameter",
+          "object",
           null,
           "simple",
           false,

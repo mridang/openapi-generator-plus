@@ -21,8 +21,8 @@
         }
 {{/nonEmptyIfSet}}
 {{/vendorExtensions.ktRequest.checks}}
-        var path{{#vendorExtensions.ktRequest.fixedPaths}} = "{{{path}}}"{{/vendorExtensions.ktRequest.fixedPaths}}{{#vendorExtensions.ktRequest.templatedPaths}} =
-                "{{{path}}}"{{/vendorExtensions.ktRequest.templatedPaths}}{{#vendorExtensions.ktRequest.paths}}
+        var path{{#vendorExtensions.ktRequest.fixedPaths}} = "{{{vendorExtensions.decided.opUrlTemplate}}}"{{/vendorExtensions.ktRequest.fixedPaths}}{{#vendorExtensions.ktRequest.templatedPaths}} =
+                "{{{vendorExtensions.decided.opUrlTemplate}}}"{{/vendorExtensions.ktRequest.templatedPaths}}{{#vendorExtensions.ktRequest.paths}}
                         .replace(
                                 "{" + "{{{wire}}}" + "}",
                                 {{{reservedOpen}}}{{{valueExpression}}}{{{reservedClose}}}){{/vendorExtensions.ktRequest.paths}}

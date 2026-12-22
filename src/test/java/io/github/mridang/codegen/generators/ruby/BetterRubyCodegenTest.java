@@ -97,33 +97,33 @@ class BetterRubyCodegenTest {
 
     @Test
     void quoteInAnApiKeyNameIsEscaped() {
-        assertEquals("'X-Api\\'Key'", BetterRubyCodegen.toRubyStringLiteral("X-Api'Key"));
+        assertEquals("'X-Api\\'Key'", RubyModelDescriptor.DESCRIPTOR.stringLiteral("X-Api'Key"));
     }
 
     @Test
     void backslashInAnApiKeyNameIsEscaped() {
-        assertEquals("'a\\\\b'", BetterRubyCodegen.toRubyStringLiteral("a\\b"));
+        assertEquals("'a\\\\b'", RubyModelDescriptor.DESCRIPTOR.stringLiteral("a\\b"));
     }
 
     @Test
     void interpolationSigilsStayLiteralInSingleQuotes() {
-        assertEquals("'#{x} $eq'", BetterRubyCodegen.toRubyStringLiteral("#{x} $eq"));
+        assertEquals("'#{x} $eq'", RubyModelDescriptor.DESCRIPTOR.stringLiteral("#{x} $eq"));
     }
 
     @Test
     void controlCharacterSwitchesToADoubleQuotedLiteralThatEscapesInterpolation() {
-        assertEquals("\"a\\tb\\#{x}\"", BetterRubyCodegen.toRubyStringLiteral("a\tb#{x}"));
+        assertEquals("\"a\\tb\\#{x}\"", RubyModelDescriptor.DESCRIPTOR.stringLiteral("a\tb#{x}"));
     }
 
     @Test
-    void otherControlCharactersUseABracedUnicodeEscape() {
-        assertEquals("\"a\\u{1}b\"", BetterRubyCodegen.toRubyStringLiteral("a\u0001b"));
+    void otherControlCharactersUseAFourDigitUnicodeEscape() {
+        assertEquals("\"a\\u0001b\"", RubyModelDescriptor.DESCRIPTOR.stringLiteral("a\u0001b"));
     }
 
     @Test
     void escapingForASingleQuotedLiteralRoundTrips() {
         final String raw = "it's a\\b";
-        assertEquals(raw, io.github.mridang.codegen.generators.model.DocText.Unescape.SINGLE_QUOTED.apply(BetterRubyCodegen.escapeSingleQuoted(raw)));
+        assertEquals(raw, io.github.mridang.codegen.generators.model.DocText.Unescape.SINGLE_QUOTED.apply(RubyModelDescriptor.DESCRIPTOR.stringBody(raw)));
     }
 
     @Test

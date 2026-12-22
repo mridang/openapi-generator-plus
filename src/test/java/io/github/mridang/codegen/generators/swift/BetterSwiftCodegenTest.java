@@ -39,20 +39,20 @@ class BetterSwiftCodegenTest {
 
     @Test
     void escapesQuoteAndBackslashInAnApiKeyName() {
-        assertEquals("X-\\\"Key\\\"", BetterSwiftCodegen.escapeSwiftString("X-\"Key\""));
-        assertEquals("a\\\\b", BetterSwiftCodegen.escapeSwiftString("a\\b"));
+        assertEquals("X-\\\"Key\\\"", SwiftModelDescriptor.DESCRIPTOR.stringBody("X-\"Key\""));
+        assertEquals("a\\\\b", SwiftModelDescriptor.DESCRIPTOR.stringBody("a\\b"));
     }
 
     @Test
     void escapesControlCharactersInAnApiKeyName() {
-        assertEquals("a\\u{a}b", BetterSwiftCodegen.escapeSwiftString("a\nb"));
-        assertEquals("a\\u{0}b", BetterSwiftCodegen.escapeSwiftString("a\u0000b"));
+        assertEquals("a\\nb", SwiftModelDescriptor.DESCRIPTOR.stringBody("a\nb"));
+        assertEquals("a\\u{0000}b", SwiftModelDescriptor.DESCRIPTOR.stringBody("a\u0000b"));
     }
 
     @Test
     void leavesAnOrdinaryNameAlone() {
-        assertEquals("X-Api-Key", BetterSwiftCodegen.escapeSwiftString("X-Api-Key"));
-        assertEquals("", BetterSwiftCodegen.escapeSwiftString(null));
+        assertEquals("X-Api-Key", SwiftModelDescriptor.DESCRIPTOR.stringBody("X-Api-Key"));
+        assertEquals("", SwiftModelDescriptor.DESCRIPTOR.stringBody(null));
     }
 
     /* Every operation gets an options struct, so each call has a slot for per-call settings (F827). */

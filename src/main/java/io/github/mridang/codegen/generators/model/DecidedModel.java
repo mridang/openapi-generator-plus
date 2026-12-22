@@ -1246,6 +1246,18 @@ public final class DecidedModel {
             this.anyType = anyType;
         }
 
+        private String discriminatorValueLiteral = "";
+
+        Variant discriminatorValueLiteral(String literal) {
+            this.discriminatorValueLiteral = literal;
+            return this;
+        }
+
+        /** The discriminator value as the inside of a string literal of the language, empty when there is none. */
+        public String discriminatorValueLiteral() {
+            return discriminatorValueLiteral;
+        }
+
         /**
          * True when the variant extends the union (the union is the parent the variant takes), so a
          * value of the variant is a value of the union. A variant that has another parent is not.
@@ -1322,6 +1334,7 @@ public final class DecidedModel {
      * @param fileName the file name of the selected model
      * @param plain true when the value selects a variant that is no model: a free-form object, which a
      *     language decodes as its plain object type and not through a model class
+     * @param valueLiteral the value as the inside of a string literal of the language
      */
     public record Mapping(
             String value,
@@ -1330,12 +1343,17 @@ public final class DecidedModel {
             String variantName,
             String variantType,
             String fileName,
-            boolean plain) {
+            boolean plain,
+            String valueLiteral) {
         Mapping(String value, String typeName, boolean last, String variantName, String variantType,
                 String fileName) {
-            this(value, typeName, last, variantName, variantType, fileName, false);
+            this(value, typeName, last, variantName, variantType, fileName, false, "");
         }
 
+        /** The entry with its value also as the inside of a string literal of the language. */
+        Mapping valueLiteral(String literal) {
+            return new Mapping(value, typeName, last, variantName, variantType, fileName, plain, literal);
+        }
     }
 
     private List<Mapping> discriminatorMapping = Collections.emptyList();
@@ -1405,7 +1423,7 @@ public final class DecidedModel {
         final List<Mapping> out = new ArrayList<>();
         for (Mapping entry : byValue.values()) {
             out.add(new Mapping(entry.value(), entry.typeName(), out.size() == byValue.size() - 1,
-                    entry.variantName(), entry.variantType(), entry.fileName(), entry.plain()));
+                    entry.variantName(), entry.variantType(), entry.fileName(), entry.plain(), entry.valueLiteral()));
         }
         return out;
     }
@@ -2011,6 +2029,13 @@ public final class DecidedModel {
         return parentDiscriminator;
     }
 
+    private String parentDiscriminatorLiteral = "";
+
+    /** The discriminator property name of the parent as the inside of a string literal, empty when there is none. */
+    public String parentDiscriminatorLiteral() {
+        return parentDiscriminatorLiteral;
+    }
+
     /** True for an object with a discriminator, no parent and subtypes (its variants): the base of a discriminated family. */
     public boolean discriminatedBase() {
         return kind == Kind.OBJECT && discriminator != null && parent == null && !variants.isEmpty();
@@ -2026,6 +2051,27 @@ public final class DecidedModel {
     @Nullable
     public String discriminator() {
         return discriminator;
+    }
+
+    private String discriminatorLiteral = "";
+    private String discriminatorLiteralDouble = "";
+
+    /** Records the discriminator property name as the language writes it inside its string literals. */
+    DecidedModel discriminatorSpelled(ModelDescriptor descriptor) {
+        this.parentDiscriminatorLiteral = descriptor.stringBody(parentDiscriminator);
+        this.discriminatorLiteral = descriptor.stringBody(discriminator);
+        this.discriminatorLiteralDouble = discriminator == null ? "" : descriptor.stringBody(discriminator, '"');
+        return this;
+    }
+
+    /** The discriminator property name as the inside of a string literal of the language, empty when there is none. */
+    public String discriminatorLiteral() {
+        return discriminatorLiteral;
+    }
+
+    /** The discriminator property name as the inside of a double-quoted literal, empty when there is none. */
+    public String discriminatorLiteralDouble() {
+        return discriminatorLiteralDouble;
     }
 
     /** The stem of the names of the functions that read and write the model when it is a tuple. */
@@ -2108,6 +2154,9 @@ public final class DecidedModel {
         this.aliasUnion = from.aliasUnion;
         this.positional = from.positional;
         this.parentDiscriminator = from.parentDiscriminator;
+        this.discriminatorLiteral = from.discriminatorLiteral;
+        this.parentDiscriminatorLiteral = from.parentDiscriminatorLiteral;
+        this.discriminatorLiteralDouble = from.discriminatorLiteralDouble;
         this.parentFile = from.parentFile;
         this.nullableUnion = from.nullableUnion;
         this.genericArity = from.genericArity;

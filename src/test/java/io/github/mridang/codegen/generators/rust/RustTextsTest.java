@@ -55,6 +55,6 @@ class RustTextsTest {
 
     @Test
     void textInAStringLiteralIsEscaped() {
-        assertEquals("a\\\\b\\\"c\\r\\n", RustTexts.inString("a\\b\"c\r\n"));
+        assertEquals("a\\\\b\\\"c\\r\\n", RustModelDescriptor.DESCRIPTOR.stringBody("a\\b\"c\r\n"));
     }
 }

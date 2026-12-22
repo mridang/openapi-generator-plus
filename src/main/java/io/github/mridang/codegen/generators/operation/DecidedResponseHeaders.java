@@ -51,6 +51,17 @@ public final class DecidedResponseHeaders extends DecidedClient {
     }
 
     /**
+     * Gives the headers the way the language escapes text for the inside of a string literal.
+     *
+     * @param literalBody how a text becomes the inside of a literal
+     * @return this view
+     */
+    public DecidedResponseHeaders withLiteralSpelling(java.util.function.UnaryOperator<String> literalBody) {
+        headers().forEach(header -> header.literalBody = literalBody);
+        return this;
+    }
+
+    /**
      * Decides the response headers of an operation.
      *
      * @param op the operation, with the header types as the language prints them
@@ -313,6 +324,7 @@ public final class DecidedResponseHeaders extends DecidedClient {
         private final boolean hasDescription;
         private final String example;
         private java.util.function.UnaryOperator<String> docBlock = java.util.function.UnaryOperator.identity();
+        private java.util.function.UnaryOperator<String> literalBody = java.util.function.UnaryOperator.identity();
         private final boolean cookieOfStrings;
 
         @SuppressFBWarnings(value = "IMPROPER_UNICODE", justification = "HTTP header and identifier names are ASCII")
@@ -354,6 +366,21 @@ public final class DecidedResponseHeaders extends DecidedClient {
         /** The name of the header as the document writes it. */
         public String wireName() {
             return wireName;
+        }
+
+        /** The name of the header as the inside of a string literal of the language. */
+        public String wireLiteral() {
+            return literalBody.apply(wireName);
+        }
+
+        /** The name of the header in lower case as the inside of a string literal of the language. */
+        public String lowerLiteral() {
+            return literalBody.apply(lowerName());
+        }
+
+        /** The name of the header as the language writes it in documentation. */
+        public String headerNameDoc() {
+            return docBlock.apply(wireName);
         }
 
         /** The name of the header in lower case. */

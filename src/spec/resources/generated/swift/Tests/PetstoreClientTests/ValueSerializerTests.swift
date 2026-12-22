@@ -1254,6 +1254,10 @@ import Testing
     let result = ValueSerializer.serializeValue(
       "2024-05-06T23:30:00-05:00", location: "query", schemaType: "date", collectionFormat: "")
     #expect(result as? String == "2024-05-06")
+    let list = ValueSerializer.serializeValue(
+      ["2024-05-06T23:30:00-05:00", "2024-05-07"], location: "query", schemaType: "date[]",
+      collectionFormat: "csv")
+    #expect(list as? String == "2024-05-06,2024-05-07")
   }
 
   // bhv: serialization008

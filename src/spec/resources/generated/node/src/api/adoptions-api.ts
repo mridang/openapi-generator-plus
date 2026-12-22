@@ -127,7 +127,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         "Missing the required parameter 'adoption' when calling AdoptionsApi.createAdoption",
       );
     }
-    const path = `/adoptions`;
+    const path = "/adoptions";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
@@ -204,7 +204,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
     options?: FindPetsByStatusOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>> {
-    const path = `/pet/findByStatus`;
+    const path = "/pet/findByStatus";
     const queryParams: Record<string, unknown> = {};
     if (options?.status != null) {
       queryParams["status"] = ValueSerializer.maybeAllowReserved(
@@ -233,7 +233,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           "bornAfter",
           ValueSerializer.stringifyDate(options.bornAfter),
           "query",
-          "string",
+          "date",
           null,
           "form",
           true,
@@ -247,7 +247,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           "2ndPage",
           options.n2ndPage,
           "query",
-          "number",
+          "integer",
           null,
           "form",
           true,
@@ -261,7 +261,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         "Report-Date",
         ValueSerializer.stringifyDate(options.reportDate),
         "header",
-        "string",
+        "date",
         null,
         "simple",
         false,
@@ -340,7 +340,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         "Missing the required parameter 'adoptionId' when calling AdoptionsApi.getAdoption",
       );
     }
-    let path = `/adoptions/{adoptionId}`;
+    let path = "/adoptions/{adoptionId}";
     path = path.replace(
       `{${"adoptionId"}}`,
       () =>
@@ -348,7 +348,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           "adoptionId",
           adoptionId,
           "path",
-          "UUID",
+          "uuid",
           null,
           "simple",
           false,
@@ -447,7 +447,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
         "Missing the required parameter 'body' when calling AdoptionsApi.uploadAdoptionContract",
       );
     }
-    let path = `/adoptions/{adoptionId}/contract`;
+    let path = "/adoptions/{adoptionId}/contract";
     path = path.replace(
       `{${"adoptionId"}}`,
       () =>
@@ -455,7 +455,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           "adoptionId",
           adoptionId,
           "path",
-          "UUID",
+          "uuid",
           null,
           "simple",
           false,

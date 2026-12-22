@@ -714,7 +714,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 "{" + "orderId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "orderId", orderId, "path", "Long", null, "simple", false));
+                        "orderId", orderId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -1639,19 +1639,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 "{" + "accountId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "accountId", accountId, "path", "String", null, "simple", false))
+                        "accountId", accountId, "path", "string", null, "simple", false))
             .replace(
                 "{" + "path" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "path", pathParam, "path", "String", null, "simple", false));
+                        "path", pathParam, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.accountId2() != null) {
       ValueSerializer.putQuery(
           queryParams,
           "accountId",
           ValueSerializer.serializeStyled(
-              "accountId", options.accountId2(), "query", "String", null, "form", true),
+              "accountId", options.accountId2(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -1886,7 +1886,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 "{" + "memoId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "memoId", memoId, "path", "String", null, "simple", false));
+                        "memoId", memoId, "path", "string", null, "simple", false));
     if (server != null) {
       String serverUrl = server.getUrl();
       if (serverUrl.startsWith("http://") || serverUrl.startsWith("https://")) {
@@ -2063,7 +2063,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           queryParams,
           "address4",
           ValueSerializer.serializeStyled(
-              "address4", options.address4(), "query", "String", null, "form", true),
+              "address4", options.address4(), "query", "string", null, "form", true),
           false);
     }
     if (options != null && options.delay() != null) {
@@ -2071,7 +2071,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           queryParams,
           "delay",
           ValueSerializer.serializeStyled(
-              "delay", options.delay(), "query", "Duration", null, "form", true),
+              "delay", options.delay(), "query", "string", null, "form", true),
           false);
     }
     if (options != null && options.amount() != null) {
@@ -2079,7 +2079,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           queryParams,
           "amount",
           ValueSerializer.serializeStyled(
-              "amount", options.amount(), "query", "BigDecimal", null, "form", true),
+              "amount", options.amount(), "query", "number", null, "form", true),
           false);
     }
     if (options != null && options.waitValue() != null) {
@@ -2087,7 +2087,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           queryParams,
           "wait",
           ValueSerializer.serializeStyled(
-              "wait", options.waitValue(), "query", "Boolean", null, "form", true),
+              "wait", options.waitValue(), "query", "boolean", null, "form", true),
           false);
     }
     if (options != null && options.toStringValue() != null) {
@@ -2095,7 +2095,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           queryParams,
           "toString",
           ValueSerializer.serializeStyled(
-              "toString", options.toStringValue(), "query", "Boolean", null, "form", true),
+              "toString", options.toStringValue(), "query", "boolean", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -2104,7 +2104,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           "X-Address6",
           (String)
               ValueSerializer.serializeStyled(
-                  "X-Address6", options.xAddress6(), "header", "String", null, "simple", false));
+                  "X-Address6", options.xAddress6(), "header", "string", null, "simple", false));
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
@@ -2207,7 +2207,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 "{" + "orderId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "orderId", orderId, "path", "Long", null, "simple", false));
+                        "orderId", orderId, "path", "integer", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -2280,14 +2280,14 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 "{" + "trackingId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "trackingId", trackingId, "path", "UUID", null, "simple", false));
+                        "trackingId", trackingId, "path", "uuid", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options.sessionId() != null) {
       ValueSerializer.putQuery(
           queryParams,
           "sessionId",
           ValueSerializer.serializeStyled(
-              "sessionId", options.sessionId(), "query", "UUID", null, "form", true),
+              "sessionId", options.sessionId(), "query", "uuid", null, "form", true),
           false);
     }
     if (options.since() != null) {
@@ -2295,7 +2295,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           queryParams,
           "since",
           ValueSerializer.serializeStyled(
-              "since", options.since(), "query", "OffsetDateTime", null, "form", true),
+              "since", options.since(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -2384,7 +2384,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           queryParams,
           "asOf",
           ValueSerializer.serializeStyled(
-              "asOf", options.asOf(), "query", "OffsetDateTime", null, "form", true),
+              "asOf", options.asOf(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -2783,7 +2783,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 "{" + "quote" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "quote", quote, "path", "String", null, "simple", false));
+                        "quote", quote, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options.window() != null) {
       queryParams.putAll(ValueSerializer.serializeDeepObject("window", options.window()));
@@ -2888,7 +2888,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 "{" + "memoId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "memoId", memoId, "path", "String", null, "simple", false));
+                        "memoId", memoId, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -3032,7 +3032,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           queryParams,
           "passphrase",
           ValueSerializer.serializeStyled(
-              "passphrase", options.passphrase(), "query", "SecretString", null, "form", true),
+              "passphrase", options.passphrase(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -3044,7 +3044,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                   "X-Account-Pin",
                   options.xAccountPin(),
                   "header",
-                  "SecretString",
+                  "string",
                   null,
                   "simple",
                   false));
@@ -3146,7 +3146,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 "{" + "memoId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "memoId", memoId, "path", "String", null, "simple", false));
+                        "memoId", memoId, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -3264,7 +3264,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 "{" + "memoId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "memoId", memoId, "path", "String", null, "simple", false));
+                        "memoId", memoId, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -3639,15 +3639,14 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           queryParams,
           "labels",
           ValueSerializer.serializeStyled(
-              "labels", options.labels(), "query", "Set<String>", "multi", "form", true),
+              "labels", options.labels(), "query", "array", "multi", "form", true),
           false);
     }
     if (options != null && options.at() != null) {
       ValueSerializer.putQuery(
           queryParams,
           "at",
-          ValueSerializer.serializeStyled(
-              "at", options.at(), "query", "LocalTime", null, "form", true),
+          ValueSerializer.serializeStyled("at", options.at(), "query", "time", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -3871,7 +3870,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                   "X-Ticket-Channel",
                   options.xTicketChannel(),
                   "header",
-                  "String",
+                  "string",
                   null,
                   "simple",
                   false));
@@ -4061,7 +4060,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 "{" + "ticketCode" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "ticketCode", ticketCode, "path", "String", null, "simple", false));
+                        "ticketCode", ticketCode, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -4160,7 +4159,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                 "{" + "memoId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "memoId", memoId, "path", "String", null, "simple", false));
+                        "memoId", memoId, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -4292,7 +4291,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
           queryParams,
           "status",
           ValueSerializer.serializeStyled(
-              "status", options.status(), "query", "String", null, "form", true),
+              "status", options.status(), "query", "string", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();

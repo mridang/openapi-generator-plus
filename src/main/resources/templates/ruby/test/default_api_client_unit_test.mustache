@@ -1950,7 +1950,7 @@ describe 'DefaultApiClientUnit' do
     end
 {{#rubyApiKeyHeaderBlocks}}
 {{#rubyApiKeyHeaders}}
-    _(names).must_include '{{nameLower}}'
+    _(names).must_include '{{{nameLowerLiteral}}}'
 {{/rubyApiKeyHeaders}}
 {{/rubyApiKeyHeaderBlocks}}
   end
@@ -2018,7 +2018,7 @@ describe 'DefaultApiClientUnit' do
     _(captured_followup_headers).wont_be_nil
     lc = captured_followup_headers.transform_keys(&:downcase)
 {{#rubyApiKeyHeaders}}
-    _(lc.key?('{{nameLower}}')).must_equal false
+    _(lc.key?('{{{nameLowerLiteral}}}')).must_equal false
 {{/rubyApiKeyHeaders}}
   end
 {{/rubyApiKeyHeaderBlocks}}

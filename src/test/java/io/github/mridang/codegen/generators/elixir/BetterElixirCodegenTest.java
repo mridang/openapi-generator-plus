@@ -43,24 +43,24 @@ class BetterElixirCodegenTest {
 
   @Test
   void quotesAndEscapesAnApiKeyNameSoItCannotBreakTheLiteral() {
-    assertThat(BetterElixirCodegen.toElixirStringLiteral("X-Api-Key")).isEqualTo("\"X-Api-Key\"");
-    assertThat(BetterElixirCodegen.toElixirStringLiteral("X-Api\"Key\\"))
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral("X-Api-Key")).isEqualTo("\"X-Api-Key\"");
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral("X-Api\"Key\\"))
         .isEqualTo("\"X-Api\\\"Key\\\\\"");
-    assertThat(BetterElixirCodegen.toElixirStringLiteral("a\nb\tc"))
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral("a\nb\tc"))
         .isEqualTo("\"a\\nb\\tc\"");
   }
 
   @Test
   void escapesTheInterpolationOpenerAndKeepsADollarLiteral() {
-    assertThat(BetterElixirCodegen.toElixirStringLiteral("#{x}")).isEqualTo("\"\\#{x}\"");
-    assertThat(BetterElixirCodegen.toElixirStringLiteral("$apiKey")).isEqualTo("\"$apiKey\"");
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral("#{x}")).isEqualTo("\"\\#{x}\"");
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral("$apiKey")).isEqualTo("\"$apiKey\"");
   }
 
   @Test
   void leavesAUrlUntouchedAndTurnsAMissingValueIntoAnEmptyLiteral() {
-    assertThat(BetterElixirCodegen.toElixirStringLiteral("https://auth.example.com/token?a=b&c=d"))
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral("https://auth.example.com/token?a=b&c=d"))
         .isEqualTo("\"https://auth.example.com/token?a=b&c=d\"");
-    assertThat(BetterElixirCodegen.toElixirStringLiteral(null)).isEqualTo("\"\"");
+    assertThat(ElixirModelDescriptor.DESCRIPTOR.stringLiteral(null)).isEqualTo("\"\"");
   }
 
   @Test
@@ -491,16 +491,16 @@ class BetterElixirCodegenTest {
     @org.junit.jupiter.api.Test
     void aParameterIsSerializedByWhereItIsSent() {
         assertThat(textOf(p -> p.isPathParam = true).get("value"))
-                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", id, :path, \"String.t()\", nil, \"form\", false) |> to_string()");
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", id, :path, \"string\", nil, \"form\", false) |> to_string()");
         assertThat(textOf(p -> p.isHeaderParam = true).get("value"))
-                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :header, \"String.t()\", nil, \"form\", false) |> to_string()");
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :header, \"string\", nil, \"form\", false) |> to_string()");
         assertThat(textOf(p -> p.isCookieParam = true).get("value"))
-                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :cookie, \"String.t()\", nil, \"form\", false)");
+                .isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :cookie, \"string\", nil, \"form\", false)");
         assertThat(textOf(p -> {
             p.isQueryParam = true;
             p.collectionFormat = "csv";
             p.isExplode = true;
-        })).containsEntry("value", "Sdk.ValueSerializer.maybe_allow_reserved(\n            Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"String.t()\", :csv, \"form\", true),\n            false)")
+        })).containsEntry("value", "Sdk.ValueSerializer.maybe_allow_reserved(\n            Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"string\", :csv, \"form\", true),\n            false)")
                 .containsEntry("nilGuard", " or is_nil(options.id)");
     }
 
@@ -524,7 +524,7 @@ class BetterElixirCodegenTest {
             p.isFormParam = true;
             p.required = true;
             p.vendorExtensions.put("formStyled", true);
-        }).get("formValue")).isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"String.t()\", nil, \"form\", false)");
+        }).get("formValue")).isEqualTo("Sdk.ValueSerializer.serialize_styled(\"q\", options.id, :query, \"string\", nil, \"form\", false)");
     }
 
     @org.junit.jupiter.api.Test

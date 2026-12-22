@@ -133,13 +133,7 @@ public class DocumentsApi extends BaseApi implements DocumentsApiInterface {
           queryParams,
           "contentTypes",
           ValueSerializer.serializeStyled(
-              "contentTypes",
-              options.contentTypes(),
-              "query",
-              "List<String>",
-              "csv",
-              "form",
-              false),
+              "contentTypes", options.contentTypes(), "query", "array", "csv", "form", false),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();

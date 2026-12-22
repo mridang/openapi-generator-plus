@@ -244,7 +244,7 @@ class AdoptionsApi(BaseApi):
                             "status",
                             options.status,
                             "query",
-                            "StrictStr",
+                            "string",
                             None,
                             "form",
                             True,
@@ -284,7 +284,7 @@ class AdoptionsApi(BaseApi):
                             "2ndPage",
                             options.n2nd_page,
                             "query",
-                            "StrictInt",
+                            "integer",
                             None,
                             "form",
                             True,
@@ -377,13 +377,7 @@ class AdoptionsApi(BaseApi):
             "{" + "adoptionId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "adoptionId",
-                    adoption_id,
-                    "path",
-                    "uuid.UUID",
-                    None,
-                    "simple",
-                    False,
+                    "adoptionId", adoption_id, "path", "uuid", None, "simple", False
                 )
             ),
         )
@@ -397,7 +391,7 @@ class AdoptionsApi(BaseApi):
                             "maxFee",
                             options.max_fee,
                             "query",
-                            "JsonNumber",
+                            "number",
                             None,
                             "form",
                             True,
@@ -415,7 +409,7 @@ class AdoptionsApi(BaseApi):
                             "minFee",
                             options.min_fee,
                             "query",
-                            "JsonNumber",
+                            "number",
                             None,
                             "form",
                             True,
@@ -497,13 +491,7 @@ class AdoptionsApi(BaseApi):
             "{" + "adoptionId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "adoptionId",
-                    adoption_id,
-                    "path",
-                    "uuid.UUID",
-                    None,
-                    "simple",
-                    False,
+                    "adoptionId", adoption_id, "path", "uuid", None, "simple", False
                 )
             ),
         )

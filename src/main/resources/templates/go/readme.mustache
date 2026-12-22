@@ -1,6 +1,6 @@
-# {{appNameBase}} SDK
+# {{{appNameBaseMarkdown}}} SDK
 
-Auto-generated Go SDK client for the {{appName}} API.
+Auto-generated Go SDK client for the {{{appNameMarkdown}}} API.
 
 {{#goDocs.sections.info}}
 ## API information
@@ -510,7 +510,7 @@ Fails when a dependency has a known vulnerability (`govulncheck`, only the vulne
 
 - Module: `{{packageName}}`
 - Version: `{{packageVersion}}`
-- License: {{licenseId}}
+- License: {{{licenseIdMarkdown}}}
 {{#goDocs.texts.repositoryUrl}}
 - Repository: {{{.}}}
 {{/goDocs.texts.repositoryUrl}}
@@ -624,7 +624,7 @@ through a local HTTP-CONNECT bridge or configure it at the OS level.
 
 ### `LICENSE` file is not auto-emitted
 
-The package manifest declares {{licenseId}}, but no `LICENSE` / `LICENSE.md` file
+The package manifest declares {{{licenseIdMarkdown}}}, but no `LICENSE` / `LICENSE.md` file
 is generated alongside the sources. Drop the appropriate license text
 into the generated tree as part of your release pipeline before
 publishing to a registry — most registries warn or block on a missing

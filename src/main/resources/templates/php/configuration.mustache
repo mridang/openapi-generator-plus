@@ -28,7 +28,7 @@ final class Configuration
      *                                                  validation keywords of its schema before it is sent
      */
     public function __construct(
-        public readonly string $baseUrl = '{{{basePath}}}',
+        public readonly string $baseUrl = '{{{basePathLiteral}}}',
         public readonly array $defaultHeaders = [],
         public readonly ?CallHook $callHook = null,
         public readonly bool $validateConstraints = false,

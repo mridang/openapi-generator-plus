@@ -42,14 +42,18 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
         let data = try container.decode(AnyCodable.self)
 
         struct DiscriminatorHelper: Decodable {
-            let {{discriminatorName}}: String{{{discriminatorOptional}}}
+            let value: String{{{discriminatorOptional}}}
+
+            enum CodingKeys: String, CodingKey {
+                case value = "{{{discriminatorLiteral}}}"
+            }
         }
         let rawData = try ObjectSerializer.encodeToData(data)
         let disc = try ObjectSerializer.decodeFromData(rawData, as: DiscriminatorHelper.self)
 
-        switch disc.{{discriminatorName}}{{{discriminatorFallback}}} {
+        switch disc.value{{{discriminatorFallback}}} {
 {{#discriminatorMapping}}
-        case "{{{value}}}":
+        case "{{{valueLiteral}}}":
             let v = try ObjectSerializer.decodeFromData(rawData, as: {{{typeName}}}.self)
             self._value = v
             return
@@ -63,7 +67,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
             throw DecodingError.dataCorrupted(
                 DecodingError.Context(
                     codingPath: decoder.codingPath,
-                    debugDescription: "Unknown discriminator value: \(disc.{{discriminatorName}})"
+                    debugDescription: "Unknown discriminator value: \(disc.value)"
                 )
             )
 {{/undefaulted}}

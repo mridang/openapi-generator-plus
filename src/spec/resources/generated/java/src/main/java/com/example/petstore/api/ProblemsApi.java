@@ -171,7 +171,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                 "{" + "fallbackId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "fallbackId", fallbackId, "path", "String", null, "simple", false));
+                        "fallbackId", fallbackId, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -279,7 +279,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                 "{" + "memberId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "memberId", memberId, "path", "String", null, "simple", false));
+                        "memberId", memberId, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -387,7 +387,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                 "{" + "projectId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "projectId", projectId, "path", "String", null, "simple", false));
+                        "projectId", projectId, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -494,7 +494,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                 "{" + "rangeId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "rangeId", rangeId, "path", "String", null, "simple", false));
+                        "rangeId", rangeId, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -602,7 +602,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                 "{" + "upstreamId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "upstreamId", upstreamId, "path", "String", null, "simple", false));
+                        "upstreamId", upstreamId, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;
@@ -717,7 +717,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
                 "{" + "lockId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "lockId", lockId, "path", "String", null, "simple", false));
+                        "lockId", lockId, "path", "string", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;

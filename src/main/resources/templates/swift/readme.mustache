@@ -1,6 +1,6 @@
-# {{appNameBase}} SDK
+# {{{appNameBaseMarkdown}}} SDK
 
-Auto-generated Swift SDK client for the {{appName}} API.
+Auto-generated Swift SDK client for the {{{appNameMarkdown}}} API.
 
 {{#swiftClient.sections.hasInfoBlock}}
 ## API information
@@ -496,7 +496,7 @@ The package has no `audit` target, because the toolchain has no audit command of
 
 - Name: `{{packageName}}`
 - Version: managed via git tags (SwiftPM)
-- License: {{licenseId}}
+- License: {{{licenseIdMarkdown}}}
 {{#swiftClient.text.authors}}
 - Authors: {{{.}}}
 {{/swiftClient.text.authors}}
@@ -617,7 +617,7 @@ through a local HTTP-CONNECT bridge or configure it at the OS level.
 
 ### `LICENSE` file is not auto-emitted
 
-The package manifest declares {{licenseId}}, but no `LICENSE` / `LICENSE.md` file
+The package manifest declares {{{licenseIdMarkdown}}}, but no `LICENSE` / `LICENSE.md` file
 is generated alongside the sources. Drop the appropriate license text
 into the generated tree as part of your release pipeline before
 publishing to a registry — most registries warn or block on a missing

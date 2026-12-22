@@ -232,7 +232,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                     "bornAfter",
                     options.BornAfter,
                     "query",
-                    "DateOnly",
+                    "date",
                     null,
                     "form",
                     true
@@ -247,7 +247,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                     "2ndPage",
                     options.N2ndPage,
                     "query",
-                    "int",
+                    "integer",
                     null,
                     "form",
                     true
@@ -263,7 +263,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                     "Report-Date",
                     options.ReportDate,
                     "header",
-                    "DateOnly",
+                    "date",
                     null,
                     "simple",
                     false
@@ -360,7 +360,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                     nameof(adoptionId),
                     adoptionId,
                     "path",
-                    "Guid",
+                    "uuid",
                     null,
                     "simple",
                     false
@@ -376,7 +376,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                     "maxFee",
                     options.MaxFee,
                     "query",
-                    "decimal",
+                    "number",
                     null,
                     "form",
                     true
@@ -391,7 +391,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                     "minFee",
                     options.MinFee,
                     "query",
-                    "decimal",
+                    "number",
                     null,
                     "form",
                     true
@@ -476,7 +476,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
                     nameof(adoptionId),
                     adoptionId,
                     "path",
-                    "Guid",
+                    "uuid",
                     null,
                     "simple",
                     false

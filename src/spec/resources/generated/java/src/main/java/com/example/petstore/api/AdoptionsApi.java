@@ -253,7 +253,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           queryParams,
           "status",
           ValueSerializer.serializeStyled(
-              "status", options.status(), "query", "String", null, "form", true),
+              "status", options.status(), "query", "string", null, "form", true),
           false);
     }
     if (options != null && options.filter() != null) {
@@ -264,7 +264,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           queryParams,
           "bornAfter",
           ValueSerializer.serializeStyled(
-              "bornAfter", options.bornAfter(), "query", "LocalDate", null, "form", true),
+              "bornAfter", options.bornAfter(), "query", "date", null, "form", true),
           false);
     }
     if (options != null && options.n2ndPage() != null) {
@@ -272,7 +272,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           queryParams,
           "2ndPage",
           ValueSerializer.serializeStyled(
-              "2ndPage", options.n2ndPage(), "query", "Integer", null, "form", true),
+              "2ndPage", options.n2ndPage(), "query", "integer", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -281,13 +281,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           "Report-Date",
           (String)
               ValueSerializer.serializeStyled(
-                  "Report-Date",
-                  options.reportDate(),
-                  "header",
-                  "LocalDate",
-                  null,
-                  "simple",
-                  false));
+                  "Report-Date", options.reportDate(), "header", "date", null, "simple", false));
     }
     Integer callTimeout = options != null ? options.timeout() : null;
     Integer callMaxRetries = options != null ? options.maxRetries() : null;
@@ -387,14 +381,14 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
                 "{" + "adoptionId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "adoptionId", adoptionId, "path", "UUID", null, "simple", false));
+                        "adoptionId", adoptionId, "path", "uuid", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     if (options != null && options.maxFee() != null) {
       ValueSerializer.putQuery(
           queryParams,
           "maxFee",
           ValueSerializer.serializeStyled(
-              "maxFee", options.maxFee(), "query", "BigDecimal", null, "form", true),
+              "maxFee", options.maxFee(), "query", "number", null, "form", true),
           false);
     }
     if (options != null && options.minFee() != null) {
@@ -402,7 +396,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
           queryParams,
           "minFee",
           ValueSerializer.serializeStyled(
-              "minFee", options.minFee(), "query", "BigDecimal", null, "form", true),
+              "minFee", options.minFee(), "query", "number", null, "form", true),
           false);
     }
     Map<String, String> headerParams = new HashMap<>();
@@ -513,7 +507,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
                 "{" + "adoptionId" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "adoptionId", adoptionId, "path", "UUID", null, "simple", false));
+                        "adoptionId", adoptionId, "path", "uuid", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;

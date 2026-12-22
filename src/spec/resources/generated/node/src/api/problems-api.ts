@@ -142,7 +142,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         "Missing the required parameter 'fallbackId' when calling ProblemsApi.getFallback",
       );
     }
-    let path = `/fallbacks/{fallbackId}`;
+    let path = "/fallbacks/{fallbackId}";
     path = path.replace(
       `{${"fallbackId"}}`,
       () =>
@@ -232,7 +232,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         "Missing the required parameter 'memberId' when calling ProblemsApi.getMember",
       );
     }
-    let path = `/members/{memberId}`;
+    let path = "/members/{memberId}";
     path = path.replace(
       `{${"memberId"}}`,
       () =>
@@ -322,7 +322,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         "Missing the required parameter 'projectId' when calling ProblemsApi.getProject",
       );
     }
-    let path = `/projects/{projectId}`;
+    let path = "/projects/{projectId}";
     path = path.replace(
       `{${"projectId"}}`,
       () =>
@@ -412,7 +412,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         "Missing the required parameter 'rangeId' when calling ProblemsApi.getRange",
       );
     }
-    let path = `/ranges/{rangeId}`;
+    let path = "/ranges/{rangeId}";
     path = path.replace(
       `{${"rangeId"}}`,
       () =>
@@ -502,7 +502,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         "Missing the required parameter 'upstreamId' when calling ProblemsApi.getUpstream",
       );
     }
-    let path = `/upstreams/{upstreamId}`;
+    let path = "/upstreams/{upstreamId}";
     path = path.replace(
       `{${"upstreamId"}}`,
       () =>
@@ -594,7 +594,7 @@ export class ProblemsApi extends BaseApi implements ProblemsApiInterface {
         "Missing the required parameter 'lockId' when calling ProblemsApi.takeLock",
       );
     }
-    let path = `/locks/{lockId}`;
+    let path = "/locks/{lockId}";
     path = path.replace(
       `{${"lockId"}}`,
       () =>

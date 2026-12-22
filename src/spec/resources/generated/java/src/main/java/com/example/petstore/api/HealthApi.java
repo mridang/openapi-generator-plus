@@ -236,13 +236,7 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
                 "{" + "probe" + "}",
                 (String)
                     ValueSerializer.serializeStyled(
-                        "probe",
-                        probe,
-                        "path",
-                        "ProbeHealthProbeParameter",
-                        null,
-                        "simple",
-                        false));
+                        "probe", probe, "path", "object", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
     Map<String, String> headerParams = new HashMap<>();
     Integer callTimeout = options != null ? options.timeout() : null;

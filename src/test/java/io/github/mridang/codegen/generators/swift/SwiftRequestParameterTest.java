@@ -57,7 +57,7 @@ class SwiftRequestParameterTest {
     }
 
     private static final String STYLED = "ValueSerializer.serializeStyled(\"the-id\", value: options.id, location: "
-            + "\"query\", schemaType: \"String\", collectionFormat: \"\", style: \"form\", explode: true)";
+            + "\"query\", schemaType: \"string\", collectionFormat: \"\", style: \"form\", explode: true)";
 
     @Test
     void anOptionalFormFieldReadsItsUnwrappedValue() {

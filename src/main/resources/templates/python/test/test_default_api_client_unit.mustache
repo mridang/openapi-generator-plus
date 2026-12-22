@@ -2487,7 +2487,7 @@ class TestApiKeyHeaderStrippedOnCrossOrigin:
     def test_sensitive_header_names_includes_api_key_header_names(self) -> None:
         from {{packageName}}.default_api_client import DefaultApiClient
         {{#pySdk.apiKeyHeaderNames}}
-        assert '{{nameLower}}' in DefaultApiClient._SENSITIVE_HEADERS
+        assert '{{{nameLowerLiteral}}}' in DefaultApiClient._SENSITIVE_HEADERS
         {{/pySdk.apiKeyHeaderNames}}
 
     @pytest.mark.bhv("langpython078")

@@ -23,7 +23,7 @@ class TestValueSerializerPath:
     def test_a_uuid_not_in_canonical_form_is_refused_when_written_as_a_parameter(self) -> None:
         for text in ('0123456789abcdef0123456789abcdef', 'not-a-uuid'):
             with pytest.raises(ValueError, match='is not a canonical UUID'):
-                ValueSerializer.serialize_styled('id', text, 'path', 'uuid.UUID', None, 'simple', False)
+                ValueSerializer.serialize_styled('id', text, 'path', 'uuid', None, 'simple', False)
 
     @pytest.mark.bhv("serialization108")
     def test_a_parameter_with_no_declared_style_uses_the_default_style_for_its_location(self) -> None:
@@ -592,6 +592,7 @@ class TestValueSerializerFormatDatePath:
     def test_a_date_time_given_for_a_date_format_parameter_is_written_as_its_calendar_date_only(self, location: str) -> None:
         moment = datetime.datetime(2024, 1, 15, 13, 45, 30, tzinfo=datetime.timezone.utc)
         assert ValueSerializer.serialize(moment, location, 'date') == '2024-01-15'
+        assert ValueSerializer.serialize([moment, moment], location, 'date[]') == '2024-01-15,2024-01-15'
 
     @pytest.mark.bhv("langpython197")
     def test_a_datetime_for_a_styled_date_parameter_sends_only_the_date(self) -> None:
@@ -620,7 +621,7 @@ class TestValueSerializerFormatDatePath:
             datetime.datetime(2024, 1, 1, 10, 30, tzinfo=datetime.timezone.utc),
             datetime.datetime(2024, 2, 3, 23, 59, tzinfo=datetime.timezone.utc),
         ]
-        assert ValueSerializer.serialize(moments, 'header', 'date') == '2024-01-01,2024-02-03'
+        assert ValueSerializer.serialize(moments, 'header', 'date[]') == '2024-01-01,2024-02-03'
 
     @pytest.mark.bhv("serializationparam028")
     def test_date_in_path_returns_yyyy_mm_dd(self) -> None:
@@ -851,11 +852,11 @@ class TestUuidParameterTypedAsString:
     @pytest.mark.bhv("operations111")
     def test_get_order_by_tracking_id_rejects_a_malformed_uuid_before_sending_a_request(self) -> None:
         with pytest.raises(ValueError):
-            ValueSerializer.serialize_styled('token_id', 'not-a-uuid', 'path', 'uuid.UUID', None, 'simple', False)
+            ValueSerializer.serialize_styled('token_id', 'not-a-uuid', 'path', 'uuid', None, 'simple', False)
 
     @pytest.mark.bhv("langpython217")
     def test_a_canonical_uuid_string_is_written_lowercase(self) -> None:
         written = ValueSerializer.serialize_styled(
-            'token_id', 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F', 'path', 'uuid.UUID', None, 'simple', False
+            'token_id', 'E621E1F8-C36C-495A-93FC-0C247A3E6E5F', 'path', 'uuid', None, 'simple', False
         )
         assert written == 'e621e1f8-c36c-495a-93fc-0c247a3e6e5f'

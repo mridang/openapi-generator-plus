@@ -10,7 +10,7 @@ import Testing
     func testDefaultConfigurationIsStateless() {
         let config = Configuration.default()
 
-        #expect(config.baseURL == "{{{basePath}}}")
+        #expect(config.baseURL == "{{{basePathLiteral}}}")
         #expect(config.defaultHeaders.isEmpty)
     }
 
@@ -18,14 +18,14 @@ import Testing
     // bhv: config018
     @Test("a default constructed or built configuration uses the base URL from the spec")
     func testADefaultConstructedOrBuiltConfigurationUsesTheBaseURLFromTheSpec() {
-        #expect(ConfigurationBuilder().build().baseURL == "{{{basePath}}}")
-        #expect(Configuration.builder().build().baseURL == "{{{basePath}}}")
+        #expect(ConfigurationBuilder().build().baseURL == "{{{basePathLiteral}}}")
+        #expect(Configuration.builder().build().baseURL == "{{{basePathLiteral}}}")
     }
 
     // bhv: config019
     @Test("the default configuration factory returns the spec base URL")
     func testTheDefaultConfigurationFactoryReturnsTheSpecBaseURL() {
-        #expect(Configuration.default().baseURL == "{{{basePath}}}")
+        #expect(Configuration.default().baseURL == "{{{basePathLiteral}}}")
     }
 
     /* Repeated calls to the factory give configurations with the same values. */
@@ -44,7 +44,7 @@ import Testing
     @Test("no process wide default configuration exists so each lookup returns a fresh configuration")
     func testNoProcessWideDefaultConfigurationExistsSoEachLookupReturnsAFreshConfiguration() {
         _ = ConfigurationBuilder().baseURL("https://elsewhere.example.com").build()
-        #expect(Configuration.default().baseURL == "{{{basePath}}}")
+        #expect(Configuration.default().baseURL == "{{{basePathLiteral}}}")
     }
 
     // bhv: config007
@@ -369,8 +369,8 @@ import Testing
     // bhv: misc276
     @Test("the default configuration and builder both use the base URL declared in the specification")
     func testTheDefaultConfigurationAndBuilderBothUseTheBaseURLDeclaredInTheSpecification() {
-        #expect(Configuration.default().baseURL == "{{{basePath}}}")
-        #expect(ConfigurationBuilder().build().baseURL == "{{{basePath}}}")
+        #expect(Configuration.default().baseURL == "{{{basePathLiteral}}}")
+        #expect(ConfigurationBuilder().build().baseURL == "{{{basePathLiteral}}}")
     }
 
     /* Each call to the default configuration returns a distinct configuration object. */

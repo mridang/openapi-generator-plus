@@ -762,7 +762,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .rule("checkArgument", "+integerLimit", "integerLimit: %{integerLimit}")
                 .rule("checkArgument", "+limitDouble", "limit: %{limitDouble}")
                 .rule("checkArgument", "", "limit: %{limit}")
-                .literal(pattern -> "\"" + escapeSwiftString(pattern) + "\"");
+                .literal(pattern -> "\"" + SwiftModelDescriptor.DESCRIPTOR.stringBody(pattern) + "\"");
     }
 
 
@@ -779,34 +779,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 .put(
                         "swiftString",
                         (fragment, writer) ->
-                                writer.write(escapeSwiftString(fragment.execute())));
-    }
-
-    /**
-     * Escapes raw text for the body of a Swift string literal: backslash and
-     * double quote, and every control character (as a Swift unicode escape).
-     *
-     * @param text raw text, possibly null
-     * @return the text safe to place between the quotes of a literal
-     */
-    static String escapeSwiftString(@Nullable String text) {
-        if (text == null) {
-            return "";
-        }
-        final StringBuilder out = new StringBuilder(text.length());
-        for (int i = 0; i < text.length(); i++) {
-            final char c = text.charAt(i);
-            if (c == '\\') {
-                out.append("\\\\");
-            } else if (c == '"') {
-                out.append("\\\"");
-            } else if (c < 0x20 || c == 0x7F) {
-                out.append("\\u{").append(Integer.toHexString(c)).append('}');
-            } else {
-                out.append(c);
-            }
-        }
-        return out.toString();
+                                writer.write(SwiftModelDescriptor.DESCRIPTOR.stringBody(fragment.execute())));
     }
 
 

@@ -293,15 +293,21 @@ class RustOperationViewTest {
     @Test
     void theOperationIdIsWrittenAsTheDocumentHasIt() {
         op.operationId = "list_pets";
-        assertEquals("list_pets", view.operationIdInString());
+        final DecidedOperationView decided = new DecidedOperationView(op, decisions::get)
+                .withLiteralSpelling(RustModelDescriptor.DESCRIPTOR::stringBody);
+        assertEquals("list_pets", decided.opIdLiteral());
         op.operationIdOriginal = "list\"Pets";
-        assertEquals("list\\\"Pets", view.operationIdInString());
+        assertEquals("list\\\"Pets", decided.opIdLiteral());
     }
 
     @Test
     void thePathIsEscapedForAStringLiteral() {
         op.path = "/a\\b";
-        assertEquals("/a\\\\b", view.pathInString());
+        final DecidedOperationView decided = new DecidedOperationView(op, decisions::get)
+                .withLiteralSpelling(RustModelDescriptor.DESCRIPTOR::stringBody);
+        assertEquals("/a\\\\b", decided.opUrlTemplate());
+        op.path = "/a\tb'c";
+        assertEquals("/a\\tb'c", decided.opUrlTemplate());
     }
 
     @Test

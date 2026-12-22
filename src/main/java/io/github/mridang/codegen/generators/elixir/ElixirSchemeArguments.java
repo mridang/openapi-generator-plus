@@ -12,8 +12,8 @@ final class ElixirSchemeArguments {
      * mix format settles on; the positional parameters end at the scopes list.
      */
     static final SchemeArguments SUPER = SchemeArguments.builder()
-            .literal(BetterElixirCodegen::toElixirStringLiteral)
-            .keyLiteral(BetterElixirCodegen::toElixirStringLiteral)
+            .literal(ElixirModelDescriptor.DESCRIPTOR::stringLiteral)
+            .keyLiteral(ElixirModelDescriptor.DESCRIPTOR::stringLiteral)
             .location(in -> in != null ? in.toLowerCase(Locale.ROOT) : "header")
             .scopes(BetterElixirCodegen::formatElixirScopes)
             .kind(SchemeKind.BASIC, "host", "username", "password")

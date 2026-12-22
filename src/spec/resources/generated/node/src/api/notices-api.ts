@@ -101,7 +101,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
     options?: AcknowledgeNoticeOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<NoticeAcknowledgement>> {
-    const path = `/notices/acknowledgement`;
+    const path = "/notices/acknowledgement";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     const formBody: Record<string, unknown> = {};
@@ -164,7 +164,7 @@ export class NoticesApi extends BaseApi implements NoticesApiInterface {
         "Missing the required parameter 'body' when calling NoticesApi.attachNoticeImage",
       );
     }
-    const path = `/notices/attachment`;
+    const path = "/notices/attachment";
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
     /* This operation declares more than one request content-type. The optional

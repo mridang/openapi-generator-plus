@@ -691,7 +691,7 @@ func (a *StoreApi) DeleteOrderWithHTTPInfo(ctx context.Context, orderId int64, c
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("orderId", orderId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("orderId", orderId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -2539,7 +2539,7 @@ func (a *StoreApi) GetNativeValuesWithHTTPInfo(ctx context.Context, options *opt
 	queryParams := make(map[string]any)
 	if options != nil && options.Address4 != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("address4", options.Address4, "query", "netip.Addr", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("address4", options.Address4, "query", "string", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -2548,7 +2548,7 @@ func (a *StoreApi) GetNativeValuesWithHTTPInfo(ctx context.Context, options *opt
 	}
 	if options != nil && options.Delay != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("delay", options.Delay, "query", "time.Duration", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("delay", options.Delay, "query", "string", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -2557,7 +2557,7 @@ func (a *StoreApi) GetNativeValuesWithHTTPInfo(ctx context.Context, options *opt
 	}
 	if options != nil && options.Amount != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("amount", options.Amount, "query", "decimal.Decimal", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("amount", options.Amount, "query", "number", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -2566,7 +2566,7 @@ func (a *StoreApi) GetNativeValuesWithHTTPInfo(ctx context.Context, options *opt
 	}
 	if options != nil && options.Wait != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("wait", options.Wait, "query", "bool", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("wait", options.Wait, "query", "boolean", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -2575,7 +2575,7 @@ func (a *StoreApi) GetNativeValuesWithHTTPInfo(ctx context.Context, options *opt
 	}
 	if options != nil && options.ToString != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("toString", options.ToString, "query", "bool", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("toString", options.ToString, "query", "boolean", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -2586,7 +2586,7 @@ func (a *StoreApi) GetNativeValuesWithHTTPInfo(ctx context.Context, options *opt
 	headerParams := make(map[string]string)
 	if options != nil && options.XAddress6 != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("X-Address6", options.XAddress6, "header", "netip.Addr", "", "simple", false)
+			styledValue, styledErr := serializeStyledChecked("X-Address6", options.XAddress6, "header", "string", "", "simple", false)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -2731,7 +2731,7 @@ func (a *StoreApi) GetOrderByIdWithHTTPInfo(ctx context.Context, orderId int64, 
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("orderId", orderId, "path", "int64", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("orderId", orderId, "path", "integer", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -2878,7 +2878,7 @@ func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackin
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("trackingId", trackingId, "path", "uuid.UUID", "", "simple", false)
+		styledValue, styledErr := serializeStyledChecked("trackingId", trackingId, "path", "uuid", "", "simple", false)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -2889,7 +2889,7 @@ func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackin
 	/* Required query param: the Options field is a non-pointer value, so it is
 	 * always present (validated above) and serialized directly. */
 	{
-		styledValue, styledErr := serializeStyledChecked("sessionId", options.SessionId, "query", "uuid.UUID", "", "form", true)
+		styledValue, styledErr := serializeStyledChecked("sessionId", options.SessionId, "query", "uuid", "", "form", true)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -2898,7 +2898,7 @@ func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackin
 	/* Required query param: the Options field is a non-pointer value, so it is
 	 * always present (validated above) and serialized directly. */
 	{
-		styledValue, styledErr := serializeStyledChecked("since", options.Since, "query", "DateTime", "", "form", true)
+		styledValue, styledErr := serializeStyledChecked("since", options.Since, "query", "string", "", "form", true)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -3036,7 +3036,7 @@ func (a *StoreApi) GetStockItemWithHTTPInfo(ctx context.Context, options *opts.G
 	queryParams := make(map[string]any)
 	if options != nil && options.AsOf != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("asOf", options.AsOf, "query", "DateTime", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("asOf", options.AsOf, "query", "string", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -4077,7 +4077,7 @@ func (a *StoreApi) LookupAccountWithHTTPInfo(ctx context.Context, options *opts.
 	/* Required query param: the Options field is a non-pointer value, so it is
 	 * always present (validated above) and serialized directly. */
 	{
-		styledValue, styledErr := serializeStyledChecked("passphrase", options.Passphrase, "query", "secret.SecretString", "", "form", true)
+		styledValue, styledErr := serializeStyledChecked("passphrase", options.Passphrase, "query", "string", "", "form", true)
 		if styledErr != nil {
 			return nil, styledErr
 		}
@@ -4087,7 +4087,7 @@ func (a *StoreApi) LookupAccountWithHTTPInfo(ctx context.Context, options *opts.
 	headerParams := make(map[string]string)
 	if options != nil && options.XAccountPin != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("X-Account-Pin", options.XAccountPin, "header", "secret.SecretString", "", "simple", false)
+			styledValue, styledErr := serializeStyledChecked("X-Account-Pin", options.XAccountPin, "header", "string", "", "simple", false)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -4906,7 +4906,7 @@ func (a *StoreApi) SearchStoreWithHTTPInfo(ctx context.Context, options *opts.Se
 	}
 	if options != nil && options.Labels != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("labels", options.Labels, "query", "Set[string]", "multi", "form", true)
+			styledValue, styledErr := serializeStyledChecked("labels", options.Labels, "query", "array", "multi", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -4915,7 +4915,7 @@ func (a *StoreApi) SearchStoreWithHTTPInfo(ctx context.Context, options *opts.Se
 	}
 	if options != nil && options.At != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("at", options.At, "query", "string", "", "form", true)
+			styledValue, styledErr := serializeStyledChecked("at", options.At, "query", "time", "", "form", true)
 			if styledErr != nil {
 				return nil, styledErr
 			}

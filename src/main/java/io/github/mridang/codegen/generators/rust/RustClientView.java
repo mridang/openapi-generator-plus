@@ -77,14 +77,14 @@ public final class RustClientView {
             final Object description = row.get("serverDescription");
             row.put("descriptions", OptionalBlock.of(
                     OptionalBlock.isSet(description) ? docText.comment(RustTexts.text(description)) : null));
-            row.put("descriptionInString", RustTexts.inString(RustTexts.text(description)));
+            row.put("descriptionInString", RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(description)));
             final boolean variables = OptionalBlock.isSet(row.get("hasVariables"));
             row.put("withVariables", OptionalBlock.when(variables));
             row.put("noVariablesLiteral", variables ? "" : "HashMap::new()");
             row.put("variables", serverVariables(row.get("serverVariables")));
             final Object name = row.get("serverName");
             row.put("names", OptionalBlock.of(
-                    OptionalBlock.isSet(name) ? RustTexts.inString(RustTexts.text(name)) : null));
+                    OptionalBlock.isSet(name) ? RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(name)) : null));
             rows.add(row);
         }
         return rows;
@@ -94,11 +94,11 @@ public final class RustClientView {
         final List<Map<String, Object>> rows = new ArrayList<>();
         for (final Object variable : RustTexts.items(variables)) {
             final Map<String, Object> row = RustTexts.copy(variable);
-            row.put("descriptionInString", RustTexts.inString(RustTexts.text(row.get("varDescription"))));
+            row.put("descriptionInString", RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(row.get("varDescription"))));
             final boolean enumerated = OptionalBlock.isSet(row.get("hasEnumValues"));
             final List<Object> values = RustTexts.items(row.get("varEnumValues"));
             final String items = java.util.stream.IntStream.range(0, values.size())
-                    .mapToObj(i -> "\"" + RustTexts.inString(RustTexts.text(values.get(i))) + "\".to_string()"
+                    .mapToObj(i -> "\"" + RustModelDescriptor.DESCRIPTOR.stringBody(RustTexts.text(values.get(i))) + "\".to_string()"
                             + (i + 1 < values.size() ? ", " : ""))
                     .collect(java.util.stream.Collectors.joining());
             row.put("valuesLiteral", enumerated ? "vec![" + items + "]" : "vec![]");
