@@ -39,9 +39,14 @@ public final class GoSchemeTestsView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this, data);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, data);
+    /** One item when some scheme is a Bearer scheme, so the test file imports the context package. */
+    public List<Boolean> bearerImportLines() {
+        return OptionalBlock.when(isSet(data.get("hasSchemeBearer")));
+    }
+
+    /** One item when some scheme is an OAuth 2 or OpenID Connect scheme, so the test file imports them. */
+    public List<Boolean> oauthImportLines() {
+        return OptionalBlock.when(isSet(data.get("hasSchemeOAuth")));
     }
 
     /** One item when some scheme carries an API key. */

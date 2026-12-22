@@ -5,21 +5,21 @@ import (
 {{#goSchemeTests.basic}}
 	"encoding/base64"
 {{/goSchemeTests.basic}}
-{{#goSchemeTests.when.hasSchemeBearer}}
+{{#goSchemeTests.bearerImportLines}}
 	"context"
-{{/goSchemeTests.when.hasSchemeBearer}}
+{{/goSchemeTests.bearerImportLines}}
 	"errors"
-{{#goSchemeTests.when.hasSchemeOAuth}}
+{{#goSchemeTests.oauthImportLines}}
 	"fmt"
-{{/goSchemeTests.when.hasSchemeOAuth}}
+{{/goSchemeTests.oauthImportLines}}
 	"os"
 	"strings"
 	"testing"
 
 	"{{packageName}}/pkg/auth"
-{{#goSchemeTests.when.hasSchemeOAuth}}
+{{#goSchemeTests.oauthImportLines}}
 	"{{packageName}}/pkg/auth/oauth"
-{{/goSchemeTests.when.hasSchemeOAuth}}
+{{/goSchemeTests.oauthImportLines}}
 )
 
 /* F862: the authenticator of each security scheme takes its credentials from its

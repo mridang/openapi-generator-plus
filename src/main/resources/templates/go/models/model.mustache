@@ -276,7 +276,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 	return string(a) == string(b)
 }
 
-{{#vendorExtensions.decided.when.hasSecrets}}
+{{#vendorExtensions.go.secretStringLines}}
 // String returns the model as JSON with every format: password property replaced
 // by "{{secretPlaceholder}}", so a logged value never shows the secret. The copy is masked, never the
 // receiver, and MarshalJSON (the wire form) still sends the real value.
@@ -304,8 +304,8 @@ func (o {{classname}}) String() string {
 	}
 	return string(data)
 }
-{{/vendorExtensions.decided.when.hasSecrets}}
-{{#vendorExtensions.decided.unless.hasSecrets}}
+{{/vendorExtensions.go.secretStringLines}}
+{{#vendorExtensions.go.plainStringLines}}
 // String returns the model as JSON, so a list, map or byte field shows its contents
 // rather than the address fmt prints for a pointer.
 func (o {{classname}}) String() string {
@@ -315,7 +315,7 @@ func (o {{classname}}) String() string {
 	}
 	return string(data)
 }
-{{/vendorExtensions.decided.unless.hasSecrets}}
+{{/vendorExtensions.go.plainStringLines}}
 
 {{#vendorExtensions.go.fieldViews}}
 // With{{name}} returns a copy of the model with {{name}} replaced; the receiver is unchanged.
@@ -375,9 +375,9 @@ func New{{classname}}({{#vendorExtensions.go.constructorArguments}}{{argName}} {
 	var default{{name}} {{{valueTypeText}}} = {{{defaultText}}}
 {{/presetFields}}
 	return &{{classname}}{
-{{#vendorExtensions.go.when.open}}
+{{#vendorExtensions.go.openFieldLines}}
 		AdditionalProperties: make(map[string]{{{additionalPropertiesType}}}),
-{{/vendorExtensions.go.when.open}}
+{{/vendorExtensions.go.openFieldLines}}
 {{#constructorFields}}
 		{{name}}: {{argName}},
 {{/constructorFields}}
@@ -447,7 +447,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 
 {{>models/unmarshal_json}}
 {{/vendorExtensions.go.when.open}}
-{{#vendorExtensions.decided.unless.openProperties}}
+{{#vendorExtensions.go.closedJsonLines}}
 // MarshalJSON implements the json.Marshaler interface.
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{#vendorExtensions.go.seededFields}}
@@ -458,7 +458,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	}
 {{/vendorExtensions.go.seededFields}}
 	type Alias {{classname}}
-{{#vendorExtensions.decided.when.rewritesFields}}
+{{#vendorExtensions.go.rewritesFieldLines}}
 	b, err := marshalJSON((Alias)(o))
 	if err != nil {
 		return nil, err
@@ -482,14 +482,14 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	}
 {{/vendorExtensions.decided.when.hasSecretFields}}
 	return b, nil
-{{/vendorExtensions.decided.when.rewritesFields}}
-{{#vendorExtensions.decided.unless.rewritesFields}}
+{{/vendorExtensions.go.rewritesFieldLines}}
+{{#vendorExtensions.go.plainAliasLines}}
 	return marshalJSON((Alias)(o))
-{{/vendorExtensions.decided.unless.rewritesFields}}
+{{/vendorExtensions.go.plainAliasLines}}
 }
 
 {{>models/unmarshal_json}}
-{{/vendorExtensions.decided.unless.openProperties}}
+{{/vendorExtensions.go.closedJsonLines}}
 {{/vendorExtensions.go.when.objects}}
 {{#vendorExtensions.go.when.exclusiveUnions}}
 // {{{vendorExtensions.go.docLine}}}
@@ -548,7 +548,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
-{{#vendorExtensions.decided.when.discriminatedByMapping}}
+{{#vendorExtensions.go.discriminatedLines}}
 	/* Read the discriminator from the top level of the object, matching its
 	 * key exactly, then decode the whole value as the variant it names. */
 	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{vendorExtensions.decided.discriminatorLiteral}}}")
@@ -585,8 +585,8 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	// the error so callers see the malformed server response.
 	return fmt.Errorf("unknown discriminator value %q for {{classname}}", discriminator)
 {{/vendorExtensions.go.when.strictDiscriminators}}
-{{/vendorExtensions.decided.when.discriminatedByMapping}}
-{{#vendorExtensions.decided.unless.discriminatedByMapping}}
+{{/vendorExtensions.go.discriminatedLines}}
+{{#vendorExtensions.go.oneOfTryLines}}
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
 	 * whereas the bare oneOf set is alphabetical. */
 {{#vendorExtensions.go.variants}}
@@ -597,7 +597,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	}
 {{/vendorExtensions.go.variants}}
 	return fmt.Errorf("data does not match any oneOf schemas for {{classname}}")
-{{/vendorExtensions.decided.unless.discriminatedByMapping}}
+{{/vendorExtensions.go.oneOfTryLines}}
 }
 
 // ActualInstance returns the matched variant of the union type.
@@ -677,7 +677,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
-{{#vendorExtensions.decided.when.discriminatedByMapping}}
+{{#vendorExtensions.go.discriminatedLines}}
 	/* Read the discriminator from the top level of the object, matching its
 	 * key exactly, then decode the whole value as the variant it names. */
 	discriminator, err := readDiscriminator(data, "{{classname}}", "{{{vendorExtensions.decided.discriminatorLiteral}}}")
@@ -714,8 +714,8 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	// the error so callers see the malformed server response.
 	return fmt.Errorf("unknown discriminator value %q for {{classname}}", discriminator)
 {{/vendorExtensions.go.when.strictDiscriminators}}
-{{/vendorExtensions.decided.when.discriminatedByMapping}}
-{{#vendorExtensions.decided.unless.discriminatedByMapping}}
+{{/vendorExtensions.go.discriminatedLines}}
+{{#vendorExtensions.go.oneOfTryLines}}
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
 	 * whereas the bare oneOf set is alphabetical. */
 {{#vendorExtensions.go.variants}}
@@ -726,7 +726,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	}
 {{/vendorExtensions.go.variants}}
 	return fmt.Errorf("data does not match any oneOf schemas for {{classname}}")
-{{/vendorExtensions.decided.unless.discriminatedByMapping}}
+{{/vendorExtensions.go.oneOfTryLines}}
 }
 
 // ActualInstance returns the matched variant of the union type.

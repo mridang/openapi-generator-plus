@@ -1,0 +1,7 @@
+	switch raw {
+	case "true":
+		return true, nil
+	case "false":
+		return false, nil
+	}
+	return false, {{{invalidValueError}}}

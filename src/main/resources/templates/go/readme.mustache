@@ -114,12 +114,12 @@ import (
 
 	"{{packageName}}/pkg"
 {{#operations}}
-{{#vendorExtensions.go.when.snippetModelImports}}
+{{#vendorExtensions.go.snippetModelImportLines}}
 	"{{packageName}}/pkg/models"
-{{/vendorExtensions.go.when.snippetModelImports}}
-{{#vendorExtensions.go.when.snippetOptionsImports}}
+{{/vendorExtensions.go.snippetModelImportLines}}
+{{#vendorExtensions.go.snippetOptionsImportLines}}
 	opts "{{packageName}}/pkg/options"
-{{/vendorExtensions.go.when.snippetOptionsImports}}
+{{/vendorExtensions.go.snippetOptionsImportLines}}
 )
 
 func saveTo(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}, target string) error {
@@ -155,12 +155,12 @@ import (
 
 	"{{packageName}}/pkg"
 {{#operations}}
-{{#vendorExtensions.go.when.snippetModelImports}}
+{{#vendorExtensions.go.snippetModelImportLines}}
 	"{{packageName}}/pkg/models"
-{{/vendorExtensions.go.when.snippetModelImports}}
-{{#vendorExtensions.go.when.snippetOptionsImports}}
+{{/vendorExtensions.go.snippetModelImportLines}}
+{{#vendorExtensions.go.snippetOptionsImportLines}}
 	opts "{{packageName}}/pkg/options"
-{{/vendorExtensions.go.when.snippetOptionsImports}}
+{{/vendorExtensions.go.snippetOptionsImportLines}}
 )
 
 func readItems(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
@@ -189,12 +189,12 @@ import (
 
 	"{{packageName}}/pkg"
 {{#operations}}
-{{#vendorExtensions.go.when.snippetModelImports}}
+{{#vendorExtensions.go.snippetModelImportLines}}
 	"{{packageName}}/pkg/models"
-{{/vendorExtensions.go.when.snippetModelImports}}
-{{#vendorExtensions.go.when.snippetOptionsImports}}
+{{/vendorExtensions.go.snippetModelImportLines}}
+{{#vendorExtensions.go.snippetOptionsImportLines}}
 	opts "{{packageName}}/pkg/options"
-{{/vendorExtensions.go.when.snippetOptionsImports}}
+{{/vendorExtensions.go.snippetOptionsImportLines}}
 )
 
 func readEvents(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#bodies}}{{{name}}} {{{typeText}}}{{/bodies}}{{#options}}options *opts.{{{type}}}{{/options}}{{#servers}}server {{packageName}}.{{{type}}}{{/servers}}{{/vendorExtensions.go.snippetParameters}}) error {
@@ -229,9 +229,9 @@ import (
 
 	"{{packageName}}/pkg"
 {{#operations}}
-{{#vendorExtensions.go.when.snippetOptionsImports}}
+{{#vendorExtensions.go.snippetOptionsImportLines}}
 	opts "{{packageName}}/pkg/options"
-{{/vendorExtensions.go.when.snippetOptionsImports}}
+{{/vendorExtensions.go.snippetOptionsImportLines}}
 )
 
 func listEverything(ctx context.Context, client *{{packageName}}.{{clientClassName}}{{#vendorExtensions.go.snippetParameters}}, {{#paths}}{{{name}}} {{{type}}}{{/paths}}{{#options}}options *opts.{{{type}}}{{/options}}{{/vendorExtensions.go.snippetParameters}}) error {

@@ -140,8 +140,28 @@ public final class GoParameterView {
     }
 
     /** One item when a required form field is written as it is. */
-    public boolean requiredPlainFields() {
-        return parameter.required && !decided().formStyled() && !checked();
+    public List<Boolean> requiredPlainFieldLines() {
+        return OptionalBlock.when(parameter.required && !decided().formStyled() && !checked());
+    }
+
+    /** One item when a form field is styled by its Encoding Object, and so is written by the styling call. */
+    public List<Boolean> formStyledFieldLines() {
+        return OptionalBlock.when(decided().formStyled());
+    }
+
+    /** One item when a form field is written as it is, without the styling call. */
+    public List<Boolean> formPlainFieldLines() {
+        return OptionalBlock.when(!decided().formStyled());
+    }
+
+    /** One item when a cookie is styled, so its name=value pairs are written by the pairs call. */
+    public List<Boolean> cookiePairLines() {
+        return OptionalBlock.when(decided().cookieStyle());
+    }
+
+    /** One item when a cookie is written as one value, checked for the cookie-octet set. */
+    public List<Boolean> cookieValueLines() {
+        return OptionalBlock.when(!decided().cookieStyle());
     }
 
     /** One item when an optional form field is a file. */
@@ -257,8 +277,8 @@ public final class GoParameterView {
         return nested == null ? "" : ", " + GoOperationView.nestedExpression(nested) + ")";
     }
 
-    /** One item when the parameter is a file. */
-    public boolean files() {
-        return decided().paramFile();
+    /** One item when the parameter is a file, which the request body is then the value of. */
+    public List<Boolean> fileBodyLines() {
+        return OptionalBlock.when(decided().paramFile());
     }
 }

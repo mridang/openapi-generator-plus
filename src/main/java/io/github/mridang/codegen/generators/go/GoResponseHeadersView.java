@@ -24,17 +24,20 @@ public final class GoResponseHeadersView {
         this.headers = Collections.unmodifiableList(views);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are set. */
-    public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(this, decided);
+    /** The import line of the fmt package, when a header value is parsed. */
+    public List<Boolean> fmtImportLines() {
+        return OptionalBlock.when(decided.usesParser());
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, decided);
+    /** The import line of the strconv package, when a number is parsed. */
+    public List<Boolean> strconvImportLines() {
+        return OptionalBlock.when(decided.usesNumeric());
     }
 
-
+    /** The import line of the models package, when a date-time is parsed. */
+    public List<Boolean> modelsImportLines() {
+        return OptionalBlock.when(decided.usesDateTime());
+    }
 
     /** The declared headers, in order. */
     public List<Header> all() {
@@ -57,11 +60,6 @@ public final class GoResponseHeadersView {
         Header(DecidedResponseHeaders.Header header, DocText doc) {
             this.header = header;
             this.doc = doc;
-        }
-
-        /** The shared header, for its flags by name. */
-        public DecidedResponseHeaders.Header decided() {
-            return header;
         }
 
         public String varName() {
@@ -102,6 +100,15 @@ public final class GoResponseHeadersView {
             return Objects.toString(header.parser(), "");
         }
 
+        /**
+         * The error a value that does not parse returns, naming the header and its kind. It is the one
+         * text every parse function prints.
+         */
+        public String invalidValueError() {
+            return "pkgerrors.NewSerializationException(fmt.Sprintf(\"Response header '%s' is not a valid %s: '%s'\", \""
+                    + wireLiteral() + "\", \"" + kind() + "\", raw), nil)";
+        }
+
         /** The description as one line of a comment, when the header has one. */
         public List<String> descriptions() {
             return OptionalBlock.of(header.hasDescription()
@@ -114,34 +121,69 @@ public final class GoResponseHeadersView {
             return OptionalBlock.of(header.hasExample() ? header.headerExampleDoc() : null);
         }
 
-
-
-
-
-        public boolean textItems() {
-            return header.isArray() && header.isTextValue();
+        /** The body of the header read as a list, which is split and parsed item by item. */
+        public List<Boolean> arrayBody() {
+            return OptionalBlock.when(header.isArray());
         }
 
-        /** The flags of this view and the shared views it reads, by name, printed when they are set. */
-        public java.util.Map<String, List<Boolean>> when() {
-            return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+        /** The body of the header read as one value, which is read once. */
+        public List<Boolean> scalarBody() {
+            return OptionalBlock.when(!header.isArray());
         }
 
-        public boolean parsedItems() {
-            return header.isArray() && !header.isTextValue();
+        /** The line that adds each line of a Set-Cookie header as one item. */
+        public List<Boolean> setCookieLines() {
+            return OptionalBlock.when(header.isSetCookie());
         }
 
-        public boolean textScalars() {
-            return !header.isArray() && header.isTextValue();
+        /** The line that splits each line of a list header on commas. */
+        public List<Boolean> splitLines() {
+            return OptionalBlock.when(header.isArray() && !header.isSetCookie());
         }
 
-        public boolean parsedScalars() {
-            return !header.isArray() && !header.isTextValue();
+        /** The line that adds a text item of a list header as it is. */
+        public List<Boolean> textItemLines() {
+            return OptionalBlock.when(header.isArray() && header.isTextValue());
         }
 
+        /** The lines that parse each item of a list header. */
+        public List<Boolean> parsedItemLines() {
+            return OptionalBlock.when(header.isArray() && !header.isTextValue());
+        }
 
+        /** The lines that keep a text value of a single header as it is. */
+        public List<Boolean> textScalarLines() {
+            return OptionalBlock.when(!header.isArray() && header.isTextValue());
+        }
 
+        /** The lines that parse a single value of a header. */
+        public List<Boolean> parsedScalarLines() {
+            return OptionalBlock.when(!header.isArray() && !header.isTextValue());
+        }
 
+        /** The parse function of a boolean value, printed for a boolean header. */
+        public List<Boolean> booleanParser() {
+            return OptionalBlock.when(header.isBoolean());
+        }
 
+        /** The parse function of a 32-bit integer value, printed for an integer header. */
+        public List<Boolean> integerParser() {
+            return OptionalBlock.when(header.isInteger());
+        }
+
+        /** The parse function of a 64-bit integer value, printed for a long header. */
+        public List<Boolean> longParser() {
+            return OptionalBlock.when(header.isLong());
+        }
+
+        /** The parse function of a number value, printed for a number header. */
+        public List<Boolean> numberParser() {
+            return OptionalBlock.when(header.isNumber());
+        }
+
+        /** The parse function of a date-time value, printed for a date-time header. */
+        public List<Boolean> dateTimeParser() {
+            return OptionalBlock.when(header.isDateTime());
+        }
     }
 }

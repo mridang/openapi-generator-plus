@@ -15,9 +15,9 @@ import (
 {{#operations.decided.clientOwnImports}}
 	. "{{packageName}}/pkg/{{{.}}}"
 {{/operations.decided.clientOwnImports}}
-{{#goFile.when.optionsImportsFlag}}
+{{#goFile.optionsImportLines}}
 	opts "{{packageName}}/pkg/options"
-{{/goFile.when.optionsImportsFlag}}
+{{/goFile.optionsImportLines}}
 )
 
 {{#operations.serverTypeDefs}}
@@ -76,9 +76,9 @@ func (s {{serverVariantTypeName}}) GetUrl() string {
 {{#goFile.tagDescriptionComments}}
 // {{{.}}}
 {{/goFile.tagDescriptionComments}}
-{{#goFile.when.tagParentsFlag}}
+{{#goFile.tagParentLines}}
 // It belongs to the {{{operations.decided.clientTagParentComment}}} API group.
-{{/goFile.when.tagParentsFlag}}
+{{/goFile.tagParentLines}}
 {{#goFile.tagExternalDocs}}
 // See {{{url}}} {{{line}}}
 {{/goFile.tagExternalDocs}}
@@ -103,9 +103,9 @@ func New{{operations.classname}}(apiClient ApiClient, config *Configuration, aut
 // on it instead of the struct to substitute a fake in your own tests.
 type {{operations.apiInterfaceName}} interface {
 {{#operations.operation}}
-{{#vendorExtensions.go.when.streaming}}
+{{#vendorExtensions.go.streamInterfaceLines}}
 	{{vendorExtensions.op.streamMethodName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*{{{returnType}}}, error)
-{{/vendorExtensions.go.when.streaming}}
+{{/vendorExtensions.go.streamInterfaceLines}}
 {{#vendorExtensions.go.when.unary}}
 	{{operationId}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) ({{{vendorExtensions.go.signatureReturns}}}error)
 	{{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (*ApiResult[{{{vendorExtensions.go.resultType}}}], error)
@@ -125,9 +125,9 @@ var _ {{operations.apiInterfaceName}} = (*{{operations.classname}})(nil)
 {{#vendorExtensions.go.notesComments}}
 // {{{.}}}
 {{/vendorExtensions.go.notesComments}}
-{{#vendorExtensions.decided.when.opHasScopeSummary}}
+{{#vendorExtensions.go.scopeNoteLines}}
 // {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.decided.when.opHasScopeSummary}}
+{{/vendorExtensions.go.scopeNoteLines}}
 {{#vendorExtensions.go.responseSummaryComments}}
 // {{{.}}}
 {{/vendorExtensions.go.responseSummaryComments}}
@@ -139,21 +139,18 @@ var _ {{operations.apiInterfaceName}} = (*{{operations.classname}})(nil)
 {{#vendorExtensions.go.argumentDocs}}
 // param {{paramName}}: {{{line}}}
 {{/vendorExtensions.go.argumentDocs}}
-{{#vendorExtensions.go.when.optionsDocsFlag}}
-// param options: Options for query, header, form, and cookie parameters.
-{{/vendorExtensions.go.when.optionsDocsFlag}}
-{{#vendorExtensions.go.when.emptyOptionsDocs}}
-// param options: Options for this operation; it has no parameters of its own, so pass nil.
-{{/vendorExtensions.go.when.emptyOptionsDocs}}
+{{#vendorExtensions.go.optionsDocLines}}
+// {{{.}}}
+{{/vendorExtensions.go.optionsDocLines}}
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries{{{vendorExtensions.go.callOptionsNote}}}.
 {{#allParams}}
 {{#vendorExtensions.decided.namedExamples}}
 // Example for `{{paramName}}` — {{{summary}}}: {{{value}}}
 {{/vendorExtensions.decided.namedExamples}}
 {{/allParams}}
-{{#vendorExtensions.decided.when.opHasOperationExamples}}
+{{#vendorExtensions.go.operationExamplesLines}}
 //
-{{/vendorExtensions.decided.when.opHasOperationExamples}}
+{{/vendorExtensions.go.operationExamplesLines}}
 {{#vendorExtensions.go.examples}}
 // {{{decidedDoc.docHeading}}} example: {{{decidedDoc.docSummary}}}
 {{#descriptionComments}}
@@ -161,9 +158,9 @@ var _ {{operations.apiInterfaceName}} = (*{{operations.classname}})(nil)
 {{/descriptionComments}}
 // {{{decidedDoc.docValue}}}
 {{/vendorExtensions.go.examples}}
-{{#vendorExtensions.decided.when.opHasExposedExtensions}}
+{{#vendorExtensions.go.exposedExtensionsLines}}
 //
-{{/vendorExtensions.decided.when.opHasExposedExtensions}}
+{{/vendorExtensions.go.exposedExtensionsLines}}
 {{#vendorExtensions.decided.opExposedExtensions}}
 // Extension {{{decidedDoc.docName}}}: {{{decidedDoc.docValue}}}
 {{/vendorExtensions.decided.opExposedExtensions}}
@@ -224,13 +221,13 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.streamMethodName}}(ctx 
 	terminator := "{{{.}}}"
 	return invokeSse(a.baseApi, params, {{{vendorExtensions.go.decoderArgument}}}, &terminator)
 {{/vendorExtensions.go.sseTerminators}}
-{{#vendorExtensions.go.when.sseUnterminated}}
+{{#vendorExtensions.go.sseUnterminatedLines}}
 	return invokeSse(a.baseApi, params, {{{vendorExtensions.go.decoderArgument}}}, nil)
-{{/vendorExtensions.go.when.sseUnterminated}}
+{{/vendorExtensions.go.sseUnterminatedLines}}
 {{/vendorExtensions.decided.when.opStreamsSse}}
-{{#vendorExtensions.go.when.jsonLinesStreams}}
+{{#vendorExtensions.go.jsonLinesReturnLines}}
 	return invokeJsonLines(a.baseApi, params, {{{vendorExtensions.go.decoderArgument}}}, {{vendorExtensions.goRecordSeparated}})
-{{/vendorExtensions.go.when.jsonLinesStreams}}
+{{/vendorExtensions.go.jsonLinesReturnLines}}
 }
 {{/vendorExtensions.go.when.streaming}}
 {{#vendorExtensions.go.when.unary}}
@@ -271,9 +268,9 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.httpInfoName}}(ctx cont
  * else the URL the Link header of the page before it named. */
 func (a *{{operations.classname}}) fetch{{operationId}}Page(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL *string, callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.go.resultType}}}], callErr error) {
 {{/vendorExtensions.go.when.urlPagedFlag}}
-{{#vendorExtensions.go.when.directlySent}}
+{{#vendorExtensions.go.directlySentLines}}
 func (a *{{operations.classname}}) {{vendorExtensions.op.httpInfoName}}(ctx context.Context, {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.parameter}}}, {{/vendorExtensions.decided.opSignatureArgs}}callOptions ...RequestOption) (_ *ApiResult[{{{vendorExtensions.go.resultType}}}], callErr error) {
-{{/vendorExtensions.go.when.directlySent}}
+{{/vendorExtensions.go.directlySentLines}}
 {{>api/operation_prelude}}
 {{#vendorExtensions.go.when.urlPagedFlag}}
 	if pageURL != nil {
@@ -303,9 +300,9 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.httpInfoName}}(ctx cont
 		    NO authentication instead of falling back to the client-level
 		    authenticator and leaking its credential. A secured op passes the
 		    per-call override (or nil for no-override), unchanged. }}
-{{#vendorExtensions.go.when.rawBodiesFlag}}
+{{#vendorExtensions.go.rawBodyLines}}
 		rawBody:      true,
-{{/vendorExtensions.go.when.rawBodiesFlag}}
+{{/vendorExtensions.go.rawBodyLines}}
 		auth:         {{{vendorExtensions.go.authArgument}}},
 		schemes:      []string{ {{#vendorExtensions.go.schemes}}"{{{name}}}"{{separator}}{{/vendorExtensions.go.schemes}} },
 		schemeGroups: [][]string{ {{#vendorExtensions.go.schemeGroups}}{ {{#schemeIds}}"{{{schemeId}}}"{{separator}}{{/schemeIds}} }, {{/vendorExtensions.go.schemeGroups}} },{{#vendorExtensions.op.scopedCalls}}

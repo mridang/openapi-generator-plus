@@ -3,7 +3,7 @@ package {{packageName}}
 
 import (
 	"errors"
-{{#goClient.when.clientHasConstraintModels}}
+{{#goClient.constrainedLines}}
 	"fmt"
 	"math"
 	"reflect"
@@ -12,7 +12,7 @@ import (
 	"unicode/utf8"
 
 	"{{packageName}}/pkg/models"
-{{/goClient.when.clientHasConstraintModels}}
+{{/goClient.constrainedLines}}
 )
 
 // ErrInvalidRequestBody is returned, before anything is sent, when the
@@ -20,7 +20,7 @@ import (
 // validation keyword of its schema. Match it with errors.Is; the message names
 // the path of the value and the rule it breaks.
 var ErrInvalidRequestBody = errors.New("invalid request body")
-{{#goClient.unless.clientHasConstraintModels}}
+{{#goClient.unconstrainedLines}}
 
 /* validateRequestBody checks a request body against the validation keywords of
  * its schema. The spec declares no model with such a keyword, so every body
@@ -28,8 +28,8 @@ var ErrInvalidRequestBody = errors.New("invalid request body")
 func validateRequestBody(_ any) error {
 	return nil
 }
-{{/goClient.unless.clientHasConstraintModels}}
-{{#goClient.when.clientHasConstraintModels}}
+{{/goClient.unconstrainedLines}}
+{{#goClient.constrainedLines}}
 
 /* constraintViolationError is the error of the first broken keyword. Its text
  * is the one message all the SDKs share, so it keeps the capital letter that
@@ -268,4 +268,4 @@ func constraintNumber(rv reflect.Value) (float64, bool) {
 	}
 	return 0, false
 }
-{{/goClient.when.clientHasConstraintModels}}
+{{/goClient.constrainedLines}}
