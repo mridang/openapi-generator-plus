@@ -126,6 +126,7 @@ import org.openapitools.codegen.utils.ModelUtils;
 import org.openapitools.codegen.utils.URLPathUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
+import io.github.mridang.codegen.SpecDocuments;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ImportPlanner;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
@@ -238,31 +239,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return descriptor.enumClause(kind);
     }
 
-    /** The swagger-parser system property that caps the code points of one YAML document. */
-    static final String MAX_YAML_CODE_POINTS = "maxYamlCodePoints";
-
-    /**
-     * The cap the generator raises the limit to when the user has not set one: SnakeYAML's
-     * default of 3 MB rejects large real specs such as the OpenAI API description (about 4 MB).
-     */
-    static final String MAX_YAML_CODE_POINTS_VALUE = "50000000";
-
     static {
-        raiseYamlCodePointLimit();
-    }
-
-    /**
-     * Raises the YAML code-point limit swagger-parser reads, unless the user set one already.
-     * swagger-parser copies the property into a static options object once, when its
-     * DeserializationUtils class loads, so a spec parsed before this class loads would freeze the
-     * 3 MB default. The live options object is therefore raised too, not only the property.
-     */
-    static void raiseYamlCodePointLimit() {
-        if (System.getProperty(MAX_YAML_CODE_POINTS) == null) {
-            System.setProperty(MAX_YAML_CODE_POINTS, MAX_YAML_CODE_POINTS_VALUE);
-            io.swagger.v3.parser.util.DeserializationUtils.getOptions()
-                    .setMaxYamlCodePoints(Integer.valueOf(MAX_YAML_CODE_POINTS_VALUE));
-        }
+        // The parser refuses a document over 3 MB otherwise, before the generator reads it itself.
+        SpecDocuments.raiseYamlCodePointLimit();
     }
 
     /** Default {@code errorPrefix}: the root error is OpenAPIException. */
@@ -1324,15 +1303,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new NormalizeConstRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new IgnoreReservedHeadersRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeIntegerWidthRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
-        // Gap AZ — degrade OAS 3.1 `prefixItems` tuple arrays to plain
-        // array-of-Object before the rest of the pipeline inspects schemas.
-        // See NormalizePrefixItemsRule for the chosen cross-language strategy.
-        // The normaliser drops prefixItems before this point, so the tuple components are taken
-        // back from the document as written (RawSpecReader.tupleComponents), then the rule runs.
+        // D188: the normalisers have typed every tuple before the stock rewrite and the inliner have
+        // named the inline ones. A normaliser class of the caller's own drops prefixItems instead, so
+        // a tuple component it lost is taken back from the document as written, then the rule runs.
         if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
-            openAPI.getComponents().getSchemas().putAll(
-                    RawSpecReader.tupleComponents(getInputSpec()));
-            // D188: a tuple declared inline in a component's property becomes a named component
+            RawSpecReader.restoreTupleComponents(openAPI.getComponents().getSchemas(), getInputSpec());
+            // A tuple declared inline in a component's property becomes a named component
             // <Owner><Property> that the property refers to, as the components above do.
             RawSpecReader.hoistInlineTuples(openAPI.getComponents().getSchemas(), getInputSpec());
         }
@@ -1354,6 +1330,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // endpoints baked into the petstore spec don't generate junk SDK
         // methods. No-op when the spec contains no x-internal operations.
         new DropInternalOperationsRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        nameUnnamedOperations(openAPI);
         // F1062 — an operation with several distinct 2xx schemas gets a synthesised
         // oneOf result union plus a status-to-variant mapping (see
         // MultipleSuccessResponsesRule); single-schema operations are untouched.
@@ -8966,13 +8943,42 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private CodegenResponse fromPrimaryResponse(
             final String responseCode, final ApiResponse response, @Nullable final ApiResponse resolved) {
+        final ApiResponse copy = primaryFirst(resolved);
+        return super.fromResponse(responseCode, copy == null ? response : copy);
+    }
+
+    /**
+     * Types the return value of an operation from the primary media type of its success response
+     * (D261), as {@link #fromResponse} types the response itself. Upstream reads the first declared
+     * media type here too, so a response that declares a text or XML type before its JSON type gave a
+     * method the type of a body no SDK decodes for it (#816).
+     */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected void handleMethodResponse(
+            final Operation operation,
+            final Map<String, Schema> schemas,
+            final CodegenOperation op,
+            final ApiResponse methodResponse,
+            final Map<String, String> schemaMappings) {
+        final ApiResponse copy = primaryFirst(
+                org.openapitools.codegen.utils.ModelUtils.getReferencedApiResponse(openAPI, methodResponse));
+        super.handleMethodResponse(operation, schemas, op, copy == null ? methodResponse : copy, schemaMappings);
+    }
+
+    /**
+     * A copy of a response whose primary media type is declared first, or null when it already is, or
+     * when the response declares at most one media type.
+     */
+    @Nullable
+    private static ApiResponse primaryFirst(@Nullable final ApiResponse resolved) {
         if (resolved == null || resolved.getContent() == null || resolved.getContent().size() <= 1) {
-            return super.fromResponse(responseCode, response);
+            return null;
         }
         final List<String> types = new ArrayList<>(resolved.getContent().keySet());
         final int primary = MediaTypeVariants.primaryIndex(types);
         if (primary == 0) {
-            return super.fromResponse(responseCode, response);
+            return null;
         }
         final io.swagger.v3.oas.models.media.Content content =
                 new io.swagger.v3.oas.models.media.Content();
@@ -8988,7 +8994,40 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         copy.setLinks(resolved.getLinks());
         copy.setExtensions(resolved.getExtensions());
         copy.setContent(content);
-        return super.fromResponse(responseCode, copy);
+        return copy;
+    }
+
+    /**
+     * Gives every operation that declares no {@code operationId} the id the generator derives from its
+     * path and method (#799). The success union, the methods of the other request media types and the
+     * methods of the other response media types are all named from the id before an operation is built,
+     * and read the text {@code null} when it is still absent.
+     *
+     * @param openAPI the document, whose unnamed operations get their id
+     */
+    private void nameUnnamedOperations(final OpenAPI openAPI) {
+        if (openAPI.getPaths() == null) {
+            return;
+        }
+        for (final Map.Entry<String, io.swagger.v3.oas.models.PathItem> path : openAPI.getPaths().entrySet()) {
+            if (path.getValue() == null) {
+                continue;
+            }
+            for (final Map.Entry<io.swagger.v3.oas.models.PathItem.HttpMethod, Operation> op :
+                    path.getValue().readOperationsMap().entrySet()) {
+                final String declared = op.getValue().getOperationId();
+                if (declared == null || declared.isBlank()) {
+                    // A 3.2 QUERY or additional operation is held under post in a path item of its own
+                    // (D159); its name comes from the path and the method the document declares (#832).
+                    final String method = io.github.mridang.codegen.OpenApi32ParserExtension
+                            .declaredMethod(op.getValue());
+                    op.getValue().setOperationId(getOrGenerateOperationId(
+                            op.getValue(),
+                            io.github.mridang.codegen.OpenApi32ParserExtension.resourcePath(path.getKey()),
+                            (method == null ? op.getKey().name() : method).toLowerCase(Locale.ROOT)));
+                }
+            }
+        }
     }
 
     /**

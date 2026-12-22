@@ -105,6 +105,24 @@ class MultipleSuccessResponsesRuleTest extends BaseRuleTest<MultipleSuccessRespo
     }
 
     @Test
+    @DisplayName("Should read a success response that is a reference to a response component")
+    void aReferencedResponseIsAVariant() {
+        final OpenAPI api = spec(new ApiResponses()
+                .addApiResponse("200", json(ref("Reservation")))
+                .addApiResponse("202", new ApiResponse().$ref("#/components/responses/Later")));
+        final ApiResponse later = json(ref("Receipt"));
+        api.getComponents().addResponses("Later", later);
+        rule.apply(api, Map.of(), logger);
+
+        assertEquals(List.of("#/components/schemas/Reservation", "#/components/schemas/Receipt"),
+                unionRefs(schema(api, "ReserveStockResponse")));
+        assertEquals("#/components/schemas/ReserveStockResponse", responseRef(api, "202"));
+        assertNull(Objects.requireNonNull(op(api).getResponses().get("202")).get$ref());
+        assertEquals("#/components/schemas/Receipt",
+                Objects.requireNonNull(later.getContent().get("application/json")).getSchema().get$ref());
+    }
+
+    @Test
     @DisplayName("Should leave a single 2xx schema untouched")
     void singleSuccessSchemaIsUnchanged() {
         final OpenAPI api = spec(new ApiResponses()

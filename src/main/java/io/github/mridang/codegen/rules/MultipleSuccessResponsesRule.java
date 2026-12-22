@@ -8,6 +8,7 @@ import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
+import org.openapitools.codegen.utils.ModelUtils;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
@@ -85,7 +86,7 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
         }
         final Map<String, Schema<?>> byCode = new LinkedHashMap<>();
         for (final String code : codes.values()) {
-            final Schema<?> schema = schemaOf(operation.getResponses().get(code));
+            final Schema<?> schema = schemaOf(resolve(openAPI, operation.getResponses().get(code)));
             if (schema != null) {
                 byCode.put(code, schema);
             }
@@ -141,7 +142,7 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
         components.addSchemas(unionName, union);
 
         for (final String code : byCode.keySet()) {
-            final ApiResponse response = operation.getResponses().get(code);
+            final ApiResponse response = resolve(openAPI, operation.getResponses().get(code));
             if (response == null || response.getContent() == null) {
                 continue;
             }
@@ -184,6 +185,15 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
                 .$ref(response.get$ref());
         copy.setExtensions(response.getExtensions());
         return copy;
+    }
+
+    /**
+     * The response a reference to {@code #/components/responses} names (#817). The reader of a 3.1
+     * document leaves such a reference in place, and the response it names holds the content.
+     */
+    @Nullable
+    private static ApiResponse resolve(OpenAPI openAPI, @Nullable ApiResponse response) {
+        return response == null ? null : ModelUtils.getReferencedApiResponse(openAPI, response);
     }
 
     @Nullable
