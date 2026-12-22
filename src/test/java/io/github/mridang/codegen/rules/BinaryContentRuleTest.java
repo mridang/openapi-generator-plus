@@ -88,32 +88,38 @@ class BinaryContentRuleTest extends BaseRuleTest<BinaryContentRule> {
     @DisplayName("a contentMediaType without a type is binary unless it is text, JSON or encoded")
     @SuppressWarnings({"rawtypes", "unchecked"})
     void contentMediaTypes() {
-        final Map<String, Schema> schemas = run("3.1.0", "paths: {}\ncomponents:\n  schemas:\n"
-                + "    Png: {contentMediaType: image/png}\n"
-                + "    Json: {contentMediaType: application/json}\n"
-                + "    Html: {contentMediaType: text/html}\n"
-                + "    Encoded: {contentMediaType: image/png, contentEncoding: base64}\n"
-                + "    Typed: {type: string, contentMediaType: image/png}\n").getComponents().getSchemas();
+        final Map<String, Schema> schemas = run("3.1.0", """
+                paths: {}
+                components:
+                  schemas:
+                    Png: {contentMediaType: image/png}
+                    Json: {contentMediaType: application/json}
+                    Html: {contentMediaType: text/html}
+                    Encoded: {contentMediaType: image/png, contentEncoding: base64}
+                    Typed: {type: string, contentMediaType: image/png}
+                """).getComponents().getSchemas();
         assertEquals(BINARY, form(schemas.get("Png")));
         for (String other : List.of("Json", "Html", "Encoded", "Typed")) {
             assertNull(Objects.requireNonNull(schemas.get(other)).getFormat(), other);
         }
     }
 
-    private static final String MULTIPART = "paths:\n"
-            + "  /a:\n"
-            + "    post:\n"
-            + "      requestBody:\n"
-            + "        content:\n"
-            + "          multipart/form-data:\n"
-            + "            schema: {$ref: '#/components/schemas/Form'}\n"
-            + "            encoding: {note: {contentType: application/json}, icon: {contentType: 'image/png, image/gif'}}\n"
-            + "      responses: RESPONSES\n"
-            + "components:\n"
-            + "  schemas:\n"
-            + "    Form:\n"
-            + "      type: object\n"
-            + "      properties: {file: {}, files: {type: array, items: {}}, note: {}, icon: {}, id: {type: string}}\n";
+    private static final String MULTIPART = """
+            paths:
+              /a:
+                post:
+                  requestBody:
+                    content:
+                      multipart/form-data:
+                        schema: {$ref: '#/components/schemas/Form'}
+                        encoding: {note: {contentType: application/json}, icon: {contentType: 'image/png, image/gif'}}
+                  responses: RESPONSES
+            components:
+              schemas:
+                Form:
+                  type: object
+                  properties: {file: {}, files: {type: array, items: {}}, note: {}, icon: {}, id: {type: string}}
+            """;
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private Map<String, Schema> parts(String responses) {

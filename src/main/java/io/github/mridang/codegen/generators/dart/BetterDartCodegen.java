@@ -722,26 +722,26 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             @Nullable final TypeNode node,
             @Nullable final SharedModelGenerator.Result generated,
             final String type) {
-        if (node instanceof TypeNode.ListOf && generated != null) {
-            return "deserializeArrayFromJson(body, " + elementDecoder(((TypeNode.ListOf) node).item(), generated)
+        if (node instanceof TypeNode.ListOf listOf && generated != null) {
+            return "deserializeArrayFromJson(body, " + elementDecoder(listOf.item(), generated)
                     + ") as " + type;
         }
-        if (node instanceof TypeNode.MapOf && generated != null) {
-            return "deserializeMapFromJson(body, " + elementDecoder(((TypeNode.MapOf) node).value(), generated)
+        if (node instanceof TypeNode.MapOf mapOf && generated != null) {
+            return "deserializeMapFromJson(body, " + elementDecoder(mapOf.value(), generated)
                     + ") as " + type;
         }
         return "deserializeRaw(body) as " + type;
     }
 
     private static String elementDecoder(final TypeNode node, final SharedModelGenerator.Result generated) {
-        if (node instanceof TypeNode.ListOf) {
-            return "(Object? e) => deserializeArray(e, " + elementDecoder(((TypeNode.ListOf) node).item(), generated) + ")";
+        if (node instanceof TypeNode.ListOf listOf) {
+            return "(Object? e) => deserializeArray(e, " + elementDecoder(listOf.item(), generated) + ")";
         }
-        if (node instanceof TypeNode.MapOf) {
-            return "(Object? e) => deserializeMap(e, " + elementDecoder(((TypeNode.MapOf) node).value(), generated) + ")";
+        if (node instanceof TypeNode.MapOf mapOf) {
+            return "(Object? e) => deserializeMap(e, " + elementDecoder(mapOf.value(), generated) + ")";
         }
-        if (node instanceof TypeNode.Ref) {
-            final DecidedModel model = generated.models().get(((TypeNode.Ref) node).target());
+        if (node instanceof TypeNode.Ref ref) {
+            final DecidedModel model = generated.models().get(ref.target());
             if (model != null) {
                 final String name = model.typeName();
                 if (model.positional()) {
@@ -756,29 +756,33 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         final String text = generated.printOperationType(node, false).text();
-        if (node instanceof TypeNode.Scalar) {
-            switch (((TypeNode.Scalar) node).kind()) {
-                case INT32:
+        if (node instanceof TypeNode.Scalar scalar) {
+            switch (scalar.kind()) {
+                case INT32 -> {
                     return "(Object? e) => readInt32(e)";
-                case INT64:
+                }
+                case INT64 -> {
                     return "(Object? e) => readInt64(e)";
-                case FLOAT32:
-                case FLOAT64:
-                case NUMBER:
+                }
+                case FLOAT32, FLOAT64, NUMBER -> {
                     return "(Object? e) => readDouble(e)";
-                case DATE_TIME:
+                }
+                case DATE_TIME -> {
                     return "(Object? e) => parseDateTime(e as String)";
-                case DATE:
+                }
+                case DATE -> {
                     return "(Object? e) => DateTime.parse(e as String)";
-                case UUID:
+                }
+                case UUID -> {
                     return "(Object? e) => UuidValue.fromString(e as String)";
-                case DECIMAL:
+                }
+                case DECIMAL -> {
                     return "(Object? e) => readDecimalValue(e)";
-                case BYTES:
-                case BINARY:
+                }
+                case BYTES, BINARY -> {
                     return "(Object? e) => decodeBase64(e as String)";
-                default:
-                    break;
+                }
+                default -> {}
             }
         }
         return "(Object? e) => e as " + text;
@@ -902,11 +906,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final Map.Entry<String, List<Map<String, Object>>> scheme : bySchemeId.entrySet()) {
             final String className = wrapperClassName(scheme.getKey(),
-                    String.valueOf(scheme.getValue().get(0).get("baseClass")));
+                    String.valueOf(scheme.getValue().getFirst().get("baseClass")));
             final Map<String, Object> entry = new HashMap<>();
             entry.put("className", className);
             entry.put("environment", environmentLiteral(scheme.getValue(), null));
-            entry.put("firstVariable", String.valueOf(scheme.getValue().get(0).get("envName")));
+            entry.put("firstVariable", String.valueOf(scheme.getValue().getFirst().get("envName")));
             final Map<String, Object> catalogue = authSchemeTest(className, scheme.getValue());
             entry.put("hasAuthSchemeTest", catalogue != null);
             if (catalogue != null) {
@@ -923,26 +927,16 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * plain scheme name.
      */
     static String wrapperClassName(final String schemeId, final String baseClass) {
-        final String flow;
-        switch (baseClass) {
-            case "OAuth2ClientCredentialsAuthenticator":
-                flow = "ClientCredentials";
-                break;
-            case "OAuth2PasswordAuthenticator":
-                flow = "Password";
-                break;
-            case "OAuth2AuthorizationCodeAuthenticator":
-                flow = "AuthorizationCode";
-                break;
-            case "OAuth2ImplicitAuthenticator":
-                flow = "Implicit";
-                break;
-            case "OAuth2DeviceAuthorizationAuthenticator":
-                flow = "DeviceAuthorization";
-                break;
-            default:
-                flow = "";
-        }
+
+        final String flow =
+                switch (baseClass) {
+                    case "OAuth2ClientCredentialsAuthenticator" -> "ClientCredentials";
+                    case "OAuth2PasswordAuthenticator" -> "Password";
+                    case "OAuth2AuthorizationCodeAuthenticator" -> "AuthorizationCode";
+                    case "OAuth2ImplicitAuthenticator" -> "Implicit";
+                    case "OAuth2DeviceAuthorizationAuthenticator" -> "DeviceAuthorization";
+                    default -> "";
+                };
         return CodeNames.authenticatorClassName(schemeId, flow);
     }
 
@@ -969,43 +963,44 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Nullable
     static Map<String, Object> authSchemeTest(
             final String className, final List<Map<String, Object>> fields) {
-        final String baseClass = String.valueOf(fields.get(0).get("baseClass"));
+        final String baseClass = String.valueOf(fields.getFirst().get("baseClass"));
         final String id;
         final String emptyField;
         final String description;
         switch (baseClass) {
-            case "OpenIdConnectAuthenticator":
+            case "OpenIdConnectAuthenticator" -> {
                 id = "008";
                 emptyField = "clientId";
                 description = "the " + className
                         + " treats an empty environment variable as unset and names it";
-                break;
-            case "OAuth2ClientCredentialsAuthenticator":
+            }
+            case "OAuth2ClientCredentialsAuthenticator" -> {
                 id = "013";
                 emptyField = "clientSecret";
                 description = "an empty environment variable for the client credentials scheme"
                         + " credential is treated as unset and fails naming the variable";
-                break;
-            case "OAuth2PasswordAuthenticator":
+            }
+            case "OAuth2PasswordAuthenticator" -> {
                 id = "014";
                 emptyField = "username";
                 description = "an empty environment variable for the password scheme credential"
                         + " is treated as unset and fails naming the variable";
-                break;
-            case "OAuth2AuthorizationCodeAuthenticator":
+            }
+            case "OAuth2AuthorizationCodeAuthenticator" -> {
                 id = "015";
                 emptyField = "clientId";
                 description = "an empty environment variable for the authorization code scheme"
                         + " credential is treated as unset and fails naming the variable";
-                break;
-            case "OAuth2ImplicitAuthenticator":
+            }
+            case "OAuth2ImplicitAuthenticator" -> {
                 id = "016";
                 emptyField = "clientId";
                 description = "an empty environment variable for the implicit scheme credential"
                         + " is treated as unset and fails naming the variable";
-                break;
-            default:
+            }
+            default -> {
                 return null;
+            }
         }
         String emptyName = null;
         for (final Map<String, Object> field : fields) {
@@ -1591,20 +1586,14 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     /** The base authenticator argument that names the variable of an OAuth credential field. */
     @Nullable
     private static String oauthVariableArgument(final String field) {
-        switch (field) {
-            case "clientId":
-                return "clientIdVariable";
-            case "clientSecret":
-                return "clientSecretVariable";
-            case "username":
-                return "usernameVariable";
-            case "password":
-                return "passwordVariable";
-            case "redirectUri":
-                return "redirectUriVariable";
-            default:
-                return null;
-        }
+        return switch (field) {
+            case "clientId" -> "clientIdVariable";
+            case "clientSecret" -> "clientSecretVariable";
+            case "username" -> "usernameVariable";
+            case "password" -> "passwordVariable";
+            case "redirectUri" -> "redirectUriVariable";
+            default -> null;
+        };
     }
 
     static String formatDartScopes(@Nullable Map<String, String> scopes) {
@@ -1886,25 +1875,35 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     @Override
     protected ResponseHeaderDialect responseHeaderDialect() {
-        return ResponseHeaderDialect.of(ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS, (kind, declared) -> {
-                    switch (kind) {
-                        case INTEGER:
-                        case LONG:
-                            return ResponseHeaderDialect.Value.of(
-                                    "int", ResponseHeaderDialect.Parser.INTEGER, "_integer");
-                        case NUMBER:
-                            return ResponseHeaderDialect.Value.of(
-                                    "double", ResponseHeaderDialect.Parser.DOUBLE, "_number");
-                        case BOOLEAN:
-                            return ResponseHeaderDialect.Value.of(
-                                    "bool", ResponseHeaderDialect.Parser.BOOLEAN, "_boolean");
-                        case DATE_TIME:
-                            return ResponseHeaderDialect.Value.of(
-                                    "DateTime", ResponseHeaderDialect.Parser.DATE_TIME, "_dateTime");
-                        default:
-                            return ResponseHeaderDialect.Value.of("String", ResponseHeaderDialect.Parser.NONE, "");
-                    }
-                })
+        return ResponseHeaderDialect.of(
+                        ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS,
+                        (kind, declared) -> {
+                            return switch (kind) {
+                                case INTEGER, LONG ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "int",
+                                                ResponseHeaderDialect.Parser.INTEGER,
+                                                "_integer");
+                                case NUMBER ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "double",
+                                                ResponseHeaderDialect.Parser.DOUBLE,
+                                                "_number");
+                                case BOOLEAN ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "bool",
+                                                ResponseHeaderDialect.Parser.BOOLEAN,
+                                                "_boolean");
+                                case DATE_TIME ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "DateTime",
+                                                ResponseHeaderDialect.Parser.DATE_TIME,
+                                                "_dateTime");
+                                default ->
+                                        ResponseHeaderDialect.Value.of(
+                                                "String", ResponseHeaderDialect.Parser.NONE, "");
+                            };
+                        })
                 .fields((item, list) -> list ? "List<" + item + ">" : item);
     }
 

@@ -40,7 +40,7 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
     protected abstract void visit(Schema<?> schema, Logger logger);
 
     /**
-     * Called for a schema that is a {@code $ref}, before the walk leaves it alone. A rule that
+     * Called once for a schema that is a {@code $ref}, before the walk leaves it alone. A rule that
      * clears the reference has the schema visited and walked like any other.
      */
     protected void visitReference(Schema<?> schema, Logger logger) {}
@@ -171,13 +171,13 @@ abstract class SchemaWalkingRule implements CustomNormalizationRule {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private void walk(@Nullable Schema schema, Logger logger) {
-        if (schema == null) {
+        if (schema == null || !visited.add(schema)) {
             return;
         }
         if (schema.get$ref() != null) {
             visitReference(schema, logger);
         }
-        if (schema.get$ref() != null || !visited.add(schema)) {
+        if (schema.get$ref() != null) {
             return;
         }
         visit(schema, logger);

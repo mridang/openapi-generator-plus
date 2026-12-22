@@ -285,9 +285,9 @@ final class ReadableDocument {
     }
 
     private void schemaMap(@Nullable final JsonNode schemas) {
-        if (schemas instanceof ObjectNode) {
+        if (schemas instanceof ObjectNode object) {
             for (final Map.Entry<String, JsonNode> entry : schemas.properties()) {
-                booleanSchema((ObjectNode) schemas, entry.getKey());
+                booleanSchema(object, entry.getKey());
                 schema(entry.getValue());
             }
         }

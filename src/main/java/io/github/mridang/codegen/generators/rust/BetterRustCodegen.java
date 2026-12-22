@@ -30,7 +30,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
@@ -763,8 +762,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .form("valueClose", "required", "")
                 .form("valueClose", "optional", "\n            }\n        }")
                 .form("objectPairsNote", "required",
-                        "        /* An object-valued parameter in form style with explode=true becomes one\n"
-                                + "         * `name=value` pair per property, in declaration order (D47). */\n")
+                        """
+                                /* An object-valued parameter in form style with explode=true becomes one
+                                 * `name=value` pair per property, in declaration order (D47). */
+                        """)
                 .form("objectPairsNote", "optional", "")
                 .form("partValue", "required", "opts.%{name}")
                 .form("partValue", "optional", "val")
@@ -994,7 +995,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         entry.put("module", stem);
         entry.put("path", spec.isOAuth() ? "auth::oauth" : "auth");
         entry.put("envParams", envParams);
-        entry.put("firstEnvName", envParams.isEmpty() ? "" : envParams.get(0).get("envName"));
+        entry.put("firstEnvName", envParams.isEmpty() ? "" : envParams.getFirst().get("envName"));
         entry.put("isBearer", bearer);
         /* The id-tagged explicit-wins and env-read-once tests carry a catalogue id, which must
          * appear exactly once per language, so only the first scheme of each base class gets them. */
@@ -1017,7 +1018,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         final String emptyVariableBhv = EMPTY_VARIABLE_BHV_IDS.get(stem);
         entry.put("emptyVariableBhv", emptyVariableBhv != null);
         entry.put("emptyVariableToken", emptyVariableBhv == null ? "" : emptyVariableBhv);
-        entry.put("firstParam", envParams.isEmpty() ? "" : envParams.get(0).get("name"));
+        entry.put("firstParam", envParams.isEmpty() ? "" : envParams.getFirst().get("name"));
         entry.put("credentialParams", credentialParams);
         /* A scheme with two or more credential fields also gets a mixed call (catalogue auth024):
          * the first field is passed, the others come from their own variables. */
@@ -1410,7 +1411,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                              * warning, not a no-op. */
                             .map(name -> RustClientView.moduleRow(
                                     name, exportsPublicItems(dir.resolve(name + ".rs"))))
-                            .collect(Collectors.toList());
+                            .toList();
 
             final Map<String, Object> ctx = new HashMap<>();
             ctx.put("modules", modules);

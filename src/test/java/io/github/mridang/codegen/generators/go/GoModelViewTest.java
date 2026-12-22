@@ -15,102 +15,104 @@ import org.junit.jupiter.api.io.TempDir;
 /** The blocks each decision of {@link GoModelView} selects, read from the models it renders. */
 class GoModelViewTest {
 
-  private static final String SPEC = String.join("\n",
-      "openapi: 3.0.3",
-      "info: {title: views, version: '1'}",
-      "paths:",
-      "  /cats:",
-      "    post:",
-      "      operationId: addCat",
-      "      requestBody:",
-      "        content:",
-      "          application/json:",
-      "            schema: {$ref: '#/components/schemas/Cat'}",
-      "      responses:",
-      "        '200': {description: ok}",
-      "components:",
-      "  schemas:",
-      "    Colour:",
-      "      type: string",
-      "      description: A colour.",
-      "      enum: [red, blue]",
-      "    Size:",
-      "      type: string",
-      "      enum: [small, large]",
-      "    Cat:",
-      "      type: object",
-      "      deprecated: true",
-      "      externalDocs: {url: 'https://cats.example', description: all cats}",
-      "      required: [name, owner]",
-      "      properties:",
-      "        name: {type: string, description: The name., example: Tom}",
-      "        owner: {type: string, nullable: true}",
-      "        lives: {type: integer, format: int32, default: 9}",
-      "        label: {type: string, nullable: true, default: untitled, minLength: 2}",
-      "        token: {type: string, format: password, readOnly: true}",
-      "        pin: {type: string, writeOnly: true, deprecated: true}",
-      "        mood:",
-      "          type: string",
-      "          enum: [calm, wild]",
-      "    Price:",
-      "      type: object",
-      "      required: [total]",
-      "      properties:",
-      "        fee: {type: number, format: decimal}",
-      "        total: {type: string, format: decimal}",
-      "        note: {type: string}",
-      "    Open:",
-      "      type: object",
-      "      properties:",
-      "        id: {type: string}",
-      "      additionalProperties: {type: string}",
-      "    Animal:",
-      "      description: Any animal.",
-      "      oneOf:",
-      "        - $ref: '#/components/schemas/Cat'",
-      "        - $ref: '#/components/schemas/Open'",
-      "    Mapped:",
-      "      oneOf:",
-      "        - $ref: '#/components/schemas/Cat'",
-      "        - $ref: '#/components/schemas/Open'",
-      "      discriminator:",
-      "        propertyName: kind",
-      "        mapping:",
-      "          cat: '#/components/schemas/Cat'",
-      "          open: '#/components/schemas/Open'",
-      "    Some:",
-      "      anyOf:",
-      "        - $ref: '#/components/schemas/Cat'",
-      "        - $ref: '#/components/schemas/Open'",
-      "");
+  private static final String SPEC =
+      """
+                                     openapi: 3.0.3
+                                     info: {title: views, version: '1'}
+                                     paths:
+                                       /cats:
+                                         post:
+                                           operationId: addCat
+                                           requestBody:
+                                             content:
+                                               application/json:
+                                                 schema: {$ref: '#/components/schemas/Cat'}
+                                           responses:
+                                             '200': {description: ok}
+                                     components:
+                                       schemas:
+                                         Colour:
+                                           type: string
+                                           description: A colour.
+                                           enum: [red, blue]
+                                         Size:
+                                           type: string
+                                           enum: [small, large]
+                                         Cat:
+                                           type: object
+                                           deprecated: true
+                                           externalDocs: {url: 'https://cats.example', description: all cats}
+                                           required: [name, owner]
+                                           properties:
+                                             name: {type: string, description: The name., example: Tom}
+                                             owner: {type: string, nullable: true}
+                                             lives: {type: integer, format: int32, default: 9}
+                                             label: {type: string, nullable: true, default: untitled, minLength: 2}
+                                             token: {type: string, format: password, readOnly: true}
+                                             pin: {type: string, writeOnly: true, deprecated: true}
+                                             mood:
+                                               type: string
+                                               enum: [calm, wild]
+                                         Price:
+                                           type: object
+                                           required: [total]
+                                           properties:
+                                             fee: {type: number, format: decimal}
+                                             total: {type: string, format: decimal}
+                                             note: {type: string}
+                                         Open:
+                                           type: object
+                                           properties:
+                                             id: {type: string}
+                                           additionalProperties: {type: string}
+                                         Animal:
+                                           description: Any animal.
+                                           oneOf:
+                                             - $ref: '#/components/schemas/Cat'
+                                             - $ref: '#/components/schemas/Open'
+                                         Mapped:
+                                           oneOf:
+                                             - $ref: '#/components/schemas/Cat'
+                                             - $ref: '#/components/schemas/Open'
+                                           discriminator:
+                                             propertyName: kind
+                                             mapping:
+                                               cat: '#/components/schemas/Cat'
+                                               open: '#/components/schemas/Open'
+                                         Some:
+                                           anyOf:
+                                             - $ref: '#/components/schemas/Cat'
+                                             - $ref: '#/components/schemas/Open'
+                                     """;
 
-  private static final String CLOSED_SPEC = String.join("\n",
-      "openapi: 3.1.0",
-      "info: {title: closed, version: '1'}",
-      "paths:",
-      "  /a:",
-      "    post:",
-      "      operationId: add",
-      "      requestBody:",
-      "        content:",
-      "          application/json:",
-      "            schema: {$ref: '#/components/schemas/Shut'}",
-      "      responses:",
-      "        '200': {description: ok}",
-      "components:",
-      "  schemas:",
-      "    Shut:",
-      "      type: object",
-      "      unevaluatedProperties: false",
-      "      properties:",
-      "        id: {type: string}",
-      "    Both:",
-      "      type: object",
-      "      unevaluatedProperties: false",
-      "      properties:",
-      "        id: {type: string}",
-      "      additionalProperties: {type: string}",
-      "");
+  private static final String CLOSED_SPEC =
+      """
+                                            openapi: 3.1.0
+                                            info: {title: closed, version: '1'}
+                                            paths:
+                                              /a:
+                                                post:
+                                                  operationId: add
+                                                  requestBody:
+                                                    content:
+                                                      application/json:
+                                                        schema: {$ref: '#/components/schemas/Shut'}
+                                                  responses:
+                                                    '200': {description: ok}
+                                            components:
+                                              schemas:
+                                                Shut:
+                                                  type: object
+                                                  unevaluatedProperties: false
+                                                  properties:
+                                                    id: {type: string}
+                                                Both:
+                                                  type: object
+                                                  unevaluatedProperties: false
+                                                  properties:
+                                                    id: {type: string}
+                                                  additionalProperties: {type: string}
+                                            """;
 
   private String render(Path work, String file) throws IOException {
     return render(work, file, SPEC);

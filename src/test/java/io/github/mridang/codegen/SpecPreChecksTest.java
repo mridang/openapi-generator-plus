@@ -25,9 +25,11 @@ class SpecPreChecksTest {
     private static final List<String> LANGUAGES = List.of("csharp", "dart", "elixir", "go", "java", "kotlin",
             "node", "php", "python", "ruby", "rust", "swift");
 
-    private static final String HEAD = "openapi: 3.1.1\n"
-            + "info: {title: Probe, version: 1.0.0}\n"
-            + "servers: [{url: 'https://api.example.com'}]\n";
+    private static final String HEAD = """
+            openapi: 3.1.1
+            info: {title: Probe, version: 1.0.0}
+            servers: [{url: 'https://api.example.com'}]
+            """;
 
     /** One operation that returns the component {@code Item}, after the components given. */
     private static String returning(final String schemas) {
@@ -91,8 +93,10 @@ class SpecPreChecksTest {
     @Test
     @DisplayName("an enum beside a reference to an enum is an enum of the values it lists")
     void enumBesideAReferenceNarrowsIt(@TempDir final Path dir) throws IOException {
-        final String shade = "    Shade: {type: string, enum: [red, green]}\n"
-                + "    Item: {type: object, properties: {warm: {$ref: '#/components/schemas/Warm'}}}\n";
+        final String shade = """
+                    Shade: {type: string, enum: [red, green]}
+                    Item: {type: object, properties: {warm: {$ref: '#/components/schemas/Warm'}}}
+                """;
         assertSameSdk(dir,
                 returning(shade + "    Warm: {$ref: '#/components/schemas/Shade', enum: [red]}\n"),
                 returning(shade + "    Warm: {type: string, enum: [red]}\n"));

@@ -31,8 +31,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ReadableDocumentTest {
 
-    private static final String HEAD = "info: {title: Probe, version: 1.0.0}\n"
-            + "servers: [{url: 'https://api.example.com'}]\n";
+    private static final String HEAD = """
+            info: {title: Probe, version: 1.0.0}
+            servers: [{url: 'https://api.example.com'}]
+            """;
 
     /** Reads the document the way a run does, from a file and through the registered readers. */
     private static SwaggerParseResult read(final Path dir, final String version, final String body)
@@ -77,34 +79,38 @@ class ReadableDocumentTest {
     @Test
     @DisplayName("the 3.2 fields of a security scheme do not reach the 3.1 reader")
     void securitySchemeFieldsAreRemoved(@TempDir final Path dir) throws IOException {
-        final OpenAPI api = readQuietly(dir, "3.2.0", "paths: {}\n"
-                + "components:\n"
-                + "  securitySchemes:\n"
-                + "    old: {type: http, scheme: basic, deprecated: true}\n"
-                + "    login:\n"
-                + "      type: oauth2\n"
-                + "      oauth2MetadataUrl: https://auth.example.com/.well-known/oauth-authorization-server\n"
-                + "      flows:\n"
-                + "        deviceAuthorization:\n"
-                + "          deviceAuthorizationUrl: https://auth.example.com/device\n"
-                + "          tokenUrl: https://auth.example.com/token\n"
-                + "          scopes: {read: Read}\n");
+        final OpenAPI api = readQuietly(dir, "3.2.0", """
+                paths: {}
+                components:
+                  securitySchemes:
+                    old: {type: http, scheme: basic, deprecated: true}
+                    login:
+                      type: oauth2
+                      oauth2MetadataUrl: https://auth.example.com/.well-known/oauth-authorization-server
+                      flows:
+                        deviceAuthorization:
+                          deviceAuthorizationUrl: https://auth.example.com/device
+                          tokenUrl: https://auth.example.com/token
+                          scopes: {read: Read}
+                """);
         assertEquals(2, nn(api.getComponents()).getSecuritySchemes().size());
     }
 
     @Test
     @DisplayName("the server names and response summaries of a reusable path item are read quietly")
     void reusablePathItemsAreVisited(@TempDir final Path dir) throws IOException {
-        final OpenAPI api = readQuietly(dir, "3.2.0", "paths:\n"
-                + "  /items: {$ref: '#/components/pathItems/Items'}\n"
-                + "components:\n"
-                + "  pathItems:\n"
-                + "    Items:\n"
-                + "      servers: [{url: 'https://backup.example.com', name: backup}]\n"
-                + "      get:\n"
-                + "        operationId: listItems\n"
-                + "        responses:\n"
-                + "          '200': {summary: The items, description: ok}\n");
+        final OpenAPI api = readQuietly(dir, "3.2.0", """
+                paths:
+                  /items: {$ref: '#/components/pathItems/Items'}
+                components:
+                  pathItems:
+                    Items:
+                      servers: [{url: 'https://backup.example.com', name: backup}]
+                      get:
+                        operationId: listItems
+                        responses:
+                          '200': {summary: The items, description: ok}
+                """);
         assertEquals(Map.of(OpenApi32ParserExtension.SERVER_NAME, "backup"), nn(nn(api.getComponents())
                 .getPathItems().get("Items")).getServers().get(0).getExtensions());
     }
@@ -112,31 +118,33 @@ class ReadableDocumentTest {
     @Test
     @DisplayName("a callback, a webhook and a link that use 3.2 fields are read quietly")
     void ignoredConstructsAreVisited(@TempDir final Path dir) throws IOException {
-        readQuietly(dir, "3.2.0", "webhooks:\n"
-                + "  created:\n"
-                + "    servers: [{url: 'https://hooks.example.com', name: hooks}]\n"
-                + "    post: {operationId: created, responses: {'204': {summary: Taken}}}\n"
-                + "paths:\n"
-                + "  /items:\n"
-                + "    post:\n"
-                + "      operationId: addItem\n"
-                + "      callbacks:\n"
-                + "        done:\n"
-                + "          '{$request.body#/url}':\n"
-                + "            query: {responses: {'204': {description: ok}}}\n"
-                + "            additionalOperations: {LINK: {responses: {'204': {description: ok}}}}\n"
-                + "            post:\n"
-                + "              servers: [{url: 'https://hooks.example.com', name: hooks}]\n"
-                + "              parameters:\n"
-                + "                - in: querystring\n"
-                + "                  name: q\n"
-                + "                  content: {application/x-www-form-urlencoded: {schema: {type: object}}}\n"
-                + "              responses: {'204': {summary: Taken, description: ok}}\n"
-                + "      responses:\n"
-                + "        '200':\n"
-                + "          description: ok\n"
-                + "          links:\n"
-                + "            next: {operationId: addItem, server: {url: 'https://api.example.com', name: main}}\n");
+        readQuietly(dir, "3.2.0", """
+                webhooks:
+                  created:
+                    servers: [{url: 'https://hooks.example.com', name: hooks}]
+                    post: {operationId: created, responses: {'204': {summary: Taken}}}
+                paths:
+                  /items:
+                    post:
+                      operationId: addItem
+                      callbacks:
+                        done:
+                          '{$request.body#/url}':
+                            query: {responses: {'204': {description: ok}}}
+                            additionalOperations: {LINK: {responses: {'204': {description: ok}}}}
+                            post:
+                              servers: [{url: 'https://hooks.example.com', name: hooks}]
+                              parameters:
+                                - in: querystring
+                                  name: q
+                                  content: {application/x-www-form-urlencoded: {schema: {type: object}}}
+                              responses: {'204': {summary: Taken, description: ok}}
+                      responses:
+                        '200':
+                          description: ok
+                          links:
+                            next: {operationId: addItem, server: {url: 'https://api.example.com', name: main}}
+                """);
     }
 
     @Test
@@ -171,30 +179,34 @@ class ReadableDocumentTest {
     @Test
     @DisplayName("a media type that refers to one of a reusable response has its schema")
     void mediaTypeReferenceOutsideMediaTypesIsFollowed(@TempDir final Path dir) throws IOException {
-        final OpenAPI api = readQuietly(dir, "3.2.0", "paths:\n"
-                + "  /items:\n"
-                + "    get:\n"
-                + "      operationId: getItem\n"
-                + "      responses:\n"
-                + "        '200':\n"
-                + "          description: ok\n"
-                + "          content:\n"
-                + "            application/json: {$ref: '#/components/responses/Shared/content/application~1json'}\n"
-                + "components:\n"
-                + "  responses:\n"
-                + "    Shared: {description: ok, content: {application/json: {schema: {type: integer}}}}\n");
+        final OpenAPI api = readQuietly(dir, "3.2.0", """
+                paths:
+                  /items:
+                    get:
+                      operationId: getItem
+                      responses:
+                        '200':
+                          description: ok
+                          content:
+                            application/json: {$ref: '#/components/responses/Shared/content/application~1json'}
+                components:
+                  responses:
+                    Shared: {description: ok, content: {application/json: {schema: {type: integer}}}}
+                """);
         assertEquals("integer", ok(api, "/items").getSchema().getTypes().iterator().next());
     }
 
     @Test
     @DisplayName("a media type reference that points at nothing is reported and does not stop the run")
     void danglingMediaTypeReferenceIsReported(@TempDir final Path dir) throws IOException {
-        final OpenAPI api = readQuietly(dir, "3.2.0", "paths:\n"
-                + "  /items:\n"
-                + "    get:\n"
-                + "      operationId: getItem\n"
-                + "      responses:\n"
-                + "        '200': {description: ok, content: {application/json: {$ref: '#/components/responses/No'}}}\n");
+        final OpenAPI api = readQuietly(dir, "3.2.0", """
+                paths:
+                  /items:
+                    get:
+                      operationId: getItem
+                      responses:
+                        '200': {description: ok, content: {application/json: {$ref: '#/components/responses/No'}}}
+                """);
         assertEquals(List.of("#/paths/~1items/get/responses/200/content/application~1json"), pointers(api));
     }
 
@@ -205,22 +217,26 @@ class ReadableDocumentTest {
     @Test
     @DisplayName("a field that no version of the specification knows is still reported")
     void unknownFieldsAreStillReported(@TempDir final Path dir) throws IOException {
-        final List<String> messages = read(dir, "3.2.0", "paths: {}\n"
-                + "components: {securitySchemes: {basic: {type: http, scheme: basic, schema: wrong}}}\n").getMessages();
+        final List<String> messages = read(dir, "3.2.0", """
+                paths: {}
+                components: {securitySchemes: {basic: {type: http, scheme: basic, schema: wrong}}}
+                """).getMessages();
         assertEquals(List.of("attribute components.securitySchemes.basic.schema is unexpected"), messages);
     }
 
     @Test
     @DisplayName("a 3.2 response needs no description, and one in 3.1 does")
     void responseWithoutDescription(@TempDir final Path dir) throws IOException {
-        final String body = "paths:\n"
-                + "  /items:\n"
-                + "    get:\n"
-                + "      operationId: listItems\n"
-                + "      responses:\n"
-                + "        '200': {content: {application/json: {schema: {type: string}}}}\n"
-                + "        '404': {$ref: '#/components/responses/Missing'}\n"
-                + "components: {responses: {Missing: {headers: {X-Id: {schema: {type: string}}}}}}\n";
+        final String body = """
+                paths:
+                  /items:
+                    get:
+                      operationId: listItems
+                      responses:
+                        '200': {content: {application/json: {schema: {type: string}}}}
+                        '404': {$ref: '#/components/responses/Missing'}
+                components: {responses: {Missing: {headers: {X-Id: {schema: {type: string}}}}}}
+                """;
         final OpenAPI api = readQuietly(dir, "3.2.0", body);
         assertEquals("", nn(get(api, "/items").getResponses().get("200")).getDescription());
         assertFalse(read(dir, "3.1.1", body).getMessages().isEmpty());
@@ -239,21 +255,23 @@ class ReadableDocumentTest {
     @DisplayName("a boolean schema is the empty schema, or one that nothing matches, in every position")
     void booleanSchemas(@TempDir final Path dir) throws IOException {
         for (final String version : List.of("3.1.1", "3.2.0")) {
-            final OpenAPI api = readQuietly(dir, version, "paths:\n"
-                    + "  /items:\n"
-                    + "    get:\n"
-                    + "      operationId: getItem\n"
-                    + "      parameters: [{name: q, in: query, schema: true}]\n"
-                    + "      requestBody: {content: {application/json: {schema: true}}}\n"
-                    + "      responses:\n"
-                    + "        '200':\n"
-                    + "          description: ok\n"
-                    + "          headers: {X-Any: {schema: true}}\n"
-                    + "          content: {application/json: {schema: {$ref: '#/components/schemas/Anything'}}}\n"
-                    + "components:\n"
-                    + "  schemas:\n"
-                    + "    Anything: true\n"
-                    + "    Nothing: false\n");
+            final OpenAPI api = readQuietly(dir, version, """
+                    paths:
+                      /items:
+                        get:
+                          operationId: getItem
+                          parameters: [{name: q, in: query, schema: true}]
+                          requestBody: {content: {application/json: {schema: true}}}
+                          responses:
+                            '200':
+                              description: ok
+                              headers: {X-Any: {schema: true}}
+                              content: {application/json: {schema: {$ref: '#/components/schemas/Anything'}}}
+                    components:
+                      schemas:
+                        Anything: true
+                        Nothing: false
+                    """);
             final Operation operation = get(api, "/items");
             assertAll(
                     () -> assertNotNull(operation.getParameters().get(0).getSchema()),
@@ -310,8 +328,10 @@ class ReadableDocumentTest {
     @Test
     @DisplayName("a component whose name is the key wins over the URI the key also is")
     void componentNameWinsOverUri() throws IOException {
-        final ObjectNode root = tree("security: [{'#/components/securitySchemes/b': []}]\n"
-                + "components: {securitySchemes: {'#/components/securitySchemes/b': {}, b: {}}}\n");
+        final ObjectNode root = tree("""
+                security: [{'#/components/securitySchemes/b': []}]
+                components: {securitySchemes: {'#/components/securitySchemes/b': {}, b: {}}}
+                """);
         ReadableDocument.adapt(root, true, null, root.arrayNode());
         assertTrue(root.get("security").get(0).has("#/components/securitySchemes/b"));
     }
@@ -319,13 +339,15 @@ class ReadableDocumentTest {
     @Test
     @DisplayName("a requirement that names no scheme of the document is reported with its pointer")
     void unknownSecurityRequirementsAreReported() throws IOException {
-        final ObjectNode root = tree("security: [{missing: []}]\n"
-                + "paths:\n"
-                + "  /items:\n"
-                + "    get: {security: [{}, {'other.yaml#/components/securitySchemes/bearer': []}]}\n"
-                + "  '/items QUERY':\n"
-                + "    post: {x-oas32-method: QUERY, security: [{'#/components/securitySchemes/no': []}]}\n"
-                + "components: {securitySchemes: {bearer: {type: http, scheme: bearer}}}\n");
+        final ObjectNode root = tree("""
+                security: [{missing: []}]
+                paths:
+                  /items:
+                    get: {security: [{}, {'other.yaml#/components/securitySchemes/bearer': []}]}
+                  '/items QUERY':
+                    post: {x-oas32-method: QUERY, security: [{'#/components/securitySchemes/no': []}]}
+                components: {securitySchemes: {bearer: {type: http, scheme: bearer}}}
+                """);
         final ArrayNode warnings = root.arrayNode();
         ReadableDocument.adapt(root, true, URI.create("file:/spec/openapi.yaml"), warnings);
         assertEquals(List.of("#/security/0", "#/paths/~1items/get/security/1", "#/paths/~1items/query/security/0"),

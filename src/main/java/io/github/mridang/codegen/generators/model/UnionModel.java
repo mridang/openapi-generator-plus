@@ -72,10 +72,9 @@ public final class UnionModel extends Model {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof UnionModel)) {
+        if (!(o instanceof UnionModel m)) {
             return false;
         }
-        UnionModel m = (UnionModel) o;
         return m.id().equals(id()) && m.doc().equals(doc()) && m.variants.equals(variants)
                 && Objects.equals(m.discriminator, discriminator) && m.inclusive == inclusive && m.nullable == nullable
                 && m.discriminatorMapping.equals(discriminatorMapping);

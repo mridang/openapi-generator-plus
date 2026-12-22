@@ -25,8 +25,12 @@ class NormalizePatternPropertiesRuleTest extends BaseRuleTest<NormalizePatternPr
     @Test
     @DisplayName("one pattern types the extra properties")
     void onePatternTypesTheExtras() {
-        final Schema<?> schema = run("      type: object\n"
-                + "      patternProperties: {'^s[0-9]+$': {type: integer, format: int32}}\n");
+        final Schema<?> schema =
+                run(
+                        """
+                                           type: object
+                                           patternProperties: {'^s[0-9]+$': {type: integer, format: int32}}
+                                     """);
 
         assertNull(schema.getPatternProperties());
         assertEquals("int32", additional(schema).getFormat());
@@ -35,9 +39,13 @@ class NormalizePatternPropertiesRuleTest extends BaseRuleTest<NormalizePatternPr
     @Test
     @DisplayName("patterns with the same value schema type the extras, an equal additionalProperties is kept")
     void equalPatternsAndAdditionalPropertiesTypeTheExtras() {
-        final Schema<?> schema = run("      type: object\n"
-                + "      patternProperties: {'^a': {type: string}, '^b': {type: string}}\n"
-                + "      additionalProperties: {type: string}\n");
+        final Schema<?> schema =
+                run(
+                        """
+                                           type: object
+                                           patternProperties: {'^a': {type: string}, '^b': {type: string}}
+                                           additionalProperties: {type: string}
+                                     """);
 
         assertEquals("string", additional(schema).getTypes().iterator().next());
     }
@@ -45,8 +53,12 @@ class NormalizePatternPropertiesRuleTest extends BaseRuleTest<NormalizePatternPr
     @Test
     @DisplayName("patterns with different value schemas leave the extras free-form")
     void differentPatternsLeaveTheExtrasFreeForm() {
-        final Schema<?> schema = run("      type: object\n"
-                + "      patternProperties: {'^a': {type: string}, '^b': {type: integer}}\n");
+        final Schema<?> schema =
+                run(
+                        """
+                                           type: object
+                                           patternProperties: {'^a': {type: string}, '^b': {type: integer}}
+                                     """);
 
         assertEquals(true, schema.getAdditionalProperties());
     }
@@ -54,9 +66,13 @@ class NormalizePatternPropertiesRuleTest extends BaseRuleTest<NormalizePatternPr
     @Test
     @DisplayName("additionalProperties false is replaced by the pattern schema")
     void falseIsReplacedByThePatternSchema() {
-        final Schema<?> schema = run("      type: object\n"
-                + "      patternProperties: {'^a': {type: boolean}}\n"
-                + "      additionalProperties: false\n");
+        final Schema<?> schema =
+                run(
+                        """
+                                           type: object
+                                           patternProperties: {'^a': {type: boolean}}
+                                           additionalProperties: false
+                                     """);
 
         assertEquals("boolean", additional(schema).getTypes().iterator().next());
     }
@@ -64,9 +80,13 @@ class NormalizePatternPropertiesRuleTest extends BaseRuleTest<NormalizePatternPr
     @Test
     @DisplayName("a different additionalProperties schema leaves the extras free-form")
     void aDifferentAdditionalPropertiesLeavesTheExtrasFreeForm() {
-        final Schema<?> schema = run("      type: object\n"
-                + "      patternProperties: {'^a': {type: boolean}}\n"
-                + "      additionalProperties: {type: string}\n");
+        final Schema<?> schema =
+                run(
+                        """
+                                           type: object
+                                           patternProperties: {'^a': {type: boolean}}
+                                           additionalProperties: {type: string}
+                                     """);
 
         assertEquals(true, schema.getAdditionalProperties());
     }

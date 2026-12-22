@@ -297,8 +297,8 @@ public final class GenerationRun {
         for (int i = 0; i < jobs.size(); i++) {
             final GenerationPool.Outcome<LanguageOutcome> outcome = ended.get(i);
             final Throwable error = outcome.error();
-            if (error instanceof VirtualMachineError) {
-                throw (VirtualMachineError) error;
+            if (error instanceof VirtualMachineError virtualMachineError) {
+                throw virtualMachineError;
             }
             final LanguageOutcome value = outcome.value();
             outcomes.add(error == null && value != null ? value
