@@ -25,8 +25,6 @@ collection equalities
 collection hashes
 collection dumps
 collection optionsModuleDeclarations
-collection pyAttributeSections
-collection pyAttributes
 collection pySdk.httpSigningExports
 collection rust.deadCodeAllowances
 collection swiftAppleRuntimeAliases

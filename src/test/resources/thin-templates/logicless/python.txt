@@ -8,8 +8,6 @@ loop vendorExtensions.decided.callSignature
 loop vendorExtensions.decided.callContentTypeArguments
 loop vendorExtensions.decided.callErrorResponses
 loop schemaBodies
-loop pyAttributeSections
-loop pyAttributes
 loop pyHeader.appNames
 loop pyHeader.descriptions
 template python/_duration.mustache
