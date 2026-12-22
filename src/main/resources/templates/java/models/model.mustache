@@ -160,6 +160,7 @@ public abstract class {{classname}} {
 public class {{classname}} {
 {{>nested_enums}}
 
+{{#vendorExtensions.javaModel.trials}}
   /* Variant type tokens for the union, in schema declaration order (the
    * first variant that decodes wins). TypeReference (not Class.class) is
    * used so that primitive/array/generic variants — e.g. String, byte[],
@@ -169,6 +170,7 @@ public class {{classname}} {
     {{#vendorExtensions.javaModel.variants}}{{lead}}new com.fasterxml.jackson.core.type.TypeReference<{{{typeText}}}>() {}{{/vendorExtensions.javaModel.variants}}
   );
 
+{{/vendorExtensions.javaModel.trials}}
 {{#vendorExtensions.javaModel.dispatches}}
   /* The variant each value of the discriminator selects, and the one a missing or unlisted value selects. */
   private static final java.util.Map<String, com.fasterxml.jackson.core.type.TypeReference<?>>
@@ -178,7 +180,7 @@ public class {{classname}} {
     {{/entries}}
   );
 
-  @Nullable
+  @javax.annotation.Nullable
   private static final com.fasterxml.jackson.core.type.TypeReference<?> ONE_OF_DEFAULT = {{{fallback}}};
 
 {{/vendorExtensions.javaModel.dispatches}}

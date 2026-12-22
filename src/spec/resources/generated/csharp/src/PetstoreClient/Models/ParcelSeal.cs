@@ -108,6 +108,7 @@ public class ParcelSeal(object value) : IEquatable<ParcelSeal>, global::Petstore
                     : null;
             object? variant = found switch
             {
+                "bare" => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options),
                 "keyed" => JsonSerializer.Deserialize<ParcelSealKeyed>(raw, options),
                 null => throw new JsonException("Missing discriminator property 'kind'"),
                 _ => throw new JsonException(

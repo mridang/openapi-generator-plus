@@ -1706,5 +1706,7 @@ class BetterCSharpCodegenTest {
     assertTrue(text.contains("\"puppy\" => JsonSerializer.Deserialize<Dog>(raw, options)"));
     assertTrue(text.contains("_ => JsonSerializer.Deserialize<Other>(raw, options)"));
     assertTrue(text.contains("_ => throw new JsonException($\"Unknown discriminator value for Visitor: '{found}'\")"));
+    assertTrue(text.contains("\"bare\" => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)"));
+    assertTrue(text.contains("_ => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)"));
   }
 }

@@ -1080,6 +1080,10 @@ class BetterJavaCodegenTest {
         assertTrue(text.contains("java.util.Map.entry(\"puppy\", new " + type + "Dog>() {})"));
         assertTrue(text.contains("ONE_OF_DEFAULT = new " + type + "Other>() {}"));
         assertTrue(text.contains("ONE_OF_DEFAULT = null"));
+        assertTrue(text.contains("java.util.Map.entry(\"bare\", new " + type + "Map<String, Object>>() {})"));
+        assertTrue(text.contains("ONE_OF_DEFAULT = new " + type + "Map<String, Object>>() {}"));
+        assertTrue(text.contains("@javax.annotation.Nullable\n  private static final " + type + "?> ONE_OF_DEFAULT"));
+        assertFalse(text.contains("ONE_OF_SCHEMAS"), "a union read by its discriminator has no variants to try");
     }
 
     @Test

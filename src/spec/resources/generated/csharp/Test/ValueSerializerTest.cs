@@ -429,7 +429,7 @@ public class ValueSerializerTest
             ["path"]
         );
 
-        Assert.Equal(["term", "tags", "states", "path", "extra"], result.Keys);
+        Assert.Equal(["extra", "path", "states", "tags", "term"], result.Keys);
         Assert.Equal("a b", result["term"]);
         Assert.Equal(new List<string> { "x", "y" }, result["tags"]);
         Assert.Equal("on|off", result["states"]);

@@ -18,24 +18,17 @@ import java.util.Map;
     using = TicketProof.TicketProofDeserializer.class)
 public class TicketProof {
 
-  /* Variant type tokens for the union, in schema declaration order (the
-   * first variant that decodes wins). TypeReference (not Class.class) is
-   * used so that primitive/array/generic variants — e.g. String, byte[],
-   * List<String> — are representable; List<String>.class is not legal Java. */
-  private static final java.util.List<com.fasterxml.jackson.core.type.TypeReference<?>>
-      ONE_OF_SCHEMAS =
-          java.util.List.of(
-              new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {},
-              new com.fasterxml.jackson.core.type.TypeReference<TicketKeyProof>() {});
-
   /* The variant each value of the discriminator selects, and the one a missing or unlisted value selects. */
   private static final java.util.Map<String, com.fasterxml.jackson.core.type.TypeReference<?>>
       ONE_OF_MAPPING =
           java.util.Map.ofEntries(
               java.util.Map.entry(
-                  "key", new com.fasterxml.jackson.core.type.TypeReference<TicketKeyProof>() {}));
+                  "key", new com.fasterxml.jackson.core.type.TypeReference<TicketKeyProof>() {}),
+              java.util.Map.entry(
+                  "none",
+                  new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {}));
 
-  @Nullable
+  @javax.annotation.Nullable
   private static final com.fasterxml.jackson.core.type.TypeReference<?> ONE_OF_DEFAULT = null;
 
   private Object actualInstance;

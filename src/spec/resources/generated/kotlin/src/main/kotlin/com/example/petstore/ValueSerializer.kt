@@ -725,10 +725,10 @@ internal object ValueSerializer {
                 .parseToJsonElement(serializer.serialize(value))
         for ((name, item) in (fields as? kotlinx.serialization.json.JsonObject).orEmpty()) {
             val form = forms[name]
-            val written: Any =
+            val written: Any? =
                 when {
-                    item is kotlinx.serialization.json.JsonNull -> continue
-                    item is kotlinx.serialization.json.JsonArray && item.isEmpty() -> continue
+                    item is kotlinx.serialization.json.JsonNull -> null
+                    item is kotlinx.serialization.json.JsonArray && item.isEmpty() -> null
                     form == "json" -> item.toString()
                     item is kotlinx.serialization.json.JsonArray -> {
                         val texts = item.map { queryStringText(paramName, name, it) }
@@ -736,7 +736,7 @@ internal object ValueSerializer {
                     }
                     else -> queryStringText(paramName, name, item)
                 }
-            result[name] = maybeAllowReserved(written, name in reserved)
+            if (written != null) result[name] = maybeAllowReserved(written, name in reserved)
         }
         return result
     }

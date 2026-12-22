@@ -111,6 +111,7 @@ public class TicketProof(object value)
             object? variant = found switch
             {
                 "key" => JsonSerializer.Deserialize<TicketKeyProof>(raw, options),
+                "none" => JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options),
                 null => throw new JsonException("Missing discriminator property 'method'"),
                 _ => throw new JsonException(
                     $"Unknown discriminator value for TicketProof: '{found}'"
