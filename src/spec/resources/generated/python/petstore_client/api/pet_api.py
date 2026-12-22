@@ -1994,13 +1994,7 @@ class PetApi(BaseApi):
             # raises rather than emitting a malformed header.
             cookie_value = str(
                 ValueSerializer.serialize_styled(
-                    "api_key",
-                    options.api_key,
-                    "cookie",
-                    "string",
-                    None,
-                    "form",
-                    True,
+                    "api_key", options.api_key, "cookie", "string", None, "form", True
                 )
             )
             if not _is_valid_cookie_value(cookie_value):
@@ -2106,13 +2100,7 @@ class PetApi(BaseApi):
             "{" + "documentId" + "}",
             str(
                 ValueSerializer.serialize_styled(
-                    "documentId",
-                    document_id,
-                    "path",
-                    "integer",
-                    None,
-                    "simple",
-                    False,
+                    "documentId", document_id, "path", "integer", None, "simple", False
                 )
             ),
         )
@@ -2926,13 +2914,7 @@ class PetApi(BaseApi):
                     "note",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "note",
-                            options.note,
-                            "query",
-                            "string",
-                            None,
-                            "form",
-                            True,
+                            "note", options.note, "query", "string", None, "form", True
                         ),
                         False,
                     ),
@@ -2946,13 +2928,7 @@ class PetApi(BaseApi):
                     "rank",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "rank",
-                            options.rank,
-                            "query",
-                            "integer",
-                            None,
-                            "form",
-                            True,
+                            "rank", options.rank, "query", "integer", None, "form", True
                         ),
                         False,
                     ),
@@ -3449,13 +3425,7 @@ class PetApi(BaseApi):
             # raises rather than emitting a malformed header.
             cookie_value = str(
                 ValueSerializer.serialize_styled(
-                    "session",
-                    options.session,
-                    "cookie",
-                    "string",
-                    None,
-                    "form",
-                    True,
+                    "session", options.session, "cookie", "string", None, "form", True
                 )
             )
             if not _is_valid_cookie_value(cookie_value):
@@ -4699,13 +4669,7 @@ class PetApi(BaseApi):
                     "page",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "page",
-                            options.page,
-                            "query",
-                            "integer",
-                            None,
-                            "form",
-                            True,
+                            "page", options.page, "query", "integer", None, "form", True
                         ),
                         False,
                     ),
@@ -5246,13 +5210,7 @@ class PetApi(BaseApi):
                     "filter",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "filter",
-                            options.filter,
-                            "query",
-                            "any",
-                            None,
-                            "form",
-                            True,
+                            "filter", options.filter, "query", "any", None, "form", True
                         ),
                         False,
                     ),
@@ -5471,13 +5429,7 @@ class PetApi(BaseApi):
                     "ids",
                     ValueSerializer.maybe_allow_reserved(
                         ValueSerializer.serialize_styled(
-                            "ids",
-                            options.ids,
-                            "query",
-                            "array",
-                            "multi",
-                            "form",
-                            True,
+                            "ids", options.ids, "query", "array", "multi", "form", True
                         ),
                         False,
                     ),
