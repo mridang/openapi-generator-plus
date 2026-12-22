@@ -110,6 +110,7 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
     bool jitter = true,
   }) async {
     final given = options ?? const StreamOptions();
+    checkStreamOptions(given);
     final lastEventId = given.lastEventId ?? '';
     final first = await _connectTo(opener, lastEventId, method, path);
     return SseStream<T>._(

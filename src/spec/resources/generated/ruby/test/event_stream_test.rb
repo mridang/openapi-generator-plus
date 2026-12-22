@@ -2,6 +2,7 @@
 
 require 'minitest/autorun'
 require 'stringio'
+require 'test_helper'
 require 'petstore_client'
 
 # Opens an event stream whose n-th connection (from 1) is the n-th entry:
@@ -294,6 +295,57 @@ describe 'Petstore::Client::EventStream' do
     wrong_type = script("data: a\n\n", bytes('', headers: { 'content-type' => 'text/html' }))
     assert_raises(Petstore::Client::Errors::SerializationException) { data_of(sse(wrong_type, fast)) }
     _(wrong_type.last_ids.length).must_equal 2
+  end
+
+  # bhv: sse030
+  it 'a max reconnects below minus one is refused before any request is sent' do
+    [-2, -5].each do |value|
+      connections = script("data: a\n\n")
+      refusal = assert_raises(ArgumentError) do
+        sse(connections, Petstore::Client::StreamOptions.new(max_reconnects: value))
+      end
+      _(refusal.message).must_equal "Invalid maxReconnects: must be -1 or more (got #{value})"
+      _(connections.last_ids).must_equal []
+    end
+  end
+
+  # bhv: sse031
+  it 'a negative reconnect delay is refused before any request is sent' do
+    [-1].each do |value|
+      connections = script("data: a\n\n")
+      refusal = assert_raises(ArgumentError) do
+        sse(connections, Petstore::Client::StreamOptions.new(reconnect_delay: value))
+      end
+      _(refusal.message).must_equal "Invalid reconnectDelay: must not be negative (got #{value})"
+      _(connections.last_ids).must_equal []
+    end
+  end
+
+  # bhv: sse032
+  it 'a max event bytes of zero or below is refused before any request is sent' do
+    [0, -1].each do |value|
+      connections = script("data: a\n\n")
+      refusal = assert_raises(ArgumentError) do
+        sse(connections, Petstore::Client::StreamOptions.new(max_event_bytes: value))
+      end
+      _(refusal.message).must_equal "Invalid maxEventBytes: must be positive (got #{value})"
+      _(connections.last_ids).must_equal []
+    end
+  end
+
+  # bhv: sse033
+  it 'an event stream reconnect reads the retry after header by the same grammar' do
+    { '1.5' => 1501, 'Sunday, 06-Nov-94 08:49:47 GMT' => 1, '1e1' => 3 }.each do |value, millis|
+      busy = Petstore::Client::Errors::ApiException.new(status_code: 503, message: 'busy',
+                                                        response_headers: { 'retry-after' => value }, response_body: '{}')
+      clock = FakeClock.new
+      stream = Petstore::Client::SseStream.open(opener: script("data: a\n\n", busy, no_content), decoder: nil, terminator: nil,
+                                                options: fast, has_body: false, method: 'GET', path: '/events',
+                                                clock: clock, jitter: false)
+
+      _(data_of(stream)).must_equal ['a']
+      _((clock.sleeps.sum * 1000).round).must_equal millis, value
+    end
   end
 
   # bhv: sse014

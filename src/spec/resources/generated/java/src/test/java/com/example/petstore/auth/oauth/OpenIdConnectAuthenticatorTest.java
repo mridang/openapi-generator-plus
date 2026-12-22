@@ -42,13 +42,17 @@ import org.junit.jupiter.api.Timeout;
 class OpenIdConnectAuthenticatorTest {
 
   private static final String DISCOVERY_RESPONSE =
-      "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+      "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
           + "\"token_endpoint\":\"https://auth.example.com/token\"}";
 
   private static OpenIdConnectAuthenticator createAuthenticator() {
+    return createAuthenticator("https://auth.example.com/.well-known/openid-configuration");
+  }
+
+  private static OpenIdConnectAuthenticator createAuthenticator(String discoveryUrl) {
     return new OpenIdConnectAuthenticator(
         "https://api.example.com",
-        "https://auth.example.com/.well-known/openid-configuration",
+        discoveryUrl,
         "my-client-id",
         "my-client-secret",
         "https://app.example.com/callback",
@@ -366,7 +370,7 @@ class OpenIdConnectAuthenticatorTest {
         (method, url, headers, body) ->
             new ApiHttpResponse(
                 200,
-                "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                     + "\"token_endpoint\":\"http://auth.example.com/token\"}",
                 ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -374,8 +378,7 @@ class OpenIdConnectAuthenticatorTest {
 
     SerializationException ex =
         assertThrowsExactly(SerializationException.class, () -> auth.buildAuthorizationUrl(null));
-    assertEquals(
-        "OIDC discovery document field must be an https URL: token_endpoint", ex.getMessage());
+    assertEquals("OIDC discovery document 'token_endpoint' must be an https URL", ex.getMessage());
   }
 
   @Test
@@ -386,13 +389,150 @@ class OpenIdConnectAuthenticatorTest {
         (method, url, headers, body) ->
             new ApiHttpResponse(
                 200,
-                "{\"authorization_endpoint\":\"http://localhost:8080/authorize\","
+                "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"http://localhost:8080/authorize\","
                     + "\"token_endpoint\":\"http://127.0.0.1:8080/token\"}",
                 ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth = createAuthenticator();
     auth.setApiClient(client);
 
     assertTrue(auth.buildAuthorizationUrl(null).startsWith("http://localhost:8080/authorize?"));
+  }
+
+  @Test
+  @Tag("authoidc050")
+  @DisplayName("a discovery document without an issuer is rejected")
+  void discoveryDocumentWithoutAnIssuerIsRejected() {
+    for (String issuer : List.of("", "\"issuer\":null,", "\"issuer\":7,")) {
+      ApiClient client =
+          (method, url, headers, body) ->
+              new ApiHttpResponse(
+                  200,
+                  "{"
+                      + issuer
+                      + "\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                      + "\"token_endpoint\":\"https://auth.example.com/token\"}",
+                  ApiHttpResponse.ResponseHeaders.empty());
+      OpenIdConnectAuthenticator auth = createAuthenticator();
+      auth.setApiClient(client);
+
+      SerializationException ex =
+          assertThrowsExactly(
+              SerializationException.class, () -> auth.buildAuthorizationUrl(null), issuer);
+      assertEquals(
+          "OIDC discovery document issuer does not match the discovery URL", ex.getMessage());
+    }
+  }
+
+  @Test
+  @Tag("authoidc051")
+  @DisplayName(
+      "a clear text discovery url on a host that is not loopback is refused before any request is"
+          + " sent")
+  void clearTextDiscoveryUrlOnAHostThatIsNotLoopbackIsRefusedBeforeAnyRequestIsSent() {
+    java.util.concurrent.atomic.AtomicInteger requests =
+        new java.util.concurrent.atomic.AtomicInteger();
+    ApiClient client =
+        (method, url, headers, body) -> {
+          requests.incrementAndGet();
+          String issuer = url.replace("/.well-known/openid-configuration", "");
+          return new ApiHttpResponse(
+              200,
+              "{\"issuer\":\""
+                  + issuer
+                  + "\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                  + "\"token_endpoint\":\"https://auth.example.com/token\"}",
+              ApiHttpResponse.ResponseHeaders.empty());
+        };
+    for (String host :
+        List.of(
+            "auth.example.com",
+            "idp.localhost",
+            "127.example.com",
+            "127.0.0.1.example.com",
+            "192.168.1.10")) {
+      OpenIdConnectAuthenticator auth =
+          createAuthenticator("http://" + host + "/.well-known/openid-configuration");
+      auth.setApiClient(client);
+
+      IllegalArgumentException ex =
+          assertThrowsExactly(
+              IllegalArgumentException.class, () -> auth.buildAuthorizationUrl(null), host);
+      assertEquals("OIDC discovery URL must use https", ex.getMessage());
+    }
+    assertEquals(0, requests.get());
+
+    OpenIdConnectAuthenticator loopback =
+        createAuthenticator("http://127.0.0.2:8080/.well-known/openid-configuration");
+    loopback.setApiClient(client);
+    assertTrue(
+        loopback.buildAuthorizationUrl(null).startsWith("https://auth.example.com/authorize?"));
+    assertEquals(1, requests.get());
+  }
+
+  @Test
+  @Tag("authoidc052")
+  @DisplayName("a clear text endpoint is accepted on a loopback host only")
+  void clearTextEndpointIsAcceptedOnALoopbackHostOnly() {
+    for (String host : List.of("localhost", "127.0.0.1", "127.0.0.2", "[::1]")) {
+      assertTrue(
+          authenticatorWithTokenHost(host)
+              .buildAuthorizationUrl(null)
+              .startsWith("https://auth.example.com/authorize?"),
+          host);
+    }
+    for (String host :
+        List.of("idp.localhost", "127.example.com", "127.0.0.1.example.com", "192.168.1.10")) {
+      OpenIdConnectAuthenticator auth = authenticatorWithTokenHost(host);
+      SerializationException ex =
+          assertThrowsExactly(
+              SerializationException.class, () -> auth.buildAuthorizationUrl(null), host);
+      assertEquals(
+          "OIDC discovery document 'token_endpoint' must be an https URL", ex.getMessage());
+    }
+  }
+
+  private static OpenIdConnectAuthenticator authenticatorWithTokenHost(String host) {
+    OpenIdConnectAuthenticator auth = createAuthenticator();
+    auth.setApiClient(
+        (method, url, headers, body) ->
+            new ApiHttpResponse(
+                200,
+                "{\"issuer\":\"https://auth.example.com\","
+                    + "\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                    + "\"token_endpoint\":\"http://"
+                    + host
+                    + "/token\"}",
+                ApiHttpResponse.ResponseHeaders.empty()));
+    return auth;
+  }
+
+  @Test
+  @Tag("authoidc053")
+  @DisplayName("a max age too long for an integer is read as the one year ceiling")
+  void maxAgeTooLongForAnIntegerIsReadAsTheOneYearCeiling() {
+    java.util.concurrent.atomic.AtomicInteger requests =
+        new java.util.concurrent.atomic.AtomicInteger();
+    ApiClient client =
+        (method, url, headers, body) -> {
+          requests.incrementAndGet();
+          return new ApiHttpResponse(
+              200,
+              DISCOVERY_RESPONSE,
+              ApiHttpResponse.ResponseHeaders.of(
+                  Map.of("Cache-Control", List.of("max-age=99999999999999999999"))));
+        };
+    OAuth2TokenManagerTest.FakeClock clock = new OAuth2TokenManagerTest.FakeClock();
+    OpenIdConnectAuthenticator auth = createAuthenticator();
+    auth.setApiClient(OAuth2TokenManagerTest.withClock(client, clock));
+
+    auth.buildAuthorizationUrl(null);
+    clock.advance(java.time.Duration.ofSeconds(31_535_999));
+    auth.buildAuthorizationUrl(null);
+    assertEquals(1, requests.get(), "kept for the year, not for the one-day default");
+
+    clock.advance(java.time.Duration.ofSeconds(1));
+    auth.buildAuthorizationUrl(null);
+    assertEquals(2, requests.get());
   }
 
   @Test
@@ -442,7 +582,7 @@ class OpenIdConnectAuthenticatorTest {
         (method, url, headers, body) ->
             new ApiHttpResponse(
                 200,
-                "{\"authorization_endpoint\":\"https://auth.example.com/authorize\"}",
+                "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\"}",
                 ApiHttpResponse.ResponseHeaders.empty());
 
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -649,7 +789,7 @@ class OpenIdConnectAuthenticatorTest {
           String host = gets.incrementAndGet() == 1 ? "auth" : "login";
           return new ApiHttpResponse(
               200,
-              "{\"authorization_endpoint\":\"https://"
+              "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://"
                   + host
                   + ".example.com/authorize\","
                   + "\"token_endpoint\":\"https://"
@@ -678,7 +818,7 @@ class OpenIdConnectAuthenticatorTest {
             String host = gets.incrementAndGet() == 1 ? "auth" : "login";
             return new ApiHttpResponse(
                 200,
-                "{\"authorization_endpoint\":\"https://"
+                "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://"
                     + host
                     + ".example.com/authorize\","
                     + "\"token_endpoint\":\"https://"
@@ -899,7 +1039,7 @@ class OpenIdConnectAuthenticatorTest {
             String host = gets.incrementAndGet() == 1 ? "auth" : "login";
             return new ApiHttpResponse(
                 200,
-                "{\"authorization_endpoint\":\"https://"
+                "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://"
                     + host
                     + ".example.com/authorize\","
                     + "\"token_endpoint\":\"https://"
@@ -1061,7 +1201,7 @@ class OpenIdConnectAuthenticatorTest {
         (method, url, headers, body) ->
             new ApiHttpResponse(
                 200,
-                "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                     + "\"token_endpoint\":\"https://auth.example.com/token\"}",
                 ApiHttpResponse.ResponseHeaders.empty());
     OpenIdConnectAuthenticator auth = createAuthenticator();
@@ -1093,7 +1233,7 @@ class OpenIdConnectAuthenticatorTest {
             gets.incrementAndGet();
             return new ApiHttpResponse(
                 200,
-                "{\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
                     + "\"token_endpoint\":\"https://auth.example.com/token\"}",
                 ApiHttpResponse.ResponseHeaders.empty());
           }

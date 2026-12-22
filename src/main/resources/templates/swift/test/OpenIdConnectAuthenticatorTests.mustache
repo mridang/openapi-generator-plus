@@ -71,10 +71,12 @@ import FoundationNetworking
         return ApiHttpResponse(statusCode: statusCode, body: body, headers: [:])
     }
 
-    private func createAuthenticator() -> OpenIdConnectAuthenticator {
+    private func createAuthenticator(
+        discoveryURL: String = "https://auth.example.com/.well-known/openid-configuration"
+    ) -> OpenIdConnectAuthenticator {
         return OpenIdConnectAuthenticator(
             host: "https://api.example.com",
-            openIDConnectURL: "https://auth.example.com/.well-known/openid-configuration",
+            openIDConnectURL: discoveryURL,
             clientID: "my-client-id",
             clientSecret: "my-client-secret",
             redirectURI: "https://app.example.com/callback",
@@ -83,7 +85,7 @@ import FoundationNetworking
     }
 
     private static let discoveryJSON = """
-        {"authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}
+        {"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}
         """
 
     // MARK: - Tests
@@ -132,9 +134,10 @@ import FoundationNetworking
         #expect(scope == expected)
     }
 
-    private func discoveryWith(issuer: String? = nil, token: String = "https://auth.example.com/token") -> String {
-        let issuerField = issuer.map { "\"issuer\":\"\($0)\"," } ?? ""
-        return "{\(issuerField)\"authorization_endpoint\":\"https://auth.example.com/authorize\",\"token_endpoint\":\"\(token)\"}"
+    private func discoveryWith(
+        issuer: String = "https://auth.example.com", token: String = "https://auth.example.com/token"
+    ) -> String {
+        return "{\"issuer\":\"\(issuer)\",\"authorization_endpoint\":\"https://auth.example.com/authorize\",\"token_endpoint\":\"\(token)\"}"
     }
 
     /* Discovery 1.0 section 4.3: the issuer must match the discovery URL. */
@@ -149,7 +152,7 @@ import FoundationNetworking
         let error = await #expect(throws: SerializationException.self) {
             _ = try await auth.buildAuthorizationURL()
         }
-        #expect(error?.message == "OIDC discovery issuer 'https://evil.example.com' does not match 'https://auth.example.com'")
+        #expect(error?.message == "OIDC discovery document issuer does not match the discovery URL")
     }
 
     @Test(arguments: ["https://auth.example.com", "https://auth.example.com/"])
@@ -189,6 +192,100 @@ import FoundationNetworking
             }
             #expect(error?.message.contains("'token_endpoint' must be an https URL") == true)
         }
+    }
+
+    /* The issuer is a required member of the discovery document. */
+    // bhv: authoidc050
+    @Test("a discovery document without an issuer is rejected")
+    func testADiscoveryDocumentWithoutAnIssuerIsRejected() async throws {
+        for issuer in ["", "\"issuer\":null,"] {
+            let client = MockApiClient()
+            let document =
+                "{\(issuer)\"authorization_endpoint\":\"https://auth.example.com/authorize\",\"token_endpoint\":\"https://auth.example.com/token\"}"
+            client.responses.append(.success(makeResponse(body: document)))
+            let auth = createAuthenticator()
+            auth.setApiClient(client)
+
+            let error = await #expect(throws: SerializationException.self) {
+                _ = try await auth.buildAuthorizationURL()
+            }
+            #expect(error?.message == "OIDC discovery document issuer does not match the discovery URL")
+        }
+    }
+
+    /* The document names the endpoints that receive the client secret, so it is
+       only fetched over https or from a loopback host. */
+    // bhv: authoidc051
+    @Test("a clear text discovery url on a host that is not loopback is refused before any request is sent")
+    func testAClearTextDiscoveryUrlOnAHostThatIsNotLoopbackIsRefusedBeforeAnyRequestIsSent() async throws {
+        for host in ["auth.example.com", "idp.localhost", "127.example.com", "127.0.0.1.example.com", "192.168.1.10"] {
+            let client = MockApiClient()
+            let auth = createAuthenticator(discoveryURL: "http://\(host)/.well-known/openid-configuration")
+            auth.setApiClient(client)
+
+            await #expect(throws: ConfigurationException.invalidArgument("OIDC discovery URL must use https")) {
+                _ = try await auth.buildAuthorizationURL()
+            }
+            #expect(client.getCount == 0)
+        }
+
+        let client = MockApiClient()
+        client.responses.append(.success(makeResponse(body: discoveryWith(issuer: "http://127.0.0.2:8080"))))
+        let loopback = createAuthenticator(discoveryURL: "http://127.0.0.2:8080/.well-known/openid-configuration")
+        loopback.setApiClient(client)
+        let url = try await loopback.buildAuthorizationURL()
+        #expect(url.hasPrefix("https://auth.example.com/authorize?"))
+    }
+
+    /* The loopback hosts are localhost, the addresses of 127.0.0.0/8 and ::1. */
+    // bhv: authoidc052
+    @Test("a clear text endpoint is accepted on a loopback host only")
+    func testAClearTextEndpointIsAcceptedOnALoopbackHostOnly() async throws {
+        let accepted = ["localhost", "127.0.0.1", "127.0.0.2", "[::1]"]
+        let refused = ["idp.localhost", "127.example.com", "127.0.0.1.example.com", "192.168.1.10"]
+        for host in accepted + refused {
+            let client = MockApiClient()
+            client.responses.append(.success(makeResponse(body: discoveryWith(token: "http://\(host)/token"))))
+            let auth = createAuthenticator()
+            auth.setApiClient(client)
+
+            if accepted.contains(host) {
+                let url = try await auth.buildAuthorizationURL()
+                #expect(url.hasPrefix("https://auth.example.com/authorize?"))
+            } else {
+                let error = await #expect(throws: SerializationException.self, "\(host)") {
+                    _ = try await auth.buildAuthorizationURL()
+                }
+                #expect(error?.message == "OIDC discovery document 'token_endpoint' must be an https URL")
+            }
+        }
+    }
+
+    /* A max-age past the range of an integer is beyond the ceiling, not a missing one. */
+    // bhv: authoidc053
+    @Test("a max age too long for an integer is read as the one year ceiling")
+    func testAMaxAgeTooLongForAnIntegerIsReadAsTheOneYearCeiling() async throws {
+        let clock = FakeDiscoveryClock()
+        let client = MockApiClient()
+        client.clock = clock
+        for _ in 0..<2 {
+            client.responses.append(
+                .success(
+                    ApiHttpResponse(
+                        statusCode: 200, body: discoveryWith(),
+                        headers: ["Cache-Control": "max-age=99999999999999999999"])))
+        }
+        let auth = createAuthenticator()
+        auth.setApiClient(client)
+
+        _ = try await auth.buildAuthorizationURL()
+        clock.advance(31_535_999)
+        _ = try await auth.buildAuthorizationURL()
+        #expect(client.getCount == 1, "kept for the year, not for the one-day default")
+
+        clock.advance(1)
+        _ = try await auth.buildAuthorizationURL()
+        #expect(client.getCount == 2)
     }
 
     // bhv: authoidc010
@@ -341,7 +438,7 @@ import FoundationNetworking
     func testThrowsWhenDiscoveryMissingTokenEndpoint() async {
         let client = MockApiClient()
         client.responses.append(.success(makeResponse(
-            body: "{\"authorization_endpoint\":\"https://auth.example.com/authorize\"}")))
+            body: "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\"}")))
 
         let auth = createAuthenticator()
         auth.setApiClient(client)
@@ -637,7 +734,11 @@ import FoundationNetworking
         var discoveryHeaders: [String: String] = [:]
         let server = try scriptedServer { request in
             discoveryHeaders = request.allHTTPHeaderFields ?? [:]
-            return (Data(Self.discoveryJSON.utf8), 200, ["Content-Type": "application/json"])
+            let issuer = (request.url?.absoluteString ?? "")
+                .replacingOccurrences(of: "/.well-known/openid-configuration", with: "")
+            let document = Self.discoveryJSON.replacingOccurrences(
+                of: "\"issuer\":\"https://auth.example.com\"", with: "\"issuer\":\"\(issuer)\"")
+            return (Data(document.utf8), 200, ["Content-Type": "application/json"])
         }
         defer { server.stop() }
         let transport = try TransportOptionsBuilder()
@@ -877,7 +978,7 @@ import FoundationNetworking
         let error = await #expect(throws: SerializationException.self) {
             _ = try await auth.buildAuthorizationURL()
         }
-        #expect(error?.message == "OIDC discovery issuer 'https://evil.example.com' does not match 'https://auth.example.com'")
+        #expect(error?.message == "OIDC discovery document issuer does not match the discovery URL")
     }
 
     /* A failed discovery request reports its request path without the query string. */

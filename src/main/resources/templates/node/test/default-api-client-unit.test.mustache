@@ -3799,6 +3799,48 @@ describe('automatic retries (TransportOptions.maxRetries)', () => {
     expect(delays[0]!).toBeLessThanOrEqual(500);
   });
 
+  /* The clock stands at Sun, 06 Nov 1994 08:49:37 GMT. The two-digit year 01 is 2001, seven years ahead, and not 1901. */
+  // bhv: retries052
+  it('the retry after header is read by one grammar and any other value falls back to the backoff', async () => {
+    const now = Date.UTC(1994, 10, 6, 8, 49, 37);
+    const waits: Array<[string, number]> = [
+      ['0', 0],
+      ['7', 7000],
+      ['1.5', 1500],
+      ['99999999999999999999', 60000],
+      ['Sun, 06 Nov 1994 08:49:47 GMT', 10000],
+      ['Sunday, 06-Nov-94 08:49:47 GMT', 10000],
+      ['Sun Nov  6 08:49:47 1994', 10000],
+      ['Sun, 06 Nov 1994 08:49:00 GMT', 0],
+      ['Sunday, 06-Nov-01 08:49:47 GMT', 60000]
+    ];
+    for (const [value, millis] of waits) {
+      expect([value, DefaultApiClient.retryAfterMillis(value, now)]).toEqual([value, millis]);
+    }
+    for (const value of [
+      '1e1',
+      '+5',
+      '-1',
+      '1.',
+      '.5',
+      'Infinity',
+      'NaN',
+      '0x10',
+      'tomorrow',
+      '1994-11-06T08:49:47Z',
+      'Sun, 06 Nov 1994 08:49:47 +0000',
+      'sun, 06 nov 1994 08:49:47 gmt',
+      'Sun, 06 Nov 1994 24:00:00 GMT',
+      'Thu, 31 Feb 2094 08:49:47 GMT'
+    ]) {
+      expect([value, DefaultApiClient.retryAfterMillis(value, now)]).toEqual([value, null]);
+      delays.length = 0;
+      calls.length = 0;
+      await send(clientPlaying([reply(503, { 'Retry-After': value }), reply(200)], (builder) => builder.jitter(false)));
+      expect([value, ...delays]).toEqual([value, 500]);
+    }
+  });
+
   // bhv: retries047
   it('all attempts and their waits stay within the callers timeout and an overrunning wait is skipped', async () => {
     const response = await send(

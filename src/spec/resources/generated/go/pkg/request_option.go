@@ -37,6 +37,14 @@ type RequestOption func(*callSettings)
 
 /* callSettings is what the RequestOptions of one call add up to. A nil field
  * means "the client's setting". */
+/* streamOptionException is a refused stream setting: its text is the refusal alone,
+ * and errors.Is finds ErrInvalidStreamOption through it. */
+type streamOptionException struct{ text string }
+
+func (e *streamOptionException) Error() string { return e.text }
+
+func (e *streamOptionException) Unwrap() error { return ErrInvalidStreamOption }
+
 type callSettings struct {
 	timeout     *time.Duration
 	headers     map[string]string
@@ -60,7 +68,7 @@ type callSettings struct {
 func WithTimeout(timeout time.Duration) RequestOption {
 	return func(s *callSettings) {
 		if timeout < time.Millisecond {
-			s.fail(fmt.Errorf("%w: must be at least one millisecond (got %v)", ErrInvalidTimeout, timeout))
+			s.fail(fmt.Errorf("%w: must be a positive number of milliseconds (got %v)", ErrInvalidTimeout, timeout))
 			return
 		}
 		s.timeout = &timeout
@@ -184,7 +192,7 @@ func WithIdleTimeout(idleTimeout time.Duration) RequestOption {
 func WithMaxReconnects(maxReconnects int) RequestOption {
 	return func(s *callSettings) {
 		if maxReconnects < -1 {
-			s.fail(fmt.Errorf("%w: max reconnects must be -1 or more (got %d)", ErrInvalidStreamOption, maxReconnects))
+			s.fail(&streamOptionException{fmt.Sprintf("invalid maxReconnects: must be -1 or more (got %d)", maxReconnects)})
 			return
 		}
 		s.maxReconnects = &maxReconnects
@@ -198,7 +206,7 @@ func WithMaxReconnects(maxReconnects int) RequestOption {
 func WithReconnectDelay(reconnectDelay time.Duration) RequestOption {
 	return func(s *callSettings) {
 		if reconnectDelay < 0 {
-			s.fail(fmt.Errorf("%w: reconnect delay must not be negative (got %v)", ErrInvalidStreamOption, reconnectDelay))
+			s.fail(&streamOptionException{fmt.Sprintf("invalid reconnectDelay: must not be negative (got %v)", reconnectDelay)})
 			return
 		}
 		s.reconnectDelay = &reconnectDelay
@@ -220,7 +228,7 @@ func WithLastEventID(lastEventID string) RequestOption {
 func WithMaxEventBytes(maxEventBytes int) RequestOption {
 	return func(s *callSettings) {
 		if maxEventBytes < 1 {
-			s.fail(fmt.Errorf("%w: max event bytes must be positive (got %d)", ErrInvalidStreamOption, maxEventBytes))
+			s.fail(&streamOptionException{fmt.Sprintf("invalid maxEventBytes: must be positive (got %d)", maxEventBytes)})
 			return
 		}
 		s.maxEventBytes = &maxEventBytes
