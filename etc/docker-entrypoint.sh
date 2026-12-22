@@ -16,6 +16,12 @@ if [[ -n "${CODEGEN_NAME_CACHE_SECONDS:-}" ]]; then
     jvm_opts+=("-Dorg.openapitools.codegen.utils.namecache.expireafter.seconds=${CODEGEN_NAME_CACHE_SECONDS}")
 fi
 
+# The AOT cache the Dockerfile records. A JVM that cannot use it (another JVM build or class path) warns and
+# starts without it, and it never changes the output. JAVA_OPTS=-XX:AOTMode=off turns it off.
+if [[ -f "${GEN_DIR}/generator.aot" ]]; then
+    jvm_opts+=("-XX:AOTCache=${GEN_DIR}/generator.aot")
+fi
+
 cli="${GEN_DIR}/modules/openapi-generator-cli"
 codegen="${cli}/target/openapi-generator-cli.jar"
 

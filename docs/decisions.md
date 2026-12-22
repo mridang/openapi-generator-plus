@@ -1226,6 +1226,16 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** The output for the petstore, matrix and matrix32 documents is byte-identical to the one 7.22.0 produced. Keeping the description of an untyped property is an improvement that is left for a change of its own, because it changes the goldens. Unit tests in `PreNormalizerTest` and `KeepTitledSchemasApartRuleTest`.
 
+## D305: The image starts from an AOT cache, and no other JVM flag is set
+
+**Context.** More than half of the CPU time of a cold run on a large document is the JIT compiler ([#568](https://github.com/mridang/openapi-generator-plus/issues/568)). JVM flags and the JDK 25 AOT cache change that without a source change ([#570](https://github.com/mridang/openapi-generator-plus/issues/570)). A change was to be kept only if it is at least 5 percent faster in wall time, costs no more CPU and changes no byte.
+
+**Options.** (a) Another collector, compact object headers, a fixed heap, fewer compiler threads or other compilation limits. (b) An AppCDS archive. (c) An AOT cache recorded in the image. (d) An AOT cache together with flags of (a).
+
+**Decision.** Option (c), recorded over all twelve languages on the petstore document. In the image, Go on the Cloudflare document takes 32.0 s instead of 34.4 s, and the petstore document 2.2 to 2.3 s instead of 3.6 s in Go, Python and Java. None of the flags in (a) reached 5 percent alone. The parallel collector on top of the cache was one point faster, which is within the noise, and used about 900 MB more memory. Higher C2 thresholds cut the CPU time by about a fifth but gave a smaller gain in wall time than the cache alone.
+
+**Consequences.** The image is about 66 MB larger and its build runs the generator once, so a build in which any language fails to generate the petstore document fails. The options live in `etc/generator.jvmopts`, and `etc/benchmarks/run.sh` records its own cache, so the benchmark runs as the image does.
+
 ## Decision numbers in use
 
-D293 and D305 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293 and D306 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
