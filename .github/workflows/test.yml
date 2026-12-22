@@ -20,53 +20,33 @@ jobs:
       - name: Runner Common Setup
         uses: mridang/action-runner-common@v1
         with:
-          # Polyglot test matrix pulls ~12 GB of language images during the
-          # job. Free runner bloat (Android SDK, .NET, Haskell, CodeQL,
-          # PyPy, etc.) up front so the post-step bin-pack has room to
-          # actually save those images to cache.
+          # The specs pull about 12 GB of language images, so the runner's
+          # unused toolchains are removed first to make room for them.
           docker-cache-free-disk: 'true'
 
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Cache Docker layers
-        uses: actions/cache@v6
-        with:
-          path: ./docker_images
-          key: ${{ runner.os }}-docker-${{ hashFiles('docker-compose.yml') }}
-          restore-keys: |
-            ${{ runner.os }}-docker-
-
-#      - name: Docker pull
-#        run: |
-#          IMAGES_DIR="./docker_images"
-#          COMBINED_IMAGES_TAR="$IMAGES_DIR/combined_images.tar"
-#
-#          if [ -f "$COMBINED_IMAGES_TAR" ]; then
-#          docker image load -i "$COMBINED_IMAGES_TAR"
-#          else
-#          mkdir -p "$IMAGES_DIR"
-#          IMAGES=$(docker compose config --images)
-#          docker pull $IMAGES
-#          docker image save -o "$COMBINED_IMAGES_TAR" $IMAGES
-#          fi
-
       - name: Setup Java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        uses: actions/setup-java@v6
         with:
-          java-version: '25'
-          distribution: 'corretto'
-          cache: maven
+            java-version: '25'
+            distribution: 'corretto'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+            gradle-version: '9.1.0'
 
       - name: Install Dependencies
-        run: mvn --batch-mode --show-version dependency:go-offline
+        run: gradle dependencies --no-daemon
 
       - name: Run Junit
-        run: mvn verify --batch-mode
+        run: gradle verify --no-daemon
 
-      - name: Generate coverage report
+      - name: Upload Reports
         if: always()
         uses: mridang/action-test-reporter@v3
         with:
-          results-path: 'target/surefire-reports/*.xml'
-          coverage-path: 'target/coverage/jacoco.xml'
+          results-path: build/reports/tests/*/*.xml
+          coverage-path: build/reports/jacoco/test/jacoco.xml

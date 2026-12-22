@@ -64,7 +64,7 @@ class ParityStoreTest {
   @Test
   void shouldKeepTheStoreUnderTargetOfTheCheckout() {
     assertThat(ParityStore.defaultStore().directory().toString())
-        .endsWith("target/test-parity");
+        .endsWith("build/test-parity");
     assertThat(ParityStore.jvmStartTime()).isPositive();
   }
 }

@@ -806,7 +806,7 @@ class BetterPHPCodegenTest {
      */
     @Test
     void pureEnumsAreReadAndWrittenThroughTheValueSerializerNotASeparateNormalizer() throws IOException {
-        final Path work = Path.of("target", "probe-php-pure-enum").toAbsolutePath();
+        final Path work = Path.of("build", "probe-php-pure-enum").toAbsolutePath();
         Files.createDirectories(work);
         final Path spec = work.resolve("openapi.yaml");
         Files.writeString(
@@ -849,7 +849,7 @@ class BetterPHPCodegenTest {
 
     @Test
     void aNumericDiscriminatorMappingKeyIsTypedAsAnIntegerKey() throws IOException {
-        final Path work = Path.of("target", "probe-php-numeric-mapping").toAbsolutePath();
+        final Path work = Path.of("build", "probe-php-numeric-mapping").toAbsolutePath();
         Files.createDirectories(work);
         final Path spec = work.resolve("openapi.yaml");
         Files.writeString(
@@ -890,7 +890,7 @@ class BetterPHPCodegenTest {
 
     @Test
     void aComponentThatSharesAnInlineEnumNameIsDeclaredAndUsedUnderOneName() throws IOException {
-        final Path work = Path.of("target", "probe-php-numbered-component").toAbsolutePath();
+        final Path work = Path.of("build", "probe-php-numbered-component").toAbsolutePath();
         Files.createDirectories(work);
         final Path spec = work.resolve("openapi.yaml");
         Files.writeString(
@@ -942,7 +942,7 @@ class BetterPHPCodegenTest {
 
     @Test
     void aModelReturnTypeIsPassedAsAClassConstant() throws IOException {
-        final Path work = Path.of("target", "probe-php-return-class").toAbsolutePath();
+        final Path work = Path.of("build", "probe-php-return-class").toAbsolutePath();
         Files.createDirectories(work);
         final Path spec = work.resolve("openapi.yaml");
         Files.writeString(
@@ -1146,7 +1146,7 @@ class BetterPHPCodegenTest {
     }
 
     private static String generatedFile(String dir, String name, String spec) throws IOException {
-        final Path work = Path.of("target", "probe-" + dir).toAbsolutePath();
+        final Path work = Path.of("build", "probe-" + dir).toAbsolutePath();
         Files.createDirectories(work);
         final Path specFile = work.resolve("openapi.yaml");
         Files.writeString(specFile, spec);

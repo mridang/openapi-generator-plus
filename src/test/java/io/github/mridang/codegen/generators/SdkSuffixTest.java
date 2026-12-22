@@ -40,7 +40,7 @@ class SdkSuffixTest {
         int documentsRead = 0;
 
         for (final String generator : ProbeGenerator.ALL_GENERATORS) {
-            final Path out = Path.of("target", "sdksuffix", generator).toAbsolutePath();
+            final Path out = Path.of("build", "sdksuffix", generator).toAbsolutePath();
             if (Files.exists(out)) {
                 deleteRecursively(out);
             }
