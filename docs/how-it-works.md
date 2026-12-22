@@ -82,6 +82,10 @@ A few rules keep templates from breaking: a Mustache comment must never contain 
 
 After generation each language's own formatter runs in a Docker container through `DockerFormatter`, a few containers at a time, and in parallel over the files where the tool allows it, because on a large spec formatting takes longer than generating. It fails loudly on any error; a swallowed formatter failure once left a language unformatted from run to run. Formatters install their tooling from the network, so regenerating on a laptop can show spurious differences, mostly in PHP and Swift. The rule is to commit all twelve goldens current, never a subset, and to treat a run that changes more than a hundred files as a missing formatter container, not as a real change.
 
+### JVM options
+
+The JVM options of the generator are in `etc/generator.jvmopts`, which the image's entrypoint and `etc/benchmarks/run.sh` both read, so the benchmark measures what the image runs. The image also carries an AOT cache (JEP 483, 514 and 515), recorded while the image is built by generating the petstore SDK in all twelve languages. It holds the loaded and linked classes and the method profiles of that run, so a run spends less time starting and warming up (decision D308). The cache never changes the output. It fits one JVM build, class path and object layout: with `-XX:+UseZGC`, `-XX:+UseCompactObjectHeaders` or a heap of 32 GB or more in `JAVA_OPTS`, the JVM prints a warning and runs without it. `JAVA_OPTS=-XX:AOTMode=off` turns it off without the warning.
+
 ## Goldens
 
 A golden is a complete SDK generated from the petstore-derived fixture specification `src/spec/resources/specs/petstore/openapi.yaml`, committed under `src/spec/resources/generated/<lang>/`. It includes the source, the generated tests, the build manifest, a README and a `SKILLS.md` reference for AI assistants. Because it is committed, a change to a template shows up as a diff in the golden, and CI fails if regenerating leaves the tree dirty.

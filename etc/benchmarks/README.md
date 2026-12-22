@@ -3,6 +3,7 @@ This directory benchmarks the generator on real-world OpenAPI documents: each sp
 Run one spec with `etc/benchmarks/run.sh <name>`, or `etc/benchmarks/run.sh <name> generate` to stop after generation.
 The script needs Docker and a JDK 25 (`etc/ci-local.sh` finds it the same way the specs do).
 It prints a table with, per language, whether generation and compilation succeeded, how long each took, and the first error line; it exits non-zero when a generator crashed.
+The generator runs with the JVM options of the Docker image (`etc/generator.jvmopts`) and from an AOT cache, as the image does. The first run records the cache over all twelve languages, which takes about 15 seconds, and keeps it in `build/benchmark.aot`; it is recorded again when a class or the JDK changes.
 The spec and every generated SDK stay in a fresh temporary directory whose path it prints, with the logs and any warnings under `logs/`; nothing is committed.
 
 To add a spec, create a directory named with one lowercase word, such as `stripe`, and put the raw URL of the document on the first line of `spec.url`.
