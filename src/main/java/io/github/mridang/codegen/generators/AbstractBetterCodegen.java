@@ -103,6 +103,7 @@ import org.openapitools.codegen.CodegenServer;
 import org.openapitools.codegen.CodegenServerVariable;
 import org.openapitools.codegen.CodegenType;
 import org.openapitools.codegen.DefaultCodegen;
+import org.openapitools.codegen.api.TemplatingEngineAdapter;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
@@ -114,6 +115,7 @@ import org.openapitools.codegen.meta.features.ParameterFeature;
 import org.openapitools.codegen.meta.features.SchemaSupportFeature;
 import org.openapitools.codegen.meta.features.SecurityFeature;
 import org.openapitools.codegen.meta.features.WireFormatFeature;
+import org.openapitools.codegen.templating.MustacheEngineAdapter;
 import org.openapitools.codegen.utils.ModelUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
@@ -125,6 +127,7 @@ import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.operation.DecidedBody;
 import io.github.mridang.codegen.generators.files.DecidedClient;
 import io.github.mridang.codegen.generators.files.DecidedViews;
+import io.github.mridang.codegen.generators.files.ParallelModelEngine;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
@@ -10737,6 +10740,36 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Takes the engine upstream chose and, when it is the stock Mustache one, puts in its place the engine
+     * that renders the model files in parallel.
+     */
+    @Override
+    public void setTemplatingEngine(final TemplatingEngineAdapter engine) {
+        super.setTemplatingEngine(engine.getClass() == MustacheEngineAdapter.class
+                ? new ParallelModelEngine(((MustacheEngineAdapter) engine).getCompiler()) : engine);
+    }
+
+    /**
+     * Announces the model files upstream writes next to the engine. An alias gets no file, and the models
+     * package is the one value upstream adds to the data of each model only when its file is due.
+     */
+    private void expectModelFiles(final Collection<ModelsMap> models) {
+        if (!(getTemplatingEngine() instanceof ParallelModelEngine)) {
+            return;
+        }
+        final List<ModelsMap> files = new ArrayList<>();
+        for (final ModelsMap model : models) {
+            final List<ModelMap> entries = model.getModels();
+            if (entries != null && !entries.isEmpty() && entries.get(0).getModel() != null
+                    && !entries.get(0).getModel().isAlias) {
+                model.put("modelPackage", modelPackage());
+                files.add(model);
+            }
+        }
+        ((ParallelModelEngine) getTemplatingEngine()).expect(files);
+    }
+
+    /**
      * Wires discriminator-to-subtype parent links (Gap 20), builds
      * fully-qualified model imports (Gap 24), removes the
      * discriminator property from child struct field lists (Gap 25),
@@ -10881,6 +10914,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         noteDocumentationFlags(result);
         planModelFileImports(result);
+        expectModelFiles(result.values());
         return result;
     }
 
