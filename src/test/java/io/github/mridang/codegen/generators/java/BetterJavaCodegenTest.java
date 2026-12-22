@@ -1081,4 +1081,23 @@ class BetterJavaCodegenTest {
         assertTrue(text.contains("ONE_OF_DEFAULT = new " + type + "Other>() {}"));
         assertTrue(text.contains("ONE_OF_DEFAULT = null"));
     }
+
+    @Test
+    void anOrderedMultipartBodyNamesItsTypeWithThePackageSinceTheApiClassImportsNone(
+            @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) throws java.io.IOException {
+        final String text = io.github.mridang.codegen.generators.ProbeGenerator.generateText("java-plus", """
+                openapi: 3.2.0
+                info: {title: Probe, version: 1.0.0}
+                paths:
+                  /parts:
+                    post:
+                      operationId: sendParts
+                      requestBody:
+                        required: true
+                        content: {multipart/mixed: {schema: {type: array, items: {type: string}}}}
+                      responses: {'204': {description: ok}}
+                """, directory);
+        assertTrue(java.util.regex.Pattern.compile("[a-z]\\.ObjectSerializer\\.OrderedParts requestBodyOrdered =")
+                .matcher(text).find());
+    }
 }
