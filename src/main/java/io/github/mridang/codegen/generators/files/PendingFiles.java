@@ -117,7 +117,7 @@ public final class PendingFiles {
                 written.addAll(due.remove().get());
             }
         } catch (RuntimeException | Error e) {
-            waitFor(due, e);
+            finish(due, written, e);
             throw e;
         }
         return written;
@@ -131,7 +131,7 @@ public final class PendingFiles {
      */
     public void abandon(Throwable cause) {
         waiting.clear();
-        waitFor(takeStarted(), cause);
+        finish(takeStarted(), new ArrayList<>(), cause);
     }
 
     /** The groups that were started, in order; none of their files counts as pending any more. */
@@ -142,11 +142,11 @@ public final class PendingFiles {
         return due;
     }
 
-    /** Waits for every group and adds the failures to {@code cause} as suppressed ones, in order. */
-    private static void waitFor(Iterable<Supplier<List<File>>> due, Throwable cause) {
+    /** Adds the files of every group to {@code written}, and the failures to {@code cause} as suppressed ones. */
+    private static void finish(Iterable<Supplier<List<File>>> due, List<File> written, Throwable cause) {
         for (final Supplier<List<File>> group : due) {
             try {
-                group.get();
+                written.addAll(group.get());
             } catch (RuntimeException | Error e) {
                 if (e != cause) {
                     cause.addSuppressed(e);
