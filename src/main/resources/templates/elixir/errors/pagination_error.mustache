@@ -7,7 +7,7 @@ defmodule {{moduleName}}.Errors.PaginationException do
   origin of the client.
 
   It is raised after the items of the page that caused it were delivered, and ends the iteration. It
-  is a direct member of the SDK error family (see `{{moduleName}}.Errors.{{errorPrefix}}Exception`): it is neither a
+  is a direct member of the SDK error family (see `{{moduleName}}.Errors.{{rootErrorClassName}}`): it is neither a
   network error nor an API error, because the server answered and nothing was wrong with the
   transport. `request_path` is the path of the operation, without its query.
   """

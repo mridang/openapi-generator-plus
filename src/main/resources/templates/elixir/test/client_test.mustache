@@ -778,12 +778,12 @@ defmodule {{moduleName}}.ClientTest do
 {{#operation}}
 {{#vendorExtensions.ex.unless.opStreamOnly}}
     assert :{{operationId}} in {{clientPropertyName}}_listed
-    assert :{{operationId}}! in {{clientPropertyName}}_listed
-    assert :{{operationId}}_with_http_info in {{clientPropertyName}}_listed
+    assert :{{vendorExtensions.ex.bangName}} in {{clientPropertyName}}_listed
+    assert :{{vendorExtensions.op.httpInfoName}} in {{clientPropertyName}}_listed
 {{/vendorExtensions.ex.unless.opStreamOnly}}
 {{#vendorExtensions.ex.when.opStreamOnly}}
-    assert :{{operationId}}_stream in {{clientPropertyName}}_listed
-    assert :{{operationId}}_stream! in {{clientPropertyName}}_listed
+    assert :{{vendorExtensions.op.streamMethodName}} in {{clientPropertyName}}_listed
+    assert :{{vendorExtensions.ex.streamBangName}} in {{clientPropertyName}}_listed
 {{/vendorExtensions.ex.when.opStreamOnly}}
 {{/operation}}
 {{/ex.groups}}

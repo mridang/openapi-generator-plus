@@ -1,6 +1,6 @@
 {{>api_info}}
 
-defmodule {{moduleName}}.Errors.{{errorPrefix}}Exception do
+defmodule {{moduleName}}.Errors.{{rootErrorClassName}} do
   @moduledoc """
   Branded grouping for every exception this SDK can raise.
 
@@ -17,7 +17,7 @@ defmodule {{moduleName}}.Errors.{{errorPrefix}}Exception do
           try do
             {{moduleName}}.SomeApi.some_call(client)
           rescue
-            e in {{moduleName}}.Errors.{{errorPrefix}}Exception.exceptions() ->
+            e in {{moduleName}}.Errors.{{rootErrorClassName}}.exceptions() ->
               # `e` is guaranteed to be an SDK error
               handle(e)
           end
@@ -28,7 +28,7 @@ defmodule {{moduleName}}.Errors.{{errorPrefix}}Exception do
       raised by the BEAM itself):
 
           rescue
-            e -> if {{moduleName}}.Errors.{{errorPrefix}}Exception.{{errorPrefixSnake}}_error?(e), do: ..., else: reraise(e, __STACKTRACE__)
+            e -> if {{moduleName}}.Errors.{{rootErrorClassName}}.{{errorPrefixSnake}}_error?(e), do: ..., else: reraise(e, __STACKTRACE__)
 
   The taxonomy mirrors the object-oriented SDKs:
 

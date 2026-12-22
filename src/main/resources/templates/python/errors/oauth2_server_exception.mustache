@@ -2,10 +2,10 @@
 
 from typing import Optional
 
-from {{packageName}}.errors import {{errorPrefix}}Exception
+from {{packageName}}.errors import {{rootErrorClassName}}
 
 
-class OAuth2ServerException({{errorPrefix}}Exception):
+class OAuth2ServerException({{rootErrorClassName}}):
     """Raised when the OAuth2 token endpoint answers with a non-2xx status,
     including a 3xx redirect, which the token POST never follows. Typed
     representation of an RFC 6749 §5.2 OAuth2 error response.

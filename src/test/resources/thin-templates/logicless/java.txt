@@ -406,3 +406,4 @@ loop nestedClasses
 loop vendorExtensions.javaModel.dispatches
 loop entries
 loop vendorExtensions.javaModel.trials
+loop httpInfoCalled

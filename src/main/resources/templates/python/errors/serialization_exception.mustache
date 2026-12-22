@@ -3,10 +3,10 @@
 from typing import Optional
 
 from {{packageName}}.api_http_response import ResponseHeaders
-from {{packageName}}.errors import {{errorPrefix}}Exception
+from {{packageName}}.errors import {{rootErrorClassName}}
 
 
-class SerializationException({{errorPrefix}}Exception):
+class SerializationException({{rootErrorClassName}}):
     """Exception raised when serialization or deserialization fails.
 
     When the failure is a response body that could not be decoded, the

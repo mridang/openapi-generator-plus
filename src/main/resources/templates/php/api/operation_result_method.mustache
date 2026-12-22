@@ -1,6 +1,6 @@
     public function {{operationId}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}){{{vendorExtensions.phpView.nativeReturnSuffix}}}
     {
-        $apiResult = $this->{{operationId}}WithHttpInfo({{{vendorExtensions.phpView.arguments}}}{{>api/content_type_forward}});
+        $apiResult = $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.arguments}}}{{>api/content_type_forward}});
         if ($apiResult->data === null) {
             /* This operation declares a non-void return type, so an empty /
              * undecodable response body is a contract violation. Surface it
@@ -27,7 +27,7 @@
 {{>api/operation_doc_throws}}
 {{>api/operation_doc_deprecated}}
      */
-    public function {{operationId}}WithHttpInfo({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult
+    public function {{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.parameters}}}{{>api/content_type_parameter}}): ApiResult
     {
 {{#vendorExtensions.phpView.urlPaged}}
         return $this->{{operationId}}Page({{{vendorExtensions.phpView.leadingArguments}}}null);

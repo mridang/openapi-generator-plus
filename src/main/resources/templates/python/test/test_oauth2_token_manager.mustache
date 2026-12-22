@@ -14,7 +14,7 @@ from {{packageName}}.default_api_client import DefaultApiClient, RequestHandle
 from {{packageName}}.transport_options import TransportOptions
 from {{packageName}}.errors import OAuth2ServerException, OAuth2TokenException
 from {{packageName}}.api_http_response import ApiHttpResponse, ResponseHeaders
-from {{packageName}}.errors import {{errorPrefix}}Exception
+from {{packageName}}.errors import {{rootErrorClassName}}
 {{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
 from typing import Tuple
 from urllib.parse import parse_qs
@@ -345,7 +345,7 @@ class TestOAuth2TokenManager:
                 {'grant_type': 'client_credentials'},
             )
         assert type(exc_info.value) is RuntimeError
-        assert not isinstance(exc_info.value, {{errorPrefix}}Exception)
+        assert not isinstance(exc_info.value, {{rootErrorClassName}})
 
     @pytest.mark.bhv("authoauthtwotokenmgr027")
     def test_single_flight_refresh_coalesces_concurrent_callers(self) -> None:
@@ -629,8 +629,8 @@ class TestOAuth2TokenManager:
                 'https://auth.example.com/token',
                 {'grant_type': 'client_credentials'},
             )
-            assert False, 'Expected {{errorPrefix}}Exception'
-        except {{errorPrefix}}Exception:
+            assert False, 'Expected {{rootErrorClassName}}'
+        except {{rootErrorClassName}}:
             pass
 
     @pytest.mark.bhv("authoauthtwotokenmgr036")
@@ -1258,7 +1258,7 @@ class TestTokenRequestDetails:
             DefaultApiClient(TransportOptions.builder().max_retries(2).build(), pool_manager=pool)
         )
 
-        with pytest.raises({{errorPrefix}}Exception):
+        with pytest.raises({{rootErrorClassName}}):
             manager.get_access_token('https://auth.example.com/token', {'grant_type': 'client_credentials'})
 
         assert pool.calls == 1

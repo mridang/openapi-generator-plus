@@ -2,16 +2,16 @@
 
 from typing import Optional
 
-from {{packageName}}.errors import {{errorPrefix}}Exception
+from {{packageName}}.errors import {{rootErrorClassName}}
 
 
-class PaginationException({{errorPrefix}}Exception):
+class PaginationException({{rootErrorClassName}}):
     """Raised when a paged list cannot be followed safely.
 
     The server returned the cursor that was just sent, so asking again would loop forever, or a
     ``Link`` header pointed to another origin, so following it would send the credentials there. It
     is not a network error and not an API error: it is a direct child of
-    :class:`{{errorPrefix}}Exception`, and the items already delivered are complete and correct. A
+    :class:`{{rootErrorClassName}}`, and the items already delivered are complete and correct. A
     failed page request raises the SDK error of that failure instead.
     """
 

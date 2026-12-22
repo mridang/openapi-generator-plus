@@ -6,7 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 import {{invokerPackage}}.errors.ApiException;
 import {{invokerPackage}}.errors.BadRequestException;
 import {{invokerPackage}}.errors.ConflictException;
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception;
+import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import {{invokerPackage}}.errors.OAuth2ServerException;
 import {{invokerPackage}}.errors.OpenAPIException;
 import {{invokerPackage}}.errors.ClientException;
@@ -101,8 +101,8 @@ class ApiExceptionTest {
     @DisplayName("an error the SDK did not raise is not classified as one of its own even when wrapped")
     void anErrorTheSDKDidNotRaiseIsNotClassifiedAsOneOfItsOwnEvenWhenWrapped() {
         RuntimeException wrapped = new RuntimeException(new IllegalStateException("not ours"));
-        assertFalse(wrapped instanceof {{errorPrefix}}Exception);
-        assertFalse(wrapped.getCause() instanceof {{errorPrefix}}Exception);
+        assertFalse(wrapped instanceof {{rootErrorClassName}});
+        assertFalse(wrapped.getCause() instanceof {{rootErrorClassName}});
     }
 
     @Test
@@ -110,7 +110,7 @@ class ApiExceptionTest {
     @DisplayName("a typed HTTP error is caught by a handler for the SDK root error and keeps its status code")
     void typedHTTPErrorIsCaughtByAHandlerForTheSDKRootErrorAndKeepsItsStatusCode() {
         ApiException typed = ApiException.fromResponse(404, null, null);
-        {{errorPrefix}}Exception root = typed;
+        {{rootErrorClassName}} root = typed;
         assertInstanceOf({{invokerPackage}}.errors.NotFoundException.class, root);
         assertEquals(404, typed.getStatusCode());
     }
@@ -128,15 +128,15 @@ class ApiExceptionTest {
     @DisplayName("is an exception subclass with status in its string form")
     void isAnExceptionSubclassWithStatusInItsStringForm() {
         // Unified hierarchy: ApiException extends the branded root
-        // {{errorPrefix}}Exception, which extends RuntimeException — so the whole SDK
-        // error tree is unchecked and a single catch on {{errorPrefix}}Exception covers
+        // {{rootErrorClassName}}, which extends RuntimeException — so the whole SDK
+        // error tree is unchecked and a single catch on {{rootErrorClassName}} covers
         // every API/HTTP failure. getMessage() stays the detail message the
         // exception was constructed with; the response context is rendered by
         // the string conversion, one labelled field per line.
         ApiException ex = new ApiException(
                 500, "boom", ApiHttpResponse.ResponseHeaders.of(Map.of("x-request-id", java.util.List.of("abc"))), "the body");
 
-        assertInstanceOf({{errorPrefix}}Exception.class, ex);
+        assertInstanceOf({{rootErrorClassName}}.class, ex);
         assertInstanceOf(RuntimeException.class, ex);
         assertEquals("boom", ex.getMessage());
         assertEquals(
@@ -291,13 +291,13 @@ class ApiExceptionTest {
         // single catch / assertThrows(ApiException) catches every concrete
         // subtype. The full chain for a 4xx leaf is:
         // BadRequestException → ClientException → ApiException →
-        // {{errorPrefix}}Exception → RuntimeException.
+        // {{rootErrorClassName}} → RuntimeException.
         {{invokerPackage}}.errors.BadRequestException badRequest =
                 new {{invokerPackage}}.errors.BadRequestException("bad request", ApiHttpResponse.ResponseHeaders.empty(), null, null);
 
         assertInstanceOf({{invokerPackage}}.errors.ClientException.class, badRequest);
         assertInstanceOf(ApiException.class, badRequest);
-        assertInstanceOf({{errorPrefix}}Exception.class, badRequest);
+        assertInstanceOf({{rootErrorClassName}}.class, badRequest);
         assertInstanceOf(RuntimeException.class, badRequest);
 
         ApiException caught =
@@ -350,7 +350,7 @@ class ApiExceptionTest {
 
         assertInstanceOf({{invokerPackage}}.errors.ClientException.class, badRequest);
         assertInstanceOf(ApiException.class, badRequest);
-        assertInstanceOf({{errorPrefix}}Exception.class, badRequest);
+        assertInstanceOf({{rootErrorClassName}}.class, badRequest);
     }
 
     @Test
@@ -446,11 +446,11 @@ class ApiExceptionTest {
     @DisplayName("a typed error is an API error and the branded root of the SDK error family")
     void typedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily() {
         // The serializer's failure type lives under the same branded root, so a
-        // single catch on {{errorPrefix}}Exception covers serialization errors too.
+        // single catch on {{rootErrorClassName}} covers serialization errors too.
         SerializationException ex =
                 new SerializationException("bad json");
 
-        assertInstanceOf({{errorPrefix}}Exception.class, ex);
+        assertInstanceOf({{rootErrorClassName}}.class, ex);
         assertInstanceOf(RuntimeException.class, ex);
     }
 
@@ -678,7 +678,7 @@ class ApiExceptionTest {
     @DisplayName("every error lives in the errors package and the package root exports it")
     void everyErrorLivesInTheErrorsPackageAndThePackageRootExportsIt() {
         java.util.List<Class<? extends RuntimeException>> errors = java.util.List.of(
-                {{errorPrefix}}Exception.class,
+                {{rootErrorClassName}}.class,
                 ApiException.class,
                 {{invokerPackage}}.errors.ClientException.class,
                 {{invokerPackage}}.errors.ServerException.class,
@@ -710,7 +710,7 @@ class ApiExceptionTest {
         for (Class<? extends RuntimeException> error : errors) {
             assertEquals("{{invokerPackage}}.errors", error.getPackageName(), error.getName());
             assertNull(error.getEnclosingClass(), error.getName());
-            assertTrue({{errorPrefix}}Exception.class.isAssignableFrom(error), error.getName());
+            assertTrue({{rootErrorClassName}}.class.isAssignableFrom(error), error.getName());
         }
     }    @Test
 
@@ -777,7 +777,7 @@ class ApiExceptionTest {
     @DisplayName("every SDK error including serialization network and OAuth errors is the root error")
     void everySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError() {
         java.util.List<Class<? extends RuntimeException>> errors = java.util.List.of(
-                {{errorPrefix}}Exception.class,
+                {{rootErrorClassName}}.class,
                 ApiException.class,
                 {{invokerPackage}}.errors.ClientException.class,
                 {{invokerPackage}}.errors.ServerException.class,
@@ -809,7 +809,7 @@ class ApiExceptionTest {
         for (Class<? extends RuntimeException> error : errors) {
             assertEquals("{{invokerPackage}}.errors", error.getPackageName(), error.getName());
             assertNull(error.getEnclosingClass(), error.getName());
-            assertTrue({{errorPrefix}}Exception.class.isAssignableFrom(error), error.getName());
+            assertTrue({{rootErrorClassName}}.class.isAssignableFrom(error), error.getName());
         }
     }    @Test
     @Tag("errors064")
@@ -854,8 +854,8 @@ class ApiExceptionTest {
                 400, "invalid_grant", null, null, "{}");
         Object token = new {{invokerPackage}}.errors.OAuth2TokenException("no access_token");
 
-        assertInstanceOf({{errorPrefix}}Exception.class, server);
-        assertInstanceOf({{errorPrefix}}Exception.class, token);
+        assertInstanceOf({{rootErrorClassName}}.class, server);
+        assertInstanceOf({{rootErrorClassName}}.class, token);
         assertFalse(server instanceof ApiException);
         assertFalse(token instanceof ApiException);
     }

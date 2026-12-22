@@ -28,7 +28,8 @@ class CSharpSupportingTextTest {
     op.operationId = "Ping";
     final Map<String, Object> data = new HashMap<>(Map.of("hasExampleOperation", true,
         "exampleOperation", op, "exampleOperationGroup", Map.of("clientPropertyName", "Health")));
-    final Map<String, Object> call = Map.of("group", "Health", "operationId", "Ping");
+    final Map<String, Object> call =
+        Map.of("group", "Health", "operationId", "Ping", "vendorExtensions", op.vendorExtensions);
     assertEquals(List.of(call), complete(data).get("csVoidExamples"));
     assertEquals(List.of(), complete(data).get("csReturningExamples"));
     op.returnType = "Pong";

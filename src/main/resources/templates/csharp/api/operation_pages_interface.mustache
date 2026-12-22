@@ -3,4 +3,4 @@
 {{#vendorExtensions.cs.when.deprecations}}
     [Obsolete("This operation is deprecated.")]
 {{/vendorExtensions.cs.when.deprecations}}
-    {{{vendorExtensions.op.pagination.paginatorType}}} {{operationId}}PagesAsync({{#vendorExtensions.cs.paginatorArguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.paginatorArguments}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default);
+    {{{vendorExtensions.op.pagination.paginatorType}}} {{vendorExtensions.cs.pagesAsyncName}}({{#vendorExtensions.cs.paginatorArguments}}{{>api/declared_argument}}{{/vendorExtensions.cs.paginatorArguments}}{{{vendorExtensions.cs.cancellationLead}}}CancellationToken cancellationToken = default);

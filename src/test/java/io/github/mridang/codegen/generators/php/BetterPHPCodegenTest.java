@@ -599,6 +599,8 @@ class BetterPHPCodegenTest {
     void anArrayOfAQualifiedModelImportsTheShortName() {
         final BetterPHPCodegen codegen = new BetterPHPCodegen();
         codegen.invokerPackage = "Acme";
+        codegen.setModelPackage("Acme\\Models");
+        codegen.setApiPackage("Acme\\Api");
         final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
         op.operationId = "listDimensions";
         final CodegenParameter dimensions = new CodegenParameter();

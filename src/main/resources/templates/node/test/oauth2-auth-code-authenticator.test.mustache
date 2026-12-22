@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import * as util from 'node:util';
 import { OAuth2AuthorizationCodeAuthenticator, pkceChallenge } from '../src/auth/oauth/oauth2-authorization-code-authenticator{{importFileExtension}}';
 import type { ApiClient } from '../src/api-client{{importFileExtension}}';
-import { {{errorPrefix}}Exception } from '../src/errors/index{{importFileExtension}}';
+import { {{rootErrorClassName}} } from '../src/errors/index{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
 import { OAuth2ServerException } from '../src/errors/oauth2-server-exception{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
@@ -255,7 +255,7 @@ describe('OAuth2AuthorizationCodeAuthenticator', () => {
     // invalid-state built-in Error, not an SDK error.
     const error = await authenticator.getAuthHeadersAsync().catch((e: unknown) => e);
     expect((error as Error).constructor).toBe(Error);
-    expect(error).not.toBeInstanceOf({{errorPrefix}}Exception);
+    expect(error).not.toBeInstanceOf({{rootErrorClassName}});
   });
 
   // bhv: authoauthtwoauthcode030

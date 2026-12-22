@@ -22,7 +22,7 @@ import {{invokerPackage}}.errors.ServerException
 import {{invokerPackage}}.errors.TooManyRequestsException
 import {{invokerPackage}}.errors.UnauthorizedException
 import {{invokerPackage}}.errors.UnprocessableEntityException
-import {{invokerPackage}}.errors.{{errorPrefix}}Exception
+import {{invokerPackage}}.errors.{{rootErrorClassName}}
 
 class ApiExceptionTest {
 
@@ -72,7 +72,7 @@ class ApiExceptionTest {
         val api = ApiException.fromResponse(503, null, null)
         val server = ServerException(503, "down", cause = api)
 
-        assertInstanceOf({{errorPrefix}}Exception::class.java, server)
+        assertInstanceOf({{rootErrorClassName}}::class.java, server)
         assertSame(api, server.cause)
     }
 
@@ -144,9 +144,9 @@ class ApiExceptionTest {
     @Tag("errors094")
     @DisplayName("every SDK error including serialization network and OAuth errors is the root error")
     fun everySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError() {
-        assertInstanceOf({{errorPrefix}}Exception::class.java, SerializationException("decode failed"))
-        assertInstanceOf({{errorPrefix}}Exception::class.java, NetworkException("connection refused", java.io.IOException("refused")))
-        assertInstanceOf({{errorPrefix}}Exception::class.java, ApiException.fromResponse(404, null, null))
+        assertInstanceOf({{rootErrorClassName}}::class.java, SerializationException("decode failed"))
+        assertInstanceOf({{rootErrorClassName}}::class.java, NetworkException("connection refused", java.io.IOException("refused")))
+        assertInstanceOf({{rootErrorClassName}}::class.java, ApiException.fromResponse(404, null, null))
     }
 
     @Test
@@ -232,7 +232,7 @@ class ApiExceptionTest {
         )
 
         assertInstanceOf(Exception::class.java, ex)
-        assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+        assertInstanceOf({{rootErrorClassName}}::class.java, ex)
         assertEquals("boom", ex.message)
         assertEquals(
             "boom" +
@@ -317,7 +317,7 @@ class ApiExceptionTest {
 
         assertInstanceOf(ClientException::class.java, ex)
         assertInstanceOf(ApiException::class.java, ex)
-        assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+        assertInstanceOf({{rootErrorClassName}}::class.java, ex)
         assertEquals(400, ex.statusCode)
     }
 
@@ -329,7 +329,7 @@ class ApiExceptionTest {
 
         assertInstanceOf(ClientException::class.java, ex)
         assertInstanceOf(ApiException::class.java, ex)
-        assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+        assertInstanceOf({{rootErrorClassName}}::class.java, ex)
     }
 
     @Test
@@ -406,8 +406,8 @@ class ApiExceptionTest {
         val server = {{invokerPackage}}.errors.OAuth2ServerException(400, "invalid_grant", null, null, "{}")
         val token = {{invokerPackage}}.errors.OAuth2TokenException("no access_token")
 
-        assertInstanceOf({{errorPrefix}}Exception::class.java, server)
-        assertInstanceOf({{errorPrefix}}Exception::class.java, token)
+        assertInstanceOf({{rootErrorClassName}}::class.java, server)
+        assertInstanceOf({{rootErrorClassName}}::class.java, token)
         assertFalse(ApiException::class.java.isInstance(server))
         assertFalse(ApiException::class.java.isInstance(token))
     }
@@ -420,7 +420,7 @@ class ApiExceptionTest {
 
         assertInstanceOf(ServerException::class.java, ex)
         assertInstanceOf(ApiException::class.java, ex)
-        assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+        assertInstanceOf({{rootErrorClassName}}::class.java, ex)
         assertEquals(500, ex.statusCode)
     }
 
@@ -432,7 +432,7 @@ class ApiExceptionTest {
         // SDK error surface via the single branded root.
         val ex = SerializationException("decode failed")
 
-        assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+        assertInstanceOf({{rootErrorClassName}}::class.java, ex)
     }
 
     @Test
@@ -551,7 +551,7 @@ class ApiExceptionTest {
     fun everyErrorLivesInTheErrorsPackageAndThePackageRootExportsIt() {
         val errors =
             listOf(
-                {{errorPrefix}}Exception::class.java,
+                {{rootErrorClassName}}::class.java,
                 ApiException::class.java,
                 {{invokerPackage}}.errors.ClientException::class.java,
                 {{invokerPackage}}.errors.ServerException::class.java,
@@ -584,7 +584,7 @@ class ApiExceptionTest {
         for (error in errors) {
             assertEquals("{{invokerPackage}}.errors", error.packageName, error.name)
             assertNull(error.enclosingClass, error.name)
-            assertTrue({{errorPrefix}}Exception::class.java.isAssignableFrom(error), error.name)
+            assertTrue({{rootErrorClassName}}::class.java.isAssignableFrom(error), error.name)
         }
     }
 
@@ -811,7 +811,7 @@ class ApiExceptionTest {
         val ex: Exception = BadRequestException("bad request")
         assertInstanceOf(ClientException::class.java, ex)
         assertInstanceOf(ApiException::class.java, ex)
-        assertInstanceOf({{errorPrefix}}Exception::class.java, ex)
+        assertInstanceOf({{rootErrorClassName}}::class.java, ex)
         val caught = assertThrows(ApiException::class.java) { throw BadRequestException("bad request") }
         assertEquals(400, caught.statusCode)
     }
@@ -875,7 +875,7 @@ class ApiExceptionTest {
         @DisplayName("an error the SDK did not raise is not classified as one of its own even when wrapped")
         fun foreignErrorIsNotClassifiedAsSdkError() {
             val wrapped = RuntimeException("outer", IllegalStateException("inner"))
-            assertFalse(wrapped is {{invokerPackage}}.errors.{{errorPrefix}}Exception)
+            assertFalse(wrapped is {{invokerPackage}}.errors.{{rootErrorClassName}})
         }
 
         @Test
@@ -902,10 +902,10 @@ class ApiExceptionTest {
         @Tag("errors080")
         @DisplayName("a typed HTTP error is caught by a handler for the SDK root error and keeps its status code")
         fun typedHttpErrorIsCaughtByRootAndKeepsStatus() {
-            val caught: {{invokerPackage}}.errors.{{errorPrefix}}Exception =
+            val caught: {{invokerPackage}}.errors.{{rootErrorClassName}} =
                 try {
                     throw {{invokerPackage}}.errors.NotFoundException("missing")
-                } catch (e: {{invokerPackage}}.errors.{{errorPrefix}}Exception) {
+                } catch (e: {{invokerPackage}}.errors.{{rootErrorClassName}}) {
                     e
                 }
             assertInstanceOf(ApiException::class.java, caught)

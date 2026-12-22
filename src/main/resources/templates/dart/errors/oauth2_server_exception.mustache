@@ -9,7 +9,7 @@ import '{{errorPrefixSnake}}_exception.dart';
 /// URL to a page describing the error. [rawBody] preserves the original
 /// response payload for diagnostics when the body is not a well-formed OAuth2
 /// error object.
-class OAuth2ServerException extends {{errorPrefix}}Exception {
+class OAuth2ServerException extends {{rootErrorClassName}} {
   /// The HTTP status code of the error response.
   final int statusCode;
 
