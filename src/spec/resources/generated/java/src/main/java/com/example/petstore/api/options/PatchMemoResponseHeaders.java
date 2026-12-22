@@ -165,7 +165,7 @@ public final class PatchMemoResponseHeaders {
 
   private static OffsetDateTime parseOffsetDateTime(String name, String value) {
     try {
-      return OffsetDateTime.parse(value);
+      return com.example.petstore.ObjectSerializer.parseDateTime(value);
     } catch (DateTimeParseException e) {
       throw invalid(name, "date-time", value, e);
     }

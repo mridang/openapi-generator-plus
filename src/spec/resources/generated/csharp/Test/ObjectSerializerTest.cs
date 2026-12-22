@@ -3658,15 +3658,107 @@ public static class ObjectSerializerTest
         [Theory(DisplayName = "a date time that is not RFC 3339 is rejected")]
         [Trait("bhv", "serializationobject011")]
         [InlineData("2024-01-01T10:00:00")]
+        [InlineData("2024-01-02")]
         [InlineData("01/02/2024 10:00")]
         [InlineData("tomorrow")]
         [InlineData("10:00")]
         [InlineData("1700000000")]
-        [InlineData("2024-01-01")]
+        [InlineData("2024-02-30T03:04:05Z")]
+        [InlineData("2024-01-02T24:00:00Z")]
+        [InlineData("2016-12-31T23:59:60Z")]
+        [InlineData("2024-01-02T03:04Z")]
+        [InlineData("2024-01-02T03:04:05+0100")]
+        [InlineData("2024-01-02T03:04:05+01")]
+        [InlineData("2024-01-02T03:04:05+25:00")]
+        [InlineData("2024-01-02 03:04:05Z")]
+        [InlineData("2024-01-02T03:04:05,123Z")]
+        [InlineData("-2024-01-02T03:04:05Z")]
+        [InlineData(" 2024-01-02T03:04:05Z")]
+        [InlineData("2024-01-02T03:04:05Z\\n")]
         public void ADateTimeThatIsNotRFC3339IsRejected(string text)
         {
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<Order>("{\"shipDate\":\"" + text + "\"}")
+            );
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Defaults>("{\"stamps\":[\"" + text + "\"]}")
+            );
+        }
+
+        [Theory(
+            DisplayName = "a date value that is not an exact YYYY MM DD calendar day is rejected"
+        )]
+        [Trait("bhv", "serializationobject401")]
+        [InlineData("2024-02-30")]
+        [InlineData("2024-1-5")]
+        [InlineData("2024-01-15T10:00:00Z")]
+        [InlineData("20240115")]
+        [InlineData("monday")]
+        [InlineData("15")]
+        [InlineData("-2024-01-15")]
+        [InlineData("2024-01-15\\n")]
+        public void ADateValueThatIsNotAnExactYYYYMMDDCalendarDayIsRejected(string text)
+        {
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<NativeValues>("{\"since\":\"" + text + "\"}")
+            );
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Defaults>("{\"dates\":[\"" + text + "\"]}")
+            );
+        }
+
+        [Theory(DisplayName = "a time value that is not an exact HH MM SS time of day is rejected")]
+        [Trait("bhv", "serialization132")]
+        [InlineData("10:30")]
+        [InlineData("noon")]
+        [InlineData("24:00:00")]
+        [InlineData("10:30:60")]
+        [InlineData("10:30:00Z")]
+        [InlineData("2024-01-15T10:30:00Z")]
+        [InlineData("10:30:00,5")]
+        [InlineData("10:30:00\\n")]
+        public void ATimeValueThatIsNotAnExactHHMMSSTimeOfDayIsRejected(string text)
+        {
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<EdgeCases>("{\"cutoff\":\"" + text + "\"}")
+            );
+        }
+
+        [Fact(
+            DisplayName = "a trailing line feed is not accepted after a byte uuid duration or uri value"
+        )]
+        [Trait("bhv", "serialization133")]
+        public void ATrailingLineFeedIsNotAcceptedAfterAByteUuidDurationOrUriValue()
+        {
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<PetPassport>("{\"thumbnail\":\"AQID\\n\"}")
+            );
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Order>(
+                    "{\"trackingId\":\"0d0c4d0e-3b1c-4a7e-9d5a-2f6f0c9b1a11\\n\"}"
+                )
+            );
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<NativeValues>("{\"wait\":\"3s\\n\"}")
+            );
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<NativeValues>("{\"homepage\":\"https://example.com/a\\n\"}")
+            );
+        }
+
+        [Theory(
+            DisplayName = "a duration with a tenth fraction digit or with a fraction at the protobuf bound is rejected"
+        )]
+        [Trait("bhv", "serialization134")]
+        [InlineData("1.2345678901s")]
+        [InlineData("315576000000.000000001s")]
+        [InlineData("-315576000000.000000001s")]
+        public void ADurationWithATenthFractionDigitOrWithAFractionAtTheProtobufBoundIsRejected(
+            string text
+        )
+        {
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<NativeValues>("{\"wait\":\"" + text + "\"}")
             );
         }
 
@@ -3710,6 +3802,33 @@ public static class ObjectSerializerTest
                 order!.ShipDate
             );
             Assert.Equal(TimeSpan.FromMinutes(330), order.ShipDate!.Value.Offset);
+            var whole = new DateTimeOffset(2024, 1, 2, 3, 4, 5, TimeSpan.Zero);
+            foreach (
+                string text in new[]
+                {
+                    "2024-01-02T03:04:05Z",
+                    "2024-01-02t03:04:05z",
+                    "2024-01-02T03:04:05-00:00",
+                    "2024-01-02T04:04:05+01:00",
+                }
+            )
+            {
+                Assert.Equal(whole, _serializer.Deserialize<DateTimeOffset>("\"" + text + "\""));
+            }
+            foreach (
+                string text in new[]
+                {
+                    "2024-01-02T03:04:05.5Z",
+                    "2024-01-02T03:04:05.500000000Z",
+                    "2024-01-02T03:04:05.5000000001Z",
+                }
+            )
+            {
+                Assert.Equal(
+                    whole.AddMilliseconds(500),
+                    _serializer.Deserialize<DateTimeOffset>("\"" + text + "\"")
+                );
+            }
         }
 
         [Theory(DisplayName = "a non standard base 64 value is rejected on decode")]

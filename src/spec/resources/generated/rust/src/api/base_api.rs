@@ -359,7 +359,7 @@ fn item_decoder<T>(
         + Sync,
 >
 where
-    T: DeserializeOwned,
+    T: DeserializeOwned + 'static,
 {
     use crate::errors::serialization_exception::SerializationException;
     if raw {
@@ -1059,7 +1059,7 @@ impl BaseApi {
         record_separated: bool,
     ) -> Result<JsonLinesStream<T>, Box<dyn std::error::Error + Send + Sync>>
     where
-        T: DeserializeOwned,
+        T: DeserializeOwned + 'static,
     {
         params.call.idle_timeout = options.and_then(|o| o.get_idle_timeout());
         let max_line_bytes = options
@@ -1181,7 +1181,7 @@ impl BaseApi {
 
     /// Invokes an API operation and returns the full result including status
     /// code, headers, and raw body alongside the deserialized data.
-    pub async fn invoke_api_for_result<T: DeserializeOwned>(
+    pub async fn invoke_api_for_result<T: DeserializeOwned + 'static>(
         &self,
         params: InvokeApiParams<'_>,
     ) -> Result<ApiResult<T>, Box<dyn std::error::Error + Send + Sync>> {
@@ -1292,7 +1292,7 @@ fn attach_response(
 }
 
 /// Decodes the body of a successful response as the return type `T`.
-fn decode_response<T: DeserializeOwned>(
+fn decode_response<T: DeserializeOwned + 'static>(
     response: &ApiHttpResponse,
     is_binary_return: bool,
     operation: &str,

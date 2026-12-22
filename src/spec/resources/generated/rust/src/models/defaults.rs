@@ -391,7 +391,8 @@ pub struct Defaults {
     #[serde(
         rename = "since",
         default = "default_since",
-        skip_serializing_if = "Option::is_none"
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::object_serializer::naive_date::deserialize"
     )]
     pub since: Option<chrono::NaiveDate>,
     #[serde(
@@ -403,7 +404,8 @@ pub struct Defaults {
     #[serde(
         rename = "dates",
         default = "default_dates",
-        skip_serializing_if = "Option::is_none"
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::object_serializer::naive_date::deserialize"
     )]
     pub dates: Option<Vec<chrono::NaiveDate>>,
     #[serde(

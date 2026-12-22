@@ -105,9 +105,16 @@ impl FromStr for DateTime {
     type Err = chrono::ParseError;
 
     /// Parses any RFC 3339 date-time (`Z` or a numeric offset, with or without
-    /// a fractional second).
+    /// a fractional second) and nothing else.
     fn from_str(text: &str) -> Result<Self, Self::Err> {
-        chrono::DateTime::parse_from_rfc3339(text).map(DateTime)
+        /* chrono also reads a space for the `T` and second 60. Its error type has
+         * no public constructor, so a refused text is parsed as an empty one. */
+        let checked = if crate::object_serializer::is_date_time(text) {
+            text
+        } else {
+            ""
+        };
+        chrono::DateTime::parse_from_rfc3339(checked).map(DateTime)
     }
 }
 
@@ -255,6 +262,31 @@ mod tests {
         assert!(serde_json::from_str::<DateTime>("\"not-a-date\"").is_err());
         assert!(serde_json::from_str::<DateTime>("\"2024-01-01\"").is_err());
         assert!(serde_json::from_str::<DateTime>("12345").is_err());
+        for text in [
+            "2024-01-01T10:00:00",
+            "2024-01-02",
+            "01/02/2024 10:00",
+            "tomorrow",
+            "10:00",
+            "1700000000",
+            "2024-02-30T03:04:05Z",
+            "2024-01-02T24:00:00Z",
+            "2016-12-31T23:59:60Z",
+            "2024-01-02T03:04Z",
+            "2024-01-02T03:04:05+0100",
+            "2024-01-02T03:04:05+01",
+            "2024-01-02T03:04:05+25:00",
+            "2024-01-02 03:04:05Z",
+            "2024-01-02T03:04:05,123Z",
+            "-2024-01-02T03:04:05Z",
+            " 2024-01-02T03:04:05Z",
+            "2024-01-02T03:04:05Z\\n",
+        ] {
+            assert!(
+                serde_json::from_str::<DateTime>(&format!("\"{text}\"")).is_err(),
+                "{text}"
+            );
+        }
     }
 
     #[test]

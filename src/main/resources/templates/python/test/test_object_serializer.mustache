@@ -147,6 +147,18 @@ class TestContainerDatetimeAwareDecodeRule:
             '2024-01-01T12:30:45Z', 'datetime'
         )
         assert result.tzinfo is not None
+        whole = datetime.datetime(2024, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc)
+        for text in (
+            '2024-01-02T03:04:05Z', '2024-01-02t03:04:05z',
+            '2024-01-02T03:04:05-00:00', '2024-01-02T04:04:05+01:00',
+        ):
+            assert ObjectSerializer()._deserialize(text, 'datetime') == whole, text
+        for text in (
+            '2024-01-02T03:04:05.5Z', '2024-01-02T03:04:05.500000000Z',
+            '2024-01-02T03:04:05.5000000001Z',
+        ):
+            decoded = ObjectSerializer()._deserialize(text, 'datetime')
+            assert decoded == whole.replace(microsecond=500000), text
 
     @pytest.mark.bhv("serializationobject003")
     def test_a_date_time_without_an_offset_is_rejected(self) -> None:
@@ -157,12 +169,75 @@ class TestContainerDatetimeAwareDecodeRule:
 
     @pytest.mark.parametrize(
         'text',
-        ['tomorrow', '10:00', 'Jan 1 2024', '2024-01-01', '01/02/2024 10:00', '2024-01-01 10:00:00Z'],
+        [
+            '2024-01-01T10:00:00', '2024-01-02', '01/02/2024 10:00', 'tomorrow',
+            '10:00', '1700000000', '2024-02-30T03:04:05Z', '2024-01-02T24:00:00Z',
+            '2016-12-31T23:59:60Z', '2024-01-02T03:04Z', '2024-01-02T03:04:05+0100', '2024-01-02T03:04:05+01',
+            '2024-01-02T03:04:05+25:00', '2024-01-02 03:04:05Z', '2024-01-02T03:04:05,123Z', '-2024-01-02T03:04:05Z',
+            ' 2024-01-02T03:04:05Z', '2024-01-02T03:04:05Z\\n',
+        ],
     )
     @pytest.mark.bhv("serializationobject011")
     def test_a_date_time_that_is_not_rfc_3339_is_rejected(self, text: str) -> None:
-        with pytest.raises(ValueError):
-            ObjectSerializer()._deserialize(text, 'datetime')
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"shipDate":"' + text + '"}', 'Order')
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"stamps":["' + text + '"]}', 'Defaults')
+
+    @pytest.mark.parametrize(
+        'text',
+        [
+            '2024-02-30', '2024-1-5', '2024-01-15T10:00:00Z', '20240115',
+            'monday', '15', '-2024-01-15', '2024-01-15\\n',
+        ],
+    )
+    @pytest.mark.bhv("serializationobject401")
+    def test_a_date_value_that_is_not_an_exact_yyyy_mm_dd_calendar_day_is_rejected(self, text: str) -> None:
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"since":"' + text + '"}', 'NativeValues')
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"dates":["' + text + '"]}', 'Defaults')
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"since":1705276800}', 'NativeValues')
+
+    @pytest.mark.parametrize(
+        'text',
+        [
+            '10:30', 'noon', '24:00:00', '10:30:60',
+            '10:30:00Z', '2024-01-15T10:30:00Z', '10:30:00,5', '10:30:00\\n',
+        ],
+    )
+    @pytest.mark.bhv("serialization132")
+    def test_a_time_value_that_is_not_an_exact_hh_mm_ss_time_of_day_is_rejected(self, text: str) -> None:
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"cutoff":"' + text + '"}', 'EdgeCases')
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"cutoff":37800}', 'EdgeCases')
+
+    @pytest.mark.parametrize(
+        ('model', 'key', 'text'),
+        [
+            ('PetPassport', 'thumbnail', 'AQID'),
+            ('Order', 'trackingId', '0d0c4d0e-3b1c-4a7e-9d5a-2f6f0c9b1a11'),
+            ('NativeValues', 'wait', '3s'),
+            ('NativeValues', 'homepage', 'https://example.com/a'),
+        ],
+    )
+    @pytest.mark.bhv("serialization133")
+    def test_a_trailing_line_feed_is_not_accepted_after_a_byte_uuid_duration_or_uri_value(self, model: str, key: str, text: str) -> None:
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"' + key + '":"' + text + '\\n"}', model)
+
+    @pytest.mark.parametrize(
+        'text',
+        [
+            '1.2345678901s', '315576000000.000000001s', '-315576000000.000000001s',
+        ],
+    )
+    @pytest.mark.bhv("serialization134")
+    def test_a_duration_with_a_tenth_fraction_digit_or_with_a_fraction_at_the_protobuf_bound_is_rejected(self, text: str) -> None:
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"wait":"' + text + '"}', 'NativeValues')
 
     @pytest.mark.bhv("langpython110")
     def test_container_datetime_accepts_a_long_fraction(self) -> None:

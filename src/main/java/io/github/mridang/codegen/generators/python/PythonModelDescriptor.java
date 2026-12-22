@@ -111,7 +111,7 @@ public final class PythonModelDescriptor {
                     "int", "float", "bool", "str", "bytes", "object",
                     "date", "datetime", "datetime.time", "datetime.timedelta",
                     "ProtobufDuration", "LaxFloat", "UrlStr", "JsonNumber",
-                    "Ipv4Address", "Ipv6Address", "DecimalStr", "OffsetDateTime", "TimeOfDay",
+                    "Ipv4Address", "Ipv6Address", "DecimalStr", "OffsetDateTime", "CalendarDate", "TimeOfDay",
                     "SecretString", "uuid.UUID", "List", "Dict", "Set", "Tuple", "Optional",
                     "HttpUrl", "SecretStr", "AwareDatetime", "Base64Bytes",
                     "StrictInt", "StrictStr", "StrictBool", "StrictFloat", "Decimal"))
@@ -129,7 +129,7 @@ public final class PythonModelDescriptor {
             .scalar(ScalarKind.FLOAT32, "LaxFloat")
             .scalar(ScalarKind.FLOAT64, "LaxFloat")
             .scalar(ScalarKind.DECIMAL, "DecimalStr")
-            .scalar(ScalarKind.DATE, "date")
+            .scalar(ScalarKind.DATE, "CalendarDate")
             .scalar(ScalarKind.DATE_TIME, "OffsetDateTime")
             .scalar(ScalarKind.UUID, "uuid.UUID")
             .scalar(ScalarKind.URI, "UrlStr")
@@ -238,6 +238,7 @@ public final class PythonModelDescriptor {
             .modelFormat("decimal", ModelFormatRule.WHOLE_TYPE, "Decimal", "DecimalStr")
             .modelFormat("byte", ModelFormatRule.TOKEN, "bytes", "Base64Bytes")
             .modelFormat("date-time", ModelFormatRule.TOKEN, "AwareDatetime", "OffsetDateTime")
+            .modelFormat("date", ModelFormatRule.TOKEN, "date", "CalendarDate")
             .modelFormat("time", ModelFormatRule.TOKEN, "datetime.time", "TimeOfDay")
             .modelFormat("password", ModelFormatRule.FORMAT, "StrictStr", SensitiveValues.TYPE_NAME)
             .packageDefault("openapi_client")
@@ -288,6 +289,7 @@ public final class PythonModelDescriptor {
             // The package's Base64Bytes keeps raw bytes in memory and base64 only on the wire;
             // pydantic's own rejects raw bytes on construction.
             .importFor("Base64Bytes", TYPES_MODULE + "Base64Bytes")
+            .importFor("CalendarDate", TYPES_MODULE + "CalendarDate")
             .importFor("TimeOfDay", TYPES_MODULE + "TimeOfDay")
             .importFor(SensitiveValues.TYPE_NAME, "from {base}.secret_string import " + SensitiveValues.TYPE_NAME)
             .capabilities(Equality.DERIVE, Hashing.HASH_METHOD)

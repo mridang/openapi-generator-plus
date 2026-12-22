@@ -557,7 +557,7 @@ serializationobject007 | A format: password property is masked in toString and k
 serializationobject008 | A format: uri model field rejects a relative reference
 serializationobject009 | A list of byte arrays is not equal to a map of them
 serializationobject010 | A nickname longer than its declared maximum still decodes and round-trips
-serializationobject011 | A non RFC 3339 date-time "$text" is rejected
+serializationobject011 | A text that is not exactly an RFC 3339 date-time with an offset is rejected, in a field and in a list: a missing or short offset, no seconds, a space for the T, a comma fraction, a day or an hour that does not exist, second 60, a quoted epoch number, a bare date and any surrounding white space or line feed
 serializationobject012 | A prefixItems tuple (Pet.location) keeps its mixed items in order | multi
 serializationobject013 | A protobuf-JSON duration decodes, encodes back and keeps its sign
 serializationobject014 | A readOnly property is decoded
@@ -1344,7 +1344,7 @@ serialization035 | The non-standard NaN and Infinity literals are refused when a
 serialization036 | A whole-number floating-point value is written with a decimal point, so the value one is written as 1.0.
 serialization037 | A decimal number is written with every significant digit and is not rounded to floating-point precision.
 serialization038 | A time or date-time written with digits finer than a millisecond is truncated to milliseconds and never rounded up.
-serialization039 | A date-time is read from any RFC 3339 spelling, with a Z or numeric offset and any number of fraction digits, to the same instant.
+serialization039 | A date-time is read from any RFC 3339 spelling, with a Z or numeric offset (-00:00 included), T and Z in either case and any number of fraction digits, to the same instant.
 serialization040 | A form-encoded body writes each date-time, duration, number, integer and boolean in its canonical wire text.
 serialization041 | A time string in hours, minutes and seconds form parses into a time value with those fields.
 serialization042 | A date-only or time string is passed through exactly as it was given, without reformatting.
@@ -1415,6 +1415,7 @@ unions302 | An allOf base decodes to the subtype its implicit schema name mappin
 unions303 | An unknown allOf discriminator value fails and the error names the value
 unions304 | An allOf base payload without its discriminator fails
 errors205 | A decode failure of a response carries the status, the headers and the raw body
+serializationobject401 | A format: date value, bare in a model or in a list, is read only as YYYY-MM-DD naming a real calendar day, so 2024-02-30, 2024-1-5, a date-time and free text such as monday are refused and the host clock is never consulted.
 serializationobject403 | A format: duration field is the language's native duration type, or the documented fallback, and never a wrapper where the standard library has a type
 serializationobject404 | A duration finer than the native type holds keeps every digit the type can hold and truncates the rest toward zero, never rounding and never rejecting
 serializationobject405 | An ipv4 field decodes a dotted-decimal address into the native address type and writes it back as dotted decimal
@@ -3134,7 +3135,7 @@ langelixir056 | The default transport implements the close operation.
 langelixir057 | The headers of a result default to an empty map.
 langelixir058 | A model without its own serialisation function is passed through unchanged as a body.
 langelixir059 | A model part in a multipart body is serialised through the configured serialiser under its wire names.
-langelixir060 | A value that is not a date-time string raises a serialization error that carries its cause.
+langelixir060 | A value a standard library call cannot read raises a serialization error that carries its cause.
 langelixir061 | A string where a set is expected raises an error instead of passing the raw string through.
 langelixir062 | A list where a string-keyed map is expected raises an error.
 langelixir063 | Every integer element of a map and of a nested grid decodes.
@@ -3176,6 +3177,9 @@ langcsharp073 | A typed value carries its data unchanged
 langcsharp074 | Every HTTP status maps to the exception class for that status
 langcsharp075 | An item holding a comma stays one item of a repeated query value
 serialization131 | An integer with no format is 64-bit: a value above 2^31 decodes exactly into its field.
+serialization132 | A format: time value is read only as HH:MM:SS with an optional fraction, each field in range, so 10:30, noon, 24:00:00, a time with an offset and a date-time are refused and the host clock is never consulted.
+serialization133 | A trailing line feed is not accepted after a byte, uuid, duration or uri value: the whole text must match the format.
+serialization134 | A duration with a tenth fraction digit, or at the protobuf bound of 315576000000 seconds with any fraction, is refused.
 serialization850 | Every model, filled with random schema-valid values from a seeded faker (enum members, formats, bounds, oneOf and anyOf variants, nullable values and additional properties), encodes to JSON and decodes back to a value equal to the first decode
 serialization851 | A nullable property with a schema default that is null is written as an explicit null, so it reads back as null and not as its default
 serialization852 | A union value in a list and a union default serialise to the branch wire value: a default array of a union writes each element as its wire value, and a scalar union default writes its wire value exactly

@@ -2164,17 +2164,26 @@ void main() {
 
     test('a date time that is not RFC 3339 is rejected', tags: ['serializationobject011'], () {
       for (final text in [
-        '2024-01-01T10:00:00',
-        '01/02/2024 10:00',
-        'tomorrow',
-        '10:00',
-        '1700000000',
-        '2024-01-01',
+        '2024-01-01T10:00:00', '2024-01-02', '01/02/2024 10:00',
+        'tomorrow', '10:00', '1700000000',
+        '2024-02-30T03:04:05Z', '2024-01-02T24:00:00Z', '2016-12-31T23:59:60Z',
+        '2024-01-02T03:04Z', '2024-01-02T03:04:05+0100', '2024-01-02T03:04:05+01',
+        '2024-01-02T03:04:05+25:00', '2024-01-02 03:04:05Z', '2024-01-02T03:04:05,123Z',
+        '-2024-01-02T03:04:05Z', ' 2024-01-02T03:04:05Z', '2024-01-02T03:04:05Z\\n',
       ]) {
-        expect(
-          () => deserialize<Order>(
-              jsonEncode({'shipDate': text}), Order.fromJson),
-          throwsA(isA<SerializationException>()), reason: '"$text"');
+        expect(() => deserialize<Order>('{"shipDate":"$text"}', Order.fromJson),
+            throwsA(isA<SerializationException>()), reason: text);
+      }
+      for (final text in [
+        '2024-01-01T10:00:00', '2024-01-02', '01/02/2024 10:00',
+        'tomorrow', '10:00', '1700000000',
+        '2024-02-30T03:04:05Z', '2024-01-02T24:00:00Z', '2016-12-31T23:59:60Z',
+        '2024-01-02T03:04Z', '2024-01-02T03:04:05+0100', '2024-01-02T03:04:05+01',
+        '2024-01-02T03:04:05+25:00', '2024-01-02 03:04:05Z', '2024-01-02T03:04:05,123Z',
+        '-2024-01-02T03:04:05Z', ' 2024-01-02T03:04:05Z', '2024-01-02T03:04:05Z\\n',
+      ]) {
+        expect(() => deserialize<Defaults>('{"stamps":["$text"]}', Defaults.fromJson),
+            throwsA(isA<SerializationException>()), reason: text);
       }
     });
 
@@ -2478,7 +2487,57 @@ void main() {
       expect(json, isNot(contains('999999')), reason: json);
     });
 
+    test('a date value that is not an exact YYYY MM DD calendar day is rejected', tags: ['serializationobject401'], () {
+      for (final text in [
+        '2024-02-30', '2024-1-5', '2024-01-15T10:00:00Z',
+        '20240115', 'monday', '15',
+        '-2024-01-15', '2024-01-15\\n',
+      ]) {
+        expect(() => deserialize<NativeValues>('{"since":"$text"}', NativeValues.fromJson),
+            throwsA(isA<SerializationException>()), reason: text);
+      }
+      for (final text in [
+        '2024-02-30', '2024-1-5', '2024-01-15T10:00:00Z',
+        '20240115', 'monday', '15',
+        '-2024-01-15', '2024-01-15\\n',
+      ]) {
+        expect(() => deserialize<Defaults>('{"dates":["$text"]}', Defaults.fromJson),
+            throwsA(isA<SerializationException>()), reason: text);
+      }
+    });
+
+    test('a trailing line feed is not accepted after a byte uuid duration or uri value', tags: ['serialization133'], () {
+      expect(() => deserialize<PetPassport>('{"thumbnail":"AQID\\n"}', PetPassport.fromJson),
+          throwsA(isA<SerializationException>()));
+      expect(() => deserialize<Order>('{"trackingId":"0d0c4d0e-3b1c-4a7e-9d5a-2f6f0c9b1a11\\n"}', Order.fromJson),
+          throwsA(isA<SerializationException>()));
+      expect(() => deserialize<NativeValues>('{"wait":"3s\\n"}', NativeValues.fromJson),
+          throwsA(isA<SerializationException>()));
+      expect(() => deserialize<NativeValues>('{"homepage":"https://example.com/a\\n"}', NativeValues.fromJson),
+          throwsA(isA<SerializationException>()));
+    });
+
+    test('a duration with a tenth fraction digit or with a fraction at the protobuf bound is rejected', tags: ['serialization134'], () {
+      for (final text in [
+        '1.2345678901s', '315576000000.000000001s', '-315576000000.000000001s',
+      ]) {
+        expect(() => deserialize<NativeValues>('{"wait":"$text"}', NativeValues.fromJson),
+            throwsA(isA<SerializationException>()), reason: text);
+      }
+    });
+
     test('a date time is read from any RFC 3339 spelling to the same instant whatever its offset', tags: ['serialization039'], () {
+      for (final text in [
+        '2024-01-02T03:04:05Z', '2024-01-02t03:04:05z', '2024-01-02T03:04:05-00:00',
+        '2024-01-02T04:04:05+01:00',
+      ]) {
+        expect(parseDateTime(text).toUtc(), equals(DateTime.utc(2024, 1, 2, 3, 4, 5)), reason: text);
+      }
+      for (final text in [
+        '2024-01-02T03:04:05.5Z', '2024-01-02T03:04:05.500000000Z', '2024-01-02T03:04:05.5000000001Z',
+      ]) {
+        expect(parseDateTime(text).toUtc(), equals(DateTime.utc(2024, 1, 2, 3, 4, 5, 500)), reason: text);
+      }
       expect(parseDateTime('2024-01-01T05:30:00+05:30').toUtc(),
           equals(DateTime.utc(2024, 1, 1)));
       expect(parseDateTime('2024-01-01T00:00:00Z').toUtc(),

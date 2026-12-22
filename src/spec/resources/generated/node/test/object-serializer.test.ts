@@ -178,6 +178,95 @@ describe("ObjectSerializer", () => {
       expect(decoded.expiresAt!.toISOString()).toBe("2024-01-01T00:00:00.999Z");
     });
 
+    // bhv: serializationobject401
+    test("a date value that is not an exact YYYY MM DD calendar day is rejected", () => {
+      for (const text of [
+        "2024-02-30",
+        "2024-1-5",
+        "2024-01-15T10:00:00Z",
+        "20240115",
+        "monday",
+        "15",
+        "-2024-01-15",
+        "2024-01-15\\n",
+      ]) {
+        const json = `{"since":"${text}"}`;
+        expect(() =>
+          ObjectSerializer.deserialize(JSON.parse(json), NativeValues),
+        ).toThrow(SerializationException);
+      }
+      for (const text of [
+        "2024-02-30",
+        "2024-1-5",
+        "2024-01-15T10:00:00Z",
+        "20240115",
+        "monday",
+        "15",
+        "-2024-01-15",
+        "2024-01-15\\n",
+      ]) {
+        const json = `{"dates":["${text}"]}`;
+        expect(() =>
+          ObjectSerializer.deserialize(JSON.parse(json), Defaults),
+        ).toThrow(SerializationException);
+      }
+    });
+
+    // bhv: serialization132
+    test("a time value that is not an exact HH MM SS time of day is rejected", () => {
+      for (const text of [
+        "10:30",
+        "noon",
+        "24:00:00",
+        "10:30:60",
+        "10:30:00Z",
+        "2024-01-15T10:30:00Z",
+        "10:30:00,5",
+        "10:30:00\\n",
+      ]) {
+        const json = `{"cutoff":"${text}"}`;
+        expect(() =>
+          ObjectSerializer.deserialize(JSON.parse(json), EdgeCases),
+        ).toThrow(SerializationException);
+      }
+    });
+
+    // bhv: serialization133
+    test("a trailing line feed is not accepted after a byte uuid duration or uri value", () => {
+      expect(() =>
+        ObjectSerializer.deserialize({ thumbnail: "AQID\n" }, PetPassport),
+      ).toThrow(SerializationException);
+      expect(() =>
+        ObjectSerializer.deserialize(
+          { trackingId: "0d0c4d0e-3b1c-4a7e-9d5a-2f6f0c9b1a11\n" },
+          Order,
+        ),
+      ).toThrow(SerializationException);
+      expect(() =>
+        ObjectSerializer.deserialize({ wait: "3s\n" }, NativeValues),
+      ).toThrow(SerializationException);
+      expect(() =>
+        ObjectSerializer.deserialize(
+          { homepage: "https://example.com/a\n" },
+          NativeValues,
+        ),
+      ).toThrow(SerializationException);
+    });
+
+    // bhv: serialization134
+    test("a duration with a tenth fraction digit or with a fraction at the protobuf bound is rejected", () => {
+      for (const text of [
+        "1.2345678901s",
+        "315576000000.000000001s",
+        "-315576000000.000000001s",
+      ]) {
+        const json = `{"wait":"${text}"}`;
+        expect(() =>
+          ObjectSerializer.deserialize(JSON.parse(json), NativeValues),
+        ).toThrow(SerializationException);
+      }
+    });
+
     // bhv: serialization039
     test("a date time is read from any RFC 3339 spelling to the same instant whatever its offset", () => {
       const instants = [
@@ -193,6 +282,26 @@ describe("ObjectSerializer", () => {
       );
       expect(new Set(instants).size).toBe(1);
       expect(instants[0]).toBe(Date.UTC(2024, 0, 1));
+      const read = (expiresAt: string) =>
+        ObjectSerializer.deserialize(
+          { expiresAt },
+          EdgeCases,
+        )!.expiresAt!.getTime();
+      for (const text of [
+        "2024-01-02T03:04:05Z",
+        "2024-01-02t03:04:05z",
+        "2024-01-02T03:04:05-00:00",
+        "2024-01-02T04:04:05+01:00",
+      ]) {
+        expect(read(text)).toBe(Date.UTC(2024, 0, 2, 3, 4, 5));
+      }
+      for (const text of [
+        "2024-01-02T03:04:05.5Z",
+        "2024-01-02T03:04:05.500000000Z",
+        "2024-01-02T03:04:05.5000000001Z",
+      ]) {
+        expect(read(text)).toBe(Date.UTC(2024, 0, 2, 3, 4, 5, 500));
+      }
     });
 
     // bhv: serializationobject179
@@ -2214,16 +2323,80 @@ describe("ObjectSerializer", () => {
   describe("date-time decode strictness", () => {
     // bhv: serializationobject011
     test("a date time that is not RFC 3339 is rejected", () => {
-      for (const shipDate of [
+      for (const text of [
         "2024-01-01T10:00:00",
+        "2024-01-02",
         "01/02/2024 10:00",
         "tomorrow",
         "10:00",
         "1700000000",
+        "2024-02-30T03:04:05Z",
+        "2024-01-02T24:00:00Z",
+        "2016-12-31T23:59:60Z",
+        "2024-01-02T03:04Z",
+        "2024-01-02T03:04:05+0100",
+        "2024-01-02T03:04:05+01",
+        "2024-01-02T03:04:05+25:00",
+        "2024-01-02 03:04:05Z",
+        "2024-01-02T03:04:05,123Z",
+        "-2024-01-02T03:04:05Z",
+        " 2024-01-02T03:04:05Z",
+        "2024-01-02T03:04:05Z\\n",
       ]) {
-        expect(() => ObjectSerializer.deserialize({ shipDate }, Order)).toThrow(
-          SerializationException,
-        );
+        const json = `{"shipDate":"${text}"}`;
+        expect(() =>
+          ObjectSerializer.deserialize(JSON.parse(json), Order),
+        ).toThrow(SerializationException);
+      }
+      for (const text of [
+        "2024-01-01T10:00:00",
+        "2024-01-02",
+        "01/02/2024 10:00",
+        "tomorrow",
+        "10:00",
+        "1700000000",
+        "2024-02-30T03:04:05Z",
+        "2024-01-02T24:00:00Z",
+        "2016-12-31T23:59:60Z",
+        "2024-01-02T03:04Z",
+        "2024-01-02T03:04:05+0100",
+        "2024-01-02T03:04:05+01",
+        "2024-01-02T03:04:05+25:00",
+        "2024-01-02 03:04:05Z",
+        "2024-01-02T03:04:05,123Z",
+        "-2024-01-02T03:04:05Z",
+        " 2024-01-02T03:04:05Z",
+        "2024-01-02T03:04:05Z\\n",
+      ]) {
+        const json = `{"stamps":["${text}"]}`;
+        expect(() =>
+          ObjectSerializer.deserialize(JSON.parse(json), Defaults),
+        ).toThrow(SerializationException);
+      }
+      for (const text of [
+        "2024-01-01T10:00:00",
+        "2024-01-02",
+        "01/02/2024 10:00",
+        "tomorrow",
+        "10:00",
+        "1700000000",
+        "2024-02-30T03:04:05Z",
+        "2024-01-02T24:00:00Z",
+        "2016-12-31T23:59:60Z",
+        "2024-01-02T03:04Z",
+        "2024-01-02T03:04:05+0100",
+        "2024-01-02T03:04:05+01",
+        "2024-01-02T03:04:05+25:00",
+        "2024-01-02 03:04:05Z",
+        "2024-01-02T03:04:05,123Z",
+        "-2024-01-02T03:04:05Z",
+        " 2024-01-02T03:04:05Z",
+        "2024-01-02T03:04:05Z\\n",
+      ]) {
+        const json = `{"at":"${text}"}`;
+        expect(() =>
+          ObjectSerializer.deserialize(JSON.parse(json), Moments),
+        ).toThrow(SerializationException);
       }
     });
 

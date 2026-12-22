@@ -1685,7 +1685,55 @@ func TestObjectSerializer_SerializesADateTimeInTheCanonicalDateTimeForm(t *testi
 	}
 }
 
-// Reading is lenient: Z or a numeric offset, and a 0/3/6/9-digit fraction.
+// assertRejected requires that json fails to decode with a *SerializationException.
+func assertRejected(t *testing.T, json string, target any) {
+	t.Helper()
+	var serErr *SerializationException
+	if err := deserialize([]byte(json), target); !errors.As(err, &serErr) {
+		t.Errorf("%s: expected *SerializationException, got %T: %v", json, err, err)
+	}
+}
+
+// bhv: serializationobject401
+func TestObjectSerializer_ADateValueThatIsNotAnExactYYYYMMDDCalendarDayIsRejected(t *testing.T) {
+	t.Parallel()
+	for _, text := range []string{
+		`2024-02-30`, `2024-1-5`, `2024-01-15T10:00:00Z`, `20240115`,
+		`monday`, `15`, `-2024-01-15`, `2024-01-15\n`,
+	} {
+		var model models.NativeValues
+		assertRejected(t, `{"since":"`+text+`"}`, &model)
+	}
+	for _, text := range []string{
+		`2024-02-30`, `2024-1-5`, `2024-01-15T10:00:00Z`, `20240115`,
+		`monday`, `15`, `-2024-01-15`, `2024-01-15\n`,
+	} {
+		var model models.Defaults
+		assertRejected(t, `{"dates":["`+text+`"]}`, &model)
+	}
+}
+
+// bhv: serialization133
+func TestObjectSerializer_ATrailingLineFeedIsNotAcceptedAfterAByteUuidDurationOrUriValue(t *testing.T) {
+	t.Parallel()
+	assertRejected(t, `{"thumbnail":"AQID\n"}`, &models.PetPassport{})
+	assertRejected(t, `{"trackingId":"0d0c4d0e-3b1c-4a7e-9d5a-2f6f0c9b1a11\n"}`, &models.Order{})
+	assertRejected(t, `{"wait":"3s\n"}`, &models.NativeValues{})
+	assertRejected(t, `{"homepage":"https://example.com/a\n"}`, &models.NativeValues{})
+}
+
+// bhv: serialization134
+func TestObjectSerializer_ADurationWithATenthFractionDigitOrWithAFractionAtTheProtobufBoundIsRejected(t *testing.T) {
+	t.Parallel()
+	for _, text := range []string{
+		`1.2345678901s`, `315576000000.000000001s`, `-315576000000.000000001s`,
+	} {
+		var model models.NativeValues
+		assertRejected(t, `{"wait":"`+text+`"}`, &model)
+	}
+}
+
+// Reading takes T and Z in either case, any numeric offset and any fraction.
 // bhv: serialization039
 func TestObjectSerializer_ADateTimeIsReadFromAnyRFC3339SpellingToTheSameInstantWhateverItsOffset(t *testing.T) {
 	t.Parallel()
@@ -1710,6 +1758,24 @@ func TestObjectSerializer_ADateTimeIsReadFromAnyRFC3339SpellingToTheSameInstantW
 	var bad models.DateTime
 	if err := deserialize([]byte(`"not-a-date"`), &bad); err == nil {
 		t.Error("expected an error for a malformed date-time")
+	}
+	whole := time.Date(2024, time.January, 2, 3, 4, 5, 0, time.UTC)
+	for want, texts := range map[time.Time][]string{
+		whole: {
+			"2024-01-02T03:04:05Z", "2024-01-02t03:04:05z",
+			"2024-01-02T03:04:05-00:00", "2024-01-02T04:04:05+01:00",
+		},
+		whole.Add(500 * time.Millisecond): {
+			"2024-01-02T03:04:05.5Z", "2024-01-02T03:04:05.500000000Z",
+			"2024-01-02T03:04:05.5000000001Z",
+		},
+	} {
+		for _, text := range texts {
+			var got models.DateTime
+			if err := deserialize([]byte(`"`+text+`"`), &got); err != nil || !got.Time().Equal(want) {
+				t.Errorf("%q: got %v, %v, want %v", text, got.Time(), err, want)
+			}
+		}
 	}
 }
 
@@ -3771,6 +3837,26 @@ func TestObjectSerializer_ADateTimeThatIsNotRFC3339IsRejected(t *testing.T) {
 		if !errors.As(err, &serErr) {
 			t.Errorf("%s: expected *SerializationException, got %T: %v", wire, err, err)
 		}
+	}
+	for _, text := range []string{
+		`2024-01-01T10:00:00`, `2024-01-02`, `01/02/2024 10:00`, `tomorrow`,
+		`10:00`, `1700000000`, `2024-02-30T03:04:05Z`, `2024-01-02T24:00:00Z`,
+		`2016-12-31T23:59:60Z`, `2024-01-02T03:04Z`, `2024-01-02T03:04:05+0100`, `2024-01-02T03:04:05+01`,
+		`2024-01-02T03:04:05+25:00`, `2024-01-02 03:04:05Z`, `2024-01-02T03:04:05,123Z`, `-2024-01-02T03:04:05Z`,
+		` 2024-01-02T03:04:05Z`, `2024-01-02T03:04:05Z\n`,
+	} {
+		var model models.Order
+		assertRejected(t, `{"shipDate":"`+text+`"}`, &model)
+	}
+	for _, text := range []string{
+		`2024-01-01T10:00:00`, `2024-01-02`, `01/02/2024 10:00`, `tomorrow`,
+		`10:00`, `1700000000`, `2024-02-30T03:04:05Z`, `2024-01-02T24:00:00Z`,
+		`2016-12-31T23:59:60Z`, `2024-01-02T03:04Z`, `2024-01-02T03:04:05+0100`, `2024-01-02T03:04:05+01`,
+		`2024-01-02T03:04:05+25:00`, `2024-01-02 03:04:05Z`, `2024-01-02T03:04:05,123Z`, `-2024-01-02T03:04:05Z`,
+		` 2024-01-02T03:04:05Z`, `2024-01-02T03:04:05Z\n`,
+	} {
+		var model models.Defaults
+		assertRejected(t, `{"stamps":["`+text+`"]}`, &model)
 	}
 }
 

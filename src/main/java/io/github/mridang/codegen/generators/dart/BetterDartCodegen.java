@@ -673,7 +673,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             return lambda + "parseDateTime(e as String)";
         }
         if (item.isDate) {
-            return lambda + "DateTime.parse(e as String)";
+            return lambda + "parseDate(e as String)";
         }
         if (item.isUuid) {
             return lambda + "UuidValue.fromString(e as String)";
@@ -771,7 +771,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     return "(Object? e) => parseDateTime(e as String)";
                 }
                 case DATE -> {
-                    return "(Object? e) => DateTime.parse(e as String)";
+                    return "(Object? e) => parseDate(e as String)";
                 }
                 case UUID -> {
                     return "(Object? e) => UuidValue.fromString(e as String)";

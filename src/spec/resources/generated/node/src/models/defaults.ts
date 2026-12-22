@@ -18,6 +18,7 @@ import {
   decodeInt64Field,
   decodePlainNumber,
   decodePlainNumberArray,
+  isDateTime,
   plainDate,
   reattachAdditionalProperties,
 } from "../object-serializer.js";
@@ -127,6 +128,21 @@ export class Defaults {
   readonly dates?: Array<string> = ["2024-01-02", "2024-03-04"];
   @Expose({ name: "stamps" })
   @Type(() => Date)
+  /* Each element follows the rule of a single date-time: only an RFC 3339 string becomes a Date,
+   * and anything else is handed on raw for the decode-time validation to reject. */
+  @Transform(
+    ({ value, obj }) => {
+      const raw = (obj as Record<string, unknown>)["stamps"];
+      return Array.isArray(raw)
+        ? raw.map((item: unknown) =>
+            typeof item === "string" && isDateTime(item)
+              ? new Date(item)
+              : item,
+          )
+        : value;
+    },
+    { toClassOnly: true },
+  )
   readonly stamps?: Array<Date> = [new Date("2024-01-02T03:04:05.000+00:00")];
   @Expose({ name: "categories" })
   @Type(() => Category)
@@ -439,6 +455,18 @@ export class Defaults {
      * must be a real calendar day. A Date is accepted and read as its UTC date. */
     if (this.since != null) {
       Object.assign(this, { since: plainDate(this.since, "since") });
+    }
+    if (this.stamps != null) {
+      for (const __e of this.stamps as Iterable<unknown>) {
+        if (
+          __e != null &&
+          (!(__e instanceof Date) || Number.isNaN(__e.getTime()))
+        ) {
+          throw new TypeError(
+            `stamps element must be a valid Date, got ${String(__e)}`,
+          );
+        }
+      }
     }
     if (this.tags != null) {
       for (const __e of this.tags as Iterable<unknown>) {

@@ -1453,6 +1453,39 @@ export function isPlainDate(value: string): boolean {
 }
 
 /**
+ * Whether a string is a `format: date-time` value: exactly the RFC 3339
+ * grammar with an offset, naming a real calendar day. `Date` alone rolls an
+ * impossible day and hour 24 over into the next day.
+ *
+ * @param value the text to check
+ * @returns true when it is a date-time and nothing else
+ */
+export function isDateTime(value: string): boolean {
+  const match =
+    /^(\d{4}-\d{2}-\d{2})[Tt](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(
+      value,
+    );
+  return match !== null && isPlainDate(match[1]!);
+}
+
+/**
+ * Read a `format: time` value: exactly `HH:MM:SS` with an optional fraction.
+ * `Temporal.PlainTime.from` alone also reads `HH:MM` and a whole date-time. A
+ * fraction beyond nanoseconds is cut off.
+ *
+ * @param value the text to read
+ * @returns the time of day
+ * @throws RangeError when the text is anything else
+ */
+export function parsePlainTime(value: string): Temporal.PlainTime {
+  const match = /^((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(\.\d+)?$/.exec(value);
+  if (match === null) {
+    throw new RangeError(`not an HH:MM:SS time: ${JSON.stringify(value)}`);
+  }
+  return Temporal.PlainTime.from(`${match[1]}${(match[2] ?? "").slice(0, 10)}`);
+}
+
+/**
  * Check a `format: date` value and return it as `YYYY-MM-DD`. A string is
  * validated and returned unchanged; a `Date` is read as its UTC date.
  *
@@ -2697,12 +2730,7 @@ export class ObjectSerializer {
             ? typeof value === "number" && Number.isFinite(value)
             : kind === "boolean"
               ? typeof value === "boolean"
-              : typeof value === "string" &&
-                (/^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/.test(
-                  value,
-                ) ||
-                  /^\d{4}-\d{2}-\d{2}$/.test(value)) &&
-                !Number.isNaN(new Date(value).getTime());
+              : typeof value === "string" && isDateTime(value);
     if (!valid) {
       throw new SerializationException(
         `Expected ${kind} but received: ${typeof value}`,

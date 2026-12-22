@@ -47,7 +47,14 @@ module Petstore::Client
 
     # RFC 3339 date-time: full date, 'T', full time with an optional fraction
     # of any length, then a mandatory 'Z' or +-HH:MM offset.
-    RFC3339_DATETIME_REGEX = /\A\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})\z/
+    RFC3339_DATETIME_REGEX =
+      /\A(\d{4}-\d{2}-\d{2})[Tt](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)\z/
+
+    # A `format: date` value: exactly YYYY-MM-DD.
+    FULL_DATE_REGEX = /\A\d{4}-\d{2}-\d{2}\z/
+
+    # A `format: time` value: exactly HH:MM:SS with an optional fraction.
+    PARTIAL_TIME_REGEX = /\A((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(?:\.(\d+))?\z/
 
     # Maximum allowed JSON nesting depth. Ruby's JSON.parse recurses through
     # the interpreter stack, so a malicious 100k-deep `{"a":{"a":...}}`
@@ -679,20 +686,17 @@ module Petstore::Client
       when 'Time'
         # RFC 3339 only: an offset is required, so no path ever falls back to
         # the host zone or today's date (Time.parse accepted '10:00').
-        text = data.to_s
-        raise ArgumentError, "Invalid RFC 3339 date-time: #{text.inspect}" unless text.match?(RFC3339_DATETIME_REGEX)
-
-        Time.iso8601(text)
+        parse_date_time(data.to_s)
       when 'Date'
         begin
-          Date.parse(data.to_s)
+          parse_date(data.to_s)
         rescue ArgumentError => e
           raise Errors::SerializationException.new("Expected a calendar date, got #{data.inspect}", e)
         end
       when 'Tod::TimeOfDay'
-        # 4.8: format: time — parse HH:MM[:SS[.fff]] from the wire. A fraction
+        # 4.8: format: time — parse HH:MM:SS[.fff] from the wire. A fraction
         # is kept to the millisecond (see #parse_time_of_day).
-        # Tod::TimeOfDay.parse raises ArgumentError on malformed input,
+        # It raises ArgumentError on malformed input,
         # which is wrapped into Errors::SerializationException by the outer rescue.
         return data if data.is_a?(Tod::TimeOfDay)
 
@@ -985,6 +989,25 @@ module Petstore::Client
     # (D88): +-315 576 000 000 s, about 10 000 years.
     PROTOBUF_DURATION_MAX_SECONDS = 315_576_000_000
 
+    # Reads a +format: date-time+ value: exactly an RFC 3339 date-time with an
+    # offset, naming a real calendar day. Time.iso8601 alone rolls an
+    # impossible day, hour 24 and second 60 over into the next day or minute.
+    def self.parse_date_time(text)
+      match = text.match(RFC3339_DATETIME_REGEX)
+      raise ArgumentError, "Invalid RFC 3339 date-time: #{text.inspect}" unless match
+
+      parse_date(match[1].to_s)
+      Time.iso8601(text)
+    end
+
+    # Reads a +format: date+ value: exactly YYYY-MM-DD, naming a real calendar
+    # day. Date.parse alone reads free text and fills it from today's date.
+    def self.parse_date(text)
+      raise ArgumentError, "Invalid date: #{text.inspect}" unless text.match?(FULL_DATE_REGEX)
+
+      Date.strptime(text, '%Y-%m-%d')
+    end
+
     # Render an ISO8601::Duration as a protobuf-JSON duration string.
     #
     # Protobuf-JSON encodes durations as total seconds with a trailing
@@ -1000,11 +1023,14 @@ module Petstore::Client
     # @return [Tod::TimeOfDay] the time of day
     # @raise [ArgumentError] if +text+ is not a time of day
     def self.parse_time_of_day(text)
-      match = text.match(/\A\s*(\d{1,2}:\d{2}:\d{2})[.,](\d+)\s*\z/)
-      return Tod::TimeOfDay.parse(text) unless match
+      match = text.match(PARTIAL_TIME_REGEX)
+      raise ArgumentError, "Invalid time of day: #{text.inspect}" unless match
+
+      time = Tod::TimeOfDay.parse(match[1].to_s)
+      return time unless match[2]
 
       # A parsed value is frozen; the copy is the one that carries the fraction.
-      time = Tod::TimeOfDay.parse(match[1].to_s).dup
+      time = time.dup
       time.instance_variable_set(:@millisecond, "#{match[2]}000"[0, 3].to_i)
       time.freeze
     end

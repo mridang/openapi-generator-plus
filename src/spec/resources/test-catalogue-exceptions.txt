@@ -380,3 +380,5 @@ dart | cancellationtoken001 | the Dart CancellationToken has no lock: an isolate
 go | cancellationtoken001 | cancellation is a standard context.Context and the SDK registers with context.AfterFunc, so the SDK has no token class or token lock of its own
 rust | cancellationtoken001 | the cancellation token is the tokio_util CancellationToken, which the SDK awaits: it takes no listeners, and the SDK has no token lock of its own
 elixir | cancellationtoken001 | the Elixir CancellationToken is an :atomics flag that a waiting call polls: it takes no listeners and has no lock
+dart | serialization132 | Dart holds a format: time value as the string it was sent as (D215), so the SDK reads no time grammar and passes any text through (serialization042)
+go | serialization132 | Go holds a format: time value as a string (D130, D215), so the SDK reads no time grammar and passes any text through (serialization042)

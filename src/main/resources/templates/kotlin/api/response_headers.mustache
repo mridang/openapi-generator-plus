@@ -133,7 +133,7 @@ class {{className}}(
             value: String,
         ): OffsetDateTime =
             try {
-                OffsetDateTime.parse(value)
+                {{invokerPackage}}.ObjectSerializer.parseDateTime(value)
             } catch (e: DateTimeParseException) {
                 throw SerializationException("Response header '$name' is not a valid date-time: '$value'", e)
             }

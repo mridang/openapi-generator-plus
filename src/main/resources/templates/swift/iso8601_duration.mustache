@@ -8,11 +8,11 @@ import Foundation
 /// `s` and an optional fractional part of up to nine digits
 /// (nanoseconds). Examples: `3600s`, `1.5s`, `3600.000000001s`,
 /// `-1.500s`. The fractional part is right-padded to nine digits to
-/// recover nanoseconds; digits finer than a nanosecond are cut off toward zero, never rounded or refused, and the sign is applied to the whole value.
+/// recover nanoseconds; a tenth digit is refused, and the sign is applied to the whole value.
 ///
 /// Throws ``SerializationException`` for malformed input.
 public func parseProtobufDuration(_ input: String) throws -> Duration {
-    let pattern = "^-?[0-9]+(\\.[0-9]+)?s$"
+    let pattern = "^-?[0-9]+(\\.[0-9]{1,9})?s\\z"
     guard input.range(of: pattern, options: .regularExpression) != nil else {
         throw SerializationException(message: "invalid protobuf duration: \(input)")
     }

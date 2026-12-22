@@ -774,7 +774,8 @@ class ObjectSerializer
      */
     public static function parseRfc3339(string $text): \DateTime
     {
-        $pattern = '/\A(\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2})(?:\.(\d+))?([Zz]|[+-]\d{2}:\d{2})\z/';
+        $pattern = '/\A(\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2})(?:\.(\d+))?'
+            . '([Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)\z/';
         if (preg_match($pattern, $text, $parts) !== 1) {
             throw new \InvalidArgumentException(
                 sprintf("Invalid date-time '%s': expected RFC 3339 with a time-zone offset", $text)
@@ -861,20 +862,31 @@ class ObjectSerializer
     }
 
     /**
-     * Parse a `format: time` wire string (e.g. `14:30:00` or
-     * `14:30:00.123456789`) into a \DateTimeImmutable with today's date
-     * implied.
+     * Parse a `format: time` wire string: exactly `HH:MM:SS` with an optional
+     * fraction (e.g. `14:30:00.123456789`), each field in range. The date of
+     * the result is 1970-01-01 in UTC, so the host clock and time zone are
+     * never consulted. A fraction beyond microseconds is truncated, since
+     * \DateTimeImmutable keeps six digits.
      *
-     * @throws \Exception when the text is not a time
+     * @throws \InvalidArgumentException when the text is not a time of day
      */
     public static function parseTime(string $text): \DateTimeImmutable
     {
-        try {
-            return new \DateTimeImmutable($text);
-        } catch (\Exception) {
-            $cleaned = preg_replace('/(:\d{2}.\d{6})\d*/', '$1', $text);
-            return new \DateTimeImmutable((string) $cleaned);
+        $pattern = '/\A((?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)(?:\.(\d+))?\z/';
+        $parsed = preg_match($pattern, $text, $parts) === 1
+            ? \DateTimeImmutable::createFromFormat(
+                '!H:i:s.u',
+                $parts[1] . '.' . substr(str_pad($parts[2] ?? '', 6, '0'), 0, 6),
+                new \DateTimeZone('UTC')
+            )
+            : false;
+        if ($parsed === false) {
+            throw new \InvalidArgumentException(
+                sprintf("Invalid time '%s': expected HH:MM:SS with an optional fraction", $text)
+            );
         }
+
+        return $parsed;
     }
 
     /**
@@ -1124,7 +1136,7 @@ class ObjectSerializer
         }
 
         return match ($format) {
-            'uri' => preg_match('/^[A-Za-z][A-Za-z0-9+.\-]*:[^\s]*$/', $text) === 1 && parse_url($text) !== false,
+            'uri' => preg_match('/\A[A-Za-z][A-Za-z0-9+.\-]*:[^\s]*\z/', $text) === 1 && parse_url($text) !== false,
             'ipv4' => filter_var($text, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false,
             'ipv6' => filter_var($text, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) !== false,
             default => true,
@@ -1401,7 +1413,7 @@ class ObjectSerializer
             $bigIntText = false;
             if (!$decoded && is_string($data)) {
                 $bigIntText = ($class === 'int' || $class === 'integer')
-                    && preg_match('/^\s*-?\d+\s*$/', $data) === 1;
+                    && preg_match('/\A\s*-?\d+\s*\z/', $data) === 1;
                 $data = json_decode(
                     $data,
                     true,
@@ -3195,7 +3207,7 @@ class ObjectSerializer
      */
     public static function parseProtobufDuration(string $value): \DateInterval
     {
-        if (preg_match('/^(-?)(\d+)(?:\.(\d{1,9}))?s$/', $value, $m) !== 1) {
+        if (preg_match('/\A(-?)(\d+)(?:\.(\d{1,9}))?s\z/', $value, $m) !== 1) {
             throw new SerializationException(
                 "Invalid protobuf-JSON duration '$value': "
                 . 'expected "<seconds>[.<fraction>]s"'

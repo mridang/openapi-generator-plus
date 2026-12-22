@@ -7,7 +7,7 @@ import math
 import re
 import secrets
 from decimal import Decimal
-from typing import Annotated, Any, Callable, TypeVar
+from typing import Annotated, Any, Callable, Optional, TypeVar
 
 from pydantic import (
     AfterValidator,
@@ -25,15 +25,49 @@ from pydantic import (
 # An absolute RFC 3986 URI: a scheme, then ':', then no whitespace or control
 # characters. Any scheme is valid (http, ftp, mailto, urn); a relative
 # reference, an empty string or text with spaces is not.
-_ABSOLUTE_URI_PATTERN = re.compile(r'^[A-Za-z][A-Za-z0-9+.-]*:[^\s\x00-\x1f\x7f]*$')
+_ABSOLUTE_URI_PATTERN = re.compile(r'[A-Za-z][A-Za-z0-9+.-]*:[^\s\x00-\x1f\x7f]*')
 
 
-# An RFC 3339 date-time: a full date, 'T' (or 't'), a time with optional
-# fractional seconds, and an explicit offset ('Z' or +hh:mm). Free text and
-# offset-less strings are not valid wire values.
-RFC3339_DATE_TIME_PATTERN = re.compile(
-    r'^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$'
+# The one RFC 3339 date-time grammar of all twelve SDKs, matched against the whole
+# text: a full date, 'T', hh:mm:ss, an optional fraction of any length and 'Z' or a
+# numeric offset. ``[0-9]`` rather than ``\d`` keeps other scripts' digits out. Free
+# text and offset-less strings are not valid wire values.
+_CLOCK = r'((?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9])(?:\.([0-9]+))?'
+_DATE_TIME_PATTERN = re.compile(
+    r'([0-9]{4}-[0-9]{2}-[0-9]{2})[Tt]' + _CLOCK + r'([Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])'
 )
+_DATE_PATTERN = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}')
+_TIME_PATTERN = re.compile(_CLOCK)
+
+
+def _microseconds(fraction: Optional[str]) -> str:
+    """The fraction as the six digits ``datetime`` holds; finer digits are cut off."""
+    return (fraction or '')[:6].ljust(6, '0')
+
+
+def parse_date_time(text: str) -> datetime.datetime:
+    """Read a ``format: date-time`` value, exactly an RFC 3339 date-time with an offset."""
+    match = _DATE_TIME_PATTERN.fullmatch(text)
+    if match is None:
+        raise ValueError(f'{text!r} is not an RFC 3339 date-time')
+    day, clock, fraction, offset = match.groups()
+    zone = '+00:00' if offset in 'Zz' else offset
+    return datetime.datetime.fromisoformat(f'{day}T{clock}.{_microseconds(fraction)}{zone}')
+
+
+def parse_date(text: str) -> datetime.date:
+    """Read a ``format: date`` value, exactly ``YYYY-MM-DD`` naming a real calendar day."""
+    if _DATE_PATTERN.fullmatch(text) is None:
+        raise ValueError(f'{text!r} is not a YYYY-MM-DD date')
+    return datetime.date.fromisoformat(text)
+
+
+def parse_time(text: str) -> datetime.time:
+    """Read a ``format: time`` value, exactly ``HH:MM:SS`` with an optional fraction."""
+    match = _TIME_PATTERN.fullmatch(text)
+    if match is None:
+        raise ValueError(f'{text!r} is not an HH:MM:SS time')
+    return datetime.time.fromisoformat(f'{match.group(1)}.{_microseconds(match.group(2))}')
 
 
 # An IPv4 address is four dotted decimal octets, 0 to 255, with no leading zero,
@@ -285,7 +319,7 @@ def _validate_url_preserving(value: Any) -> Any:
     """
     if value is None:
         return value
-    if not isinstance(value, str) or not _ABSOLUTE_URI_PATTERN.match(value):
+    if not isinstance(value, str) or not _ABSOLUTE_URI_PATTERN.fullmatch(value):
         raise ValueError(f'{value!r} is not an absolute URI')
     return value
 
@@ -340,8 +374,32 @@ def _reject_non_string_date_time(value: Any) -> Any:
         raise ValueError(
             f'a date-time must be an RFC 3339 string, not {type(value).__name__}'
         )
-    if isinstance(value, str) and not RFC3339_DATE_TIME_PATTERN.match(value):
-        raise ValueError(f'{value!r} is not an RFC 3339 date-time')
+    if isinstance(value, str):
+        return parse_date_time(value)
+    return value
+
+
+def _read_date(value: Any) -> Any:
+    """Accept only the ``YYYY-MM-DD`` text of a ``date`` field, or a ``date`` object.
+
+    pydantic alone also reads a number, a quoted number and a date-time at midnight.
+    """
+    if isinstance(value, str):
+        return parse_date(value)
+    if not isinstance(value, datetime.date):
+        raise ValueError(f'a date must be a YYYY-MM-DD string, not {type(value).__name__}')
+    return value
+
+
+def _read_time(value: Any) -> Any:
+    """Accept only the ``HH:MM:SS`` text of a ``time`` field, or a ``time`` object.
+
+    pydantic alone also reads a number of seconds, ``HH:MM`` and a time with an offset.
+    """
+    if isinstance(value, str):
+        return parse_time(value)
+    if not isinstance(value, datetime.time):
+        raise ValueError(f'a time must be an HH:MM:SS string, not {type(value).__name__}')
     return value
 
 
@@ -440,11 +498,16 @@ JsonNumber = Annotated[
 ]
 
 
+# `format: date` model fields: a `datetime.date` read only from `YYYY-MM-DD`.
+CalendarDate = Annotated[datetime.date, BeforeValidator(_read_date)]
+
+
 # `format: time` model fields: a `datetime.time` written as an RFC 3339
 # partial-time (`HH:MM:SS`, plus `.SSS` only when the millisecond part is
 # non-zero) instead of pydantic's microsecond form.
 TimeOfDay = Annotated[
     datetime.time,
+    BeforeValidator(_read_time),
     PlainSerializer(format_time_of_day, return_type=str, when_used='json'),
 ]
 

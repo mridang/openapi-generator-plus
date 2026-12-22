@@ -837,6 +837,33 @@ defmodule PetstoreClient.ObjectSerializer do
 
   defp sanitize_field_value(value, _type), do: sanitize_for_serialization(value)
 
+  # The one RFC 3339 date-time grammar of all twelve SDKs, checked first: the
+  # standard parser alone also reads a space for the T, a comma before the
+  # fraction, a short offset and a signed year, and refuses a lower-case t or z.
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+  @date_time_regex ~r/\A[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])\z/
+  @date_regex ~r/\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z/
+  @time_regex ~r/\A(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]+)?\z/
+
+  @doc false
+  # Reads a `format: date-time` text, or returns :error. The standard parser
+  # refuses the offset -00:00, which RFC 3339 reads as UTC.
+  @spec parse_date_time(term()) :: {:ok, DateTime.t()} | :error
+  def parse_date_time(text) when is_binary(text) do
+    with true <- Regex.match?(@date_time_regex, text),
+         {:ok, dt, offset} <-
+           text
+           |> String.upcase()
+           |> String.replace_suffix("-00:00", "Z")
+           |> DateTime.from_iso8601() do
+      {:ok, with_wire_offset(dt, offset)}
+    else
+      _ -> :error
+    end
+  end
+
+  def parse_date_time(_value), do: :error
+
   @spec with_wire_offset(DateTime.t(), integer()) :: DateTime.t()
   defp with_wire_offset(%DateTime{} = utc, 0), do: utc
 
@@ -850,8 +877,6 @@ defmodule PetstoreClient.ObjectSerializer do
   # Time/Duration clauses below. A value that does not parse is a
   # SerializationException, like every other wire-shape failure; it is never
   # passed through as the raw string.
-  # A JSON array is a list, and to_string/1 reads a list of text as a string,
-  # so a date-time field refuses a list before that conversion.
   @doc """
   Convert data to the specified type.
   """
@@ -1011,7 +1036,7 @@ defmodule PetstoreClient.ObjectSerializer do
   # insensitive. Validated at construction; invalid payloads surface as
   # SerializationException instead of silently propagating an arbitrary
   # String.
-  @uuid_regex ~r/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/
+  @uuid_regex ~r/\A[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\z/
 
   def convert_to_type(data, "UUID") when is_binary(data) do
     if Regex.match?(@uuid_regex, data) do
@@ -1049,13 +1074,10 @@ defmodule PetstoreClient.ObjectSerializer do
         message: "Expected URI String, got #{shown(data)}"
       )
 
-  def convert_to_type(data, type) when type in ["DateTime", "DateTime.t()"] and is_list(data),
-    do: raise_unparseable(data, "date-time")
-
   def convert_to_type(data, type) when type in ["DateTime", "DateTime.t()"] do
-    case DateTime.from_iso8601(to_string(data)) do
-      {:ok, dt, offset} -> with_wire_offset(dt, offset)
-      _ -> raise_unparseable(data, "date-time")
+    case parse_date_time(data) do
+      {:ok, dt} -> dt
+      :error -> raise_unparseable(data, "date-time")
     end
   end
 
@@ -1064,8 +1086,10 @@ defmodule PetstoreClient.ObjectSerializer do
   # value is written back with the offset it arrived with; the instant is the
   # same, and DateTime.to_unix/1 and comparisons still use the offset.
   def convert_to_type(data, type) when type in ["Date", "Date.t()"] do
-    case Date.from_iso8601(to_string(data)) do
-      {:ok, d} -> d
+    with true <- is_binary(data) and Regex.match?(@date_regex, data),
+         {:ok, d} <- Date.from_iso8601(data) do
+      d
+    else
       _ -> raise_unparseable(data, "date")
     end
   end
@@ -1074,8 +1098,10 @@ defmodule PetstoreClient.ObjectSerializer do
   # Matches both the bare name and the typespec form ("Time.t()") that
   # `openapi_types/0` emits via the codegen's typeMapping.
   def convert_to_type(data, type) when type in ["Time", "Time.t()"] do
-    case Time.from_iso8601(to_string(data)) do
-      {:ok, t} -> t
+    with true <- is_binary(data) and Regex.match?(@time_regex, data),
+         {:ok, t} <- Time.from_iso8601(data) do
+      t
+    else
       _ -> raise_unparseable(data, "time")
     end
   end
@@ -1829,7 +1855,7 @@ defmodule PetstoreClient.ObjectSerializer do
   """
   @spec parse_protobuf_duration(String.t()) :: {:ok, Duration.t()} | :error
   def parse_protobuf_duration(text) do
-    case Regex.run(~r/^(-?)(\d+)(?:\.(\d{1,9}))?s$/, text) do
+    case Regex.run(~r/\A(-?)(\d+)(?:\.(\d{1,9}))?s\z/, text) do
       [_, sign, secs_str, frac_str] ->
         build_protobuf_duration(sign, secs_str, frac_str)
 
@@ -1851,10 +1877,12 @@ defmodule PetstoreClient.ObjectSerializer do
       end
 
     total_micros = secs * 1_000_000 + micros
+    # The bound itself holds no fraction, not even one finer than a microsecond.
+    past_bound = total_micros == @max_protobuf_duration_micros and frac_str =~ ~r/[1-9]/
 
     # google.protobuf.Duration allows +-315,576,000,000 seconds (D88); a larger
     # magnitude is rejected, never decoded.
-    if total_micros > @max_protobuf_duration_micros do
+    if total_micros > @max_protobuf_duration_micros or past_bound do
       :error
     else
       total_micros = if sign == "-", do: -total_micros, else: total_micros

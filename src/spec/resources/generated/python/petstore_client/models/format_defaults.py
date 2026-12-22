@@ -12,7 +12,6 @@ from __future__ import annotations
 import datetime
 import ipaddress
 import uuid
-from datetime import date
 from decimal import Decimal
 from typing import Optional
 
@@ -22,6 +21,7 @@ from petstore_client._duration import ProtobufDuration
 from petstore_client._types import (
     ApiModel,
     Base64Bytes,
+    CalendarDate,
     DecimalStr,
     Ipv4Address,
     Ipv6Address,
@@ -59,7 +59,7 @@ class FormatDefaults(ApiModel):
     )
     fee: Optional[JsonNumber] = Field(default=Decimal("12.5"), alias="fee")
     total: Optional[DecimalStr] = Field(default=Decimal("7.25"), alias="total")
-    created_on: Optional[date] = Field(
+    created_on: Optional[CalendarDate] = Field(
         default_factory=lambda: datetime.date.fromisoformat("2024-01-02"),
         alias="createdOn",
     )

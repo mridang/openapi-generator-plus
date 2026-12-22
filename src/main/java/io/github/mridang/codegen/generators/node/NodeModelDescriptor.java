@@ -78,7 +78,7 @@ public final class NodeModelDescriptor {
             uses.add("Transform decodeWithSource ObjectSerializer");
         }
         if (s.time()) {
-            uses.add("Transform");
+            uses.add("Transform parsePlainTime");
         }
         if (s.duration()) {
             uses.add("Transform durationFromProtoJson durationToProtoJson isTemporalValue");
@@ -90,7 +90,7 @@ public final class NodeModelDescriptor {
             uses.add("Transform");
         }
         if (s.dateTime()) {
-            uses.add("Type Transform");
+            uses.add("Type Transform isDateTime");
         }
         if (s.union()) {
             uses.add("Transform ObjectSerializer");
@@ -104,7 +104,7 @@ public final class NodeModelDescriptor {
                 uses.add("Transform decodeBase64 encodeBase64");
             }
             if (item.dateTime()) {
-                uses.add("Type");
+                uses.add("Type Transform isDateTime");
             }
             if (item.union()) {
                 uses.add("Transform ObjectSerializer");
@@ -356,6 +356,8 @@ public final class NodeModelDescriptor {
             .importFor("decodePlainNumberArray", "../object-serializer.js#decodePlainNumberArray")
             .importFor("decodeStringDecimal", "../object-serializer.js#decodeStringDecimal")
             .importFor("decodeWithSource", "../object-serializer.js#decodeWithSource")
+            .importFor("isDateTime", "../object-serializer.js#isDateTime")
+            .importFor("parsePlainTime", "../object-serializer.js#parsePlainTime")
             .importFor("durationFromProtoJson", "../object-serializer.js#durationFromProtoJson")
             .importFor("durationToProtoJson", "../object-serializer.js#durationToProtoJson")
             .importFor("encodeBase64", "../object-serializer.js#encodeBase64")

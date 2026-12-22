@@ -65,7 +65,7 @@ final class GetMemo404ResponseHeaders
      */
     private static function parseInt(string $name, string $kind, string $value): int
     {
-        if (preg_match('/^([+-]?)0*([0-9]+)$/', $value, $match) === 1) {
+        if (preg_match('/\A([+-]?)0*([0-9]+)\z/', $value, $match) === 1) {
             $canonical = ($match[1] === '-' && $match[2] !== '0' ? '-' : '') . $match[2];
             $number = (int) $canonical;
             if ((string) $number === $canonical) {

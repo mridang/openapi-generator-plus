@@ -781,13 +781,14 @@ dynamic deserializeRaw(String data) {
 }
 
 final RegExp _rfc3339DateTime = RegExp(
-  r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$',
+  r'^(\d{4})-(\d{2})-(\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(\.\d+)?([Zz]|([+-])(\d{2}):(\d{2}))$',
 );
 
 /// Decodes a `format: date-time` value.
 ///
 /// Only an RFC 3339 date-time is accepted: `YYYY-MM-DDTHH:MM:SS`, an optional
-/// fraction of any length, then `Z` or a `+HH:MM`/`-HH:MM` offset. Every field
+/// fraction of any length, then `Z` or a `+HH:MM`/`-HH:MM` offset (`T` and `Z`
+/// in either case). Every field
 /// must be in range (no month 13, no 31 February, no hour 24), because
 /// [DateTime.parse] silently rolls an out-of-range field over. An offset-less,
 /// date-only or free-text value would otherwise be read in the host's time zone
@@ -798,7 +799,24 @@ DateTime parseDateTime(String text) {
   if (match == null || !_dateTimeFieldsInRange(match)) {
     throw SerializationException('Invalid RFC 3339 date-time: $text');
   }
-  return DateTime.parse(text);
+  return DateTime.parse(text.toUpperCase());
+}
+
+final RegExp _fullDate = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
+
+/// Decodes a `format: date` value: exactly `YYYY-MM-DD`, naming a real calendar
+/// day. [DateTime.parse] alone reads a date-time and a basic stamp as well, and
+/// rolls an impossible day over.
+DateTime parseDate(String text) {
+  final match = _fullDate.firstMatch(text);
+  if (match != null) {
+    final date = DateTime.parse(text);
+    if (date.month == int.parse(match[2]!) &&
+        date.day == int.parse(match[3]!)) {
+      return date;
+    }
+  }
+  throw SerializationException('Invalid date: $text');
 }
 
 bool _dateTimeFieldsInRange(RegExpMatch match) {

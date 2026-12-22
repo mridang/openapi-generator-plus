@@ -369,6 +369,7 @@ final class NodeModelBlocks {
         view.put("mapDecoders", mapDecoders);
         view.put("dateTimeBlocks", when(shape != null && shape.dateTime()));
         view.put("dateBlocks", when(shape != null && shape.date()));
+        view.put("dateTimeItemBlocks", when(shape != null && list && itemIs(shape, Shape::dateTime)));
         view.put("dateItemBlocks", when(shape != null && list && itemIs(shape, Shape::date)));
         view.put("objectItemBlocks", when(shape != null && list && itemIs(shape, Shape::object)));
         view.put("textItemBlocks", when(shape != null && list && itemIs(shape, Shape::plainText)));
