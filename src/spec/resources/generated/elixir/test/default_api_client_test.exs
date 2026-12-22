@@ -1320,29 +1320,6 @@ defmodule PetstoreClient.DefaultApiClientTest do
     assert PetstoreClient.ResponseHeaders.get(response.headers, "content-length") == nil
   end
 
-  # :brotli is an optional NIF declared only: :prod, so it is not loaded in
-  # the :test env (keeps the Alpine test image toolchain-free, since brotli
-  # compiles from C source). Without it the SDK neither advertises nor
-  # decodes br; consumers opt in by adding :brotli to their own deps.
-  @tag skip: "the optional :brotli NIF is not loaded in the test environment"
-  @tag bhv: "transport004"
-  test "a br response is decoded with the SDK codec where available or a registered br decoder" do
-    chasm_url = System.fetch_env!("CHASM_HTTP_URL")
-    client = PetstoreClient.DefaultApiClient.new()
-
-    response =
-      PetstoreClient.DefaultApiClient.send_request(
-        client,
-        :get,
-        "#{chasm_url}/test/compressed/br",
-        %{"Accept-Encoding" => "br"},
-        nil
-      )
-
-    assert response.status_code == 200
-    assert String.contains?(response.body, "compressed fixture body")
-  end
-
   @tag bhv: "transport006"
   test "a zstd response body is decompressed" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
