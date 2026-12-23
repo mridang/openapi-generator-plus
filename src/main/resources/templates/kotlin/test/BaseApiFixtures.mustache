@@ -1,0 +1,70 @@
+{{>api_info}}
+
+package {{invokerPackage}}
+
+import {{invokerPackage}}.auth.Authenticator
+
+/** A transport that answers every request with an empty object and keeps what it was asked to send. */
+open class CapturingApiClient : ApiClient {
+    var capturedUrl: String = ""
+    var capturedHeaders: Map<String, String> = emptyMap()
+    var capturedBody: Any? = null
+
+    override suspend fun sendRequest(
+        method: String,
+        url: String,
+        headers: Map<String, String>,
+        body: Any?,
+        noRedirect: Boolean
+    ): ApiHttpResponse {
+        capturedUrl = url
+        capturedHeaders = headers
+        capturedBody = body
+        return ApiHttpResponse(200, "{}", ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
+    }
+}
+
+/** An API over a [CapturingApiClient], whose request can be described by hand. */
+class TestableApiWithClient(
+    private val client: CapturingApiClient,
+    baseUrl: String
+) : {{apiPackage}}.BaseApi(client, Configuration.builder().baseUrl(baseUrl).build()) {
+    suspend fun call(
+        method: String,
+        path: String,
+        queryParams: MutableMap<String, Any?> = mutableMapOf(),
+        headerParams: MutableMap<String, String> = mutableMapOf(),
+        body: Any? = null,
+        accepts: Array<String> = arrayOf("application/json"),
+        contentType: String = "application/json",
+        auth: Authenticator? = null
+    ): ApiHttpResponse {
+        return invokeApi(method, path, queryParams, headerParams, body, accepts, contentType, auth)
+    }
+
+    internal suspend inline fun <reified T> callForResult(
+        method: String,
+        path: String,
+        queryParams: MutableMap<String, Any?> = mutableMapOf(),
+        headerParams: MutableMap<String, String> = mutableMapOf(),
+        body: Any? = null,
+        accepts: Array<String> = arrayOf("application/json"),
+        contentType: String = "application/json",
+        auth: Authenticator? = null,
+        operation: String = "TestableApi.callForResult"
+    ): ApiResult<T> {
+        return invokeApiForResult<T>(method, path, queryParams, headerParams, body, accepts, contentType, auth, operation)
+    }
+}
+
+/** An authenticator that adds the given headers, query parameters and cookies. */
+class TestAuthenticator(
+    private val headers: Map<String, String>,
+    private val queryParams: Map<String, String>,
+    private val cookies: Map<String, String>
+) : Authenticator {
+    override fun getHost(): String = ""
+    override suspend fun getAuthHeaders(): Map<String, String> = headers
+    override fun getQueryParams(): Map<String, String> = queryParams
+    override fun getCookieParams(): Map<String, String> = cookies
+}

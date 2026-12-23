@@ -377,6 +377,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
             filePlan.add(
+                            "test/FakeTimeProvider.mustache", "Test", "FakeTimeProvider.cs");
+            filePlan.add(
                             "test/tests_csproj.mustache", "", packageName + ".Test.csproj");
             filePlan.add(
                             "test/xunit.runner.mustache", "", "xunit.runner.json");
@@ -451,8 +453,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                             "ObjectSerializerTest.cs");
             filePlan.add(
                             "test/ChasmFixture.mustache", "Test", "ChasmFixture.cs");
-            filePlan.add(
-                            "test/FakeTimeProvider.mustache", "Test", "FakeTimeProvider.cs");
             filePlan.add(
                             "test/BaseApiTest.mustache",
                             "Test",

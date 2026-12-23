@@ -92,6 +92,7 @@ template swift/test/ConfigurationTests.mustache
 template swift/test/DefaultApiClientTests.mustache
 template swift/test/EventStreamTests.mustache
 template swift/test/HeaderSelectorTests.mustache
+template swift/test/LoopbackHelper.mustache
 template swift/test/OAuth2AuthCodeAuthenticatorTests.mustache
 template swift/test/OAuth2ClientCredentialsAuthenticatorTests.mustache
 template swift/test/OAuth2ImplicitAuthenticatorTests.mustache

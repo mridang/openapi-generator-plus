@@ -665,6 +665,10 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 Path.of("src", "test", "kotlin", invokerPackage.replace(".", "/")).toString();
 
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
+            filePlan.add("test/FakeClock.mustache", testFolder, "FakeClock.kt");
+            filePlan.add(
+                            "test/FakeHttpEngine.mustache", testFolder, "FakeHttpEngine.kt");
+            filePlan.add("test/BaseApiFixtures.mustache", testFolder, "BaseApiFixtures.kt");
             filePlan.add(
                             "test/DefaultApiClientUnitTest.mustache",
                             testFolder,
@@ -720,11 +724,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     Path.of("src", "test", "kotlin", apiPackage.replace(".", "/")).toString();
             filePlan.add(
                             "test/ChasmContainer.mustache", testFolder, "ChasmContainer.kt");
-            filePlan.add("test/FakeClock.mustache", testFolder, "FakeClock.kt");
             filePlan.add(
                             "test/SquidContainer.mustache", testFolder, "SquidContainer.kt");
-            filePlan.add(
-                            "test/FakeHttpEngine.mustache", testFolder, "FakeHttpEngine.kt");
             filePlan.add(
                             "test/api/PetApiTest.mustache", testApiFolder, "PetApiTest.kt");
             filePlan.add(

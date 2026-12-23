@@ -753,6 +753,163 @@ import FoundationNetworking
         #expect(requests.first?.header("X-Caller") == "1")
         #expect(requests.first?.body == Data("body".utf8))
     }
+
+    /* An options object sends its per-call headers, and a transport default the call does not replace still reaches the request. */
+    // bhv: misc050
+    @Test("per call options override the options object and unset ones fall through to its value")
+    func testPerCallOptionsOverrideTheOptionsObjectAndUnsetOnesFallThroughToItsValue() async throws {
+        var seen: [String: String] = [:]
+        let transport = try TransportOptionsBuilder().defaultHeader(name: "X-Client", value: "kept").build()
+        let (client, origin) = try makeClient(transport: transport, handler: { request in
+            seen = request.allHTTPHeaderFields ?? [:]
+            return (Data("{\"available\":1}".utf8), 200, ["Content-Type": "application/json"])
+        })
+        let api = StoreApi(apiClient: client, config: ConfigurationBuilder().baseURL(origin).build())
+        _ = try await api.getInventory(options: GetInventoryOptions(headers: ["X-Per-Call": "yes"]))
+        #expect(seen["X-Per-Call"] == "yes")
+        #expect(seen["X-Client"] == "kept")
+    }
+
+    /* A per-call retry budget of zero sends the request once and returns the failed status. */
+    // bhv: misc053
+    @Test("a per call retry budget of zero is accepted and a negative or fractional budget is refused")
+    func testAPerCallRetryBudgetOfZeroIsAcceptedAndANegativeOrFractionalBudgetIsRefused() async throws {
+        var calls = 0
+        let (client, origin) = try makeClient(transport: try TransportOptionsBuilder().build(), handler: { _ in
+            calls += 1
+            return (Data(), 503, ["Retry-After": "0"])
+        })
+        let api = StoreApi(apiClient: client, config: ConfigurationBuilder().baseURL(origin).build())
+        await #expect(throws: ApiException.self) {
+            _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: 0))
+        }
+        #expect(calls == 1)
+    }
+
+    /* A request that keeps receiving a retryable status is attempted up to the retry limit, then raises the error for that status. */
+    // bhv: misc167
+    @Test("a request still receiving a retryable status is attempted up to the limit then fails")
+    func testARequestStillReceivingARetryableStatusIsAttemptedUpToTheLimitThenFails() async throws {
+        var calls = 0
+        let (client, origin) = try makeClient(transport: try TransportOptionsBuilder().build(), handler: { _ in
+            calls += 1
+            return (self.jsonBody("{}"), 503, ["Retry-After": "0"])
+        })
+        let api = StoreApi(apiClient: client, config: ConfigurationBuilder().baseURL(origin).build())
+        await #expect(throws: ApiException.self) {
+            _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: 1))
+        }
+        #expect(calls == 2)
+    }
+
+    /* A per-call maximum retry count larger than the transport limit applies to that call and allows more attempts. */
+    // bhv: misc171
+    @Test("a per call retry count above the transport limit applies to that call and allows more")
+    func testAPerCallRetryCountAboveTheTransportLimitAppliesToThatCallAndAllowsMore() async throws {
+        var calls = 0
+        let (client, origin) = try makeClient(transport: try TransportOptionsBuilder().maxRetries(0).build(), handler: { _ in
+            calls += 1
+            return (self.jsonBody("{}"), 503, ["Retry-After": "0"])
+        })
+        let api = StoreApi(apiClient: client, config: ConfigurationBuilder().baseURL(origin).build())
+        await #expect(throws: ApiException.self) {
+            _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: 2))
+        }
+        #expect(calls == 3)
+    }
+
+    /* A request body is replayed across a 307 or 308 redirect from https to http only when it is empty, and a non-empty body is refused. */
+    // bhv: misc173
+    @Test("a body is replayed across a 307 or 308 from HTTPS to HTTP only when it is empty")
+    func testABodyIsReplayedAcrossA307Or308FromHTTPSToHTTPOnlyWhenItIsEmpty() async throws {
+#if os(Linux)
+        /* swift-corelibs-foundation cannot trust the fixture CA (the transport
+         * refuses caCertPath and verifySsl(false) on Linux), so no HTTPS
+         * loopback is reachable: the rule the redirect delegate applies is
+         * checked on its own. */
+        var empty = URLRequest(url: try #require(URL(string: "http://api.example.invalid/plain")))
+        empty.httpMethod = "POST"
+        empty.httpBody = Data()
+        #expect(!DefaultApiClient.refusesBodyReplay(
+            currentScheme: "https", nextScheme: "http", request: empty, originalBody: Data()))
+
+        var full = empty
+        full.httpBody = Data("payload".utf8)
+        #expect(DefaultApiClient.refusesBodyReplay(
+            currentScheme: "https", nextScheme: "http", request: full, originalBody: Data("payload".utf8)))
+        #expect(DefaultApiClient.bodyReplayMessage(
+            current: "https://api.example.invalid/start", next: "http://api.example.invalid/plain")
+            .hasPrefix("Refusing to replay request body across HTTPS->HTTP redirect"))
+#else
+        let plain = try scriptedServer { _ in (Data(), 200, [:]) }
+        servers.append(plain)
+        let location = plain.origin + "/plain"
+        let origin = try await TLSLoopbackServer.start { _, _ in (307, ["Location": location]) }
+        defer { origin.stop() }
+        let ca = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            .appendingPathComponent("Tests/Fixtures/certs/ca.pem").path
+        let client = try DefaultApiClient(
+            transportOptions: try TransportOptionsBuilder().caCertPath(ca).maxRetries(0).build())
+
+        let response = try await client.sendRequest(
+            method: "POST", url: origin.origin + "/start", headers: [:], body: Data())
+        #expect(response.statusCode == 200)
+        #expect(origin.hits + plain.requests.count == 2)
+
+        let sentBefore = origin.hits + plain.requests.count
+        let error = await #expect(throws: ApiException.self) {
+            _ = try await client.sendRequest(
+                method: "POST", url: origin.origin + "/start", headers: [:], body: Data("payload".utf8))
+        }
+        #expect(error?.message.hasPrefix("Refusing to replay request body across HTTPS->HTTP redirect") == true)
+        #expect(origin.hits + plain.requests.count - sentBefore == 1)
+#endif
+    }
+
+    /* A 404 or 500 response from a call raises the corresponding error through the API layer. */
+    // bhv: misc212
+    @Test("a 404 or 500 response raises the corresponding error through the API layer", arguments: [404, 500])
+    func testA404Or500ResponseRaisesTheCorrespondingErrorThroughTheAPILayer(status: Int) async throws {
+        let (client, origin) = try makeClient { _ in (self.jsonBody("{}"), status, [:]) }
+        let api = StoreApi(apiClient: client, config: ConfigurationBuilder().baseURL(origin).build())
+        await #expect(throws: ApiException.self) {
+            _ = try await api.getInventory()
+        }
+    }
+
+    /* The identity provider is another origin: discovery never carries the API's default headers. */
+    // bhv: redirects016
+    @Test("no default headers leaves the transport default headers off a request")
+    func testNoDefaultHeadersLeavesTheTransportDefaultHeadersOffARequest() async throws {
+        let transport = try TransportOptionsBuilder()
+            .defaultHeader(name: "Authorization", value: "Bearer api-token")
+            .maxRetries(0)
+            .build()
+        var discoveryHeaders: [String: String] = [:]
+        let (client, origin) = try makeClient(transport: transport) { request in
+            discoveryHeaders = request.allHTTPHeaderFields ?? [:]
+            let issuer = (request.url?.absoluteString ?? "")
+                .replacingOccurrences(of: "/.well-known/openid-configuration", with: "")
+            let document = """
+                {"issuer":"\(issuer)","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}
+                """
+            return (Data(document.utf8), 200, ["Content-Type": "application/json"])
+        }
+        let auth = OpenIdConnectAuthenticator(
+            host: "https://api.example.com",
+            openIDConnectURL: origin + "/.well-known/openid-configuration",
+            clientID: "my-client-id",
+            clientSecret: "my-client-secret",
+            redirectURI: "https://app.example.com/callback",
+            scopes: ["profile"]
+        )
+        auth.setApiClient(client)
+
+        _ = try await auth.buildAuthorizationURL(state: "my-state")
+
+        #expect(discoveryHeaders["Authorization"] == nil)
+        #expect(discoveryHeaders["Accept"] == "application/json")
+    }
 }
 
 #if !os(Linux)

@@ -11,6 +11,9 @@ package com.example.petstore
 
 import com.example.petstore.errors.SerializationException
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
@@ -37,6 +40,22 @@ private enum class LevelFixture(
 
     override fun toString(): String = value.toString()
 }
+
+// File-scoped, because Kotlin prohibits a nested class inside a JUnit @Nested inner class.
+@Serializable
+internal data class NamedFixture(
+    @SerialName("id")
+    val id: Long? = null,
+    @SerialName("name")
+    val name: String? = null,
+)
+
+@Serializable
+internal data class CutoffFixture(
+    @SerialName("cutoff")
+    @Contextual
+    val cutoff: java.time.LocalTime? = null,
+)
 
 class ValueSerializerTest {
     @Nested
@@ -940,9 +959,7 @@ class ValueSerializerTest {
     @Nested
     @DisplayName("serializeContent - content: application/json parameters")
     inner class ContentParameterTests {
-        private val model =
-            com.example.petstore.models
-                .EdgeCases(cutoff = java.time.LocalTime.of(10, 30, 0, 123_456_789))
+        private val model = CutoffFixture(cutoff = java.time.LocalTime.of(10, 30, 0, 123_456_789))
 
         @Test
         @Tag("langkotlin050")
@@ -1249,10 +1266,9 @@ class ValueSerializerTest {
             val query = mutableMapOf<String, Any?>()
             ValueSerializer.putQuery(query, "filter", null, false)
             assertFalse(query.containsKey("filter"))
-            val client = BaseApiTest.CapturingApiClient()
+            val client = CapturingApiClient()
             kotlinx.coroutines.runBlocking {
-                BaseApiTest
-                    .TestableApiWithClient(client, "http://localhost")
+                TestableApiWithClient(client, "http://localhost")
                     .call("GET", "/test/echo", mutableMapOf("unset" to null, "tags" to emptyList<String>(), "q" to ""))
             }
             assertEquals("http://localhost/test/echo?q=", client.capturedUrl.toString())
@@ -1273,12 +1289,10 @@ class ValueSerializerTest {
         @Tag("serialization017")
         @DisplayName("an object valued parameter built from a model is written under each wire name in every style")
         fun modelObjectParameterUsesWireNamesInDeclarationOrder() {
-            val tag =
-                com.example.petstore.models
-                    .Tag(id = 1L, name = "x")
+            val named = NamedFixture(id = 1L, name = "x")
             assertEquals(
                 "id,1,name,x",
-                ValueSerializer.serializeStyled("p", tag, "path", "object", null, "simple", false),
+                ValueSerializer.serializeStyled("p", named, "path", "object", null, "simple", false),
             )
         }
 
