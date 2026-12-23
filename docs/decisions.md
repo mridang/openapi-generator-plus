@@ -1376,6 +1376,42 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Decision.** The message is `API returned status code 404`. The text has the HTTP status line, the `Request:` line without the query string, the response headers and the response body, in this order.
 
+## D390: A declared property never shares the name of the additional-properties holder
+
+**Context.** A model that takes undeclared properties holds them in a member with a fixed name (`additionalProperties`, `AdditionalProperties`, `additional_properties`), and a declared property of that name got the same identifier ([#863](https://github.com/mridang/openapi-generator-plus/issues/863)).
+
+**Decision.** In all twelve languages the field-naming step reserves the holder's name in the language's casing, so the declared property is numbered (`additionalProperties2`) like a property that clashes with a reserved member.
+
+## D391: A number enum reads any JSON number token
+
+**Context.** Dart cast the token of a number enum to `double`, so the whole-number token `1` that a JavaScript server writes for `1.0` failed on the VM ([#805](https://github.com/mridang/openapi-generator-plus/issues/805)).
+
+**Decision.** A number enum is read from a JSON number of any spelling and converted to a double before the member lookup, as a plain double property already is.
+
+## D392: A schema pattern is compiled in Unicode mode by both ECMAScript SDKs
+
+**Context.** Node compiled a `pattern` with the `u` flag and Dart without it, so `.` and an identity escape meant different things ([#807](https://github.com/mridang/openapi-generator-plus/issues/807)).
+
+**Decision.** Dart compiles a pattern with `unicode: true`, and a pattern that does not compile in that mode is not enforced, as in Node.
+
+## D393: The numeric keywords apply to a Python decimal
+
+**Context.** The Python validator guarded every numeric check with `int` or `float`, so a plain `type: number` property, which is a `Decimal`, was never checked ([#800](https://github.com/mridang/openapi-generator-plus/issues/800)).
+
+**Decision.** A `Decimal` is a number for `minimum`, `maximum`, the exclusive bounds and `multipleOf`, as in the other eleven SDKs.
+
+## D394: A union accessor answers null for a variant it does not hold
+
+**Context.** The C# `anyOf` accessor of a value-type variant returned zero or false ([#772](https://github.com/mridang/openapi-generator-plus/issues/772)).
+
+**Decision.** Every accessor of a variant that is not held returns null, whatever the variant's type.
+
+## D395: The quickstart names the unset environment variable
+
+**Context.** The Java, Kotlin and Go quickstarts passed an unset variable on, and the failure did not name it ([#793](https://github.com/mridang/openapi-generator-plus/issues/793)).
+
+**Decision.** All twelve quickstarts stop with `<NAME> is not set` before they build the client.
+
 ## Decision numbers in use
 
 D293, D309, D313 to D319, D321 to D324, D326 to D329, D332, D333 and D337 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
