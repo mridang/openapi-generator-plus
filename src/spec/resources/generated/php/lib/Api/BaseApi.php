@@ -1552,13 +1552,11 @@ class BaseApi
             $isNonJson = $respContentType !== null
                 && !$this->headerSelector->isJsonMime($respContentType);
 
-            if (
-                $isNonJson && $returnType !== null && $returnType !== 'string'
-                && $this->isTextMediaType((string) $respContentType)
-            ) {
+            if ($isNonJson && $returnType !== null && $returnType !== 'string') {
                 /* A model, number or collection cannot be built from a
-                 * non-JSON text body, and handing back the raw string in its
-                 * place would give the caller the wrong type. */
+                 * non-JSON body, text or binary, and handing back the raw string
+                 * or the decoded bytes in its place would give the caller the
+                 * wrong type. */
                 throw new SerializationException(
                     "Unexpected response Content-Type '" . $respContentType
                         . "' for " . (new \ReflectionClass($this))->getShortName() . '.' . ($operationId ?? '')
