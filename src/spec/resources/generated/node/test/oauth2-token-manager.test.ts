@@ -1547,6 +1547,47 @@ describe("OAuth2TokenManager", () => {
     expect(networkCalls).toBe(1);
   });
 
+  // bhv: authoauthtwotokenmgr048
+  test("an exchange waits for a refresh in flight and its session is kept", async () => {
+    const held: ((response: ApiHttpResponse) => void)[] = [];
+    const client: ApiClient = {
+      sendRequest: () =>
+        new Promise<ApiHttpResponse>((resolve) => held.push(resolve)),
+    };
+    const answer = (session: string): ApiHttpResponse => ({
+      statusCode: 200,
+      body: JSON.stringify({
+        access_token: `${session}-session`,
+        refresh_token: `${session}-refresh`,
+      }),
+      headers: new ResponseHeaders({ "content-type": "application/json" }),
+    });
+    const settle = (): Promise<void> =>
+      new Promise((resolve) => setImmediate(resolve));
+    const url = "https://auth.example.com/token";
+    const manager = new OAuth2TokenManager();
+    manager.setApiClient(client);
+
+    const refresh = manager.getAccessToken(url, {
+      grant_type: "client_credentials",
+    });
+    const login = manager.exchange(url, { grant_type: "authorization_code" });
+    await settle();
+    expect(held).toHaveLength(1);
+
+    held[0]!(answer("old"));
+    expect(await refresh).toBe("old-session");
+    await settle();
+    held[1]!(answer("new"));
+    await login;
+
+    expect(
+      await manager.getAccessToken(url, { grant_type: "client_credentials" }),
+    ).toBe("new-session");
+    expect(manager.getRefreshToken()).toBe("new-refresh");
+    expect(held).toHaveLength(2);
+  });
+
   // bhv: authoauthtwotokenmgr019
   test("invalidate access token triggers single refetch under concurrency", async () => {
     mockClient.responseBody = JSON.stringify({

@@ -170,7 +170,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
 
   # The clock of the API client the token manager was given, which polls and times the device flow.
   defp token_clock(%__MODULE__{token_manager: manager}) do
-    PetstoreClient.Clock.for_client(Agent.get(manager, & &1.api_client))
+    PetstoreClient.Clock.for_client(Agent.get(manager, & &1.api_client, :infinity))
   end
 
   defp poll(self, authorization, params, interval, started) do

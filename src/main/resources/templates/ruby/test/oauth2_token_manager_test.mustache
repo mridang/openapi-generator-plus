@@ -35,6 +35,32 @@ class FakeTokenClient
   end
 end
 
+# Token endpoint that holds the first grant until the test releases it and
+# answers an authorization code at once.
+class HeldRefreshTokenClient
+  attr_reader :arrived, :release, :sessions
+
+  def initialize
+    @arrived = Queue.new
+    @release = Queue.new
+    @sessions = []
+  end
+
+  def send_request(_method, _url, _headers, body, **_kwargs)
+    session = body.include?('authorization_code') ? 'new' : 'old'
+    @sessions << session
+    if session == 'old'
+      @arrived << true
+      @release.pop
+    end
+    {{moduleName}}::ApiHttpResponse.new(
+      status_code: 200,
+      body: { 'access_token' => "#{session}-session", 'refresh_token' => "#{session}-refresh" }.to_json,
+      headers: { 'content-type' => 'application/json' }
+    )
+  end
+end
+
 # Client whose transport always fails, as when the token endpoint is
 # unreachable.
 class FailingTokenClient
@@ -335,6 +361,28 @@ describe {{moduleName}}::Auth::OAuth::OAuth2TokenManager do
 
     _(client.call_count).must_equal 1
     _(tokens.all? { |t| t == 'shared-tok' }).must_equal true
+  end
+
+  # bhv: authoauthtwotokenmgr048
+  it 'an exchange waits for a refresh in flight and its session is kept' do
+    client = HeldRefreshTokenClient.new
+    manager = {{moduleName}}::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    url = 'https://auth.example.com/token'
+    params = { 'grant_type' => 'client_credentials' }
+
+    refresh = Thread.new { manager.get_access_token(url, params) }
+    client.arrived.pop
+    login = Thread.new { manager.exchange(url, { 'grant_type' => 'authorization_code' }) }
+    sleep(0.05)
+    _(client.sessions).must_equal ['old']
+
+    client.release << true
+    _(refresh.value).must_equal 'old-session'
+    login.join
+    _(client.sessions).must_equal %w[old new]
+    _(manager.get_access_token(url, params)).must_equal 'new-session'
+    _(manager.refresh_token).must_equal 'new-refresh'
   end
 
   # bhv: authoauthtwotokenmgr036

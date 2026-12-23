@@ -89,7 +89,19 @@ public class OnceWritingGenerator extends DefaultGenerator {
     public List<File> generate() {
         serial = config != null
                 && GenerationThreads.resolve(config.additionalProperties().get(GenerationThreads.OPTION)) == 1;
-        return serial ? GenerationPool.serially(super::generate) : super.generate();
+        return serial ? GenerationPool.serially(this::generateAndJoin) : generateAndJoin();
+    }
+
+    /** A stage that fails leaves files on the pool; they are waited for, so none is written after the failure. */
+    private List<File> generateAndJoin() {
+        try {
+            return super.generate();
+        } catch (RuntimeException | Error e) {
+            if (cleaning != null) {
+                cleaning.config.abandonPendingFiles(e);
+            }
+            throw e;
+        }
     }
 
     /** The model files are complete when the models are; they are written while the operations are decided. */
