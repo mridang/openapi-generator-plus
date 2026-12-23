@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import java.io.IOException;
@@ -512,6 +513,26 @@ class RawSpecReaderTest {
         RawSpecReader.hoistInlineTuples(schemas, write(dir, INLINE_TUPLE_SPEC).toString());
 
         assertTrue(schemas.containsKey("Letter_route"));
+    }
+
+    @Test
+    @DisplayName("of two inliner components, the one a nested schema refers to stays and the other goes")
+    void keepsOnlyTheInlinerComponentsThatAreStillReferredTo(@TempDir final Path dir) throws IOException {
+        @SuppressWarnings("rawtypes")
+        final Map<String, Schema> schemas = new LinkedHashMap<>();
+        schemas.put("Letter", letterModel());
+        schemas.put("Letter_route", new Schema<>().type("array"));
+        schemas.put("Parcel", new Schema<>().addProperty("legs", new ArraySchema()
+                .items(new Schema<>().$ref("#/components/schemas/Letter_route"))));
+        for (int i = 0; i < 40; i++) {
+            schemas.put("Filler" + i, new Schema<>().type("string"));
+        }
+
+        RawSpecReader.hoistInlineTuples(schemas, write(dir, INLINE_TUPLE_SPEC).toString());
+
+        assertTrue(schemas.containsKey("Letter_route"));
+        assertTrue(schemas.containsKey("LetterRoute"));
+        assertEquals(44, schemas.size());
     }
 
     @Test
