@@ -277,6 +277,42 @@ class TestOAuth2PasswordRequiredConfiguration:
         )
 
 
+class TestOAuth2PasswordEnvironment:
+    @pytest.mark.bhv("auth060")
+    def test_a_client_id_that_is_not_passed_is_read_from_the_environment(
+        self, environment: Any
+    ) -> None:
+        def build() -> OAuth2PasswordAuthenticator:
+            return OAuth2PasswordAuthenticator(
+                "https://api.example.com",
+                None,
+                "my_client_secret",
+                "https://auth.example.com/token",
+                "testuser",
+                "testpass",
+                ["read"],
+            )
+
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "env-client-id")
+        auth = build()
+        api_client = _ScriptedApiClient(
+            _token_reply(access_token="pw_token", expires_in=3600)
+        )
+        auth.set_api_client(api_client)
+        auth.get_auth_headers()
+        sent = _form_of(api_client.requests[0])
+        assert sent["client_id"] == ["env-client-id"]
+
+        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID")
+        with pytest.raises(ValueError) as exc_info:
+            build()
+        assert type(exc_info.value) is ValueError
+        assert str(exc_info.value) == (
+            "Missing the credential 'client_id': pass it, or set the environment "
+            "variable SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID"
+        )
+
+
 class TestOAuth2PasswordImmutability:
     @pytest.mark.bhv("langpython104")
     def test_credentials_cannot_be_reassigned(self) -> None:

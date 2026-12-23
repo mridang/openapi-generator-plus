@@ -502,10 +502,13 @@ share a variable:
 - `SsoAuthAuthenticator`: `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET`, `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI`
 - `PartnerAuthClientCredentialsAuthenticator`: `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET`
 
-The OAuth 2.0 and OpenID Connect authenticators take their credentials as arguments only. A
-credential that is missing from both throws a `TypeError` when the authenticator (and so the client)
-is built, never at the first call. `BearerAuthenticator` and `withToken` also take a function in place
-of the token; it is called for every request, so a token that rotates is always current:
+The OAuth 2.0 authenticators read `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET`,
+`SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME`, `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD` and `SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI` for a
+credential that you pass as `undefined`. `OpenIdConnectAuthenticator` takes its credentials as
+arguments only. A credential that is missing from both throws a `TypeError` when the authenticator
+(and so the client) is built, never at the first call. `BearerAuthenticator`, `ApiKeyAuthenticator`
+and `withToken` also take a function in place of the credential; it is called for every request, so a
+credential that rotates is always current:
 
 ```typescript file
 import { Client } from "petstore-client";

@@ -45,7 +45,10 @@ func NewLegacyAuthPasswordAuthenticator(host string, clientId string, clientSecr
 	if password, err = auth.ResolveCredential(password, "SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD", "password"); err != nil {
 		return nil, err
 	}
-	inner := NewOAuth2PasswordAuthenticator(host, clientId, clientSecret, "https://auth.example.com/oauth/token", username, password, []string{"read"}, "https://auth.example.com/oauth/refresh")
+	inner, err := constructed(NewOAuth2PasswordAuthenticator(host, clientId, clientSecret, "https://auth.example.com/oauth/token", username, password, []string{"read"}, "https://auth.example.com/oauth/refresh"))
+	if err != nil {
+		return nil, err
+	}
 	return &LegacyAuthPasswordAuthenticator{
 		OAuth2PasswordAuthenticator: inner,
 	}, nil

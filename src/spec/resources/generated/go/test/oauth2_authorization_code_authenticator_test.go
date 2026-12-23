@@ -62,7 +62,7 @@ func (c *fakeAuthCodeClient) SendRequestWithOptions(method, url string, headers 
 }
 
 func createAuthCodeAuthenticator() *oauth.OAuth2AuthorizationCodeAuthenticator {
-	return oauth.NewOAuth2AuthorizationCodeAuthenticator(
+	return mustOAuth(oauth.NewOAuth2AuthorizationCodeAuthenticator(
 		"https://api.example.com",
 		"my-client-id",
 		"my-client-secret",
@@ -71,7 +71,7 @@ func createAuthCodeAuthenticator() *oauth.OAuth2AuthorizationCodeAuthenticator {
 		"https://app.example.com/callback",
 		[]string{"read", "write"},
 		"",
-	)
+	))
 }
 
 // bhv: authoauthtwoauthcode006
@@ -298,7 +298,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_AuthHeadersBeforeExchangeReturnsRe
 	if headers != nil {
 		t.Errorf("expected nil headers on error, got %v", headers)
 	}
-	if !errors.Is(err, oauth.ErrAuthCodeNotExchanged) {
+	if !errors.Is(err, oauth.ErrAuthCodeNotExchanged) || err.Error() != "must call ExchangeCode() before making API requests" {
 		t.Errorf("expected ErrAuthCodeNotExchanged, got %v", err)
 	}
 
@@ -356,7 +356,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_AuthorizeUrlWithExistingQueryStrin
 	// into the configured authorization_url). The builder must use '&' as
 	// the separator so existing params are preserved alongside the OAuth2
 	// ones, not '?' which would corrupt the URL.
-	authObj := oauth.NewOAuth2AuthorizationCodeAuthenticator(
+	authObj := mustOAuth(oauth.NewOAuth2AuthorizationCodeAuthenticator(
 		"https://api.example.com",
 		"my-client-id",
 		"my-client-secret",
@@ -365,7 +365,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_AuthorizeUrlWithExistingQueryStrin
 		"https://app.example.com/callback",
 		[]string{"read"},
 		"",
-	)
+	))
 
 	url := authObj.BuildAuthorizationURL("")
 
@@ -400,7 +400,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_TheAuthorizationURLEncodesSpacesBe
 // bhv: authoauthtwoauthcode004
 func TestOAuth2AuthorizationCodeAuthenticator_TheAuthorizationURLPercentEncodesReservedPunctuationAndKeepsTildeLiteral(t *testing.T) {
 	t.Parallel()
-	authObj := oauth.NewOAuth2AuthorizationCodeAuthenticator(
+	authObj := mustOAuth(oauth.NewOAuth2AuthorizationCodeAuthenticator(
 		"https://api.example.com",
 		"id~-._*!'()",
 		"my-client-secret",
@@ -409,7 +409,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_TheAuthorizationURLPercentEncodesR
 		"https://app.example.com/callback",
 		[]string{"s~*!'()"},
 		"",
-	)
+	))
 
 	url := authObj.BuildAuthorizationURL("st~*!'()")
 
@@ -433,7 +433,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_TheCodeExchangeBodyKeepsTildeLiter
 			{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}`, statusCode: 200},
 		},
 	}
-	authObj := oauth.NewOAuth2AuthorizationCodeAuthenticator(
+	authObj := mustOAuth(oauth.NewOAuth2AuthorizationCodeAuthenticator(
 		"https://api.example.com",
 		"id~-._*!'()",
 		"s~-._*!'()",
@@ -442,7 +442,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_TheCodeExchangeBodyKeepsTildeLiter
 		"https://app.example.com/callback",
 		nil,
 		"",
-	)
+	))
 	authObj.SetApiClient(client)
 
 	if err := authObj.ExchangeCode("code~*!'()"); err != nil {
@@ -468,7 +468,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_TheCodeExchangeGoesToTokenUrlAndTh
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
 		{body: `{"access_token":"tok2","expires_in":3600}`, statusCode: 200},
 	}}
-	authObj := oauth.NewOAuth2AuthorizationCodeAuthenticator(
+	authObj := mustOAuth(oauth.NewOAuth2AuthorizationCodeAuthenticator(
 		"https://api.example.com",
 		"my-client-id",
 		"my-client-secret",
@@ -477,7 +477,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_TheCodeExchangeGoesToTokenUrlAndTh
 		"https://app.example.com/callback",
 		[]string{"read"},
 		"https://auth.example.com/refresh",
-	)
+	))
 	authObj.SetApiClient(client)
 
 	if err := authObj.ExchangeCode("the-code"); err != nil {
@@ -798,7 +798,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_SecondExchangeCodeSendsTheNewCode(
 }
 
 // A second exchange whose response has no refresh_token leaves no refresh
-// token behind: the later refresh sends an empty one, not the first session's.
+// token behind: the later call fails instead of refreshing with the first session's.
 // bhv: authoauthtwoauthcode022
 func TestOAuth2AuthorizationCodeAuthenticator_SecondExchangeWithoutRefreshTokenDropsTheOldRefreshToken(t *testing.T) {
 	t.Parallel()
@@ -816,12 +816,13 @@ func TestOAuth2AuthorizationCodeAuthenticator_SecondExchangeWithoutRefreshTokenD
 	if err := authObj.ExchangeCode("b"); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if _, err := authObj.AuthHeadersOrError(); err != nil {
-		t.Fatalf("unexpected error: %v", err)
+	_, err := authObj.AuthHeadersOrError()
+	var tokenErr *apierrors.OAuth2TokenException
+	if !errors.As(err, &tokenErr) || err.Error() != "The access token expired and no refresh token is held" {
+		t.Errorf("expected no refresh token to be held, got %T: %v", err, err)
 	}
-
-	if got := client.requests[2].body; !strings.HasPrefix(got, "grant_type=refresh_token&refresh_token=&") {
-		t.Errorf("expected the refresh to carry no refresh token, got %q", got)
+	if client.requestCount() != 2 {
+		t.Errorf("expected no refresh request, got %d requests", client.requestCount())
 	}
 }
 
@@ -970,7 +971,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_ATransportFailureDuringTheCodeExch
 // bhv: misc058
 func TestOAuth2AuthorizationCodeAuthenticator_TheConfiguredAuthorizationEndpointAndRedirectURIReachTheURLExactlyAsConfigured(t *testing.T) {
 	t.Parallel()
-	authObj := oauth.NewOAuth2AuthorizationCodeAuthenticator(
+	authObj := mustOAuth(oauth.NewOAuth2AuthorizationCodeAuthenticator(
 		"https://api.example.com",
 		"my-client-id",
 		"my-client-secret",
@@ -979,7 +980,7 @@ func TestOAuth2AuthorizationCodeAuthenticator_TheConfiguredAuthorizationEndpoint
 		"https://App.example.com:8443/cb",
 		[]string{"read"},
 		"",
-	)
+	))
 	got := authObj.BuildAuthorizationURL("xyz")
 	if !strings.HasPrefix(got, "https://Auth.Example.COM:443/authorize/?") || !strings.Contains(got, "redirect_uri=https%3A%2F%2FApp.example.com%3A8443%2Fcb") {
 		t.Errorf("expected the configured endpoint and redirect URI exact, got %q", got)
@@ -1011,5 +1012,62 @@ func TestOAuth2AuthorizationCodeAuthenticator_AGeneratedPKCEVerifierIs43Unreserv
 	second := challengeOf(createAuthCodeAuthenticator().BuildAuthorizationURL("s"))
 	if len(first) != 43 || first == second {
 		t.Errorf("expected a 43-character challenge that differs per call, got %q and %q", first, second)
+	}
+}
+
+// bhv: authoauthtwoauthcode033
+func TestOAuth2AuthorizationCodeAuthenticator_AnExpiredTokenWithNoRefreshTokenFailsWithoutATokenRequest(t *testing.T) {
+	t.Parallel()
+	client := &recordingTokenClient{responses: []fakeResponse{
+		{body: `{"access_token":"a","expires_in":0}`, statusCode: 200},
+	}}
+	authObj := createAuthCodeAuthenticator()
+	authObj.SetApiClient(client)
+	if err := authObj.ExchangeCode("code"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	_, err := authObj.AuthHeadersOrError()
+	var tokenErr *apierrors.OAuth2TokenException
+	if !errors.As(err, &tokenErr) || err.Error() != "The access token expired and no refresh token is held" {
+		t.Errorf("expected no refresh token to be held, got %T: %v", err, err)
+	}
+	if client.requestCount() != 1 {
+		t.Errorf("expected one token request, got %d", client.requestCount())
+	}
+}
+
+// bhv: authoauthtwoauthcode034
+func TestOAuth2AuthorizationCodeAuthenticator_TheCodeVerifierIsKeptUntilAnExchangeSucceeds(t *testing.T) {
+	t.Parallel()
+	client := &recordingTokenClient{responses: []fakeResponse{
+		{body: `{"error":"invalid_grant"}`, statusCode: 400},
+		{body: `{"access_token":"tok1","expires_in":3600}`, statusCode: 200},
+		{body: `{"access_token":"tok2","expires_in":3600}`, statusCode: 200},
+	}}
+	authObj := createAuthCodeAuthenticator()
+	authObj.SetApiClient(client)
+	authObj.BuildAuthorizationURL("")
+
+	if err := authObj.ExchangeCode("a"); err == nil {
+		t.Fatal("expected the first exchange to fail")
+	}
+	if err := authObj.ExchangeCode("a"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := authObj.ExchangeCode("b"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	verifiers := make([]string, 0, 3)
+	for _, request := range client.requests {
+		form, err := neturl.ParseQuery(request.body)
+		if err != nil {
+			t.Fatalf("unexpected body %q: %v", request.body, err)
+		}
+		verifiers = append(verifiers, form.Get("code_verifier"))
+	}
+	if verifiers[0] == "" || verifiers[1] != verifiers[0] || verifiers[2] != "" {
+		t.Errorf("expected the same verifier twice and then none, got %q", verifiers)
 	}
 }

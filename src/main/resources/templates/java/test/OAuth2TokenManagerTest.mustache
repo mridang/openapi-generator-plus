@@ -2000,7 +2000,126 @@ class OAuth2TokenManagerTest {
                 "https://auth.example.com/oauth/token"), urls);
         assertEquals("client_id=my-client&scope=pets%3Aread+pets%3Awrite", bodies.get(0));
     }
+
+    @Test
+    @Tag("authoauthtwodevice707")
+    @DisplayName("a stale device token with no refresh token fails without a token request")
+    void aStaleDeviceTokenWithNoRefreshTokenFailsWithoutATokenRequest() {
+        java.util.List<String> urls = new java.util.ArrayList<>();
+        OAuth2DeviceAuthorizationAuthenticator auth = deviceAuthenticator(
+                sequenceClient(urls, new java.util.ArrayList<>(),
+                        answer(200, "{\"access_token\":\"a\",\"expires_in\":0}")),
+                new java.util.ArrayList<>());
+        auth.pollForToken(deviceCode(600, 5));
+
+        OAuth2TokenException failure = assertThrowsExactly(OAuth2TokenException.class, auth::getAuthHeaders);
+
+        assertEquals("The access token expired and no refresh token is held", failure.getMessage());
+        assertEquals(1, urls.size());
+    }
+
+    @Test
+    @Tag("authoauthtwodevice708")
+    @DisplayName("cancelling the wait between polls ends polling and sends no further token request")
+    void cancellingTheWaitBetweenPollsSendsNoFurtherTokenRequest() {
+        java.util.List<String> urls = new java.util.ArrayList<>();
+        OAuth2DeviceAuthorizationAuthenticator auth = new OAuth2DeviceAuthorizationAuthenticator(
+                "https://api.example.com", "my-client", DEVICE_URL, TOKEN_URL, java.util.List.of());
+        AtomicInteger sleeps = new AtomicInteger();
+        auth.setApiClient(withClock(
+                sequenceClient(urls, new java.util.ArrayList<>(),
+                        answer(400, "{\"error\":\"authorization_pending\"}")),
+                new Clock() {
+                    @Override
+                    public Instant instant() {
+                        return Instant.EPOCH;
+                    }
+
+                    @Override
+                    public long nanoTime() {
+                        return 0L;
+                    }
+
+                    @Override
+                    public void sleep(Duration duration) throws InterruptedException {
+                        if (sleeps.incrementAndGet() > 1) {
+                            throw new InterruptedException();
+                        }
+                    }
+                }));
+
+        assertThrowsExactly(CancellationException.class, () -> auth.pollForToken(deviceCode(600, 5)));
+
+        assertTrue(Thread.interrupted(), "the interrupt status must stay set");
+        assertEquals(1, urls.size());
+    }
+
+    @Test
+    @Tag("authoauthtwodevice709")
+    @DisplayName("negative numbers in a device authorization response are replaced")
+    void negativeNumbersInADeviceAuthorizationResponseAreReplaced() {
+        OAuth2DeviceAuthorizationAuthenticator auth = deviceAuthenticator(
+                sequenceClient(new java.util.ArrayList<>(), new java.util.ArrayList<>(),
+                        answer(200, "{\"device_code\":\"d\",\"user_code\":\"u\",\"verification_uri\":\"v\","
+                                + "\"expires_in\":-600,\"interval\":-1}")),
+                new java.util.ArrayList<>());
+
+        OAuth2DeviceAuthorizationAuthenticator.DeviceAuthorization authorization =
+                auth.requestDeviceAuthorization();
+
+        assertEquals(5L, authorization.interval());
+        assertEquals(0L, authorization.expiresIn());
+    }
 {{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
+
+    @Test
+    @Tag("authoauthtwotokenmgr052")
+    @DisplayName("a token request body is written in the fixed key order whatever order the caller gave")
+    void aTokenRequestBodyIsWrittenInTheFixedKeyOrder() {
+        AtomicReference<String> sent = new AtomicReference<>();
+        OAuth2TokenManager manager = new OAuth2TokenManager();
+        manager.setApiClient((method, url, headers, body) -> {
+            sent.set(String.valueOf(body));
+            return new ApiHttpResponse(200, "{\"access_token\":\"at\",\"expires_in\":3600}",
+                    ApiHttpResponse.ResponseHeaders.empty());
+        });
+        Map<String, String> params = new java.util.LinkedHashMap<>();
+        params.put("scope", "s");
+        params.put("code_verifier", "v");
+        params.put("redirect_uri", "r");
+        params.put("client_id", "id");
+        params.put("code", "c");
+        params.put("grant_type", "authorization_code");
+        params.put("audience", "a");
+
+        manager.getAccessToken(TOKEN_URL, params);
+
+        assertEquals(
+                "grant_type=authorization_code&code=c&client_id=id&redirect_uri=r&scope=s&audience=a&code_verifier=v",
+                sent.get());
+    }
+
+    @Test
+    @Tag("authoauthtwotokenmgr053")
+    @DisplayName("a string lifetime with no digit on one side of its dot means a stale token")
+    void aStringLifetimeWithNoDigitOnOneSideOfItsDotMeansAStaleToken() {
+        for (String lifetime : new String[] {"3600.", ".5"}) {
+            AtomicInteger requests = new AtomicInteger();
+            OAuth2TokenManager manager = new OAuth2TokenManager();
+            manager.setApiClient((method, url, headers, body) -> {
+                requests.incrementAndGet();
+                return new ApiHttpResponse(200,
+                        "{\"access_token\":\"at\",\"expires_in\":\"" + lifetime + "\"}",
+                        ApiHttpResponse.ResponseHeaders.empty());
+            });
+            Map<String, String> params = Map.of("grant_type", "client_credentials");
+
+            manager.getAccessToken(TOKEN_URL, params);
+            manager.getAccessToken(TOKEN_URL, params);
+
+            assertEquals(2, requests.get(), lifetime);
+        }
+    }
 
     @Test
     @Timeout(60)

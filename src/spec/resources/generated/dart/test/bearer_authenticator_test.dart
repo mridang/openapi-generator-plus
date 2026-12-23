@@ -212,6 +212,33 @@ void main() {
     );
 
     test(
+      'an absent bearer token is read from its variable or refused naming it',
+      tags: ['auth059'],
+      () {
+        final auth = BearerAuthenticator(
+          host: '/api/v3',
+          environment: {
+            BearerAuthenticator.defaultEnvironmentVariable: 'fromenv',
+          },
+        );
+
+        expect(auth.authHeaders()['Authorization'], equals('Bearer fromenv'));
+        expect(
+          () => BearerAuthenticator(host: '/api/v3', environment: const {}),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              equals(
+                "Missing the credential 'token': pass it, or set the environment variable ${BearerAuthenticator.defaultEnvironmentVariable}",
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
       'a token and a token provider passed together are refused',
       tags: ['authbearer026'],
       () {
@@ -221,7 +248,13 @@ void main() {
             token: 'a',
             tokenProvider: () => 'b',
           ),
-          throwsArgumentError,
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              equals('Pass either a token or a token provider, not both'),
+            ),
+          ),
         );
       },
     );
@@ -236,7 +269,13 @@ void main() {
             token: 'a',
             tokenProvider: () => 'b',
           ),
-          throwsA(isA<ArgumentError>()),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              equals('Pass either a token or a token provider, not both'),
+            ),
+          ),
         );
       },
     );
@@ -256,6 +295,22 @@ void main() {
           (await auth.authHeadersAsync())['Authorization'],
           equals('Bearer token2'),
         );
+      },
+    );
+
+    test(
+      'a bearer token provider is asked again for each request and its current value is sent',
+      tags: ['auth037'],
+      () {
+        var current = 'first';
+        final auth = BearerAuthenticator(
+          host: '/api/v3',
+          tokenProvider: () => current,
+        );
+
+        expect(auth.authHeaders()['Authorization'], equals('Bearer first'));
+        current = 'second';
+        expect(auth.authHeaders()['Authorization'], equals('Bearer second'));
       },
     );
 

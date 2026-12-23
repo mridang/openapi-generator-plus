@@ -339,7 +339,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     /* More than one 2xx response is declared with its own schema, so the body is
      * decoded as the schema of the status that arrived and wrapped in the union. */
@@ -433,7 +433,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "auditr153",
@@ -515,7 +515,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     /* More than one 2xx response is declared with its own schema, so the body is
      * decoded as the schema of the status that arrived and wrapped in the union. */
@@ -620,7 +620,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "createAccount",
@@ -722,7 +722,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "deleteOrder",
@@ -763,7 +763,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForJsonLines(
         "exportOrderLines",
@@ -805,7 +805,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForJsonLines(
         "exportOrderParts",
@@ -847,7 +847,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForJsonLines(
         "exportOrders",
@@ -889,7 +889,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForJsonLines(
         "exportOrdersSequence",
@@ -971,7 +971,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "followOrders",
@@ -1012,7 +1012,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForSse(
         "followOrders",
@@ -1096,7 +1096,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getAuditTrail",
@@ -1213,7 +1213,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getBySwatch",
@@ -1294,7 +1294,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getDefaults",
@@ -1375,7 +1375,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getDepartment",
@@ -1458,7 +1458,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getGroupedCategories",
@@ -1540,7 +1540,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getInventory",
@@ -1660,7 +1660,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getLedgerEntry",
@@ -1741,7 +1741,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getMatrix",
@@ -1900,7 +1900,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getMemo",
@@ -1982,7 +1982,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getNativeAmount",
@@ -2111,7 +2111,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getNativeValues",
@@ -2215,7 +2215,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getOrderById",
@@ -2304,7 +2304,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getOrderByTrackingId",
@@ -2393,7 +2393,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getStockItem",
@@ -2474,7 +2474,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getSwatch",
@@ -2556,7 +2556,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getSwatchGroups",
@@ -2639,7 +2639,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getTimestampGroups",
@@ -2720,7 +2720,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getTree",
@@ -2797,7 +2797,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getWorkspace",
@@ -2896,7 +2896,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "headMemo",
@@ -2978,7 +2978,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "listNativeAmounts",
@@ -3054,7 +3054,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "lookupAccount",
@@ -3154,7 +3154,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "optionsMemo",
@@ -3276,7 +3276,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "patchMemo",
@@ -3394,7 +3394,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "placeOrder",
@@ -3455,7 +3455,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "planShelves",
@@ -3545,7 +3545,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     /* More than one 2xx response is declared with its own schema, so the body is
      * decoded as the schema of the status that arrived and wrapped in the union. */
@@ -3662,7 +3662,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "searchStore",
@@ -3750,7 +3750,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "submitAllowance",
@@ -3884,7 +3884,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "submitTicket",
@@ -3975,7 +3975,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "submitTicket_0",
@@ -4072,7 +4072,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "ticketsSettings",
@@ -4171,7 +4171,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "traceMemo",
@@ -4212,7 +4212,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForSse(
         "watchNotices",
@@ -4254,7 +4254,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForSse(
         "watchOrderEnvelopes",
@@ -4304,7 +4304,7 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForSse(
         "watchOrders",

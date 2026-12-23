@@ -13,6 +13,10 @@ import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
 import { OAuth2ServerException } from "../../errors/oauth2-server-exception.js";
 import { OAuth2TokenException } from "../../errors/oauth2-token-exception.js";
 import { OAuth2TokenManager } from "./oauth2-token-manager.js";
+import { resolveOAuthCredential } from "../credentials.js";
+
+/** The environment variable read when no client id is passed. */
+const CLIENT_ID_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID";
 
 /** The grant type of a device access token request (RFC 8628 section 3.4). */
 const DEVICE_CODE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
@@ -72,7 +76,7 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    * Create a new device authorization authenticator.
    *
    * @param host API base URL
-   * @param clientId OAuth2 client ID
+   * @param clientId OAuth2 client ID, or `undefined` to read it from the environment
    * @param deviceAuthorizationUrl device authorization endpoint URL
    * @param tokenUrl token endpoint URL
    * @param scopes requested scopes
@@ -80,14 +84,18 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    */
   constructor(
     host: string,
-    clientId: string,
+    clientId: string | undefined,
     deviceAuthorizationUrl: string,
     tokenUrl: string,
     scopes: string[],
     refreshUrl?: string | null,
   ) {
     this.host = host;
-    this.clientId = clientId;
+    this.clientId = resolveOAuthCredential(
+      clientId,
+      CLIENT_ID_VARIABLE,
+      "OAuth2 client ID",
+    );
     this.deviceAuthorizationUrl = deviceAuthorizationUrl;
     this.tokenUrl = tokenUrl;
     this.refreshUrl = refreshUrl ?? tokenUrl;
@@ -108,11 +116,14 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
   /**
    * Ask the device authorization endpoint for a device code and a user code.
    *
+   * @param options `signal` cancels the request
    * @returns the codes and the verification URI to show to the user
    * @throws OAuth2ServerException if the endpoint answers with a non-2xx status
    * @throws OAuth2TokenException if the endpoint answers 2xx with an unusable body
    */
-  async requestDeviceAuthorization(): Promise<DeviceAuthorization> {
+  async requestDeviceAuthorization(options?: {
+    signal?: AbortSignal;
+  }): Promise<DeviceAuthorization> {
     const params: Record<string, string> = { client_id: this.clientId };
     if (this.scopes.length > 0) {
       params.scope = this.scopes.join(" ");
@@ -120,6 +131,8 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
     const body = await this.tokenManager.postForm(
       this.deviceAuthorizationUrl,
       params,
+      {},
+      options?.signal,
     );
     let parsed: unknown;
     try {
@@ -156,9 +169,8 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
         typeof complete === "string" && complete.length > 0 ? complete : null,
       expiresIn: OAuth2TokenManager.parseExpiresIn(json.expires_in),
       interval:
-        json.interval === undefined || json.interval === null
-          ? DEFAULT_INTERVAL_SECONDS
-          : OAuth2TokenManager.parseExpiresIn(json.interval),
+        OAuth2TokenManager.parseSeconds(json.interval) ??
+        DEFAULT_INTERVAL_SECONDS,
     };
   }
 
@@ -170,10 +182,15 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    * keeps polling and `slow_down` adds five seconds to the interval.
    *
    * @param authorization the value returned by {@link requestDeviceAuthorization}
+   * @param options `signal` ends the wait and stops the polling
    * @throws OAuth2ServerException if the server refuses the grant (e.g. access_denied, expired_token)
    * @throws OAuth2TokenException if the device code expires before the user approves it
    */
-  async pollForToken(authorization: DeviceAuthorization): Promise<void> {
+  async pollForToken(
+    authorization: DeviceAuthorization,
+    options?: { signal?: AbortSignal },
+  ): Promise<void> {
+    const signal = options?.signal;
     const started = this.clock.monotonic();
     let interval = authorization.interval;
     for (;;) {
@@ -183,13 +200,21 @@ export class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
           "Device authorization expired before the user approved it",
         );
       }
-      await this.clock.sleep(interval * 1000);
+      signal?.throwIfAborted();
+      await this.clock.sleep(interval * 1000, signal);
+      signal?.throwIfAborted();
       try {
-        await this.tokenManager.exchange(this.tokenUrl, {
-          grant_type: DEVICE_CODE_GRANT,
-          client_id: this.clientId,
-          device_code: authorization.deviceCode,
-        });
+        await this.tokenManager.exchange(
+          this.tokenUrl,
+          {
+            grant_type: DEVICE_CODE_GRANT,
+            client_id: this.clientId,
+            device_code: authorization.deviceCode,
+          },
+          {},
+          null,
+          signal,
+        );
         return;
       } catch (error) {
         if (

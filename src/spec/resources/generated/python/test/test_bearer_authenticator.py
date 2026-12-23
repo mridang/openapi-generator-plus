@@ -13,6 +13,11 @@ import pytest
 
 from petstore_client.auth.bearer_authenticator import BearerAuthenticator
 
+_MISSING_TOKEN = (
+    "Missing the credential 'token': pass it, or set the environment variable "
+    "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
+)
+
 
 class TestBearerAuthenticator:
     @pytest.mark.bhv("authbearer009")
@@ -104,15 +109,6 @@ class TestBearerAuthenticator:
         with pytest.raises(ValueError, match="provider boom"):
             auth.get_auth_headers()
 
-    @pytest.mark.bhv("misc060")
-    def test_supplying_both_an_api_key_and_an_api_key_provider_is_refused(self) -> None:
-        with pytest.raises(ValueError, match="not both"):
-            BearerAuthenticator(
-                host="https://api.example.com",
-                token="explicit",
-                token_provider=lambda: "p",
-            )
-
     @pytest.mark.bhv("authbearer005")
     def test_empty_token_is_rejected_at_construction(self) -> None:
         # bearer-no-empty-token-guard: an empty token would emit a bare
@@ -184,10 +180,13 @@ class TestBearerAuthenticator:
 
     @pytest.mark.bhv("misc204")
     def test_a_client_built_without_a_required_host_or_token_fails_at_once_with_a_missing_credential_error(
-        self,
+        self, environment: Any
     ) -> None:
-        with pytest.raises(ValueError):
+        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
+
+        with pytest.raises(ValueError) as exc_info:
             BearerAuthenticator(host="https://api.example.com")
+        assert str(exc_info.value) == _MISSING_TOKEN
 
 
 class TestBearerRedactedRepr:
@@ -287,12 +286,16 @@ class TestBearerTokenProvider:
 
     @pytest.mark.bhv("authbearer026")
     def test_a_token_and_a_token_provider_passed_together_are_refused(self) -> None:
-        with pytest.raises(ValueError, match="not both"):
+        with pytest.raises(ValueError) as exc_info:
             BearerAuthenticator(
                 host="https://api.example.com",
                 token="xyz",
                 token_provider=lambda: "abc",
             )
+        assert type(exc_info.value) is ValueError
+        assert (
+            str(exc_info.value) == "Pass either a token or a token provider, not both"
+        )
 
     @pytest.mark.bhv("auth016")
     def test_every_debug_or_repr_form_of_an_authenticator_masks_its_secrets_and_names_its_own_type(
@@ -309,14 +312,33 @@ class TestBearerTokenProvider:
 class TestBearerBehaviours:
     @pytest.mark.bhv("auth004")
     def test_an_authenticator_with_no_credential_source_is_refused_at_construction(
-        self,
+        self, environment: Any
     ) -> None:
-        with pytest.raises(ValueError):
+        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
+
+        with pytest.raises(ValueError) as without:
             BearerAuthenticator(host="https://api.example.com")
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError) as none_provider:
             BearerAuthenticator(host="https://api.example.com", token_provider=None)
 
-    @pytest.mark.bhv("auth005")
+        assert str(without.value) == _MISSING_TOKEN
+        assert str(none_provider.value) == _MISSING_TOKEN
+
+    @pytest.mark.bhv("auth059")
+    def test_a_bearer_authenticator_without_a_token_reads_the_environment(
+        self, environment: Any
+    ) -> None:
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
+        auth = BearerAuthenticator(host="https://api.example.com")
+        assert auth.get_auth_headers() == {"Authorization": "Bearer env-token"}
+
+        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
+        with pytest.raises(ValueError) as exc_info:
+            BearerAuthenticator(host="https://api.example.com")
+        assert type(exc_info.value) is ValueError
+        assert str(exc_info.value) == _MISSING_TOKEN
+
+    @pytest.mark.bhv("authbearer014")
     def test_a_key_from_a_provider_function_is_obtained_again_for_each_request(
         self,
     ) -> None:

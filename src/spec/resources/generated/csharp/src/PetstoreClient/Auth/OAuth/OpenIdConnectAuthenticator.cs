@@ -250,12 +250,10 @@ public partial class OpenIdConnectAuthenticator
         {
             doc = JsonDocument.Parse(body);
         }
-        catch (JsonException ex)
+        catch (JsonException)
         {
-            throw new SerializationException(
-                $"OIDC discovery document is not valid JSON: {ex.Message}",
-                ex
-            );
+            /* No parser detail, which can quote the body. */
+            throw new SerializationException("OIDC discovery document is not valid JSON");
         }
         if (doc.RootElement.ValueKind != JsonValueKind.Object)
         {

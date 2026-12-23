@@ -15,6 +15,7 @@ import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.Clock;
 import com.example.petstore.SecretString;
 import com.example.petstore.SystemClock;
+import com.example.petstore.auth.Authenticator.AccessTokenInvalidator;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.errors.OAuth2TokenException;
@@ -50,7 +51,7 @@ import javax.annotation.Nullable;
  * token exchange requests use the shared {@link ApiClient} with the same transport configuration
  * (proxy, TLS, timeouts) as regular API calls.
  */
-public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
+public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidator {
 
   private static final Pattern MAX_AGE_PATTERN =
       Pattern.compile("max-age=(\\d+)", Pattern.CASE_INSENSITIVE);
@@ -187,8 +188,8 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
       try {
         discovery = new ObjectMapper().readTree(response.body());
       } catch (IOException e) {
-        throw new SerializationException(
-            "OIDC discovery document is not valid JSON: " + e.getMessage(), e);
+        /* The parser's message is not passed on: it quotes the body. */
+        throw new SerializationException("OIDC discovery document is not valid JSON");
       }
       if (discovery == null || !discovery.isObject()) {
         throw new SerializationException("OIDC discovery document is not a JSON object");

@@ -11,6 +11,7 @@
 package com.example.petstore.auth;
 
 import java.util.Map;
+import javax.annotation.Nullable;
 
 /**
  * Abstract base class providing default implementations for optional {@link Authenticator} methods.
@@ -20,6 +21,24 @@ public abstract class BaseAuthenticator implements Authenticator {
 
   /** Creates a new authenticator. */
   protected BaseAuthenticator() {}
+
+  /* A credential comes from the caller first, then from its environment variable (empty counts as
+   * unset). A credential found nowhere is refused. */
+  static String resolveCredential(
+      @Nullable String explicit, String name, String variable, Map<String, String> environment) {
+    if (explicit != null) {
+      return explicit;
+    }
+    String fromEnvironment = environment.get(variable);
+    if (fromEnvironment != null && !fromEnvironment.isEmpty()) {
+      return fromEnvironment;
+    }
+    throw new IllegalArgumentException(
+        "Missing the credential '"
+            + name
+            + "': pass it, or set the environment variable "
+            + variable);
+  }
 
   @Override
   public abstract String getHost();

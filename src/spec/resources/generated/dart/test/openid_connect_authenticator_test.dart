@@ -676,6 +676,26 @@ void main() {
     );
 
     test(
+      'a discovery document that is not a JSON object reports exactly that',
+      tags: ['authoidc055'],
+      () async {
+        final client = _FakeApiClient()..enqueue('"x"');
+        final auth = _createAuthenticator()..setApiClient(client);
+
+        await expectLater(
+          auth.buildAuthorizationUrl(),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.message,
+              'message',
+              equals('OIDC discovery document is not a JSON object'),
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
       'an Open ID Connect authorization URL carries an S256 PKCE challenge and a nonce',
       tags: ['misc078'],
       () async {
@@ -713,6 +733,26 @@ void main() {
               (e) => e.runtimeType,
               'runtimeType',
               SerializationException,
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'a discovery document that is not JSON reports exactly that',
+      tags: ['authoidc054'],
+      () async {
+        final client = _FakeApiClient()..enqueue('<html>not json</html>');
+        final auth = _createAuthenticator()..setApiClient(client);
+
+        await expectLater(
+          auth.buildAuthorizationUrl(),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.message,
+              'message',
+              equals('OIDC discovery document is not valid JSON'),
             ),
           ),
         );

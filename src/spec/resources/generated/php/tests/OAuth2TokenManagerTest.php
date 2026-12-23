@@ -1334,6 +1334,7 @@ test('stopping a token manager twice is a no op and a later token request fails 
         $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']);
         test()->fail('Expected OAuth2TokenException');
     } catch (OAuth2TokenException $e) {
+        expect($e::class)->toBe(OAuth2TokenException::class);
         expect($e->getMessage())->toBe('The token manager has been stopped.');
     }
     expect($client->capturedRequests)->toBe([]);
@@ -1385,6 +1386,46 @@ test('token state set and read from several threads never shows a value that was
         $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials'])
     );
 })->group('auth030');
+
+test('the token request body puts the shared keys first and the others in byte order', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(makeOAuth2TokenManagerResponse('access'));
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient($client);
+
+    $manager->getAccessToken('https://auth.example.com/token', [
+        'scope' => 'read',
+        'code_verifier' => 'V',
+        'redirect_uri' => 'https://app.example.com/cb',
+        'client_id' => 'cid',
+        'code' => 'C',
+        'grant_type' => 'authorization_code',
+        'audience' => 'aud',
+    ]);
+
+    expect($client->capturedRequests[0]['body'])->toBe(
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        'grant_type=authorization_code&code=C&client_id=cid&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb&scope=read&audience=aud&code_verifier=V'
+    );
+})->group('authoauthtwotokenmgr052');
+
+test('a lifetime string outside the number grammar gives a stale token', function (string $lifetime): void {
+    $client = new MockTokenApiClient();
+    foreach (['first', 'second'] as $token) {
+        $client->enqueueResponse(new ApiHttpResponse(
+            200,
+            (string) json_encode(['access_token' => $token, 'expires_in' => $lifetime]),
+            new ResponseHeaders(['Content-Type' => 'application/json'])
+        ));
+    }
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient($client);
+    $params = ['grant_type' => 'client_credentials'];
+
+    expect($manager->getAccessToken('https://auth.example.com/token', $params))->toBe('first');
+    expect($manager->getAccessToken('https://auth.example.com/token', $params))->toBe('second');
+    expect($client->capturedRequests)->toHaveCount(2);
+})->group('authoauthtwotokenmgr053')->with(['3600.', '.5']);
 
 function deviceAnswer(int $status, string $body): ApiHttpResponse
 {
@@ -1579,6 +1620,62 @@ test('before polling completes the authenticator refuses and afterwards sends th
     expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer device-token']);
     expect(print_r($authenticator, true))->not->toContain('device-token');
 })->group('authoauthtwodevice705');
+
+test('an expired device token with no refresh token fails without a token request', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(deviceAnswer(200, '{"access_token":"a","expires_in":0}'));
+    $authenticator = deviceAuthenticator($client);
+    deviceFakeTime($authenticator);
+    $authenticator->pollForToken(deviceAuthorization(5));
+
+    expect(fn () => $authenticator->getAuthHeaders())
+        ->toThrow(function (OAuth2TokenException $e): void {
+            expect($e::class)->toBe(OAuth2TokenException::class);
+            expect($e->getMessage())->toBe('The access token expired and no refresh token is held');
+        });
+    expect($client->capturedRequests)->toHaveCount(1);
+})->group('authoauthtwodevice707');
+
+test('cancelling during the wait between polls ends polling with the cancellation error', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(devicePending());
+    $client->enqueueResponse(deviceGranted());
+    $authenticator = deviceAuthenticator($client);
+    deviceFakeTime($authenticator);
+    $cancellation = new CancellationToken();
+    (new \ReflectionProperty(OAuth2DeviceAuthorizationAuthenticator::class, 'sleeper'))->setValue(
+        $authenticator,
+        new class ($cancellation) implements \PetstoreClient\Sleeper {
+            private int $waits = 0;
+
+            public function __construct(private readonly CancellationToken $cancellation)
+            {
+            }
+
+            public function sleep(float $seconds): void
+            {
+                if (++$this->waits === 2) {
+                    $this->cancellation->cancel();
+                }
+            }
+        }
+    );
+
+    expect(fn () => $authenticator->pollForToken(deviceAuthorization(5), $cancellation))
+        ->toThrow(CancelledException::class);
+    expect($client->capturedRequests)->toHaveCount(1);
+})->group('authoauthtwodevice708');
+
+test('a negative interval and lifetime fall back to the defaults', function (): void {
+    $client = new MockTokenApiClient();
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $client->enqueueResponse(deviceAnswer(200, '{"device_code":"dev-code","user_code":"USER-CODE","verification_uri":"https://auth.example.com/activate","expires_in":-600,"interval":-1}'));
+
+    $authorization = deviceAuthenticator($client)->requestDeviceAuthorization();
+
+    expect($authorization->interval)->toBe(5);
+    expect($authorization->expiresIn)->toBe(0);
+})->group('authoauthtwodevice709');
 
 test('the generated device scheme wrapper passes the spec URLs and scopes in declared order', function (): void {
     $client = new MockTokenApiClient();

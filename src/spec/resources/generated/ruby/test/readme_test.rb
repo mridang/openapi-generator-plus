@@ -44,6 +44,17 @@ describe 'README' do
     _(readme).must_include '## Development'
   end
 
+  # bhv: langruby132
+  it 'the call hook examples in the README and SKILLS build the client on an absolute host' do
+    %w[README.md SKILLS.md].each do |name|
+      text = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), name))
+      hosts = text.scan(/\.with_token\('([^']*)', 'token', call_hook:/).flatten
+
+      _(hosts).wont_be_empty name
+      hosts.each { |host| _(host).must_equal 'https://api.example.com', name }
+    end
+  end
+
   # bhv: langruby071
   it 'the README documents the retry option and does not say requests are never retried' do
     _(readme).must_include '### Automatic retries'

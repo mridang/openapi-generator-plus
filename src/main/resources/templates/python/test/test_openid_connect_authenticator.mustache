@@ -410,6 +410,39 @@ class TestDiscoveryDocumentIsChecked:
         assert exc_info.value.__cause__ is None
         assert 'leaked-body' not in str(exc_info.value)
 
+    @staticmethod
+    def _failure_for(body: str) -> Exception:
+        api_client = _ScriptedApiClient(
+            ApiHttpResponse(
+                status_code=200,
+                body=body,
+                headers=ResponseHeaders({"content-type": "application/json"}),
+            )
+        )
+        auth = _create_authenticator()
+        auth.set_api_client(api_client)
+        with pytest.raises(SerializationException) as exc_info:
+            auth.build_authorization_url()
+        return exc_info.value
+
+    @pytest.mark.bhv("authoidc054")
+    def test_a_discovery_body_that_is_not_json_fails_with_the_fixed_message_only(
+        self,
+    ) -> None:
+        failure = self._failure_for("<html>")
+
+        assert type(failure) is SerializationException
+        assert str(failure) == "OIDC discovery document is not valid JSON"
+
+    @pytest.mark.bhv("authoidc055")
+    def test_a_discovery_body_that_is_a_list_fails_with_the_fixed_message_only(
+        self,
+    ) -> None:
+        failure = self._failure_for('["leaked-body"]')
+
+        assert type(failure) is SerializationException
+        assert str(failure) == "OIDC discovery document is not a JSON object"
+
     @pytest.mark.bhv("authoidc004")
     def test_discovery_accepts_a_matching_issuer_with_a_trailing_slash(self) -> None:
         auth = self._authenticator_serving(issuer='https://auth.example.com/')

@@ -55,30 +55,37 @@ public class OAuth2AuthorizationCodeAuthenticator
     /// Create a new authorization code authenticator.
     /// </summary>
     /// <param name="host">API base URL.</param>
-    /// <param name="clientId">OAuth2 client ID.</param>
-    /// <param name="clientSecret">OAuth2 client secret.</param>
+    /// <param name="clientId">OAuth2 client ID, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID</c>.</param>
+    /// <param name="clientSecret">OAuth2 client secret, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET</c>.</param>
     /// <param name="authorizationUrl">Authorization endpoint URL.</param>
     /// <param name="tokenUrl">Token endpoint URL.</param>
-    /// <param name="redirectUri">Redirect URI registered with the OAuth2 provider.</param>
+    /// <param name="redirectUri">Redirect URI registered with the OAuth2 provider, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI</c>.</param>
     /// <param name="scopes">Requested scopes.</param>
     /// <param name="refreshUrl">Refresh token endpoint URL. Falls back to tokenUrl if null.</param>
     public OAuth2AuthorizationCodeAuthenticator(
         string host,
-        string clientId,
-        SecretString clientSecret,
+        string? clientId,
+        SecretString? clientSecret,
         Uri authorizationUrl,
         Uri tokenUrl,
-        Uri redirectUri,
+        Uri? redirectUri,
         string[] scopes,
         Uri? refreshUrl = null
     )
         : this(
             host,
-            clientId,
-            clientSecret,
+            ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID"),
+            clientSecret
+                ?? new SecretString(
+                    ResolveCredential(
+                        null,
+                        "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET",
+                        nameof(clientSecret)
+                    )
+                ),
             authorizationUrl,
             tokenUrl,
-            redirectUri,
+            ResolveUri(redirectUri, "SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI"),
             scopes,
             refreshUrl,
             new OAuth2TokenManager(),

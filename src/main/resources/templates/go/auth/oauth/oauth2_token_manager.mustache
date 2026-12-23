@@ -205,6 +205,9 @@ func (m *OAuth2TokenManager) GetAccessTokenWithRefreshContext(ctx context.Contex
 	}
 
 	if params["grant_type"] == "refresh_token" {
+		if params["refresh_token"] == "" {
+			return "", errors_pkg.NewOAuth2TokenException("The access token expired and no refresh token is held")
+		}
 		return m.fetchAndKeep(ctx, refreshURL, params, extraHeaders)
 	}
 
@@ -233,6 +236,15 @@ func (m *OAuth2TokenManager) GetAccessTokenWithRefreshContext(ctx context.Contex
 	}
 
 	return m.fetchAndKeep(ctx, tokenURL, params, extraHeaders)
+}
+
+// constructed takes what a constructor returns, with or without an error, so one
+// scheme template serves every flow.
+func constructed[T any](value T, failure ...error) (T, error) {
+	if len(failure) > 0 {
+		return value, failure[0]
+	}
+	return value, nil
 }
 
 // errStopped is the failure of every token request after Stop.
@@ -538,7 +550,7 @@ func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, pa
 // by every SDK; keys outside it follow, sorted.
 var tokenFormKeyOrder = []string{
 	"grant_type", "code", "refresh_token", "username", "password",
-	"client_id", "client_secret", "redirect_uri", "code_verifier", "scope",
+	"client_id", "client_secret", "redirect_uri", "scope",
 }
 
 // encodeTokenForm form-urlencodes the token-request params in the shared key
@@ -608,52 +620,53 @@ const maxExpiresInSeconds int64 = 31_536_000
 // decimalExpiresInPattern is the grammar a string expires_in must match (D08).
 var decimalExpiresInPattern = regexp.MustCompile(`^[0-9]+(\.[0-9]+)?$`)
 
-// parseExpiresIn performs a defensive parse of the OAuth2 "expires_in" field
-// (RFC 6749 §5.1). Returns 0 (caller skips caching) when the value is missing,
-// unparseable, or non-positive. Accepts integers, floors floats, and parses
-// digit strings (e.g. "3600" from Salesforce). A value above one year is
-// clamped to maxExpiresInSeconds.
+// parseExpiresIn reads the "expires_in" field (RFC 6749 §5.1). It returns 0,
+// which marks the token stale, when the value is missing, negative or
+// malformed. See parseSeconds for what is read.
 func parseExpiresIn(raw json.RawMessage) int64 {
-	if len(raw) == 0 {
-		return 0
+	seconds, _ := parseSeconds(raw)
+	return seconds
+}
+
+// parseSeconds reads a number of seconds a server sent, as a JSON number or as
+// a string of digits (e.g. "3600" from Salesforce). It floors a fraction and
+// holds the value to maxExpiresInSeconds. It reports false for a value that is
+// missing, negative or malformed.
+func parseSeconds(raw json.RawMessage) (int64, bool) {
+	if len(raw) == 0 || string(raw) == "null" {
+		return 0, false
 	}
-	// Try integer first.
-	var asInt int64
-	if err := json.Unmarshal(raw, &asInt); err == nil {
-		return min(asInt, maxExpiresInSeconds)
+	var number float64
+	if err := json.Unmarshal(raw, &number); err == nil {
+		return clampSeconds(number)
 	}
-	// Try float (handles 3600.5, and 1e20 which no int64 holds).
-	var asFloat float64
-	if err := json.Unmarshal(raw, &asFloat); err == nil {
-		return clampExpiresIn(asFloat)
-	}
-	// Try string (handles "3600").
-	var asStr string
-	if err := json.Unmarshal(raw, &asStr); err == nil {
+	var text string
+	if err := json.Unmarshal(raw, &text); err == nil {
 		/* Only a plain decimal (digits, optional fraction) after trimming ASCII
 		 * whitespace is honoured: ParseFloat would also accept exponents, hex,
 		 * NaN and infinities (D08). */
-		trimmed := strings.Trim(asStr, " \t\n\r\f\v")
+		trimmed := strings.Trim(text, " \t\n\r\f\v")
 		if decimalExpiresInPattern.MatchString(trimmed) {
 			if v, err := strconv.ParseFloat(trimmed, 64); err == nil {
-				return clampExpiresIn(v)
+				return clampSeconds(v)
 			}
 		}
 	}
-	return 0
+	return 0, false
 }
 
-// clampExpiresIn floors a float expires_in and caps it at maxExpiresInSeconds
+// clampSeconds floors a number of seconds and caps it at maxExpiresInSeconds
 // before converting, since converting a float beyond the int64 range is
-// implementation-defined in Go. NaN and infinities count as unparseable.
-func clampExpiresIn(v float64) int64 {
-	if math.IsNaN(v) || math.IsInf(v, 0) {
-		return 0
+// implementation-defined in Go. It reports false for a negative number, NaN and
+// infinities.
+func clampSeconds(v float64) (int64, bool) {
+	if math.IsNaN(v) || math.IsInf(v, 0) || v < 0 {
+		return 0, false
 	}
 	if v >= float64(maxExpiresInSeconds) {
-		return maxExpiresInSeconds
+		return maxExpiresInSeconds, true
 	}
-	return int64(math.Floor(v))
+	return int64(math.Floor(v)), true
 }
 
 // ForScopes returns the manager that caches the token of one scope set. The

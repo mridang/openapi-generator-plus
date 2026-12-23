@@ -773,10 +773,8 @@ class SchemeAuthenticatorTest {
                   new AdminBasicAuthenticator(
                       "https://api.example.com", null, "from-env", Map.of()));
       assertEquals(
-          "The 'username' credential of the 'adminBasic' security scheme is required: "
-              + "pass it or set the "
-              + "SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME"
-              + " environment variable",
+          "Missing the credential 'username': pass it, or set the environment variable "
+              + "SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME",
           ex.getMessage());
     }
     {
@@ -785,10 +783,8 @@ class SchemeAuthenticatorTest {
               IllegalArgumentException.class,
               () -> new PetStoreBearerAuthenticator("https://api.example.com", null, Map.of()));
       assertEquals(
-          "The 'token' credential of the 'petStoreBearer' security scheme is required: "
-              + "pass it or set the "
-              + "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN"
-              + " environment variable",
+          "Missing the credential 'token': pass it, or set the environment variable "
+              + "SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN",
           ex.getMessage());
     }
     {
@@ -822,10 +818,8 @@ class SchemeAuthenticatorTest {
               IllegalArgumentException.class,
               () -> new ApiKeyHeaderAuthenticator("https://api.example.com", null, Map.of()));
       assertEquals(
-          "The 'apiKey' credential of the 'apiKeyHeader' security scheme is required: "
-              + "pass it or set the "
-              + "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY"
-              + " environment variable",
+          "Missing the credential 'api_key': pass it, or set the environment variable "
+              + "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY",
           ex.getMessage());
     }
   }

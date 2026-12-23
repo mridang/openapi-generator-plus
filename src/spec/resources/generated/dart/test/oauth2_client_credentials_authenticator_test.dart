@@ -66,6 +66,43 @@ OAuth2ClientCredentialsAuthenticator _createAuthenticator() {
 void main() {
   group('OAuth2ClientCredentialsAuthenticator', () {
     test(
+      'an absent client credentials client id is read from its variable or refused naming it',
+      tags: ['auth060'],
+      () async {
+        final client = _FakeApiClient();
+        client.enqueue('{"access_token":"tok1","expires_in":3600}');
+        OAuth2ClientCredentialsAuthenticator build(
+          Map<String, String> environment,
+        ) => OAuth2ClientCredentialsAuthenticator(
+          host: 'https://api.example.com',
+          clientSecret: 'my-client-secret',
+          tokenUrl: 'https://auth.example.com/token',
+          scopes: const [],
+          environment: environment,
+        );
+        final auth = build({
+          'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID': 'env-client-id',
+        })..setApiClient(client);
+
+        await auth.authHeadersAsync();
+
+        expect(client.lastBody, contains('client_id=env-client-id&'));
+        expect(
+          () => build(const {}),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              equals(
+                "Missing the credential 'client_id': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID",
+              ),
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
       'the synchronous header accessor raises instead of returning no credentials',
       tags: ['langdart059'],
       () {
@@ -456,6 +493,7 @@ void main() {
           clientId: 'a~b*c',
           clientSecret: "!'()",
           tokenUrl: 'https://auth.example.com/token',
+          scopes: const [],
         );
         auth.setApiClient(client);
 
@@ -481,6 +519,7 @@ void main() {
           clientId: 'a~b*c',
           clientSecret: "!'()",
           tokenUrl: 'https://auth.example.com/token',
+          scopes: const [],
           clientAuthMethod: ClientAuthMethod.basic,
         );
         auth.setApiClient(client);

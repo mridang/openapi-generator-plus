@@ -45,7 +45,29 @@ type OAuth2PasswordAuthenticator struct {
 //
 // If refreshURL is empty, the tokenURL is used for refresh requests.
 // Use WithClientAuthMethod to switch to HTTP Basic authentication for the token request.
-func NewOAuth2PasswordAuthenticator(host, clientID, clientSecret, tokenURL, username, password string, scopes []string, refreshURL string) *OAuth2PasswordAuthenticator {
+//
+// An empty credential is read once, here, from its variable:
+//   - SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID for clientID
+//   - SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET for clientSecret
+//   - SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME for username
+//   - SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD for password
+//
+// One found in neither place returns an error that matches
+// auth.ErrMissingCredential.
+func NewOAuth2PasswordAuthenticator(host, clientID, clientSecret, tokenURL, username, password string, scopes []string, refreshURL string) (*OAuth2PasswordAuthenticator, error) {
+	var err error
+	if clientID, err = auth.ResolveCredential(clientID, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "clientId"); err != nil {
+		return nil, err
+	}
+	if clientSecret, err = auth.ResolveCredential(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET", "clientSecret"); err != nil {
+		return nil, err
+	}
+	if username, err = auth.ResolveCredential(username, "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", "username"); err != nil {
+		return nil, err
+	}
+	if password, err = auth.ResolveCredential(password, "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD", "password"); err != nil {
+		return nil, err
+	}
 	if refreshURL == "" {
 		refreshURL = tokenURL
 	}
@@ -60,7 +82,7 @@ func NewOAuth2PasswordAuthenticator(host, clientID, clientSecret, tokenURL, user
 		scopes:           scopes,
 		clientAuthMethod: ClientAuthMethodBody,
 		tokenManager:     NewOAuth2TokenManager(),
-	}
+	}, nil
 }
 
 // WithClientAuthMethod sets how the client_id/client_secret are transmitted

@@ -52,9 +52,8 @@ open class BearerAuthenticator internal constructor(
             if (tokenProvider != null) {
                 token
             } else {
-                token ?: CredentialEnvironment.read(environmentVariable) ?: throw IllegalArgumentException(
-                    "A bearer token is required: pass one, pass a tokenProvider or set $environmentVariable",
-                )
+                token ?: CredentialEnvironment.read(environmentVariable)
+                    ?: throw CredentialEnvironment.missing("token", environmentVariable)
             }
         )?.let { SecretString(it) }
 
@@ -68,7 +67,7 @@ open class BearerAuthenticator internal constructor(
     constructor(host: String, token: SecretString) : this(host, token.expose(), null)
 
     init {
-        require(token == null || tokenProvider == null) { "Pass either token or tokenProvider, not both" }
+        require(token == null || tokenProvider == null) { "Pass either a token or a token provider, not both" }
         this.tokenSecret?.let { validateToken(it.expose()) }
     }
 

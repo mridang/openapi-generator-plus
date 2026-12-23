@@ -11,6 +11,7 @@ from typing import Dict, Optional, Sequence
 from urllib.parse import quote, urlencode
 
 from ...api_client import ApiClient
+from .._credentials import resolve_credential
 from ..http_aware_authenticator import HttpAwareAuthenticator
 
 
@@ -31,18 +32,25 @@ class OAuth2ImplicitAuthenticator(HttpAwareAuthenticator):
     """
 
     def __init__(
-        self, host: str, client_id: str, authorization_url: str, scopes: Sequence[str]
+        self,
+        host: str,
+        client_id: Optional[str],
+        authorization_url: str,
+        scopes: Sequence[str],
     ) -> None:
         """Create a new implicit flow authenticator.
 
         Args:
             host: API base URL.
-            client_id: OAuth2 client ID.
+            client_id: OAuth2 client ID; ``None`` reads
+                ``SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID``.
             authorization_url: Authorization endpoint URL.
             scopes: Requested scopes.
         """
         self._host = host
-        self._client_id = client_id
+        self._client_id = resolve_credential(
+            client_id, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "client_id"
+        )
         self._authorization_url = authorization_url
         self._scopes = tuple(scopes)
         self._access_token: Optional[str] = None

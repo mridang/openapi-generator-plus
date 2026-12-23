@@ -13,7 +13,6 @@ package petstore
 
 import (
 	"context"
-	"fmt"
 
 	"petstore/pkg/auth"
 	"petstore/pkg/internal/clock"
@@ -316,9 +315,9 @@ func NewClientWithToken(host, accessToken string, transportOptions *TransportOpt
 	if err != nil {
 		return nil, err
 	}
-	resolvedToken, err := auth.ResolveCredential(accessToken, "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "access token")
+	resolvedToken, err := auth.ResolveCredential(accessToken, "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "token")
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", err, auth.ErrInvalidBearerToken)
+		return nil, err
 	}
 	authenticator, err := auth.NewBearerAuthenticator(resolvedHost, resolvedToken)
 	if err != nil {

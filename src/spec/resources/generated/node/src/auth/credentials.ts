@@ -30,12 +30,23 @@ export function readEnvCredential(name: string): string | undefined {
   return value === undefined || value === "" ? undefined : value;
 }
 
+/** The credential names an error message uses, each the suffix of its environment variable. */
+const CREDENTIAL_NAMES = [
+  "username",
+  "password",
+  "token",
+  "api_key",
+  "client_id",
+  "client_secret",
+  "redirect_uri",
+];
+
 /**
  * Resolve a credential: the explicit value wins, then the environment.
  *
  * @param explicit the value the caller passed, if any
  * @param name the full name of the environment variable to fall back to
- * @param what a name for the credential in the error message
+ * @param what a name for the credential, used when the variable name does not end with a known one
  * @returns the credential
  * @throws TypeError if neither the caller nor the environment supplies it
  */
@@ -48,8 +59,12 @@ export function resolveCredential(
     (explicit instanceof SecretString ? explicit.expose() : explicit) ??
     readEnvCredential(name);
   if (resolved === undefined) {
+    const credential =
+      CREDENTIAL_NAMES.find((candidate) =>
+        name.endsWith(`_${candidate.toUpperCase()}`),
+      ) ?? what;
     throw new TypeError(
-      `${what} is required: pass it explicitly or set ${name}`,
+      `Missing the credential '${credential}': pass it, or set the environment variable ${name}`,
     );
   }
   return resolved;

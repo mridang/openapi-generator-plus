@@ -9,15 +9,22 @@
 
 import base64
 from dataclasses import dataclass, field
-from typing import Dict, Union
+from typing import Dict, Optional, Union
 
+from ._credentials import resolve_credential
 from .base_authenticator import BaseAuthenticator
 from ..secret_string import SecretString, plain
 
 
-@dataclass(frozen=True, eq=False)
+@dataclass(frozen=True, eq=False, init=False)
 class BasicAuthenticator(BaseAuthenticator):
-    """Authenticator for HTTP Basic authentication."""
+    """Authenticator for HTTP Basic authentication.
+
+    A ``username`` or ``password`` you do not pass is read once, here, from
+    ``SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME`` or
+    ``SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD`` (an empty variable counts as unset).
+    One found in neither place raises ``ValueError``.
+    """
 
     host: str
     username: str
@@ -25,24 +32,42 @@ class BasicAuthenticator(BaseAuthenticator):
     # auto-generated repr/str (e.g. logging, f-strings, %r).
     password: Union[str, SecretString] = field(repr=False)
 
-    def __post_init__(self) -> None:
-        raw = plain(self.password)
+    def __init__(
+        self,
+        host: str,
+        username: Optional[str] = None,
+        password: Optional[Union[str, SecretString]] = None,
+    ) -> None:
+        username = resolve_credential(
+            username, "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", "username"
+        )
+        raw = plain(
+            resolve_credential(
+                password, "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD", "password"
+            )
+        )
+        if not username:
+            raise ValueError("Basic auth username must not be empty")
+        if not raw:
+            raise ValueError("Basic auth password must not be empty")
         # Validate eagerly at construction so a malformed credential surfaces
         # where it is supplied rather than lazily at first request.
         # RFC 7617 §2 — user-id MUST NOT contain ':' (it is the field
         # separator) and neither user-id nor password may carry CR/LF/NUL
         # (header-injection / smuggling vectors common when credentials
         # are read from .env files or interactive prompts).
-        if any(c in ("\r", "\n", "\x00") for c in self.username):
+        if any(c in ("\r", "\n", "\x00") for c in username):
             raise ValueError(
                 "Basic auth username must not contain CR, LF, or NUL characters"
             )
-        if ":" in self.username:
+        if ":" in username:
             raise ValueError("Basic auth username must not contain ':' (RFC 7617 §2)")
         if any(c in ("\r", "\n", "\x00") for c in raw):
             raise ValueError(
                 "Basic auth password must not contain CR, LF, or NUL characters"
             )
+        object.__setattr__(self, "host", host)
+        object.__setattr__(self, "username", username)
         object.__setattr__(self, "password", SecretString(raw))
 
     def get_host(self) -> str:

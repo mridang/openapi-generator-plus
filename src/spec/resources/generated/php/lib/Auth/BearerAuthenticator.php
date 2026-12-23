@@ -24,6 +24,10 @@ use PetstoreClient\SecretString;
  */
 class BearerAuthenticator extends BaseAuthenticator
 {
+    protected const array ENV_VARS = [
+        'token' => 'SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN',
+    ];
+
     private readonly string $host;
     private readonly ?SecretString $token;
 
@@ -32,8 +36,8 @@ class BearerAuthenticator extends BaseAuthenticator
 
     /**
      * @param string        $host          the API base URL
-     * @param string|null   $token         the bearer token; when null, the environment variable of the
-     *                                     generated authenticator is used (an empty value counts as unset)
+     * @param string|null   $token         the bearer token; when null and no provider is passed, it is read
+     *                                     from the environment variable in ENV_VARS
      * @param \Closure|null $tokenProvider returns the token for each request, so a rotated token is
      *                                     picked up; use it instead of $token
      * @throws \InvalidArgumentException when no token is available or both a token and a provider are passed
@@ -47,18 +51,12 @@ class BearerAuthenticator extends BaseAuthenticator
             $token = $token->expose();
         }
         if ($token !== null && $tokenProvider instanceof \Closure) {
-            throw new \InvalidArgumentException('Pass either a bearer token or a token provider, not both');
+            throw new \InvalidArgumentException('Pass either a token or a token provider, not both');
         }
         if ($token === null && !$tokenProvider instanceof \Closure) {
             /* Order: explicit token or provider, then the environment variable. A provider that
              * is passed wins over a set variable; an empty or unset variable is the fallback. */
-            $token = static::environmentCredential('token');
-        }
-        if ($token === null && !$tokenProvider instanceof \Closure) {
-            throw new \InvalidArgumentException(
-                'Bearer token is required: pass a token or a token provider'
-                . static::environmentHint('token')
-            );
+            $token = static::credentialOrEnvironment(null, 'token');
         }
         if ($token !== null) {
             $this->assertValidToken($token);

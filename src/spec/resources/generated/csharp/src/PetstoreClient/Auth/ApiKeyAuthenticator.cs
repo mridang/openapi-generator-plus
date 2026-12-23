@@ -20,26 +20,25 @@ public class ApiKeyAuthenticator : BaseAuthenticator
     private readonly string _keyParamName;
     private readonly SecretString _apiKey;
     private readonly ApiKeyLocation _location;
+    private readonly Func<
+        CancellationToken,
+        global::System.Threading.Tasks.Task<string>
+    >? _apiKeyProvider;
 
     /// <summary>
     /// Create an API key authenticator whose key is a secret. It is checked like a plain one.
     /// </summary>
     /// <param name="host">API base URL.</param>
     /// <param name="keyParamName">The header/query/cookie name carrying the key.</param>
-    /// <param name="apiKey">The API key value.</param>
+    /// <param name="apiKey">The API key value, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY</c>.</param>
     /// <param name="location">Where the key is sent (header, query, or cookie).</param>
     public ApiKeyAuthenticator(
         string host,
         string keyParamName,
-        SecretString apiKey,
+        SecretString? apiKey,
         ApiKeyLocation location
     )
-        : this(
-            host,
-            keyParamName,
-            (apiKey ?? throw new ArgumentNullException(nameof(apiKey))).Expose(),
-            location
-        ) { }
+        : this(host, keyParamName, apiKey?.Expose(), location) { }
 
     /// <summary>
     /// Create an API-key authenticator. The key is validated eagerly at
@@ -49,24 +48,56 @@ public class ApiKeyAuthenticator : BaseAuthenticator
     /// </summary>
     /// <param name="host">API base URL.</param>
     /// <param name="keyParamName">The header/query/cookie name carrying the key.</param>
-    /// <param name="apiKey">The API key value.</param>
+    /// <param name="apiKey">The API key value, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY</c>.</param>
     /// <param name="location">Where the key is sent (header, query, or cookie).</param>
     public ApiKeyAuthenticator(
         string host,
         string keyParamName,
-        string apiKey,
+        string? apiKey,
         ApiKeyLocation location
     )
+    {
+        apiKey = ResolveCredential(apiKey, "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY");
+        ValidateApiKey(apiKey, keyParamName, location);
+        _host = host;
+        _keyParamName = keyParamName;
+        _apiKey = new SecretString(apiKey);
+        _location = location;
+    }
+
+    /// <summary>
+    /// Create an API key authenticator whose key comes from a callback. The
+    /// callback runs before every request, so it can hand out a key that was
+    /// rotated elsewhere; each key it returns is validated like a static one.
+    /// The environment is not read.
+    /// </summary>
+    /// <param name="host">API base URL.</param>
+    /// <param name="keyParamName">The header/query/cookie name carrying the key.</param>
+    /// <param name="apiKeyProvider">Returns the current API key.</param>
+    /// <param name="location">Where the key is sent (header, query, or cookie).</param>
+    public ApiKeyAuthenticator(
+        string host,
+        string keyParamName,
+        Func<CancellationToken, global::System.Threading.Tasks.Task<string>> apiKeyProvider,
+        ApiKeyLocation location
+    )
+    {
+        ArgumentNullException.ThrowIfNull(apiKeyProvider);
+        _host = host;
+        _keyParamName = keyParamName;
+        _apiKey = new SecretString("");
+        _apiKeyProvider = apiKeyProvider;
+        _location = location;
+    }
+
+    private static void ValidateApiKey(string apiKey, string keyParamName, ApiKeyLocation location)
     {
         /* Validation applies to ALL locations: empty/whitespace API keys
          * and CR/LF/NUL are always programmer errors. RFC 7230 §3.2.6
          * printable-ASCII rule still applies to HEADER values. */
         if (apiKey.All(c => c is ' ' or '\t' or '\n' or '\r' or '\f' or '\v'))
         {
-            throw new ArgumentException(
-                $"API key value for '{keyParamName}' must not be empty",
-                nameof(apiKey)
-            );
+            throw new ArgumentException($"API key value for '{keyParamName}' must not be empty");
         }
         if (apiKey.Any(c => c == '\r' || c == '\n' || c == '\0'))
         {
@@ -85,10 +116,31 @@ public class ApiKeyAuthenticator : BaseAuthenticator
                 nameof(apiKey)
             );
         }
-        _host = host;
-        _keyParamName = keyParamName;
-        _apiKey = new SecretString(apiKey);
-        _location = location;
+    }
+
+    private string CurrentKey()
+    {
+        if (_apiKeyProvider is null)
+        {
+            return _apiKey.Expose();
+        }
+        /* The callback is asynchronous; run it off the caller's
+         * synchronization context so waiting for it cannot deadlock. */
+        string apiKey = global::System
+            .Threading.Tasks.Task.Run(() => _apiKeyProvider(CancellationToken.None))
+            .GetAwaiter()
+            .GetResult();
+        ValidateApiKey(apiKey, _keyParamName, _location);
+        return apiKey;
+    }
+
+    private Dictionary<string, string> ParamsFor(ApiKeyLocation location)
+    {
+        if (_location != location)
+        {
+            return [];
+        }
+        return new() { [_keyParamName] = CurrentKey() };
     }
 
     /// <inheritdoc/>
@@ -100,31 +152,33 @@ public class ApiKeyAuthenticator : BaseAuthenticator
     /// <inheritdoc/>
     public override Dictionary<string, string> GetAuthHeaders()
     {
-        if (_location != ApiKeyLocation.Header)
+        return ParamsFor(ApiKeyLocation.Header);
+    }
+
+    /// <inheritdoc/>
+    public override async global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync(CancellationToken cancellationToken)
+    {
+        if (_apiKeyProvider is null || _location != ApiKeyLocation.Header)
         {
-            return [];
+            return ParamsFor(ApiKeyLocation.Header);
         }
-        return new() { [_keyParamName] = _apiKey.Expose() };
+        string apiKey = await _apiKeyProvider(cancellationToken).ConfigureAwait(false);
+        ValidateApiKey(apiKey, _keyParamName, _location);
+        return new() { [_keyParamName] = apiKey };
     }
 
     /// <inheritdoc/>
     public override Dictionary<string, string> GetQueryParams()
     {
-        if (_location != ApiKeyLocation.Query)
-        {
-            return [];
-        }
-        return new() { [_keyParamName] = _apiKey.Expose() };
+        return ParamsFor(ApiKeyLocation.Query);
     }
 
     /// <inheritdoc/>
     public override Dictionary<string, string> GetCookieParams()
     {
-        if (_location != ApiKeyLocation.Cookie)
-        {
-            return [];
-        }
-        return new() { [_keyParamName] = _apiKey.Expose() };
+        return ParamsFor(ApiKeyLocation.Cookie);
     }
 
     /// <summary>

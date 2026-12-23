@@ -13,6 +13,7 @@ using Xunit;
 
 namespace Test;
 
+[Collection("Environment")]
 public class BasicAuthenticatorTest
 {
     [Fact(DisplayName = "valid credentials produce basic header")]
@@ -28,18 +29,102 @@ public class BasicAuthenticatorTest
     [Trait("bhv", "authbasic003")]
     public void MissingOrEmptyCredentialsFailAtConstruction()
     {
-        Assert.Throws<ArgumentException>(() =>
+        ArgumentException emptyUsername = Assert.Throws<ArgumentException>(() =>
             new BasicAuthenticator("https://api.example.com", "", "s3cret")
         );
-        Assert.Throws<ArgumentException>(() =>
+        Assert.Equal("Basic auth username must not be empty", emptyUsername.Message);
+        ArgumentException emptyPassword = Assert.Throws<ArgumentException>(() =>
             new BasicAuthenticator("https://api.example.com", "alice", "")
         );
-        Assert.Throws<ArgumentException>(() =>
-            new BasicAuthenticator("https://api.example.com", null!, "s3cret")
+        Assert.Equal("Basic auth password must not be empty", emptyPassword.Message);
+        WithEnvironment(
+            null,
+            null,
+            () =>
+            {
+                ArgumentException noUsername = Assert.Throws<ArgumentException>(() =>
+                    new BasicAuthenticator("https://api.example.com", null!, "s3cret")
+                );
+                Assert.Equal(MissingUsername, noUsername.Message);
+                ArgumentException noPassword = Assert.Throws<ArgumentException>(() =>
+                    new BasicAuthenticator("https://api.example.com", "alice", null!)
+                );
+                Assert.Equal(MissingPassword, noPassword.Message);
+            }
         );
-        Assert.Throws<ArgumentException>(() =>
-            new BasicAuthenticator("https://api.example.com", "alice", null!)
+    }
+
+    [Fact(
+        DisplayName = "an omitted user name or password is read from its variable and named when unset"
+    )]
+    [Trait("bhv", "auth059")]
+    public void AnOmittedUserNameOrPasswordIsReadFromItsVariableAndNamedWhenUnset()
+    {
+        string user = "user-" + Guid.NewGuid().ToString("N");
+        string secret = Guid.NewGuid().ToString("N");
+        WithEnvironment(
+            user,
+            secret,
+            () =>
+            {
+                var auth = new BasicAuthenticator("https://api.example.com");
+                Assert.Equal(
+                    "Basic "
+                        + Convert.ToBase64String(
+                            System.Text.Encoding.UTF8.GetBytes(user + ":" + secret)
+                        ),
+                    auth.GetAuthHeaders()["Authorization"]
+                );
+            }
         );
+        WithEnvironment(
+            null,
+            secret,
+            () =>
+            {
+                ArgumentException ex = Assert.Throws<ArgumentException>(() =>
+                    new BasicAuthenticator("https://api.example.com")
+                );
+                Assert.Equal(MissingUsername, ex.Message);
+            }
+        );
+        WithEnvironment(
+            user,
+            null,
+            () =>
+            {
+                ArgumentException ex = Assert.Throws<ArgumentException>(() =>
+                    new BasicAuthenticator("https://api.example.com")
+                );
+                Assert.Equal(MissingPassword, ex.Message);
+            }
+        );
+    }
+
+    private const string UsernameVariable = "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME";
+    private const string PasswordVariable = "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD";
+    private const string MissingUsername =
+        "Missing the credential 'username': pass it, or set the environment variable "
+        + UsernameVariable;
+    private const string MissingPassword =
+        "Missing the credential 'password': pass it, or set the environment variable "
+        + PasswordVariable;
+
+    private static void WithEnvironment(string? username, string? password, Action body)
+    {
+        string? savedUsername = global::System.Environment.GetEnvironmentVariable(UsernameVariable);
+        string? savedPassword = global::System.Environment.GetEnvironmentVariable(PasswordVariable);
+        try
+        {
+            global::System.Environment.SetEnvironmentVariable(UsernameVariable, username);
+            global::System.Environment.SetEnvironmentVariable(PasswordVariable, password);
+            body();
+        }
+        finally
+        {
+            global::System.Environment.SetEnvironmentVariable(UsernameVariable, savedUsername);
+            global::System.Environment.SetEnvironmentVariable(PasswordVariable, savedPassword);
+        }
     }
 
     [Fact(DisplayName = "rejects username with crlf at construction")]

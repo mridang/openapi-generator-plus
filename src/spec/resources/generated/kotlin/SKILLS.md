@@ -50,7 +50,7 @@ val authenticator = BearerAuthenticator("https://api.example.com", "your-token")
 val client = Client(authenticator)
 ```
 
-A credential you pass wins; when you pass none, the authenticator reads `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` (Basic auth: `SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME` and `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD`, API key: `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY`) once, when it is built, and an empty value counts as unset. A missing credential fails right there with an `IllegalArgumentException` naming the variable. A token that rotates takes `BearerAuthenticator(host, tokenProvider = { currentToken() })`, called on every request (`ApiKeyAuthenticator` has `apiKeyProvider`); a provider is used only when no argument and no environment variable is set.
+A credential you pass wins; when you pass none, the authenticator reads `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` (Basic auth: `SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME` and `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD`, API key: `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY`) once, when it is built, and an empty value counts as unset. A missing credential fails right there with an `IllegalArgumentException` naming the variable. A token that rotates takes `BearerAuthenticator(host, tokenProvider = { currentToken() })`, called on every request (`ApiKeyAuthenticator` has `apiKeyProvider`); a passed provider is used without reading the environment variable.
 
 The authenticator generated for a security scheme reads its own variable instead:
 
@@ -200,7 +200,10 @@ value counts as not set. `BearerAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_
 `ApiKeyAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY`, and `BasicAuthenticator` reads
 `SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME` and `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD`. A credential that is neither
 passed nor set fails right there with an `IllegalArgumentException` that names the
-variable, before any request is made.
+variable, before any request is made. An OAuth 2 authenticator you construct yourself
+reads `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET`, `SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME`,
+`SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD` and `SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI` in the same way, for the
+credentials that its grant takes.
 
 The authenticator generated for a security scheme reads the variable of its own
 scheme, so two schemes never read each other's secret:
@@ -245,10 +248,10 @@ scheme, so two schemes never read each other's secret:
 | `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET` | `userAuth` | `clientSecret` |
 | `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI` | `userAuth` | `redirectUri` |
 
-A Bearer token or an API key that rotates takes a provider as well: the lambda is
-called on every request and its result is checked like a static value. The order is
-the argument, then the environment variable, then the provider, so a provider is
-used only when neither of the other two is set.
+A Bearer token or an API key that rotates takes a provider instead of a value: the
+lambda is called on every request and its result is checked like a static value. A
+provider counts as a passed credential, so the environment variable is not read, and
+a value passed together with a provider is refused.
 
 ```kotlin file
 import com.example.petstore.auth.BearerAuthenticator
@@ -269,7 +272,7 @@ When an OAuth2 grant (Authorization Code, Password, or OpenID Connect) returns a
 
 #### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header. An authenticator of your own takes part when it implements `AccessTokenInvalidator`.
 
 #### PKCE
 

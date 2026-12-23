@@ -215,7 +215,7 @@ module {{moduleName}}
         merge_call_headers(headers, @config.default_headers)
         headers.merge!(header_params)
         merge_call_headers(headers, request_options.headers) if request_options&.headers
-        own_headers = request_options&.headers || {}
+        own_headers = join_caller_cookie(headers, request_options&.headers || {}, header_params['Cookie'])
         # A 401 to the caller's own Authorization says nothing about the
         # authenticator's credential, so nothing is renewed and nothing is sent again.
         # @type var renewable_auth: untyped
@@ -253,16 +253,19 @@ module {{moduleName}}
           call_options = remaining_deadline(call_options, started_at)
           call_options = call_options.merge(idle_timeout: idle_timeout) if stream && !idle_timeout.nil?
           response = send_call(stream, method, url, request_headers, serialized_body, fresh_headers, call_options)
-          if response.status_code == 401 && renewable_auth.respond_to?(:invalidate_access_token) && replayable_body?(serialized_body)
+          if response.status_code == 401 && renewable_auth.respond_to?(:invalidate_access_token)
             # A revoked or rotated token keeps failing while it is cached. Drop it,
-            # obtain a new one (a refresh grant first) and replay the request
-            # once. A body that cannot be replayed (a single-use stream, or a
-            # multipart body with a single-use file part) is not sent again,
-            # and a failed re-authentication leaves the 401 as is.
+            # even when the request cannot be sent again. Otherwise obtain a new
+            # one (a refresh grant first) and replay the request once. A body that
+            # cannot be replayed (a single-use stream, or a multipart body with a
+            # single-use file part) is not sent again, and a failed
+            # re-authentication leaves the 401 as is. A cancellation is not one.
             drop_refused_token(renewable_auth, sent_headers)
             renewed = begin
-              fresh_headers.call(true)
-            rescue {{apiErrorParent}}
+              fresh_headers.call(true) if replayable_body?(serialized_body)
+            rescue ::{{moduleName}}::Errors::CancelledException
+              raise
+            rescue StandardError
               nil
             end
             if renewed
@@ -528,10 +531,27 @@ module {{moduleName}}
             end
             "#{name}=#{value}"
           end.join('; ')
-          existing = headers['Cookie']
-          headers['Cookie'] = existing ? "#{existing}; #{cookie_str}" : cookie_str
+          existing_name = headers.keys.find { |key| key.casecmp?('Cookie') }
+          existing = headers.delete(existing_name) if existing_name
+          headers['Cookie'] = [existing, cookie_str].reject { |part| part.to_s.empty? }.join('; ')
         end
         headers
+      end
+
+      # Puts a +Cookie+ the caller passed for this call in front of the cookie
+      # parameters of the operation, in +headers+, and returns the caller's
+      # headers carrying that joined value. An empty value counts as absent.
+      def join_caller_cookie(headers, own_headers, operation_cookie)
+        name = own_headers.keys.find { |key| key.casecmp?('Cookie') }
+        return own_headers if name.nil?
+
+        headers.delete_if { |key, _| key.casecmp?('Cookie') }
+        rest = own_headers.reject { |key, _| key.casecmp?('Cookie') }
+        cookie = [own_headers[name], operation_cookie].reject { |part| part.to_s.empty? }.join('; ')
+        return rest if cookie.empty?
+
+        headers['Cookie'] = cookie
+        rest.merge('Cookie' => cookie)
       end
 
       # The headers of a retry or of the replay after a 401, built again from the

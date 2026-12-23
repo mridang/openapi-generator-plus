@@ -268,7 +268,8 @@ test('token provider is called for every request', function (): void {
 
 test('passing both a token and a token provider is rejected with an error', function (): void {
     expect(fn () => new BearerAuthenticator('https://api.example.com', 'a', fn (): string => 'b'))
-        ->toThrow(\InvalidArgumentException::class, 'not both');
+        ->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())
+            ->toBe('Pass either a token or a token provider, not both'));
 })->group('auth039');
 
 test('a provider result is validated like a fixed token', function (): void {
@@ -383,8 +384,22 @@ test('the environment variable is read once at construction', function (): void 
 
 test('a token and a token provider passed together are refused', function (): void {
     expect(fn () => new BearerAuthenticator('https://api.example.com', 'a', fn (): string => 'b'))
-        ->toThrow(\InvalidArgumentException::class);
+        ->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())
+            ->toBe('Pass either a token or a token provider, not both'));
 })->group('authbearer026');
+
+test('a generic bearer authenticator reads an absent token from its variable', function (): void {
+    $variable = 'SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN';
+    withBearerEnvValues([$variable => 'env-token'], function (): void {
+        $auth = new BearerAuthenticator('https://api.example.com');
+        expect($auth->getAuthHeaders())->toBe(['Authorization' => 'Bearer env-token']);
+    });
+    $message = "Missing the credential 'token': pass it, or set the environment variable " . $variable;
+    withBearerEnvValues([$variable => null], function () use ($message): void {
+        expect(fn () => new BearerAuthenticator('https://api.example.com'))
+            ->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())->toBe($message));
+    });
+})->group('auth059');
 
 test('a bearer authenticator rejects a whitespace only token', function (): void {
     expect(fn () => new BearerAuthenticator('https://api.example.com', " \t "))
@@ -428,10 +443,14 @@ test('an explicitly passed empty credential is refused and not replaced by the e
 })->group('auth023');
 
 test('a scheme wrapper with no token from its argument or environment fails with an error', function (): void {
-    expect(fn () => new BearerAuthenticator('https://api.example.com'))
-        ->toThrow(\InvalidArgumentException::class, 'Bearer token is required');
-    expect(fn () => new BearerAuthenticator('https://api.example.com'))
-        ->toThrow(\InvalidArgumentException::class, 'Bearer token is required');
+    $variable = 'SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN';
+    withBearerEnvValues([$variable => null], function () use ($variable): void {
+        $message = "Missing the credential 'token': pass it, or set the environment variable " . $variable;
+        expect(fn () => new BearerAuthenticator('https://api.example.com'))
+            ->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())->toBe($message));
+        expect(fn () => new BearerAuthenticator('https://api.example.com'))
+            ->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())->toBe($message));
+    });
 })->group('misc196');
 
 test('the printable form of a bearer authenticator never shows its token', function (): void {

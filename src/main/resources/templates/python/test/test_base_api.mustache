@@ -39,6 +39,8 @@ from {{packageName}}.default_api_client import DefaultApiClient
 from {{packageName}}.transport_options import TransportOptions
 from {{packageName}}.api_client import ApiClient
 from {{packageName}}.auth.authenticator import Authenticator
+from {{packageName}}.auth.api_key_authenticator import ApiKeyAuthenticator
+from {{packageName}}.auth.api_key_location import ApiKeyLocation
 from {{packageName}}.auth.oauth.oauth2_client_credentials_authenticator import OAuth2ClientCredentialsAuthenticator
 {{#decided.clientWhen.hasDigestAuth}}
 import re
@@ -1041,6 +1043,7 @@ class TestAuthInjection:
             client_id='client',
             client_secret='secret',
             token_url='https://auth.example.test/token',
+            scopes=[],
         )
         authenticator.set_api_client(client)
         api = StubApi(api_client=client, config=Configuration(base_url='https://example.test'), authenticator=authenticator)
@@ -3154,22 +3157,140 @@ class TestAutomaticRetries:
 class OAuthStubAuthenticator(StubAuthenticator):
     """Authenticator with the token-drop hook of the OAuth2 authenticators."""
 
-    def __init__(self, fail_second_fetch: bool = False) -> None:
+    def __init__(self) -> None:
         super().__init__()
         self.token = 't1'
         self.invalidations = 0
-        self.fetches = 0
-        self._fail_second_fetch = fail_second_fetch
 
     def invalidate_access_token(self) -> None:
         self.invalidations += 1
         self.token = f't{self.invalidations + 1}'
 
     def get_auth_headers(self) -> dict[str, str]:
-        self.fetches += 1
-        if self._fail_second_fetch and self.fetches > 1:
-            raise {{rootErrorClassName}}('token endpoint refused')
         return {'Authorization': f'Bearer {self.token}'}
+
+
+class _CancelledRenewalAuthenticator(StubAuthenticator):
+    """A token authenticator whose second headers call is cancelled."""
+
+    def __init__(self, cancellation: BaseException) -> None:
+        super().__init__()
+        self.fetches = 0
+        self._cancellation = cancellation
+
+    def invalidate_access_token(self) -> None:
+        return None
+
+    def get_auth_headers(self) -> dict[str, str]:
+        self.fetches += 1
+        if self.fetches > 1:
+            raise self._cancellation
+        return {'Authorization': 'Bearer t1'}
+
+
+class _SameTokenAuthenticator(StubAuthenticator):
+    """A plain authenticator that can drop its token and returns the same one again."""
+
+    def __init__(self) -> None:
+        super().__init__({'Authorization': 'Bearer t1'})
+        self.invalidations = 0
+
+    def invalidate_access_token(self) -> None:
+        self.invalidations += 1
+
+
+class _ScopeRecordingAuthenticator(StubAuthenticator):
+    """A custom authenticator that takes the scopes of an operation."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.scopes: list[list[str]] = []
+
+    def with_scopes(self, scopes: Any) -> '_ScopeRecordingAuthenticator':
+        self.scopes.append(list(scopes))
+        return self
+
+
+def _token(name: str) -> Reply:
+    return (200, {}, '{"access_token":"' + name + '","expires_in":3600}')
+
+
+def _client_credentials(tokens: ScriptedServer) -> OAuth2ClientCredentialsAuthenticator:
+    return OAuth2ClientCredentialsAuthenticator(
+        host=tokens.url,
+        client_id='client',
+        client_secret='-'.join(['client', 'secret']),
+        token_url=tokens.url + '/token',
+        scopes=[],
+    )
+
+
+def _cookie_key(name: str, value: str) -> ApiKeyAuthenticator:
+    return ApiKeyAuthenticator(host='https://example.test', key_param_name=name, api_key=value,
+                               location=ApiKeyLocation.COOKIE)
+
+
+class TestCookieHeader:
+    async def _call(self, api: StubApi, auth: Optional[Authenticator], cookie: str,
+                    header_params: Optional[dict[str, str]] = None) -> Any:
+        return await api.call_result(
+            'GET', '/items', {}, header_params or {}, None, ['application/json'],
+            'application/json', None, auth,
+            request_options=FindPetsByStatusOptions(headers={'cookie': cookie}))
+
+    @pytest.mark.bhv("authintegration022")
+    async def test_a_per_call_cookie_leads_the_operation_cookies_and_the_credential(
+        self, scripted: Any
+    ) -> None:
+        server = scripted(_OK)
+        api = _retry_api(server)
+        auth = _cookie_key('sid', 'abc')
+
+        await self._call(api, auth, 'x=1')
+        await self._call(api, auth, 'x=1', {'Cookie': 'op=2'})
+
+        assert [r['cookie'] for r in server.requests] == ['x=1; sid=abc', 'x=1; op=2; sid=abc']
+
+    @pytest.mark.bhv("authintegration023")
+    async def test_cookie_credentials_are_written_in_the_order_of_the_security_requirement(
+        self, scripted: Any
+    ) -> None:
+        server = scripted(_OK)
+        api = StubApi(
+            api_client=DefaultApiClient(),
+            config=Configuration(base_url=server.url),
+            scheme_authenticators={
+                'aCookie': _cookie_key('aCookie', '2'),
+                'zCookie': _cookie_key('zCookie', '1'),
+            },
+        )
+
+        await api.call('GET', '/x', {}, {}, None, ['application/json'], 'application/json', None,
+                       api._requirement_authenticator(['zCookie', 'aCookie']))
+
+        assert server.requests[0]['cookie'] == 'zCookie=1; aCookie=2'
+
+    @pytest.mark.bhv("authintegration024")
+    async def test_an_empty_per_call_cookie_leaves_the_credential_cookie_alone(
+        self, scripted: Any
+    ) -> None:
+        server = scripted(_OK)
+
+        await self._call(_retry_api(server), _cookie_key('sid', 'abc'), '')
+
+        assert server.requests[0]['cookie'] == 'sid=abc'
+
+
+class TestScopedCredential:
+    @pytest.mark.bhv("langpython219")
+    def test_a_custom_authenticator_receives_the_scopes_of_an_operation_through_with_scopes(self) -> None:
+        auth = _ScopeRecordingAuthenticator()
+        api = StubApi(api_client=CapturingApiClient(), scheme_authenticators={'oauth': auth})
+
+        chosen = api._scheme_authenticator('oauth', scopes={'oauth': ['read', 'write']})
+
+        assert chosen is auth
+        assert auth.scopes == [['read', 'write']]
 
 
 class _RenewedElsewhereAuthenticator(StubAuthenticator):
@@ -3307,30 +3428,94 @@ class TestUnauthorizedReplay:
         with pytest.raises(UnauthorizedException):
             await self._call(_retry_api(server), auth, body, 'multipart/form-data')
 
-        assert auth.invalidations == 0
+        assert auth.invalidations == 1
         assert len(server.requests) == 1
 
     @pytest.mark.bhv("retries045")
-    async def test_a_streamed_request_body_is_sent_once_so_after_a_401_that_invalidates_the_token_it_is_not_replayed(
+    async def test_a_single_use_body_is_not_replayed_after_a_401_but_the_refused_token_is_dropped(
         self, scripted: Any
     ) -> None:
-        server = scripted((401, {}, '{}'))
-        auth = OAuthStubAuthenticator()
+        server = scripted((401, {}, '{}'), _OK)
+        tokens = scripted(_token('t1'), _token('t2'))
+        auth = _client_credentials(tokens)
+        api = _retry_api(server)
         body = BodySource.once(io.BytesIO(b'payload'), 7)
 
-        with pytest.raises(ApiException) as refused:
-            await self._call(_retry_api(server), auth, body, 'application/octet-stream')
+        with pytest.raises(UnauthorizedException):
+            await self._call(api, auth, body, 'application/octet-stream')
+        await self._call(api, auth)
 
-        assert refused.value.status_code == 401
-        assert len(server.requests) == 1
+        assert len(tokens.requests) == 2
+        assert [r['authorization'] for r in server.requests] == ['Bearer t1', 'Bearer t2']
 
     @pytest.mark.bhv("authintegration001")
     async def test_a_failed_re_authentication_leaves_the_401_as_it_is(self, scripted: Any) -> None:
         server = scripted((401, {}, '{}'), _OK)
-        auth = OAuthStubAuthenticator(fail_second_fetch=True)
+        tokens = scripted(_token('t1'), (400, {}, '{"error":"invalid_grant"}'))
 
         with pytest.raises(UnauthorizedException):
+            await self._call(_retry_api(server), _client_credentials(tokens))
+
+        assert len(tokens.requests) == 2
+        assert len(server.requests) == 1
+
+    @pytest.mark.parametrize(
+        'cancellation', [asyncio.CancelledError(), RuntimeError('The call was cancelled')]
+    )
+    @pytest.mark.bhv("authintegration025")
+    async def test_a_cancellation_while_renewing_after_a_401_reaches_the_caller(
+        self, scripted: Any, cancellation: BaseException
+    ) -> None:
+        server = scripted((401, {}, '{}'), _OK)
+        auth = _CancelledRenewalAuthenticator(cancellation)
+
+        with pytest.raises(type(cancellation)) as raised:
             await self._call(_retry_api(server), auth)
+
+        assert type(raised.value) is type(cancellation)
+        assert str(raised.value) == str(cancellation)
+        assert len(server.requests) == 1
+
+    @pytest.mark.bhv("authintegration026")
+    async def test_a_renewal_that_returns_the_same_headers_is_still_sent_again_once(
+        self, scripted: Any
+    ) -> None:
+        server = scripted((401, {}, '{"attempt":1}'), (401, {}, '{"attempt":2}'), _OK)
+
+        with pytest.raises(UnauthorizedException) as refused:
+            await self._call(_retry_api(server), _SameTokenAuthenticator())
+
+        assert refused.value.response_body == '{"attempt":2}'
+        assert len(server.requests) == 2
+
+    @pytest.mark.parametrize('combined', [False, True])
+    @pytest.mark.bhv("authintegration027")
+    async def test_a_plain_authenticator_that_can_drop_its_token_gets_the_request_replayed(
+        self, scripted: Any, combined: bool
+    ) -> None:
+        server = scripted((401, {}, '{}'), _OK)
+        auth = _SameTokenAuthenticator()
+        api = StubApi(
+            api_client=DefaultApiClient(),
+            config=Configuration(base_url=server.url),
+            scheme_authenticators={'one': auth, 'two': StubAuthenticator({'X-Key': 'k'})},
+        )
+        used = api._requirement_authenticator(['one', 'two']) if combined else auth
+        assert used is not None
+
+        await self._call(api, used)
+
+        assert auth.invalidations == 1
+        assert len(server.requests) == 2
+
+    @pytest.mark.bhv("authintegration028")
+    async def test_an_http_aware_authenticator_that_cannot_drop_a_token_gets_no_replay(
+        self, scripted: Any
+    ) -> None:
+        server = scripted((401, {}, '{}'), _OK)
+
+        with pytest.raises(UnauthorizedException):
+            await self._call(_retry_api(server), HttpAwareStubAuthenticator())
 
         assert len(server.requests) == 1
 

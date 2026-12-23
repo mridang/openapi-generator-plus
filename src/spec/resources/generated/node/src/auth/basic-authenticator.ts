@@ -51,6 +51,12 @@ export class BasicAuthenticator extends BaseAuthenticator {
       PASSWORD_VARIABLE,
       "Basic auth password",
     );
+    if (resolvedUsername === "") {
+      throw new TypeError("Basic auth username must not be empty");
+    }
+    if (resolvedPassword === "") {
+      throw new TypeError("Basic auth password must not be empty");
+    }
     /* RFC 7617 §2 — user-id MUST NOT contain ':' (it is the field
      * separator) and neither user-id nor password may carry CR/LF/NUL
      * (header-injection / smuggling vectors common when credentials are

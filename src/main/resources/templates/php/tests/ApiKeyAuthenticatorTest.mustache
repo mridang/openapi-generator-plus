@@ -284,15 +284,22 @@ test('explicit arguments need no environment', function (): void {
 })->group('authscheme002');
 
 test('an authenticator reads only the environment variables it is told to read', function (): void {
-    withApiKeyEnvironment('from-environment', function (): void {
-        $message = '';
-        try {
-            new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', null, ApiKeyLocation::HEADER);
-        } catch (\InvalidArgumentException $e) {
-            $message = $e->getMessage();
-        }
-        expect($message)->toBe("API key for 'X-API-Key' is required: pass a key or a key provider");
-    });
+    $variable = '{{envApiKeyVariable}}';
+    $previous = getenv($variable);
+    putenv($variable);
+    try {
+        withApiKeyEnvironment('from-environment', function () use ($variable): void {
+            $message = "Missing the credential 'api_key': pass it, or set the environment variable " . $variable;
+            expect(fn () => new ApiKeyAuthenticator(
+                'https://api.example.com',
+                'X-API-Key',
+                null,
+                ApiKeyLocation::HEADER
+            ))->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())->toBe($message));
+        });
+    } finally {
+        putenv($previous === false ? $variable : $variable . '=' . $previous);
+    }
 })->group('auth007');
 
 test('an environment variable that is set but empty is treated as unset', function (): void {
@@ -319,20 +326,21 @@ test('an explicitly passed empty value is rejected by its own validation not the
 {{/phpSupport.apiKeySchemes}}
 test('a key from a provider function is obtained again for each request', function (): void {
     $calls = 0;
-    $auth = new ApiKeyAuthenticator(
-        'https://api.example.com',
-        'api_key',
-        null,
-        ApiKeyLocation::QUERY,
-        function () use (&$calls): string {
-            $calls++;
+    $provider = function () use (&$calls): string {
+        $calls++;
 
-            return 'rotated-' . $calls;
-        }
-    );
+        return 'rotated-' . $calls;
+    };
+    $header = new ApiKeyAuthenticator('https://api.example.com', 'api_key', null, ApiKeyLocation::HEADER, $provider);
+    $query = new ApiKeyAuthenticator('https://api.example.com', 'api_key', null, ApiKeyLocation::QUERY, $provider);
+    $cookie = new ApiKeyAuthenticator('https://api.example.com', 'api_key', null, ApiKeyLocation::COOKIE, $provider);
 
-    expect($auth->getQueryParams())->toBe(['api_key' => 'rotated-1']);
-    expect($auth->getQueryParams())->toBe(['api_key' => 'rotated-2']);
+    expect($header->getAuthHeaders())->toBe(['api_key' => 'rotated-1']);
+    expect($header->getAuthHeaders())->toBe(['api_key' => 'rotated-2']);
+    expect($query->getQueryParams())->toBe(['api_key' => 'rotated-3']);
+    expect($query->getQueryParams())->toBe(['api_key' => 'rotated-4']);
+    expect($cookie->getCookieParams())->toBe(['api_key' => 'rotated-5']);
+    expect($cookie->getCookieParams())->toBe(['api_key' => 'rotated-6']);
 })->group('auth005');
 
 test('supplying both an API key and an API key provider is refused', function (): void {
@@ -342,8 +350,30 @@ test('supplying both an API key and an API key provider is refused', function ()
         'a',
         ApiKeyLocation::HEADER,
         fn (): string => 'b'
-    ))->toThrow(\InvalidArgumentException::class, 'not both');
+    ))->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())
+        ->toBe('Pass either an API key or an API key provider, not both'));
 })->group('misc060');
+
+test('a generic API key authenticator reads an absent key from its variable', function (): void {
+    $variable = '{{envApiKeyVariable}}';
+    $previous = getenv($variable);
+    try {
+        putenv($variable . '=env-key');
+        $auth = new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', null, ApiKeyLocation::HEADER);
+        expect($auth->getAuthHeaders())->toBe(['X-API-Key' => 'env-key']);
+
+        putenv($variable);
+        $message = "Missing the credential 'api_key': pass it, or set the environment variable " . $variable;
+        expect(fn () => new ApiKeyAuthenticator(
+            'https://api.example.com',
+            'X-API-Key',
+            null,
+            ApiKeyLocation::HEADER
+        ))->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())->toBe($message));
+    } finally {
+        putenv($previous === false ? $variable : $variable . '=' . $previous);
+    }
+})->group('auth059');
 
 test('redacts the API key in to String', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'X-Api-Key', 'key-secret-xyz', ApiKeyLocation::HEADER);

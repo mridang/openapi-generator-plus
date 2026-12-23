@@ -9,6 +9,10 @@
 
 import type { ApiClient } from "../../api-client.js";
 import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
+import { resolveOAuthCredential } from "../credentials.js";
+
+/** The environment variable read when no client id is passed. */
+const CLIENT_ID_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID";
 
 /**
  * Authenticator for the OAuth2 Implicit flow.
@@ -35,18 +39,23 @@ export class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator {
    * Create a new implicit flow authenticator.
    *
    * @param host API base URL
-   * @param clientId OAuth2 client ID
+   * @param clientId OAuth2 client ID, or `undefined` to read it from the environment
    * @param authorizationUrl authorization endpoint URL
    * @param scopes requested scopes
+   * @throws TypeError if the client id is missing or has a line break or NUL
    */
   constructor(
     host: string,
-    clientId: string,
+    clientId: string | undefined,
     authorizationUrl: string,
     scopes: string[],
   ) {
     this.host = host;
-    this.clientId = clientId;
+    this.clientId = resolveOAuthCredential(
+      clientId,
+      CLIENT_ID_VARIABLE,
+      "OAuth2 client ID",
+    );
     this.authorizationUrl = authorizationUrl;
     this.scopes = Object.freeze([...scopes]);
   }

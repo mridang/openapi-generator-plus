@@ -26,7 +26,6 @@ import {
   ApiException,
   NetworkTimeoutException,
   SerializationException,
-  OpenAPIException,
 } from "../errors/index.js";
 import type { ErrorSchemas } from "../errors/index.js";
 import { AbstractApiClient } from "../abstract-api-client.js";
@@ -661,7 +660,14 @@ export abstract class BaseApi {
       auth.setApiClient(this.apiClient);
     }
     if (effectiveAuth) {
-      const authQueryParams = effectiveAuth.getQueryParams();
+      /* A key provider may be asynchronous, so a key in the query or a cookie is awaited. */
+      const keyed = effectiveAuth as AsyncKeyAuthenticator;
+      const authQueryParams = keyed.getQueryParamsAsync
+        ? await BaseApi.untilAborted(
+            keyed.getQueryParamsAsync(),
+            requestOptions?.signal,
+          )
+        : effectiveAuth.getQueryParams();
       for (const [k, v] of Object.entries(authQueryParams)) {
         queryParams[k] = v;
       }
@@ -728,7 +734,25 @@ export abstract class BaseApi {
     /* Per-call headers replace a header of the same name set by the client
      * defaults, the operation or the authenticator (D21). */
     const callHeaders = BaseApi.checkedCallHeaders(requestOptions?.headers);
-    overlay(callHeaders);
+    /* The Cookie header is a list, so it is joined (D348): the caller's value,
+     * then the operation's cookie parameters, then the credential's cookies. */
+    const callCookie = BaseApi.cookieOf(callHeaders);
+    const operationCookie = callCookie
+      ? BaseApi.cookieOf(headerParams)
+      : BaseApi.cookieOf(headers);
+    overlay(
+      Object.fromEntries(
+        Object.entries(callHeaders).filter(
+          ([name]) => name.toLowerCase() !== "cookie",
+        ),
+      ),
+    );
+    const ownCookie = [callCookie, operationCookie]
+      .filter((value) => value !== "")
+      .join("; ");
+    if (ownCookie !== "") {
+      overlay({ Cookie: ownCookie });
+    }
     /* The client-level signal and the per-call signal are merged: either one
      * cancels the request. */
     const signals = [this.clientCancellation(), requestOptions?.signal].filter(
@@ -756,7 +780,13 @@ export abstract class BaseApi {
         await BaseApi.untilAborted(effectiveAuth.getAuthHeadersAsync(), signal),
       );
       overlay(authHeaders);
-      const cookies = effectiveAuth.getCookieParams();
+      const keyedCookies = effectiveAuth as AsyncKeyAuthenticator;
+      const cookies = keyedCookies.getCookieParamsAsync
+        ? await BaseApi.untilAborted(
+            keyedCookies.getCookieParamsAsync(),
+            signal,
+          )
+        : effectiveAuth.getCookieParams();
       const cookieEntries = Object.entries(cookies);
       if (cookieEntries.length > 0) {
         /* RFC 6265 — don't URL-encode cookie name/value; most cookie
@@ -778,8 +808,8 @@ export abstract class BaseApi {
             return `${k}=${v}`;
           })
           .join("; ");
-        const existing = headers["Cookie"];
-        headers["Cookie"] = existing ? `${existing}; ${cookieStr}` : cookieStr;
+        const existing = BaseApi.cookieOf(headers);
+        overlay({ Cookie: existing ? `${existing}; ${cookieStr}` : cookieStr });
       }
       /* A challenge authenticator answers the challenge it remembers (D192). */
       if (isChallengeAuthenticator(renewableAuth)) {
@@ -918,35 +948,25 @@ export abstract class BaseApi {
       statusCode = response.statusCode;
       responseHeaders = response.headers;
 
-      /* A revoked or rotated token keeps failing while it is cached. An OAuth2
-       * or OpenID Connect authenticator drops it on a 401, obtains a new one (a
-       * refresh grant first) and the request is replayed once with fresh
-       * headers. A multipart body is replayed only when every file part is
-       * replayable, and a failed re-authentication leaves the 401 as it is. API key, basic and bearer
-       * authenticators have no token to drop and never replay. */
+      /* A revoked or rotated token keeps failing while it is cached. An
+       * authenticator that can drop its token does so on a 401, whether or not
+       * the request can be sent again (D349). A replayable request is then sent
+       * once more with fresh headers (a refresh grant first), and a failed
+       * renewal leaves the 401 as it is. A multipart body is replayable only when
+       * every file part is. API key, basic and bearer authenticators have no
+       * token to drop and never replay. */
       const renewable = renewableAuth as RenewableAuthenticator | null;
       if (
         response.statusCode === 401 &&
         renewableAuth != null &&
-        typeof renewable?.invalidateAccessToken === "function" &&
-        BaseApi.isReplayableBody(serializedBody)
+        typeof renewable?.invalidateAccessToken === "function"
       ) {
         BaseApi.dropRefusedToken(renewable, sentHeaders);
-        let freshAuthHeaders: Record<string, string> | null;
-        try {
-          freshAuthHeaders = withoutCallHeaders(
-            await BaseApi.untilAborted(
-              renewableAuth.getAuthHeadersAsync(),
-              signal,
-            ),
-          );
-        } catch (error) {
-          if (!(error instanceof OpenAPIException)) {
-            throw error;
-          }
-          freshAuthHeaders = null;
-        }
-        if (freshAuthHeaders !== null) {
+        const renewed = BaseApi.isReplayableBody(serializedBody)
+          ? await BaseApi.renewedHeaders(renewableAuth, signal)
+          : null;
+        if (renewed !== null) {
+          const freshAuthHeaders = withoutCallHeaders(renewed);
           const names = new Set(
             Object.keys(freshAuthHeaders).map((key) => key.toLowerCase()),
           );
@@ -1151,6 +1171,35 @@ export abstract class BaseApi {
     }
   }
 
+  /**
+   * The headers of the credential after its token was dropped, or `null` when
+   * it cannot be renewed, so that the caller gets the 401. A cancellation is raised.
+   */
+  private static async renewedHeaders(
+    auth: Authenticator,
+    signal: AbortSignal | undefined,
+  ): Promise<Record<string, string> | null> {
+    try {
+      return await BaseApi.untilAborted(auth.getAuthHeadersAsync(), signal);
+    } catch (error) {
+      signal?.throwIfAborted();
+      if (
+        (error as { name?: unknown } | null | undefined)?.name === "AbortError"
+      ) {
+        throw error;
+      }
+      return null;
+    }
+  }
+
+  /** The value of the `Cookie` header among these, whatever its case, or `''`. */
+  private static cookieOf(headers: Readonly<Record<string, string>>): string {
+    const entry = Object.entries(headers).find(
+      ([name]) => name.toLowerCase() === "cookie",
+    );
+    return entry?.[1] ?? "";
+  }
+
   /** The most of an error body a stream call reads before it raises the error. */
   private static readonly STREAM_ERROR_BODY_LIMIT = 64 * 1024;
 
@@ -1191,22 +1240,12 @@ export abstract class BaseApi {
     if (
       response.statusCode === 401 &&
       effectiveAuth != null &&
-      typeof renewable?.invalidateAccessToken === "function" &&
-      BaseApi.isReplayableBody(serializedBody)
+      typeof renewable?.invalidateAccessToken === "function"
     ) {
       BaseApi.dropRefusedToken(renewable, sentHeaders());
-      let freshAuthHeaders: Record<string, string> | null;
-      try {
-        freshAuthHeaders = await BaseApi.untilAborted(
-          effectiveAuth.getAuthHeadersAsync(),
-          signal,
-        );
-      } catch (error) {
-        if (!(error instanceof OpenAPIException)) {
-          throw error;
-        }
-        freshAuthHeaders = null;
-      }
+      const freshAuthHeaders = BaseApi.isReplayableBody(serializedBody)
+        ? await BaseApi.renewedHeaders(effectiveAuth, signal)
+        : null;
       if (freshAuthHeaders !== null) {
         await response.close();
         const names = new Set(
@@ -1823,6 +1862,12 @@ type RenewableAuthenticator = Authenticator & {
   invalidateRefusedToken?: (refusedToken: string) => void;
 };
 
+/** An authenticator whose key may come from an asynchronous provider. */
+type AsyncKeyAuthenticator = Authenticator & {
+  getQueryParamsAsync?: () => Promise<Record<string, string>>;
+  getCookieParamsAsync?: () => Promise<Record<string, string>>;
+};
+
 /**
  * The credentials of every scheme one security requirement names together: the headers, query
  * parameters and cookies of all of them are sent. One holding a token authenticator also hands
@@ -1833,9 +1878,17 @@ function allOfAuthenticator(parts: readonly Authenticator[]): Authenticator {
     read: (part: Authenticator) => Record<string, string>,
   ): Record<string, string> =>
     Object.assign({}, ...parts.map(read)) as Record<string, string>;
-  const composite: RenewableAuthenticator & {
-    setApiClient?: (apiClient: ApiClient) => void;
-  } = {
+  const mergeAsync = async (
+    read: (part: AsyncKeyAuthenticator) => Promise<Record<string, string>>,
+  ): Promise<Record<string, string>> =>
+    Object.assign({}, ...(await Promise.all(parts.map(read)))) as Record<
+      string,
+      string
+    >;
+  const composite: RenewableAuthenticator &
+    AsyncKeyAuthenticator & {
+      setApiClient?: (apiClient: ApiClient) => void;
+    } = {
     getHost: () => (parts[0] as Authenticator).getHost(),
     getAuthHeaders: () => merge((part) => part.getAuthHeaders()),
     getAuthHeadersAsync: async () => {
@@ -1847,6 +1900,18 @@ function allOfAuthenticator(parts: readonly Authenticator[]): Authenticator {
     },
     getQueryParams: () => merge((part) => part.getQueryParams()),
     getCookieParams: () => merge((part) => part.getCookieParams()),
+    getQueryParamsAsync: () =>
+      mergeAsync(
+        (part) =>
+          part.getQueryParamsAsync?.() ??
+          Promise.resolve(part.getQueryParams()),
+      ),
+    getCookieParamsAsync: () =>
+      mergeAsync(
+        (part) =>
+          part.getCookieParamsAsync?.() ??
+          Promise.resolve(part.getCookieParams()),
+      ),
   };
   if (parts.some((part) => isHttpAwareAuthenticator(part))) {
     composite.setApiClient = (apiClient: ApiClient): void => {
@@ -1856,6 +1921,15 @@ function allOfAuthenticator(parts: readonly Authenticator[]): Authenticator {
         }
       }
     };
+  }
+  /* The capability, not the type, decides the replay after a 401 (D349). */
+  if (
+    parts.some(
+      (part) =>
+        typeof (part as RenewableAuthenticator).invalidateAccessToken ===
+        "function",
+    )
+  ) {
     composite.invalidateAccessToken = (): void => {
       for (const part of parts) {
         (part as RenewableAuthenticator).invalidateAccessToken?.();

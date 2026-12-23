@@ -27,6 +27,7 @@ use PetstoreClient\BodySource;
 use PetstoreClient\ByteStream;
 use PetstoreClient\CancellationToken;
 use PetstoreClient\CancellationScope;
+use PetstoreClient\CancelledException;
 use PetstoreClient\CallInfo;
 use PetstoreClient\CallObserver;
 use PetstoreClient\CallOutcome;
@@ -1020,6 +1021,7 @@ class BaseApi
             $headers = $this->headerSelector->selectHeaders($accepts, $contentType ?? '', $isMultipart);
             $headers = $this->mergeHeaders($headers, $this->config->defaultHeaders);
             $headers = $this->mergeHeaders($headers, $headerParams);
+            $credentialCookie = '';
             if ($effectiveAuth instanceof Authenticator) {
                 $headers = $this->mergeHeaders($headers, $effectiveAuth->getAuthHeaders(CancellationScope::current()));
                 $cookies = $effectiveAuth->getCookieParams();
@@ -1043,9 +1045,7 @@ class BaseApi
                         }
                         $cookieParts[] = $k . '=' . $v;
                     }
-                    $cookieStr = implode('; ', $cookieParts);
-                    $existing = $headers['Cookie'] ?? '';
-                    $headers['Cookie'] = $existing !== '' ? $existing . '; ' . $cookieStr : $cookieStr;
+                    $credentialCookie = implode('; ', $cookieParts);
                 }
                 /* A digest authenticator answers the challenge it remembers (D192). */
                 if ($effectiveAuth instanceof DigestAuthenticator) {
@@ -1055,13 +1055,28 @@ class BaseApi
                     }
                 }
             }
+            $callCookie = '';
             foreach ($callHeaders ?? [] as $name => $value) {
+                if (strcasecmp((string) $name, 'Cookie') === 0) {
+                    $callCookie = $value;
+                    continue;
+                }
                 foreach (array_keys($headers) as $existing) {
                     if (strcasecmp((string) $existing, (string) $name) === 0) {
                         unset($headers[$existing]);
                     }
                 }
                 $headers[$name] = $value;
+            }
+            if ($callCookie !== '' || $credentialCookie !== '') {
+                /* Cookie is a list (D348): the caller's value, then the operation's cookie
+                 * parameters, then the credential cookies. An empty value is absent. */
+                $ownCookies = $callCookie === '' ? $headers : $headerParams;
+                $cookie = implode('; ', array_filter(
+                    [$callCookie, array_change_key_case($ownCookies)['cookie'] ?? '', $credentialCookie],
+                    static fn (string $part): bool => $part !== ''
+                ));
+                $headers = $this->mergeHeaders($headers, ['Cookie' => $cookie]);
             }
             TraceContextUtil::injectTraceContext($headers);
 
@@ -1166,27 +1181,30 @@ class BaseApi
                     $response->statusCode === 401
                     && $renewableAuth instanceof Authenticator
                     && $this->renewableAuthenticators($renewableAuth) !== []
-                    && $this->isReplayableBody($serializedBody)
                 ) {
                     /* A revoked or rotated token keeps failing while it is cached.
-                     * Drop it, obtain a new one (a refresh grant first) and replay the
-                     * request once. A body that cannot be replayed (a stream) is not
-                     * retried, and a failed re-authentication leaves the 401 as is. */
+                     * Drop it, whether or not the request can be sent again (D349). */
                     $this->dropRefusedToken($this->renewableAuthenticators($renewableAuth), $sentHeaders);
-                    try {
-                        $retryAuthHeaders = $renewableAuth->getAuthHeaders(CancellationScope::current());
-                    } catch (\PetstoreClient\Errors\OpenAPIException) {
-                        $retryAuthHeaders = null;
-                    }
-                    if ($retryAuthHeaders !== null) {
-                        $response = $this->apiClient->sendRequest(
-                            $method,
-                            $url,
-                            array_merge($headersForAttempt(), $retryAuthHeaders),
-                            $serializedBody
-                        );
-                        $statusCode = $response->statusCode;
-                        $responseHeaders = $response->headers;
+                    if ($this->isReplayableBody($serializedBody)) {
+                        /* Obtain a new token (a refresh grant first) and replay the request
+                         * once. A failed renewal leaves the 401 as is; a cancellation does not. */
+                        try {
+                            $retryAuthHeaders = $renewableAuth->getAuthHeaders(CancellationScope::current());
+                        } catch (CancelledException $cancelled) {
+                            throw $cancelled;
+                        } catch (\Throwable) {
+                            $retryAuthHeaders = null;
+                        }
+                        if ($retryAuthHeaders !== null) {
+                            $response = $this->apiClient->sendRequest(
+                                $method,
+                                $url,
+                                array_merge($headersForAttempt(), $retryAuthHeaders),
+                                $serializedBody
+                            );
+                            $statusCode = $response->statusCode;
+                            $responseHeaders = $response->headers;
+                        }
                     }
                 }
 
@@ -1289,29 +1307,33 @@ class BaseApi
             $stream->statusCode === 401
             && $effectiveAuth instanceof Authenticator
             && $this->renewableAuthenticators($effectiveAuth) !== []
-            && $this->isReplayableBody($serializedBody)
         ) {
-            /* The same replay as a buffered call: drop the cached token, obtain a new one and send
-             * the request once more. The refused response is closed unread. */
+            /* The same as a buffered call: drop the cached token and, when the body can be sent
+             * again, obtain a new one and send the request once more. */
             $this->dropRefusedToken($this->renewableAuthenticators($effectiveAuth), $sentHeaders);
-            try {
-                $retryAuthHeaders = $effectiveAuth->getAuthHeaders(CancellationScope::current());
-            } catch (\PetstoreClient\Errors\OpenAPIException) {
-                $retryAuthHeaders = null;
-            }
-            if ($retryAuthHeaders !== null) {
-                $stream->close();
-                $stream = $this->callStreaming(
-                    $method,
-                    $url,
-                    static fn (): array => array_merge($headersForAttempt(), $retryAuthHeaders),
-                    $serializedBody,
-                    $timeout,
-                    $maxRetries,
-                    $idleTimeoutMs
-                );
-                $statusCode = $stream->statusCode;
-                $responseHeaders = $stream->headers;
+            if ($this->isReplayableBody($serializedBody)) {
+                try {
+                    $retryAuthHeaders = $effectiveAuth->getAuthHeaders(CancellationScope::current());
+                } catch (CancelledException $cancelled) {
+                    $stream->close();
+                    throw $cancelled;
+                } catch (\Throwable) {
+                    $retryAuthHeaders = null;
+                }
+                if ($retryAuthHeaders !== null) {
+                    $stream->close();
+                    $stream = $this->callStreaming(
+                        $method,
+                        $url,
+                        static fn (): array => array_merge($headersForAttempt(), $retryAuthHeaders),
+                        $serializedBody,
+                        $timeout,
+                        $maxRetries,
+                        $idleTimeoutMs
+                    );
+                    $statusCode = $stream->statusCode;
+                    $responseHeaders = $stream->headers;
+                }
             }
         }
 

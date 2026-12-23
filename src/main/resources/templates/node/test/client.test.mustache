@@ -154,7 +154,7 @@ describe('{{clientClassName}}', () => {
       delete process.env[variable];
 
       expect(() => {{clientClassName}}.withToken('{{{basePathLiteral}}}')).toThrow(
-        new TypeError(`Bearer token is required: pass it explicitly or set ${variable}`)
+        new TypeError(`Missing the credential 'token': pass it, or set the environment variable ${variable}`)
       );
     });
 
@@ -163,7 +163,7 @@ describe('{{clientClassName}}', () => {
       process.env[variable] = '';
 
       expect(() => {{clientClassName}}.withToken('{{{basePathLiteral}}}')).toThrow(
-        new TypeError(`Bearer token is required: pass it explicitly or set ${variable}`)
+        new TypeError(`Missing the credential 'token': pass it, or set the environment variable ${variable}`)
       );
     });
 

@@ -23,7 +23,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
                                                       Petstore::Client::Auth::ApiKeyLocation::HEADER, env: {})
     end).must_raise ArgumentError
 
-    _(error.message).must_equal "Missing API key for 'X-Api-Key': pass it or set the environment variable #{prefix}_API_KEY"
+    _(error.message).must_equal "Missing the credential 'api_key': pass it, or set the environment variable #{prefix}_API_KEY"
   end
 
   # bhv: misc189
@@ -272,7 +272,49 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
       )
     }).must_raise ArgumentError
 
-    _(error.message).must_equal "Missing API key for 'X-Api-Key': pass it or set the environment variable #{prefix}_API_KEY"
+    _(error.message).must_equal "Missing the credential 'api_key': pass it, or set the environment variable #{prefix}_API_KEY"
+  end
+
+  # bhv: auth059
+  it 'a key left out is read from its variable and sent, and without the variable construction fails' do
+    variable = "#{Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX}_API_KEY"
+    location = Petstore::Client::Auth::ApiKeyLocation::HEADER
+    auth = Petstore::Client::Auth::ApiKeyAuthenticator.new('https://api.example.com', 'X-Api-Key', nil, location, env: { variable => 'from-env' })
+
+    _(auth.auth_headers).must_equal('X-Api-Key' => 'from-env')
+    error = assert_raises(ArgumentError) do
+      Petstore::Client::Auth::ApiKeyAuthenticator.new('https://api.example.com', 'X-Api-Key', nil, location, env: {})
+    end
+    _(error.message).must_equal "Missing the credential 'api_key': pass it, or set the environment variable #{variable}"
+  end
+
+  # bhv: auth005
+  it 'a key from a provider function is obtained again for each request wherever it is sent' do
+    calls = 0
+    provider = -> { "key-#{calls += 1}" }
+    build = lambda do |location|
+      Petstore::Client::Auth::ApiKeyAuthenticator.new('https://api.example.com', 'X-Api-Key', nil, location, api_key_provider: provider, env: {})
+    end
+    header = build.call(Petstore::Client::Auth::ApiKeyLocation::HEADER)
+    query = build.call(Petstore::Client::Auth::ApiKeyLocation::QUERY)
+    cookie = build.call(Petstore::Client::Auth::ApiKeyLocation::COOKIE)
+
+    _(header.auth_headers).must_equal('X-Api-Key' => 'key-1')
+    _(header.auth_headers).must_equal('X-Api-Key' => 'key-2')
+    _(query.query_params).must_equal('X-Api-Key' => 'key-3')
+    _(query.query_params).must_equal('X-Api-Key' => 'key-4')
+    _(cookie.cookie_params).must_equal('X-Api-Key' => 'key-5')
+    _(cookie.cookie_params).must_equal('X-Api-Key' => 'key-6')
+  end
+
+  # bhv: misc060
+  it 'supplying both an API key and an API key provider is refused' do
+    error = assert_raises(ArgumentError) do
+      Petstore::Client::Auth::ApiKeyAuthenticator.new(
+        'https://api.example.com', 'X-Api-Key', 'explicit', Petstore::Client::Auth::ApiKeyLocation::HEADER, api_key_provider: -> { 'p' }
+      )
+    end
+    _(error.message).must_equal 'Pass either an API key or an API key provider, not both'
   end
 
   # bhv: auth007

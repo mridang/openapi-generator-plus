@@ -168,21 +168,55 @@ void main() {
           ),
           throwsArgumentError,
         );
+        for (final (username, password, message) in [
+          ('', 'pw', 'Basic auth username must not be empty'),
+          ('alice', '', 'Basic auth password must not be empty'),
+        ]) {
+          expect(
+            () => BasicAuthenticator(
+              host: 'https://api.example.com',
+              username: username,
+              password: password,
+            ),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.message,
+                'message',
+                equals(message),
+              ),
+            ),
+          );
+        }
       },
     );
 
     test(
-      'a token or credentials provider is asked again for each request',
-      tags: ['auth037'],
+      'an absent basic credential is read from its variable or refused naming it',
+      tags: ['auth059'],
       () {
-        var calls = 0;
         final auth = BasicAuthenticator(
           host: 'https://api.example.com',
-          credentialsProvider: () => ('alice', 'pw${++calls}'),
+          username: 'alice',
+          environment: {BasicAuthenticator.defaultPasswordVariable: 'pw1'},
         );
 
         expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw1')));
-        expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw2')));
+        expect(
+          () => BasicAuthenticator(
+            host: 'https://api.example.com',
+            username: 'alice',
+            environment: const {},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              equals(
+                "Missing the credential 'password': pass it, or set the environment variable ${BasicAuthenticator.defaultPasswordVariable}",
+              ),
+            ),
+          ),
+        );
       },
     );
 
@@ -694,6 +728,36 @@ void main() {
 
         expect(shown, contains('***'));
         expect(shown, isNot(contains('Circle of Life')));
+      },
+    );
+
+    test(
+      'an absent digest credential is read from its variable or refused naming it',
+      tags: ['auth059'],
+      () {
+        final auth = DigestAuthenticator(
+          host: 'https://api.example.com',
+          username: 'alice',
+          environment: {DigestAuthenticator.defaultPasswordVariable: 'pw1'},
+        );
+
+        expect(auth.toString(), contains('alice'));
+        expect(
+          () => DigestAuthenticator(
+            host: 'https://api.example.com',
+            username: 'alice',
+            environment: const {},
+          ),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              equals(
+                "Missing the credential 'password': pass it, or set the environment variable ${DigestAuthenticator.defaultPasswordVariable}",
+              ),
+            ),
+          ),
+        );
       },
     );
   });

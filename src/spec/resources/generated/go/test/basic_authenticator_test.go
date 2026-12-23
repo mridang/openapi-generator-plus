@@ -367,3 +367,31 @@ func TestBasicAuthenticator_ASecretPasswordIsSentAsItsValueAndNeverPrinted(t *te
 		t.Errorf("the authenticator printed the password")
 	}
 }
+
+// bhv: auth059
+func TestBasicAuthenticator_AnAbsentCredentialIsReadFromItsVariableOrFailsAtConstruction(t *testing.T) {
+	password := strings.Repeat("p", 8)
+	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", "env-user")
+	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD", password)
+	a, err := auth.NewBasicAuthenticator("https://api.example.com", "", "")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := "Basic " + base64.StdEncoding.EncodeToString([]byte("env-user:"+password))
+	if got := a.AuthHeaders()["Authorization"]; got != want {
+		t.Errorf("expected %q, got %q", want, got)
+	}
+
+	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD", "")
+	_, err = auth.NewBasicAuthenticator("https://api.example.com", "user", "")
+	wantError := "missing the credential 'password': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD"
+	if !errors.Is(err, auth.ErrMissingCredential) || err.Error() != wantError {
+		t.Errorf("expected %q, got %v", wantError, err)
+	}
+	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", "")
+	_, err = auth.NewBasicAuthenticator("https://api.example.com", "", password)
+	wantError = "missing the credential 'username': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME"
+	if !errors.Is(err, auth.ErrMissingCredential) || err.Error() != wantError {
+		t.Errorf("expected %q, got %v", wantError, err)
+	}
+}

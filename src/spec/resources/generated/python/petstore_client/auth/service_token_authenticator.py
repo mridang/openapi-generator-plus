@@ -37,7 +37,7 @@ class ServiceTokenAuthenticator(BearerAuthenticator):
     ) -> None:
         if token_provider is not None:
             if token is not None:
-                raise ValueError("Give a bearer token or a token provider, not both")
+                raise ValueError("Pass either a token or a token provider, not both")
             super().__init__(host, token_provider=token_provider)
             return
         token = resolve_credential(

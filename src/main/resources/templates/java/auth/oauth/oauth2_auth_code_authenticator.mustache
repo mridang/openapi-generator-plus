@@ -4,6 +4,7 @@ package {{invokerPackage}}.auth.oauth;
 
 import {{invokerPackage}}.ApiClient;
 import {{invokerPackage}}.SecretString;
+import {{invokerPackage}}.auth.Authenticator.AccessTokenInvalidator;
 import {{invokerPackage}}.auth.HttpAwareAuthenticator;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -35,8 +36,12 @@ import javax.annotation.Nullable;
  *       sends the verifier as {@code code_verifier}</li>
  *   <li>Use the authenticator normally — tokens are managed automatically</li>
  * </ol>
+ *
+ * <p>A credential that is {@code null} is read once, when the authenticator is built, from
+ * {@code {{envClientIdVariable}}}, {@code {{envClientSecretVariable}}} or
+ * {@code {{envRedirectUriVariable}}}.
  */
-public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthenticator {
+public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidator {
 
     private final String             host;
     private final String             clientId;
@@ -62,9 +67,9 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
      * @param redirectUri      redirect URI registered with the OAuth2 provider
      * @param scopes           requested scopes
      */
-    public OAuth2AuthorizationCodeAuthenticator(String host, String clientId,
-            String clientSecret, String authorizationUrl, String tokenUrl,
-            String redirectUri, List<String> scopes) {
+    public OAuth2AuthorizationCodeAuthenticator(String host, @Nullable String clientId,
+            @Nullable String clientSecret, String authorizationUrl, String tokenUrl,
+            @Nullable String redirectUri, List<String> scopes) {
         this(host, clientId, clientSecret, authorizationUrl, tokenUrl, redirectUri, scopes,
                 (String) null);
     }
@@ -80,10 +85,11 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
      * @param redirectUri      redirect URI registered with the OAuth2 provider
      * @param scopes           requested scopes
      */
-    public OAuth2AuthorizationCodeAuthenticator(String host, String clientId,
-            {{secretTypeName}} clientSecret, String authorizationUrl, String tokenUrl,
-            String redirectUri, List<String> scopes) {
-        this(host, clientId, clientSecret.expose(), authorizationUrl, tokenUrl, redirectUri, scopes);
+    public OAuth2AuthorizationCodeAuthenticator(String host, @Nullable String clientId,
+            @Nullable {{secretTypeName}} clientSecret, String authorizationUrl, String tokenUrl,
+            @Nullable String redirectUri, List<String> scopes) {
+        this(host, clientId, clientSecret == null ? null : clientSecret.expose(), authorizationUrl,
+                tokenUrl, redirectUri, scopes);
     }
 
     /**
@@ -98,11 +104,27 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
      * @param scopes           requested scopes
      * @param refreshUrl       refresh token endpoint URL (falls back to tokenUrl if null)
      */
-    public OAuth2AuthorizationCodeAuthenticator(String host, String clientId,
-            String clientSecret, String authorizationUrl, String tokenUrl,
-            String redirectUri, List<String> scopes, @Nullable String refreshUrl) {
-        this(host, clientId, clientSecret, authorizationUrl, tokenUrl, refreshUrl,
-                redirectUri, scopes, new OAuth2TokenManager());
+    public OAuth2AuthorizationCodeAuthenticator(String host, @Nullable String clientId,
+            @Nullable String clientSecret, String authorizationUrl, String tokenUrl,
+            @Nullable String redirectUri, List<String> scopes, @Nullable String refreshUrl) {
+        this(host, clientId, clientSecret, authorizationUrl, tokenUrl, redirectUri, scopes,
+                refreshUrl, System.getenv());
+    }
+
+    /* Package-private so a test can supply the environment instead of the process one. */
+    OAuth2AuthorizationCodeAuthenticator(String host, @Nullable String clientId,
+            @Nullable String clientSecret, String authorizationUrl, String tokenUrl,
+            @Nullable String redirectUri, List<String> scopes, @Nullable String refreshUrl,
+            Map<String, String> environment) {
+        this(host,
+                OAuth2TokenManager.resolveCredential(
+                        clientId, "client_id", "{{envClientIdVariable}}", environment),
+                OAuth2TokenManager.resolveCredential(
+                        clientSecret, "client_secret", "{{envClientSecretVariable}}", environment),
+                authorizationUrl, tokenUrl, refreshUrl,
+                OAuth2TokenManager.resolveCredential(
+                        redirectUri, "redirect_uri", "{{envRedirectUriVariable}}", environment),
+                scopes, new OAuth2TokenManager());
     }
 
     /**
@@ -229,8 +251,8 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
         params.put("client_secret", clientSecret.expose());
         params.put("redirect_uri", redirectUri);
         /* RFC 7636 section 4.5: prove the challenge sent with the authorization
-         * request. The verifier is single use. */
-        String verifier = pkceVerifier.getAndSet(null);
+         * request. The verifier is kept until an exchange succeeds. */
+        String verifier = pkceVerifier.get();
         if (verifier != null) {
             params.put("code_verifier", verifier);
         }
@@ -238,6 +260,8 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
          * bypasses the token cache and the refresh grant, replaces the session
          * on success and keeps the previous one on failure. */
         tokenManager.exchange(tokenUrl, params, Collections.emptyMap(), idTokenCheck);
+        /* A verifier of an authorization URL built meanwhile is kept. */
+        pkceVerifier.compareAndSet(verifier, null);
     }
 
     /**
@@ -273,10 +297,10 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
         }
         Map<String, String> params = new LinkedHashMap<>();
         params.put("grant_type", "refresh_token");
-        /* An OP that issued no refresh_token leaves none to send. Put an empty
-         * value rather than null (which would fail to form-encode) so the OP
-         * answers with its typed OAuth2ServerException. RFC 6749 section 6:
-         * the refresh authenticates the client like the code exchange did. */
+        /* An OP that issued no refresh_token leaves an empty value, which the
+         * token manager refuses once the access token has expired. RFC 6749
+         * section 6: the refresh authenticates the client like the code
+         * exchange did. */
         String refreshToken = tokenManager.getRefreshToken();
         params.put("refresh_token", refreshToken != null ? refreshToken : "");
         params.put("client_id", clientId);

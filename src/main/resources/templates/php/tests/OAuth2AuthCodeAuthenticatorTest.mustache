@@ -195,6 +195,64 @@ test('the authorization code exchange body uses a fixed parameter order', functi
     );
 })->group('authoauthtwoauthcode032');
 
+test('an expired token with no refresh token fails without a token request', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+        'access_token' => 'a',
+        'expires_in' => 0,
+    ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->exchangeCode('C');
+
+    expect(fn () => $authenticator->getAuthHeaders())
+        ->toThrow(function (\{{invokerPackage}}\Errors\OAuth2TokenException $e): void {
+            expect($e::class)->toBe(\{{invokerPackage}}\Errors\OAuth2TokenException::class);
+            expect($e->getMessage())->toBe('The access token expired and no refresh token is held');
+        });
+    expect($client->capturedRequests)->toHaveCount(1);
+})->group('authoauthtwoauthcode033');
+
+test('the PKCE verifier is kept until a code exchange succeeds', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueFailure(new \RuntimeException('connection reset'));
+    foreach (['first', 'second'] as $token) {
+        $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+            'access_token' => $token,
+            'expires_in' => 3600,
+        ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+    }
+    $authenticator = new OAuth2AuthorizationCodeAuthenticator(
+        'https://api.example.com',
+        'my-client-id',
+        'my-client-secret',
+        'https://auth.example.com/authorize',
+        'https://auth.example.com/token',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+    $authenticator->buildAuthorizationUrl('s');
+
+    expect(fn () => $authenticator->exchangeCode('C'))->toThrow(\RuntimeException::class);
+    $authenticator->exchangeCode('C');
+    $authenticator->exchangeCode('D');
+
+    parse_str((string) $client->capturedRequests[0]['body'], $failed);
+    parse_str((string) $client->capturedRequests[1]['body'], $succeeded);
+    expect($failed['code_verifier'] ?? null)->toBeString();
+    expect($succeeded['code_verifier'] ?? null)->toBe($failed['code_verifier'] ?? null);
+    expect($client->capturedRequests[2]['body'])->not->toContain('code_verifier');
+})->group('authoauthtwoauthcode034');
+
 test('throws before exchange code called', function (): void {
     $client = makeOAuth2AuthCodeMockClient();
     $authenticator = new OAuth2AuthorizationCodeAuthenticator(

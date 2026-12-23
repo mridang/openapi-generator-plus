@@ -302,6 +302,44 @@ class OpenIdConnectAuthenticatorTest {
     }
 
     @Test
+    @Tag("authoidc054")
+    @DisplayName("a discovery document that does not parse is refused as invalid JSON and nothing follows")
+    fun aDiscoveryDocumentThatDoesNotParseIsRefusedAsInvalidJSON() {
+        val client = FakeApiClient()
+        client.enqueue("<html></html>")
+        val auth = createAuthenticator()
+        auth.setApiClient(client)
+
+        val ex =
+            assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
+                runBlocking { auth.buildAuthorizationUrl() }
+            }
+
+        assertEquals("OIDC discovery document is not valid JSON", ex.message)
+        assertEquals(1, client.getCount)
+        assertEquals("GET", client.lastMethod)
+    }
+
+    @Test
+    @Tag("authoidc055")
+    @DisplayName("a discovery document that is valid JSON but no object is refused as not an object")
+    fun aDiscoveryDocumentThatIsValidJSONButNoObjectIsRefused() {
+        for (body in listOf("[]", "\"x\"")) {
+            val client = FakeApiClient()
+            client.enqueue(body)
+            val auth = createAuthenticator()
+            auth.setApiClient(client)
+
+            val ex =
+                assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
+                    runBlocking { auth.buildAuthorizationUrl() }
+                }
+
+            assertEquals("OIDC discovery document is not a JSON object", ex.message, body)
+        }
+    }
+
+    @Test
     @Tag("misc070")
     @DisplayName("a discovery document that is not a JSON object raises a serialization error without the body")
     fun aDiscoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody() {
@@ -378,7 +416,7 @@ class OpenIdConnectAuthenticatorTest {
             assertThrowsExactly(com.example.petstore.errors.SerializationException::class.java) {
                 runBlocking { auth.buildAuthorizationUrl() }
             }
-        assertEquals("OIDC discovery document is not a JSON object", ex.message)
+        assertEquals("OIDC discovery document is not valid JSON", ex.message)
         assertNull(ex.cause)
     }
 

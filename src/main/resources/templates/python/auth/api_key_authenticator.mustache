@@ -1,8 +1,9 @@
 {{>api_info}}
 
 from dataclasses import dataclass, field
-from typing import Dict, Union
+from typing import Callable, Dict, Optional, Union
 
+from ._credentials import resolve_credential
 from .base_authenticator import BaseAuthenticator
 from ..secret_string import {{secretTypeName}}, plain
 from .api_key_location import ApiKeyLocation
@@ -11,9 +12,38 @@ from .api_key_location import ApiKeyLocation
 _ASCII_WHITESPACE = " \t\n\r\f\v"
 
 
-@dataclass(frozen=True, eq=False)
+def _check_key(value: str, key_param_name: str, location: ApiKeyLocation) -> None:
+    """Reject a key that is blank or that cannot be sent at its location."""
+    # Validation applies to ALL locations: empty/whitespace API keys
+    # and CR/LF/NUL are always programmer errors. RFC 7230 §3.2.6
+    # printable-ASCII rule still applies to HEADER values.
+    if not value or not value.strip(_ASCII_WHITESPACE):
+        raise ValueError(f"API key value for '{key_param_name}' must not be empty")
+    if any(c in ('\r', '\n', '\x00') for c in value):
+        raise ValueError(
+            f"API key value for '{key_param_name}' contains "
+            f"forbidden control characters (CR/LF/NUL)"
+        )
+    if location == ApiKeyLocation.HEADER and any(
+        c != '\t' and (ord(c) < 0x20 or ord(c) >= 0x7F)
+        for c in value
+    ):
+        raise ValueError(
+            f"API key for header '{key_param_name}' must contain "
+            f"only printable ASCII characters (RFC 7230 §3.2.6)"
+        )
+
+
+@dataclass(frozen=True, eq=False, init=False)
 class ApiKeyAuthenticator(BaseAuthenticator):
-    """Authenticator for API key authentication."""
+    """Authenticator for API key authentication.
+
+    Give it a static ``api_key``, or an ``api_key_provider`` callable that
+    returns the current key and runs for every request; give one of the two,
+    never both. With neither, the key is read once, here, from
+    ``{{envApiKeyVariable}}`` (an empty variable counts as
+    unset), and ``ValueError`` is raised when it is not there.
+    """
 
     host: str
     key_param_name: str
@@ -21,47 +51,54 @@ class ApiKeyAuthenticator(BaseAuthenticator):
     # auto-generated repr/str (e.g. logging, f-strings, %r).
     api_key: Union[str, {{secretTypeName}}] = field(repr=False)
     location: ApiKeyLocation
+    api_key_provider: Optional[Callable[[], str]] = field(default=None, repr=False)
 
-    def __post_init__(self) -> None:
-        raw = plain(self.api_key)
-        # Validation applies to ALL locations: empty/whitespace API keys
-        # and CR/LF/NUL are always programmer errors. RFC 7230 §3.2.6
-        # printable-ASCII rule still applies to HEADER values.
-        if not raw or not raw.strip(_ASCII_WHITESPACE):
-            raise ValueError(
-                f"API key value for '{self.key_param_name}' must not be empty"
-            )
-        if any(c in ('\r', '\n', '\x00') for c in raw):
-            raise ValueError(
-                f"API key value for '{self.key_param_name}' contains "
-                f"forbidden control characters (CR/LF/NUL)"
-            )
-        if self.location == ApiKeyLocation.HEADER and any(
-            c != '\t' and (ord(c) < 0x20 or ord(c) >= 0x7F)
-            for c in raw
-        ):
-            raise ValueError(
-                f"API key for header '{self.key_param_name}' must contain "
-                f"only printable ASCII characters (RFC 7230 §3.2.6)"
-            )
+    def __init__(
+        self,
+        host: str,
+        key_param_name: str,
+        api_key: Optional[Union[str, {{secretTypeName}}]],
+        location: ApiKeyLocation,
+        api_key_provider: Optional[Callable[[], str]] = None,
+    ) -> None:
+        object.__setattr__(self, 'host', host)
+        object.__setattr__(self, 'key_param_name', key_param_name)
+        object.__setattr__(self, 'location', location)
+        object.__setattr__(self, 'api_key_provider', api_key_provider)
+        if api_key_provider is not None:
+            if api_key is not None:
+                raise ValueError(
+                    'Pass either an API key or an API key provider, not both'
+                )
+            object.__setattr__(self, 'api_key', '')
+            return
+        raw = plain(resolve_credential(api_key, '{{envApiKeyVariable}}', 'api_key'))
+        _check_key(raw, key_param_name, location)
         object.__setattr__(self, 'api_key', {{secretTypeName}}(raw))
+
+    def _key(self) -> str:
+        if self.api_key_provider is None:
+            return plain(self.api_key)
+        value = plain(self.api_key_provider())
+        _check_key(value, self.key_param_name, self.location)
+        return value
 
     def get_host(self) -> str:
         return self.host
 
     def get_auth_headers(self) -> Dict[str, str]:
         if self.location == ApiKeyLocation.HEADER:
-            return {self.key_param_name: plain(self.api_key)}
+            return {self.key_param_name: self._key()}
         return {}
 
     def get_query_params(self) -> Dict[str, str]:
         if self.location == ApiKeyLocation.QUERY:
-            return {self.key_param_name: plain(self.api_key)}
+            return {self.key_param_name: self._key()}
         return {}
 
     def get_cookie_params(self) -> Dict[str, str]:
         if self.location == ApiKeyLocation.COOKIE:
-            return {self.key_param_name: plain(self.api_key)}
+            return {self.key_param_name: self._key()}
         return {}
 
     def __repr__(self) -> str:

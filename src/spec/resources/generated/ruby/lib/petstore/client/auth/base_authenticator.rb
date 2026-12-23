@@ -77,7 +77,7 @@ module Petstore::Client
         found = credential_from(value, env_name, env)
         return found unless found.nil?
 
-        raise ArgumentError, "Missing #{label}: pass it or set the environment variable #{env_name}"
+        raise ArgumentError, "Missing the credential '#{label}': pass it, or set the environment variable #{env_name}"
       end
     end
   end

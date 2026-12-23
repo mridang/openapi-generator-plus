@@ -12,6 +12,7 @@ package com.example.petstore.auth.oauth;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.SecretString;
+import com.example.petstore.auth.Authenticator.AccessTokenInvalidator;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -43,8 +44,13 @@ import javax.annotation.Nullable;
  *       verifier as {@code code_verifier}
  *   <li>Use the authenticator normally — tokens are managed automatically
  * </ol>
+ *
+ * <p>A credential that is {@code null} is read once, when the authenticator is built, from {@code
+ * SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID}, {@code SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET} or
+ * {@code SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI}.
  */
-public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthenticator {
+public class OAuth2AuthorizationCodeAuthenticator
+    implements HttpAwareAuthenticator, AccessTokenInvalidator {
 
   private final String host;
   private final String clientId;
@@ -74,11 +80,11 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
    */
   public OAuth2AuthorizationCodeAuthenticator(
       String host,
-      String clientId,
-      String clientSecret,
+      @Nullable String clientId,
+      @Nullable String clientSecret,
       String authorizationUrl,
       String tokenUrl,
-      String redirectUri,
+      @Nullable String redirectUri,
       List<String> scopes) {
     this(
         host,
@@ -105,13 +111,20 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
    */
   public OAuth2AuthorizationCodeAuthenticator(
       String host,
-      String clientId,
-      SecretString clientSecret,
+      @Nullable String clientId,
+      @Nullable SecretString clientSecret,
       String authorizationUrl,
       String tokenUrl,
-      String redirectUri,
+      @Nullable String redirectUri,
       List<String> scopes) {
-    this(host, clientId, clientSecret.expose(), authorizationUrl, tokenUrl, redirectUri, scopes);
+    this(
+        host,
+        clientId,
+        clientSecret == null ? null : clientSecret.expose(),
+        authorizationUrl,
+        tokenUrl,
+        redirectUri,
+        scopes);
   }
 
   /**
@@ -128,11 +141,11 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
    */
   public OAuth2AuthorizationCodeAuthenticator(
       String host,
-      String clientId,
-      String clientSecret,
+      @Nullable String clientId,
+      @Nullable String clientSecret,
       String authorizationUrl,
       String tokenUrl,
-      String redirectUri,
+      @Nullable String redirectUri,
       List<String> scopes,
       @Nullable String refreshUrl) {
     this(
@@ -141,8 +154,37 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
         clientSecret,
         authorizationUrl,
         tokenUrl,
-        refreshUrl,
         redirectUri,
+        scopes,
+        refreshUrl,
+        System.getenv());
+  }
+
+  /* Package-private so a test can supply the environment instead of the process one. */
+  OAuth2AuthorizationCodeAuthenticator(
+      String host,
+      @Nullable String clientId,
+      @Nullable String clientSecret,
+      String authorizationUrl,
+      String tokenUrl,
+      @Nullable String redirectUri,
+      List<String> scopes,
+      @Nullable String refreshUrl,
+      Map<String, String> environment) {
+    this(
+        host,
+        OAuth2TokenManager.resolveCredential(
+            clientId, "client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", environment),
+        OAuth2TokenManager.resolveCredential(
+            clientSecret,
+            "client_secret",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET",
+            environment),
+        authorizationUrl,
+        tokenUrl,
+        refreshUrl,
+        OAuth2TokenManager.resolveCredential(
+            redirectUri, "redirect_uri", "SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI", environment),
         scopes,
         new OAuth2TokenManager());
   }
@@ -290,8 +332,8 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
     params.put("client_secret", clientSecret.expose());
     params.put("redirect_uri", redirectUri);
     /* RFC 7636 section 4.5: prove the challenge sent with the authorization
-     * request. The verifier is single use. */
-    String verifier = pkceVerifier.getAndSet(null);
+     * request. The verifier is kept until an exchange succeeds. */
+    String verifier = pkceVerifier.get();
     if (verifier != null) {
       params.put("code_verifier", verifier);
     }
@@ -299,6 +341,8 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
      * bypasses the token cache and the refresh grant, replaces the session
      * on success and keeps the previous one on failure. */
     tokenManager.exchange(tokenUrl, params, Collections.emptyMap(), idTokenCheck);
+    /* A verifier of an authorization URL built meanwhile is kept. */
+    pkceVerifier.compareAndSet(verifier, null);
   }
 
   /**
@@ -333,10 +377,10 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
     }
     Map<String, String> params = new LinkedHashMap<>();
     params.put("grant_type", "refresh_token");
-    /* An OP that issued no refresh_token leaves none to send. Put an empty
-     * value rather than null (which would fail to form-encode) so the OP
-     * answers with its typed OAuth2ServerException. RFC 6749 section 6:
-     * the refresh authenticates the client like the code exchange did. */
+    /* An OP that issued no refresh_token leaves an empty value, which the
+     * token manager refuses once the access token has expired. RFC 6749
+     * section 6: the refresh authenticates the client like the code
+     * exchange did. */
     String refreshToken = tokenManager.getRefreshToken();
     params.put("refresh_token", refreshToken != null ? refreshToken : "");
     params.put("client_id", clientId);

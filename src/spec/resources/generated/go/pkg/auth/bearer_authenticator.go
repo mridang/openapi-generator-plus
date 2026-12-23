@@ -54,11 +54,19 @@ func (e *invalidBearerTokenError) Unwrap() error { return ErrInvalidBearerToken 
 //   - host: the base URL of the API
 //   - token: the bearer token
 //
+// An empty token is read once, here, from SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN.
+// One found in neither place returns an error that matches ErrMissingCredential
+// and ErrInvalidBearerToken.
+//
 // RFC 7230 §3.2.6 — field-value is HTAB / SP / VCHAR / obs-text. A value
 // outside printable ASCII + TAB would allow HTTP header injection from CR/LF
 // or silently-mangled non-ASCII bytes, so the constructor returns
 // ErrInvalidBearerToken instead.
 func NewBearerAuthenticator(host, token string) (*BearerAuthenticator, error) {
+	token, err := ResolveCredential(token, "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "token")
+	if err != nil {
+		return nil, err
+	}
 	if err := validateBearerToken(token); err != nil {
 		return nil, err
 	}

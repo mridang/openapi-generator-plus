@@ -316,7 +316,7 @@
         Map<String, String> callHeaders = options != null ? options.headers() : null;
         String callRawQuery = options != null ? options.rawQuery() : null;
         if (callHeaders != null) {
-            headerParams.putAll(callHeaders);
+            addCallHeaders(headerParams, callHeaders);
         }
 {{/vendorExtensions.javaOp.when.callOptionsOptional}}
 {{#vendorExtensions.javaOp.when.mandatoryOptions}}
@@ -325,6 +325,6 @@
         Map<String, String> callHeaders = options.headers();
         String callRawQuery = options.rawQuery();
         if (callHeaders != null) {
-            headerParams.putAll(callHeaders);
+            addCallHeaders(headerParams, callHeaders);
         }
 {{/vendorExtensions.javaOp.when.mandatoryOptions}}

@@ -422,6 +422,7 @@ com.example.petstore.api.BaseApi: protected final com.example.petstore.ObjectSer
 com.example.petstore.api.BaseApi: protected final com.example.petstore.auth.Authenticator authenticator
 com.example.petstore.api.BaseApi: protected static boolean isValidCookieName(java.lang.String)
 com.example.petstore.api.BaseApi: protected static boolean isValidCookieValue(java.lang.String)
+com.example.petstore.api.BaseApi: protected static void addCallHeaders(java.util.Map<java.lang.String, java.lang.String>, java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.BaseApi: protected static final com.example.petstore.auth.Authenticator NO_AUTH
 com.example.petstore.api.BaseApi: protected static java.lang.String encodeContentCookie(java.lang.String)
 com.example.petstore.api.BaseApi: public com.example.petstore.api.BaseApi()
@@ -2689,6 +2690,8 @@ com.example.petstore.auth.ArchiveDigestAuthenticator: public java.lang.String to
 com.example.petstore.auth.ArchiveDigestAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
 com.example.petstore.auth.ArchiveDigestAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getCookieParams()
 com.example.petstore.auth.ArchiveDigestAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getQueryParams()
+com.example.petstore.auth.Authenticator$AccessTokenInvalidator: public abstract void invalidateAccessToken()
+com.example.petstore.auth.Authenticator$AccessTokenInvalidator: public default void invalidateRefusedToken(java.lang.String)
 com.example.petstore.auth.Authenticator: public abstract java.lang.String getHost()
 com.example.petstore.auth.Authenticator: public abstract java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
 com.example.petstore.auth.Authenticator: public default java.util.Map<java.lang.String, java.lang.String> getCookieParams()
@@ -2718,8 +2721,6 @@ com.example.petstore.auth.DigestAuthenticator: public java.lang.String toString(
 com.example.petstore.auth.DigestAuthenticator: public java.util.Map<java.lang.String, java.lang.String> getAuthHeaders()
 com.example.petstore.auth.HttpAwareAuthenticator: public abstract void setApiClient(com.example.petstore.ApiClient)
 com.example.petstore.auth.HttpAwareAuthenticator: public default com.example.petstore.auth.HttpAwareAuthenticator withScopes(java.util.List<java.lang.String>)
-com.example.petstore.auth.HttpAwareAuthenticator: public default void invalidateAccessToken()
-com.example.petstore.auth.HttpAwareAuthenticator: public default void invalidateRefusedToken(java.lang.String)
 com.example.petstore.auth.InternalApiKeyAuthenticator: public com.example.petstore.auth.InternalApiKeyAuthenticator(java.lang.String)
 com.example.petstore.auth.InternalApiKeyAuthenticator: public com.example.petstore.auth.InternalApiKeyAuthenticator(java.lang.String, java.lang.String)
 com.example.petstore.auth.InternalApiKeyAuthenticator: public java.lang.String getHost()
@@ -6164,13 +6165,13 @@ public class com.example.petstore.api.PetApi extends com.example.petstore.api.Ba
 public class com.example.petstore.api.ProblemsApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.ProblemsApiInterface
 public class com.example.petstore.api.StoreApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.StoreApiInterface
 public class com.example.petstore.api.TasksApi extends com.example.petstore.api.BaseApi implements com.example.petstore.api.TasksApiInterface
-public class com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
-public class com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
-public class com.example.petstore.auth.oauth.OAuth2DeviceAuthorizationAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
+public class com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator, com.example.petstore.auth.Authenticator$AccessTokenInvalidator
+public class com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator, com.example.petstore.auth.Authenticator$AccessTokenInvalidator
+public class com.example.petstore.auth.oauth.OAuth2DeviceAuthorizationAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator, com.example.petstore.auth.Authenticator$AccessTokenInvalidator
 public class com.example.petstore.auth.oauth.OAuth2ImplicitAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
-public class com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
+public class com.example.petstore.auth.oauth.OAuth2PasswordAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator, com.example.petstore.auth.Authenticator$AccessTokenInvalidator
 public class com.example.petstore.auth.oauth.OAuth2TokenManager
-public class com.example.petstore.auth.oauth.OpenIdConnectAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator
+public class com.example.petstore.auth.oauth.OpenIdConnectAuthenticator implements com.example.petstore.auth.HttpAwareAuthenticator, com.example.petstore.auth.Authenticator$AccessTokenInvalidator
 public class com.example.petstore.errors.AccessRefusalException extends com.example.petstore.errors.ForbiddenException
 public class com.example.petstore.errors.ApiException extends com.example.petstore.errors.OpenAPIException
 public class com.example.petstore.errors.BadGatewayException extends com.example.petstore.errors.ServerException
@@ -6885,6 +6886,7 @@ public interface com.example.petstore.api.StoreApi$GetMemoServer
 public interface com.example.petstore.api.StoreApiInterface
 public interface com.example.petstore.api.TasksApiInterface
 public interface com.example.petstore.auth.Authenticator
+public interface com.example.petstore.auth.Authenticator$AccessTokenInvalidator
 public interface com.example.petstore.auth.ChallengeAuthenticator extends com.example.petstore.auth.Authenticator
 public interface com.example.petstore.auth.HttpAwareAuthenticator extends com.example.petstore.auth.Authenticator
 public interface com.example.petstore.errors.ErrorFactory

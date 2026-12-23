@@ -229,12 +229,14 @@ ApiException.readonly responseHeaders: ResponseHeaders | null
 ApiException.readonly statusCode: number
 ApiException.static fromResponse(statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; }, errorSchemas?: ErrorSchemas): ApiException
 ApiException.toString(): string
-ApiKeyAuthenticator.constructor(host: string, keyParamName: string, apiKey: string | SecretString | undefined, location: ApiKeyLocation)
+ApiKeyAuthenticator.constructor(host: string, keyParamName: string, apiKey: string | SecretString | CredentialProvider | undefined, location: ApiKeyLocation)
 ApiKeyAuthenticator.getAuthHeaders(): Record<string, string>
 ApiKeyAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 ApiKeyAuthenticator.getCookieParams(): Record<string, string>
+ApiKeyAuthenticator.getCookieParamsAsync(): Promise<Record<string, string>>
 ApiKeyAuthenticator.getHost(): string
 ApiKeyAuthenticator.getQueryParams(): Record<string, string>
+ApiKeyAuthenticator.getQueryParamsAsync(): Promise<Record<string, string>>
 ApiKeyAuthenticator.toJSON(): Record<string, string>
 ApiKeyHeaderAuthenticator.constructor(host: string, apiKey?: string | SecretString)
 ApiKeyLocation.COOKIE = "cookie"
@@ -477,8 +479,6 @@ Category.static readonly __requiredNullableFields: ReadonlySet<string>
 Category.static readonly __stringDecimalFields: ReadonlySet<string>
 Category.static readonly __uuidFields: ReadonlySet<string>
 Category.with(patch: Partial<Category>): Category
-ChallengeAuthenticator.acceptChallenge(wwwAuthenticate: string): boolean
-ChallengeAuthenticator.authorization(method: string, requestTarget: string): string | null
 Circle.__validate(): void
 Circle.constructor(data?: Partial<Circle>)
 Circle.equals(other: unknown): boolean
@@ -1671,7 +1671,7 @@ NumberChoice.static readonly __stringDecimalFields: ReadonlySet<string>
 NumberChoice.static readonly __uuidFields: ReadonlySet<string>
 NumberChoice.with(patch: Partial<NumberChoice>): NumberChoice
 OAuth2AuthorizationCodeAuthenticator.buildAuthorizationUrl(state?: string): string
-OAuth2AuthorizationCodeAuthenticator.constructor(host: string, clientId: string, clientSecret: string, authorizationUrl: string, tokenUrl: string, redirectUri: string, scopes: string[], refreshUrl?: string | null, tokenManager?: OAuth2TokenManager, pkce?: PkceState)
+OAuth2AuthorizationCodeAuthenticator.constructor(host: string, clientId: string | undefined, clientSecret: string | undefined, authorizationUrl: string, tokenUrl: string, redirectUri: string | undefined,scopes: string[], refreshUrl?: string | null, tokenManager?: OAuth2TokenManager, pkce?: PkceState)
 OAuth2AuthorizationCodeAuthenticator.exchangeCode(code: string): Promise<void>
 OAuth2AuthorizationCodeAuthenticator.getAuthHeaders(): Record<string, string>
 OAuth2AuthorizationCodeAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
@@ -1682,7 +1682,7 @@ OAuth2AuthorizationCodeAuthenticator.invalidateAccessToken(): void
 OAuth2AuthorizationCodeAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OAuth2AuthorizationCodeAuthenticator.setApiClient(apiClient: ApiClient): void
 OAuth2AuthorizationCodeAuthenticator.toJSON(): Record<string, string>
-OAuth2ClientCredentialsAuthenticator.constructor(host: string, clientId: string, clientSecret: string, tokenUrl: string, scopes: string[], clientAuthMethod?: ClientAuthMethod)
+OAuth2ClientCredentialsAuthenticator.constructor(host: string, clientId: string | undefined, clientSecret: string | undefined,tokenUrl: string, scopes: string[], clientAuthMethod?: ClientAuthMethod)
 OAuth2ClientCredentialsAuthenticator.getAuthHeaders(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 OAuth2ClientCredentialsAuthenticator.getCookieParams(): Record<string, string>
@@ -1693,7 +1693,7 @@ OAuth2ClientCredentialsAuthenticator.invalidateRefusedToken(refusedToken: string
 OAuth2ClientCredentialsAuthenticator.setApiClient(apiClient: ApiClient): void
 OAuth2ClientCredentialsAuthenticator.toJSON(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.withScopes(scopes: readonly string[]): OAuth2ClientCredentialsAuthenticator
-OAuth2DeviceAuthorizationAuthenticator.constructor(host: string, clientId: string, deviceAuthorizationUrl: string, tokenUrl: string, scopes: string[], refreshUrl?: string | null)
+OAuth2DeviceAuthorizationAuthenticator.constructor(host: string, clientId: string | undefined,deviceAuthorizationUrl: string, tokenUrl: string, scopes: string[], refreshUrl?: string | null)
 OAuth2DeviceAuthorizationAuthenticator.getAuthHeaders(): Record<string, string>
 OAuth2DeviceAuthorizationAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 OAuth2DeviceAuthorizationAuthenticator.getCookieParams(): Record<string, string>
@@ -1701,12 +1701,12 @@ OAuth2DeviceAuthorizationAuthenticator.getHost(): string
 OAuth2DeviceAuthorizationAuthenticator.getQueryParams(): Record<string, string>
 OAuth2DeviceAuthorizationAuthenticator.invalidateAccessToken(): void
 OAuth2DeviceAuthorizationAuthenticator.invalidateRefusedToken(refusedToken: string): void
-OAuth2DeviceAuthorizationAuthenticator.pollForToken(authorization: DeviceAuthorization): Promise<void>
-OAuth2DeviceAuthorizationAuthenticator.requestDeviceAuthorization(): Promise<DeviceAuthorization>
+OAuth2DeviceAuthorizationAuthenticator.pollForToken(authorization: DeviceAuthorization, options?: { signal?: AbortSignal; }): Promise<void>
+OAuth2DeviceAuthorizationAuthenticator.requestDeviceAuthorization(options?: { signal?: AbortSignal; }): Promise<DeviceAuthorization>
 OAuth2DeviceAuthorizationAuthenticator.setApiClient(apiClient: ApiClient): void
 OAuth2DeviceAuthorizationAuthenticator.toJSON(): Record<string, string>
 OAuth2ImplicitAuthenticator.buildAuthorizationUrl(state?: string): string
-OAuth2ImplicitAuthenticator.constructor(host: string, clientId: string, authorizationUrl: string, scopes: string[])
+OAuth2ImplicitAuthenticator.constructor(host: string, clientId: string | undefined,authorizationUrl: string, scopes: string[])
 OAuth2ImplicitAuthenticator.getAuthHeaders(): Record<string, string>
 OAuth2ImplicitAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 OAuth2ImplicitAuthenticator.getCookieParams(): Record<string, string>
@@ -1715,7 +1715,7 @@ OAuth2ImplicitAuthenticator.getQueryParams(): Record<string, string>
 OAuth2ImplicitAuthenticator.setAccessToken(token: string): void
 OAuth2ImplicitAuthenticator.setApiClient(_apiClient: ApiClient): void
 OAuth2ImplicitAuthenticator.toJSON(): Record<string, unknown>
-OAuth2PasswordAuthenticator.constructor(host: string, clientId: string, clientSecret: string, tokenUrl: string, username: string, password: string, scopes: string[], refreshUrl?: string | null, clientAuthMethod?: ClientAuthMethod)
+OAuth2PasswordAuthenticator.constructor(host: string, clientId: string | undefined, clientSecret: string | undefined, tokenUrl: string, username: string | undefined, password: string | undefined,scopes: string[], refreshUrl?: string | null, clientAuthMethod?: ClientAuthMethod)
 OAuth2PasswordAuthenticator.getAuthHeaders(): Record<string, string>
 OAuth2PasswordAuthenticator.getAuthHeadersAsync(): Promise<Record<string, string>>
 OAuth2PasswordAuthenticator.getCookieParams(): Record<string, string>
@@ -3874,7 +3874,7 @@ class Defaults
 class DefaultsMeasure
 class Department
 class DeviceAuthDeviceAuthorizationAuthenticator extends OAuth2DeviceAuthorizationAuthenticator
-class DigestAuthenticator extends BaseAuthenticator implements ChallengeAuthenticator
+class DigestAuthenticator extends BaseAuthenticator
 class DocumentShapes
 class DocumentsApi extends BaseApi implements DocumentsApiInterface
 class DossierClassification
@@ -4244,7 +4244,6 @@ interface CallHook
 interface CallInfo
 interface CallObserver
 interface CallOutcome
-interface ChallengeAuthenticator extends Authenticator
 interface ClientInterface
 interface ClientOptions
 interface Clock

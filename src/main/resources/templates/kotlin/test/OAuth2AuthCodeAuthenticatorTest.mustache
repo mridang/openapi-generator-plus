@@ -293,16 +293,64 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")
         client.enqueue("""{"access_token":"tok2","expires_in":0}""")
-        client.enqueue("""{"access_token":"tok3","expires_in":3600}""")
 
         val auth = createAuthenticator()
         auth.setApiClient(client)
 
         runBlocking { auth.exchangeCode("first-code") }
         runBlocking { auth.exchangeCode("second-code") }
-        runBlocking { auth.getAuthHeaders() }
+        val ex =
+            assertThrowsExactly({{invokerPackage}}.errors.OAuth2TokenException::class.java) {
+                runBlocking { auth.getAuthHeaders() }
+            }
 
+        assertEquals("The access token expired and no refresh token is held", ex.message)
+        assertEquals(2, client.requestCount)
         assertFalse(client.lastBody!!.contains("ref1"), client.lastBody)
+    }
+
+    @Test
+    @Tag("authoauthtwoauthcode033")
+    @DisplayName("an expired token with no refresh token fails without a token request")
+    fun anExpiredTokenWithNoRefreshTokenFailsWithoutATokenRequest() {
+        val client = FakeApiClient()
+        client.enqueue("""{"access_token":"a","expires_in":0}""")
+        val auth = createAuthenticator()
+        auth.setApiClient(client)
+        runBlocking { auth.exchangeCode("first-code") }
+
+        val ex =
+            assertThrowsExactly({{invokerPackage}}.errors.OAuth2TokenException::class.java) {
+                runBlocking { auth.getAuthHeaders() }
+            }
+
+        assertEquals("The access token expired and no refresh token is held", ex.message)
+        assertEquals(1, client.requestCount)
+    }
+
+    @Test
+    @Tag("authoauthtwoauthcode034")
+    @DisplayName("the PKCE verifier is kept after a failed exchange and dropped after a successful one")
+    fun thePKCEVerifierIsKeptAfterAFailedExchangeAndDroppedAfterASuccessfulOne() {
+        val client = FakeApiClient()
+        client.enqueue("""{"error":"invalid_grant"}""", statusCode = 400)
+        client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
+        client.enqueue("""{"access_token":"tok2","expires_in":3600}""")
+        val auth = createAuthenticator()
+        auth.setApiClient(client)
+        auth.buildAuthorizationUrl()
+
+        assertThrowsExactly({{invokerPackage}}.errors.OAuth2ServerException::class.java) {
+            runBlocking { auth.exchangeCode("code") }
+        }
+        val failed = verifierSentIn(client.lastBody)
+        runBlocking { auth.exchangeCode("code") }
+        val retried = verifierSentIn(client.lastBody)
+        runBlocking { auth.exchangeCode("another-code") }
+
+        assertNotNull(failed, client.lastBody)
+        assertEquals(failed, retried)
+        assertNull(verifierSentIn(client.lastBody), client.lastBody)
     }
 
     @Test

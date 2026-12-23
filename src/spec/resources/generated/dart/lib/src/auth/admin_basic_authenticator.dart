@@ -18,7 +18,6 @@ class AdminBasicAuthenticator extends BasicAuthenticator {
     required super.host,
     super.username,
     super.password,
-    super.credentialsProvider,
     super.environment,
   }) : super(
          usernameVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME',

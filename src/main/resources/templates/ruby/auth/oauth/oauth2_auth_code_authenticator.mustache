@@ -31,20 +31,25 @@ module {{moduleName}}
         # Create a new authorization code authenticator.
         #
         # @param host [String] API base URL
-        # @param client_id [String] OAuth2 client ID
-        # @param client_secret [String] OAuth2 client secret
+        # @param client_id [String, nil] OAuth2 client ID; nil reads +<PREFIX>_CLIENT_ID+
+        # @param client_secret [String, nil] OAuth2 client secret; nil reads +<PREFIX>_CLIENT_SECRET+
         # @param authorization_url [String] authorization endpoint URL
         # @param token_url [String] token endpoint URL
-        # @param redirect_uri [String] redirect URI registered with the OAuth2 provider
+        # @param redirect_uri [String, nil] redirect URI registered with the OAuth2 provider; nil reads +<PREFIX>_REDIRECT_URI+
         # @param scopes [Array<String>] requested scopes
         # @param refresh_url [String, nil] refresh endpoint URL (defaults to token_url)
         # @param token_manager [OAuth2TokenManager, nil] an existing session to
         #   continue (used by OIDC rediscovery); a fresh one when nil
         # @param pkce_verifier [String, nil] the PKCE code verifier of an
         #   authorization URL already built (used by OIDC rediscovery)
+        # @param env [#[]] where the variables are read from
+        # @raise [ArgumentError] if a credential is found nowhere
         def initialize(host, client_id, client_secret, authorization_url,
-                       token_url, redirect_uri, scopes, refresh_url: nil, token_manager: nil, pkce_verifier: nil)
+                       token_url, redirect_uri, scopes, refresh_url: nil, token_manager: nil, pkce_verifier: nil, env: ENV)
           super()
+          client_id = require_credential(client_id, "#{ENV_PREFIX}_CLIENT_ID", 'client_id', env)
+          client_secret = require_credential(client_secret, "#{ENV_PREFIX}_CLIENT_SECRET", 'client_secret', env)
+          redirect_uri = require_credential(redirect_uri, "#{ENV_PREFIX}_REDIRECT_URI", 'redirect_uri', env)
           @host = host
           @client_id = client_id
           @client_secret = client_secret

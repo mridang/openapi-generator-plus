@@ -14,8 +14,9 @@ abstract class BaseAuthenticator implements Authenticator
 {
     /**
      * The environment variable each credential is read from when none is passed, by field name
-     * (token, username, password, apiKey). A generated per-scheme authenticator names its own, so
-     * two schemes of one kind never share a variable; a base class used directly reads none.
+     * (token, username, password, apiKey, clientId, clientSecret, redirectUri). The generic
+     * authenticators name the variables of the API; a generated per-scheme authenticator names its
+     * own, so two schemes of one kind never share a variable.
      *
      * @var array<string, string>
      */
@@ -37,43 +38,26 @@ abstract class BaseAuthenticator implements Authenticator
     }
 
     /**
-     * The end of a missing-credential message that names the environment variables of the fields,
-     * or an empty string when the class reads none.
-     */
-    protected static function environmentHint(string ...$fields): string
-    {
-        $names = [];
-        foreach ($fields as $field) {
-            $name = static::ENV_VARS[$field] ?? null;
-            if ($name !== null) {
-                $names[] = $name;
-            }
-        }
-        if ($names === []) {
-            return '';
-        }
-
-        return ', or set the ' . implode(' and ', $names)
-            . (count($names) === 1 ? ' environment variable' : ' environment variables');
-    }
-
-    /**
-     * The credential an OAuth 2 scheme authenticator passes to its base class: the value passed
-     * (an empty one is kept, so the base class refuses it), else the environment variable of the
-     * field, read once, when the authenticator is built. Called from a generated scheme class, so
-     * the variable is the scheme's own.
+     * The credential of one field: the value passed (an empty one is kept and never replaced),
+     * else the environment variable of the field, read once, when the authenticator is built. A
+     * generated scheme class names its own variable, so two schemes never share one.
      *
      * @throws \InvalidArgumentException when the credential is neither passed nor in the environment
      */
-    protected static function credentialOrEnvironment(?string $passed, string $field): string
-    {
+    protected static function credentialOrEnvironment(
+        #[\SensitiveParameter] ?string $passed,
+        string $field
+    ): string {
         if ($passed !== null) {
             return $passed;
         }
         $value = static::environmentCredential($field);
         if ($value === null) {
+            $credential = strtolower((string) preg_replace('/[A-Z]/', '_$0', $field));
+            $variable = static::ENV_VARS[$field] ?? null;
             throw new \InvalidArgumentException(
-                "Missing the credential '{$field}': pass it" . static::environmentHint($field)
+                "Missing the credential '{$credential}': pass it"
+                . ($variable === null ? '' : ", or set the environment variable {$variable}")
             );
         }
 

@@ -113,10 +113,7 @@ interface DigestChallenge {
  * `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD`, read once here (an empty variable counts as unset).
  * A missing value fails here, when the authenticator is built.
  */
-export class DigestAuthenticator
-  extends BaseAuthenticator
-  implements ChallengeAuthenticator
-{
+export class DigestAuthenticator extends BaseAuthenticator {
   private readonly host: string;
   private readonly username: string;
   private readonly password: string;

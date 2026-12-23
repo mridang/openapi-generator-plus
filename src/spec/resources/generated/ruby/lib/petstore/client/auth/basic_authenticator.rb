@@ -31,10 +31,10 @@ module Petstore::Client
                      username_env: "#{ENV_PREFIX}_USERNAME", password_env: "#{ENV_PREFIX}_PASSWORD")
         super()
         password = password.expose if password.is_a?(SecretString)
-        username = credential_from(username, username_env, env)
-        password = credential_from(password, password_env, env)
-        raise ArgumentError, "Missing Basic auth username: pass it or set the environment variable #{username_env}" if username.nil?
-        raise ArgumentError, "Missing Basic auth password: pass it or set the environment variable #{password_env}" if password.nil?
+        username = require_credential(username, username_env, 'username', env)
+        password = require_credential(password, password_env, 'password', env)
+        raise ArgumentError, 'Basic auth username must not be empty' if username.empty?
+        raise ArgumentError, 'Basic auth password must not be empty' if password.empty?
 
         # Validate eagerly at construction so a malformed credential surfaces
         # where it is supplied rather than lazily at first request.

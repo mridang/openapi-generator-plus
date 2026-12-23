@@ -25,6 +25,10 @@ use PetstoreClient\SecretString;
  */
 class ApiKeyAuthenticator extends BaseAuthenticator
 {
+    protected const array ENV_VARS = [
+        'apiKey' => 'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY',
+    ];
+
     private readonly string $host;
     private readonly string $keyParamName;
     private readonly ?SecretString $apiKey;
@@ -36,8 +40,8 @@ class ApiKeyAuthenticator extends BaseAuthenticator
     /**
      * @param string        $host           the API base URL
      * @param string        $keyParamName   the name of the header, query parameter or cookie
-     * @param string|null   $apiKey         the key; when null, the environment variable of the generated
-     *                                      authenticator is used (an empty value counts as unset)
+     * @param string|null   $apiKey         the key; when null and no provider is passed, it is read from
+     *                                      the environment variable in ENV_VARS
      * @param ApiKeyLocation $location      where the key is sent
      * @param \Closure|null $apiKeyProvider returns the key for each request, so a rotated key is
      *                                      picked up; use it instead of $apiKey
@@ -59,13 +63,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator
         if ($apiKey === null && !$apiKeyProvider instanceof \Closure) {
             /* Order: explicit key or provider, then the environment variable. A provider that
              * is passed wins over a set variable; an empty or unset variable is the fallback. */
-            $apiKey = static::environmentCredential('apiKey');
-        }
-        if ($apiKey === null && !$apiKeyProvider instanceof \Closure) {
-            throw new \InvalidArgumentException(
-                "API key for '$keyParamName' is required: pass a key or a key provider"
-                . static::environmentHint('apiKey')
-            );
+            $apiKey = static::credentialOrEnvironment(null, 'apiKey');
         }
         if ($apiKey !== null) {
             $this->assertValidKey($keyParamName, $location, $apiKey);

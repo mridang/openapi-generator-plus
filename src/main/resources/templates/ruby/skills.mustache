@@ -147,7 +147,7 @@ end
 {{/rubySchemeClientBlocks}}
 ### Credentials from the environment
 
-A credential you leave out is read, once, when the authenticator is built, from the environment variable of its security scheme; an empty variable counts as unset. The value you pass wins, and a Bearer token falls back to `token_provider:` (called for every request) when neither is set. A credential still missing raises `ArgumentError` before the client is built.
+A credential you leave out is read, once, when the authenticator is built, from the environment variable of its security scheme; an empty variable counts as unset. The value you pass wins, and a Bearer token falls back to `token_provider:` (called for every request) when neither is set; `ApiKeyAuthenticator` does the same with `api_key_provider:`. A credential still missing raises `ArgumentError` before the client is built.
 {{#rubyEnvVarBlocks}}
 
 | Security scheme | Credential | Environment variable |
@@ -475,7 +475,7 @@ tenant_hook = Class.new do
   end
 end.new
 
-client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}', 'token', call_hook: tenant_hook)
+client = {{moduleName}}::{{clientClassName}}.with_token('https://api.example.com', 'token', call_hook: tenant_hook)
 ```
 
 For OpenTelemetry the SDK ships no adapter, and the README shows a `TelemetryCallHook` recipe that records one span, one request count and one duration per call.

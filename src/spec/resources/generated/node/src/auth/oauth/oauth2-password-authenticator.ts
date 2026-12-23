@@ -12,6 +12,13 @@ import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
 import { ClientAuthMethod } from "./client-auth-method.js";
 import { OAuth2TokenManager } from "./oauth2-token-manager.js";
 import { base64Encode, utf8Bytes } from "../../bytes.js";
+import { resolveOAuthCredential } from "../credentials.js";
+
+/** The environment variables read when no credential is passed. */
+const CLIENT_ID_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID";
+const CLIENT_SECRET_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET";
+const USERNAME_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME";
+const PASSWORD_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD";
 
 /**
  * Authenticator for the OAuth2 Resource Owner Password flow.
@@ -36,32 +43,49 @@ export class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
    * Create a new password authenticator.
    *
    * @param host API base URL
-   * @param clientId OAuth2 client ID
-   * @param clientSecret OAuth2 client secret
+   * @param clientId OAuth2 client ID, or `undefined` to read it from the environment
+   * @param clientSecret OAuth2 client secret, or `undefined` to read it from the environment
    * @param tokenUrl token endpoint URL
-   * @param username resource owner username
-   * @param password resource owner password
+   * @param username resource owner username, or `undefined` to read it from the environment
+   * @param password resource owner password, or `undefined` to read it from the environment
    * @param scopes requested scopes
    * @param refreshUrl refresh token endpoint URL (defaults to tokenUrl if null)
+   * @throws TypeError if a credential is missing or has a line break or NUL
    */
   constructor(
     host: string,
-    clientId: string,
-    clientSecret: string,
+    clientId: string | undefined,
+    clientSecret: string | undefined,
     tokenUrl: string,
-    username: string,
-    password: string,
+    username: string | undefined,
+    password: string | undefined,
     scopes: string[],
     refreshUrl?: string | null,
     clientAuthMethod: ClientAuthMethod = ClientAuthMethod.Body,
   ) {
     this.host = host;
-    this.clientId = clientId;
-    this.clientSecret = clientSecret;
+    this.clientId = resolveOAuthCredential(
+      clientId,
+      CLIENT_ID_VARIABLE,
+      "OAuth2 client ID",
+    );
+    this.clientSecret = resolveOAuthCredential(
+      clientSecret,
+      CLIENT_SECRET_VARIABLE,
+      "OAuth2 client secret",
+    );
     this.tokenUrl = tokenUrl;
     this.refreshUrl = refreshUrl ?? tokenUrl;
-    this.username = username;
-    this.password = password;
+    this.username = resolveOAuthCredential(
+      username,
+      USERNAME_VARIABLE,
+      "OAuth2 username",
+    );
+    this.password = resolveOAuthCredential(
+      password,
+      PASSWORD_VARIABLE,
+      "OAuth2 password",
+    );
     this.scopes = Object.freeze([...scopes]);
     this.clientAuthMethod = clientAuthMethod;
     this.tokenManager = new OAuth2TokenManager();

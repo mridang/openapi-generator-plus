@@ -300,6 +300,63 @@ class BasicAuthenticatorTest {
   }
 
   @Test
+  @Tag("auth059")
+  @DisplayName("an absent basic credential is read from its environment variable")
+  void anAbsentBasicCredentialIsReadFromItsEnvironmentVariable() {
+    String password = String.join("", "s3", "cret");
+    BasicAuthenticator auth =
+        new BasicAuthenticator(
+            "https://api.example.com",
+            null,
+            null,
+            Map.of(
+                "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME",
+                "alice",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD",
+                password));
+    assertEquals(
+        new BasicAuthenticator("https://api.example.com", "alice", password).getAuthHeaders(),
+        auth.getAuthHeaders());
+
+    IllegalArgumentException noUsername =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new BasicAuthenticator("https://api.example.com", null, password, Map.of()));
+    assertEquals(
+        "Missing the credential 'username': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME",
+        noUsername.getMessage());
+    IllegalArgumentException noPassword =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new BasicAuthenticator("https://api.example.com", "alice", null, Map.of()));
+    assertEquals(
+        "Missing the credential 'password': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD",
+        noPassword.getMessage());
+  }
+
+  @Test
+  @Tag("authbasic003")
+  @DisplayName("an explicitly empty username or password is refused without reading the environment")
+  void anExplicitlyEmptyUsernameOrPasswordIsRefused() {
+    Map<String, String> environment =
+        Map.of(
+            "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME",
+            "alice",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD",
+            "value");
+    IllegalArgumentException emptyUsername =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new BasicAuthenticator("https://api.example.com", "", "value", environment));
+    assertEquals("Basic auth username must not be empty", emptyUsername.getMessage());
+    IllegalArgumentException emptyPassword =
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> new BasicAuthenticator("https://api.example.com", "alice", "", environment));
+    assertEquals("Basic auth password must not be empty", emptyPassword.getMessage());
+  }
+
+  @Test
   @Tag("authsecret001")
   @DisplayName("a password given as a secret is sent as the same bytes and never printed")
   void secretPasswordIsSentAsTheSameBytes() {

@@ -1117,10 +1117,11 @@ module Petstore::Client
     end
 
     class ApiKeyAuthenticator < BaseAuthenticator
-      def initialize: (String, String, (String | SecretString)?, Symbol, ?env: untyped, ?api_key_env: String) -> void
+      def initialize: (String, String, (String | SecretString)?, Symbol, ?api_key_provider: (^() -> String)?, ?env: untyped, ?api_key_env: String) -> void
       def inspect: () -> String
       def to_s: () -> String
       private
+      def current_api_key: () -> String
       def validate_api_key!: (String, String?, Symbol) -> void
     end
 
@@ -1131,7 +1132,7 @@ module Petstore::Client
       end
       class OAuth2ClientCredentialsAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
-        def initialize: (String, String, String, String, Array[String], ?client_auth_method: Symbol) -> void
+        def initialize: (String, String?, String?, String, Array[String], ?client_auth_method: Symbol, ?env: untyped) -> void
         def api_client=: (ApiClient) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
@@ -1145,7 +1146,7 @@ module Petstore::Client
       end
       class OAuth2PasswordAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
-        def initialize: (String, String, String, String, String, String, Array[String], ?refresh_url: String?, ?client_auth_method: Symbol) -> void
+        def initialize: (String, String?, String?, String, String?, String?, Array[String], ?refresh_url: String?, ?client_auth_method: Symbol, ?env: untyped) -> void
         def api_client=: (ApiClient) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
@@ -1159,7 +1160,7 @@ module Petstore::Client
       end
       class OAuth2AuthorizationCodeAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
-        def initialize: (String, String, String, String, String, String, Array[String], ?refresh_url: String?, ?token_manager: OAuth2TokenManager?, ?pkce_verifier: String?) -> void
+        def initialize: (String, String?, String?, String, String, String?, Array[String], ?refresh_url: String?, ?token_manager: OAuth2TokenManager?, ?pkce_verifier: String?, ?env: untyped) -> void
         attr_reader token_manager: OAuth2TokenManager
         attr_reader pkce_verifier: String?
         def api_client=: (ApiClient) -> void
@@ -1171,7 +1172,7 @@ module Petstore::Client
       end
       class OAuth2ImplicitAuthenticator < BaseAuthenticator
         include HttpAwareAuthenticator
-        def initialize: (String, String, String, Array[String]) -> void
+        def initialize: (String, String?, String, Array[String], ?env: untyped) -> void
         def api_client=: (ApiClient) -> void
         def build_authorization_url: (?String?) -> String
         def access_token=: (String) -> void
@@ -1192,13 +1193,15 @@ module Petstore::Client
         DEVICE_CODE_GRANT_TYPE: String
         DEFAULT_INTERVAL_S: Integer
         SLOW_DOWN_S: Integer
-        def initialize: (String, String, String, String, Array[String], ?refresh_url: String?) -> void
+        def initialize: (String, String?, String, String, Array[String], ?refresh_url: String?, ?env: untyped) -> void
         def api_client=: (ApiClient) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
-        def request_device_authorization: () -> DeviceAuthorization
-        def poll_for_token: (DeviceAuthorization) -> void
+        def request_device_authorization: (?cancellation_token: CancellationToken?) -> DeviceAuthorization
+        def poll_for_token: (DeviceAuthorization, ?cancellation_token: CancellationToken?) -> void
         private
+        def with_cancellation: [T] (CancellationToken?) { () -> T } -> T
+        def poll_until_approved: (DeviceAuthorization) -> void
         def parse_device_authorization: (String) -> DeviceAuthorization
       end
       class OpenIdConnectAuthenticator < BaseAuthenticator
@@ -1228,13 +1231,14 @@ module Petstore::Client
       class OAuth2TokenManager
         EXPIRY_SAFETY_MARGIN_S: Integer
         MAX_EXPIRES_IN_S: Integer
+        FORM_KEY_ORDER: Array[String]
         attr_writer api_client: ApiClient?
         attr_reader refresh_token: String?
         def initialize: () -> void
         def get_access_token: (String, Hash[String, String], ?Hash[String, String], ?refresh_url: String?) -> String
         def exchange: (String, Hash[String, String], ?Hash[String, String]) ?{ (String?) -> void } -> String
         def post_form: (String, Hash[String, String]) -> String
-        def lifetime_seconds: (untyped) -> Integer
+        def lifetime_seconds: (untyped, ?Integer) -> Integer
         def access_token=: (String) -> void
         def invalidate_access_token: () -> void
         def invalidate_refused_token: (String) -> void
@@ -1254,8 +1258,8 @@ module Petstore::Client
         def parse_token_response: (String?) -> Hash[String, untyped]
         def require_api_client: () -> ApiClient
         def apply_token_response: (Hash[String, untyped]) -> void
-        def parse_expires_in: (untyped) -> Integer
-        def parse_raw_expires_in: (untyped) -> Integer
+        def parse_expires_in: (untyped) -> Integer?
+        def parse_raw_expires_in: (untyped) -> Integer?
       end
     end
   end
@@ -1311,6 +1315,7 @@ module Petstore::Client
       private
       def authenticated_headers: (Hash[String, String], untyped, untyped, String, Hash[String, String]) -> Hash[String, String]
       def credentialed_headers: (Hash[String, String], untyped, untyped, String, Hash[String, String]) -> Hash[String, String]
+      def join_caller_cookie: (Hash[String, String], Hash[String, String], String?) -> Hash[String, String]
       def rebuilt_headers: (Hash[String, String], untyped, bool, Hash[Symbol, untyped]?, bool, untyped, String, Hash[String, String]) -> Hash[String, String]
       def request_target_of: (String) -> String
       def header_delta: (Hash[String, String], Hash[String, String]) -> Hash[Symbol, untyped]

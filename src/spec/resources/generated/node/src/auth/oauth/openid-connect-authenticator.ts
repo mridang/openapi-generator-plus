@@ -196,10 +196,10 @@ export class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
     let parsed: unknown;
     try {
       parsed = JSON.parse(response.body);
-    } catch (error) {
+    } catch {
+      /* No cause and no parser detail: the parser quotes part of the body. */
       throw new SerializationException(
-        `OIDC discovery document is not valid JSON: ${(error as Error).message}`,
-        error as Error,
+        "OIDC discovery document is not valid JSON",
       );
     }
     if (parsed == null || typeof parsed !== "object" || Array.isArray(parsed)) {

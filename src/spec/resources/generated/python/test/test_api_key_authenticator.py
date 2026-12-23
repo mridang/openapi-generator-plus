@@ -275,6 +275,90 @@ class TestApiKeyAuthenticator:
         assert len({first, second}) == 2
 
 
+_MISSING_API_KEY = (
+    "Missing the credential 'api_key': pass it, or set the environment variable "
+    "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY"
+)
+
+
+class TestApiKeyProvider:
+    @pytest.mark.bhv("auth059")
+    def test_an_api_key_authenticator_without_a_key_reads_the_environment(
+        self, environment: Any
+    ) -> None:
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY", "env-key")
+        auth = ApiKeyAuthenticator(
+            "https://api.example.com", "X-API-Key", None, ApiKeyLocation.HEADER
+        )
+        assert auth.get_auth_headers() == {"X-API-Key": "env-key"}
+
+        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY")
+        with pytest.raises(ValueError) as exc_info:
+            ApiKeyAuthenticator(
+                "https://api.example.com", "X-API-Key", None, ApiKeyLocation.HEADER
+            )
+        assert type(exc_info.value) is ValueError
+        assert str(exc_info.value) == _MISSING_API_KEY
+
+    @pytest.mark.parametrize(
+        ("location", "read"),
+        [
+            (ApiKeyLocation.HEADER, "get_auth_headers"),
+            (ApiKeyLocation.QUERY, "get_query_params"),
+            (ApiKeyLocation.COOKIE, "get_cookie_params"),
+        ],
+    )
+    @pytest.mark.bhv("auth005")
+    def test_a_key_provider_is_asked_again_for_every_request(
+        self, location: ApiKeyLocation, read: str
+    ) -> None:
+        reads: list[str] = []
+
+        def provider() -> str:
+            reads.append("read")
+            return f"key-{len(reads)}"
+
+        auth = ApiKeyAuthenticator(
+            "https://api.example.com",
+            "key",
+            None,
+            location,
+            api_key_provider=provider,
+        )
+
+        assert getattr(auth, read)() == {"key": "key-1"}
+        assert getattr(auth, read)() == {"key": "key-2"}
+
+    @pytest.mark.bhv("misc060")
+    def test_supplying_both_an_api_key_and_an_api_key_provider_is_refused(self) -> None:
+        with pytest.raises(ValueError) as exc_info:
+            ApiKeyAuthenticator(
+                "https://api.example.com",
+                "X-API-Key",
+                "explicit",
+                ApiKeyLocation.HEADER,
+                api_key_provider=lambda: "provided",
+            )
+        assert type(exc_info.value) is ValueError
+        assert str(exc_info.value) == (
+            "Pass either an API key or an API key provider, not both"
+        )
+
+    @pytest.mark.bhv("langpython249")
+    def test_a_key_from_a_provider_is_checked_like_a_fixed_key(self) -> None:
+        auth = ApiKeyAuthenticator(
+            "https://api.example.com",
+            "X-API-Key",
+            None,
+            ApiKeyLocation.HEADER,
+            api_key_provider=lambda: "",
+        )
+
+        with pytest.raises(ValueError) as exc_info:
+            auth.get_auth_headers()
+        assert str(exc_info.value) == "API key value for 'X-API-Key' must not be empty"
+
+
 class TestApiKeyRedactedRepr:
     @pytest.mark.bhv("misc190")
     def test_printed_output_of_the_authenticator_hides_the_secret(self) -> None:

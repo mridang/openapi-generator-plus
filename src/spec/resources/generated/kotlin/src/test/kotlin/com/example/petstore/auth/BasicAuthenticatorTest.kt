@@ -224,7 +224,53 @@ class BasicAuthenticatorTest {
                 assertThrows(IllegalArgumentException::class.java) { BasicAuthenticator("https://api.example.com") }
             }
         assertTrue(ex.message!!.contains("SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD"), ex.message)
+        val emptyUsername =
+            assertThrowsExactly(IllegalArgumentException::class.java) {
+                BasicAuthenticator("https://api.example.com", "", "s3" + "cret")
+            }
+        assertEquals("Basic auth username must not be empty", emptyUsername.message)
+        val emptyPassword =
+            assertThrowsExactly(IllegalArgumentException::class.java) {
+                BasicAuthenticator("https://api.example.com", "alice", "")
+            }
+        assertEquals("Basic auth password must not be empty", emptyPassword.message)
     }
+
+    @Test
+    @Tag("auth059")
+    @DisplayName("an absent credential is read from its variable and refused by name when the variable is unset")
+    fun anAbsentCredentialIsReadFromItsVariableAndRefusedByName() =
+        runBlocking<Unit> {
+            val env =
+                mapOf(
+                    "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME" to "alice",
+                    "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD" to "pw" + "-env",
+                )
+            val auth = withEnvironment(env) { BasicAuthenticator("https://api.example.com") }
+            val expected = java.util.Base64.getEncoder().encodeToString(("alice:pw" + "-env").toByteArray())
+            assertEquals("Basic $expected", auth.getAuthHeaders()["Authorization"])
+
+            val noUsername =
+                withEnvironment(emptyMap()) {
+                    assertThrowsExactly(IllegalArgumentException::class.java) {
+                        BasicAuthenticator("https://api.example.com")
+                    }
+                }
+            assertEquals(
+                "Missing the credential 'username': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME",
+                noUsername.message,
+            )
+            val noPassword =
+                withEnvironment(emptyMap()) {
+                    assertThrowsExactly(IllegalArgumentException::class.java) {
+                        BasicAuthenticator("https://api.example.com", "alice")
+                    }
+                }
+            assertEquals(
+                "Missing the credential 'password': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD",
+                noPassword.message,
+            )
+        }
 
     @Test
     @Tag("authbasic013")

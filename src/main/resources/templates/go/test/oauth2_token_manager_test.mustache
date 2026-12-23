@@ -2026,11 +2026,11 @@ func TestOAuth2TokenManager_StoppingATokenManagerTwiceIsANoOpAndALaterTokenReque
 	if !errors.As(err, &tokenErr) {
 		t.Fatalf("expected *OAuth2TokenException, got %T: %v", err, err)
 	}
-	if !strings.Contains(err.Error(), "The token manager has been stopped.") {
+	if err.Error() != "The token manager has been stopped." {
 		t.Errorf("expected the fixed message, got %q", err.Error())
 	}
 	err = manager.Exchange("https://auth.example.com/token", map[string]string{"grant_type": "authorization_code"})
-	if !errors.As(err, &tokenErr) || !strings.Contains(err.Error(), "The token manager has been stopped.") {
+	if !errors.As(err, &tokenErr) || err.Error() != "The token manager has been stopped." {
 		t.Errorf("expected an exchange to fail with the fixed message, got %v", err)
 	}
 	if atomic.LoadInt32(&client.index) != 0 {
@@ -2171,9 +2171,9 @@ func TestOAuth2TokenManager_AWaitingCallLeavesWhenItsContextEndsAndStopDoesNotWa
 // newDeviceAuthenticator builds a device authorization authenticator against
 // the scripted client.
 func newDeviceAuthenticator(client auth.ApiClient, scopes []string) *oauth.OAuth2DeviceAuthorizationAuthenticator {
-	authObj := oauth.NewOAuth2DeviceAuthorizationAuthenticator(
+	authObj := mustOAuth(oauth.NewOAuth2DeviceAuthorizationAuthenticator(
 		"https://api.example.com", "device-client",
-		"https://auth.example.com/device", "https://auth.example.com/token", scopes, "")
+		"https://auth.example.com/device", "https://auth.example.com/token", scopes, ""))
 	authObj.SetApiClient(client)
 	return authObj
 }
@@ -2432,3 +2432,126 @@ func TestOAuth2TokenManager_TheGeneratedDeviceSchemeWrapperPassesTheSpecURLsAndS
 	})
 }
 {{/goClient.when.clientHasOAuth2DeviceAuthorization}}
+
+// bhv: authoauthtwotokenmgr052
+func TestOAuth2TokenManager_ATokenRequestBodyIsWrittenInTheFixedKeyOrder(t *testing.T) {
+	t.Parallel()
+	client := newFakeTokenClient(fakeResponse{body: `{"access_token":"tok","expires_in":3600}`, statusCode: 200})
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+
+	if _, err := manager.GetAccessToken("https://auth.example.com/token", map[string]string{
+		"scope":         "read",
+		"code_verifier": "verifier",
+		"redirect_uri":  "cb",
+		"client_id":     "id",
+		"code":          "abc",
+		"grant_type":    "authorization_code",
+		"audience":      "api",
+	}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := "grant_type=authorization_code&code=abc&client_id=id&redirect_uri=cb&scope=read&audience=api&code_verifier=verifier"
+	if client.LastBody != want {
+		t.Errorf("expected %q, got %q", want, client.LastBody)
+	}
+}
+
+// bhv: authoauthtwotokenmgr053
+func TestOAuth2TokenManager_AStringExpiresInWithNoDigitBesideItsDotMeansAStaleToken(t *testing.T) {
+	t.Parallel()
+	for _, expiresIn := range []string{"3600.", ".5"} {
+		body := `{"access_token":"tok","expires_in":"` + expiresIn + `"}`
+		client := newFakeTokenClient(fakeResponse{body: body, statusCode: 200}, fakeResponse{body: body, statusCode: 200})
+		manager := oauth.NewOAuth2TokenManager()
+		manager.SetApiClient(client)
+		for range 2 {
+			if _, err := manager.GetAccessToken("https://auth.example.com/token", map[string]string{"grant_type": "client_credentials"}); err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+		}
+		if got := atomic.LoadInt32(&client.index); got != 2 {
+			t.Errorf("%q: expected a second token request, got %d", expiresIn, got)
+		}
+	}
+}
+{{#goClient.when.clientHasOAuth2DeviceAuthorization}}
+
+// cancellingClock cancels the call during its second wait and moves no real time.
+type cancellingClock struct {
+	injectedClock
+	cancel context.CancelFunc
+	waits  int
+}
+
+func (c *cancellingClock) Sleep(ctx context.Context, d time.Duration) error {
+	c.waits++
+	if c.waits == 2 {
+		c.cancel()
+		return ctx.Err()
+	}
+	return c.injectedClock.Sleep(ctx, d)
+}
+
+// bhv: authoauthtwodevice707
+func TestOAuth2TokenManager_AnExpiredDeviceTokenWithNoRefreshTokenFailsWithoutATokenRequest(t *testing.T) {
+	t.Parallel()
+	client := newFakeTokenClient(fakeResponse{body: `{"access_token":"a","expires_in":0}`, statusCode: 200})
+	client.clock = &injectedClock{}
+	authObj := newDeviceAuthenticator(client, nil)
+	if err := authObj.PollForToken(oauth.DeviceAuthorization{DeviceCode: "dev-1", UserCode: "u", VerificationURI: "v", ExpiresIn: 600, Interval: 5}); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	_, err := authObj.AuthHeadersOrError()
+	var tokenErr *apierrors.OAuth2TokenException
+	if !errors.As(err, &tokenErr) || err.Error() != "The access token expired and no refresh token is held" {
+		t.Errorf("expected no refresh token to be held, got %T: %v", err, err)
+	}
+	if got := atomic.LoadInt32(&client.index); got != 1 {
+		t.Errorf("expected one token request, got %d", got)
+	}
+}
+
+// bhv: authoauthtwodevice708
+func TestOAuth2TokenManager_CancellingTheWaitOfAPollEndsItWithoutAnotherTokenRequest(t *testing.T) {
+	t.Parallel()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	client := newFakeTokenClient(fakeResponse{body: `{"error":"authorization_pending"}`, statusCode: 400})
+	client.clock = &cancellingClock{cancel: cancel}
+	authObj := newDeviceAuthenticator(client, nil)
+
+	err := authObj.PollForTokenContext(ctx, oauth.DeviceAuthorization{DeviceCode: "dev-1", UserCode: "u", VerificationURI: "v", ExpiresIn: 600, Interval: 5})
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("expected context.Canceled, got %v", err)
+	}
+	if got := atomic.LoadInt32(&client.index); got != 1 {
+		t.Errorf("expected no further token request, got %d", got)
+	}
+}
+
+// bhv: authoauthtwodevice709
+func TestOAuth2TokenManager_ANegativeIntervalAndLifetimeOfADeviceAuthorizationAreReplaced(t *testing.T) {
+	t.Parallel()
+	client := newFakeTokenClient(fakeResponse{
+		body:       `{"device_code":"d","user_code":"u","verification_uri":"v","expires_in":-600,"interval":-1}`,
+		statusCode: 200,
+	})
+	authorization, err := newDeviceAuthenticator(client, nil).RequestDeviceAuthorization()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if authorization.Interval != 5 || authorization.ExpiresIn != 0 {
+		t.Errorf("expected interval 5 and expires_in 0, got %+v", *authorization)
+	}
+}
+{{/goClient.when.clientHasOAuth2DeviceAuthorization}}
+
+// mustOAuth unwraps an OAuth2 constructor whose credentials the test passes.
+func mustOAuth[T any](authenticator T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return authenticator
+}

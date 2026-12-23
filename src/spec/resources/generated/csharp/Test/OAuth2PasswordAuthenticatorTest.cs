@@ -14,8 +14,125 @@ using Xunit;
 
 namespace Test;
 
+[Collection("Environment")]
 public class OAuth2PasswordAuthenticatorTest
 {
+    private static void WithEnvironment(Dictionary<string, string?> values, Action body)
+    {
+        var saved = values.Keys.ToDictionary(
+            name => name,
+            name => global::System.Environment.GetEnvironmentVariable(name)
+        );
+        try
+        {
+            foreach (var entry in values)
+            {
+                global::System.Environment.SetEnvironmentVariable(entry.Key, entry.Value);
+            }
+            body();
+        }
+        finally
+        {
+            foreach (var entry in saved)
+            {
+                global::System.Environment.SetEnvironmentVariable(entry.Key, entry.Value);
+            }
+        }
+    }
+
+    [Fact(
+        DisplayName = "an omitted client or owner credential is read from its variable and named when unset"
+    )]
+    [Trait("bhv", "auth060")]
+    public async global::System.Threading.Tasks.Task AnOmittedClientOrOwnerCredentialIsReadFromItsVariableAndNamedWhenUnset()
+    {
+        Dictionary<string, string?> all = new()
+        {
+            ["SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID"] = "id-" + Guid.NewGuid().ToString("N"),
+            ["SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET"] =
+                "secret-" + Guid.NewGuid().ToString("N"),
+            ["SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME"] = "user-" + Guid.NewGuid().ToString("N"),
+            ["SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD"] = "word-" + Guid.NewGuid().ToString("N"),
+        };
+        var tokenUrl = new Uri("https://auth.example.com/token");
+        var client = new FakeApiClient();
+        client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
+        OAuth2PasswordAuthenticator? auth = null;
+
+        WithEnvironment(
+            all,
+            () =>
+                auth = new OAuth2PasswordAuthenticator(
+                    "https://api.example.com",
+                    null,
+                    null,
+                    tokenUrl,
+                    null,
+                    null,
+                    Scopes
+                )
+        );
+        auth!.SetApiClient(client);
+        _ = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+
+        string body = client.LastBody!;
+        Assert.Contains(
+            "client_id=" + all["SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID"],
+            body,
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "client_secret=" + all["SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET"],
+            body,
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "username=" + all["SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME"],
+            body,
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "password=" + all["SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD"],
+            body,
+            StringComparison.Ordinal
+        );
+        (string Variable, string Name)[] credentials =
+        [
+            ("SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "client_id"),
+            ("SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET", "client_secret"),
+            ("SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", "username"),
+            ("SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD", "password"),
+        ];
+        foreach (var (variable, name) in credentials)
+        {
+            Dictionary<string, string?> without = new(all) { [variable] = null };
+            WithEnvironment(
+                without,
+                () =>
+                {
+                    ArgumentException ex = Assert.Throws<ArgumentException>(() =>
+                        new OAuth2PasswordAuthenticator(
+                            "https://api.example.com",
+                            null,
+                            null,
+                            tokenUrl,
+                            null,
+                            null,
+                            Scopes
+                        )
+                    );
+                    Assert.Equal(
+                        "Missing the credential '"
+                            + name
+                            + "': pass it, or set the environment variable "
+                            + variable,
+                        ex.Message
+                    );
+                }
+            );
+        }
+    }
+
     private sealed class FakeApiClient : IApiClient
     {
         private readonly Queue<ApiHttpResponse> _responses = new();

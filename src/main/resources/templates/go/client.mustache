@@ -3,7 +3,6 @@ package {{packageName}}
 
 import (
 	"context"
-	"fmt"
 
 	"{{packageName}}/pkg/auth"
 	"{{packageName}}/pkg/internal/clock"
@@ -218,9 +217,9 @@ func New{{clientClassName}}WithToken(host, accessToken string, transportOptions 
 	if err != nil {
 		return nil, err
 	}
-	resolvedToken, err := auth.ResolveCredential(accessToken, "{{envTokenVariable}}", "access token")
+	resolvedToken, err := auth.ResolveCredential(accessToken, "{{envTokenVariable}}", "token")
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", err, auth.ErrInvalidBearerToken)
+		return nil, err
 	}
 	authenticator, err := auth.NewBearerAuthenticator(resolvedHost, resolvedToken)
 	if err != nil {

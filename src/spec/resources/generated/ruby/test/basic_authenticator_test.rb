@@ -178,7 +178,28 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
     prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
     error = _(-> { Petstore::Client::Auth::BasicAuthenticator.new('https://api.example.com', 'alice', env: {}) }).must_raise ArgumentError
 
-    _(error.message).must_equal "Missing Basic auth password: pass it or set the environment variable #{prefix}_PASSWORD"
+    _(error.message).must_equal "Missing the credential 'password': pass it, or set the environment variable #{prefix}_PASSWORD"
+
+    empty_username = assert_raises(ArgumentError) do
+      Petstore::Client::Auth::BasicAuthenticator.new('https://api.example.com', '', 'pw', env: { "#{prefix}_USERNAME" => 'alice' })
+    end
+    empty_password = assert_raises(ArgumentError) do
+      Petstore::Client::Auth::BasicAuthenticator.new('https://api.example.com', 'alice', '', env: { "#{prefix}_PASSWORD" => 'pw' })
+    end
+    _(empty_username.message).must_equal 'Basic auth username must not be empty'
+    _(empty_password.message).must_equal 'Basic auth password must not be empty'
+  end
+
+  # bhv: auth059
+  it 'a username and password left out are read from their variables and sent, else construction fails' do
+    prefix = Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX
+    auth = Petstore::Client::Auth::BasicAuthenticator.new(
+      'https://api.example.com', env: { "#{prefix}_USERNAME" => 'alice', "#{prefix}_PASSWORD" => 'pw' }
+    )
+
+    _(auth.auth_headers).must_equal('Authorization' => "Basic #{['alice:pw'].pack('m0')}")
+    error = assert_raises(ArgumentError) { Petstore::Client::Auth::BasicAuthenticator.new('https://api.example.com', env: {}) }
+    _(error.message).must_equal "Missing the credential 'username': pass it, or set the environment variable #{prefix}_USERNAME"
   end
 
   # bhv: authbasic012
@@ -190,7 +211,7 @@ describe Petstore::Client::Auth::ApiKeyAuthenticator do
       )
     end).must_raise ArgumentError
 
-    _(error.message).must_equal "Missing Basic auth username: pass it or set the environment variable #{prefix}_USERNAME"
+    _(error.message).must_equal "Missing the credential 'username': pass it, or set the environment variable #{prefix}_USERNAME"
   end
 end
 

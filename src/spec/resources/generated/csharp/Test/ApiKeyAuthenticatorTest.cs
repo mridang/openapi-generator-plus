@@ -13,8 +13,98 @@ using Xunit;
 
 namespace Test;
 
+[Collection("Environment")]
 public class ApiKeyAuthenticatorTest
 {
+    [Fact(DisplayName = "an omitted key is read from its variable and named when unset")]
+    [Trait("bhv", "auth059")]
+    public void AnOmittedKeyIsReadFromItsVariableAndNamedWhenUnset()
+    {
+        const string variable = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY";
+        string key = "key-" + Guid.NewGuid().ToString("N");
+        string? saved = global::System.Environment.GetEnvironmentVariable(variable);
+        try
+        {
+            global::System.Environment.SetEnvironmentVariable(variable, key);
+            var auth = new ApiKeyAuthenticator(
+                "https://api.example.com",
+                "X-API-Key",
+                apiKey: null,
+                ApiKeyLocation.Header
+            );
+            Assert.Equal(key, auth.GetAuthHeaders()["X-API-Key"]);
+
+            global::System.Environment.SetEnvironmentVariable(variable, null);
+            ArgumentException ex = Assert.Throws<ArgumentException>(() =>
+                new ApiKeyAuthenticator(
+                    "https://api.example.com",
+                    "X-API-Key",
+                    apiKey: null,
+                    ApiKeyLocation.Header
+                )
+            );
+            Assert.Equal(
+                "Missing the credential 'api_key': pass it, or set the environment variable "
+                    + variable,
+                ex.Message
+            );
+        }
+        finally
+        {
+            global::System.Environment.SetEnvironmentVariable(variable, saved);
+        }
+    }
+
+    [Fact(
+        DisplayName = "an API key provider is asked again for each request in a header query or cookie"
+    )]
+    [Trait("bhv", "auth005")]
+    public async global::System.Threading.Tasks.Task AnAPIKeyProviderIsAskedAgainForEachRequestInAHeaderQueryOrCookie()
+    {
+        int calls = 0;
+        Func<CancellationToken, global::System.Threading.Tasks.Task<string>> provider = _ =>
+            global::System.Threading.Tasks.Task.FromResult("key-" + (++calls));
+        var header = new ApiKeyAuthenticator(
+            "https://api.example.com",
+            "X-API-Key",
+            provider,
+            ApiKeyLocation.Header
+        );
+        var query = new ApiKeyAuthenticator(
+            "https://api.example.com",
+            "api_key",
+            provider,
+            ApiKeyLocation.Query
+        );
+        var cookie = new ApiKeyAuthenticator(
+            "https://api.example.com",
+            "session",
+            provider,
+            ApiKeyLocation.Cookie
+        );
+
+        var first = await header.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+        var second = await header.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal("key-1", first["X-API-Key"]);
+        Assert.Equal("key-2", second["X-API-Key"]);
+        Assert.Equal("key-3", query.GetQueryParams()["api_key"]);
+        Assert.Equal("key-4", query.GetQueryParams()["api_key"]);
+        Assert.Equal("key-5", cookie.GetCookieParams()["session"]);
+        Assert.Equal("key-6", cookie.GetCookieParams()["session"]);
+
+        var blank = new ApiKeyAuthenticator(
+            "https://api.example.com",
+            "X-API-Key",
+            _ => global::System.Threading.Tasks.Task.FromResult(""),
+            ApiKeyLocation.Header
+        );
+        ArgumentException ex = await Assert.ThrowsAsync<ArgumentException>(() =>
+            blank.GetAuthHeadersAsync(TestContext.Current.CancellationToken)
+        );
+        Assert.Equal("API key value for 'X-API-Key' must not be empty", ex.Message);
+    }
+
     [Fact(DisplayName = "valid header key passes")]
     [Trait("bhv", "authapikey014")]
     public void ValidHeaderKeyPasses()

@@ -1076,6 +1076,32 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     end
     _(non_string.code).must_be_nil
   end
+
+  # bhv: authoauthtwotokenmgr052
+  it 'a token request body keeps the fixed key order whatever order the caller gave' do
+    client = FakeTokenClient.new([{ status: 200, body: { 'access_token' => 'a', 'expires_in' => 3600 } }])
+    manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+
+    manager.get_access_token(
+      'https://auth.example.com/token',
+      { 'scope' => 's', 'code_verifier' => 'v', 'redirect_uri' => 'r', 'client_id' => 'c', 'code' => 'k',
+        'grant_type' => 'authorization_code', 'audience' => 'u' }
+    )
+    _(client.last_body).must_equal 'grant_type=authorization_code&code=k&client_id=c&redirect_uri=r&scope=s&audience=u&code_verifier=v'
+  end
+
+  # bhv: authoauthtwotokenmgr053
+  it 'a string expiry with no digit on one side of its dot means a stale token' do
+    ['3600.', '.5'].each do |expires_in|
+      client = FakeTokenClient.new([{ status: 200, body: { 'access_token' => 'a', 'expires_in' => expires_in } }])
+      manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
+      manager.api_client = client
+
+      2.times { manager.get_access_token('https://auth.example.com/token', {}) }
+      _(client.call_count).must_equal 2
+    end
+  end
 end
 
 describe Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator do
@@ -1208,6 +1234,55 @@ describe Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator d
     auth.poll_for_token(device_authorization)
     _(auth.auth_headers).must_equal({ 'Authorization' => 'Bearer device_tok' })
     _(auth.inspect).must_include 'client_id="device_client"'
+  end
+
+  # bhv: authoauthtwodevice707
+  it 'an expired device token with no refresh token fails without another token request' do
+    client = FakeTokenClient.new([{ status: 200, body: { 'access_token' => 'a', 'expires_in' => 0 } }])
+    auth, = device_authenticator(client)
+    auth.poll_for_token(device_authorization)
+
+    error = assert_raises(Petstore::Client::Errors::OAuth2TokenException) { auth.auth_headers }
+    _(error).must_be_instance_of Petstore::Client::Errors::OAuth2TokenException
+    _(error.message).must_equal 'The access token expired and no refresh token is held'
+    _(client.call_count).must_equal 1
+  end
+
+  # bhv: authoauthtwodevice708
+  it 'cancelling the wait of a device poll ends it and sends no further token request' do
+    clock = FakeClock.new
+    token = Petstore::Client::CancellationToken.new
+    waits = 0
+    clock.define_singleton_method(:sleep) do |seconds|
+      waits += 1
+      token.cancel if waits == 2
+      seconds
+    end
+    client = FakeTokenClient.new([{ status: 400, body: { 'error' => 'authorization_pending' } }], clock: clock)
+    auth, = device_authenticator(client)
+
+    assert_raises(Petstore::Client::Errors::CancelledException) do
+      auth.poll_for_token(device_authorization, cancellation_token: token)
+    end
+    _(client.call_count).must_equal 1
+  end
+
+  # bhv: authoauthtwodevice709
+  it 'a negative interval in a device authorization response is the default and a negative expiry is zero' do
+    client = FakeTokenClient.new([
+                                   {
+                                     status: 200,
+                                     body: {
+                                       'device_code' => 'd', 'user_code' => 'u', 'verification_uri' => 'https://v',
+                                       'expires_in' => -600, 'interval' => -1
+                                     }
+                                   }
+                                 ])
+    auth, = device_authenticator(client)
+
+    authorization = auth.request_device_authorization
+    _(authorization.interval).must_equal 5
+    _(authorization.expires_in).must_equal 0
   end
 
   # bhv: authoauthtwodevice706

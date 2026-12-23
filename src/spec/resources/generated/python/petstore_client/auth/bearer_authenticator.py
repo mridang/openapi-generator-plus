@@ -10,6 +10,7 @@
 from dataclasses import dataclass, field
 from typing import Callable, Dict, Optional, Union
 
+from ._credentials import resolve_credential
 from .base_authenticator import BaseAuthenticator
 from ..secret_string import SecretString, plain
 
@@ -34,13 +35,16 @@ def _check_token(token: str) -> None:
         )
 
 
-@dataclass(frozen=True, eq=False)
+@dataclass(frozen=True, eq=False, init=False)
 class BearerAuthenticator(BaseAuthenticator):
     """Authenticator for HTTP Bearer token authentication.
 
     Give it a static ``token``, or a ``token_provider`` callable that returns
     the current token. The provider runs for every request, so a token that
-    rotates is always the fresh one; give one of the two, never both.
+    rotates is always the fresh one; give one of the two, never both. With
+    neither, the token is read once, here, from
+    ``SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN`` (an empty variable counts as
+    unset), and ``ValueError`` is raised when it is not there.
     """
 
     host: str
@@ -50,12 +54,22 @@ class BearerAuthenticator(BaseAuthenticator):
     token: Union[str, SecretString] = field(default="", repr=False)
     token_provider: Optional[Callable[[], str]] = field(default=None, repr=False)
 
-    def __post_init__(self) -> None:
-        raw = plain(self.token)
-        if self.token_provider is not None:
-            if raw:
-                raise ValueError("Give a bearer token or a token provider, not both")
+    def __init__(
+        self,
+        host: str,
+        token: Optional[Union[str, SecretString]] = None,
+        token_provider: Optional[Callable[[], str]] = None,
+    ) -> None:
+        object.__setattr__(self, "host", host)
+        object.__setattr__(self, "token_provider", token_provider)
+        if token_provider is not None:
+            if token is not None:
+                raise ValueError("Pass either a token or a token provider, not both")
+            object.__setattr__(self, "token", "")
             return
+        raw = plain(
+            resolve_credential(token, "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "token")
+        )
         _check_token(raw)
         object.__setattr__(self, "token", SecretString(raw))
 

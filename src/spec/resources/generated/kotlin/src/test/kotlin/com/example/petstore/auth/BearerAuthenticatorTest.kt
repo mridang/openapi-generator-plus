@@ -37,7 +37,7 @@ class BearerAuthenticatorTest {
             assertThrows(IllegalArgumentException::class.java) {
                 BearerAuthenticator("https://api.example.com", "xyz", { "other" })
             }
-        assertEquals("Pass either token or tokenProvider, not both", ex.message)
+        assertEquals("Pass either a token or a token provider, not both", ex.message)
     }
 
     @Test
@@ -470,7 +470,10 @@ class BearerAuthenticatorTest {
             assertThrows(IllegalArgumentException::class.java) {
                 BearerAuthenticator("https://api.example.com")
             }
-        assertTrue(ex.message!!.startsWith("A bearer token is required"), ex.message)
+        assertEquals(
+            "Missing the credential 'token': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN",
+            ex.message,
+        )
     }
 
     @Test
@@ -554,10 +557,38 @@ class BearerAuthenticatorTest {
     @Tag("auth039")
     @DisplayName("passing both a token and a token provider is rejected with an error")
     fun passingBothATokenAndATokenProviderIsRejectedWithAnError() {
-        assertThrows(IllegalArgumentException::class.java) {
-            BearerAuthenticator("https://api.example.com", "tok", tokenProvider = { "tok2" })
-        }
+        val ex =
+            assertThrowsExactly(IllegalArgumentException::class.java) {
+                BearerAuthenticator("https://api.example.com", "tok", tokenProvider = { "tok2" })
+            }
+        assertEquals("Pass either a token or a token provider, not both", ex.message)
     }
+
+    @Test
+    @Tag("auth059")
+    @DisplayName("an absent token is read from its variable and refused by name when the variable is unset")
+    fun anAbsentTokenIsReadFromItsVariableAndRefusedByName() =
+        runBlocking<Unit> {
+            val env = mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN" to "from-env")
+            val previous = CredentialEnvironment.lookup
+            try {
+                CredentialEnvironment.lookup = { name -> env[name] }
+                val auth = BearerAuthenticator("https://api.example.com")
+                assertEquals("Bearer from-env", auth.getAuthHeaders()["Authorization"])
+
+                CredentialEnvironment.lookup = { null }
+                val ex =
+                    assertThrowsExactly(IllegalArgumentException::class.java) {
+                        BearerAuthenticator("https://api.example.com")
+                    }
+                assertEquals(
+                    "Missing the credential 'token': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN",
+                    ex.message,
+                )
+            } finally {
+                CredentialEnvironment.lookup = previous
+            }
+        }
 
     @Test
     @Tag("auth042")

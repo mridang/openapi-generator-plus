@@ -351,6 +351,51 @@ class ApiKeyAuthenticatorTest {
     }
 
     @Test
+    @Tag("auth059")
+    @DisplayName("an absent API key is read from its environment variable")
+    void anAbsentAPIKeyIsReadFromItsEnvironmentVariable() {
+        ApiKeyAuthenticator auth = new ApiKeyAuthenticator("https://api.example.com", "X-API-Key",
+                null, null, ApiKeyLocation.HEADER, Map.of("{{envApiKeyVariable}}", "from-environment"));
+        assertEquals(Map.of("X-API-Key", "from-environment"), auth.getAuthHeaders());
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> new ApiKeyAuthenticator("https://api.example.com", "X-API-Key",
+                        null, null, ApiKeyLocation.HEADER, Map.of()));
+        assertEquals(
+                "Missing the credential 'api_key': pass it, or set the environment variable {{envApiKeyVariable}}",
+                ex.getMessage());
+    }
+
+    @Test
+    @Tag("auth005")
+    @DisplayName("an API key provider is called again for each request at every location")
+    void anAPIKeyProviderIsCalledAgainForEachRequest() {
+        int[] calls = {0};
+        ApiKeyAuthenticator header = new ApiKeyAuthenticator(
+                "https://api.example.com", "k", () -> "v" + ++calls[0], ApiKeyLocation.HEADER);
+        assertEquals(Map.of("k", "v1"), header.getAuthHeaders());
+        assertEquals(Map.of("k", "v2"), header.getAuthHeaders());
+        ApiKeyAuthenticator query = new ApiKeyAuthenticator(
+                "https://api.example.com", "k", () -> "v" + ++calls[0], ApiKeyLocation.QUERY);
+        assertEquals(Map.of("k", "v3"), query.getQueryParams());
+        assertEquals(Map.of("k", "v4"), query.getQueryParams());
+        ApiKeyAuthenticator cookie = new ApiKeyAuthenticator(
+                "https://api.example.com", "k", () -> "v" + ++calls[0], ApiKeyLocation.COOKIE);
+        assertEquals(Map.of("k", "v5"), cookie.getCookieParams());
+        assertEquals(Map.of("k", "v6"), cookie.getCookieParams());
+    }
+
+    @Test
+    @Tag("misc060")
+    @DisplayName("an API key and an API key provider passed together are refused")
+    void anAPIKeyAndAnAPIKeyProviderPassedTogetherAreRefused() {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> new ApiKeyAuthenticator("https://api.example.com", "X-API-Key",
+                        "fixed", () -> "provided", ApiKeyLocation.HEADER));
+        assertEquals("Pass either an API key or an API key provider, not both", ex.getMessage());
+    }
+
+    @Test
     @Tag("authsecret001")
     @DisplayName("a key given as a secret is sent as the same value and never printed")
     void secretKeyIsSentAsTheSameValue() {

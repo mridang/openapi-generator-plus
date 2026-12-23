@@ -11,6 +11,12 @@ import type { ApiClient } from "../../api-client.js";
 import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
 import { OAuth2TokenManager } from "./oauth2-token-manager.js";
 import { base64UrlEncode, utf8Bytes } from "../../bytes.js";
+import { resolveOAuthCredential } from "../credentials.js";
+
+/** The environment variables read when no client id, client secret or redirect URI is passed. */
+const CLIENT_ID_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID";
+const CLIENT_SECRET_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET";
+const REDIRECT_URI_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI";
 
 /** SHA-256 round constants (FIPS 180-4, section 4.2.2). */
 const SHA256_K = new Uint32Array([
@@ -148,11 +154,11 @@ export class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
    * Create a new authorization code authenticator.
    *
    * @param host API base URL
-   * @param clientId OAuth2 client ID
-   * @param clientSecret OAuth2 client secret
+   * @param clientId OAuth2 client ID, or `undefined` to read it from the environment
+   * @param clientSecret OAuth2 client secret, or `undefined` to read it from the environment
    * @param authorizationUrl authorization endpoint URL
    * @param tokenUrl token endpoint URL
-   * @param redirectUri redirect URI registered with the OAuth2 provider
+   * @param redirectUri redirect URI registered with the OAuth2 provider, or `undefined` to read it from the environment
    * @param scopes requested scopes
    * @param refreshUrl refresh token endpoint URL (defaults to tokenUrl if null)
    * @param tokenManager the session to use; an OpenID Connect authenticator
@@ -164,23 +170,35 @@ export class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
    */
   constructor(
     host: string,
-    clientId: string,
-    clientSecret: string,
+    clientId: string | undefined,
+    clientSecret: string | undefined,
     authorizationUrl: string,
     tokenUrl: string,
-    redirectUri: string,
+    redirectUri: string | undefined,
     scopes: string[],
     refreshUrl?: string | null,
     tokenManager?: OAuth2TokenManager,
     pkce?: PkceState,
   ) {
     this.host = host;
-    this.clientId = clientId;
-    this.clientSecret = clientSecret;
+    this.clientId = resolveOAuthCredential(
+      clientId,
+      CLIENT_ID_VARIABLE,
+      "OAuth2 client ID",
+    );
+    this.clientSecret = resolveOAuthCredential(
+      clientSecret,
+      CLIENT_SECRET_VARIABLE,
+      "OAuth2 client secret",
+    );
     this.authorizationUrl = authorizationUrl;
     this.tokenUrl = tokenUrl;
     this.refreshUrl = refreshUrl ?? tokenUrl;
-    this.redirectUri = redirectUri;
+    this.redirectUri = resolveOAuthCredential(
+      redirectUri,
+      REDIRECT_URI_VARIABLE,
+      "OAuth2 redirect URI",
+    );
     this.scopes = Object.freeze([...scopes]);
     this.tokenManager = tokenManager ?? new OAuth2TokenManager();
     this.pkce = pkce ?? { verifier: null };

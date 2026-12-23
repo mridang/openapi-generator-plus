@@ -12,7 +12,6 @@ import { OAuth2TokenManager } from "../src/auth/oauth/oauth2-token-manager.js";
 import { OAuth2ServerException } from "../src/errors/oauth2-server-exception.js";
 import { OAuth2TokenException } from "../src/errors/oauth2-token-exception.js";
 import { NetworkException } from "../src/errors/network-exception.js";
-import { ApiException } from "../src/errors/api-exception.js";
 import { OpenAPIException } from "../src/errors/open-api-exception.js";
 import type { ApiClient, SendRequestOptions } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
@@ -114,11 +113,52 @@ describe("OAuth2TokenManager", () => {
       })
       .catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(ApiException);
+    expect((error as Error).constructor).toBe(OAuth2TokenException);
     expect((error as Error).message).toBe(
       "The token manager has been stopped.",
     );
     expect(mockClient.callCount).toBe(0);
+  });
+
+  // bhv: authoauthtwotokenmgr052
+  test("a token request body is written in the fixed key order whatever order the caller used", async () => {
+    mockClient.responseBody = JSON.stringify({
+      access_token: "token",
+      expires_in: 3600,
+    });
+
+    await tokenManager.getAccessToken("https://auth.example.com/token", {
+      scope: "s",
+      code_verifier: "v",
+      redirect_uri: "r",
+      client_id: "i",
+      code: "c",
+      grant_type: "authorization_code",
+      audience: "a",
+    });
+
+    expect(mockClient.lastBody).toBe(
+      "grant_type=authorization_code&code=c&client_id=i&redirect_uri=r&scope=s&audience=a&code_verifier=v",
+    );
+  });
+
+  // bhv: authoauthtwotokenmgr053
+  test("an expiry string with no digit on one side of its dot means a stale token", async () => {
+    const grant = { grant_type: "client_credentials" };
+    for (const expiry of ["3600.", ".5"]) {
+      mockClient.responseBody = JSON.stringify({
+        access_token: "token",
+        expires_in: expiry,
+      });
+      const manager = new OAuth2TokenManager();
+      manager.setApiClient(mockClient);
+      const before = mockClient.callCount;
+
+      await manager.getAccessToken("https://auth.example.com/token", grant);
+      await manager.getAccessToken("https://auth.example.com/token", grant);
+
+      expect(mockClient.callCount - before).toBe(2);
+    }
   });
 
   // bhv: authoauthtwotokenmgr028
@@ -2137,6 +2177,64 @@ describe("OAuth2DeviceAuthorizationAuthenticator", () => {
     expect(JSON.stringify(auth)).toBe(
       '{"host":"https://api.example.com","clientId":"device-client"}',
     );
+  });
+
+  // bhv: authoauthtwodevice707
+  test("an expired device token with no refresh token fails without another token request", async () => {
+    const sent: Sent[] = [];
+    const auth = authenticator(
+      [{ status: 200, body: '{"access_token":"a","expires_in":0}' }],
+      sent,
+    );
+    await auth.pollForToken(authorization(5));
+
+    const error = await auth.getAuthHeadersAsync().catch((e: unknown) => e);
+
+    expect((error as Error).constructor).toBe(OAuth2TokenException);
+    expect((error as Error).message).toBe(
+      "The access token expired and no refresh token is held",
+    );
+    expect(sent).toHaveLength(1);
+  });
+
+  // bhv: authoauthtwodevice708
+  test("cancelling the wait ends polling with the cancellation error and no further request", async () => {
+    const controller = new AbortController();
+    class CancellingClock extends PollClock {
+      override sleep(ms: number): Promise<void> {
+        if (this.slept.length === 1) {
+          controller.abort();
+        }
+        return super.sleep(ms);
+      }
+    }
+    const sent: Sent[] = [];
+    const auth = authenticator([], sent);
+    auth.setApiClient(
+      sequenceClient([pending, granted], sent, new CancellingClock()),
+    );
+
+    const error = await auth
+      .pollForToken(authorization(5), { signal: controller.signal })
+      .catch((e: unknown) => e);
+
+    expect((error as DOMException).name).toBe("AbortError");
+    expect(sent).toHaveLength(1);
+  });
+
+  // bhv: authoauthtwodevice709
+  test("a negative interval becomes the default and a negative lifetime becomes zero", async () => {
+    const auth = authenticator([
+      {
+        status: 200,
+        body: '{"device_code":"d","user_code":"u","verification_uri":"https://auth.example.com/activate","expires_in":-600,"interval":-1}',
+      },
+    ]);
+
+    const result = await auth.requestDeviceAuthorization();
+
+    expect(result.interval).toBe(5);
+    expect(result.expiresIn).toBe(0);
   });
 
   // bhv: authoauthtwodevice706

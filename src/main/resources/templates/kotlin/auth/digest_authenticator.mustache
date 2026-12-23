@@ -52,11 +52,11 @@ open class DigestAuthenticator internal constructor(
         if (username != null && username.isEmpty()) {
             throw IllegalArgumentException("Digest username must not be empty")
         } else {
-            CredentialEnvironment.require(username, usernameVariable, "the Digest username")
+            CredentialEnvironment.require(username, usernameVariable, "username")
         }
 
     private val password: String =
-        CredentialEnvironment.require(password, passwordVariable, "the Digest password")
+        CredentialEnvironment.require(password?.takeIf { it.isNotEmpty() }, passwordVariable, "password")
 
     /** The client nonce of each answer; an internal seam so a test can fix it. */
     internal var cnonceSource: () -> String = {

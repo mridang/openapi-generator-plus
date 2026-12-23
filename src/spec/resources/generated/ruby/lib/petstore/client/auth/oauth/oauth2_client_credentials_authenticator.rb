@@ -29,15 +29,19 @@ module Petstore::Client
         # Create a new client credentials authenticator.
         #
         # @param host [String] API base URL
-        # @param client_id [String] OAuth2 client ID
-        # @param client_secret [String] OAuth2 client secret
+        # @param client_id [String, nil] OAuth2 client ID; nil reads +<PREFIX>_CLIENT_ID+
+        # @param client_secret [String, nil] OAuth2 client secret; nil reads +<PREFIX>_CLIENT_SECRET+
         # @param token_url [String] token endpoint URL
         # @param scopes [Array<String>] requested scopes
         # @param client_auth_method [Symbol] how to transmit the client
         #   credentials. One of {ClientAuthMethod::BODY} (default) or
         #   {ClientAuthMethod::BASIC}.
-        def initialize(host, client_id, client_secret, token_url, scopes, client_auth_method: ClientAuthMethod::BODY)
+        # @param env [#[]] where the variables are read from
+        # @raise [ArgumentError] if a credential is found nowhere
+        def initialize(host, client_id, client_secret, token_url, scopes, client_auth_method: ClientAuthMethod::BODY, env: ENV)
           super()
+          client_id = require_credential(client_id, "#{ENV_PREFIX}_CLIENT_ID", 'client_id', env)
+          client_secret = require_credential(client_secret, "#{ENV_PREFIX}_CLIENT_SECRET", 'client_secret', env)
           @host = host
           @client_id = client_id
           @client_secret = client_secret

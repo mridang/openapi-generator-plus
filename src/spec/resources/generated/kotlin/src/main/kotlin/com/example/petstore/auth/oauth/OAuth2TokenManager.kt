@@ -188,6 +188,10 @@ class OAuth2TokenManager {
             // Re-check inside the lock; another coroutine may have refreshed while we waited.
             freshToken()?.let { return@withLock it }
             if (params["grant_type"] == "refresh_token") {
+                /* Without a refresh token there is no grant to send; the session is left as it is. */
+                if (params["refresh_token"].isNullOrEmpty()) {
+                    throw OAuth2TokenException("The access token expired and no refresh token is held")
+                }
                 return@withLock fetchToken(refreshUrl ?: tokenUrl, params, extraHeaders)
             }
             val currentRefreshToken = refreshToken
@@ -470,7 +474,7 @@ class OAuth2TokenManager {
              * parse digit strings; on anything unparseable or non-positive,
              * mark the token as immediately stale so the next call refetches
              * (preferable to caching a token of unknown lifetime forever). */
-            val expiresIn = minOf(parseExpiresIn(expiresInElement), MAX_EXPIRES_IN_SECONDS)
+            val expiresIn = parseLifetime(expiresInElement) ?: 0L
             expiryMs =
                 if (expiresIn > 0L) {
                     val bufferSecs = minOf((expiresIn + 1L) / 2L, EXPIRY_SAFETY_MARGIN_SECONDS)
@@ -522,38 +526,38 @@ class OAuth2TokenManager {
 
     /**
      * A lifetime in seconds read with the `expires_in` grammar (D08) and the one-year
-     * ceiling; `0` when the value is unusable. The device authorization flow reads its
-     * `expires_in` and `interval` with it.
+     * ceiling; null when the value is missing, negative or malformed. The device
+     * authorization flow reads its `expires_in` and `interval` with it.
      */
-    internal fun parseLifetime(element: JsonElement?): Long = minOf(parseExpiresIn(element), MAX_EXPIRES_IN_SECONDS)
+    internal fun parseLifetime(element: JsonElement?): Long? = parseExpiresIn(element)?.let { minOf(it, MAX_EXPIRES_IN_SECONDS) }
 
     /**
      * Defensive parse of the `expires_in` field per RFC 6749 §5.1.
      *
-     * Returns `0` (caller skips caching) when the value is missing,
-     * unparseable, or non-positive. Accepts integers, floors floats, and
-     * parses digit strings (e.g. `"3600"` from Salesforce).
+     * Returns null when the value is missing, unparseable or negative. Accepts
+     * integers, floors floats, and parses digit strings (e.g. `"3600"` from
+     * Salesforce), after trimming ASCII whitespace.
      *
      * @param element the JSON element holding `expires_in`
-     * @return the parsed lifetime in seconds, or `0` when unusable
+     * @return the parsed lifetime in seconds, or null when unusable
      */
-    private fun parseExpiresIn(element: JsonElement?): Long {
+    private fun parseExpiresIn(element: JsonElement?): Long? {
         if (element == null || element is JsonNull) {
-            return 0L
+            return null
         }
         if (element !is JsonPrimitive) {
-            return 0L
+            return null
         }
-        val raw = element.content.trim()
+        val raw = element.content.trim { it == ' ' || it in '\t'..'\r' }
         if (raw.isEmpty()) {
-            return 0L
+            return null
         }
         if (element.isString && !PLAIN_DECIMAL.matches(raw)) {
-            return 0L
+            return null
         }
-        val asDouble = raw.toDoubleOrNull() ?: return 0L
-        if (asDouble.isNaN() || asDouble.isInfinite()) {
-            return 0L
+        val asDouble = raw.toDoubleOrNull() ?: return null
+        if (asDouble.isNaN() || asDouble.isInfinite() || asDouble < 0) {
+            return null
         }
         return floor(asDouble).toLong()
     }

@@ -544,6 +544,38 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
     err = _(-> { auth.auth_headers }).must_raise RuntimeError
     _(err.message).must_equal 'Must call exchange_code() before making API requests'
   end
+  # bhv: authoauthtwoauthcode033
+  it 'an expired token with no refresh token fails without a token request and keeps the session' do
+    client = FakeAuthCodeClient.new([{ status: 200, body: { 'access_token' => 'a', 'expires_in' => 0 } }])
+    auth.api_client = client
+    auth.exchange_code('auth_code_123')
+
+    error = assert_raises(Petstore::Client::Errors::OAuth2TokenException) { auth.auth_headers }
+    _(error).must_be_instance_of Petstore::Client::Errors::OAuth2TokenException
+    _(error.message).must_equal 'The access token expired and no refresh token is held'
+    _(client.urls.size).must_equal 1
+    _(auth.token_manager.exchanged?).must_equal true
+  end
+
+  # bhv: authoauthtwoauthcode034
+  it 'the code verifier is sent again after a failed exchange and forgotten after a successful one' do
+    client = FakeAuthCodeClient.new([
+                                      { status: 400, body: { 'error' => 'invalid_grant' } },
+                                      { status: 200, body: { 'access_token' => 'tok', 'expires_in' => 3600 } }
+                                    ])
+    auth.api_client = client
+    auth.build_authorization_url
+    sent_verifier = -> { URI.decode_www_form(client.last_body).to_h['code_verifier'] }
+
+    assert_raises(Petstore::Client::Errors::OAuth2ServerException) { auth.exchange_code('first') }
+    first = sent_verifier.call
+    auth.exchange_code('second')
+    _(first).wont_be_nil
+    _(sent_verifier.call).must_equal first
+    auth.exchange_code('third')
+    _(sent_verifier.call).must_be_nil
+  end
+
   # bhv: langruby097
   it 'the SHA 256 implementation is loaded with the authorization code authenticator' do
     source = File.read($LOADED_FEATURES.grep(%r{auth/oauth/oauth2_authorization_code_authenticator\.rb\z}).fetch(0))

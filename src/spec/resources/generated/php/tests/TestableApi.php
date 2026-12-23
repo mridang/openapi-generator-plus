@@ -51,14 +51,15 @@ class TestableApi extends BaseApi
      * Sends a GET with headers of the caller for this one call.
      *
      * @param array<string, string> $callHeaders
+     * @param array<string, string> $headerParams the header parameters of the operation
      */
-    public function callWithHeaders(array $callHeaders): mixed
+    public function callWithHeaders(array $callHeaders, array $headerParams = []): mixed
     {
         return $this->invokeApiForResult(
             'GET',
             '/items',
             [],
-            [],
+            $headerParams,
             null,
             ['application/json'],
             null,

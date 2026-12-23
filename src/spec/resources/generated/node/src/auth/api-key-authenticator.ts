@@ -11,6 +11,7 @@ import { BaseAuthenticator } from "./base-authenticator.js";
 import { ApiKeyLocation } from "./api-key-location.js";
 import { SecretString } from "../secret-string.js";
 import { resolveCredential } from "./credentials.js";
+import type { CredentialProvider } from "./credentials.js";
 
 /** The environment variable read when no key is passed. */
 const API_KEY_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY";
@@ -21,33 +22,143 @@ const API_KEY_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY";
  *
  * The key is the explicit argument, or else the environment variable
  * `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY`, read once here (an empty variable counts as unset). A
+ * {@link CredentialProvider} in its place is called for every request. A
  * missing key fails here, when the authenticator is built.
  */
 export class ApiKeyAuthenticator extends BaseAuthenticator {
   private readonly host: string;
   private readonly keyParamName: string;
-  private readonly apiKey: SecretString;
+  private readonly apiKey: SecretString | null;
+  private readonly provider: CredentialProvider | null;
   private readonly location: ApiKeyLocation;
 
   /**
    * @param host API base URL
    * @param keyParamName the header, query parameter or cookie name
-   * @param apiKey the key, or `undefined` to read it from the environment
+   * @param apiKey the key, a provider called for every request, or `undefined` to
+   *   read it from the environment
    * @param location where the key is sent
    * @throws TypeError if no key is supplied or the key is malformed
    */
   constructor(
     host: string,
     keyParamName: string,
-    apiKey: string | SecretString | undefined,
+    apiKey: string | SecretString | CredentialProvider | undefined,
     location: ApiKeyLocation,
   ) {
     super();
-    const resolvedKey = resolveCredential(
-      apiKey instanceof SecretString ? apiKey.expose() : apiKey,
-      API_KEY_VARIABLE,
-      `API key for '${keyParamName}'`,
+    this.host = host;
+    this.keyParamName = keyParamName;
+    this.location = location;
+    if (typeof apiKey === "function") {
+      this.apiKey = null;
+      this.provider = apiKey;
+      return;
+    }
+    this.provider = null;
+    const given = apiKey instanceof SecretString ? apiKey.expose() : apiKey;
+    this.apiKey = new SecretString(
+      this.validated(
+        resolveCredential(
+          given,
+          API_KEY_VARIABLE,
+          `API key for '${keyParamName}'`,
+        ),
+      ),
     );
+  }
+
+  getHost(): string {
+    return this.host;
+  }
+
+  getAuthHeaders(): Record<string, string> {
+    return this.location === ApiKeyLocation.HEADER ? this.current() : {};
+  }
+
+  async getAuthHeadersAsync(): Promise<Record<string, string>> {
+    return this.location === ApiKeyLocation.HEADER
+      ? await this.currentAsync()
+      : {};
+  }
+
+  override getQueryParams(): Record<string, string> {
+    return this.location === ApiKeyLocation.QUERY ? this.current() : {};
+  }
+
+  /**
+   * The query parameters, awaiting an asynchronous key provider.
+   *
+   * @returns the query parameters
+   */
+  async getQueryParamsAsync(): Promise<Record<string, string>> {
+    if (this.provider === null) {
+      return this.getQueryParams();
+    }
+    return this.location === ApiKeyLocation.QUERY
+      ? await this.currentAsync()
+      : {};
+  }
+
+  override getCookieParams(): Record<string, string> {
+    return this.location === ApiKeyLocation.COOKIE ? this.current() : {};
+  }
+
+  /**
+   * The cookies, awaiting an asynchronous key provider.
+   *
+   * @returns the cookies
+   */
+  async getCookieParamsAsync(): Promise<Record<string, string>> {
+    if (this.provider === null) {
+      return this.getCookieParams();
+    }
+    return this.location === ApiKeyLocation.COOKIE
+      ? await this.currentAsync()
+      : {};
+  }
+
+  /**
+   * The named key, from the fixed value or from a provider that answers at once.
+   *
+   * @returns the key under its name
+   * @throws TypeError if the provider is asynchronous or its key is malformed
+   */
+  private current(): Record<string, string> {
+    if (this.provider === null) {
+      return { [this.keyParamName]: this.apiKey!.expose() };
+    }
+    const supplied = this.provider();
+    if (typeof supplied !== "string") {
+      throw new TypeError(
+        "The API key provider is asynchronous: use the asynchronous methods",
+      );
+    }
+    return { [this.keyParamName]: this.validated(supplied) };
+  }
+
+  /**
+   * The named key, awaiting the provider.
+   *
+   * @returns the key under its name
+   * @throws TypeError if the provided key is malformed
+   */
+  private async currentAsync(): Promise<Record<string, string>> {
+    if (this.provider === null) {
+      return this.current();
+    }
+    return { [this.keyParamName]: this.validated(await this.provider()) };
+  }
+
+  /**
+   * Check a key before it is sent.
+   *
+   * @param resolvedKey the key
+   * @returns the key
+   * @throws TypeError if it is blank or malformed
+   */
+  private validated(resolvedKey: string): string {
+    const keyParamName = this.keyParamName;
     /* Validation applies to ALL locations: empty/whitespace API keys
      * and CR/LF/NUL are always programmer errors. RFC 7230 §3.2.6
      * printable-ASCII rule still applies to HEADER values. */
@@ -70,46 +181,14 @@ export class ApiKeyAuthenticator extends BaseAuthenticator {
       }
     }
     if (
-      location === ApiKeyLocation.HEADER &&
+      this.location === ApiKeyLocation.HEADER &&
       /[^\t\x20-\x7E]/.test(resolvedKey)
     ) {
       throw new TypeError(
         `API key for header '${keyParamName}' must contain only printable ASCII characters (RFC 7230 §3.2.6)`,
       );
     }
-    this.host = host;
-    this.keyParamName = keyParamName;
-    this.apiKey = new SecretString(resolvedKey);
-    this.location = location;
-  }
-
-  getHost(): string {
-    return this.host;
-  }
-
-  getAuthHeaders(): Record<string, string> {
-    if (this.location === ApiKeyLocation.HEADER) {
-      return { [this.keyParamName]: this.apiKey.expose() };
-    }
-    return {};
-  }
-
-  getAuthHeadersAsync(): Promise<Record<string, string>> {
-    return Promise.resolve(this.getAuthHeaders());
-  }
-
-  override getQueryParams(): Record<string, string> {
-    if (this.location === ApiKeyLocation.QUERY) {
-      return { [this.keyParamName]: this.apiKey.expose() };
-    }
-    return {};
-  }
-
-  override getCookieParams(): Record<string, string> {
-    if (this.location === ApiKeyLocation.COOKIE) {
-      return { [this.keyParamName]: this.apiKey.expose() };
-    }
-    return {};
+    return resolvedKey;
   }
 
   /* Redact the API key from the default string/inspect representation so

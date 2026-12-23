@@ -89,10 +89,13 @@ import (
 	"petstore/pkg/auth/oauth"
 )
 
-func newClient() *petstore.Client {
-	authenticator := oauth.NewOAuth2ClientCredentialsAuthenticator(
+func newClient() (*petstore.Client, error) {
+	authenticator, err := oauth.NewOAuth2ClientCredentialsAuthenticator(
 		"https://api.example.com", "client-id", "client-secret", "https://auth.example.com/token", nil)
-	return petstore.NewClient(authenticator, nil)
+	if err != nil {
+		return nil, err
+	}
+	return petstore.NewClient(authenticator, nil), nil
 }
 ```
 
@@ -104,12 +107,15 @@ import (
 	"petstore/pkg/auth/oauth"
 )
 
-func newClient() *petstore.Client {
-	authenticator := oauth.NewOAuth2AuthorizationCodeAuthenticator(
+func newClient() (*petstore.Client, error) {
+	authenticator, err := oauth.NewOAuth2AuthorizationCodeAuthenticator(
 		"https://api.example.com", "client-id", "client-secret",
 		"https://auth.example.com/authorize", "https://auth.example.com/token",
 		"https://app.example.com/callback", nil, "")
-	return petstore.NewClient(authenticator, nil)
+	if err != nil {
+		return nil, err
+	}
+	return petstore.NewClient(authenticator, nil), nil
 }
 ```
 
@@ -121,11 +127,14 @@ import (
 	"petstore/pkg/auth/oauth"
 )
 
-func newClient() *petstore.Client {
-	authenticator := oauth.NewOAuth2PasswordAuthenticator(
+func newClient() (*petstore.Client, error) {
+	authenticator, err := oauth.NewOAuth2PasswordAuthenticator(
 		"https://api.example.com", "client-id", "client-secret",
 		"https://auth.example.com/token", "username", "password", nil, "")
-	return petstore.NewClient(authenticator, nil)
+	if err != nil {
+		return nil, err
+	}
+	return petstore.NewClient(authenticator, nil), nil
 }
 ```
 
@@ -140,8 +149,11 @@ import (
 )
 
 func newClient() (*petstore.Client, error) {
-	authenticator := oauth.NewOAuth2ImplicitAuthenticator(
+	authenticator, err := oauth.NewOAuth2ImplicitAuthenticator(
 		"https://api.example.com", "client-id", "https://auth.example.com/authorize", nil)
+	if err != nil {
+		return nil, err
+	}
 	if err := authenticator.SetAccessToken("your-access-token"); err != nil {
 		return nil, err
 	}
@@ -173,7 +185,7 @@ func newClient() *petstore.Client {
 
 `NewClientWithToken(host, accessToken, transportOptions)` resolves each credential once, when the client is built: the argument wins, then `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` for the host and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` for the token; an empty value counts as unset, and a credential that cannot be resolved returns `ErrMissingCredential`. `NewClientWithTokenProvider(host, provider, transportOptions)` takes a `func(ctx context.Context) (string, error)` that runs for every request.
 
-`NewClientWithCredentials(host, petstore.Credentials{...}, transportOptions)` takes one optional authenticator per security scheme, named after the scheme; each operation uses the credential of the scheme its spec requires and there is no per-call override. Each security scheme has its own authenticator constructor, which resolves a credential the same way: a value you pass wins, an empty string is read once from the scheme's variable (an empty variable counts as unset), and a credential found in neither place returns an error matching `auth.ErrMissingCredential` that names the variable. A Bearer scheme also has `New<Scheme>AuthenticatorWithProvider(host, provider)`, which reads no variable.
+`NewClientWithCredentials(host, petstore.Credentials{...}, transportOptions)` takes one optional authenticator per security scheme, named after the scheme; each operation uses the credential of the scheme its spec requires and there is no per-call override. Each security scheme has its own authenticator constructor, which resolves a credential the same way: a value you pass wins, an empty string is read once from the scheme's variable (an empty variable counts as unset), and a credential found in neither place returns an error matching `auth.ErrMissingCredential` that names the variable. A Bearer scheme also has `New<Scheme>AuthenticatorWithProvider(host, provider)`, which reads no variable. The generic authenticators follow the same rule with variables of their own: `BasicAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME` and `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD`, `BearerAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN`, `ApiKeyAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY`, and the OAuth2 authenticators read `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET`, `SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME`, `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD` and `SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI` for the credentials they take.
 
 - `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME`: the `username` of the `adminBasic` scheme
 - `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD`: the `password` of the `adminBasic` scheme
@@ -250,10 +262,13 @@ import (
 	"petstore/pkg/auth/oauth"
 )
 
-func newAuthenticator() petstore.Authenticator {
-	return oauth.NewOAuth2ClientCredentialsAuthenticator(
-		"https://api.example.com", "client-id", "client-secret", "https://auth.example.com/token", nil).
-		WithClientAuthMethod(oauth.ClientAuthMethodBasic)
+func newAuthenticator() (petstore.Authenticator, error) {
+	authenticator, err := oauth.NewOAuth2ClientCredentialsAuthenticator(
+		"https://api.example.com", "client-id", "client-secret", "https://auth.example.com/token", nil)
+	if err != nil {
+		return nil, err
+	}
+	return authenticator.WithClientAuthMethod(oauth.ClientAuthMethodBasic), nil
 }
 ```
 

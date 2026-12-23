@@ -496,6 +496,45 @@ class OAuth2PasswordAuthenticatorTest {
     @DisplayName("the password grant posts to the token URL and refreshes at the refresh URL")
     fun thePasswordGrantPostsToTheTokenURLAndRefreshesAtTheRefreshURL() = thePasswordWrapperSendsTheFirstGrantToTheTokenURLAndRefreshesAtItsURL()
 
+    @Test
+    @Tag("auth060")
+    @DisplayName("absent password grant credentials are read from their variables and refused by name when unset")
+    fun absentPasswordGrantCredentialsAreReadFromTheirVariablesAndRefusedByName() {
+        val variables =
+            listOf(
+                Triple("client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "env-id"),
+                Triple("client_secret", "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET", "env-value"),
+                Triple("username", "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", "env-user"),
+                Triple("password", "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD", "env-pw"),
+            )
+        val env = variables.associate { it.second to it.third }
+        val build = {
+            OAuth2PasswordAuthenticator(
+                "https://api.example.com",
+                tokenUrl = "https://auth.example.com/token",
+                scopes = emptyList(),
+            )
+        }
+        val client = FakeApiClient()
+        client.enqueue("""{"access_token":"at","expires_in":3600}""")
+        val auth = withEnvironment(env) { build() }
+        auth.setApiClient(client)
+
+        runBlocking { auth.getAuthHeaders() }
+
+        assertEquals(
+            "grant_type=password&username=env-user&password=env-pw&client_id=env-id&client_secret=env-value",
+            client.lastBody,
+        )
+        for ((name, variable, _) in variables) {
+            val ex =
+                withEnvironment(env - variable) {
+                    assertThrowsExactly(IllegalArgumentException::class.java) { build() }
+                }
+            assertEquals("Missing the credential '$name': pass it, or set the environment variable $variable", ex.message)
+        }
+    }
+
     private fun <T> withEnvironment(
         values: Map<String, String>,
         body: () -> T,

@@ -14,7 +14,7 @@ namespace PetstoreClient.Auth.OAuth;
 /// Scheme-specific authenticator for the <c>ssoAuth</c> security scheme.
 /// Each credential argument left null is read once, in the constructor, from its
 /// environment variable; an empty variable counts as unset, and a credential that is
-/// neither passed nor set fails the constructor with <see cref="InvalidOperationException"/>.
+/// neither passed nor set fails the constructor with <see cref="ArgumentException"/>.
 /// <list type="bullet">
 /// <item><description><c>SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID</c> for <c>clientId</c></description></item>
 /// <item><description><c>SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET</c> for <c>clientSecret</c></description></item>

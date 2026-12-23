@@ -9,7 +9,7 @@ namespace {{packageName}}.{{authNamespace}};
 /// Scheme-specific authenticator for the <c>{{schemeName}}</c> security scheme.
 /// Each credential argument left null is read once, in the constructor, from its
 /// environment variable; an empty variable counts as unset, and a credential that is
-/// neither passed nor set fails the constructor with <see cref="InvalidOperationException"/>.
+/// neither passed nor set fails the constructor with <see cref="ArgumentException"/>.
 /// <list type="bullet">
 {{#envVars}}
 /// <item><description><c>{{envName}}</c> for <c>{{field}}</c></description></item>

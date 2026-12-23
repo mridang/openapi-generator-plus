@@ -214,7 +214,7 @@ describe("BasicAuthenticator", () => {
           ),
       ).toThrow(
         new TypeError(
-          `Basic auth username is required: pass it explicitly or set ${userVariable}`,
+          `Missing the credential 'username': pass it, or set the environment variable ${userVariable}`,
         ),
       );
       process.env[userVariable] = "alice";
@@ -228,7 +228,41 @@ describe("BasicAuthenticator", () => {
           ),
       ).toThrow(
         new TypeError(
-          `Basic auth password is required: pass it explicitly or set ${secretVariable}`,
+          `Missing the credential 'password': pass it, or set the environment variable ${secretVariable}`,
+        ),
+      );
+      process.env[secretVariable] = "x";
+      expect(
+        () => new BasicAuthenticator("https://api.example.com", "", undefined),
+      ).toThrow(new TypeError("Basic auth username must not be empty"));
+      expect(
+        () => new BasicAuthenticator("https://api.example.com", undefined, ""),
+      ).toThrow(new TypeError("Basic auth password must not be empty"));
+    });
+
+    // bhv: auth059
+    it("an absent user name and password are read from their variables and a missing one fails construction", () => {
+      process.env[userVariable] = "from-env";
+      process.env[secretVariable] = "x";
+      const auth = new BasicAuthenticator(
+        "https://api.example.com",
+        undefined,
+        undefined,
+      );
+      expect(auth.getAuthHeaders()).toEqual({
+        Authorization: "Basic " + Buffer.from("from-env:x").toString("base64"),
+      });
+      delete process.env[userVariable];
+      expect(
+        () =>
+          new BasicAuthenticator(
+            "https://api.example.com",
+            undefined,
+            undefined,
+          ),
+      ).toThrow(
+        new TypeError(
+          `Missing the credential 'username': pass it, or set the environment variable ${userVariable}`,
         ),
       );
     });
@@ -248,7 +282,7 @@ describe("BasicAuthenticator", () => {
             ),
         ).toThrow(
           new TypeError(
-            `${empty === userVariable ? "Basic auth username" : "Basic auth password"} is required: pass it explicitly or set ${empty}`,
+            `Missing the credential '${empty === userVariable ? "username" : "password"}': pass it, or set the environment variable ${empty}`,
           ),
         );
       }

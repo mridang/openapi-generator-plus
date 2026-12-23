@@ -452,10 +452,36 @@ class ApiKeyAuthenticatorTest {
     @Tag("misc060")
     @DisplayName("supplying both an API key and an API key provider is refused")
     fun keyAndProviderTogetherAreRefused() {
-        assertThrows(IllegalArgumentException::class.java) {
-            ApiKeyAuthenticator("https://api.example.com", "k", "x", ApiKeyLocation.HEADER, { "y" })
-        }
+        val ex =
+            assertThrowsExactly(IllegalArgumentException::class.java) {
+                ApiKeyAuthenticator("https://api.example.com", "k", "x", ApiKeyLocation.HEADER, { "y" })
+            }
+        assertEquals("Pass either an API key or an API key provider, not both", ex.message)
     }
+
+    @Test
+    @Tag("auth059")
+    @DisplayName("an absent API key is read from its variable and refused by name when the variable is unset")
+    fun anAbsentApiKeyIsReadFromItsVariableAndRefusedByName() =
+        runBlocking<Unit> {
+            val env = mapOf("{{envApiKeyVariable}}" to "from-env")
+            val auth =
+                withEnvironment(env) {
+                    ApiKeyAuthenticator("https://api.example.com", "X-API-Key", location = ApiKeyLocation.HEADER)
+                }
+            assertEquals("from-env", auth.getAuthHeaders()["X-API-Key"])
+
+            val ex =
+                withEnvironment(emptyMap()) {
+                    assertThrowsExactly(IllegalArgumentException::class.java) {
+                        ApiKeyAuthenticator("https://api.example.com", "X-API-Key", location = ApiKeyLocation.HEADER)
+                    }
+                }
+            assertEquals(
+                "Missing the credential 'api_key': pass it, or set the environment variable {{envApiKeyVariable}}",
+                ex.message,
+            )
+        }
 
     @Test
     @Tag("langkotlin001")

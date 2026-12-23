@@ -14,6 +14,7 @@ from typing import Callable, Dict, Optional, Sequence
 from urllib.parse import quote, urlencode
 
 from ...api_client import ApiClient
+from .._credentials import resolve_credential
 from ..http_aware_authenticator import HttpAwareAuthenticator
 from .oauth2_token_manager import OAuth2TokenManager
 
@@ -41,13 +42,14 @@ class OAuth2AuthorizationCodeAuthenticator(HttpAwareAuthenticator):
     def __init__(
         self,
         host: str,
-        client_id: str,
-        client_secret: str,
+        client_id: Optional[str],
+        client_secret: Optional[str],
         authorization_url: str,
         token_url: str,
-        redirect_uri: str,
+        redirect_uri: Optional[str],
         scopes: Sequence[str],
         refresh_url: Optional[str] = None,
+        *,
         token_manager: Optional[OAuth2TokenManager] = None,
         pkce_verifier: Optional[str] = None,
     ) -> None:
@@ -55,11 +57,14 @@ class OAuth2AuthorizationCodeAuthenticator(HttpAwareAuthenticator):
 
         Args:
             host: API base URL.
-            client_id: OAuth2 client ID.
-            client_secret: OAuth2 client secret.
+            client_id: OAuth2 client ID; ``None`` reads
+                ``SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID``.
+            client_secret: OAuth2 client secret; ``None`` reads
+                ``SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET``.
             authorization_url: Authorization endpoint URL.
             token_url: Token endpoint URL.
-            redirect_uri: Redirect URI registered with the OAuth2 provider.
+            redirect_uri: Redirect URI registered with the OAuth2 provider;
+                ``None`` reads ``SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI``.
             scopes: Requested scopes.
             refresh_url: Token refresh endpoint URL. If ``None``, falls back
                 to ``token_url``.
@@ -71,12 +76,20 @@ class OAuth2AuthorizationCodeAuthenticator(HttpAwareAuthenticator):
                 verifier here when a rediscovery names new endpoints.
         """
         self._host = host
-        self._client_id = client_id
-        self._client_secret = client_secret
+        self._client_id = resolve_credential(
+            client_id, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "client_id"
+        )
+        self._client_secret = resolve_credential(
+            client_secret,
+            "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET",
+            "client_secret",
+        )
         self._authorization_url = authorization_url
         self._token_url = token_url
         self._refresh_url = refresh_url or token_url
-        self._redirect_uri = redirect_uri
+        self._redirect_uri = resolve_credential(
+            redirect_uri, "SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI", "redirect_uri"
+        )
         self._scopes = tuple(scopes)
         self._token_manager = token_manager or OAuth2TokenManager()
         self._pkce_verifier = pkce_verifier

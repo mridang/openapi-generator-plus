@@ -126,6 +126,12 @@ class TestableApi extends BaseApi {
     return this.resolveSchemeAuth(schemes);
   }
 
+  resolveRequirement(
+    groups: ReadonlyArray<readonly string[]>,
+  ): Authenticator | undefined {
+    return this.resolveRequirementAuth(groups);
+  }
+
   /* Mirrors the generated convenience methods: a body-returning operation that
    * decodes to no value raises an ApiException rather than returning undefined. */
   async callRequired<T>(
@@ -1443,8 +1449,10 @@ describe("BaseApi", () => {
     });
 
     // bhv: retries045
-    test("a streamed request body is sent once so after a 401 that invalidates the token it is not replayed", async () => {
-      const { seen, stub } = renewingServer(() => 401);
+    test("a streamed request body is sent once so a 401 drops the token without a replay", async () => {
+      const { seen, stub } = renewingServer((authorization) =>
+        authorization === "Bearer tok-1" ? 401 : 200,
+      );
       const testable = new TestableApi(
         stub,
         new Configuration({ baseUrl: "https://api.example.com" }),
@@ -1472,14 +1480,30 @@ describe("BaseApi", () => {
 
       expect((error as Error).constructor).toBe(UnauthorizedException);
       expect((error as UnauthorizedException).statusCode).toBe(401);
-      expect(seen.filter((request) => request.url !== tokenUrl)).toHaveLength(
-        1,
+
+      await testable.call(
+        "GET",
+        "/items",
+        {},
+        {},
+        null,
+        ["application/json"],
+        "application/json",
+        null,
       );
+
+      expect(seen).toEqual([
+        { url: tokenUrl, authorization: undefined },
+        { url: "https://api.example.com/items", authorization: "Bearer tok-1" },
+        { url: tokenUrl, authorization: undefined },
+        { url: "https://api.example.com/items", authorization: "Bearer tok-2" },
+      ]);
     });
 
     // bhv: authintegration001
     test("a failed re authentication leaves the 401 as it is", async () => {
       let tokenCalls = 0;
+      let apiCalls = 0;
       const stub: ApiClient = {
         async sendRequest(_method, url): Promise<ApiHttpResponse> {
           if (url === tokenUrl) {
@@ -1495,10 +1519,11 @@ describe("BaseApi", () => {
                 }
               : {
                   statusCode: 400,
-                  body: JSON.stringify({ error: "invalid_client" }),
+                  body: JSON.stringify({ error: "invalid_grant" }),
                   headers: new ResponseHeaders(),
                 };
           }
+          apiCalls += 1;
           return {
             statusCode: 401,
             body: "{}",
@@ -1528,6 +1553,7 @@ describe("BaseApi", () => {
         .catch((e: unknown) => e);
 
       expect((error as Error).constructor).toBe(UnauthorizedException);
+      expect(apiCalls).toBe(1);
     });
 
     // bhv: langnode027
@@ -2779,6 +2805,294 @@ describe("BaseApi WithHTTPInfo variant", () => {
     );
     client.responseHeaders["x-trace"] = "two";
     expect(result.headers.get("x-trace")).toBe("one");
+  });
+});
+
+describe("BaseApi cookie header and credential renewal", () => {
+  const baseUrl = "https://api.example.com";
+
+  /** Answers each call with the next status, and keeps what each call was sent. */
+  class ScriptedApiClient implements ApiClient {
+    readonly sent: Array<Record<string, string>> = [];
+    constructor(private readonly statuses: number[] = [200]) {}
+    async sendRequest(
+      _method: string,
+      _url: string,
+      headers: Record<string, string>,
+    ): Promise<ApiHttpResponse> {
+      this.sent.push({ ...headers });
+      const statusCode =
+        this.statuses[Math.min(this.sent.length, this.statuses.length) - 1]!;
+      return {
+        statusCode,
+        body: `{"attempt":${this.sent.length}}`,
+        headers: new ResponseHeaders({ "content-type": "application/json" }),
+      };
+    }
+    async sendStreaming(
+      _method: string,
+      _url: string,
+      headers: Record<string, string>,
+    ): Promise<ApiStreamResponse> {
+      this.sent.push({ ...headers });
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.close();
+        },
+      });
+      return new ApiStreamResponse(
+        401,
+        new ResponseHeaders({ "content-type": "application/json" }),
+        body,
+      );
+    }
+  }
+
+  /** A credential that can drop its token and hands out the same headers each time. */
+  class DroppingAuthenticator extends TestAuthenticator {
+    invalidations = 0;
+    constructor() {
+      super({ Authorization: "Bearer t1" });
+    }
+    invalidateAccessToken(): void {
+      this.invalidations += 1;
+    }
+  }
+
+  /** A credential whose headers cannot be renewed once its token has been dropped. */
+  class FailingRenewalAuthenticator extends DroppingAuthenticator {
+    constructor(private readonly failure: Error) {
+      super();
+    }
+    override getAuthHeadersAsync(): Promise<Record<string, string>> {
+      return this.invalidations === 0
+        ? super.getAuthHeadersAsync()
+        : Promise.reject(this.failure);
+    }
+  }
+
+  /** An HTTP-aware credential with no token to drop. */
+  class HttpAwareWithoutDropAuthenticator extends TestAuthenticator {
+    setApiClient(): void {}
+  }
+
+  class UploadApi extends TestableApi {
+    uploadForStream(body: BodySource): Promise<ApiResult<ByteStream>> {
+      return this.invokeApiForStream(
+        "POST",
+        "/items",
+        {},
+        {},
+        body,
+        ["application/octet-stream"],
+        "application/octet-stream",
+        undefined,
+        false,
+        "uploadOperation",
+        undefined,
+        undefined,
+        "upload_operation",
+        "/items",
+      );
+    }
+  }
+
+  const get = (
+    testable: TestableApi,
+    auth?: Authenticator,
+    headers: Record<string, string> = {},
+    headerParams: Record<string, string> = {},
+  ) =>
+    testable.callForResult(
+      "GET",
+      "/items",
+      {},
+      headerParams,
+      null,
+      ["application/json"],
+      "application/json",
+      null,
+      auth,
+      { headers },
+    );
+
+  const testableWith = (
+    client: ApiClient,
+    schemes?: Record<string, Authenticator>,
+  ) => new TestableApi(client, new Configuration({ baseUrl }), null, schemes);
+
+  const cookieKey = (name: string, value: string) =>
+    new ApiKeyAuthenticator(baseUrl, name, value, ApiKeyLocation.COOKIE);
+
+  const cookiesOf = (headers: Record<string, string>) =>
+    Object.entries(headers).filter(([name]) => name.toLowerCase() === "cookie");
+
+  // bhv: authintegration022
+  test("a per call cookie header is sent in front of the credential cookie", async () => {
+    const client = new ScriptedApiClient();
+
+    await get(testableWith(client), cookieKey("sid", "abc"), { Cookie: "x=1" });
+
+    expect(cookiesOf(client.sent[0]!)).toEqual([["Cookie", "x=1; sid=abc"]]);
+  });
+
+  // bhv: langnode250
+  test("a per call cookie of any case comes before the operation cookie and the credential cookie", async () => {
+    const client = new ScriptedApiClient();
+
+    await get(
+      testableWith(client),
+      cookieKey("sid", "abc"),
+      { cookie: "x=1" },
+      { Cookie: "theme=dark" },
+    );
+
+    expect(cookiesOf(client.sent[0]!)).toEqual([
+      ["Cookie", "x=1; theme=dark; sid=abc"],
+    ]);
+  });
+
+  // bhv: authintegration023
+  test("several cookie credentials are written in the order the requirement names them", async () => {
+    const client = new ScriptedApiClient();
+    const testable = testableWith(client, {
+      zCookie: cookieKey("zCookie", "1"),
+      aCookie: cookieKey("aCookie", "2"),
+    });
+
+    await get(testable, testable.resolveRequirement([["zCookie", "aCookie"]]));
+
+    expect(cookiesOf(client.sent[0]!)).toEqual([
+      ["Cookie", "zCookie=1; aCookie=2"],
+    ]);
+  });
+
+  // bhv: authintegration024
+  test("an empty per call cookie header counts as absent", async () => {
+    const client = new ScriptedApiClient();
+
+    await get(testableWith(client), cookieKey("sid", "abc"), { cookie: "" });
+
+    expect(cookiesOf(client.sent[0]!)).toEqual([["Cookie", "sid=abc"]]);
+  });
+
+  // bhv: authintegration025
+  test("a cancelled renewal after a 401 ends the call with the cancellation", async () => {
+    const client = new ScriptedApiClient([401]);
+    const cancellation = new DOMException("cancelled", "AbortError");
+
+    const error = await get(
+      testableWith(client),
+      new FailingRenewalAuthenticator(cancellation),
+    ).catch((e: unknown) => e);
+
+    expect(error).toBe(cancellation);
+    expect(client.sent).toHaveLength(1);
+  });
+
+  // bhv: langnode251
+  test("a renewal that fails with an error from outside the sdk leaves the 401", async () => {
+    const client = new ScriptedApiClient([401]);
+
+    const error = await get(
+      testableWith(client),
+      new FailingRenewalAuthenticator(new Error("no token")),
+    ).catch((e: unknown) => e);
+
+    expect((error as Error).constructor).toBe(UnauthorizedException);
+    expect(client.sent).toHaveLength(1);
+  });
+
+  // bhv: authintegration026
+  test("a renewal that returns the refused headers still replays exactly once", async () => {
+    const client = new ScriptedApiClient([401]);
+
+    const error = await get(
+      testableWith(client),
+      new DroppingAuthenticator(),
+    ).catch((e: unknown) => e);
+
+    expect((error as Error).constructor).toBe(UnauthorizedException);
+    expect((error as UnauthorizedException).responseBody).toBe('{"attempt":2}');
+    expect(client.sent).toHaveLength(2);
+  });
+
+  // bhv: authintegration027
+  test("a credential that can drop its token replays although it is not http aware", async () => {
+    const client = new ScriptedApiClient([401, 200]);
+    const authenticator = new DroppingAuthenticator();
+
+    await get(testableWith(client), authenticator);
+
+    expect(client.sent).toHaveLength(2);
+    expect(authenticator.invalidations).toBe(1);
+  });
+
+  // bhv: authintegration028
+  test("an http aware credential that cannot drop a token never replays", async () => {
+    const client = new ScriptedApiClient([401, 200]);
+
+    const error = await get(
+      testableWith(client),
+      new HttpAwareWithoutDropAuthenticator(),
+    ).catch((e: unknown) => e);
+
+    expect((error as Error).constructor).toBe(UnauthorizedException);
+    expect(client.sent).toHaveLength(1);
+  });
+
+  // bhv: langnode252
+  test("a combined credential replays when a member can drop its token and not for being http aware", async () => {
+    const dropping = new ScriptedApiClient([401, 200]);
+    const member = new DroppingAuthenticator();
+    const withDrop = testableWith(dropping, {
+      first: member,
+      second: new TestAuthenticator(),
+    });
+
+    await get(withDrop, withDrop.resolveRequirement([["first", "second"]]));
+
+    expect(dropping.sent).toHaveLength(2);
+    expect(member.invalidations).toBe(1);
+
+    const keeping = new ScriptedApiClient([401, 200]);
+    const withoutDrop = testableWith(keeping, {
+      first: new HttpAwareWithoutDropAuthenticator(),
+      second: new TestAuthenticator(),
+    });
+
+    const error = await get(
+      withoutDrop,
+      withoutDrop.resolveRequirement([["first", "second"]]),
+    ).catch((e: unknown) => e);
+
+    expect((error as Error).constructor).toBe(UnauthorizedException);
+    expect(keeping.sent).toHaveLength(1);
+  });
+
+  // bhv: langnode253
+  test("a 401 to a single use streaming upload drops the token without a replay", async () => {
+    const client = new ScriptedApiClient();
+    const authenticator = new DroppingAuthenticator();
+    const testable = new UploadApi(
+      client,
+      new Configuration({ baseUrl }),
+      authenticator,
+    );
+    const single = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("payload"));
+        controller.close();
+      },
+    });
+
+    const error = await testable
+      .uploadForStream(BodySource.once(single))
+      .catch((e: unknown) => e);
+
+    expect((error as Error).constructor).toBe(UnauthorizedException);
+    expect(authenticator.invalidations).toBe(1);
+    expect(client.sent).toHaveLength(1);
   });
 });
 

@@ -518,3 +518,38 @@ test('a new client credentials grant without expires in clears the expiry of the
     expect($authenticator->getAuthHeaders())->toBe(['Authorization' => 'Bearer open-cc-token']);
     expect($client->capturedRequests)->toHaveCount(2);
 })->group('misc198');
+
+test('a client credentials authenticator reads an absent client id from its variable', function (): void {
+    $variable = 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID';
+    $previous = getenv($variable);
+    $clientSecret = bin2hex(random_bytes(8));
+    try {
+        putenv($variable . '=env-client');
+        $client = new MockTokenApiClient();
+        $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
+            'access_token' => 'cc-token',
+        ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
+        $authenticator = new OAuth2ClientCredentialsAuthenticator(
+            'https://api.example.com',
+            null,
+            $clientSecret,
+            'https://auth.example.com/token',
+            []
+        );
+        $authenticator->setApiClient($client);
+        $authenticator->getAuthHeaders();
+        expect($client->capturedRequests[0]['body'])->toContain('client_id=env-client');
+
+        putenv($variable);
+        $message = "Missing the credential 'client_id': pass it, or set the environment variable " . $variable;
+        expect(fn () => new OAuth2ClientCredentialsAuthenticator(
+            'https://api.example.com',
+            null,
+            $clientSecret,
+            'https://auth.example.com/token',
+            []
+        ))->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())->toBe($message));
+    } finally {
+        putenv($previous === false ? $variable : $variable . '=' . $previous);
+    }
+})->group('auth060');

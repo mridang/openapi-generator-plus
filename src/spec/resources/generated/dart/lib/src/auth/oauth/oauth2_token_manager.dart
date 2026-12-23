@@ -47,6 +47,11 @@ class OAuth2TokenManager {
   /// unusable and mark the token stale.
   static final RegExp _expiresInPattern = RegExp(r'^[0-9]+(\.[0-9]+)?$');
 
+  /// ASCII whitespace around a textual `expires_in`.
+  static final RegExp _asciiSurroundingSpace = RegExp(
+    r'^[\t\n\v\f\r ]+|[\t\n\v\f\r ]+$',
+  );
+
   ApiClient? _apiClient;
   Clock _clock = const SystemClock();
   String _accessToken = '';
@@ -237,8 +242,8 @@ class OAuth2TokenManager {
     }
 
     if (params['grant_type'] == 'refresh_token' && _refreshToken.isEmpty) {
-      throw StateError(
-        'No refresh token is held; exchange an authorization code again.',
+      throw OAuth2TokenException(
+        'The access token expired and no refresh token is held',
       );
     }
     await _fetchToken(tokenUrl, params, extraHeaders, cancellationToken);
@@ -264,26 +269,38 @@ class OAuth2TokenManager {
   /// the session is committed; when it throws, the previous session is
   /// restored and the error propagates. OpenID Connect uses it to validate
   /// the id_token.
+  ///
+  /// Cancelling [cancellationToken] stops the wait and aborts the token
+  /// request, and raises [CancelledException].
   Future<void> exchange(
     String tokenUrl,
     Map<String, String> params, [
     Map<String, String> extraHeaders = const {},
     void Function(String? idToken)? idTokenCheck,
+    CancellationToken? cancellationToken,
   ]) async {
     _throwIfStopped();
+    throwIfCancelled([cancellationToken]);
     while (true) {
       final inflight = _inflightRefresh;
       if (inflight == null) {
         break;
       }
       try {
-        await inflight;
+        await raceCancellation(inflight, [cancellationToken]);
       } catch (_) {
         /* The exchange replaces the session whatever the refresh did. */
       }
+      throwIfCancelled([cancellationToken]);
       _clearInflight(inflight);
     }
-    final exchange = _doExchange(tokenUrl, params, extraHeaders, idTokenCheck);
+    final exchange = _doExchange(
+      tokenUrl,
+      params,
+      extraHeaders,
+      idTokenCheck,
+      cancellationToken,
+    );
     _inflightRefresh = exchange;
     _inflightIsExchange = true;
     try {
@@ -298,6 +315,7 @@ class OAuth2TokenManager {
     Map<String, String> params,
     Map<String, String> extraHeaders,
     void Function(String? idToken)? idTokenCheck,
+    CancellationToken? cancellationToken,
   ) async {
     final previousAccessToken = _accessToken;
     final previousRefreshToken = _refreshToken;
@@ -306,7 +324,7 @@ class OAuth2TokenManager {
     _refreshToken = '';
     _tokenExpiry = null;
     try {
-      await _fetchToken(tokenUrl, params, extraHeaders);
+      await _fetchToken(tokenUrl, params, extraHeaders, cancellationToken);
       idTokenCheck?.call(_lastIdToken);
       return _accessToken;
     } catch (_) {
@@ -322,19 +340,23 @@ class OAuth2TokenManager {
   /// session is not touched. A non-2xx answer throws the
   /// [OAuth2ServerException] it describes. The device authorization request
   /// (RFC 8628 section 3.1) goes through here.
-  Future<String> postForm(String url, Map<String, String> params) async {
+  Future<String> postForm(
+    String url,
+    Map<String, String> params, [
+    CancellationToken? cancellationToken,
+  ]) async {
     _throwIfStopped();
-    final response = await _postForm(url, params, const {});
+    throwIfCancelled([cancellationToken]);
+    final response = await _postForm(url, params, const {}, cancellationToken);
     return response.body;
   }
 
   /// A lifetime in whole seconds read like a token response's `expires_in`:
-  /// an integer, a floored float or a plain decimal string; anything else is
-  /// `0`, and a value past one year is one year.
-  static int lifetimeSeconds(Object? raw) {
-    final seconds = _parseExpiresIn(raw);
-    return seconds < 0 ? 0 : seconds;
-  }
+  /// an integer, a floored float or a plain decimal string, and a value past
+  /// one year is one year. A missing, negative or malformed value is
+  /// [fallback].
+  static int lifetimeSeconds(Object? raw, [int fallback = 0]) =>
+      _parseExpiresIn(raw) ?? fallback;
 
   /// Invalidates the cached access token so that the next call to
   /// [getAccessToken] fetches a fresh token from the token endpoint.
@@ -492,7 +514,7 @@ class OAuth2TokenManager {
        * parse digit strings; on anything unparseable or non-positive,
        * mark the token as immediately stale so the next call refetches
        * (preferable to caching a token of unknown lifetime forever). */
-      final expiresIn = _parseExpiresIn(parsed['expires_in']);
+      final expiresIn = lifetimeSeconds(parsed['expires_in']);
       if (expiresIn > 0) {
         _tokenExpiry = _clock.now().add(
           Duration(seconds: expiresIn) - _marginFor(expiresIn),
@@ -566,38 +588,35 @@ class OAuth2TokenManager {
   }
 
   /// Defensive parse of the `expires_in` field per RFC 6749 §5.1.
-  /// Returns `0` (the token is treated as stale) when unparseable, non-finite
-  /// or non-positive. Accepts integers, floors floats, parses digit strings
-  /// (e.g. `"3600"` from Salesforce) and clamps every result to one year.
-  static int _parseExpiresIn(Object? raw) {
-    if (raw == null) {
-      return 0;
-    }
+  /// Returns null when missing, unparseable, non-finite or negative. Accepts
+  /// integers, floors floats, parses digit strings (e.g. `"3600"` from
+  /// Salesforce) and clamps every result to one year.
+  static int? _parseExpiresIn(Object? raw) {
     if (raw is int) {
+      if (raw < 0) {
+        return null;
+      }
       return raw > _maxExpiresInSeconds ? _maxExpiresInSeconds : raw;
     }
     if (raw is double) {
-      return _clampSeconds(raw);
+      return raw.isFinite && raw >= 0 ? _clampSeconds(raw) : null;
     }
     if (raw is String) {
-      final trimmed = raw.trim();
+      final trimmed = raw.replaceAll(_asciiSurroundingSpace, '');
       if (!_expiresInPattern.hasMatch(trimmed)) {
-        return 0;
+        return null;
       }
       final parsed = double.parse(trimmed);
       /* A digit run too long for a double parses to Infinity; it is still a
        * well-formed lifetime, so it saturates to the ceiling. */
       return parsed.isInfinite ? _maxExpiresInSeconds : _clampSeconds(parsed);
     }
-    return 0;
+    return null;
   }
 
   /// Floors a finite [seconds] value and clamps it to the one-year ceiling
-  /// before it is converted to an int; NaN and Infinity give `0`.
+  /// before it is converted to an int.
   static int _clampSeconds(double seconds) {
-    if (seconds.isNaN || seconds.isInfinite) {
-      return 0;
-    }
     if (seconds >= _maxExpiresInSeconds) {
       return _maxExpiresInSeconds;
     }

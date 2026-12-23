@@ -12,6 +12,7 @@ package com.example.petstore.auth.oauth;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.SecretString;
+import com.example.petstore.auth.Authenticator.AccessTokenInvalidator;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import java.util.Base64;
 import java.util.Collections;
@@ -27,8 +28,12 @@ import javax.annotation.Nullable;
  * <p>Implements {@link HttpAwareAuthenticator} so that token exchange requests use the shared
  * {@link ApiClient} with the same transport configuration (proxy, TLS, timeouts) as regular API
  * calls.
+ *
+ * <p>A credential that is {@code null} is read once, when the authenticator is built, from {@code
+ * SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID}, {@code SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET},
+ * {@code SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME} or {@code SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD}.
  */
-public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
+public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidator {
 
   private final String host;
   private final String clientId;
@@ -54,11 +59,11 @@ public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
    */
   public OAuth2PasswordAuthenticator(
       String host,
-      String clientId,
-      String clientSecret,
+      @Nullable String clientId,
+      @Nullable String clientSecret,
       String tokenUrl,
-      String username,
-      String password,
+      @Nullable String username,
+      @Nullable String password,
       List<String> scopes) {
     this(
         host,
@@ -86,13 +91,20 @@ public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
    */
   public OAuth2PasswordAuthenticator(
       String host,
-      String clientId,
-      SecretString clientSecret,
+      @Nullable String clientId,
+      @Nullable SecretString clientSecret,
       String tokenUrl,
-      String username,
-      SecretString password,
+      @Nullable String username,
+      @Nullable SecretString password,
       List<String> scopes) {
-    this(host, clientId, clientSecret.expose(), tokenUrl, username, password.expose(), scopes);
+    this(
+        host,
+        clientId,
+        clientSecret == null ? null : clientSecret.expose(),
+        tokenUrl,
+        username,
+        password == null ? null : password.expose(),
+        scopes);
   }
 
   /**
@@ -109,11 +121,11 @@ public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
    */
   public OAuth2PasswordAuthenticator(
       String host,
-      String clientId,
-      String clientSecret,
+      @Nullable String clientId,
+      @Nullable String clientSecret,
       String tokenUrl,
-      String username,
-      String password,
+      @Nullable String username,
+      @Nullable String password,
       List<String> scopes,
       @Nullable String refreshUrl) {
     this(
@@ -144,21 +156,59 @@ public class OAuth2PasswordAuthenticator implements HttpAwareAuthenticator {
    */
   public OAuth2PasswordAuthenticator(
       String host,
-      String clientId,
-      String clientSecret,
+      @Nullable String clientId,
+      @Nullable String clientSecret,
       String tokenUrl,
-      String username,
-      String password,
+      @Nullable String username,
+      @Nullable String password,
       List<String> scopes,
       @Nullable String refreshUrl,
       ClientAuthMethod clientAuthMethod) {
+    this(
+        host,
+        clientId,
+        clientSecret,
+        tokenUrl,
+        username,
+        password,
+        scopes,
+        refreshUrl,
+        clientAuthMethod,
+        System.getenv());
+  }
+
+  /* Package-private so a test can supply the environment instead of the process one. */
+  OAuth2PasswordAuthenticator(
+      String host,
+      @Nullable String clientId,
+      @Nullable String clientSecret,
+      String tokenUrl,
+      @Nullable String username,
+      @Nullable String password,
+      List<String> scopes,
+      @Nullable String refreshUrl,
+      ClientAuthMethod clientAuthMethod,
+      Map<String, String> environment) {
     this.host = host;
-    this.clientId = clientId;
-    this.clientSecret = new SecretString(clientSecret);
+    this.clientId =
+        OAuth2TokenManager.resolveCredential(
+            clientId, "client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", environment);
+    this.clientSecret =
+        new SecretString(
+            OAuth2TokenManager.resolveCredential(
+                clientSecret,
+                "client_secret",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET",
+                environment));
     this.tokenUrl = tokenUrl;
     this.refreshUrl = refreshUrl != null ? refreshUrl : tokenUrl;
-    this.username = username;
-    this.password = new SecretString(password);
+    this.username =
+        OAuth2TokenManager.resolveCredential(
+            username, "username", "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", environment);
+    this.password =
+        new SecretString(
+            OAuth2TokenManager.resolveCredential(
+                password, "password", "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD", environment));
     this.scopes = List.copyOf(scopes);
     this.clientAuthMethod = clientAuthMethod;
     this.tokenManager = new OAuth2TokenManager();

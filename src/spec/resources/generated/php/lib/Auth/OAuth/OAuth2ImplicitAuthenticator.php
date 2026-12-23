@@ -39,6 +39,10 @@ use PetstoreClient\Auth\HttpAwareAuthenticator;
  */
 class OAuth2ImplicitAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator
 {
+    protected const array ENV_VARS = [
+        'clientId' => 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
+    ];
+
     /** @var string API base URL. */
     private readonly string $host;
 
@@ -57,15 +61,16 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator implements HttpAware
     /**
      * Create a new implicit flow authenticator.
      *
-     * @param string   $host             API base URL
-     * @param string   $clientId         OAuth2 client ID
-     * @param string   $authorizationUrl authorization endpoint URL
-     * @param string[] $scopes           requested scopes
+     * @param string      $host             API base URL
+     * @param string|null $clientId         OAuth2 client ID; when null, read from the environment
+     * @param string      $authorizationUrl authorization endpoint URL
+     * @param string[]    $scopes           requested scopes
+     * @throws \InvalidArgumentException when the client ID is neither passed nor in the environment
      */
-    public function __construct(string $host, string $clientId, string $authorizationUrl, array $scopes)
+    public function __construct(string $host, ?string $clientId, string $authorizationUrl, array $scopes)
     {
         $this->host = $host;
-        $this->clientId = $clientId;
+        $this->clientId = static::credentialOrEnvironment($clientId, 'clientId');
         $this->authorizationUrl = $authorizationUrl;
         $this->scopes = $scopes;
     }

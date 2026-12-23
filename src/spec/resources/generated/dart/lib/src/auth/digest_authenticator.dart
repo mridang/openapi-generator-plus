@@ -107,18 +107,10 @@ class DigestAuthenticator extends BaseAuthenticator {
     String passwordVariable,
     Map<String, String>? environment,
   ) {
-    final user =
-        username ?? readEnvironmentVariable(usernameVariable, environment);
-    final pass =
-        password ?? readEnvironmentVariable(passwordVariable, environment);
-    if (user == null || pass == null) {
-      throw ArgumentError(
-        'Digest auth credentials are required: pass username and password, '
-        'or set the $usernameVariable and $passwordVariable environment '
-        'variables',
-      );
-    }
-    return (user, pass);
+    return (
+      requireCredential(username, usernameVariable, 'username', environment),
+      requireCredential(password, passwordVariable, 'password', environment),
+    );
   }
 
   @override

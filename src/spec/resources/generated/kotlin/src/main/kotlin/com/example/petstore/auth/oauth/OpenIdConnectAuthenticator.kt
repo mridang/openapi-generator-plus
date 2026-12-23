@@ -13,6 +13,7 @@ import com.example.petstore.ApiClient
 import com.example.petstore.Clock
 import com.example.petstore.ResponseHeaders
 import com.example.petstore.SystemClock
+import com.example.petstore.auth.AccessTokenInvalidator
 import com.example.petstore.auth.HttpAwareAuthenticator
 import com.example.petstore.errors.ApiException
 import com.example.petstore.errors.OAuth2TokenException
@@ -81,7 +82,8 @@ open class OpenIdConnectAuthenticator(
     private val clientSecret: String,
     private val redirectUri: String,
     scopes: List<String>,
-) : HttpAwareAuthenticator {
+) : HttpAwareAuthenticator,
+    AccessTokenInvalidator {
     /** OpenID Connect Core 3.1.2.1: the scope parameter must contain `openid`. */
     private val scopes: List<String> = listOf("openid") + scopes.filter { it != "openid" }
 
@@ -186,16 +188,23 @@ open class OpenIdConnectAuthenticator(
             )
         }
 
-        val discovery =
+        val element =
             try {
-                json.parseToJsonElement(response.body).jsonObject
+                json.parseToJsonElement(response.body)
             } catch (_: IllegalArgumentException) {
             /* kotlinx.serialization.SerializationException extends
-             * IllegalArgumentException, as does .jsonObject on a non-object.
-             * Neither the message nor the cause is kept: the parser quotes a
-             * "JSON input" excerpt of the body. */
-                throw SerializationException("OIDC discovery document is not a JSON object")
+             * IllegalArgumentException. Neither the message nor the cause is
+             * kept: the parser quotes a "JSON input" excerpt of the body. */
+                throw SerializationException("OIDC discovery document is not valid JSON")
             }
+        if (element is JsonPrimitive && !element.isString && !isJsonLiteral(element.content)) {
+            /* parseToJsonElement reads a bare top-level word as an unquoted
+             * literal instead of rejecting it. */
+            throw SerializationException("OIDC discovery document is not valid JSON")
+        }
+        val discovery =
+            element as? JsonObject
+                ?: throw SerializationException("OIDC discovery document is not a JSON object")
         val authorizationEndpoint = requireEndpoint(discovery, "authorization_endpoint")
         val tokenEndpoint = requireEndpoint(discovery, "token_endpoint")
 
@@ -256,6 +265,9 @@ open class OpenIdConnectAuthenticator(
         } catch (_: java.net.URISyntaxException) {
             "/"
         }
+
+    private fun isJsonLiteral(content: String): Boolean =
+        content == "true" || content == "false" || content == "null" || content.toDoubleOrNull() != null
 
     /**
      * Extract a required endpoint URL from the discovery document, validating

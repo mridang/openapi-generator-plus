@@ -202,7 +202,7 @@ describe("Client", () => {
 
       expect(() => Client.withToken("/api/v3")).toThrow(
         new TypeError(
-          `Bearer token is required: pass it explicitly or set ${variable}`,
+          `Missing the credential 'token': pass it, or set the environment variable ${variable}`,
         ),
       );
     });
@@ -213,7 +213,7 @@ describe("Client", () => {
 
       expect(() => Client.withToken("/api/v3")).toThrow(
         new TypeError(
-          `Bearer token is required: pass it explicitly or set ${variable}`,
+          `Missing the credential 'token': pass it, or set the environment variable ${variable}`,
         ),
       );
     });

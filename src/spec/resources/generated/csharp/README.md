@@ -453,8 +453,11 @@ picked up. A missing host or credential fails the call that builds the client.
 Each per-scheme authenticator reads its own credentials the same way. Every credential argument is
 optional: an argument you pass wins, else the variable is read once, in the constructor, and an
 empty value counts as unset. A credential that is neither passed nor set fails the constructor with
-`InvalidOperationException` that names the variable. The bearer authenticators also take a
-`tokenProvider` callback in place of a token, and it wins over the environment.
+`ArgumentException` that names the variable. The generic Basic, Bearer, API key and OAuth 2
+authenticators do the same with the unqualified variables, such as `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN`. The
+bearer authenticators also take a `tokenProvider` callback in place of a token, and the API key
+authenticator takes an `apiKeyProvider` callback in place of a key. A provider wins over the
+environment and is called for each request.
 
 | Variable | Scheme | Credential |
 |---|---|---|

@@ -11,6 +11,7 @@ use PetstoreClient\DefaultApiClient;
 use PetstoreClient\Servers;
 use PetstoreClient\TransportOptions;
 use PetstoreClient\Auth\Authenticator;
+use PetstoreClient\Auth\HttpAwareAuthenticator;
 use PetstoreClient\Auth\BearerAuthenticator;
 use PetstoreClient\Auth\DigestAuthenticator;
 use PetstoreClient\Auth\ApiKeyAuthenticator;
@@ -2337,7 +2338,7 @@ function alwaysUnauthorizedApiClient(\ArrayObject $requests, int $tokens): ApiCl
                 $this->issued++;
                 if ($this->issued > $this->tokens) {
                     /* phpcs:ignore Generic.Files.LineLength.TooLong */
-                    return new ApiHttpResponse(500, '{"error":"server_error"}', new ResponseHeaders(['Content-Type' => 'application/json']));
+                    return new ApiHttpResponse(400, '{"error":"invalid_grant"}', new ResponseHeaders(['Content-Type' => 'application/json']));
                 }
                 return new ApiHttpResponse(
                     200,
@@ -2426,7 +2427,7 @@ test('a per call authorization header replaces the authenticators and a 401 to i
 })->group('authintegration020');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('a streamed request body is sent once so after a 401 that invalidates the token it is not replayed', function (): void {
+test('a streamed body is not replayed after a 401 and the refused token is still dropped', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
     $client = alwaysUnauthorizedApiClient($requests, 2);
@@ -2439,24 +2440,227 @@ test('a streamed request body is sent once so after a 401 that invalidates the t
     );
     $auth->setApiClient($client);
     $api = new TestableApi($client, new Configuration('http://localhost'), $auth);
-    $stream = fopen('php://temp', 'w+');
-    assert(is_resource($stream));
-    fwrite($stream, 'payload');
-    rewind($stream);
+    $upload = static function () use ($api): void {
+        $stream = fopen('php://temp', 'w+');
+        assert(is_resource($stream));
+        fwrite($stream, 'payload');
+        rewind($stream);
+        $body = \PetstoreClient\BodySource::once($stream);
+        $api->call('POST', '/items', [], [], $body, ['application/json'], 'application/octet-stream', 'object');
+    };
 
-    try {
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $api->call('POST', '/items', [], [], \PetstoreClient\BodySource::once($stream), ['application/json'], 'application/octet-stream', 'object');
-        test()->fail('Expected the 401 to be raised');
-    } catch (UnauthorizedException $unauthorized) {
-        expect($unauthorized->getStatusCode())->toBe(401);
-    }
-    $apiCalls = array_filter(
+    expect($upload)->toThrow(UnauthorizedException::class);
+    expect($upload)->toThrow(UnauthorizedException::class);
+
+    $tokenCalls = array_filter(
+        $requests->getArrayCopy(),
+        static fn (array $r): bool => $r['url'] === 'https://auth.example.com/token'
+    );
+    expect($tokenCalls)->toHaveCount(2);
+    $apiCalls = array_values(array_filter(
         $requests->getArrayCopy(),
         static fn (array $r): bool => $r['url'] !== 'https://auth.example.com/token'
-    );
-    expect($apiCalls)->toHaveCount(1);
+    ));
+    expect(array_map(static fn (array $r): string => $r['headers']['Authorization'] ?? '', $apiCalls))
+        ->toBe(['Bearer t1', 'Bearer t2']);
 })->group('retries045');
+
+/**
+ * A caller-written authenticator that can drop its token and returns the same headers on every
+ * ask, or fails every ask after the first with $renewalFailure. Every drop is added to $drops.
+ *
+ * @param \ArrayObject<int, bool> $drops
+ */
+function droppableTokenAuthenticator(\ArrayObject $drops, ?\Throwable $renewalFailure = null): Authenticator
+{
+    return new class ($drops, $renewalFailure) implements Authenticator {
+        private int $asked = 0;
+
+        /** @param \ArrayObject<int, bool> $drops */
+        public function __construct(
+            private readonly \ArrayObject $drops,
+            private readonly ?\Throwable $renewalFailure,
+        ) {
+        }
+
+        public function getHost(): string
+        {
+            return '';
+        }
+
+        /** @return array<string, string> */
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
+        {
+            if ($this->asked++ > 0 && $this->renewalFailure instanceof \Throwable) {
+                throw $this->renewalFailure;
+            }
+
+            return ['Authorization' => 'Bearer fixed'];
+        }
+
+        /** @return array<string, string> */
+        public function getQueryParams(): array
+        {
+            return [];
+        }
+
+        /** @return array<string, string> */
+        public function getCookieParams(): array
+        {
+            return [];
+        }
+
+        public function invalidateAccessToken(): void
+        {
+            $this->drops[] = true;
+        }
+    };
+}
+
+/**
+ * A caller-written HTTP-aware authenticator that has no way to drop a token.
+ */
+function undroppableHttpAwareAuthenticator(): HttpAwareAuthenticator
+{
+    return new class implements HttpAwareAuthenticator {
+        public function setApiClient(ApiClient $apiClient): void
+        {
+        }
+
+        public function getHost(): string
+        {
+            return '';
+        }
+
+        /** @return array<string, string> */
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
+        {
+            return ['Authorization' => 'Bearer fixed'];
+        }
+
+        /** @return array<string, string> */
+        public function getQueryParams(): array
+        {
+            return [];
+        }
+
+        /** @return array<string, string> */
+        public function getCookieParams(): array
+        {
+            return [];
+        }
+    };
+}
+
+/**
+ * A 401 whose body is $body.
+ */
+function unauthorizedResponse(string $body = '{}'): ApiHttpResponse
+{
+    return new ApiHttpResponse(401, $body, new ResponseHeaders(['Content-Type' => 'application/json']));
+}
+
+/**
+ * The generic API key authenticator that sends the cookie $name=$value.
+ */
+function cookieKeyAuthenticator(string $name, string $value): ApiKeyAuthenticator
+{
+    return new ApiKeyAuthenticator('http://localhost', $name, $value, ApiKeyLocation::COOKIE);
+}
+
+test('a per call Cookie header comes before the cookie parameters and the cookie credential', function (): void {
+    $client = new CapturingApiClient();
+    $api = new TestableApi($client, new Configuration('http://localhost'), cookieKeyAuthenticator('sid', 'abc'));
+
+    $api->callWithHeaders(['Cookie' => 'x=1']);
+
+    expect(sentHeader($client->capturedHeaders, 'Cookie'))->toBe('x=1; sid=abc');
+
+    $api->callWithHeaders(['cookie' => 'x=1'], ['Cookie' => 'theme=dark']);
+
+    expect(sentHeader($client->capturedHeaders, 'Cookie'))->toBe('x=1; theme=dark; sid=abc');
+    expect(sentHeaderCount($client->capturedHeaders, 'Cookie'))->toBe(1);
+})->group('authintegration022');
+
+test('two cookie credentials are written in the order the requirement names them', function (): void {
+    $client = new CapturingApiClient();
+    $schemes = [
+        'aCookie' => cookieKeyAuthenticator('aCookie', '2'),
+        'zCookie' => cookieKeyAuthenticator('zCookie', '1'),
+    ];
+    $api = new TestableApi($client, new Configuration('http://localhost'), null, $schemes);
+
+    $api->callWithRequirements(['application/json'], [['zCookie', 'aCookie']]);
+
+    expect(sentHeader($client->capturedHeaders, 'Cookie'))->toBe('zCookie=1; aCookie=2');
+})->group('authintegration023');
+
+test('an empty per call Cookie header leaves the cookie credential alone', function (): void {
+    $client = new CapturingApiClient();
+    $api = new TestableApi($client, new Configuration('http://localhost'), cookieKeyAuthenticator('sid', 'abc'));
+
+    $api->callWithHeaders(['Cookie' => '']);
+
+    expect(sentHeader($client->capturedHeaders, 'Cookie'))->toBe('sid=abc');
+})->group('authintegration024');
+
+test('a cancellation during the renewal after a 401 ends the call as cancelled', function (): void {
+    $client = new ScriptedApiClient([unauthorizedResponse()]);
+    $auth = droppableTokenAuthenticator(new \ArrayObject(), new CancelledException('request cancelled'));
+    $api = new TestableApi($client, new Configuration('http://localhost'), $auth);
+
+    expect(fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object'))
+        ->toThrow(CancelledException::class, 'request cancelled');
+    expect($client->requests)->toHaveCount(1);
+})->group('authintegration025');
+
+test('a renewal that fails with an error of the caller after a 401 leaves the 401', function (): void {
+    $client = new ScriptedApiClient([unauthorizedResponse()]);
+    $failure = new \RuntimeException('token store unavailable');
+    $auth = droppableTokenAuthenticator(new \ArrayObject(), $failure);
+    $api = new TestableApi($client, new Configuration('http://localhost'), $auth);
+
+    expect(fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object'))
+        ->toThrow(UnauthorizedException::class);
+    expect($client->requests)->toHaveCount(1);
+})->group('langphp110');
+
+test('the request is sent again once after a 401 even when the renewed headers are unchanged', function (): void {
+    $client = new ScriptedApiClient([unauthorizedResponse('{"n":1}'), unauthorizedResponse('{"n":2}')]);
+    $auth = droppableTokenAuthenticator(new \ArrayObject());
+    $api = new TestableApi($client, new Configuration('http://localhost'), $auth);
+
+    try {
+        $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object');
+        test()->fail('Expected the 401 to be raised');
+    } catch (UnauthorizedException $unauthorized) {
+        expect($unauthorized->getResponseBody())->toBe('{"n":2}');
+    }
+    expect($client->requests)->toHaveCount(2);
+})->group('authintegration026');
+
+test('an authenticator that can drop its token gets the replay without being HTTP aware', function (): void {
+    $client = new ScriptedApiClient([unauthorizedResponse()]);
+    /** @var \ArrayObject<int, bool> $drops */
+    $drops = new \ArrayObject();
+    $auth = droppableTokenAuthenticator($drops);
+    $api = new TestableApi($client, new Configuration('http://localhost'), $auth);
+
+    $api->call('GET', '/items', [], [], null, ['application/json'], null);
+
+    expect($client->requests)->toHaveCount(2);
+    expect($drops)->toHaveCount(1);
+})->group('authintegration027');
+
+test('an HTTP aware authenticator that cannot drop a token gets no replay', function (): void {
+    $client = new ScriptedApiClient([unauthorizedResponse()]);
+    $auth = undroppableHttpAwareAuthenticator();
+    $api = new TestableApi($client, new Configuration('http://localhost'), $auth);
+
+    expect(fn (): mixed => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object'))
+        ->toThrow(UnauthorizedException::class);
+    expect($client->requests)->toHaveCount(1);
+})->group('authintegration028');
 
 test('a bearer authenticator never replays', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */

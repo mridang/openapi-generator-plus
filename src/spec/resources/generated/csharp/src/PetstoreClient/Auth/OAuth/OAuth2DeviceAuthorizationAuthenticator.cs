@@ -76,14 +76,14 @@ public class OAuth2DeviceAuthorizationAuthenticator
     /// Create a new device authorization authenticator.
     /// </summary>
     /// <param name="host">API base URL.</param>
-    /// <param name="clientId">OAuth2 client ID.</param>
+    /// <param name="clientId">OAuth2 client ID, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID</c>.</param>
     /// <param name="deviceAuthorizationUrl">Device authorization endpoint URL.</param>
     /// <param name="tokenUrl">Token endpoint URL.</param>
     /// <param name="scopes">Requested scopes.</param>
     /// <param name="refreshUrl">Refresh token endpoint URL. Falls back to tokenUrl if null.</param>
     public OAuth2DeviceAuthorizationAuthenticator(
         string host,
-        string clientId,
+        string? clientId,
         Uri deviceAuthorizationUrl,
         Uri tokenUrl,
         string[] scopes,
@@ -91,7 +91,7 @@ public class OAuth2DeviceAuthorizationAuthenticator
     )
     {
         _host = host;
-        _clientId = clientId;
+        _clientId = ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID");
         _deviceAuthorizationUrl = deviceAuthorizationUrl;
         _tokenUrl = tokenUrl;
         _refreshUrl = refreshUrl ?? tokenUrl;
@@ -149,11 +149,9 @@ public class OAuth2DeviceAuthorizationAuthenticator
         long expiresIn = root.TryGetProperty("expires_in", out JsonElement expiresElement)
             ? OAuth2TokenManager.ParseExpiresIn(expiresElement)
             : 0L;
-        long interval =
-            root.TryGetProperty("interval", out JsonElement intervalElement)
-            && intervalElement.ValueKind != JsonValueKind.Null
-                ? OAuth2TokenManager.ParseExpiresIn(intervalElement)
-                : DefaultIntervalSeconds;
+        long interval = root.TryGetProperty("interval", out JsonElement intervalElement)
+            ? OAuth2TokenManager.ParseSeconds(intervalElement) ?? DefaultIntervalSeconds
+            : DefaultIntervalSeconds;
         return new DeviceAuthorization(
             deviceCode,
             userCode,

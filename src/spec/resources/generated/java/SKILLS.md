@@ -291,7 +291,7 @@ When an OAuth2 grant (Authorization Code, Password, or OpenID Connect) returns a
 
 #### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`, and so is the first one when no new token can be obtained. A single-use body, or a multipart body with a single-use file part, is not sent again, but the refused token is still dropped. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header. An authenticator you write gets the same replay when it implements `Authenticator.AccessTokenInvalidator`.
 
 #### PKCE
 

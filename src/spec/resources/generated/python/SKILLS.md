@@ -74,7 +74,8 @@ from petstore_client.client import Client
 
 def make_client() -> Client:
     authenticator = OAuth2ClientCredentialsAuthenticator(
-        "https://api.example.com", "client-id", "client-secret", "https://auth.example.com/token")
+        "https://api.example.com", "client-id", "client-secret",
+        "https://auth.example.com/token", ["read"])
     return Client(authenticator)
 ```
 
@@ -101,7 +102,7 @@ from petstore_client.client import Client
 def make_client() -> Client:
     authenticator = OAuth2PasswordAuthenticator(
         "https://api.example.com", "client-id", "client-secret",
-        "https://auth.example.com/token", "username", "password")
+        "https://auth.example.com/token", "username", "password", ["read"])
     return Client(authenticator)
 ```
 
@@ -218,7 +219,8 @@ from petstore_client.auth.oauth.oauth2_client_credentials_authenticator import O
 
 def make_authenticator() -> OAuth2ClientCredentialsAuthenticator:
     return OAuth2ClientCredentialsAuthenticator(
-        "https://api.example.com", "client-id", "client-secret", "https://auth.example.com/token",
+        "https://api.example.com", "client-id", "client-secret",
+        "https://auth.example.com/token", ["read"],
         client_auth_method=ClientAuthMethod.BASIC)
 ```
 

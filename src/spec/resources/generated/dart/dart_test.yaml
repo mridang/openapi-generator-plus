@@ -1,6 +1,8 @@
 # Declares every behaviour id a test may carry as a tag (test('<sentence>', tags: ['<id>'])),
 # so the runner does not warn about undeclared tags. The ids are the parity catalogue's.
 tags:
+  auth059:
+  auth060:
   authapikey001:
   authapikey002:
   authapikey003:
@@ -63,6 +65,13 @@ tags:
   authintegration015:
   authintegration016:
   authintegration017:
+  authintegration022:
+  authintegration023:
+  authintegration024:
+  authintegration025:
+  authintegration026:
+  authintegration027:
+  authintegration028:
   authoauthtwoauthcode001:
   authoauthtwoauthcode002:
   authoauthtwoauthcode003:
@@ -89,6 +98,8 @@ tags:
   authoauthtwoauthcode025:
   authoauthtwoauthcode026:
   authoauthtwoauthcode027:
+  authoauthtwoauthcode033:
+  authoauthtwoauthcode034:
   authoauthtwoclientcred001:
   authoauthtwoclientcred002:
   authoauthtwoclientcred003:
@@ -101,6 +112,9 @@ tags:
   authoauthtwoclientcred012:
   authoauthtwoclientcred013:
   authoauthtwoclientcred015:
+  authoauthtwodevice707:
+  authoauthtwodevice708:
+  authoauthtwodevice709:
   authoauthtwoimplicit002:
   authoauthtwoimplicit003:
   authoauthtwoimplicit004:
@@ -158,6 +172,8 @@ tags:
   authoauthtwotokenmgr038:
   authoauthtwotokenmgr039:
   authoauthtwotokenmgr040:
+  authoauthtwotokenmgr052:
+  authoauthtwotokenmgr053:
   authoidc001:
   authoidc002:
   authoidc003:
@@ -181,6 +197,8 @@ tags:
   authoidc025:
   authoidc026:
   authoidc027:
+  authoidc054:
+  authoidc055:
   authscheme001:
   authscheme002:
   config001:

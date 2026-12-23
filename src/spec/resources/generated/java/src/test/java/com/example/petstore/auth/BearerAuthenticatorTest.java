@@ -233,11 +233,11 @@ class BearerAuthenticatorTest {
         assertThrows(
             IllegalArgumentException.class,
             () -> new BearerAuthenticator(HOST, "xyz", () -> "other"));
-    assertEquals("Pass either token or tokenProvider, not both", ex.getMessage());
+    assertEquals("Pass either a token or a token provider, not both", ex.getMessage());
   }
 
   @Test
-  @Tag("auth005")
+  @Tag("authbearer014")
   @DisplayName("a key from a provider function is obtained again for each request")
   void keyFromAProviderFunctionIsObtainedAgainForEachRequest() {
     int[] calls = {0};
@@ -252,7 +252,21 @@ class BearerAuthenticatorTest {
   @Tag("auth007")
   @DisplayName("an authenticator reads only the environment variables it is told to read")
   void anAuthenticatorReadsOnlyTheEnvironmentVariablesItIsToldToRead() {
-    assertThrows(IllegalArgumentException.class, () -> new BearerAuthenticator(HOST, null, null));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new BearerAuthenticator(
+                HOST, null, null, Map.of("TOKEN", "other", "API_KEY", "other")));
+  }
+
+  @Test
+  @Tag("auth059")
+  @DisplayName("an absent bearer token is read from its environment variable")
+  void anAbsentBearerTokenIsReadFromItsEnvironmentVariable() {
+    BearerAuthenticator auth =
+        new BearerAuthenticator(
+            HOST, null, null, Map.of("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "from-environment"));
+    assertEquals("Bearer from-environment", auth.getAuthHeaders().get("Authorization"));
   }
 
   @Test
@@ -289,8 +303,11 @@ class BearerAuthenticatorTest {
   void anAuthenticatorWithNoCredentialSourceIsRefusedAtConstruction() {
     IllegalArgumentException ex =
         assertThrows(
-            IllegalArgumentException.class, () -> new BearerAuthenticator(HOST, null, null));
-    assertEquals("Bearer token must not be empty", ex.getMessage());
+            IllegalArgumentException.class,
+            () -> new BearerAuthenticator(HOST, null, null, Map.of()));
+    assertEquals(
+        "Missing the credential 'token': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN",
+        ex.getMessage());
   }
 
   @Test
@@ -359,7 +376,7 @@ class BearerAuthenticatorTest {
             () ->
                 new BearerAuthenticator(
                     "https://api.example.com", "static-token", () -> "provided"));
-    assertEquals("Pass either token or tokenProvider, not both", ex.getMessage());
+    assertEquals("Pass either a token or a token provider, not both", ex.getMessage());
   }
 
   @Test

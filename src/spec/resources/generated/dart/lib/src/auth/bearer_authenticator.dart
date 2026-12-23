@@ -77,25 +77,12 @@ class BearerAuthenticator extends BaseAuthenticator {
     Map<String, String>? environment,
   ) {
     if (token != null && tokenProvider != null) {
-      throw ArgumentError('Pass either token or tokenProvider, not both');
-    }
-    if (token != null) {
-      return token;
+      throw ArgumentError('Pass either a token or a token provider, not both');
     }
     if (tokenProvider != null) {
       return null;
     }
-    final fromEnvironment = readEnvironmentVariable(
-      environmentVariable,
-      environment,
-    );
-    if (fromEnvironment != null) {
-      return fromEnvironment;
-    }
-    throw ArgumentError(
-      'A bearer token is required: pass token or tokenProvider, or set the '
-      '$environmentVariable environment variable',
-    );
+    return requireCredential(token, environmentVariable, 'token', environment);
   }
 
   static void _validate(String token) {

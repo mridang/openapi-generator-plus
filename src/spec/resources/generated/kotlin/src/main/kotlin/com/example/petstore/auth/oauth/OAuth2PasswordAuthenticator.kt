@@ -10,6 +10,8 @@
 package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
+import com.example.petstore.auth.AccessTokenInvalidator
+import com.example.petstore.auth.CredentialEnvironment
 import com.example.petstore.auth.HttpAwareAuthenticator
 
 /**
@@ -29,18 +31,37 @@ import com.example.petstore.auth.HttpAwareAuthenticator
  * @param refreshUrl refresh token endpoint URL (falls back to [tokenUrl] if null)
  * @param clientAuthMethod how to transmit the client credentials; defaults to
  *   [ClientAuthMethod.BODY]
+ *
+ * A client id, client secret, username or password that is left out is read once, when the
+ * authenticator is built, from `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET`,
+ * `SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME` or `SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD`; an empty variable counts as unset.
+ *
+ * @throws IllegalArgumentException if a credential is neither passed nor set in its variable
  */
 open class OAuth2PasswordAuthenticator(
     private val host: String,
-    private val clientId: String,
-    private val clientSecret: String,
+    clientId: String? = null,
+    clientSecret: String? = null,
     private val tokenUrl: String,
-    private val username: String,
-    private val password: String,
+    username: String? = null,
+    password: String? = null,
     private val scopes: List<String>,
     private val refreshUrl: String? = null,
     private val clientAuthMethod: ClientAuthMethod = ClientAuthMethod.BODY,
-) : HttpAwareAuthenticator {
+) : HttpAwareAuthenticator,
+    AccessTokenInvalidator {
+    private val clientId: String =
+        CredentialEnvironment.require(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "client_id")
+
+    private val clientSecret: String =
+        CredentialEnvironment.require(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET", "client_secret")
+
+    private val username: String =
+        CredentialEnvironment.require(username, "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", "username")
+
+    private val password: String =
+        CredentialEnvironment.require(password, "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD", "password")
+
     private var tokenManager = OAuth2TokenManager()
 
     /**

@@ -41,6 +41,25 @@ end
 describe Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator do
   parallelize_me!
 
+  # bhv: auth060
+  it 'a client id left out is read from its variable, and without the variable construction fails' do
+    variable = "#{Petstore::Client::Auth::BaseAuthenticator::ENV_PREFIX}_CLIENT_ID"
+    client = FakePasswordClient.new([{ status: 200, body: { 'access_token' => 'pw_tok', 'expires_in' => 3600 } }])
+    build = lambda do |env|
+      Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator.new(
+        'https://api.example.com', nil, 'my_client_secret', 'https://auth.example.com/token',
+        'user@example.com', 'my_password', %w[read], env: env
+      )
+    end
+    from_env = build.call({ variable => 'from-env' })
+    from_env.api_client = client
+    from_env.auth_headers
+
+    _(URI.decode_www_form(client.last_body).to_h['client_id']).must_equal 'from-env'
+    error = assert_raises(ArgumentError) { build.call({}) }
+    _(error.message).must_equal "Missing the credential 'client_id': pass it, or set the environment variable #{variable}"
+  end
+
   # bhv: authoauthtwopassword014
   it 'sends password grant type' do
     client = FakePasswordClient.new([

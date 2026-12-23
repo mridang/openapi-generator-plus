@@ -232,10 +232,10 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
             )
         try:
             discovery = json.loads(response.body)
-        except ValueError as e:
+        except ValueError:
             raise SerializationException(
-                f"OIDC discovery document is not valid JSON: {e}", e
-            ) from e
+                "OIDC discovery document is not valid JSON"
+            ) from None
         if not isinstance(discovery, dict):
             raise SerializationException("OIDC discovery document is not a JSON object")
         # Validate the endpoints are present and non-empty before building the

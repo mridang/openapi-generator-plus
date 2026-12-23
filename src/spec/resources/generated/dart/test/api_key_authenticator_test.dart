@@ -133,7 +133,13 @@ void main() {
             apiKeyProvider: () => 'b',
             location: ApiKeyLocation.header,
           ),
-          throwsArgumentError,
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              equals('Pass either an API key or an API key provider, not both'),
+            ),
+          ),
         );
       },
     );
@@ -142,25 +148,56 @@ void main() {
       'a key from a provider function is obtained again for each request',
       tags: ['auth005'],
       () {
-        var calls = 0;
+        for (final location in ApiKeyLocation.values) {
+          var calls = 0;
+          final auth = ApiKeyAuthenticator(
+            host: '/api/v3',
+            keyParamName: 'X-Api-Key',
+            apiKeyProvider: () => 'key${++calls}',
+            location: location,
+          );
+          Map<String, String> sent() => switch (location) {
+            ApiKeyLocation.header => auth.authHeaders(),
+            ApiKeyLocation.query => auth.queryParams(),
+            ApiKeyLocation.cookie => auth.cookieParams(),
+          };
+
+          expect(sent(), equals({'X-Api-Key': 'key1'}), reason: location.name);
+          expect(sent(), equals({'X-Api-Key': 'key2'}), reason: location.name);
+        }
+      },
+    );
+
+    test(
+      'an absent API key is read from its variable or refused naming it',
+      tags: ['auth059'],
+      () {
         final auth = ApiKeyAuthenticator(
           host: '/api/v3',
           keyParamName: 'X-Api-Key',
-          apiKeyProvider: () => 'key${++calls}',
           location: ApiKeyLocation.header,
+          environment: {
+            ApiKeyAuthenticator.defaultEnvironmentVariable: 'fromenv',
+          },
         );
 
-        expect(auth.authHeaders(), equals({'X-Api-Key': 'key1'}));
-        expect(auth.authHeaders(), equals({'X-Api-Key': 'key2'}));
+        expect(auth.authHeaders(), equals({'X-Api-Key': 'fromenv'}));
         expect(
           () => ApiKeyAuthenticator(
             host: '/api/v3',
             keyParamName: 'X-Api-Key',
-            apiKey: 'a',
-            apiKeyProvider: () => 'b',
             location: ApiKeyLocation.header,
+            environment: const {},
           ),
-          throwsArgumentError,
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              equals(
+                "Missing the credential 'api_key': pass it, or set the environment variable ${ApiKeyAuthenticator.defaultEnvironmentVariable}",
+              ),
+            ),
+          ),
         );
       },
     );

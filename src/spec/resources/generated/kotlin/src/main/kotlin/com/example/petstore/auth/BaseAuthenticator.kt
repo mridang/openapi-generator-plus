@@ -37,16 +37,25 @@ internal object CredentialEnvironment {
     fun read(variable: String): String? = lookup(variable)?.takeIf { it.isNotEmpty() }
 
     /**
-     * The credential [explicit] when it was passed, else the value of [variable].
+     * The credential [explicit] when it was passed, else the value of [variable]. A value that is
+     * passed is kept as given, so an empty one is never replaced by the environment.
      *
-     * @throws IllegalArgumentException naming [variable] when neither is set
+     * @throws IllegalArgumentException naming the credential and [variable] when neither is set
      */
     fun require(
         explicit: String?,
         variable: String,
-        what: String,
-    ): String =
-        explicit?.takeIf { it.isNotEmpty() } ?: read(variable) ?: throw IllegalArgumentException(
-            "A value for $what is required: pass one or set $variable",
+        name: String,
+    ): String = explicit ?: read(variable) ?: throw missing(name, variable)
+
+    /** The error of a credential that is found nowhere; a camel case [name] is written in snake case. */
+    fun missing(
+        name: String,
+        variable: String,
+    ): IllegalArgumentException {
+        val credential = name.replace(Regex("[A-Z]")) { "_" + it.value.lowercase() }
+        return IllegalArgumentException(
+            "Missing the credential '$credential': pass it, or set the environment variable $variable",
         )
+    }
 }

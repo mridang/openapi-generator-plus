@@ -91,24 +91,18 @@ class ApiKeyAuthenticator extends BaseAuthenticator {
     Map<String, String>? environment,
   ) {
     if (apiKey != null && apiKeyProvider != null) {
-      throw ArgumentError('Pass either apiKey or apiKeyProvider, not both');
-    }
-    if (apiKey != null) {
-      return apiKey;
+      throw ArgumentError(
+        'Pass either an API key or an API key provider, not both',
+      );
     }
     if (apiKeyProvider != null) {
       return null;
     }
-    final fromEnvironment = readEnvironmentVariable(
+    return requireCredential(
+      apiKey,
       environmentVariable,
+      'api_key',
       environment,
-    );
-    if (fromEnvironment != null) {
-      return fromEnvironment;
-    }
-    throw ArgumentError(
-      "An API key for '$keyParamName' is required: pass apiKey or "
-      'apiKeyProvider, or set the $environmentVariable environment variable',
     );
   }
 

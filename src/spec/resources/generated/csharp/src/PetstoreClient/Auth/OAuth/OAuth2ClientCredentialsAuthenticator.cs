@@ -34,23 +34,31 @@ public class OAuth2ClientCredentialsAuthenticator
     /// Create a new client credentials authenticator.
     /// </summary>
     /// <param name="host">API base URL.</param>
-    /// <param name="clientId">OAuth2 client ID.</param>
-    /// <param name="clientSecret">OAuth2 client secret.</param>
+    /// <param name="clientId">OAuth2 client ID, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID</c>.</param>
+    /// <param name="clientSecret">OAuth2 client secret, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET</c>.</param>
     /// <param name="tokenUrl">Token endpoint URL.</param>
     /// <param name="scopes">Requested scopes.</param>
     /// <param name="clientAuthMethod">How to transmit the client credentials. Defaults to <see cref="ClientAuthMethod.Body"/>.</param>
     public OAuth2ClientCredentialsAuthenticator(
         string host,
-        string clientId,
-        SecretString clientSecret,
+        string? clientId,
+        SecretString? clientSecret,
         Uri tokenUrl,
         string[] scopes,
         ClientAuthMethod clientAuthMethod = ClientAuthMethod.Body
     )
     {
         _host = host;
-        _clientId = clientId;
-        _clientSecret = clientSecret;
+        _clientId = ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID");
+        _clientSecret =
+            clientSecret
+            ?? new SecretString(
+                ResolveCredential(
+                    null,
+                    "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET",
+                    nameof(clientSecret)
+                )
+            );
         _tokenUrl = tokenUrl;
         _scopes = [.. scopes];
         _clientAuthMethod = clientAuthMethod;

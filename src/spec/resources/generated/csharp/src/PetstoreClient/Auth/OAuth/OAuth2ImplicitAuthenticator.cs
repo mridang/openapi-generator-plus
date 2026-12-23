@@ -40,18 +40,18 @@ public class OAuth2ImplicitAuthenticator : BaseAuthenticator, IHttpAwareAuthenti
     /// Create a new implicit flow authenticator.
     /// </summary>
     /// <param name="host">API base URL.</param>
-    /// <param name="clientId">OAuth2 client identifier.</param>
+    /// <param name="clientId">OAuth2 client identifier, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID</c>.</param>
     /// <param name="authorizationUrl">Authorization endpoint URL.</param>
     /// <param name="scopes">Requested scopes.</param>
     public OAuth2ImplicitAuthenticator(
         string host,
-        string clientId,
+        string? clientId,
         Uri authorizationUrl,
         string[] scopes
     )
     {
         _host = host;
-        _clientId = clientId;
+        _clientId = ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID");
         _authorizationUrl = authorizationUrl;
         _scopes = [.. scopes];
     }

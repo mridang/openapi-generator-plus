@@ -899,19 +899,35 @@ public abstract class BaseApi
             TraceContextUtil.InjectTraceContext(built);
 
             /* Per-call headers are the caller's explicit choice for this one
-               request, so they replace any header of the same name. */
+               request, so they replace any header of the same name. A Cookie header is the
+               exception: the caller's value leads the other cookies, and an empty one counts
+               as absent (D348). */
             if (extraHeaders is not null)
             {
                 foreach (KeyValuePair<string, string> header in extraHeaders)
                 {
+                    bool isCookie = string.Equals(
+                        header.Key,
+                        "Cookie",
+                        StringComparison.OrdinalIgnoreCase
+                    );
+                    if (isCookie && string.IsNullOrEmpty(header.Value))
+                    {
+                        continue;
+                    }
+                    string value = header.Value;
                     foreach (string existing in built.Keys.ToList())
                     {
                         if (string.Equals(existing, header.Key, StringComparison.OrdinalIgnoreCase))
                         {
+                            if (isCookie && built[existing].Length > 0)
+                            {
+                                value += "; " + built[existing];
+                            }
                             _ = built.Remove(existing);
                         }
                     }
-                    built[header.Key] = header.Value;
+                    built[header.Key] = value;
                 }
             }
 
@@ -1198,11 +1214,19 @@ public abstract class BaseApi
                authenticator that accepts the response's challenge answers it in the
                rebuilt headers and is replayed under the same rules (D192). A 401
                to the caller's own Authorization says nothing about the authenticator's
-               credential, so nothing is renewed and nothing is sent again. */
-            if (
+               credential, so nothing is renewed and nothing is sent again. The refused
+               token is dropped even when this request cannot be sent again, and a renewal
+               that fails leaves the 401 to the caller; a cancellation is passed on (D349). */
+            bool credentialRefused =
                 response.StatusCode == 401
                 && extraHeaders?.Keys.Contains("Authorization", StringComparer.OrdinalIgnoreCase)
-                    != true
+                    != true;
+            if (credentialRefused && effectiveAuth is IInvalidatableAuthenticator invalidatable)
+            {
+                DropRefusedToken(invalidatable, sentHeaders);
+            }
+            if (
+                credentialRefused
                 && (
                     effectiveAuth is IInvalidatableAuthenticator
                     || AcceptsChallenge(effectiveAuth, response.Headers)
@@ -1210,16 +1234,12 @@ public abstract class BaseApi
                 && DefaultApiClient.IsReplayableBody(requestBody)
             )
             {
-                if (effectiveAuth is IInvalidatableAuthenticator invalidatable)
-                {
-                    DropRefusedToken(invalidatable, sentHeaders);
-                }
                 Dictionary<string, string>? replayHeaders = null;
                 try
                 {
                     replayHeaders = await BuildHeadersAsync(true).ConfigureAwait(false);
                 }
-                catch (OpenAPIException)
+                catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     /* A failed re-authentication leaves the 401 as it is: the
                        replay is not sent and the first response is reported below. */

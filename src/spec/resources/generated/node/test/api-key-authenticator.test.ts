@@ -552,11 +552,65 @@ describe("ApiKeyAuthenticator", () => {
             ),
         ).toThrow(
           new TypeError(
-            `API key for 'X-Api-Key' is required: pass it explicitly or set ${variable}`,
+            `Missing the credential 'api_key': pass it, or set the environment variable ${variable}`,
           ),
         );
       }
     });
+
+    // bhv: auth059
+    it("an absent key is read from its variable and a missing one fails construction", () => {
+      process.env[variable] = "from-env";
+      const auth = new ApiKeyAuthenticator(
+        "https://api.example.com",
+        "X-Api-Key",
+        undefined,
+        ApiKeyLocation.HEADER,
+      );
+      expect(auth.getAuthHeaders()).toEqual({ "X-Api-Key": "from-env" });
+      delete process.env[variable];
+      expect(
+        () =>
+          new ApiKeyAuthenticator(
+            "https://api.example.com",
+            "X-Api-Key",
+            undefined,
+            ApiKeyLocation.HEADER,
+          ),
+      ).toThrow(
+        new TypeError(
+          `Missing the credential 'api_key': pass it, or set the environment variable ${variable}`,
+        ),
+      );
+    });
+  });
+
+  // bhv: auth005
+  it("a key from a provider is asked for again on each request in the header the query and the cookie", async () => {
+    const locations = [
+      ApiKeyLocation.HEADER,
+      ApiKeyLocation.QUERY,
+      ApiKeyLocation.COOKIE,
+    ];
+    for (const location of locations) {
+      let asked = 0;
+      const auth = new ApiKeyAuthenticator(
+        "https://api.example.com",
+        "api_key",
+        async () => `rotating-${++asked}`,
+        location,
+      );
+      const read = (): Promise<Record<string, string>> => {
+        if (location === ApiKeyLocation.HEADER) {
+          return auth.getAuthHeadersAsync();
+        }
+        return location === ApiKeyLocation.QUERY
+          ? auth.getQueryParamsAsync()
+          : auth.getCookieParamsAsync();
+      };
+      expect(await read()).toEqual({ api_key: "rotating-1" });
+      expect(await read()).toEqual({ api_key: "rotating-2" });
+    }
   });
 
   // bhv: auth031

@@ -183,17 +183,20 @@ test('each credential field takes its passed value or else its own environment v
 
 test('missing or empty credentials fail at construction', function (
     ?string $user,
-    ?string $secret
+    ?string $secret,
+    string $field,
+    string $variable
 ): void {
-    withBasicEnvironment($user, $secret, function (): void {
+    withBasicEnvironment($user, $secret, function () use ($field, $variable): void {
+        $message = "Missing the credential '{$field}': pass it, or set the environment variable {$variable}";
         expect(fn () => new PetStoreBasicAuthenticator('https://api.example.com'))
-            ->toThrow(\InvalidArgumentException::class, 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME');
+            ->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())->toBe($message));
     });
 })->group('authbasic003')->with([
-    'no user' => [null, 'x'],
-    'no password' => ['alice', null],
-    'empty user' => ['', 'x'],
-    'empty password' => ['alice', ''],
+    'no user' => [null, 'x', 'username', 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME'],
+    'no password' => ['alice', null, 'password', 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD'],
+    'empty user' => ['', 'x', 'username', 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME'],
+    'empty password' => ['alice', '', 'password', 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD'],
 ]);
 
 test('an empty variable counts as unset', function (): void {
@@ -203,31 +206,70 @@ test('an empty variable counts as unset', function (): void {
     });
 })->group('authbasic012');
 
-test('the base authenticator class reads no environment variable', function (): void {
-    withBasicEnvironment('alice', 'env-secret', function (): void {
-        $message = '';
-        try {
-            new BasicAuthenticator('https://api.example.com');
-        } catch (\InvalidArgumentException $e) {
-            $message = $e->getMessage();
-        }
-        expect($message)->toBe('Basic auth credentials are required: pass a username and a password');
-    });
-    $bearerName = 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN';
-    $bearerPrevious = getenv($bearerName);
-    putenv($bearerName . '=from-environment');
+test('a generic authenticator reads no variable of a security scheme', function (): void {
+    $variable = 'SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME';
+    $previous = getenv($variable);
+    putenv($variable);
     try {
-        $message = '';
-        try {
-            new BearerAuthenticator('https://api.example.com');
-        } catch (\InvalidArgumentException $e) {
-            $message = $e->getMessage();
-        }
-        expect($message)->toBe('Bearer token is required: pass a token or a token provider');
+        withBasicEnvironment('alice', 'env-secret', function () use ($variable): void {
+            $message = "Missing the credential 'username': pass it, or set the environment variable " . $variable;
+            expect(fn () => new BasicAuthenticator('https://api.example.com'))
+                ->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())->toBe($message));
+        });
+    } finally {
+        putenv($previous === false ? $variable : $variable . '=' . $previous);
+    }
+    $bearerName = 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN';
+    $genericName = 'SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN';
+    $bearerPrevious = getenv($bearerName);
+    $genericPrevious = getenv($genericName);
+    putenv($bearerName . '=from-environment');
+    putenv($genericName);
+    try {
+        $message = "Missing the credential 'token': pass it, or set the environment variable " . $genericName;
+        expect(fn () => new BearerAuthenticator('https://api.example.com'))
+            ->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())->toBe($message));
     } finally {
         putenv($bearerPrevious === false ? $bearerName : $bearerName . '=' . $bearerPrevious);
+        putenv($genericPrevious === false ? $genericName : $genericName . '=' . $genericPrevious);
     }
 })->group('langphp050');
+
+test('a generic basic authenticator reads absent credentials from their variables', function (): void {
+    $userName = 'SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME';
+    $secretName = 'SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD';
+    $previousUser = getenv($userName);
+    $previousSecret = getenv($secretName);
+    try {
+        putenv($userName . '=env-user');
+        putenv($secretName . '=env-secret');
+        $auth = new BasicAuthenticator('https://api.example.com');
+        expect($auth->getAuthHeaders())
+            ->toBe(['Authorization' => 'Basic ' . base64_encode('env-user:env-secret')]);
+
+        putenv($secretName);
+        $message = "Missing the credential 'password': pass it, or set the environment variable " . $secretName;
+        expect(fn () => new BasicAuthenticator('https://api.example.com'))
+            ->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())->toBe($message));
+
+        putenv($userName);
+        $message = "Missing the credential 'username': pass it, or set the environment variable " . $userName;
+        expect(fn () => new BasicAuthenticator('https://api.example.com'))
+            ->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())->toBe($message));
+    } finally {
+        putenv($previousUser === false ? $userName : $userName . '=' . $previousUser);
+        putenv($previousSecret === false ? $secretName : $secretName . '=' . $previousSecret);
+    }
+})->group('auth059');
+
+test('an explicitly passed empty user name or password is refused', function (): void {
+    expect(fn () => new BasicAuthenticator('https://api.example.com', '', 'x'))
+        ->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())
+            ->toBe('Basic auth username must not be empty'));
+    expect(fn () => new BasicAuthenticator('https://api.example.com', 'alice', ''))
+        ->toThrow(fn (\InvalidArgumentException $e) => expect($e->getMessage())
+            ->toBe('Basic auth password must not be empty'));
+})->group('authbasic003');
 
 test('password is not leaked in default to string', function (): void {
     $auth = new BasicAuthenticator('https://api.example.com', 'alice', 's3cret-pass');

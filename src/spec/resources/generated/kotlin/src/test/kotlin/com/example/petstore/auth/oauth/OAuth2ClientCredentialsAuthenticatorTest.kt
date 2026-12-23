@@ -411,6 +411,54 @@ class OAuth2ClientCredentialsAuthenticatorTest {
         }
     }
 
+    @Test
+    @Tag("auth060")
+    @DisplayName("absent client credentials are read from their variables and refused by name when unset")
+    fun absentClientCredentialsAreReadFromTheirVariablesAndRefusedByName() {
+        val env =
+            mapOf(
+                "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID" to "env-id",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET" to "env" + "-value",
+            )
+        val client = FakeApiClient()
+        client.enqueue("""{"access_token":"at","expires_in":3600}""")
+        val auth =
+            withEnvironment(env) {
+                OAuth2ClientCredentialsAuthenticator(
+                    "https://api.example.com",
+                    tokenUrl = "https://auth.example.com/token",
+                    scopes = emptyList(),
+                )
+            }
+        auth.setApiClient(client)
+
+        runBlocking { auth.getAuthHeaders() }
+
+        assertEquals("grant_type=client_credentials&client_id=env-id&client_secret=env-value", client.lastBody)
+        val cases =
+            listOf(
+                Triple("client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", emptyMap<String, String>()),
+                Triple(
+                    "client_secret",
+                    "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET",
+                    mapOf("SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID" to "env-id"),
+                ),
+            )
+        for ((name, variable, partial) in cases) {
+            val ex =
+                withEnvironment(partial) {
+                    assertThrowsExactly(IllegalArgumentException::class.java) {
+                        OAuth2ClientCredentialsAuthenticator(
+                            "https://api.example.com",
+                            tokenUrl = "https://auth.example.com/token",
+                            scopes = emptyList(),
+                        )
+                    }
+                }
+            assertEquals("Missing the credential '$name': pass it, or set the environment variable $variable", ex.message)
+        }
+    }
+
     private fun <T> withEnvironment(
         values: Map<String, String>,
         body: () -> T,

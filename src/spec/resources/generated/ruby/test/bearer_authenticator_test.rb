@@ -206,7 +206,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
       [{}, { "#{prefix}_TOKEN" => '' }].each do |env|
         error = _(-> { Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', env: env) }).must_raise ArgumentError
 
-        _(error.message).must_equal "Missing Bearer token: pass it or set the environment variable #{prefix}_TOKEN"
+        _(error.message).must_equal "Missing the credential 'token': pass it, or set the environment variable #{prefix}_TOKEN"
       end
     end
 
@@ -231,7 +231,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
       error = _(-> { Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', env: { "#{prefix}_TOKEN" => '' }) })
               .must_raise ArgumentError
 
-      _(error.message).must_equal "Missing Bearer token: pass it or set the environment variable #{prefix}_TOKEN"
+      _(error.message).must_equal "Missing the credential 'token': pass it, or set the environment variable #{prefix}_TOKEN"
     end
 
     # bhv: misc068
@@ -254,7 +254,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
     it 'fails when the client is built with no token and no variable' do
       error = _(-> { Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', env: {}) }).must_raise ArgumentError
 
-      _(error.message).must_equal "Missing Bearer token: pass it or set the environment variable #{prefix}_TOKEN"
+      _(error.message).must_equal "Missing the credential 'token': pass it, or set the environment variable #{prefix}_TOKEN"
     end
 
     # bhv: authbearer025
@@ -275,18 +275,22 @@ describe Petstore::Client::Auth::BearerAuthenticator do
       _(err).must_be_same_as boom
     end
 
-    # bhv: misc060
-    it 'supplying both an API key and an API key provider is refused' do
-      _(lambda {
-        Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'explicit', token_provider: -> { 'p' })
-      }).must_raise ArgumentError
+    # bhv: auth059
+    it 'a token left out is read from its variable and sent, and without the variable construction fails' do
+      variable = "#{prefix}_TOKEN"
+      auth = Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', env: { variable => 'from-env' })
+
+      _(auth.auth_headers).must_equal('Authorization' => 'Bearer from-env')
+      error = assert_raises(ArgumentError) { Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', env: {}) }
+      _(error.message).must_equal "Missing the credential 'token': pass it, or set the environment variable #{variable}"
     end
 
     # bhv: auth039
     it 'passing both a token and a token provider is rejected with an error' do
-      _(lambda {
+      error = assert_raises(ArgumentError) do
         Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'explicit', token_provider: -> { 'p' })
-      }).must_raise ArgumentError
+      end
+      _(error.message).must_equal 'Pass either a token or a token provider, not both'
     end
 
     # bhv: auth040
@@ -337,8 +341,8 @@ describe Petstore::Client::Auth::BearerAuthenticator do
       _(auth.auth_headers['Authorization']).must_equal 'Bearer token-2'
     end
 
-    # bhv: auth005
-    it 'a key from a provider function is obtained again for each request' do
+    # bhv: authbearer014
+    it 'a token from a provider function is obtained again for each request' do
       calls = 0
       provider = -> { "token-#{calls += 1}" }
       auth = Petstore::Client::Auth::BearerAuthenticator.new(
@@ -359,9 +363,10 @@ describe Petstore::Client::Auth::BearerAuthenticator do
 
   # bhv: authbearer026
   it 'a token and a token provider passed together are refused' do
-    _(lambda {
+    error = assert_raises(ArgumentError) do
       Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'explicit', token_provider: -> { 'from-provider' })
-    }).must_raise ArgumentError
+    end
+    _(error.message).must_equal 'Pass either a token or a token provider, not both'
   end
 
   # bhv: authbearer002

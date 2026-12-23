@@ -26,10 +26,12 @@ public class BasicAuthenticator : BaseAuthenticator
     /// the call site where it is supplied.
     /// </summary>
     /// <param name="host">API base URL.</param>
-    /// <param name="username">The user-id.</param>
-    /// <param name="password">The password.</param>
-    public BasicAuthenticator(string host, string username, string password)
+    /// <param name="username">The user-id, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME</c>.</param>
+    /// <param name="password">The password, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD</c>.</param>
+    public BasicAuthenticator(string host, string? username = null, string? password = null)
     {
+        username = ResolveCredential(username, "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME");
+        password = ResolveCredential(password, "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD");
         /* RFC 7617 §2 — user-id MUST NOT contain ':' (it is the field
          * separator) and neither user-id nor password may carry CR/LF/NUL
          * (header-injection / smuggling vectors common when credentials
@@ -38,11 +40,11 @@ public class BasicAuthenticator : BaseAuthenticator
          * SDK: fail here rather than send an empty Authorization value. */
         if (string.IsNullOrEmpty(username))
         {
-            throw new ArgumentException("Basic auth username must not be empty", nameof(username));
+            throw new ArgumentException("Basic auth username must not be empty");
         }
         if (string.IsNullOrEmpty(password))
         {
-            throw new ArgumentException("Basic auth password must not be empty", nameof(password));
+            throw new ArgumentException("Basic auth password must not be empty");
         }
         foreach (char c in username)
         {
@@ -80,14 +82,10 @@ public class BasicAuthenticator : BaseAuthenticator
     /// Create a Basic authenticator whose password is a secret. It is checked like a plain one.
     /// </summary>
     /// <param name="host">API base URL.</param>
-    /// <param name="username">The user-id.</param>
-    /// <param name="password">The password.</param>
-    public BasicAuthenticator(string host, string username, SecretString password)
-        : this(
-            host,
-            username,
-            (password ?? throw new ArgumentNullException(nameof(password))).Expose()
-        ) { }
+    /// <param name="username">The user-id, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME</c>.</param>
+    /// <param name="password">The password, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD</c>.</param>
+    public BasicAuthenticator(string host, string? username, SecretString? password)
+        : this(host, username, password?.Expose()) { }
 
     /// <inheritdoc/>
     public override string GetHost()

@@ -567,7 +567,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "addPet",
@@ -675,7 +675,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "addPetLabel",
@@ -748,7 +748,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "addPetLabelForm",
@@ -830,7 +830,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "addPetPhotos",
@@ -937,7 +937,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "addPetTreatment",
@@ -1039,7 +1039,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "appendPetNote",
@@ -1121,7 +1121,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "attachPetFiles",
@@ -1215,7 +1215,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "attachPetImage",
@@ -1305,7 +1305,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "createAdoption",
@@ -1429,7 +1429,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "deletePet",
@@ -1549,7 +1549,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForStream(
         "downloadPetDocument",
@@ -1643,7 +1643,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "findPetsBornOn",
@@ -1771,7 +1771,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "findPetsByStatus",
@@ -1908,7 +1908,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getExternalPetInfo",
@@ -2045,7 +2045,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getMultiServerPetInfo",
@@ -2145,7 +2145,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForStream(
         "getPetAvatar",
@@ -2245,7 +2245,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getPetAvatarThumbnail",
@@ -2416,7 +2416,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getPetById",
@@ -2512,7 +2512,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getPetByName",
@@ -2591,7 +2591,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getPetByNote",
@@ -2695,7 +2695,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getPetPassport",
@@ -2810,7 +2810,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForStream(
         "getPetPhoto",
@@ -2924,7 +2924,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForStream(
         "getPetPhotoJpeg",
@@ -3038,7 +3038,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForStream(
         "getPetPhotoPng",
@@ -3159,7 +3159,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getPetSummary",
@@ -3348,7 +3348,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getPetTag",
@@ -3484,7 +3484,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getStagingPetInfo",
@@ -3574,7 +3574,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "listPetArchive",
@@ -3680,7 +3680,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "listPetCatalog",
@@ -3806,7 +3806,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "listPetEvents",
@@ -3938,7 +3938,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     if (pageUrl != null) {
       path = pageUrl;
@@ -4069,7 +4069,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "listPetMatches",
@@ -4165,7 +4165,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     if (pageUrl != null) {
       path = pageUrl;
@@ -4296,7 +4296,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "listPetNotes",
@@ -4431,7 +4431,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "listPetOffsets",
@@ -4567,7 +4567,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "listPetPageNumbers",
@@ -4703,7 +4703,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "listPetsAfter",
@@ -4830,7 +4830,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "postNote",
@@ -4918,7 +4918,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "postNoteXml",
@@ -5020,7 +5020,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "readPetAsMachine",
@@ -5160,7 +5160,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "recordPetCatalogEntry",
@@ -5250,7 +5250,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "registerPetWebhook",
@@ -5340,7 +5340,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "schedulePetReminder",
@@ -5437,7 +5437,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "searchPetsByOwner",
@@ -5575,7 +5575,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "setPetAvatar",
@@ -5688,7 +5688,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "setPetAvatarJpeg",
@@ -5801,7 +5801,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "setPetAvatarPng",
@@ -5917,7 +5917,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "setPetAvatarThumbnail",
@@ -6040,7 +6040,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "setPetPreferences",
@@ -6152,7 +6152,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "updatePet",
@@ -6227,7 +6227,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "uploadPetCertificate",
@@ -6322,7 +6322,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options.headers();
     String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "uploadPetDocument",
@@ -6436,7 +6436,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "uploadPetDocumentOctet",
@@ -6638,7 +6638,7 @@ public class PetApi extends BaseApi implements PetApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForStream(
         "uploadPetScan",

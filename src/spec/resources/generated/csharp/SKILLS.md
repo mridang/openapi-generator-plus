@@ -123,7 +123,7 @@ The constructor of `Client` that takes a `host` has one optional argument for ea
 
 ### Credentials from the environment
 
-Each per-scheme authenticator takes optional credential arguments. A value you pass wins, else the environment variable is read once in the constructor (an empty value counts as unset), and a missing credential throws `InvalidOperationException` naming the variable. A bearer authenticator also accepts a `tokenProvider` callback, which wins over the environment.
+Each per-scheme authenticator takes optional credential arguments. A value you pass wins, else the environment variable is read once in the constructor (an empty value counts as unset), and a missing credential throws `ArgumentException` naming the variable. A bearer authenticator also accepts a `tokenProvider` callback, which wins over the environment.
 
 | Variable | Scheme | Credential |
 |---|---|---|

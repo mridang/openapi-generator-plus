@@ -98,6 +98,24 @@ class _InstantDeviceAuthenticator
   int monotonicMilliseconds() => _now;
 }
 
+/// A device authenticator whose second pause cancels [cancellation] and never
+/// ends.
+class _CancellingDeviceAuthenticator extends _InstantDeviceAuthenticator {
+  _CancellingDeviceAuthenticator(this.cancellation);
+
+  final CancellationToken cancellation;
+
+  @override
+  Future<void> sleepBeforePoll(Duration delay) {
+    pauses.add(delay.inSeconds);
+    if (pauses.length < 2) {
+      return Future<void>.value();
+    }
+    cancellation.cancel();
+    return Completer<void>().future;
+  }
+}
+
 DeviceAuthorization _deviceAuthorization({
   int expiresIn = 600,
   int interval = 5,
@@ -252,6 +270,53 @@ void main() {
 
       expect(manager.refreshToken, equals('ref1'));
     });
+
+    test(
+      'token request parameters are sent in the fixed order',
+      tags: ['authoauthtwotokenmgr052'],
+      () async {
+        final client = _FakeApiClient()
+          ..enqueue('{"access_token":"a","expires_in":3600}');
+        final manager = OAuth2TokenManager()..setApiClient(client);
+
+        await manager.getAccessToken('https://auth.example.com/token', {
+          'scope': 's',
+          'code_verifier': 'v',
+          'redirect_uri': 'r',
+          'client_id': 'i',
+          'code': 'c',
+          'grant_type': 'authorization_code',
+          'audience': 'u',
+        });
+
+        expect(
+          client.lastBody,
+          equals(
+            'grant_type=authorization_code&code=c&client_id=i&redirect_uri=r&scope=s&audience=u&code_verifier=v',
+          ),
+        );
+      },
+    );
+
+    test(
+      'a lifetime with a bare decimal point leaves the token stale',
+      tags: ['authoauthtwotokenmgr053'],
+      () async {
+        for (final lifetime in ['3600.', '.5']) {
+          final client = _FakeApiClient()
+            ..enqueue('{"access_token":"a","expires_in":"$lifetime"}')
+            ..enqueue('{"access_token":"b","expires_in":3600}');
+          final manager = OAuth2TokenManager()..setApiClient(client);
+          Future<String> token() => manager.getAccessToken(
+            'https://auth.example.com/token',
+            {'grant_type': 'client_credentials'},
+          );
+
+          expect(await token(), equals('a'), reason: lifetime);
+          expect(await token(), equals('b'), reason: lifetime);
+        }
+      },
+    );
 
     test(
       'an injected clock decides when a cached token expires',
@@ -2012,6 +2077,68 @@ void main() {
           equals({'Authorization': 'Bearer device_tok'}),
         );
         expect(auth.toString(), contains('clientId: device_client'));
+      },
+    );
+
+    test(
+      'an expired device token without a refresh token names that and sends nothing more',
+      tags: ['authoauthtwodevice707'],
+      () async {
+        final client = _FakeApiClient()
+          ..enqueue('{"access_token":"a","expires_in":0}');
+        final auth = _InstantDeviceAuthenticator()..setApiClient(client);
+        await auth.pollForToken(_deviceAuthorization());
+
+        await expectLater(
+          auth.authHeadersAsync(),
+          throwsA(
+            isA<OAuth2TokenException>().having(
+              (e) => e.message,
+              'message',
+              equals('The access token expired and no refresh token is held'),
+            ),
+          ),
+        );
+        expect(client.requestCount, equals(1));
+      },
+    );
+
+    test(
+      'cancelling during the pause between polls ends polling at once',
+      tags: ['authoauthtwodevice708'],
+      () async {
+        final client = _FakeApiClient()
+          ..enqueue('{"error":"authorization_pending"}', statusCode: 400);
+        final cancellation = CancellationToken();
+        final auth = _CancellingDeviceAuthenticator(cancellation)
+          ..setApiClient(client);
+
+        await expectLater(
+          auth.pollForToken(
+            _deviceAuthorization(),
+            cancellationToken: cancellation,
+          ),
+          throwsA(isA<CancelledException>()),
+        );
+        expect(client.requestCount, equals(1));
+      },
+    );
+
+    test(
+      'negative device authorization lifetimes are read as unusable',
+      tags: ['authoauthtwodevice709'],
+      () async {
+        final auth = _InstantDeviceAuthenticator()
+          ..setApiClient(
+            _FakeApiClient()..enqueue(
+              '{"device_code":"d","user_code":"u","verification_uri":"https://v","expires_in":-600,"interval":-1}',
+            ),
+          );
+
+        final authorization = await auth.requestDeviceAuthorization();
+
+        expect(authorization.interval, equals(5));
+        expect(authorization.expiresIn, equals(0));
       },
     );
 

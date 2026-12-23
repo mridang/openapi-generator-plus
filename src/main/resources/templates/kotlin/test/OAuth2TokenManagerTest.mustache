@@ -105,7 +105,7 @@ class OAuth2TokenManagerTest {
         manager.apiClient = DefaultApiClient(HttpClient(engine) { followRedirects = false }, TransportOptions.builder().timeout(null).maxRetries(0).build())
         manager.stop()
         manager.stop()
-        val failure = assertThrows(OAuth2TokenException::class.java) {
+        val failure = assertThrowsExactly(OAuth2TokenException::class.java) {
             runBlocking {
                 manager.getAccessToken("https://auth.example.com/token", mapOf("grant_type" to "client_credentials"))
             }
@@ -1650,6 +1650,51 @@ class OAuth2TokenManagerTest {
 
 
     @Test
+    @Tag("authoauthtwotokenmgr052")
+    @DisplayName("a token request body is written in one fixed key order whatever order the caller used")
+    fun aTokenRequestBodyIsWrittenInOneFixedKeyOrder() {
+        val client = FakeApiClient()
+        client.enqueue("""{"access_token":"at","expires_in":3600}""")
+        val manager = OAuth2TokenManager()
+        manager.apiClient = client
+        val params =
+            linkedMapOf(
+                "scope" to "read",
+                "code_verifier" to "v",
+                "redirect_uri" to "cb",
+                "client_id" to "id",
+                "code" to "c",
+                "grant_type" to "authorization_code",
+                "audience" to "aud",
+            )
+
+        runBlocking { manager.exchange("https://auth.example.com/token", params) }
+
+        assertEquals(
+            "grant_type=authorization_code&code=c&client_id=id&redirect_uri=cb&scope=read&audience=aud&code_verifier=v",
+            client.lastBody,
+        )
+    }
+
+    @Test
+    @Tag("authoauthtwotokenmgr053")
+    @DisplayName("an expires in string that is not a plain decimal number gives a stale token")
+    fun anExpiresInStringThatIsNotAPlainDecimalNumberGivesAStaleToken() {
+        for (raw in listOf("3600.", ".5")) {
+            val client = FakeApiClient()
+            client.enqueue("""{"access_token":"first","expires_in":"$raw"}""")
+            client.enqueue("""{"access_token":"second","expires_in":3600}""")
+            val manager = OAuth2TokenManager()
+            manager.apiClient = client
+            val params = mapOf("grant_type" to "client_credentials")
+
+            assertEquals("first", runBlocking { manager.getAccessToken("https://auth.example.com/token", params) }, raw)
+            assertEquals("second", runBlocking { manager.getAccessToken("https://auth.example.com/token", params) }, raw)
+            assertEquals(2, client.bodies.size, raw)
+        }
+    }
+
+    @Test
     @Tag("misc286")
     @DisplayName("an OAuth server error message names both its HTTP status and its OAuth error code")
     fun anOAuthServerErrorMessageNamesBothItsHTTPStatusAndItsOAuthErrorCode() = runBlocking<Unit> {
@@ -1847,6 +1892,82 @@ class OAuth2TokenManagerTest {
         assertEquals("Device authorization expired before the user approved it", failure.message)
         assertEquals(2, client.urls.size)
     }
+
+    @Test
+    @Tag("authoauthtwodevice707")
+    @DisplayName("an expired device token with no refresh token fails without a token request")
+    fun anExpiredDeviceTokenWithNoRefreshTokenFailsWithoutATokenRequest() {
+        val client = FakeApiClient()
+        client.enqueue("""{"access_token":"a","expires_in":0}""")
+        val auth = deviceAuthenticator(client)
+        runBlocking { auth.pollForToken(deviceCode(600, 5)) }
+
+        val failure =
+            assertThrowsExactly(OAuth2TokenException::class.java) {
+                runBlocking { auth.getAuthHeaders() }
+            }
+
+        assertEquals("The access token expired and no refresh token is held", failure.message)
+        assertEquals(1, client.urls.size)
+    }
+
+    @Test
+    @Tag("authoauthtwodevice708")
+    @DisplayName("cancelling while polling waits stops it before another token request")
+    fun cancellingWhilePollingWaitsStopsItBeforeAnotherTokenRequest() =
+        runBlocking<Unit> {
+            val client = FakeApiClient()
+            client.enqueue("""{"error":"authorization_pending"}""", statusCode = 400)
+            val auth = deviceAuthenticator(client)
+            val waiting = kotlinx.coroutines.CompletableDeferred<Unit>()
+            client.testClock =
+                object : Clock by SystemClock {
+                    private var waits = 0
+
+                    override suspend fun sleep(duration: kotlin.time.Duration) {
+                        waits++
+                        if (waits > 1) {
+                            waiting.complete(Unit)
+                            kotlinx.coroutines.awaitCancellation()
+                        }
+                    }
+                }
+
+            var raised: Throwable? = null
+            val polling =
+                async {
+                    try {
+                        auth.pollForToken(deviceCode(600, 5))
+                    } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                        raised = e
+                        throw e
+                    }
+                }
+            withTimeout(5.seconds) { waiting.await() }
+            polling.cancel()
+            polling.join()
+
+            assertInstanceOf(kotlin.coroutines.cancellation.CancellationException::class.java, raised)
+            assertEquals(1, client.urls.size)
+        }
+
+    @Test
+    @Tag("authoauthtwodevice709")
+    @DisplayName("a negative interval becomes five seconds and a negative lifetime becomes zero")
+    fun aNegativeIntervalBecomesFiveSecondsAndANegativeLifetimeBecomesZero() =
+        runBlocking<Unit> {
+            val client = FakeApiClient()
+            client.enqueue(
+                """{"device_code":"d","user_code":"u","verification_uri":"https://auth.example.com/activate",""" +
+                    """"expires_in":-600,"interval":-1}""",
+            )
+            val auth = deviceAuthenticator(client)
+
+            val authorization = auth.requestDeviceAuthorization()
+
+            assertEquals(5L, authorization.interval)
+            assertEquals(0L, authorization.expiresIn)
+        }
 
     @Test
     @Tag("authoauthtwodevice705")

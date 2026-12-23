@@ -85,11 +85,11 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   })  : _host = host,
         _openIdConnectUrl = openIdConnectUrl,
         _clientId = requireCredential(clientId,
-            clientIdVariable ?? '{{envClientIdVariable}}', 'clientId', environment),
+            clientIdVariable ?? '{{envClientIdVariable}}', 'client_id', environment),
         _clientSecret = requireCredential(clientSecret,
-            clientSecretVariable ?? '{{envClientSecretVariable}}', 'clientSecret', environment),
+            clientSecretVariable ?? '{{envClientSecretVariable}}', 'client_secret', environment),
         _redirectUri = requireCredential(redirectUri,
-            redirectUriVariable ?? '{{envRedirectUriVariable}}', 'redirectUri', environment),
+            redirectUriVariable ?? '{{envRedirectUriVariable}}', 'redirect_uri', environment),
         _scopes = ['openid', ...scopes.where((s) => s != 'openid')];
 
   @override
@@ -282,11 +282,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     final Object? decoded;
     try {
       decoded = jsonDecode(response.body);
-    } on FormatException catch (e) {
-      throw SerializationException(
-        'OIDC discovery document is not valid JSON: ${e.message}',
-        e,
-      );
+    } on FormatException {
+      throw SerializationException('OIDC discovery document is not valid JSON');
     }
     if (decoded is! Map<String, dynamic>) {
       throw SerializationException('OIDC discovery document is not a JSON object');

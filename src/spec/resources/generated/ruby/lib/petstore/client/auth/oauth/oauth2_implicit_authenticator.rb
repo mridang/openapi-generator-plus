@@ -54,11 +54,14 @@ module Petstore::Client
         # Create a new implicit flow authenticator.
         #
         # @param host [String] API base URL
-        # @param client_id [String] OAuth2 client ID
+        # @param client_id [String, nil] OAuth2 client ID; nil reads +<PREFIX>_CLIENT_ID+
         # @param authorization_url [String] authorization endpoint URL
         # @param scopes [Array<String>] requested scopes
-        def initialize(host, client_id, authorization_url, scopes)
+        # @param env [#[]] where the variables are read from
+        # @raise [ArgumentError] if the client id is found nowhere
+        def initialize(host, client_id, authorization_url, scopes, env: ENV)
           super()
+          client_id = require_credential(client_id, "#{ENV_PREFIX}_CLIENT_ID", 'client_id', env)
           @host = host
           @client_id = client_id
           @authorization_url = authorization_url

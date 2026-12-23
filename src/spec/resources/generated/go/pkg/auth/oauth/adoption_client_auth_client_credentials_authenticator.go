@@ -37,7 +37,10 @@ func NewAdoptionClientAuthClientCredentialsAuthenticator(host string, clientId s
 	if clientSecret, err = auth.ResolveCredential(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET", "clientSecret"); err != nil {
 		return nil, err
 	}
-	inner := NewOAuth2ClientCredentialsAuthenticator(host, clientId, clientSecret, "https://auth.example.com/oauth/token", []string{"adoptions:read"})
+	inner, err := constructed(NewOAuth2ClientCredentialsAuthenticator(host, clientId, clientSecret, "https://auth.example.com/oauth/token", []string{"adoptions:read"}))
+	if err != nil {
+		return nil, err
+	}
 	return &AdoptionClientAuthClientCredentialsAuthenticator{
 		OAuth2ClientCredentialsAuthenticator: inner,
 	}, nil

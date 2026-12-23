@@ -18,6 +18,7 @@ import type { ApiClient } from "../src/api-client.js";
 import { OpenAPIException } from "../src/errors/index.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
 import { OAuth2ServerException } from "../src/errors/oauth2-server-exception.js";
+import { OAuth2TokenException } from "../src/errors/oauth2-token-exception.js";
 import { FakeClock } from "./fake-clock.js";
 
 const testClock = new FakeClock();
@@ -248,6 +249,29 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
       expect(mockClient.calls[1]!.params.has("code_verifier")).toBe(false);
     });
 
+    // bhv: authoauthtwoauthcode034
+    test("the PKCE verifier is sent again after a failed exchange and dropped after a successful one", async () => {
+      mockClient.queued = [
+        { status: 400, body: { error: "invalid_grant" } },
+        { status: 200, body: { access_token: "tok1", expires_in: 3600 } },
+        { status: 200, body: { access_token: "tok2", expires_in: 3600 } },
+      ];
+      authenticator.buildAuthorizationUrl();
+
+      await expect(authenticator.exchangeCode("first-code")).rejects.toThrow(
+        OAuth2ServerException,
+      );
+      await authenticator.exchangeCode("first-code");
+      await authenticator.exchangeCode("second-code");
+
+      const verifiers = mockClient.calls.map((call) =>
+        call.params.get("code_verifier"),
+      );
+      expect(verifiers[0]).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect(verifiers[1]).toBe(verifiers[0]);
+      expect(verifiers[2]).toBeNull();
+    });
+
     // bhv: authoauthtwoauthcode001
     test("a code exchange without a built authorization url sends no code verifier", async () => {
       mockClient.responseBody = tokenBody;
@@ -357,9 +381,14 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     await authenticator.exchangeCode("code-a");
     await authenticator.exchangeCode("code-b");
     testClock.advance(120_000);
-    await authenticator.getAuthHeadersAsync();
+    const error = await authenticator
+      .getAuthHeadersAsync()
+      .catch((e: unknown) => e);
 
-    expect(mockClient.calls[2]!.params.get("refresh_token")).toBe("");
+    expect((error as Error).message).toBe(
+      "The access token expired and no refresh token is held",
+    );
+    expect(mockClient.calls).toHaveLength(2);
   });
 
   // bhv: authoauthtwoauthcode032
@@ -559,9 +588,32 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     await authenticator.exchangeCode("code-a");
     await authenticator.exchangeCode("code-b");
     testClock.advance(120_000);
-    await authenticator.getAuthHeadersAsync();
+    const error = await authenticator
+      .getAuthHeadersAsync()
+      .catch((e: unknown) => e);
 
-    expect(mockClient.calls[2]!.params.get("refresh_token")).toBe("");
+    expect((error as Error).message).toBe(
+      "The access token expired and no refresh token is held",
+    );
+    expect(mockClient.calls).toHaveLength(2);
+  });
+
+  // bhv: authoauthtwoauthcode033
+  test("an expired access token with no refresh token fails without a token request", async () => {
+    mockClient.queued = [
+      { status: 200, body: { access_token: "a", expires_in: 0 } },
+    ];
+    await authenticator.exchangeCode("code-a");
+
+    const error = await authenticator
+      .getAuthHeadersAsync()
+      .catch((e: unknown) => e);
+
+    expect((error as Error).constructor).toBe(OAuth2TokenException);
+    expect((error as Error).message).toBe(
+      "The access token expired and no refresh token is held",
+    );
+    expect(mockClient.calls).toHaveLength(1);
   });
 
   // bhv: authoauthtwoauthcode013

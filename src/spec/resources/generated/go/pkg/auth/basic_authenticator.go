@@ -46,12 +46,24 @@ type BasicAuthenticator struct {
 //   - username: the Basic auth user-id
 //   - password: the Basic auth password
 //
+// An empty username or password is read once, here, from its variable,
+// SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME or SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD. One found
+// in neither place returns an error that matches ErrMissingCredential.
+//
 // Credentials are validated eagerly at construction, so a malformed
 // credential is reported where it is supplied rather than lazily at first
 // use. A colon in the username or CR, LF or NUL in either field would corrupt
 // the header (RFC 7617 §2); the constructor returns one of the
 // ErrBasicAuth* sentinels instead. Match them with errors.Is.
 func NewBasicAuthenticator(host, username, password string) (*BasicAuthenticator, error) {
+	username, err := ResolveCredential(username, "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", "username")
+	if err != nil {
+		return nil, err
+	}
+	password, err = ResolveCredential(password, "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD", "password")
+	if err != nil {
+		return nil, err
+	}
 	for _, c := range username {
 		if c == '\r' || c == '\n' || c == '\x00' {
 			return nil, ErrBasicAuthUsernameControlChar

@@ -24,13 +24,13 @@ module {{moduleName}}
                      username_env: "#{ENV_PREFIX}_USERNAME", password_env: "#{ENV_PREFIX}_PASSWORD")
         super()
         password = password.{{secretAccessor}} if password.is_a?({{secretTypeName}})
-        username = credential_from(username, username_env, env)
-        password = credential_from(password, password_env, env)
-        if username.nil?
-          raise ArgumentError, "Missing Basic auth username: pass it or set the environment variable #{username_env}"
+        username = require_credential(username, username_env, 'username', env)
+        password = require_credential(password, password_env, 'password', env)
+        if username.empty?
+          raise ArgumentError, 'Basic auth username must not be empty'
         end
-        if password.nil?
-          raise ArgumentError, "Missing Basic auth password: pass it or set the environment variable #{password_env}"
+        if password.empty?
+          raise ArgumentError, 'Basic auth password must not be empty'
         end
 
         # Validate eagerly at construction so a malformed credential surfaces

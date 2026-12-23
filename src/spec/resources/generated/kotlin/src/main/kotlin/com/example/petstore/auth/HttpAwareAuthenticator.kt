@@ -48,20 +48,4 @@ interface HttpAwareAuthenticator : Authenticator {
      * authenticator that caches one token per scope set; every other one returns itself.
      */
     fun withScopes(scopes: List<String>): HttpAwareAuthenticator = this
-
-    /**
-     * Drop the cached access token so that the next call fetches (or refreshes) a new one.
-     * [BaseApi][com.example.petstore.api.BaseApi] calls it when the API answers 401, so a token revoked
-     * on the server is not served from the cache until it expires. The default does nothing.
-     */
-    fun invalidateAccessToken() {}
-
-    /**
-     * Drop the cached access token only when it is still [refusedToken], the one the request that
-     * the API answered with 401 carried. A newer token that another call obtained meanwhile is
-     * kept. The default calls [invalidateAccessToken], which drops the token whatever it is.
-     */
-    fun invalidateRefusedToken(refusedToken: String) {
-        invalidateAccessToken()
-    }
 }

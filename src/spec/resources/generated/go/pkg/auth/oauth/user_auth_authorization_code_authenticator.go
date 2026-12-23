@@ -41,7 +41,10 @@ func NewUserAuthAuthorizationCodeAuthenticator(host string, clientId string, cli
 	if redirectUri, err = auth.ResolveCredential(redirectUri, "SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI", "redirectUri"); err != nil {
 		return nil, err
 	}
-	inner := NewOAuth2AuthorizationCodeAuthenticator(host, clientId, clientSecret, "https://auth.example.com/authorize", "https://auth.example.com/oauth/token", redirectUri, []string{"pets:read", "pets:write"}, "https://auth.example.com/oauth/refresh")
+	inner, err := constructed(NewOAuth2AuthorizationCodeAuthenticator(host, clientId, clientSecret, "https://auth.example.com/authorize", "https://auth.example.com/oauth/token", redirectUri, []string{"pets:read", "pets:write"}, "https://auth.example.com/oauth/refresh"))
+	if err != nil {
+		return nil, err
+	}
 	return &UserAuthAuthorizationCodeAuthenticator{
 		OAuth2AuthorizationCodeAuthenticator: inner,
 	}, nil

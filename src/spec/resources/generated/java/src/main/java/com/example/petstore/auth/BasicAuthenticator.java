@@ -21,53 +21,76 @@ public final class BasicAuthenticator extends BaseAuthenticator {
 
   private final String host;
   private final String username;
-  @Nullable private final SecretString passwordSecret;
+  private final SecretString passwordSecret;
 
   /**
    * Creates an HTTP Basic authenticator.
    *
    * @param host the base URL of the API
-   * @param username the Basic auth user-id
-   * @param password the Basic auth password
+   * @param username the Basic auth user-id; when {@code null} it is read from the {@code
+   *     SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME} environment variable
+   * @param password the Basic auth password; when {@code null} it is read from the {@code
+   *     SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD} environment variable
+   * @throws IllegalArgumentException if a credential is missing or empty
    */
-  public BasicAuthenticator(String host, String username, String password) {
-    this(host, username, password == null ? null : new SecretString(password));
+  public BasicAuthenticator(String host, @Nullable String username, @Nullable String password) {
+    this(host, username, password, System.getenv());
   }
 
   /**
    * Creates an HTTP Basic authenticator whose password is a secret.
    *
    * @param host the base URL of the API
-   * @param username the Basic auth user-id
-   * @param passwordSecret the Basic auth password
+   * @param username the Basic auth user-id; when {@code null} it is read from the {@code
+   *     SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME} environment variable
+   * @param passwordSecret the Basic auth password; when {@code null} it is read from the {@code
+   *     SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD} environment variable
+   * @throws IllegalArgumentException if a credential is missing or empty
    */
-  public BasicAuthenticator(String host, String username, @Nullable SecretString passwordSecret) {
-    final String password = passwordSecret == null ? null : passwordSecret.expose();
-    if (username != null) {
-      for (int i = 0; i < username.length(); i++) {
-        char c = username.charAt(i);
-        if (c == '\r' || c == '\n' || c == '\0') {
-          throw new IllegalArgumentException(
-              "Basic auth username must not contain CR, LF, or NUL characters");
-        }
-        if (c == ':') {
-          throw new IllegalArgumentException(
-              "Basic auth username must not contain ':' (RFC 7617 §2)");
-        }
+  public BasicAuthenticator(
+      String host, @Nullable String username, @Nullable SecretString passwordSecret) {
+    this(host, username, passwordSecret == null ? null : passwordSecret.expose(), System.getenv());
+  }
+
+  /* Package-private so a test can supply the environment instead of the process one. */
+  BasicAuthenticator(
+      String host,
+      @Nullable String explicitUsername,
+      @Nullable String explicitPassword,
+      Map<String, String> environment) {
+    final String username =
+        resolveCredential(
+            explicitUsername, "username", "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", environment);
+    final String password =
+        resolveCredential(
+            explicitPassword, "password", "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD", environment);
+    if (username.isEmpty()) {
+      throw new IllegalArgumentException("Basic auth username must not be empty");
+    }
+    if (password.isEmpty()) {
+      throw new IllegalArgumentException("Basic auth password must not be empty");
+    }
+    for (int i = 0; i < username.length(); i++) {
+      char c = username.charAt(i);
+      if (c == '\r' || c == '\n' || c == '\0') {
+        throw new IllegalArgumentException(
+            "Basic auth username must not contain CR, LF, or NUL characters");
+      }
+      if (c == ':') {
+        throw new IllegalArgumentException(
+            "Basic auth username must not contain ':' (RFC 7617 §2)");
       }
     }
-    if (password != null) {
-      for (int i = 0; i < password.length(); i++) {
-        char c = password.charAt(i);
-        if (c == '\r' || c == '\n' || c == '\0') {
-          throw new IllegalArgumentException(
-              "Basic auth password must not contain CR, LF, or NUL characters");
-        }
+    for (int i = 0; i < password.length(); i++) {
+      char c = password.charAt(i);
+      if (c == '\r' || c == '\n' || c == '\0') {
+        throw new IllegalArgumentException(
+            "Basic auth password must not contain CR, LF, or NUL characters");
       }
     }
     this.host = host;
     this.username = username;
-    this.passwordSecret = passwordSecret;
+    this.passwordSecret = new SecretString(password);
   }
 
   @Override
@@ -77,10 +100,7 @@ public final class BasicAuthenticator extends BaseAuthenticator {
 
   @Override
   public Map<String, String> getAuthHeaders() {
-    String credentials =
-        (username == null ? "" : username)
-            + ":"
-            + (passwordSecret == null ? "" : passwordSecret.expose());
+    String credentials = username + ":" + passwordSecret.expose();
     String authHeader =
         "Basic "
             + Base64.getEncoder()

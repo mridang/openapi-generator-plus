@@ -35,7 +35,7 @@ func (e *invalidAccessTokenError) Unwrap() error { return ErrInvalidAccessToken 
 
 // ErrAccessTokenNotSet is returned by AuthHeadersOrError when it is called
 // before SetAccessToken. Match it with errors.Is.
-var ErrAccessTokenNotSet = errors.New("oauth2 implicit: must set the access token before making API requests")
+var ErrAccessTokenNotSet = errors.New("must set the access token before making API requests")
 
 // OAuth2ImplicitAuthenticator is the authenticator for the OAuth2 Implicit flow.
 //
@@ -68,13 +68,23 @@ func (a *OAuth2ImplicitAuthenticator) token() string {
 }
 
 // NewOAuth2ImplicitAuthenticator creates a new implicit flow authenticator.
-func NewOAuth2ImplicitAuthenticator(host, clientID, authorizationURL string, scopes []string) *OAuth2ImplicitAuthenticator {
+//
+// An empty credential is read once, here, from its variable:
+//   - SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID for clientID
+//
+// One found in neither place returns an error that matches
+// auth.ErrMissingCredential.
+func NewOAuth2ImplicitAuthenticator(host, clientID, authorizationURL string, scopes []string) (*OAuth2ImplicitAuthenticator, error) {
+	var err error
+	if clientID, err = auth.ResolveCredential(clientID, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "clientId"); err != nil {
+		return nil, err
+	}
 	return &OAuth2ImplicitAuthenticator{
 		host:             host,
 		clientID:         clientID,
 		authorizationURL: authorizationURL,
 		scopes:           scopes,
-	}
+	}, nil
 }
 
 // Host returns the API base URL.

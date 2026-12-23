@@ -1029,7 +1029,7 @@ Petstore::Client::Auth::ApiKeyAuthenticator#host()
 Petstore::Client::Auth::ApiKeyAuthenticator#inspect()
 Petstore::Client::Auth::ApiKeyAuthenticator#query_params() [doc return: Hash{String => String}]
 Petstore::Client::Auth::ApiKeyAuthenticator#to_s()
-Petstore::Client::Auth::ApiKeyAuthenticator.new(host, key_param_name, api_key, location, env: ?, api_key_env: ?) [doc param host: String; param key_param_name: String; param api_key: String, nil; param location: Symbol; param env: #[]; param api_key_env: String; return: ApiKeyAuthenticator]
+Petstore::Client::Auth::ApiKeyAuthenticator.new(host, key_param_name, api_key, location, api_key_provider: ?, env: ?, api_key_env: ?) [doc param host: String; param key_param_name: String; param api_key: String, nil; param location: Symbol; param api_key_provider: #call, nil; param env: #[]; param api_key_env: String; return: ApiKeyAuthenticator]
 Petstore::Client::Auth::ApiKeyLocation::COOKIE = :cookie
 Petstore::Client::Auth::ApiKeyLocation::HEADER = :header
 Petstore::Client::Auth::ApiKeyLocation::QUERY = :query
@@ -1083,7 +1083,7 @@ Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator#inspect() [d
 Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator#invalidate_access_token() [doc return: void]
 Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator#invalidate_refused_token(refused_token) [doc param refused_token: String; return: void]
 Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator#to_s() [doc return: String]
-Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator.new(host, client_id, client_secret, authorization_url, token_url, redirect_uri, scopes, refresh_url: ?, token_manager: ?, pkce_verifier: ?) [doc param host: String; param client_id: String; param client_secret: String; param authorization_url: String; param token_url: String; param redirect_uri: String; param scopes: Array<String>; param refresh_url: String, nil; param token_manager: OAuth2TokenManager, nil; param pkce_verifier: String, nil; return: OAuth2AuthorizationCodeAuthenticator]
+Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator.new(host, client_id, client_secret, authorization_url, token_url, redirect_uri, scopes, refresh_url: ?, token_manager: ?, pkce_verifier: ?, env: ?) [doc param host: String; param client_id: String, nil; param client_secret: String, nil; param authorization_url: String; param token_url: String; param redirect_uri: String, nil; param scopes: Array<String>; param refresh_url: String, nil; param token_manager: OAuth2TokenManager, nil; param pkce_verifier: String, nil; param env: #[]; raise: ArgumentError; return: OAuth2AuthorizationCodeAuthenticator]
 Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator#api_client=(client) [doc param client: ApiClient; return: void]
 Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator#auth_headers() [doc return: Hash{String => String}]
 Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator#host() [doc return: String]
@@ -1092,17 +1092,17 @@ Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator#invalidate_a
 Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator#invalidate_refused_token(refused_token) [doc param refused_token: String; return: void]
 Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator#to_s() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator#with_scopes(scopes)
-Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator.new(host, client_id, client_secret, token_url, scopes, client_auth_method: ?) [doc param host: String; param client_id: String; param client_secret: String; param token_url: String; param scopes: Array<String>; param client_auth_method: Symbol; return: OAuth2ClientCredentialsAuthenticator]
+Petstore::Client::Auth::OAuth::OAuth2ClientCredentialsAuthenticator.new(host, client_id, client_secret, token_url, scopes, client_auth_method: ?, env: ?) [doc param host: String; param client_id: String, nil; param client_secret: String, nil; param token_url: String; param scopes: Array<String>; param client_auth_method: Symbol; param env: #[]; raise: ArgumentError; return: OAuth2ClientCredentialsAuthenticator]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#api_client=(client) [doc param client: ApiClient; return: void]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#auth_headers() [doc return: Hash{String => String}]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#host() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#inspect() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#invalidate_access_token() [doc return: void]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#invalidate_refused_token(refused_token) [doc param refused_token: String; return: void]
-Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#poll_for_token(authorization) [doc param authorization: DeviceAuthorization; raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: void]
-Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#request_device_authorization() [doc raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: DeviceAuthorization]
+Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#poll_for_token(authorization, cancellation_token: ?) [doc param authorization: DeviceAuthorization; param cancellation_token: ::Petstore::Client::CancellationToken, nil; raise: ::Petstore::Client::Errors::CancelledException; raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: void]
+Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#request_device_authorization(cancellation_token: ?) [doc param cancellation_token: ::Petstore::Client::CancellationToken, nil; raise: ::Petstore::Client::Errors::CancelledException; raise: ::Petstore::Client::Errors::OAuth2ServerException; raise: ::Petstore::Client::Errors::OAuth2TokenException; return: DeviceAuthorization]
 Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator#to_s() [doc return: String]
-Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator.new(host, client_id, device_authorization_url, token_url, scopes, refresh_url: ?) [doc param host: String; param client_id: String; param device_authorization_url: String; param token_url: String; param scopes: Array<String>; param refresh_url: String, nil; return: OAuth2DeviceAuthorizationAuthenticator]
+Petstore::Client::Auth::OAuth::OAuth2DeviceAuthorizationAuthenticator.new(host, client_id, device_authorization_url, token_url, scopes, refresh_url: ?, env: ?) [doc param host: String; param client_id: String, nil; param device_authorization_url: String; param token_url: String; param scopes: Array<String>; param refresh_url: String, nil; param env: #[]; raise: ArgumentError; return: OAuth2DeviceAuthorizationAuthenticator]
 Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator#access_token=(token) [doc param token: String; raise: ArgumentError; return: String]
 Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator#api_client=(_client) [doc param _client: ApiClient; return: void]
 Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator#auth_headers() [doc return: Hash{String => String}]
@@ -1110,7 +1110,7 @@ Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator#build_authorization_u
 Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator#host() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator#inspect()
 Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator#to_s()
-Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator.new(host, client_id, authorization_url, scopes) [doc param host: String; param client_id: String; param authorization_url: String; param scopes: Array<String>; return: OAuth2ImplicitAuthenticator]
+Petstore::Client::Auth::OAuth::OAuth2ImplicitAuthenticator.new(host, client_id, authorization_url, scopes, env: ?) [doc param host: String; param client_id: String, nil; param authorization_url: String; param scopes: Array<String>; param env: #[]; raise: ArgumentError; return: OAuth2ImplicitAuthenticator]
 Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator#api_client=(client) [doc param client: ApiClient; return: void]
 Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator#auth_headers() [doc return: Hash{String => String}]
 Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator#host() [doc return: String]
@@ -1119,7 +1119,7 @@ Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator#invalidate_access_tok
 Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator#invalidate_refused_token(refused_token) [doc param refused_token: String; return: void]
 Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator#to_s() [doc return: String]
 Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator#with_scopes(scopes)
-Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator.new(host, client_id, client_secret, token_url, username, password, scopes, refresh_url: ?, client_auth_method: ?) [doc param host: String; param client_id: String; param client_secret: String; param token_url: String; param username: String; param password: String; param scopes: Array<String>; param refresh_url: String, nil; param client_auth_method: Symbol; return: OAuth2PasswordAuthenticator]
+Petstore::Client::Auth::OAuth::OAuth2PasswordAuthenticator.new(host, client_id, client_secret, token_url, username, password, scopes, refresh_url: ?, client_auth_method: ?, env: ?) [doc param host: String; param client_id: String, nil; param client_secret: String, nil; param token_url: String; param username: String, nil; param password: String, nil; param scopes: Array<String>; param refresh_url: String, nil; param client_auth_method: Symbol; param env: #[]; raise: ArgumentError; return: OAuth2PasswordAuthenticator]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#access_token=(token) [doc param token: String; return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#api_client=(value) [doc param value: ApiClient; return: void]
 Petstore::Client::Auth::OAuth::OAuth2TokenManager#exchange(token_url, params, extra_headers = ?, &id_token_check) [doc param token_url: String; param params: Hash{String => String}; return: String; yieldparam id_token: String, nil]

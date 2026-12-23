@@ -45,24 +45,36 @@ public class OAuth2AuthorizationCodeAuthenticator
     /// Create a new authorization code authenticator.
     /// </summary>
     /// <param name="host">API base URL.</param>
-    /// <param name="clientId">OAuth2 client ID.</param>
-    /// <param name="clientSecret">OAuth2 client secret.</param>
+    /// <param name="clientId">OAuth2 client ID, or null to read <c>{{envClientIdVariable}}</c>.</param>
+    /// <param name="clientSecret">OAuth2 client secret, or null to read <c>{{envClientSecretVariable}}</c>.</param>
     /// <param name="authorizationUrl">Authorization endpoint URL.</param>
     /// <param name="tokenUrl">Token endpoint URL.</param>
-    /// <param name="redirectUri">Redirect URI registered with the OAuth2 provider.</param>
+    /// <param name="redirectUri">Redirect URI registered with the OAuth2 provider, or null to read <c>{{envRedirectUriVariable}}</c>.</param>
     /// <param name="scopes">Requested scopes.</param>
     /// <param name="refreshUrl">Refresh token endpoint URL. Falls back to tokenUrl if null.</param>
     public OAuth2AuthorizationCodeAuthenticator(
         string host,
-        string clientId,
-        {{secretTypeName}} clientSecret,
+        string? clientId,
+        {{secretTypeName}}? clientSecret,
         {{builtin.Uri}} authorizationUrl,
         {{builtin.Uri}} tokenUrl,
-        {{builtin.Uri}} redirectUri,
+        {{builtin.Uri}}? redirectUri,
         string[] scopes,
         {{builtin.Uri}}? refreshUrl = null
     )
-        : this(host, clientId, clientSecret, authorizationUrl, tokenUrl, redirectUri, scopes, refreshUrl, new OAuth2TokenManager(), false) { }
+        : this(
+            host,
+            ResolveCredential(clientId, "{{envClientIdVariable}}"),
+            clientSecret
+                ?? new {{secretTypeName}}(ResolveCredential(null, "{{envClientSecretVariable}}", nameof(clientSecret))),
+            authorizationUrl,
+            tokenUrl,
+            ResolveUri(redirectUri, "{{envRedirectUriVariable}}"),
+            scopes,
+            refreshUrl,
+            new OAuth2TokenManager(),
+            false
+        ) { }
 
     /// <summary>
     /// Create an authenticator around an existing session, so the tokens and the

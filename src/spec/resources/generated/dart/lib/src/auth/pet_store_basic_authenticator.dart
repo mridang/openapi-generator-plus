@@ -16,7 +16,6 @@ class PetStoreBasicAuthenticator extends BasicAuthenticator {
     required super.host,
     super.username,
     super.password,
-    super.credentialsProvider,
     super.environment,
   }) : super(
          usernameVariable:

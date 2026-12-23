@@ -177,6 +177,34 @@ class TestBasicSchemeWrappers:
 
         with pytest.raises(ValueError, match='Missing the credential'):
             cls('https://api.example.com')
+        with pytest.raises(ValueError) as empty_username:
+            cls("https://api.example.com", "", "s3cret")
+        assert str(empty_username.value) == "Basic auth username must not be empty"
+        with pytest.raises(ValueError) as empty_password:
+            cls("https://api.example.com", "alice", "")
+        assert str(empty_password.value) == "Basic auth password must not be empty"
+
+    @pytest.mark.bhv("auth059")
+    def test_a_basic_authenticator_without_credentials_reads_the_environment(
+        self, environment: Any
+    ) -> None:
+        import base64
+
+        secret = "-".join(["env", "secret"])
+        environment.set("{{envUsernameVariable}}", "alice")
+        environment.set("{{envPasswordVariable}}", secret)
+        auth = BasicAuthenticator(host="https://api.example.com")
+        encoded = base64.b64encode(f"alice:{secret}".encode()).decode()
+        assert auth.get_auth_headers() == {"Authorization": f"Basic {encoded}"}
+
+        environment.unset("{{envPasswordVariable}}")
+        with pytest.raises(ValueError) as exc_info:
+            BasicAuthenticator(host="https://api.example.com")
+        assert type(exc_info.value) is ValueError
+        assert str(exc_info.value) == (
+            "Missing the credential 'password': pass it, or set the environment "
+            "variable {{envPasswordVariable}}"
+        )
 
     @pytest.mark.parametrize(
         ("module", "name"),

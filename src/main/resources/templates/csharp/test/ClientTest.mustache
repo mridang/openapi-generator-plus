@@ -161,7 +161,8 @@ public sealed class ClientTest : IDisposable
     {
         WithEnvironment("http://localhost", null, () =>
         {
-            Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment(token: ""));
+            ArgumentException refused = Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment(token: ""));
+            Assert.Equal("Bearer token must not be empty", refused.Message);
 
             using var built = {{clientClassName}}.FromEnvironment(token: "valid-token");
             Assert.NotNull(built);
@@ -401,8 +402,8 @@ public sealed class ClientTest : IDisposable
     {
         WithEnvironment("http://localhost", null, () =>
         {
-            var ex = Assert.Throws<InvalidOperationException>(() => {{clientClassName}}.FromEnvironment());
-            Assert.Contains("No credential", ex.Message, StringComparison.Ordinal);
+            var ex = Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment());
+            Assert.Equal(MissingToken, ex.Message);
         });
     }
 
@@ -412,8 +413,8 @@ public sealed class ClientTest : IDisposable
     {
         WithEnvironment("http://localhost", null, () =>
         {
-            var ex = Assert.Throws<InvalidOperationException>(() => {{clientClassName}}.FromEnvironment());
-            Assert.Contains(TokenVariable, ex.Message, StringComparison.Ordinal);
+            var ex = Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment());
+            Assert.Equal(MissingToken, ex.Message);
         });
     }
 
@@ -449,7 +450,8 @@ public sealed class ClientTest : IDisposable
     {
         WithEnvironment("http://localhost", "", () =>
         {
-            Assert.Throws<InvalidOperationException>(() => {{clientClassName}}.FromEnvironment());
+            var ex = Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment());
+            Assert.Equal(MissingToken, ex.Message);
         });
     }
 
@@ -472,8 +474,8 @@ public sealed class ClientTest : IDisposable
     {
         WithEnvironment("http://localhost", null, () =>
         {
-            var ex = Assert.Throws<InvalidOperationException>(() => {{clientClassName}}.FromEnvironment());
-            Assert.Contains(TokenVariable, ex.Message, StringComparison.Ordinal);
+            var ex = Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment());
+            Assert.Equal(MissingToken, ex.Message);
         });
     }
 
@@ -483,12 +485,13 @@ public sealed class ClientTest : IDisposable
     {
         WithEnvironment("http://localhost", "", () =>
         {
-            var ex = Assert.Throws<InvalidOperationException>(() => {{clientClassName}}.FromEnvironment());
-            Assert.Contains(TokenVariable, ex.Message, StringComparison.Ordinal);
+            var ex = Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment());
+            Assert.Equal(MissingToken, ex.Message);
         });
         WithEnvironment("http://localhost", "env-token", () =>
         {
-            Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment(token: ""));
+            ArgumentException refused = Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment(token: ""));
+            Assert.Equal("Bearer token must not be empty", refused.Message);
         });
     }
 
@@ -516,7 +519,8 @@ public sealed class ClientTest : IDisposable
     {
         WithEnvironment("http://localhost", "env-token", () =>
         {
-            Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment(token: ""));
+            ArgumentException refused = Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment(token: ""));
+            Assert.Equal("Bearer token must not be empty", refused.Message);
         });
     }
 
@@ -637,6 +641,7 @@ public sealed class ClientTest : IDisposable
 
     private const string HostVariable = "{{envBaseUrlVariable}}";
     private const string TokenVariable = "{{envTokenVariable}}";
+    private const string MissingToken = "Missing the credential 'token': pass it, or set the environment variable " + TokenVariable;
 
     private static void WithEnvironment(string? host, string? token, Action body)
     {
@@ -707,9 +712,9 @@ public sealed class ClientTest : IDisposable
         Assert.Equal("Bearer explicit-token", handler.Authorization);
     }
 
-    [Fact(DisplayName = "a key from a provider function is obtained again for each request")]
-    [Trait("bhv", "auth005")]
-    public async {{builtin.Task}} AKeyFromAProviderFunctionIsObtainedAgainForEachRequest()
+    [Fact(DisplayName = "a token from a provider function is obtained again for each request")]
+    [Trait("bhv", "authbearer014")]
+    public async {{builtin.Task}} ATokenFromAProviderFunctionIsObtainedAgainForEachRequest()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -732,21 +737,21 @@ public sealed class ClientTest : IDisposable
     {
         WithEnvironment("http://localhost", "", () =>
         {
-            var ex = Assert.Throws<InvalidOperationException>(() => {{clientClassName}}.FromEnvironment());
-            Assert.Contains(TokenVariable, ex.Message, StringComparison.Ordinal);
+            var ex = Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment());
+            Assert.Equal(MissingToken, ex.Message);
         });
     }
 
     [Theory(DisplayName = "an empty base URL or token environment value counts as unset and fails naming it")]
     [Trait("bhv", "config025")]
-    [InlineData("http://localhost", "", TokenVariable)]
-    [InlineData("", "env-token", HostVariable)]
+    [InlineData("http://localhost", "", TokenVariable, typeof(ArgumentException))]
+    [InlineData("", "env-token", HostVariable, typeof(InvalidOperationException))]
     public void AnEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt(
-        string host, string token, string missingVariable)
+        string host, string token, string missingVariable, Type failure)
     {
         WithEnvironment(host, token, () =>
         {
-            var ex = Assert.Throws<InvalidOperationException>(() => {{clientClassName}}.FromEnvironment());
+            var ex = Assert.Throws(failure, () => {{clientClassName}}.FromEnvironment());
             Assert.Contains(missingVariable, ex.Message, StringComparison.Ordinal);
         });
     }
@@ -971,11 +976,22 @@ public sealed class ClientTest : IDisposable
     [Trait("bhv", "auth007")]
     public void AnAuthenticatorReadsOnlyTheEnvironmentVariablesItIsToldToRead()
     {
-        WithEnvironment("http://localhost", "env-token", () =>
+        const string otherVariable = "{{envApiKeyVariable}}";
+        string? saved = {{{builtin.Environment}}}.GetEnvironmentVariable(otherVariable);
+        WithEnvironment("http://localhost", null, () =>
         {
-            Assert.ThrowsAny<ArgumentException>(() => new BearerAuthenticator("http://localhost", (string)null!));
-            Assert.ThrowsAny<ArgumentException>(() => new BearerAuthenticator("http://localhost", ""));
+            try
+            {
+                {{{builtin.Environment}}}.SetEnvironmentVariable(otherVariable, "other-value");
+                ArgumentException ex = Assert.Throws<ArgumentException>(() => new BearerAuthenticator("http://localhost"));
+                Assert.Equal(MissingToken, ex.Message);
+            }
+            finally
+            {
+                {{{builtin.Environment}}}.SetEnvironmentVariable(otherVariable, saved);
+            }
         });
+        Assert.ThrowsAny<ArgumentException>(() => new BearerAuthenticator("http://localhost", ""));
     }
 
     [Fact(DisplayName = "a passed token provider is used even when the environment holds a token")]
@@ -1001,20 +1017,22 @@ public sealed class ClientTest : IDisposable
     [Trait("bhv", "auth039")]
     public void PassingBothATokenAndATokenProviderIsRejectedWithAnError()
     {
-        Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment(
+        ArgumentException refused = Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment(
             host: "http://localhost",
             token: "t",
             tokenProvider: _ => {{builtin.Task}}.FromResult("p")));
+        Assert.Equal("Pass either a token or a token provider, not both", refused.Message);
     }
 
     [Fact(DisplayName = "a token and a token provider passed together are refused")]
     [Trait("bhv", "authbearer026")]
     public void ATokenAndATokenProviderPassedTogetherAreRefused()
     {
-        Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment(
+        ArgumentException refused = Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment(
             host: "http://localhost",
             token: "t",
             tokenProvider: _ => {{builtin.Task}}.FromResult("p")));
+        Assert.Equal("Pass either a token or a token provider, not both", refused.Message);
     }
 
     [Fact(DisplayName = "an environment variable that is set but empty is treated as unset")]
@@ -1059,7 +1077,8 @@ public sealed class ClientTest : IDisposable
     {
         WithEnvironment("http://localhost", "env-value", () =>
         {
-            Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment(token: ""));
+            ArgumentException refused = Assert.Throws<ArgumentException>(() => {{clientClassName}}.FromEnvironment(token: ""));
+            Assert.Equal("Bearer token must not be empty", refused.Message);
         });
     }
 

@@ -2572,7 +2572,7 @@ type oauthReplayServer struct {
 }
 
 // newOAuthReplayServer starts the server; failTokenFrom, when positive, makes
-// the token endpoint answer 500 from that request on.
+// the token endpoint answer 400 invalid_grant from that request on.
 func newOAuthReplayServer(t *testing.T, accepted string, failTokenFrom int32) *oauthReplayServer {
 	t.Helper()
 	srv := &oauthReplayServer{}
@@ -2581,8 +2581,8 @@ func newOAuthReplayServer(t *testing.T, accepted string, failTokenFrom int32) *o
 		if r.URL.Path == "/token" {
 			n := srv.tokenHits.Add(1)
 			if failTokenFrom > 0 && n >= failTokenFrom {
-				w.WriteHeader(500)
-				_, _ = w.Write([]byte(`{"error":"server_error"}`))
+				w.WriteHeader(400)
+				_, _ = w.Write([]byte(`{"error":"invalid_grant"}`))
 				return
 			}
 			_, _ = w.Write([]byte(`{"access_token":"tok` + string(rune('0'+n)) + `","expires_in":3600}`))
@@ -2605,7 +2605,7 @@ func newOAuthReplayServer(t *testing.T, accepted string, failTokenFrom int32) *o
 
 func replayClient(t *testing.T, srv *oauthReplayServer) *{{packageName}}.{{clientClassName}} {
 	t.Helper()
-	authObj := oauth.NewOAuth2ClientCredentialsAuthenticator(srv.URL, "id", "secret", srv.URL+"/token", nil)
+	authObj := mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator(srv.URL, "id", "secret", srv.URL+"/token", nil))
 	client := {{packageName}}.New{{clientClassName}}(authObj, noRetryTransport(t))
 	t.Cleanup(func() { _ = client.Close() })
 	return client
@@ -2792,6 +2792,224 @@ func TestBaseApi_AStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheToke
 	}
 	if got := srv.apiHits.Load(); got != 1 {
 		t.Errorf("expected the streamed body to be sent once, got %d requests", got)
+	}
+
+	// The refused token was dropped, so the next call carries a new one.
+	if _, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil); err != nil {
+		t.Fatalf("expected the next call to carry the new token, got %v", err)
+	}
+	if got := srv.tokenHits.Load(); got != 2 {
+		t.Errorf("expected two token requests, got %d", got)
+	}
+}
+
+// refusingServer refuses the first refusals requests with a 401 that numbers
+// itself, then answers with a pet. It counts the requests it receives.
+func refusingServer(t *testing.T, refusals int32) (*httptest.Server, *atomic.Int32) {
+	t.Helper()
+	hits := &atomic.Int32{}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if n := hits.Add(1); n <= refusals {
+			w.WriteHeader(401)
+			_, _ = w.Write([]byte(`{"message":"refused ` + string(rune('0'+n)) + `"}`))
+			return
+		}
+		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
+	}))
+	t.Cleanup(server.Close)
+	return server, hits
+}
+
+// plainAuth is a caller's authenticator that sends the same token every time.
+type plainAuth struct{ host string }
+
+func (a *plainAuth) Host() string                    { return a.host }
+func (a *plainAuth) QueryParams() map[string]string  { return nil }
+func (a *plainAuth) CookieParams() map[string]string { return nil }
+func (a *plainAuth) AuthHeaders() map[string]string {
+	return map[string]string{"Authorization": "Bearer same"}
+}
+
+// droppingAuth is a plainAuth that can drop its token, and counts the drops.
+type droppingAuth struct {
+	plainAuth
+	dropped atomic.Int32
+}
+
+func (a *droppingAuth) InvalidateAccessToken()        { a.dropped.Add(1) }
+func (a *droppingAuth) InvalidateRefusedToken(string) { a.dropped.Add(1) }
+
+// cancelledRenewalAuth is a droppingAuth whose second headers call is cancelled.
+type cancelledRenewalAuth struct {
+	droppingAuth
+	asked atomic.Int32
+}
+
+func (a *cancelledRenewalAuth) AuthHeadersOrErrorContext(context.Context) (map[string]string, error) {
+	if a.asked.Add(1) > 1 {
+		return nil, context.Canceled
+	}
+	return a.AuthHeaders(), nil
+}
+
+// httpOnlyAuth is HTTP-aware and cannot drop a token.
+type httpOnlyAuth struct{ plainAuth }
+
+func (a *httpOnlyAuth) SetApiClient(auth.ApiClient) {}
+
+// bhv: authintegration025
+func TestBaseApi_ACancelledRenewalAfterA401EndsTheCallAsCancelled(t *testing.T) {
+	t.Parallel()
+	server, hits := refusingServer(t, 1)
+	credential := &cancelledRenewalAuth{droppingAuth: droppingAuth{plainAuth: plainAuth{host: server.URL}}}
+	client := {{packageName}}.New{{clientClassName}}(credential, noRetryTransport(t))
+	t.Cleanup(func() { _ = client.Close() })
+
+	_, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected context.Canceled, got %T: %v", err, err)
+	}
+	var unauthorized *apierrors.UnauthorizedException
+	if errors.As(err, &unauthorized) {
+		t.Errorf("expected a cancellation, not the 401: %v", err)
+	}
+	if got := hits.Load(); got != 1 {
+		t.Errorf("expected one request, got %d", got)
+	}
+}
+
+// bhv: authintegration026
+func TestBaseApi_ARenewalThatReturnsTheSameHeadersStillReplaysExactlyOnce(t *testing.T) {
+	t.Parallel()
+	server, hits := refusingServer(t, 3)
+	client := {{packageName}}.New{{clientClassName}}(&droppingAuth{plainAuth: plainAuth{host: server.URL}}, noRetryTransport(t))
+	t.Cleanup(func() { _ = client.Close() })
+
+	_, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil)
+	var unauthorized *apierrors.UnauthorizedException
+	if !errors.As(err, &unauthorized) {
+		t.Fatalf("expected *UnauthorizedException, got %T: %v", err, err)
+	}
+	if got, want := unauthorized.ResponseBody(), `{"message":"refused 2"}`; got != want {
+		t.Errorf("expected the 401 of the second request %q, got %q", want, got)
+	}
+	if got := hits.Load(); got != 2 {
+		t.Errorf("expected exactly two requests, got %d", got)
+	}
+}
+
+// bhv: authintegration027
+func TestBaseApi_AnAuthenticatorThatCanDropItsTokenIsReplayedThoughItIsNotHTTPAware(t *testing.T) {
+	t.Parallel()
+	server, hits := refusingServer(t, 1)
+	credential := &droppingAuth{plainAuth: plainAuth{host: server.URL}}
+	client := {{packageName}}.New{{clientClassName}}(credential, noRetryTransport(t))
+	t.Cleanup(func() { _ = client.Close() })
+
+	if _, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil); err != nil {
+		t.Fatalf("expected the replay to succeed, got %v", err)
+	}
+	if got := hits.Load(); got != 2 {
+		t.Errorf("expected two requests, got %d", got)
+	}
+	if got := credential.dropped.Load(); got != 1 {
+		t.Errorf("expected one invalidation, got %d", got)
+	}
+}
+
+// bhv: authintegration028
+func TestBaseApi_AnHTTPAwareAuthenticatorThatCannotDropATokenIsNotReplayed(t *testing.T) {
+	t.Parallel()
+	server, hits := refusingServer(t, 1)
+	client := {{packageName}}.New{{clientClassName}}(&httpOnlyAuth{plainAuth{host: server.URL}}, noRetryTransport(t))
+	t.Cleanup(func() { _ = client.Close() })
+
+	_, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil)
+	var unauthorized *apierrors.UnauthorizedException
+	if !errors.As(err, &unauthorized) {
+		t.Fatalf("expected *UnauthorizedException, got %T: %v", err, err)
+	}
+	if got := hits.Load(); got != 1 {
+		t.Errorf("expected one request, got %d", got)
+	}
+}
+
+// sidCookieApi is a PetApi whose credential is the cookie sid=abc.
+func sidCookieApi(t *testing.T, client *capturingApiClient) *{{packageName}}.PetApi {
+	t.Helper()
+	key, err := auth.NewApiKeyAuthenticator("http://localhost", "sid", "abc", auth.ApiKeyLocationCookie)
+	if err != nil {
+		t.Fatal(err)
+	}
+	config := {{packageName}}.NewConfigurationBuilder().BaseURL("http://localhost").Build()
+	return {{packageName}}.NewPetApi(client, config, key, {{packageName}}.Credentials{})
+}
+
+// bhv: authintegration022
+func TestBaseApi_APerCallCookieHeaderIsSentBeforeTheCookieCredential(t *testing.T) {
+	t.Parallel()
+	client := &capturingApiClient{responseBody: `{"name":"Test","photoUrls":[]}`}
+	api := sidCookieApi(t, client)
+
+	_, err := api.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil,
+		{{packageName}}.WithHeaders(map[string]string{"Cookie": "x=1"}))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got, want := client.capturedHeaders["Cookie"], "x=1; sid=abc"; got != want {
+		t.Errorf("Cookie header = %q, want %q", got, want)
+	}
+}
+
+// bhv: authintegration024
+func TestBaseApi_AnEmptyPerCallCookieHeaderCountsAsAbsent(t *testing.T) {
+	t.Parallel()
+	client := &capturingApiClient{responseBody: `{"name":"Test","photoUrls":[]}`}
+	api := sidCookieApi(t, client)
+
+	_, err := api.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil,
+		{{packageName}}.WithHeaders(map[string]string{"cookie": ""}))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got, want := client.capturedHeaders["Cookie"], "sid=abc"; got != want {
+		t.Errorf("Cookie header = %q, want %q", got, want)
+	}
+	if got, ok := client.capturedHeaders["cookie"]; ok {
+		t.Errorf("expected one Cookie header, also got cookie = %q", got)
+	}
+}
+
+// bhv: authintegration023
+func TestBaseApi_CookieCredentialsOfOneRequirementAreSentInTheOrderItNamesThem(t *testing.T) {
+	t.Parallel()
+	sent := make(chan string, 1)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		sent <- r.Header.Get("Cookie")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
+	}))
+	t.Cleanup(server.Close)
+	first, err := auth.NewApiKeyAuthenticator(server.URL, "zCookie", "1", auth.ApiKeyLocationCookie)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := auth.NewApiKeyAuthenticator(server.URL, "aCookie", "2", auth.ApiKeyLocationCookie)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := {{packageName}}.New{{clientClassName}}WithCredentials(server.URL, {{packageName}}.Credentials{PetStoreBearer: first, ApiKeyHeader: second}, noRetryTransport(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = client.Close() }()
+
+	if _, err := client.Store.GetAuditTrail(context.Background(), nil); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got, want := <-sent, "zCookie=1; aCookie=2"; got != want {
+		t.Errorf("Cookie header = %q, want %q", got, want)
 	}
 }
 
@@ -3560,7 +3778,7 @@ func TestBaseApi_CancellingACallStopsTheTokenRequestItStarted(t *testing.T) {
 	}))
 	defer tokenServer.Close()
 	defer close(release)
-	authenticator := oauth.NewOAuth2ClientCredentialsAuthenticator("http://localhost", "id", "secret", tokenServer.URL, nil)
+	authenticator := mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator("http://localhost", "id", "secret", tokenServer.URL, nil))
 	client := {{packageName}}.New{{clientClassName}}(authenticator, noRetryTransport(t))
 	defer func() { _ = client.Close() }()
 
@@ -4408,7 +4626,7 @@ func TestBaseApi_AHeaderSetByAHookIsSentOnEveryAttemptOfTheCallIncludingRetriesA
 
 	srv := newOAuthReplayServer(t, "tok2", 0)
 	replay := &hookRecorder{edit: func(headers map[string]string) { headers["X-Hook"] = "kept" }}
-	client := {{packageName}}.New{{clientClassName}}(oauth.NewOAuth2ClientCredentialsAuthenticator(srv.URL, "id", "secret", srv.URL+"/token", nil), noRetryTransport(t), {{packageName}}.WithCallHook(replay))
+	client := {{packageName}}.New{{clientClassName}}(mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator(srv.URL, "id", "secret", srv.URL+"/token", nil)), noRetryTransport(t), {{packageName}}.WithCallHook(replay))
 	t.Cleanup(func() { _ = client.Close() })
 	if _, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil); err != nil {
 		t.Fatalf("unexpected error after the replay: %v", err)
@@ -4425,7 +4643,7 @@ func TestBaseApi_FreshAuthenticationHeadersOfAReplayReplaceAHookHeaderOfTheSameN
 	t.Parallel()
 	srv := newOAuthReplayServer(t, "tok2", 0)
 	hook := &hookRecorder{edit: func(headers map[string]string) { headers["Authorization"] = "Bearer hooked" }}
-	client := {{packageName}}.New{{clientClassName}}(oauth.NewOAuth2ClientCredentialsAuthenticator(srv.URL, "id", "secret", srv.URL+"/token", nil), noRetryTransport(t), {{packageName}}.WithCallHook(hook))
+	client := {{packageName}}.New{{clientClassName}}(mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator(srv.URL, "id", "secret", srv.URL+"/token", nil)), noRetryTransport(t), {{packageName}}.WithCallHook(hook))
 	t.Cleanup(func() { _ = client.Close() })
 
 	if _, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil); err != nil {
@@ -4904,7 +5122,7 @@ func TestBaseApi_ATokenEndpointRequestIsSentOnceAndNotRetriedEvenWhenTheServerAn
 		w.WriteHeader(http.StatusOK)
 	}))
 	t.Cleanup(server.Close)
-	authObj := oauth.NewOAuth2ClientCredentialsAuthenticator(server.URL, "id", "secret", server.URL+"/token", nil)
+	authObj := mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator(server.URL, "id", "secret", server.URL+"/token", nil))
 	transport, err := {{packageName}}.NewTransportOptionsBuilder().MaxRetries(2).Build()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)

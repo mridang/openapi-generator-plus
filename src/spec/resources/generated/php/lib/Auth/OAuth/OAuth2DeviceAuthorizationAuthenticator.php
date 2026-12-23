@@ -18,6 +18,7 @@ namespace PetstoreClient\Auth\OAuth;
 
 use PetstoreClient\ApiClient;
 use PetstoreClient\AbstractApiClient;
+use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
 use PetstoreClient\Sleeper;
 use PetstoreClient\SystemClock;
@@ -56,6 +57,10 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
     /** The seconds a slow_down answer adds to the polling interval (RFC 8628 section 3.5). */
     private const int SLOW_DOWN_SECONDS = 5;
 
+    protected const array ENV_VARS = [
+        'clientId' => 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
+    ];
+
     /** @var string API base URL. */
     private readonly string $host;
 
@@ -87,22 +92,23 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
      * Create a new device authorization authenticator.
      *
      * @param string      $host                   API base URL
-     * @param string      $clientId               OAuth2 client ID
+     * @param string|null $clientId               OAuth2 client ID; when null, read from the environment
      * @param string      $deviceAuthorizationUrl device authorization endpoint URL
      * @param string      $tokenUrl               token endpoint URL
      * @param string[]    $scopes                 requested scopes
      * @param string|null $refreshUrl             refresh token endpoint URL (defaults to tokenUrl)
+     * @throws \InvalidArgumentException when the client ID is neither passed nor in the environment
      */
     public function __construct(
         string $host,
-        string $clientId,
+        ?string $clientId,
         string $deviceAuthorizationUrl,
         string $tokenUrl,
         array $scopes,
         ?string $refreshUrl = null
     ) {
         $this->host = $host;
-        $this->clientId = $clientId;
+        $this->clientId = static::credentialOrEnvironment($clientId, 'clientId');
         $this->deviceAuthorizationUrl = $deviceAuthorizationUrl;
         $this->tokenUrl = $tokenUrl;
         $this->refreshUrl = $refreshUrl ?? $tokenUrl;
@@ -127,12 +133,20 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
     /**
      * Ask the device authorization endpoint for a device code and a user code.
      *
+     * @param CancellationToken|null $cancellationToken cancels the request
      * @return DeviceAuthorization the codes and the verification URI to show to the user
      *
      * @throws OAuth2ServerException if the endpoint answers with a non-2xx status
      * @throws OAuth2TokenException if the endpoint answers 2xx with an unusable body
+     * @throws \PetstoreClient\CancelledException if the token is cancelled
      */
-    public function requestDeviceAuthorization(): DeviceAuthorization
+    public function requestDeviceAuthorization(?CancellationToken $cancellationToken = null): DeviceAuthorization
+    {
+        return $this->cancellable($cancellationToken, fn (): DeviceAuthorization => $this->fetchDeviceAuthorization());
+    }
+
+    /** The device authorization request of {@see requestDeviceAuthorization()}. */
+    private function fetchDeviceAuthorization(): DeviceAuthorization
     {
         $params = ['client_id' => $this->clientId];
         if ($this->scopes !== []) {
@@ -158,7 +172,6 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
             $fields[$field] = $value;
         }
         $complete = $data['verification_uri_complete'] ?? null;
-        $interval = $data['interval'] ?? null;
 
         return new DeviceAuthorization(
             $fields['device_code'],
@@ -166,7 +179,7 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
             $fields['verification_uri'],
             is_string($complete) && $complete !== '' ? $complete : null,
             OAuth2TokenManager::parseExpiresIn($data['expires_in'] ?? null),
-            $interval === null ? self::DEFAULT_INTERVAL_SECONDS : OAuth2TokenManager::parseExpiresIn($interval),
+            OAuth2TokenManager::parseSeconds($data['interval'] ?? null) ?? self::DEFAULT_INTERVAL_SECONDS,
         );
     }
 
@@ -177,12 +190,44 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
      * Waits the interval before each request; authorization_pending keeps
      * polling and slow_down adds five seconds to the interval.
      *
-     * @param DeviceAuthorization $authorization the value returned by requestDeviceAuthorization()
+     * @param DeviceAuthorization    $authorization     the value returned by requestDeviceAuthorization()
+     * @param CancellationToken|null $cancellationToken ends the wait and stops the polling
      *
      * @throws OAuth2ServerException if the server refuses the grant (e.g. access_denied, expired_token)
      * @throws OAuth2TokenException if the device code expires before the user approves it
+     * @throws \PetstoreClient\CancelledException if the token is cancelled
      */
-    public function pollForToken(DeviceAuthorization $authorization): void
+    public function pollForToken(
+        DeviceAuthorization $authorization,
+        ?CancellationToken $cancellationToken = null
+    ): void {
+        $this->cancellable($cancellationToken, function () use ($authorization): void {
+            $this->poll($authorization);
+        });
+    }
+
+    /**
+     * Runs $body with $cancellationToken in force, so the waits and the requests inside stop when it
+     * is cancelled. A token already cancelled is refused before anything is sent.
+     *
+     * @template T
+     *
+     * @param \Closure(): T $body
+     *
+     * @return T
+     */
+    private function cancellable(?CancellationToken $cancellationToken, \Closure $body): mixed
+    {
+        if ($cancellationToken === null) {
+            return $body();
+        }
+        CancellationScope::throwIfCancelled($cancellationToken);
+
+        return CancellationScope::run($cancellationToken, $body);
+    }
+
+    /** The polling loop of {@see pollForToken()}. */
+    private function poll(DeviceAuthorization $authorization): void
     {
         $started = (float) $this->clock->now()->format('U.u');
         $interval = $authorization->interval;
@@ -191,6 +236,7 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implement
                 throw new OAuth2TokenException('Device authorization expired before the user approved it');
             }
             $this->sleeper->sleep((float) $interval);
+            CancellationScope::throwIfCancelled(CancellationScope::current());
             try {
                 $this->tokenManager->exchange($this->tokenUrl, [
                     'grant_type' => self::DEVICE_CODE_GRANT,

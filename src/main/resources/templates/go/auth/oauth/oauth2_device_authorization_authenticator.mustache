@@ -84,7 +84,17 @@ type OAuth2DeviceAuthorizationAuthenticator struct {
 // authenticator.
 //
 // If refreshURL is empty, the tokenURL is used for refresh requests.
-func NewOAuth2DeviceAuthorizationAuthenticator(host, clientID, deviceAuthorizationURL, tokenURL string, scopes []string, refreshURL string) *OAuth2DeviceAuthorizationAuthenticator {
+//
+// An empty credential is read once, here, from its variable:
+//   - {{envClientIdVariable}} for clientID
+//
+// One found in neither place returns an error that matches
+// auth.ErrMissingCredential.
+func NewOAuth2DeviceAuthorizationAuthenticator(host, clientID, deviceAuthorizationURL, tokenURL string, scopes []string, refreshURL string) (*OAuth2DeviceAuthorizationAuthenticator, error) {
+	var err error
+	if clientID, err = auth.ResolveCredential(clientID, "{{envClientIdVariable}}", "clientId"); err != nil {
+		return nil, err
+	}
 	if refreshURL == "" {
 		refreshURL = tokenURL
 	}
@@ -96,7 +106,7 @@ func NewOAuth2DeviceAuthorizationAuthenticator(host, clientID, deviceAuthorizati
 		refreshURL:             refreshURL,
 		scopes:                 scopes,
 		tokenManager:           NewOAuth2TokenManager(),
-	}
+	}, nil
 }
 
 // Host returns the API base URL.
@@ -152,6 +162,12 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) InvalidateRefusedToken(refusedT
 // A non-2xx answer is an *OAuth2ServerException; a 2xx answer that cannot be used
 // is an *OAuth2TokenException.
 func (a *OAuth2DeviceAuthorizationAuthenticator) RequestDeviceAuthorization() (*DeviceAuthorization, error) {
+	return a.RequestDeviceAuthorizationContext(context.Background())
+}
+
+// RequestDeviceAuthorizationContext is RequestDeviceAuthorization for a caller
+// that may stop waiting: cancelling ctx aborts the request.
+func (a *OAuth2DeviceAuthorizationAuthenticator) RequestDeviceAuthorizationContext(ctx context.Context) (*DeviceAuthorization, error) {
 	client := a.tokenManager.client()
 	if client == nil {
 		return nil, ErrApiClientNotInjected
@@ -168,7 +184,7 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) RequestDeviceAuthorization() (*
 	}
 	resp, err := client.SendRequestWithOptions(
 		"POST", a.deviceAuthorizationURL, headers, []byte(encodeOrderedQuery(params)),
-		&auth.RequestOptions{NoRedirect: true, Context: context.Background()})
+		&auth.RequestOptions{NoRedirect: true, Context: ctx})
 	if err != nil {
 		return nil, err
 	}
@@ -219,8 +235,8 @@ func parseDeviceAuthorization(body string) (*DeviceAuthorization, error) {
 	if raw, ok := fields["verification_uri_complete"]; ok && json.Unmarshal(raw, &complete) == nil && complete != "" {
 		authorization.VerificationURIComplete = &complete
 	}
-	if raw, ok := fields["interval"]; ok && string(raw) != "null" {
-		authorization.Interval = parseExpiresIn(raw)
+	if interval, ok := parseSeconds(fields["interval"]); ok {
+		authorization.Interval = interval
 	}
 	return authorization, nil
 }
@@ -232,6 +248,14 @@ func parseDeviceAuthorization(body string) (*DeviceAuthorization, error) {
 // polling with that *OAuth2ServerException. Polling stops with an
 // *OAuth2TokenException once the authorization's expires_in has passed.
 func (a *OAuth2DeviceAuthorizationAuthenticator) PollForToken(authorization DeviceAuthorization) error {
+	return a.PollForTokenContext(context.Background(), authorization)
+}
+
+// PollForTokenContext is PollForToken for a caller that may stop waiting:
+// cancelling ctx ends the wait between polls at once, no further token request
+// is sent, and the error wraps context.Canceled. A deadline that passes is a
+// *NetworkTimeoutException.
+func (a *OAuth2DeviceAuthorizationAuthenticator) PollForTokenContext(ctx context.Context, authorization DeviceAuthorization) error {
 	params := map[string]string{
 		"grant_type":  deviceCodeGrantType,
 		"client_id":   a.clientID,
@@ -246,8 +270,13 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) PollForToken(authorization Devi
 		if source.Since(started)+wait > lifetime {
 			return errors_pkg.NewOAuth2TokenException("Device authorization expired before the user approved it")
 		}
-		_ = source.Sleep(context.Background(), wait)
-		err := a.tokenManager.exchange(context.Background(), a.tokenURL, params, nil)
+		if err := source.Sleep(ctx, wait); err != nil {
+			return abandonedPoll(err)
+		}
+		if err := ctx.Err(); err != nil {
+			return abandonedPoll(err)
+		}
+		err := a.tokenManager.exchange(ctx, a.tokenURL, params, nil)
 		if err == nil {
 			a.tokenObtained.Store(true)
 			return nil
@@ -264,6 +293,14 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) PollForToken(authorization Devi
 			return err
 		}
 	}
+}
+
+// abandonedPoll is the failure of a poll whose context ended during a wait.
+func abandonedPoll(cause error) error {
+	if errors.Is(cause, context.Canceled) {
+		return fmt.Errorf("the call was cancelled: %w", context.Canceled)
+	}
+	return errors_pkg.NewNetworkTimeoutException("The call timed out while waiting for the device token", cause)
 }
 
 // AuthHeadersOrError returns the Bearer authentication header with a valid

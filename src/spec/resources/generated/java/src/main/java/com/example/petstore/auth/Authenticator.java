@@ -50,4 +50,32 @@ public interface Authenticator {
   default Map<String, String> getCookieParams() {
     return Collections.emptyMap();
   }
+
+  /**
+   * The capability to drop a cached access token. {@code BaseApi} drops the refused token after a
+   * {@code 401} and sends the request once more only for an authenticator that implements it,
+   * whether or not the authenticator is an {@link HttpAwareAuthenticator}.
+   */
+  interface AccessTokenInvalidator {
+
+    /**
+     * Drop the cached access token so the next request fetches (or refreshes) a new one, keeping
+     * any refresh token.
+     */
+    void invalidateAccessToken();
+
+    /**
+     * Drop the cached access token only when it is still the one a request was refused with,
+     * keeping a newer one that another call has obtained meanwhile.
+     *
+     * <p>{@code BaseApi} calls this with the token of the request that the API answered with {@code
+     * 401}. The default calls {@link #invalidateAccessToken()}, which drops the cached token
+     * whatever it is.
+     *
+     * @param refusedToken the access token the request was refused with
+     */
+    default void invalidateRefusedToken(String refusedToken) {
+      invalidateAccessToken();
+    }
+  }
 }

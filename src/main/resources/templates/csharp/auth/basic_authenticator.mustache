@@ -18,10 +18,12 @@ public class BasicAuthenticator : BaseAuthenticator
     /// the call site where it is supplied.
     /// </summary>
     /// <param name="host">API base URL.</param>
-    /// <param name="username">The user-id.</param>
-    /// <param name="password">The password.</param>
-    public BasicAuthenticator(string host, string username, string password)
+    /// <param name="username">The user-id, or null to read <c>{{envUsernameVariable}}</c>.</param>
+    /// <param name="password">The password, or null to read <c>{{envPasswordVariable}}</c>.</param>
+    public BasicAuthenticator(string host, string? username = null, string? password = null)
     {
+        username = ResolveCredential(username, "{{envUsernameVariable}}");
+        password = ResolveCredential(password, "{{envPasswordVariable}}");
         /* RFC 7617 §2 — user-id MUST NOT contain ':' (it is the field
          * separator) and neither user-id nor password may carry CR/LF/NUL
          * (header-injection / smuggling vectors common when credentials
@@ -30,11 +32,11 @@ public class BasicAuthenticator : BaseAuthenticator
          * SDK: fail here rather than send an empty Authorization value. */
         if (string.IsNullOrEmpty(username))
         {
-            throw new ArgumentException("Basic auth username must not be empty", nameof(username));
+            throw new ArgumentException("Basic auth username must not be empty");
         }
         if (string.IsNullOrEmpty(password))
         {
-            throw new ArgumentException("Basic auth password must not be empty", nameof(password));
+            throw new ArgumentException("Basic auth password must not be empty");
         }
         foreach (char c in username)
         {
@@ -69,10 +71,10 @@ public class BasicAuthenticator : BaseAuthenticator
     /// Create a Basic authenticator whose password is a secret. It is checked like a plain one.
     /// </summary>
     /// <param name="host">API base URL.</param>
-    /// <param name="username">The user-id.</param>
-    /// <param name="password">The password.</param>
-    public BasicAuthenticator(string host, string username, {{secretTypeName}} password)
-        : this(host, username, (password ?? throw new ArgumentNullException(nameof(password))).{{secretAccessor}}())
+    /// <param name="username">The user-id, or null to read <c>{{envUsernameVariable}}</c>.</param>
+    /// <param name="password">The password, or null to read <c>{{envPasswordVariable}}</c>.</param>
+    public BasicAuthenticator(string host, string? username, {{secretTypeName}}? password)
+        : this(host, username, password?.{{secretAccessor}}())
     {
     }
 

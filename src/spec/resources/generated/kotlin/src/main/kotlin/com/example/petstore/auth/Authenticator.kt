@@ -44,6 +44,31 @@ interface Authenticator {
 }
 
 /**
+ * An authenticator that caches an access token and can drop it.
+ *
+ * When the API answers 401, [BaseApi][com.example.petstore.api.BaseApi] drops the refused token of an
+ * authenticator that implements this interface, asks for its headers once more and sends the
+ * request again once. An authenticator without it is never asked again. The OAuth2 and OpenID
+ * Connect authenticators that obtain a token implement it, and an authenticator of your own can
+ * implement it next to [Authenticator].
+ */
+interface AccessTokenInvalidator {
+    /**
+     * Drop the cached access token so that the next call fetches (or refreshes) a new one.
+     */
+    fun invalidateAccessToken()
+
+    /**
+     * Drop the cached access token only when it is still [refusedToken], the one the request that
+     * the API answered with 401 carried. A newer token that another call obtained meanwhile is
+     * kept. The default calls [invalidateAccessToken], which drops the token whatever it is.
+     */
+    fun invalidateRefusedToken(refusedToken: String) {
+        invalidateAccessToken()
+    }
+}
+
+/**
  * Internal no-auth sentinel.
  *
  * An operation declared `security: []` is explicitly unauthenticated. The

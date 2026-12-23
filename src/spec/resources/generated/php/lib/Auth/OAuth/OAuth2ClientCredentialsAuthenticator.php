@@ -33,6 +33,11 @@ use PetstoreClient\Auth\HttpAwareAuthenticator;
  */
 class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator
 {
+    protected const array ENV_VARS = [
+        'clientId' => 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
+        'clientSecret' => 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET',
+    ];
+
     /** @var string API base URL. */
     private readonly string $host;
 
@@ -58,23 +63,24 @@ class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator implements 
      * Create a new client credentials authenticator.
      *
      * @param string           $host             API base URL
-     * @param string           $clientId         OAuth2 client ID
-     * @param string           $clientSecret     OAuth2 client secret
+     * @param string|null      $clientId         OAuth2 client ID; when null, read from the environment
+     * @param string|null      $clientSecret     OAuth2 client secret; when null, read from the environment
      * @param string           $tokenUrl         token endpoint URL
      * @param string[]         $scopes           requested scopes
      * @param ClientAuthMethod $clientAuthMethod how to transmit client credentials (default Body)
+     * @throws \InvalidArgumentException when a credential is neither passed nor in the environment
      */
     public function __construct(
         string $host,
-        string $clientId,
-        #[\SensitiveParameter] string $clientSecret,
+        ?string $clientId,
+        #[\SensitiveParameter] ?string $clientSecret,
         string $tokenUrl,
         array $scopes,
         ClientAuthMethod $clientAuthMethod = ClientAuthMethod::Body
     ) {
         $this->host = $host;
-        $this->clientId = $clientId;
-        $this->clientSecret = $clientSecret;
+        $this->clientId = static::credentialOrEnvironment($clientId, 'clientId');
+        $this->clientSecret = static::credentialOrEnvironment($clientSecret, 'clientSecret');
         $this->tokenUrl = $tokenUrl;
         $this->scopes = $scopes;
         $this->clientAuthMethod = $clientAuthMethod;

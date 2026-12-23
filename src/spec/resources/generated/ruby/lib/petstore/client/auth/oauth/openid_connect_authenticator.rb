@@ -277,8 +277,8 @@ module Petstore::Client
           raise ::Petstore::Client::Errors::SerializationException, 'OIDC discovery document is not a JSON object' unless parsed.is_a?(Hash)
 
           parsed
-        rescue JSON::ParserError => e
-          raise ::Petstore::Client::Errors::SerializationException.new("OIDC discovery document is not valid JSON: #{e.message}", e)
+        rescue JSON::ParserError
+          raise ::Petstore::Client::Errors::SerializationException, 'OIDC discovery document is not valid JSON', cause: nil
         end
 
         # Validate the claims of the id_token of a code exchange (OpenID Connect

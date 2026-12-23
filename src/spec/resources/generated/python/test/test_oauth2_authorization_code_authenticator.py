@@ -19,7 +19,7 @@ from petstore_client.auth.oauth.oauth2_authorization_code_authenticator import (
     OAuth2AuthorizationCodeAuthenticator,
 )
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
-from petstore_client.errors import OpenAPIException
+from petstore_client.errors import OAuth2TokenException, OpenAPIException
 
 
 class _SentRequest(NamedTuple):
@@ -510,6 +510,56 @@ def _code_error(error: str) -> ApiHttpResponse:
 
 def _form_of(call: _SentRequest) -> dict[str, list[str]]:
     return parse_qs(call.body, keep_blank_values=True)
+
+
+class TestAuthorizationCodeRetainedState:
+    @pytest.mark.bhv("authoauthtwoauthcode033")
+    def test_a_stale_token_without_a_refresh_token_sends_no_token_request(self) -> None:
+        auth = _create_authenticator()
+        api_client = _ScriptedApiClient(_code_reply(access_token="a", expires_in=0))
+        auth.set_api_client(api_client)
+        auth.exchange_code("the-code")
+
+        for _ in range(2):
+            with pytest.raises(OAuth2TokenException) as exc_info:
+                auth.get_auth_headers()
+            assert type(exc_info.value) is OAuth2TokenException
+            assert str(exc_info.value) == (
+                "The access token expired and no refresh token is held"
+            )
+
+        assert len(api_client.requests) == 1
+
+    @pytest.mark.parametrize(
+        "failure",
+        [
+            ApiHttpResponse(
+                status_code=400,
+                body=json.dumps({"error": "invalid_grant"}),
+                headers=ResponseHeaders({"content-type": "application/json"}),
+            ),
+            OSError("connection reset"),
+        ],
+    )
+    @pytest.mark.bhv("authoauthtwoauthcode034")
+    def test_the_code_verifier_is_kept_until_a_code_exchange_succeeds(
+        self, failure: Any
+    ) -> None:
+        auth = _create_authenticator()
+        api_client = _ScriptedApiClient(
+            failure, _code_reply(access_token="at", expires_in=3600)
+        )
+        auth.set_api_client(api_client)
+        auth.build_authorization_url()
+
+        with pytest.raises((OpenAPIException, OSError)):
+            auth.exchange_code("c")
+        auth.exchange_code("c")
+        auth.exchange_code("d")
+
+        verifier = _form_of(api_client.requests[0])["code_verifier"]
+        assert _form_of(api_client.requests[1])["code_verifier"] == verifier
+        assert "code_verifier" not in _form_of(api_client.requests[2])
 
 
 class TestAuthorizationCodeSession:

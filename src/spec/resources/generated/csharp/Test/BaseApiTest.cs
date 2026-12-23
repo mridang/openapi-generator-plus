@@ -15,6 +15,7 @@ using PetstoreClient;
 using PetstoreClient.Api;
 using PetstoreClient.Api.Options;
 using PetstoreClient.Auth;
+using PetstoreClient.Auth.OAuth;
 using PetstoreClient.Errors;
 using Xunit;
 using Allowance = PetstoreClient.Models.Allowance;
@@ -2384,7 +2385,7 @@ public class BaseApiTest
     }
 
     private static global::System.Threading.Tasks.Task<object?> CallWithAuth(
-        StatusSequenceApiClient client,
+        IApiClient client,
         IAuthenticator auth,
         object? body = null,
         string contentType = "application/json"
@@ -2402,7 +2403,62 @@ public class BaseApiTest
         );
     }
 
-    private sealed class FailingRefreshAuthenticator : IInvalidatableAuthenticator
+    /* Answers the token endpoint (the path /token) and the API from their own scripts. The
+       last step of a script repeats, and an API answer names its attempt. */
+    private sealed class TokenAndApiClient(
+        (int Status, string Body)[] tokenReplies,
+        int[] apiStatuses
+    ) : IApiClient
+    {
+        public int TokenRequests { get; private set; }
+
+        public List<string?> Authorizations { get; } = [];
+
+        public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
+            string method,
+            Uri url,
+            Dictionary<string, string> headers,
+            object? body
+        )
+        {
+            int status;
+            string reply;
+            if (url.AbsolutePath == "/token")
+            {
+                (status, reply) = tokenReplies[Math.Min(TokenRequests, tokenReplies.Length - 1)];
+                TokenRequests++;
+            }
+            else
+            {
+                Authorizations.Add(headers.GetValueOrDefault("Authorization"));
+                status = apiStatuses[Math.Min(Authorizations.Count, apiStatuses.Length) - 1];
+                reply = "{\"attempt\":" + Authorizations.Count + "}";
+            }
+            return global::System.Threading.Tasks.Task.FromResult(
+                new ApiHttpResponse(
+                    status,
+                    reply,
+                    ResponseHeaders.From(
+                        new Dictionary<string, string> { { "Content-Type", "application/json" } }
+                    )
+                )
+            );
+        }
+    }
+
+    private static OAuth2ClientCredentialsAuthenticator ClientCredentials()
+    {
+        return new OAuth2ClientCredentialsAuthenticator(
+            "http://localhost",
+            "id",
+            Guid.NewGuid().ToString(),
+            new Uri("https://auth.example.com/token"),
+            []
+        );
+    }
+
+    /* A caller's authenticator that can drop its token and whose renewal is cancelled. */
+    private sealed class CancelledRenewalAuthenticator : IInvalidatableAuthenticator
     {
         private int _fetches;
 
@@ -2415,10 +2471,27 @@ public class BaseApiTest
             _fetches++;
             if (_fetches > 1)
             {
-                throw new NetworkException("token endpoint unreachable");
+                throw new OperationCanceledException();
             }
             return global::System.Threading.Tasks.Task.FromResult(
                 new Dictionary<string, string> { ["Authorization"] = "Bearer t1" }
+            );
+        }
+
+        public void InvalidateAccessToken() { }
+    }
+
+    /* A caller's authenticator that can drop its token and returns the same headers each time. */
+    private sealed class SameTokenAuthenticator : IInvalidatableAuthenticator
+    {
+        public string GetHost() => "";
+
+        public Dictionary<string, string> GetAuthHeaders() => [];
+
+        public global::System.Threading.Tasks.Task<Dictionary<string, string>> GetAuthHeadersAsync()
+        {
+            return global::System.Threading.Tasks.Task.FromResult(
+                new Dictionary<string, string> { ["Authorization"] = "Bearer same" }
             );
         }
 
@@ -2449,12 +2522,78 @@ public class BaseApiTest
         }
     }
 
-    [Fact(DisplayName = "a failed re authentication leaves the 401 as it is")]
+    [Fact(DisplayName = "a failed token renewal after a 401 leaves the caller with the 401")]
     [Trait("bhv", "authintegration001")]
-    public async global::System.Threading.Tasks.Task AFailedReAuthenticationLeavesThe401AsItIs()
+    public async global::System.Threading.Tasks.Task AFailedTokenRenewalAfterA401LeavesTheCallerWithThe401()
+    {
+        var client = new TokenAndApiClient(
+            [
+                (200, "{\"access_token\":\"t1\",\"expires_in\":3600}"),
+                (400, "{\"error\":\"invalid_grant\"}"),
+            ],
+            [401]
+        );
+
+        var ex = await Assert.ThrowsAsync<UnauthorizedException>(() =>
+            CallWithAuth(client, ClientCredentials(), "{}")
+        );
+
+        Assert.Equal(401, ex.StatusCode);
+        Assert.Equal(2, client.TokenRequests);
+        Assert.Single(client.Authorizations);
+    }
+
+    [Fact(DisplayName = "a cancelled token renewal after a 401 ends the call as cancelled")]
+    [Trait("bhv", "authintegration025")]
+    public async global::System.Threading.Tasks.Task ACancelledTokenRenewalAfterA401EndsTheCallAsCancelled()
     {
         var client = new StatusSequenceApiClient(401, 200);
-        var auth = new FailingRefreshAuthenticator();
+        var auth = new CancelledRenewalAuthenticator();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() =>
+            CallWithAuth(client, auth, "{}")
+        );
+
+        Assert.Single(client.Authorizations);
+    }
+
+    [Fact(
+        DisplayName = "a 401 is replayed once even when the renewed headers equal the refused ones"
+    )]
+    [Trait("bhv", "authintegration026")]
+    public async global::System.Threading.Tasks.Task A401IsReplayedOnceEvenWhenTheRenewedHeadersEqualTheRefusedOnes()
+    {
+        var client = new TokenAndApiClient([], [401]);
+
+        var ex = await Assert.ThrowsAsync<UnauthorizedException>(() =>
+            CallWithAuth(client, new SameTokenAuthenticator(), "{}")
+        );
+
+        Assert.Equal(["Bearer same", "Bearer same"], client.Authorizations);
+        Assert.Equal("{\"attempt\":2}", ex.ResponseBody);
+    }
+
+    [Fact(
+        DisplayName = "an authenticator that can drop its token is replayed without being HTTP aware"
+    )]
+    [Trait("bhv", "authintegration027")]
+    public async global::System.Threading.Tasks.Task AnAuthenticatorThatCanDropItsTokenIsReplayedWithoutBeingHttpAware()
+    {
+        var client = new StatusSequenceApiClient(401, 200);
+        var auth = new RefreshableAuthenticator();
+
+        _ = await CallWithAuth(client, auth, "{}");
+
+        Assert.Equal(2, client.Authorizations.Count);
+        Assert.Equal(1, auth.Invalidations);
+    }
+
+    [Fact(DisplayName = "an HTTP aware authenticator that cannot drop a token gets no replay")]
+    [Trait("bhv", "authintegration028")]
+    public async global::System.Threading.Tasks.Task AnHttpAwareAuthenticatorThatCannotDropATokenGetsNoReplay()
+    {
+        var client = new StatusSequenceApiClient(401, 200);
+        var auth = new HttpAwareTestAuthenticator();
 
         await Assert.ThrowsAsync<UnauthorizedException>(() => CallWithAuth(client, auth, "{}"));
 
@@ -3357,7 +3496,7 @@ public class BaseApiTest
             )
         );
 
-        Assert.Equal(0, auth.Invalidations);
+        Assert.Equal(1, auth.Invalidations);
         Assert.Single(client.Authorizations);
     }
 
@@ -3410,6 +3549,63 @@ public class BaseApiTest
 
         Assert.Equal("Bearer mine", Assert.Single(client.Authorizations));
         Assert.Equal(0, auth.Invalidations);
+    }
+
+    private static ApiKeyAuthenticator CookieCredential(string name, string value)
+    {
+        return new ApiKeyAuthenticator("http://localhost", name, value, ApiKeyLocation.Cookie);
+    }
+
+    private static async global::System.Threading.Tasks.Task<string> SentCookie(
+        IAuthenticator auth,
+        Dictionary<string, string> callHeaders
+    )
+    {
+        var client = new CapturingApiClient();
+        _ = await new TestableApi(client, "http://localhost").CallWithHeadersAsync(
+            callHeaders,
+            auth
+        );
+        return client.CapturedHeaders["Cookie"];
+    }
+
+    [Fact(DisplayName = "a per call cookie header is joined with the cookie of the authenticator")]
+    [Trait("bhv", "authintegration022")]
+    public async global::System.Threading.Tasks.Task APerCallCookieHeaderIsJoinedWithTheCookieOfTheAuthenticator()
+    {
+        string sent = await SentCookie(
+            CookieCredential("sid", "abc"),
+            new Dictionary<string, string> { ["Cookie"] = "x=1" }
+        );
+
+        Assert.Equal("x=1; sid=abc", sent);
+    }
+
+    [Fact(
+        DisplayName = "several cookie credentials are written in the order the requirement names them"
+    )]
+    [Trait("bhv", "authintegration023")]
+    public async global::System.Threading.Tasks.Task SeveralCookieCredentialsAreWrittenInTheOrderTheRequirementNamesThem()
+    {
+        ApiKeyAuthenticator first = CookieCredential("zCookie", "1");
+        ApiKeyAuthenticator second = CookieCredential("aCookie", "2");
+        IAuthenticator auth = AllOfAuthenticator.Of([first, second]);
+
+        string sent = await SentCookie(auth, []);
+
+        Assert.Equal("zCookie=1; aCookie=2", sent);
+    }
+
+    [Fact(DisplayName = "an empty per call cookie header counts as absent")]
+    [Trait("bhv", "authintegration024")]
+    public async global::System.Threading.Tasks.Task AnEmptyPerCallCookieHeaderCountsAsAbsent()
+    {
+        string sent = await SentCookie(
+            CookieCredential("sid", "abc"),
+            new Dictionary<string, string> { ["Cookie"] = "" }
+        );
+
+        Assert.Equal("sid=abc", sent);
     }
 
     /* Answers with the given statuses in turn (the last one repeats); a 401 carries a Digest challenge. */
@@ -4807,8 +5003,14 @@ public class BaseApiTest
     [Trait("bhv", "retries045")]
     public async global::System.Threading.Tasks.Task AStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheTokenItIsNotReplayed()
     {
-        var client = new StatusSequenceApiClient(401);
-        var auth = new RefreshableAuthenticator();
+        var client = new TokenAndApiClient(
+            [
+                (200, "{\"access_token\":\"t1\",\"expires_in\":3600}"),
+                (200, "{\"access_token\":\"t2\",\"expires_in\":3600}"),
+            ],
+            [401, 200]
+        );
+        var auth = ClientCredentials();
 
         var ex = await Assert.ThrowsAsync<UnauthorizedException>(() =>
             CallWithAuth(
@@ -4818,9 +5020,11 @@ public class BaseApiTest
                 "application/octet-stream"
             )
         );
+        _ = await CallWithAuth(client, auth, "{}");
 
         Assert.Equal(401, ex.StatusCode);
-        Assert.Single(client.Authorizations);
+        Assert.Equal(2, client.TokenRequests);
+        Assert.Equal(["Bearer t1", "Bearer t2"], client.Authorizations);
     }
 
     /// <summary>One request a paged-list server saw: the path, the decoded query and the headers.</summary>

@@ -100,6 +100,7 @@ Client newClient() {
     clientId: 'client-id',
     clientSecret: 'client-secret',
     tokenUrl: 'https://auth.example.com/token',
+    scopes: const [],
   );
   return Client(authenticator: authenticator);
 }
@@ -137,6 +138,7 @@ Client newClient() {
     tokenUrl: 'https://auth.example.com/token',
     username: 'username',
     password: 'password',
+    scopes: const [],
   );
   return Client(authenticator: authenticator);
 }
@@ -239,7 +241,7 @@ When an OAuth2 grant (Authorization Code, Password, or OpenID Connect) returns a
 
 #### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again, but the refused token is still dropped, so the next call obtains a new one. When the new token cannot be obtained the call fails with the 401, and a cancellation stays a `CancelledException`. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
 #### PKCE
 
@@ -267,6 +269,7 @@ OAuth2ClientCredentialsAuthenticator newAuthenticator() {
     clientId: 'client-id',
     clientSecret: 'client-secret',
     tokenUrl: 'https://auth.example.com/token',
+    scopes: const [],
     clientAuthMethod: ClientAuthMethod.basic,
   );
 }

@@ -261,12 +261,11 @@ class _ClosingApi extends BaseApi {
 }
 
 /// An OAuth2-like authenticator: a new token generation after every
-/// invalidation, optionally failing to produce one.
+/// invalidation.
 class _RotatingAuth extends BaseAuthenticator
     implements AccessTokenInvalidating {
   int generation = 1;
   int invalidations = 0;
-  bool failAfterInvalidation = false;
 
   @override
   String host() => '';
@@ -278,9 +277,6 @@ class _RotatingAuth extends BaseAuthenticator
   Future<Map<String, String>> authHeadersAsync({
     CancellationToken? cancellationToken,
   }) async {
-    if (failAfterInvalidation && invalidations > 0) {
-      throw StateError('no token');
-    }
     return authHeaders();
   }
 
@@ -313,6 +309,58 @@ class _RenewedElsewhereAuth extends _RotatingAuth {
     refused.add(refusedToken);
   }
 }
+
+/// A token authenticator whose renewal is cancelled.
+class _CancelledRenewalAuth extends _RotatingAuth {
+  @override
+  Future<Map<String, String>> authHeadersAsync({
+    CancellationToken? cancellationToken,
+  }) async {
+    if (invalidations > 0) {
+      throw const CancelledException();
+    }
+    return authHeaders();
+  }
+}
+
+/// A token authenticator that hands out the same headers after a renewal.
+class _SameHeadersAuth extends _RotatingAuth {
+  @override
+  Map<String, String> authHeaders() => {'Authorization': 'Bearer same'};
+}
+
+/// A client credentials authenticator that asks [endpoint] for its tokens.
+OAuth2ClientCredentialsAuthenticator _clientCredentials(ApiClient endpoint) {
+  final auth = OAuth2ClientCredentialsAuthenticator(
+    host: '',
+    clientId: 'client',
+    clientSecret: ['client', 'secret'].join('-'),
+    tokenUrl: 'https://auth.example.com/token',
+    scopes: const [],
+  );
+  auth.setApiClient(endpoint);
+  return auth;
+}
+
+/// A token response that carries [token] for an hour.
+ApiHttpResponse _tokenReply(String token) => ApiHttpResponse(
+  statusCode: 200,
+  body: jsonEncode({
+    'access_token': token,
+    'token_type': 'Bearer',
+    'expires_in': 3600,
+  }),
+  headers: ResponseHeaders.empty,
+);
+
+/// An API key that is sent as the cookie [name].
+ApiKeyAuthenticator _cookieKey(String name, String value) =>
+    ApiKeyAuthenticator(
+      host: '',
+      keyParamName: name,
+      apiKey: value,
+      location: ApiKeyLocation.cookie,
+    );
 
 /// An authenticator whose header differs on every call, to show a retry asks
 /// for the credentials again.
@@ -1685,6 +1733,88 @@ void main() {
         } finally {
           await server.close();
         }
+      },
+    );
+
+    test(
+      'a per call Cookie header is joined with the authenticator cookie, the call value first',
+      tags: ['authintegration022'],
+      () async {
+        final client = _ScriptedApiClient([_reply(200), _reply(200)]);
+        final api = _RecordingApi(
+          client,
+          authenticator: _cookieKey('sid', 'abc'),
+        );
+
+        await api.invokeApi(
+          method: 'GET',
+          path: '/x',
+          callHeaders: {'cookie': 'x=1'},
+        );
+        await api.invokeApi(
+          method: 'GET',
+          path: '/x',
+          headerParams: {'Cookie': 'o=2'},
+          callHeaders: {'Cookie': 'x=1'},
+        );
+
+        final sent = [
+          for (final headers in client.sentHeaders)
+            for (final MapEntry(:key, :value) in headers.entries)
+              if (key.toLowerCase() == 'cookie') value,
+        ];
+        expect(sent, equals(['x=1; sid=abc', 'x=1; o=2; sid=abc']));
+      },
+    );
+
+    test(
+      'the cookies of one security requirement are written in the order it names them',
+      tags: ['authintegration023'],
+      () async {
+        final client = _ScriptedApiClient([_reply(200)]);
+        final api = BaseApi(
+          apiClient: client,
+          config: ConfigurationBuilder()
+              .baseUrl('https://api.example.com')
+              .build(),
+          schemeAuthenticators: {
+            'aCookie': _cookieKey('aCookie', '2'),
+            'zCookie': _cookieKey('zCookie', '1'),
+          },
+        );
+
+        await api.invokeApi(
+          method: 'GET',
+          path: '/x',
+          auth: api.requirementAuthenticator([
+            ['zCookie', 'aCookie'],
+          ]),
+        );
+
+        expect(
+          client.sentHeaders.single['Cookie'],
+          equals('zCookie=1; aCookie=2'),
+        );
+      },
+    );
+
+    test(
+      'an empty per call Cookie header leaves no leading separator',
+      tags: ['authintegration024'],
+      () async {
+        final client = _ScriptedApiClient([_reply(200)]);
+        final api = _RecordingApi(
+          client,
+          authenticator: _cookieKey('sid', 'abc'),
+        );
+
+        await api.invokeApi(
+          method: 'GET',
+          path: '/x',
+          callHeaders: {'Cookie': ''},
+        );
+
+        expect(client.sentHeaders.single['Cookie'], equals('sid=abc'));
       },
     );
 
@@ -5473,9 +5603,106 @@ void main() {
       'a failed re authentication leaves the 401 as it is',
       tags: ['authintegration001'],
       () async {
-        final auth = _RotatingAuth()..failAfterInvalidation = true;
+        final tokenEndpoint = _ScriptedApiClient([
+          _tokenReply('t1'),
+          ApiHttpResponse(
+            statusCode: 400,
+            body: jsonEncode({'error': 'invalid_grant'}),
+            headers: ResponseHeaders.empty,
+          ),
+        ]);
         final client = _ScriptedApiClient([_reply(401)]);
-        final api = _RecordingApi(client, authenticator: auth);
+        final api = _RecordingApi(
+          client,
+          authenticator: _clientCredentials(tokenEndpoint),
+        );
+
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/x'),
+          throwsA(isA<UnauthorizedException>()),
+        );
+        expect(tokenEndpoint.sentBodies, hasLength(2));
+        expect(client.sentHeaders, hasLength(1));
+      },
+    );
+
+    test(
+      'a cancellation during the renewal after a 401 ends the call as cancelled',
+      tags: ['authintegration025'],
+      () async {
+        final client = _ScriptedApiClient([_reply(401)]);
+        final api = _RecordingApi(
+          client,
+          authenticator: _CancelledRenewalAuth(),
+        );
+
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/x'),
+          throwsA(_cancelled),
+        );
+        expect(client.sentHeaders, hasLength(1));
+      },
+    );
+
+    test(
+      'a 401 sends the request again once even when the renewed headers are the same',
+      tags: ['authintegration026'],
+      () async {
+        final client = _ScriptedApiClient([
+          ApiHttpResponse(
+            statusCode: 401,
+            body: 'first',
+            headers: ResponseHeaders.empty,
+          ),
+          ApiHttpResponse(
+            statusCode: 401,
+            body: 'second',
+            headers: ResponseHeaders.empty,
+          ),
+        ]);
+        final api = _RecordingApi(client, authenticator: _SameHeadersAuth());
+
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/x'),
+          throwsA(
+            isA<UnauthorizedException>().having(
+              (e) => e.responseBody,
+              'responseBody',
+              'second',
+            ),
+          ),
+        );
+        expect(client.sentHeaders, hasLength(2));
+      },
+    );
+
+    test(
+      'an authenticator that can drop its token is replayed without being HTTP aware',
+      tags: ['authintegration027'],
+      () async {
+        final auth = _RotatingAuth();
+        final client = _ScriptedApiClient([_reply(401), _reply(200)]);
+
+        await _RecordingApi(
+          client,
+          authenticator: auth,
+        ).invokeApi(method: 'GET', path: '/x');
+
+        expect(auth, isNot(isA<HttpAwareAuthenticator>()));
+        expect(client.sentHeaders, hasLength(2));
+        expect(auth.invalidations, equals(1));
+      },
+    );
+
+    test(
+      'an HTTP aware authenticator that cannot drop a token is never replayed',
+      tags: ['authintegration028'],
+      () async {
+        final client = _ScriptedApiClient([_reply(401)]);
+        final api = _RecordingApi(
+          client,
+          authenticator: _ClientRecordingAuth(),
+        );
 
         await expectLater(
           api.invokeApi(method: 'GET', path: '/x'),
@@ -6882,6 +7109,7 @@ void main() {
           clientId: 'client-013',
           clientSecret: 'secret-013',
           tokenUrl: tokenEndpoint.url('/token'),
+          scopes: const [],
         )..setApiClient(transport);
         final api = BaseApi(
           apiClient: transport,
@@ -9288,10 +9516,18 @@ void main() {
       'a streamed request body is sent once so after a 401 that invalidates the token it is not replayed',
       tags: ['retries045'],
       () async {
-        final client = _ScriptedApiClient([_reply(401), _reply(401)]);
+        final tokenEndpoint = _ScriptedApiClient([
+          _tokenReply('t1'),
+          _tokenReply('t2'),
+        ]);
+        final client = _ScriptedApiClient([_reply(401), _reply(200)]);
+        final api = _RecordingApi(
+          client,
+          authenticator: _clientCredentials(tokenEndpoint),
+        );
 
         await expectLater(
-          _RecordingApi(client, authenticator: _RotatingAuth()).invokeApi(
+          api.invokeApi(
             method: 'POST',
             path: '/items',
             body: BodySource.once(
@@ -9305,6 +9541,11 @@ void main() {
           ),
         );
         expect(client.sentBodies, hasLength(1));
+
+        await api.invokeApi(method: 'GET', path: '/items');
+
+        expect(tokenEndpoint.sentBodies, hasLength(2));
+        expect(client.sentHeaders.last['Authorization'], equals('Bearer t2'));
       },
     );
   });

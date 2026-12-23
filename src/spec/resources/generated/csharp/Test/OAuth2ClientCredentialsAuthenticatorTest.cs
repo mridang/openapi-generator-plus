@@ -15,8 +15,105 @@ using Xunit;
 
 namespace Test;
 
+[Collection("Environment")]
 public class OAuth2ClientCredentialsAuthenticatorTest
 {
+    private static void WithEnvironment(Dictionary<string, string?> values, Action body)
+    {
+        var saved = values.Keys.ToDictionary(
+            name => name,
+            name => global::System.Environment.GetEnvironmentVariable(name)
+        );
+        try
+        {
+            foreach (var entry in values)
+            {
+                global::System.Environment.SetEnvironmentVariable(entry.Key, entry.Value);
+            }
+            body();
+        }
+        finally
+        {
+            foreach (var entry in saved)
+            {
+                global::System.Environment.SetEnvironmentVariable(entry.Key, entry.Value);
+            }
+        }
+    }
+
+    [Fact(
+        DisplayName = "an omitted client id or secret is read from its variable and named when unset"
+    )]
+    [Trait("bhv", "auth060")]
+    public async global::System.Threading.Tasks.Task AnOmittedClientIdOrSecretIsReadFromItsVariableAndNamedWhenUnset()
+    {
+        const string idVariable = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID";
+        const string secretVariable = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET";
+        string id = "id-" + Guid.NewGuid().ToString("N");
+        string secret = "secret-" + Guid.NewGuid().ToString("N");
+        var tokenUrl = new Uri("https://auth.example.com/token");
+        var client = new FakeApiClient();
+        client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
+        OAuth2ClientCredentialsAuthenticator? auth = null;
+
+        WithEnvironment(
+            new() { [idVariable] = id, [secretVariable] = secret },
+            () =>
+                auth = new OAuth2ClientCredentialsAuthenticator(
+                    "https://api.example.com",
+                    null,
+                    null,
+                    tokenUrl,
+                    Scopes
+                )
+        );
+        auth!.SetApiClient(client);
+        _ = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
+
+        Assert.Contains("client_id=" + id, client.LastBody!, StringComparison.Ordinal);
+        Assert.Contains("client_secret=" + secret, client.LastBody!, StringComparison.Ordinal);
+        WithEnvironment(
+            new() { [idVariable] = null, [secretVariable] = secret },
+            () =>
+            {
+                ArgumentException ex = Assert.Throws<ArgumentException>(() =>
+                    new OAuth2ClientCredentialsAuthenticator(
+                        "https://api.example.com",
+                        null,
+                        null,
+                        tokenUrl,
+                        Scopes
+                    )
+                );
+                Assert.Equal(
+                    "Missing the credential 'client_id': pass it, or set the environment variable "
+                        + idVariable,
+                    ex.Message
+                );
+            }
+        );
+        WithEnvironment(
+            new() { [idVariable] = id, [secretVariable] = null },
+            () =>
+            {
+                ArgumentException ex = Assert.Throws<ArgumentException>(() =>
+                    new OAuth2ClientCredentialsAuthenticator(
+                        "https://api.example.com",
+                        null,
+                        null,
+                        tokenUrl,
+                        Scopes
+                    )
+                );
+                Assert.Equal(
+                    "Missing the credential 'client_secret': pass it, or set the environment variable "
+                        + secretVariable,
+                    ex.Message
+                );
+            }
+        );
+    }
+
     private sealed class FakeApiClient : IApiClient
     {
         private readonly Queue<ApiHttpResponse> _responses = new();

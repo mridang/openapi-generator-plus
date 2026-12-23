@@ -97,7 +97,7 @@ interface DigestChallenge {
  * `{{envPasswordVariable}}`, read once here (an empty variable counts as unset).
  * A missing value fails here, when the authenticator is built.
  */
-export class DigestAuthenticator extends BaseAuthenticator implements ChallengeAuthenticator {
+export class DigestAuthenticator extends BaseAuthenticator {
   private readonly host: string;
   private readonly username: string;
   private readonly password: string;

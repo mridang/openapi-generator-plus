@@ -12,6 +12,11 @@ import type { HttpAwareAuthenticator } from "../http-aware-authenticator.js";
 import { ClientAuthMethod } from "./client-auth-method.js";
 import { OAuth2TokenManager } from "./oauth2-token-manager.js";
 import { base64Encode, utf8Bytes } from "../../bytes.js";
+import { resolveOAuthCredential } from "../credentials.js";
+
+/** The environment variables read when no client id or client secret is passed. */
+const CLIENT_ID_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID";
+const CLIENT_SECRET_VARIABLE = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET";
 
 /**
  * Authenticator for the OAuth2 Client Credentials flow.
@@ -33,23 +38,32 @@ export class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthentica
    * Create a new client credentials authenticator.
    *
    * @param host API base URL
-   * @param clientId OAuth2 client ID
-   * @param clientSecret OAuth2 client secret
+   * @param clientId OAuth2 client ID, or `undefined` to read it from the environment
+   * @param clientSecret OAuth2 client secret, or `undefined` to read it from the environment
    * @param tokenUrl token endpoint URL
    * @param scopes requested scopes
    * @param clientAuthMethod how to transmit client credentials (default Body)
+   * @throws TypeError if a credential is missing or has a line break or NUL
    */
   constructor(
     host: string,
-    clientId: string,
-    clientSecret: string,
+    clientId: string | undefined,
+    clientSecret: string | undefined,
     tokenUrl: string,
     scopes: string[],
     clientAuthMethod: ClientAuthMethod = ClientAuthMethod.Body,
   ) {
     this.host = host;
-    this.clientId = clientId;
-    this.clientSecret = clientSecret;
+    this.clientId = resolveOAuthCredential(
+      clientId,
+      CLIENT_ID_VARIABLE,
+      "OAuth2 client ID",
+    );
+    this.clientSecret = resolveOAuthCredential(
+      clientSecret,
+      CLIENT_SECRET_VARIABLE,
+      "OAuth2 client secret",
+    );
     this.tokenUrl = tokenUrl;
     this.scopes = Object.freeze([...scopes]);
     this.clientAuthMethod = clientAuthMethod;

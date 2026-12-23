@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiHttpResponse;
 import com.example.petstore.errors.OAuth2ServerException;
+import com.example.petstore.errors.OAuth2TokenException;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
@@ -334,7 +335,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
           if (calls.count == 1) {
             return new ApiHttpResponse(
                 200,
-                "{\"access_token\":\"at\",\"expires_in\":0}",
+                "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":0}",
                 ApiHttpResponse.ResponseHeaders.empty());
           }
           return new ApiHttpResponse(
@@ -350,7 +351,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     assertEquals(400, ex.getStatusCode());
     assertEquals("invalid_grant", ex.getCode());
     String sent = java.util.Objects.requireNonNull(capturedBody.get());
-    assertTrue(sent.matches("(.*&)?refresh_token=(&.*)?"), "unexpected refresh body: " + sent);
+    assertTrue(sent.matches("(.*&)?refresh_token=rt(&.*)?"), "unexpected refresh body: " + sent);
   }
 
   @Test
@@ -612,9 +613,11 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
     auth.exchangeCode("a");
     auth.exchangeCode("b");
-    assertThrowsExactly(OAuth2ServerException.class, auth::getAuthHeaders);
+    OAuth2TokenException ex =
+        assertThrowsExactly(OAuth2TokenException.class, auth::getAuthHeaders);
 
-    assertTrue(bodies.get(2).matches("(.*&)?refresh_token=(&.*)?"), bodies.get(2));
+    assertEquals("The access token expired and no refresh token is held", ex.getMessage());
+    assertEquals(2, bodies.size());
   }
 
   @Test
@@ -822,7 +825,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
           bodies.add(body != null ? body.toString() : "");
           return new ApiHttpResponse(
               200,
-              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              "{\"access_token\":\"at\",\"refresh_token\":\"rt\",\"expires_in\":3600}",
               ApiHttpResponse.ResponseHeaders.empty());
         };
     OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
@@ -977,12 +980,9 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
     auth.exchangeCode("code-1");
     auth.exchangeCode("code-2");
     auth.invalidateAccessToken();
-    assertThrowsExactly(
-        com.example.petstore.errors.OAuth2ServerException.class, auth::getAuthHeaders);
+    assertThrowsExactly(OAuth2TokenException.class, auth::getAuthHeaders);
 
-    String refresh = bodies.get(bodies.size() - 1);
-    assertTrue(refresh.contains("grant_type=refresh_token"), refresh);
-    assertFalse(refresh.contains("refresh_token=r1"), refresh);
+    assertEquals(2, bodies.size());
   }
 
   @Test
@@ -1008,6 +1008,60 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
         org.junit.jupiter.api.Assertions.assertThrows(
             IllegalStateException.class, () -> auth.exchangeCode("the-code"));
     org.junit.jupiter.api.Assertions.assertSame(cause, thrown);
+  }
+
+  @Test
+  @Tag("authoauthtwoauthcode033")
+  @DisplayName("a stale token with no refresh token fails without a token request")
+  void aStaleTokenWithNoRefreshTokenFailsWithoutATokenRequest() {
+    java.util.List<String> bodies = new java.util.ArrayList<>();
+    OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
+    auth.setApiClient(
+        (method, url, headers, body) -> {
+          bodies.add(body != null ? body.toString() : "");
+          return new ApiHttpResponse(
+              200,
+              "{\"access_token\":\"a\",\"expires_in\":0}",
+              ApiHttpResponse.ResponseHeaders.empty());
+        });
+    auth.exchangeCode("the-code");
+
+    for (int attempt = 0; attempt < 2; attempt++) {
+      OAuth2TokenException ex =
+          assertThrowsExactly(OAuth2TokenException.class, auth::getAuthHeaders);
+      assertEquals("The access token expired and no refresh token is held", ex.getMessage());
+    }
+    assertEquals(1, bodies.size());
+  }
+
+  @Test
+  @Tag("authoauthtwoauthcode034")
+  @DisplayName(
+      "the PKCE verifier is sent again after a failed exchange and forgotten after a successful one")
+  void thePKCEVerifierIsKeptUntilAnExchangeSucceeds() {
+    java.util.List<String> bodies = new java.util.ArrayList<>();
+    OAuth2AuthorizationCodeAuthenticator auth = createAuthenticator();
+    auth.setApiClient(
+        (method, url, headers, body) -> {
+          bodies.add(body != null ? body.toString() : "");
+          if (bodies.size() == 1) {
+            return new ApiHttpResponse(
+                400, "{\"error\":\"invalid_grant\"}", ApiHttpResponse.ResponseHeaders.empty());
+          }
+          return new ApiHttpResponse(
+              200,
+              "{\"access_token\":\"at\",\"expires_in\":3600}",
+              ApiHttpResponse.ResponseHeaders.empty());
+        });
+    auth.buildAuthorizationUrl(null);
+
+    assertThrowsExactly(OAuth2ServerException.class, () -> auth.exchangeCode("first"));
+    auth.exchangeCode("second");
+    auth.exchangeCode("third");
+
+    assertNotNull(field(bodies.get(0), "code_verifier"));
+    assertEquals(field(bodies.get(0), "code_verifier"), field(bodies.get(1), "code_verifier"));
+    assertNull(field(bodies.get(2), "code_verifier"));
   }
 
   @Test

@@ -55,7 +55,7 @@ final class OAuth2TokenManager
      */
     private const array TOKEN_FORM_KEY_ORDER = [
         'grant_type', 'code', 'refresh_token', 'username', 'password',
-        'client_id', 'client_secret', 'redirect_uri', 'code_verifier', 'scope',
+        'client_id', 'client_secret', 'redirect_uri', 'scope',
     ];
 
     /** @var ApiClient|null The shared API client for making token requests. */
@@ -187,6 +187,9 @@ final class OAuth2TokenManager
             return $this->accessToken;
         }
         $isRefreshGrant = ($params['grant_type'] ?? null) === 'refresh_token';
+        if ($isRefreshGrant && ($params['refresh_token'] ?? '') === '') {
+            throw new OAuth2TokenException('The access token expired and no refresh token is held');
+        }
         if (!$isRefreshGrant && $this->refreshToken !== null && $this->refreshToken !== '') {
             $refreshParams = [
                 'grant_type' => 'refresh_token',
@@ -503,36 +506,48 @@ final class OAuth2TokenManager
      * Defensive parse of the OAuth2 `expires_in` field per RFC 6749 §5.1.
      *
      * Returns `0` (caller skips caching) when the value is missing,
-     * unparseable, or non-positive. Accepts integers, floors floats,
-     * and parses strings matching `^[0-9]+(\.[0-9]+)?$` after trimming ASCII
-     * whitespace (e.g. `"3600"` from Salesforce). The result never exceeds
-     * one year. The device authorization response reads its lifetime and
-     * interval with it too.
+     * unparseable, or non-positive. The device authorization response reads
+     * its lifetime with it too.
      *
      * @internal
      * @param mixed $raw the raw JSON-decoded value
      */
     public static function parseExpiresIn(mixed $raw): int
     {
+        return self::parseSeconds($raw) ?? 0;
+    }
+
+    /**
+     * A number of seconds from a server response, or null when the value is
+     * missing, negative or unparseable. Accepts integers, floors floats,
+     * and parses strings matching `^[0-9]+(\.[0-9]+)?$` after trimming ASCII
+     * whitespace (e.g. `"3600"` from Salesforce). The result never exceeds
+     * one year.
+     *
+     * @internal
+     * @param mixed $raw the raw JSON-decoded value
+     */
+    public static function parseSeconds(mixed $raw): ?int
+    {
         $ceiling = (float) self::MAX_EXPIRES_IN_SECONDS;
         if (is_int($raw)) {
-            return min($raw, self::MAX_EXPIRES_IN_SECONDS);
+            return $raw < 0 ? null : min($raw, self::MAX_EXPIRES_IN_SECONDS);
         }
         if (is_float($raw)) {
-            if (is_nan($raw) || is_infinite($raw)) {
-                return 0;
+            if (is_nan($raw) || is_infinite($raw) || $raw < 0) {
+                return null;
             }
             return (int) min(floor($raw), $ceiling);
         }
         if (is_string($raw)) {
             $trimmed = trim($raw, " \t\n\v\f\r");
             if (preg_match('/^[0-9]+(\.[0-9]+)?$/D', $trimmed) !== 1) {
-                return 0;
+                return null;
             }
             /* A digit run too long for a float becomes INF, which the
              * ceiling saturates rather than treating as stale. */
             return (int) min(floor((float) $trimmed), $ceiling);
         }
-        return 0;
+        return null;
     }
 }

@@ -106,12 +106,11 @@ public final class ApiKeyQueryAuthenticator extends BaseAuthenticator {
     if (fromEnvironment != null && !fromEnvironment.isEmpty()) {
       return fromEnvironment;
     }
+    String name = field.replaceAll("([A-Z])", "_$1").toLowerCase(java.util.Locale.ROOT);
     throw new IllegalArgumentException(
-        "The '"
-            + field
-            + "' credential of the 'apiKeyQuery' security scheme is required: "
-            + "pass it or set the "
-            + envName
-            + " environment variable");
+        "Missing the credential '"
+            + name
+            + "': pass it, or set the environment variable "
+            + envName);
   }
 }

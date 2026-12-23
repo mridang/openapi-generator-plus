@@ -71,7 +71,7 @@ describe("credentials", () => {
     delete process.env[TOKEN_VARIABLE];
     expect(() => resolveCredential(undefined, TOKEN_VARIABLE, "Token")).toThrow(
       new TypeError(
-        `Token is required: pass it explicitly or set ${TOKEN_VARIABLE}`,
+        `Missing the credential 'token': pass it, or set the environment variable ${TOKEN_VARIABLE}`,
       ),
     );
   });

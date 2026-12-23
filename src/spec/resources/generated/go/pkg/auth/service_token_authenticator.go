@@ -33,7 +33,7 @@ func (a ServiceTokenAuthenticator) GoString() string {
 func NewServiceTokenAuthenticator(host string, token string) (*ServiceTokenAuthenticator, error) {
 	var err error
 	if token, err = ResolveCredential(token, "SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN", "token"); err != nil {
-		return nil, fmt.Errorf("%w: %w", err, ErrInvalidBearerToken)
+		return nil, fmt.Errorf("%w", err)
 	}
 	inner, err := NewBearerAuthenticator(host, token)
 	if err != nil {

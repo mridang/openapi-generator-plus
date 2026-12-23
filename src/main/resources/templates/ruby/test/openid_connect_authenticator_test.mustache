@@ -412,6 +412,25 @@ describe {{moduleName}}::Auth::OAuth::OpenIdConnectAuthenticator do
     _(err).must_be_instance_of {{moduleName}}::Errors::SerializationException
   end
 
+  # bhv: authoidc054
+  it 'a discovery document that does not parse fails with a fixed message and no parser detail' do
+    auth = oidc_authenticator(FakeOidcClient.new([{ status: 200, body: '<html>not json</html>' }]))
+
+    err = assert_raises({{moduleName}}::Errors::SerializationException) { auth.build_authorization_url }
+    _(err.message).must_equal 'OIDC discovery document is not valid JSON'
+    _(err.cause).must_be_nil
+  end
+
+  # bhv: authoidc055
+  it 'a discovery document that is JSON but not an object fails naming that' do
+    ['[]', '"x"'].each do |body|
+      auth = oidc_authenticator(FakeOidcClient.new([{ status: 200, body: body }]))
+
+      err = assert_raises({{moduleName}}::Errors::SerializationException) { auth.build_authorization_url }
+      _(err.message).must_equal 'OIDC discovery document is not a JSON object'
+    end
+  end
+
   # bhv: authoidc016
   it 'malformed discovery document raises serialization exception' do
     client = FakeOidcClient.new([{ status: 200, body: '<html>not json</html>' }])

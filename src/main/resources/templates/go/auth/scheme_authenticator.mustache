@@ -51,7 +51,7 @@ func New{{className}}({{#go.parameters}}{{name}} {{type}}{{separator}}{{/go.para
 {{#go.resolvedParameters}}
 	if {{name}}, err = {{{credentialResolver}}}({{name}}, "{{envName}}", "{{name}}"); err != nil {
 {{#bearerFailures}}
-		return nil, fmt.Errorf("%w: %w", err, ErrInvalidBearerToken)
+		return nil, fmt.Errorf("%w", err)
 {{/bearerFailures}}
 {{#plainFailures}}
 		return nil, err
@@ -65,7 +65,10 @@ func New{{className}}({{#go.parameters}}{{name}} {{type}}{{separator}}{{/go.para
 	}
 {{/go.when.fallible}}
 {{#go.unless.fallible}}
-	inner := New{{baseClass}}({{#go.superArguments}}{{argument}}{{separator}}{{/go.superArguments}})
+	inner, err := constructed(New{{baseClass}}({{#go.superArguments}}{{argument}}{{separator}}{{/go.superArguments}}))
+	if err != nil {
+		return nil, err
+	}
 {{/go.unless.fallible}}
 	return &{{className}}{
 		{{baseClass}}: inner,

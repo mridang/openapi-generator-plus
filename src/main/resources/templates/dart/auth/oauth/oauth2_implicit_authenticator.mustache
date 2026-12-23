@@ -34,11 +34,11 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator
     String? clientId,
     String? clientIdVariable,
     required String authorizationUrl,
-    List<String> scopes = const [],
+    required List<String> scopes,
     Map<String, String>? environment,
   })  : _host = host,
         _clientId = requireCredential(clientId,
-            clientIdVariable ?? '{{envClientIdVariable}}', 'clientId', environment),
+            clientIdVariable ?? '{{envClientIdVariable}}', 'client_id', environment),
         _authorizationUrl = authorizationUrl,
         _scopes = scopes;
 

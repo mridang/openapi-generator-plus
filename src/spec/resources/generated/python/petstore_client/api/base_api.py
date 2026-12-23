@@ -66,7 +66,6 @@ from ..errors import (
     ErrorFactory,
     NetworkException,
     NetworkTimeoutException,
-    OpenAPIException,
 )
 from ..errors.serialization_exception import SerializationException
 from ..auth.authenticator import Authenticator
@@ -109,6 +108,31 @@ class CallOptions(Protocol):
 _IDEMPOTENT_METHODS = frozenset(
     {"GET", "HEAD", "OPTIONS", "TRACE", "PUT", "DELETE", "QUERY"}
 )
+
+
+def _cookie_of(headers: Mapping[str, str]) -> str:
+    """The ``Cookie`` value of ``headers`` whatever its case, empty when there is none."""
+    return next(
+        (value for name, value in headers.items() if name.lower() == "cookie"), ""
+    )
+
+
+def _merge_call_headers(
+    headers: Dict[str, str],
+    operation_headers: Mapping[str, str],
+    call_headers: Mapping[str, str],
+) -> None:
+    """Merge the per-call headers; a per-call ``Cookie`` leads the cookies of the operation.
+
+    An empty per-call ``Cookie`` is no cookie at all.
+    """
+    for name, value in call_headers.items():
+        if name.lower() != "cookie":
+            _merge_headers(headers, {name: value})
+        elif value:
+            operation = _cookie_of(operation_headers)
+            _remove_header(headers, name)
+            headers["Cookie"] = f"{value}; {operation}" if operation else value
 
 
 def _is_replayable(body: Any) -> bool:
@@ -302,7 +326,7 @@ class BaseApi:
         scopes: Optional[Sequence[str]],
     ) -> Authenticator:
         """``authenticator`` asking for a token with ``scopes``, when its grant can."""
-        with_scopes = getattr(authenticator, "_with_scopes", None)
+        with_scopes = getattr(authenticator, "with_scopes", None)
         if not scopes or with_scopes is None:
             return authenticator
         return cast(Authenticator, with_scopes(scopes))
@@ -593,7 +617,7 @@ class BaseApi:
             if header_params:
                 _merge_headers(headers, header_params)
             if call_headers:
-                _merge_headers(headers, call_headers)
+                _merge_call_headers(headers, header_params or {}, call_headers)
             if effective_auth is not None:
                 # Offload auth-header acquisition to a worker thread. For OAuth this
                 # call acquires a threading.Lock and may perform a blocking HTTP
@@ -633,11 +657,11 @@ class BaseApi:
                             )
                         cookie_parts.append(f"{name}={value}")
                     cookie_str = "; ".join(cookie_parts)
-                    existing = headers.get("Cookie", "")
-                    if existing:
-                        headers["Cookie"] = existing + "; " + cookie_str
-                    else:
-                        headers["Cookie"] = cookie_str
+                    existing = _cookie_of(headers)
+                    _remove_header(headers, "Cookie")
+                    headers["Cookie"] = (
+                        f"{existing}; {cookie_str}" if existing else cookie_str
+                    )
                 # A challenge authenticator answers the challenge it remembers (D192).
                 if isinstance(renewable_auth, ChallengeAuthenticator):
                     answer = renewable_auth.authorization(
@@ -1106,32 +1130,39 @@ class BaseApi:
             method, headers, body, rebuild_headers, max_retries, deadline, send_recorded
         )
         invalidate = getattr(auth, "invalidate_access_token", None)
-        if (
-            response.status_code == 401
-            and replayable
-            and callable(invalidate)
-            and (deadline is None or clock.monotonic() < deadline)
-        ):
+        if response.status_code == 401 and callable(invalidate):
             # A revoked or rotated token keeps failing while it is cached: drop
-            # it, obtain a new one (a refresh grant first) and send once more.
-            # A failed re-authentication leaves the 401 as it is. The token manager
+            # it, even when this request cannot be sent again. The token manager
             # may be waiting for a token request of another call, so this runs on a
             # worker thread and never blocks the event loop.
             await asyncio.to_thread(_drop_refused_token, auth, sent)
-            try:
-                fresh_headers = await rebuild_headers(True)
-            except OpenAPIException:
-                return response
-            self._discard(response)
-            return await self._send_with_retries(
-                method,
-                fresh_headers,
-                body,
-                rebuild_headers,
-                max_retries,
-                deadline,
-                send,
-            )
+            if replayable and (deadline is None or clock.monotonic() < deadline):
+                # Obtain a new token (a refresh grant first) and send once more.
+                # A failed re-authentication leaves the 401 as it is; a
+                # cancellation is the caller's and passes through.
+                try:
+                    fresh_headers = await rebuild_headers(True)
+                except asyncio.CancelledError:
+                    self._discard(response)
+                    raise
+                except Exception as error:
+                    if not (
+                        isinstance(error, RuntimeError)
+                        and str(error) == "The call was cancelled"
+                    ):
+                        return response
+                    self._discard(response)
+                    raise
+                self._discard(response)
+                return await self._send_with_retries(
+                    method,
+                    fresh_headers,
+                    body,
+                    rebuild_headers,
+                    max_retries,
+                    deadline,
+                    send,
+                )
         if (
             response.status_code == 401
             and replayable
@@ -1686,12 +1717,16 @@ class _AllOfAuthenticator(Authenticator):
 
 
 class _AllOfHttpAwareAuthenticator(_AllOfAuthenticator, HttpAwareAuthenticator):
-    """The composite of requirements that include a token authenticator."""
+    """The composite of requirements that include a part which needs the client's transport."""
 
     def set_api_client(self, api_client: ApiClient) -> None:
         for part in self._parts:
             if isinstance(part, HttpAwareAuthenticator):
                 part.set_api_client(api_client)
+
+
+class _AllOfTokenAuthenticator(_AllOfHttpAwareAuthenticator):
+    """The composite of requirements that include a part which can drop a cached token."""
 
     def invalidate_access_token(self) -> None:
         for part in self._parts:
@@ -1725,7 +1760,9 @@ def _drop_refused_token(auth: Any, headers: Dict[str, str]) -> None:
 
 
 def _all_of(parts: List[Authenticator]) -> Authenticator:
-    """The composite of ``parts``; one with a token authenticator can drop a cached token."""
+    """The composite of ``parts``; it can drop a cached token when one of them can."""
+    if any(callable(getattr(part, "invalidate_access_token", None)) for part in parts):
+        return _AllOfTokenAuthenticator(parts)
     if any(isinstance(part, HttpAwareAuthenticator) for part in parts):
         return _AllOfHttpAwareAuthenticator(parts)
     return _AllOfAuthenticator(parts)

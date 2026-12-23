@@ -980,6 +980,31 @@ test('a discovery document that is not a JSON object raises a serialization erro
     expect($caught->getMessage())->not->toContain('leaked-body');
 })->group('misc070');
 
+test('a discovery document that does not parse raises the not valid JSON error', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, '{not json', new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
+
+    expect(fn () => $authenticator->buildAuthorizationUrl())
+        ->toThrow(function (SerializationException $e): void {
+            expect($e::class)->toBe(SerializationException::class);
+            expect($e->getMessage())->toBe('OIDC discovery document is not valid JSON');
+            expect($e->getPrevious())->toBeNull();
+        });
+})->group('authoidc054');
+
+test('a discovery document that is another JSON value raises the not a JSON object error', function (string $body): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(new ApiHttpResponse(200, $body, new ResponseHeaders(['Content-Type' => 'application/json'])));
+    $authenticator = makeOpenIdConnectAuthenticatorForErrors($client);
+
+    expect(fn () => $authenticator->buildAuthorizationUrl())
+        ->toThrow(function (SerializationException $e): void {
+            expect($e::class)->toBe(SerializationException::class);
+            expect($e->getMessage())->toBe('OIDC discovery document is not a JSON object');
+        });
+})->group('authoidc055')->with(['[]', '"x"']);
+
 test('an Open ID Connect authorization URL carries an S256 PKCE challenge and a nonce', function (): void {
     $client = makeOpenIdConnectMockClientWithDiscovery();
     $authenticator = new OpenIdConnectAuthenticator(

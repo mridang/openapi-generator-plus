@@ -13,6 +13,7 @@ package com.example.petstore.auth;
 import com.example.petstore.SecretString;
 import java.util.Collections;
 import java.util.Map;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 
 /**
@@ -25,18 +26,21 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
   private final String keyParamName;
   @Nullable private final SecretString apiKeySecret;
   private final ApiKeyLocation location;
+  @Nullable private final Supplier<String> apiKeyProvider;
 
   /**
    * Creates an API key authenticator.
    *
    * @param host the base URL of the API
    * @param keyParamName the name of the header, query parameter, or cookie carrying the key
-   * @param apiKey the API key value
+   * @param apiKey the API key value; when {@code null} it is read from the {@code
+   *     SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY} environment variable
    * @param location where the API key is sent on each request
+   * @throws IllegalArgumentException if the key is missing, empty or holds a forbidden character
    */
   public ApiKeyAuthenticator(
-      String host, String keyParamName, String apiKey, ApiKeyLocation location) {
-    this(host, keyParamName, apiKey == null ? null : new SecretString(apiKey), location);
+      String host, String keyParamName, @Nullable String apiKey, ApiKeyLocation location) {
+    this(host, keyParamName, apiKey, null, location);
   }
 
   /**
@@ -44,16 +48,80 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
    *
    * @param host the base URL of the API
    * @param keyParamName the name of the header, query parameter, or cookie carrying the key
-   * @param apiKey the API key value
+   * @param apiKey the API key value; when {@code null} it is read from the {@code
+   *     SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY} environment variable
    * @param location where the API key is sent on each request
+   * @throws IllegalArgumentException if the key is missing, empty or holds a forbidden character
    */
   public ApiKeyAuthenticator(
       String host, String keyParamName, @Nullable SecretString apiKey, ApiKeyLocation location) {
+    this(host, keyParamName, apiKey == null ? null : apiKey.expose(), null, location);
+  }
+
+  /**
+   * Creates an API key authenticator whose key comes from a callback.
+   *
+   * <p>The callback runs before every request and returns the current key; each key it returns is
+   * validated like a fixed one when the request is made.
+   *
+   * @param host the base URL of the API
+   * @param keyParamName the name of the header, query parameter, or cookie carrying the key
+   * @param apiKeyProvider returns the current API key
+   * @param location where the API key is sent on each request
+   */
+  public ApiKeyAuthenticator(
+      String host, String keyParamName, Supplier<String> apiKeyProvider, ApiKeyLocation location) {
+    this(host, keyParamName, null, apiKeyProvider, location);
+  }
+
+  /**
+   * Creates an API key authenticator from a fixed key or a key callback.
+   *
+   * <p>Pass at most one of {@code apiKey} and {@code apiKeyProvider}. The callback runs before
+   * every request. When neither is given, the key is read once from the {@code
+   * SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY} environment variable.
+   *
+   * @param host the base URL of the API
+   * @param keyParamName the name of the header, query parameter, or cookie carrying the key
+   * @param apiKey the API key value, or {@code null}
+   * @param apiKeyProvider returns the current API key, or {@code null}
+   * @param location where the API key is sent on each request
+   * @throws IllegalArgumentException if both are given, if no key is found, or if the fixed key is
+   *     empty or holds a forbidden character
+   */
+  public ApiKeyAuthenticator(
+      String host,
+      String keyParamName,
+      @Nullable String apiKey,
+      @Nullable Supplier<String> apiKeyProvider,
+      ApiKeyLocation location) {
+    this(host, keyParamName, apiKey, apiKeyProvider, location, System.getenv());
+  }
+
+  /* Package-private so a test can supply the environment instead of the process one. */
+  ApiKeyAuthenticator(
+      String host,
+      String keyParamName,
+      @Nullable String apiKey,
+      @Nullable Supplier<String> apiKeyProvider,
+      ApiKeyLocation location,
+      Map<String, String> environment) {
+    if (apiKey != null && apiKeyProvider != null) {
+      throw new IllegalArgumentException("Pass either an API key or an API key provider, not both");
+    }
     this.host = host;
     this.keyParamName = keyParamName;
-    this.apiKeySecret = apiKey;
     this.location = location;
-    validateApiKey();
+    this.apiKeyProvider = apiKeyProvider;
+    this.apiKeySecret =
+        apiKeyProvider != null
+            ? null
+            : new SecretString(
+                resolveCredential(
+                    apiKey, "api_key", "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY", environment));
+    if (apiKeySecret != null) {
+      validateApiKey(apiKeySecret.expose());
+    }
   }
 
   @Override
@@ -61,16 +129,25 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
     return host;
   }
 
-  private void validateApiKey() {
-    final String apiKey = apiKeySecret == null ? null : apiKeySecret.expose();
+  private String currentKey() {
+    if (apiKeyProvider != null) {
+      String key = apiKeyProvider.get();
+      validateApiKey(key);
+      return key;
+    }
+    return java.util.Objects.requireNonNull(apiKeySecret).expose();
+  }
+
+  private void validateApiKey(@Nullable String apiKey) {
     /* Validation applies to ALL locations: empty/whitespace API keys
      * are always a programmer error; CR/LF/NUL would either inject
      * HTTP headers (HEADER location) or break URL/cookie construction
      * (QUERY/COOKIE — even though URL-encoded later, trapping at
      * construction surfaces the bug clearly). RFC 7230 §3.2.6 printable-
-     * ASCII rule still applies to HEADER values. Validated eagerly at
-     * construction; the class is final so this does not trip SpotBugs
-     * CT_CONSTRUCTOR_THROW. */
+     * ASCII rule still applies to HEADER values. A fixed key is
+     * validated eagerly at construction (the class is final so this does
+     * not trip SpotBugs CT_CONSTRUCTOR_THROW), a provided one on every
+     * request. */
     /* The blank check runs before the character scan so a value made only
      * of whitespace (a blank line read from an env file) reports "must
      * not be empty" rather than a control-character error. */
@@ -117,8 +194,7 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
     if (location != ApiKeyLocation.HEADER) {
       return Collections.emptyMap();
     }
-    return Collections.singletonMap(
-        keyParamName, java.util.Objects.requireNonNull(apiKeySecret).expose());
+    return Collections.singletonMap(keyParamName, currentKey());
   }
 
   @Override
@@ -126,8 +202,7 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
     if (location != ApiKeyLocation.QUERY) {
       return Collections.emptyMap();
     }
-    return Collections.singletonMap(
-        keyParamName, java.util.Objects.requireNonNull(apiKeySecret).expose());
+    return Collections.singletonMap(keyParamName, currentKey());
   }
 
   @Override
@@ -135,8 +210,7 @@ public final class ApiKeyAuthenticator extends BaseAuthenticator {
     if (location != ApiKeyLocation.COOKIE) {
       return Collections.emptyMap();
     }
-    return Collections.singletonMap(
-        keyParamName, java.util.Objects.requireNonNull(apiKeySecret).expose());
+    return Collections.singletonMap(keyParamName, currentKey());
   }
 
   /**

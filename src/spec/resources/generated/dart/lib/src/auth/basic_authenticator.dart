@@ -13,16 +13,13 @@ import '../environment.dart';
 import '../secret_string.dart';
 import 'base_authenticator.dart';
 
-/* The user name and password a credentials callback returns. */
-typedef _Credentials = (String username, String password);
-
 /// BasicAuthenticator provides HTTP Basic authentication.
 ///
-/// The credentials come from, in order: the explicit [username] and [password]
-/// arguments or the [credentialsProvider] callback (never both), then the
-/// environment variables named by [usernameVariable] and [passwordVariable].
-/// Credentials that are found nowhere fail the constructor, so a client is
-/// never built without them.
+/// The credentials come from the explicit [username] and [password] arguments,
+/// then the environment variables named by [usernameVariable] and
+/// [passwordVariable]. Credentials that are found nowhere fail the
+/// constructor, so a client is never built without them, and an empty one that
+/// is passed is refused.
 class BasicAuthenticator extends BaseAuthenticator {
   /// The environment variable read for the user name when no credential is
   /// given and no [usernameVariable] names another one.
@@ -35,17 +32,14 @@ class BasicAuthenticator extends BaseAuthenticator {
       'SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD';
 
   final String _host;
-  final String? _username;
-  final SecretString? _password;
-  final _Credentials Function()? _credentialsProvider;
+  final String _username;
+  final SecretString _password;
 
   /// Creates a new Basic authenticator.
   ///
   /// Credentials are validated eagerly at construction, so a malformed
   /// credential surfaces where it is supplied rather than lazily at first
-  /// request. [credentialsProvider] is called on every request and returns the
-  /// current user name and password, so rotating credentials never need a new
-  /// client. The variables are read once, here, and an empty value counts as
+  /// request. The variables are read once, here, and an empty value counts as
   /// unset. [environment] replaces the process environment, for the browser or
   /// for tests.
   BasicAuthenticator({
@@ -53,76 +47,34 @@ class BasicAuthenticator extends BaseAuthenticator {
     String? username,
     String? password,
     SecretString? passwordSecret,
-    (String username, String password) Function()? credentialsProvider,
     String? usernameVariable,
     String? passwordVariable,
     Map<String, String>? environment,
-  }) : this._(
-         host,
-         _resolve(
-           username,
+  }) : _host = host,
+       _username = requireCredential(
+         username,
+         usernameVariable ?? defaultUsernameVariable,
+         'username',
+         environment,
+       ),
+       _password = SecretString(
+         requireCredential(
            password ?? passwordSecret?.expose(),
-           credentialsProvider,
-           usernameVariable ?? defaultUsernameVariable,
            passwordVariable ?? defaultPasswordVariable,
+           'password',
            environment,
          ),
-         credentialsProvider,
-       );
-
-  BasicAuthenticator._(
-    this._host,
-    (String?, String?) fixed,
-    this._credentialsProvider,
-  ) : _username = fixed.$1,
-      _password = fixed.$2 == null ? null : SecretString(fixed.$2!) {
-    final user = _username;
-    final pass = _password?.expose();
-    if (user != null && pass != null) {
-      _validate(user, pass);
-    }
-  }
-
-  static (String?, String?) _resolve(
-    String? username,
-    String? password,
-    (String, String) Function()? credentialsProvider,
-    String usernameVariable,
-    String passwordVariable,
-    Map<String, String>? environment,
-  ) {
-    if ((username != null || password != null) && credentialsProvider != null) {
-      throw ArgumentError(
-        'Pass either username and password or credentialsProvider, not both',
-      );
-    }
-    if (username != null || password != null) {
-      /* Each field takes its passed value, or else its own environment variable. */
-      final user =
-          username ?? readEnvironmentVariable(usernameVariable, environment);
-      final pass =
-          password ?? readEnvironmentVariable(passwordVariable, environment);
-      if (user == null || pass == null) {
-        throw ArgumentError('Basic auth needs both a username and a password');
-      }
-      return (user, pass);
-    }
-    if (credentialsProvider != null) {
-      return (null, null);
-    }
-    final user = readEnvironmentVariable(usernameVariable, environment);
-    final pass = readEnvironmentVariable(passwordVariable, environment);
-    if (user == null || pass == null) {
-      throw ArgumentError(
-        'Basic auth credentials are required: pass username and password or '
-        'credentialsProvider, or set the $usernameVariable and '
-        '$passwordVariable environment variables',
-      );
-    }
-    return (user, pass);
+       ) {
+    _validate(_username, _password.expose());
   }
 
   static void _validate(String username, String password) {
+    if (username.isEmpty) {
+      throw ArgumentError('Basic auth username must not be empty');
+    }
+    if (password.isEmpty) {
+      throw ArgumentError('Basic auth password must not be empty');
+    }
     /* RFC 7617 §2 — user-id MUST NOT contain ':' (it is the field
      * separator) and neither user-id nor password may carry CR/LF/NUL
      * (header-injection / smuggling vectors common when credentials are
@@ -156,16 +108,8 @@ class BasicAuthenticator extends BaseAuthenticator {
 
   @override
   Map<String, String> authHeaders() {
-    var user = _username;
-    var pass = _password?.expose();
-    final provider = _credentialsProvider;
-    if (provider != null) {
-      final provided = provider();
-      _validate(provided.$1, provided.$2);
-      user = provided.$1;
-      pass = provided.$2;
-    }
-    final authHeader = 'Basic ${base64Encode(utf8.encode('$user:$pass'))}';
+    final credentials = '$_username:${_password.expose()}';
+    final authHeader = 'Basic ${base64Encode(utf8.encode(credentials))}';
     return {'Authorization': authHeader};
   }
 
@@ -173,5 +117,5 @@ class BasicAuthenticator extends BaseAuthenticator {
   /// interpolation, or `toString()`. Non-secret fields stay visible.
   @override
   String toString() =>
-      '$runtimeType(host: $_host, username: ${_username ?? 'provided per request'}, password: ***)';
+      '$runtimeType(host: $_host, username: $_username, password: ***)';
 }

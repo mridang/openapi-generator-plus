@@ -14,7 +14,7 @@ namespace PetstoreClient.Auth;
 /// Scheme-specific authenticator for the <c>petStoreBearer</c> security scheme.
 /// Each credential argument left null is read once, in the constructor, from its
 /// environment variable; an empty variable counts as unset, and a credential that is
-/// neither passed nor set fails the constructor with <see cref="InvalidOperationException"/>.
+/// neither passed nor set fails the constructor with <see cref="ArgumentException"/>.
 /// <list type="bullet">
 /// <item><description><c>SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN</c> for <c>token</c></description></item>
 /// </list>

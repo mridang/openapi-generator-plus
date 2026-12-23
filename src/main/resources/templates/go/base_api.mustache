@@ -530,6 +530,12 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 
 		/* Merge config default headers */
 		mergeHeaders(headers, b.config.DefaultHeaders())
+		/* A per-call Cookie replaces a configured one, like any other header. */
+		for name, value := range callHeaders {
+			if value != "" && strings.EqualFold(name, "Cookie") {
+				removeHeader(headers, name)
+			}
+		}
 
 		/* Merge operation-specific headers */
 		mergeHeaders(headers, params.headerParams)
@@ -579,44 +585,26 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			 * arrive as literal `%3D` and break JWT/session cookies. Validate and
 			 * pass through raw instead. Invalid input is a caller mistake and is
 			 * returned as ErrInvalidCookie. */
-			var cookies map[string]string
-			if p, ok := effectiveAuth.(interface {
-				CookieParamsOrErrorContext(context.Context) (map[string]string, error)
-			}); ok {
-				c, cerr := p.CookieParamsOrErrorContext(ctx)
+			/* The cookies of a requirement that names several schemes are written
+			 * in the order it names them (D348), so each member is asked in turn. */
+			cookieMembers := []Authenticator{effectiveAuth}
+			switch combined := effectiveAuth.(type) {
+			case *allOfAuthenticator:
+				cookieMembers = combined.members
+			case *allOfInvalidatingAuthenticator:
+				cookieMembers = combined.members
+			}
+			var cookieParts []string
+			for _, member := range cookieMembers {
+				pairs, cerr := authCookiePairs(ctx, member)
 				if cerr != nil {
 					return "", nil, cerr
 				}
-				cookies = c
-			} else {
-				cookies = effectiveAuth.CookieParams()
+				cookieParts = append(cookieParts, pairs...)
 			}
-			if len(cookies) > 0 {
-				/* A Go map has no order, so the cookies are written sorted by name:
-				 * the same header bytes on every run. */
-				cookieNames := make([]string, 0, len(cookies))
-				for k := range cookies {
-					cookieNames = append(cookieNames, k)
-				}
-				sort.Strings(cookieNames)
-				var cookieParts []string
-				for _, k := range cookieNames {
-					v := cookies[k]
-					if !isValidCookieName(k) {
-						return "", nil, fmt.Errorf("%w: cookie name '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, k)
-					}
-					if !isValidCookieValue(v) {
-						return "", nil, fmt.Errorf("%w: cookie value for '%s' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", ErrInvalidCookie, k)
-					}
-					cookieParts = append(cookieParts, fmt.Sprintf("%s=%s", k, v))
-				}
+			if len(cookieParts) > 0 {
 				freshAuth["cookie"] = struct{}{}
-				cookieStr := strings.Join(cookieParts, "; ")
-				if existing, ok := headers["Cookie"]; ok {
-					headers["Cookie"] = existing + "; " + cookieStr
-				} else {
-					headers["Cookie"] = cookieStr
-				}
+				headers["Cookie"] = joinCookies(takeHeader(headers, "Cookie"), strings.Join(cookieParts, "; "))
 			}
 		}
 
@@ -630,8 +618,15 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			return "", nil, errors_pkg.NewNetworkTimeoutException("the call timed out before it was sent", context.DeadlineExceeded)
 		}
 
-		/* Per-call headers replace a header of the same name from any layer. */
+		/* Per-call headers replace a header of the same name from any layer. The
+		 * Cookie header is joined instead (D348): the caller's value, then the
+		 * cookies of the operation and of the authenticator. An empty value of
+		 * the caller counts as absent. */
+		sdkCookie := takeHeader(headers, "Cookie")
 		mergeHeaders(headers, callHeaders)
+		if cookie := joinCookies(takeHeader(headers, "Cookie"), sdkCookie); cookie != "" {
+			headers["Cookie"] = cookie
+		}
 
 		/* Inject trace context */
 		InjectTraceContext(ctx, headers)
@@ -722,7 +717,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		defer cancel()
 		budgetDeadline = clk.Now().Add(timeout)
 	}
-	invalidator, canReplay := effectiveAuth.(auth.AccessTokenInvalidator)
+	invalidator, canDrop := effectiveAuth.(auth.AccessTokenInvalidator)
 	/* A BodySource that can be read once only is never replayed or retried: the
 	 * original error is returned unchanged. A multipart body is the same when one
 	 * of its file parts is single use; otherwise it is replayed like any body. */
@@ -739,7 +734,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	/* A 401 to the caller's own Authorization says nothing about the
 	 * authenticator's credential, so nothing is renewed and nothing is sent again. */
 	ownAuthorization := params.settings != nil && hasHeader(params.settings.headers, "Authorization")
-	canReplay = canReplay && !streamBody && !ownAuthorization
+	canDrop = canDrop && !ownAuthorization
 	replayed := false
 	retries := 0
 	var lastFailure error
@@ -747,8 +742,9 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		attemptURL, headers, buildErr := buildAttempt()
 		if buildErr != nil {
 			/* Failing to authenticate a second time leaves the failure that
-			 * made it necessary as the answer. */
-			if lastFailure != nil {
+			 * made it necessary as the answer, unless the call was cancelled
+			 * (D349). */
+			if lastFailure != nil && !errors.Is(buildErr, context.Canceled) && !errors.Is(buildErr, context.DeadlineExceeded) {
 				return nil, nil, lastFailure
 			}
 			return nil, nil, buildErr
@@ -827,11 +823,15 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 				}
 			}
 		}
-		if response.StatusCode == http.StatusUnauthorized && canReplay && !replayed {
+		if response.StatusCode == http.StatusUnauthorized && canDrop && !replayed {
+			/* The refused token is dropped whether or not the request can be
+			 * sent again, so the next call does not present it (D349). */
 			dropRefusedToken(invalidator, headers)
-			replayed = true
-			lastFailure = failure
-			continue
+			if !streamBody {
+				replayed = true
+				lastFailure = failure
+				continue
+			}
 		}
 		if !streamBody && retries < maxRetries && isRetryableStatus(response.StatusCode) {
 			proceed, cancelErr := waitBeforeRetry(ctx, clk, budgetDeadline, jitter, retries, response.Headers)
@@ -2030,6 +2030,68 @@ func requestPathOf(path string) string {
 		path = path[:cut]
 	}
 	return path
+}
+
+// authCookiePairs returns the cookies of one authenticator as name=value pairs.
+// RFC 6265: a name or a value is not URL-encoded, because most cookie parsers do
+// not decode it, so `=` (base64 padding) would arrive as a literal `%3D`. Each is
+// validated and passed through as written, and an invalid one is returned as
+// ErrInvalidCookie. A Go map has no order, so the cookies of one authenticator
+// are sorted by name: the same header bytes on every run.
+func authCookiePairs(ctx context.Context, authenticator Authenticator) ([]string, error) {
+	var cookies map[string]string
+	if p, ok := authenticator.(interface {
+		CookieParamsOrErrorContext(context.Context) (map[string]string, error)
+	}); ok {
+		c, err := p.CookieParamsOrErrorContext(ctx)
+		if err != nil {
+			return nil, err
+		}
+		cookies = c
+	} else {
+		cookies = authenticator.CookieParams()
+	}
+	names := make([]string, 0, len(cookies))
+	for name := range cookies {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	pairs := make([]string, 0, len(names))
+	for _, name := range names {
+		value := cookies[name]
+		if !isValidCookieName(name) {
+			return nil, fmt.Errorf("%w: cookie name '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, name)
+		}
+		if !isValidCookieValue(value) {
+			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it", ErrInvalidCookie, name)
+		}
+		pairs = append(pairs, name+"="+value)
+	}
+	return pairs, nil
+}
+
+// takeHeader removes every spelling of name from headers and returns its value,
+// empty when the header is absent.
+func takeHeader(headers map[string]string, name string) string {
+	value := ""
+	for key, v := range headers {
+		if strings.EqualFold(key, name) {
+			value = v
+			delete(headers, key)
+		}
+	}
+	return value
+}
+
+// joinCookies joins two Cookie header values, either of which may be empty.
+func joinCookies(first, second string) string {
+	if first == "" {
+		return second
+	}
+	if second == "" {
+		return first
+	}
+	return first + "; " + second
 }
 
 // isValidCookieName returns true if the value is a valid RFC 6265 cookie name

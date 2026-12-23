@@ -118,9 +118,9 @@ func TestBearerAuthenticator_EmptyTokenIsRejectedAtConstruction(t *testing.T) {
 	}
 	// The rejection reads as the canonical sentence the other SDKs use, only
 	// lowercased as staticcheck ST1005 requires.
-	if _, err := auth.NewBearerAuthenticator("https://api.example.com", ""); err == nil ||
-		err.Error() != "bearer token must not be empty" {
-		t.Errorf("empty token: expected %q, got %v", "bearer token must not be empty", err)
+	want := "missing the credential 'token': pass it, or set the environment variable {{envTokenVariable}}"
+	if _, err := auth.NewBearerAuthenticator("https://api.example.com", ""); err == nil || err.Error() != want {
+		t.Errorf("empty token: expected %q, got %v", want, err)
 	}
 	if _, err := auth.NewBearerAuthenticator("https://api.example.com", "\f"); err == nil ||
 		err.Error() != "bearer token must not be empty" {
@@ -351,10 +351,11 @@ func TestBearerAuthenticator_AnExplicitArgumentWinsOverTheTokenProviderWhichWins
 
 // bhv: auth023
 func TestBearerAuthenticator_AnExplicitlyPassedEmptyCredentialIsRefusedAndNotReplacedByTheEnvironmentValue(t *testing.T) {
-	t.Parallel()
-	a, err := auth.NewBearerAuthenticator("https://api.example.com", "")
-	if err == nil {
-		t.Errorf("expected an explicit empty token to be refused, got %v", a)
+	t.Setenv("{{envTokenVariable}}", "env-token")
+	/* An empty string is an absent value in Go, so a blank one stands for it. */
+	a, err := auth.NewBearerAuthenticator("https://api.example.com", "   ")
+	if a != nil || err == nil || err.Error() != "bearer token must not be empty" {
+		t.Errorf("expected an explicit blank token to be refused, got %v %v", a, err)
 	}
 }
 
@@ -399,5 +400,24 @@ func TestBearerAuthenticator_ASecretTokenIsSentAsItsValueAndNeverPrinted(t *test
 	}
 	if strings.Contains(fmt.Sprintf("%v %+v %#v", a, a, a), "opaque-value") {
 		t.Errorf("the authenticator printed the token")
+	}
+}
+
+// bhv: auth059
+func TestBearerAuthenticator_AnAbsentTokenIsReadFromItsVariableOrFailsAtConstruction(t *testing.T) {
+	t.Setenv("{{envTokenVariable}}", "env-token")
+	a, err := auth.NewBearerAuthenticator("https://api.example.com", "")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got := a.AuthHeaders()["Authorization"]; got != "Bearer env-token" {
+		t.Errorf("expected the token of the variable, got %q", got)
+	}
+
+	t.Setenv("{{envTokenVariable}}", "")
+	_, err = auth.NewBearerAuthenticator("https://api.example.com", "")
+	want := "missing the credential 'token': pass it, or set the environment variable {{envTokenVariable}}"
+	if !errors.Is(err, auth.ErrMissingCredential) || err.Error() != want {
+		t.Errorf("expected %q, got %v", want, err)
 	}
 }

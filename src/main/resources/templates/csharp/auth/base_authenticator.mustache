@@ -39,17 +39,21 @@ public abstract class BaseAuthenticator : IAuthenticator
     }
 
     /// <summary>
-    /// Resolves one credential for a per-scheme authenticator: the explicit
-    /// argument when it is not null, else the environment variable. The
-    /// variable is read once, here, and an empty value counts as unset.
+    /// Resolves one credential for an authenticator: the explicit argument when
+    /// it is not null, else the environment variable. The variable is read once,
+    /// here, and an empty value counts as unset.
     /// </summary>
     /// <param name="explicitValue">The argument the caller passed, or null.</param>
     /// <param name="environmentVariable">The variable to read when no argument was passed.</param>
+    /// <param name="name">The name of the credential; by default the expression passed as <paramref name="explicitValue"/>.</param>
     /// <returns>The credential.</returns>
-    /// <exception cref="InvalidOperationException">
+    /// <exception cref="ArgumentException">
     /// Thrown when the argument is null and the variable is unset or empty.
     /// </exception>
-    protected static string ResolveCredential(string? explicitValue, string environmentVariable)
+    protected static string ResolveCredential(
+        string? explicitValue,
+        string environmentVariable,
+        [System.Runtime.CompilerServices.CallerArgumentExpression(nameof(explicitValue))] string? name = null)
     {
         if (explicitValue is not null)
         {
@@ -58,8 +62,16 @@ public abstract class BaseAuthenticator : IAuthenticator
         string? fromEnvironment = {{{builtin.Environment}}}.GetEnvironmentVariable(environmentVariable);
         if (string.IsNullOrEmpty(fromEnvironment))
         {
-            throw new InvalidOperationException(
-                $"No credential: pass it as an argument or set the {environmentVariable} environment variable");
+            string? credential = name switch
+            {
+                "apiKey" => "api_key",
+                "clientId" => "client_id",
+                "clientSecret" => "client_secret",
+                "redirectUri" => "redirect_uri",
+                _ => name,
+            };
+            throw new ArgumentException(
+                $"Missing the credential '{credential}': pass it, or set the environment variable {environmentVariable}");
         }
         return fromEnvironment;
     }
@@ -71,8 +83,11 @@ public abstract class BaseAuthenticator : IAuthenticator
     /// <param name="explicitValue">The argument the caller passed, or null.</param>
     /// <param name="environmentVariable">The variable to read when no argument was passed.</param>
     /// <returns>The URI.</returns>
+    /// <exception cref="ArgumentException">
+    /// Thrown when the argument is null and the variable is unset or empty.
+    /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// Thrown when the argument is null and the variable is unset, empty or not an absolute URI.
+    /// Thrown when the variable is not an absolute URI.
     /// </exception>
     protected static {{builtin.Uri}} ResolveUri({{builtin.Uri}}? explicitValue, string environmentVariable)
     {
@@ -80,7 +95,7 @@ public abstract class BaseAuthenticator : IAuthenticator
         {
             return explicitValue;
         }
-        string text = ResolveCredential(null, environmentVariable);
+        string text = ResolveCredential(null, environmentVariable, "redirectUri");
         if (!{{builtin.Uri}}.TryCreate(text, UriKind.Absolute, out {{builtin.Uri}}? parsed))
         {
             throw new InvalidOperationException(

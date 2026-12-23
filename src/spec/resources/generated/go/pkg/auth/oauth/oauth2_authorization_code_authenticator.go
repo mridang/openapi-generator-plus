@@ -30,7 +30,7 @@ import (
 // invokes it before ExchangeCode. Callers can compare with errors.Is so they
 // can distinguish a usage error from a network/token-endpoint failure and
 // recover instead of being terminated by a panic.
-var ErrAuthCodeNotExchanged = errors.New("oauth2 authorization code: must call ExchangeCode before requesting auth headers")
+var ErrAuthCodeNotExchanged = errors.New("must call ExchangeCode() before making API requests")
 
 // OAuth2AuthorizationCodeAuthenticator is the authenticator for the OAuth2 Authorization Code flow.
 //
@@ -87,13 +87,14 @@ func (a *OAuth2AuthorizationCodeAuthenticator) currentPKCEVerifier() string {
 	return a.pkceVerifier
 }
 
-// takePKCEVerifier returns the stored verifier and forgets it.
-func (a *OAuth2AuthorizationCodeAuthenticator) takePKCEVerifier() string {
+// forgetPKCEVerifier drops a verifier whose code was exchanged, unless a newer
+// authorization URL has replaced it meanwhile.
+func (a *OAuth2AuthorizationCodeAuthenticator) forgetPKCEVerifier(spent string) {
 	a.pkceMu.Lock()
 	defer a.pkceMu.Unlock()
-	verifier := a.pkceVerifier
-	a.pkceVerifier = ""
-	return verifier
+	if a.pkceVerifier == spent {
+		a.pkceVerifier = ""
+	}
 }
 
 // setPKCEVerifier replaces the stored verifier. OpenID Connect rediscovery uses
@@ -107,7 +108,31 @@ func (a *OAuth2AuthorizationCodeAuthenticator) setPKCEVerifier(verifier string) 
 // NewOAuth2AuthorizationCodeAuthenticator creates a new authorization code authenticator.
 //
 // If refreshURL is empty, the tokenURL is used for refresh requests.
-func NewOAuth2AuthorizationCodeAuthenticator(host, clientID, clientSecret, authorizationURL, tokenURL, redirectURI string, scopes []string, refreshURL string) *OAuth2AuthorizationCodeAuthenticator {
+//
+// An empty credential is read once, here, from its variable:
+//   - SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID for clientID
+//   - SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET for clientSecret
+//   - SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI for redirectURI
+//
+// One found in neither place returns an error that matches
+// auth.ErrMissingCredential.
+func NewOAuth2AuthorizationCodeAuthenticator(host, clientID, clientSecret, authorizationURL, tokenURL, redirectURI string, scopes []string, refreshURL string) (*OAuth2AuthorizationCodeAuthenticator, error) {
+	var err error
+	if clientID, err = auth.ResolveCredential(clientID, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "clientId"); err != nil {
+		return nil, err
+	}
+	if clientSecret, err = auth.ResolveCredential(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET", "clientSecret"); err != nil {
+		return nil, err
+	}
+	if redirectURI, err = auth.ResolveCredential(redirectURI, "SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI", "redirectUri"); err != nil {
+		return nil, err
+	}
+	return newAuthorizationCodeAuthenticator(host, clientID, clientSecret, authorizationURL, tokenURL, redirectURI, scopes, refreshURL), nil
+}
+
+// newAuthorizationCodeAuthenticator builds the authenticator from the values as
+// they are, reading no variable. OpenID Connect builds its delegate with it.
+func newAuthorizationCodeAuthenticator(host, clientID, clientSecret, authorizationURL, tokenURL, redirectURI string, scopes []string, refreshURL string) *OAuth2AuthorizationCodeAuthenticator {
 	if refreshURL == "" {
 		refreshURL = tokenURL
 	}
@@ -231,9 +256,10 @@ func (a *OAuth2AuthorizationCodeAuthenticator) exchangeCode(ctx context.Context,
 		"client_secret": a.clientSecret,
 		"redirect_uri":  a.redirectURI,
 	}
-	/* A verifier exists only after BuildAuthorizationURL; it is single-use, so
-	 * it is dropped whether or not the exchange succeeds. */
-	if verifier := a.takePKCEVerifier(); verifier != "" {
+	/* A verifier exists only after BuildAuthorizationURL. It is kept until an
+	 * exchange succeeds, so a failed one can be tried again. */
+	verifier := a.currentPKCEVerifier()
+	if verifier != "" {
 		params["code_verifier"] = verifier
 	}
 	/* Exchange always POSTs this code and replaces the session; the caching
@@ -241,6 +267,7 @@ func (a *OAuth2AuthorizationCodeAuthenticator) exchangeCode(ctx context.Context,
 	if err := a.tokenManager.exchange(ctx, a.tokenURL, params, idTokenCheck); err != nil {
 		return err
 	}
+	a.forgetPKCEVerifier(verifier)
 	a.tokenExchanged.Store(true)
 	return nil
 }

@@ -261,6 +261,38 @@ class TestOAuth2ClientCredentialsAuthenticator:
         assert "***" in rendered
 
 
+class TestOAuth2ClientCredentialsEnvironment:
+    @pytest.mark.bhv("auth060")
+    def test_a_client_id_that_is_not_passed_is_read_from_the_environment(
+        self, environment: Any
+    ) -> None:
+        def build() -> OAuth2ClientCredentialsAuthenticator:
+            return OAuth2ClientCredentialsAuthenticator(
+                "https://api.example.com",
+                None,
+                "my_client_secret",
+                "https://auth.example.com/token",
+                ["read"],
+            )
+
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "env-client-id")
+        auth = build()
+        api_client = _ScriptedApiClient(_reply_token())
+        auth.set_api_client(api_client)
+        auth.get_auth_headers()
+        sent = parse_qs(str(api_client.requests[0].body))
+        assert sent["client_id"] == ["env-client-id"]
+
+        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID")
+        with pytest.raises(ValueError) as exc_info:
+            build()
+        assert type(exc_info.value) is ValueError
+        assert str(exc_info.value) == (
+            "Missing the credential 'client_id': pass it, or set the environment "
+            "variable SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID"
+        )
+
+
 class TestOAuth2ClientCredentialsScopeSets:
     @pytest.mark.bhv("authscopes001")
     def test_one_token_is_requested_and_cached_per_scope_set(self) -> None:

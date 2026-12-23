@@ -375,6 +375,21 @@ public sealed class OAuth2TokenManager
         bool isRefreshGrant =
             parameters.TryGetValue("grant_type", out string? grantType)
             && grantType == "refresh_token";
+        if (
+            isRefreshGrant
+            && parameters.TryGetValue("refresh_token", out string? offered)
+            && string.IsNullOrEmpty(offered)
+        )
+        {
+            /* The caller read the refresh token before this request was queued;
+             * the session may hold one by now. With none, nothing is sent. */
+            string held = RefreshToken ?? "";
+            if (held.Length == 0)
+            {
+                throw new OAuth2TokenException("The access token expired and no refresh token is held");
+            }
+            parameters = new(parameters) { ["refresh_token"] = held };
+        }
         if (!isRefreshGrant && !string.IsNullOrEmpty(RefreshToken))
         {
             Dictionary<string, string> refreshParams = new()
@@ -706,23 +721,33 @@ public sealed class OAuth2TokenManager
     /// </summary>
     internal static long ParseExpiresIn(JsonElement element)
     {
+        return ParseSeconds(element) ?? 0L;
+    }
+
+    /// <summary>
+    /// Reads a number of seconds: a JSON number that is not negative, floored and
+    /// capped at one year, or a plain decimal string. Anything else, a negative
+    /// number included, is <c>null</c>.
+    /// </summary>
+    internal static long? ParseSeconds(JsonElement element)
+    {
         switch (element.ValueKind)
         {
             case JsonValueKind.Number:
                 if (element.TryGetInt64(out long asInt))
                 {
-                    return Math.Min(asInt, MaxExpiresInSeconds);
+                    return asInt < 0L ? null : Math.Min(asInt, MaxExpiresInSeconds);
                 }
-                if (element.TryGetDouble(out double asDouble))
+                if (element.TryGetDouble(out double asDouble) && double.IsFinite(asDouble) && asDouble >= 0d)
                 {
                     return ClampExpiresIn(asDouble);
                 }
-                return 0L;
+                return null;
             case JsonValueKind.String:
-                string? text = element.GetString()?.Trim();
+                string? text = element.GetString()?.Trim(AsciiWhitespace);
                 if (string.IsNullOrEmpty(text) || !IsPlainDecimal(text))
                 {
-                    return 0L;
+                    return null;
                 }
                 if (
                     double.TryParse(
@@ -735,7 +760,7 @@ public sealed class OAuth2TokenManager
                 {
                     return ClampExpiresIn(parsed);
                 }
-                return 0L;
+                return null;
             case JsonValueKind.Undefined:
             case JsonValueKind.Object:
             case JsonValueKind.Array:
@@ -743,9 +768,11 @@ public sealed class OAuth2TokenManager
             case JsonValueKind.False:
             case JsonValueKind.Null:
             default:
-                return 0L;
+                return null;
         }
     }
+
+    private static readonly char[] AsciiWhitespace = [' ', '\t', '\n', '\r', '\f', '\v'];
 
     /// <summary>
     /// Floors a fractional <c>expires_in</c> and caps it at

@@ -10,6 +10,8 @@
 package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
+import com.example.petstore.auth.AccessTokenInvalidator
+import com.example.petstore.auth.CredentialEnvironment
 import com.example.petstore.auth.HttpAwareAuthenticator
 
 /**
@@ -26,15 +28,27 @@ import com.example.petstore.auth.HttpAwareAuthenticator
  * @param scopes requested scopes
  * @param clientAuthMethod how to transmit the client credentials; defaults to
  *   [ClientAuthMethod.BODY]
+ *
+ * A `clientId` or `clientSecret` that is left out is read once, when the authenticator is built, from
+ * `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID` or `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET`; an empty variable counts as unset.
+ *
+ * @throws IllegalArgumentException if a credential is neither passed nor set in its variable
  */
 open class OAuth2ClientCredentialsAuthenticator(
     private val host: String,
-    private val clientId: String,
-    private val clientSecret: String,
+    clientId: String? = null,
+    clientSecret: String? = null,
     private val tokenUrl: String,
     private val scopes: List<String>,
     private val clientAuthMethod: ClientAuthMethod = ClientAuthMethod.BODY,
-) : HttpAwareAuthenticator {
+) : HttpAwareAuthenticator,
+    AccessTokenInvalidator {
+    private val clientId: String =
+        CredentialEnvironment.require(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "client_id")
+
+    private val clientSecret: String =
+        CredentialEnvironment.require(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET", "client_secret")
+
     private var tokenManager = OAuth2TokenManager()
 
     /**

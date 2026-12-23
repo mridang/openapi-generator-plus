@@ -275,8 +275,8 @@ module {{moduleName}}
           raise ::{{moduleName}}::Errors::SerializationException, 'OIDC discovery document is not a JSON object' unless parsed.is_a?(Hash)
 
           parsed
-        rescue JSON::ParserError => e
-          raise ::{{moduleName}}::Errors::SerializationException.new("OIDC discovery document is not valid JSON: #{e.message}", e)
+        rescue JSON::ParserError
+          raise ::{{moduleName}}::Errors::SerializationException, 'OIDC discovery document is not valid JSON', cause: nil
         end
 
         # Validate the claims of the id_token of a code exchange (OpenID Connect

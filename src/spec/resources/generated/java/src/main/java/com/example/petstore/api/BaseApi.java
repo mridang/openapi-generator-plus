@@ -28,6 +28,7 @@ import com.example.petstore.SseStream;
 import com.example.petstore.StreamOptions;
 import com.example.petstore.TraceContextUtil;
 import com.example.petstore.auth.Authenticator;
+import com.example.petstore.auth.Authenticator.AccessTokenInvalidator;
 import com.example.petstore.auth.ChallengeAuthenticator;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import com.example.petstore.errors.ApiException;
@@ -275,10 +276,15 @@ public abstract class BaseApi {
     }
 
     /**
-     * The composite of {@code parts}; one holding a token authenticator can drop a cached token on
-     * a 401.
+     * The composite of {@code parts}; it can drop a cached token on a 401 only when one of them
+     * can.
      */
     static Authenticator of(java.util.List<Authenticator> parts) {
+      for (Authenticator part : parts) {
+        if (part instanceof AccessTokenInvalidator) {
+          return new AllOfInvalidatingAuthenticator(parts);
+        }
+      }
       for (Authenticator part : parts) {
         if (part instanceof HttpAwareAuthenticator) {
           return new AllOfHttpAwareAuthenticator(parts);
@@ -324,7 +330,7 @@ public abstract class BaseApi {
     }
   }
 
-  private static final class AllOfHttpAwareAuthenticator extends AllOfAuthenticator
+  private static class AllOfHttpAwareAuthenticator extends AllOfAuthenticator
       implements HttpAwareAuthenticator {
     AllOfHttpAwareAuthenticator(java.util.List<Authenticator> parts) {
       super(parts);
@@ -338,12 +344,19 @@ public abstract class BaseApi {
         }
       }
     }
+  }
+
+  private static final class AllOfInvalidatingAuthenticator extends AllOfHttpAwareAuthenticator
+      implements AccessTokenInvalidator {
+    AllOfInvalidatingAuthenticator(java.util.List<Authenticator> parts) {
+      super(parts);
+    }
 
     @Override
     public void invalidateAccessToken() {
       for (Authenticator part : parts()) {
-        if (part instanceof HttpAwareAuthenticator httpAware) {
-          httpAware.invalidateAccessToken();
+        if (part instanceof AccessTokenInvalidator invalidator) {
+          invalidator.invalidateAccessToken();
         }
       }
     }
@@ -351,8 +364,8 @@ public abstract class BaseApi {
     @Override
     public void invalidateRefusedToken(String refusedToken) {
       for (Authenticator part : parts()) {
-        if (part instanceof HttpAwareAuthenticator httpAware) {
-          httpAware.invalidateRefusedToken(refusedToken);
+        if (part instanceof AccessTokenInvalidator invalidator) {
+          invalidator.invalidateRefusedToken(refusedToken);
         }
       }
     }
@@ -911,9 +924,8 @@ public abstract class BaseApi {
         headers.put(callHeader.getKey(), callHeader.getValue());
       }
     }
-    Map<String, String> sentAuthHeaders = Map.of();
     if (effectiveAuth != null) {
-      sentAuthHeaders = effectiveAuth.getAuthHeaders();
+      Map<String, String> authHeaders = effectiveAuth.getAuthHeaders();
       /* A deadline spent while the credential was being obtained is a timeout: the
        * request never reaches the transport (misc030). */
       if (timeoutMillis != null
@@ -924,7 +936,7 @@ public abstract class BaseApi {
             method.toUpperCase(java.util.Locale.ROOT),
             requestPathOf(url));
       }
-      headers.putAll(sentAuthHeaders);
+      headers.putAll(authHeaders);
       /* A Digest authenticator answers the challenge it remembers up front (D192). */
       if (effectiveAuth instanceof ChallengeAuthenticator challenged) {
         String answer =
@@ -967,12 +979,18 @@ public abstract class BaseApi {
           }
           cookieJoiner.add(name + "=" + value);
         }
-        String existing = headers.get("Cookie");
-        if (existing != null && !existing.isEmpty()) {
-          headers.put("Cookie", existing + "; " + cookieJoiner);
-        } else {
-          headers.put("Cookie", cookieJoiner.toString());
-        }
+        /* A header name has no case, so a caller's `cookie` is this header. An empty value
+         * counts as absent. */
+        String existing =
+            headers.entrySet().stream()
+                .filter(header -> header.getKey().equalsIgnoreCase("Cookie"))
+                .map(Map.Entry::getValue)
+                .findFirst()
+                .orElse("");
+        headers.keySet().removeIf(name -> name.equalsIgnoreCase("Cookie"));
+        headers.put(
+            "Cookie",
+            existing.isEmpty() ? cookieJoiner.toString() : existing + "; " + cookieJoiner);
       }
     }
     TraceContextUtil.injectTraceContext(headers);
@@ -1013,7 +1031,6 @@ public abstract class BaseApi {
           contentType,
           returnType,
           renewableAuth,
-          sentAuthHeaders,
           timeoutMillis,
           maxRetries,
           idleTimeoutMillis,
@@ -1033,7 +1050,6 @@ public abstract class BaseApi {
               contentType,
               returnType,
               renewableAuth,
-              sentAuthHeaders,
               timeoutMillis,
               maxRetries,
               idleTimeoutMillis,
@@ -1148,7 +1164,6 @@ public abstract class BaseApi {
       String contentType,
       @Nullable Type returnType,
       @Nullable Authenticator effectiveAuth,
-      Map<String, String> sentAuthHeaders,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
@@ -1248,7 +1263,6 @@ public abstract class BaseApi {
           headers,
           requestBody,
           effectiveAuth,
-          sentAuthHeaders,
           timeoutMillis,
           maxRetries,
           idleTimeoutMillis,
@@ -1257,14 +1271,7 @@ public abstract class BaseApi {
 
     ApiHttpResponse response =
         sendReplayingOnUnauthorized(
-            method,
-            url,
-            headers,
-            requestBody,
-            effectiveAuth,
-            sentAuthHeaders,
-            timeoutMillis,
-            maxRetries);
+            method, url, headers, requestBody, effectiveAuth, timeoutMillis, maxRetries);
 
     if (response.statusCode() < 200 || response.statusCode() >= 300) {
       throw ApiException.fromResponse(
@@ -1392,22 +1399,13 @@ public abstract class BaseApi {
       Map<String, String> headers,
       @Nullable Object requestBody,
       @Nullable Authenticator auth,
-      Map<String, String> sentAuthHeaders,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
       @Nullable Map<String, ErrorFactory> errorSchemas) {
     ApiStreamResponse response =
         sendStreamReplayingOnUnauthorized(
-            method,
-            url,
-            headers,
-            requestBody,
-            auth,
-            sentAuthHeaders,
-            timeoutMillis,
-            maxRetries,
-            idleTimeoutMillis);
+            method, url, headers, requestBody, auth, timeoutMillis, maxRetries, idleTimeoutMillis);
     if (response.statusCode() < 200 || response.statusCode() >= 300) {
       ApiHttpResponse failed = response.readBounded(STREAM_ERROR_BODY_LIMIT);
       throw ApiException.fromResponse(
@@ -1429,7 +1427,6 @@ public abstract class BaseApi {
       Map<String, String> headers,
       @Nullable Object requestBody,
       @Nullable Authenticator auth,
-      Map<String, String> sentAuthHeaders,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis) {
@@ -1447,10 +1444,10 @@ public abstract class BaseApi {
       return apiClient.sendStreaming(
           method, url, headers, requestBody, timeoutMillis, maxRetries, idleTimeoutMillis);
     }
-    if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
+    if (response.statusCode() != 401 || !(auth instanceof AccessTokenInvalidator invalidator)) {
       return response;
     }
-    dropRefusedToken(tokenAuth, headers);
+    dropRefusedToken(invalidator, headers);
     boolean replayable =
         requestBody == null
             || requestBody instanceof String
@@ -1459,8 +1456,14 @@ public abstract class BaseApi {
     if (!replayable) {
       return response;
     }
-    Map<String, String> fresh = tokenAuth.getAuthHeaders();
-    if (fresh.equals(sentAuthHeaders)) {
+    Map<String, String> fresh;
+    try {
+      fresh = renewedHeaders(auth);
+    } catch (java.util.concurrent.CancellationException cancelled) {
+      response.close();
+      throw cancelled;
+    }
+    if (fresh == null) {
       return response;
     }
     response.close();
@@ -1513,6 +1516,28 @@ public abstract class BaseApi {
   }
 
   /**
+   * Adds the per-call headers of a caller to the headers of an operation. A non-empty per-call
+   * {@code Cookie} value goes before the cookie parameters of the operation; an empty one counts as
+   * absent.
+   *
+   * @param headerParams the headers of the operation, changed in place
+   * @param callHeaders the per-call headers of the caller
+   */
+  protected static void addCallHeaders(
+      Map<String, String> headerParams, Map<String, String> callHeaders) {
+    String operationCookie = headerParams.get("Cookie");
+    for (Map.Entry<String, String> callHeader : callHeaders.entrySet()) {
+      if (operationCookie != null && callHeader.getKey().equalsIgnoreCase("Cookie")) {
+        if (!callHeader.getValue().isEmpty()) {
+          headerParams.put("Cookie", callHeader.getValue() + "; " + operationCookie);
+        }
+      } else {
+        headerParams.put(callHeader.getKey(), callHeader.getValue());
+      }
+    }
+  }
+
+  /**
    * Whether a request body can be sent again: no body, text, bytes, a replayable body source, or a
    * multipart form whose every file part is replayable. A single-use source is never sent twice.
    * Mirrors {@code DefaultApiClient.isReplayableBody}, which is package-private to the transport
@@ -1546,11 +1571,26 @@ public abstract class BaseApi {
   }
 
   /**
+   * The headers of a renewed credential after a {@code 401}, or {@code null} when the renewal
+   * failed, so the caller keeps the {@code 401}. A cancellation is not a failed renewal.
+   */
+  @Nullable
+  private static Map<String, String> renewedHeaders(Authenticator auth) {
+    try {
+      return auth.getAuthHeaders();
+    } catch (java.util.concurrent.CancellationException cancelled) {
+      throw cancelled;
+    } catch (RuntimeException renewalFailed) {
+      return null;
+    }
+  }
+
+  /**
    * Drop the access token that a request sent with these headers was refused with. A newer token
    * that another call has obtained meanwhile is kept. A request without a Bearer token drops
    * whatever token is cached.
    */
-  private static void dropRefusedToken(HttpAwareAuthenticator auth, Map<String, String> headers) {
+  private static void dropRefusedToken(AccessTokenInvalidator auth, Map<String, String> headers) {
     String prefix = "Bearer ";
     for (Map.Entry<String, String> header : headers.entrySet()) {
       String value = header.getValue();
@@ -1563,16 +1603,15 @@ public abstract class BaseApi {
   }
 
   /**
-   * Send the request, and when an OAuth2 or OpenID Connect authenticator was refused with {@code
-   * 401}, drop its cached access token and send the request once more with the fresh authentication
-   * headers.
+   * Send the request, and when an {@link AccessTokenInvalidator} was refused with {@code 401}, drop
+   * its cached access token and send the request once more with the fresh authentication headers.
    *
    * <p>A second {@code 401} is returned as is, so the caller sees the usual {@code
    * UnauthorizedException}. The request is not sent again when its body is single use, or a
-   * multipart form holding a single-use part (it cannot be replayed), or when the authenticator has
-   * no fresher credential to offer. Authenticators that are not {@link HttpAwareAuthenticator} (API
-   * key, basic, bearer) never replay, except a Digest authenticator, which answers the server's
-   * challenge and replays once under the same rules (D192).
+   * multipart form holding a single-use part (it cannot be replayed), or when the renewal fails.
+   * Authenticators that are not {@link AccessTokenInvalidator} (API key, basic, bearer) never
+   * replay, except a Digest authenticator, which answers the server's challenge and replays once
+   * under the same rules (D192).
    */
   private ApiHttpResponse sendReplayingOnUnauthorized(
       String method,
@@ -1580,7 +1619,6 @@ public abstract class BaseApi {
       Map<String, String> headers,
       @Nullable Object requestBody,
       @Nullable Authenticator auth,
-      Map<String, String> sentAuthHeaders,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries) {
     ApiHttpResponse response = send(method, url, headers, requestBody, timeoutMillis, maxRetries);
@@ -1593,10 +1631,10 @@ public abstract class BaseApi {
       headers.put("Authorization", answer);
       return send(method, url, headers, requestBody, timeoutMillis, maxRetries);
     }
-    if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
+    if (response.statusCode() != 401 || !(auth instanceof AccessTokenInvalidator invalidator)) {
       return response;
     }
-    dropRefusedToken(tokenAuth, headers);
+    dropRefusedToken(invalidator, headers);
     boolean replayable =
         requestBody == null
             || requestBody instanceof String
@@ -1605,8 +1643,8 @@ public abstract class BaseApi {
     if (!replayable) {
       return response;
     }
-    Map<String, String> fresh = tokenAuth.getAuthHeaders();
-    if (fresh.equals(sentAuthHeaders)) {
+    Map<String, String> fresh = renewedHeaders(auth);
+    if (fresh == null) {
       return response;
     }
     headers.keySet().removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));

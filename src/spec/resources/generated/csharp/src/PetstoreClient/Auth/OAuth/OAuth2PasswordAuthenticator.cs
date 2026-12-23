@@ -37,33 +37,49 @@ public class OAuth2PasswordAuthenticator
     /// Create a new password authenticator.
     /// </summary>
     /// <param name="host">API base URL.</param>
-    /// <param name="clientId">OAuth2 client ID.</param>
-    /// <param name="clientSecret">OAuth2 client secret.</param>
+    /// <param name="clientId">OAuth2 client ID, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID</c>.</param>
+    /// <param name="clientSecret">OAuth2 client secret, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET</c>.</param>
     /// <param name="tokenUrl">Token endpoint URL.</param>
-    /// <param name="username">Resource owner username.</param>
-    /// <param name="password">Resource owner password.</param>
+    /// <param name="username">Resource owner username, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME</c>.</param>
+    /// <param name="password">Resource owner password, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD</c>.</param>
     /// <param name="scopes">Requested scopes.</param>
     /// <param name="refreshUrl">Refresh token endpoint URL. Falls back to tokenUrl if null.</param>
     /// <param name="clientAuthMethod">How to transmit the client credentials. Defaults to <see cref="ClientAuthMethod.Body"/>.</param>
     public OAuth2PasswordAuthenticator(
         string host,
-        string clientId,
-        SecretString clientSecret,
+        string? clientId,
+        SecretString? clientSecret,
         Uri tokenUrl,
-        string username,
-        SecretString password,
+        string? username,
+        SecretString? password,
         string[] scopes,
         Uri? refreshUrl = null,
         ClientAuthMethod clientAuthMethod = ClientAuthMethod.Body
     )
     {
         _host = host;
-        _clientId = clientId;
-        _clientSecret = clientSecret;
+        _clientId = ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID");
+        _clientSecret =
+            clientSecret
+            ?? new SecretString(
+                ResolveCredential(
+                    null,
+                    "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET",
+                    nameof(clientSecret)
+                )
+            );
         _tokenUrl = tokenUrl;
         _refreshUrl = refreshUrl ?? tokenUrl;
-        _username = username;
-        _password = password;
+        _username = ResolveCredential(username, "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME");
+        _password =
+            password
+            ?? new SecretString(
+                ResolveCredential(
+                    null,
+                    "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD",
+                    nameof(password)
+                )
+            );
         _scopes = [.. scopes];
         _clientAuthMethod = clientAuthMethod;
     }

@@ -299,8 +299,8 @@ public sealed class Client : IClient
     /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
     /// <param name="callHook">The hook that runs around every operation call, or null for none.</param>
     /// <returns>Configured client instance.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when no host or no credential is available.</exception>
-    /// <exception cref="ArgumentException">Thrown when both a token and a token provider are passed.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when no host is available.</exception>
+    /// <exception cref="ArgumentException">Thrown when no credential is available, or when both a token and a token provider are passed.</exception>
     public static Client FromEnvironment(
         string? host = null,
         string? token = null,
@@ -319,21 +319,10 @@ public sealed class Client : IClient
         /* A token together with a provider is refused. Otherwise the explicit token is kept as
          * given (an empty one is refused by the authenticator, never replaced by the environment),
          * then the token provider, which is an explicit argument and outranks the environment
-         * variable (D108), then the environment variable. */
+         * variable (D108), then the environment variable, which the authenticator reads. */
         if (token is not null && tokenProvider is not null)
         {
-            throw new ArgumentException(
-                "Pass a token or a tokenProvider, not both",
-                nameof(tokenProvider)
-            );
-        }
-        if (token is not null)
-        {
-            return new Client(
-                new BearerAuthenticator(resolvedHost, token),
-                transportOptions,
-                callHook
-            );
+            throw new ArgumentException("Pass either a token or a token provider, not both");
         }
         if (tokenProvider is not null)
         {
@@ -343,17 +332,10 @@ public sealed class Client : IClient
                 callHook
             );
         }
-        string? fromEnvironment = FirstSet(null, "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
-        if (fromEnvironment is not null)
-        {
-            return new Client(
-                new BearerAuthenticator(resolvedHost, fromEnvironment),
-                transportOptions,
-                callHook
-            );
-        }
-        throw new InvalidOperationException(
-            "No credential: pass token or tokenProvider, or set the SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN environment variable"
+        return new Client(
+            new BearerAuthenticator(resolvedHost, token),
+            transportOptions,
+            callHook
         );
     }
 

@@ -85,7 +85,8 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 
 def make_client() -> {{clientClassName}}:
     authenticator = OAuth2ClientCredentialsAuthenticator(
-        "https://api.example.com", "client-id", "client-secret", "https://auth.example.com/token")
+        "https://api.example.com", "client-id", "client-secret",
+        "https://auth.example.com/token", ["read"])
     return {{clientClassName}}(authenticator)
 ```
 
@@ -118,7 +119,7 @@ from {{packageName}}.{{clientClassFile}} import {{clientClassName}}
 def make_client() -> {{clientClassName}}:
     authenticator = OAuth2PasswordAuthenticator(
         "https://api.example.com", "client-id", "client-secret",
-        "https://auth.example.com/token", "username", "password")
+        "https://auth.example.com/token", "username", "password", ["read"])
     return {{clientClassName}}(authenticator)
 ```
 
@@ -212,7 +213,8 @@ from {{packageName}}.auth.oauth.oauth2_client_credentials_authenticator import O
 
 def make_authenticator() -> OAuth2ClientCredentialsAuthenticator:
     return OAuth2ClientCredentialsAuthenticator(
-        "https://api.example.com", "client-id", "client-secret", "https://auth.example.com/token",
+        "https://api.example.com", "client-id", "client-secret",
+        "https://auth.example.com/token", ["read"],
         client_auth_method=ClientAuthMethod.BASIC)
 ```
 

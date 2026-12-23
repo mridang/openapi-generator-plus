@@ -133,7 +133,7 @@ public class TasksApi extends BaseApi implements TasksApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getCurrentTask",

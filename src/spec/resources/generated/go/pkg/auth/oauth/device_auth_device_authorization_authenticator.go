@@ -33,7 +33,10 @@ func NewDeviceAuthDeviceAuthorizationAuthenticator(host string, clientId string)
 	if clientId, err = auth.ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID", "clientId"); err != nil {
 		return nil, err
 	}
-	inner := NewOAuth2DeviceAuthorizationAuthenticator(host, clientId, "https://auth.example.com/oauth/device", "https://auth.example.com/oauth/token", []string{"pets:read", "pets:write"}, "")
+	inner, err := constructed(NewOAuth2DeviceAuthorizationAuthenticator(host, clientId, "https://auth.example.com/oauth/device", "https://auth.example.com/oauth/token", []string{"pets:read", "pets:write"}, ""))
+	if err != nil {
+		return nil, err
+	}
 	return &DeviceAuthDeviceAuthorizationAuthenticator{
 		OAuth2DeviceAuthorizationAuthenticator: inner,
 	}, nil

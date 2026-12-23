@@ -24,33 +24,38 @@ use PetstoreClient\SecretString;
  */
 class BasicAuthenticator extends BaseAuthenticator
 {
+    protected const array ENV_VARS = [
+        'username' => 'SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME',
+        'password' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD',
+    ];
+
     private readonly string $host;
     private readonly string $username;
     private readonly SecretString $password;
 
     /**
      * @param string      $host     the API base URL
-     * @param string|null $username the user name; when null, the environment variable of the generated
-     *                              authenticator is used (an empty value counts as unset)
-     * @param string|SecretString|null $password the password; when null, the environment variable of the generated
-     *                              authenticator is used (an empty value counts as unset)
-     * @throws \InvalidArgumentException when a credential is neither passed nor in the environment
+     * @param string|null $username the user name; when null, it is read from the environment
+     *                              variable in ENV_VARS (an empty variable counts as unset)
+     * @param string|SecretString|null $password the password; when null, it is read from the environment
+     *                              variable in ENV_VARS (an empty variable counts as unset)
+     * @throws \InvalidArgumentException when a credential is missing, empty or malformed
      */
     public function __construct(
         string $host,
         ?string $username = null,
         #[\SensitiveParameter] string|SecretString|null $password = null
     ) {
-        $username ??= static::environmentCredential('username');
+        $username = static::credentialOrEnvironment($username, 'username');
         if ($password instanceof SecretString) {
             $password = $password->expose();
         }
-        $password ??= static::environmentCredential('password');
-        if ($username === null || $password === null) {
-            throw new \InvalidArgumentException(
-                'Basic auth credentials are required: pass a username and a password'
-                . static::environmentHint('username', 'password')
-            );
+        $password = static::credentialOrEnvironment($password, 'password');
+        if ($username === '') {
+            throw new \InvalidArgumentException('Basic auth username must not be empty');
+        }
+        if ($password === '') {
+            throw new \InvalidArgumentException('Basic auth password must not be empty');
         }
         /* RFC 7617 §2 — user-id MUST NOT contain ':' (it is the field
          * separator) and neither user-id nor password may carry CR/LF/NUL

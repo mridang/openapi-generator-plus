@@ -41,7 +41,10 @@ func NewSsoAuthAuthenticator(host string, clientId string, clientSecret string, 
 	if redirectUri, err = auth.ResolveCredential(redirectUri, "SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI", "redirectUri"); err != nil {
 		return nil, err
 	}
-	inner := NewOpenIdConnectAuthenticator(host, "https://auth.example.com/.well-known/openid-configuration", clientId, clientSecret, redirectUri, nil)
+	inner, err := constructed(NewOpenIdConnectAuthenticator(host, "https://auth.example.com/.well-known/openid-configuration", clientId, clientSecret, redirectUri, nil))
+	if err != nil {
+		return nil, err
+	}
 	return &SsoAuthAuthenticator{
 		OpenIdConnectAuthenticator: inner,
 	}, nil

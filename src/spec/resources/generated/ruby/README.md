@@ -60,7 +60,7 @@ The `clock:` keyword of the client's `new` injects the clock the SDK reads time 
 
 ### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again, but the token is still dropped. If no new token can be obtained, the 401 is reported. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
 ### Request id
 
@@ -192,7 +192,7 @@ tenant_hook = Class.new do
   end
 end.new
 
-client = Petstore::Client::Petstore.with_token('/api/v3', 'token', call_hook: tenant_hook)
+client = Petstore::Client::Petstore.with_token('https://api.example.com', 'token', call_hook: tenant_hook)
 ```
 
 **OpenTelemetry.** This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTelemetry gem: the Ruby OpenTelemetry metrics API is not stable yet, so the same hook is shown as a recipe instead. It records one span per call, named with the operation id, of kind client, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (the status code as text for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). It also records the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, the call's `duration` in seconds) with the same attributes, under an instrumentation scope named after the gem and carrying its version. It injects the `traceparent` header itself, so the span sent to the server is the client span. Add `opentelemetry-api` and `opentelemetry-metrics-api` to your own `Gemfile`; without an OpenTelemetry SDK it does nothing.
@@ -265,7 +265,7 @@ end
 ```
 
 ```rb
-client = Petstore::Client::Petstore.with_token('/api/v3', 'token', call_hook: TelemetryCallHook.new)
+client = Petstore::Client::Petstore.with_token('https://api.example.com', 'token', call_hook: TelemetryCallHook.new)
 ```
 
 ### Operations and OAuth scopes
@@ -398,7 +398,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 
 ### Credentials
 
-A credential comes from the first of: the value you pass to the constructor, for a Bearer token a token provider (`token_provider:`, called for every request), and the environment variable of its security scheme. The variable is read only when neither was passed, once, when the authenticator is built, and an empty variable counts as unset. A client whose required credential is missing is not built: the constructor raises `ArgumentError`.
+A credential comes from the first of: the value you pass to the constructor, for a Bearer token a token provider (`token_provider:`, called for every request) or, for `ApiKeyAuthenticator`, an API key provider (`api_key_provider:`, called for every request), and the environment variable of its security scheme. The variable is read only when neither was passed, once, when the authenticator is built, and an empty variable counts as unset. A client whose required credential is missing is not built: the constructor raises `ArgumentError`.
 
 | Security scheme | Credential | Environment variable |
 |---|---|---|

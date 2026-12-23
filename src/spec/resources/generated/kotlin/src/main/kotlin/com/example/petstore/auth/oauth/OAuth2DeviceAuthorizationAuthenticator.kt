@@ -12,12 +12,12 @@ package com.example.petstore.auth.oauth
 import com.example.petstore.ApiClient
 import com.example.petstore.Clock
 import com.example.petstore.SystemClock
+import com.example.petstore.auth.AccessTokenInvalidator
+import com.example.petstore.auth.CredentialEnvironment
 import com.example.petstore.auth.HttpAwareAuthenticator
 import com.example.petstore.errors.OAuth2ServerException
 import com.example.petstore.errors.OAuth2TokenException
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Duration.Companion.seconds
@@ -41,15 +41,21 @@ import kotlin.time.Duration.Companion.seconds
  * @param tokenUrl token endpoint URL
  * @param scopes requested scopes
  * @param refreshUrl refresh token endpoint URL (falls back to [tokenUrl] if null)
+ *
+ * A `clientId` that is left out is read once, when the authenticator is built, from
+ * `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`; an empty variable counts as unset.
+ *
+ * @throws IllegalArgumentException if a credential is neither passed nor set in its variable
  */
 open class OAuth2DeviceAuthorizationAuthenticator(
     private val host: String,
-    private val clientId: String,
+    clientId: String? = null,
     private val deviceAuthorizationUrl: String,
     private val tokenUrl: String,
     private val scopes: List<String>,
     private val refreshUrl: String? = null,
-) : HttpAwareAuthenticator {
+) : HttpAwareAuthenticator,
+    AccessTokenInvalidator {
     /**
      * The answer of the device authorization endpoint (RFC 8628 section 3.2).
      *
@@ -58,7 +64,7 @@ open class OAuth2DeviceAuthorizationAuthenticator(
      * @property verificationUri the URI the user visits to approve the request
      * @property verificationUriComplete the verification URI with the user code included, if sent
      * @property expiresIn the lifetime of the device code, in seconds
-     * @property interval the seconds to wait between polls (5 when the server sends none)
+     * @property interval the seconds to wait between polls (5 when the server sends none or an unusable one)
      */
     data class DeviceAuthorization(
         val deviceCode: String,
@@ -68,6 +74,9 @@ open class OAuth2DeviceAuthorizationAuthenticator(
         val expiresIn: Long,
         val interval: Long,
     )
+
+    private val clientId: String =
+        CredentialEnvironment.require(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "client_id")
 
     internal val tokenManager: OAuth2TokenManager = OAuth2TokenManager()
 
@@ -128,20 +137,13 @@ open class OAuth2DeviceAuthorizationAuthenticator(
         val complete = json["verification_uri_complete"] as? JsonPrimitive
         val verificationUriComplete =
             if (complete != null && complete.isString && complete.content.isNotEmpty()) complete.content else null
-        val intervalElement: JsonElement? = json["interval"]
-        val interval =
-            if (intervalElement == null || intervalElement is JsonNull) {
-                DEFAULT_INTERVAL_SECONDS
-            } else {
-                tokenManager.parseLifetime(intervalElement)
-            }
         return DeviceAuthorization(
             deviceCode,
             userCode,
             verificationUri,
             verificationUriComplete,
-            tokenManager.parseLifetime(json["expires_in"]),
-            interval,
+            tokenManager.parseLifetime(json["expires_in"]) ?: 0L,
+            tokenManager.parseLifetime(json["interval"]) ?: DEFAULT_INTERVAL_SECONDS,
         )
     }
 

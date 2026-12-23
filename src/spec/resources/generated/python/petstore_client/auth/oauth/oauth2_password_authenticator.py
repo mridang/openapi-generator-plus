@@ -13,12 +13,13 @@ from dataclasses import dataclass, field
 from typing import Dict, Optional, Sequence
 
 from ...api_client import ApiClient
+from .._credentials import resolve_credential
 from ..http_aware_authenticator import HttpAwareAuthenticator
 from .client_auth_method import ClientAuthMethod
 from .oauth2_token_manager import OAuth2TokenManager
 
 
-@dataclass(frozen=True, eq=False)
+@dataclass(frozen=True, eq=False, init=False)
 class OAuth2PasswordAuthenticator(HttpAwareAuthenticator):
     """Authenticator for the OAuth2 Resource Owner Password flow.
 
@@ -34,11 +35,15 @@ class OAuth2PasswordAuthenticator(HttpAwareAuthenticator):
 
     Args:
         host: API base URL.
-        client_id: OAuth2 client ID.
-        client_secret: OAuth2 client secret.
+        client_id: OAuth2 client ID; ``None`` reads
+            ``SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID``.
+        client_secret: OAuth2 client secret; ``None`` reads
+            ``SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET``.
         token_url: Token endpoint URL.
-        username: Resource owner username.
-        password: Resource owner password.
+        username: Resource owner username; ``None`` reads
+            ``SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME``.
+        password: Resource owner password; ``None`` reads
+            ``SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD``.
         scopes: Requested scopes.
         refresh_url: Token refresh endpoint URL. If ``None``, falls back
             to ``token_url``.
@@ -55,21 +60,54 @@ class OAuth2PasswordAuthenticator(HttpAwareAuthenticator):
     username: str
     # repr=False so the resource owner password is never leaked through repr/str.
     password: str = field(repr=False)
-    scopes: Sequence[str] = ()
+    scopes: Sequence[str]
     refresh_url: Optional[str] = None
     client_auth_method: ClientAuthMethod = ClientAuthMethod.BODY
     # init=False, compare=False: the token cache is internal runtime state, not
-    # part of the authenticator's configured identity. default_factory creates a
-    # fresh manager per instance.
-    _token_manager: OAuth2TokenManager = field(
-        init=False, repr=False, compare=False, default_factory=OAuth2TokenManager
-    )
+    # part of the authenticator's configured identity. Each instance gets a
+    # fresh manager.
+    _token_manager: OAuth2TokenManager = field(init=False, repr=False, compare=False)
 
-    def __post_init__(self) -> None:
-        # Normalise scopes to a tuple so the frozen instance holds an immutable
+    def __init__(
+        self,
+        host: str,
+        client_id: Optional[str],
+        client_secret: Optional[str],
+        token_url: str,
+        username: Optional[str],
+        password: Optional[str],
+        scopes: Sequence[str],
+        refresh_url: Optional[str] = None,
+        *,
+        client_auth_method: ClientAuthMethod = ClientAuthMethod.BODY,
+    ) -> None:
+        client_id = resolve_credential(
+            client_id, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "client_id"
+        )
+        client_secret = resolve_credential(
+            client_secret,
+            "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET",
+            "client_secret",
+        )
+        username = resolve_credential(
+            username, "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", "username"
+        )
+        password = resolve_credential(
+            password, "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD", "password"
+        )
+        # Scopes are held as a tuple so the frozen instance holds an immutable
         # sequence. object.__setattr__ is required to assign on a frozen
         # dataclass.
-        object.__setattr__(self, "scopes", tuple(self.scopes))
+        object.__setattr__(self, "host", host)
+        object.__setattr__(self, "client_id", client_id)
+        object.__setattr__(self, "client_secret", client_secret)
+        object.__setattr__(self, "token_url", token_url)
+        object.__setattr__(self, "username", username)
+        object.__setattr__(self, "password", password)
+        object.__setattr__(self, "scopes", tuple(scopes))
+        object.__setattr__(self, "refresh_url", refresh_url)
+        object.__setattr__(self, "client_auth_method", client_auth_method)
+        object.__setattr__(self, "_token_manager", OAuth2TokenManager())
 
     @property
     def _refresh_url(self) -> str:
@@ -101,7 +139,7 @@ class OAuth2PasswordAuthenticator(HttpAwareAuthenticator):
         """
         self._token_manager.invalidate_refused_token(refused_token)
 
-    def _with_scopes(self, scopes: Sequence[str]) -> "OAuth2PasswordAuthenticator":
+    def with_scopes(self, scopes: Sequence[str]) -> "OAuth2PasswordAuthenticator":
         """This authenticator for one operation's scopes, with that set's own token."""
         if not scopes or set(scopes) == set(self.scopes):
             return self

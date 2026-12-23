@@ -66,7 +66,7 @@ describe 'Client' do
       _({{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}')).wont_be_nil
       ENV.delete(variable)
       error = _(-> { {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}') }).must_raise ArgumentError
-      _(error.message).must_equal "Missing Bearer token: pass it or set the environment variable #{variable}"
+      _(error.message).must_equal "Missing the credential 'token': pass it, or set the environment variable #{variable}"
     ensure
       if saved.nil?
         ENV.delete(variable)
@@ -94,7 +94,7 @@ describe 'Client' do
 
     error = _(-> { {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}') }).must_raise ArgumentError
 
-    _(error.message).must_equal "Missing Bearer token: pass it or set the environment variable #{prefix}_TOKEN"
+    _(error.message).must_equal "Missing the credential 'token': pass it, or set the environment variable #{prefix}_TOKEN"
   end
 
   # bhv: lifecycle006
@@ -460,7 +460,7 @@ describe 'Client' do
     begin
       ENV[variable] = ''
       error = _(-> { {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}') }).must_raise ArgumentError
-      _(error.message).must_equal "Missing Bearer token: pass it or set the environment variable #{variable}"
+      _(error.message).must_equal "Missing the credential 'token': pass it, or set the environment variable #{variable}"
     ensure
       if saved.nil?
         ENV.delete(variable)

@@ -30,6 +30,8 @@ from petstore_client.auth.oauth.oauth2_device_authorization_authenticator import
     DeviceAuthorization,
     OAuth2DeviceAuthorizationAuthenticator,
 )
+from petstore_client.cancellation_token import CancellationToken
+from petstore_client.clock import SystemClock
 
 
 class _SentRequest(NamedTuple):
@@ -124,8 +126,50 @@ class TestOAuth2TokenManager:
                 "https://auth.example.com/token", {"grant_type": "client_credentials"}
             )
 
+        assert type(exc_info.value) is OAuth2TokenException
         assert str(exc_info.value) == "The token manager has been stopped."
         assert api_client.requests == []
+
+    @pytest.mark.bhv("authoauthtwotokenmgr052")
+    def test_the_token_manager_orders_the_body_of_a_grant_it_is_handed(self) -> None:
+        manager = OAuth2TokenManager()
+        api_client = _ScriptedApiClient(_token_reply(access_token="a1"))
+        manager.set_api_client(api_client)
+
+        manager.get_access_token(
+            "https://auth.example.com/token",
+            {
+                "scope": "s",
+                "code_verifier": "v",
+                "redirect_uri": "r",
+                "client_id": "cid",
+                "code": "c",
+                "grant_type": "authorization_code",
+                "audience": "a",
+            },
+        )
+
+        assert api_client.requests[-1].body == (
+            "grant_type=authorization_code&code=c&client_id=cid&redirect_uri=r"
+            "&scope=s&audience=a&code_verifier=v"
+        )
+
+    @pytest.mark.parametrize("lifetime", ["3600.", ".5"])
+    @pytest.mark.bhv("authoauthtwotokenmgr053")
+    def test_a_lifetime_that_is_not_a_plain_decimal_leaves_the_token_stale(
+        self, lifetime: str
+    ) -> None:
+        manager = OAuth2TokenManager()
+        api_client = _ScriptedApiClient(
+            _token_reply(access_token="a1", expires_in=lifetime)
+        )
+        manager.set_api_client(api_client)
+        grant = {"grant_type": "client_credentials"}
+
+        manager.get_access_token("https://auth.example.com/token", grant)
+        manager.get_access_token("https://auth.example.com/token", grant)
+
+        assert len(api_client.requests) == 2
 
     @pytest.mark.bhv("authoauthtwotokenmgr043")
     def test_the_token_request_body_is_serialised_with_its_parameters_in_one_fixed_key_order(
@@ -1946,6 +1990,60 @@ class TestOAuth2DeviceAuthorizationAuthenticator:
 
         assert auth.get_auth_headers() == {"Authorization": "Bearer device-token"}
         assert "device-token" not in repr(auth)
+
+    @pytest.mark.bhv("authoauthtwodevice707")
+    def test_a_stale_device_token_without_a_refresh_token_sends_no_token_request(
+        self, fake_clock: Any
+    ) -> None:
+        client = _replies(
+            (200, '{"access_token":"a","expires_in":0}'), clock=fake_clock
+        )
+        auth = _device_authenticator(client)
+        auth.poll_for_token(_authorization(5))
+
+        with pytest.raises(OAuth2TokenException) as excinfo:
+            auth.get_auth_headers()
+
+        assert type(excinfo.value) is OAuth2TokenException
+        assert str(excinfo.value) == (
+            "The access token expired and no refresh token is held"
+        )
+        assert len(client.requests) == 1
+
+    @pytest.mark.bhv("authoauthtwodevice708")
+    def test_a_cancellation_during_the_polling_wait_ends_polling(self) -> None:
+        token = CancellationToken()
+
+        class CancellingClock(SystemClock):
+            def sleep(self, seconds: float) -> None:
+                token.cancel()
+
+        client = _replies(_PENDING, clock=CancellingClock())
+        auth = _device_authenticator(client)
+
+        with pytest.raises(RuntimeError) as excinfo:
+            auth.poll_for_token(_authorization(5), token)
+
+        assert type(excinfo.value) is RuntimeError
+        assert str(excinfo.value) == "The call was cancelled"
+        assert client.requests == []
+
+    @pytest.mark.bhv("authoauthtwodevice709")
+    def test_a_negative_interval_and_lifetime_take_their_defaults(self) -> None:
+        auth = _device_authenticator(
+            _replies(
+                (
+                    200,
+                    '{"device_code":"D","user_code":"U",'
+                    '"verification_uri":"https://v","expires_in":-600,"interval":-1}',
+                )
+            )
+        )
+
+        authorization = auth.request_device_authorization()
+
+        assert authorization.interval == 5
+        assert authorization.expires_in == 0
 
     @pytest.mark.bhv("authoauthtwodevice706")
     def test_DeviceAuthDeviceAuthorizationAuthenticator_the_generated_device_scheme_wrapper_passes_the_spec_urls_and_scopes_in_declared_order(

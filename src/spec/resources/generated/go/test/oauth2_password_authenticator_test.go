@@ -58,7 +58,7 @@ func (c *fakePasswordClient) SendRequestWithOptions(method, url string, headers 
 }
 
 func createPasswordAuthenticator() *oauth.OAuth2PasswordAuthenticator {
-	return oauth.NewOAuth2PasswordAuthenticator(
+	return mustOAuth(oauth.NewOAuth2PasswordAuthenticator(
 		"https://api.example.com",
 		"my-client-id",
 		"my-client-secret",
@@ -67,7 +67,7 @@ func createPasswordAuthenticator() *oauth.OAuth2PasswordAuthenticator {
 		"testpass",
 		[]string{"read", "write"},
 		"",
-	)
+	))
 }
 
 // bhv: authoauthtwopassword014
@@ -241,7 +241,7 @@ func TestOAuth2PasswordAuthenticator_BasicAuthUrlEncodesClientIdAndSecret(t *tes
 		},
 	}
 
-	authObj := oauth.NewOAuth2PasswordAuthenticator(
+	authObj := mustOAuth(oauth.NewOAuth2PasswordAuthenticator(
 		"https://api.example.com",
 		"id+with/special",
 		"secret&with=stuff",
@@ -250,7 +250,7 @@ func TestOAuth2PasswordAuthenticator_BasicAuthUrlEncodesClientIdAndSecret(t *tes
 		"testpass",
 		[]string{"read"},
 		"",
-	).WithClientAuthMethod(oauth.ClientAuthMethodBasic)
+	)).WithClientAuthMethod(oauth.ClientAuthMethodBasic)
 	authObj.SetApiClient(client)
 
 	authObj.AuthHeaders()
@@ -284,7 +284,7 @@ func TestOAuth2PasswordAuthenticator_TheFirstGrantGoesToTokenUrlAndTheRefreshGra
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
 		{body: `{"access_token":"tok2","expires_in":3600}`, statusCode: 200},
 	}}
-	authObj := oauth.NewOAuth2PasswordAuthenticator(
+	authObj := mustOAuth(oauth.NewOAuth2PasswordAuthenticator(
 		"https://api.example.com",
 		"my-client-id",
 		"my-client-secret",
@@ -293,7 +293,7 @@ func TestOAuth2PasswordAuthenticator_TheFirstGrantGoesToTokenUrlAndTheRefreshGra
 		"testpass",
 		[]string{"read"},
 		"https://auth.example.com/refresh",
-	)
+	))
 	authObj.SetApiClient(client)
 
 	authObj.AuthHeaders()
@@ -388,9 +388,9 @@ func TestOAuth2PasswordAuthenticator_BasicAuthKeepsTheUnreservedTildeLiteralAndP
 		encodedSecret = "s~-._%2A%21%27%28%29"
 	)
 	newAuth := func() *oauth.OAuth2PasswordAuthenticator {
-		return oauth.NewOAuth2PasswordAuthenticator(
+		return mustOAuth(oauth.NewOAuth2PasswordAuthenticator(
 			"https://api.example.com", id, secret, "https://auth.example.com/token",
-			"testuser", "testpass", []string{"read"}, "")
+			"testuser", "testpass", []string{"read"}, ""))
 	}
 	response := fakePasswordResponse{body: `{"access_token":"at","expires_in":3600}`, statusCode: 200}
 
@@ -426,9 +426,9 @@ func TestOAuth2PasswordAuthenticator_ThePasswordTokenBodyKeepsTildeLiteralAndPer
 	client := &fakePasswordClient{responses: []fakePasswordResponse{
 		{body: `{"access_token":"at","expires_in":3600}`, statusCode: 200},
 	}}
-	authObj := oauth.NewOAuth2PasswordAuthenticator(
+	authObj := mustOAuth(oauth.NewOAuth2PasswordAuthenticator(
 		"https://api.example.com", "id~-._*!'()", "s~-._*!'()", "https://auth.example.com/token",
-		"testuser", "testpass", []string{"read"}, "")
+		"testuser", "testpass", []string{"read"}, ""))
 	authObj.SetApiClient(client)
 	authObj.AuthHeaders()
 
@@ -486,7 +486,7 @@ func TestOAuth2PasswordAuthenticator_TheRedactedReprShowsTheNonSecretFields(t *t
 // newPasswordAuthenticatorWithRefreshURL builds a password authenticator whose
 // token and refresh endpoints differ, so each request's target is observable.
 func newPasswordAuthenticatorWithRefreshURL() *oauth.OAuth2PasswordAuthenticator {
-	return oauth.NewOAuth2PasswordAuthenticator(
+	return mustOAuth(oauth.NewOAuth2PasswordAuthenticator(
 		"https://api.example.com",
 		"my-client-id",
 		"my-client-secret",
@@ -495,7 +495,7 @@ func newPasswordAuthenticatorWithRefreshURL() *oauth.OAuth2PasswordAuthenticator
 		"testpass",
 		[]string{"read", "write"},
 		"https://auth.example.com/refresh",
-	)
+	))
 }
 
 // The password grant body is emitted in the shared key order.
@@ -642,7 +642,7 @@ func TestOAuth2PasswordAuthenticator_ThePasswordGrantPostsToTheTokenURLAndRefres
 		{body: `{"access_token":"tok1","refresh_token":"ref1","expires_in":0}`, statusCode: 200},
 		{body: `{"access_token":"tok2","expires_in":3600}`, statusCode: 200},
 	}}
-	authObj := oauth.NewOAuth2PasswordAuthenticator(
+	authObj := mustOAuth(oauth.NewOAuth2PasswordAuthenticator(
 		"https://api.example.com",
 		"my-client-id",
 		"my-client-secret",
@@ -651,7 +651,7 @@ func TestOAuth2PasswordAuthenticator_ThePasswordGrantPostsToTheTokenURLAndRefres
 		"testpass",
 		[]string{"read", "write"},
 		"https://auth.example.com/refresh",
-	)
+	))
 	authObj.SetApiClient(client)
 
 	authObj.AuthHeaders()
@@ -666,5 +666,31 @@ func TestOAuth2PasswordAuthenticator_ThePasswordGrantPostsToTheTokenURLAndRefres
 	}
 	if got := client.requests[1].url; got != "https://auth.example.com/refresh" {
 		t.Errorf("expected the refresh grant at refreshUrl, got %q", got)
+	}
+}
+
+// bhv: auth060
+func TestOAuth2PasswordAuthenticator_AnAbsentClientIdIsReadFromItsVariableOrFailsAtConstruction(t *testing.T) {
+	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "env-client")
+	client := &fakePasswordClient{responses: []fakePasswordResponse{
+		{body: `{"access_token":"tok","expires_in":3600}`, statusCode: 200},
+	}}
+	authObj, err := oauth.NewOAuth2PasswordAuthenticator("https://api.example.com", "", "cs", "https://auth.example.com/token", "testuser", "testpass", nil, "")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	authObj.SetApiClient(client)
+	if _, err := authObj.AuthHeadersOrError(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(client.LastBody, "&client_id=env-client&") {
+		t.Errorf("expected the client id of the variable, got %q", client.LastBody)
+	}
+
+	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "")
+	_, err = oauth.NewOAuth2PasswordAuthenticator("https://api.example.com", "", "cs", "https://auth.example.com/token", "testuser", "testpass", nil, "")
+	want := "missing the credential 'client_id': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID"
+	if err == nil || err.Error() != want {
+		t.Errorf("expected %q, got %v", want, err)
 	}
 }

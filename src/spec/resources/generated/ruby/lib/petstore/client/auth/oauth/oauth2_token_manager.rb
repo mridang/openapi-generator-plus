@@ -34,7 +34,11 @@ module Petstore::Client
         # expiry arithmetic.
         MAX_EXPIRES_IN_S = 31_536_000
 
-        private_constant :EXPIRY_SAFETY_MARGIN_S, :MAX_EXPIRES_IN_S
+        # The order of the form keys of a token request. Every other key follows,
+        # sorted by name.
+        FORM_KEY_ORDER = %w[grant_type code refresh_token username password client_id client_secret redirect_uri scope].freeze
+
+        private_constant :EXPIRY_SAFETY_MARGIN_S, :MAX_EXPIRES_IN_S, :FORM_KEY_ORDER
 
         # The refresh token last issued by the authorization server.
         #
@@ -122,6 +126,8 @@ module Petstore::Client
             raise_if_stopped
             return @access_token if token_still_valid?
 
+            raise ::Petstore::Client::Errors::OAuth2TokenException, 'The access token expired and no refresh token is held' if params['grant_type'] == 'refresh_token' && params['refresh_token'].to_s.empty?
+
             return @access_token if params['grant_type'] != 'refresh_token' && try_refresh_token(refresh_url || token_url, params, extra_headers)
 
             fetch_token(token_url, params, extra_headers)
@@ -188,14 +194,16 @@ module Petstore::Client
         end
 
         # A lifetime in whole seconds read like a token response's
-        # +expires_in+: an integer, a floored float or a plain decimal string;
-        # anything else is 0, and a value past one year is one year.
+        # +expires_in+: an integer, a floored float or a plain decimal string.
+        # A negative or malformed value is +fallback+, and a value past one year
+        # is one year.
         #
         # @api private
         # @param raw [Object] the JSON value
+        # @param fallback [Integer]
         # @return [Integer]
-        def lifetime_seconds(raw)
-          parse_expires_in(raw)
+        def lifetime_seconds(raw, fallback = 0)
+          parse_expires_in(raw) || fallback
         end
 
         # The manager that caches the token of one scope set. The order and repetition
@@ -301,7 +309,8 @@ module Petstore::Client
           # reverse of the RFC 3986 unreserved set (A-Za-z0-9-._~) — so
           # normalise both ('*' -> %2A, %7E -> '~') so every SDK emits
           # byte-identical bodies (space stays '+' for the form).
-          body = URI.encode_www_form(params).gsub('%7E', '~').gsub('*', '%2A')
+          ordered = params.sort_by { |key, _| [FORM_KEY_ORDER.index(key) || FORM_KEY_ORDER.size, key] }
+          body = URI.encode_www_form(ordered).gsub('%7E', '~').gsub('*', '%2A')
           response = if client.is_a?(::Petstore::Client::DefaultApiClient)
                        # The token endpoint belongs to the identity provider: the
                        # transport's default headers (meant for the API) stay off it.
@@ -395,15 +404,17 @@ module Petstore::Client
           # parse digit strings; on anything unparseable or non-positive,
           # mark the token as immediately stale so the next call refetches
           # (preferable to caching a token of unknown lifetime forever).
-          expires_in = parse_expires_in(raw)
-
-          lifetime = [expires_in, 0].max
+          lifetime = parse_expires_in(raw) || 0
           @token_expiry = @clock.now.to_f + lifetime
           @token_margin = [EXPIRY_SAFETY_MARGIN_S, (lifetime + 1) / 2].min
         end
 
+        # @return [Integer, nil] the lifetime, nil when negative or malformed
         def parse_expires_in(raw)
-          [parse_raw_expires_in(raw), MAX_EXPIRES_IN_S].min
+          parsed = parse_raw_expires_in(raw)
+          return if parsed.nil? || parsed.negative?
+
+          [parsed, MAX_EXPIRES_IN_S].min
         end
 
         def parse_raw_expires_in(raw)
@@ -411,20 +422,14 @@ module Petstore::Client
           when Integer
             raw
           when Float
-            return 0 if raw.nan? || raw.infinite?
-
-            raw.floor
+            raw.floor unless raw.nan? || raw.infinite?
           when String
-            trimmed = raw.strip
-            return 0 if trimmed.empty?
-
-            # Plain decimal digits with an optional fraction only: Float()
-            # would also accept hex ("0x10"), exponents and underscores.
-            # The integer part is read exactly, so a digit string too long
-            # for a Float is clamped rather than overflowing to Infinity.
-            trimmed.match?(/\A\d+(?:\.\d+)?\z/) ? trimmed.split('.').first.to_i : 0
-          else
-            0
+            # Plain decimal digits with an optional fraction only, between
+            # ASCII whitespace: Float() would also accept hex ("0x10"),
+            # exponents and underscores. The integer part is read exactly, so a
+            # digit string too long for a Float is clamped rather than
+            # overflowing to Infinity.
+            raw[/\A[ \t\n\v\f\r]*([0-9]+)(?:\.[0-9]+)?[ \t\n\v\f\r]*\z/, 1]&.to_i
           end
         end
       end

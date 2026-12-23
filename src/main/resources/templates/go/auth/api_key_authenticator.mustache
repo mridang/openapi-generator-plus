@@ -52,8 +52,20 @@ func (e *invalidApiKeyError) Unwrap() error { return ErrInvalidApiKey }
 //   - apiKey: the API key value
 //   - location: where to send the key (header, query, or cookie)
 //
+// An empty apiKey is read once, here, from {{envApiKeyVariable}}.
+// One found in neither place returns an error that matches ErrMissingCredential
+// and ErrInvalidApiKey.
+//
 // Returns ErrInvalidApiKey when the key cannot be sent safely.
 func NewApiKeyAuthenticator(host, keyParamName, apiKey string, location ApiKeyLocation) (*ApiKeyAuthenticator, error) {
+	apiKey, err := ResolveCredential(apiKey, "{{envApiKeyVariable}}", "apiKey")
+	if err != nil {
+		var missing *missingCredentialError
+		if errors.As(err, &missing) {
+			missing.also = ErrInvalidApiKey
+		}
+		return nil, err
+	}
 	if err := validateApiKey(keyParamName, apiKey, location); err != nil {
 		return nil, err
 	}

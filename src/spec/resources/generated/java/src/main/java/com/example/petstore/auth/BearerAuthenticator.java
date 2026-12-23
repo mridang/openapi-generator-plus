@@ -32,11 +32,12 @@ public final class BearerAuthenticator extends BaseAuthenticator {
    * Creates an HTTP Bearer token authenticator.
    *
    * @param host the base URL of the API
-   * @param token the bearer token
-   * @throws IllegalArgumentException if the token is empty or holds a character that is not
-   *     printable ASCII
+   * @param token the bearer token; when {@code null} it is read from the {@code
+   *     SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN} environment variable
+   * @throws IllegalArgumentException if the token is missing, empty or holds a character that is
+   *     not printable ASCII
    */
-  public BearerAuthenticator(String host, String token) {
+  public BearerAuthenticator(String host, @Nullable String token) {
     this(host, token, null);
   }
 
@@ -44,11 +45,12 @@ public final class BearerAuthenticator extends BaseAuthenticator {
    * Creates an HTTP Bearer token authenticator from a secret.
    *
    * @param host the base URL of the API
-   * @param token the bearer token
-   * @throws IllegalArgumentException if the token is empty or holds a character that is not
-   *     printable ASCII
+   * @param token the bearer token; when {@code null} it is read from the {@code
+   *     SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN} environment variable
+   * @throws IllegalArgumentException if the token is missing, empty or holds a character that is
+   *     not printable ASCII
    */
-  public BearerAuthenticator(String host, SecretString token) {
+  public BearerAuthenticator(String host, @Nullable SecretString token) {
     this(host, token == null ? null : token.expose(), null);
   }
 
@@ -68,25 +70,39 @@ public final class BearerAuthenticator extends BaseAuthenticator {
   /**
    * Creates an HTTP Bearer token authenticator from a fixed token or a token callback.
    *
-   * <p>Pass exactly one of {@code token} and {@code tokenProvider}. The callback runs before every
+   * <p>Pass at most one of {@code token} and {@code tokenProvider}. The callback runs before every
    * request and returns the current token; each token it returns is validated like a fixed one when
-   * the request is made.
+   * the request is made. When neither is given, the token is read once from the {@code
+   * SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN} environment variable.
    *
    * @param host the base URL of the API
-   * @param plainToken the bearer token, or {@code null} when {@code tokenProvider} is given
-   * @param tokenProvider returns the current bearer token, or {@code null} when {@code plainToken}
-   *     is given
-   * @throws IllegalArgumentException if both or neither is given, or if the fixed token is empty or
-   *     holds a character that is not printable ASCII
+   * @param plainToken the bearer token, or {@code null}
+   * @param tokenProvider returns the current bearer token, or {@code null}
+   * @throws IllegalArgumentException if both are given, if no token is found, or if the fixed token
+   *     is empty or holds a character that is not printable ASCII
    */
   public BearerAuthenticator(
       String host, @Nullable String plainToken, @Nullable Supplier<String> tokenProvider) {
-    final SecretString token = plainToken == null ? null : new SecretString(plainToken);
-    if (token != null && tokenProvider != null) {
-      throw new IllegalArgumentException("Pass either token or tokenProvider, not both");
+    this(host, plainToken, tokenProvider, System.getenv());
+  }
+
+  /* Package-private so a test can supply the environment instead of the process one. */
+  BearerAuthenticator(
+      String host,
+      @Nullable String plainToken,
+      @Nullable Supplier<String> tokenProvider,
+      Map<String, String> environment) {
+    if (plainToken != null && tokenProvider != null) {
+      throw new IllegalArgumentException("Pass either a token or a token provider, not both");
     }
-    if (tokenProvider == null) {
-      validate(token == null ? null : token.expose());
+    final SecretString token =
+        tokenProvider != null
+            ? null
+            : new SecretString(
+                resolveCredential(
+                    plainToken, "token", "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", environment));
+    if (token != null) {
+      validate(token.expose());
     }
     this.host = host;
     this.token = token;

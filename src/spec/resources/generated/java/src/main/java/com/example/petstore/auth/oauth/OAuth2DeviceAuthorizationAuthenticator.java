@@ -13,6 +13,7 @@ package com.example.petstore.auth.oauth;
 import com.example.petstore.ApiClient;
 import com.example.petstore.Clock;
 import com.example.petstore.SystemClock;
+import com.example.petstore.auth.Authenticator.AccessTokenInvalidator;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import com.example.petstore.errors.OAuth2ServerException;
 import com.example.petstore.errors.OAuth2TokenException;
@@ -44,7 +45,8 @@ import javax.annotation.Nullable;
  *   <li>Use the authenticator normally — tokens are managed automatically
  * </ol>
  */
-public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenticator {
+public class OAuth2DeviceAuthorizationAuthenticator
+    implements HttpAwareAuthenticator, AccessTokenInvalidator {
 
   /** The grant type of the device access token request (RFC 8628 section 3.4). */
   private static final String DEVICE_CODE_GRANT = "urn:ietf:params:oauth:grant-type:device_code";
@@ -88,14 +90,15 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    * Create a new device authorization authenticator.
    *
    * @param host API base URL
-   * @param clientId OAuth2 client ID
+   * @param clientId OAuth2 client ID; when {@code null} it is read from the {@code
+   *     SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID} environment variable
    * @param deviceAuthorizationUrl device authorization endpoint URL
    * @param tokenUrl token endpoint URL
    * @param scopes requested scopes
    */
   public OAuth2DeviceAuthorizationAuthenticator(
       String host,
-      String clientId,
+      @Nullable String clientId,
       String deviceAuthorizationUrl,
       String tokenUrl,
       List<String> scopes) {
@@ -106,7 +109,8 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    * Create a new device authorization authenticator with a refresh URL.
    *
    * @param host API base URL
-   * @param clientId OAuth2 client ID
+   * @param clientId OAuth2 client ID; when {@code null} it is read from the {@code
+   *     SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID} environment variable
    * @param deviceAuthorizationUrl device authorization endpoint URL
    * @param tokenUrl token endpoint URL
    * @param scopes requested scopes
@@ -114,13 +118,27 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
    */
   public OAuth2DeviceAuthorizationAuthenticator(
       String host,
-      String clientId,
+      @Nullable String clientId,
       String deviceAuthorizationUrl,
       String tokenUrl,
       List<String> scopes,
       @Nullable String refreshUrl) {
+    this(host, clientId, deviceAuthorizationUrl, tokenUrl, scopes, refreshUrl, System.getenv());
+  }
+
+  /* Package-private so a test can supply the environment instead of the process one. */
+  OAuth2DeviceAuthorizationAuthenticator(
+      String host,
+      @Nullable String clientId,
+      String deviceAuthorizationUrl,
+      String tokenUrl,
+      List<String> scopes,
+      @Nullable String refreshUrl,
+      Map<String, String> environment) {
     this.host = host;
-    this.clientId = clientId;
+    this.clientId =
+        OAuth2TokenManager.resolveCredential(
+            clientId, "client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", environment);
     this.deviceAuthorizationUrl = deviceAuthorizationUrl;
     this.tokenUrl = tokenUrl;
     this.refreshUrl = refreshUrl != null ? refreshUrl : tokenUrl;
@@ -168,11 +186,7 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
             ? completeNode.asText()
             : null;
     long expiresIn = OAuth2TokenManager.parseExpiresIn(json.get("expires_in"));
-    JsonNode intervalNode = json.get("interval");
-    long interval =
-        intervalNode == null || intervalNode.isNull()
-            ? DEFAULT_INTERVAL_SECONDS
-            : OAuth2TokenManager.parseExpiresIn(intervalNode);
+    long interval = parseInterval(json.get("interval"));
     return new DeviceAuthorization(
         deviceCode, userCode, verificationUri, verificationUriComplete, expiresIn, interval);
   }
@@ -248,14 +262,22 @@ public class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenti
     }
     Map<String, String> params = new LinkedHashMap<>();
     params.put("grant_type", "refresh_token");
-    /* An OP that issued no refresh_token leaves none to send. Put an empty
-     * value rather than null (which would fail to form-encode) so the OP
-     * answers with its typed OAuth2ServerException. */
+    /* An OP that issued no refresh_token leaves an empty value, which the
+     * token manager refuses once the access token has expired. */
     String refreshToken = tokenManager.getRefreshToken();
     params.put("refresh_token", refreshToken != null ? refreshToken : "");
     params.put("client_id", clientId);
     String token = tokenManager.getAccessToken(refreshUrl, params);
     return Collections.singletonMap("Authorization", "Bearer " + token);
+  }
+
+  /* A missing, negative or malformed interval is the default. */
+  private static long parseInterval(@Nullable JsonNode node) {
+    boolean readable =
+        node != null
+            && ((node.isNumber() && node.doubleValue() >= 0)
+                || (node.isTextual() && OAuth2TokenManager.isDecimal(node.textValue())));
+    return readable ? OAuth2TokenManager.parseExpiresIn(node) : DEFAULT_INTERVAL_SECONDS;
   }
 
   private static String requiredField(JsonNode json, String field) {

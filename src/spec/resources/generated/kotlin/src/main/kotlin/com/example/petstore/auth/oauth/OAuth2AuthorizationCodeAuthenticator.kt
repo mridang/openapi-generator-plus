@@ -10,6 +10,8 @@
 package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
+import com.example.petstore.auth.AccessTokenInvalidator
+import com.example.petstore.auth.CredentialEnvironment
 import com.example.petstore.auth.HttpAwareAuthenticator
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
@@ -36,28 +38,35 @@ import java.nio.charset.StandardCharsets
  * @param redirectUri redirect URI registered with the OAuth2 provider
  * @param scopes requested scopes
  * @param refreshUrl refresh token endpoint URL (falls back to [tokenUrl] if null)
+ *
+ * A `clientId`, `clientSecret` or `redirectUri` that is left out is read once, when the authenticator
+ * is built, from `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`, `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET` or
+ * `SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI`; an empty variable counts as unset.
+ *
+ * @throws IllegalArgumentException if a credential is neither passed nor set in its variable
  */
 open class OAuth2AuthorizationCodeAuthenticator internal constructor(
     private val host: String,
-    private val clientId: String,
-    private val clientSecret: String,
+    clientId: String?,
+    clientSecret: String?,
     private val authorizationUrl: String,
     private val tokenUrl: String,
-    private val redirectUri: String,
+    redirectUri: String?,
     private val scopes: List<String>,
     private val refreshUrl: String?,
     /* The session (tokens and the exchanged flag) lives in the token manager,
      * so an authenticator rebuilt around the same manager (OIDC rediscovery)
      * keeps it. */
     internal val tokenManager: OAuth2TokenManager,
-) : HttpAwareAuthenticator {
+) : HttpAwareAuthenticator,
+    AccessTokenInvalidator {
     constructor(
         host: String,
-        clientId: String,
-        clientSecret: String,
+        clientId: String? = null,
+        clientSecret: String? = null,
         authorizationUrl: String,
         tokenUrl: String,
-        redirectUri: String,
+        redirectUri: String? = null,
         scopes: List<String>,
         refreshUrl: String? = null,
     ) : this(
@@ -71,6 +80,15 @@ open class OAuth2AuthorizationCodeAuthenticator internal constructor(
         refreshUrl,
         OAuth2TokenManager(),
     )
+
+    private val clientId: String =
+        CredentialEnvironment.require(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "client_id")
+
+    private val clientSecret: String =
+        CredentialEnvironment.require(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET", "client_secret")
+
+    private val redirectUri: String =
+        CredentialEnvironment.require(redirectUri, "SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI", "redirect_uri")
 
     private val effectiveRefreshUrl: String = refreshUrl ?: tokenUrl
 

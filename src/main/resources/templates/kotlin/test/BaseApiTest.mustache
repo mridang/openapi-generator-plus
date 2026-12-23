@@ -186,7 +186,9 @@ class BaseApiTest {
         ): ApiHttpResponse = ApiHttpResponse(401, "{}", ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json"))))
     }
 
-    class CountingOAuthAuthenticator : {{invokerPackage}}.auth.HttpAwareAuthenticator {
+    class CountingOAuthAuthenticator :
+        {{invokerPackage}}.auth.HttpAwareAuthenticator,
+        {{invokerPackage}}.auth.AccessTokenInvalidator {
         var invalidations = 0
         override fun setApiClient(apiClient: ApiClient) {
             // The counting authenticator never calls back into the client.
@@ -233,9 +235,10 @@ class BaseApiTest {
         }
     }
 
-    /* Hands out a new token on every call; once invalidated it can fail to get another. */
-    class RotatingOAuthAuthenticator(private val failAfterInvalidate: Boolean = false) :
-        {{invokerPackage}}.auth.HttpAwareAuthenticator {
+    /* Hands out a new token on every call. */
+    class RotatingOAuthAuthenticator :
+        {{invokerPackage}}.auth.HttpAwareAuthenticator,
+        {{invokerPackage}}.auth.AccessTokenInvalidator {
         var issued = 0
         var invalidations = 0
         override fun setApiClient(apiClient: ApiClient) {
@@ -246,9 +249,6 @@ class BaseApiTest {
         }
         override fun getHost(): String = ""
         override suspend fun getAuthHeaders(): Map<String, String> {
-            if (failAfterInvalidate && invalidations > 0) {
-                throw OAuth2TokenException("refresh failed")
-            }
             issued++
             return mapOf("Authorization" to "Bearer t$issued")
         }
@@ -323,12 +323,18 @@ class BaseApiTest {
     }
 
     /** A token authenticator whose cached token another call renews once t1 has been sent. */
-    class RenewedElsewhereAuthenticator : {{invokerPackage}}.auth.HttpAwareAuthenticator {
+    class RenewedElsewhereAuthenticator :
+        {{invokerPackage}}.auth.HttpAwareAuthenticator,
+        {{invokerPackage}}.auth.AccessTokenInvalidator {
         val refused = mutableListOf<String>()
         private var token = "t1"
 
         override fun setApiClient(apiClient: ApiClient) {
             // It never calls back into the client.
+        }
+
+        override fun invalidateAccessToken() {
+            // Another call holds the newer token, so there is nothing to drop.
         }
 
         override fun invalidateRefusedToken(refusedToken: String) {
@@ -517,40 +523,257 @@ class BaseApiTest {
         assertEquals(2, client.sentHeaders.size)
     }
 
-    @Test
-    @Tag("retries045")
-    @DisplayName("a streamed request body is sent once so after a 401 that invalidates the token it is not replayed")
-    fun aStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheTokenItIsNotReplayed() {
-        val client = ScriptedApiClient(listOf(401))
-        val auth = RotatingOAuthAuthenticator()
-        val api = object : {{apiPackage}}.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
-            suspend fun call(body: Any?) =
-                invokeApi("POST", "/upload", mutableMapOf(), mutableMapOf(), body, arrayOf("application/json"), "application/octet-stream", auth)
+    /* Serves an OAuth2 token endpoint and an API from one fake transport, each answering in turn. */
+    class OAuthApiClient(
+        private val apiStatuses: List<Int>,
+        private val tokenStatuses: List<Int> = listOf(200)
+    ) : ApiClient {
+        val apiAuthorizations = mutableListOf<String?>()
+        var tokenRequests = 0
+
+        override suspend fun sendRequest(
+            method: String,
+            url: String,
+            headers: Map<String, String>,
+            body: Any?,
+            noRedirect: Boolean
+        ): ApiHttpResponse {
+            val responseHeaders = ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json")))
+            if (url.startsWith("https://auth.example.com/")) {
+                tokenRequests++
+                val tokenStatus = tokenStatuses[minOf(tokenRequests - 1, tokenStatuses.size - 1)]
+                val reply =
+                    if (tokenStatus == 200) {
+                        "{\"access_token\":\"token-$tokenRequests\",\"expires_in\":3600}"
+                    } else {
+                        "{\"error\":\"invalid_grant\"}"
+                    }
+                return ApiHttpResponse(tokenStatus, reply, responseHeaders)
+            }
+            apiAuthorizations.add(headers["Authorization"])
+            val status = apiStatuses[minOf(apiAuthorizations.size - 1, apiStatuses.size - 1)]
+            return ApiHttpResponse(status, "{\"request\":" + apiAuthorizations.size + "}", responseHeaders)
+        }
+    }
+
+    /* A caller's own authenticator that can drop its token and makes no HTTP calls of its own. */
+    class DroppableTokenAuthenticator(private val cancelRenewal: Boolean = false) :
+        Authenticator,
+        {{invokerPackage}}.auth.AccessTokenInvalidator {
+        private var headerCalls = 0
+        var invalidations = 0
+
+        override fun invalidateAccessToken() {
+            invalidations++
         }
 
-        val refused =
-            assertThrowsExactly(UnauthorizedException::class.java) {
-                runBlocking { api.call(BodySource.once(java.io.ByteArrayInputStream("payload".toByteArray()))) }
+        override fun getHost(): String = ""
+
+        override suspend fun getAuthHeaders(): Map<String, String> {
+            headerCalls++
+            if (cancelRenewal && headerCalls > 1) {
+                throw kotlin.coroutines.cancellation.CancellationException("the renewal was cancelled")
             }
+            return mapOf("Authorization" to "Bearer t")
+        }
+    }
+
+    /* A caller's own HTTP-aware authenticator that has no way to drop a token. */
+    class PlainHttpAwareAuthenticator : {{invokerPackage}}.auth.HttpAwareAuthenticator {
+        override fun setApiClient(apiClient: ApiClient) {
+            // It never calls back into the client.
+        }
+
+        override fun getHost(): String = ""
+
+        override suspend fun getAuthHeaders(): Map<String, String> = mapOf("Authorization" to "Bearer t")
+    }
+
+    private fun clientCredentialsAuthenticator() =
+        {{invokerPackage}}.auth.oauth.OAuth2ClientCredentialsAuthenticator(
+            host = "http://localhost",
+            clientId = "client-id",
+            clientSecret = "client-secret",
+            tokenUrl = "https://auth.example.com/token",
+            scopes = listOf()
+        )
+
+    private fun cookieKey(name: String, value: String) =
+        {{invokerPackage}}.auth.ApiKeyAuthenticator(host = "http://localhost", keyParamName = name, apiKey = value, location = {{invokerPackage}}.auth.ApiKeyLocation.COOKIE)
+
+    @Test
+    @Tag("retries045")
+    @DisplayName("a single use body is not replayed after a 401 and the next call fetches a new token")
+    fun aSingleUseBodyIsNotReplayedAfterA401AndTheNextCallFetchesANewToken() {
+        val client = OAuthApiClient(listOf(401, 200))
+        val auth = clientCredentialsAuthenticator()
+        val api = object : {{apiPackage}}.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+            suspend fun call() =
+                invokeApi(
+                    "POST",
+                    "/upload",
+                    mutableMapOf(),
+                    mutableMapOf(),
+                    BodySource.once(java.io.ByteArrayInputStream("payload".toByteArray())),
+                    arrayOf("application/json"),
+                    "application/octet-stream",
+                    auth,
+                )
+        }
+
+        val refused = assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.call() } }
 
         assertEquals(401, refused.statusCode)
-        assertEquals(1, client.sentHeaders.size)
-        assertEquals(1, auth.invalidations)
+        assertEquals(1, client.apiAuthorizations.size)
+
+        runBlocking { api.call() }
+
+        assertEquals(2, client.tokenRequests)
+        assertEquals(listOf<String?>("Bearer token-1", "Bearer token-2"), client.apiAuthorizations)
     }
 
     @Test
     @Tag("authintegration001")
     @DisplayName("a failed re authentication leaves the 401 as it is")
     fun aFailedReauthenticationLeavesTheUnauthorizedAnswer() {
-        val client = ScriptedApiClient(listOf(401, 200))
-        val auth = RotatingOAuthAuthenticator(failAfterInvalidate = true)
+        val client = OAuthApiClient(listOf(401), tokenStatuses = listOf(200, 400))
+        val auth = clientCredentialsAuthenticator()
         val api = object : {{apiPackage}}.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
             suspend fun call() =
                 invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", auth)
         }
 
-        assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.call() } }
+        val refused = assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.call() } }
 
+        assertEquals(401, refused.statusCode)
+        assertEquals(2, client.tokenRequests)
+        assertEquals(listOf<String?>("Bearer token-1"), client.apiAuthorizations)
+    }
+
+    @Test
+    @Tag("authintegration022")
+    @DisplayName("a per call cookie header is joined in front of the cookie of the authenticator")
+    fun aPerCallCookieHeaderIsJoinedInFrontOfTheCookieOfTheAuthenticator() {
+        val client = CapturingApiClient()
+        val api = object : {{apiPackage}}.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build(), cookieKey("sid", "abc")) {
+            suspend fun call() =
+                invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", null, callHeaders = mapOf("cookie" to "x=1"))
+        }
+
+        runBlocking { api.call() }
+
+        assertEquals(mapOf("Cookie" to "x=1; sid=abc"), client.capturedHeaders.filterKeys { it.equals("Cookie", ignoreCase = true) })
+    }
+
+    @Test
+    @Tag("authintegration023")
+    @DisplayName("several cookie credentials are written in the order the requirement names them")
+    fun severalCookieCredentialsAreWrittenInTheOrderTheRequirementNamesThem() {
+        val client = CapturingApiClient()
+        val schemes = mapOf("zScheme" to cookieKey("zCookie", "1"), "aScheme" to cookieKey("aCookie", "2"))
+        val api = object : {{apiPackage}}.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build(), null, schemes) {
+            suspend fun call() =
+                invokeApi(
+                    "GET",
+                    "/items",
+                    mutableMapOf(),
+                    mutableMapOf(),
+                    null,
+                    arrayOf("application/json"),
+                    "application/json",
+                    requirementAuthenticator(arrayOf("zScheme", "aScheme")),
+                )
+        }
+
+        runBlocking { api.call() }
+
+        assertEquals("zCookie=1; aCookie=2", client.capturedHeaders["Cookie"])
+    }
+
+    @Test
+    @Tag("authintegration024")
+    @DisplayName("an empty per call cookie header counts as absent")
+    fun anEmptyPerCallCookieHeaderCountsAsAbsent() {
+        val client = CapturingApiClient()
+        val api = object : {{apiPackage}}.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build(), cookieKey("sid", "abc")) {
+            suspend fun call() =
+                invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", null, callHeaders = mapOf("Cookie" to ""))
+        }
+
+        runBlocking { api.call() }
+
+        assertEquals("sid=abc", client.capturedHeaders["Cookie"])
+    }
+
+    @Test
+    @Tag("authintegration025")
+    @DisplayName("a cancelled renewal after a 401 ends the call with the cancellation")
+    fun aCancelledRenewalAfterA401EndsTheCallWithTheCancellation() {
+        val client = ScriptedApiClient(listOf(401, 200))
+        val auth = DroppableTokenAuthenticator(cancelRenewal = true)
+        val api = object : {{apiPackage}}.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+            suspend fun call() =
+                invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", auth)
+        }
+
+        val cancelled =
+            assertThrowsExactly(kotlin.coroutines.cancellation.CancellationException::class.java) {
+                runBlocking { api.call() }
+            }
+
+        assertEquals("the renewal was cancelled", cancelled.message)
+        assertEquals(1, client.sentHeaders.size)
+    }
+
+    @Test
+    @Tag("authintegration026")
+    @DisplayName("a 401 is replayed once even when the renewed headers are the refused ones")
+    fun a401IsReplayedOnceEvenWhenTheRenewedHeadersAreTheRefusedOnes() {
+        val client = OAuthApiClient(listOf(401))
+        val auth = DroppableTokenAuthenticator()
+        val api = object : {{apiPackage}}.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+            suspend fun call() =
+                invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", auth)
+        }
+
+        val refused = assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.call() } }
+
+        assertEquals("{\"request\":2}", refused.responseBody)
+        assertEquals(listOf<String?>("Bearer t", "Bearer t"), client.apiAuthorizations)
+    }
+
+    @Test
+    @Tag("authintegration027")
+    @DisplayName("an authenticator that can drop its token gets the replay without being HTTP aware")
+    fun anAuthenticatorThatCanDropItsTokenGetsTheReplayWithoutBeingHttpAware() {
+        val client = ScriptedApiClient(listOf(401, 200))
+        val auth = DroppableTokenAuthenticator()
+        val api = object : {{apiPackage}}.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+            suspend fun call() =
+                invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", auth)
+        }
+
+        val response = runBlocking { api.call() }
+
+        assertEquals(200, response.statusCode)
+        assertEquals(2, client.sentHeaders.size)
+        assertEquals(1, auth.invalidations)
+    }
+
+    @Test
+    @Tag("authintegration028")
+    @DisplayName("an HTTP aware authenticator that cannot drop a token gets no replay")
+    fun anHttpAwareAuthenticatorThatCannotDropATokenGetsNoReplay() {
+        val client = ScriptedApiClient(listOf(401, 200))
+        val auth = PlainHttpAwareAuthenticator()
+        val api = object : {{apiPackage}}.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+            suspend fun call() =
+                invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", auth)
+        }
+
+        val refused = assertThrowsExactly(UnauthorizedException::class.java) { runBlocking { api.call() } }
+
+        assertEquals(401, refused.statusCode)
         assertEquals(1, client.sentHeaders.size)
     }
 

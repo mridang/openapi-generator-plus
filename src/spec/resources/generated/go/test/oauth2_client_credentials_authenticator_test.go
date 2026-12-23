@@ -63,13 +63,13 @@ func (c *fakeClientCredsClient) SendRequestWithOptions(method, url string, heade
 }
 
 func createClientCredentialsAuthenticator() *oauth.OAuth2ClientCredentialsAuthenticator {
-	return oauth.NewOAuth2ClientCredentialsAuthenticator(
+	return mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator(
 		"https://api.example.com",
 		"my-client-id",
 		"my-client-secret",
 		"https://auth.example.com/token",
 		[]string{"read", "write"},
-	)
+	))
 }
 
 // bhv: authoauthtwoclientcred010
@@ -276,7 +276,7 @@ func TestOAuth2ClientCredentialsAuthenticator_OneTokenIsRequestedAndCachedPerSco
 			{body: `{"access_token":"base","expires_in":3600}`, statusCode: 200},
 		},
 	}
-	authObj := oauth.NewOAuth2ClientCredentialsAuthenticator("https://api.example.com", "my-client", "cs", "https://auth.example.com/token", []string{"base"})
+	authObj := mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator("https://api.example.com", "my-client", "cs", "https://auth.example.com/token", []string{"base"}))
 	authObj.SetApiClient(client)
 
 	sets := [][]string{{"read"}, {"write", "read"}, {"read"}, {"read", "write"}, {"base"}, nil}
@@ -343,13 +343,13 @@ func TestOAuth2ClientCredentialsAuthenticator_BasicAuthUrlEncodesClientIdAndSecr
 		},
 	}
 
-	authObj := oauth.NewOAuth2ClientCredentialsAuthenticator(
+	authObj := mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator(
 		"https://api.example.com",
 		"id+with/special",
 		"secret&with=stuff",
 		"https://auth.example.com/token",
 		[]string{"read"},
-	).WithClientAuthMethod(oauth.ClientAuthMethodBasic)
+	)).WithClientAuthMethod(oauth.ClientAuthMethodBasic)
 	authObj.SetApiClient(client)
 
 	authObj.AuthHeaders()
@@ -391,8 +391,8 @@ func TestOAuth2ClientCredentialsAuthenticator_BasicAuthKeepsTheUnreservedTildeLi
 			{body: `{"access_token":"at","expires_in":3600}`, statusCode: 200},
 		},
 	}
-	inBody := oauth.NewOAuth2ClientCredentialsAuthenticator(
-		"https://api.example.com", id, secret, "https://auth.example.com/token", nil)
+	inBody := mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator(
+		"https://api.example.com", id, secret, "https://auth.example.com/token", nil))
 	inBody.SetApiClient(body)
 	inBody.AuthHeaders()
 	if want := "client_id=" + encodedID; !strings.Contains(body.LastBody, want) {
@@ -407,9 +407,9 @@ func TestOAuth2ClientCredentialsAuthenticator_BasicAuthKeepsTheUnreservedTildeLi
 			{body: `{"access_token":"at","expires_in":3600}`, statusCode: 200},
 		},
 	}
-	inHeader := oauth.NewOAuth2ClientCredentialsAuthenticator(
+	inHeader := mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator(
 		"https://api.example.com", id, secret, "https://auth.example.com/token", nil,
-	).WithClientAuthMethod(oauth.ClientAuthMethodBasic)
+	)).WithClientAuthMethod(oauth.ClientAuthMethodBasic)
 	inHeader.SetApiClient(basic)
 	inHeader.AuthHeaders()
 	decoded, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(basic.LastHeaders["Authorization"], "Basic "))
@@ -431,8 +431,8 @@ func TestOAuth2ClientCredentialsAuthenticator_TheTokenRequestBodyKeepsTildeLiter
 			{body: `{"access_token":"at","expires_in":3600}`, statusCode: 200},
 		},
 	}
-	authObj := oauth.NewOAuth2ClientCredentialsAuthenticator(
-		"https://api.example.com", "id~-._*!'()", "s~-._*!'()", "https://auth.example.com/token", nil)
+	authObj := mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator(
+		"https://api.example.com", "id~-._*!'()", "s~-._*!'()", "https://auth.example.com/token", nil))
 	authObj.SetApiClient(client)
 	authObj.AuthHeaders()
 
@@ -678,13 +678,13 @@ func TestOAuth2ClientCredentialsAuthenticator_TheTokenEndpointRequestNeverCarrie
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	authenticator := oauth.NewOAuth2ClientCredentialsAuthenticator(
+	authenticator := mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator(
 		"https://api.example.com",
 		"client-id",
 		"client-secret",
 		server.URL+"/token",
 		[]string{"read"},
-	)
+	))
 	client := petstore.NewClient(authenticator, transport)
 	defer func() { _ = client.Close() }()
 	if _, err := authenticator.AuthHeadersOrError(); err != nil {
@@ -719,13 +719,13 @@ func TestOAuth2ClientCredentialsAuthenticator_ACredentialThatSendsHTTPRequestsUs
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	credential := oauth.NewOAuth2ClientCredentialsAuthenticator(
+	credential := mustOAuth(oauth.NewOAuth2ClientCredentialsAuthenticator(
 		"https://api.example.com",
 		"client-id",
 		"client-secret",
 		server.URL+"/token",
 		[]string{"read"},
-	)
+	))
 	_ = petstore.NewClient(credential, transport)
 
 	if _, err := credential.AuthHeadersOrError(); err != nil {
@@ -733,5 +733,31 @@ func TestOAuth2ClientCredentialsAuthenticator_ACredentialThatSendsHTTPRequestsUs
 	}
 	if got := hits.Load(); got != 1 {
 		t.Errorf("expected one token request to the server, got %d", got)
+	}
+}
+
+// bhv: auth060
+func TestOAuth2ClientCredentialsAuthenticator_AnAbsentClientIdIsReadFromItsVariableOrFailsAtConstruction(t *testing.T) {
+	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "env-client")
+	client := &fakeClientCredsClient{responses: []fakeClientCredsResponse{
+		{body: `{"access_token":"tok","expires_in":3600}`, statusCode: 200},
+	}}
+	authObj, err := oauth.NewOAuth2ClientCredentialsAuthenticator("https://api.example.com", "", "cs", "https://auth.example.com/token", nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	authObj.SetApiClient(client)
+	if _, err := authObj.AuthHeadersOrError(); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(client.LastBody, "&client_id=env-client&") {
+		t.Errorf("expected the client id of the variable, got %q", client.LastBody)
+	}
+
+	t.Setenv("SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "")
+	_, err = oauth.NewOAuth2ClientCredentialsAuthenticator("https://api.example.com", "", "cs", "https://auth.example.com/token", nil)
+	want := "missing the credential 'client_id': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID"
+	if err == nil || err.Error() != want {
+		t.Errorf("expected %q, got %v", want, err)
 	}
 }

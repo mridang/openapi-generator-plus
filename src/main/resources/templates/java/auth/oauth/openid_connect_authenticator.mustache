@@ -10,6 +10,7 @@ import {{invokerPackage}}.ApiHttpResponse;
 import {{invokerPackage}}.Clock;
 import {{invokerPackage}}.SystemClock;
 import {{invokerPackage}}.errors.SerializationException;
+import {{invokerPackage}}.auth.Authenticator.AccessTokenInvalidator;
 import {{invokerPackage}}.auth.HttpAwareAuthenticator;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -44,7 +45,7 @@ import javax.annotation.Nullable;
  * {@link ApiClient} with the same transport configuration (proxy, TLS,
  * timeouts) as regular API calls.
  */
-public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
+public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidator {
 
     private static final Pattern MAX_AGE_PATTERN =
             Pattern.compile("max-age=(\\d+)", Pattern.CASE_INSENSITIVE);
@@ -160,8 +161,8 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
             try {
                 discovery = new ObjectMapper().readTree(response.body());
             } catch (IOException e) {
-                throw new SerializationException(
-                        "OIDC discovery document is not valid JSON: " + e.getMessage(), e);
+                /* The parser's message is not passed on: it quotes the body. */
+                throw new SerializationException("OIDC discovery document is not valid JSON");
             }
             if (discovery == null || !discovery.isObject()) {
                 throw new SerializationException(

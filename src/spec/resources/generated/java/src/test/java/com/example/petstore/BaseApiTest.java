@@ -125,6 +125,15 @@ public class BaseApiTest {
       super(apiClient, new Configuration(baseUrl, Map.of()), authenticator);
     }
 
+    static void addHeaders(Map<String, String> headerParams, Map<String, String> callHeaders) {
+      addCallHeaders(headerParams, callHeaders);
+    }
+
+    @Nullable
+    Authenticator required(String... schemes) {
+      return resolveRequirementAuth(schemes);
+    }
+
     @Nullable
     Authenticator firstHeld(String... schemes) {
       return resolveSchemeAuth(schemes);
@@ -409,7 +418,8 @@ public class BaseApiTest {
 
   /** A token authenticator whose invalidation moves it on to the next token. */
   static class RotatingTokenAuthenticator
-      implements com.example.petstore.auth.HttpAwareAuthenticator {
+      implements com.example.petstore.auth.HttpAwareAuthenticator,
+          Authenticator.AccessTokenInvalidator {
 
     int token = 1;
     int invalidations = 0;
@@ -460,6 +470,36 @@ public class BaseApiTest {
       Map<String, String> sent = super.getAuthHeaders();
       token = 2;
       return sent;
+    }
+  }
+
+  /** A plain authenticator, not HTTP-aware, that can drop its token. */
+  static final class DroppableAuthenticator
+      implements Authenticator, Authenticator.AccessTokenInvalidator {
+
+    int invalidations = 0;
+    private final boolean cancelsRenewal;
+
+    DroppableAuthenticator(boolean cancelsRenewal) {
+      this.cancelsRenewal = cancelsRenewal;
+    }
+
+    @Override
+    public String getHost() {
+      return "";
+    }
+
+    @Override
+    public Map<String, String> getAuthHeaders() {
+      if (cancelsRenewal && invalidations > 0) {
+        throw new java.util.concurrent.CancellationException("The call was cancelled");
+      }
+      return Map.of("Authorization", "Bearer t");
+    }
+
+    @Override
+    public void invalidateAccessToken() {
+      invalidations++;
     }
   }
 
@@ -549,30 +589,6 @@ public class BaseApiTest {
     }
 
     @Test
-    @Tag("retries045")
-    @DisplayName(
-        "a streamed request body is sent once so after a 401 that invalidates the token it is not"
-            + " replayed")
-    void streamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheTokenItIsNotReplayed() {
-      var client = new ScriptedApiClient(401);
-      var auth = new RotatingTokenAuthenticator(true);
-      UnauthorizedException refused =
-          assertThrowsExactly(
-              UnauthorizedException.class,
-              () ->
-                  callWith(
-                      client,
-                      auth,
-                      BodySource.once(
-                          new java.io.ByteArrayInputStream(
-                              "payload".getBytes(java.nio.charset.StandardCharsets.UTF_8))),
-                      "application/octet-stream"));
-      assertEquals(401, refused.getStatusCode());
-      assertEquals(1, client.sentHeaders.size());
-      assertEquals(1, auth.invalidations);
-    }
-
-    @Test
     @Tag("retries006")
     @DisplayName("a multipart body of replayable parts is replayed after a 401")
     void multipartBodyOfReplayablePartsIsReplayedAfter401() throws ApiException {
@@ -587,11 +603,48 @@ public class BaseApiTest {
     }
 
     @Test
-    @Tag("authintegration001")
-    @DisplayName("a failed re authentication leaves the 401 as it is")
-    void failedReAuthenticationLeavesThe401AsItIs() {
-      var client = new ScriptedApiClient(401, 200);
+    @Tag("authintegration026")
+    @DisplayName("a 401 is replayed once even when the renewed headers equal the refused ones")
+    void a401IsReplayedOnceWhenTheRenewedHeadersEqualTheRefusedOnes() {
+      var client = new ScriptedApiClient(401);
       var auth = new RotatingTokenAuthenticator(false);
+      UnauthorizedException refused =
+          assertThrowsExactly(
+              UnauthorizedException.class, () -> callWith(client, auth, "{}", "application/json"));
+      assertEquals(401, refused.getStatusCode());
+      assertEquals(2, client.sentHeaders.size());
+    }
+
+    @Test
+    @Tag("authintegration025")
+    @DisplayName("a cancellation while the token is renewed after a 401 ends the call as cancelled")
+    void aCancellationWhileTheTokenIsRenewedEndsTheCallAsCancelled() {
+      var client = new ScriptedApiClient(401, 200);
+      var auth = new DroppableAuthenticator(true);
+      assertThrowsExactly(
+          java.util.concurrent.CancellationException.class,
+          () -> callWith(client, auth, "{}", "application/json"));
+      assertEquals(1, client.sentHeaders.size());
+    }
+
+    @Test
+    @Tag("authintegration027")
+    @DisplayName("an authenticator that can drop its token is replayed without being HTTP-aware")
+    void anAuthenticatorThatCanDropItsTokenIsReplayedWithoutBeingHttpAware() throws ApiException {
+      var client = new ScriptedApiClient(401, 200);
+      var auth = new DroppableAuthenticator(false);
+      callWith(client, auth, "{}", "application/json");
+      assertEquals(2, client.sentHeaders.size());
+      assertEquals(1, auth.invalidations);
+    }
+
+    @Test
+    @Tag("authintegration028")
+    @DisplayName("an HTTP-aware authenticator that cannot drop a token is not replayed")
+    void anHttpAwareAuthenticatorThatCannotDropATokenIsNotReplayed() {
+      var client = new ScriptedApiClient(401, 200);
+      var auth =
+          new HttpAwareTestAuthenticator(new java.util.concurrent.atomic.AtomicReference<>());
       assertThrowsExactly(
           UnauthorizedException.class, () -> callWith(client, auth, "{}", "application/json"));
       assertEquals(1, client.sentHeaders.size());
@@ -2234,6 +2287,86 @@ public class BaseApiTest {
           null,
           auth);
       assertEquals("a=1; session=abc123", client.capturedHeaders.get("Cookie"));
+    }
+
+    @Test
+    @Tag("authintegration022")
+    @DisplayName("a per call Cookie header is joined with the credential cookie in any spelling")
+    void aPerCallCookieHeaderIsJoinedWithTheCredentialCookie() throws ApiException {
+      var auth = new ApiKeyAuthenticator("http://localhost", "sid", "abc", ApiKeyLocation.COOKIE);
+      for (String name : List.of("Cookie", "cookie")) {
+        var client = new CapturingApiClient();
+        new TestableApi(client, "http://localhost")
+            .call(
+                "GET",
+                "/test/echo",
+                new HashMap<>(),
+                new HashMap<>(Map.of(name, "x=1")),
+                null,
+                new String[] {"application/json"},
+                "application/json",
+                null,
+                auth);
+        assertEquals("x=1; sid=abc", client.capturedHeaders.get("Cookie"));
+        assertFalse(client.capturedHeaders.containsKey("cookie"));
+      }
+    }
+
+    @Test
+    @Tag("authintegration023")
+    @DisplayName("cookie credentials are written in the order the requirement names them")
+    void cookieCredentialsAreWrittenInTheOrderTheRequirementNamesThem() throws ApiException {
+      var client = new CapturingApiClient();
+      Map<String, Authenticator> schemes =
+          Map.of(
+              "first",
+              new ApiKeyAuthenticator("http://localhost", "zCookie", "1", ApiKeyLocation.COOKIE),
+              "second",
+              new ApiKeyAuthenticator("http://localhost", "aCookie", "2", ApiKeyLocation.COOKIE));
+      var testApi =
+          new TestableApi(client, new Configuration("http://localhost", Map.of()), schemes);
+      testApi.call(
+          "GET",
+          "/test/echo",
+          new HashMap<>(),
+          new HashMap<>(),
+          null,
+          new String[] {"application/json"},
+          "application/json",
+          null,
+          testApi.required("first", "second"));
+      assertEquals("zCookie=1; aCookie=2", client.capturedHeaders.get("Cookie"));
+    }
+
+    @Test
+    @Tag("authintegration024")
+    @DisplayName("an empty per call Cookie header counts as absent")
+    void anEmptyPerCallCookieHeaderCountsAsAbsent() throws ApiException {
+      var client = new CapturingApiClient();
+      var auth = new ApiKeyAuthenticator("http://localhost", "sid", "abc", ApiKeyLocation.COOKIE);
+      new TestableApi(client, "http://localhost")
+          .call(
+              "GET",
+              "/test/echo",
+              new HashMap<>(),
+              new HashMap<>(Map.of("Cookie", "")),
+              null,
+              new String[] {"application/json"},
+              "application/json",
+              null,
+              auth);
+      assertEquals("sid=abc", client.capturedHeaders.get("Cookie"));
+    }
+
+    @Test
+    @Tag("langjava096")
+    @DisplayName("a per call Cookie header goes before the cookie parameters of the operation")
+    void aPerCallCookieHeaderGoesBeforeTheCookieParametersOfTheOperation() {
+      var headers = new HashMap<>(Map.of("Cookie", "op=1"));
+      TestableApi.addHeaders(headers, Map.of("cookie", "x=1"));
+      assertEquals(Map.of("Cookie", "x=1; op=1"), headers);
+      TestableApi.addHeaders(headers, Map.of("Cookie", ""));
+      assertEquals(Map.of("Cookie", "x=1; op=1"), headers);
     }
 
     @Test

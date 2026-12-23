@@ -97,19 +97,19 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
        _clientId = requireCredential(
          clientId,
          clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
-         'clientId',
+         'client_id',
          environment,
        ),
        _clientSecret = requireCredential(
          clientSecret,
          clientSecretVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET',
-         'clientSecret',
+         'client_secret',
          environment,
        ),
        _redirectUri = requireCredential(
          redirectUri,
          redirectUriVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI',
-         'redirectUri',
+         'redirect_uri',
          environment,
        ),
        _scopes = ['openid', ...scopes.where((s) => s != 'openid')];
@@ -314,11 +314,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     final Object? decoded;
     try {
       decoded = jsonDecode(response.body);
-    } on FormatException catch (e) {
-      throw SerializationException(
-        'OIDC discovery document is not valid JSON: ${e.message}',
-        e,
-      );
+    } on FormatException {
+      throw SerializationException('OIDC discovery document is not valid JSON');
     }
     if (decoded is! Map<String, dynamic>) {
       throw SerializationException(

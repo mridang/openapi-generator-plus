@@ -1025,11 +1025,11 @@ func petstore/pkg/auth/oauth.NewBrowserAuthImplicitAuthenticator(string, string)
 func petstore/pkg/auth/oauth.NewDeviceAuthDeviceAuthorizationAuthenticator(string, string) (*petstore/pkg/auth/oauth.DeviceAuthDeviceAuthorizationAuthenticator, error)
 func petstore/pkg/auth/oauth.NewLegacyAuthPasswordAuthenticator(string, string, string, string, string) (*petstore/pkg/auth/oauth.LegacyAuthPasswordAuthenticator, error)
 func petstore/pkg/auth/oauth.NewMachineAuthClientCredentialsAuthenticator(string, string, string) (*petstore/pkg/auth/oauth.MachineAuthClientCredentialsAuthenticator, error)
-func petstore/pkg/auth/oauth.NewOAuth2AuthorizationCodeAuthenticator(string, string, string, string, string, string, []string, string) *petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator
-func petstore/pkg/auth/oauth.NewOAuth2ClientCredentialsAuthenticator(string, string, string, string, []string) *petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator
-func petstore/pkg/auth/oauth.NewOAuth2DeviceAuthorizationAuthenticator(string, string, string, string, []string, string) *petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator
-func petstore/pkg/auth/oauth.NewOAuth2ImplicitAuthenticator(string, string, string, []string) *petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator
-func petstore/pkg/auth/oauth.NewOAuth2PasswordAuthenticator(string, string, string, string, string, string, []string, string) *petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator
+func petstore/pkg/auth/oauth.NewOAuth2AuthorizationCodeAuthenticator(string, string, string, string, string, string, []string, string) (*petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator, error)
+func petstore/pkg/auth/oauth.NewOAuth2ClientCredentialsAuthenticator(string, string, string, string, []string) (*petstore/pkg/auth/oauth.OAuth2ClientCredentialsAuthenticator, error)
+func petstore/pkg/auth/oauth.NewOAuth2DeviceAuthorizationAuthenticator(string, string, string, string, []string, string) (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator, error)
+func petstore/pkg/auth/oauth.NewOAuth2ImplicitAuthenticator(string, string, string, []string) (*petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator, error)
+func petstore/pkg/auth/oauth.NewOAuth2PasswordAuthenticator(string, string, string, string, string, string, []string, string) (*petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator, error)
 func petstore/pkg/auth/oauth.NewOAuth2TokenManager() *petstore/pkg/auth/oauth.OAuth2TokenManager
 func petstore/pkg/auth/oauth.NewOpenIdConnectAuthenticator(string, string, string, string, string, []string) *petstore/pkg/auth/oauth.OpenIdConnectAuthenticator
 func petstore/pkg/auth/oauth.NewPartnerAuthClientCredentialsAuthenticator(string, string, string) (*petstore/pkg/auth/oauth.PartnerAuthClientCredentialsAuthenticator, error)
@@ -1806,7 +1806,9 @@ method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).Host() 
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).InvalidateAccessToken()
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).InvalidateRefusedToken(string)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).PollForToken(petstore/pkg/auth/oauth.DeviceAuthorization) error
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).PollForTokenContext(context.Context, petstore/pkg/auth/oauth.DeviceAuthorization) error
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RequestDeviceAuthorization() (*petstore/pkg/auth/oauth.DeviceAuthorization, error)
+method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).RequestDeviceAuthorizationContext(context.Context) (*petstore/pkg/auth/oauth.DeviceAuthorization, error)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).SetApiClient(petstore/pkg/auth.ApiClient)
 method (*petstore/pkg/auth/oauth.OAuth2DeviceAuthorizationAuthenticator).String() string
 method (*petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator).AuthHeaders() map[string]string

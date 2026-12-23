@@ -11,10 +11,39 @@ import (
 // constructor nor set in the environment. Match it with errors.Is.
 var ErrMissingCredential = errors.New("missing credential")
 
+// credentialNames gives the name every SDK prints for a constructor parameter
+// whose Go spelling differs from it.
+var credentialNames = map[string]string{
+	"apiKey":       "api_key",
+	"clientId":     "client_id",
+	"clientID":     "client_id",
+	"clientSecret": "client_secret",
+	"redirectUri":  "redirect_uri",
+	"redirectURI":  "redirect_uri",
+}
+
+// missingCredentialError is the failure of a credential that is neither passed
+// nor set. It matches ErrMissingCredential and, when it has one, the sentinel of
+// the credential it stands for.
+type missingCredentialError struct {
+	message string
+	also    error
+}
+
+func (e *missingCredentialError) Error() string { return e.message }
+
+func (e *missingCredentialError) Unwrap() []error {
+	if e.also == nil {
+		return []error{ErrMissingCredential}
+	}
+	return []error{ErrMissingCredential, e.also}
+}
+
 // ResolveCredential applies the order every credential follows: the value the
 // caller passed wins, then the environment variable named envName, read once,
 // here; an empty value is the same as none. what names the credential in the
-// error, which wraps ErrMissingCredential and names the variable.
+// error, which wraps ErrMissingCredential and names the variable. A missing
+// token also matches ErrInvalidBearerToken.
 func ResolveCredential(passed, envName, what string) (string, error) {
 	if passed != "" {
 		return passed, nil
@@ -22,7 +51,17 @@ func ResolveCredential(passed, envName, what string) (string, error) {
 	if fromEnv := os.Getenv(envName); fromEnv != "" {
 		return fromEnv, nil
 	}
-	return "", fmt.Errorf("%w: no %s was passed and %s is not set", ErrMissingCredential, what, envName)
+	name := what
+	if shared, ok := credentialNames[what]; ok {
+		name = shared
+	}
+	missing := &missingCredentialError{
+		message: fmt.Sprintf("missing the credential '%s': pass it, or set the environment variable %s", name, envName),
+	}
+	if name == "token" {
+		missing.also = ErrInvalidBearerToken
+	}
+	return "", missing
 }
 
 // BaseAuthenticator provides default implementations for optional

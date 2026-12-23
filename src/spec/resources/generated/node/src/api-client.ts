@@ -78,8 +78,9 @@ export interface SendStreamingOptions extends SendRequestOptions {
  *   replacing the transport's default; `0` disables retries. A non-negative
  *   integer.
  * - `headers` -- extra headers sent with this call. They replace a header of
- *   the same name from the client defaults or the operation, but never the
- *   authentication headers.
+ *   the same name from the client defaults, the operation or the
+ *   authentication. A `Cookie` is joined instead: this value, then the
+ *   operation's cookie parameters, then the credential's cookies.
  * - `rawQuery` -- query text appended after the encoded query parameters
  *   exactly as written.
  */

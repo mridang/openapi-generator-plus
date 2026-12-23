@@ -29,9 +29,10 @@ public class BearerAuthenticator : BaseAuthenticator
     /// surfaces at the call site where it is supplied.
     /// </summary>
     /// <param name="host">API base URL.</param>
-    /// <param name="token">The bearer token.</param>
-    public BearerAuthenticator(string host, string token)
+    /// <param name="token">The bearer token, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN</c>.</param>
+    public BearerAuthenticator(string host, string? token = null)
     {
+        token = ResolveCredential(token, "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
         ValidateToken(token, nameof(token));
         _host = host;
         _token = new SecretString(token);
@@ -41,9 +42,9 @@ public class BearerAuthenticator : BaseAuthenticator
     /// Create a Bearer authenticator whose token is a secret. It is checked like a plain one.
     /// </summary>
     /// <param name="host">API base URL.</param>
-    /// <param name="token">The bearer token.</param>
-    public BearerAuthenticator(string host, SecretString token)
-        : this(host, (token ?? throw new ArgumentNullException(nameof(token))).Expose()) { }
+    /// <param name="token">The bearer token, or null to read <c>SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN</c>.</param>
+    public BearerAuthenticator(string host, SecretString? token)
+        : this(host, token?.Expose()) { }
 
     /// <summary>
     /// Create a Bearer authenticator whose token comes from a callback. The
@@ -71,7 +72,7 @@ public class BearerAuthenticator : BaseAuthenticator
          * guard and the harmonised cross-SDK canonical. */
         if (token.All(c => c is ' ' or '\t' or '\n' or '\r' or '\f' or '\v'))
         {
-            throw new ArgumentException("Bearer token must not be empty", paramName);
+            throw new ArgumentException("Bearer token must not be empty");
         }
         /* RFC 7230 §3.2.6 — field-value is HTAB / SP / VCHAR / obs-text.
          * Reject anything outside printable ASCII + TAB so callers see a

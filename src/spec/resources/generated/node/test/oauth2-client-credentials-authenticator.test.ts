@@ -79,6 +79,47 @@ describe("OAuth2ClientCredentialsAuthenticator", () => {
     authenticator.setApiClient(mockClient);
   });
 
+  // bhv: auth060
+  test("an absent client id and secret are read from their variables and a missing one fails construction", async () => {
+    const idVariable = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID";
+    const secretVariable = "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET";
+    const saved = { ...process.env };
+    try {
+      process.env[idVariable] = "env-client";
+      process.env[secretVariable] = "env-value";
+      const fromEnv = new OAuth2ClientCredentialsAuthenticator(
+        "https://api.example.com",
+        undefined,
+        undefined,
+        "https://auth.example.com/token",
+        [],
+      );
+      fromEnv.setApiClient(mockClient);
+      await fromEnv.getAuthHeadersAsync();
+      const params = new URLSearchParams(mockClient.lastBody as string);
+      expect(params.get("client_id")).toBe("env-client");
+      expect(params.get("client_secret")).toBe("env-value");
+
+      delete process.env[idVariable];
+      expect(
+        () =>
+          new OAuth2ClientCredentialsAuthenticator(
+            "https://api.example.com",
+            undefined,
+            undefined,
+            "https://auth.example.com/token",
+            [],
+          ),
+      ).toThrow(
+        new TypeError(
+          `Missing the credential 'client_id': pass it, or set the environment variable ${idVariable}`,
+        ),
+      );
+    } finally {
+      process.env = saved;
+    }
+  });
+
   // bhv: langnode090
   test("the synchronous header getter throws rather than returning unauthenticated headers", () => {
     expect(() => authenticator.getAuthHeaders()).toThrow(

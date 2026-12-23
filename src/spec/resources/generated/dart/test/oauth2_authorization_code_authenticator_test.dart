@@ -509,10 +509,68 @@ void main() {
 
         await auth.exchangeCode('a');
         await auth.exchangeCode('b');
-        await expectLater(auth.authHeadersAsync(), throwsA(isA<StateError>()));
+        await expectLater(
+          auth.authHeadersAsync(),
+          throwsA(
+            isA<OAuth2TokenException>().having(
+              (e) => e.message,
+              'message',
+              equals('The access token expired and no refresh token is held'),
+            ),
+          ),
+        );
 
         expect(client.bodies, hasLength(2));
         expect(client.bodies.any((b) => b.contains('ref1')), isFalse);
+      },
+    );
+
+    test(
+      'an expired access token without a refresh token names that and sends nothing more',
+      tags: ['authoauthtwoauthcode033'],
+      () async {
+        final client = _FakeApiClient()
+          ..enqueue('{"access_token":"a","expires_in":0}');
+        final auth = _createAuthenticator()..setApiClient(client);
+        await auth.exchangeCode('c');
+
+        await expectLater(
+          auth.authHeadersAsync(),
+          throwsA(
+            isA<OAuth2TokenException>().having(
+              (e) => e.message,
+              'message',
+              equals('The access token expired and no refresh token is held'),
+            ),
+          ),
+        );
+        expect(client.bodies, hasLength(1));
+      },
+    );
+
+    test(
+      'the PKCE verifier is kept until an exchange succeeds',
+      tags: ['authoauthtwoauthcode034'],
+      () async {
+        final client = _FakeApiClient()
+          ..enqueue('{"error":"invalid_grant"}', statusCode: 400)
+          ..enqueue('{"access_token":"a","expires_in":3600}')
+          ..enqueue('{"access_token":"b","expires_in":3600}');
+        final auth = _createAuthenticator()..setApiClient(client);
+        auth.buildAuthorizationUrl();
+
+        await expectLater(
+          auth.exchangeCode('c1'),
+          throwsA(isA<OAuth2ServerException>()),
+        );
+        await auth.exchangeCode('c2');
+        await auth.exchangeCode('c3');
+
+        String? verifier(int index) =>
+            Uri.splitQueryString(client.bodies[index])['code_verifier'];
+        expect(verifier(0), isNotNull);
+        expect(verifier(1), equals(verifier(0)));
+        expect(verifier(2), isNull);
       },
     );
 
@@ -830,6 +888,7 @@ void main() {
           tokenUrl: 'https://auth.example.com/token',
           refreshUrl: 'https://auth.example.com/oauth/refresh',
           redirectUri: 'https://app.example.com/callback',
+          scopes: const [],
         );
         auth.setApiClient(client);
 

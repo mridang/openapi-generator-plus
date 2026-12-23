@@ -6,8 +6,35 @@ using Xunit;
 
 namespace Test;
 
+[Collection("Environment")]
 public class BearerAuthenticatorTest
 {
+    [Fact(DisplayName = "an omitted token is read from its variable and named when unset")]
+    [Trait("bhv", "auth059")]
+    public void AnOmittedTokenIsReadFromItsVariableAndNamedWhenUnset()
+    {
+        const string variable = "{{envTokenVariable}}";
+        string token = "token-" + Guid.NewGuid().ToString("N");
+        string? saved = {{{builtin.Environment}}}.GetEnvironmentVariable(variable);
+        try
+        {
+            {{{builtin.Environment}}}.SetEnvironmentVariable(variable, token);
+            var auth = new BearerAuthenticator("https://api.example.com");
+            Assert.Equal("Bearer " + token, auth.GetAuthHeaders()["Authorization"]);
+
+            {{{builtin.Environment}}}.SetEnvironmentVariable(variable, null);
+            ArgumentException ex = Assert.Throws<ArgumentException>(() =>
+                new BearerAuthenticator("https://api.example.com"));
+            Assert.Equal(
+                "Missing the credential 'token': pass it, or set the environment variable " + variable,
+                ex.Message);
+        }
+        finally
+        {
+            {{{builtin.Environment}}}.SetEnvironmentVariable(variable, saved);
+        }
+    }
+
     [Fact(DisplayName = "raw token is prefixed with bearer")]
     [Trait("bhv", "authbearer009")]
     public void RawTokenIsPrefixedWithBearer()

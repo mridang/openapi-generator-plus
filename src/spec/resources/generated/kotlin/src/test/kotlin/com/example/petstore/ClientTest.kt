@@ -37,8 +37,6 @@ class ClientTest {
             injected = apiClient
         }
 
-        override fun invalidateAccessToken() = Unit
-
         override fun getHost(): String = ""
 
         override suspend fun getAuthHeaders(): Map<String, String> = emptyMap()

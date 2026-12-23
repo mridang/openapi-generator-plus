@@ -82,19 +82,22 @@ void main() {
       );
     });
 
-    test('an environment credential that is set but empty counts as unset and an empty value is refused', tags: ['misc068'], () {
-      const host = '{{{basePathLiteral}}}';
-      if ({{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable] != null) {
-        expect(() => {{clientClassName}}.withToken(host: host, accessToken: ''), returnsNormally);
-        return;
-      }
-
-      expect(
-        () => {{clientClassName}}.withToken(host: host, accessToken: ''),
-        throwsA(isA<ArgumentError>().having((e) => '${e.message}', 'message',
-            contains(BearerAuthenticator.defaultEnvironmentVariable))),
-      );
-    });
+    test(
+      'an environment credential that is set but empty counts as unset and an empty value is refused',
+      tags: ['misc068'],
+      () {
+        expect(
+          () => {{clientClassName}}.withToken(host: '{{{basePathLiteral}}}', accessToken: ''),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              equals('Bearer token must not be empty'),
+            ),
+          ),
+        );
+      },
+    );
 
     test('a client built without a required host or token fails at once with a missing credential error', tags: ['misc204'], () {
       if ({{builtin.Platform}}.environment[BearerAuthenticator.defaultEnvironmentVariable] != null) {

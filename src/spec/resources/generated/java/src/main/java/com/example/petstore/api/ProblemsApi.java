@@ -179,7 +179,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getFallback",
@@ -287,7 +287,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getMember",
@@ -395,7 +395,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getProject",
@@ -502,7 +502,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getRange",
@@ -610,7 +610,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "getUpstream",
@@ -725,7 +725,7 @@ public class ProblemsApi extends BaseApi implements ProblemsApiInterface {
     Map<String, String> callHeaders = options != null ? options.headers() : null;
     String callRawQuery = options != null ? options.rawQuery() : null;
     if (callHeaders != null) {
-      headerParams.putAll(callHeaders);
+      addCallHeaders(headerParams, callHeaders);
     }
     return invokeApiForResult(
         "takeLock",

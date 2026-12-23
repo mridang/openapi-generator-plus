@@ -126,14 +126,14 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
     String? clientIdVariable,
     required String deviceAuthorizationUrl,
     required String tokenUrl,
-    List<String> scopes = const [],
+    required List<String> scopes,
     String? refreshUrl,
     Map<String, String>? environment,
   }) : _host = host,
        _clientId = requireCredential(
          clientId,
          clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
-         'clientId',
+         'client_id',
          environment,
        ),
        _deviceAuthorizationUrl = deviceAuthorizationUrl,
@@ -160,13 +160,20 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
   ///
   /// Throws [OAuth2ServerException] when the endpoint answers with a non-2xx
   /// status and [OAuth2TokenException] when it answers 2xx with an unusable
-  /// body.
-  Future<DeviceAuthorization> requestDeviceAuthorization() async {
+  /// body. Cancelling [cancellationToken] aborts the request and raises
+  /// [CancelledException].
+  Future<DeviceAuthorization> requestDeviceAuthorization({
+    CancellationToken? cancellationToken,
+  }) async {
     final params = <String, String>{'client_id': _clientId};
     if (_scopes.isNotEmpty) {
       params['scope'] = _scopes.join(' ');
     }
-    final body = await _tokenManager.postForm(_deviceAuthorizationUrl, params);
+    final body = await _tokenManager.postForm(
+      _deviceAuthorizationUrl,
+      params,
+      cancellationToken,
+    );
     return _parseDeviceAuthorization(body);
   }
 
@@ -177,7 +184,13 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
   /// `authorization_pending` keeps polling and `slow_down` adds five seconds
   /// to the interval. Any other error is thrown as [OAuth2ServerException],
   /// and a device code that expires first throws [OAuth2TokenException].
-  Future<void> pollForToken(DeviceAuthorization authorization) async {
+  ///
+  /// Cancelling [cancellationToken] ends the wait between two polls at once,
+  /// raises [CancelledException] and sends no further token request.
+  Future<void> pollForToken(
+    DeviceAuthorization authorization, {
+    CancellationToken? cancellationToken,
+  }) async {
     var interval = authorization.interval;
     final started = monotonicMilliseconds();
     final params = <String, String>{
@@ -192,9 +205,18 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
           'Device authorization expired before the user approved it',
         );
       }
-      await sleepBeforePoll(Duration(seconds: interval));
+      throwIfCancelled([cancellationToken]);
+      await raceCancellation(sleepBeforePoll(Duration(seconds: interval)), [
+        cancellationToken,
+      ]);
       try {
-        await _tokenManager.exchange(_tokenUrl, params);
+        await _tokenManager.exchange(
+          _tokenUrl,
+          params,
+          const {},
+          null,
+          cancellationToken,
+        );
         _tokenObtained = true;
         return;
       } on OAuth2ServerException catch (e) {
@@ -249,7 +271,6 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
     final userCode = requireField('user_code');
     final verificationUri = requireField('verification_uri');
     final complete = parsed['verification_uri_complete'];
-    final interval = parsed['interval'];
     return DeviceAuthorization(
       deviceCode: deviceCode,
       userCode: userCode,
@@ -258,9 +279,10 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
           ? complete
           : null,
       expiresIn: OAuth2TokenManager.lifetimeSeconds(parsed['expires_in']),
-      interval: interval == null
-          ? _defaultIntervalSeconds
-          : OAuth2TokenManager.lifetimeSeconds(interval),
+      interval: OAuth2TokenManager.lifetimeSeconds(
+        parsed['interval'],
+        _defaultIntervalSeconds,
+      ),
     );
   }
 

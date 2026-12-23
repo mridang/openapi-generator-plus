@@ -10,6 +10,7 @@
 package com.example.petstore.auth.oauth
 
 import com.example.petstore.ApiClient
+import com.example.petstore.auth.CredentialEnvironment
 import com.example.petstore.auth.HttpAwareAuthenticator
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
@@ -31,13 +32,21 @@ import java.nio.charset.StandardCharsets
  * @param clientId OAuth2 client ID
  * @param authorizationUrl authorization endpoint URL
  * @param scopes requested scopes
+ *
+ * A `clientId` that is left out is read once, when the authenticator is built, from
+ * `SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID`; an empty variable counts as unset.
+ *
+ * @throws IllegalArgumentException if a credential is neither passed nor set in its variable
  */
 open class OAuth2ImplicitAuthenticator(
     private val host: String,
-    private val clientId: String,
+    clientId: String? = null,
     private val authorizationUrl: String,
     private val scopes: List<String>,
 ) : HttpAwareAuthenticator {
+    private val clientId: String =
+        CredentialEnvironment.require(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "client_id")
+
     @Volatile
     private var accessToken: String? = null
 

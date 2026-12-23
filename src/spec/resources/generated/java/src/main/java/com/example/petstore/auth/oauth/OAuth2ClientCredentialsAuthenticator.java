@@ -12,6 +12,7 @@ package com.example.petstore.auth.oauth;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.SecretString;
+import com.example.petstore.auth.Authenticator.AccessTokenInvalidator;
 import com.example.petstore.auth.HttpAwareAuthenticator;
 import java.util.Base64;
 import java.util.Collections;
@@ -19,6 +20,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 
 /**
  * Authenticator for the OAuth2 Client Credentials flow.
@@ -26,8 +28,12 @@ import java.util.Map;
  * <p>Implements {@link HttpAwareAuthenticator} so that token exchange requests use the shared
  * {@link ApiClient} with the same transport configuration (proxy, TLS, timeouts) as regular API
  * calls.
+ *
+ * <p>A credential that is {@code null} is read once, when the authenticator is built, from {@code
+ * SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID} or {@code SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET}.
  */
-public class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthenticator {
+public class OAuth2ClientCredentialsAuthenticator
+    implements HttpAwareAuthenticator, AccessTokenInvalidator {
 
   private final String host;
   private final String clientId;
@@ -48,7 +54,11 @@ public class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthentica
    * @param scopes requested scopes
    */
   public OAuth2ClientCredentialsAuthenticator(
-      String host, String clientId, String clientSecret, String tokenUrl, List<String> scopes) {
+      String host,
+      @Nullable String clientId,
+      @Nullable String clientSecret,
+      String tokenUrl,
+      List<String> scopes) {
     this(host, clientId, clientSecret, tokenUrl, scopes, ClientAuthMethod.BODY);
   }
 
@@ -64,11 +74,11 @@ public class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthentica
    */
   public OAuth2ClientCredentialsAuthenticator(
       String host,
-      String clientId,
-      SecretString clientSecret,
+      @Nullable String clientId,
+      @Nullable SecretString clientSecret,
       String tokenUrl,
       List<String> scopes) {
-    this(host, clientId, clientSecret.expose(), tokenUrl, scopes);
+    this(host, clientId, clientSecret == null ? null : clientSecret.expose(), tokenUrl, scopes);
   }
 
   /**
@@ -83,14 +93,34 @@ public class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthentica
    */
   public OAuth2ClientCredentialsAuthenticator(
       String host,
-      String clientId,
-      String clientSecret,
+      @Nullable String clientId,
+      @Nullable String clientSecret,
       String tokenUrl,
       List<String> scopes,
       ClientAuthMethod clientAuthMethod) {
+    this(host, clientId, clientSecret, tokenUrl, scopes, clientAuthMethod, System.getenv());
+  }
+
+  /* Package-private so a test can supply the environment instead of the process one. */
+  OAuth2ClientCredentialsAuthenticator(
+      String host,
+      @Nullable String clientId,
+      @Nullable String clientSecret,
+      String tokenUrl,
+      List<String> scopes,
+      ClientAuthMethod clientAuthMethod,
+      Map<String, String> environment) {
     this.host = host;
-    this.clientId = clientId;
-    this.clientSecret = new SecretString(clientSecret);
+    this.clientId =
+        OAuth2TokenManager.resolveCredential(
+            clientId, "client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", environment);
+    this.clientSecret =
+        new SecretString(
+            OAuth2TokenManager.resolveCredential(
+                clientSecret,
+                "client_secret",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET",
+                environment));
     this.tokenUrl = tokenUrl;
     this.scopes = List.copyOf(scopes);
     this.clientAuthMethod = clientAuthMethod;

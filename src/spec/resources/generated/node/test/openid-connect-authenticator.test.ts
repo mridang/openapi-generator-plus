@@ -1122,6 +1122,50 @@ describe("OpenIdConnectAuthenticator", () => {
 });
 
 describe("OpenIdConnectAuthenticator discovery document", () => {
+  const refusal = async (body: string): Promise<unknown> => {
+    const client = new MockApiClient();
+    client.responses = [
+      {
+        statusCode: 200,
+        body,
+        headers: new ResponseHeaders({ "content-type": "application/json" }),
+      },
+    ];
+    const auth = new OpenIdConnectAuthenticator(
+      "https://api.example.com",
+      "https://auth.example.com/.well-known/openid-configuration",
+      "my-client-id",
+      "my-client-secret",
+      "https://myapp.example.com/callback",
+      ["openid"],
+    );
+    auth.setApiClient(client);
+    return auth.buildAuthorizationUrl().catch((e: unknown) => e);
+  };
+
+  // bhv: authoidc054
+  it("a discovery document that does not parse is refused without any parser detail", async () => {
+    const error = await refusal('{"discovery-body-secret":');
+
+    expect(error).toBeInstanceOf(SerializationException);
+    expect((error as Error).message).toBe(
+      "OIDC discovery document is not valid JSON",
+    );
+    expect((error as Error).cause).toBeUndefined();
+  });
+
+  // bhv: authoidc055
+  it("a discovery document that is JSON but not an object is refused as not an object", async () => {
+    for (const body of ["[]", '"x"']) {
+      const error = await refusal(body);
+
+      expect(error).toBeInstanceOf(SerializationException);
+      expect((error as Error).message).toBe(
+        "OIDC discovery document is not a JSON object",
+      );
+    }
+  });
+
   // bhv: misc070
   it("a discovery document that is not a JSON object raises a serialization error without the body", async () => {
     const client = new MockApiClient();

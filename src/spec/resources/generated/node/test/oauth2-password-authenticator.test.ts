@@ -78,6 +78,49 @@ describe("OAuth2PasswordAuthenticator", () => {
     authenticator.setApiClient(mockClient);
   });
 
+  // bhv: auth060
+  test("absent OAuth2 credentials are read from their variables and a missing one fails construction", async () => {
+    const variables = [
+      "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD",
+    ];
+    const saved = { ...process.env };
+    try {
+      variables.forEach((variable, index) => {
+        process.env[variable] = `env-value-${index}`;
+      });
+      const build = (): OAuth2PasswordAuthenticator =>
+        new OAuth2PasswordAuthenticator(
+          "https://api.example.com",
+          undefined,
+          undefined,
+          "https://auth.example.com/token",
+          undefined,
+          undefined,
+          [],
+        );
+      const fromEnv = build();
+      fromEnv.setApiClient(mockClient);
+      await fromEnv.getAuthHeadersAsync();
+      const params = new URLSearchParams(mockClient.lastBody as string);
+      expect(params.get("client_id")).toBe("env-value-0");
+      expect(params.get("client_secret")).toBe("env-value-1");
+      expect(params.get("username")).toBe("env-value-2");
+      expect(params.get("password")).toBe("env-value-3");
+
+      delete process.env["SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME"];
+      expect(build).toThrow(
+        new TypeError(
+          `Missing the credential 'username': pass it, or set the environment variable SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME`,
+        ),
+      );
+    } finally {
+      process.env = saved;
+    }
+  });
+
   // bhv: authoauthtwopassword014
   test("sends password grant type", async () => {
     await authenticator.getAuthHeadersAsync();

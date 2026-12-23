@@ -47,10 +47,10 @@ open class BasicAuthenticator internal constructor(
     ) : this(host, username, password, "SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME", "SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD")
 
     private val username: String =
-        CredentialEnvironment.require(username, usernameVariable, "the Basic auth username")
+        CredentialEnvironment.require(username, usernameVariable, "username")
 
     private val passwordSecret: SecretString =
-        SecretString(CredentialEnvironment.require(password, passwordVariable, "the Basic auth password"))
+        SecretString(CredentialEnvironment.require(password, passwordVariable, "password"))
 
     /**
      * Creates an authenticator whose password is a secret.
@@ -69,6 +69,12 @@ open class BasicAuthenticator internal constructor(
         // separator) and neither user-id nor password may carry CR/LF/NUL
         // (header-injection / smuggling vectors common when credentials
         // are read from .env files or interactive prompts).
+        if (this.username.isEmpty()) {
+            throw IllegalArgumentException("Basic auth username must not be empty")
+        }
+        if (this.passwordSecret.expose().isEmpty()) {
+            throw IllegalArgumentException("Basic auth password must not be empty")
+        }
         if (this.username.any { c -> c == '\r' || c == '\n' || c == '\u0000' }) {
             throw IllegalArgumentException(
                 "Basic auth username must not contain CR, LF, or NUL characters",

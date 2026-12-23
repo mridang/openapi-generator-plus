@@ -26,6 +26,9 @@ import javax.annotation.Nullable;
  *   <li>Extract the access token from the fragment and call {@link #setAccessToken(String)}</li>
  *   <li>Use the authenticator normally</li>
  * </ol>
+ *
+ * <p>A client ID that is {@code null} is read once, when the authenticator is built, from
+ * {@code {{envClientIdVariable}}}.
  */
 public class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator {
 
@@ -43,9 +46,17 @@ public class OAuth2ImplicitAuthenticator implements HttpAwareAuthenticator {
      * @param authorizationUrl authorization endpoint URL
      * @param scopes           requested scopes
      */
-    public OAuth2ImplicitAuthenticator(String host, String clientId, String authorizationUrl, List<String> scopes) {
+    public OAuth2ImplicitAuthenticator(
+            String host, @Nullable String clientId, String authorizationUrl, List<String> scopes) {
+        this(host, clientId, authorizationUrl, scopes, System.getenv());
+    }
+
+    /* Package-private so a test can supply the environment instead of the process one. */
+    OAuth2ImplicitAuthenticator(String host, @Nullable String clientId, String authorizationUrl,
+            List<String> scopes, Map<String, String> environment) {
         this.host             = host;
-        this.clientId         = clientId;
+        this.clientId         = OAuth2TokenManager.resolveCredential(
+                clientId, "client_id", "{{envClientIdVariable}}", environment);
         this.authorizationUrl = authorizationUrl;
         this.scopes           = List.copyOf(scopes);
     }

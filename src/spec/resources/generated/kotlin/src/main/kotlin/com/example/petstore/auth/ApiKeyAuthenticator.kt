@@ -57,12 +57,11 @@ open class ApiKeyAuthenticator internal constructor(
     private val apiKeySecret: SecretString? =
         (
             if (apiKeyProvider != null) {
-                require(apiKey == null) { "Pass either apiKey or apiKeyProvider, not both" }
+                require(apiKey == null) { "Pass either an API key or an API key provider, not both" }
                 null
             } else {
-                apiKey ?: CredentialEnvironment.read(environmentVariable) ?: throw IllegalArgumentException(
-                    "An API key for '$keyParamName' is required: pass one, pass an apiKeyProvider or set $environmentVariable",
-                )
+                apiKey ?: CredentialEnvironment.read(environmentVariable)
+                    ?: throw CredentialEnvironment.missing("api_key", environmentVariable)
             }
         )?.let { SecretString(it) }
 

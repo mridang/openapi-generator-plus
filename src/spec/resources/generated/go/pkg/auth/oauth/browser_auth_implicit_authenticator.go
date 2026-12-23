@@ -33,7 +33,10 @@ func NewBrowserAuthImplicitAuthenticator(host string, clientId string) (*Browser
 	if clientId, err = auth.ResolveCredential(clientId, "SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID", "clientId"); err != nil {
 		return nil, err
 	}
-	inner := NewOAuth2ImplicitAuthenticator(host, clientId, "https://auth.example.com/authorize", []string{"read"})
+	inner, err := constructed(NewOAuth2ImplicitAuthenticator(host, clientId, "https://auth.example.com/authorize", []string{"read"}))
+	if err != nil {
+		return nil, err
+	}
 	return &BrowserAuthImplicitAuthenticator{
 		OAuth2ImplicitAuthenticator: inner,
 	}, nil

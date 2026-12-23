@@ -187,7 +187,8 @@ class ReplayApiClient
     @api_requests << { headers: headers.dup, body: body }
     status = @api_statuses[@api_requests.length - 1] || @api_statuses.last
     {{moduleName}}::ApiHttpResponse.new(
-      status_code: status, body: '{}', headers: { 'content-type' => 'application/json' }
+      status_code: status, body: '{}',
+      headers: { 'content-type' => 'application/json', 'x-attempt' => @api_requests.length.to_s }
     )
   end
 
@@ -199,7 +200,7 @@ class ReplayApiClient
     payload = if status == 200
                 { 'access_token' => "tok#{@token_requests.length}", 'refresh_token' => 'ref', 'expires_in' => 3600 }
               else
-                { 'error' => 'server_error' }
+                { 'error' => status == 400 ? 'invalid_grant' : 'server_error' }
               end
     {{moduleName}}::ApiHttpResponse.new(
       status_code: status, body: payload.to_json, headers: { 'content-type' => 'application/json' }
@@ -287,6 +288,38 @@ class EventStreamClient
     {{moduleName}}::ApiStreamResponse.new(
       status_code: 200, headers: { 'content-type' => 'text/event-stream' }, body: StringIO.new(text)
     )
+  end
+end
+
+# A caller's authenticator that can drop its token and is not HTTP-aware. It
+# sends the same headers each time and counts the drops.
+class DroppingAuthenticator < {{moduleName}}::Auth::Authenticator
+  attr_reader :dropped
+
+  def initialize
+    super
+    @dropped = 0
+  end
+
+  def host
+    'https://api.example.com'
+  end
+
+  def auth_headers
+    { 'Authorization' => 'Bearer same' }
+  end
+
+  def invalidate_access_token
+    @dropped += 1
+  end
+end
+
+# A DroppingAuthenticator whose renewal after the drop is cancelled.
+class CancelledRenewalAuthenticator < DroppingAuthenticator
+  def auth_headers
+    raise {{moduleName}}::Errors::CancelledException unless dropped.zero?
+
+    super
   end
 end
 
@@ -2162,7 +2195,7 @@ describe {{moduleName}}::Api::BaseApi do
 
   # bhv: retries045
   it 'a streamed request body is sent once so after a 401 that invalidates the token it is not replayed' do
-    client = ReplayApiClient.new([401])
+    client = ReplayApiClient.new([401, 200])
     api = replay_api(client, client_credentials_auth)
     body = {{moduleName}}::BodySource.once(StringIO.new('payload'))
 
@@ -2171,6 +2204,10 @@ describe {{moduleName}}::Api::BaseApi do
     end
     _(error.status_code).must_equal 401
     _(client.api_requests.length).must_equal 1
+
+    replay_call(api)
+    _(client.token_requests.length).must_equal 2
+    _(client.api_requests.last[:headers]['Authorization']).must_equal 'Bearer tok2'
   end
 
   # bhv: retries006
@@ -2187,11 +2224,88 @@ describe {{moduleName}}::Api::BaseApi do
 
   # bhv: authintegration001
   it 'a failed re authentication leaves the 401 as it is' do
-    client = ReplayApiClient.new([401, 200], token_statuses: [200, 500, 500])
+    client = ReplayApiClient.new([401, 200], token_statuses: [200, 400, 400])
     api = replay_api(client, client_credentials_auth)
 
     assert_raises({{moduleName}}::Errors::UnauthorizedException) { replay_call(api) }
     _(client.api_requests.length).must_equal 1
+  end
+
+  # bhv: authintegration025
+  it 'a cancellation while the token is renewed after a 401 ends the call as cancelled' do
+    client = ReplayApiClient.new([401, 200])
+    api = replay_api(client, CancelledRenewalAuthenticator.new)
+
+    error = assert_raises({{moduleName}}::Errors::CancelledException) { replay_call(api) }
+    _(error.class).must_equal {{moduleName}}::Errors::CancelledException
+    _(client.api_requests.length).must_equal 1
+  end
+
+  # bhv: authintegration026
+  it 'a renewal that returns the same headers still sends the request again exactly once' do
+    client = ReplayApiClient.new([401, 401, 200])
+    api = replay_api(client, DroppingAuthenticator.new)
+
+    error = assert_raises({{moduleName}}::Errors::UnauthorizedException) { replay_call(api) }
+    _(client.api_requests.length).must_equal 2
+    _(error.response_headers.get('x-attempt')).must_equal '2'
+  end
+
+  # bhv: authintegration027
+  it 'an authenticator that can drop its token is replayed although it is not HTTP aware' do
+    auth = DroppingAuthenticator.new
+    client = ReplayApiClient.new([401, 200])
+
+    replay_call(replay_api(client, auth))
+    _(client.api_requests.length).must_equal 2
+    _(auth.dropped).must_equal 1
+  end
+
+  # bhv: authintegration028
+  it 'an HTTP aware authenticator that cannot drop a token is never replayed' do
+    client = ReplayApiClient.new([401, 200])
+    api = replay_api(client, PerCallHttpAwareAuthenticator.new)
+
+    assert_raises({{moduleName}}::Errors::UnauthorizedException) { replay_call(api) }
+    _(client.api_requests.length).must_equal 1
+  end
+
+  # ── D348: the Cookie header ──
+
+  def cookie_api_key(name, value)
+    {{moduleName}}::Auth::ApiKeyAuthenticator.new(
+      'https://api.example.com', name, value, {{moduleName}}::Auth::ApiKeyLocation::COOKIE, env: {}
+    )
+  end
+
+  def sent_cookie_headers(auth, call_headers)
+    client = CapturingApiClient.new
+    replay_api(client, auth).call_for_result(
+      :GET, '/items', {}, {}, nil, ['application/json'], 'application/json', nil,
+      nil, request_options: CallOptions.new(nil, call_headers, nil)
+    )
+    client.captured_headers.select { |name, _| name.casecmp?('Cookie') }
+  end
+
+  # bhv: authintegration022
+  it 'a per call cookie header is sent in front of the cookie credential' do
+    sent = sent_cookie_headers(cookie_api_key('sid', 'abc'), { 'cookie' => 'x=1' })
+
+    _(sent).must_equal({ 'Cookie' => 'x=1; sid=abc' })
+  end
+
+  # bhv: authintegration023
+  it 'several cookie credentials are sent in the order the requirement names them' do
+    auth = {{moduleName}}::Auth::AllOfAuthenticator.of([cookie_api_key('zCookie', '1'), cookie_api_key('aCookie', '2')])
+
+    _(sent_cookie_headers(auth, {})).must_equal({ 'Cookie' => 'zCookie=1; aCookie=2' })
+  end
+
+  # bhv: authintegration024
+  it 'an empty per call cookie header leaves no separator before the cookie credential' do
+    sent = sent_cookie_headers(cookie_api_key('sid', 'abc'), { 'Cookie' => '' })
+
+    _(sent).must_equal({ 'Cookie' => 'sid=abc' })
   end
 
   # bhv: retries002

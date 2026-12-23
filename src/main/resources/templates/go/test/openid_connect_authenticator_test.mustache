@@ -1532,3 +1532,33 @@ func TestOpenIdConnectAuthenticator_DoesNotSendTheTransportDefaultHeadersToTheDi
 		t.Errorf("expected no transport default header on the discovery request, got %q", got)
 	}
 }
+
+// bhv: authoidc054
+func TestOpenIdConnectAuthenticator_ADiscoveryBodyThatDoesNotParseFailsWithTheWholeTextAndNoDetail(t *testing.T) {
+	t.Parallel()
+	client := &fakeOIDCClient{responses: []fakeOIDCResponse{{body: `<html>not json</html>`, statusCode: 200}}}
+	authObj := createOpenIdConnectAuthenticator()
+	authObj.SetApiClient(client)
+
+	_, err := authObj.AuthHeadersOrError()
+	var serErr *apierrors.SerializationException
+	if !errors.As(err, &serErr) || err.Error() != "oidc discovery document is not valid JSON" {
+		t.Errorf("expected the invalid JSON text alone, got %T: %v", err, err)
+	}
+}
+
+// bhv: authoidc055
+func TestOpenIdConnectAuthenticator_ADiscoveryBodyThatIsNotAnObjectFailsWithTheWholeText(t *testing.T) {
+	t.Parallel()
+	for _, body := range []string{`[]`, `"x"`, `null`} {
+		client := &fakeOIDCClient{responses: []fakeOIDCResponse{{body: body, statusCode: 200}}}
+		authObj := createOpenIdConnectAuthenticator()
+		authObj.SetApiClient(client)
+
+		_, err := authObj.AuthHeadersOrError()
+		var serErr *apierrors.SerializationException
+		if !errors.As(err, &serErr) || err.Error() != "oidc discovery document is not a JSON object" {
+			t.Errorf("%s: expected the not-an-object text, got %T: %v", body, err, err)
+		}
+	}
+}

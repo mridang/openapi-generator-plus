@@ -130,6 +130,21 @@ public class OAuth2TokenManager {
         }
     }
 
+    /* A credential comes from the caller first, then from its environment variable (empty counts as
+     * unset). A credential found nowhere is refused. */
+    static String resolveCredential(
+            @Nullable String explicit, String name, String variable, Map<String, String> environment) {
+        if (explicit != null) {
+            return explicit;
+        }
+        String fromEnvironment = environment.get(variable);
+        if (fromEnvironment != null && !fromEnvironment.isEmpty()) {
+            return fromEnvironment;
+        }
+        throw new IllegalArgumentException(
+                "Missing the credential '" + name + "': pass it, or set the environment variable " + variable);
+    }
+
     private void requireRunning() {
         if (stopped) {
             throw new OAuth2TokenException("The token manager has been stopped.");
@@ -205,6 +220,10 @@ public class OAuth2TokenManager {
                 return accessToken;
             }
             boolean refreshGrant = "refresh_token".equals(params.get("grant_type"));
+            /* A refresh grant with nothing to refresh with is not sent, and the session stays. */
+            if (refreshGrant && params.getOrDefault("refresh_token", "").isEmpty()) {
+                throw new OAuth2TokenException("The access token expired and no refresh token is held");
+            }
             if (!refreshGrant && refreshToken != null && !refreshToken.isEmpty()) {
                 Map<String, String> refreshParams = new LinkedHashMap<>();
                 refreshParams.put("grant_type", "refresh_token");
@@ -606,27 +625,28 @@ public class OAuth2TokenManager {
             if (!node.canConvertToLong()) {
                 return node.bigIntegerValue().signum() > 0 ? MAX_EXPIRES_IN_SECONDS : 0L;
             }
-            return Math.min(node.longValue(), MAX_EXPIRES_IN_SECONDS);
+            return Math.max(0L, Math.min(node.longValue(), MAX_EXPIRES_IN_SECONDS));
         }
         if (node.isFloatingPointNumber()) {
             double d = node.doubleValue();
             if (Double.isNaN(d) || Double.isInfinite(d)) {
                 return 0L;
             }
-            return Math.min((long) Math.floor(d), MAX_EXPIRES_IN_SECONDS);
+            return Math.max(0L, Math.min((long) Math.floor(d), MAX_EXPIRES_IN_SECONDS));
         }
         if (node.isTextual()) {
-            String text = node.textValue().trim();
-            if (text.isEmpty()) {
+            String text = node.textValue();
+            if (!isDecimal(text)) {
                 return 0L;
             }
-            /* Decimal digits with an optional fraction only: Double.parseDouble
-             * would also take a type suffix ("3600d"), an exponent or "NaN". */
-            if (!text.matches("\\d+(\\.\\d+)?")) {
-                return 0L;
-            }
-            return Math.min((long) Math.floor(Double.parseDouble(text)), MAX_EXPIRES_IN_SECONDS);
+            return Math.min((long) Math.floor(Double.parseDouble(text.trim())), MAX_EXPIRES_IN_SECONDS);
         }
         return 0L;
+    }
+
+    /* Decimal digits with an optional fraction only: Double.parseDouble would also take a type
+     * suffix ("3600d"), an exponent or "NaN". */
+    static boolean isDecimal(String value) {
+        return value.trim().matches("[0-9]+(\\.[0-9]+)?");
     }
 }

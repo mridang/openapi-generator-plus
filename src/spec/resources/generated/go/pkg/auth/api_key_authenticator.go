@@ -62,8 +62,20 @@ func (e *invalidApiKeyError) Unwrap() error { return ErrInvalidApiKey }
 //   - apiKey: the API key value
 //   - location: where to send the key (header, query, or cookie)
 //
+// An empty apiKey is read once, here, from SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY.
+// One found in neither place returns an error that matches ErrMissingCredential
+// and ErrInvalidApiKey.
+//
 // Returns ErrInvalidApiKey when the key cannot be sent safely.
 func NewApiKeyAuthenticator(host, keyParamName, apiKey string, location ApiKeyLocation) (*ApiKeyAuthenticator, error) {
+	apiKey, err := ResolveCredential(apiKey, "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY", "apiKey")
+	if err != nil {
+		var missing *missingCredentialError
+		if errors.As(err, &missing) {
+			missing.also = ErrInvalidApiKey
+		}
+		return nil, err
+	}
 	if err := validateApiKey(keyParamName, apiKey, location); err != nil {
 		return nil, err
 	}

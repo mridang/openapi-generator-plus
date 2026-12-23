@@ -39,7 +39,21 @@ type OAuth2ClientCredentialsAuthenticator struct {
 
 // NewOAuth2ClientCredentialsAuthenticator creates a new client credentials authenticator.
 // Use WithClientAuthMethod to switch to HTTP Basic authentication for the token request.
-func NewOAuth2ClientCredentialsAuthenticator(host, clientID, clientSecret, tokenURL string, scopes []string) *OAuth2ClientCredentialsAuthenticator {
+//
+// An empty credential is read once, here, from its variable:
+//   - SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID for clientID
+//   - SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET for clientSecret
+//
+// One found in neither place returns an error that matches
+// auth.ErrMissingCredential.
+func NewOAuth2ClientCredentialsAuthenticator(host, clientID, clientSecret, tokenURL string, scopes []string) (*OAuth2ClientCredentialsAuthenticator, error) {
+	var err error
+	if clientID, err = auth.ResolveCredential(clientID, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID", "clientId"); err != nil {
+		return nil, err
+	}
+	if clientSecret, err = auth.ResolveCredential(clientSecret, "SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET", "clientSecret"); err != nil {
+		return nil, err
+	}
 	return &OAuth2ClientCredentialsAuthenticator{
 		host:             host,
 		clientID:         clientID,
@@ -48,7 +62,7 @@ func NewOAuth2ClientCredentialsAuthenticator(host, clientID, clientSecret, token
 		scopes:           scopes,
 		clientAuthMethod: ClientAuthMethodBody,
 		tokenManager:     NewOAuth2TokenManager(),
-	}
+	}, nil
 }
 
 // WithClientAuthMethod sets how the client_id/client_secret are transmitted

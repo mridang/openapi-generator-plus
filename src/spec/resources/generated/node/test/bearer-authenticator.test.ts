@@ -250,10 +250,24 @@ describe("BearerAuthenticator", () => {
           () => new BearerAuthenticator("https://api.example.com"),
         ).toThrow(
           new TypeError(
-            `Bearer token is required: pass it explicitly or set ${variable}`,
+            `Missing the credential 'token': pass it, or set the environment variable ${variable}`,
           ),
         );
       }
+    });
+
+    // bhv: auth059
+    it("an absent token is read from its variable and a missing one fails construction", () => {
+      process.env[variable] = "from-env";
+      expect(
+        new BearerAuthenticator("https://api.example.com").getAuthHeaders(),
+      ).toEqual({ Authorization: "Bearer from-env" });
+      delete process.env[variable];
+      expect(() => new BearerAuthenticator("https://api.example.com")).toThrow(
+        new TypeError(
+          `Missing the credential 'token': pass it, or set the environment variable ${variable}`,
+        ),
+      );
     });
 
     // bhv: authbearer019
@@ -261,7 +275,7 @@ describe("BearerAuthenticator", () => {
       process.env[variable] = "";
       expect(() => new BearerAuthenticator("https://api.example.com")).toThrow(
         new TypeError(
-          `Bearer token is required: pass it explicitly or set ${variable}`,
+          `Missing the credential 'token': pass it, or set the environment variable ${variable}`,
         ),
       );
     });
@@ -407,7 +421,7 @@ describe("BearerAuthenticator", () => {
       ).toThrow(TypeError);
     });
 
-    // bhv: auth005
+    // bhv: authbearer014
     it("a key from a provider function is obtained again for each request", async () => {
       let asked = 0;
       const auth = new BearerAuthenticator(
