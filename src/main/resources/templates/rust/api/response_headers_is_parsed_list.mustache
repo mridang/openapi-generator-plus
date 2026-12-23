@@ -1,5 +1,6 @@
-            {{varName}}: headers
-                .get("{{{wireLiteral}}}")
+            {{varName}}: Some(headers.get_all("{{{wireLiteral}}}"))
+                .filter(|lines| !lines.is_empty())
+                .map(|lines| lines.join(","))
                 .as_deref()
                 .map(|raw| {
                     raw.split(',')

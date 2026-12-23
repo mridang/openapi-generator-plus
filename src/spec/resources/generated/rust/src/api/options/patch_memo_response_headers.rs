@@ -40,8 +40,9 @@ impl PatchMemoResponseHeaders {
     /// Reads the declared headers from the response headers, as
     /// `ApiResult::headers()` returns them; names are compared without case. A
     /// header that is absent is left `None`, and a value that does not parse as
-    /// its declared type is a `SerializationException`. A `Set-Cookie` header is read
-    /// line by line, since a cookie may contain a comma.
+    /// its declared type is a `SerializationException`. A list header is read from every
+    /// line it arrived on. A `Set-Cookie` header is read line by line, since a
+    /// cookie may contain a comma.
     pub fn from_headers(headers: &ResponseHeaders) -> Result<Self, SerializationException> {
         Ok(Self {
             x_revision: headers
@@ -52,9 +53,15 @@ impl PatchMemoResponseHeaders {
                         .map_err(|_| invalid("X-Revision", "integer", item))
                 })
                 .transpose()?,
-            x_labels: headers
-                .get("X-Labels")
-                .map(|raw| raw.split(',').map(|item| item.trim().to_string()).collect()),
+            x_labels: Some(headers.get_all("X-Labels"))
+                .filter(|lines| !lines.is_empty())
+                .map(|lines| {
+                    lines
+                        .join(",")
+                        .split(',')
+                        .map(|item| item.trim().to_string())
+                        .collect()
+                }),
             x_archived: headers
                 .get("X-Archived")
                 .as_deref()
