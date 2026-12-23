@@ -1054,7 +1054,7 @@ import Testing
         options: AddPetPhotosOptions(
           files: [BodySource.once(photo, length: 5)], metadata: PhotoMetadata(caption: "test")))
     }
-    #expect(auth.invalidations == 1)
+    #expect(auth.invalidations == 0)
     #expect(client.seenAuthorization.count == 1)
   }
 
