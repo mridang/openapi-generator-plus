@@ -79,6 +79,8 @@ import {
   Packet,
   EnumFlags,
   Moments,
+  Quota,
+  DocumentShapes,
 } from "../src/models/index.js";
 // SetPetAvatarThumbnailRequest is a non-discriminated oneOf rendered as a
 // bare type alias (Array<Buffer> | Buffer), so it is a type-only import.
@@ -3873,6 +3875,24 @@ describe("validation happens at decode, never at construction (F316)", () => {
       ObjectSerializer.deserialize({ status: "teleported" }, Order),
     ).toThrow(
       /Unknown enum value for status \(OrderStatusEnum\): "teleported"\. Expected one of \[/,
+    );
+  });
+
+  // bhv: serializationobject192
+  test("an unknown enum value in a map of enum values fails at decode", () => {
+    expect(() =>
+      ObjectSerializer.deserialize({ roles: { x: "root" } }, Quota),
+    ).toThrow(
+      /Unknown enum value for roles \(QuotaRolesValue\): "root"\. Expected one of \[/,
+    );
+  });
+
+  // bhv: serializationobject192
+  test("an unknown enum value in an array of arrays of enum values fails at decode", () => {
+    expect(() =>
+      ObjectSerializer.deserialize({ signers: [["fax"]] }, DocumentShapes),
+    ).toThrow(
+      /Unknown enum value for signers \(DocumentShapesSignersEnum\): "fax"\. Expected one of \[/,
     );
   });
 

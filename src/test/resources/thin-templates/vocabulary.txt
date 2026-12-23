@@ -1929,6 +1929,8 @@ collection vendorExtensions.nodeView.durationBlocks
 collection vendorExtensions.nodeView.enumDeclarations
 collection vendorExtensions.nodeView.enumDocs
 collection vendorExtensions.nodeView.enumItemRefs
+collection vendorExtensions.nodeView.enumMapRefs
+collection vendorExtensions.nodeView.enumNestedItemRefs
 collection vendorExtensions.nodeView.enumRefs
 collection vendorExtensions.nodeView.enumerationBlocks
 collection vendorExtensions.nodeView.floatingBlocks
