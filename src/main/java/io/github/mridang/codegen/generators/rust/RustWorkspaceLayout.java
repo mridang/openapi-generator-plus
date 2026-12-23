@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.rust;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
@@ -121,25 +122,21 @@ final class RustWorkspaceLayout {
             final List<String> stems = modelStems(models);
             final Map<String, String> text = new HashMap<>();
             final Map<String, String> declaredIn = new HashMap<>();
-            for (final String stem : stems) {
-                final String content = Files.readString(models.resolve(stem + ".rs"), StandardCharsets.UTF_8);
-                text.put(stem, content);
-                final Matcher m = DECLARED.matcher(content);
-                while (m.find()) {
-                    declaredIn.putIfAbsent(m.group(1), stem);
+            // The files do not depend on each other: the pool reads and matches them, and the maps are filled
+            // here in the order of the stems, so the first file that declares a name is the one that is kept.
+            final List<Model> read = GenerationPool.shared().map(stems, stem -> model(models.resolve(stem + ".rs")));
+            for (int i = 0; i < stems.size(); i++) {
+                final String stem = stems.get(i);
+                text.put(stem, read.get(i).content());
+                for (final String declared : read.get(i).declared()) {
+                    declaredIn.putIfAbsent(declared, stem);
                 }
             }
             final Map<String, Set<String>> dependencies = new TreeMap<>();
-            for (final String stem : stems) {
-                final Set<String> needs = new TreeSet<>();
-                final Matcher m = SIBLING.matcher(Objects.requireNonNull(text.get(stem)));
-                while (m.find()) {
-                    final String file = declaredIn.get(m.group(1));
-                    if (file != null && !file.equals(stem)) {
-                        needs.add(file);
-                    }
-                }
-                dependencies.put(stem, needs);
+            final List<Set<String>> needed = GenerationPool.shared().map(
+                    stems, stem -> siblings(stem, Objects.requireNonNull(text.get(stem)), declaredIn));
+            for (int i = 0; i < stems.size(); i++) {
+                dependencies.put(stems.get(i), needed.get(i));
             }
             final List<List<String>> chunks = RustModelChunks.plan(dependencies, maxInOneCrate, perCrate);
             if (chunks.size() < 2) {
@@ -171,6 +168,37 @@ final class RustWorkspaceLayout {
             }
             finishRoot(crates);
             return true;
+        }
+
+        /** A model file: its text and the names of the public types it declares, in the order it declares them. */
+        private record Model(String content, List<String> declared) { }
+
+        private static Model model(Path file) {
+            final String content;
+            try {
+                content = Files.readString(file, StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            final List<String> declared = new ArrayList<>();
+            final Matcher m = DECLARED.matcher(content);
+            while (m.find()) {
+                declared.add(m.group(1));
+            }
+            return new Model(content, declared);
+        }
+
+        /** The other model files the text of one file refers to. */
+        private static Set<String> siblings(String stem, String content, Map<String, String> declaredIn) {
+            final Set<String> needs = new TreeSet<>();
+            final Matcher m = SIBLING.matcher(content);
+            while (m.find()) {
+                final String file = declaredIn.get(m.group(1));
+                if (file != null && !file.equals(stem)) {
+                    needs.add(file);
+                }
+            }
+            return needs;
         }
 
         private List<String> modelStems(Path models) throws IOException {

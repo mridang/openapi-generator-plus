@@ -240,7 +240,7 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) PollForToken(authorization Devi
 			return errors_pkg.NewOAuth2TokenException("Device authorization expired before the user approved it")
 		}
 		_ = source.Sleep(context.Background(), wait)
-		err := a.tokenManager.exchange(a.tokenURL, params, nil)
+		err := a.tokenManager.exchange(context.Background(), a.tokenURL, params, nil)
 		if err == nil {
 			a.tokenObtained.Store(true)
 			return nil

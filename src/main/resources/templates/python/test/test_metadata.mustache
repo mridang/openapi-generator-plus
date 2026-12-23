@@ -45,7 +45,7 @@ class TestMetadataTypedAdditionalProperties:
         assert metadata.additional_properties == {'customField': 'hello'}
 
     @pytest.mark.bhv("models011")
-    def test_test_round_trip_preserves_additional_properties(self) -> None:
+    def test_a_round_trip_preserves_the_additional_properties_of_a_model(self) -> None:
         from {{packageName}}.models import Metadata
 
         extras = {'customField': 'hello', 'anotherField': 'world'}
@@ -201,7 +201,7 @@ class TestMetadataTypedAdditionalProperties:
         assert metadata.additional_properties == {'region': 'eu'}
 
     @pytest.mark.bhv("models010")
-    def test_test_declared_property_wins_over_colliding_additional_property(self) -> None:
+    def test_a_declared_property_wins_over_a_colliding_additional_property(self) -> None:
         from datetime import datetime, timezone
 
         from {{modelPackage}} import Metadata
@@ -402,7 +402,7 @@ class TestReadmeAndSkillsText:
             assert 'cookie-octet' in text
 
     @pytest.mark.bhv("options044")
-    def test_readme_names_the_builder_setter_that_rejects_a_socks_proxy(self) -> None:
+    def test_the_readme_names_the_builder_setter_that_rejects_a_socks_proxy(self) -> None:
         readme = self._read('README.md')
         assert (
             '`TransportOptions.builder().proxy()` accepts only `http://` and `https://` URLs.'

@@ -8,19 +8,19 @@ authapikey006 | Empty key query throws at construction
 authapikey007 | Generated scheme wrappers emit their key at their spec location
 authapikey008 | HEADER location rejects a non-ASCII key
 authapikey009 | QUERY location accepts a non-ASCII key
-authapikey010 | Redacts the API key in toString
+authapikey010 | The string form of an API key authenticator masks the key
 authapikey011 | Rejects a key made only of ASCII whitespace such as a vertical tab
 authapikey012 | The redacted repr shows the non-secret fields and masks the key
-authapikey013 | Valid cookie key passes
-authapikey014 | Valid header key passes | multi
-authapikey015 | Valid query key is exposed in query params
-authapikey016 | Valid query key passes
+authapikey013 | A valid cookie API key is added to the request cookies
+authapikey014 | A valid header API key is added to the request headers | multi
+authapikey015 | A valid query API key is exposed in the query parameters and not in the headers
+authapikey016 | A valid query API key is added to the query parameters
 authapikey017 | Whitespace only key throws at construction
 authbasic001 | Basic credentials are read from the environment when none are passed
 authbasic002 | Generated scheme wrapper emits a basic header and masks the password
 authbasic003 | Missing or empty credentials fail at construction | multi
-authbasic004 | Non ascii credentials are encoded as utf8
-authbasic005 | Password is not leaked in default to string
+authbasic004 | Non-ASCII credentials are encoded as UTF-8
+authbasic005 | The string form of a basic authenticator never contains the password
 authbasic006 | Redacts secret | multi
 authbasic007 | Rejects password with nul at construction
 authbasic008 | Rejects username with colon at construction
@@ -37,7 +37,7 @@ authbearer007 | Lowercase bearer prefix is stripped
 authbearer008 | Mixed case bearer prefix is stripped
 authbearer009 | Raw token is prefixed with bearer
 authbearer010 | Reads the token from the environment when none is passed | multi
-authbearer011 | Redacts the token in toString
+authbearer011 | The string form of a bearer authenticator masks the token
 authbearer012 | Rejects CR/LF and non-ASCII (RFC 7230 §3.2.6) | multi
 authbearer013 | The redacted repr shows the host and masks the token
 authbearer014 | Token provider is called for every request
@@ -53,14 +53,14 @@ authintegration006 | Configured bearer authenticator is applied to a secured ope
 authintegration007 | Each operation sends the credential of its own scheme
 authintegration008 | F857: a call with no scheme credential falls back to the client-level authenticator
 authintegration009 | Falls back to client-level authenticator when no per-call auth is supplied
-authintegration010 | Forwards auth headers
+authintegration010 | The headers an authenticator supplies are sent with the call
 authintegration011 | Has no per-call authenticator on any Options object
 authintegration012 | Inherited-security operation applies the configured client authenticator
 authintegration013 | Per-call :auth overrides client-level authenticator
 authintegration014 | Resolves the credential of the first listed scheme the client holds
 authintegration015 | Security:[] operation suppresses a configured api-key client authenticator (header and query)
 authintegration016 | Sends no scheme credential on a security:[] operation
-authintegration017 | Sets Cookie header from auth cookies
+authintegration017 | Authentication cookies are sent in the Cookie header
 authoauthtwoauthcode001 | A code exchange without a built authorization url sends no code verifier
 authoauthtwoauthcode002 | A rejected refresh surfaces OAuth2ServerException after one POST
 authoauthtwoauthcode003 | Auth headers before exchange returns recoverable error
@@ -74,7 +74,7 @@ authoauthtwoauthcode010 | Exchange code rejects empty code
 authoauthtwoauthcode011 | Exchange code rejects whitespace only code
 authoauthtwoauthcode012 | Exchanges code with correct grant type
 authoauthtwoauthcode013 | Failed exchange keeps the previous session
-authoauthtwoauthcode014 | Get host returns configured host | multi
+authoauthtwoauthcode014 | The authenticator host is the configured host | multi
 authoauthtwoauthcode015 | Includes refresh token on refresh
 authoauthtwoauthcode016 | InvalidateAccessToken drops the access token and keeps the refresh token
 authoauthtwoauthcode017 | Keeps ~ literal and percent-encodes * ! \' ( ) in the code exchange body
@@ -82,11 +82,11 @@ authoauthtwoauthcode018 | Omits an empty state from the authorization url | mult
 authoauthtwoauthcode020 | Scheme wrapper sends the spec scopes and urls | multi
 authoauthtwoauthcode021 | Second exchange code sends the new code
 authoauthtwoauthcode022 | Second exchange without refresh token drops the old refresh token
-authoauthtwoauthcode023 | The authorization url carries a PKCE S256 challenge that the code exchange proves
+authoauthtwoauthcode023 | The authorization URL carries a PKCE S256 challenge that the code exchange proves
 authoauthtwoauthcode024 | The code exchange goes to tokenUrl and the refresh grant to refreshUrl
 authoauthtwoauthcode025 | The redacted repr shows the non-secret fields | multi
 authoauthtwoauthcode026 | The refresh grant carries the client credentials
-authoauthtwoauthcode027 | Throws before exchange code called
+authoauthtwoauthcode027 | Asking for headers before the code is exchanged raises an error
 authoauthtwoclientcred001 | Basic auth keeps the unreserved tilde literal and percent-encodes * ! ' ( ) | multi
 authoauthtwoclientcred002 | Basic auth url encodes client id and secret | multi
 authoauthtwoclientcred003 | Caches token across calls
@@ -95,9 +95,9 @@ authoauthtwoclientcred006 | Keeps ~ literal and percent-encodes * ! \' ( ) in th
 authoauthtwoclientcred008 | Returns authorization bearer header | multi
 authoauthtwoclientcred009 | Scheme wrapper sends the spec scopes to the spec token url | multi
 authoauthtwoclientcred010 | Sends client credentials grant type
-authoauthtwoclientcred011 | Sends client id and secret | multi
+authoauthtwoclientcred011 | The token request sends the client id and secret | multi
 authoauthtwoclientcred012 | Sends request to token url
-authoauthtwoclientcred013 | Sends scopes
+authoauthtwoclientcred013 | The token request sends the configured scopes
 authoauthtwoclientcred015 | Token fetch error is surfaced not swallowed
 authoauthtwoimplicit002 | Builds authorization url with client id
 authoauthtwoimplicit003 | Builds authorization url with response type token
@@ -116,7 +116,7 @@ authoauthtwopassword015 | Sends scopes with spaces as plus in the token body
 authoauthtwopassword016 | Sends username and password
 authoauthtwopassword017 | The first grant goes to tokenUrl and the refresh grant to refreshUrl
 authoauthtwopassword019 | Uses refresh token on subsequent calls
-authoauthtwotokenmgr001 | A 2xx token response that is not JSON raises OAuth2TokenError
+authoauthtwotokenmgr001 | A 2xx token response that is not JSON raises the OAuth2 token error
 authoauthtwotokenmgr002 | A bearer or absent token_type is accepted
 authoauthtwotokenmgr003 | A refresh response without expires_in clears the stale expiry
 authoauthtwotokenmgr004 | A token with expires_in of 60 is reused once and not refetched on every call
@@ -128,7 +128,7 @@ authoauthtwotokenmgr009 | Expires in as json string is accepted
 authoauthtwotokenmgr010 | Expires in long lived token applies full buffer
 authoauthtwotokenmgr011 | Expires in negative skips caching
 authoauthtwotokenmgr012 | Expires in of zero is stale at once
-authoauthtwotokenmgr013 | Expires in short lived token does not storm
+authoauthtwotokenmgr013 | A token with a very short expires_in is not refetched on every call
 authoauthtwotokenmgr014 | Extracts access token from response
 authoauthtwotokenmgr015 | Failed exchange restores the previous session
 authoauthtwotokenmgr016 | Failed refresh falls back to the original grant
@@ -143,7 +143,7 @@ authoauthtwotokenmgr024 | Refresh token empty string preserves existing
 authoauthtwotokenmgr025 | Returns cached token when not expired
 authoauthtwotokenmgr026 | Set access token bypasses endpoint
 authoauthtwotokenmgr027 | Single flight refresh coalesces concurrent callers
-authoauthtwotokenmgr028 | Stores refresh token
+authoauthtwotokenmgr028 | The token manager stores the refresh token from a token response
 authoauthtwotokenmgr029 | The refresh grant goes to the refreshUrl
 authoauthtwotokenmgr030 | Throws when no api client injected | multi
 authoauthtwotokenmgr031 | Throws when token request fails
@@ -162,10 +162,10 @@ authoidc003 | Caches the discovery document for the Cache-Control max-age
 authoidc004 | Discovery accepts a matching issuer with a trailing slash
 authoidc005 | Discovery rejects a clear text endpoint unless it is loopback
 authoidc006 | Discovery transport failure propagates network exception
-authoidc007 | Discovery404 raises not found exception
+authoidc007 | A discovery response with status 404 raises the not found error
 authoidc008 | Does not send the transport default headers to the discovery endpoint
 authoidc009 | Failed rediscovery keeps the old delegate
-authoidc010 | Fetches discovery document
+authoidc010 | The OpenID Connect authenticator fetches the discovery document
 authoidc011 | Fetches discovery document only once
 authoidc012 | Generated scheme wrapper discovers from its spec url and sends the open id scope
 authoidc013 | Get auth headers returns bearer after exchange
@@ -178,19 +178,19 @@ authoidc022 | The authorization url always requests the openid scope once
 authoidc024 | Throws when discovery issuer does not match the discovery url
 authoidc025 | Throws when discovery missing authorization endpoint
 authoidc026 | Throws when discovery missing token endpoint
-authoidc027 | Throws when discovery returns a non-2xx status
+authoidc027 | A discovery response with a non-2xx status raises an error
 authscheme001 | ${name} reads its own credential variables from the environment
 authscheme002 | Explicit arguments need no environment
-config001 | BaseUrl overrides server
+config001 | A base URL set on the builder takes precedence over a chosen server
 config002 | Builder accumulates headers
-config003 | Builder is fluent
+config003 | Every builder setter returns the same builder so calls chain
 config004 | Builder merges single and bulk headers
 config005 | Builder produces correct defaults
-config006 | Builder produces independent instances | multi
+config006 | Two objects built from one builder are separate instances | multi
 config007 | Builder returns configuration builder instance
 config008 | Builder server resolves url
 config009 | Builder server with variable overrides
-config010 | Builder sets all fields | multi
+config010 | The builder carries every field it was given onto the built object | multi
 config011 | Builder sets base url
 config012 | Builder sets multiple default headers
 config013 | Builder sets single default header
@@ -207,16 +207,16 @@ errors004 | Exposes status code message body headers error body
 errors005 | From response leaves the error body null when the body is not json
 errors006 | From response maps every status to its exception
 errors007 | From response records the request method and path without the query string
-errors008 | From_response parses a BOM-prefixed error body
+errors008 | An error body that starts with a BOM is parsed
 errors009 | From_response refuses a deeply nested error body
-errors010 | FromResponse keeps a scalar json body as the error body
-errors011 | FromResponse names the request in the message and the fields
-errors012 | FromResponse without a request keeps the plain message
+errors010 | An error built from a response keeps a scalar JSON body as its error body
+errors011 | An error built from a response names the request in its message and fields
+errors012 | An error built from a response with no request keeps the plain message
 errors013 | Get typed error body deserializes the body into the given class
 errors014 | Get typed error body ignores extraneous fields not on the model
-errors015 | Get typed error body returns null when there is no response body | multi
-errors016 | GetTypedErrorBody returns null for an empty response body
-errors017 | GetTypedErrorBody throws SerializationException for malformed JSON
+errors015 | The typed error body is null when there is no response body | multi
+errors016 | The typed error body is null for an empty response body
+errors017 | Reading the typed error body raises a serialization error for malformed JSON
 errors018 | Is a OpenAPIException (branded root)
 errors019 | Is an Exception subclass with status in its string form
 errors020 | Network exceptions extend api exception with status zero
@@ -224,22 +224,22 @@ errors021 | Null headers and body mark transport no response
 errors022 | Omits empty headers and an empty body
 errors023 | Rendered form masks credential headers
 errors024 | Renders the message, status, headers and body
-errors025 | SerializationException is a OpenAPIException
+errors025 | A serialization error is an OpenAPI error
 errors026 | The request method and path are rendered on their own line and never carry the query string
 errors027 | Absolute URL in path bypasses client base_url (per-op server override)
-errors028 | Get typed error body returns null for empty body
-errors029 | GetTypedErrorBody deserializes the raw body into the requested type
-errors031 | InternalServerErrorException is a ServerException
+errors028 | The typed error body is null for an empty body
+errors029 | The typed error body is the raw body deserialized into the requested type
+errors031 | An internal server error is a server error
 errors032 | Invalid enum value throws error
-errors033 | NotFoundError is ClientError is ApiError
-errors034 | Parses JSON error body
+errors033 | A not-found error is a client error and an API error
+errors034 | A JSON error body is parsed and kept as structured data on the error
 errors035 | Rejects a text/plain body for a model return with a SerializationError naming the Content-Type
 errors036 | The error carries the method and the path without the query string
-errors037 | Throws correct exception
+errors037 | A response status raises the exception class declared for that status
 errors038 | A body truncated after the headers throws NetworkError with status 0
 errors039 | Garbage-PEM caCertPath throws ArgumentError at construction
 errors040 | Malformed request URL raises ArgumentError
-errors041 | Non-existent caCertPath throws ArgumentError at construction
+errors041 | A CA certificate path that does not exist raises an argument error at construction
 errors042 | Surfaces ApiError for an unsupported Content-Encoding
 errors043 | Wraps a body-read failure in NetworkException
 errors201 | An error is retryable exactly for the statuses the client retries
@@ -247,7 +247,7 @@ errors202 | An error exposes the x-request-id response header as its request id
 errors203 | The error factory of an operation is chosen by exact status, then range, then default
 errors204 | A body that does not match its declared error schema leaves the status error with the raw body and a cause
 headers001 | Defaults Content-Type to application/json when empty
-headers002 | Defaults Content-Type to application/json when nil
+headers002 | The Content-Type defaults to application/json when none is given
 headers003 | Does not reorder or prioritize JSON types
 headers004 | Does not set Accept header for empty accepts
 headers005 | Does not set Accept header for null accepts
@@ -259,8 +259,8 @@ headers010 | Filters out empty entries
 headers011 | Joins media types in declaration order with ", "
 headers012 | Returns false for application/octet-stream
 headers013 | Returns false for application/xml
-headers014 | Returns false for empty string
-headers015 | Returns false for nil
+headers014 | An empty media type is not a JSON media type
+headers015 | A null media type is not a JSON media type
 headers016 | Returns false for text/html
 headers017 | Returns single accept as-is
 headers018 | Returns single non-JSON accept as-is
@@ -268,26 +268,26 @@ headers019 | Returns true for application/json
 headers020 | Returns true for application/json with charset
 headers021 | Returns true for uppercase APPLICATION/JSON (case insensitive)
 headers022 | Returns true for vendor JSON types
-headers023 | SelectHeaders with single accept
+headers023 | A single accept value is used as the Accept header
 headers024 | Sets Accept header when accepts provided
 headers025 | Sets Content-Type header when not multipart
 headers026 | Should join non-JSON types in declaration order
 lifecycle001 | Api groups are accessible
-lifecycle002 | Api key header rejects crlf and non ascii
-lifecycle003 | Api key query accepts non ascii
+lifecycle002 | An API key in header mode rejects CRLF and non-ASCII characters
+lifecycle003 | The API key authenticator in query mode accepts non-ASCII characters
 lifecycle004 | ApiKeyAuthenticator HEADER rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)
-lifecycle005 | Bearer rejects empty token
+lifecycle005 | A bearer authenticator refuses an empty token
 lifecycle006 | BearerAuthenticator rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)
 lifecycle007 | Close on a client with a supplied transport leaves that transport usable
 lifecycle008 | Closed client rejects further requests
 lifecycle009 | Closing a client never closes a transport the caller supplied
-lifecycle010 | Construct with authenticator and nil transport options
+lifecycle010 | A client can be built with an authenticator and null transport options
 lifecycle011 | Construct with authenticator and transport options
-lifecycle012 | Construct with authenticator only
+lifecycle012 | A client can be built with an authenticator alone
 lifecycle013 | Fails when the client is built with no token and no variable
 lifecycle015 | Takes one optional keyword credential per security scheme, named after it
 lifecycle016 | With_token fails when no token, provider or environment variable gives one
-lifecycle017 | WithToken takes a token provider instead of a token
+lifecycle017 | A client built with a token provider asks it for the token
 lifecycle018 | Close releases underlying client
 lifecycle019 | Close lets an in-flight request finish and refuses a new one
 lifecycle020 | Close never closes a caller-supplied http client
@@ -303,8 +303,8 @@ models006 | File header prints the info description without backslash-escaped qu
 models007 | No generated model carries a literal "@example null" / "Example: null" doc line
 models008 | Serialize empty metadata
 models009 | The additional properties of a model whose additionalProperties schema declares a value type are exposed as a string-keyed map of that value type, not a map of any
-models010 | Test declared property wins over colliding additional property
-models011 | Test round trip preserves additional properties
+models010 | A declared property wins over a colliding additional property
+models011 | A round trip preserves additional properties
 models025 | An additional property whose value has the wrong JSON type fails the decode with the serialization error / Two instances that differ only in their undeclared extra properties are not equal.
 models026 | An additional property whose value type is a model decodes to that model / Undeclared keys in incoming JSON survive deserialization and are written back at the top level of the JSON on serialization.
 models027 | A null additional property value is rejected unless the value schema is nullable
@@ -328,19 +328,19 @@ models716 | A JSON null decodes to a Nullable field that holds null, not one tha
 models718 | A JSON value decodes to a Nullable field that holds that value
 operations001 | A per-call header replaces a default header of the same name
 operations002 | All headers from selector flow through
-operations003 | AllowEmptyValue param included when value is empty string
+operations003 | An allowEmptyValue query parameter is sent when its value is an empty string
 operations004 | An explicit Accept header parameter beats the config default and the negotiated Accept
 operations005 | API request uses resolved server URL
 operations006 | ApiResult#raw_body is a non-nil String even for an empty body
-operations007 | Collapses double-slash when baseUrl has trailing slash
+operations007 | A base URL with a trailing slash does not produce a double slash in the request URL
 operations008 | Config.default_headers Accept wins over operation-negotiated Accept
 operations009 | Default server variables produce correct base URL
-operations010 | Empty body yields null
+operations010 | An empty response body yields a null result
 operations011 | Empty string body includes content type
 operations012 | Image png response decoded as bytes
-operations013 | Null body POST does not send Content-Type
+operations013 | A POST with a null body sends no Content-Type header
 operations014 | Passes binary body as is
-operations015 | Returns nil when return_type is nil
+operations015 | An operation with no return type returns nothing
 operations016 | Sends no body when null
 operations017 | Text/plain response returns string
 operations018 | With_http_info variant returns ApiResult with status, data, headers, and raw_body
@@ -350,13 +350,13 @@ operations021 | A digit-leading query parameter keeps its wire name
 operations022 | Adding a pet sends the pet and returns the stored pet
 operations023 | Adding pet photos sends the photos and returns the pet
 operations024 | Add pet treatment sends the chosen anyOf variant as the body
-operations025 | Add pet with http info
+operations025 | Add pet with http info returns the full result with its status code
 operations026 | An operation no scheme credential matches uses the client-level authenticator
 operations027 | Deleting a pet sends the delete request and returns nothing
 operations028 | Delete pet cookie param with a character outside cookie-octet fails before sending
 operations029 | Delete pet cookie param with CRLF fails closed
 operations030 | Delete pet sends a legal cookie value raw
-operations031 | Delete pet with http info
+operations031 | Delete pet with http info returns the full result with its status code
 operations032 | Deprecated operations, parameters and models carry the deprecation marker
 operations033 | Deprecation markers sit on every variant of a deprecated operation
 operations034 | Downloading a binary mock returns the bytes
@@ -367,19 +367,19 @@ operations038 | Error handling raises the server error for a failing pet call
 operations039 | Finding pets by status returns the matching pets
 operations040 | Find pets by status explicit empty status sends status key in query
 operations041 | Find pets by status omitting status sends no status key in query
-operations042 | Find pets by status with http info
+operations042 | Find pets by status with http info returns the full result with its status code
 operations043 | FindPetsBornOn serializes the format:date path parameter as YYYY-MM-DD
 operations044 | FindPetsByStatus sends the deepObject filter as bracketed pairs
 operations045 | Getting a pet avatar returns the avatar bytes
 operations046 | Getting a pet avatar thumbnail returns the thumbnail bytes
 operations047 | Getting a pet by id returns that pet
-operations048 | Get pet by id with http info
+operations048 | Get pet by id with http info returns the full result with its status code
 operations049 | Get pet by name empty required string query param throws
 operations050 | Get pet by name refuses an empty required header before sending
 operations051 | Get pet by name rejects a dot segment before dispatch
 operations052 | Get pet by name throws when required path param is empty
 operations053 | Getting a pet passport returns the passport with its fields
-operations054 | Get pet passport with http info
+operations054 | Get pet passport with http info returns the full result with its status code
 operations055 | Getting a pet photo returns the photo bytes
 operations056 | Get pet summary refuses an empty required cookie before sending
 operations057 | Get pet summary sends the matrix date segment, the session cookie and the date array
@@ -387,7 +387,7 @@ operations058 | Getting a pet tag returns the tag
 operations059 | Get pet tag sends byte parameters as standard padded base64
 operations060 | Get pet tag uses the matrix and label path styles
 operations061 | GetExternalPetInfo uses the per-operation server
-operations062 | GetPetAvatarThumbnail decodes a JSON string literal as base64 bytes
+operations062 | Get pet avatar thumbnail decodes a JSON string literal as base64 bytes
 operations063 | GetPetAvatarThumbnail rejects malformed base64 with a SerializationError
 operations064 | GetPetByName keeps a name that only contains dots
 operations065 | GetPetByName sends the required query param on the wire
@@ -400,17 +400,17 @@ operations073 | Set pet avatar streams raw bytes with declared content type
 operations074 | Setting a pet avatar thumbnail uploads the thumbnail bytes
 operations075 | Set_pet_preferences serialises the date-time form field in the canonical form
 operations077 | SetPetAvatarThumbnail still sends a byte body as a base64 json string
-operations078 | Test add pet uses configured credentials when no scheme credential is held
-operations079 | Test add pet uses the credential of the scheme the spec requires
-operations080 | Test add pet uses the first declared scheme the client holds a credential for
-operations081 | Test add pet using configured credentials
-operations082 | Test no operation options offers a per call authenticator
+operations078 | Add pet uses configured credentials when no scheme credential is held
+operations079 | Add pet uses the credential of the scheme the spec requires
+operations080 | Add pet uses the first declared scheme the client holds a credential for
+operations081 | Add pet sends the configured credentials
+operations082 | No operation options class offers a per-call authenticator
 operations083 | The generated staging server variant resolves its variables into the request URL
 operations084 | The mirror operation server resolves reserved characters raw
 operations085 | The multi-server operation offers a fixed and a templated server
 operations086 | Unsecured operation options has no auth field
 operations087 | Updating a pet sends the pet and returns the updated pet
-operations088 | Update pet with http info
+operations088 | Update pet with http info returns the full result with its status code
 operations089 | Uploading a multipart mock sends the parts and returns the result
 operations090 | Uploading a pet certificate sends the certificate and returns the result
 operations091 | Uploading a pet document sends the document and returns the result
@@ -424,9 +424,9 @@ operations099 | Deleting an order sends the delete request
 operations100 | Deleting an order that is not found raises the not found error
 operations101 | Get grouped categories deserializes nested leaves to typed models
 operations102 | Getting the inventory returns the counts by status
-operations103 | Get inventory with http info
+operations103 | Get inventory with http info returns the full result with its status code
 operations104 | Getting an order by id returns that order
-operations105 | Get order by id with http info
+operations105 | Get order by id with http info returns the full result with its status code
 operations106 | Getting an order that is not found raises the not found error
 operations107 | GetBySwatch omits the optional query parameter and header when they are not set
 operations108 | GetDepartment decodes the mutually recursive models
@@ -440,17 +440,17 @@ operations115 | GetTimestampGroups decodes date-time leaves into Date
 operations116 | GetTree decodes the self-recursive model
 operations117 | Placing an order returns the placed order
 operations118 | Placing an order that fails with a server error raises the server error
-operations119 | Place order with http info
+operations119 | Place order with http info returns the full result with its status code
 operations120 | ReserveStock decodes a 201 body as the new receipt
 operations121 | SearchStore sends the content header X-Filter as the ObjectSerializer JSON
-operations122 | Test get by swatch sends the enum wire value in path query and header
-operations123 | Test get defaults applies the schema defaults to missing fields
-operations124 | Test get order by tracking id puts the lowercase uuid in the path
+operations122 | Get by swatch sends the enum wire value in the path, query and header
+operations123 | Get defaults applies the schema defaults to missing fields
+operations124 | Get order by tracking id puts the lowercase uuid in the path
 options001 | Config default header overrides operation-negotiated Accept
-options002 | Null options omits allowEmptyValue param
+options002 | Null options omit an allowEmptyValue query parameter
 options003 | Server variable overrides resolve in base URL
 options004 | Caller headers override transport defaults
-options005 | Caller headers override defaults
+options005 | A header the caller passes for a call overrides the default header of the same name
 options006 | Does not override caller request id
 options007 | A negative maxRetries is rejected with the one decided text
 options008 | A proxy URL error never carries the user-info
@@ -461,14 +461,14 @@ options012 | Accumulates headers from defaultHeader calls
 options013 | An invalid proxy URL is rejected at build, not in the setter
 options014 | An upper-case proxy scheme is accepted
 options015 | Builder methods return same instance
-options018 | CaCertPath defaults to null
+options018 | The caCertPath option defaults to null
 options019 | DefaultHeaders defaults to empty map
-options020 | FollowRedirects defaults to true
-options021 | FollowRedirects defaults to true with null maxRedirects
+options020 | The followRedirects option defaults to true
+options021 | The followRedirects option defaults to true with a null maxRedirects
 options022 | InjectRequestId defaults to false
 options023 | Inspect masks the proxy password and sensitive default headers
 options024 | Invalid proxy URL throws error
-options025 | MaxRedirects defaults to null
+options025 | The maxRedirects option defaults to null
 options026 | MaxRetries defaults to 2
 options027 | MaxRetries is set by the builder and by the constructor, 0 disabling retries
 options028 | Merges headers from defaultHeaders call
@@ -486,38 +486,38 @@ options039 | Timeout defaults to 60000 ms (60 seconds)
 options040 | Timeout field is named exactly timeout
 options041 | UserAgent defaults to non-empty string
 options042 | UserAgent defaults to the published artifact name, version and language
-options043 | VerifySsl defaults to true
+options043 | The verifySsl option defaults to true
 redirects001 | 302 https->http with a body is refused (the body is never replayed in plain text and the call fails)
 redirects002 | A redirect chain inside the budget completes
 redirects003 | Concurrent requests do not share redirect budget (Wave E)
-redirects004 | Follows redirects when enabled | multi
+redirects004 | A redirect response is followed when redirects are enabled | multi
 redirects005 | Redirect 303 switches to GET and drops body
 redirects006 | Respects maxRedirects limit
 redirects007 | Returns redirect response when disabled
-redirects008 | Returns redirect when disabled
+redirects008 | A redirect response is returned to the caller when following redirects is disabled
 redirects009 | The timeout is one budget for every redirect hop
-redirects010 | A 3xx whose Location is absent or unparseable comes back as the redirect response
+redirects010 | A 3xx whose location is absent or unparseable comes back as the redirect response
 redirects011 | Api key header stripped on cross origin redirect
 redirects012 | Cross origin redirect strips sensitive headers
 redirects013 | Keeps Authorization and Cookie on a same-origin redirect
-redirects014 | No redirect false follows redirects as before
-redirects015 | No redirect returns307 response
-redirects016 | NoDefaultHeaders leaves the transport default headers off a request
-redirects017 | Psr18 follows redirect when not suppressed
+redirects014 | A call that does not turn redirects off follows redirects as before
+redirects015 | A redirect response is returned as is when the call turns redirects off
+redirects016 | A request that opts out of default headers sends none of the transport default headers
+redirects017 | A redirect is followed when the call does not suppress redirects
 redirects018 | Raises ApiError when the redirect budget is exhausted
 redirects019 | Redirect refusal messages never carry a query-parameter credential
 redirects020 | Redirect to non-http(s) scheme throws ApiException
 redirects021 | Returns the 307 verbatim when no_redirect: true
 redirects022 | Returns the 308 verbatim when no_redirect: true
-redirects023 | Returns the last 3xx without a Location when the redirect budget is used up
+redirects023 | The client returns the last 3xx without a Location when the redirect budget is used up
 redirects024 | Same origin redirect keeps sensitive headers
 redirects025 | On a cross-origin redirect a header is removed when its name says it carries a credential, whether the call or a default set it, and every other header is kept
 redirects026 | Throws ApiException when maxRedirects is exceeded
-results001 | Allows nil data for empty responses
-results002 | Exposes headers
+results001 | An API result allows null data for an empty response
+results002 | An API result exposes the response headers it was built with
 results003 | Exposes statusCode, data, rawBody and headers
 retries001 | A 401 drops the token and replays the request once with fresh headers
-retries002 | A bearer authenticator never replays
+retries002 | A 401 is not replayed when the authenticator cannot refresh its token
 retries003 | A multipart body is retried only when every file part is replayable: one with a single-use file part is not retried | multi
 retries004 | A per-call max_retries replaces the transport's for that call only
 retries005 | A retry asks the authenticator for the headers again
@@ -533,8 +533,8 @@ retries014 | A per-call maxRetries of 0 disables the retries the transport allow
 retries015 | Does not replay a Set-Cookie response header on the next request
 retries016 | Gap 3.3: HTTPS->HTTPS body replay allowed (no downgrade)
 retries017 | Https to http downgrade refuses body replay on 307
-retries018 | MaxRetries 0 sends the request once
-retries019 | Psr18 timeout budget starts afresh for every call
+retries018 | With max retries 0 a failing request is sent once
+retries019 | The timeout budget starts afresh for every call
 retries020 | Refuses to replay POST body when redirected from HTTPS to HTTP
 retries021 | Retries exactly the retryable statuses
 retries022 | Retry-After as an HTTP date is honoured
@@ -578,9 +578,9 @@ serializationobject036 | Converts integer to string | multi
 serializationobject041 | Converts true to "true" | multi
 serializationobject044 | Date-only serializes as ISO 8601 date without time component
 serializationobject045 | Date-time serialization preserves sub-second precision | multi
-serializationobject047 | Declared keys decode
+serializationobject047 | The declared keys of a strict model decode into their fields
 serializationobject048 | Decode rejects a malformed uuid
-serializationobject049 | Decodes an explicit null to nil
+serializationobject049 | An explicit JSON null decodes to null
 serializationobject050 | Decoding a payload without the property gives the default
 serializationobject051 | Deep JSON within the depth cap decodes but past it is rejected
 serializationobject052 | Deserialize accepts a strict model when every key is declared
@@ -597,8 +597,8 @@ serializationobject062 | Deserialize throws when a required container field is e
 serializationobject063 | Deserialize throws when a required field is missing
 serializationobject064 | Deserialize time as DateTimeImmutable preserves time portion
 serializationobject065 | Deserialize uuid from string
-serializationobject066 | DeserializeRaw invalid JSON
-serializationobject067 | Deserializes a literal null body to nil
+serializationobject066 | Deserializing invalid JSON raises a serialization error
+serializationobject067 | A literal null body deserializes to null
 serializationobject068 | Deserializes a self-referential model preserving nesting
 serializationobject069 | Deserializes an inline model enum with a known value
 serializationobject070 | Deserializes JSON to typed model
@@ -612,28 +612,28 @@ serializationobject077 | Every wire-shape failure is a SerializationError
 serializationobject078 | Float returns string representation
 serializationobject079 | Format:byte scalar and array fields round-trip through base64
 serializationobject080 | Format:duration that is malformed or overflows raises the SDK SerializationException
-serializationobject081 | FormatProtobufDuration emits whole seconds
-serializationobject082 | FromJson silently ignores unknown extra fields
+serializationobject081 | A whole-second duration is written without a fraction
+serializationobject082 | A model decoded from JSON silently ignores unknown extra fields
 serializationobject083 | FromJson throws when a required field is absent
 serializationobject084 | FromJson throws when a required field is explicitly null
-serializationobject085 | FromJson throws when the discriminator property is missing
+serializationobject085 | A model decoded from JSON without its discriminator property raises a serialization error
 serializationobject086 | Gap AJ: null on required non-nullable field throws
 serializationobject087 | Handles nil
 serializationobject088 | Includes fields explicitly set to default values
-serializationobject089 | Incomplete JSON object raises SerializationError
+serializationobject089 | An incomplete JSON object raises a serialization error
 serializationobject090 | Instances holding equal content are equal though every array is distinct
-serializationobject091 | Integer returns string representation
+serializationobject091 | An integer is written as its decimal string
 serializationobject092 | Integer-backed enum deserializes from a JSON number to the member
 serializationobject093 | Integer-backed enum serializes as a JSON number not a string
 serializationobject094 | Invalid base64 in a byte field throws SerializationException
-serializationobject095 | Invalid json structure throws SerializationException
+serializationobject095 | Invalid JSON structure raises a serialization error
 serializationobject096 | Joins array with comma
 serializationobject097 | Joins array with comma by default
 serializationobject098 | Joins array with comma for csv
 serializationobject099 | Joins array with pipe for pipes
 serializationobject100 | Joins array with space for ssv
 serializationobject101 | Joins array with tab for tsv
-serializationobject102 | Malformed date-time throws SerializationException
+serializationobject102 | A malformed date-time string raises a serialization error
 serializationobject103 | A malformed UUID string raises SerializationException on decode, and so does any form but 8-4-4-4-12 hexadecimal digits: braced, without hyphens, urn:uuid:, empty or padded
 serializationobject104 | Models named Error and Result nest and round trip
 serializationobject105 | Negative duration carries the sign
@@ -643,7 +643,7 @@ serializationobject108 | Nested array-of-array deep-round-trips to typed int lea
 serializationobject109 | Non-lowercase string enum (Availability) round-trips with wire casing preserved
 serializationobject110 | Null returns empty string | multi
 serializationobject111 | Numeric schema defaults are exact typed values
-serializationobject112 | ParseProtobufDuration parses whole seconds
+serializationobject112 | A whole-second duration string is parsed to a duration
 serializationobject113 | Parses negative durations
 serializationobject114 | Passes through plain string unchanged
 serializationobject115 | PetPassport.biometricChip (contentEncoding base64) round-trips as bytes
@@ -658,15 +658,15 @@ serializationobject123 | Rejects a null value in a map of models
 serializationobject124 | Request JSON writes U+2028, U+2029 and DEL literally and escapes only quote, backslash and
 serializationobject125 | Required nullable property keeps an explicit null and writes the key
 serializationobject126 | Required nullable property rejects a missing key
-serializationobject127 | ResolveAnyOf throws when no variant matches
-serializationobject128 | ResolveOneOf returns first matching variant
-serializationobject129 | ResolveOneOf throws when no variant matches
+serializationobject127 | An anyOf value with no matching variant raises a serialization error
+serializationobject128 | A oneOf value decodes to the first matching variant
+serializationobject129 | A oneOf value with no matching variant raises a serialization error
 serializationobject130 | Returns empty string for nil | multi
 serializationobject134 | Returns ISO 8601 date string for Date
 serializationobject135 | Returns list as-is for multi
-serializationobject136 | Returns nil for empty input | multi
+serializationobject136 | Deserializing empty input returns null | multi
 serializationobject137 | Returns nil for nil
-serializationobject138 | Returns nil for nil input
+serializationobject138 | Deserializing null input returns null
 serializationobject139 | Returns the string for a string value | multi
 serializationobject144 | Round trip datetime yields equivalent instant
 serializationobject145 | Round-trip duration yields equivalent value
@@ -677,26 +677,26 @@ serializationobject149 | Serialized datetime string contains offset
 serializationobject150 | Serialized datetime string ends with a numeric offset, never Z
 serializationobject151 | Serializes a DateTime in the canonical date-time form
 serializationobject152 | Serializes a model to valid JSON
-serializationobject153 | Serializing a non-finite double throws SerializationException
+serializationobject153 | Serializing a non-finite double raises a serialization error
 serializationobject154 | Strict model rejects an undeclared key through deserialize
 serializationobject155 | Stringify bool
-serializationobject156 | Stringify bytes is padded standard base64
+serializationobject156 | A byte array is written as padded standard base64
 serializationobject157 | Stringify date time returns iso 8601 string
 serializationobject158 | Stringify emits canonical protobuf duration for a Duration
-serializationobject159 | Stringify string
+serializationobject159 | A string is written as itself
 serializationobject160 | Tab character escaped properly in json
 serializationobject161 | The four Separator wire values decode to distinct constants and re-encode
-serializationobject162 | Thrown SerializationError has a cause referencing original error
+serializationobject162 | A serialization error keeps the original error as its cause
 serializationobject163 | Time body property uses the partial-time form and round-trips
 serializationobject164 | Time stringifies as HH:mm:ss, with .SSS only for a non-zero millisecond part
 serializationobject165 | ToFormValue null
-serializationobject166 | ToPathValue bool
+serializationobject166 | A boolean path value is written as true or false
 serializationobject167 | ToQueryValue string
-serializationobject168 | ToQueryValue string slice CSV
-serializationobject169 | ToQueryValue string slice SSV
-serializationobject170 | Truncated JSON raises SerializationError
+serializationobject168 | A list of strings is joined with commas in a csv query value
+serializationobject169 | A list of strings is joined with spaces in an ssv query value
+serializationobject170 | Truncated JSON raises a serialization error
 serializationobject171 | Type:number BigDecimal field serializes as an unquoted JSON number
-serializationobject172 | Unknown enum value raises SerializationError
+serializationobject172 | An unknown enum value raises a serialization error
 serializationobject173 | Uri-reference field still accepts a relative reference
 serializationobject174 | UTC datetime serializes containing date-time and offset
 serializationobject175 | UUID returns string representation
@@ -704,15 +704,15 @@ serializationobject176 | UUID round-trip preserves identity
 serializationobject177 | WeightKg survives a serialize -> deserialize round-trip as a number
 serializationobject178 | Wet subtype serialize auto-emits discriminator
 serializationobject179 | Whole-second datetime serializes with a fixed three-digit fraction
-serializationobject180 | Wrong primitive type throws SerializationException
-serializationobject181 | Zero Duration stringifies as 0s
+serializationobject180 | A JSON value of the wrong primitive type raises a serialization error
+serializationobject181 | A zero duration is written as 0s
 serializationobject301 | An allOf subtype writes its discriminator value when serialized
 serializationobject302 | An allOf subtype of a base with an optional discriminator writes its mapping value
 serializationparam001 | A null array element keeps its empty slot
 serializationparam002 | Allow reserved leaves reserved chars literal but still encodes others
-serializationparam003 | Allow reserved still percent encodes non ascii
+serializationparam003 | An allowReserved value still percent-encodes non-ASCII characters
 serializationparam004 | An already percent-encoded value is encoded again
-serializationparam005 | Array joins with comma
+serializationparam005 | A header array joins its values with commas
 serializationparam006 | Array joins with comma by default
 serializationparam007 | Array joins with comma for csv
 serializationparam008 | Array joins with pipe for pipes
@@ -722,7 +722,7 @@ serializationparam011 | Array keeps an empty slot for a null element with multi
 serializationparam012 | Array of booleans stringifies elements
 serializationparam013 | Array of integers stringifies and joins
 serializationparam014 | Array of integers stringifies elements
-serializationparam015 | Array returns list for multi
+serializationparam015 | A query array in the multi format returns its values as a list
 serializationparam016 | ASCII-safe pass-through
 serializationparam017 | Basic map returns bracketed keys
 serializationparam018 | Boolean false returns false
@@ -741,7 +741,7 @@ serializationparam030 | Empty array joins to empty string
 serializationparam031 | Empty array returns empty list for multi
 serializationparam032 | Empty array returns empty string for csv
 serializationparam033 | Empty string path param throws
-serializationparam034 | Empty string preserved
+serializationparam034 | An empty string value is written as an empty string
 serializationparam035 | Empty style falls back to location default
 serializationparam036 | Expands an exploded form query value to one entry per property
 serializationparam037 | Form array with explode false joins with comma
@@ -750,24 +750,24 @@ serializationparam039 | Form not exploded is one comma separated key and value l
 serializationparam040 | Form null returns nil for query location
 serializationparam041 | Form scalar with explode true returns string not list
 serializationparam042 | Form single-element array with explode true returns list
-serializationparam043 | Hash encoded
+serializationparam043 | A hash sign in a path value is percent-encoded
 serializationparam044 | Integer returns string | multi
 serializationparam048 | Keeps the time of a date-time parameter that is not a format: date
 serializationparam049 | Label array with explode false joins with comma
 serializationparam050 | Label array with explode true joins with dot separator
 serializationparam051 | Label null returns empty string
 serializationparam052 | Label scalar returns dot prefixed value
-serializationparam053 | Label style encodes value
+serializationparam053 | A label-style path value is written with its prefix and percent-encoded
 serializationparam054 | LocalDate via serializeStyled simple path returns YYYY-MM-DD
 serializationparam055 | Matrix array with explode false joins with comma
 serializationparam056 | Matrix array with explode true repeats name
 serializationparam057 | Matrix null returns empty string
 serializationparam058 | Matrix scalar returns semicolon prefixed name value
-serializationparam059 | Matrix style encodes value
-serializationparam060 | MaybeAllowReserved wraps only when allowReserved is true
-serializationparam061 | Null returns empty map
+serializationparam059 | A matrix-style path value is written with its prefix and percent-encoded
+serializationparam060 | A value is marked allow-reserved only when the parameter allows reserved characters
+serializationparam061 | A null deep object parameter serializes to no pairs
 serializationparam066 | Null returns empty string in path location
-serializationparam067 | Null returns nil
+serializationparam067 | A null parameter value serializes to null
 serializationparam068 | Only the RFC 3986 query-legal reserved set stays literal
 serializationparam069 | Path array item with reserved char is percent encoded
 serializationparam070 | Path encoding parity null returns empty
@@ -779,37 +779,37 @@ serializationparam075 | PipeDelimited array with explode true returns list
 serializationparam076 | PipeDelimited scalar returns stringified value
 serializationparam077 | Plus preserved (sub-delimiter)
 serializationparam078 | Query location is not path-encoded
-serializationparam079 | Question mark encoded
+serializationparam079 | A question mark in a path value is percent-encoded
 serializationparam080 | Reserved characters left literal, other characters still encoded
 serializationparam081 | Semicolon preserved (sub-delimiter)
 serializationparam082 | SerializeStyled writes a simple-style object as a list, k1,v1 without explode and k1=v1 with explode, in a header and in a path
-serializationparam083 | SerializeValue expands a Set like a List
+serializationparam083 | A set parameter is expanded like a list
 serializationparam084 | Simple array joins with comma
 serializationparam085 | Simple null returns empty string
 serializationparam086 | Simple scalar returns stringified value
 serializationparam087 | Simple scalar URL-encodes path value
 serializationparam088 | Simple style array encodes each item
-serializationparam089 | Simple style encodes value
+serializationparam089 | A scalar in the simple style is percent encoded
 serializationparam090 | Single-element array returns single value
-serializationparam091 | Slash encoded
+serializationparam091 | A slash in a path value is percent-encoded
 serializationparam092 | Space encoded as %20
 serializationparam093 | SpaceDelimited array joins with space
-serializationparam094 | SpaceDelimited array with explode true returns list
+serializationparam094 | A spaceDelimited array with explode true returns the values as a list
 serializationparam095 | SpaceDelimited scalar returns stringified value
 serializationparam096 | String returns as-is | multi
 serializationparam100 | String returns URL-encoded value
 serializationparam101 | String with slash is URL-encoded
 serializationparam102 | String with spaces is URL-encoded
 serializationparam103 | Unicode encoded as UTF-8 percent
-serializationwire001 | AllowEmptyValue param omitted when value is null in options
+serializationwire001 | An allowEmptyValue query parameter is omitted when its value is null
 serializationwire002 | Appends query params to URL
 serializationwire003 | Application/json response parsed to object
-serializationwire004 | Deserializes JSON response
+serializationwire004 | A JSON response body is deserialized into the declared return type
 serializationwire005 | Deserializes vendor JSON MIME types like application/problem+json
 serializationwire006 | Empty binary body yields null
 serializationwire007 | Empty content-type defaults to application/json
 serializationwire008 | Empty json object body includes content type
-serializationwire009 | Expands array query params
+serializationwire009 | An array query parameter is expanded into one pair per element
 serializationwire010 | FindPetsByStatus omitting status sends no status= in query
 serializationwire011 | Form optional null field is omitted
 serializationwire012 | Form-urlencoded body encodes space as + not %20
@@ -830,12 +830,12 @@ serializationwire026 | Multipart field name with crlf rejected on string value
 serializationwire027 | Sends multipart form data
 serializationwire028 | A non-BMP character in a multipart filename becomes one underscore
 serializationwire029 | Advertises the codecs it can decode in Accept-Encoding by default
-serializationwire030 | Decodes a big-endian BOM utf-16 body as big-endian
-serializationwire031 | Decodes bom-less utf-16 body as big endian
-serializationwire032 | Decodes iso 8859 1 body to utf 8 when charset declared
+serializationwire030 | A UTF-16 body with a big-endian BOM is decoded as big endian
+serializationwire031 | A UTF-16 body without a BOM is decoded as big endian
+serializationwire032 | A response body with a declared ISO-8859-1 charset is decoded to UTF-8 text
 serializationwire033 | Decodes response body using declared charset
-serializationwire034 | Defaults to UTF-8 when no charset is declared
-serializationwire035 | Falls back to utf8 when charset is unknown
+serializationwire034 | A response body with no declared charset is decoded as UTF-8
+serializationwire035 | A response body with an unknown charset is decoded as UTF-8
 serializationwire036 | Is case-insensitive on the extension
 serializationwire037 | Multipart file part content type follows the filename extension
 serializationwire038 | Multipart file with pdf extension sets application pdf content type
@@ -843,10 +843,10 @@ serializationwire039 | Multipart file with png extension sets image png content 
 serializationwire040 | Multipart file without extension defaults to octet stream
 serializationwire041 | Multipart filename ascii only omits filename star
 serializationwire042 | Multipart filename backslash escapes quotes
-serializationwire043 | Multipart filename crlf rejected
+serializationwire043 | A multipart filename with a CR or LF is refused before sending
 serializationwire044 | Multipart filename non ascii emits rfc 5987, whose filename* value encodes every character but the RFC 3986 unreserved ones, + and & included
 serializationwire045 | Multipart model part uses wire property names and date time format
-serializationwire046 | Multipart non ascii field name preserved as utf8
+serializationwire046 | A multipart field name with non-ASCII characters stays UTF-8 in the part header
 serializationwire047 | Multipart png file gets image png content type
 serializationwire048 | Multipart primitive parts are plain text and only models are json
 serializationwire510 | An exact decimal and a secret in a multipart body are plain text parts, a list of integers is one text part per item, and a map is one application/json part
@@ -869,7 +869,7 @@ servers011 | Template without variables is returned unchanged
 servers012 | The rejection names the value, the variable and the allowed values
 servers013 | The third global server keeps its hostile text unchanged
 servers014 | Variable without an enum accepts any override
-servers015 | Allows a null description
+servers015 | A null description is allowed
 servers016 | Empty enum values means any value allowed
 servers017 | Exposes the default value, description and enum values
 tracing001 | Does not inject traceparent without OTel
@@ -878,11 +878,11 @@ tracing003 | Empty headers do not cause exception
 tracing004 | Formats trace flags correctly on the active span
 tracing005 | Includes tracestate when present on the active span
 tracing006 | Injects traceparent when a span is active
-tracing007 | No op without tracer
+tracing007 | Adding trace context does nothing when no tracer is active
 tracing008 | Omits tracestate when empty on the active span
-tracing009 | Preserves all existing headers
-tracing010 | Preserves Authorization header
-tracing011 | Preserves Content-Type header
+tracing009 | Adding trace context preserves all existing headers
+tracing010 | Adding trace context preserves the Authorization header
+tracing011 | Adding trace context preserves the Content-Type header
 tracing012 | Preserves X-Request-ID header
 tracing013 | An operation sends the traceparent of the span that is active in the caller's context
 tracing014 | The span still reaches traceparent when building the headers first waits on the credentials
@@ -926,51 +926,51 @@ transport035 | Decompresses a zlib-wrapped deflate response
 transport036 | Does not inject request id when disabled
 transport037 | Empty gzip body passes through as empty
 transport040 | Injected http client receives the request with sdk defaults applied
-transport041 | Injects custom user agent
+transport041 | A custom user agent set in the transport options is sent in the User-Agent header
 transport042 | Injects default user agent when not explicitly set
-transport043 | Injects request id
+transport043 | A request id header is added when request id injection is turned on
 transport044 | Joins multi value response headers
 transport045 | Keeps a caller-supplied Accept-Encoding
 transport046 | Leaves proxy auth header null when no proxy configured
 transport047 | Lets a caller header replace a default of another case
 transport048 | Nonexistent ca cert path fails even when verify ssl is false
 transport049 | Raw headerless deflate surfaces ApiException with the real status
-transport050 | Returns non 2xx status code
-transport051 | Returns response headers
+transport050 | The transport returns the status code of a non-2xx response
+transport051 | The transport returns the response headers with the response
 transport052 | Sends an empty User-Agent header when the option is the empty string
-transport053 | Sends delete request
+transport053 | The transport sends a DELETE request
 transport054 | Sends get request and returns response
-transport055 | Sends put request
+transport055 | The transport sends a PUT request with its body
 transport056 | Sensitive header names includes api key header names
-transport057 | Sensitive header names includes static triple
+transport057 | The sensitive header names include Authorization, Cookie and Proxy-Authorization
 transport058 | Timeout raises NetworkTimeoutError
 unions001 | A factory wraps its variant and only its is accessor answers true
 unions002 | A shared property keeps the value of the later declared variant, emitted once
 unions003 | A single-variant anyOf is its own actual and matched instance
 unions004 | AllOf: PetWithOwner deserializes all properties
 unions005 | An anyOf keeps its variants in declaration order, not alphabetical order
-unions006 | Any of deserializes surgery
+unions006 | An anyOf value with a surgery payload decodes to its surgery variant
 unions007 | Any of no matching variant throws
-unions008 | Any of serialize round trip
+unions008 | An anyOf value survives a serialize and deserialize round trip
 unions009 | AnyOf retains all matching variants (medication and surgery) losslessly
 unions010 | AnyOf shared-property collision keeps the last variant, emitted once
 unions011 | AnyOf wrappers have value equality and a matching hash
-unions012 | PetFood deserialize dry food
-unions013 | PetFood deserialize wet food
-unions014 | PetTreatment deserialize medication
+unions012 | A oneOf value with a dry food payload decodes to its dry food variant
+unions013 | A oneOf value with a wet food payload decodes to its wet food variant
+unions014 | A PetTreatment anyOf deserializes a medication payload
 unions015 | Raises SerializationError for missing discriminator
 unions016 | Raises SerializationError for unknown discriminator value
-unions017 | Round-trip preserves all fields
+unions017 | An allOf PetWithOwner round trip preserves all fields
 unions018 | Scalar base64 string resolves to the scalar variant, not a list
 unions019 | Scalar byte variant serializes to a base64 STRING, not raw bytes or an int-array
 unions020 | Serializes DryFood back to JSON
 unions021 | Serializes PetWithOwner to JSON
-unions022 | SetPetAvatarThumbnail array byte oneOf round-trips through base64
-unions023 | SetPetAvatarThumbnail byte oneOf round-trips through base64
+unions022 | An array-of-byte variant of a oneOf round trips through base64
+unions023 | A byte variant of a oneOf round trips through base64
 unions024 | Throws when discriminator value is empty
 unions025 | TreatmentRecord tries variants in declaration order
 unions026 | Unknown discriminator error names the offending value
-options044 | README names the builder setter that rejects a SOCKS proxy
+options044 | The README names the builder setter that rejects a SOCKS proxy
 serializationwire053 | #1 array form field emits repeated keys
 retries026 | Waits for a Retry-After given in seconds
 authapikey018 | Rejects a CR in a header API key value at construction
@@ -978,29 +978,29 @@ authoauthtwoimplicit014 | Rejects a non-ASCII access token with the RFC 7230 mes
 operations125 | Raises the language's argument error, naming the required query param category, when it is nil
 errors044 | Every error lives in src/errors and the package root exports it
 serializationparam104 | EncodeContentCookie keeps only the unreserved set literal and encodes the dot too / A format: duration query, header and path parameter is written in the protobuf-JSON form 3600s / A format: duration query, header and path parameter is written in the protobuf-JSON form 3600s
-config017 | Configuration is immutable
+config017 | A built configuration cannot be modified
 retries027 | Backoff doubles from half a second to eight seconds with quarter jitter
-serializationobject182 | Unknown enum value on deserialize throws
+serializationobject182 | Deserializing an unknown enum value fails with a serialization error
 serializationobject183 | Handles null
 authbasic012 | An empty variable counts as unset
 authoauthtwotokenmgr041 | A 2xx token response that is not a JSON object is refused with the canonical error, and a non-JSON token body is not echoed into the error message
 operations126 | Place order without an argument sends no body
 authapikey019 | Wrappers reject an empty key at construction
 authapikey020 | Every API-key wrapper validates eagerly and redacts the key
-serializationwire054 | Decodes a little-endian BOM utf-16 body as little-endian
+serializationwire054 | A UTF-16 body with a little-endian BOM is decoded as little endian
 retries028 | Cancelling the caller during the wait stops the retrying
 headers027 | Returns empty string for empty accept array
-models012 | ToString dumps the fields and the additionalProperties map
+models012 | The string form shows the fields and the additional properties map
 authoauthtwopassword020 | Without a refreshUrl the refresh grant also goes to tokenUrl
 errors045 | The OAuth2 errors are rooted at the branded base, not at ApiError
-errors046 | Oauth2 server exception message has three forms
+errors046 | An OAuth2 server exception message takes one of three forms by which fields the response carries
 serializationobject184 | Iso8601 duration string rejected
 serializationobject185 | Deserialize: canonical padded base64 is accepted
 serializationobject186 | Request JSON escapes only the quote, the backslash and controls
 lifecycle024 | A supplied HTTP client conflicts with sdk proxy and tls settings
 errors047 | A typed internal server error is an ApiError, a ServerError and the branded root of the SDK error family
 serializationobject187 | An explicit key wins over the environment
-errors048 | 418 throws ClientException
+errors048 | A 418 response raises the generic client exception
 authbasic013 | Explicit credentials win over the environment
 authbearer018 | An explicit token wins over the environment
 transport059 | Authenticating proxy refuses a request without credentials
@@ -1101,6 +1101,7 @@ errors059 | A 403 response maps to the forbidden error
 errors060 | A 404 response maps to the not found error
 errors061 | A bad request error is a client error, an API error and an OpenAPI error
 authoauthtwotokenmgr047 | An OAuth2 server error without an error code names the status and the raw body
+authoauthtwotokenmgr048 | An exchange waits for a token request in flight, and the session it brings is the one that is kept
 errors064 | An empty error message renders the default text, like a missing one
 errors065 | The error text cuts a long response body at 1 KiB and counts the bytes left out
 errors066 | A 429 response becomes a too-many-requests error that is a client error
@@ -1148,7 +1149,7 @@ options052 | A proxy URL carrying credentials is accepted
 retries030 | The retry backoff jitter takes at most a quarter off the delay
 redirects029 | A redirect rewrites the method only as RFC 9110 section 15.4 allows
 redirects030 | An explicit default port is the same origin as the implicit one
-redirects031 | A 3xx response without a Location header is returned unchanged instead of failing
+redirects031 | A 3xx response without a location header is returned unchanged instead of failing
 redirects033 | A redirect to a different port is a different origin and drops the credentials
 redirects034 | Origin comparison separates a different scheme, host or port
 redirects036 | A 303 redirect turns every method except HEAD into GET
@@ -1328,13 +1329,13 @@ serialization018 | A nested object or array inside an object-valued parameter is
 serialization019 | An unset optional property, or a null entry in a parameter map, is left out of the serialized output.
 serialization020 | A field the caller leaves unset is written with its schema default value.
 serialization021 | Values with equal content compare equal and hash alike, and values whose content differs are distinct.
-serialization022 | A top-level body that is a JSON scalar decodes to a value of that scalar's own type.
+serialization022 | A top-level body that is a JSON scalar decodes to a value of its own scalar type
 serialization023 | A payload that is not well-formed JSON, including content after the document, fails to decode with the SDK's serialization error.
 serialization024 | Brackets inside JSON strings never count toward the nesting depth limit, and a payload nested past the limit is refused with the serialization error.
 serialization025 | Typed leaves nested inside arrays, maps and models decode to their own typed values, including enum members and models.
 serialization026 | A JSON object decodes to a map of its keys and typed values, and an empty object decodes to an empty map.
 serialization027 | An empty JSON array decodes to an empty collection, distinct from an absent value.
-serialization028 | A JSON value of the wrong kind for a model, list or map is refused with a serialization error.
+serialization028 | A JSON value of the wrong kind for a model, list or map is refused with a serialization error
 serialization029 | A JSON value of the wrong kind for a scalar or enum field, such as a quoted number or a JSON string, is refused.
 serialization030 | A date-time field accepts only a string, so a JSON number, boolean or array in that field is refused.
 serialization031 | A whole number within an integer type's range, including its largest 32-bit and 64-bit values, decodes exactly.
@@ -1355,7 +1356,7 @@ serialization045 | A malformed time or duration string is refused with a seriali
 serialization046 | A duration's fractional seconds are written in the shortest group of three, six or nine digits that holds the value.
 serialization047 | A duration too large for a 64-bit nanosecond count is formatted or round-tripped without overflow, and an out-of-range duration string is refused.
 serialization048 | A duration written outside a model, as a header or on its own, is written as its protobuf-JSON seconds string.
-serialization049 | A URI-format value must be absolute, and a relative, empty or non-URI string is refused.
+serialization049 | A URI-format value must be absolute, and a relative, empty or non-URI string is refused
 serialization050 | A property whose name begins with a digit reads and writes under its exact wire name.
 serialization051 | A strict model exposes no separate public method for its unknown-key check, so the single public entry point handles strictness.
 serialization052 | Undeclared keys are kept as additional properties on every nested model and every element of a list or map read from the wire.
@@ -1370,7 +1371,7 @@ serialization060 | A model sent as a multipart part declares the application/jso
 serialization061 | Slash, angle brackets, ampersand and non-ASCII text are written literally in serialized output and never escaped.
 serialization062 | A base64 string for a byte-typed value decodes to the raw bytes it encodes, whether it is a property or a top-level response.
 serialization063 | Raw bytes are written as padded standard base64 text, whether they are a property, a list element or a top-level value.
-serialization064 | A collection of unique values is written as a JSON array of its members.
+serialization064 | A collection of unique values is written as a JSON array of its members
 serialization065 | A null inside an array or map of plain or timestamp values is kept as null in its own position on decode.
 serialization066 | A null is kept only where the property is declared nullable, and a present value for a nullable property decodes as given.
 redirects038 | A 307 or 308 redirect that keeps the request method sends the original body unchanged to the new location, with its Content-Type.
@@ -1540,7 +1541,7 @@ errors093 | An error built from a response exposes the decoded error body alongs
 errors094 | Every error the SDK raises, including serialization, network, OAuth and typed status errors, is recognised as the root OpenAPIError type.
 errors095 | A typed error for a specific 4xx or 5xx status is matched by its status-class family, so a client or server family check or a chain lookup finds it.
 errors096 | A status outside a class's range is not classified into that class, and a status of 600 or above falls back to the base error.
-errors097 | An unrecognised 4xx status raises the generic client error.
+errors097 | An unrecognised 4xx status raises the generic client error
 errors098 | Constructing a client with a CA certificate path that does not exist fails with an error that names the certificate and wraps the underlying not-found cause, not a raw platform error.
 lifecycle041 | Supplying your own HTTP client or transport together with SDK-level proxy, TLS verification or redirect settings is rejected with a conflict error.
 lifecycle042 | A client constructed with a caller-supplied HTTP transport, adapter or pool sends its requests through that transport.
@@ -1663,7 +1664,7 @@ misc117 | Serializing an absent value writes the JSON literal null.
 misc118 | When a payload carries a property name and a differently cased duplicate, the exact-case value is the one decoded.
 misc119 | Two object keys that differ only by an escape sequence are the same key, and the last value wins.
 misc120 | An object parameter built from a map becomes name and value pairs in ascending key order in every style, with absent values left out.
-misc121 | An object with no declared schema is written as a JSON object of its properties.
+misc121 | An object with no declared schema is written as a JSON object of its properties
 misc122 | A string default from the schema is applied as the exact literal, including quotes, backslashes, control characters and template-like text.
 misc123 | A cookie value the caller has already percent-encoded reaches the wire unchanged, with no second encoding.
 misc124 | A request body is not replayed across a 301 redirect from HTTPS to plain HTTP, and the call fails instead.
@@ -1753,7 +1754,7 @@ misc207 | A credential that is not passed to the constructor or with_token call 
 misc208 | An environment variable set to an empty value is treated the same as an unset one when the implicit authenticator looks up its credential.
 misc209 | A void operation ignores a success response body whether it is text or a non-object JSON value, and returns no data.
 misc210 | A date-time form field is encoded in canonical form with its colons and plus sign percent-escaped on the wire.
-misc211 | A date-time inside a JSON query parameter keeps its wire date-time form.
+misc211 | A date-time inside a JSON query parameter keeps its wire date-time form
 misc212 | A 404 or 500 response from a call raises the corresponding error through the API layer.
 misc213 | An optional array query parameter is serialized in its declared style, with no bracket or comma-joined rendering.
 misc214 | An unserializable query content value raises a serialization error before any request is sent.
@@ -1797,7 +1798,7 @@ misc251 | A duration string with a day designator is rejected.
 misc252 | An enum wire value containing separators round-trips unchanged.
 misc253 | An allowReserved query value still percent-encodes hash and bracket characters.
 misc254 | An unmarked query value percent-encodes reserved characters such as slash and colon.
-misc255 | Separate query parameters encode a space as %20.
+misc255 | Separate query parameters encode a space as %20
 misc256 | A duration fraction is never trimmed below three digits, so 1.5 seconds is written 1.500s and never 1.5s.
 misc257 | A variable declared with an empty enum accepts any value, and the URL is built from that value.
 misc258 | When no override is supplied for a variable, its default value is used in the URL.
@@ -1934,7 +1935,7 @@ serialization122 | A form-urlencoded body repeats the key for each element of an
 serialization123 | A multipart field name or filename containing a carriage return, line feed or NUL is rejected before any request is sent, and a double quote is backslash-escaped, so the part header stays well formed.
 serialization124 | A non-ASCII multipart filename is sent with an ASCII fallback plus an RFC 5987 encoded form that keeps only unreserved characters literal.
 serialization125 | Form-urlencoded keys and values percent-encode reserved characters, and a literal plus sign is sent as %2B.
-serialization126 | A non-ASCII multipart field name is preserved as UTF-8 in the part header.
+serialization126 | A non-ASCII multipart field name is preserved as UTF-8 in the part header
 serialization127 | Primitive multipart parts are sent as plain text in their canonical form, and only model parts are sent as JSON.
 serialization128 | A response whose declared type is bytes or string is returned unchanged as raw bytes or text, whatever its content type.
 serialization129 | A nanosecond-precision duration is written with a nine-digit fraction.
@@ -2053,6 +2054,7 @@ langswift083 | A per-call max retries replaces the transport limit
 langswift084 | EncodeCookieValue keeps only the unreserved set literal
 langswift085 | An ipv4 or ipv6 address parameter is written as its text unchanged
 langswift092 | A header is sensitive when its name is on the list or contains key, token or secret, and Accept, User-Agent and X-Request-ID are not
+langswift093 | A call that waited for a failed exchange asks for a token of its own instead of failing with the exchange
 langkotlin001 | The generated scheme wrapper reads each of its credentials from its own environment variable
 langkotlin002 | A generated scheme wrapper with no credential of its own falls back to the authenticator it was built with
 langkotlin003 | An API key containing a line break or a NUL character is refused when the authenticator is built
@@ -2106,6 +2108,7 @@ langkotlin051 | A query value carries the raw JSON text
 langkotlin052 | The client routes each operation to the first declared scheme it holds a credential for
 langkotlin053 | A partial time value is sent in its shortened form
 langkotlin054 | A password grant wrapper whose refresh is rejected falls back to the original grant
+langkotlin055 | An invalidate that lands while a refresh stores its token never leaves that token without its expiry
 langdart001 | a path or query value holding reserved punctuation is refused before any request is sent
 langdart002 | operation prose from the spec appears verbatim in the generated documentation
 langdart003 | a server variant substitutes each of its variables into the URL when selected
@@ -2187,6 +2190,8 @@ langdart083 | a byte-valued union decoded from identical wire JSON compares equa
 langdart084 | an array-valued union decoded from identical wire JSON compares equal to its twin
 langdart085 | two unions with differing byte values compare unequal
 langdart086 | a deflate content coding over a body that is not deflate data surfaces as an API error, not a crash
+langdart087 | A call made during an exchange waits for it, and is served by the kept session when the exchange fails
+langdart088 | Two exchanges at the same time run one after the other, and the failure of the second keeps the session of the first
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.
@@ -2593,7 +2598,7 @@ langnode150 | An array is matched element by element
 langnode151 | A model enum accepts its literal wire values and keeps member access
 langnode152 | An array of models rejects a value of the wrong kind
 langnode153 | An element of an array of models rejects a wrong kind
-langnode154 | A wrong-kind value is rejected
+langnode154 | An int32 or int64 field refuses a value that is out of range fractional quoted or boolean
 langnode155 | A map of int32 rejects a wrong-kind value
 langnode156 | A valid value passes through
 langnode157 | A leaf rejects a wrong-kind value
@@ -2603,7 +2608,7 @@ langnode160 | A hand-built model keeps its value
 langnode161 | Decoding a malformed value fails with a serialization error
 langnode162 | A plain date value is accepted
 langnode163 | A non-plain-date value is not accepted as a plain date
-langnode164 | A value is refused
+langnode164 | plainDate refuses null a number a boolean an object and an invalid Date
 langnode165 | A date leaf refuses a wrong-kind value
 langnode166 | An availability enum value round-trips through its member
 langnode167 | An enum wire value decodes to a member and re-encodes
@@ -2638,7 +2643,7 @@ langjava004 | The https-to-http body refusal applies only to a downgrade; same-s
 langjava005 | A non-ASCII multipart filename gets an RFC 5987 filename star that percent-encodes all but unreserved characters.
 langjava006 | An interrupted caller thread surfaces as a cancellation exception, never as an SDK error.
 langjava007 | Only idempotent methods, including QUERY, are replayable on a dropped connection; POST and PATCH are not.
-langjava008 | A POST whose connection drops before any response is sent once and raises a network error.
+langjava008 | A POST whose connection drops before any response is sent once and raises a network error
 langjava009 | A GET whose connection drops before any response is replayed exactly once before a network error is raised.
 langjava010 | A connection closed after the headers raises a network exception that keeps the original cause.
 langjava011 | A zstd body whose decoder library is missing raises an error naming the unavailable library, never the encoded bytes.
@@ -2755,8 +2760,8 @@ langpython109 | A password OAuth2 authenticator compares by identity, so equal s
 langpython110 | Container datetime accepts a long fraction.
 langpython111 | Awaredatetime alias rejects naive.
 langpython112 | List of datetime rejects naive element.
-langpython113 | D84 characters are written literally in a string.
-langpython114 | String value still rejected.
+langpython113 | Line and paragraph separators DEL slash angle brackets and ampersand are written literally in a bare string
+langpython114 | A quoted number is refused for a numeric field
 langpython115 | Host only url keeps no trailing slash.
 langpython116 | Default port and host case preserved.
 langpython117 | Encode writes every digit unquoted.
@@ -3068,6 +3073,7 @@ langgo134 | A model decoded straight through encoding/json matches keys exactly,
 langgo135 | A three-state Nullable field with no value is unset: it holds neither a value nor null
 langgo136 | Ptr on a Nullable field returns a copy of the value, so changing the copy leaves the field unchanged
 langgo137 | A Nullable field whose key is absent from the JSON stays unset
+langgo138 | A call that waits for the token request of another call leaves when its own context ends, and Stop does not wait for that request
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.
@@ -3159,12 +3165,16 @@ langelixir091 | A mis-cased enum value raises rather than matching case-insensit
 langelixir092 | A byte value survives a round trip through base64 encoding and decoding.
 langelixir093 | A UUID whose segments have the wrong lengths is rejected on decode.
 langelixir094 | An object none of whose keys a variant of a union knows is refused
+langelixir095 | Closing an SSE stream frees its table and ends a read that is in progress
+langelixir096 | A call on the token manager waits as long as the token request in flight takes instead of exiting after five seconds
 langcsharp070 | Null server variable overrides are refused when the url is built
 langcsharp071 | A oneOf without a discriminator throws when no member matches
 langcsharp072 | A token provider also serves the synchronous header getter
 langcsharp073 | A typed value carries its data unchanged
 langcsharp074 | Every HTTP status maps to the exception class for that status
 langcsharp075 | An item holding a comma stays one item of a repeated query value
+langcsharp076 | A call that joined a token request outlives the cancellation of the call that started it, and a joiner that is cancelled leaves the request running
+langcsharp077 | A call that waited for a failed exchange is served by the session the exchange kept
 serialization131 | An integer with no format is 64-bit: a value above 2^31 decodes exactly into its field.
 serialization132 | A format: time value is read only as HH:MM:SS with an optional fraction, each field in range, so 10:30, noon, 24:00:00, a time with an offset and a date-time are refused and the host clock is never consulted.
 serialization133 | A trailing line feed is not accepted after a byte, uuid, duration or uri value: the whole text must match the format.

@@ -258,6 +258,81 @@ class OAuth2TokenManagerTest {
         }
 
     @Test
+    @Tag("langkotlin055")
+    @DisplayName("an invalidate during a refresh never separates the new token from its expiry")
+    fun anInvalidateDuringARefreshNeverSeparatesTheNewTokenFromItsExpiry() =
+        runBlocking {
+            val time = FakeClock()
+            val client = FakeApiClient()
+            val manager = OAuth2TokenManager()
+            manager.apiClient = client
+            val params = mapOf("grant_type" to "client_credentials")
+            var refreshing = true
+            // The expiry of a new token is the one time a refresh reads the clock, so what
+            // another coroutine does in the middle of the write is done here.
+            client.testClock =
+                object : Clock by time {
+                    override fun now() = time.now().also { if (refreshing) manager.invalidateAccessToken() }
+                }
+            client.enqueue("""{"access_token":"first","expires_in":60}""")
+            client.enqueue("""{"access_token":"second","expires_in":60}""")
+
+            assertEquals("first", manager.getAccessToken("https://auth.example.com/token", params))
+            refreshing = false
+            assertEquals("first", manager.getAccessToken("https://auth.example.com/token", params))
+            assertEquals(1, client.urls.size)
+
+            time.advance(31.seconds)
+            assertEquals("second", manager.getAccessToken("https://auth.example.com/token", params))
+        }
+
+    @Test
+    @Tag("authoauthtwotokenmgr048")
+    @DisplayName("an exchange waits for a refresh in flight and its session is kept")
+    fun anExchangeWaitsForARefreshInFlightAndItsSessionIsKept() =
+        runBlocking {
+            val sessions = mutableListOf<String>()
+            val arrived = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val release = kotlinx.coroutines.CompletableDeferred<Unit>()
+            val client =
+                object : ApiClient {
+                    override suspend fun sendRequest(
+                        method: String,
+                        url: String,
+                        headers: Map<String, String>,
+                        body: Any?,
+                        noRedirect: Boolean,
+                    ): ApiHttpResponse {
+                        val session = if (body.toString().contains("authorization_code")) "new" else "old"
+                        sessions.add(session)
+                        if (session == "old") {
+                            arrived.complete(Unit)
+                            release.await()
+                        }
+                        val answer = """{"access_token":"$session-session","refresh_token":"$session-refresh"}"""
+                        return ApiHttpResponse(200, answer, ResponseHeaders.of(emptyMap()))
+                    }
+                }
+            val manager = OAuth2TokenManager()
+            manager.apiClient = client
+            val url = "https://auth.example.com/token"
+            val params = mapOf("grant_type" to "client_credentials")
+
+            val refresh = async { manager.getAccessToken(url, params) }
+            arrived.await()
+            val login = async { manager.exchange(url, mapOf("grant_type" to "authorization_code")) }
+            delay(50)
+            assertEquals(listOf("old"), sessions)
+
+            release.complete(Unit)
+            assertEquals("old-session", refresh.await())
+            assertEquals("new-session", login.await())
+            assertEquals(listOf("old", "new"), sessions)
+            assertEquals("new-session", manager.getAccessToken(url, params))
+            assertEquals("new-refresh", manager.getRefreshToken())
+        }
+
+    @Test
     @Tag("authoauthtwotokenmgr035")
     @DisplayName("token request is a form post accepting json")
     fun tokenRequestIsAFormPostAcceptingJson() {

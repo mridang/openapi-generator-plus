@@ -423,7 +423,7 @@ class TestRedirectHandling:
         assert '"method"' in response.body
 
     @pytest.mark.bhv("redirects008")
-    def test_returns_redirect_when_disabled(self, chasm_http_url: Any) -> None:
+    def test_a_redirect_response_is_returned_to_the_caller_when_following_redirects_is_disabled(self, chasm_http_url: Any) -> None:
         transport = TransportOptions.builder().follow_redirects(False).build()
         client = DefaultApiClient(transport)
         response = client.send_request('GET', chasm_http_url + '/test/redirect/302', {}, None)
@@ -717,7 +717,7 @@ class TestN1RedirectBodyReplayMatrix:
                 assert pool.calls[1][2] in ('{"a":1}', b'{"a":1}')
 
     @pytest.mark.bhv("redirects048")
-    def test_a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_other_methods_keep_theirs(self) -> None:
+    def test_a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_and_other_methods_keep_theirs(self) -> None:
         for status in (301, 302):
             transport = TransportOptions.builder().follow_redirects(True).build()
             pool = self._pool(status)

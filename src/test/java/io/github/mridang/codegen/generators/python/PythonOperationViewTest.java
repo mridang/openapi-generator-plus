@@ -60,7 +60,7 @@ class PythonOperationViewTest {
     }
 
     @Test
-    void typedAndSeparatedStreams() {
+    void aTypedStreamASeparatedStreamAndAPagedOperationOpenTheirOwnBlocks() {
         decorators.put("streamTyped", true);
         decorators.put("streamRecordSeparated", true);
         decorators.put("hasPagesMethod", true);

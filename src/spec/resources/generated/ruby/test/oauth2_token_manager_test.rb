@@ -42,6 +42,32 @@ class FakeTokenClient
   end
 end
 
+# Token endpoint that holds the first grant until the test releases it and
+# answers an authorization code at once.
+class HeldRefreshTokenClient
+  attr_reader :arrived, :release, :sessions
+
+  def initialize
+    @arrived = Queue.new
+    @release = Queue.new
+    @sessions = []
+  end
+
+  def send_request(_method, _url, _headers, body, **_kwargs)
+    session = body.include?('authorization_code') ? 'new' : 'old'
+    @sessions << session
+    if session == 'old'
+      @arrived << true
+      @release.pop
+    end
+    Petstore::Client::ApiHttpResponse.new(
+      status_code: 200,
+      body: { 'access_token' => "#{session}-session", 'refresh_token' => "#{session}-refresh" }.to_json,
+      headers: { 'content-type' => 'application/json' }
+    )
+  end
+end
+
 # Client whose transport always fails, as when the token endpoint is
 # unreachable.
 class FailingTokenClient
@@ -171,7 +197,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
   end
 
   # bhv: authoauthtwotokenmgr028
-  it 'stores refresh token' do
+  it 'the token manager stores the refresh token from a token response' do
     client = FakeTokenClient.new([
                                    { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => 3600 } }
                                  ])
@@ -183,7 +209,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
   end
 
   # bhv: authoauthtwotokenmgr029
-  it 'the refresh grant goes to the refresh Url' do
+  it 'the refresh grant goes to the refreshUrl' do
     client = FakeTokenClient.new([
                                    { status: 200, body: { 'access_token' => 'tok_one', 'refresh_token' => 'ref_one', 'expires_in' => 0 } },
                                    { status: 200, body: { 'access_token' => 'tok_two', 'expires_in' => 3600 } }
@@ -311,7 +337,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
   end
 
   # bhv: authoauthtwotokenmgr030
-  it 'throws when no api client injected' do
+  it 'raises when no api client injected' do
     # A wrong call order is a programming error: the invalid-state
     # RuntimeError, not an SDK error.
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
@@ -344,8 +370,30 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     _(tokens.all? { |t| t == 'shared-tok' }).must_equal true
   end
 
+  # bhv: authoauthtwotokenmgr048
+  it 'an exchange waits for a refresh in flight and its session is kept' do
+    client = HeldRefreshTokenClient.new
+    manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = client
+    url = 'https://auth.example.com/token'
+    params = { 'grant_type' => 'client_credentials' }
+
+    refresh = Thread.new { manager.get_access_token(url, params) }
+    client.arrived.pop
+    login = Thread.new { manager.exchange(url, { 'grant_type' => 'authorization_code' }) }
+    sleep(0.05)
+    _(client.sessions).must_equal ['old']
+
+    client.release << true
+    _(refresh.value).must_equal 'old-session'
+    login.join
+    _(client.sessions).must_equal %w[old new]
+    _(manager.get_access_token(url, params)).must_equal 'new-session'
+    _(manager.refresh_token).must_equal 'new-refresh'
+  end
+
   # bhv: authoauthtwotokenmgr036
-  it 'token response missing access token throws typed error' do
+  it 'token response missing access token raises typed error' do
     # A 2xx response whose body omits access_token must surface as the typed
     # OAuth2TokenException, not silently cache an empty token.
     client = FakeTokenClient.new([
@@ -391,7 +439,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
   end
 
   # bhv: authoauthtwotokenmgr001
-  it 'a 2xx token response that is not JSON raises OAuth2 Token Error' do
+  it 'a 2xx token response that is not JSON raises the OAuth2 token error' do
     client = FakeTokenClient.new([{ status: 200, body: '<html>not json</html>' }])
     manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
     manager.api_client = client
@@ -745,7 +793,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
   end
 
   # bhv: authoauthtwotokenmgr031
-  it 'throws when token request fails' do
+  it 'raises when token request fails' do
     client = FakeTokenClient.new([
                                    { status: 401, body: { 'error' => 'invalid_client' } }
                                  ])

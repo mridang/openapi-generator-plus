@@ -88,4 +88,24 @@ class AdvancedOpenAPINormalizerTest {
             System.clearProperty(SpecWarnings.STRICT_PROPERTY);
         }
     }
+
+    @Test
+    @DisplayName("Keeps a 3.1 tuple that the stock rewrite of an array would drop")
+    void keepsATuple() {
+        OpenAPI openAPI = new io.swagger.v3.parser.OpenAPIV3Parser().readContents("""
+            openapi: 3.1.0
+            info: {title: t, version: '1'}
+            paths: {}
+            components:
+              schemas:
+                Points: {type: array, items: {type: array, prefixItems: [{type: number}, {type: number}]}}
+            """, null, null).getOpenAPI();
+
+        new AdvancedOpenAPINormalizer(openAPI, Map.of("NORMALIZE_31SPEC", "true")).normalize();
+
+        io.swagger.v3.oas.models.media.Schema<?> points = java.util.Objects.requireNonNull(
+            openAPI.getComponents().getSchemas().get("Points"));
+        org.junit.jupiter.api.Assertions.assertTrue(
+            io.github.mridang.codegen.rules.NormalizePrefixItemsRule.isTuple(points.getItems()));
+    }
 }

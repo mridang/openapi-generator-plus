@@ -164,7 +164,7 @@ public final class BenchmarkRunner {
   static String title(String specPath) {
     // The title is read before any generator class loads, so the YAML limit the generator raises
     // is not in force yet: a spec over 3 MB (Asana) would fail here first.
-    AbstractBetterCodegen.raiseYamlCodePointLimit();
+    SpecDocuments.raiseYamlCodePointLimit();
     // A local document is read once for the whole run (SpecDocuments), and the generator reads the
     // same tree later, so the title comes from it and the document is not parsed again here. A
     // document that does not parse falls through to the parser, which names the reason.

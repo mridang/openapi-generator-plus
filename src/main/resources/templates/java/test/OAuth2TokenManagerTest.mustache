@@ -296,6 +296,46 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
+    @Tag("authoauthtwotokenmgr048")
+    @DisplayName("an exchange waits for a refresh in flight and its session is kept")
+    void anExchangeWaitsForARefreshInFlightAndItsSessionIsKept() throws Exception {
+        CountDownLatch arrived = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        ConcurrentLinkedQueue<String> sessions = new ConcurrentLinkedQueue<>();
+        String answer = "{\"access_token\":\"%1$s-session\",\"refresh_token\":\"%1$s\"}";
+        ApiClient client =
+                (method, url, headers, body) -> {
+                    String session = String.valueOf(body).contains("authorization_code") ? "new" : "old";
+                    sessions.add(session);
+                    if (session.equals("old")) {
+                        arrived.countDown();
+                        awaitQuietly(release);
+                    }
+                    return new ApiHttpResponse(
+                            200, answer.formatted(session), ApiHttpResponse.ResponseHeaders.empty());
+                };
+        OAuth2TokenManager manager = new OAuth2TokenManager();
+        manager.setApiClient(client);
+        Map<String, String> params = Map.of("grant_type", "client_credentials");
+        Map<String, String> code = Map.of("grant_type", "authorization_code");
+
+        Thread refresh = new Thread(() -> manager.getAccessToken(TOKEN_URL, params));
+        refresh.start();
+        assertTrue(arrived.await(10, TimeUnit.SECONDS));
+        Thread login = new Thread(() -> manager.exchange(TOKEN_URL, code, Map.of()));
+        login.start();
+        Thread.sleep(50);
+        assertEquals(java.util.List.of("old"), java.util.List.copyOf(sessions));
+
+        release.countDown();
+        refresh.join(10_000);
+        login.join(10_000);
+        assertEquals(java.util.List.of("old", "new"), java.util.List.copyOf(sessions));
+        assertEquals("new-session", manager.getAccessToken(TOKEN_URL, params));
+        assertEquals("new", manager.getRefreshToken());
+    }
+
+    @Test
     @Tag("authoauthtwotokenmgr035")
     @DisplayName("token request is a form post accepting json")
     void tokenRequestIsAFormPostAcceptingJson() {

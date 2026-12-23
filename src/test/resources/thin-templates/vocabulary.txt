@@ -4,7 +4,7 @@
 # no template opens it any more: an unused or repeated line fails the test.
 # Kinds, one `<kind> <name>` per line:
 #   collection  a list Java prepared
-#   flag        a yes or no: it may only stand around a block of several lines or a partial (D321)
+#   flag        a yes or no: it may only stand around a block of several lines or a partial (D325)
 #   separator, text, project, lambda  no template needs one today
 
 # Standard collections the templates iterate: a loop, not a decision.

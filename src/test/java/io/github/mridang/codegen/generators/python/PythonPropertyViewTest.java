@@ -91,7 +91,7 @@ class PythonPropertyViewTest {
     }
 
     @Test
-    void theNameLiteral() {
+    void theFieldNameIsPrintedAsAQuotedLiteral() {
         assertEquals("'" + field().name() + "'", with(field()).nameLiteral());
         property.vendorExtensions.clear();
         assertEquals("", view().nameLiteral());

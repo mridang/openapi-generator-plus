@@ -160,7 +160,7 @@ class TestConfigurationBuilder:
         assert config.default_headers["X-Custom"] == "value"
 
     @pytest.mark.bhv("config003")
-    def test_builder_is_fluent(self) -> None:
+    def test_each_configuration_builder_setter_returns_the_same_builder(self) -> None:
         builder = Configuration.builder()
 
         assert builder is builder.base_url("https://example.com")
@@ -218,7 +218,7 @@ class TestConfigurationServerResolution:
         assert config.base_url == "https://staging.example.com/api/v2"
 
     @pytest.mark.bhv("config016")
-    def test_invalid_server_variable_enum_value_throws(self) -> None:
+    def test_invalid_server_variable_enum_value_raises(self) -> None:
         server = ServerConfiguration(
             url_template="https://{env}.example.com/api",
             variables={

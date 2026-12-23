@@ -58,7 +58,7 @@ public final class LogiclessTemplates {
 
   /**
    * A loop over a decided view, which is shared Java with unit tests, needs no entry in a list. Whether a
-   * flag of such a view may stand where it does is the rule of {@link ThinTemplateScanner} (D321).
+   * flag of such a view may stand where it does is the rule of {@link ThinTemplateScanner} (D325).
    */
   private static boolean decidedLoop(String name) {
     final int last = name.lastIndexOf('.');

@@ -51,7 +51,7 @@ import javax.annotation.Nullable;
  * </ul>
  *
  * <p>Everything else is a violation. {@code flag:<name>} is a flag that chooses one line or a part of
- * a line, a flag that is negated, or a flag inside another one (D321). The other keys are {@code branch:<name>} for a known name
+ * a line, a flag that is negated, or a flag inside another one (D325). The other keys are {@code branch:<name>} for a known name
  * used to choose between texts (an inverted section, an else pair, a nested condition, text with no
  * value or with several values, or a dotted path into a decided value such as {@code shape.list}),
  * {@code section:<name>} for a name that is neither decided nor in the vocabulary, and {@code

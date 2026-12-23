@@ -15,6 +15,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math"
 	"net/url"
 	"regexp"
@@ -49,6 +50,12 @@ var ErrApiClientNotInjected = errors.New("API client has not been injected; " +
 // Uses the shared ApiClient instance so that token exchange requests honour
 // the same transport configuration (proxy, TLS, timeouts) as regular API calls.
 type OAuth2TokenManager struct {
+	/* requesting is a lock of one slot that a token request holds from its first
+	 * byte to the commit of its answer. A waiter takes it with a select, so it can
+	 * leave when its context ends. mu guards the fields and is never held across
+	 * a request, so reading the session or stopping the manager never waits for
+	 * the token endpoint. */
+	requesting   chan struct{}
 	mu           sync.Mutex
 	apiClient    auth.ApiClient
 	clock        clock.Clock
@@ -58,9 +65,18 @@ type OAuth2TokenManager struct {
 	stopped      bool
 	/* One manager per scope set an operation asks for, sharing this one's client. */
 	scoped map[string]*OAuth2TokenManager
-	// lastIDToken is the id_token of the last token response, nil when it
-	// carried none and an empty string when its value was not a JSON string.
-	lastIDToken *string
+}
+
+// tokenResponse is what the answer to a token request carries.
+type tokenResponse struct {
+	accessToken string
+	// refreshToken is empty when the answer carried none.
+	refreshToken string
+	// expiry is zero when the answer carried no lifetime.
+	expiry time.Time
+	// idToken is nil when the answer carried none and an empty string when its
+	// value was not a JSON string.
+	idToken *string
 }
 
 // NewOAuth2TokenManager creates a new token manager.
@@ -68,7 +84,7 @@ type OAuth2TokenManager struct {
 // The ApiClient must be injected via SetApiClient before any token requests
 // are made.
 func NewOAuth2TokenManager() *OAuth2TokenManager {
-	return &OAuth2TokenManager{}
+	return &OAuth2TokenManager{requesting: make(chan struct{}, 1)}
 }
 
 // String redacts the stored tokens so credentials never leak into logs or stack
@@ -102,7 +118,8 @@ func clockOf(client auth.ApiClient) clock.Clock {
 	return clock.System{}
 }
 
-// now reads the wall clock the manager was given, the system clock until one is given.
+// now reads the wall clock the manager was given, the system clock until one is
+// given. The caller holds m.mu.
 func (m *OAuth2TokenManager) now() time.Time {
 	if m.clock == nil {
 		return clock.System{}.Now()
@@ -112,7 +129,8 @@ func (m *OAuth2TokenManager) now() time.Time {
 
 // Stop ends the manager: the held tokens are dropped and every later token
 // request fails with an OAuth2TokenException. Stopping a stopped manager does
-// nothing, so Stop is safe to call twice.
+// nothing, so Stop is safe to call twice. It does not wait for a token request in
+// flight, whose answer is then discarded.
 func (m *OAuth2TokenManager) Stop() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -177,34 +195,33 @@ func (m *OAuth2TokenManager) GetAccessTokenWithRefresh(tokenURL, refreshURL stri
 }
 
 // GetAccessTokenWithRefreshContext is GetAccessTokenWithRefresh for a request
-// that belongs to an API call: cancelling ctx aborts the token request, and the
-// manager's lock is released with it.
+// that belongs to an API call: cancelling ctx aborts the token request it
+// started, and a call that waits for the request of another call stops waiting.
 func (m *OAuth2TokenManager) GetAccessTokenWithRefreshContext(ctx context.Context, tokenURL, refreshURL string, params map[string]string, extraHeaders map[string]string) (string, error) {
 	if refreshURL == "" {
 		refreshURL = tokenURL
 	}
-	m.mu.Lock()
-	defer m.mu.Unlock()
-
-	if m.stopped {
-		return "", errors_pkg.NewOAuth2TokenException("The token manager has been stopped.")
+	if token, err := m.freshToken(); token != "" || err != nil {
+		return token, err
 	}
+	if err := m.beginRequest(ctx); err != nil {
+		return "", err
+	}
+	defer m.endRequest()
 
-	if m.accessToken != "" && (m.tokenExpiry.IsZero() || m.now().Before(m.tokenExpiry)) {
-		return m.accessToken, nil
+	/* Another call may have fetched a token while this one waited. */
+	if token, err := m.freshToken(); token != "" || err != nil {
+		return token, err
 	}
 
 	if params["grant_type"] == "refresh_token" {
-		if err := m.fetchToken(ctx, refreshURL, params, extraHeaders); err != nil {
-			return "", err
-		}
-		return m.accessToken, nil
+		return m.fetchAndKeep(ctx, refreshURL, params, extraHeaders)
 	}
 
-	if m.refreshToken != "" {
+	if refreshToken := m.RefreshToken(); refreshToken != "" {
 		refreshParams := map[string]string{
 			"grant_type":    "refresh_token",
-			"refresh_token": m.refreshToken,
+			"refresh_token": refreshToken,
 		}
 		if v, ok := params["client_id"]; ok {
 			refreshParams["client_id"] = v
@@ -212,26 +229,104 @@ func (m *OAuth2TokenManager) GetAccessTokenWithRefreshContext(ctx context.Contex
 		if v, ok := params["client_secret"]; ok {
 			refreshParams["client_secret"] = v
 		}
-		err := m.fetchToken(ctx, refreshURL, refreshParams, extraHeaders)
-		if err == nil && m.accessToken != "" {
-			return m.accessToken, nil
+		token, err := m.fetchAndKeep(ctx, refreshURL, refreshParams, extraHeaders)
+		if err == nil {
+			return token, nil
 		}
 		/* A cancelled call is rethrown: the caller has stopped waiting, so the
 		 * original grant is not run as a fallback. */
 		if ctx.Err() != nil {
-			if err == nil {
-				err = ctx.Err()
-			}
 			return "", err
 		}
 		/* Refresh failed (e.g. refresh token revoked or expired).
 		 * Fall back to re-running the original grant below. */
 	}
 
-	if err := m.fetchToken(ctx, tokenURL, params, extraHeaders); err != nil {
+	return m.fetchAndKeep(ctx, tokenURL, params, extraHeaders)
+}
+
+// errStopped is the failure of every token request after Stop.
+func errStopped() error {
+	return errors_pkg.NewOAuth2TokenException("The token manager has been stopped.")
+}
+
+// freshToken returns the cached access token, an empty string when there is
+// none or it is stale, and an error when the manager has been stopped.
+func (m *OAuth2TokenManager) freshToken() (string, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.stopped {
+		return "", errStopped()
+	}
+	if m.accessToken != "" && (m.tokenExpiry.IsZero() || m.now().Before(m.tokenExpiry)) {
+		return m.accessToken, nil
+	}
+	return "", nil
+}
+
+// requestLock returns the lock of the token requests, which a manager that was
+// not made by NewOAuth2TokenManager gets on its first use.
+func (m *OAuth2TokenManager) requestLock() chan struct{} {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.requesting == nil {
+		m.requesting = make(chan struct{}, 1)
+	}
+	return m.requesting
+}
+
+// beginRequest waits until no other token request runs, or until ctx ends.
+func (m *OAuth2TokenManager) beginRequest(ctx context.Context) error {
+	lock := m.requestLock()
+	select {
+	case lock <- struct{}{}:
+		return nil
+	default:
+	}
+	select {
+	case lock <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		if errors.Is(ctx.Err(), context.Canceled) {
+			return fmt.Errorf("the call was cancelled: %w", context.Canceled)
+		}
+		return errors_pkg.NewNetworkTimeoutException("The call timed out while waiting for an access token", ctx.Err())
+	}
+}
+
+// endRequest lets the next token request run.
+func (m *OAuth2TokenManager) endRequest() {
+	<-m.requestLock()
+}
+
+// fetchAndKeep runs one grant, merges its answer into the session and returns
+// the access token. A refresh token the answer does not carry is kept.
+func (m *OAuth2TokenManager) fetchAndKeep(ctx context.Context, tokenURL string, params map[string]string, extraHeaders map[string]string) (string, error) {
+	response, err := m.fetchToken(ctx, tokenURL, params, extraHeaders)
+	if err != nil {
 		return "", err
 	}
-	return m.accessToken, nil
+	if response.refreshToken == "" {
+		response.refreshToken = m.RefreshToken()
+	}
+	if err := m.keep(response); err != nil {
+		return "", err
+	}
+	return response.accessToken, nil
+}
+
+// keep replaces the session with what a token response carried, unless the
+// manager was stopped while the request ran.
+func (m *OAuth2TokenManager) keep(response *tokenResponse) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.stopped {
+		return errStopped()
+	}
+	m.accessToken = response.accessToken
+	m.refreshToken = response.refreshToken
+	m.tokenExpiry = response.expiry
+	return nil
 }
 
 // Exchange POSTs params verbatim to tokenURL and replaces the session with
@@ -240,32 +335,43 @@ func (m *OAuth2TokenManager) GetAccessTokenWithRefreshContext(ctx context.Contex
 // The authorization-code flow uses it so every ExchangeCode really sends its
 // code (RFC 6749 §4.1.3). A response without refresh_token leaves no refresh
 // token and one without expires_in leaves no expiry. On any failure the
-// previous access token, refresh token and expiry are restored and the error
-// is returned, so a rejected code does not end the current session.
+// previous access token, refresh token and expiry are kept and the error
+// is returned, so a rejected code does not end the current session. A stopped
+// manager fails with an OAuth2TokenException.
 func (m *OAuth2TokenManager) Exchange(tokenURL string, params map[string]string) error {
-	return m.exchange(tokenURL, params, nil)
+	return m.ExchangeContext(context.Background(), tokenURL, params)
+}
+
+// ExchangeContext is Exchange for a caller that may stop waiting: cancelling ctx
+// ends the wait for a token request in flight and aborts the exchange.
+func (m *OAuth2TokenManager) ExchangeContext(ctx context.Context, tokenURL string, params map[string]string) error {
+	return m.exchange(ctx, tokenURL, params, nil)
 }
 
 // exchange is Exchange with a check of the response's id_token (nil when the
 // response carried none, an empty string when it was not a JSON string), run
-// before the session is committed; when it fails the previous session is
-// restored and its error returned. OpenID Connect uses it to validate the
-// id_token.
-func (m *OAuth2TokenManager) exchange(tokenURL string, params map[string]string, idTokenCheck func(idToken *string) error) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-
-	prevAccess, prevRefresh, prevExpiry := m.accessToken, m.refreshToken, m.tokenExpiry
-	m.accessToken, m.refreshToken, m.tokenExpiry = "", "", time.Time{}
-	err := m.fetchToken(context.Background(), tokenURL, params, nil)
-	if err == nil && idTokenCheck != nil {
-		err = idTokenCheck(m.lastIDToken)
-	}
-	if err != nil {
-		m.accessToken, m.refreshToken, m.tokenExpiry = prevAccess, prevRefresh, prevExpiry
+// before the session is replaced; when it fails the previous session is kept
+// and its error returned. OpenID Connect uses it to validate the id_token.
+func (m *OAuth2TokenManager) exchange(ctx context.Context, tokenURL string, params map[string]string, idTokenCheck func(idToken *string) error) error {
+	if err := m.beginRequest(ctx); err != nil {
 		return err
 	}
-	return nil
+	defer m.endRequest()
+
+	/* A stopped manager sends nothing, whatever token it held. */
+	if _, err := m.freshToken(); err != nil {
+		return err
+	}
+	response, err := m.fetchToken(ctx, tokenURL, params, nil)
+	if err != nil {
+		return err
+	}
+	if idTokenCheck != nil {
+		if err := idTokenCheck(response.idToken); err != nil {
+			return err
+		}
+	}
+	return m.keep(response)
 }
 
 // SetAccessToken manually sets an access token, bypassing the token endpoint.
@@ -295,10 +401,12 @@ func (m *OAuth2TokenManager) InvalidateAccessToken() {
 	m.tokenExpiry = time.Time{}
 }
 
-func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, params map[string]string, extraHeaders map[string]string) error {
-	client := m.apiClient
+// fetchToken sends one token request and reads its answer. The session is not
+// touched.
+func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, params map[string]string, extraHeaders map[string]string) (*tokenResponse, error) {
+	client := m.client()
 	if client == nil {
-		return ErrApiClientNotInjected
+		return nil, ErrApiClientNotInjected
 	}
 
 	headers := map[string]string{
@@ -325,7 +433,7 @@ func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, pa
 	if err != nil {
 		/* A transport failure is already a *NetworkException or
 		 * *NetworkTimeoutException; return it unchanged. */
-		return err
+		return nil, err
 	}
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
@@ -339,7 +447,7 @@ func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, pa
 		 * them into a typed *OAuth2ServerException so callers can recover
 		 * via errors.As. Fall back to the raw body when the response is
 		 * not a valid error object. */
-		return parseOAuth2ServerException(resp.StatusCode, resp.Body)
+		return nil, parseOAuth2ServerException(resp.StatusCode, resp.Body)
 	}
 
 	/* expires_in is read as json.RawMessage so the whole parse does not
@@ -356,17 +464,17 @@ func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, pa
 	 * messages are fixed text with no parser detail, the same in every SDK. */
 	trimmedBody := strings.TrimSpace(resp.Body)
 	if !json.Valid([]byte(trimmedBody)) {
-		return errors_pkg.NewOAuth2TokenException("Token response is not valid JSON")
+		return nil, errors_pkg.NewOAuth2TokenException("Token response is not valid JSON")
 	}
 	if !strings.HasPrefix(trimmedBody, "{") {
-		return errors_pkg.NewOAuth2TokenException("Token response is not a JSON object")
+		return nil, errors_pkg.NewOAuth2TokenException("Token response is not a JSON object")
 	}
 	if err := json.Unmarshal([]byte(trimmedBody), &parsed); err != nil {
-		return errors_pkg.NewOAuth2TokenException("Token response missing or empty access_token field")
+		return nil, errors_pkg.NewOAuth2TokenException("Token response missing or empty access_token field")
 	}
 
 	if parsed.AccessToken == "" {
-		return errors_pkg.NewOAuth2TokenException("Token response missing or empty access_token field")
+		return nil, errors_pkg.NewOAuth2TokenException("Token response missing or empty access_token field")
 	}
 	/* RFC 6749 section 7.1: a token whose type is not understood must not be
 	 * used. Only a missing or `bearer` (any case) type is sent as a Bearer
@@ -374,45 +482,46 @@ func (m *OAuth2TokenManager) fetchToken(ctx context.Context, tokenURL string, pa
 	if len(parsed.TokenType) > 0 && string(parsed.TokenType) != "null" {
 		var tokenType string
 		if err := json.Unmarshal(parsed.TokenType, &tokenType); err != nil || !strings.EqualFold(tokenType, "bearer") {
-			return errors_pkg.NewOAuth2TokenException("Unsupported token_type in token response")
+			return nil, errors_pkg.NewOAuth2TokenException("Unsupported token_type in token response")
 		}
 	}
-	m.accessToken = parsed.AccessToken
-	m.lastIDToken = nil
+	response := &tokenResponse{accessToken: parsed.AccessToken}
 	if len(parsed.IDToken) > 0 && string(parsed.IDToken) != "null" {
 		var idToken string
 		if json.Unmarshal(parsed.IDToken, &idToken) != nil {
 			idToken = ""
 		}
-		m.lastIDToken = &idToken
+		response.idToken = &idToken
 	}
 	/* A refresh_token that is not a string is ignored, as in the other SDKs,
 	 * rather than failing the whole response. */
 	var refreshToken string
 	if len(parsed.RefreshToken) > 0 && json.Unmarshal(parsed.RefreshToken, &refreshToken) == nil && refreshToken != "" {
-		m.refreshToken = refreshToken
+		response.refreshToken = refreshToken
 	}
 	/* A grant response without expires_in leaves the token no expiry (RFC 6749
 	 * section 5.1 makes it RECOMMENDED): it is cached until it is invalidated.
-	 * Clearing the old expiry matters on a refresh, which only runs because
+	 * Not keeping the old expiry matters on a refresh, which only runs because
 	 * that expiry lapsed. */
-	m.tokenExpiry = time.Time{}
 	if len(parsed.ExpiresIn) > 0 && string(parsed.ExpiresIn) != "null" {
+		m.mu.Lock()
+		now := m.now()
+		m.mu.Unlock()
 		expiresIn := parseExpiresIn(parsed.ExpiresIn)
 		if expiresIn > 0 {
 			lifetime := time.Duration(expiresIn) * time.Second
 			/* Half the lifetime rounded up to whole seconds, capped at the margin:
 			 * the rule every SDK shares. */
 			margin := min(expirySafetyMargin, time.Duration((expiresIn+1)/2)*time.Second)
-			m.tokenExpiry = m.now().Add(lifetime - margin)
+			response.expiry = now.Add(lifetime - margin)
 		} else {
 			// Unparseable or non-positive expires_in: mark the token as
 			// immediately stale so the next call refetches.
-			m.tokenExpiry = m.now()
+			response.expiry = now
 		}
 	}
 
-	return nil
+	return response, nil
 }
 
 // tokenFormKeyOrder is the fixed order of the token-request body keys shared

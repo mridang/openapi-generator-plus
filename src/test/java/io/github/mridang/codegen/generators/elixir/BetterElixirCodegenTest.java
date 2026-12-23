@@ -636,6 +636,11 @@ class BetterElixirCodegenTest {
     }
 
     @Test
+    void aLineCommentKeepsLinesAndFoldsWhiteSpace() {
+        assertEquals("# one two\n# three", BetterElixirCodegen.toLineComment("one \t two\r\nthree"));
+    }
+
+    @Test
     void theUnitTestsAloneAreWrittenWithTheirHelperAndTheirPackages(@TempDir final Path dir) throws IOException {
         ProbeGenerator.generate("elixir-plus", Map.of("skipFormatter", "true", "generateUnitTests", "true"), dir);
         try (var files = Files.list(dir.resolve("test"))) {
@@ -649,10 +654,5 @@ class BetterElixirCodegenTest {
                 .contains("ExUnit.start(").doesNotContain("Testcontainers");
         assertThat(Files.readString(dir.resolve("mix.exs")))
                 .contains(":opentelemetry").doesNotContain("testcontainers");
-    }
-
-    @Test
-    void aLineCommentKeepsLinesAndFoldsWhiteSpace() {
-        assertEquals("# one two\n# three", BetterElixirCodegen.toLineComment("one \t two\r\nthree"));
     }
 }

@@ -1048,6 +1048,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         return op;
     }
 
+    /** Every field Go keeps is decided before the models are built. */
+    @Override
+    protected boolean buildsInParallel() {
+        return true;
+    }
+
     /** Puts the operation's auth methods in the order recorded by {@link #fromOperation}. */
     @SuppressWarnings("unchecked")
     private static void sortAuthMethods(final CodegenOperation op) {

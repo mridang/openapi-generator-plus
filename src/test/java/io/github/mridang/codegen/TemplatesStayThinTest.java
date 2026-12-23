@@ -122,7 +122,7 @@ public class TemplatesStayThinTest {
     final Map<String, Long> blocks = new TreeMap<>();
     templateTexts()
         .forEach((path, text) -> blocks.merge(path.substring(0, path.indexOf('/')), scanner.optionalBlocks(text), Long::sum));
-    System.out.println("Optional blocks behind a flag (D321): " + blocks);
+    System.out.println("Optional blocks behind a flag (D325): " + blocks);
   }
 
   private static void printSummary(

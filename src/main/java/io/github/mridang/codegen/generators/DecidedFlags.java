@@ -19,7 +19,7 @@ import javax.annotation.Nullable;
  * fails the render instead of printing nothing. A map among the views answers by key, and a key it
  * does not hold is a flag that is not set. A view that is null, because the schema has none, is left
  * out. A function answers by key too, for the data a language reads by its own rule. There is no negated
- * form: a view names the other case itself, so a template never holds an if and an else (D321).
+ * form: a view names the other case itself, so a template never holds an if and an else (D325).
  */
 public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
 

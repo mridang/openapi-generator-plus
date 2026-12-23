@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.auth.ScopeLiterals;
@@ -308,9 +309,14 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     public void postProcess() {
         final Path root = Path.of(getOutputDir());
         try (Stream<Path> files = Files.walk(root)) {
-            files.filter(Files::isRegularFile)
+            final List<Path> models = files.filter(Files::isRegularFile)
                     .filter(file -> isModelSourceFile(root.relativize(file).toString().replace('\\', '/')))
-                    .forEach(BetterKotlinCodegen::wrapLongDeclarations);
+                    .toList();
+            // Each file is read, wrapped and written on its own, so the pool does them side by side.
+            GenerationPool.shared().map(models, file -> {
+                wrapLongDeclarations(file);
+                return file;
+            });
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot list the generated files in " + root, e);
         }

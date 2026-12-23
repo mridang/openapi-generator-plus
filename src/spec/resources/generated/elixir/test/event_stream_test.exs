@@ -583,6 +583,40 @@ defmodule PetstoreClient.EventStreamTest do
     assert length(ids(agent)) == 1, "an error event is not reconnected"
   end
 
+  @tag bhv: "langelixir095"
+  test "closing an SSE stream frees its table and ends a read that is in progress" do
+    {read, _agent} = sse(["data: a\n\n", no_content()])
+    assert data_of(read) == ["a"]
+    assert :ets.info(read.cell) == :undefined
+    assert SseStream.close(read) == :ok
+
+    {stream, _agent} = sse(["data: a\n\ndata: b\n\n"])
+    parent = self()
+
+    seen =
+      Enum.map(stream, fn event ->
+        spawn(fn -> send(parent, {:closed, SseStream.close(stream)}) end)
+        assert_receive {:closed, :ok}
+        event.data
+      end)
+
+    assert seen == ["a"]
+    assert :ets.info(stream.cell) == :undefined
+
+    {:ok, holder} = Agent.start_link(fn -> nil end)
+
+    # The stream is closed while the reader is asking for a new connection.
+    opener = fn _request_opts ->
+      if opened = Agent.get(holder, & &1), do: SseStream.close(opened)
+      {:ok, %{data: bytes("data: c\n\n")}}
+    end
+
+    {:ok, reconnecting} = SseStream.open(opener, [reconnect_delay: 1], [])
+    Agent.update(holder, fn _ -> reconnecting end)
+    assert data_of(reconnecting) == ["c"]
+    assert :ets.info(reconnecting.cell) == :undefined
+  end
+
   @tag bhv: "sse023"
   test "an unknown SSE field is ignored" do
     assert [%{data: "x"}] = parse("mystery: 1\ndata: x\nanother\n\n")

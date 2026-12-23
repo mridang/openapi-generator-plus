@@ -233,7 +233,7 @@ class TestExceptionHierarchy:
         assert ApiException(message="connection reset").status_code == 0
 
     @pytest.mark.bhv("errors025")
-    def test_serialization_exception_is_a_open_apiexception(self) -> None:
+    def test_a_serialization_exception_is_an_sdk_root_error(self) -> None:
         err = SerializationException("boom")
 
         assert isinstance(err, OpenAPIException)
@@ -393,7 +393,7 @@ class TestFromResponse:
         assert type(err) is ClientException
 
     @pytest.mark.bhv("errors048")
-    def test_a_418_throws_client_exception(self) -> None:
+    def test_a_418_response_raises_the_generic_client_exception(self) -> None:
         err = ApiException.from_response(418, None, None)
 
         assert type(err) is ClientException
@@ -476,7 +476,7 @@ class TestFromResponse:
             assert not isinstance(err, ServerException)
 
     @pytest.mark.bhv("misc023")
-    def test_a_5xx_status_with_no_specific_class_is_a_generic_server_error_other_statuses_a_generic_error(
+    def test_a_5xx_status_with_no_specific_class_is_a_generic_server_error_and_any_other_status_is_a_generic_error(
         self,
     ) -> None:
         assert (
@@ -525,7 +525,7 @@ class TestFromResponse:
         assert err.response_body is None
 
     @pytest.mark.bhv("errors008")
-    def test_a_bom_prefixed_error_body_is_parsed(self) -> None:
+    def test_an_error_body_that_starts_with_a_bom_is_parsed(self) -> None:
         err = ApiException.from_response(400, ResponseHeaders({}), '\ufeff{"code": 7}')
 
         assert type(err) is BadRequestException
@@ -715,7 +715,7 @@ class TestApiErrorRendering:
         assert "invalid_client" in str(err)
 
     @pytest.mark.bhv("errors065")
-    def test_the_error_text_cuts_a_long_response_body_at_1_ki_b_and_counts_the_bytes_left_out(
+    def test_the_error_text_cuts_a_long_response_body_at_1_kib_and_counts_the_bytes_left_out(
         self,
     ) -> None:
         err = ApiException(
@@ -730,7 +730,7 @@ class TestApiErrorRendering:
         assert err.response_body == "a" * 3000
 
     @pytest.mark.bhv("errors086")
-    def test_a_message_truncates_a_body_only_above_1_ki_b_and_the_full_body_stays_on_the_error(
+    def test_a_message_truncates_a_body_only_above_1_kib_and_the_full_body_stays_on_the_error(
         self,
     ) -> None:
         err = ApiException(status_code=500, message="boom", response_body="a" * 1024)
@@ -1108,7 +1108,7 @@ class TestFromResponseBodyShapes:
 
 class TestApiErrorTypedBodyFailures:
     @pytest.mark.bhv("errors017")
-    def test_get_typed_error_body_throws_serialization_exception_for_malformed_json(
+    def test_get_typed_error_body_raises_serialization_exception_for_malformed_json(
         self,
     ) -> None:
         err = ApiException(
