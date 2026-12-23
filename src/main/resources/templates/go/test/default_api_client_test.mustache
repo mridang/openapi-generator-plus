@@ -57,7 +57,7 @@ func TestDefaultApiClient_TheTimeoutIsOneBudgetForEveryRedirectHop(t *testing.T)
 // F1161: repeated response headers (Link) arrive as separate values, in order,
 // under their lower-cased names.
 // bhv: transport022
-func TestDefaultApiClient_RepeatedResponseHeadersAreKeptAsSeparateValuesInOrder(t *testing.T) {
+func TestDefaultApiClient_ARepeatedResponseHeaderIsReturnedAsThePlatformGivesItInOrder(t *testing.T) {
 	t.Parallel()
 	resp, err := NewDefaultApiClient(nil).SendRequest("GET", chasmHTTPURL+"/test/response-headers", map[string]string{}, nil)
 	if err != nil {
@@ -73,7 +73,7 @@ func TestDefaultApiClient_RepeatedResponseHeadersAreKeptAsSeparateValuesInOrder(
 }
 
 // bhv: transport097
-func TestDefaultApiClient_SetCookieLinesStayUnjoinedInOrder(t *testing.T) {
+func TestDefaultApiClient_EachSetCookieResponseLineStaysItsOwnValueInOrderAndGetReturnsTheFirst(t *testing.T) {
 	t.Parallel()
 	const first = "a=1; Expires=Wed, 21 Oct 2026 07:28:00 GMT; Path=/"
 	const second = "b=2; Expires=Thu, 22 Oct 2026 07:28:00 GMT; Path=/"
@@ -914,7 +914,7 @@ func TestDefaultApiClient_ABrResponseIsDecodedWithTheSDKCodecWhereAvailableOrARe
 }
 
 // bhv: transport006
-func TestDefaultApiClient_DecompressesZstdResponse(t *testing.T) {
+func TestDefaultApiClient_AZstdResponseBodyIsDecompressed(t *testing.T) {
 	t.Parallel()
 	assertDecompresses(t, "zstd")
 }
@@ -2254,7 +2254,7 @@ func TestDefaultApiClient_RefusesToReplayPOSTBodyWhenRedirectedFromHTTPSToHTTP(t
 // Between two HTTPS origins there is no downgrade, so a 307 replays the body
 // to the target unchanged.
 // bhv: retries016
-func TestDefaultApiClient_ARequestBodyIsReplayedAcrossAnHttpsToHttpsRedirect(t *testing.T) {
+func TestDefaultApiClient_ABodyIsReplayedAcrossAnHttpsToHttpsRedirectBecauseNoSecurityIsDowngraded(t *testing.T) {
 	t.Parallel()
 	const form = "client_secret=hunter2"
 	received := make(chan string, 1)
@@ -2414,7 +2414,7 @@ func TestDefaultApiClient_AResponseCompressedWithAnUninstalledCodecRaisesAnError
 }
 
 // bhv: transport075
-func TestDefaultApiClient_ZstdFrameWithoutDeclaredSizeIsDecodedFully(t *testing.T) {
+func TestDefaultApiClient_AZstdBodyWhoseFrameDoesNotDeclareItsSizeIsDecodedWhateverTheExpansionRatio(t *testing.T) {
 	t.Parallel()
 	payload := strings.Repeat("a", 4<<20)
 	var encoded bytes.Buffer

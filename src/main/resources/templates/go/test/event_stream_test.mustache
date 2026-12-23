@@ -276,7 +276,7 @@ func TestEventStream_AJSONSequenceRecordThatDoesNotDecodeNamesItsRecordNumberAnd
 }
 
 // bhv: streaming038
-func TestEventStream_AJSONSequenceBodyWithNoRecordSeparatorIsASerializationErrorNamingRecordOne(t *testing.T) {
+func TestEventStream_AJSONSequenceBodyWithNoRecordSeparatorIsASerializationErrorNamingRecord1(t *testing.T) {
 	t.Parallel()
 	stream := newJsonLinesStream(eventsResponse("{\"a\":1}\n"), decodeText, 1024, "GET", "/items")
 	stream.recordSeparated = true
@@ -569,7 +569,7 @@ func TestEventStream_AnSSEReconnectCounterResetsAfterAnEventIsReceived(t *testin
 }
 
 // bhv: sse011
-func TestEventStream_AnSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse(t *testing.T) {
+func TestEventStream_AnSSEStreamDoesNotReconnectAfterA204A4xxStatusOrAResponseThatIsNotTextEventStream(t *testing.T) {
 	t.Parallel()
 	none := scripted(noContentResponse())
 	if data, err := dataOf(sseOf(t, none.open, fast())); err != nil || len(data) != 0 || len(none.lastIDs) != 1 {

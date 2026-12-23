@@ -108,7 +108,7 @@ func TestPetApi_AddingAPetSendsThePetAndReturnsTheStoredPet(t *testing.T) {
 }
 
 // bhv: operations025
-func TestPetApi_AddPetWithHttpInfo(t *testing.T) {
+func TestPetApi_AddPetWithHttpInfoReturnsTheFullResultWithItsStatusCode(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -183,7 +183,7 @@ func TestPetApi_UpdatingAPetSendsThePetAndReturnsTheUpdatedPet(t *testing.T) {
 }
 
 // bhv: operations088
-func TestPetApi_UpdatePetWithHttpInfo(t *testing.T) {
+func TestPetApi_UpdatePetWithHttpInfoReturnsTheFullResultWithItsStatusCode(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -213,7 +213,7 @@ func TestPetApi_DeletingAPetSendsTheDeleteRequestAndReturnsNothing(t *testing.T)
 }
 
 // bhv: operations031
-func TestPetApi_DeletePetWithHttpInfo(t *testing.T) {
+func TestPetApi_DeletePetWithHttpInfoReturnsTheFullResultWithItsStatusCode(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
@@ -281,7 +281,7 @@ func TestPetApi_ARawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyA
 
 // A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message.
 // bhv: options800
-func TestPetApi_ARawQueryWithACharacterNotAllowedInAQueryIsRefused(t *testing.T) {
+func TestPetApi_ARawQueryHoldingACharacterThatIsNotAllowedInAURLQueryOrAnIncompletePercentEncodingIsRefusedBeforeAnyRequestWithTheCanonicalMessage(t *testing.T) {
 	t.Parallel()
 	for _, rawQuery := range []string{"a b", "a#b", "%zz", "café"} {
 		api, queries := newPetApiRecordingQueries(t)
@@ -498,7 +498,7 @@ func TestPetApi_GettingAPetPassportReturnsThePassportWithItsFields(t *testing.T)
 // The image/png variant of setPetAvatar (D261) sends its own declared type with
 // the raw bytes, and not the plain method's JSON body.
 // bhv: operations150
-func TestPetApi_SetPetAvatarPngSendsTheImagePngVariant(t *testing.T) {
+func TestPetApi_SetPetAvatarAsPngSendsTheImagePngVariant(t *testing.T) {
 	t.Parallel()
 	payload := []byte{0x89, 0x50, 0x4E, 0x47}
 
@@ -1124,7 +1124,7 @@ func TestPetApi_GetPetPhotoJpegSendsOnlyImageJpegAsTheAcceptHeader(t *testing.T)
 
 // A call without a per-call Accept sends the operation's declared media types in declaration order.
 // bhv: operations503
-func TestPetApi_GetPetPhotoWithoutAPerCallAcceptSendsTheDeclaredMediaTypesInOrder(t *testing.T) {
+func TestPetApi_ACallWithoutAPerCallAcceptSendsEveryDeclaredMediaTypeInOrder(t *testing.T) {
 	t.Parallel()
 	var accepts []string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -1851,7 +1851,7 @@ func TestPetApi_TheSDKLeavesACallerSuppliedFileOrUploadStreamOpenAfterSendingThe
 
 // An empty required query parameter is refused before any request is sent.
 // bhv: operations125
-func TestPetApi_ANilRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter(t *testing.T) {
+func TestPetApi_ANullRequiredQueryParameterRaisesTheLanguagesArgumentErrorNamingTheParameter(t *testing.T) {
 	t.Parallel()
 	requests := 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2107,7 +2107,7 @@ func TestPetApi_ACredentialHeldForASchemeTheOperationDoesNotNameIsNeverSent(t *t
 // With no credential held for the scheme AddPet requires, the client's
 // configured default credentials are used, even when options are passed.
 // bhv: operations078
-func TestPetApi_TestAddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld(t *testing.T) {
+func TestPetApi_AddPetUsesTheClientCredentialsWhenNoSchemeCredentialIsHeld(t *testing.T) {
 	t.Parallel()
 	var capturedAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2137,7 +2137,7 @@ func TestPetApi_TestAddPetUsesConfiguredCredentialsWhenNoSchemeCredentialIsHeld(
 // accepts the api key header and the bearer scheme, so a credential of a scheme
 // it does not accept (the api key query parameter) never reaches the wire.
 // bhv: operations079
-func TestPetApi_TestAddPetUsesTheCredentialOfTheSchemeTheSpecRequires(t *testing.T) {
+func TestPetApi_AddPetUsesTheCredentialOfTheSchemeTheSpecRequires(t *testing.T) {
 	t.Parallel()
 	var gotAuth, gotQuery string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -2662,7 +2662,7 @@ func TestPetApi_OperationDocEndsWithTheMethodAndPath(t *testing.T) {
 // Every operation documents its options argument; one with no parameters of its
 // own says to pass nil.
 // bhv: operations082
-func TestPetApi_TestNoOperationOptionsOffersAPerCallAuthenticator(t *testing.T) {
+func TestPetApi_NoOperationOptionsObjectOffersAPerCallAuthenticator(t *testing.T) {
 	t.Parallel()
 	cases := map[string]string{
 		"AddPet":        "param options: Options for this operation; it has no parameters of its own, so pass nil.",
@@ -2774,7 +2774,7 @@ func TestPetApi_AMalformed2xxJSONBodyPropagatesTheDeserializationError(t *testin
 }
 
 // bhv: operations138
-func TestPetApi_AnErrorResponseIsRaisedAsTheErrorTypeOfItsStatusThroughTheTypedRoutes(t *testing.T) {
+func TestPetApi_AnErrorResponseIsThrownAsTheExceptionClassForItsStatusThroughTheTypedRoutes(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
 		status int
@@ -3166,7 +3166,7 @@ func TestPetApi_ARequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHead
 
 // A call with a missing required parameter raises an argument error and sends no request.
 // bhv: operations164
-func TestPetApi_ACallWithAMissingOrNilRequiredParameterRaisesAnArgumentErrorAndSendsNothing(t *testing.T) {
+func TestPetApi_ACallWithAMissingOrNullRequiredParameterRaisesAnArgumentErrorAndSendsNothing(t *testing.T) {
 	t.Parallel()
 	hits := make(chan struct{}, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

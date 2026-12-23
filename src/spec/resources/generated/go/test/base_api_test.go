@@ -193,7 +193,7 @@ func TestBaseApi_AJSONErrorBodyIsParsedAndKeptAsStructuredDataOnTheError(t *test
 // ── Exception hierarchy ──
 
 // bhv: errors033
-func TestBaseApi_NotFoundErrorIsClientErrorIsApiError(t *testing.T) {
+func TestBaseApi_ANotFoundErrorIsAClientErrorAndAnAPIError(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().BaseURL(chasmHTTPURL + "/test/status/404").Build()
 	api := petstore.NewPetApi(petstore.NewDefaultApiClient(nil), config, nil, petstore.Credentials{})
@@ -211,7 +211,7 @@ func TestBaseApi_NotFoundErrorIsClientErrorIsApiError(t *testing.T) {
 }
 
 // bhv: errors031
-func TestBaseApi_InternalServerErrorExceptionIsAServerException(t *testing.T) {
+func TestBaseApi_AnInternalServerErrorIsAServerError(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().BaseURL(chasmHTTPURL + "/test/status/500").Build()
 	api := petstore.NewPetApi(petstore.NewDefaultApiClient(noRetryTransport(t)), config, nil, petstore.Credentials{})
@@ -271,7 +271,7 @@ func TestBaseApi_ADecodeFailureOfAResponseCarriesTheStatusTheHeadersAndTheRawBod
 // ── JSON response deserialization ──
 
 // bhv: serializationwire004
-func TestBaseApi_DeserializesJSONResponse(t *testing.T) {
+func TestBaseApi_AJSONResponseBodyIsDeserializedIntoTheDeclaredReturnType(t *testing.T) {
 	t.Parallel()
 	client := petstore.NewDefaultApiClient(nil)
 	resp, err := client.SendRequest("GET", chasmHTTPURL+"/test/echo", map[string]string{}, nil)
@@ -320,7 +320,7 @@ func TestBaseApi_AnOperationWithNoReturnTypeReturnsNothing(t *testing.T) {
 // ── Auth header injection ──
 
 // bhv: authintegration010
-func TestBaseApi_ForwardsAuthHeaders(t *testing.T) {
+func TestBaseApi_TheHeadersAnAuthenticatorSuppliesAreSentWithTheCall(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().
 		BaseURL(chasmHTTPURL).
@@ -1051,7 +1051,7 @@ func TestBaseApi_HandlesEmptyQueryParams(t *testing.T) {
 }
 
 // bhv: serializationwire001
-func TestBaseApi_AllowEmptyValueParamOmittedWhenValueIsNullInOptions(t *testing.T) {
+func TestBaseApi_AnAllowEmptyValueQueryParameterIsOmittedWhenItsValueIsNull(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1063,7 +1063,7 @@ func TestBaseApi_AllowEmptyValueParamOmittedWhenValueIsNullInOptions(t *testing.
 }
 
 // bhv: operations006
-func TestBaseApi_TheRawBodyIsANonNilStringEvenForAnEmptyBody(t *testing.T) {
+func TestBaseApi_TheRawBodyIsANonNullStringEvenForAnEmptyBody(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1090,7 +1090,7 @@ func TestBaseApi_IncludesEmptyValueParamInQueryStringWhenValueIsEmptyString(t *t
 }
 
 // bhv: serializationwire009
-func TestBaseApi_ExpandsArrayQueryParams(t *testing.T) {
+func TestBaseApi_AnArrayQueryParameterIsExpandedIntoOnePairPerElementByDefault(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1173,7 +1173,7 @@ func TestBaseApi_GetPetTagSerializesOptionalArrayQueryParamsAsStyledValues(t *te
 // per-operation nil-options guard, which reports that required options are
 // missing rather than naming one specific field.
 // bhv: options002
-func TestBaseApi_NullOptionsOmitsAllowEmptyValueParam(t *testing.T) {
+func TestBaseApi_OptionsWithNoValueLeaveOutTheAllowEmptyValueParameter(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1214,7 +1214,7 @@ func TestBaseApi_AnEmptyRequiredPathParameterIsRefused(t *testing.T) {
 // required-nested-param-validation: an empty-string required query param is also
 // treated as missing for string-typed params.
 // bhv: operations049
-func TestBaseApi_GetPetByNameEmptyRequiredStringQueryParamThrows(t *testing.T) {
+func TestBaseApi_GetPetByNameEmptyRequiredStringQueryParamRaises(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1573,7 +1573,7 @@ func TestBaseApi_QueryNamesAndValuesPercentEncodeReservedAndSpaceCharactersSoAVa
 
 // A literal plus sign goes out as %2B, and non-ASCII text as percent-encoded UTF-8.
 // bhv: serialization007
-func TestBaseApi_ALiteralPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes(t *testing.T) {
+func TestBaseApi_ALiteralPlusSignIsSentAsPercent2BAndNonASCIITextAsPercentEncodedUTF8Bytes(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1690,7 +1690,7 @@ func TestBaseApi_AMultipartPartWhoseEncodingDeclaresAContentTypeSendsItAfterItsD
 
 // A multipart part whose caller picks one of the content types its encoding lists sends the picked one.
 // bhv: serializationwire504
-func TestBaseApi_AMultipartPartWhoseCallerPicksAListedContentTypeSendsThePickedTypeAsItsContentType(t *testing.T) {
+func TestBaseApi_AMultipartPartWhoseEncodingListsSeveralContentTypesIsSentWithTheOneTheCallerPicks(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1708,7 +1708,7 @@ func TestBaseApi_AMultipartPartWhoseCallerPicksAListedContentTypeSendsThePickedT
 
 // A multipart part whose caller picks no content type keeps the default content type the SDK chooses.
 // bhv: serializationwire505
-func TestBaseApi_AMultipartPartWhoseCallerPicksNoListedContentTypeIsSentWithTheDefaultContentType(t *testing.T) {
+func TestBaseApi_AMultipartPartWhoseEncodingListsSeveralContentTypesSendsTheSDKDefaultWhenNoneIsPicked(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1725,7 +1725,7 @@ func TestBaseApi_AMultipartPartWhoseCallerPicksNoListedContentTypeIsSentWithTheD
 
 // A multipart part whose caller picks a content type outside the list its encoding declares is refused.
 // bhv: serializationwire506
-func TestBaseApi_AMultipartPartWhoseCallerPicksAContentTypeOutsideTheListIsRefusedAndNothingIsSent(t *testing.T) {
+func TestBaseApi_AChosenContentTypeOutsideTheDeclaredListIsRefusedAndNothingIsSent(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1746,7 +1746,7 @@ func TestBaseApi_AMultipartPartWhoseCallerPicksAContentTypeOutsideTheListIsRefus
 
 // A multipart part header with no fixed value that the caller supplies is sent after the fixed headers.
 // bhv: serializationwire507
-func TestBaseApi_ASuppliedMultipartPartHeaderIsSentAfterTheFixedHeadersOfItsPart(t *testing.T) {
+func TestBaseApi_ASuppliedPartHeaderWithNoFixedValueIsSentOnItsPartAfterTheFixedHeaders(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1765,7 +1765,7 @@ func TestBaseApi_ASuppliedMultipartPartHeaderIsSentAfterTheFixedHeadersOfItsPart
 
 // A multipart part header value holding a line break is refused and nothing is sent.
 // bhv: serializationwire508
-func TestBaseApi_ASuppliedMultipartPartHeaderWithALineBreakIsRefusedAndNothingIsSent(t *testing.T) {
+func TestBaseApi_APartHeaderValueHoldingALineBreakIsRefusedAndNothingIsSent(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1787,7 +1787,7 @@ func TestBaseApi_ASuppliedMultipartPartHeaderWithALineBreakIsRefusedAndNothingIs
 
 // A multipart part header with no fixed value that the caller does not supply is not sent.
 // bhv: serializationwire509
-func TestBaseApi_AMultipartPartHeaderTheCallerDoesNotSupplyIsNotSentAndTheFixedHeaderStillIs(t *testing.T) {
+func TestBaseApi_APartHeaderTheCallerDoesNotSupplyIsNotSentAndTheFixedOneStillIs(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -1973,7 +1973,7 @@ func TestBaseApi_ATextPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLoo
 }
 
 // bhv: operations010
-func TestBaseApi_AnEmptyResponseBodyYieldsNoValue(t *testing.T) {
+func TestBaseApi_AnEmptyResponseBodyYieldsANullResult(t *testing.T) {
 	t.Parallel()
 	client := &binaryResponseApiClient{
 		responseBody:        "",
@@ -1996,7 +1996,7 @@ func TestBaseApi_AnEmptyResponseBodyYieldsNoValue(t *testing.T) {
 // ── NullBodyContentTypeTests ──
 
 // bhv: operations013
-func TestBaseApi_ARequestWithANullBodySendsNoContentTypeHeader(t *testing.T) {
+func TestBaseApi_APOSTWithANullBodySendsNoContentTypeHeader(t *testing.T) {
 	t.Parallel()
 	client := &bodyCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -2807,7 +2807,7 @@ func TestBaseApi_AStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheToke
 
 // A call whose required argument is nil raises an argument error that names that argument, and nothing is sent.
 // bhv: misc012
-func TestBaseApi_ACallWhoseRequiredArgumentIsNilRaisesAnArgumentErrorNamingItAndNothingIsSent(t *testing.T) {
+func TestBaseApi_ACallWhoseRequiredArgumentIsNullRaisesAnArgumentErrorNamingItAndNothingIsSent(t *testing.T) {
 	t.Parallel()
 	client := &capturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()
@@ -3177,7 +3177,7 @@ func TestBaseApi_ARetryAfterHeaderGivenAsAnHTTPDateIsHonoured(t *testing.T) {
 // The Retry-After date is read on the injected clock, not the wall clock: the
 // clock is set in 2001, so the wall clock would put the date long in the past.
 // bhv: clock007
-func TestBaseApi_ARetryAfterDateIsCountedOnTheInjectedClockNotTheWallClock(t *testing.T) {
+func TestBaseApi_ARetryAfterGivenAsAnHTTPDateIsCountedOnTheInjectedClock(t *testing.T) {
 	t.Parallel()
 	clk := newSleepRecordingClock()
 	clk.now = time.Unix(1_000_000_000, 0)
@@ -3196,7 +3196,7 @@ func TestBaseApi_ARetryAfterDateIsCountedOnTheInjectedClockNotTheWallClock(t *te
 // The retry budget is decided on the injected clock: the first backoff fits in
 // the 1.2 s budget, the second (one second) does not, so the 503 is returned.
 // bhv: clock005
-func TestBaseApi_TheRetryBudgetIsMeasuredOnTheInjectedClock(t *testing.T) {
+func TestBaseApi_TheRetryBudgetEndsACallWithItsLastResponseOnceTheInjectedClockPassesTheTimeout(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 503})
 	timeout := 1200
@@ -3338,7 +3338,7 @@ func TestBaseApi_TheRetriesNeverExtendTheEndToEndTimeout(t *testing.T) {
 }
 
 // bhv: retries009
-func TestBaseApi_TimeoutAndMaxRetriesReachTheTransport(t *testing.T) {
+func TestBaseApi_APerCallTimeoutAndMaxRetriesReachTheTransport(t *testing.T) {
 	t.Parallel()
 	srv := newScriptedServer(t, scriptedReply{status: 429, retryAfter: "3600"}, scriptedReply{status: 200})
 	timeout := 2000

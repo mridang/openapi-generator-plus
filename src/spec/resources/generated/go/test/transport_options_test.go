@@ -26,7 +26,7 @@ import (
 )
 
 // bhv: options043
-func TestTransportOptions_VerifySslDefaultsToTrue(t *testing.T) {
+func TestTransportOptions_TheVerifySslOptionDefaultsToTrue(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -128,7 +128,7 @@ func TestTransportOptions_TheTimeoutDefaultsTo60Seconds(t *testing.T) {
 }
 
 // bhv: options020
-func TestTransportOptions_FollowRedirectsDefaultsToTrue(t *testing.T) {
+func TestTransportOptions_TheFollowRedirectsOptionDefaultsToTrue(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().Build()
 	if err != nil {
@@ -284,7 +284,7 @@ func TestTransportOptions_EveryFieldThatIsSetIsReadBack(t *testing.T) {
 }
 
 // bhv: options021
-func TestTransportOptions_FollowRedirectsDefaultsToTrueWithNullMaxRedirects(t *testing.T) {
+func TestTransportOptions_TheFollowRedirectsOptionDefaultsToTrueWithANullMaxRedirects(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().
 		FollowRedirects(true).

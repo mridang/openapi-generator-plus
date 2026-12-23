@@ -1047,7 +1047,7 @@ func TestObjectSerializer_ATupleOfPrefixItemsKeepsItsMixedItemsInOrder(t *testin
 // Required AND nullable: the key must be present, an explicit null is a legal
 // value and is kept, and encoding always writes the key (null when nil).
 // bhv: serializationobject049
-func TestObjectSerializer_DecodesAnExplicitNullToNil(t *testing.T) {
+func TestObjectSerializer_AnExplicitJSONNullDecodesToNull(t *testing.T) {
 	t.Parallel()
 
 	var withValue models.RequiredNullable
@@ -1168,7 +1168,7 @@ func TestObjectSerializer_ACsvQueryArrayKeepsAnEmptySlotForANullElement(t *testi
 }
 
 // bhv: serializationobject167
-func TestObjectSerializer_AStringQueryValueIsReturnedAsIs(t *testing.T) {
+func TestObjectSerializer_AStringIsWrittenAsItselfInAQueryValue(t *testing.T) {
 	t.Parallel()
 	result := toQueryValue("hello", "")
 	if result != "hello" {
@@ -1387,7 +1387,7 @@ func TestObjectSerializer_APasswordParameterIsSentAsItsPlainValueAndShowsThePlac
 }
 
 // bhv: serializationobject159
-func TestObjectSerializer_AStringIsStringifiedAsItself(t *testing.T) {
+func TestObjectSerializer_AStringIsWrittenAsItself(t *testing.T) {
 	t.Parallel()
 	result := stringify("hello")
 	if result != "hello" {
@@ -1845,7 +1845,7 @@ func TestObjectSerializer_TruncatedJSONRaisesASerializationError(t *testing.T) {
 }
 
 // bhv: serializationobject095
-func TestObjectSerializer_InvalidJsonStructureThrowsSerializationException(t *testing.T) {
+func TestObjectSerializer_InvalidJSONStructureRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	var result map[string]any
 	err := deserialize([]byte(`"hello"`), &result)
@@ -1858,7 +1858,7 @@ func TestObjectSerializer_InvalidJsonStructureThrowsSerializationException(t *te
 }
 
 // bhv: serializationobject162
-func TestObjectSerializer_ThrownSerializationErrorHasACauseReferencingOriginalError(t *testing.T) {
+func TestObjectSerializer_ASerializationErrorKeepsTheOriginalErrorAsItsCause(t *testing.T) {
 	t.Parallel()
 	var result map[string]any
 	err := deserialize([]byte("{"), &result)
@@ -1921,7 +1921,7 @@ func TestObjectSerializer_OpenAPIEverySDKErrorIncludingSerializationNetworkAndOA
 // format:duration fields are the standard library's time.Duration, written on
 // the wire in the protobuf-JSON form, so a Go caller gets a native duration.
 // bhv: serializationobject113
-func TestObjectSerializer_ParsesNegativeDurations(t *testing.T) {
+func TestObjectSerializer_ANegativeDurationIsParsed(t *testing.T) {
 	t.Parallel()
 	var result models.EdgeCases
 	if err := deserialize([]byte(`{"retryAfter":"3600.5s"}`), &result); err != nil {
@@ -1941,7 +1941,7 @@ func TestObjectSerializer_ParsesNegativeDurations(t *testing.T) {
 
 // A whole-second protobuf-JSON duration parses to the matching time.Duration.
 // bhv: serializationobject112
-func TestObjectSerializer_ParseProtobufDurationParsesWholeSeconds(t *testing.T) {
+func TestObjectSerializer_AWholeSecondDurationStringIsParsedToADuration(t *testing.T) {
 	t.Parallel()
 	var result models.EdgeCases
 	if err := deserialize([]byte(`{"retryAfter":"3600s"}`), &result); err != nil {
@@ -2222,7 +2222,7 @@ func TestObjectSerializer_AKilogramWeightSurvivesASerializeAndDeserializeRoundTr
 
 // A value of the wrong primitive type is a *SerializationException.
 // bhv: serializationobject180
-func TestObjectSerializer_WrongPrimitiveTypeThrowsSerializationException(t *testing.T) {
+func TestObjectSerializer_AJSONValueOfTheWrongPrimitiveTypeRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	var pet models.Pet
 	err := deserialize([]byte(`{"name":7,"photoUrls":[]}`), &pet)
@@ -2388,7 +2388,7 @@ func TestObjectSerializer_DeserializeParentRoutesToSubtypeByDiscriminator(t *tes
 // this asserts the canonical throw and locks the fleet-wide behaviour. ──
 
 // bhv: serializationobject085
-func TestObjectSerializer_FromJsonThrowsWhenTheDiscriminatorPropertyIsMissing(t *testing.T) {
+func TestObjectSerializer_AModelDecodedFromJSONWithoutItsDiscriminatorPropertyRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	input := []byte(`{"weightKg":5.0}`)
 	var food models.PetFood
@@ -2404,7 +2404,7 @@ func TestObjectSerializer_FromJsonThrowsWhenTheDiscriminatorPropertyIsMissing(t 
 // ── #24 format:double whole numbers keep the trailing .0 ──
 
 // bhv: serializationobject181
-func TestObjectSerializer_ZeroDurationStringifiesAs0s(t *testing.T) {
+func TestObjectSerializer_AZeroDurationIsWrittenAs0s(t *testing.T) {
 	t.Parallel()
 	if got := stringify(float64(1.0)); got != "1.0" {
 		t.Errorf("expected '1.0' for float64(1.0), got %q", got)
@@ -2479,7 +2479,7 @@ func TestObjectSerializer_AnOptionalNullableFieldStillDropsItsNull(t *testing.T)
 // ── Gap AJ: required non-nullable fields reject null/missing on deserialize ──
 
 // bhv: serializationobject062
-func TestObjectSerializer_DeserializeThrowsWhenARequiredContainerFieldIsExplicitlyNull(t *testing.T) {
+func TestObjectSerializer_DeserializeRaisesWhenARequiredContainerFieldIsExplicitlyNull(t *testing.T) {
 	t.Parallel()
 	raw := []byte(`{"name":null,"photoUrls":["u"]}`)
 	var pet models.Pet
@@ -2494,7 +2494,7 @@ func TestObjectSerializer_DeserializeThrowsWhenARequiredContainerFieldIsExplicit
 }
 
 // bhv: serializationobject063
-func TestObjectSerializer_DeserializeThrowsWhenARequiredFieldIsMissing(t *testing.T) {
+func TestObjectSerializer_DeserializeRaisesWhenARequiredFieldIsMissing(t *testing.T) {
 	t.Parallel()
 	raw := []byte(`{"photoUrls":["x"]}`)
 	var pet models.Pet
@@ -2511,7 +2511,7 @@ func TestObjectSerializer_DeserializeThrowsWhenARequiredFieldIsMissing(t *testin
 // ── #14 Deserializer ignores unknown fields ──
 
 // bhv: serializationobject082
-func TestObjectSerializer_FromJsonSilentlyIgnoresUnknownExtraFields(t *testing.T) {
+func TestObjectSerializer_AModelDecodedFromJSONSilentlyIgnoresUnknownExtraFields(t *testing.T) {
 	t.Parallel()
 	// Use a Pet payload with a bogus extra field. encoding/json should
 	// silently drop it (no error, no mangled value).
@@ -2743,7 +2743,7 @@ func TestObjectSerializer_DeserializesASelfReferentialModelPreservingNesting(t *
 }
 
 // bhv: serializationobject128
-func TestObjectSerializer_ResolveOneOfReturnsFirstMatchingVariant(t *testing.T) {
+func TestObjectSerializer_AOneOfValueDecodesToTheFirstMatchingVariant(t *testing.T) {
 	t.Parallel()
 	candidates := []func(any) (any, error){
 		func(any) (any, error) { return nil, errors.New("variant A does not match") },
@@ -2761,7 +2761,7 @@ func TestObjectSerializer_ResolveOneOfReturnsFirstMatchingVariant(t *testing.T) 
 // A payload matching none of the declared variants is a contract violation and
 // must fail loudly with a non-nil error rather than be silently returned as nil.
 // bhv: serializationobject129
-func TestObjectSerializer_ResolveOneOfThrowsWhenNoVariantMatches(t *testing.T) {
+func TestObjectSerializer_AOneOfValueWithNoMatchingVariantRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	candidates := []func(any) (any, error){
 		func(any) (any, error) { return nil, errors.New("variant A does not match") },
@@ -2774,7 +2774,7 @@ func TestObjectSerializer_ResolveOneOfThrowsWhenNoVariantMatches(t *testing.T) {
 }
 
 // bhv: serializationobject127
-func TestObjectSerializer_ResolveAnyOfThrowsWhenNoVariantMatches(t *testing.T) {
+func TestObjectSerializer_AnAnyOfValueWithNoMatchingVariantRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	candidates := []func(any) (any, error){
 		func(any) (any, error) { return nil, errors.New("no match") },
@@ -3018,7 +3018,7 @@ func TestObjectSerializer_AnInputObjectWithNoFieldsIsFilledWithEveryDeclaredDefa
 // *SerializationException, still decodes the declared keys, and does not leak onto
 // a model that does not declare it.
 // bhv: serializationobject047
-func TestObjectSerializer_DeclaredKeysDecodeIntoTheirFields(t *testing.T) {
+func TestObjectSerializer_TheDeclaredKeysOfAStrictModelDecodeIntoTheirFields(t *testing.T) {
 	t.Parallel()
 	var strict models.StrictTag
 	err := deserialize([]byte(`{"id":1,"name":"a","extra":2}`), &strict)
@@ -3218,7 +3218,7 @@ func TestObjectSerializer_NestedArrayOfArrayDeepRoundTripsToTypedIntLeaves(t *te
 // UnsupportedValueError for a non-finite float, which serialize wraps (RFC 8259
 // §6 has no NaN/Infinity token).
 // bhv: serializationobject153
-func TestObjectSerializer_SerializingANonFiniteDoubleThrowsSerializationException(t *testing.T) {
+func TestObjectSerializer_SerializingANonFiniteDoubleRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	for _, v := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
 		_, err := serialize(v)
@@ -3281,7 +3281,7 @@ func TestObjectSerializer_ObjectSerializerIsJsonnull(t *testing.T) {
 // padded, no whitespace); anything else is a *SerializationException at decode
 // time, in a scalar, an array and a map field alike.
 // bhv: serializationobject094
-func TestObjectSerializer_InvalidBase64InAByteFieldThrowsSerializationException(t *testing.T) {
+func TestObjectSerializer_InvalidBase64InAByteFieldRaisesSerializationException(t *testing.T) {
 	t.Parallel()
 	rejected := []string{"dGVzdA", "dGVz dA==", "dGVz\\ndA==", "-_8=", "!!!!"}
 	for _, value := range rejected {
@@ -3693,7 +3693,7 @@ func TestObjectSerializer_DateTimeSerializationPreservesSubSecondPrecision(t *te
 }
 
 // bhv: serializationobject102
-func TestObjectSerializer_MalformedDateTimeThrowsSerializationException(t *testing.T) {
+func TestObjectSerializer_AMalformedDateTimeStringRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	var model models.EdgeCases
 	err := deserialize([]byte(`{"expiresAt":"not-a-date"}`), &model)
@@ -4090,7 +4090,7 @@ func TestObjectSerializer_DurationRoundTripsThroughAModelBody(t *testing.T) {
 
 // A whole-hour duration is written as whole seconds, with no fractional part.
 // bhv: serializationobject081
-func TestObjectSerializer_FormatProtobufDurationEmitsWholeSeconds(t *testing.T) {
+func TestObjectSerializer_AWholeSecondDurationIsWrittenWithoutAFraction(t *testing.T) {
 	t.Parallel()
 	retry := time.Hour
 	data, err := serialize(models.EdgeCases{RetryAfter: &retry})
@@ -4104,7 +4104,7 @@ func TestObjectSerializer_FormatProtobufDurationEmitsWholeSeconds(t *testing.T) 
 
 // A required property that is absent from the payload is a *SerializationException.
 // bhv: serializationobject083
-func TestObjectSerializer_FromJsonThrowsWhenARequiredFieldIsAbsent(t *testing.T) {
+func TestObjectSerializer_FromJsonRaisesWhenARequiredFieldIsAbsent(t *testing.T) {
 	t.Parallel()
 	var pet models.Pet
 	err := deserialize([]byte(`{"name":"Rex"}`), &pet)
@@ -4117,7 +4117,7 @@ func TestObjectSerializer_FromJsonThrowsWhenARequiredFieldIsAbsent(t *testing.T)
 // A required non-nullable string property sent as an explicit null is a
 // *SerializationException.
 // bhv: serializationobject084
-func TestObjectSerializer_FromJsonThrowsWhenARequiredFieldIsExplicitlyNull(t *testing.T) {
+func TestObjectSerializer_FromJsonRaisesWhenARequiredFieldIsExplicitlyNull(t *testing.T) {
 	t.Parallel()
 	var pet models.Pet
 	err := deserialize([]byte(`{"name":null,"photoUrls":["u"]}`), &pet)
@@ -4129,7 +4129,7 @@ func TestObjectSerializer_FromJsonThrowsWhenARequiredFieldIsExplicitlyNull(t *te
 
 // A required array property sent as an explicit null is a *SerializationException.
 // bhv: serializationobject086
-func TestObjectSerializer_ANullOnARequiredNonNullableFieldThrows(t *testing.T) {
+func TestObjectSerializer_ANullOnARequiredNonNullableFieldRaises(t *testing.T) {
 	t.Parallel()
 	var pet models.Pet
 	err := deserialize([]byte(`{"name":"Rex","photoUrls":null}`), &pet)
@@ -4141,7 +4141,7 @@ func TestObjectSerializer_ANullOnARequiredNonNullableFieldThrows(t *testing.T) {
 
 // A JSON object cut off before its closing brace is a *SerializationException.
 // bhv: serializationobject089
-func TestObjectSerializer_IncompleteJSONObjectRaisesSerializationError(t *testing.T) {
+func TestObjectSerializer_AnIncompleteJSONObjectRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	var pet models.Pet
 	err := deserialize([]byte(`{"name":"Rex"`), &pet)
@@ -4504,7 +4504,7 @@ func TestObjectSerializer_KeysOfMapsAndAdditionalPropertiesAreWrittenInAscending
 }
 
 // bhv: serialization022
-func TestObjectSerializer_ATopLevelBodyThatIsAJSONScalarDecodesToAValueOfThatScalarsOwnType(t *testing.T) {
+func TestObjectSerializer_ATopLevelBodyThatIsAJSONScalarDecodesToAValueOfItsOwnScalarType(t *testing.T) {
 	t.Parallel()
 	var n int
 	if err := deserialize([]byte("42"), &n); err != nil || n != 42 {
@@ -6155,7 +6155,7 @@ func TestObjectSerializer_AReadOnlyOrWriteOnlyPropertyHasNoWireEffectAndIsReadAn
 }
 
 // bhv: serialization851
-func TestObjectSerializer_ANullablePropertyWithADefaultThatIsNullIsWrittenAsNull(t *testing.T) {
+func TestObjectSerializer_ANullablePropertyWithADefaultThatIsNullIsWrittenAsNullAndReadsBackAsNull(t *testing.T) {
 	t.Parallel()
 	var decoded models.Defaults
 	if err := deserialize([]byte(`{"label":null}`), &decoded); err != nil {
@@ -8159,7 +8159,7 @@ func TestObjectSerializer_ANullElementOfATupleIsRefused(t *testing.T) {
 }
 
 // bhv: serialization852
-func TestObjectSerializer_AUnionValueInsideAListAndAUnionDefaultSerialiseToTheBranchsWireValue(t *testing.T) {
+func TestObjectSerializer_AUnionValueInAListAndAUnionDefaultSerialiseToTheBranchWireValue(t *testing.T) {
 	t.Parallel()
 	var defaults models.Defaults
 	if err := deserialize([]byte(`{}`), &defaults); err != nil {

@@ -312,7 +312,7 @@ func TestApiError_ExposesStatusCodeMessageBodyHeadersErrorBody(t *testing.T) {
 }
 
 // bhv: errors021
-func TestApiError_NullHeadersAndBodyMarkTransportNoResponse(t *testing.T) {
+func TestApiError_AnErrorWithNoHeadersAndNoBodyMarksATransportFailureWithNoResponse(t *testing.T) {
 	t.Parallel()
 	/* apierror-responsebody-headers-nullable-split: nil is distinct from an
 	 * empty header map / empty body, so a pre-response transport failure can
@@ -678,7 +678,7 @@ func TestApiError_TheOAuth2ErrorsAreRootedAtTheBrandedBaseNotAtApiError(t *testi
 // TestApiError_Oauth2ServerExceptionMessageHasThreeForms pins the three forms of the OAuth2 server error message: a raw
 // body when there is no code, the code alone, and the code with its description.
 // bhv: errors046
-func TestApiError_Oauth2ServerExceptionMessageHasThreeForms(t *testing.T) {
+func TestApiError_AnOAuth2ServerExceptionMessageTakesOneOfThreeFormsByWhichFieldsTheResponseCarries(t *testing.T) {
 	t.Parallel()
 	raw := apierrors.NewOAuth2ServerException(502, "", "", "", "<html>bad gateway</html>")
 	code := apierrors.NewOAuth2ServerException(400, "invalid_grant", "", "", "{}")
@@ -854,7 +854,7 @@ func TestApiError_A502ResponseBecomesAServerError(t *testing.T) {
 // *SerializationException is declared beside the rest of the hierarchy, satisfies
 // the brand, is re-exported by the main package and keeps its cause.
 // bhv: errors025
-func TestApiError_ASerializationErrorIsARootErrorOfTheSDK(t *testing.T) {
+func TestApiError_ASerializationExceptionIsAnSDKRootError(t *testing.T) {
 	t.Parallel()
 	cause := errors.New("unexpected end of JSON input")
 	var err error = apierrors.NewSerializationException("failed to decode", cause)
@@ -1133,7 +1133,7 @@ func TestApiError_FromResponseRecordsTheRequestMethodAndPathWithoutTheQueryStrin
 }
 
 // bhv: errors010
-func TestApiError_AnErrorBuiltFromAResponseKeepsAScalarJSONBodyAsTheErrorBody(t *testing.T) {
+func TestApiError_AnErrorBuiltFromAResponseKeepsAScalarJSONBodyAsItsErrorBody(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiException
 	if !errors.As(apierrors.FromResponse(500, petstore.NewResponseHeaders(nil), `"upstream error"`), &apiErr) {
@@ -1145,7 +1145,7 @@ func TestApiError_AnErrorBuiltFromAResponseKeepsAScalarJSONBodyAsTheErrorBody(t 
 }
 
 // bhv: errors012
-func TestApiError_AnErrorBuiltFromAResponseWithoutARequestKeepsThePlainMessage(t *testing.T) {
+func TestApiError_AnErrorBuiltFromAResponseWithNoRequestKeepsThePlainMessage(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiException
 	if !errors.As(apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), ""), &apiErr) {
@@ -1160,7 +1160,7 @@ func TestApiError_AnErrorBuiltFromAResponseWithoutARequestKeepsThePlainMessage(t
 }
 
 // bhv: errors016
-func TestApiError_TheTypedErrorBodyOfAnEmptyResponseBodyIsNothing(t *testing.T) {
+func TestApiError_TheTypedErrorBodyIsNullForAnEmptyResponseBody(t *testing.T) {
 	t.Parallel()
 	err := apierrors.NewApiException(503, "unavailable", "", petstore.NewResponseHeaders(nil), nil, nil)
 
@@ -1237,7 +1237,7 @@ func TestApiError_TheRequestMethodAndPathAppearOnTheirOwnLineAndNeverCarryTheQue
 }
 
 // bhv: errors028
-func TestApiError_TheTypedErrorBodyOfAnEmptyBodyIsNothing(t *testing.T) {
+func TestApiError_TheTypedErrorBodyIsNullForAnEmptyBody(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiException
 	if !errors.As(apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), ""), &apiErr) {
@@ -1254,7 +1254,7 @@ func TestApiError_TheTypedErrorBodyOfAnEmptyBodyIsNothing(t *testing.T) {
 }
 
 // bhv: errors029
-func TestApiError_TheTypedErrorBodyDecodesTheRawBodyIntoTheRequestedType(t *testing.T) {
+func TestApiError_TheTypedErrorBodyIsTheRawBodyDeserializedIntoTheRequestedType(t *testing.T) {
 	t.Parallel()
 	var apiErr *apierrors.ApiException
 	if !errors.As(apierrors.FromResponse(400, petstore.NewResponseHeaders(nil), `{"id":9,"name":"Dogs"}`), &apiErr) {
