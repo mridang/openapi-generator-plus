@@ -96,7 +96,7 @@ type HttpAwareAuthenticator interface {
 // OAuth2 access token: the client credentials, password, authorization code and
 // OpenID Connect authenticators.
 //
-// When an API call is answered with 401 the client calls InvalidateAccessToken
+// When an API call is answered with 401 the client calls InvalidateRefusedToken
 // and replays the request once with fresh headers; a second 401 is reported as
 // the usual *UnauthorizedException. API key, basic and bearer authenticators do not
 // implement it, so their requests are never replayed.
@@ -105,6 +105,12 @@ type AccessTokenInvalidator interface {
 	 * token, so the next call fetches a new token, with a refresh grant first
 	 * when a refresh token is held. */
 	InvalidateAccessToken()
+
+	/* InvalidateRefusedToken does the same only when the cached access token is
+	 * still refusedToken, the one the refused request carried. A newer token
+	 * that another call has fetched meanwhile is kept, so one expired token
+	 * costs one token request however many calls carried it. */
+	InvalidateRefusedToken(refusedToken string)
 }
 
 // ContextAuthenticator is implemented by the authenticators that make HTTP

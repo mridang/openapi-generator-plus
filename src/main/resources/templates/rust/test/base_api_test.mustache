@@ -2243,6 +2243,62 @@ async fn a_401_drops_the_token_and_replays_the_request_once_with_fresh_headers()
     );
 }
 
+/* A token authenticator whose cached token another call renews once gen0 has been sent. */
+struct RenewedElsewhereAuthenticator {
+    sent: std::sync::atomic::AtomicUsize,
+    refused: Mutex<Vec<String>>,
+}
+
+impl {{packageName}}::auth::Authenticator for RenewedElsewhereAuthenticator {
+    fn host(&self) -> &str {
+        "http://localhost"
+    }
+
+    fn auth_headers<'a>(
+        &'a self,
+    ) -> std::pin::Pin<
+        Box<dyn std::future::Future<Output = HashMap<String, String>> + Send + 'a>,
+    > {
+        let generation = self.sent.fetch_add(1, std::sync::atomic::Ordering::SeqCst).min(1);
+        Box::pin(async move {
+            HashMap::from([("Authorization".to_string(), format!("Bearer gen{generation}"))])
+        })
+    }
+
+    fn invalidate_refused_token<'a>(
+        &'a self,
+        refused_token: &'a str,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = bool> + Send + 'a>> {
+        self.refused.lock().unwrap().push(refused_token.to_string());
+        Box::pin(async { true })
+    }
+}
+
+#[tokio::test]
+/* bhv: authintegration021 */
+async fn a_401_replays_with_the_token_another_call_has_renewed_and_drops_only_the_refused_one() {
+    let client = Arc::new(StatusSequenceApiClient {
+        statuses: Mutex::new(vec![401, 200]),
+        authorizations: Mutex::new(Vec::new()),
+    });
+    let config = ConfigurationBuilder::new().base_url("http://localhost").build();
+    let auth = Arc::new(RenewedElsewhereAuthenticator {
+        sent: std::sync::atomic::AtomicUsize::new(0),
+        refused: Mutex::new(Vec::new()),
+    });
+    let api = PetApi::new(client.clone(), config, Some(auth.clone()));
+
+    api.delete_pet(1, Some(&DeletePetOptions::new()))
+        .await
+        .expect("the replay with the renewed token succeeds");
+
+    assert_eq!(vec!["gen0"], *auth.refused.lock().unwrap());
+    assert_eq!(
+        vec![Some("Bearer gen0".to_string()), Some("Bearer gen1".to_string())],
+        *client.authorizations.lock().unwrap()
+    );
+}
+
 #[tokio::test]
 /* bhv: retries008 */
 async fn reports_a_second_401_as_unauthorized_after_exactly_one_replay() {

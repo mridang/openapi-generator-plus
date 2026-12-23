@@ -148,6 +148,13 @@ func (a *OAuth2DeviceAuthorizationAuthenticator) InvalidateAccessToken() {
 	a.tokenManager.InvalidateAccessToken()
 }
 
+// InvalidateRefusedToken drops the cached access token only when it is still
+// refusedToken, the one an API call was answered with 401 for. A newer token
+// that another call has fetched meanwhile is kept.
+func (a *OAuth2DeviceAuthorizationAuthenticator) InvalidateRefusedToken(refusedToken string) {
+	a.tokenManager.InvalidateRefusedToken(refusedToken)
+}
+
 // RequestDeviceAuthorization asks the device authorization endpoint for a
 // device code and a user code (RFC 8628 section 3.1). Showing the user code
 // and the verification URI to the user is the caller's job.

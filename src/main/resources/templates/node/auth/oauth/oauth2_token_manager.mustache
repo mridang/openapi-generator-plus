@@ -264,6 +264,21 @@ export class OAuth2TokenManager {
   }
 
   /**
+   * Drop the cached access token only when it is still the refused one. The
+   * client calls this with the token a request was refused with when the API
+   * answers 401; a newer token that another call obtained is kept.
+   *
+   * @param refusedToken the access token the request was refused with
+   */
+  invalidateRefusedToken(refusedToken: string): void {
+    if (this.accessToken === refusedToken) {
+      this.accessToken = null;
+      this.tokenExpiry = null;
+    }
+    this.scoped.forEach((manager) => manager.invalidateRefusedToken(refusedToken));
+  }
+
+  /**
    * Manually set an access token, bypassing the token endpoint.
    *
    * @param token the access token to use

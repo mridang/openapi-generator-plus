@@ -120,6 +120,16 @@ module {{moduleName}}
           @delegate&.invalidate_access_token
         end
 
+        # Drop the cached access token only when it is still +refused_token+, the
+        # one a request was refused with. A newer token that another call has
+        # obtained meanwhile is kept.
+        #
+        # @param refused_token [String]
+        # @return [void]
+        def invalidate_refused_token(refused_token)
+          @delegate&.invalidate_refused_token(refused_token)
+        end
+
         # Mask the client secret so it never leaks through the default
         # +inspect+/+p+/string-interpolation, which would otherwise dump
         # every instance variable verbatim.

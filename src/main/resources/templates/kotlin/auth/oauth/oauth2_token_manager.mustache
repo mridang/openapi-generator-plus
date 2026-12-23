@@ -250,6 +250,20 @@ class OAuth2TokenManager {
     }
 
     /**
+     * Invalidate the cached access token only when it is still [refusedToken], the one a
+     * request was refused with. A newer token that another call obtained meanwhile is kept.
+     *
+     * @param refusedToken the access token the request was refused with
+     */
+    fun invalidateRefusedToken(refusedToken: String) {
+        scoped.values.forEach { it.invalidateRefusedToken(refusedToken) }
+        val cached = cachedToken.get()
+        if (cached?.accessToken == refusedToken) {
+            cachedToken.compareAndSet(cached, null)
+        }
+    }
+
+    /**
      * Manually set an access token, bypassing the token endpoint.
      *
      * @param token the access token to use

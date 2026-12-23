@@ -258,6 +258,14 @@ class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator
     _tokenManager.invalidateAccessToken();
   }
 
+  /// Drops the cached access token only when it is still [refusedToken], the
+  /// one a request was refused with. A newer token that another call has
+  /// obtained meanwhile is kept.
+  @override
+  void invalidateRefusedToken(String refusedToken) {
+    _tokenManager.invalidateRefusedToken(refusedToken);
+  }
+
   /* SHA-256 (FIPS 180-4) in plain Dart, so the SDK needs no native binary and
    * no extra package. Every addition is masked back to 32 bits, which keeps
    * it correct on the web where an int is a double. */

@@ -619,6 +619,31 @@ public abstract class BaseApi
         return true;
     }
 
+    /// <summary>
+    /// Drops the access token that a request sent with these headers was refused with. A
+    /// newer token that another call has obtained meanwhile is kept. A request without a
+    /// Bearer token drops whatever token is cached.
+    /// </summary>
+    private static void DropRefusedToken(
+        IInvalidatableAuthenticator authenticator,
+        Dictionary<string, string> headers
+    )
+    {
+        const string prefix = "Bearer ";
+        foreach (KeyValuePair<string, string> header in headers)
+        {
+            if (
+                string.Equals(header.Key, "Authorization", StringComparison.OrdinalIgnoreCase)
+                && header.Value.StartsWith(prefix, StringComparison.Ordinal)
+            )
+            {
+                authenticator.InvalidateRefusedToken(header.Value[prefix.Length..]);
+                return;
+            }
+        }
+        authenticator.InvalidateAccessToken();
+    }
+
     /// <summary>The path of a request URL without its query, named in stream errors.</summary>
     private static string RequestPathOf(string path)
     {
@@ -790,6 +815,9 @@ public abstract class BaseApi
            reapplied on every rebuild so a header it set is on every send of the
            call. A null value is a header it removed. */
         Dictionary<string, string?>? hookDelta = null;
+        /* The headers of the last attempt: a retry of the transport builds them
+           again, so it may carry a newer token than the first one. */
+        Dictionary<string, string> sentHeaders = [];
         async global::System.Threading.Tasks.Task<Dictionary<string, string>> BuildHeadersAsync(
             bool freshAuthWins
         )
@@ -897,6 +925,7 @@ public abstract class BaseApi
                 ApplyHookDelta(built, hookDelta, freshAuthWins ? authKeys : null);
             }
 
+            sentHeaders = built;
             return built;
         }
 
@@ -1183,7 +1212,7 @@ public abstract class BaseApi
             {
                 if (effectiveAuth is IInvalidatableAuthenticator invalidatable)
                 {
-                    invalidatable.InvalidateAccessToken();
+                    DropRefusedToken(invalidatable, sentHeaders);
                 }
                 Dictionary<string, string>? replayHeaders = null;
                 try
@@ -2068,6 +2097,17 @@ internal sealed class AllOfInvalidatingAuthenticator
             if (part is IInvalidatableAuthenticator invalidatable)
             {
                 invalidatable.InvalidateAccessToken();
+            }
+        }
+    }
+
+    public void InvalidateRefusedToken(string refusedToken)
+    {
+        foreach (IAuthenticator part in Parts)
+        {
+            if (part is IInvalidatableAuthenticator invalidatable)
+            {
+                invalidatable.InvalidateRefusedToken(refusedToken);
             }
         }
     }

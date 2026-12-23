@@ -1509,12 +1509,14 @@ PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function 
 PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function getAuthHeaders(?PetstoreClient\CancellationToken $cancellationToken = NULL): array [doc return array<string,string>; throws LogicException]
 PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function getHost(): string [doc return string]
 PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function invalidateAccessToken(): void
+PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function invalidateRefusedToken(string $refusedToken): void [doc $refusedToken: string]
 PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function __construct(string $host, string $clientId, string $clientSecret, string $tokenUrl, array $scopes, PetstoreClient\Auth\OAuth\ClientAuthMethod $clientAuthMethod = PetstoreClient\Auth\OAuth\ClientAuthMethod::Body) [doc $host: string; $clientId: string; $clientSecret: string; $tokenUrl: string; $scopes: string[]; $clientAuthMethod: PetstoreClient\Auth\OAuth\ClientAuthMethod]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function __debugInfo(): array [doc return array<string,mixed>]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function getAuthHeaders(?PetstoreClient\CancellationToken $cancellationToken = NULL): array [doc return array<string,string>]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function getHost(): string [doc return string]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function invalidateAccessToken(): void
+PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function invalidateRefusedToken(string $refusedToken): void [doc $refusedToken: string]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
 PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator::public function withScopes(array $scopes): PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator [doc $scopes: array<array-key,string>]
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function __construct(string $host, string $clientId, string $deviceAuthorizationUrl, string $tokenUrl, array $scopes, ?string $refreshUrl = NULL) [doc $host: string; $clientId: string; $deviceAuthorizationUrl: string; $tokenUrl: string; $scopes: string[]; $refreshUrl: string|null]
@@ -1522,6 +1524,7 @@ PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public functio
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function getAuthHeaders(?PetstoreClient\CancellationToken $cancellationToken = NULL): array [doc return array<string,string>; throws LogicException]
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function getHost(): string [doc return string]
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function invalidateAccessToken(): void
+PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function invalidateRefusedToken(string $refusedToken): void [doc $refusedToken: string]
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function pollForToken(PetstoreClient\Auth\OAuth\DeviceAuthorization $authorization): void [doc $authorization: PetstoreClient\Auth\OAuth\DeviceAuthorization; throws PetstoreClient\Errors\OAuth2ServerException; throws PetstoreClient\Errors\OAuth2TokenException]
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function requestDeviceAuthorization(): PetstoreClient\Auth\OAuth\DeviceAuthorization [doc return PetstoreClient\Auth\OAuth\DeviceAuthorization; throws PetstoreClient\Errors\OAuth2ServerException; throws PetstoreClient\Errors\OAuth2TokenException]
 PetstoreClient\Auth\OAuth\OAuth2DeviceAuthorizationAuthenticator::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
@@ -1537,6 +1540,7 @@ PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function __debugIn
 PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function getAuthHeaders(?PetstoreClient\CancellationToken $cancellationToken = NULL): array [doc return array<string,string>]
 PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function getHost(): string [doc return string]
 PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function invalidateAccessToken(): void
+PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function invalidateRefusedToken(string $refusedToken): void [doc $refusedToken: string]
 PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
 PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator::public function withScopes(array $scopes): PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator [doc $scopes: array<array-key,string>]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function exchange(string $tokenUrl, array $params, array $extraHeaders = [), ?Closure $idTokenCheck = NULL): string [doc $tokenUrl: string; $params: array<string,string>; $extraHeaders: array<string,string>; $idTokenCheck: callable|null; return string; throws LogicException; throws PetstoreClient\Errors\OpenAPIException]
@@ -1544,6 +1548,7 @@ PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function forScopes(array $s
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function getAccessToken(string $tokenUrl, array $params, array $extraHeaders = [), ?string $refreshUrl = NULL): string [doc $tokenUrl: string; $params: array<string,string>; $extraHeaders: array<string,string>; $refreshUrl: string|null; return string; throws LogicException; throws PetstoreClient\Errors\OpenAPIException]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function getRefreshToken(): ?string [doc return string|null]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function invalidateAccessToken(): void
+PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function invalidateRefusedToken(string $refusedToken): void [doc $refusedToken: string]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function isExchanged(): bool
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function setAccessToken(string $token): void [doc $token: string]
 PetstoreClient\Auth\OAuth\OAuth2TokenManager::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
@@ -1555,6 +1560,7 @@ PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function exchangeCo
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function getAuthHeaders(?PetstoreClient\CancellationToken $cancellationToken = NULL): array [doc return array<string,string>]
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function getHost(): string [doc return string]
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function invalidateAccessToken(): void
+PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function invalidateRefusedToken(string $refusedToken): void [doc $refusedToken: string]
 PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator::public function setApiClient(PetstoreClient\ApiClient $apiClient): void [doc $apiClient: PetstoreClient\ApiClient]
 PetstoreClient\Auth\OAuth\PartnerAuthClientCredentialsAuthenticator::protected const ENV_VARS = [ 'clientId' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_ID', 'clientSecret' => 'SWAGGER_PETSTORE_OPEN_API_3_0_PARTNER_AUTH_CLIENT_SECRET']
 PetstoreClient\Auth\OAuth\PartnerAuthClientCredentialsAuthenticator::public function __construct(string $host, ?string $clientId = NULL, ?string $clientSecret = NULL)

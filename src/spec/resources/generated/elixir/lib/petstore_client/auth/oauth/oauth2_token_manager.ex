@@ -378,6 +378,22 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
     end)
   end
 
+  @doc """
+  Invalidate the cached access token only when it is still `refused_token`, the
+  one a request was refused with. A newer token that another call obtained while
+  that request was under way is kept.
+  """
+  @spec invalidate_refused_token(pid(), String.t()) :: :ok
+  def invalidate_refused_token(manager, refused_token) do
+    manager |> scoped_managers() |> Enum.each(&invalidate_refused_token(&1, refused_token))
+
+    write(manager, fn state ->
+      if state.access_token == refused_token,
+        do: %{state | access_token: nil, token_expiry: nil},
+        else: state
+    end)
+  end
+
   @doc false
   # POSTs `params` as a form to `url` through the injected ApiClient, the way a
   # token request is sent, and returns the body of a 2xx answer; the session is

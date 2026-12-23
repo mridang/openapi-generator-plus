@@ -79,6 +79,14 @@ class OAuth2ClientCredentialsAuthenticator(HttpAwareAuthenticator):
         """
         self._token_manager.invalidate_access_token()
 
+    def invalidate_refused_token(self, refused_token: str) -> None:
+        """Drop the cached access token only if it is still ``refused_token``.
+
+        The SDK calls this with the token a request was refused with when the API
+        answers ``401``. A newer token that another call obtained is kept.
+        """
+        self._token_manager.invalidate_refused_token(refused_token)
+
     def _with_scopes(
         self, scopes: Sequence[str]
     ) -> "OAuth2ClientCredentialsAuthenticator":

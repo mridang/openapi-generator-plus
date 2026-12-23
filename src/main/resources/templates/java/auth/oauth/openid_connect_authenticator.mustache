@@ -453,6 +453,24 @@ public class OpenIdConnectAuthenticator implements HttpAwareAuthenticator {
         }
     }
 
+    /**
+     * Drop the cached access token only when it is still the refused one. A newer
+     * token that another call has obtained meanwhile is kept.
+     *
+     * @param refusedToken the access token a request was refused with
+     */
+    @Override
+    public void invalidateRefusedToken(String refusedToken) {
+        lock.lock();
+        try {
+            if (delegate != null) {
+                delegate.invalidateRefusedToken(refusedToken);
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
     @Override
     public String getHost() {
         return host;

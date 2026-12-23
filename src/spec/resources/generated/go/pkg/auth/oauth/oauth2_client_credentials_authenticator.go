@@ -111,6 +111,13 @@ func (a *OAuth2ClientCredentialsAuthenticator) InvalidateAccessToken() {
 	a.tokenManager.InvalidateAccessToken()
 }
 
+// InvalidateRefusedToken drops the cached access token only when it is still
+// refusedToken, the one an API call was answered with 401 for. A newer token
+// that another call has fetched meanwhile is kept.
+func (a *OAuth2ClientCredentialsAuthenticator) InvalidateRefusedToken(refusedToken string) {
+	a.tokenManager.InvalidateRefusedToken(refusedToken)
+}
+
 // AuthHeadersOrError returns the Bearer authentication header with a valid
 // access token, or a non-nil error when the token request fails.
 //

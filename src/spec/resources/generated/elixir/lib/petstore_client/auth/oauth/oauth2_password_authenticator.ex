@@ -148,6 +148,19 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator do
   end
 
   @doc """
+  Drop the cached access token only when it is still `refused_token`, the one a
+  request was refused with. A newer token that another call obtained is kept.
+  The SDK calls this when the server answers a request with 401.
+  """
+  @spec invalidate_refused_token(t(), String.t()) :: :ok
+  def invalidate_refused_token(%__MODULE__{} = self, refused_token) do
+    PetstoreClient.Auth.OAuth.OAuth2TokenManager.invalidate_refused_token(
+      self.token_manager,
+      refused_token
+    )
+  end
+
+  @doc """
   This authenticator asking for a token with the OAuth scopes one operation
   requires. Each scope set has its own cached token; no scopes, or the
   configured set, is this authenticator itself. The generated operations call it.

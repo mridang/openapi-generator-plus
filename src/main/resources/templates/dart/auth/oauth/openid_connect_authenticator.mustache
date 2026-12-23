@@ -195,6 +195,14 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     _delegate?.invalidateAccessToken();
   }
 
+  /// Drops the cached access token only when it is still [refusedToken], the
+  /// one a request was refused with. A newer token that another call has
+  /// obtained meanwhile is kept.
+  @override
+  void invalidateRefusedToken(String refusedToken) {
+    _delegate?.invalidateRefusedToken(refusedToken);
+  }
+
   @override
   Map<String, String> authHeaders() {
     /* The delegate is resolved by a network discovery call, so there is no

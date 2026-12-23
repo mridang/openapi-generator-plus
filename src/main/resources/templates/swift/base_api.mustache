@@ -419,7 +419,7 @@ public class BaseApi: @unchecked Sendable {
          * obtain a new one (a refresh grant first) and replay the request once.
          * A failed re-authentication leaves the 401 as it is. */
         if response.statusCode == 401, let invalidating = effectiveAuth as? AccessTokenInvalidating {
-            invalidating.invalidateAccessToken()
+            Self.dropRefusedToken(invalidating, headers: call.sentHeaders.last)
             /* A multipart body with a single-use file part is never sent twice: the
              * token is still dropped, so the next call fetches a new one, but the
              * 401 is surfaced. A failed re-authentication returns no headers, and
@@ -495,6 +495,36 @@ public class BaseApi: @unchecked Sendable {
         return base + path
     }
 
+    /// The headers of the last attempt of a call. A retry of the transport asks
+    /// for the authentication headers again, so it may carry a newer token than
+    /// the first attempt did.
+    private final class SentHeaders: @unchecked Sendable {
+        private let lock = NSLock()
+        private var headers: [String: String]
+
+        init(_ headers: [String: String]) { self.headers = headers }
+
+        var last: [String: String] {
+            get { lock.withLock { headers } }
+            set { lock.withLock { headers = newValue } }
+        }
+    }
+
+    /// Drops the access token that a request sent with `headers` was refused
+    /// with. A newer token that another call has obtained meanwhile is kept. A
+    /// request without a Bearer token drops whatever token is cached.
+    private static func dropRefusedToken(
+        _ authenticator: AccessTokenInvalidating, headers: [String: String]
+    ) {
+        let prefix = "Bearer "
+        let authorization = headers.first { $0.key.lowercased() == "authorization" }?.value ?? ""
+        if authorization.hasPrefix(prefix) {
+            authenticator.invalidateRefusedToken(String(authorization.dropFirst(prefix.count)))
+        } else {
+            authenticator.invalidateAccessToken()
+        }
+    }
+
     /// One prepared call: the request as it will be sent, and what the send
     /// needs to authenticate again and to raise an error.
     private struct PreparedCall {
@@ -504,6 +534,7 @@ public class BaseApi: @unchecked Sendable {
         var body: Any?
         var refresh: (@Sendable () async throws -> [String: String])?
         var effectiveAuth: Authenticator?
+        var sentHeaders: SentHeaders
 
         /// Whether the request can be sent a second time: a multipart body is
         /// replayable when every file part is, and a single-use ``BodySource``
@@ -585,9 +616,12 @@ public class BaseApi: @unchecked Sendable {
         headers = Self.mergeHeaders(headers, overriding: config.defaultHeaders)
         headers = Self.mergeHeaders(headers, overriding: params.headerParams)
 
-        /* Merge auth headers */
+        /* Merge auth headers. The credential is kept as the authenticator produced it: a hook
+         * may replace a header, which says nothing about the token a 401 refused. */
+        var credential: [String: String] = [:]
         if let auth = effectiveAuth {
-            headers = Self.mergeHeaders(headers, overriding: try await auth.authHeaders())
+            credential = try await auth.authHeaders()
+            headers = Self.mergeHeaders(headers, overriding: credential)
             /* A challenge authenticator (HTTP Digest) answers the challenge it
              * accepted for this method and request target; before any
              * challenge it adds nothing. */
@@ -648,6 +682,7 @@ public class BaseApi: @unchecked Sendable {
             headers.removeValue(forKey: "Content-Type")
         }
 
+        let sentHeaders = SentHeaders(credential)
         var refresh: (@Sendable () async throws -> [String: String])? = nil
         if let auth = effectiveAuth {
             /* A Digest answer carries a nonce count, so a retry answers again. */
@@ -660,7 +695,9 @@ public class BaseApi: @unchecked Sendable {
                     fresh["Authorization"] = answer
                 }
                 /* A header of the caller replaces the one of the authenticator (D21). */
-                return Self.mergeHeaders(fresh, overriding: perCall)
+                fresh = Self.mergeHeaders(fresh, overriding: perCall)
+                sentHeaders.last = fresh
+                return fresh
             }
         }
         /* A 401 to the caller's own Authorization says nothing about the authenticator's credential, so
@@ -668,7 +705,8 @@ public class BaseApi: @unchecked Sendable {
         let ownAuthorization = params.requestHeaders?.keys.contains { $0.lowercased() == "authorization" } == true
         return PreparedCall(
             method: params.method, url: requestURL, headers: headers, body: serializedBody,
-            refresh: refresh, effectiveAuth: ownAuthorization ? nil : effectiveAuth)
+            refresh: refresh, effectiveAuth: ownAuthorization ? nil : effectiveAuth,
+            sentHeaders: sentHeaders)
     }
 
 
@@ -711,7 +749,7 @@ public class BaseApi: @unchecked Sendable {
         /* The 401 replay of a buffered call: the refused response is closed
          * unread, the token is dropped and the request is sent once more. */
         if response.statusCode == 401, let invalidating = call.effectiveAuth as? AccessTokenInvalidating {
-            invalidating.invalidateAccessToken()
+            Self.dropRefusedToken(invalidating, headers: call.sentHeaders.last)
             if call.isReplayable, let fresh = try? await invalidating.authHeaders(), !fresh.isEmpty {
                 response.close()
                 headers = Self.mergeHeaders(headers, overriding: fresh)
@@ -1699,6 +1737,12 @@ final class AllOfInvalidatingAuthenticator: AllOfAuthenticator, HttpAwareAuthent
     func invalidateAccessToken() {
         for part in parts {
             (part as? AccessTokenInvalidating)?.invalidateAccessToken()
+        }
+    }
+
+    func invalidateRefusedToken(_ refusedToken: String) {
+        for part in parts {
+            (part as? AccessTokenInvalidating)?.invalidateRefusedToken(refusedToken)
         }
     }
 }

@@ -588,6 +588,26 @@ impl ApiClient for CountingApiClient {
     }
 }
 
+#[tokio::test]
+/* bhv: authoauthtwotokenmgr049 */
+async fn only_the_refused_token_is_dropped_and_a_newer_one_is_kept() {
+    let client = Arc::new(FakeApiClient::new());
+    client.enqueue(r#"{"access_token":"tok1","expires_in":3600}"#, 200);
+    client.enqueue(r#"{"access_token":"tok2","expires_in":3600}"#, 200);
+    let manager = OAuth2TokenManager::new();
+    manager.set_api_client(client.clone());
+    let params = HashMap::from([("grant_type".to_string(), "client_credentials".to_string())]);
+
+    let mut served = Vec::new();
+    for refused in ["none", "older", "tok1", "tok1"] {
+        manager.invalidate_refused_token(refused).await;
+        let token = manager.get_access_token("https://auth.example.com/token", &params).await;
+        served.push(token.expect("token fetch should succeed"));
+    }
+
+    assert_eq!(vec!["tok1", "tok1", "tok2", "tok2"], served);
+}
+
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr027 */
 async fn single_flight_refresh_coalesces_concurrent_callers() {

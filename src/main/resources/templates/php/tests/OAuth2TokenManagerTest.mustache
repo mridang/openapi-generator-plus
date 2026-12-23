@@ -103,6 +103,22 @@ test('set access token bypasses endpoint', function (): void {
     expect($client->capturedRequests)->toHaveCount(0);
 })->group('authoauthtwotokenmgr026');
 
+test('only the refused token is dropped and a newer one is kept', function (): void {
+    $client = new MockTokenApiClient();
+    $client->enqueueResponse(makeOAuth2TokenManagerResponse('tok1', 3600));
+    $client->enqueueResponse(makeOAuth2TokenManagerResponse('tok2', 3600));
+    $manager = new OAuth2TokenManager();
+    $manager->setApiClient($client);
+
+    $served = [];
+    foreach (['none', 'older', 'tok1', 'tok1'] as $refused) {
+        $manager->invalidateRefusedToken($refused);
+        $served[] = $manager->getAccessToken('https://auth.example.com/token', ['grant_type' => 'client_credentials']);
+    }
+
+    expect($served)->toBe(['tok1', 'tok1', 'tok2', 'tok2']);
+})->group('authoauthtwotokenmgr049');
+
 test('invalidate access token forces refetch', function (): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(makeOAuth2TokenManagerResponse('tok1', 3600));

@@ -88,6 +88,10 @@ open class OAuth2AuthorizationCodeAuthenticator internal constructor(
         tokenManager.invalidateAccessToken()
     }
 
+    override fun invalidateRefusedToken(refusedToken: String) {
+        tokenManager.invalidateRefusedToken(refusedToken)
+    }
+
     /**
      * Build the authorization URL to redirect the user to.
      *

@@ -552,6 +552,16 @@ public partial class OpenIdConnectAuthenticator
         _delegate?.InvalidateAccessToken();
     }
 
+    /// <summary>
+    /// Drops the cached access token only when it is still the refused one. A newer
+    /// token that another call has obtained meanwhile is kept.
+    /// </summary>
+    /// <param name="refusedToken">The access token a request was refused with.</param>
+    public void InvalidateRefusedToken(string refusedToken)
+    {
+        _delegate?.InvalidateRefusedToken(refusedToken);
+    }
+
     /// <inheritdoc/>
     public override string GetHost()
     {
