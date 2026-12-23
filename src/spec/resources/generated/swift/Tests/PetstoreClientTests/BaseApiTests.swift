@@ -1416,7 +1416,7 @@ import Testing
   // MARK: - Nil body
 
   // bhv: serializationobject183
-  @Test("handles null")
+  @Test("a request with no body is answered with status 200")
   func testHandlesNull() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"
@@ -1785,7 +1785,7 @@ import Testing
   }
 
   // bhv: serializationwire015
-  @Test("handles empty query params")
+  @Test("a call with no query parameters sends no query string")
   func testHandlesEmptyQueryParams() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = "{\"id\":1,\"name\":\"Fido\",\"photoUrls\":[]}"

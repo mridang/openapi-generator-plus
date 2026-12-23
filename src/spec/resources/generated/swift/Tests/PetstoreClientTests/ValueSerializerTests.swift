@@ -1012,7 +1012,7 @@ import Testing
   }
 
   // bhv: serializationparam070
-  @Test("path encoding parity null returns empty")
+  @Test("a null path value is written as an empty string")
   func testPathEncodingParityNullReturnsEmpty() {
     let result = ValueSerializer.serializeValue(
       nil, location: "path", schemaType: "string", collectionFormat: "")
