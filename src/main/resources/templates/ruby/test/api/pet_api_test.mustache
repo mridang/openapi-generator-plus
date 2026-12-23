@@ -225,7 +225,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: options800
-    it 'a raw query with a character not allowed in a URL query is refused before any request' do
+    it 'a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message' do
       ['a b', 'a#b', '%zz', "caf\u00e9"].each_case do |raw_query|
         client = RecordingPetClient.new(body: '[]')
         options = {{moduleName}}::Api::Options::FindPetsByStatusOptions.new(raw_query: raw_query)
@@ -348,7 +348,7 @@ describe {{moduleName}}::Api::PetApi do
 
   describe '#get_pet_by_name required query that is not nullable' do
     # bhv: operations125
-    it 'a nil required query parameter raises the languages argument error naming the parameter' do
+    it 'a null required query parameter raises the languages argument error naming the parameter' do
       client = RecordingPetClient.new
       config = {{moduleName}}::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
       api = {{moduleName}}::Api::PetApi.new(client, config)
@@ -556,7 +556,7 @@ describe {{moduleName}}::Api::PetApi do
     # the declared */*, the bytes go out and come back verbatim, and a type
     # outside the range or a range itself is refused.
     # bhv: operations850
-    it 'sends the chosen type inside the declared media range' do
+    it 'upload pet scan sends the chosen type inside the declared media range' do
       payload = 'RIFF'.b
       sent = []
       ['image/webp', nil].each do |selector|
@@ -636,7 +636,7 @@ describe {{moduleName}}::Api::PetApi do
     # depend on the mock's example: a JSON string literal of the base64 text
     # must be JSON-parsed and then base64-decoded to the raw bytes.
     # bhv: operations062
-    it 'getting a pet avatar thumbnail decodes a JSON string literal as base64 bytes' do
+    it 'get pet avatar thumbnail decodes a JSON string literal as base64 bytes' do
       api, server, thread, captured = capture_wire_request('"dGVzdC1pbWFnZQ=="')
       begin
         result = api.get_pet_avatar_thumbnail(1)
@@ -924,7 +924,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations502
-    it 'a per type photo method sends only its own media type as Accept' do
+    it 'a method named for a non primary media type sends only that type in Accept' do
       api, server, thread, captured = capture_wire_request('{}')
       begin
         api.get_pet_photo_jpeg(1, 1).close
@@ -938,7 +938,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations503
-    it 'a photo call without a per call Accept sends the declared media types in order' do
+    it 'a call without a per call Accept sends every declared media type in order' do
       api, server, thread, captured = capture_wire_request('{}')
       begin
         api.get_pet_photo(1, 1).close
@@ -1143,7 +1143,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: misc260
-    it 'passing nil for an enum variable is rejected with an error instead of being substituted' do
+    it 'passing null for an enum variable is rejected with an error instead of being substituted' do
       err = _(-> {
         {{moduleName}}::Api::GetMultiServerPetInfoServerRegional.new(region: nil) # steep:ignore ArgumentTypeMismatch
       }).must_raise(ArgumentError)
@@ -1188,7 +1188,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations164
-    it 'a call with a missing or nil required parameter raises an argument error and sends nothing' do
+    it 'a call with a missing or null required parameter raises an argument error and sends nothing' do
       # Deliberately breaks the signature, which types category as String.
       # @type var missing: untyped
       missing = nil
@@ -1210,7 +1210,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: misc012
-    it 'a call whose required argument is nil raises an argument error naming it and nothing is sent' do
+    it 'a call whose required argument is null raises an argument error naming it and nothing is sent' do
       err = assert_raises(ArgumentError) do
         @api.get_pet_by_name(nil, {{moduleName}}::Api::Options::GetPetByNameOptions.new(category: 'dogs', x_correlation_id: 'corr-1'))
       end
@@ -1229,7 +1229,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations052
-    it 'get pet by name raises when required path param is empty' do
+    it 'an empty required path parameter is refused' do
       err = assert_raises(ArgumentError) do
         @api.get_pet_by_name('', {{moduleName}}::Api::Options::GetPetByNameOptions.new(category: 'dogs', x_correlation_id: 'corr-1'))
       end
@@ -1372,7 +1372,7 @@ describe {{moduleName}}::Api::PetApi do
     # receives an empty 200 body must raise a typed ApiException from the
     # unwrapped convenience method, never return a silent nil.
     # bhv: operations036
-    it 'empty body on a body returning op raises ApiError' do
+    it 'an empty body on an operation that returns a value raises an API error' do
       api, server, thread = new_pet_api_for_mock(200, 'application/json', '')
       begin
         err = assert_raises({{moduleName}}::Errors::ApiException) do
@@ -1524,7 +1524,7 @@ describe {{moduleName}}::Api::PetApi do
   describe 'with_http_info methods' do
     describe '#get_pet_by_id_with_http_info' do
       # bhv: operations048
-      it 'get pet by id with http info returns the full result with its status code' do
+      it 'get pet by id with http info' do
         result = @api.get_pet_by_id_with_http_info(1)
 
         _(result).wont_be_nil
@@ -1584,7 +1584,7 @@ describe {{moduleName}}::Api::PetApi do
 
     describe '#find_pets_by_status_with_http_info' do
       # bhv: operations042
-      it 'find pets by status with http info returns the full result with its status code' do
+      it 'find pets by status with http info' do
         result = @api.find_pets_by_status_with_http_info(
           {{moduleName}}::Api::Options::FindPetsByStatusOptions.new(status: 'available')
         )
@@ -1596,7 +1596,7 @@ describe {{moduleName}}::Api::PetApi do
 
     describe '#get_pet_passport_with_http_info' do
       # bhv: operations054
-      it 'get pet passport with http info returns the full result with its status code' do
+      it 'get pet passport with http info' do
         result = @api.get_pet_passport_with_http_info(1)
 
         _(result).wont_be_nil
@@ -1761,7 +1761,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations080
-    it 'add pet uses the first declared scheme the client holds a credential for' do
+    it 'test add pet uses the first declared scheme the client holds a credential for' do
       _api, server, thread, captured = capture_wire_request('{"id":1,"name":"x","photoUrls":[]}')
 
       begin
@@ -1942,7 +1942,7 @@ describe {{moduleName}}::Api::PetApi do
     # A multipart part whose Encoding Object lists several types sends the one
     # the caller chose as its Content-Type.
     # bhv: serializationwire504
-    it 'a multipart part sends the content type the caller chose from its encoding' do
+    it 'a multipart part whose encoding lists several content types is sent with the one the caller picks' do
       api, server, thread, captured = capture_request_body
       begin
         options = {{moduleName}}::Api::Options::AttachPetImageOptions.new(
@@ -1959,7 +1959,7 @@ describe {{moduleName}}::Api::PetApi do
 
     # With no content type chosen, the multipart part is sent as it was before.
     # bhv: serializationwire505
-    it 'a multipart part with no content type chosen keeps the SDK default' do
+    it 'a multipart part whose encoding lists several content types sends the SDK default when none is picked' do
       api, server, thread, captured = capture_request_body
       begin
         options = {{moduleName}}::Api::Options::AttachPetImageOptions.new(
@@ -1976,7 +1976,7 @@ describe {{moduleName}}::Api::PetApi do
 
     # A content type the Encoding Object does not list is refused before anything is sent.
     # bhv: serializationwire506
-    it 'a multipart part refuses a content type its encoding does not list and sends nothing' do
+    it 'a chosen content type outside the declared list is refused and nothing is sent' do
       api, server, thread, captured = capture_request_body
       begin
         options = {{moduleName}}::Api::Options::AttachPetImageOptions.new(
@@ -1993,7 +1993,7 @@ describe {{moduleName}}::Api::PetApi do
 
     # A supplied part header is sent after the fixed header of the same part.
     # bhv: serializationwire507
-    it 'a supplied part header is sent after the fixed headers of its part' do
+    it 'a supplied part header with no fixed value is sent on its part after the fixed headers' do
       api, server, thread, captured = capture_request_body
       begin
         options = {{moduleName}}::Api::Options::AttachPetImageOptions.new(
@@ -2010,7 +2010,7 @@ describe {{moduleName}}::Api::PetApi do
 
     # A supplied part header holding a line break is refused before anything is sent.
     # bhv: serializationwire508
-    it 'a supplied part header holding a line break is refused and sends nothing' do
+    it 'a part header value holding a line break is refused and nothing is sent' do
       api, server, thread, captured = capture_request_body
       begin
         options = {{moduleName}}::Api::Options::AttachPetImageOptions.new(
@@ -2027,7 +2027,7 @@ describe {{moduleName}}::Api::PetApi do
 
     # A part header the caller does not supply is left out, and the fixed header stays.
     # bhv: serializationwire509
-    it 'a part header the caller does not supply is left out and the fixed header is kept' do
+    it 'a part header the caller does not supply is not sent and the fixed one still is' do
       api, server, thread, captured = capture_request_body
       begin
         options = {{moduleName}}::Api::Options::AttachPetImageOptions.new(
@@ -2423,7 +2423,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: hooks009
-    it 'the plain and the With Http Info variant of an operation call the hook once each' do
+    it 'the plain and the WithHttpInfo variant of an operation call the hook once each' do
       hook = RecordingCallHook.new
       api = hooked_pet_api(hook)
 
@@ -2849,7 +2849,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: pagination024
-    it 'an operation with ambiguous cursors several arrays or a non GET method gets no paged method' do
+    it 'an operation with two candidate cursors, two array properties, a non-GET method or several 2xx bodies gets no paged method' do
       paged = {{moduleName}}::Api::PetApi.public_instance_methods(false).grep(/_pages\z/).sort
       _(paged).must_equal %i[
         list_pet_catalog_pages list_pet_events_pages list_pet_feed_pages list_pet_next_url_pages list_pet_notes_pages

@@ -307,7 +307,7 @@ describe Petstore::Client::ObjectSerializer do
 
   describe 'malformed date-time' do
     # bhv: serializationobject102
-    it 'malformed date time raises SerializationException' do
+    it 'a malformed date-time string raises a serialization error' do
       _ { Petstore::Client::ObjectSerializer.deserialize('"not-a-date"', 'Time') }
         .must_raise(Petstore::Client::Errors::SerializationException)
     end
@@ -407,7 +407,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject160
-    it 'tab character escaped properly in json' do
+    it 'a tab character is escaped in JSON' do
       result = Petstore::Client::ObjectSerializer.serialize("a\tb")
       _(result).must_include('\t')
     end
@@ -445,35 +445,35 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject095
-    it 'invalid json structure raises SerializationException' do
+    it 'invalid JSON structure raises a serialization error' do
       _(proc {
         Petstore::Client::ObjectSerializer.deserialize('{"name" "doggie","photoUrls":[]}', 'Pet')
       }).must_raise(Petstore::Client::Errors::SerializationException)
     end
 
     # bhv: serializationobject180
-    it 'wrong primitive type raises SerializationException' do
+    it 'a JSON value of the wrong primitive type raises a serialization error' do
       _(proc {
         Petstore::Client::ObjectSerializer.deserialize('{"name":"doggie","photoUrls":[],"id":true}', 'Pet')
       }).must_raise(Petstore::Client::Errors::SerializationException)
     end
 
     # bhv: serializationobject170
-    it 'truncated JSON raises SerializationError' do
+    it 'truncated JSON raises a serialization error' do
       _(proc {
         Petstore::Client::ObjectSerializer.deserialize('{', 'Category')
       }).must_raise(Petstore::Client::Errors::SerializationException)
     end
 
     # bhv: serializationobject089
-    it 'incomplete JSON object raises SerializationError' do
+    it 'an incomplete JSON object raises a serialization error' do
       _(proc {
         Petstore::Client::ObjectSerializer.deserialize('{"name":', 'Category')
       }).must_raise(Petstore::Client::Errors::SerializationException)
     end
 
     # bhv: serializationobject162
-    it 'thrown SerializationError has a cause referencing original error' do
+    it 'a serialization error keeps the original error as its cause' do
       Petstore::Client::ObjectSerializer.deserialize('{', 'Category')
       flunk 'Expected SerializationException to be raised'
     rescue Petstore::Client::Errors::SerializationException => e
@@ -586,7 +586,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject155
-    it 'stringify writes a boolean as true or false' do
+    it 'a boolean is stringified as true or false' do
       _(Petstore::Client::ObjectSerializer.stringify(true)).must_equal('true')
       _(Petstore::Client::ObjectSerializer.stringify(false)).must_equal('false')
     end
@@ -597,7 +597,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject159
-    it 'stringify returns a string unchanged' do
+    it 'a string is written as itself' do
       _(Petstore::Client::ObjectSerializer.stringify('say "hi" & more')).must_equal('say "hi" & more')
     end
 
@@ -619,7 +619,7 @@ describe Petstore::Client::ObjectSerializer do
 
   describe '.to_path_value' do
     # bhv: serializationobject130
-    it 'a nil path value is written as an empty string' do
+    it 'a null path value is written as an empty string' do
       _(Petstore::Client::ObjectSerializer.to_path_value(nil)).must_equal('')
     end
 
@@ -652,7 +652,7 @@ describe Petstore::Client::ObjectSerializer do
 
   describe '.to_query_value' do
     # bhv: serializationobject137
-    it 'a nil query value stays nil' do
+    it 'a null query value stays null' do
       _(Petstore::Client::ObjectSerializer.to_query_value(nil)).must_be_nil
     end
 
@@ -677,7 +677,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject167
-    it 'a string query value is written as is' do
+    it 'a string is written as itself in a query value' do
       _(Petstore::Client::ObjectSerializer.to_query_value('a b&c')).must_equal('a b&c')
     end
 
@@ -729,7 +729,7 @@ describe Petstore::Client::ObjectSerializer do
 
   describe '.to_header_value' do
     # bhv: serializationobject130
-    it 'a nil header value is written as an empty string' do
+    it 'a null header value is written as an empty string' do
       _(Petstore::Client::ObjectSerializer.to_header_value(nil)).must_equal('')
     end
 
@@ -756,7 +756,7 @@ describe Petstore::Client::ObjectSerializer do
 
   describe '.to_form_value' do
     # bhv: serializationobject130
-    it 'a nil form value is written as an empty string' do
+    it 'a null form value is written as an empty string' do
       _(Petstore::Client::ObjectSerializer.to_form_value(nil)).must_equal('')
     end
 
@@ -783,7 +783,7 @@ describe Petstore::Client::ObjectSerializer do
 
   describe '.to_cookie_value' do
     # bhv: serializationobject130
-    it 'a nil cookie value is written as an empty string' do
+    it 'a null cookie value is written as an empty string' do
       _(Petstore::Client::ObjectSerializer.to_cookie_value(nil)).must_equal('')
     end
 
@@ -809,7 +809,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject087
-    it 'serializing nil writes the JSON literal null' do
+    it 'serializing undefined writes the JSON literal null' do
       json = Petstore::Client::ObjectSerializer.serialize(nil)
       _(json).must_equal('null')
     end
@@ -834,7 +834,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject151
-    it 'serializes a Date Time in the canonical date time form' do
+    it 'serializes a date time in the canonical date time form' do
       json = Petstore::Client::ObjectSerializer.serialize(DateTime.new(2024, 1, 1, 12, 30, 45))
       _(JSON.parse(json)).must_equal('2024-01-01T12:30:45.000+00:00')
     end
@@ -875,7 +875,7 @@ describe Petstore::Client::ObjectSerializer do
     # deserialization. JSON.parse tolerates the BOM, so a Category prefixed
     # with U+FEFF round-trips to the same model. GREEN everywhere.
     # bhv: serializationobject060
-    it 'deserialize strips a leading UTF 8 BOM before parsing into a model' do
+    it 'deserialize strips a leading UTF-8 BOM before parsing into a model' do
       json_str = '﻿{"id":1,"name":"Dogs"}'
       category = Petstore::Client::ObjectSerializer.deserialize(json_str, 'Category')
       _(category).must_be_kind_of(Petstore::Client::Models::Category)
@@ -924,12 +924,12 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject136
-    it 'deserializing an empty input returns nil' do
+    it 'deserializing an empty input returns null' do
       _(Petstore::Client::ObjectSerializer.deserialize('', 'Category')).must_be_nil
     end
 
     # bhv: serializationobject138
-    it 'deserializing a nil input returns nil' do
+    it 'deserializing a null input returns null' do
       _(Petstore::Client::ObjectSerializer.deserialize(nil, 'Category')).must_be_nil
     end
 
@@ -1353,7 +1353,7 @@ describe Petstore::Client::ObjectSerializer do
 
   describe 'nil discard on serialize' do
     # bhv: serializationobject147
-    it 'serialize map to JSON' do
+    it 'a map is written as a JSON object' do
       input = { 'present' => 'value', 'absent' => nil }
       json = Petstore::Client::ObjectSerializer.serialize(input)
       data = JSON.parse(json)
@@ -1389,12 +1389,12 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject183
-    it 'deserializing nil into a model type returns nil' do
+    it 'deserializing null into a model type returns null' do
       _(Petstore::Client::ObjectSerializer.deserialize(nil, 'Pet')).must_be_nil
     end
 
     # bhv: langruby052
-    it 'nil array elements are kept and only hashes are filtered' do
+    it 'null array elements are kept and only hashes are filtered' do
       json = Petstore::Client::ObjectSerializer.serialize([1, nil, 3])
       _(JSON.parse(json)).must_equal [1, nil, 3]
     end
@@ -1416,7 +1416,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject172
-    it 'unknown enum value raises SerializationError' do
+    it 'an unknown enum value raises a serialization error' do
       # An unknown standalone-enum value is a schema-validation failure, the
       # same class as a missing required field or a strict type mismatch.
       # deserialize wraps all of them uniformly as SerializationException so a
@@ -1544,7 +1544,7 @@ describe Petstore::Client::ObjectSerializer do
 
   describe 'extras discarded on deserialize' do
     # bhv: serializationobject082
-    it 'fromJson silently ignores unknown extra fields' do
+    it 'a model decoded from JSON silently ignores unknown extra fields' do
       json_str = '{"id":1,"name":"Dogs","unexpected":"extra","another":42}'
       category = Petstore::Client::ObjectSerializer.deserialize(json_str, 'Category')
       _(category).must_be_kind_of Petstore::Client::Models::Category
@@ -1558,7 +1558,7 @@ describe Petstore::Client::ObjectSerializer do
 
   describe 'NaN/Infinity rejection' do
     # bhv: serializationobject153
-    it 'serializing a non finite double raises SerializationException' do
+    it 'serializing a non-finite double raises a serialization error' do
       # ObjectSerializer wraps JSON::GeneratorError as SerializationException.
       assert_raises(Petstore::Client::Errors::SerializationException) do
         Petstore::Client::ObjectSerializer.serialize({ 'val' => Float::NAN })
@@ -1705,7 +1705,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject047
-    it 'declared keys decode into their model fields' do
+    it 'the declared keys of a strict model decode into their fields' do
       result = Petstore::Client::ObjectSerializer.deserialize('{"id":1,"name":"Dogs"}', 'StrictTag')
       _(result).wont_be_nil
       _(result.id).must_equal(1)
@@ -1750,7 +1750,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject065
-    it 'deserialize uuid from string' do
+    it 'a UUID string decodes to a UUID' do
       uuid = '00112233-4455-6677-8899-aabbccddeeff'
       model = Petstore::Client::Models::TestFormatModel.new(identifier: uuid)
       json = Petstore::Client::ObjectSerializer.serialize(model)
@@ -1808,7 +1808,7 @@ describe Petstore::Client::ObjectSerializer do
 
   describe 'required and nullable property' do
     # bhv: serializationobject049
-    it 'an explicit JSON null decodes to nil' do
+    it 'an explicit JSON null decodes to null' do
       model = Petstore::Client::ObjectSerializer.deserialize('{"note":null}', 'Petstore::Client::Models::RequiredNullable')
       _(model.note).must_be_nil
     end
@@ -2080,7 +2080,7 @@ describe Petstore::Client::ObjectSerializer do
   # below U+0020 literally.
   describe 'request JSON string escaping' do
     # bhv: serializationobject124
-    it 'request JSON writes the line and paragraph separators and DEL literally and escapes only quote and backslash' do
+    it 'request JSON writes U 2028 U 2029 and DEL literally and escapes only quote and backslash' do
       json = Petstore::Client::ObjectSerializer.serialize({ 'note' => "a\u2028b\u2029c\u007Fd" })
       _(json).must_equal("{\"note\":\"a\u2028b\u2029c\u007Fd\"}")
     end
@@ -2296,7 +2296,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject081
-    it 'formatProtobufDuration emits whole seconds' do
+    it 'a whole-second duration is written without a fraction' do
       # Request-body path: a dry-struct model carrying an ISO8601::Duration
       # field must serialize that field as protobuf-JSON ("3600s"), not the
       # native ISO-8601 form ("PT1H") which protobuf-derived APIs reject. `duration` is
@@ -2320,7 +2320,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject181
-    it 'zero Duration stringifies as 0s' do
+    it 'a zero duration is written as 0s' do
       _(Petstore::Client::ObjectSerializer.stringify(ISO8601::Duration.new('PT0S'))).must_equal('0s')
     end
 
@@ -2365,7 +2365,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject113
-    it 'parses negative durations' do
+    it 'a negative duration is parsed' do
       # The sign must be reconstructed before the 'P' ("-PT3600S"); the gem
       # rejects the "PT-3600S" form, so a negative wire value would otherwise
       # fail to deserialize — breaking the round-trip the serialize side emits.
@@ -2375,13 +2375,13 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject106
-    it 'a negative fractional duration parses to its negative seconds' do
+    it 'a negative fractional duration keeps its sign and fraction' do
       result = Petstore::Client::ObjectSerializer.convert_to_type('-1.5s', 'ISO8601::Duration')
       _(result.to_seconds).must_be_close_to(-1.5, 1e-9)
     end
 
     # bhv: serializationobject112
-    it 'parseProtobufDuration parses whole seconds' do
+    it 'a whole-second duration string is parsed to a duration' do
       result = Petstore::Client::ObjectSerializer.convert_to_type('5400s', 'ISO8601::Duration')
       _(result).must_be_kind_of(ISO8601::Duration)
       _(result.to_seconds).must_equal(5400)
@@ -2394,7 +2394,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject212
-    it 'a duration shorter than a hundred microseconds or negative is written without scientific notation' do
+    it 'a sub 0 0001 second or negative duration is written without scientific notation' do
       # Regression: building the ISO-8601 literal from a Float interpolated
       # the seconds field as scientific notation for magnitudes below 0.0001
       # (0.00001 -> "1.0e-05"), which the iso8601 gem's decimal-only grammar
@@ -2427,7 +2427,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject184
-    it 'iso8601 duration string rejected' do
+    it 'an ISO 8601 duration string is refused' do
       assert_raises(Petstore::Client::Errors::SerializationException) do
         Petstore::Client::ObjectSerializer.convert_to_type('PT1H', 'ISO8601::Duration')
       end
@@ -2528,7 +2528,7 @@ describe Petstore::Client::ObjectSerializer do
   # Canonical = throw.
   describe 'Gap AU-residual — missing discriminator property' do
     # bhv: serializationobject085
-    it 'fromJson raises when the discriminator property is missing' do
+    it 'a model decoded from JSON without its discriminator property raises a serialization error' do
       json = '{"weightKg":5.0}'
       _(proc {
         Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood')
@@ -2769,7 +2769,7 @@ describe Petstore::Client::ObjectSerializer do
   # base64 on a format:byte field are covered above.
   describe 'canonical serde behaviours' do
     # bhv: serializationobject067
-    it 'a literal null body deserializes to nil' do
+    it 'a literal null body deserializes to null' do
       _(Petstore::Client::ObjectSerializer.deserialize('null', 'Category')).must_be_nil
     end
 
@@ -2815,7 +2815,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: misc116
-    it 'an int32 field accepts its bounds and refuses overflow and fractions' do
+    it 'an int32 field accepts exactly its range and refuses overflow and fractions' do
       %w[2147483647 -2147483648].each do |wire|
         order = Petstore::Client::ObjectSerializer.deserialize("{\"quantity\":#{wire}}", 'Petstore::Client::Models::Order')
         _(order.quantity).must_equal(Integer(wire))
@@ -3174,7 +3174,7 @@ describe Petstore::Client::ObjectSerializer, 'wire contract for scalars, contain
   end
 
   # bhv: serialization022
-  it 'a top-level body that is a JSON scalar decodes to a value of that scalar type' do
+  it 'a top-level body that is a JSON scalar decodes to a value of its own scalar type' do
     _(Petstore::Client::ObjectSerializer.deserialize('42', 'Integer')).must_equal(42)
     _(Petstore::Client::ObjectSerializer.deserialize('"x"', 'String')).must_equal('x')
     _(Petstore::Client::ObjectSerializer.deserialize('true', 'Boolean')).must_equal(true)
@@ -3668,7 +3668,7 @@ describe Petstore::Client::ObjectSerializer, 'schema defaults, nullable values, 
   end
 
   # bhv: misc119
-  it 'object keys that differ only by an escape sequence are one key and the last value wins' do
+  it 'two object keys that differ only by an escape sequence are one key and the last value wins' do
     model = Petstore::Client::ObjectSerializer.deserialize('{"retries":1,"\\u0072etries":2}', 'TestDefaultsModel')
 
     _(model.retries).must_equal 2
@@ -5072,7 +5072,7 @@ end
 
 describe Petstore::Client::ObjectSerializer, 'round trip of every model' do
   # bhv: serialization851
-  it 'writes a nullable property with a default that is null as null, and it reads back as null' do
+  it 'a nullable property with a default that is null is written as null and reads back as null' do
     decoded = Petstore::Client::ObjectSerializer.deserialize('{"label":null}', 'Defaults')
     json = Petstore::Client::ObjectSerializer.serialize(decoded)
     wire = JSON.parse(json)

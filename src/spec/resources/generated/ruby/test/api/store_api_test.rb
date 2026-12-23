@@ -202,7 +202,7 @@ describe Petstore::Client::Api::StoreApi do
 
   describe '#get_order_by_tracking_id' do
     # bhv: operations124
-    it 'get order by tracking id puts the lowercase uuid in the path' do
+    it 'test get order by tracking id puts the lowercase uuid in the path' do
       api, server, thread, captured = capture_wire_request('{"id":1}')
       begin
         options = Petstore::Client::Api::Options::GetOrderByTrackingIdOptions.new(
@@ -478,7 +478,7 @@ describe Petstore::Client::Api::StoreApi do
 
   describe '#get_order_by_id_with_http_info' do
     # bhv: operations105
-    it 'get order by id with http info returns the full result with its status code' do
+    it 'get order by id with http info' do
       result = @api.get_order_by_id_with_http_info(1)
 
       _(result).wont_be_nil
@@ -647,7 +647,7 @@ describe Petstore::Client::Api::StoreApi do
   # language's representation of the constant.
   describe '#get_by_swatch' do
     # bhv: operations122
-    it 'get by swatch sends the enum wire value in path query and header' do
+    it 'get by swatch sends the enum wire value in the path, query and header' do
       api, server, thread, captured = capture_wire_request('{"id":1,"name":"x"}')
       begin
         swatch = Petstore::Client::Models::Swatch
@@ -704,7 +704,7 @@ describe Petstore::Client::Api::StoreApi do
     end
 
     # bhv: langruby014
-    it 'a nil required account is refused before the request is sent' do
+    it 'a null required account is refused before the request is sent' do
       api, server, thread, captured = capture_wire_request('{}')
       begin
         err = _ { api.create_account(nil) }.must_raise(ArgumentError)
@@ -851,7 +851,7 @@ describe Petstore::Client::Api::StoreApi do
     end
 
     # bhv: operations123
-    it 'get defaults applies the schema defaults to missing fields' do
+    it 'test get defaults applies the schema defaults to missing fields' do
       api, server, thread, = capture_wire_request('{}')
       begin
         defaults = api.get_defaults
@@ -993,7 +993,7 @@ describe Petstore::Client::Api::StoreApi do
     end
 
     # bhv: headers802
-    it 'a 404 response header reads each declared header in its type leaving absent ones empty' do
+    it 'a header declared on a 404 response is read in its declared type whatever the case of its name, and an absent one stays empty' do
       headers = Petstore::Client::Api::Options::GetMemo404ResponseHeaders.from_headers(
         { 'x-request-id' => 'r1', 'RETRY-AFTER' => '7' }
       )
@@ -1006,7 +1006,7 @@ describe Petstore::Client::Api::StoreApi do
     end
 
     # bhv: headers803
-    it 'a 5XX response header reads its declared header in its type leaving an absent one empty' do
+    it 'a header declared on a 5XX response is read in its declared type, and an absent one stays empty' do
       headers = Petstore::Client::Api::Options::GetMemoServerResponseHeaders.from_headers({ 'x-trace-id' => 't1' })
       absent = Petstore::Client::Api::Options::GetMemoServerResponseHeaders.from_headers({})
 

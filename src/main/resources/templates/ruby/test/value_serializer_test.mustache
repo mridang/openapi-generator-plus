@@ -63,7 +63,7 @@ describe {{moduleName}}::ValueSerializer do
 
   describe 'query location' do
     # bhv: serializationparam067
-    it 'a nil query value serializes to nil' do
+    it 'a null query value serializes to null' do
       _({{moduleName}}::ValueSerializer.serialize(nil, :query, 'string')).must_be_nil
     end
 
@@ -398,7 +398,7 @@ describe {{moduleName}}::ValueSerializer do
       end
 
       # bhv: serializationparam040
-      it 'form null returns nil for query location' do
+      it 'form null returns null for query location' do
         result = {{moduleName}}::ValueSerializer.serialize_styled('color', nil, :query, 'string', nil, 'form', true)
         _(result).must_be_nil
       end
@@ -412,7 +412,7 @@ describe {{moduleName}}::ValueSerializer do
       end
 
       # bhv: serializationparam083
-      it 'serializeValue expands a Set like a List' do
+      it 'a set parameter is expanded like a list' do
         result = {{moduleName}}::ValueSerializer.serialize_styled(
           'color', Set['red', 'blue'], :query, 'array', nil, 'form', true
         )
@@ -500,7 +500,7 @@ describe {{moduleName}}::ValueSerializer do
     end
 
     # bhv: serializationparam061
-    it 'a nil deep object value serializes to no parameters' do
+    it 'a null deep object parameter serializes to no pairs' do
       result = {{moduleName}}::ValueSerializer.serialize_deep_object('filter', nil)
       _(result).must_equal({})
     end
@@ -592,7 +592,7 @@ describe {{moduleName}}::ValueSerializer do
     end
 
     # bhv: serializationparam103
-    it 'unicode encoded as UTF 8 percent' do
+    it 'unicode encoded as UTF-8 percent' do
       _({{moduleName}}::ValueSerializer.serialize('日本', :path, 'string')).must_equal('%E6%97%A5%E6%9C%AC')
     end
 
@@ -657,7 +657,7 @@ describe {{moduleName}}::ValueSerializer do
     end
 
     # bhv: serializationparam033
-    it 'empty string path param raises' do
+    it 'an empty string path parameter is refused' do
       # Gap W — empty-string path values silently produce malformed
       # URLs like `/resource//details`; reject at serialization time so
       # callers see the real error rather than a downstream 404.
@@ -758,7 +758,7 @@ describe {{moduleName}}::ValueSerializer do
     end
 
     # bhv: serializationparam060
-    it 'maybeAllowReserved wraps only when allowReserved is true' do
+    it 'a value is marked allow-reserved only when the parameter allows reserved characters' do
       _({{moduleName}}::ValueSerializer.maybe_allow_reserved('plain', false)).must_equal('plain')
       wrapped = {{moduleName}}::ValueSerializer.maybe_allow_reserved('v1/beta', true)
       _(wrapped).must_be_instance_of({{moduleName}}::ValueSerializer::AllowReservedValue)
@@ -910,7 +910,7 @@ describe {{moduleName}}::ValueSerializer do
     end
 
     # bhv: serializationparam003
-    it 'allow reserved still percent encodes non ascii' do
+    it 'an allowReserved value still percent-encodes non-ASCII characters' do
       result = {{moduleName}}::ValueSerializer.query_entries('criteria', { 'breed' => 'a/b' }, 'Criteria', nil, 'form', true, true)
       _(result['breed']).must_be_kind_of({{moduleName}}::ValueSerializer::AllowReservedValue)
       _(result['breed'].value).must_equal('a/b')

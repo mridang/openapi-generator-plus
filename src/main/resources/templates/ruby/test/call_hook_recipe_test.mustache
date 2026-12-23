@@ -330,7 +330,7 @@ describe TelemetryCallHook do
   end
 
   # bhv: telemetry013
-  it 'the span ends exactly once also when the call raises' do
+  it 'the span ends exactly once, also when the call fails' do
     telemetry = RecipeTelemetry.new
     counting = RecipeCountingTracerProvider.new(telemetry.tracer_provider)
     hook = TelemetryCallHook.new(tracer_provider: counting, meter_provider: OpenTelemetry.meter_provider)
