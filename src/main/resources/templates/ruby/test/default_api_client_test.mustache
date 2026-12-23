@@ -167,7 +167,7 @@ describe {{moduleName}}::DefaultApiClient do
       other_ca.public_key = key.public_key
       other_ca.not_before = Time.now - 60
       other_ca.not_after = Time.now + 3600
-      other_ca.sign(key, OpenSSL::Digest.new('SHA256')) # steep:ignore ArgumentTypeMismatch
+      other_ca.sign(key, OpenSSL::Digest.new('SHA256'))
       file = Tempfile.new(['other-ca', '.pem'])
       file.write(other_ca.to_pem)
       file.close
@@ -194,7 +194,7 @@ describe {{moduleName}}::DefaultApiClient do
       other_ca.public_key = key.public_key
       other_ca.not_before = Time.now - 60
       other_ca.not_after = Time.now + 3600
-      other_ca.sign(key, OpenSSL::Digest.new('SHA256')) # steep:ignore ArgumentTypeMismatch
+      other_ca.sign(key, OpenSSL::Digest.new('SHA256'))
       file = Tempfile.new(['other-ca', '.pem'])
       file.write(other_ca.to_pem)
       file.close
@@ -703,7 +703,7 @@ describe {{moduleName}}::DefaultApiClient do
       ca.not_after = Time.now + 3600
       ext = OpenSSL::X509::ExtensionFactory.new(ca, ca)
       ca.add_extension(ext.create_extension('basicConstraints', 'CA:TRUE', true))
-      ca.sign(ca_key, OpenSSL::Digest.new('SHA256')) # steep:ignore ArgumentTypeMismatch
+      ca.sign(ca_key, OpenSSL::Digest.new('SHA256'))
 
       leaf_key = OpenSSL::PKey::RSA.new(2048)
       leaf = OpenSSL::X509::Certificate.new
@@ -716,7 +716,7 @@ describe {{moduleName}}::DefaultApiClient do
       leaf.not_after = Time.now + 3600
       leaf_ext = OpenSSL::X509::ExtensionFactory.new(ca, leaf)
       leaf.add_extension(leaf_ext.create_extension('subjectAltName', 'DNS:elsewhere.example'))
-      leaf.sign(ca_key, OpenSSL::Digest.new('SHA256')) # steep:ignore ArgumentTypeMismatch
+      leaf.sign(ca_key, OpenSSL::Digest.new('SHA256'))
 
       context = OpenSSL::SSL::SSLContext.new
       context.add_certificate(leaf, leaf_key)

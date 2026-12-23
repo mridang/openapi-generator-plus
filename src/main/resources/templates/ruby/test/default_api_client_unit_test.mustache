@@ -2070,7 +2070,7 @@ describe 'DefaultApiClientUnit' do
     factory.subject_certificate = ca
     factory.issuer_certificate = ca
     ca.add_extension(factory.create_extension('basicConstraints', 'CA:TRUE', true))
-    ca.sign(key, OpenSSL::Digest.new('SHA256')) # steep:ignore ArgumentTypeMismatch
+    ca.sign(key, OpenSSL::Digest.new('SHA256'))
     ca
   end
 
@@ -2102,7 +2102,7 @@ describe 'DefaultApiClientUnit' do
     ca.public_key = key.public_key
     ca.not_before = Time.now - 60
     ca.not_after = Time.now + 3600
-    ca.sign(key, OpenSSL::Digest.new('SHA256')) # steep:ignore ArgumentTypeMismatch
+    ca.sign(key, OpenSSL::Digest.new('SHA256'))
     file = Tempfile.new(['ca', '.pem'])
     file.write(ca.to_pem)
     file.close
@@ -2136,7 +2136,7 @@ describe 'DefaultApiClientUnit' do
       factory = OpenSSL::X509::ExtensionFactory.new(signer || cert, cert)
       cert.add_extension(factory.create_extension('basicConstraints', ca ? 'CA:TRUE' : 'CA:FALSE', true))
       cert.add_extension(factory.create_extension('subjectAltName', 'DNS:localhost,IP:127.0.0.1')) unless ca
-      cert.sign(signer_key || key, OpenSSL::Digest.new('SHA256')) # steep:ignore ArgumentTypeMismatch
+      cert.sign(signer_key || key, OpenSSL::Digest.new('SHA256'))
       cert
     end
     root_key = OpenSSL::PKey::RSA.new(2048)
