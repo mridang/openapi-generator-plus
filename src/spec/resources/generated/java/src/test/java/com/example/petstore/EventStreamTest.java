@@ -169,7 +169,7 @@ class EventStreamTest {
   @Test
   @Tag("streaming801")
   @DisplayName("a null JSON Lines item raises the serialization error naming its line")
-  void aNullJsonLinesItemRaisesTheSerializationErrorNamingItsLine() {
+  void nullJsonLinesItemRaisesTheSerializationErrorNamingItsLine() {
     JsonLinesStream<Integer> stream =
         new JsonLinesStream<>(
             bytes("1\nnull\n3\n"),
@@ -190,7 +190,7 @@ class EventStreamTest {
   @Test
   @Tag("streaming801")
   @DisplayName("a null JSON sequence record raises the serialization error naming its record")
-  void aNullJsonSequenceRecordRaisesTheSerializationErrorNamingItsRecord() {
+  void nullJsonSequenceRecordRaisesTheSerializationErrorNamingItsRecord() {
     JsonLinesStream<Integer> stream =
         new JsonLinesStream<>(
             bytes("\u001e1\n\u001enull\n"),

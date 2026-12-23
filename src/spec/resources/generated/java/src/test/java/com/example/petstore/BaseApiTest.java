@@ -478,7 +478,7 @@ public class BaseApiTest {
     @Tag("retries062")
     @DisplayName(
         "a retry after a wait sends the authentication headers the authenticator gives then")
-    void aRetryAfterAWaitSendsTheAuthenticationHeadersTheAuthenticatorGivesThen() throws Exception {
+    void retryAfterAWaitSendsTheAuthenticationHeadersTheAuthenticatorGivesThen() throws Exception {
       List<String> sent = new java.util.concurrent.CopyOnWriteArrayList<>();
       com.sun.net.httpserver.HttpServer server =
           com.sun.net.httpserver.HttpServer.create(

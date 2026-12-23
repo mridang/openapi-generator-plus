@@ -4889,7 +4889,7 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("redirects057")
   @DisplayName("a request that only refuses redirects still carries the transport default headers")
-  void aRequestThatOnlyRefusesRedirectsStillCarriesTheTransportDefaultHeaders() throws Exception {
+  void requestThatOnlyRefusesRedirectsStillCarriesTheTransportDefaultHeaders() throws Exception {
     TransportOptions transport =
         TransportOptions.builder().defaultHeader("X-Custom", "custom-value").build();
     DefaultApiClient client = new DefaultApiClient(transport);
@@ -4903,7 +4903,7 @@ class DefaultApiClientUnitTest {
   @DisplayName(
       "a retryable answer after a redirect starts the call again from its first URL with one retry"
           + " count")
-  void aRetryableAnswerAfterARedirectStartsTheCallAgainFromItsFirstUrlWithOneRetryCount() {
+  void retryableAnswerAfterARedirectStartsTheCallAgainFromItsFirstUrlWithOneRetryCount() {
     RecordingHttpClient transport = new RecordingHttpClient();
     transport.responder =
         request ->
