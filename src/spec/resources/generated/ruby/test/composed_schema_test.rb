@@ -8,7 +8,7 @@ describe 'Composed Schema' do
 
   describe 'oneOf with discriminator: PetFood' do
     # bhv: unions012
-    it 'pet Food deserialize dry food' do
+    it 'a PetFood oneOf deserializes a dry food payload into the DryFood variant' do
       json = '{"foodType":"dry","weightKg":2.5}'
       result = Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood')
 
@@ -35,7 +35,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions013
-    it 'pet Food deserialize wet food' do
+    it 'a PetFood oneOf deserializes a wet food payload into the WetFood variant' do
       json = '{"foodType":"wet","volumeMl":400}'
       result = Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood')
 
@@ -43,7 +43,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions016
-    it 'raises Serialization Error for unknown discriminator value' do
+    it 'raises SerializationError for unknown discriminator value' do
       # Gap L / 4.7: union deserialise with an unmapped discriminator
       # raises SerializationException instead of falling through to the
       # base type. Aligns Ruby with Python / Swift / Dart / Go / Rust.
@@ -60,14 +60,14 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions015
-    it 'raises Serialization Error for missing discriminator' do
+    it 'raises SerializationError for missing discriminator' do
       json = '{"weightKg":2.5}'
       _ { Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood') }
         .must_raise Petstore::Client::Errors::SerializationException
     end
 
     # bhv: unions024
-    it 'throws when discriminator value is empty' do
+    it 'raises when discriminator value is empty' do
       # An empty discriminator value matches no listed mapping and must raise
       # rather than route to a structurally-fitting variant.
       json = '{"foodType":"","weightKg":2.5}'
@@ -86,20 +86,20 @@ describe 'Composed Schema' do
     end
 
     # bhv: serializationobject128
-    it 'resolve One Of returns first matching variant' do
+    it 'resolveOneOf returns first matching variant' do
       result = Petstore::Client::ObjectSerializer.deserialize('{"foodType":"dry","weightKg":2.5}', 'PetFood')
 
       _(result).must_be_kind_of(Petstore::Client::Models::DryFood)
     end
 
     # bhv: serializationobject129
-    it 'resolve One Of throws when no variant matches' do
+    it 'resolveOneOf raises when no variant matches' do
       _ { Petstore::Client::ObjectSerializer.deserialize('{"foodType":"raw","calories":300}', 'PetFood') }
         .must_raise Petstore::Client::Errors::SerializationException
     end
 
     # bhv: unions020
-    it 'serializes Dry Food back to JSON' do
+    it 'serializes DryFood back to JSON' do
       json = '{"foodType":"dry","weightKg":2.5}'
       result = Petstore::Client::ObjectSerializer.deserialize(json, 'PetFood')
       serialized = Petstore::Client::ObjectSerializer.serialize(result)
@@ -123,7 +123,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions029
-    it 'one Of wrappers have value equality' do
+    it 'oneOf wrappers have value equality' do
       left = Petstore::Client::ObjectSerializer.deserialize('"AQIDBA=="', 'SetPetAvatarThumbnailRequest')
       right = Petstore::Client::ObjectSerializer.deserialize('"AQIDBA=="', 'SetPetAvatarThumbnailRequest')
       other = Petstore::Client::ObjectSerializer.deserialize('"BQYHCA=="', 'SetPetAvatarThumbnailRequest')
@@ -153,7 +153,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions032
-    it 'a one Of wrapper built from a variant holds it and serializes it with its discriminator' do
+    it 'a oneOf wrapper built from a variant holds it and serializes it with its discriminator' do
       dry = Petstore::Client::Models::DryFood.new(weight_kg: 2.5)
       food = Petstore::Client::Models::PetFood.from_dry_food(dry)
 
@@ -187,7 +187,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions034
-    it 'a one Of wrappers typed accessor returns the held variant and nothing for the other' do
+    it 'a oneOf wrappers typed accessor returns the held variant and nothing for the other' do
       wet = Petstore::Client::Models::WetFood.new(volume_ml: 400)
       food = Petstore::Client::Models::PetFood.from_wet_food(wet)
 
@@ -320,7 +320,7 @@ describe 'Composed Schema' do
 
   describe 'anyOf without discriminator: PetTreatment' do
     # bhv: unions014
-    it 'pet Treatment deserialize medication' do
+    it 'a PetTreatment anyOf deserializes a medication payload' do
       # Single-variant match: exactly one variant decodes, so build returns
       # that bare instance (NOT a composite) — existing single-variant callers
       # are unaffected by the retain-all change.
@@ -332,7 +332,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions006
-    it 'any of deserializes surgery' do
+    it 'a PetTreatment anyOf deserializes a surgery payload into the Surgery variant' do
       json = '{"procedureName":"Spay","durationMinutes":45}'
       result = Petstore::Client::ObjectSerializer.deserialize(json, 'PetTreatment')
 
@@ -342,7 +342,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions046
-    it 'when a payload matches several any Of variants each matching variant reports itself' do
+    it 'when a payload matches several anyOf variants each matching variant reports itself' do
       # PetTreatment is documented as "a medication, a surgery, OR BOTH". A
       # payload satisfying BOTH variants at once must retain BOTH — the old
       # first-match build silently dropped the Surgery fields and lost them on
@@ -368,7 +368,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions009
-    it 'an any Of keeps all matching variants medication and surgery losslessly' do
+    it 'an anyOf keeps all matching variants medication and surgery losslessly' do
       # PetTreatment is documented as "a medication, a surgery, OR BOTH". A
       # payload satisfying BOTH variants at once must retain BOTH — the old
       # first-match build silently dropped the Surgery fields and lost them on
@@ -394,7 +394,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions010
-    it 'any Of shared property collision keeps the last variant emitted once' do
+    it 'anyOf shared property collision keeps the last variant emitted once' do
       # anyOf-collision-last-wins: both Medication and Surgery declare `notes`.
       # When a PetTreatment retains both members with DIFFERENT `notes` values,
       # the merged encoding keeps the LAST-declared member's value (Surgery) and
@@ -430,7 +430,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions011
-    it 'any Of wrappers have value equality and a matching hash' do
+    it 'anyOf wrappers have value equality and a matching hash' do
       build = lambda do
         medication = Petstore::Client::Models::Medication.new(drug_name: 'Amoxicillin')
         surgery = Petstore::Client::Models::Surgery.new(procedure_name: 'Spay')
@@ -447,7 +447,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: misc293
-    it 'resolving an any Of value returns every matching variant and skips the others' do
+    it 'resolving an anyOf value returns every matching variant and skips the others' do
       both = Petstore::Client::ObjectSerializer.deserialize(
         '{"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45}', 'PetTreatment'
       )
@@ -462,7 +462,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions003
-    it 'a single variant any Of is its own actual and matched instance' do
+    it 'a single variant anyOf is its own actual and matched instance' do
       both = Petstore::Client::ObjectSerializer.deserialize(
         '{"drugName":"Amoxicillin","dosage":"250mg","procedureName":"Spay","durationMinutes":45}', 'PetTreatment'
       )
@@ -488,7 +488,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: serializationobject127
-    it 'resolve Any Of throws when no variant matches' do
+    it 'resolveAnyOf raises when no variant matches' do
       _ { Petstore::Client::ObjectSerializer.deserialize('{}', 'PetTreatment') }
         .must_raise Petstore::Client::Errors::SerializationException
     end
@@ -506,7 +506,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions007
-    it 'any of no matching variant throws' do
+    it 'any of no matching variant raises' do
       # oneof-nondiscriminator-no-match-silent: a body matching neither
       # Medication nor Surgery must raise rather than return a silently-empty
       # union. The anyOf build raises on union no-match, and deserialize wraps
@@ -523,7 +523,7 @@ describe 'Composed Schema' do
   # later declared Medication wins a collision on a shared property.
   describe 'anyOf variants are tried in declaration order: TreatmentRecord' do
     # bhv: unions005
-    it 'an any Of keeps its variants in declaration order not alphabetical order' do
+    it 'an anyOf keeps its variants in declaration order not alphabetical order' do
       _(Petstore::Client::Models::TreatmentRecord.openapi_any_of).must_equal(%i[Surgery Medication])
     end
 
@@ -626,7 +626,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions023
-    it 'set Pet Avatar Thumbnail byte one Of round trips through base64' do
+    it 'setPetAvatarThumbnail round-trips a byte oneOf through base64' do
       raw = [0x01, 0x02, 0x03, 0x04].pack('C*')
       result = Petstore::Client::ObjectSerializer.deserialize('"AQIDBA=="', 'SetPetAvatarThumbnailRequest')
 
@@ -647,7 +647,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: misc295
-    it 'a one Of with a byte string variant round trips through base64 and a non list is refused' do
+    it 'a oneOf with a byte string variant round trips through base64 and a non list is refused' do
       encoded = Petstore::Client::ObjectSerializer.encode_oneof_body([[0x01, 0x02].pack('C*')], 'SetPetAvatarThumbnailRequest')
       json = Petstore::Client::ObjectSerializer.serialize(encoded)
       result = Petstore::Client::ObjectSerializer.deserialize(json, 'SetPetAvatarThumbnailRequest')
@@ -671,7 +671,7 @@ describe 'Composed Schema' do
 
   describe 'allOf: PetWithOwner' do
     # bhv: unions004
-    it 'an all Of composite deserializes all of its properties' do
+    it 'an allOf composite deserializes all of its properties' do
       json = '{"name":"doggie","photoUrls":["http://example.com/photo.jpg"],"ownerName":"John","ownerEmail":"john@example.com"}'
       result = Petstore::Client::ObjectSerializer.deserialize(json, 'PetWithOwner')
 
@@ -682,7 +682,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions021
-    it 'serializes Pet With Owner to JSON' do
+    it 'serializes PetWithOwner to JSON' do
       json = '{"name":"Fido","photoUrls":["http://example.com/fido.jpg"],"ownerName":"John Doe"}'
       result = Petstore::Client::ObjectSerializer.deserialize(json, 'PetWithOwner')
       serialized = Petstore::Client::ObjectSerializer.serialize(result)
@@ -692,7 +692,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions017
-    it 'round trip preserves all fields' do
+    it 'an allOf PetWithOwner round trip preserves all fields' do
       json = '{"name":"Buddy","photoUrls":["http://example.com/buddy.jpg"],"ownerName":"Jane Smith"}'
       original = Petstore::Client::ObjectSerializer.deserialize(json, 'PetWithOwner')
       serialized = Petstore::Client::ObjectSerializer.serialize(original)
@@ -705,7 +705,7 @@ describe 'Composed Schema' do
 
   describe 'allOf with a discriminator: Vehicle and Shape' do
     # bhv: unions301
-    it 'an all Of base decodes to the subtype its explicit discriminator mapping names' do
+    it 'an allOf base decodes to the subtype its explicit discriminator mapping names' do
       json = '{"vehicleType":"car","plate":"AB-12","doorCount":4}'
       result = Petstore::Client::ObjectSerializer.deserialize(json, 'Vehicle')
 
@@ -718,7 +718,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions302
-    it 'an all Of base decodes to the subtype its implicit schema name mapping names' do
+    it 'an allOf base decodes to the subtype its implicit schema name mapping names' do
       result = Petstore::Client::ObjectSerializer.deserialize('{"shapeType":"Circle","radius":1.5}', 'Shape')
 
       _(result).must_be_kind_of(Petstore::Client::Models::Circle)
@@ -727,7 +727,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions303
-    it 'an unknown all Of discriminator value fails and the error names the value' do
+    it 'an unknown allOf discriminator value fails and the error names the value' do
       json = '{"vehicleType":"boat","plate":"B-1"}'
       err = _ { Petstore::Client::ObjectSerializer.deserialize(json, 'Vehicle') }
             .must_raise Petstore::Client::Errors::SerializationException
@@ -735,13 +735,13 @@ describe 'Composed Schema' do
     end
 
     # bhv: unions304
-    it 'an all Of base payload without its discriminator fails' do
+    it 'an allOf base payload without its discriminator fails' do
       _ { Petstore::Client::ObjectSerializer.deserialize('{"plate":"AB-12"}', 'Vehicle') }
         .must_raise Petstore::Client::Errors::SerializationException
     end
 
     # bhv: serializationobject301
-    it 'an all Of subtype writes its discriminator value when serialized' do
+    it 'an allOf subtype writes its discriminator value when serialized' do
       car = Petstore::Client::Models::Car.new(plate: 'AB-12', door_count: 4)
       serialized = Petstore::Client::ObjectSerializer.serialize(car)
 
@@ -749,7 +749,7 @@ describe 'Composed Schema' do
     end
 
     # bhv: serializationobject302
-    it 'an all Of subtype of a base with an optional discriminator writes its mapping value' do
+    it 'an allOf subtype of a base with an optional discriminator writes its mapping value' do
       boat = Petstore::Client::Models::Boat.new(registration: 'R-1')
       serialized = Petstore::Client::ObjectSerializer.serialize(boat)
 
@@ -758,7 +758,7 @@ describe 'Composed Schema' do
   end
 
   # bhv: unions022
-  it 'set Pet Avatar Thumbnail array byte one Of round trips through base64' do
+  it 'setPetAvatarThumbnail array byte oneOf round trips through base64' do
     raws = [[0x01, 0x02].pack('C*'), [0x03, 0x04].pack('C*')]
     encoded = Petstore::Client::ObjectSerializer.encode_oneof_body(raws, 'SetPetAvatarThumbnailRequest')
     json = Petstore::Client::ObjectSerializer.serialize(encoded)
@@ -769,7 +769,7 @@ describe 'Composed Schema' do
   end
 
   # bhv: unions041
-  it 'a one Of without a discriminator decodes each JSON shape to the variant that describes it' do
+  it 'a oneOf without a discriminator decodes each JSON shape to the variant that describes it' do
     single = Petstore::Client::ObjectSerializer.deserialize('"AQIDBA=="', 'SetPetAvatarThumbnailRequest')
     many = Petstore::Client::ObjectSerializer.deserialize('["AQIDBA==","BQYHCA=="]', 'SetPetAvatarThumbnailRequest')
 

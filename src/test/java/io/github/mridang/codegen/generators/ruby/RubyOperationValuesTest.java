@@ -398,7 +398,7 @@ class RubyOperationValuesTest {
     }
 
     @Test
-    void paginationOpensTheBlockOfItsKind() {
+    void eachPaginationKindOpensItsOwnTemplateBlock() {
         final Map<?, ?> view = decide(operation(), Map.of("pagination", Map.of("isToken", true)));
         assertEquals(YES, view.get("tokenBlocks"));
         assertEquals(NO, view.get("offsetBlocks"));

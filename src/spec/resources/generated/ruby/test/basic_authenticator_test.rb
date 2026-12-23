@@ -72,7 +72,7 @@ describe Petstore::Client::Auth::BasicAuthenticator do
   # an actual NUL byte; this case exercises a real NUL ("\0") in the password.
 
   # bhv: authbasic004
-  it 'non ascii credentials are encoded as utf8' do
+  it 'non-ASCII credentials are encoded as UTF-8' do
     auth = Petstore::Client::Auth::BasicAuthenticator.new('https://api.example.com', 'ünïcødé', 'pässwörd')
     _(auth.auth_headers['Authorization']).must_equal 'Basic w7xuw69jw7hkw6k6cMOkc3N3w7ZyZA=='
   end
@@ -107,7 +107,7 @@ describe Petstore::Client::Auth::BasicAuthenticator do
   # authenticator-secret-in-default-string-repr: the default object
   # representation must never leak the stored secret.
   # bhv: authbasic006
-  it 'redacts secret' do
+  it 'the basic authenticator hides its secrets when printed' do
     auth = Petstore::Client::Auth::BasicAuthenticator.new('https://api.example.com', 'alice', 's3cret')
     _(auth.inspect).wont_include 's3cret'
     _(auth.to_s).wont_include 's3cret'

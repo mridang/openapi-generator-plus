@@ -38,7 +38,7 @@ describe Petstore::Client::TraceContextUtil do
 
   describe '.inject_trace_context' do
     # bhv: tracing007
-    it 'no op without tracer' do
+    it 'adding trace context does nothing when no tracer is active' do
       headers = {}
       Petstore::Client::TraceContextUtil.inject_trace_context(headers)
       _(headers).must_be_empty
@@ -73,7 +73,7 @@ describe Petstore::Client::TraceContextUtil do
     end
 
     # bhv: tracing011
-    it 'preserves Content Type header' do
+    it 'preserves Content-Type header' do
       headers = { 'Content-Type' => 'application/json' }
       Petstore::Client::TraceContextUtil.inject_trace_context(headers)
       _(headers['Content-Type']).must_equal('application/json')

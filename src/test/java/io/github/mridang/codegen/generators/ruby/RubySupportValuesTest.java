@@ -68,7 +68,7 @@ class RubySupportValuesTest {
     }
 
     @Test
-    void theApisCarryTheirFileAndTheirProperty() {
+    void eachApiViewCarriesItsRequireFileAndItsClientPropertyName() {
         final Map<String, Object> data = put(Map.of("apiInfo", Map.of("apis", List.of(Map.of(
                 "classFilename", "pet_api",
                 "operations", Map.of("classname", "PetApi", "apiInterfaceName", "_PetApiInterface",
@@ -160,7 +160,7 @@ class RubySupportValuesTest {
     }
 
     @Test
-    void aCheckOpensTheBlockOfItsKind() {
+    void aValidationCheckOpensTheBlockOfItsKindAndEscapesItsMessage() {
         final Map<String, Object> check = new HashMap<>(Map.of("isMaximum", true, "message", "it's"));
         RubySupportValues.putCheck(check);
         assertEquals(YES, check.get("rubyMaximumBlocks"));

@@ -274,7 +274,7 @@ describe '{{moduleName}}::EventStream' do
   end
 
   # bhv: sse009
-  it 'an SSE GET stream stops after five failed reconnects by default and raises the last failure' do
+  it 'an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure' do
     connections = script('')
     stream = sse(connections, fast)
     assert_raises({{moduleName}}::Errors::NetworkException) { stream.to_a }
@@ -291,7 +291,7 @@ describe '{{moduleName}}::EventStream' do
   end
 
   # bhv: sse011
-  it 'an SSE stream does not reconnect after a 204 a 4xx or a non event stream response' do
+  it 'an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream' do
     none = script(no_content)
     _(data_of(sse(none, fast))).must_equal []
     _(none.last_ids.length).must_equal 1

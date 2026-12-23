@@ -22,7 +22,7 @@ describe Petstore::Client::SecretString do
   end
 
   # bhv: secretstring003
-  it 'compares the values' do
+  it 'two secrets with the same value are equal' do
     secret = Petstore::Client::SecretString
     _(secret.new('a')).must_equal secret.new('a')
     _(secret.new('a').hash).must_equal secret.new('a').hash
