@@ -980,7 +980,7 @@ describe Petstore::Client::ValueSerializer do
   end
 
   # bhv: serializationparam070
-  it 'path encoding parity null returns empty' do
+  it 'a null path value is written as an empty string' do
     _(Petstore::Client::ValueSerializer.serialize(nil, :path, 'integer')).must_equal('')
   end
 

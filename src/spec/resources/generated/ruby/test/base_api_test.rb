@@ -1306,7 +1306,7 @@ describe Petstore::Client::Api::BaseApi do
   end
 
   # bhv: serializationwire015
-  it 'handles empty query params' do
+  it 'a call with no query parameters sends no query string' do
     client = CapturingApiClient.new
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     test_api = TestableApi.new(client, config)
