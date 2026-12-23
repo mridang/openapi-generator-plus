@@ -1532,7 +1532,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: redirects014
-  it 'no redirect false follows redirects as before' do
+  it 'a call that does not turn redirects off follows redirects as before' do
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.post('/token') do
         [200, { 'content-type' => 'application/json' }, '{"access_token":"ok"}']

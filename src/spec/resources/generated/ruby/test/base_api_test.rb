@@ -1811,7 +1811,7 @@ describe Petstore::Client::Api::BaseApi do
   # ── apiresult-rawbody-nullability: raw_body is always a non-nil String ──
 
   # bhv: operations006
-  it 'the raw body is a non-null string even for an empty body' do
+  it 'the raw body is a string and never null even for an empty body' do
     client = FixedResponseApiClient.new(
       Petstore::Client::ApiHttpResponse.new(status_code: 204, body: '', headers: { 'Content-Type' => 'application/json' })
     )

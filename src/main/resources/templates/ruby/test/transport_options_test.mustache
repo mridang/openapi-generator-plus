@@ -547,7 +547,7 @@ describe {{moduleName}}::TransportOptions do
     end
 
     # bhv: misc186
-    it 'a non connection HTTP connection value or one with a CA bundle is refused when built' do
+    it 'a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built' do
       error = assert_raises(ArgumentError) do
         {{moduleName}}::TransportOptions.builder.connection(Faraday.new('http://localhost')).ca_cert_path('/tmp/ca.pem').build
       end

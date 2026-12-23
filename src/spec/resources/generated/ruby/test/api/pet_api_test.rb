@@ -1523,7 +1523,7 @@ describe Petstore::Client::Api::PetApi do
   describe 'with_http_info methods' do
     describe '#get_pet_by_id_with_http_info' do
       # bhv: operations048
-      it 'get pet by id with http info' do
+      it 'get pet by id with http info returns the full result with its status code' do
         result = @api.get_pet_by_id_with_http_info(1)
 
         _(result).wont_be_nil
@@ -1583,7 +1583,7 @@ describe Petstore::Client::Api::PetApi do
 
     describe '#find_pets_by_status_with_http_info' do
       # bhv: operations042
-      it 'find pets by status with http info' do
+      it 'find pets by status with http info returns the full result with its status code' do
         result = @api.find_pets_by_status_with_http_info(
           Petstore::Client::Api::Options::FindPetsByStatusOptions.new(status: 'available')
         )
@@ -1595,7 +1595,7 @@ describe Petstore::Client::Api::PetApi do
 
     describe '#get_pet_passport_with_http_info' do
       # bhv: operations054
-      it 'get pet passport with http info' do
+      it 'get pet passport with http info returns the full result with its status code' do
         result = @api.get_pet_passport_with_http_info(1)
 
         _(result).wont_be_nil

@@ -478,7 +478,7 @@ describe Petstore::Client::Api::StoreApi do
 
   describe '#get_order_by_id_with_http_info' do
     # bhv: operations105
-    it 'get order by id with http info' do
+    it 'get order by id with http info returns the full result with its status code' do
       result = @api.get_order_by_id_with_http_info(1)
 
       _(result).wont_be_nil

@@ -311,7 +311,7 @@ describe Petstore::Client::Errors::ApiException do
   end
 
   # bhv: errors025
-  it 'a serialization exception is an SDK root error' do
+  it 'a serialization error is a root error of the SDK' do
     err = Petstore::Client::Errors::SerializationException.new('boom')
 
     _(err).must_be_kind_of(::Petstore::Client::Errors::OpenAPIException)

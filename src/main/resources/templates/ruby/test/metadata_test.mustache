@@ -221,7 +221,7 @@ describe 'Metadata', 'round-trip and constants' do
   parallelize_me!
 
   # bhv: models011
-  it 'a round trip preserves additional properties' do
+  it 'a round trip preserves the additional properties of a model' do
     metadata = {{moduleName}}::Models::Metadata.new(
       additional_properties: { 'customField' => 'hello', 'anotherField' => 'world' }
     )
