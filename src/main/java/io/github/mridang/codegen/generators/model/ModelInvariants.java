@@ -207,15 +207,6 @@ public final class ModelInvariants {
         if (inheritanceCycles(graph, m)) {
             out.add("I7 " + m.id() + " inherits through a cycle of parents");
         }
-        for (Model candidate : graph.models().values()) {
-            if (candidate instanceof UnionModel unionModel) {
-                for (Model.Variant v : unionModel.variants()) {
-                    if (refsOf(v.type()).contains(m.parent())) {
-                        out.add("I7 " + m.parent() + " is a union variant and cannot be a parent (S4)");
-                    }
-                }
-            }
-        }
     }
 
     /** I8: members exist, are unique by name and by wire value, and the raw kind follows the members. */

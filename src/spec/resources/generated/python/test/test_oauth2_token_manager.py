@@ -254,7 +254,9 @@ class TestOAuth2TokenManager:
         assert token == "my_access_token"
 
     @pytest.mark.bhv("authoauthtwotokenmgr028")
-    def test_stores_refresh_token(self) -> None:
+    def test_the_token_manager_stores_the_refresh_token_from_a_token_response(
+        self,
+    ) -> None:
         manager = OAuth2TokenManager()
         api_client = _ScriptedApiClient(
             ApiHttpResponse(
@@ -397,7 +399,7 @@ class TestOAuth2TokenManager:
         assert len(api_client.requests) == 2
 
     @pytest.mark.bhv("authoauthtwotokenmgr030")
-    def test_throws_when_no_api_client_injected(self) -> None:
+    def test_raises_when_no_api_client_injected(self) -> None:
         manager = OAuth2TokenManager()
 
         # A wrong call order is a programming error: the invalid-state
@@ -781,7 +783,7 @@ class TestOAuth2TokenManager:
         assert len(api_client.requests) == 2
 
     @pytest.mark.bhv("authoauthtwotokenmgr031")
-    def test_throws_when_token_request_fails(self) -> None:
+    def test_raises_when_token_request_fails(self) -> None:
         manager = OAuth2TokenManager()
         api_client = _ScriptedApiClient(
             ApiHttpResponse(
@@ -802,7 +804,7 @@ class TestOAuth2TokenManager:
             pass
 
     @pytest.mark.bhv("authoauthtwotokenmgr036")
-    def test_token_response_missing_access_token_throws_typed_error(self) -> None:
+    def test_token_response_missing_access_token_raises_typed_error(self) -> None:
         # A 2xx response whose body omits access_token must surface as the
         # typed OAuth2TokenException, not silently cache an empty token.
         manager = OAuth2TokenManager()
@@ -825,7 +827,7 @@ class TestOAuth2TokenManager:
             pass
 
     @pytest.mark.bhv("authoauthtwotokenmgr001")
-    def test_a_2xx_token_response_that_is_not_json_raises_oauth2_token_error(
+    def test_a_2xx_token_response_that_is_not_json_raises_the_oauth2_token_error(
         self,
     ) -> None:
         # A 2xx body that is not a JSON object cannot yield a token: it

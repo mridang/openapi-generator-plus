@@ -20,10 +20,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.openapitools.codegen.config.CodegenConfigurator;
+import org.openapitools.codegen.config.CodegenConfiguratorUtils;
 
 class GenerationRunTest {
 
@@ -46,6 +49,19 @@ class GenerationRunTest {
             }
         }
         return files;
+    }
+
+    @Test
+    void anOptionGivenOnTheCommandLineSurvivesWhenThereIsNoConfigurationFile(@TempDir Path root) {
+        final Consumer<CodegenConfigurator> commandLine = configurator ->
+                CodegenConfiguratorUtils.applyAdditionalPropertiesKvpList(
+                        List.of("skipFormatter=true"), configurator);
+        final GenerationRun.Job job = new GenerationRun.Job("go", "go-plus", root.resolve("go"),
+                Map.of("generateExamples", "true"), commandLine, null);
+        final Map<String, Object> properties = GenerationRun.configurator(SPEC, job, options())
+                .toContext().getGeneratorSettings().getAdditionalProperties();
+        assertEquals("true", String.valueOf(properties.get("skipFormatter")));
+        assertEquals("true", String.valueOf(properties.get("generateExamples")));
     }
 
     @Test
@@ -111,6 +127,19 @@ class GenerationRunTest {
             final Map<String, String> expected = tree(each.resolve(language));
             assertFalse(expected.isEmpty());
             assertEquals(expected, tree(once.resolve(language)), language);
+        }
+    }
+
+    /** A language that runs alone changes the parsed document itself, and one that has company changes a copy. */
+    @Test
+    void aLanguageThatRunsAloneWritesWhatItWritesNextToAnotherOne(@TempDir Path alone, @TempDir Path together)
+            throws IOException {
+        GenerationRun.run(SPEC, List.of(job("go", together), job("python", together)), options().parseOnce(true));
+        for (String language : List.of("go", "python")) {
+            GenerationRun.run(SPEC, List.of(job(language, alone)), options().parseOnce(true));
+            final Map<String, String> expected = tree(together.resolve(language));
+            assertFalse(expected.isEmpty());
+            assertEquals(expected, tree(alone.resolve(language)), language);
         }
     }
 

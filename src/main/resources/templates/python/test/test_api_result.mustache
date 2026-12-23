@@ -46,7 +46,7 @@ class TestApiResult:
         assert result.raw_body == '{"id": 2}'
 
     @pytest.mark.bhv("results001")
-    def test_allows_nil_data_for_empty_responses(self) -> None:
+    def test_an_api_result_allows_none_data_for_an_empty_response(self) -> None:
         # A 204 No Content carries no deserialized payload, but raw_body is
         # always populated (an empty string when the server sent no body).
         result: ApiResult[None] = ApiResult(
@@ -59,7 +59,7 @@ class TestApiResult:
         assert len(result.headers) == 0
 
     @pytest.mark.bhv("results002")
-    def test_exposes_headers(self) -> None:
+    def test_an_api_result_exposes_the_response_headers(self) -> None:
         result: ApiResult[None] = ApiResult(
             status_code=200,
             data=None,

@@ -41,7 +41,7 @@ class RubyClientValuesTest {
     }
 
     @Test
-    void theExampleCallIsReturningSilentOrAbsent() {
+    void theExampleCallIsRenderedAsReturningSilentOrAbsentByTheOperationResult() {
         final CodegenOperation operation = new CodegenOperation();
         operation.operationId = "ping";
         final Map<String, Object> properties = new HashMap<>(Map.of("hasExampleOperation", true,
@@ -55,7 +55,7 @@ class RubyClientValuesTest {
     }
 
     @Test
-    void aSchemeIsOAuthOrPlain() {
+    void anOAuthSchemeOpensTheOAuthBlockAndNotThePlainOne() {
         final Map<String, Object> context = new HashMap<>(Map.of("isOAuth", true, "superArgs", List.of("a")));
         RubyClientValues.putScheme(context);
         assertEquals(List.of(true), context.get("rubyOAuthSchemes"));

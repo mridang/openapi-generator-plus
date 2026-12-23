@@ -174,7 +174,9 @@ class TestBearerAuthenticator:
         assert "***" in rendered
 
     @pytest.mark.bhv("langpython039")
-    def test_equal_credentials_are_not_equal_by_value(self) -> None:
+    def test_two_bearer_authenticators_with_equal_credentials_are_never_equal(
+        self,
+    ) -> None:
         """Authenticators compare by identity, so a secret is never compared or hashed by value."""
         first = BearerAuthenticator(host="https://api.example.com", token="xyz")
         second = BearerAuthenticator(host="https://api.example.com", token="xyz")

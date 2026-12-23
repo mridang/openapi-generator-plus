@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.operation;
 
+import io.github.mridang.codegen.generators.model.Regexes;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -113,7 +114,7 @@ public final class MultipartFileParts {
             boolean file = p.isBinary || p.isFile || (p.items != null && (p.items.isBinary || p.items.isFile));
             if (file && p.dataType != null && !p.dataType.contains(replacement)) {
                 if (wordPattern == null) {
-                    wordPattern = Pattern.compile("\\b" + word + "\\b");
+                    wordPattern = Regexes.of("\\b" + word + "\\b");
                 }
                 p.dataType = wordPattern.matcher(p.dataType).replaceAll(replacement);
                 p.datatypeWithEnum = p.dataType;

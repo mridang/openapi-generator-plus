@@ -125,7 +125,7 @@ class RubyDocValuesTest {
     }
 
     @Test
-    void aFlagOpensItsBlock() {
+    void aTrueFlagOpensItsMustacheBlockAndAFalseOneDoesNot() {
         assertEquals(YES, put(Map.of("hasServers", true)).get("rubyServerBlocks"));
         assertEquals(NO, put(Map.of()).get("rubyServerBlocks"));
     }

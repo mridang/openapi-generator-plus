@@ -38,7 +38,7 @@ describe 'Client' do
   end
 
   # bhv: lifecycle010
-  it 'construct with authenticator and nil transport options' do
+  it 'a client can be built with an authenticator and no transport options' do
     authenticator = {{moduleName}}::Auth::BearerAuthenticator.new('{{{basePathLiteral}}}', 'test-token')
 
     client = {{moduleName}}::{{clientClassName}}.new(authenticator, nil)
@@ -154,7 +154,7 @@ describe 'Client' do
   end
 
   # bhv: lifecycle003
-  it 'api key query accepts non ascii' do
+  it 'the API key authenticator in query mode accepts non-ASCII characters' do
     query_auth = {{moduleName}}::Auth::ApiKeyAuthenticator.new(
       '{{{basePathLiteral}}}', 'api_key', 'kéy', {{moduleName}}::Auth::ApiKeyLocation::QUERY
     )

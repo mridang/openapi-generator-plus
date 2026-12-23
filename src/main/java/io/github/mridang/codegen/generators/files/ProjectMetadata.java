@@ -25,6 +25,10 @@ import org.slf4j.Logger;
  * name and the full URLs of its servers. Template values are written into the generator's additional properties.
  */
 public final class ProjectMetadata {
+
+    /** A run of white space. */
+    private static final Pattern WHITE_SPACE = Pattern.compile("\\s+");
+
     private static final Pattern HTTP_URL = Pattern.compile("(?i)^https?://.*");
 
     private final Map<String, Object> additionalProperties;
@@ -182,7 +186,7 @@ public final class ProjectMetadata {
         texts.put("licenseUrl", Objects.toString(data.get("licenseUrl"), ""));
         texts.forEach((key, text) -> {
             data.put(key + "Markdown", DocText.markdownLine(text));
-            data.put(key + "Line", text.replaceAll("\\s+", " ").trim());
+            data.put(key + "Line", WHITE_SPACE.matcher(text).replaceAll(" ").trim());
             data.put(key + "Literal", literalBody.apply(text));
             data.put(key + "Json", jsonBody.apply(text));
             data.put(key + "Xml", DocText.Escape.XML.apply(text));

@@ -54,6 +54,12 @@ import org.openapitools.codegen.model.OperationsMap;
 @SuppressWarnings("unused")
 public class BetterElixirCodegen extends AbstractBetterCodegen {
 
+    /** A line break. */
+    private static final Pattern LINE_BREAK = Pattern.compile("\\r?\\n");
+
+    /** A run of white space. */
+    private static final Pattern WHITE_SPACE = Pattern.compile("\\s+");
+
     @Override
     protected String errorSchemaTemplate() {
         return "errors/schema_error.mustache";
@@ -1436,14 +1442,14 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         final String raw = text.replace("\\\"", "\"").replace("\\#{", "#{")
                 .replace("\\\\", "\\");
         final List<String> out = new ArrayList<>();
-        for (final String line : raw.strip().split("\\r?\\n", -1)) {
+        for (final String line : LINE_BREAK.split(raw.strip(), -1)) {
             final String trimmed = line.strip();
             if (trimmed.isEmpty()) {
                 out.add("#");
                 continue;
             }
             final StringBuilder current = new StringBuilder("#");
-            for (final String word : trimmed.split("\\s+", -1)) {
+            for (final String word : WHITE_SPACE.split(trimmed, -1)) {
                 if (current.length() > 1 && current.length() + 1 + word.length() > COMMENT_WIDTH) {
                     out.add(current.toString());
                     current.setLength(1);

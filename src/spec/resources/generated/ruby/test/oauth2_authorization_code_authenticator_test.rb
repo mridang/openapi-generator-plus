@@ -93,7 +93,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   end
 
   # bhv: authoauthtwoauthcode023
-  it 'the authorization url carries a PKCE S256 challenge that the code exchange proves' do
+  it 'the authorization URL carries a PKCE S256 challenge that the code exchange proves' do
     params = pkce_challenge_of(auth.build_authorization_url('s'))
     _(params['code_challenge_method']).must_equal 'S256'
     _(params['code_challenge']).must_match(/\A[A-Za-z0-9_-]{43}\z/)
@@ -141,7 +141,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   end
 
   # bhv: auth020
-  it 'a PKCE code verifier is sent only with the first code exchange never with a refresh' do
+  it 'a PKCE code verifier is sent only with the first code exchange and never with a refresh' do
     client = FakeAuthCodeClient.new([{ status: 200, body: { 'access_token' => 'tok', 'expires_in' => 3600 } }])
     auth.api_client = client
 
@@ -152,7 +152,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
 
   # F855: a 401 drops the cached access token and keeps the refresh token.
   # bhv: authoauthtwoauthcode016
-  it 'invalidate Access Token drops the access token and keeps the refresh token' do
+  it 'invalidateAccessToken drops the access token and keeps the refresh token' do
     client = FakeAuthCodeClient.new([
                                       { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => 3600 } },
                                       { status: 200, body: { 'access_token' => 'tok_new', 'expires_in' => 3600 } }
@@ -295,7 +295,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   end
 
   # bhv: authoauthtwoauthcode027
-  it 'throws before exchange code called' do
+  it 'raises before exchange code called' do
     # Requesting a token before the code exchange is a wrong call order:
     # the invalid-state RuntimeError, not an SDK error.
     error = assert_raises(RuntimeError) do
@@ -421,7 +421,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   end
 
   # bhv: authbasic006
-  it 'redacts secret' do
+  it 'the authorization code authenticator hides its secrets when printed' do
     # client-secret-leak-in-default-repr: the default Object#inspect dumps
     # every instance variable, leaking @client_secret. The overridden
     # inspect must mask it.
@@ -442,7 +442,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   end
 
   # bhv: authoauthtwoauthcode024
-  it 'the code exchange goes to token Url and the refresh grant to refresh Url' do
+  it 'the code exchange goes to tokenUrl and the refresh grant to refreshUrl' do
     client = FakeAuthCodeClient.new([
                                       { status: 200, body: { 'access_token' => 'tok_abc', 'refresh_token' => 'ref_xyz', 'expires_in' => -1 } },
                                       { status: 200, body: { 'access_token' => 'tok_refreshed', 'expires_in' => 3600 } }
@@ -507,7 +507,7 @@ describe Petstore::Client::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator do
   end
 
   # bhv: auth014
-  it 'the authorization URL encodes spaces between scopes as 20 never as a plus sign' do
+  it 'the authorization URL encodes spaces between scopes as %20 never as a plus sign' do
     url = auth.build_authorization_url
 
     _(url).must_include 'scope=read%20write'

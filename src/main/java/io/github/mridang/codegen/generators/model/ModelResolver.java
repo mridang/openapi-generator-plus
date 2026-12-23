@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 
 /**
@@ -28,6 +29,9 @@ import javax.annotation.Nullable;
  */
 @SuppressWarnings({"rawtypes", "unchecked"})
 public final class ModelResolver {
+
+    /** A text that holds a letter or a digit. */
+    private static final Pattern LETTER_OR_DIGIT = Pattern.compile("(?s).*[\\p{L}\\p{N}].*");
 
     private static final String REF_PREFIX = "#/components/schemas/";
     private static final int MAX_DEPTH = 32;
@@ -613,7 +617,7 @@ public final class ModelResolver {
     @Nullable
     private static String authorName(@Nullable Object names, int index, String wire) {
         String text = authorText(names, index, wire);
-        return text != null && text.matches("(?s).*[\\p{L}\\p{N}].*") ? text : null;
+        return text != null && LETTER_OR_DIGIT.matcher(text).matches() ? text : null;
     }
 
     /**

@@ -456,6 +456,30 @@ class BetterKotlinCodegenTest {
     }
 
 
+    /* The files are wrapped side by side, and every one of them is wrapped. */
+    @Test
+    void everyModelFileOfALargeOutputIsWrapped() throws IOException {
+        Path out = Files.createTempDirectory("kotlin-wrap-many");
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        codegen.setOutputDir(out.toString());
+        codegen.setModelPackage("com.example.models");
+        codegen.additionalProperties().put("skipFormatter", "true");
+        String line = "  val name: " + "T".repeat(140) + ",";
+        List<Path> models = new java.util.ArrayList<>();
+        for (int i = 0; i < 40; i++) {
+            Path model = out.resolve("src/main/kotlin/com/example/models/M" + i + ".kt");
+            Files.createDirectories(java.util.Objects.requireNonNull(model.getParent()));
+            Files.writeString(model, "data class M" + i + "(\n" + line + "\n)", java.nio.charset.StandardCharsets.UTF_8);
+            models.add(model);
+        }
+
+        codegen.postProcess();
+
+        for (Path model : models) {
+            assertTrue(Files.readString(model).contains("  val name:\n        TTT"), model.toString());
+        }
+    }
+
     /* F862: an authenticator reads the variable the shared generator named for each credential. */
     @Test
     void credentialVariablesAreReadByFieldName() {
