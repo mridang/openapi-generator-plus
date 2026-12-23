@@ -353,7 +353,7 @@ test('supplying both an API key and an API key provider is refused', function ()
         'a',
         ApiKeyLocation::HEADER,
         fn (): string => 'b'
-    ))->toThrow(\InvalidArgumentException::class, 'not both');
+    ))->toThrow(\InvalidArgumentException::class, 'Pass either apiKey or apiKeyProvider, not both');
 })->group('misc060');
 
 test('the string form of an API key authenticator masks the key', function (): void {

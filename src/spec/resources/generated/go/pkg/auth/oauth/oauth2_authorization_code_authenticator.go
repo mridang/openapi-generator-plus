@@ -87,13 +87,14 @@ func (a *OAuth2AuthorizationCodeAuthenticator) currentPKCEVerifier() string {
 	return a.pkceVerifier
 }
 
-// takePKCEVerifier returns the stored verifier and forgets it.
-func (a *OAuth2AuthorizationCodeAuthenticator) takePKCEVerifier() string {
+// forgetPKCEVerifier drops the stored verifier when it is still the given one,
+// so a verifier from a URL built meanwhile is kept.
+func (a *OAuth2AuthorizationCodeAuthenticator) forgetPKCEVerifier(verifier string) {
 	a.pkceMu.Lock()
 	defer a.pkceMu.Unlock()
-	verifier := a.pkceVerifier
-	a.pkceVerifier = ""
-	return verifier
+	if verifier != "" && a.pkceVerifier == verifier {
+		a.pkceVerifier = ""
+	}
 }
 
 // setPKCEVerifier replaces the stored verifier. OpenID Connect rediscovery uses
@@ -231,9 +232,10 @@ func (a *OAuth2AuthorizationCodeAuthenticator) exchangeCode(ctx context.Context,
 		"client_secret": a.clientSecret,
 		"redirect_uri":  a.redirectURI,
 	}
-	/* A verifier exists only after BuildAuthorizationURL; it is single-use, so
-	 * it is dropped whether or not the exchange succeeds. */
-	if verifier := a.takePKCEVerifier(); verifier != "" {
+	/* A verifier exists only after BuildAuthorizationURL. It is spent by a
+	 * successful exchange only, so a retry after a failed one still carries it. */
+	verifier := a.currentPKCEVerifier()
+	if verifier != "" {
 		params["code_verifier"] = verifier
 	}
 	/* Exchange always POSTs this code and replaces the session; the caching
@@ -241,6 +243,7 @@ func (a *OAuth2AuthorizationCodeAuthenticator) exchangeCode(ctx context.Context,
 	if err := a.tokenManager.exchange(ctx, a.tokenURL, params, idTokenCheck); err != nil {
 		return err
 	}
+	a.forgetPKCEVerifier(verifier)
 	a.tokenExchanged.Store(true)
 	return nil
 }

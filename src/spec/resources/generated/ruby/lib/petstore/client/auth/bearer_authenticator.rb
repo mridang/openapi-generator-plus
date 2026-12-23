@@ -29,7 +29,7 @@ module Petstore::Client
       def initialize(host, token = nil, token_provider: nil, env: ENV, token_env: "#{ENV_PREFIX}_TOKEN")
         super()
         token = token.expose if token.is_a?(SecretString)
-        raise ArgumentError, 'Pass a Bearer token or a token provider, not both' if token && token_provider
+        raise ArgumentError, 'Pass either token or token_provider, not both' if token && token_provider
 
         @token_provider = token_provider
         token = credential_from(token, token_env, env) unless token_provider

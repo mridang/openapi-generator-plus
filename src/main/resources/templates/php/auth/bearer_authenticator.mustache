@@ -32,7 +32,7 @@ class BearerAuthenticator extends BaseAuthenticator
             $token = $token->{{secretAccessor}}();
         }
         if ($token !== null && $tokenProvider !== null) {
-            throw new \InvalidArgumentException('Pass either a bearer token or a token provider, not both');
+            throw new \InvalidArgumentException('Pass either token or tokenProvider, not both');
         }
         if ($token === null && $tokenProvider === null) {
             /* Order: explicit token or provider, then the environment variable. A provider that
