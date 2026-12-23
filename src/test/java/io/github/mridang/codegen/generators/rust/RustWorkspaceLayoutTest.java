@@ -75,6 +75,19 @@ class RustWorkspaceLayoutTest {
   }
 
   @Test
+  void theModuleIndexOfAOneCrateListsEveryModelInNameOrder(@TempDir Path work) throws IOException {
+    final String index = Files.readString(generate(work, Map.of()).resolve("src/models/mod.rs"));
+    final java.util.List<String> names = java.util.List.of("owner", "pet", "problem", "toy");
+    int last = -1;
+    for (final String name : names) {
+      assertThat(index).contains("pub use " + name + "::*;");
+      final int at = index.indexOf("mod " + name + ";");
+      assertThat(at).isGreaterThan(last);
+      last = at;
+    }
+  }
+
+  @Test
   void aLargeSpecificationPutsItsModelsInCratesAndTheSharedModulesInACore(@TempDir Path work) throws IOException {
     final Path out = generate(work, Map.of("modelsPerCrate", "2"));
 

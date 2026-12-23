@@ -6,10 +6,14 @@ import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.SpecVersion;
+import io.swagger.v3.oas.models.media.BinarySchema;
 import io.swagger.v3.oas.models.media.Content;
+import io.swagger.v3.oas.models.media.JsonSchema;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -41,6 +45,12 @@ import org.slf4j.Logger;
  *
  * <p>Without an item schema, an array is the complete content of a JSON Lines or JSON text sequence
  * body, and its {@code items} is the schema of each item.
+ *
+ * <p>A response that declares server-sent events and a JSON Lines or JSON text sequence type keeps
+ * the framing it declares first, because one stream method reads one of them.
+ *
+ * <p>A request body is not streamed: a JSON Lines or JSON text sequence request body is bytes the
+ * caller supplies, whatever schema or item schema it declares, and the rule says so in a warning.
  */
 public final class StreamedMediaTypeRule implements CustomNormalizationRule {
 
@@ -98,19 +108,27 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
 
     @Override
     public void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
+        // A path that refers to a reusable path item is replaced by a copy of it only after this rule
+        // ran, so the reusable path items are read here too (#714).
+        final List<PathItem> items = new ArrayList<>();
         if (openAPI.getPaths() != null) {
-            for (Map.Entry<String, PathItem> path : openAPI.getPaths().entrySet()) {
-                if (path.getValue() == null) {
+            items.addAll(openAPI.getPaths().values());
+        }
+        if (openAPI.getComponents() != null && openAPI.getComponents().getPathItems() != null) {
+            items.addAll(openAPI.getComponents().getPathItems().values());
+        }
+        for (PathItem item : items) {
+            if (item == null) {
+                continue;
+            }
+            for (Operation operation : item.readOperations()) {
+                rewriteRequest(openAPI, operation.getRequestBody(), logger);
+                if (operation.getResponses() == null) {
                     continue;
                 }
-                for (Operation operation : path.getValue().readOperations()) {
-                    if (operation.getResponses() == null) {
-                        continue;
-                    }
-                    for (Map.Entry<String, ApiResponse> response : operation.getResponses().entrySet()) {
-                        if (response.getValue() != null) {
-                            rewriteContent(openAPI, response.getValue().getContent(), logger);
-                        }
+                for (Map.Entry<String, ApiResponse> response : operation.getResponses().entrySet()) {
+                    if (response.getValue() != null) {
+                        rewriteContent(openAPI, response.getValue().getContent(), logger);
                     }
                 }
             }
@@ -122,16 +140,93 @@ public final class StreamedMediaTypeRule implements CustomNormalizationRule {
                 }
             }
         }
+        if (openAPI.getComponents() != null && openAPI.getComponents().getRequestBodies() != null) {
+            for (RequestBody body : openAPI.getComponents().getRequestBodies().values()) {
+                rewriteRequest(openAPI, body, logger);
+            }
+        }
+    }
+
+    /**
+     * Makes the JSON Lines and JSON text sequence media types of a request body binary (#677). No
+     * SDK writes a sequence of items, so the caller serialises them and passes the bytes; typed as
+     * its schema, the body would be written as one JSON document under a content type that
+     * promises one value per line or record.
+     */
+    private static void rewriteRequest(OpenAPI openAPI, @Nullable RequestBody body, Logger logger) {
+        if (body == null || body.getContent() == null) {
+            return;
+        }
+        for (Map.Entry<String, MediaType> entry : body.getContent().entrySet()) {
+            final MediaType media = entry.getValue();
+            final String base = baseType(entry.getKey());
+            if (media == null || (!isJsonLines(base) && !isJsonSeq(base))) {
+                continue;
+            }
+            if (media.getExtensions() != null) {
+                media.getExtensions().remove(ITEM_SCHEMA_EXTENSION);
+                media.getExtensions().remove(SEQUENTIAL_EXTENSION);
+            }
+            final Schema<?> declared = media.getSchema();
+            if (declared != null && "binary".equals(declared.getFormat())) {
+                continue;
+            }
+            media.setSchema(binary(openAPI));
+            logger.warn("Spec warning: the request body {} is a sequence of items, which no SDK writes;"
+                    + " the body is bytes that the caller supplies.", entry.getKey());
+        }
+    }
+
+    /** The schema of a binary body, in the form the version of the document reads. */
+    private static Schema<?> binary(OpenAPI openAPI) {
+        final String version = openAPI.getOpenapi();
+        if (version == null || version.startsWith("3.0")) {
+            return new BinarySchema();
+        }
+        final Schema<?> schema = new JsonSchema();
+        schema.setSpecVersion(SpecVersion.V31);
+        schema.setTypes(new java.util.LinkedHashSet<>(List.of("string")));
+        schema.setFormat("binary");
+        return schema;
     }
 
     private void rewriteContent(OpenAPI openAPI, @Nullable Content content, Logger logger) {
         if (content == null) {
             return;
         }
+        keepOneFraming(content, logger);
         for (Map.Entry<String, MediaType> entry : content.entrySet()) {
             if (entry.getValue() != null) {
                 rewriteMediaType(openAPI, entry.getKey(), entry.getValue(), logger);
             }
+        }
+    }
+
+    /**
+     * Leaves a response one way to frame its stream (#766). A stream method reads server-sent events
+     * or a sequence of JSON values, not both, and asks for every media type its response declares, so
+     * a response that declares both keeps the one it declares first.
+     */
+    private static void keepOneFraming(Content content, Logger logger) {
+        String first = null;
+        final List<String> dropped = new ArrayList<>();
+        for (String mediaType : content.keySet()) {
+            final String base = baseType(mediaType);
+            final boolean sse = SSE.equals(base);
+            if (!sse && !isJsonLines(base) && !isJsonSeq(base)) {
+                continue;
+            }
+            final String framing = sse ? "events" : "values";
+            if (first == null) {
+                first = framing;
+            } else if (!first.equals(framing)) {
+                dropped.add(mediaType);
+            }
+        }
+        for (String mediaType : dropped) {
+            content.remove(mediaType);
+            logger.warn("Spec warning: a response offers server-sent events and a sequence of JSON values;"
+                    + " the stream is read in the framing declared first, and {} is not requested.", mediaType);
         }
     }
 

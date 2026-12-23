@@ -247,6 +247,86 @@ class AbstractBetterCodegenOutputTest {
   }
 
   /**
+   * One document with a tuple as a response, the items of an array, a nested property, a map value, an
+   * {@code allOf} member's property, a parameter and a component gives the same source files when it
+   * declares OpenAPI 3.1 as when it declares 3.2, in every language (#679).
+   */
+  @Test
+  void aTupleIsTheSameTypeInA31AndA32Document() throws IOException {
+    String document = """
+        openapi: VERSION
+        info: {title: Special Text, version: 1.0.0}
+        servers: [{url: 'https://api.example'}]
+        paths:
+          /position:
+            get:
+              operationId: getPosition
+              parameters:
+                - {name: near, in: query, schema: {type: array, prefixItems: [{type: number}, {type: number}]}}
+                - {name: range, in: query, schema: {$ref: '#/components/schemas/Range'}}
+              responses:
+                '200':
+                  description: ok
+                  content:
+                    application/json:
+                      schema: {type: array, prefixItems: [{type: number, title: latitude}, {type: number, title: longitude}]}
+          /track:
+            get:
+              operationId: getTrack
+              responses:
+                '200':
+                  description: ok
+                  content:
+                    application/json:
+                      schema: {$ref: '#/components/schemas/Track'}
+        components:
+          schemas:
+            Range: {type: array, prefixItems: [{type: string}, {type: boolean}]}
+            Track:
+              allOf:
+                - type: object
+                  properties:
+                    start: {type: array, prefixItems: [{type: string}, {type: number}]}
+                - type: object
+                  properties:
+                    points:
+                      type: array
+                      items: {type: array, prefixItems: [{type: boolean}, {type: number}]}
+                    marks:
+                      type: object
+                      additionalProperties: {type: array, prefixItems: [{type: number}, {type: boolean}]}
+                    leg:
+                      type: object
+                      properties:
+                        end: {type: array, prefixItems: [{type: boolean}, {type: string}]}
+        """;
+    List<String> different = new ArrayList<>();
+    for (Language language : ModelOutputRules.LANGUAGES) {
+      List<String> written = new ArrayList<>();
+      for (String version : List.of("3.1.0", "3.2.0")) {
+        Path spec = dir.resolve("tuples-" + version + ".yaml");
+        Files.writeString(spec, document.replace("VERSION", version));
+        Path out = dir.resolve("tuples-" + version + "-" + language.name);
+        Map<String, Object> props = new HashMap<>(BenchmarkRunner.properties(language.name, "Special Text"));
+        props.put("skipFormatter", "true");
+        ClientGenerator.generateClient(language.name + "-plus", props, out, spec.toString());
+        written.add(sources(out, language.name.equals("ruby") ? ".rb" : language.extension));
+      }
+      List<String> older = Splitter.on('\n').splitToList(written.get(0));
+      List<String> newer = Splitter.on('\n').splitToList(written.get(1));
+      for (int i = 0; i < Math.max(older.size(), newer.size()); i++) {
+        String line = i < older.size() ? older.get(i) : "no line";
+        String other = i < newer.size() ? newer.get(i) : "no line";
+        if (!line.equals(other)) {
+          different.add(language.name + " 3.1 [" + line.strip() + "] 3.2 [" + other.strip() + "]");
+          break;
+        }
+      }
+    }
+    assertEquals(List.of(), different);
+  }
+
+  /**
    * The client type takes its name from the {@code clientClassName} option, so an example or a sentence of a
    * document that names it by the default names a type that does not exist (#606). The clients of other libraries
    * ({@code http.Client}, {@code reqwest::Client}) keep their names.

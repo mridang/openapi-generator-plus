@@ -13,7 +13,7 @@ class TestValueSerializerPath:
         assert ValueSerializer.serialize("a%b", "path", "string") == "a%25b"
 
     @pytest.mark.bhv("serialization110")
-    def test_an_absent_or_nil_value_is_sent_as_null_in_the_query_and_as_an_empty_value_elsewhere(
+    def test_an_absent_or_none_value_is_sent_as_null_in_the_query_and_as_an_empty_value_elsewhere(
         self,
     ) -> None:
         assert ValueSerializer.serialize(None, "path", "string") == ""
@@ -154,7 +154,7 @@ class TestValueSerializerPath:
 
 class TestValueSerializerQuery:
     @pytest.mark.bhv("serializationparam067")
-    def test_null_returns_nil(self) -> None:
+    def test_a_none_query_value_serializes_to_none(self) -> None:
         assert ValueSerializer.serialize(None, "query", "string") is None
 
     @pytest.mark.bhv("serializationparam096")
@@ -206,7 +206,9 @@ class TestValueSerializerQuery:
         )
 
     @pytest.mark.bhv("serializationparam015")
-    def test_array_returns_list_for_multi(self) -> None:
+    def test_a_query_array_in_the_multi_format_returns_its_values_as_a_list(
+        self,
+    ) -> None:
         assert ValueSerializer.serialize(
             ["a", "b", "c"], "query", "array", "multi"
         ) == ["a", "b", "c"]
@@ -277,7 +279,7 @@ class TestValueSerializerHeader:
         assert ValueSerializer.serialize(True, "header", "boolean") == "true"
 
     @pytest.mark.bhv("serializationparam005")
-    def test_array_joins_with_comma(self) -> None:
+    def test_a_header_array_joins_its_values_with_commas(self) -> None:
         assert ValueSerializer.serialize(["a", "b", "c"], "header", "array") == "a,b,c"
 
     @pytest.mark.bhv("serializationparam030")
@@ -418,7 +420,9 @@ class TestSpaceDelimitedStyle:
         )
 
     @pytest.mark.bhv("serializationparam094")
-    def test_space_delimited_array_with_explode_true_returns_list(self) -> None:
+    def test_a_space_delimited_array_with_explode_true_returns_the_values_as_a_list(
+        self,
+    ) -> None:
         assert ValueSerializer.serialize_styled(
             "color", ["blue", "black"], "query", "array", None, "spaceDelimited", True
         ) == ["blue", "black"]
@@ -497,7 +501,7 @@ class TestFormStyleWithExplode:
         ) == ["blue"]
 
     @pytest.mark.bhv("serializationparam040")
-    def test_form_null_returns_nil_for_query_location(self) -> None:
+    def test_form_null_returns_none_for_query_location(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "color", None, "query", "string", None, "form", True
@@ -648,7 +652,7 @@ class TestDeepObjectSerialization:
         )
 
     @pytest.mark.bhv("serializationparam061")
-    def test_null_returns_empty_map(self) -> None:
+    def test_a_none_deep_object_value_serializes_to_no_parameters(self) -> None:
         result = ValueSerializer.serialize_deep_object("filter", None)
         assert result == {}
 
@@ -808,19 +812,19 @@ class TestPathEncodingParity:
         assert ValueSerializer.serialize("abc123", "path", "string") == "abc123"
 
     @pytest.mark.bhv("serializationparam092")
-    def test_a_space_is_encoded_as_20(self) -> None:
+    def test_a_space_in_a_path_value_is_encoded_as_percent_20(self) -> None:
         assert ValueSerializer.serialize("a b", "path", "string") == "a%20b"
 
     @pytest.mark.bhv("serializationparam091")
-    def test_slash_encoded(self) -> None:
+    def test_a_slash_in_a_path_value_is_percent_encoded(self) -> None:
         assert ValueSerializer.serialize("a/b", "path", "string") == "a%2Fb"
 
     @pytest.mark.bhv("serializationparam079")
-    def test_question_mark_encoded(self) -> None:
+    def test_a_question_mark_in_a_path_value_is_percent_encoded(self) -> None:
         assert ValueSerializer.serialize("a?b", "path", "string") == "a%3Fb"
 
     @pytest.mark.bhv("serializationparam043")
-    def test_hash_encoded(self) -> None:
+    def test_a_hash_sign_in_a_path_value_is_percent_encoded(self) -> None:
         assert ValueSerializer.serialize("a#b", "path", "string") == "a%23b"
 
     @pytest.mark.bhv("serializationparam026")
@@ -842,7 +846,7 @@ class TestPathEncodingParity:
         )
 
     @pytest.mark.bhv("serializationparam034")
-    def test_empty_string_preserved(self) -> None:
+    def test_an_empty_string_path_value_is_kept_as_an_empty_string(self) -> None:
         assert ValueSerializer.serialize("", "path", "string") == ""
 
     @pytest.mark.bhv("serializationparam070")
@@ -850,7 +854,7 @@ class TestPathEncodingParity:
         assert ValueSerializer.serialize(None, "path", "string") == ""
 
     @pytest.mark.bhv("serializationparam089")
-    def test_simple_style_encodes_value(self) -> None:
+    def test_a_scalar_in_the_simple_style_is_percent_encoded(self) -> None:
         assert (
             ValueSerializer.serialize_styled(
                 "color", "a b", "path", "string", None, "simple", False
@@ -920,7 +924,7 @@ class TestPathEncodingParity:
         )
 
     @pytest.mark.bhv("serializationparam033")
-    def test_empty_string_path_param_throws(self) -> None:
+    def test_empty_string_path_param_raises(self) -> None:
         # Gap W — empty-string path values silently produce malformed
         # URLs like `/resource//details`; reject at serialization time so
         # callers see the real error rather than a downstream 404.

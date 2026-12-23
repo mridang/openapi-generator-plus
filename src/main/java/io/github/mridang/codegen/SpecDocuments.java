@@ -1,8 +1,11 @@
 package io.github.mridang.codegen;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import io.swagger.v3.core.util.Yaml;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
+import io.swagger.v3.core.util.ObjectMapperFactory;
 import io.swagger.v3.parser.core.models.AuthorizationValue;
+import io.swagger.v3.parser.util.DeserializationUtils;
 import java.io.File;
 import java.io.IOException;
 import java.lang.ref.SoftReference;
@@ -13,6 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
 import javax.annotation.Nullable;
+import org.yaml.snakeyaml.LoaderOptions;
 
 /**
  * The bytes and the parsed tree of each specification file a generation reads, shared by every
@@ -37,7 +41,48 @@ public final class SpecDocuments {
 
     private static final ConcurrentMap<String, Remote> REMOTES = new ConcurrentHashMap<>();
 
+    /** The swagger-parser system property that caps the code points of one YAML document. */
+    private static final String MAX_YAML_CODE_POINTS = "maxYamlCodePoints";
+
+    /**
+     * The cap the generator raises the limit to when the user has not set one: SnakeYAML's
+     * default of 3 MB rejects large real specs such as the OpenAI API description (about 4 MB).
+     */
+    private static final String MAX_YAML_CODE_POINTS_VALUE = "50000000";
+
+    /** One mapper per code-point limit; there is one limit in a run. */
+    private static final ConcurrentMap<Integer, ObjectMapper> MAPPERS = new ConcurrentHashMap<>();
+
     private SpecDocuments() {}
+
+    /**
+     * Raises the YAML code-point limit swagger-parser reads, unless the user set one already.
+     * swagger-parser copies the property into a static options object once, when its
+     * DeserializationUtils class loads, so a spec parsed before this runs would freeze the
+     * 3 MB default. The live options object is therefore raised too, not only the property.
+     */
+    public static void raiseYamlCodePointLimit() {
+        if (System.getProperty(MAX_YAML_CODE_POINTS) == null) {
+            System.setProperty(MAX_YAML_CODE_POINTS, MAX_YAML_CODE_POINTS_VALUE);
+            DeserializationUtils.getOptions().setMaxYamlCodePoints(Integer.valueOf(MAX_YAML_CODE_POINTS_VALUE));
+        }
+    }
+
+    /**
+     * The mapper every reader of a document as written parses it with. The shared mapper of
+     * swagger-core keeps the 3 MB limit of SnakeYAML, so this one takes the limit swagger-parser
+     * has, and a document the parser accepts is never refused here.
+     *
+     * @return the mapper for YAML and JSON documents
+     */
+    static ObjectMapper yaml() {
+        raiseYamlCodePointLimit();
+        return MAPPERS.computeIfAbsent(DeserializationUtils.getOptions().getMaxYamlCodePoints(), limit -> {
+            final LoaderOptions options = new LoaderOptions();
+            options.setCodePointLimit(limit);
+            return ObjectMapperFactory.createYaml(YAMLFactory.builder().loaderOptions(options).build());
+        });
+    }
 
     /**
      * Returns the tree of the document at a location: a local file, a URL or a class path resource.
@@ -160,7 +205,7 @@ public final class SpecDocuments {
                     return null;
                 }
                 try {
-                    kept = Yaml.mapper().readTree(content);
+                    kept = yaml().readTree(content);
                 } catch (IOException | RuntimeException e) {
                     return null;
                 }
@@ -209,7 +254,7 @@ public final class SpecDocuments {
                         .computeIfAbsent(file.toFile().getAbsolutePath(), key -> new AtomicLong())
                         .incrementAndGet();
                 try {
-                    kept = Yaml.mapper().readTree(content);
+                    kept = yaml().readTree(content);
                 } catch (IOException | RuntimeException e) {
                     unparsable = true;
                     throw e;

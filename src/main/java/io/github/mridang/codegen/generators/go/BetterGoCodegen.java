@@ -60,6 +60,12 @@ import org.openapitools.codegen.model.OperationsMap;
 @SuppressWarnings("unused")
 public class BetterGoCodegen extends AbstractBetterCodegen {
 
+    /** A character a Go name cannot hold. */
+    private static final Pattern NOT_A_WORD_CHARACTER = Pattern.compile("[^A-Za-z0-9_]");
+
+    /** A line break. */
+    private static final Pattern LINE_BREAK = Pattern.compile("\r?\n");
+
     @Override
     protected String errorSchemaTemplate() {
         return "errors/schema_error.mustache";
@@ -588,8 +594,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     @Override
     protected List<FileContentFixup> getFileContentFixups() {
-        return List.of(FileContentFixup.literal(".go", ", )", ")"));
+        return CONTENT_FIXUPS;
     }
+
+    /** Built once, because every written file asks for them. */
+    private static final List<FileContentFixup> CONTENT_FIXUPS =
+            List.of(FileContentFixup.literal(".go", ", )", ")"));
 
     /**
      * Adds to the row of one Options parameter the lists the options template loops over.
@@ -1031,6 +1041,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         }
         op.vendorExtensions.put("x-security-order", order);
         return op;
+    }
+
+    /** Every field Go keeps is decided before the models are built. */
+    @Override
+    protected boolean buildsInParallel() {
+        return true;
     }
 
     /** Puts the operation's auth methods in the order recorded by {@link #fromOperation}. */
@@ -1516,7 +1532,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * @return a legal Go identifier
      */
     static String goIdentifier(String name) {
-        final String clean = name.replaceAll("[^A-Za-z0-9_]", "");
+        final String clean = NOT_A_WORD_CHARACTER.matcher(name).replaceAll("");
         if (clean.isEmpty() || Character.isDigit(clean.charAt(0))) {
             return "N" + clean;
         }
@@ -1891,7 +1907,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     @Override
     protected String docProseText(final String text) {
-        return text.replaceAll("\r?\n", "\n// ");
+        return LINE_BREAK.matcher(text).replaceAll("\n// ");
     }
 
     @Override

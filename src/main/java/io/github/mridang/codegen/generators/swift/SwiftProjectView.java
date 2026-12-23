@@ -4,12 +4,16 @@ import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
  * The optional parts of a generated Swift package, as lists of no items or one. The options are
  * read when a template is rendered, after all of them are known.
  */
 public final class SwiftProjectView {
+
+    /** A run of white space. */
+    private static final Pattern WHITE_SPACE = Pattern.compile("\\s+");
 
     private final Map<String, Object> properties;
 
@@ -47,7 +51,7 @@ public final class SwiftProjectView {
 
     /** The license as the comment on the first line: its SPDX identifier, or its name. */
     public String licenseComment() {
-        final String id = Objects.toString(properties.get("licenseId"), "").replaceAll("\\s+", " ");
+        final String id = WHITE_SPACE.matcher(Objects.toString(properties.get("licenseId"), "")).replaceAll(" ");
         return spdxLicense() ? "// SPDX-License-Identifier: " + id : "// License: " + id;
     }
 

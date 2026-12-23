@@ -71,7 +71,6 @@ import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.ParseOptions;
-import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import org.openapitools.codegen.CodegenComposedSchemas;
 import org.openapitools.codegen.CodegenDiscriminator;
 import org.openapitools.codegen.CodegenModel;
@@ -154,63 +153,6 @@ class AbstractBetterCodegenTest {
         rows.add(List.of("ruby", "#{x}", "'#{x}'"));
         rows.add(List.of("swift", "\\(x)", "\"\\\\(x)\""));
         return rows;
-    }
-
-    @Test
-    @DisplayName("the YAML code-point limit is raised when the user has not set one")
-    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
-    void yamlCodePointLimitIsRaisedWhenUnset() {
-        final String before = System.getProperty("maxYamlCodePoints");
-        try {
-            System.clearProperty("maxYamlCodePoints");
-            AbstractBetterCodegen.raiseYamlCodePointLimit();
-            assertEquals("50000000", System.getProperty("maxYamlCodePoints"));
-        } finally {
-            restoreProperty(before);
-        }
-    }
-
-    @Test
-    @DisplayName("a YAML code-point limit the user set is left as it is")
-    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
-    void yamlCodePointLimitKeepsUserValue() {
-        final String before = System.getProperty("maxYamlCodePoints");
-        try {
-            System.setProperty("maxYamlCodePoints", "123");
-            AbstractBetterCodegen.raiseYamlCodePointLimit();
-            assertEquals("123", System.getProperty("maxYamlCodePoints"));
-        } finally {
-            restoreProperty(before);
-        }
-    }
-
-    @Test
-    @DisplayName("a YAML document over 3 MB parses once the generator has raised the limit")
-    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
-    void yamlDocumentLargerThanSnakeYamlDefaultParses() {
-        final String before = System.getProperty("maxYamlCodePoints");
-        try {
-            System.clearProperty("maxYamlCodePoints");
-            io.swagger.v3.parser.util.DeserializationUtils.getOptions()
-                    .setMaxYamlCodePoints(3 * 1024 * 1024);
-            AbstractBetterCodegen.raiseYamlCodePointLimit();
-            final String yaml = "openapi: 3.0.0\ninfo:\n  title: Large API\n  version: '1'\n"
-                    + "  description: '" + "x".repeat(3_200_000) + "'\npaths: {}\n";
-            final SwaggerParseResult result =
-                    new OpenAPIV3Parser().readContents(yaml, null, new ParseOptions());
-            assertNotNull(result.getOpenAPI(), String.valueOf(result.getMessages()));
-            assertEquals("Large API", result.getOpenAPI().getInfo().getTitle());
-        } finally {
-            restoreProperty(before);
-        }
-    }
-
-    private static void restoreProperty(String value) {
-        if (value == null) {
-            System.clearProperty("maxYamlCodePoints");
-        } else {
-            System.setProperty("maxYamlCodePoints", value);
-        }
     }
 
     @Test
@@ -510,6 +452,48 @@ class AbstractBetterCodegenTest {
             assertTrue(serial.size() > 2000, language + ": " + serial.size());
             assertEquals(serial, tree(runs.get(1)), language);
             assertEquals(serial, tree(runs.get(2)), language);
+        }
+    }
+
+    /** Our names skip the patterns of upstream when they would pass unchanged, so the answers are held against upstream. */
+    @Test
+    void aNameIsSanitisedAsUpstreamDoes() {
+        final org.openapitools.codegen.DefaultCodegen upstream = new org.openapitools.codegen.DefaultCodegen();
+        final AbstractBetterCodegen ours = codegen("go");
+        for (final String name : java.util.Arrays.asList(null, "", "$", "$ref", "plain", "Plain_9", "9lives", "_", "a-b", "a.b", "a b",
+                "a[]", "a[b][c]", "f(x)", "x|y", "/a/b", "a\\b", "ns:key", "naïve", "имя", "a\nb", "a\"b", "ａ", "٣")) {
+            assertEquals(upstream.sanitizeName(name), ours.sanitizeName(name), name);
+            assertEquals(upstream.sanitizeName(name, "[^a-z]"), ours.sanitizeName(name, "[^a-z]"), name);
+            assertEquals(upstream.sanitizeName(name, "\\W", new ArrayList<>(List.of("\\."))),
+                    ours.sanitizeName(name, "\\W", new ArrayList<>(List.of("\\."))), name);
+        }
+    }
+
+    /** Each model has fields that clash once they are cased, so a thread that sees another's names numbers its own wrong. */
+    @Test
+    @SuppressWarnings("rawtypes")
+    void modelsBuiltOnSeveralThreadsHaveTheNamesASerialRunGivesThem() {
+        final java.util.Map<String, io.swagger.v3.oas.models.media.Schema> schemas = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < 400; i++) {
+            final io.swagger.v3.oas.models.media.ObjectSchema model = new io.swagger.v3.oas.models.media.ObjectSchema();
+            for (final String name : List.of("na_me", "naMe", "na-me", "other" + i % 7, "Other" + i % 7)) {
+                model.addProperty(name, new io.swagger.v3.oas.models.media.StringSchema());
+            }
+            schemas.put("Model" + i, model);
+        }
+        final AbstractBetterCodegen codegen = codegen("go");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().schemas(schemas)));
+        codegen.assignUniqueModelNames(schemas.keySet());
+        final java.util.function.Supplier<List<String>> names = () ->
+                io.github.mridang.codegen.generators.files.GenerationPool.shared().map(
+                        new java.util.ArrayList<>(schemas.keySet()),
+                        name -> codegen.fromModel(name, java.util.Objects.requireNonNull(schemas.get(name))).vars.stream()
+                                .map(var -> var.name).collect(java.util.stream.Collectors.joining(" ")));
+        final List<String> serial = io.github.mridang.codegen.generators.files.GenerationPool.serially(names);
+        assertEquals(5, java.util.Set.of(serial.get(0).split(" ")).size(), serial.get(0));
+        for (int run = 0; run < 5; run++) {
+            assertEquals(serial, names.get());
         }
     }
 
@@ -3561,6 +3545,95 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("Own description", own.getDescription()));
     }
 
+    @Test
+    @DisplayName("an operation without an operationId gets its derived id, from its declared method, before the success union is named")
+    void anUnnamedOperationIsNamedBeforeItsDecisions() {
+        for (final String language : CODEGENS.keySet()) {
+            final AbstractBetterCodegen codegen = codegen(language);
+            final io.swagger.v3.oas.models.OpenAPI openAPI = parseYaml("""
+                    openapi: 3.0.3
+                    info: {title: t, version: '1'}
+                    paths:
+                      /items:
+                        post:
+                          responses:
+                            '200':
+                              description: ok
+                              content: {application/json: {schema: {$ref: '#/components/schemas/Pet'}}}
+                            '202':
+                              description: later
+                              content: {application/json: {schema: {$ref: '#/components/schemas/Job'}}}
+                        get:
+                          operationId: listItems
+                          responses: {'204': {description: none}}
+                      /items QUERY:
+                        post:
+                          x-oas32-method: QUERY
+                          responses: {'204': {description: none}}
+                    components:
+                      schemas:
+                        Pet: {type: object, properties: {name: {type: string}}}
+                        Job: {type: object, properties: {id: {type: string}}}
+                    """);
+            codegen.processOpenAPI(openAPI);
+            final io.swagger.v3.oas.models.PathItem items = Objects.requireNonNull(openAPI.getPaths().get("/items"));
+            final Object union = items.getPost().getExtensions().get("x-success-union");
+            final io.swagger.v3.oas.models.Operation query = Objects.requireNonNull(openAPI.getPaths().get("/items QUERY")).getPost();
+            assertAll(language,
+                    () -> assertEquals("itemspost",
+                            items.getPost().getOperationId().replace("_", "").toLowerCase(Locale.ROOT)),
+                    () -> assertEquals("itemsquery",
+                            query.getOperationId().replace("_", "").toLowerCase(Locale.ROOT)),
+                    () -> assertEquals("listItems", items.getGet().getOperationId()),
+                    () -> assertEquals("ItemsPostResponse", codegen.toModelName(String.valueOf(union))));
+        }
+    }
+
+    @Test
+    @DisplayName("a method returns the type of the primary media type, whatever the order of the media types")
+    void theReturnTypeFollowsThePrimaryMediaType() {
+        for (final String language : CODEGENS.keySet()) {
+            final AbstractBetterCodegen codegen = codegen(language);
+            final io.swagger.v3.oas.models.OpenAPI openAPI = parseYaml("""
+                    openapi: 3.0.3
+                    info: {title: t, version: '1'}
+                    paths:
+                      /items:
+                        get:
+                          operationId: xmlThenJson
+                          responses:
+                            '200':
+                              description: ok
+                              content:
+                                application/xml: {schema: {$ref: '#/components/schemas/Pet'}}
+                                application/json: {schema: {$ref: '#/components/schemas/Job'}}
+                        put:
+                          operationId: jsonThenXml
+                          responses:
+                            '200':
+                              description: ok
+                              content:
+                                application/json: {schema: {$ref: '#/components/schemas/Job'}}
+                                application/xml: {schema: {$ref: '#/components/schemas/Pet'}}
+                    components:
+                      schemas:
+                        Pet: {type: object, properties: {name: {type: string}}}
+                        Job: {type: object, properties: {id: {type: string}}}
+                    """);
+            codegen.setOpenAPI(openAPI);
+            final io.swagger.v3.oas.models.PathItem items = Objects.requireNonNull(openAPI.getPaths().get("/items"));
+            final org.openapitools.codegen.CodegenOperation second =
+                    codegen.fromOperation("/items", "get", items.getGet(), new ArrayList<>());
+            final org.openapitools.codegen.CodegenOperation first =
+                    codegen.fromOperation("/items", "put", items.getPut(), new ArrayList<>());
+            assertAll(language,
+                    () -> assertEquals("Job", second.returnBaseType),
+                    () -> assertEquals(first.returnType, second.returnType),
+                    () -> assertEquals(List.of("application/xml", "application/json"),
+                            second.produces.stream().map(p -> p.get("mediaType")).collect(Collectors.toList())));
+        }
+    }
+
     /** Parses an inline YAML document with references resolved. */
     private static io.swagger.v3.oas.models.OpenAPI parseYaml(final String yaml) {
         final io.swagger.v3.parser.core.models.ParseOptions options =
@@ -6352,14 +6425,6 @@ class AbstractBetterCodegenTest {
         final AbstractBetterCodegen codegen = codegen("java");
         org.junit.jupiter.api.Assertions.assertSame(codegen.codeNames(), codegen.codeNames());
         org.junit.jupiter.api.Assertions.assertNotSame(codegen.codeNames(), codegen("java").codeNames());
-    }
-
-    @Test
-    @DisplayName("the property cache of the parent class is looked up once")
-    void thePropertyCacheFieldIsLookedUpOnce() {
-        final java.lang.reflect.Field field = AbstractBetterCodegen.propertyCacheField();
-        assertEquals("schemaCodegenPropertyCache", java.util.Objects.requireNonNull(field).getName());
-        org.junit.jupiter.api.Assertions.assertSame(field, AbstractBetterCodegen.propertyCacheField());
     }
 
     @Test

@@ -72,6 +72,136 @@ class StreamedMediaTypeRuleTest {
         return out;
     }
 
+    private static OpenAPI requestSpec(String requestContent) {
+        return new OpenAPIV3Parser()
+                .readContents(
+                        "openapi: 3.1.0\ninfo: {title: t, version: '1'}\n"
+                                + "paths:\n  /x:\n    post:\n      operationId: x\n"
+                                + "      requestBody:\n        content:\n"
+                                + requestContent
+                                + "      responses:\n        '204':\n          description: ok\n"
+                                + "components:\n  schemas:\n    Order:\n      type: object\n"
+                                + "      properties:\n        id: {type: integer}\n",
+                        null,
+                        null)
+                .getOpenAPI();
+    }
+
+    private static MediaType requestMedia(OpenAPI openAPI, String mediaType) {
+        final io.swagger.v3.oas.models.PathItem path = nn(nn(openAPI.getPaths()).get("/x"));
+        return nn(nn(nn(nn(path.getPost()).getRequestBody()).getContent()).get(mediaType));
+    }
+
+    @Test
+    @DisplayName("a response that offers events and JSON Lines keeps the framing declared first, with a warning")
+    void oneFramingIsKept() {
+        final OpenAPI openAPI =
+                spec(
+                        """
+                                                 application/jsonl:
+                                                   x-oai-itemSchema: {$ref: '#/components/schemas/Order'}
+                                                 application/json-seq:
+                                                   x-oai-itemSchema: {$ref: '#/components/schemas/Order'}
+                                                 text/event-stream:
+                                                   x-oai-itemSchema: {$ref: '#/components/schemas/Order'}
+                                     """);
+
+        final List<String> out = warnings(openAPI);
+
+        assertEquals(1, out.size());
+        assertTrue(out.get(0).contains("server-sent events"));
+        assertEquals("#/components/schemas/Order", media(openAPI, "application/jsonl").getSchema().get$ref());
+        assertEquals("#/components/schemas/Order", media(openAPI, "application/json-seq").getSchema().get$ref());
+        final io.swagger.v3.oas.models.PathItem path = nn(nn(openAPI.getPaths()).get("/x"));
+        assertFalse(nn(nn(nn(path.getGet()).getResponses().get("200")).getContent()).containsKey("text/event-stream"));
+    }
+
+    @Test
+    @DisplayName("a streamed response in a reusable path item gets its item schema")
+    void aReusablePathItemIsRead() {
+        final OpenAPI openAPI =
+                new OpenAPIV3Parser()
+                        .readContents(
+                                """
+                                openapi: 3.1.0
+                                info: {title: t, version: '1'}
+                                paths:
+                                  /x: {$ref: '#/components/pathItems/Lines'}
+                                components:
+                                  pathItems:
+                                    Lines:
+                                      get:
+                                        operationId: x
+                                        responses:
+                                          '200':
+                                            description: ok
+                                            content:
+                                              application/jsonl:
+                                                schema:
+                                                  type: array
+                                                  items: {$ref: '#/components/schemas/Order'}
+                                  schemas:
+                                    Order:
+                                      type: object
+                                      properties:
+                                        id: {type: integer}
+                                """,
+                                null,
+                                null)
+                        .getOpenAPI();
+
+        assertTrue(warnings(openAPI).isEmpty());
+        final io.swagger.v3.oas.models.PathItem lines =
+                nn(nn(openAPI.getComponents().getPathItems()).get("Lines"));
+        final MediaType media = nn(nn(nn(lines.getGet().getResponses().get("200")).getContent())
+                .get("application/jsonl"));
+        assertEquals("#/components/schemas/Order", media.getSchema().get$ref());
+    }
+
+    @Test
+    @DisplayName("a JSON Lines request body is bytes, whatever schema it declares, and a warning says so")
+    void aJsonLinesRequestBodyIsBinary() {
+        final OpenAPI openAPI =
+                requestSpec(
+                        """
+                                  application/x-ndjson:
+                                    schema:
+                                      type: array
+                                      items: {$ref: '#/components/schemas/Order'}
+                                  application/json-seq:
+                                    x-oai-itemSchema:
+                                      $ref: '#/components/schemas/Order'
+                        """);
+
+        final List<String> out = warnings(openAPI);
+
+        assertEquals(2, out.size());
+        final MediaType lines = requestMedia(openAPI, "application/x-ndjson");
+        assertEquals("binary", nn(lines.getSchema()).getFormat());
+        assertEquals(java.util.Set.of("string"), lines.getSchema().getTypes());
+        final MediaType records = requestMedia(openAPI, "application/json-seq");
+        assertEquals("binary", nn(records.getSchema()).getFormat());
+        assertTrue(records.getExtensions() == null
+                || !records.getExtensions().containsKey(StreamedMediaTypeRule.ITEM_SCHEMA_EXTENSION));
+    }
+
+    @Test
+    @DisplayName("a JSON request body keeps its schema")
+    void aJsonRequestBodyIsLeftAlone() {
+        final OpenAPI openAPI =
+                requestSpec(
+                        """
+                                  application/json:
+                                    schema:
+                                      type: array
+                                      items: {$ref: '#/components/schemas/Order'}
+                        """);
+
+        assertTrue(warnings(openAPI).isEmpty());
+        assertEquals("#/components/schemas/Order",
+                nn(requestMedia(openAPI, "application/json").getSchema().getItems()).get$ref());
+    }
+
     @Test
     @DisplayName("an item schema beside a schema is the item and the schema is ignored with a warning")
     void itemSchemaWinsOverSchemaForJsonLines() {

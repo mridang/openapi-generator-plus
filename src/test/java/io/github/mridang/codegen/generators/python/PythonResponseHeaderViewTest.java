@@ -35,7 +35,7 @@ class PythonResponseHeaderViewTest {
     }
 
     @Test
-    void theFieldOfTheHeader() {
+    void aResponseHeaderCarriesItsVariableNameWireNameAndKind() {
         final PythonResponseHeaderView view = of(false, "", "");
         assertEquals("x_tag", view.varName());
         assertEquals("X-Tag", view.wireLiteral());

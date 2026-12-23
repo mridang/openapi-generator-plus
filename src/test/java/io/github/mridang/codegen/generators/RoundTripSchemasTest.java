@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.github.mridang.codegen.generators.go.BetterGoCodegen;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.parser.OpenAPIV3Parser;
 import java.nio.charset.StandardCharsets;
@@ -110,9 +111,15 @@ class RoundTripSchemasTest {
         return model;
     }
 
+    private static OpenAPI document() {
+        return Objects.requireNonNull(new OpenAPIV3Parser().readContents(SPEC, null, null).getOpenAPI());
+    }
+
     private static Map<String, Object> describe() {
-        final OpenAPI api =
-                Objects.requireNonNull(new OpenAPIV3Parser().readContents(SPEC, null, null).getOpenAPI());
+        return RoundTripSchemas.describe(document(), models());
+    }
+
+    private static List<ModelMap> models() {
         final CodegenModel base = model("Base", false);
         final CodegenDiscriminator discriminator = new CodegenDiscriminator();
         discriminator.setPropertyName("kind");
@@ -132,7 +139,23 @@ class RoundTripSchemasTest {
             entry.setModel(each);
             models.add(entry);
         }
-        return RoundTripSchemas.describe(api, models);
+        return models;
+    }
+
+    @Test
+    @DisplayName("a description made on the pool is the one a serial run makes, and serves only its own models")
+    void theDescriptionMadeOnThePoolIsTheSerialOne() {
+        final AbstractBetterCodegen codegen = new BetterGoCodegen();
+        codegen.setOpenAPI(document());
+        final List<ModelMap> models = models();
+        final Map<String, Object> serial = RoundTripSchemas.describe(document(), models);
+        for (int run = 0; run < 20; run++) {
+            codegen.startRoundTrips(models);
+            assertEquals(serial, codegen.roundTrips(models));
+        }
+        codegen.startRoundTrips(models);
+        final List<ModelMap> fewer = models.subList(0, 2);
+        assertEquals(RoundTripSchemas.describe(document(), fewer), codegen.roundTrips(fewer));
     }
 
     @SuppressWarnings("unchecked")

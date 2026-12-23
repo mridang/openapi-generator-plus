@@ -11,7 +11,7 @@ describe 'README' do
   end
 
   # bhv: options044
-  it 'README names the builder setter that rejects a SOCKS proxy' do
+  it 'the README names the builder setter that rejects a SOCKS proxy' do
     _(readme).must_include '`TransportOptions.builder.proxy(url)` accepts only `http://` and `https://` URLs.'
     _(readme).wont_include 'TransportOptions.proxy()'
   end
@@ -23,7 +23,7 @@ describe 'README' do
   end
 
   # bhv: langruby068
-  it 'the README documents the schema constraints and unique Items ordering' do
+  it 'the README documents the schema constraints and uniqueItems ordering' do
     _(readme).must_include '### Schema constraints'
     _(readme).must_include '`pattern`, `minLength`, `maxLength`, `minimum`, `maximum`,'
     _(readme).must_include 'A `uniqueItems` array is held in a `Set`'
@@ -36,7 +36,7 @@ describe 'README' do
   end
 
   # bhv: langruby070
-  it 'the README lists unsupported features and states the order of a unique Items array' do
+  it 'the README lists unsupported features and states the order of a uniqueItems array' do
     ['### XML bodies and `nodeType`', '### Link Objects', '### Mutual TLS security schemes'].each do |heading|
       _(readme).must_include heading
     end

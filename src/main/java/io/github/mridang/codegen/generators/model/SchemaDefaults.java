@@ -69,9 +69,11 @@ public final class SchemaDefaults {
 
     private final Host host;
 
-    /** The wire name of the property whose container default is being written, or null outside one. */
-    @Nullable
-    private String defaultOwnerWire;
+    /**
+     * The wire name of the property whose container default is being written, or null outside one. Each thread
+     * writes the default of its own property.
+     */
+    private final ThreadLocal<String> defaultOwnerWire = new ThreadLocal<>();
 
     /**
      * Creates the defaults of one generator.
@@ -325,12 +327,12 @@ public final class SchemaDefaults {
         if (resolved == null || resolved.getDefault() == null) {
             return null;
         }
-        final String enclosingWire = defaultOwnerWire;
-        defaultOwnerWire = property.baseName;
+        final String enclosingWire = defaultOwnerWire.get();
+        defaultOwnerWire.set(property.baseName);
         try {
             return containerLiteral(resolved, plainDefault(resolved.getDefault()), property);
         } finally {
-            defaultOwnerWire = enclosingWire;
+            defaultOwnerWire.set(enclosingWire);
         }
     }
 
@@ -419,7 +421,7 @@ public final class SchemaDefaults {
             }
             final String itemType = itemsProp != null && itemsProp.isEnum
                     && itemsProp.allowableValues != null
-                    ? host.inlineEnumType(itemsProp, defaultOwnerWire) : elementTypeText(items);
+                    ? host.inlineEnumType(itemsProp, defaultOwnerWire.get()) : elementTypeText(items);
             return formatArrayDefault(resolved, itemType, elements);
         }
         if (ModelUtils.isMapSchema(resolved)) {
@@ -526,7 +528,7 @@ public final class SchemaDefaults {
         }
         for (final Object entry : (List<Object>) prop.allowableValues.get("enumVars")) {
             if (entry instanceof Map && wire.equals(((Map<String, Object>) entry).get("wire"))) {
-                Object name = host.declaredInlineEnumMember(defaultOwnerWire, wire);
+                Object name = host.declaredInlineEnumMember(defaultOwnerWire.get(), wire);
                 if (name == null) {
                     name = ((Map<String, Object>) entry).get("name");
                 }
@@ -539,7 +541,7 @@ public final class SchemaDefaults {
                      * enum as one enum), so the element has no literal and the default is dropped. */
                     return null;
                 }
-                return formatEnumDefault(host.inlineEnumType(prop, defaultOwnerWire), String.valueOf(name));
+                return formatEnumDefault(host.inlineEnumType(prop, defaultOwnerWire.get()), String.valueOf(name));
             }
         }
         return null;
@@ -985,7 +987,7 @@ public final class SchemaDefaults {
             return element;
         }
         final String literal = descriptorLiteral(Literal.Kind.DATE_TIME,
-                dateTime.format(java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx")));
+                dateTime.format(ModelRenderer.MILLISECONDS));
         if (literal != null) {
             return literal;
         }

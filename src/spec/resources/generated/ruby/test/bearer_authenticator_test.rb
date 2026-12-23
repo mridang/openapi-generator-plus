@@ -123,7 +123,7 @@ describe Petstore::Client::Auth::BearerAuthenticator do
   end
 
   # bhv: authbearer011
-  it 'redacts the token in to String' do
+  it 'redacts the token in toString' do
     auth = Petstore::Client::Auth::BearerAuthenticator.new('https://api.example.com', 'super-secret-token')
     _(auth.inspect).wont_include 'super-secret-token'
     _(auth.to_s).wont_include 'super-secret-token'
