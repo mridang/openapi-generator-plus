@@ -10066,8 +10066,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 final Map<String, DecidedModel> byName, final Set<String> names) {
             this.source = source;
             this.generatedCount = generatedCount;
-            this.byName = Collections.unmodifiableMap(byName);
-            this.names = Collections.unmodifiableSet(names);
+            this.byName = byName;
+            this.names = names;
         }
 
         @Nullable SharedModelGenerator.Result source() { return source; }
@@ -10076,7 +10076,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         Set<String> names() { return names; }
     }
 
-    @Nullable private volatile PlannedNames plannedNames;
+    @Nullable private PlannedNames plannedNames;
 
     private PlannedNames plannedNames(@Nullable final SharedModelGenerator.Result generated) {
         final PlannedNames known = plannedNames;
