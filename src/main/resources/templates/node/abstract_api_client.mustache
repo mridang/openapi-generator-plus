@@ -1795,6 +1795,10 @@ export abstract class AbstractApiClient implements ApiClient {
       }
       if (Array.isArray(value)) {
         for (const item of value) {
+          /* A null item of a list field is no part, as in the other SDKs. */
+          if (item === null || item === undefined) {
+            continue;
+          }
           parts.push(...this.multipartPart(name, item, boundary, encoding));
         }
       } else {

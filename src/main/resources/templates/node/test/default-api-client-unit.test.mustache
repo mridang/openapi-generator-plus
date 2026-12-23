@@ -4267,7 +4267,7 @@ describe('DefaultApiClient multipart parts and bodies (misc behaviours)', () => 
   it('each element of a multipart array field is sent as its own part in order', async () => {
     const { url, getBody, close } = await captureMultipartBody();
     try {
-      await new DefaultApiClient().sendRequest('POST', url, {}, { tags: ['a', 'b'], name: 'x' });
+      await new DefaultApiClient().sendRequest('POST', url, {}, { tags: ['a', null, 'b'], name: 'x' });
       const body = getBody();
       expect(body.split('name="tags"').length - 1).toBe(2);
       expect(body.indexOf('\r\n\r\na\r\n')).toBeLessThan(body.indexOf('\r\n\r\nb\r\n'));

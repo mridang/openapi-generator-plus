@@ -4865,7 +4865,7 @@ class DefaultApiClientUnitTest {
   @Tag("misc097")
   @DisplayName("each element of a multipart array field is sent as its own part in order")
   void eachElementOfAMultipartArrayFieldIsSentAsItsOwnPartInOrder() throws Exception {
-    String body = renderMultipartBody(Map.of("tag", List.of("first", "second")));
+    String body = renderMultipartBody(Map.of("tag", java.util.Arrays.asList("first", null, "second")));
     assertEquals(2, body.split("name=\"tag\"", -1).length - 1, body);
     assertTrue(body.indexOf("first") < body.indexOf("second"), body);
   }

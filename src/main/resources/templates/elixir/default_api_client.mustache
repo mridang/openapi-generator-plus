@@ -1767,7 +1767,10 @@ defmodule {{moduleName}}.DefaultApiClient do
         {value, encoding} = part_encoding(value)
         items = if is_list(value), do: value, else: [value]
 
-        Enum.flat_map(items, fn item -> render_entry(name, item, encoding, boundary) end)
+        # A null item of a list field is no part, as in the other SDKs.
+        items
+        |> Enum.reject(&is_nil/1)
+        |> Enum.flat_map(fn item -> render_entry(name, item, encoding, boundary) end)
       end)
 
     {{moduleName}}.BodySource.multipart(parts ++ ["--#{boundary}--\r\n"])

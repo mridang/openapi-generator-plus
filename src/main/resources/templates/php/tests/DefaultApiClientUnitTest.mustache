@@ -3823,7 +3823,7 @@ test('each element of a multipart array field is sent as its own part in order',
         'POST',
         'http://example.com/upload',
         [],
-        ['tags' => ['a', 'b'], 'name' => 'x']
+        ['tags' => ['a', null, 'b'], 'name' => 'x']
     );
 
     expect(substr_count($capturedBody, 'name="tags'))->toBe(2);
