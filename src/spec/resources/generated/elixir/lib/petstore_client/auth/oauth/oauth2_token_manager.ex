@@ -287,7 +287,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   catch
     :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
       raise PetstoreClient.Errors.OAuth2TokenException,
-        message: "The token manager is stopped (the client was closed)"
+        message: "The token manager has been stopped."
   end
 
   @doc """
@@ -337,7 +337,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   catch
     :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
       raise PetstoreClient.Errors.OAuth2TokenException,
-        message: "The token manager is stopped (the client was closed)"
+        message: "The token manager has been stopped."
   end
 
   defp maybe_put(map, params, key) do
@@ -406,7 +406,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager do
   catch
     :exit, {reason, _} when reason in [:noproc, :normal, :shutdown] ->
       raise PetstoreClient.Errors.OAuth2TokenException,
-        message: "The token manager is stopped (the client was closed)"
+        message: "The token manager has been stopped."
   end
 
   @doc false

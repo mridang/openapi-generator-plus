@@ -11,7 +11,6 @@ import type { ApiClient } from "../../api-client.js";
 import { systemClock, type Clock } from "../../clock.js";
 import { OAuth2ServerException } from "../../errors/oauth2-server-exception.js";
 import { OAuth2TokenException } from "../../errors/oauth2-token-exception.js";
-import { ApiException } from "../../errors/api-exception.js";
 
 /**
  * Manages OAuth2 token lifecycle including fetching, caching, and refreshing tokens.
@@ -81,7 +80,7 @@ export class OAuth2TokenManager {
   }
 
   /**
-   * Stop the token manager. Any later token request fails with an ApiException
+   * Stop the token manager. Any later token request fails with an OAuth2TokenException
    * saying the manager has been stopped; stopping again does nothing.
    */
   stop(): void {
@@ -325,13 +324,7 @@ export class OAuth2TokenManager {
     extraHeaders: Record<string, string> = {},
   ): Promise<string> {
     if (this.stopped) {
-      throw new ApiException(
-        0,
-        "The token manager has been stopped.",
-        null,
-        null,
-        null,
-      );
+      throw new OAuth2TokenException("The token manager has been stopped.");
     }
     if (this.apiClient == null) {
       throw new Error(

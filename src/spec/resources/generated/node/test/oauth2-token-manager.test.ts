@@ -12,7 +12,6 @@ import { OAuth2TokenManager } from "../src/auth/oauth/oauth2-token-manager.js";
 import { OAuth2ServerException } from "../src/errors/oauth2-server-exception.js";
 import { OAuth2TokenException } from "../src/errors/oauth2-token-exception.js";
 import { NetworkException } from "../src/errors/network-exception.js";
-import { ApiException } from "../src/errors/api-exception.js";
 import { OpenAPIException } from "../src/errors/open-api-exception.js";
 import type { ApiClient, SendRequestOptions } from "../src/api-client.js";
 import type { ApiHttpResponse } from "../src/api-http-response.js";
@@ -114,7 +113,7 @@ describe("OAuth2TokenManager", () => {
       })
       .catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(ApiException);
+    expect(error).toBeInstanceOf(OAuth2TokenException);
     expect((error as Error).message).toBe(
       "The token manager has been stopped.",
     );
