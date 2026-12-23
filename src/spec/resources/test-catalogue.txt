@@ -2844,7 +2844,7 @@ serializationobject188 | An empty object serializes to an empty JSON object
 serializationobject189 | Mutually recursive models decode from nested JSON
 serializationobject190 | A long is stringified to its exact decimal digits
 serializationobject191 | An int64 above 2^53 keeps every digit when decoded
-serializationobject192 | An unknown enum string fails at decode
+serializationobject192 | An unknown enum string fails at decode | multi
 serializationobject193 | An unknown integer enum value is rejected on decode
 serializationobject194 | A hyphenated enum wire value is serialized exactly as declared
 serializationobject196 | An explicit value on the wire replaces the declared default
@@ -2884,7 +2884,7 @@ serializationobject411 | A type: string field with format decimal decodes a quot
 serializationobject412 | A type: number value the native decimal cannot hold fails with the SDK serialization error and is never rounded
 serializationobject413 | A format: decimal field, number- or string-shaped, is the language's exact decimal type and never a binary float
 serializationobject850 | A boolean, array or object property with a schema default that is absent from the payload decodes to that default, as a scalar one does
-serializationobject851 | A number-valued enum decodes its fractional member
+serializationobject851 | A number-valued enum decodes its fractional member | multi
 serializationparam001 | A null array element keeps its empty slot
 serializationparam002 | Allow reserved leaves reserved chars literal but still encodes others
 serializationparam003 | An allowReserved value still percent-encodes non-ASCII characters
@@ -3182,7 +3182,7 @@ telemetry002 | A 2xx sets http.request.method, url.template, server.address and 
 telemetry003 | A 4xx or 5xx sets error.type to the status code as text and marks the span as an error
 telemetry004 | error.type is timeout for the timeout error, network_error for the network error, serialization_error for the decode error, cancelled for a cancelled call and _OTHER for anything else
 telemetry005 | A call with no response sets no http.response.status_code
-telemetry006 | The span is a child of the caller's active span and the traceparent sent names the client span as its parent
+telemetry006 | The span is a child of the caller's active span and the traceparent sent names the client span as its parent | multi
 telemetry007 | A call retried by the transport records one span and one count
 telemetry008 | The request count is incremented once per call with the same attributes as the span
 telemetry009 | The duration histogram records one value in seconds per call with the same attributes as the span
@@ -3345,7 +3345,7 @@ unions040 | A union wrapper's typed accessor returns the variant it holds and no
 unions041 | A oneOf without a discriminator decodes each JSON shape to the variant that describes it, so a string, an array or a byte string each resolves to its own variant.
 unions042 | A union wrapper built with no variant, or with a null variant, holds no actual instance: every is-accessor returns false and every as-accessor returns null.
 unions043 | When a subtype is serialized, a discriminator value already set on it is written as given rather than replaced by the subtype's default.
-unions044 | Each variant of a union has a typed constructor or factory and a typed accessor that identify the variant the value was built from or decoded as.
+unions044 | Each variant of a union has a typed constructor or factory and a typed accessor that identify the variant the value was built from or decoded as. | multi
 unions045 | Two union values built from the same data compare equal, whether decoded from identical JSON or built by a factory versus a constructor.
 unions046 | When a payload matches several variants of an anyOf composite, each matching variant reports itself as matched and keeps its value, while non-matching variants report false or null.
 unions047 | A discriminator value that is not one of the listed mapping names, including an empty value, raises an error with a clear message instead of falling through to another variant.
