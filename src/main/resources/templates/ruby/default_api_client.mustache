@@ -653,7 +653,7 @@ module {{moduleName}}
         # 3xx itself, so a credential-bearing body is never silently
         # replayed to a redirect target.
         if @transport_options.follow_redirects && !no_redirect
-          max_redirects = @transport_options.max_redirects || 20
+          max_redirects = @transport_options.max_redirects || {{transportDefaults.maxRedirects}}
           original_url = url
           hops = 0
           current_method = method

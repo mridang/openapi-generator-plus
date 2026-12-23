@@ -68,6 +68,12 @@ class ElixirModelBlocksTest {
     }
 
     @Test
+    void aDiscriminatedModelReadsItsVariantByTheDiscriminatorOnly() {
+        assertThat(discriminated("Animal").exDiscriminated()).isTrue();
+        assertThat(blocks("Owner").exDiscriminated()).isFalse();
+    }
+
+    @Test
     void theBuildArgumentIsTheUnionTypesOnlyWithADiscriminator() {
         assertThat(blocks("Owner").exBuildTypespec()).isEqualTo("term()");
         assertThat(discriminated("Animal").exBuildTypespec()).isEqualTo("map() | list() | nil");

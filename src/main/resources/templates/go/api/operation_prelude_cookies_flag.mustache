@@ -1,0 +1,12 @@
+	var cookieParts []string
+{{#cookieParams}}
+{{#vendorExtensions.go.when.requiredValues}}
+{{>api/operation_prelude_required_values}}
+{{/vendorExtensions.go.when.requiredValues}}
+{{#vendorExtensions.go.when.optionalValues}}
+{{>api/operation_prelude_optional_values}}
+{{/vendorExtensions.go.when.optionalValues}}
+{{/cookieParams}}
+	if len(cookieParts) > 0 {
+		headerParams["Cookie"] = strings.Join(cookieParts, "; ")
+	}

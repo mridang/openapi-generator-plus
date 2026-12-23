@@ -444,7 +444,6 @@ Kept in `BetterDartCodegen`, with the reason (runtime and configuration facts, n
 - `isComponentModelName`: it decides which types an operation file imports.
 - `tagConstraintNullability`: it prepares the constraint validator's views (`constraints.dart`), not a model. It reads the decided field: `strict` for a value typed non-nullable, and `decimalNumber` to compare a decimal bound with a `Decimal`.
 - `tagDecimal`: it marks an operation's return type, so `api.mustache` decodes a decimal body.
-- `shouldEscapeQuotationMark`: Dart string literal escaping, shared with operations; the quote and the `$` rule are the descriptor's.
 
 ### Differences from before the shared generator
 

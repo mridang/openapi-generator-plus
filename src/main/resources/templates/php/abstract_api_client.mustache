@@ -487,7 +487,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
              * Cookie / Proxy-Authorization whenever the next URL's origin
              * differs from the original. */
             if ($this->transportOptions->followRedirects && !$noRedirect) {
-                $maxRedirects = $this->transportOptions->maxRedirects ?? 20;
+                $maxRedirects = $this->transportOptions->maxRedirects ?? {{transportDefaults.maxRedirects}};
                 $originalUrl = $url;
                 $hops = 0;
                 $currentMethod = $method;

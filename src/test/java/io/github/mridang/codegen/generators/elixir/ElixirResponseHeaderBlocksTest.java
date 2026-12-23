@@ -22,7 +22,7 @@ class ElixirResponseHeaderBlocksTest {
                         ResponseHeaderDialect.of(
                                 ResponseHeaderDialect.SetCookie.NONE,
                                 (kind, declared) -> ResponseHeaderDialect.Value.text(declared))),
-                text -> text);
+                "Sdk", text -> text);
     }
 
     @Test
@@ -55,7 +55,29 @@ class ElixirResponseHeaderBlocksTest {
                         ResponseHeaderDialect.of(
                                 ResponseHeaderDialect.SetCookie.LINES_OF_STRINGS,
                                 (kind, declared) -> ResponseHeaderDialect.Value.text(declared))),
-                text -> text);
+                "Sdk", text -> text);
+    }
+
+    @Test
+    void theSingleValueHelperNamesTheClientModuleOnlyWhenAHeaderIsOfOneValue() {
+        assertThat(withHeader("X-Note").scalarHelperLines())
+                .containsExactly("defp header(headers, name), do: Sdk.ResponseHeaders.get(headers, name)");
+        assertThat(withHeader("Set-Cookie").scalarHelperLines()).isEmpty();
+        assertThat(withoutHeaders().scalarHelperLines()).isEmpty();
+    }
+
+    @Test
+    void aHeaderOfOneValueIsReadAsItsFieldFromTheHeaders() {
+        final ElixirResponseHeaderBlocks.Row row = withHeader("X-Note").rows().getFirst();
+        assertThat(row.readLines()).containsExactly(
+                row.fieldName() + ": header(headers, \"" + row.lowerLiteral() + "\"),");
+    }
+
+    @Test
+    void aSetCookieHeaderIsReadAsAllItsValues() {
+        final ElixirResponseHeaderBlocks.Row row = withHeader("Set-Cookie").rows().getFirst();
+        assertThat(row.readLines()).containsExactly(
+                row.fieldName() + ": Sdk.ResponseHeaders.get_all(headers, \"" + row.lowerLiteral() + "\"),");
     }
 
     @Test

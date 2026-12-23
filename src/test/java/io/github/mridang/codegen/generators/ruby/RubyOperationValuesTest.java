@@ -388,13 +388,20 @@ class RubyOperationValuesTest {
     @Test
     void aBodyIsAUnionBodyUnlessTheOperationHasFormFields() {
         final CodegenOperation op = operation();
-        assertEquals(YES, decide(op, Map.of()).get("noBodies"));
+        assertEquals(List.of("request_body = nil"), decide(op, Map.of()).get("nilBodyLines"));
         op.bodyParam = new CodegenParameter();
         op.bodyParam.required = true;
         assertEquals(List.of(op.bodyParam), decide(op, Map.of()).get("unionBodies"));
         assertEquals(List.of(op.bodyParam), decide(op, Map.of()).get("requiredBodies"));
         op.formParams = new ArrayList<>(List.of(new CodegenParameter()));
         assertEquals(List.of(), decide(op, Map.of()).get("unionBodies"));
+    }
+
+    @Test
+    void theHasMoreOptionIsPassedOnlyWhenThePaginatorHasOne() {
+        assertEquals(List.of(), decide(operation(), Map.of("pagination", Map.of())).get("paginatorHasMoreLines"));
+        assertEquals(List.of("has_more: :more.to_proc,"), decide(operation(), Map.of("pagination",
+                Map.of("hasHasMore", true, "hasMorePropertyName", "more"))).get("paginatorHasMoreLines"));
     }
 
     @Test

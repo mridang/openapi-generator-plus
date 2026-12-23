@@ -2,9 +2,9 @@
 
 from typing import Optional, cast
 
-{{#pyOne.unless.parentIsApi}}
-from {{packageName}}.errors.{{parentFilename}} import {{parentClassName}}
-{{/pyOne.unless.parentIsApi}}
+{{#pyOne.parentImportLines}}
+{{{.}}}
+{{/pyOne.parentImportLines}}
 from {{packageName}}.api_http_response import ResponseHeaders
 from {{packageName}}.errors import ApiException
 from {{packageName}}.errors.serialization_exception import SerializationException
@@ -17,9 +17,9 @@ class {{className}}({{parentClassName}}):
 
     def __init__(
         self,
-{{#pyOne.when.parentIsFamily}}
+{{#pyOne.statusCodeParameter}}
         status_code: int,
-{{/pyOne.when.parentIsFamily}}
+{{/pyOne.statusCodeParameter}}
         message: Optional[str] = None,
         response_headers: Optional[ResponseHeaders] = None,
         response_body: Optional[str] = None,
@@ -29,9 +29,9 @@ class {{className}}({{parentClassName}}):
         request_path: Optional[str] = None,
     ) -> None:
         super().__init__(
-{{#pyOne.when.parentIsFamily}}
+{{#pyOne.statusCodeArgument}}
             status_code=status_code,
-{{/pyOne.when.parentIsFamily}}
+{{/pyOne.statusCodeArgument}}
             message=message,
             response_headers=response_headers,
             response_body=response_body,
@@ -71,9 +71,9 @@ class {{className}}({{parentClassName}}):
                 status_code, headers, body, request_method, request_path, error
             )
         return {{className}}(
-{{#pyOne.when.parentIsFamily}}
+{{#pyOne.statusCodeArgument}}
             status_code=status_code,
-{{/pyOne.when.parentIsFamily}}
+{{/pyOne.statusCodeArgument}}
             message=status.message,
             response_headers=status.response_headers,
             response_body=body,

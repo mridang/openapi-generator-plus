@@ -305,7 +305,9 @@ final class RubyOperationValues {
         final boolean ordered = op.formParams.isEmpty() && PositionalParts.isOrdered(op.bodyParam);
         view.put("unionBodies", OptionalBlock.of(op.formParams.isEmpty() && !ordered ? op.bodyParam : null));
         view.put("orderedTable", orderedTable(ordered ? op.bodyParam : null));
-        view.put("noBodies", when(op.formParams.isEmpty() && op.bodyParam == null));
+        view.put("nilBodyLines", OptionalBlock.of(op.formParams.isEmpty() && op.bodyParam == null
+                ? "request_body = nil"
+                : null));
         view.put("rawBodies", when(op.formParams.isEmpty() && op.bodyParam != null && op.bodyParam.isBinary));
         view.put("rangeBlocks", when(call.callMediaRanges()));
         view.put("noRangeBlocks", when(!call.callMediaRanges()));
@@ -496,7 +498,9 @@ final class RubyOperationValues {
         view.put("pageBlocks", when(isSet(pagination.get("isPage"))));
         view.put("linkBlocks", when(isSet(pagination.get("isLink"))));
         view.put("nextUrlBlocks", when(isSet(pagination.get("isBody"))));
-        view.put("hasMoreBlocks", when(isSet(pagination.get("hasHasMore"))));
+        view.put("paginatorHasMoreLines", OptionalBlock.of(isSet(pagination.get("hasHasMore"))
+                ? "has_more: :" + Objects.toString(pagination.get("hasMorePropertyName"), "") + ".to_proc,"
+                : null));
         view.put("hasMoreClause", hasMoreClause(pagination));
         view.put("bodyItemBlocks", when(isSet(pagination.get("itemsFromBody"))));
         view.put("propertyItemBlocks", when(!isSet(pagination.get("itemsFromBody"))));

@@ -1,0 +1,86 @@
+
+{{#vendorExtensions.dartOp.summaryDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.summaryDocs}}
+{{#vendorExtensions.dartOp.notesDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.notesDocs}}
+{{#vendorExtensions.dartOp.scopeNotes}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.scopeNotes}}
+{{#vendorExtensions.dartOp.responseSummaryDocs}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.responseSummaryDocs}}
+{{#vendorExtensions.dartOp.parameterDocs}}
+  /// `{{paramName}}` {{{text}}}
+{{/vendorExtensions.dartOp.parameterDocs}}
+{{#vendorExtensions.dartOp.optionsDocLines}}
+  /// {{{.}}}
+{{/vendorExtensions.dartOp.optionsDocLines}}
+  /// `streamOptions` the stream settings, or null for the defaults
+{{#vendorExtensions.dartOp.namedExampleDocs}}
+  /// ### `{{paramName}}` — {{{summary}}}
+  /// {{{prose}}}
+  /// ```json
+  /// {{{value}}}
+  /// ```
+{{/vendorExtensions.dartOp.namedExampleDocs}}
+{{>api/operation_doc_examples}}
+{{#vendorExtensions.dartOp.externalDocs}}
+  /// See <{{{url}}}> {{{text}}}
+{{/vendorExtensions.dartOp.externalDocs}}
+  /// Returns the open stream once the response headers arrive; close it when you stop early.
+{{>api/operation_doc_throws}}
+{{#vendorExtensions.dartOp.deprecationLines}}
+  {{{.}}}
+{{/vendorExtensions.dartOp.deprecationLines}}
+  @override
+  Future<{{{returnType}}}> {{vendorExtensions.op.streamMethodName}}({{{vendorExtensions.dartOp.parameters}}}, [{{{vendorExtensions.dartOp.streamParameters}}}]) async {
+{{>api/operation_prelude}}
+    return {{vendorExtensions.dartOp.streamInvoker}}<{{{vendorExtensions.op.streamItem}}}>(
+      method: '{{httpMethod}}',
+      operation: '{{vendorExtensions.op.callName}}',
+      operationId: '{{{vendorExtensions.decided.opIdLiteral}}}',
+      urlTemplate: '{{{vendorExtensions.decided.opUrlTemplate}}}',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [{{#vendorExtensions.dartOp.acceptedTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.acceptedTypes}}],
+      contentType: {{{vendorExtensions.dartOp.contentTypeExpression}}},
+{{#vendorExtensions.dartOp.rawBodyLines}}
+      {{{.}}}
+{{/vendorExtensions.dartOp.rawBodyLines}}
+{{#vendorExtensions.dartOp.recordSeparatedLines}}
+      {{{.}}}
+{{/vendorExtensions.dartOp.recordSeparatedLines}}
+      auth: {{vendorExtensions.dartOp.authArgument}},
+{{#vendorExtensions.dartOp.when.optionsArgument}}
+      timeout: options{{{vendorExtensions.op.optionsSafeAccess}}}.timeout,
+      callHeaders: options{{{vendorExtensions.op.optionsSafeAccess}}}.headers,
+      maxRetries: options{{{vendorExtensions.op.optionsSafeAccess}}}.maxRetries,
+      rawQuery: options{{{vendorExtensions.op.optionsSafeAccess}}}.rawQuery,
+      cancellationToken: options{{{vendorExtensions.op.optionsSafeAccess}}}.cancellationToken,
+{{/vendorExtensions.dartOp.when.optionsArgument}}
+{{#vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
+      errorSchemas: const {
+{{#vendorExtensions.decided.opErrorSchemaResponses}}
+        '{{{status}}}': {{{schemaClassName}}}.fromErrorResponse,
+{{/vendorExtensions.decided.opErrorSchemaResponses}}
+      },
+{{/vendorExtensions.dartOp.when.opHasErrorSchemaResponses}}
+{{#vendorExtensions.dartOp.ownItemDecoders}}
+      decoder: (data) => {{{.}}},
+{{/vendorExtensions.dartOp.ownItemDecoders}}
+{{#vendorExtensions.dartOp.factoryItemTypes}}
+      decoder: (data) => deserialize(data, {{{.}}}.fromJson) as {{{.}}},
+{{/vendorExtensions.dartOp.factoryItemTypes}}
+{{#vendorExtensions.dartOp.rawItemTypes}}
+      decoder: (data) => deserializeRaw(data) as {{{.}}},
+{{/vendorExtensions.dartOp.rawItemTypes}}
+{{#vendorExtensions.dartOp.terminators}}
+      terminator: '{{{.}}}',
+{{/vendorExtensions.dartOp.terminators}}
+      streamOptions: streamOptions,
+    );
+  }

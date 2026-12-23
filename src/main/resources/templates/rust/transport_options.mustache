@@ -63,7 +63,7 @@ pub struct TransportOptions {
     ///
     /// Covers the entire request lifecycle: connection, TLS handshake,
     /// sending the request body, and reading the response. Defaults to
-    /// 60000 ms (60 seconds) when the builder does not set a value. `None`
+    /// {{transportDefaults.timeoutMillis}} ms ({{transportDefaults.timeoutSeconds}} seconds) when the builder does not set a value. `None`
     /// means no timeout.
     timeout: Option<i64>,
 
@@ -106,7 +106,7 @@ pub struct TransportOptions {
     /// (not 501). The wait starts at 0.5 s and doubles up to 8 s, with 25%
     /// jitter (see `jitter`), and a `Retry-After` header (seconds or an HTTP date, at most
     /// 60 s) replaces it. The retries share the end-to-end `timeout`, and a
-    /// request with a multipart body is never retried. Defaults to 2.
+    /// request with a multipart body is never retried. Defaults to {{transportDefaults.maxRetries}}.
     max_retries: u32,
 
     /// The longest a streamed response body may stay silent, in milliseconds.
@@ -115,7 +115,7 @@ pub struct TransportOptions {
     /// `timeout` stops at the response headers, and this value bounds the gap
     /// between two reads of the body. A stalled body fails with
     /// `NetworkTimeoutException`. A buffered call is unaffected. `None` disables
-    /// it; defaults to 60000.
+    /// it; defaults to {{transportDefaults.timeoutMillis}}.
     idle_timeout: Option<i64>,
 
     /// The most bytes the client reads for the body of a buffered response.
@@ -280,7 +280,7 @@ impl TransportOptions {
     }
 
     /// The longest a streamed response body may stay silent, in milliseconds,
-    /// or `None` when it is disabled (default `Some(60000)`). The `timeout`
+    /// or `None` when it is disabled (default `Some({{transportDefaults.timeoutMillis}})`). The `timeout`
     /// stops at the response headers of a stream call; this value bounds the
     /// gap between two reads of the body.
     pub fn idle_timeout(&self) -> Option<i64> {
@@ -330,9 +330,9 @@ impl TransportOptions {
 /// - `verify_ssl`: `true`
 /// - `follow_redirects`: `true`
 /// - `inject_request_id`: `false`
-/// - `max_retries`: `2`
-/// - `timeout`: `60000` (60 seconds)
-/// - `idle_timeout`: `60000` (60 seconds)
+/// - `max_retries`: `{{transportDefaults.maxRetries}}`
+/// - `timeout`: `{{transportDefaults.timeoutMillis}}` ({{transportDefaults.timeoutSeconds}} seconds)
+/// - `idle_timeout`: `{{transportDefaults.timeoutMillis}}` ({{transportDefaults.timeoutSeconds}} seconds)
 /// - `max_response_bytes`: `None` (no limit)
 /// - `user_agent`: a package-specific default string
 /// - all other fields: `None` or empty
@@ -365,17 +365,17 @@ impl TransportOptionsBuilder {
             ca_cert_path: None,
             proxy: None,
             proxy_error: None,
-            /* Default 60-second end-to-end timeout (60_000 ms). Callers can
+            /* Default {{transportDefaults.timeoutSeconds}}-second end-to-end timeout ({{transportDefaults.timeoutMillisGrouped}} ms). Callers can
              * override it via `TransportOptionsBuilder::timeout`, which takes
              * `None` for no timeout; `Some(0)` is a zero-millisecond deadline. */
-            timeout: Some(60_000),
+            timeout: Some({{transportDefaults.timeoutMillisGrouped}}),
             follow_redirects: true,
             max_redirects: None,
             user_agent: Some("{{userAgentDefault}}".to_string()),
             default_headers: HashMap::new(),
             inject_request_id: false,
-            max_retries: 2,
-            idle_timeout: Some(60_000),
+            max_retries: {{transportDefaults.maxRetries}},
+            idle_timeout: Some({{transportDefaults.timeoutMillisGrouped}}),
             max_response_bytes: None,
             content_decoders: Vec::new(),
             content_decoder_error: None,
@@ -490,7 +490,7 @@ impl TransportOptionsBuilder {
     }
 
     /// Sets how many times a failed call is sent again; `0` disables retries.
-    /// The default is `2`. See [`TransportOptions::max_retries`] for what is retried.
+    /// The default is `{{transportDefaults.maxRetries}}`. See [`TransportOptions::max_retries`] for what is retried.
     pub fn max_retries(mut self, val: u32) -> Self {
         self.max_retries = val;
         self
@@ -498,7 +498,7 @@ impl TransportOptionsBuilder {
 
     /// Sets the longest a streamed response body may stay silent, in
     /// milliseconds; `Some(0)` or `None` disables it. The default is
-    /// `Some(60000)`. A negative value is reported by [`build`](Self::build) as
+    /// `Some({{transportDefaults.timeoutMillis}})`. A negative value is reported by [`build`](Self::build) as
     /// [`ConfigurationException::InvalidArgument`].
     pub fn idle_timeout(mut self, val: Option<i64>) -> Self {
         self.idle_timeout = val;

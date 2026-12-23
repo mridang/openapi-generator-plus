@@ -1071,9 +1071,9 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                attacker-controlled host. */
             if (_transportOptions.FollowRedirects && !noRedirect)
             {
-                /* Default to 20 hops when caller does not configure an
+                /* Default to {{transportDefaults.maxRedirects}} hops when caller does not configure an
                    explicit cap — unified across all 12 SDKs. */
-                int maxRedirects = _transportOptions.MaxRedirects ?? 20;
+                int maxRedirects = _transportOptions.MaxRedirects ?? {{transportDefaults.maxRedirects}};
                 {{builtin.Uri}} currentUrl = url;
                 /* A multipart body rebuilt for a redirect hop keeps the boundary of the first send,
                    so every hop carries the same Content-Type and the same bytes. */

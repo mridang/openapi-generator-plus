@@ -17,9 +17,9 @@ class RustSchemaErrorViewTest {
 
     @Test
     void aParentOtherThanTheApiExceptionIsImported() {
-        assertEquals(YES, view.unless().getOrDefault("parentIsApi", List.of()));
+        assertEquals(NO, view.when().getOrDefault("parentIsApi", List.of()));
         schema.put("parentIsApi", true);
-        assertEquals(NO, view.unless().getOrDefault("parentIsApi", List.of()));
+        assertEquals(YES, view.when().getOrDefault("parentIsApi", List.of()));
         assertEquals(YES, view.when().getOrDefault("parentIsApi", List.of()));
     }
 
@@ -74,5 +74,39 @@ class RustSchemaErrorViewTest {
     void theStatusesAreOneList() {
         schema.put("statuses", List.of("400", "4XX"));
         assertEquals("400, 4XX", view.statusList());
+    }
+
+    @Test
+    void theApiParentImportIsPrintedForANonApiParent() {
+        schema.put("parentClassName", "ClientException");
+        assertEquals(List.of("use crate::errors::ClientException;"), view.apiParentImportLines());
+    }
+
+    @Test
+    void theApiParentImportIsOmittedForTheApiParent() {
+        schema.put("parentIsApi", true);
+        assertEquals(List.of(), view.apiParentImportLines());
+    }
+
+    @Test
+    void theClientParentImportIsPrintedUnderTheClientFamily() {
+        schema.put("parentUnderClient", true);
+        assertEquals(List.of("use crate::errors::ClientException;"), view.clientParentImportLines());
+    }
+
+    @Test
+    void theClientParentImportIsOmittedOutsideTheClientFamily() {
+        assertEquals(List.of(), view.clientParentImportLines());
+    }
+
+    @Test
+    void theServerParentImportIsPrintedUnderTheServerFamily() {
+        schema.put("parentUnderServer", true);
+        assertEquals(List.of("use crate::errors::ServerException;"), view.serverParentImportLines());
+    }
+
+    @Test
+    void theServerParentImportIsOmittedOutsideTheServerFamily() {
+        assertEquals(List.of(), view.serverParentImportLines());
     }
 }

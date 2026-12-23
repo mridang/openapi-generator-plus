@@ -423,14 +423,14 @@ This API declares no security scheme, so there are no per-scheme authenticators
 and no further variables.
 {{/rustClient.when.noEnvironmentCredentials}}
 
-{{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
-The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization() to get the user code and verification URI to show to the user, then poll_for_token() to wait for the approval.
+{{#rustClient.deviceAuthorizationDocLines}}
+{{{.}}}
 
-{{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
-{{#decided.clientWhen.hasDigestAuth}}
-HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
+{{/rustClient.deviceAuthorizationDocLines}}
+{{#rustClient.digestAuthDocLines}}
+{{{.}}}
 
-{{/decided.clientWhen.hasDigestAuth}}
+{{/rustClient.digestAuthDocLines}}
 ### Credentials per security scheme
 
 `{{clientClassName}}::with_credentials` takes a `Credentials` with one optional authenticator for each security scheme of the API, in a field named after the scheme. Each operation uses the credential of the first scheme in its own security requirement that you configured, and there is no per-call override. The single authenticator, when there is one, serves an operation none of your scheme credentials matches. An operation that declares no security never sends a credential.
@@ -529,9 +529,9 @@ cargo deny check
 - Edition: `2021`
 - MSRV: `1.89`
 - License: {{{licenseIdMarkdown}}}
-{{#decided.clientWhen.hasAuthors}}
-- Authors: {{#rustClient.authors}}{{{name}}}{{{separator}}}{{/rustClient.authors}}
-{{/decided.clientWhen.hasAuthors}}
+{{#rustClient.authorsReadmeLines}}
+{{{.}}}
+{{/rustClient.authorsReadmeLines}}
 {{#rustClient.repositoryUrls}}
 - Repository: <{{{.}}}>
 {{/rustClient.repositoryUrls}}

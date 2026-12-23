@@ -35,9 +35,9 @@ import com.fasterxml.jackson.databind.type.MapType;
 import com.fasterxml.jackson.databind.type.LogicalType;
 import com.fasterxml.jackson.databind.util.StdDateFormat;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-{{#decided.clientWhen.openApiNullable}}
+{{#javaFiles.nullableImport}}
 import org.openapitools.jackson.nullable.JsonNullableModule;
-{{/decided.clientWhen.openApiNullable}}
+{{/javaFiles.nullableImport}}
 import java.io.IOException;
 import java.lang.reflect.Type;
 import java.time.Duration;

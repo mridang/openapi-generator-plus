@@ -1,0 +1,112 @@
+
+  @doc """
+  {{{summary}}}
+
+  Returns the items as a lazy `{{moduleName}}.Paginator`: no request is sent until you first read an
+  item or a page, and each next page is requested only when you ask for more. Every page is an
+  ordinary call of `{{vendorExtensions.op.httpInfoName}}`, with the same options on each page.
+{{#vendorExtensions.ex.when.pagingToken}}
+  The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is where the list starts, and the page after
+  each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned.
+{{/vendorExtensions.ex.when.pagingToken}}
+{{#vendorExtensions.ex.when.pagingId}}
+  The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is where the list starts, the page after
+  each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned, and the list ends
+  when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false.
+{{/vendorExtensions.ex.when.pagingId}}
+{{#vendorExtensions.ex.when.pagingOffset}}
+  The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the offset of the first item, and each
+  page after one is requested at the offset past the items it received. The list ends on an empty page
+  {{{vendorExtensions.ex.hasMoreClause}}}.
+{{/vendorExtensions.ex.when.pagingOffset}}
+{{#vendorExtensions.ex.when.pagingPage}}
+  The value of the `{{vendorExtensions.op.pagination.requestParamName}}` option is the page number of the first request, and
+  each page after one is requested with the next page number. The list ends on an empty page
+  {{{vendorExtensions.ex.hasMoreClause}}}.
+{{/vendorExtensions.ex.when.pagingPage}}
+{{#vendorExtensions.ex.when.pagingLink}}
+  The page after each one is the `rel="next"` link of its `Link` header, followed only within the
+  origin of the client.
+{{/vendorExtensions.ex.when.pagingLink}}
+{{#vendorExtensions.ex.when.pagingBody}}
+  The page after each one is the URL in its `{{vendorExtensions.op.pagination.nextUrlPropertyName}}` property, followed only
+  within the origin of the client.
+{{/vendorExtensions.ex.when.pagingBody}}
+
+  Enumerate it for the items, or call `{{moduleName}}.Paginator.pages/1` for the pages with their cursor
+  and result. A failed page raises its error from the read that needed it.
+{{#vendorExtensions.ex.deprecatedDocLines}}
+
+  {{{.}}}
+{{/vendorExtensions.ex.deprecatedDocLines}}
+  """
+{{#vendorExtensions.ex.deprecatedAttributeLines}}
+  {{{.}}}
+{{/vendorExtensions.ex.deprecatedAttributeLines}}
+  @spec {{vendorExtensions.op.pagesMethodName}}(t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {{moduleName}}.Paginator.t()
+  @impl true
+  def {{vendorExtensions.op.pagesMethodName}}(%__MODULE__{} = api{{{vendorExtensions.elixirText.argParams}}}, opts \\ []) do{{#vendorExtensions.ex.pageOptions}}{{>api/page_options}}{{/vendorExtensions.ex.pageOptions}}
+{{#vendorExtensions.ex.when.pagingToken}}
+    {{moduleName}}.Paginator.of_cursor(
+      page_options.{{vendorExtensions.op.pagination.requestParamName}},
+      fn cursor ->
+        {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
+      end,
+      fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
+      fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
+      "{{{vendorExtensions.decided.opUrlTemplate}}}"
+    )
+{{/vendorExtensions.ex.when.pagingToken}}
+{{#vendorExtensions.ex.when.pagingId}}
+    {{moduleName}}.Paginator.of_id(
+      page_options.{{vendorExtensions.op.pagination.requestParamName}},
+      fn cursor ->
+        {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
+      end,
+      fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
+      fn page -> page.{{vendorExtensions.op.pagination.responsePropertyName}} end,
+      fn page -> page.{{vendorExtensions.op.pagination.hasMorePropertyName}} end,
+      "{{{vendorExtensions.decided.opUrlTemplate}}}"
+    )
+{{/vendorExtensions.ex.when.pagingId}}
+{{#vendorExtensions.ex.when.pagingOffset}}
+    {{moduleName}}.Paginator.of_offset(
+      page_options.{{vendorExtensions.op.pagination.requestParamName}},
+      fn cursor ->
+        {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
+      end,
+      fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
+      {{{vendorExtensions.ex.hasMoreFunction}}},
+      "{{{vendorExtensions.decided.opUrlTemplate}}}"
+    )
+{{/vendorExtensions.ex.when.pagingOffset}}
+{{#vendorExtensions.ex.when.pagingPage}}
+    {{moduleName}}.Paginator.of_page(
+      page_options.{{vendorExtensions.op.pagination.requestParamName}},
+      fn cursor ->
+        {{vendorExtensions.op.httpInfoName}}(api{{{vendorExtensions.elixirText.argCursor}}}, opts)
+      end,
+      fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
+      {{{vendorExtensions.ex.hasMoreFunction}}},
+      "{{{vendorExtensions.decided.opUrlTemplate}}}"
+    )
+{{/vendorExtensions.ex.when.pagingPage}}
+{{#vendorExtensions.ex.when.pagingLink}}
+    {{moduleName}}.Paginator.of_link(
+      api.config.base_url,
+      fn page_url -> {{vendorExtensions.op.pageFetchName}}(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
+      {{{vendorExtensions.ex.pagingItemsFunction}}},
+      "{{{vendorExtensions.decided.opUrlTemplate}}}"
+    )
+{{/vendorExtensions.ex.when.pagingLink}}
+{{#vendorExtensions.ex.when.pagingBody}}
+    {{moduleName}}.Paginator.of_next_url(
+      api.config.base_url,
+      fn page_url -> {{vendorExtensions.op.pageFetchName}}(api{{{vendorExtensions.elixirText.argPage}}}, opts, page_url) end,
+      fn page -> page.{{vendorExtensions.op.pagination.itemsPropertyName}} end,
+      fn page -> page.{{vendorExtensions.op.pagination.nextUrlPropertyName}} end,
+      "{{{vendorExtensions.decided.opUrlTemplate}}}"
+    )
+{{/vendorExtensions.ex.when.pagingBody}}
+  end

@@ -22,6 +22,17 @@ class JavaResponseHeadersViewTest {
             new DocText(JavaModelDescriptor.DESCRIPTOR));
 
     @Test
+    void anOperationWithoutHeadersImportsNothingOptional() {
+        assertEquals(List.of(), view.parserImport());
+        assertEquals(List.of(), view.decimalImport());
+        assertEquals(List.of(), view.splitListImport());
+        assertEquals(List.of(), view.listImport());
+        assertEquals(List.of(), view.readersImport());
+        assertEquals(List.of(), view.numericImport());
+        assertEquals(List.of(), view.parserThrowsDoc());
+    }
+
+    @Test
     void anOperationWithoutHeadersPrintsNoneOfTheOptionalBlocks() {
         assertEquals(List.of(), view.fields());
         assertEquals(List.of(), view.when().getOrDefault("parserFlag", java.util.List.of()));

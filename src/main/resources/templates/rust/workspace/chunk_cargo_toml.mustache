@@ -2,9 +2,9 @@
 name = "{{{crateName}}}"
 version = "{{{version}}}"
 edition = "2021"
-{{#hasRustVersion}}
-rust-version = "{{{rustVersion}}}"
-{{/hasRustVersion}}
+{{#rustVersionValues}}
+rust-version = "{{{.}}}"
+{{/rustVersionValues}}
 description = "A part of the models of the SDK, split from its crate because one crate of this size needs more memory than the compiler can have."
 
 [lints.rust]

@@ -4,12 +4,12 @@
             ? try container.decodeIfPresent({{{coded.textWire}}}.self, forKey: .{{name}}).map { {{{coded.textDecode}}} }
             : {{{defaultText}}}
 {{/when.defaultedContainerReads}}
-{{#when.optionalContainerReads}}
-        self.{{name}} = try container.decodeIfPresent({{{coded.textWire}}}.self, forKey: .{{name}}).map { {{{coded.textDecode}}} }
-{{/when.optionalContainerReads}}
-{{#when.nullableContainers}}
-        self.{{name}} = try container.decode({{{coded.textWire}}}?.self, forKey: .{{name}}).map { {{{coded.textDecode}}} }
-{{/when.nullableContainers}}
-{{#when.requiredContainers}}
-        self.{{name}} = try container.decode({{{coded.textWire}}}.self, forKey: .{{name}}).{{{coded.mapper}}} { {{{coded.itemDecode}}} }
-{{/when.requiredContainers}}
+{{#optionalContainerReadLines}}
+        {{{.}}}
+{{/optionalContainerReadLines}}
+{{#nullableContainerReadLines}}
+        {{{.}}}
+{{/nullableContainerReadLines}}
+{{#requiredContainerReadLines}}
+        {{{.}}}
+{{/requiredContainerReadLines}}

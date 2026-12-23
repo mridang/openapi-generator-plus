@@ -202,7 +202,7 @@ Where: `BetterPythonCodegen.java` (reserved model names, `escapeReservedWord`), 
 Test: `PythonReservedWordsSpec`, golden model names.
 
 ### String literals, descriptions and enums (D40, D41, D46)
-Rule: spec strings written into a Python literal go through the shared enum-literal escaping (the descriptor's `stringLiteral` with Python's escapes: backslash, quote, newline, `\xHH`), including defaults, server urls and variables, OAuth urls and scopes (`formatPythonScopes`); the quote-only `replace` and the dead `'''` override of `escapeUnsafeCharacters` are gone; `pyproject_toml.mustache` uses `lambda.jsonString` over the plain description; the enum quote is escaped, not stripped (`shouldEscapeQuotationMark` is not overridden to false).
+Rule: spec strings written into a Python literal go through the shared enum-literal escaping (the descriptor's `stringLiteral` with Python's escapes: backslash, quote, newline, `\xHH`), including defaults, server urls and variables, OAuth urls and scopes (`formatPythonScopes`); the quote-only `replace` and the dead `'''` override of `escapeUnsafeCharacters` are gone; `pyproject_toml.mustache` uses `lambda.jsonString` over the plain description; the enum quote is escaped, not stripped (`escapeQuotationMark` escapes a media type with the descriptor's rule).
 Why: a literal must evaluate to exactly the spec's bytes.
 Where: `BetterPythonCodegen.java` (`toDefaultValue`, `escapeUnsafeCharacters`), `servers.mustache`, `api/api.mustache`, `pyproject_toml.mustache`, `models/model.mustache`.
 Test: golden build plus `PythonFormattingSpec` (which forbids HTML numeric entities outside `test/`).

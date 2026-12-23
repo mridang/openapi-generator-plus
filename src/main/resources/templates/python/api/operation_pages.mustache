@@ -49,111 +49,15 @@
             This operation is deprecated.
 {{/vendorExtensions.py.when.deprecations}}
         """
-{{#vendorExtensions.py.when.optionsRequired}}
+{{#vendorExtensions.py.pageOptionsRequired}}
         page_options = options
-{{/vendorExtensions.py.when.optionsRequired}}
-{{#vendorExtensions.py.when.optionsDefaulted}}
-        page_options = options if options is not None else {{vendorExtensions.op.optionsClassName}}()
-{{/vendorExtensions.py.when.optionsDefaulted}}
+{{/vendorExtensions.py.pageOptionsRequired}}
+{{#vendorExtensions.py.pageOptionsDefault}}
+        page_options = options if options is not None else {{.}}()
+{{/vendorExtensions.py.pageOptionsDefault}}
 {{#vendorExtensions.py.when.valuePaged}}
-
-        async def fetch(cursor: Optional[{{{vendorExtensions.decided.callPagination.cursorTypeArgument}}}]) -> 'ApiResult[{{{returnType}}}]':
-            return await self.{{vendorExtensions.op.httpInfoName}}(
-{{#vendorExtensions.decided.callSignatureNoServerNoOptions}}
-                {{{decidedSlot.slotText.forward}}},
-{{/vendorExtensions.decided.callSignatureNoServerNoOptions}}
-                options=_replace_options(page_options, {{vendorExtensions.op.pagination.requestParamName}}=cursor),
-{{#vendorExtensions.py.when.contentTypeChoice}}
-                request_content_type=request_content_type,
-{{/vendorExtensions.py.when.contentTypeChoice}}
-            )
-{{#vendorExtensions.py.when.tokenPaged}}
-
-        return Paginator.of_cursor(
-            page_options.{{vendorExtensions.op.pagination.requestParamName}},
-            fetch,
-            lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-            lambda page: page.{{vendorExtensions.op.pagination.responsePropertyName}},
-            '{{{vendorExtensions.decided.opUrlTemplate}}}',
-        )
-{{/vendorExtensions.py.when.tokenPaged}}
-{{#vendorExtensions.py.when.idPaged}}
-
-        return Paginator.of_cursor(
-            page_options.{{vendorExtensions.op.pagination.requestParamName}},
-            fetch,
-            lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-            lambda page: page.{{vendorExtensions.op.pagination.responsePropertyName}},
-            '{{{vendorExtensions.decided.opUrlTemplate}}}',
-            lambda page: page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-        )
-{{/vendorExtensions.py.when.idPaged}}
-{{#vendorExtensions.py.when.offsetPaged}}
-
-        return Paginator.of_offset(
-            page_options.{{vendorExtensions.op.pagination.requestParamName}},
-            fetch,
-            lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.py.when.hasMore}}
-            lambda page: page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.py.when.hasMore}}
-{{#vendorExtensions.py.when.noHasMore}}
-            None,
-{{/vendorExtensions.py.when.noHasMore}}
-            '{{{vendorExtensions.decided.opUrlTemplate}}}',
-        )
-{{/vendorExtensions.py.when.offsetPaged}}
-{{#vendorExtensions.py.when.pagePaged}}
-
-        return Paginator.of_page(
-            page_options.{{vendorExtensions.op.pagination.requestParamName}},
-            fetch,
-            lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{#vendorExtensions.py.when.hasMore}}
-            lambda page: page.{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.py.when.hasMore}}
-{{#vendorExtensions.py.when.noHasMore}}
-            None,
-{{/vendorExtensions.py.when.noHasMore}}
-            '{{{vendorExtensions.decided.opUrlTemplate}}}',
-        )
-{{/vendorExtensions.py.when.pagePaged}}
+{{>api/operation_pages_value_paged}}
 {{/vendorExtensions.py.when.valuePaged}}
 {{#vendorExtensions.py.when.urlPagedFlag}}
-
-        async def fetch(page_url: Optional[str]) -> 'ApiResult[{{{returnType}}}]':
-            return await self._{{operationId}}_page(
-{{#vendorExtensions.decided.callSignatureNoServerNoOptions}}
-                {{{decidedSlot.slotText.forward}}},
-{{/vendorExtensions.decided.callSignatureNoServerNoOptions}}
-                options=page_options,
-{{#vendorExtensions.py.when.contentTypeChoice}}
-                request_content_type=request_content_type,
-{{/vendorExtensions.py.when.contentTypeChoice}}
-                page_url=page_url,
-            )
-{{#vendorExtensions.py.when.linkPaged}}
-
-        return Paginator.of_link(
-            self._config.base_url,
-            fetch,
-{{#vendorExtensions.py.when.itemsFromBody}}
-            lambda page: page,
-{{/vendorExtensions.py.when.itemsFromBody}}
-{{#vendorExtensions.py.when.itemsFromProperty}}
-            lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-{{/vendorExtensions.py.when.itemsFromProperty}}
-            '{{{vendorExtensions.decided.opUrlTemplate}}}',
-        )
-{{/vendorExtensions.py.when.linkPaged}}
-{{#vendorExtensions.py.when.bodyPaged}}
-
-        return Paginator.of_next_url(
-            self._config.base_url,
-            fetch,
-            lambda page: page.{{vendorExtensions.op.pagination.itemsPropertyName}},
-            lambda page: page.{{vendorExtensions.op.pagination.nextUrlPropertyName}},
-            '{{{vendorExtensions.decided.opUrlTemplate}}}',
-        )
-{{/vendorExtensions.py.when.bodyPaged}}
+{{>api/operation_pages_url_paged_flag}}
 {{/vendorExtensions.py.when.urlPagedFlag}}

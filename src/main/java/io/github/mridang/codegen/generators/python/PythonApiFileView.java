@@ -36,11 +36,6 @@ public final class PythonApiFileView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(file, operations);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(file, operations);
-    }
-
 
     public List<?> optionsImports() {
         final Object imports = file.get("optionsImports");
@@ -56,14 +51,33 @@ public final class PythonApiFileView {
     }
 
     /** The external documentation of the tag, as no item or one. */
-    @javax.annotation.Nullable
-    public Object tagLinks() {
-        return operations.get("tagExternalDocs");
+    public List<Object> tagLinks() {
+        return OptionalBlock.of(operations.get("tagExternalDocs"));
     }
 
-    /** The values of this view by name, as blocks of one item or none. */
-    public java.util.Map<String, List<Object>> opt() {
-        return io.github.mridang.codegen.generators.DecidedFlags.value(this);
+    /** The import of the no-authentication marker, which an api file needs when one of its operations has none. */
+    public List<Boolean> authNoneImport() {
+        return OptionalBlock.when(flagSet("hasAnySecurityNoneOp"));
+    }
+
+    /** The summary of the tag as one line of documentation, as no item or one. */
+    public List<String> tagSummaryLines() {
+        return OptionalBlock.of(flagSet("tagSummary") ? tagLine.apply(tagText("tagSummary")) : null);
+    }
+
+    /** The description of the tag as one line of documentation, as no item or one. */
+    public List<String> tagDescriptionLines() {
+        return OptionalBlock.of(flagSet("tagDescription") ? tagLine.apply(tagText("tagDescription")) : null);
+    }
+
+    /** Whether a value is set, read the way the flags of this view are read: the file first, then the operations. */
+    private boolean flagSet(String key) {
+        return OptionalBlock.isSet(file.containsKey(key) ? file.get(key) : operations.get(key));
+    }
+
+    /** The text of a value of the file, or of the operations when the file has none. */
+    private String tagText(String key) {
+        return Objects.toString(file.containsKey(key) ? file.get(key) : operations.get(key), "");
     }
 
     /** The server types of the file, each variant and variable saying which of its blocks it gets. */

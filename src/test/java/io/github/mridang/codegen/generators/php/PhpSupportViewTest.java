@@ -113,7 +113,7 @@ class PhpSupportViewTest {
 
     @Test
     void withoutAnExampleTheClientIsOnlyClosed() {
-        assertEquals(1, size(view(), "noExampleCalls"));
+        assertEquals(List.of("$client->close();"), view().get("closeOnlyLines"));
         assertEquals(0, size(view(), "exampleCalls"));
     }
 

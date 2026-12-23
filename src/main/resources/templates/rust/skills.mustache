@@ -314,9 +314,9 @@ use {{packageName}}::api::options::{{{dataType}}};
 use {{packageName}}::api::{{{dataType}}};
 {{/server}}
 {{/vendorExtensions.rust.slotImports}}
-{{#vendorExtensions.rust.opt.declaredBodyModels}}
-use {{packageName}}::models::{{{dataType}}};
-{{/vendorExtensions.rust.opt.declaredBodyModels}}
+{{#vendorExtensions.rust.declaredBodyTypes}}
+use {{packageName}}::models::{{{.}}};
+{{/vendorExtensions.rust.declaredBodyTypes}}
 use {{packageName}}::{{clientClassName}};
 use {{packageName}}::Error;
 
@@ -337,17 +337,17 @@ async fn {{operationId}}_or_report(
     {{{.}}}
 {{/decidedSlot.slotLines.exampleDeclareOptions}}
 {{/vendorExtensions.decided.opSignatureArgs}}
-{{#vendorExtensions.rust.when.multipleConsumes}}
-    request_content_type: Option<&str>,
-{{/vendorExtensions.rust.when.multipleConsumes}}
+{{#vendorExtensions.rust.contentTypeParameterLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.contentTypeParameterLines}}
 ) {
     match client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForward}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForwardServer}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.exampleForwardOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}{{{vendorExtensions.rust.exampleContentTypeArgument}}}).await {
-{{#vendorExtensions.rust.when.typedResult}}
-        Ok(value) => println!("Found: {value:?}"),
-{{/vendorExtensions.rust.when.typedResult}}
-{{#vendorExtensions.rust.when.untypedResult}}
-        Ok(()) => println!("Done"),
-{{/vendorExtensions.rust.when.untypedResult}}
+{{#vendorExtensions.rust.foundArmLines}}
+        {{{.}}}
+{{/vendorExtensions.rust.foundArmLines}}
+{{#vendorExtensions.rust.doneArmLines}}
+        {{{.}}}
+{{/vendorExtensions.rust.doneArmLines}}
         Err(Error::NotFound(e)) => println!("Not found: {e}"),
         Err(e) => match e.api_error().map(|api| api.status_code()) {
             Some(400..=499) => println!("Client error: {e}"),

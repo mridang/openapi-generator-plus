@@ -273,7 +273,7 @@ public final class DefaultApiClient implements ApiClient {
              * redirect count natively, so even when followRedirects=true
              * we drive the redirect loop manually in sendRequest. That
              * lets us cap hops at the configured maxRedirects (or the
-             * unified 20-hop default across all 12 SDKs) and strip
+             * unified {{transportDefaults.maxRedirects}}-hop default across all 12 SDKs) and strip
              * sensitive headers on cross-origin hops. When
              * followRedirects=false we just never enter that loop and
              * the first 3xx surfaces straight to the caller.

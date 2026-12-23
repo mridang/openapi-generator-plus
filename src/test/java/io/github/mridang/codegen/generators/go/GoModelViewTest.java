@@ -140,6 +140,50 @@ class GoModelViewTest {
         .generate(Map.of("Pet", schema), new BetterGoCodegen().modelDescriptor()).models().get(ModelId.of("Pet")));
   }
 
+  private static GoModelView modelView(Schema<?> schema) {
+    return new GoModelView(new org.openapitools.codegen.CodegenModel(), decidedOf(schema),
+        new io.github.mridang.codegen.generators.model.DocText(new BetterGoCodegen().modelDescriptor()));
+  }
+
+  @Test
+  void aPlainModelIsWrittenAsPlainJsonAndClosed() {
+    final GoModelView plain = modelView(ModelFixtures.object(Map.of("a", ModelFixtures.plainString())));
+    assertThat(plain.plainStringLines()).containsExactly(true);
+    assertThat(plain.secretStringLines()).isEmpty();
+    assertThat(plain.closedJsonLines()).containsExactly(true);
+    assertThat(plain.openFieldLines()).isEmpty();
+    assertThat(plain.plainAliasLines()).containsExactly(true);
+    assertThat(plain.rewritesFieldLines()).isEmpty();
+  }
+
+  @Test
+  void aSecretOrADecimalWritesItsFieldsThroughItsOwnForm() {
+    final GoModelView secret = modelView(ModelFixtures.object(Map.of("token", ModelFixtures.string("password"))));
+    assertThat(secret.secretStringLines()).containsExactly(true);
+    assertThat(secret.plainStringLines()).isEmpty();
+    final GoModelView decimal = modelView(ModelFixtures.object(Map.of("fee", ModelFixtures.primitive("number", "decimal"))));
+    assertThat(decimal.rewritesFieldLines()).containsExactly(true);
+    assertThat(decimal.plainAliasLines()).isEmpty();
+  }
+
+  @Test
+  void aModelWithUndeclaredKeysKeepsThemInAMap() {
+    final Schema<?> open = ModelFixtures.object(Map.of("id", ModelFixtures.plainString()));
+    open.setAdditionalProperties(ModelFixtures.plainString());
+    final GoModelView view = modelView(open);
+    assertThat(view.openFieldLines()).containsExactly(true);
+    assertThat(view.closedJsonLines()).isEmpty();
+  }
+
+  @Test
+  void aUnionIsDecodedByOneOfTheTwoRoutes() {
+    final GoModelView union = modelView(ModelFixtures.oneOf("kind",
+        ModelFixtures.object(Map.of("a", ModelFixtures.plainString())),
+        ModelFixtures.object(Map.of("b", ModelFixtures.plainString()))));
+    assertThat(union.discriminatedLines()).isEmpty();
+    assertThat(union.oneOfTryLines()).containsExactly(true);
+  }
+
   @Test
   void theCommentOfAnUndescribedModelIsTheGeneratedSentenceOfItsKind() {
     final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();

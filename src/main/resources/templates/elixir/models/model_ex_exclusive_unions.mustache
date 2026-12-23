@@ -1,0 +1,152 @@
+defmodule {{moduleName}}.Models.{{classname}} do
+  {{#exDeprecations}}
+  @moduledoc deprecated: "This schema is deprecated."
+  {{/exDeprecations}}
+  @moduledoc "{{{exDoc}}}"
+
+  @typedoc "A value of any of the oneOf variants."
+  @type t :: term()
+
+  {{#when.exMappedVariantLists}}
+  @doc "List of types defined in oneOf (OpenAPI v3)."
+  @spec openapi_one_of() :: [{{#variants}}:"{{typeText}}"{{pipe}}{{/variants}}, ...]
+  def openapi_one_of do
+    [
+  {{#variants}}
+      :"{{typeText}}"{{comma}}
+  {{/variants}}
+    ]
+  end
+
+  {{/when.exMappedVariantLists}}
+  {{! Variants are tried in schema declaration order, as the shared generator lists them. }}
+  {{#when.exOpenVariantLists}}
+  @doc "List of types defined in oneOf (OpenAPI v3), in declaration order."
+  @dialyzer {:nowarn_function, openapi_one_of: 0}
+  @spec openapi_one_of() :: [atom(), ...]
+  def openapi_one_of do
+    [
+  {{#variants}}
+      :"{{{listedType}}}"{{comma}}
+  {{/variants}}
+    ]
+  end
+
+  {{/when.exOpenVariantLists}}
+  {{#opt.exDiscriminators}}
+{{>models/model_discriminator_functions}}
+  {{/opt.exDiscriminators}}
+{{#exClassVariants}}
+  @doc """
+  Wraps a `{{{typeText}}}` as a `{{classname}}`: the union value is the variant itself, so
+  this checks the type and returns it. Raises `ArgumentError` for any other value.
+  """
+  @spec from_{{snakeName}}({{moduleName}}.Models.{{{typeText}}}.t()) :: {{moduleName}}.Models.{{{typeText}}}.t()
+  def from_{{snakeName}}(%{__struct__: {{moduleName}}.Models.{{{typeText}}}} = value), do: value
+
+  def from_{{snakeName}}(value) do
+    raise ArgumentError,
+          "Expected a {{{typeText}}} for {{classname}}, got: #{inspect(value)}"
+  end
+
+  @doc "Whether a built `{{classname}}` value is a `{{{typeText}}}`."
+  @spec {{snakeName}}?(t()) :: boolean()
+  def {{snakeName}}?({{vendorExtensions.classSnakeName}}),
+    do: match?(%{__struct__: {{moduleName}}.Models.{{{typeText}}}}, {{vendorExtensions.classSnakeName}})
+
+  @doc "The `{{{typeText}}}` variant of a built `{{classname}}` value, or `nil` when it is another variant."
+  @spec as_{{snakeName}}(t()) :: {{moduleName}}.Models.{{{typeText}}}.t() | nil
+  def as_{{snakeName}}({{vendorExtensions.classSnakeName}}) do
+    if match?(%{__struct__: {{moduleName}}.Models.{{{typeText}}}}, {{vendorExtensions.classSnakeName}}),
+      do: {{vendorExtensions.classSnakeName}},
+      else: nil
+  end
+
+{{/exClassVariants}}
+  @doc "Build the appropriate type from data."
+  @spec build({{{exBuildTypespec}}}) :: term()
+  {{#when.exDiscriminated}}
+  # The discriminator is read by key, which only a JSON object supports; any
+  # other non-nil value is a wire-shape failure, not a raw Access error.
+  def build(data) when not is_map(data) and not is_nil(data) do
+    raise {{moduleName}}.Errors.SerializationException,
+          message: "Expected a JSON object for {{classname}}, got #{inspect(data)}"
+  end
+
+  {{/when.exDiscriminated}}
+  def build(data) do
+  {{#opt.exDiscriminators}}
+{{>models/model_ex_discriminators}}
+  {{/opt.exDiscriminators}}
+  {{#when.exUndiscriminated}}
+    result =
+      Enum.reduce_while(openapi_one_of(), nil, fn type_name, _acc ->
+        if type_name == :AnyType do
+          {:cont, nil}
+        else
+          try do
+            r = {{moduleName}}.ObjectSerializer.convert_to_type(data, to_string(type_name))
+            {:halt, r}
+          rescue
+            _ -> {:cont, nil}
+          end
+        end
+      end)
+
+    cond do
+      not is_nil(result) -> result
+      :AnyType in openapi_one_of() -> data
+      true ->
+        # Raise on union no-match (see comment above).
+        raise {{moduleName}}.Errors.SerializationException,
+              message: "JSON did not match any schema in the {{classname}} oneOf union"
+    end
+  {{/when.exUndiscriminated}}
+  end
+
+  {{#when.exUndiscriminated}}
+  @doc false
+  @spec serialize(term()) :: term()
+  def serialize(value) do
+    cond do
+      byte_union?() ->
+        encode_byte_variant(value)
+
+      is_atom(value) and value not in [nil, true, false] ->
+        {{moduleName}}.ObjectSerializer.union_enum_value(value, __MODULE__)
+
+      true ->
+        {{moduleName}}.ObjectSerializer.sanitize_for_serialization(value)
+    end
+  end
+
+  # True when at least one declared variant is a `format: byte` leaf
+  # (descriptor "binary()"/"ByteArray") or an array thereof ("[binary()]"
+  # etc.). Inspected at runtime from `openapi_one_of/0` so no per-variant
+  # codegen flag is required.
+  defp byte_union? do
+    Enum.any?(openapi_one_of(), fn type_name ->
+      String.contains?(Atom.to_string(type_name), "binary()") or
+        String.contains?(Atom.to_string(type_name), "ByteArray")
+    end)
+  end
+
+  # base64-encode a scalar byte value, or recurse over a list of them so each
+  # innermost `binary()` leaf becomes a base64 string. A non-binary value (or
+  # an already-typed model) falls back to the generic serializer.
+  defp encode_byte_variant(value) when is_binary(value), do: Base.encode64(value)
+
+  defp encode_byte_variant(value) when is_list(value),
+    do: Enum.map(value, &encode_byte_variant/1)
+
+  defp encode_byte_variant(value) when is_atom(value) and value not in [nil, true, false],
+    do: {{moduleName}}.ObjectSerializer.union_enum_value(value, __MODULE__)
+
+  defp encode_byte_variant(value),
+    do: {{moduleName}}.ObjectSerializer.sanitize_for_serialization(value)
+
+  {{/when.exUndiscriminated}}
+  {{#when.exDiscriminated}}
+{{>models/model_ex_discriminated}}
+  {{/when.exDiscriminated}}
+end

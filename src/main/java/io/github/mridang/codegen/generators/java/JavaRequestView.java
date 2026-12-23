@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.java;
 
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
+import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -92,9 +93,18 @@ public final class JavaRequestView {
         return cases(required(operation.cookieParams), JavaRequestView::check);
     }
 
-    /** One item when the path template has no parameters. */
-    public boolean literalPath() {
+    /** The assignment of the path to its template when the path has no parameters, or nothing otherwise. */
+    public String literalPathAssignment() {
+        return literalPath() ? " = \"" + urlTemplate() + "\";" : "";
+    }
+
+    private boolean literalPath() {
         return operation.pathParams == null || operation.pathParams.isEmpty();
+    }
+
+    private String urlTemplate() {
+        return ((DecidedOperationView) Objects.requireNonNull(operation.vendorExtensions.get("decided")))
+                .opUrlTemplate();
     }
 
     /** One item when the path template has parameters to fill in. */
@@ -160,11 +170,6 @@ public final class JavaRequestView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation, this);
-    }
-
     /**
      * The cookie parameters, each under the way its value is written, with the names of the variables
      * the block declares and the {@code name=value} pair it adds to the Cookie header.
@@ -194,7 +199,6 @@ public final class JavaRequestView {
     public boolean formFlag() {
         return operation.getHasFormParams();
     }
-
 
     /** The form fields, each under the way it is put into the form, with the literals of an encoded part. */
     public List<Map<String, Object>> formValues() {

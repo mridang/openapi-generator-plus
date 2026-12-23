@@ -25,6 +25,7 @@ class ThinTemplateScannerTest {
               "separator -first",
               "separator -last",
               "collection vars",
+              "flag hasServers",
               "text description",
               "project generateTests",
               "lambda docComment"));
@@ -228,6 +229,73 @@ class ThinTemplateScannerTest {
   void aVocabularyLineWithAnUnknownKindIsRefused() {
     assertThrows(
         IllegalArgumentException.class,
-        () -> ThinTemplateScanner.fromVocabularyLines(List.of("flag isDate")));
+        () -> ThinTemplateScanner.fromVocabularyLines(List.of("choice isDate")));
+  }
+
+  @Test
+  void aNameThatReadsAsAFlagIsNoCollection() {
+    for (final String name : List.of("view.hasServers", "noExamples", "notFirst", "nonEmpty", "withVariables")) {
+      assertThrows(
+          IllegalArgumentException.class,
+          () -> ThinTemplateScanner.fromVocabularyLines(List.of("collection " + name)),
+          name);
+    }
+    ThinTemplateScanner.fromVocabularyLines(List.of("collection notes", "collection anyone", "flag view.hasServers"));
+  }
+
+  @Test
+  void aFlagMayAddABlockOfSeveralLinesOrAPartial() {
+    assertTrue(scan("{{#decided.clientWhen.hasServers}}\none\ntwo\n{{/decided.clientWhen.hasServers}}").isEmpty());
+    assertTrue(scan("{{#x.when.paged}}\n{{>api/pages}}\n{{/x.when.paged}}").isEmpty());
+    assertTrue(scan("{{#hasServers}}\none\n{{a}}{{b}}\n{{/hasServers}}").isEmpty());
+    assertTrue(scan("{{#x.when.paged}}\n{{#vars}}\n{{name}}\n{{/vars}}\n{{/x.when.paged}}").isEmpty());
+  }
+
+  @Test
+  void aFlagThatChoosesOneLineIsAViolation() {
+    assertEquals(Map.of("flag:x.when.deprecated", 1), scan("{{#x.when.deprecated}}\n  @Deprecated\n{{/x.when.deprecated}}"));
+    assertEquals(Map.of("flag:when.paged", 1), scan("f({{#when.paged}}{{{cursor}}}{{/when.paged}})"));
+    assertEquals(
+        Map.of("flag:decided.clientWhen.hasServers", 1),
+        scan("{{#decided.clientWhen.hasServers}}\n{{line}}\n{{/decided.clientWhen.hasServers}}"));
+    assertEquals(Map.of("flag:hasServers", 1), scan("{{#hasServers}}one{{/hasServers}}"));
+  }
+
+  @Test
+  void aNegatedFlagIsAViolationWhateverItHolds() {
+    assertEquals(Map.of("flag:x.unless.paged", 1), scan("{{#x.unless.paged}}\none\ntwo\n{{/x.unless.paged}}"));
+    assertEquals(
+        Map.of("flag:decided.clientUnless.hasServers", 1),
+        scan("{{#decided.clientUnless.hasServers}}\none\ntwo\n{{/decided.clientUnless.hasServers}}"));
+    assertEquals(Map.of("flag:x.when.paged", 1), scan("{{^x.when.paged}}\none\ntwo\n{{/x.when.paged}}"));
+  }
+
+  @Test
+  void aFlagInsideAnotherFlagIsAViolation() {
+    assertEquals(
+        Map.of("flag:x.when.typed", 1),
+        scan("{{#x.when.paged}}\n{{#vars}}\n{{#x.when.typed}}\na\nb\n{{/x.when.typed}}\n{{/vars}}\n{{/x.when.paged}}"));
+  }
+
+  @Test
+  void anOptionalValueMayStayWhenItsBodyPrintsTheValue() {
+    assertTrue(scan("{{#x.opt.name}} extends {{{.}}}{{/x.opt.name}}").isEmpty());
+    assertTrue(scan("{{#x.opt.name}}{{>head}}{{/x.opt.name}}").isEmpty());
+    assertEquals(Map.of("flag:x.opt.name", 1), scan("{{#x.opt.name}}\na\nb\n{{/x.opt.name}}"));
+  }
+
+  @Test
+  void theOptionalBlocksOfATemplateAreCounted() {
+    assertEquals(
+        2, SCANNER.optionalBlocks("{{#x.when.a}}{{/x.when.a}}{{#hasServers}}{{/hasServers}}{{#vars}}{{/vars}}"));
+  }
+
+  @Test
+  void aVocabularyLineIsStaleWhenNoTemplateOpensItOrWhenItIsRepeated() {
+    assertEquals(
+        List.of("collection gone: no template opens it", "text vars: listed twice", "lambda old: no template opens it"),
+        ThinTemplateScanner.staleLines(
+            List.of("# comment", "", "collection vars", "collection gone", "text vars", "lambda old", "lambda kept"),
+            ThinTemplateScanner.openedNames("{{#vars}}{{/vars}}{{^lambda.kept}}{{/lambda.kept}}{{gone}}")));
   }
 }

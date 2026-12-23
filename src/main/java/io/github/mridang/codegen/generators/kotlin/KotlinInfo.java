@@ -23,25 +23,6 @@ public final class KotlinInfo {
         this.comment = comment;
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are set. */
-    public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(properties, this);
-    }
-
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(properties);
-    }
-
-    /**
-     * The line that describes the application.
-     *
-     * @return one item when the document has a description
-     */
-    public boolean descriptions() {
-        return OptionalBlock.isSet(properties.get("appDescriptionProse"));
-    }
-
     /**
      * The models the constraint validator checks, each with the checks of its properties.
      *

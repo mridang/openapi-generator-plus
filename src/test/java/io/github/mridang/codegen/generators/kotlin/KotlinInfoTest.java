@@ -14,20 +14,6 @@ class KotlinInfoTest {
     private final KotlinInfo info = new KotlinInfo(properties, text -> "<" + text + ">");
 
     @Test
-    void theNameLineIsPrintedOnlyForATitledDocument() {
-        assertEquals(List.of(), info.when().getOrDefault("appName", List.of()));
-        properties.put("appName", "Things");
-        assertEquals(List.of(true), info.when().getOrDefault("appName", List.of()));
-    }
-
-    @Test
-    void theDescriptionLineIsPrintedOnlyForADescribedDocument() {
-        assertEquals(false, info.descriptions());
-        properties.put("appDescriptionProse", "About things");
-        assertEquals(true, info.descriptions());
-    }
-
-    @Test
     void theConstraintModelsCarryTheirChecksWithEscapedMessages() {
         final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
         model.classname = "Pet";

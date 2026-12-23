@@ -87,7 +87,7 @@ module {{moduleName}}
     # between two reads of the body. A stalled body raises
     # {Errors::NetworkTimeoutException}. A buffered call is unaffected.
     # @return [Integer, nil] the idle timeout in milliseconds, or +nil+ when it
-    #   is disabled (default +60_000+)
+    #   is disabled (default +{{transportDefaults.timeoutMillisGrouped}}+)
     attr_reader :idle_timeout
 
     # The most bytes the default client reads for a buffered response body.
@@ -130,8 +130,8 @@ module {{moduleName}}
     # @api private
     def initialize(verify_ssl:, ca_cert_path:, proxy:, timeout:,
                    follow_redirects:, max_redirects:, user_agent:,
-                   default_headers:, inject_request_id:, max_retries: 2, jitter: true, connection: nil,
-                   idle_timeout: 60_000, max_response_bytes: nil, content_decoders: {}, cancellation_token: nil)
+                   default_headers:, inject_request_id:, max_retries: {{transportDefaults.maxRetries}}, jitter: true, connection: nil,
+                   idle_timeout: {{transportDefaults.timeoutMillisGrouped}}, max_response_bytes: nil, content_decoders: {}, cancellation_token: nil)
       self.class.validate_proxy!(proxy)
       self.class.validate_max_redirects!(max_redirects)
       self.class.validate_connection!(connection, verify_ssl, ca_cert_path, proxy)
@@ -394,9 +394,9 @@ module {{moduleName}}
     # - +verify_ssl+ -- +true+
     # - +follow_redirects+ -- +true+
     # - +inject_request_id+ -- +false+
-    # - +timeout+ -- +60_000+ (60 seconds)
-    # - +max_retries+ -- +2+
-    # - +idle_timeout+ -- +60_000+ (60 seconds)
+    # - +timeout+ -- +{{transportDefaults.timeoutMillisGrouped}}+ ({{transportDefaults.timeoutSeconds}} seconds)
+    # - +max_retries+ -- +{{transportDefaults.maxRetries}}+
+    # - +idle_timeout+ -- +{{transportDefaults.timeoutMillisGrouped}}+ ({{transportDefaults.timeoutSeconds}} seconds)
     # - +max_response_bytes+ -- +nil+ (no limit)
     # - +content_decoders+ -- none
     # - +user_agent+ -- a package-specific default string
@@ -406,15 +406,15 @@ module {{moduleName}}
         @verify_ssl = true
         @ca_cert_path = nil
         @proxy = nil
-        @timeout = 60_000
+        @timeout = {{transportDefaults.timeoutMillisGrouped}}
         @follow_redirects = true
         @max_redirects = nil
         @user_agent = '{{userAgentDefault}}'
         @default_headers = {} #: Hash[String, String]
         @inject_request_id = false
-        @max_retries = 2
+        @max_retries = {{transportDefaults.maxRetries}}
         @jitter = true
-        @idle_timeout = 60_000
+        @idle_timeout = {{transportDefaults.timeoutMillisGrouped}}
         @max_response_bytes = nil
         @content_decoders = {} #: Hash[String, _ContentDecoder]
         @connection = nil
@@ -519,7 +519,7 @@ module {{moduleName}}
 
       # Set how many times a failed request is sent again (see
       # {TransportOptions#max_retries}).
-      # @param val [Integer] the retry count; +0+ disables retries (default +2+)
+      # @param val [Integer] the retry count; +0+ disables retries (default +{{transportDefaults.maxRetries}}+)
       # @return [self]
       # @raise [ArgumentError] if it is not a non-negative integer
       def max_retries(val)
@@ -539,7 +539,7 @@ module {{moduleName}}
       # Set the longest a streamed response body may stay silent (see
       # {TransportOptions#idle_timeout}).
       # @param val [Numeric, nil] the gap in milliseconds (positive), or +0+ or
-      #   +nil+ to disable it; the default is +60_000+
+      #   +nil+ to disable it; the default is +{{transportDefaults.timeoutMillisGrouped}}+
       # @return [self]
       # @raise [ArgumentError] if it is negative or not a number
       def idle_timeout(val)

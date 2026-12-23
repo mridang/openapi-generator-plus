@@ -76,15 +76,26 @@ public final class GoClientView {
         return OptionalBlock.when(isSet(decided.clientHasDigestAuth()));
     }
 
+    /** The imports and checks of the constraint validator, when the spec declares a model with a constraint. */
+    public List<Boolean> constrainedLines() {
+        return OptionalBlock.when(isSet(decided.clientHasConstraintModels()));
+    }
+
+    /** One item when the API declares an OAuth 2 device authorization flow, which the tests exercise. */
+    public List<Boolean> deviceAuthorizationLines() {
+        return OptionalBlock.when(isSet(decided.clientHasOAuth2DeviceAuthorization()));
+    }
+
+    /** The stub that accepts every request body, when the spec declares no model with a constraint. */
+    public List<Boolean> unconstrainedLines() {
+        return OptionalBlock.when(!isSet(decided.clientHasConstraintModels()));
+    }
+
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(decided, this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided, this);
-    }
 
 
     /** The models the round trip test covers, each with the way its values are compared. */

@@ -1301,7 +1301,7 @@ export abstract class AbstractApiClient implements ApiClient {
       response = await doFetch(url, fetchOptions as Parameters<typeof fetch>[1]);
       const noRedirect = options?.noRedirect === true;
       if (this.transportOptions.followRedirects && !noRedirect) {
-        const maxRedirects = this.transportOptions.maxRedirects ?? 20;
+        const maxRedirects = this.transportOptions.maxRedirects ?? {{transportDefaults.maxRedirects}};
         let hops = 0;
         let currentMethod = method;
         let currentBody: unknown = body;

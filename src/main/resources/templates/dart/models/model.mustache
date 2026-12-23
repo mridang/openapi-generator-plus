@@ -2,7 +2,7 @@
 {{#models}}
 {{#dartModels}}
 {{>tuple_model}}
-{{#vendorExtensions.dartModel.unless.positional}}
+{{#vendorExtensions.dartModel.classBody}}
 {{#vendorExtensions.importGroups}}
 {{#spaced}}
 
@@ -721,6 +721,6 @@ class {{classname}} {
   String toString() => '{{classname}}($_values)';
 }
 {{/vendorExtensions.dartModel.anyOfs}}
-{{/vendorExtensions.dartModel.unless.positional}}
+{{/vendorExtensions.dartModel.classBody}}
 {{/dartModels}}
 {{/models}}

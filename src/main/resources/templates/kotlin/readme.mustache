@@ -399,14 +399,14 @@ An operation none of whose schemes you passed a credential for uses the authenti
 credential; an operation declared with no security never sends one.
 
 {{/kotlinClient.hasClientSchemes}}
-{{#kotlinClient.hasOAuth2DeviceAuthorization}}
-The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and verification URI to show to the user, then pollForToken() to wait for the approval.
+{{#kotlinClient.deviceAuthorizationParagraphs}}
+{{{.}}}
 
-{{/kotlinClient.hasOAuth2DeviceAuthorization}}
-{{#kotlinClient.hasDigestAuth}}
-HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
+{{/kotlinClient.deviceAuthorizationParagraphs}}
+{{#kotlinClient.digestParagraphs}}
+{{{.}}}
 
-{{/kotlinClient.hasDigestAuth}}
+{{/kotlinClient.digestParagraphs}}
 ### Cookie parameters
 
 A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `IllegalArgumentException` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.

@@ -1,0 +1,26 @@
+    /* Reject an unrecognised requestContentType client-side so a typo never
+     * rides the wire as an undeclared Content-Type (matching java/elixir and
+     * the other SDKs); null defaults to the first declared type below. */
+    const declaredConsumes = [{{#vendorExtensions.dartOp.declaredTypes}}'{{{mediaType}}}'{{separator}}{{/vendorExtensions.dartOp.declaredTypes}}];
+{{#vendorExtensions.dartOp.when.declaredTypeCheck}}
+    if (requestContentType != null &&
+        !declaredConsumes.contains(requestContentType)) {
+{{/vendorExtensions.dartOp.when.declaredTypeCheck}}
+{{#vendorExtensions.dartOp.when.opHasMediaRangeConsumes}}
+    /* D216: a concrete type inside a declared media range is accepted; a
+     * range itself is never sent as a Content-Type. */
+    final chosen = (requestContentType ?? '').split(';').first.trim().toLowerCase();
+    final chosenConcrete = '/'.allMatches(chosen).length == 1 &&
+        !chosen.startsWith('/') &&
+        !chosen.endsWith('/') &&
+        !chosen.contains('*') &&
+        !chosen.contains(' ');
+    final inDeclaredRange = chosenConcrete &&
+        const <String>[{{#vendorExtensions.dartOp.mediaRangePrefixes}}'{{prefix}}'{{separator}}{{/vendorExtensions.dartOp.mediaRangePrefixes}}].any(chosen.startsWith);
+    if (requestContentType != null &&
+        (requestContentType.contains('*') ||
+            (!declaredConsumes.contains(requestContentType) && !inDeclaredRange))) {
+{{/vendorExtensions.dartOp.when.opHasMediaRangeConsumes}}
+      throw ArgumentError(
+          "Unsupported request content-type '$requestContentType' for {{operationId}}; declared types are $declaredConsumes");
+    }

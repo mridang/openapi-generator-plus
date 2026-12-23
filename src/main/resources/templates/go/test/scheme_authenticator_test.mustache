@@ -5,21 +5,21 @@ import (
 {{#goSchemeTests.basic}}
 	"encoding/base64"
 {{/goSchemeTests.basic}}
-{{#goSchemeTests.when.hasSchemeBearer}}
+{{#goSchemeTests.bearerImportLines}}
 	"context"
-{{/goSchemeTests.when.hasSchemeBearer}}
+{{/goSchemeTests.bearerImportLines}}
 	"errors"
-{{#goSchemeTests.when.hasSchemeOAuth}}
+{{#goSchemeTests.oauthImportLines}}
 	"fmt"
-{{/goSchemeTests.when.hasSchemeOAuth}}
+{{/goSchemeTests.oauthImportLines}}
 	"os"
 	"strings"
 	"testing"
 
 	"{{packageName}}/pkg/auth"
-{{#goSchemeTests.when.hasSchemeOAuth}}
+{{#goSchemeTests.oauthImportLines}}
 	"{{packageName}}/pkg/auth/oauth"
-{{/goSchemeTests.when.hasSchemeOAuth}}
+{{/goSchemeTests.oauthImportLines}}
 )
 
 /* F862: the authenticator of each security scheme takes its credentials from its
@@ -313,9 +313,9 @@ func TestSchemeAuthenticator_{{className}}AnExplicitKeyWinsOverTheEnvironment(t 
 
 // bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorAfterTheFirstOfItsKindPrefersTheArguments(t *testing.T) {
-{{#schemes}}{{#notFirstOfItsKind}}
-	t.Run("{{className}}", scheme{{className}}PrefersTheArguments)
-{{/notFirstOfItsKind}}{{/schemes}}
+{{#schemes}}{{#kindPreferenceRunLines}}
+	{{{.}}}
+{{/kindPreferenceRunLines}}{{/schemes}}
 }
 {{/goSchemeTests.groups}}
 {{#goSchemeTests.schemes}}{{#firstEnvSchemes}}
@@ -329,9 +329,9 @@ func TestSchemeAuthenticator_{{className}}ACredentialPassedExplicitlyWinsOverIts
 
 // bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorAfterTheFirstEnvironmentSchemePrefersTheArguments(t *testing.T) {
-{{#schemes}}{{#notFirstEnvSchemes}}
-	t.Run("{{className}}", scheme{{className}}PrefersTheArguments)
-{{/notFirstEnvSchemes}}{{/schemes}}
+{{#schemes}}{{#envPreferenceRunLines}}
+	{{{.}}}
+{{/envPreferenceRunLines}}{{/schemes}}
 }
 {{/goSchemeTests.groups}}
 {{#goSchemeTests.schemes}}{{#firstBasics}}
@@ -467,9 +467,9 @@ func TestSchemeAuthenticator_{{className}}AnEmptyBearerSchemeEnvironmentVariable
 
 // bhv: langgo116
 func TestSchemeAuthenticator_EachPerSchemeAuthenticatorFailsNamingTheVariableOfItsMode(t *testing.T) {
-{{#schemes}}{{#notFirstBearers}}
-	t.Run("{{className}}", scheme{{className}}FailsByMode)
-{{/notFirstBearers}}{{/schemes}}
+{{#schemes}}{{#modeFailureRunLines}}
+	{{{.}}}
+{{/modeFailureRunLines}}{{/schemes}}
 }
 {{/goSchemeTests.groups}}
 {{#goSchemeTests.schemes}}{{#firstBasics}}

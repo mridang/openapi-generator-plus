@@ -36,9 +36,9 @@ pub mod api_stream_response;
  * OpenTelemetry type: the adapter is its own module. */
 pub mod call_hook;
 pub mod configuration;
-{{#decided.clientWhen.hasSecuritySchemeEnvVars}}
-pub mod credentials;
-{{/decided.clientWhen.hasSecuritySchemeEnvVars}}
+{{#rustClient.credentialsModuleLines}}
+{{{.}}}
+{{/rustClient.credentialsModuleLines}}
 /* SDK-owned `format: date-time` newtype. Owns its `Serialize`/`Deserialize`, so the
  * canonical wire form (`+00:00` offset, fixed three-digit millisecond fraction) is
  * produced in every position a date-time appears. */
@@ -111,9 +111,9 @@ pub use stream_options::StreamOptions;
 pub use call_hook::{CallCancelled, CallHook, CallInfo, CallObserver, CallOutcome};
 pub use clock::{Clock, SystemClock};
 pub use configuration::{Configuration, ConfigurationBuilder};
-{{#decided.clientWhen.hasSecuritySchemeEnvVars}}
-pub use credentials::Credentials;
-{{/decided.clientWhen.hasSecuritySchemeEnvVars}}
+{{#rustClient.credentialsReexportLines}}
+{{{.}}}
+{{/rustClient.credentialsReexportLines}}
 pub use default_api_client::DefaultApiClient;
 /// The cancellation token taken by `TransportOptionsBuilder::cancellation_token` and
 /// `RequestOptions::cancellation_token`, re-exported so no direct dependency is needed.

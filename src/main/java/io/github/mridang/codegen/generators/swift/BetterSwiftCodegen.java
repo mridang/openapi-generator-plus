@@ -164,7 +164,8 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 decideEmptyTextGuards(op, "String");
                 markTupleResponses(op);
                 op.vendorExtensions.put("swiftView", new SwiftOperationView(
-                        op, text -> docText().line(text), additionalProperties));
+                        op, text -> docText().line(text), additionalProperties,
+                        Objects.toString(operations.get("classname"), "")));
             }
         }
         return result;
@@ -505,9 +506,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         additionalProperties.put("packageName", packageName);
         additionalProperties.put("swiftProject", new SwiftProjectView(additionalProperties));
         additionalProperties.put(
-                "swiftHeader", new SwiftFileHeader(additionalProperties, text -> docText().comment(text)));
-        additionalProperties.put(
-                "userAgentDefault", packageName + "/" + packageVersion + " (swift)");
+                "swiftHeader", new SwiftFileHeader(
+                        additionalProperties, text -> docText().comment(text), text -> docText().comment(text, "// ")));
+        putUserAgentDefault(packageName, packageVersion);
 
         final String srcDir = Path.of("Sources", packageName).toString();
 

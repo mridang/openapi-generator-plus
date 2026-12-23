@@ -52,10 +52,18 @@ class ElixirTemplateViewTest {
     }
 
     @Test
+    void theRoundTripDependencyIsListedOnlyWithTheWholeTestTree() {
+        assertEquals(
+                List.of("stream_data ~> 1.1  # test/object_serializer_test.exs (the D220 round trip)"),
+                of(Map.of("generateTests", true)).roundTripDependencyLines());
+        assertEquals(List.of(), of(Map.of("hasUnitTests", true)).roundTripDependencyLines());
+    }
+
+    @Test
     void theCredoTestDirectoriesAreListedOnlyWithTests() {
-        assertEquals(List.of(true), of(Map.of("generateTests", true)).testsDirectories());
-        assertEquals(List.of(), of(Map.of("generateTests", false)).testsDirectories());
-        assertEquals(List.of(true), of(Map.of("generateTests", true)).appsTestsDirectories());
+        assertEquals(List.of(true), of(Map.of("hasUnitTests", true)).testsDirectories());
+        assertEquals(List.of(), of(Map.of("hasUnitTests", false)).testsDirectories());
+        assertEquals(List.of(true), of(Map.of("hasUnitTests", true)).appsTestsDirectories());
         assertEquals(List.of(), of(Map.of()).appsTestsDirectories());
     }
 }

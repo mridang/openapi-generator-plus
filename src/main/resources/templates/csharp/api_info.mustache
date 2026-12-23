@@ -1,9 +1,9 @@
-{{#csFileHeader.when.appNameLines}}
-// {{{decided.clientAppNameComment}}}
-{{/csFileHeader.when.appNameLines}}
-{{#csFileHeader.when.descriptionLines}}
-// {{{decided.clientDescriptionComment}}}
-{{/csFileHeader.when.descriptionLines}}
+{{#decided.clientAppNameComments}}
+// {{{.}}}
+{{/decided.clientAppNameComments}}
+{{#decided.clientDescriptionComments}}
+// {{{.}}}
+{{/decided.clientDescriptionComments}}
 //
 // The version of the OpenAPI document: {{#csFileHeader.versionTexts}}{{{.}}}{{/csFileHeader.versionTexts}}
 //

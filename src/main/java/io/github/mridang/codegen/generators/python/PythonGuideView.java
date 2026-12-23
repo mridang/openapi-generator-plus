@@ -148,8 +148,9 @@ public final class PythonGuideView {
     }
 
 
-    public boolean noEnvVars() {
-        return !has("hasSecuritySchemeEnvVars");
+    /** The sentence that says the API declares no security scheme variables, as one item or none. */
+    public List<Boolean> envVarsAbsentParagraphs() {
+        return OptionalBlock.when(!has("hasSecuritySchemeEnvVars"));
     }
 
     /** The flags of this view and the shared views it reads, by name, printed when they are set. */

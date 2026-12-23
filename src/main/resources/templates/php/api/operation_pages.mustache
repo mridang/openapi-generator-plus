@@ -42,12 +42,7 @@
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
             fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageOffset): ApiResult => $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.forwardOffset}}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
-{{#vendorExtensions.phpView.hasMore}}
-            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?bool => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.phpView.hasMore}}
-{{#vendorExtensions.phpView.noHasMore}}
-            null,
-{{/vendorExtensions.phpView.noHasMore}}
+            {{{vendorExtensions.phpView.pagerHasMoreArgument}}}
             '{{{vendorExtensions.decided.opUrlTemplate}}}'
         );
 
@@ -60,12 +55,7 @@
             $pageOptions->{{vendorExtensions.op.pagination.requestParamName}},
             fn (?{{{vendorExtensions.op.pagination.phpCursorParamType}}} $pageNumber): ApiResult => $this->{{vendorExtensions.op.httpInfoName}}({{{vendorExtensions.phpView.forwardNumber}}}),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
-{{#vendorExtensions.phpView.hasMore}}
-            static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?bool => $page->{{vendorExtensions.op.pagination.hasMorePropertyName}},
-{{/vendorExtensions.phpView.hasMore}}
-{{#vendorExtensions.phpView.noHasMore}}
-            null,
-{{/vendorExtensions.phpView.noHasMore}}
+            {{{vendorExtensions.phpView.pagerHasMoreArgument}}}
             '{{{vendorExtensions.decided.opUrlTemplate}}}'
         );
 
@@ -76,7 +66,7 @@
         /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
         $pages = Paginator::ofLink(
             $this->config->baseUrl,
-            fn (?string $pageUrl): ApiResult => $this->{{operationId}}Page({{{vendorExtensions.phpView.leadingUrlArguments}}}$pageUrl),
+            fn (?string $pageUrl): ApiResult => $this->{{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.phpView.leadingUrlArguments}}}$pageUrl),
 {{#vendorExtensions.phpView.itemsFromBody}}
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page,
 {{/vendorExtensions.phpView.itemsFromBody}}
@@ -93,7 +83,7 @@
         /** @var Paginator<{{{vendorExtensions.op.pagination.phpItemType}}}, {{{vendorExtensions.op.pagination.phpCursorType}}}> $pages */
         $pages = Paginator::ofNextUrl(
             $this->config->baseUrl,
-            fn (?string $pageUrl): ApiResult => $this->{{operationId}}Page({{{vendorExtensions.phpView.leadingUrlArguments}}}$pageUrl),
+            fn (?string $pageUrl): ApiResult => $this->{{vendorExtensions.op.pageFetchName}}({{{vendorExtensions.phpView.leadingUrlArguments}}}$pageUrl),
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): iterable => $page->{{vendorExtensions.op.pagination.itemsPropertyName}} ?? [],
             static fn ({{{vendorExtensions.phpNativeReturnType}}} $page): ?string => $page->{{vendorExtensions.op.pagination.nextUrlPropertyName}},
             '{{{vendorExtensions.decided.opUrlTemplate}}}'

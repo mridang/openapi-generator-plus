@@ -40,10 +40,10 @@ class RustOperationViewTest {
 
     @Test
     void aStreamOnlyOperationHasNoBufferedForm() {
-        assertEquals(YES, view.unless().getOrDefault("opStreamOnly", List.of()));
+        assertEquals(NO, view.when().getOrDefault("opStreamOnly", List.of()));
         decisions.put("streamOnly", true);
         assertEquals(YES, view.when().getOrDefault("opStreamOnly", List.of()));
-        assertEquals(NO, view.unless().getOrDefault("opStreamOnly", List.of()));
+        assertEquals(YES, view.when().getOrDefault("opStreamOnly", List.of()));
     }
 
     @Test
@@ -125,7 +125,7 @@ class RustOperationViewTest {
 
     @Test
     void aMediaRangeIsMatchedByPrefix() {
-        assertEquals(YES, view.unless().getOrDefault("opHasMediaRangeConsumes", List.of()));
+        assertEquals(NO, view.when().getOrDefault("opHasMediaRangeConsumes", List.of()));
         decisions.put("hasMediaRangeConsumes", true);
         decisions.put("mediaRangePrefixes", List.of(Map.of("prefix", "image/")));
         assertEquals(YES, view.when().getOrDefault("opHasMediaRangeConsumes", List.of()));
@@ -167,9 +167,10 @@ class RustOperationViewTest {
     @Test
     void theResultTypeIsTheUnitTypeWithoutAReturnValue() {
         assertEquals("", view.returnTypeName());
-        assertEquals(YES, view.when().getOrDefault("returnsNothing", java.util.List.of()));
+        assertEquals(List.of("result?;"), view.returnsNothingLines());
         op.returnType = "Pet";
         assertEquals("Pet", view.returnTypeName());
+        assertEquals(List.of(), view.returnsNothingLines());
         assertEquals(YES, view.when().getOrDefault("returnsValue", java.util.List.of()));
     }
 
@@ -210,7 +211,7 @@ class RustOperationViewTest {
 
     @Test
     void theAuthenticationLines() {
-        assertEquals(YES, view.unless().getOrDefault("callNamesSchemes", List.of()));
+        assertEquals(NO, view.when().getOrDefault("callNamesSchemes", List.of()));
         assertEquals(YES, view.when().getOrDefault("securityInherited", java.util.List.of()));
         decisions.put("securityNone", true);
         assertEquals(YES, view.when().getOrDefault("securityNone", java.util.List.of()));
@@ -258,7 +259,7 @@ class RustOperationViewTest {
 
     @Test
     void aMultipartBodyIsRequiredOrNot() {
-        assertEquals(YES, view.unless().getOrDefault("opRequiredMultipartBody", List.of()));
+        assertEquals(NO, view.when().getOrDefault("opRequiredMultipartBody", List.of()));
         decisions.put("requiredMultipartBody", true);
         assertEquals(YES, view.when().getOrDefault("opRequiredMultipartBody", List.of()));
     }
@@ -323,7 +324,7 @@ class RustOperationViewTest {
 
     @Test
     void theErrorSchemaTable() {
-        assertEquals(YES, view.unless().getOrDefault("opHasErrorSchemaResponses", List.of()));
+        assertEquals(NO, view.when().getOrDefault("opHasErrorSchemaResponses", List.of()));
         decisions.put("hasErrorSchemaResponses", true);
         assertEquals(YES, view.when().getOrDefault("opHasErrorSchemaResponses", List.of()));
     }
@@ -333,7 +334,7 @@ class RustOperationViewTest {
         assertEquals(NO, view.when().getOrDefault("opStreamsBinary", List.of()));
         assertEquals(NO, view.when().getOrDefault("opStreamsJsonLines", List.of()));
         assertEquals(NO, view.when().getOrDefault("opStreamsSse", List.of()));
-        assertEquals(YES, view.unless().getOrDefault("opStreamTyped", List.of()));
+        assertEquals(NO, view.when().getOrDefault("opStreamTyped", List.of()));
         assertEquals(NO, view.when().getOrDefault("opStreamTyped", List.of()));
         decisions.put("streamsBinary", true);
         decisions.put("streamsJsonLines", true);
@@ -342,7 +343,7 @@ class RustOperationViewTest {
         assertEquals(YES, view.when().getOrDefault("opStreamsBinary", List.of()));
         assertEquals(YES, view.when().getOrDefault("opStreamsJsonLines", List.of()));
         assertEquals(YES, view.when().getOrDefault("opStreamsSse", List.of()));
-        assertEquals(NO, view.unless().getOrDefault("opStreamTyped", List.of()));
+        assertEquals(YES, view.when().getOrDefault("opStreamTyped", List.of()));
         assertEquals(YES, view.when().getOrDefault("opStreamTyped", List.of()));
     }
 
@@ -413,7 +414,7 @@ class RustOperationViewTest {
 
     @Test
     void theItemsAreTheBodyOrAProperty() {
-        assertEquals(YES, view.unless().getOrDefault("pagingItemsFromBody", List.of()));
+        assertEquals(NO, view.when().getOrDefault("pagingItemsFromBody", List.of()));
         paging("itemsFromBody");
         assertEquals(YES, view.when().getOrDefault("pagingItemsFromBody", List.of()));
     }
@@ -476,21 +477,22 @@ class RustOperationViewTest {
 
     @Test
     void theScopeColumnIsFilledOrNot() {
-        assertEquals(YES, view.unless().getOrDefault("opHasScopeSummary", List.of()));
+        assertEquals(NO, view.when().getOrDefault("opHasScopeSummary", List.of()));
         decisions.put("hasScopeSummary", true);
-        assertEquals(NO, view.unless().getOrDefault("opHasScopeSummary", List.of()));
+        assertEquals(YES, view.when().getOrDefault("opHasScopeSummary", List.of()));
     }
 
     @Test
     void onlyAModelBodyIsImportedByAnExample() {
         assertEquals(List.of(), view.sentModels());
-        assertEquals(List.of(), view.opt().getOrDefault("declaredBodyModels", java.util.List.of()));
+        assertEquals(List.of(), view.declaredBodyTypes());
         final CodegenParameter body = parameter("body", true);
         op.bodyParam = body;
-        assertEquals(List.of(), view.opt().getOrDefault("declaredBodyModels", java.util.List.of()));
+        assertEquals(List.of(), view.declaredBodyTypes());
         body.isModel = true;
+        body.dataType = "Pet";
         assertEquals(List.of(body), view.sentModels());
-        assertEquals(List.of(body), view.opt().getOrDefault("declaredBodyModels", java.util.List.of()));
+        assertEquals(List.of("Pet"), view.declaredBodyTypes());
     }
 
     @Test
@@ -505,10 +507,11 @@ class RustOperationViewTest {
 
     @Test
     void theExampleMatchesOnAValueOrTheUnit() {
-        assertEquals(YES, view.when().getOrDefault("untypedResult", java.util.List.of()));
+        assertEquals(List.of("Ok(()) => println!(\"Done\"),"), view.doneArmLines());
+        assertEquals(List.of(), view.foundArmLines());
         op.returnType = "Pet";
-        assertEquals(YES, view.when().getOrDefault("typedResult", java.util.List.of()));
-        assertEquals(NO, view.when().getOrDefault("untypedResult", java.util.List.of()));
+        assertEquals(List.of("Ok(value) => println!(\"Found: {value:?}\"),"), view.foundArmLines());
+        assertEquals(List.of(), view.doneArmLines());
     }
 
     @Test
@@ -541,5 +544,160 @@ class RustOperationViewTest {
                 "MultipartValue::Nested { body: crate::api_client::NestedBody::Named { json: object_serializer::serialize(item)?, "
                         + "named: &[(\"b\", crate::api_client::PartEncoding { content_type: Some(\"text/plain\"), headers: &[] })] } }",
                 RustOperationView.nestedPartExpression(java.util.Map.of("named", named), "item", null));
+    }
+
+    @Test
+    void theOperationDocLinesAreOnlyPrintedWhenSet() {
+        assertEquals(List.of(), view.summaryLines());
+        op.summary = "Lists";
+        assertEquals(1, view.summaryLines().size());
+        assertTrue(view.summaryLines().get(0).startsWith("/// "));
+        assertEquals(List.of(), view.scopeNoteLines());
+        decisions.put("hasScopeSummary", true);
+        decisions.put("scopesNote", "Scope");
+        assertEquals(1, view.scopeNoteLines().size());
+        assertTrue(view.scopeNoteLines().get(0).startsWith("/// "));
+        assertEquals(List.of(), view.operationExamplesSeparatorLines());
+        decisions.put("hasOperationExamples", true);
+        assertEquals(List.of("///"), view.operationExamplesSeparatorLines());
+        assertEquals(List.of(), view.exposedExtensionsSeparatorLines());
+        decisions.put("hasExposedExtensions", true);
+        assertEquals(List.of("///"), view.exposedExtensionsSeparatorLines());
+    }
+
+    @Test
+    void theDeprecationAttributesFollowTheOperation() {
+        assertEquals(List.of(), view.deprecationLines());
+        assertEquals(List.of(), view.allowDeprecatedLines());
+        op.isDeprecated = true;
+        assertEquals(List.of("#[deprecated(note = \"This operation is deprecated.\")]"), view.deprecationLines());
+        assertEquals(List.of("#[allow(deprecated)]"), view.allowDeprecatedLines());
+    }
+
+    @Test
+    void theContentTypeTextsFollowTheMediaTypes() {
+        assertEquals(List.of("None,"), view.singleContentTypeNoneLines());
+        assertEquals(List.of(), view.contentTypeParameterLines());
+        assertEquals(List.of(), view.contentTypeArgumentLines());
+        assertEquals(List.of(), view.contentTypeOwnedLines());
+        assertEquals(List.of(), view.contentTypeCloneLines());
+        assertEquals(List.of(), view.contentTypeDerefArgumentLines());
+        decisions.put("hasMultipleConsumes", true);
+        assertEquals(List.of(), view.singleContentTypeNoneLines());
+        assertEquals(List.of("request_content_type: Option<&str>,"), view.contentTypeParameterLines());
+        assertEquals(List.of("request_content_type,"), view.contentTypeArgumentLines());
+        assertEquals(List.of("let request_content_type: Option<String> = request_content_type.map(str::to_string);"),
+                view.contentTypeOwnedLines());
+        assertEquals(List.of("let request_content_type = request_content_type.clone();"), view.contentTypeCloneLines());
+        assertEquals(List.of("request_content_type.as_deref(),"), view.contentTypeDerefArgumentLines());
+    }
+
+    @Test
+    void theUrlPagedTextsFollowTheUrlPaging() {
+        assertEquals(List.of(), view.urlPagedNoneLines());
+        assertEquals(List.of(), view.pageUrlParameterLines());
+        decisions.put("pagination", Map.of("isUrlPaged", true));
+        assertEquals(List.of("None,"), view.urlPagedNoneLines());
+        assertEquals(List.of("page_url: Option<&str>,"), view.pageUrlParameterLines());
+    }
+
+    @Test
+    void theEmptyResultCallIsWrittenForAnOperationWithoutAValue() {
+        assertEquals(List.of("self.base.invoke_api_for_empty_result(params).await"), view.emptyResultCallLines());
+        op.returnType = "Pet";
+        assertEquals(List.of(), view.emptyResultCallLines());
+    }
+
+    @Test
+    void thePlainResultCallIsWrittenForAnOperationWithAValue() {
+        assertEquals(List.of(), view.plainResultCallLines());
+        op.returnType = "Pet";
+        assertEquals(List.of("self.base.invoke_api_for_result::<Pet>(params).await"), view.plainResultCallLines());
+    }
+
+    @Test
+    void thePagingDocLineIsWrittenForABodyPagedOperation() {
+        assertEquals(List.of(), view.pagingBodyDocLines());
+        assertEquals(List.of(), view.nextUrlClosureLines());
+        decisions.put("pagination", Map.of("isBody", true));
+        assertEquals(1, view.pagingBodyDocLines().size());
+        assertEquals(1, view.nextUrlClosureLines().size());
+    }
+
+    @Test
+    void thePagingClosuresFollowTheKindOfPaging() {
+        assertEquals(List.of(), view.pagingTokenClosureLines());
+        assertEquals(List.of(), view.pagingIdClosureLines());
+        assertEquals(List.of(), view.pagingOffsetClosureLines());
+        assertEquals(List.of(), view.pagingPageClosureLines());
+        assertEquals(List.of(), view.moreClosureLines());
+        assertEquals(1, view.alwaysMoreClosureLines().size());
+        assertEquals(1, view.itemsFromPropertyClosureLines().size());
+        assertEquals(List.of(), view.itemsFromBodyClosureLines());
+        decisions.put("pagination", Map.of("isToken", true, "isId", true, "isOffset", true, "isPage", true));
+        assertEquals(1, view.pagingTokenClosureLines().size());
+        assertEquals(1, view.pagingIdClosureLines().size());
+        assertEquals(1, view.pagingOffsetClosureLines().size());
+        assertEquals(1, view.pagingPageClosureLines().size());
+        assertEquals(1, view.alwaysMoreClosureLines().size());
+    }
+
+    @Test
+    void theHasMoreClosureNeedsTheHasMoreFlag() {
+        decisions.put("pagination", Map.of("hasHasMore", true));
+        assertEquals(1, view.moreClosureLines().size());
+        assertEquals(List.of(), view.alwaysMoreClosureLines());
+    }
+
+    @Test
+    void theItemsOfAnOperationComeFromTheBodyOrAProperty() {
+        decisions.put("pagination", Map.of("itemsFromBody", true));
+        assertEquals(1, view.itemsFromBodyClosureLines().size());
+        assertEquals(List.of(), view.itemsFromPropertyClosureLines());
+    }
+
+    @Test
+    void theBufferedCallIsWrittenUnlessTheOperationIsStreamOnly() {
+        assertTrue(view.bufferedCall());
+        assertEquals(1, view.bufferedSignatureLines().size());
+        decisions.put("streamOnly", true);
+        assertEquals(false, view.bufferedCall());
+        assertEquals(List.of(), view.bufferedSignatureLines());
+    }
+
+    @Test
+    void theStreamOnlyMethodNameIsWrittenForAStreamOnlyOperation() {
+        assertEquals(List.of(), view.streamOnlyMethodName());
+        decisions.put("streamOnly", true);
+        op.vendorExtensions.put("op", Map.of("streamMethodName", "stream_pets"));
+        assertEquals(List.of("stream_pets"), view.streamOnlyMethodName());
+    }
+
+    @Test
+    void theMediaRangeAndErrorSchemaLinesFollowTheOperation() {
+        assertEquals(List.of("if !DECLARED_CONSUMES.contains(&request_content_type) {"), view.mediaRangeCheckLines());
+        assertEquals(List.of("error_schemas: &[],"), view.emptyErrorSchemaLines());
+        decisions.put("hasMediaRangeConsumes", true);
+        decisions.put("hasErrorSchemaResponses", true);
+        assertEquals(List.of(), view.mediaRangeCheckLines());
+        assertEquals(List.of(), view.emptyErrorSchemaLines());
+    }
+
+    @Test
+    void theCredentialLinesFollowTheSecuritySchemes() {
+        assertEquals(List.of("None,"), view.absentCredentialLines());
+        assertEquals(List.of(), view.credentialLines());
+        decisions.put("hasSecuritySchemes", true);
+        assertEquals(List.of("credential.clone(),"), view.credentialLines());
+        assertEquals(List.of(), view.absentCredentialLines());
+    }
+
+    @Test
+    void theOptionalOptionsCheckIsWrittenUnlessTheBodyIsRequired() {
+        assertEquals(List.of("if let Some(opts) = options {"), view.optionalOpenLines());
+        assertEquals(List.of("}"), view.optionalCloseLines());
+        decisions.put("requiredMultipartBody", true);
+        assertEquals(List.of(), view.optionalOpenLines());
+        assertEquals(List.of(), view.optionalCloseLines());
     }
 }

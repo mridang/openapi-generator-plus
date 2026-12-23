@@ -47,15 +47,15 @@
 {{/cookieParams}}
         path = '{{{vendorExtensions.decided.opUrlTemplate}}}'
 {{#pathParams}}
-{{#vendorExtensions.py.when.contentFlag}}
-        path = path.replace('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', ValueSerializer.encode_content('{{{vendorExtensions.wireLiteral}}}', self._object_serializer.serialize({{paramName}}), 'path'))
-{{/vendorExtensions.py.when.contentFlag}}
-{{#vendorExtensions.py.when.pathReserved}}
-        path = path.replace('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', ValueSerializer.allow_reserved_in_path(str(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', {{paramName}}, 'path', '{{{vendorExtensions.decided.schemaTag}}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}}))))
-{{/vendorExtensions.py.when.pathReserved}}
-{{#vendorExtensions.py.when.pathPlain}}
-        path = path.replace('{' + '{{{vendorExtensions.wireLiteral}}}' + '}', str(ValueSerializer.serialize_styled('{{{vendorExtensions.wireLiteral}}}', {{paramName}}, 'path', '{{{vendorExtensions.decided.schemaTag}}}', None, '{{style}}', {{vendorExtensions.isExplodeStrCap}})))
-{{/vendorExtensions.py.when.pathPlain}}
+{{#vendorExtensions.py.pathContentLines}}
+        {{{.}}}
+{{/vendorExtensions.py.pathContentLines}}
+{{#vendorExtensions.py.pathReservedLines}}
+        {{{.}}}
+{{/vendorExtensions.py.pathReservedLines}}
+{{#vendorExtensions.py.pathPlainLines}}
+        {{{.}}}
+{{/vendorExtensions.py.pathPlainLines}}
 {{/pathParams}}
 {{#vendorExtensions.py.when.serverSelected}}
         if server is not None:
@@ -104,41 +104,9 @@
 {{/vendorExtensions.py.when.styledValue}}
 {{/headerParams}}
 {{#vendorExtensions.py.when.getHasCookieParams}}
-        cookie_parts = []
-{{#cookieParams}}
-{{#vendorExtensions.py.when.cookieStyleFlag}}
-        if options is not None and options.{{paramName}} is not None:
-            # OpenAPI 3.2 style: cookie; the pairs are validated as cookie-octets.
-            cookie_pair = ValueSerializer.cookie_pairs('{{{vendorExtensions.wireLiteral}}}', options.{{paramName}}, {{vendorExtensions.isExplodeStrCap}})
-            if cookie_pair:
-                cookie_parts.append(cookie_pair)
-{{/vendorExtensions.py.when.cookieStyleFlag}}
-{{#vendorExtensions.py.when.cookieValue}}
-        if options is not None and options.{{paramName}} is not None:
-            # RFC 6265 — operation cookie values are interpolated straight into
-            # the Cookie request header, so they must pass the same cookie-octet
-            # validation that auth-provided cookies receive in the base client.
-            # A CR/LF or control char here would otherwise allow header
-            # injection; fail closed with the same error the auth-cookie path
-            # raises rather than emitting a malformed header.
-{{#vendorExtensions.py.when.contentFlag}}
-            cookie_value = ValueSerializer.encode_content("{{{vendorExtensions.wireLiteralDouble}}}", self._object_serializer.serialize(options.{{paramName}}), "cookie")
-{{/vendorExtensions.py.when.contentFlag}}
-{{#vendorExtensions.py.when.styledValue}}
-            cookie_value = str(ValueSerializer.serialize_styled("{{{vendorExtensions.wireLiteralDouble}}}", options.{{paramName}}, "cookie", "{{{vendorExtensions.decided.schemaTag}}}", None, "{{style}}", {{vendorExtensions.isExplodeStrCap}}))
-{{/vendorExtensions.py.when.styledValue}}
-            if not _is_valid_cookie_value(cookie_value):
-                raise ValueError(
-                    "Cookie value for '{{{vendorExtensions.wireLiteralDouble}}}' contains characters outside the "
-                    "RFC 6265 cookie-octet set; percent-encode the value before passing it"
-                )
-            cookie_parts.append(f'{{{vendorExtensions.wireLiteral}}}={cookie_value}')
-{{/vendorExtensions.py.when.cookieValue}}
-{{/cookieParams}}
-        if cookie_parts:
-            header_params['Cookie'] = '; '.join(cookie_parts)
+{{>api/operation_prelude_get_has_cookie_params}}
 {{/vendorExtensions.py.when.getHasCookieParams}}
-{{#vendorExtensions.py.when.getHasFormParams}}
+{{#vendorExtensions.py.formBodyBlocks}}
         body: Dict[str, Any] = {}
 {{#formParams}}
 {{#vendorExtensions.py.when.formStyledFlag}}
@@ -148,7 +116,7 @@
 {{/vendorExtensions.py.when.formStyledFlag}}
 {{#vendorExtensions.py.when.formField}}
         {{{vendorExtensions.decided.paramText.formGuard}}}
-            body['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.py.formPartOpen}}}{{{vendorExtensions.py.formValueText}}}{{#vendorExtensions.py.when.partEncodedFlag}}, {{{vendorExtensions.py.formPartTypeArgument}}}, { {{#vendorExtensions.py.partHeaders}}'{{name}}': '{{{value}}}'{{{separator}}}{{/vendorExtensions.py.partHeaders}} }, {{{vendorExtensions.py.partNestedLiteral}}}){{/vendorExtensions.py.when.partEncodedFlag}}
+            body['{{{vendorExtensions.wireLiteral}}}'] = {{{vendorExtensions.py.formPartOpen}}}{{{vendorExtensions.py.formValueText}}}{{{vendorExtensions.py.partEncodedSuffix}}}
 {{/vendorExtensions.py.when.formField}}
 {{#vendorExtensions.py.when.dynamicPart}}
         {{{vendorExtensions.decided.paramText.formGuard}}}
@@ -156,55 +124,14 @@
             body['{{{vendorExtensions.wireLiteral}}}'] = ValueSerializer.encoded_part(options.{{paramName}}, {{{vendorExtensions.py.partTypeExpression}}}, {{{vendorExtensions.py.partHeadersExpression}}}, {{{vendorExtensions.py.partNestedLiteral}}})
 {{/vendorExtensions.py.when.dynamicPart}}
 {{/formParams}}
-{{/vendorExtensions.py.when.getHasFormParams}}
-{{#vendorExtensions.py.unless.getHasFormParams}}
-        body = {{#vendorExtensions.py.bodyNames}}{{.}}{{/vendorExtensions.py.bodyNames}}{{{vendorExtensions.py.noBodyText}}}
-{{/vendorExtensions.py.unless.getHasFormParams}}
+{{/vendorExtensions.py.formBodyBlocks}}
+{{#vendorExtensions.py.bodyAssignmentLines}}
+        {{{.}}}
+{{/vendorExtensions.py.bodyAssignmentLines}}
 {{#vendorExtensions.py.orderedTable}}
         {{argName}}_ordered = ValueSerializer.ordered_parts({{argName}}, [{{{prefixText}}}], {{{itemText}}})
         body = {{argName}}_ordered
 {{/vendorExtensions.py.orderedTable}}
 {{#vendorExtensions.py.when.contentTypeChoice}}
-        # This operation declares more than one request content type. The
-        # optional request_content_type selector overrides the Content-Type
-        # header; when omitted it defaults to the first declared type. An
-        # unrecognised selector is rejected client-side (ValueError) so a typo
-        # never rides the wire as an undeclared Content-Type (matching
-        # java/elixir and the other SDKs), rather than being passed through.
-        _declared_consumes = [{{#vendorExtensions.py.consumes}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.consumes}}]
-{{#vendorExtensions.py.when.exactMediaTypes}}
-        if request_content_type is None:
-            content_type = '{{{vendorExtensions.op.effectiveConsumes}}}'
-        elif request_content_type in _declared_consumes:
-            content_type = request_content_type
-        else:
-            raise ValueError(
-                f"Unsupported request content-type '{request_content_type}' for "
-                f"{{operationId}}; declared types are [{', '.join(_declared_consumes)}]"
-            )
-{{/vendorExtensions.py.when.exactMediaTypes}}
-{{#vendorExtensions.py.when.mediaRangesFlag}}
-        if request_content_type is None:
-            content_type = '{{{vendorExtensions.op.effectiveConsumes}}}'
-        else:
-            # D216: a concrete type inside a declared media range is accepted;
-            # a range itself is never sent as a Content-Type.
-            _chosen = request_content_type.split(';', 1)[0].strip().lower()
-            _concrete = (
-                _chosen.count('/') == 1
-                and not _chosen.startswith('/')
-                and not _chosen.endswith('/')
-                and '*' not in _chosen
-                and ' ' not in _chosen
-            )
-            _in_range = _concrete and any(_chosen.startswith(prefix) for prefix in [{{#vendorExtensions.py.mediaRangePrefixes}}'{{prefix}}'{{{separator}}}{{/vendorExtensions.py.mediaRangePrefixes}}])
-            if '*' in request_content_type or not (
-                request_content_type in _declared_consumes or _in_range
-            ):
-                raise ValueError(
-                    f"Unsupported request content-type '{request_content_type}' for "
-                    f"{{operationId}}; declared types are [{', '.join(_declared_consumes)}]"
-                )
-            content_type = request_content_type
-{{/vendorExtensions.py.when.mediaRangesFlag}}
+{{>api/operation_prelude_content_type_choice}}
 {{/vendorExtensions.py.when.contentTypeChoice}}

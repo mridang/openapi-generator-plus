@@ -128,6 +128,11 @@ class GoParameterViewTest {
 
   @Test
   void aCookieIsPairsOrOneValue() {
+    assertEquals(OFF, view().cookiePairLines());
+    assertEquals(ON, view().cookieValueLines());
+    p.vendorExtensions.put("cookieStyle", true);
+    assertEquals(ON, view().cookiePairLines());
+    assertEquals(OFF, view().cookieValueLines());
   }
 
   @Test
@@ -136,13 +141,15 @@ class GoParameterViewTest {
     final boolean styled = ((DecidedParameter) java.util.Objects.requireNonNull(p.vendorExtensions.get("decided"))).formStyled();
     assertEquals(ON, optional.when().getOrDefault("optionalValueFields", java.util.List.of()));
     assertEquals(OFF, optional.when().getOrDefault("optionalFileFields", java.util.List.of()));
-    assertEquals(OFF, optional.when().getOrDefault("requiredPlainFields", java.util.List.of()));
+    assertEquals(OFF, optional.requiredPlainFieldLines());
+    assertEquals(styled ? OFF : ON, optional.formPlainFieldLines());
+    assertEquals(styled ? ON : OFF, optional.formStyledFieldLines());
     p.isFile = true;
     assertEquals(ON, view().when().getOrDefault("optionalFileFields", java.util.List.of()));
-    assertEquals(true, view().files());
+    assertEquals(ON, view().fileBodyLines());
     p.required = true;
     assertEquals(styled ? ON : OFF, view().when().getOrDefault("requiredStyledFields", java.util.List.of()));
-    assertEquals(styled ? OFF : ON, view().when().getOrDefault("requiredPlainFields", java.util.List.of()));
+    assertEquals(styled ? OFF : ON, view().requiredPlainFieldLines());
   }
 
   @Test

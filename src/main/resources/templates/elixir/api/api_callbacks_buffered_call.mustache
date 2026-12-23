@@ -1,0 +1,14 @@
+
+  @callback {{operationId}}({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {:ok, {{{vendorExtensions.ex.returnSpec}}}} | {:error, Exception.t()}
+
+  @callback {{vendorExtensions.ex.bangName}}({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {{{vendorExtensions.ex.returnSpec}}}
+
+  @callback {{vendorExtensions.op.httpInfoName}}({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {:ok, {{moduleName}}.ApiResult.t()} | {:error, Exception.t()}
+{{#vendorExtensions.ex.when.opHasPagesMethod}}
+
+  @callback {{vendorExtensions.op.pagesMethodName}}({{moduleName}}.Api.{{classname}}.t(){{{vendorExtensions.elixirText.argTypes}}}, keyword()) ::
+          {{moduleName}}.Paginator.t()
+{{/vendorExtensions.ex.when.opHasPagesMethod}}

@@ -23,12 +23,12 @@ class RustSchemeViewTest {
 
     @Test
     void theOptionalPartsOfTheWrapper() {
-        assertEquals(NO, view.when().getOrDefault("needsApiKeyLocation", List.of()));
+        assertEquals(List.of(), view.apiKeyLocationImportLines());
         assertEquals(false, view.deprecations());
         assertEquals(NO, view.when().getOrDefault("hasOAuth2MetadataUrl", List.of()));
         assertEquals(NO, view.when().getOrDefault("isBearer", List.of()));
         on("needsApiKeyLocation", "schemeDeprecated", "hasOAuth2MetadataUrl", "isBearer");
-        assertEquals(YES, view.when().getOrDefault("needsApiKeyLocation", List.of()));
+        assertEquals(List.of("use super::ApiKeyLocation;"), view.apiKeyLocationImportLines());
         assertEquals(true, view.deprecations());
         assertEquals(YES, view.when().getOrDefault("hasOAuth2MetadataUrl", List.of()));
         assertEquals(YES, view.when().getOrDefault("isBearer", List.of()));
@@ -66,10 +66,11 @@ class RustSchemeViewTest {
 
     @Test
     void theConstructorIsFallibleOrNot() {
-        assertEquals(YES, view.when().getOrDefault("infallible", java.util.List.of()));
+        scheme.put("baseClass", "Base");
+        scheme.put("superArgs", List.of("host"));
+        assertEquals("Ok(Self(Base::new(host)))", view.superConstruction());
         on("fallible");
-        assertEquals(YES, view.when().getOrDefault("fallible", List.of()));
-        assertEquals(NO, view.when().getOrDefault("infallible", java.util.List.of()));
+        assertEquals("Ok(Self(Base::new(host)?))", view.superConstruction());
     }
 
     @Test
@@ -138,11 +139,11 @@ class RustSchemeViewTest {
     @Test
     void aBearerSchemeHasItsTestsOrOnlyTheirSpacing() {
         assertEquals(NO, view.when().getOrDefault("bearerWithTests", java.util.List.of()));
-        assertEquals(NO, view.when().getOrDefault("bearerWithoutTests", java.util.List.of()));
+        assertEquals(NO, view.blankLinesAfterBearer());
         on("isBearer");
-        assertEquals(YES, view.when().getOrDefault("bearerWithoutTests", java.util.List.of()));
+        assertEquals(YES, view.blankLinesAfterBearer());
         on("bearerIdOnce");
         assertEquals(YES, view.when().getOrDefault("bearerWithTests", java.util.List.of()));
-        assertEquals(NO, view.when().getOrDefault("bearerWithoutTests", java.util.List.of()));
+        assertEquals(NO, view.blankLinesAfterBearer());
     }
 }

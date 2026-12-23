@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.operation.DecidedArgumentSlot;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
+import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,16 +32,8 @@ class DartOperationViewTest {
   }
 
 
-  private List<?> flag(String name, boolean negated) {
-    try {
-      return (List<?>) DartOperationView.class.getMethod(name).invoke(view);
-    } catch (NoSuchMethodException absent) {
-      return negated
-          ? view.unless().getOrDefault(name, List.of())
-          : view.when().getOrDefault(name, List.of());
-    } catch (ReflectiveOperationException e) {
-      throw new IllegalStateException(e);
-    }
+  private List<?> flag(String name) {
+    return view.when().getOrDefault(name, List.of());
   }
 
   @Test
@@ -58,24 +51,9 @@ class DartOperationViewTest {
   }
 
   private void aListHasAnItemExactlyWhenItsDecisionIsTrue(String method, String key) throws ReflectiveOperationException {
-    assertThat(flag(method, false)).isEmpty();
+    assertThat(flag(method)).isEmpty();
     keys.put(key, true);
-    assertThat(flag(method, false)).hasSize(1);
-  }
-
-  @Test
-  void anOppositeListHasAnItemExactlyWhenItsDecisionIsFalseForEachCase() throws ReflectiveOperationException {
-    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opStreamOnly", "streamOnly");
-    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opHasMultipleConsumes", "hasMultipleConsumes");
-    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opHasOptionsParam", "hasOptionsParam");
-    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opStreamsBinary", "streamsBinary");
-    new DartOperationViewTest().anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse("opHasMediaRangeConsumes", "hasMediaRangeConsumes");
-  }
-
-  private void anOppositeListHasAnItemExactlyWhenItsDecisionIsFalse(String method, String key) throws ReflectiveOperationException {
-    assertThat(flag(method, true)).hasSize(1);
-    keys.put(key, true);
-    assertThat(flag(method, true)).isEmpty();
+    assertThat(flag(method)).hasSize(1);
   }
 
   @Test
@@ -92,9 +70,9 @@ class DartOperationViewTest {
   }
 
   private void aPagingListFollowsThePagination(String method, String key) throws ReflectiveOperationException {
-    assertThat(flag(method, false)).isEmpty();
+    assertThat(flag(method)).isEmpty();
     keys.put("pagination", Map.of(key, true));
-    assertThat(flag(method, false)).hasSize(1);
+    assertThat(flag(method)).hasSize(1);
   }
 
   @Test
@@ -103,13 +81,6 @@ class DartOperationViewTest {
     assertThat(view.hasMoreClause()).isEmpty();
     keys.put("pagination", Map.of("hasHasMore", true));
     assertThat(view.hasMoreClause()).isEqualTo(" or when its `more` is false");
-  }
-
-  @Test
-  void itemsAreAPropertyUnlessTheyAreTheBody() {
-    assertThat(view.unless().getOrDefault("pagingItemsFromBody", List.of())).hasSize(1);
-    keys.put("pagination", Map.of("itemsFromBody", true));
-    assertThat(view.unless().getOrDefault("pagingItemsFromBody", List.of())).isEmpty();
   }
 
   @Test
@@ -123,20 +94,29 @@ class DartOperationViewTest {
 
   @Test
   void aDeprecatedOperationIsMarked() {
-    assertThat(view.when().getOrDefault("deprecatedFlag", java.util.List.of())).isEmpty();
+    assertThat(view.deprecationLines()).isEmpty();
     op.isDeprecated = true;
-    assertThat(view.when().getOrDefault("deprecatedFlag", java.util.List.of())).hasSize(1);
+    assertThat(view.deprecationLines()).containsExactly("@Deprecated('This operation is deprecated.')");
   }
 
   @Test
   void theReturnTypeDecidesTheResult() {
     assertThat(view.resultType()).isEqualTo("void");
     assertThat(view.returnTypeName()).isEmpty();
-    assertThat(view.when().getOrDefault("returningNothingFlag", java.util.List.of())).hasSize(1);
+    deco.put("httpInfoName", "findWithHttpInfo");
+    assertThat(view.discardedCallLines()).containsExactly("await findWithHttpInfo();");
     op.returnType = "Pet";
     assertThat(view.resultType()).isEqualTo("Pet");
     assertThat(view.returning()).isTrue();
-    assertThat(view.when().getOrDefault("returningNothingFlag", java.util.List.of())).isEmpty();
+    assertThat(view.discardedCallLines()).isEmpty();
+  }
+
+  @Test
+  void theReturnTypeLineIsPrintedUnlessTheOperationStreamsBytes() {
+    op.returnType = "Pet";
+    assertThat(view.returnTypeLines()).containsExactly("Pet");
+    keys.put("streamsBinary", true);
+    assertThat(view.returnTypeLines()).isEmpty();
   }
 
   private void arguments(String... names) {
@@ -339,13 +319,14 @@ class DartOperationViewTest {
   @Test
   void theItemDecoderOfATypedStreamIsOneOfThree() {
     keys.put("streamTyped", true);
-    assertThat(view.when().getOrDefault("rawItemDecoder", java.util.List.of())).hasSize(1);
+    deco.put("streamItem", "Pet");
+    assertThat(view.rawItemTypes()).containsExactly("Pet");
     deco.put("streamItemIsModel", true);
-    assertThat(view.when().getOrDefault("factoryItemDecoder", java.util.List.of())).hasSize(1);
-    assertThat(view.when().getOrDefault("rawItemDecoder", java.util.List.of())).isEmpty();
+    assertThat(view.factoryItemTypes()).containsExactly("Pet");
+    assertThat(view.rawItemTypes()).isEmpty();
     deco.put("streamItemDecode", "decodePet");
     assertThat(view.ownItemDecoders()).containsExactly("decodePet");
-    assertThat(view.when().getOrDefault("factoryItemDecoder", java.util.List.of())).isEmpty();
+    assertThat(view.factoryItemTypes()).isEmpty();
   }
 
   @Test
@@ -386,6 +367,101 @@ class DartOperationViewTest {
     assertThat(view.streamParameters()).isEqualTo("String? requestContentType, StreamOptions? streamOptions");
     assertThat(view.contentTypeParameter()).isEqualTo(", [String? requestContentType]");
     assertThat(view.contentTypeArgument()).isEqualTo(", requestContentType");
+  }
+
+  @Test
+  void theOptionsDocLineIsPrintedOnlyWithAnOptionsArgument() {
+    assertThat(view.optionsDocLines()).isEmpty();
+    arguments("id", "options");
+    assertThat(view.optionsDocLines())
+        .containsExactly("`options` options carrying the per-call timeout, headers and retry budget");
+  }
+
+  @Test
+  void thePageOptionsExpressionDefaultsTheOptionsWhenTheyMayBeLeftOut() {
+    assertThat(view.pageOptionsExpressions()).isEmpty();
+    arguments("options");
+    assertThat(view.pageOptionsExpressions()).containsExactly("options ?? const FindOptions()");
+    keys.put("optionsParamRequired", true);
+    assertThat(view.pageOptionsExpressions()).containsExactly("options");
+  }
+
+  @Test
+  void theHasMorePropertyIsNamedOnlyWhenThePageHasTheFlag() {
+    deco.put("pagination", Map.of("hasMorePropertyName", "hasMore"));
+    assertThat(view.pagingHasMoreName()).isEmpty();
+    keys.put("pagination", Map.of("hasHasMore", true));
+    assertThat(view.pagingHasMoreName()).containsExactly("hasMore");
+  }
+
+  @Test
+  void thePageItemsAreTheItemsPropertyUnlessTheyAreTheBody() {
+    deco.put("pagination", Map.of("itemsPropertyName", "items"));
+    assertThat(view.pageItems()).isEqualTo("page.items");
+    keys.put("pagination", Map.of("itemsFromBody", true));
+    assertThat(view.pageItems()).isEqualTo("page");
+  }
+
+  @Test
+  void theRawBodyLineIsPrintedOnlyForABinaryBody() {
+    op.bodyParam = new CodegenParameter();
+    op.bodyParam.vendorExtensions.put("decided", DecidedParameter.of(op.bodyParam, "String", "getBody", false));
+    assertThat(view.rawBodyLines()).isEmpty();
+    op.bodyParam.isBinary = true;
+    assertThat(view.rawBodyLines()).containsExactly("rawBody: true,");
+  }
+
+  @Test
+  void theRecordSeparatedLineIsPrintedOnlyForARecordSeparatedStream() {
+    assertThat(view.recordSeparatedLines()).isEmpty();
+    keys.put("streamRecordSeparated", true);
+    assertThat(view.recordSeparatedLines()).containsExactly("recordSeparated: true,");
+  }
+
+  @Test
+  void theContentTypeIsTheCallersChoiceWhenSeveralAreDeclared() {
+    deco.put("effectiveConsumes", "application/json");
+    assertThat(view.contentTypeExpression()).isEqualTo("'application/json'");
+    keys.put("hasMultipleConsumes", true);
+    assertThat(view.contentTypeExpression()).isEqualTo("requestContentType ?? 'application/json'");
+  }
+
+  @Test
+  void theFormBodyIsTheRequestBodyOnlyWhenOneContentTypeIsDeclared() {
+    assertThat(view.formRequestBodyLines()).containsExactly("formBody");
+    keys.put("hasMultipleConsumes", true);
+    assertThat(view.formRequestBodyLines()).isEmpty();
+  }
+
+  @Test
+  void aNullBodyIsPrintedOnlyWhenTheOperationSendsNoBody() {
+    assertThat(view.nullBodyLines()).containsExactly("null");
+    op.bodyParam = new CodegenParameter();
+    assertThat(view.nullBodyLines()).isEmpty();
+  }
+
+  @Test
+  void theDocGapsAreKeptOnlyWhenTheOperationHasExamplesOrExtensions() {
+    assertThat(view.operationExampleGap()).isEmpty();
+    assertThat(view.exposedExtensionGap()).isEmpty();
+    keys.put("hasOperationExamples", true);
+    keys.put("hasExposedExtensions", true);
+    assertThat(view.operationExampleGap()).hasSize(1);
+    assertThat(view.exposedExtensionGap()).hasSize(1);
+  }
+
+  @Test
+  void aNonStreamOperationHasABufferedCall() {
+    assertThat(view.bufferedCall()).isTrue();
+    keys.put("streamOnly", true);
+    assertThat(view.bufferedCall()).isFalse();
+  }
+
+  @Test
+  void aMediaRangeIsNotCheckedAgainstTheDeclaredTypes() {
+    assertThat(view.declaredTypeCheck()).isTrue();
+    keys.put("hasMediaRangeConsumes", true);
+    assertThat(view.declaredTypeCheck()).isFalse();
   }
 
   @Test

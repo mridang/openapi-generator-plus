@@ -309,18 +309,18 @@ Each security scheme reads its own variables, named `{{envVarPrefix}}_<FIELD>`, 
 
 An authenticator you build without a scheme (`BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envTokenVariable}}`, `{{envUsernameVariable}}`, `{{envPasswordVariable}}` or `{{envApiKeyVariable}}`. Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
 {{/decided.clientWhen.hasSecuritySchemeEnvVars}}
-{{#ex.unless.hasSecuritySchemeEnvVars}}
+{{#ex.schemelessApiLines}}
 
-This API declares no security scheme, so there are no credential variables.
-{{/ex.unless.hasSecuritySchemeEnvVars}}
-{{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
+{{{.}}}
+{{/ex.schemelessApiLines}}
+{{#ex.oauthDeviceLines}}
 
-The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization/1 to get the user code and verification URI to show to the user, then poll_for_token/2 to wait for the approval.
-{{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
-{{#decided.clientWhen.hasDigestAuth}}
+{{{.}}}
+{{/ex.oauthDeviceLines}}
+{{#ex.digestLines}}
 
-HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
-{{/decided.clientWhen.hasDigestAuth}}
+{{{.}}}
+{{/ex.digestLines}}
 
 {{#decided.clientWhen.hasClientSchemes}}
 ### Credentials per security scheme
@@ -415,9 +415,9 @@ mix hex.audit
 - Name: `{{packageName}}`
 - Version: `{{packageVersion}}`
 - License: {{{licenseIdMarkdown}}}
-{{#decided.clientWhen.hasAuthors}}
-- Authors: {{#ex.authorNames}}{{{text}}}{{spacedComma}}{{/ex.authorNames}}
-{{/decided.clientWhen.hasAuthors}}
+{{#ex.authorLines}}
+{{{.}}}
+{{/ex.authorLines}}
 {{#ex.repositoryUrls}}
 - Repository: <{{{.}}}>
 {{/ex.repositoryUrls}}

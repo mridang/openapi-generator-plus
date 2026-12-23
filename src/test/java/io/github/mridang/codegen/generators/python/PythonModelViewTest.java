@@ -40,7 +40,7 @@ class PythonModelViewTest {
     }
 
     private static PythonModelView view(CodegenModel model) {
-        return new PythonModelView(model, text -> "d:" + text, text -> "l:" + text);
+        return new PythonModelView(model, text -> "d:" + text, text -> "l:" + text, "pkg");
     }
 
     private static PythonModelView objectModel() {
@@ -216,5 +216,22 @@ class PythonModelViewTest {
         final CodegenModel model = new CodegenModel();
         model.vendorExtensions.put("decided", decided);
         assertEquals(true, view(model).deprecations());
+    }
+
+    @Test
+    void aSubtypeWritesItsParentImportOnlyWhenItHasOne() {
+        assertEquals(List.of(), objectModel().composedBaseLines());
+        final Map<String, Schema<?>> properties = Map.of("kind", string(null));
+        final Schema<?> base = object(properties, "kind");
+        base.setDiscriminator(new Discriminator().propertyName("kind"));
+        final ComposedSchema child = new ComposedSchema();
+        child.setAllOf(List.of(ref("Animal"), object(Map.of("legs", string(null)))));
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Animal", base);
+        components.put("Dog", child);
+        final List<String> lines = in("Dog", components).composedBaseLines();
+        assertEquals(1, lines.size());
+        assertEquals(true, lines.get(0).startsWith("from pkg."));
+        assertEquals(true, lines.get(0).endsWith("import Animal"));
     }
 }

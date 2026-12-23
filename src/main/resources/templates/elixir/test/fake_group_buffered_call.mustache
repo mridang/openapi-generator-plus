@@ -1,0 +1,26 @@
+
+  @impl true
+  def {{operationId}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{operationId}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+    {:error, failure()}
+  end
+
+  @impl true
+  def {{vendorExtensions.ex.bangName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.ex.bangName}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+    raise failure()
+  end
+
+  @impl true
+  def {{vendorExtensions.op.httpInfoName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.op.httpInfoName}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+    {:error, failure()}
+  end
+{{#vendorExtensions.ex.when.opHasPagesMethod}}
+
+  @impl true
+  def {{vendorExtensions.op.pagesMethodName}}(_api{{{vendorExtensions.elixirText.fakeParams}}}, _opts \\ []) do
+    send(self(), {:called, :{{vendorExtensions.op.pagesMethodName}}, [{{{vendorExtensions.elixirText.fakePathArgs}}}]})
+    {{moduleName}}.Paginator.of_cursor(nil, fn _cursor -> {:error, failure()} end, fn _page -> [] end, fn _page -> nil end, "/")
+  end
+{{/vendorExtensions.ex.when.opHasPagesMethod}}

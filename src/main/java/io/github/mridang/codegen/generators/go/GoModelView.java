@@ -163,6 +163,46 @@ public final class GoModelView {
         return decided.openProperties();
     }
 
+    /** One item when the model keeps undeclared keys, which its struct then holds in a map. */
+    public List<Boolean> openFieldLines() {
+        return OptionalBlock.when(decided.openProperties());
+    }
+
+    /** The String method of a model that masks a secret: it prints a copy with every secret replaced. */
+    public List<Boolean> secretStringLines() {
+        return OptionalBlock.when(decided.hasSecrets());
+    }
+
+    /** The String method of a model with no secret: it prints the model as JSON. */
+    public List<Boolean> plainStringLines() {
+        return OptionalBlock.when(!decided.hasSecrets());
+    }
+
+    /** The marshal function of a model that keeps no undeclared keys. */
+    public List<Boolean> closedJsonLines() {
+        return OptionalBlock.when(!decided.openProperties());
+    }
+
+    /** The marshal function of a model whose fields are rewritten before they are encoded. */
+    public List<Boolean> rewritesFieldLines() {
+        return OptionalBlock.when(decided.rewritesFields());
+    }
+
+    /** The marshal function of a model whose fields are encoded as they are. */
+    public List<Boolean> plainAliasLines() {
+        return OptionalBlock.when(!decided.rewritesFields());
+    }
+
+    /** The decoder of a union that reads its discriminator and decodes the variant it names. */
+    public List<Boolean> discriminatedLines() {
+        return OptionalBlock.when(decided.discriminatedByMapping());
+    }
+
+    /** The decoder of a union that tries each variant in declaration order. */
+    public List<Boolean> oneOfTryLines() {
+        return OptionalBlock.when(!decided.discriminatedByMapping());
+    }
+
 
 
     /** One item when the model skips undeclared keys. */
@@ -517,10 +557,6 @@ public final class GoModelView {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this, field());
         }
 
-        /** The flags of the shared views this view reads, by name, printed when they are not set. */
-        public java.util.Map<String, List<Boolean>> unless() {
-            return io.github.mridang.codegen.generators.DecidedFlags.unless(this, field());
-        }
 
 
         /** One item when the key is left out of the JSON while the field is unset. */

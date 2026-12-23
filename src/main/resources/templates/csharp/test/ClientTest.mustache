@@ -558,13 +558,9 @@ public sealed class ClientTest : IDisposable
         Assert.True(typeof({{apiInterfaceName}}).IsAssignableFrom(typeof({{classname}})));
         var {{clientPropertyName}}Listed = typeof({{apiInterfaceName}}).GetMethods().Select(m => m.Name).ToHashSet();
 {{#operation}}
-{{#vendorExtensions.cs.when.callStreamOnly}}
-        Assert.Contains("{{vendorExtensions.cs.streamAsyncName}}", {{clientPropertyName}}Listed);
-{{/vendorExtensions.cs.when.callStreamOnly}}
-{{#vendorExtensions.cs.unless.callStreamOnly}}
-        Assert.Contains("{{vendorExtensions.cs.asyncName}}", {{clientPropertyName}}Listed);
-        Assert.Contains("{{vendorExtensions.op.httpInfoName}}", {{clientPropertyName}}Listed);
-{{/vendorExtensions.cs.unless.callStreamOnly}}
+{{#vendorExtensions.cs.listedMethodNames}}
+        Assert.Contains("{{{.}}}", {{clientPropertyName}}Listed);
+{{/vendorExtensions.cs.listedMethodNames}}
 {{/operation}}
 {{/csApiGroups}}
     }

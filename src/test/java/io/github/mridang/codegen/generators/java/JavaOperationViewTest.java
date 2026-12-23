@@ -59,25 +59,30 @@ class JavaOperationViewTest {
 
     @Test
     void scopesAreNotedWhenTheOperationSummarisesThem() {
-        assertEquals(NO, view.when().getOrDefault("scopeNotesFlag", java.util.List.of()));
+        assertEquals(List.of(), view.scopesNoteLines());
         decorators.put("hasScopeSummary", true);
-        assertEquals(YES, view.when().getOrDefault("scopeNotesFlag", java.util.List.of()));
+        decorators.put("scopesNote", "Needs the pets scope");
+        assertEquals(List.of("Needs the pets scope"), view.scopesNoteLines());
     }
 
     @Test
-    void exactlyOneOfReturningAndReturningNothingIsPrinted() {
+    void theReturnTagIsPrintedOnlyWhenTheOperationReturnsAValue() {
         assertEquals(false, view.returning());
-        assertEquals(YES, view.unless().getOrDefault("callReturns", List.of()));
+        assertEquals(List.of(), view.returnTagTypes());
+        assertEquals(List.of(), view.returnTagResults());
         operation.returnType = "Pet";
         assertEquals(true, view.returning());
-        assertEquals(NO, view.unless().getOrDefault("callReturns", List.of()));
+        assertEquals(List.of("Pet"), view.returnTagTypes());
+        assertEquals(List.of("{@code Pet}"), view.returnTagResults());
     }
 
     @Test
     void deprecationIsPrintedForADeprecatedOperation() {
-        assertEquals(NO, view.when().getOrDefault("deprecatedFlag", java.util.List.of()));
+        assertEquals(List.of(), view.deprecationLines());
+        assertEquals(List.of(), view.deprecatedDocLines());
         operation.isDeprecated = true;
-        assertEquals(YES, view.when().getOrDefault("deprecatedFlag", java.util.List.of()));
+        assertEquals(List.of("@Deprecated"), view.deprecationLines());
+        assertEquals(List.of("@deprecated This operation is deprecated."), view.deprecatedDocLines());
     }
 
     @Test
@@ -221,31 +226,26 @@ class JavaOperationViewTest {
     void theContentTypeIsFixedUnlessTheCallerChooses() {
         assertEquals(YES, view.when().getOrDefault("fixedContentTypeFlag", java.util.List.of()));
         assertEquals(NO, view.when().getOrDefault("selectableContentType", java.util.List.of()));
-        assertEquals(NO, view.when().getOrDefault("exactContentTypeCheck", java.util.List.of()));
+        assertEquals(List.of(), view.exactContentTypeCheckLines());
         operation.vendorExtensions.put("hasMultipleConsumes", true);
         assertEquals(YES, view.when().getOrDefault("selectableContentType", java.util.List.of()));
-        assertEquals(YES, view.when().getOrDefault("exactContentTypeCheck", java.util.List.of()));
+        assertEquals(List.of("if (!declaredContentTypes.contains(requestContentType)) {"),
+                view.exactContentTypeCheckLines());
         decorators.put("hasMediaRangeConsumes", true);
         assertEquals(YES, view.when().getOrDefault("mediaRangeCheck", java.util.List.of()));
-        assertEquals(NO, view.when().getOrDefault("exactContentTypeCheck", java.util.List.of()));
+        assertEquals(List.of(), view.exactContentTypeCheckLines());
     }
 
     @Test
-    void streamCasesComeInComplementaryPairs() {
-        assertEquals(YES, view.unless().getOrDefault("callStreamOnly", List.of()));
-        assertEquals(YES, view.unless().getOrDefault("callStreamTyped", List.of()));
-        assertEquals(YES, view.unless().getOrDefault("callStreamsSse", List.of()));
-        assertEquals(YES, view.unless().getOrDefault("callStreamsBinary", List.of()));
+    void theStreamOnlyAndSseCasesDecideBufferingAndJsonLines() {
+        assertEquals(true, view.bufferedCall());
+        assertEquals(true, view.jsonLinesCall());
         decorators.put("streamOnly", true);
-        decorators.put("streamTyped", true);
         decorators.put("streamsSse", true);
-        decorators.put("streamsBinary", true);
+        assertEquals(false, view.bufferedCall());
+        assertEquals(false, view.jsonLinesCall());
         assertEquals(YES, view.when().getOrDefault("callStreamOnly", List.of()));
-        assertEquals(YES, view.when().getOrDefault("callStreamTyped", List.of()));
         assertEquals(YES, view.when().getOrDefault("callStreamsSse", List.of()));
-        assertEquals(YES, view.when().getOrDefault("callStreamsBinary", List.of()));
-        assertEquals(NO, view.unless().getOrDefault("callStreamOnly", List.of()));
-        assertEquals(NO, view.unless().getOrDefault("callStreamsBinary", List.of()));
     }
 
     @Test
@@ -259,27 +259,29 @@ class JavaOperationViewTest {
     @Test
     void theResultTypeIsKeptOnlyForADecodedValue() {
         assertEquals(NO, view.when().getOrDefault("resultTypeReferences", java.util.List.of()));
-        assertEquals("null", view.resultTypeArgument());
+        assertEquals(List.of("null"), view.resultTypeLines());
         operation.returnType = "Pet";
         assertEquals(YES, view.when().getOrDefault("resultTypeReferences", java.util.List.of()));
-        assertEquals(view.resultTypeReferenceName(), view.resultTypeArgument());
+        assertEquals(List.of(view.resultTypeReferenceName()), view.resultTypeLines());
     }
 
     @Test
     void aBinaryStreamPassesNoDecodedArgument() {
-        assertEquals(YES, view.when().getOrDefault("decodedArgument", java.util.List.of()));
+        assertEquals(List.of("null"), view.resultTypeLines());
+        assertEquals(List.of("null"), view.decoderLines());
         decorators.put("streamsBinary", true);
-        assertEquals(NO, view.when().getOrDefault("decodedArgument", java.util.List.of()));
+        assertEquals(List.of(), view.resultTypeLines());
+        assertEquals(List.of(), view.decoderLines());
     }
 
     @Test
     void anOperationIsGivenTheSettingsOrOptionsCaseOfItsDeclaredParameters() {
-        assertEquals(YES, view.unless().getOrDefault("callPassesSettings", List.of()));
-        assertEquals(NO, view.when().getOrDefault("rawQueryReset", java.util.List.of()));
+        assertEquals(NO, view.when().getOrDefault("callPassesSettings", List.of()));
+        assertEquals(List.of(), view.rawQueryResetLines());
         decorators.put("optionsParamRequired", true);
         assertEquals(YES, view.when().getOrDefault("callPassesSettings", List.of()));
         assertEquals(YES, view.when().getOrDefault("mandatoryOptions", java.util.List.of()));
-        assertEquals(YES, view.when().getOrDefault("rawQueryReset", java.util.List.of()));
+        assertEquals(List.of("callRawQuery = null;"), view.rawQueryResetLines());
         decorators.put("optionsArgOptional", true);
         assertEquals(YES, view.when().getOrDefault("callOptionsOptional", List.of()));
         assertEquals(NO, view.when().getOrDefault("mandatoryOptions", java.util.List.of()));
@@ -294,11 +296,12 @@ class JavaOperationViewTest {
 
     @Test
     void errorFactoriesAreSeparatedByTheirTrail() {
-        assertEquals(YES, view.unless().getOrDefault("callTypedErrors", List.of()));
+        assertEquals(List.of("null,"), view.untypedErrorLines());
         assertEquals(NO, view.when().getOrDefault("callTypedErrors", List.of()));
         decorators.put("hasErrorSchemaResponses", true);
         decorators.put("errorSchemaResponses", List.of(Map.of("status", "400"), Map.of("status", "404", "isLast", true)));
         assertEquals(YES, view.when().getOrDefault("callTypedErrors", List.of()));
+        assertEquals(List.of(), view.untypedErrorLines());
         assertEquals(",", view.errorFactories().get(0).get("trail"));
         assertEquals("", view.errorFactories().get(1).get("trail"));
     }
@@ -311,10 +314,10 @@ class JavaOperationViewTest {
         decorators.put("successResponses", List.of(range, status, last));
         assertEquals(List.of(Map.of("rangeBranch", List.of(range)), Map.of("statusBranch", List.of(status)),
                 Map.of("lastBranch", List.of(last))), view.successBranches());
-        assertEquals("null", view.successDecoderArgument());
+        assertEquals(List.of("null"), view.decoderLines());
         decorators.put("hasMultiple2xx", true);
         assertEquals(YES, view.when().getOrDefault("callMultipleSuccesses", List.of()));
-        assertEquals("successDecoder", view.successDecoderArgument());
+        assertEquals(List.of("successDecoder"), view.decoderLines());
     }
 
     @Test

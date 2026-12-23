@@ -299,7 +299,7 @@ class DecidedResponseHeadersTest {
         Header header = only(SetCookie.NONE, list("X-Ids", Kind.LONG));
         assertEquals(1, header.when().getOrDefault("isArray", List.of()).size());
         assertEquals(0, header.when().getOrDefault("isString", List.of()).size());
-        assertEquals(0, header.unless().getOrDefault("isArray", List.of()).size());
-        assertEquals(1, header.unless().getOrDefault("isString", List.of()).size());
+        assertEquals(1, header.when().getOrDefault("isArray", List.of()).size());
+        assertEquals(0, header.when().getOrDefault("isString", List.of()).size());
     }
 }

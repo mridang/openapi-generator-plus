@@ -213,7 +213,8 @@ class KotlinClientViewsTest {
     @Test
     void anExampleIsShownOnlyWhenThereIsAnExampleOperation() {
         final Map<String, Object> data = new HashMap<>();
-        assertEquals(List.of(true), view(data).get("noExamples"));
+        data.put("clientClassName", "Client");
+        assertEquals(List.of("Client"), view(data).get("closedClientName"));
         data.put("hasExampleOperation", true);
         data.put("exampleOperation", new CodegenOperation());
         assertEquals(1, ((List<?>) Objects.requireNonNull(view(data).get("examples"))).size());
@@ -277,6 +278,35 @@ class KotlinClientViewsTest {
         final Map<String, Object> row = KotlinClientViews.servers(
                 List.of(Map.of("serverUrl", "https://u", "serverName", "n"))).get(0);
         assertEquals("\"n\"", row.get("nameArgument"));
+    }
+
+    @Test
+    void theDigestImportAndParagraphArePrintedOnlyWithADigestScheme() {
+        final Map<String, Object> set = view(Map.of("hasDigestAuth", true, "invokerPackage", "pkg"));
+        assertEquals(List.of("import pkg.auth.DigestAuthenticator"), set.get("digestAuthenticatorImportLines"));
+        assertEquals(List.of("HTTP Digest schemes get a DigestAuthenticator built from a username and a password:"
+                + " the first request goes without credentials, and the SDK answers the server's 401 challenge and"
+                + " replays the request once. The Negotiate scheme is not supported, because it needs a native"
+                + " Kerberos library."), set.get("digestParagraphs"));
+        final Map<String, Object> unset = view(Map.of("invokerPackage", "pkg"));
+        assertEquals(List.of(), unset.get("digestAuthenticatorImportLines"));
+        assertEquals(List.of(), unset.get("digestParagraphs"));
+    }
+
+    @Test
+    void theDeviceParagraphIsPrintedOnlyWithADeviceScheme() {
+        assertEquals(List.of("The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator:"
+                + " call requestDeviceAuthorization() to get the user code and verification URI to show to the user,"
+                + " then pollForToken() to wait for the approval."),
+                view(Map.of("hasOAuth2DeviceAuthorization", true)).get("deviceAuthorizationParagraphs"));
+        assertEquals(List.of(), view(Map.of()).get("deviceAuthorizationParagraphs"));
+    }
+
+    @Test
+    void theClientNameIsPrintedOnlyWhenNoExampleIsGenerated() {
+        assertEquals(List.of("Client"), view(Map.of("clientClassName", "Client")).get("closedClientName"));
+        assertEquals(List.of(), view(Map.of("hasExampleOperation", true, "clientClassName", "Client"))
+                .get("closedClientName"));
     }
 
     @Test

@@ -241,7 +241,7 @@ defmodule {{moduleName}}.DefaultApiClient do
           url,
           merged,
           serialized_body,
-          opts.max_redirects || 20,
+          opts.max_redirects || {{transportDefaults.maxRedirects}},
           {no_redirect, Keyword.get(request_opts, :deadline), Keyword.get(request_opts, :timeout), :buffered, tokens}
         )
       end)
@@ -342,7 +342,7 @@ defmodule {{moduleName}}.DefaultApiClient do
           url,
           merged,
           serialized_body,
-          opts.max_redirects || 20,
+          opts.max_redirects || {{transportDefaults.maxRedirects}},
           {no_redirect, Keyword.get(request_opts, :deadline), Keyword.get(request_opts, :timeout), {:stream, idle_timeout}, tokens}
         )
       end)

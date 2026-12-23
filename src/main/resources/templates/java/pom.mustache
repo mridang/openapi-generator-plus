@@ -265,12 +265,12 @@
                     <java>
                         <includes>
                             <include>src/main/java/**/*.java</include>
-{{#decided.clientWhen.generateTests}}
-                            <include>src/test/java/**/*.java</include>
-{{/decided.clientWhen.generateTests}}
-{{#decided.clientWhen.generateExamples}}
-                            <include>src/examples/java/**/*.java</include>
-{{/decided.clientWhen.generateExamples}}
+{{#javaFiles.testSourceIncludeLines}}
+                            {{{.}}}
+{{/javaFiles.testSourceIncludeLines}}
+{{#javaFiles.exampleSourceIncludeLines}}
+                            {{{.}}}
+{{/javaFiles.exampleSourceIncludeLines}}
                         </includes>
                         <googleJavaFormat>
                             <!-- Pin a google-java-format release that runs

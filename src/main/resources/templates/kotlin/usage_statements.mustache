@@ -11,6 +11,6 @@ val token = System.getenv("{{envTokenVariable}}")
 {{/returningNothing}}
 }
 {{/kotlinClient.examples}}
-{{#kotlinClient.noExamples}}
-{{clientClassName}}.withToken(host, token).close()
-{{/kotlinClient.noExamples}}
+{{#kotlinClient.closedClientName}}
+{{{.}}}.withToken(host, token).close()
+{{/kotlinClient.closedClientName}}

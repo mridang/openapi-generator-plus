@@ -360,8 +360,12 @@ public final class PhpOperationView {
             out.put("paged" + style, OptionalBlock.when(OptionalBlock.isSet(pagination.get("is" + style))));
         }
         final boolean more = OptionalBlock.isSet(pagination.get("hasHasMore"));
-        out.put("hasMore", OptionalBlock.when(more));
-        out.put("noHasMore", OptionalBlock.when(!more));
+        final String hasMoreProperty = Objects.toString(pagination.get("hasMorePropertyName"), "");
+        out.put("pagerHasMoreArgument", more
+                ? "static fn (" + Objects.toString(op.vendorExtensions.get("phpNativeReturnType"), "")
+                        + " $page): ?bool => $page->" + hasMoreProperty + ","
+                : "null,");
+        out.put("listEndClause", more ? " or when its `" + hasMoreProperty + "` is false" : "");
         final boolean fromBody = OptionalBlock.isSet(pagination.get("itemsFromBody"));
         out.put("itemsFromBody", OptionalBlock.when(fromBody));
         out.put("itemsFromProperty", OptionalBlock.when(!fromBody));

@@ -646,8 +646,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final String artifactVersion =
                 versionFromOptionOrSpec("artifactVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isMavenVersion);
         additionalProperties.put("artifactVersion", artifactVersion);
-        additionalProperties.put(
-                "userAgentDefault", artifactId + "/" + artifactVersion + " (kotlin)");
+        putUserAgentDefault(artifactId, artifactVersion);
 
         resolvePackageLinks();
         final String invokerFolder =
@@ -1366,7 +1365,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         result.put("hasJsonLinesStream", anyJsonLinesStream);
         result.put("hasEventStream", anySseStream || anyJsonLinesStream);
         if (result.getOperations() != null) {
-            result.put("kotlinApi", apiViews().group(result, result.getOperations()));
+            result.put("kotlinApi", apiViews().group(result, result.getOperations(), invokerPackage));
         }
         return result;
     }

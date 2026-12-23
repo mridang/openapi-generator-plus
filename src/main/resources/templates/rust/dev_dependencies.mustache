@@ -13,6 +13,6 @@ fake 4  # tests/object_serializer_test.rs (the D220 round trip)
 rand 0.9  # tests/object_serializer_test.rs (the D220 round trip)
 testcontainers 0.24  # tests/testcontainers_helper.rs
 {{/decided.clientWhen.generateTests}}
-{{#decided.clientWhen.hasUnitTests}}
-rustls 0.23  # tests/raw_server.rs
-{{/decided.clientWhen.hasUnitTests}}
+{{#rustClient.rustlsDevDependencyLines}}
+{{{.}}}
+{{/rustClient.rustlsDevDependencyLines}}

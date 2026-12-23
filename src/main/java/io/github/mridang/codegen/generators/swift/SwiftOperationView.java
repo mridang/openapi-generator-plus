@@ -31,9 +31,10 @@ public final class SwiftOperationView {
     private final Map<String, Object> decorators;
     private final UnaryOperator<String> line;
     private final Map<String, Object> properties;
+    private final String classname;
 
     SwiftOperationView(CodegenOperation operation) {
-        this(operation, UnaryOperator.identity(), Map.of());
+        this(operation, UnaryOperator.identity(), Map.of(), "");
     }
 
     /**
@@ -42,10 +43,12 @@ public final class SwiftOperationView {
      * @param properties the properties of the generator, read when a template is rendered
      */
     @SuppressWarnings("unchecked")
-    SwiftOperationView(CodegenOperation operation, UnaryOperator<String> line, Map<String, Object> properties) {
+    SwiftOperationView(
+            CodegenOperation operation, UnaryOperator<String> line, Map<String, Object> properties, String classname) {
         this.line = line;
         this.properties = properties;
         this.operation = operation;
+        this.classname = classname;
         final Object decorator = operation.vendorExtensions.get("op");
         this.decorators = decorator instanceof Map ? (Map<String, Object>) decorator : Map.of();
     }
@@ -100,7 +103,8 @@ public final class SwiftOperationView {
     private List<SwiftRequestParameter> rowsOf(List<CodegenParameter> parameters) {
         final List<SwiftRequestParameter> rows = new ArrayList<>();
         for (final CodegenParameter parameter : parameters) {
-            rows.add(new SwiftRequestParameter(parameter, Boolean.TRUE.equals(decorators.get("optionsParamRequired"))));
+            rows.add(new SwiftRequestParameter(
+                    parameter, Boolean.TRUE.equals(decorators.get("optionsParamRequired")), classname + "." + operation.operationId));
         }
         return rows;
     }
@@ -138,11 +142,6 @@ public final class SwiftOperationView {
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(operation, this, (java.util.function.Function<String, Object>) key -> decorators.get(key));
-    }
-
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(operation, this, (java.util.function.Function<String, Object>) key -> decorators.get(key));
     }
 
     private boolean hasServers() {
@@ -771,6 +770,99 @@ public final class SwiftOperationView {
         return OptionalBlock.isSet(decorators.get("optionsParamRequired"))
                 ? null
                 : Objects.toString(decorators.get("optionsClassName"), "");
+    }
+
+    /** The doc line of the request content type, as a list of one item when the caller chooses the type. */
+    public List<String> requestContentTypeDocLines() {
+        if (!OptionalBlock.isSet(decorators.get("hasMultipleConsumes"))) {
+            return List.of();
+        }
+        final List<String> types = new ArrayList<>();
+        for (final Item type : consumedTypes()) {
+            types.add(Objects.toString(type.get("mediaType"), ""));
+        }
+        return List.of("///   - requestContentType: Optional request Content-Type, chosen from the declared types ("
+                + String.join(SEPARATOR, types) + "). Defaults to the first declared type ("
+                + Objects.toString(decorators.get("effectiveConsumes"), "")
+                + ") when nil; an unrecognized value throws `ConfigurationException.invalidArgument`.");
+    }
+
+    /** The doc line of the stream settings, as a list of one item when the operation only streams. */
+    public List<String> streamOptionsDocLines() {
+        return OptionalBlock.isSet(decorators.get("streamOnly"))
+                ? List.of("///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, "
+                        + "`lastEventId` and `maxEventBytes`), or nil for the defaults.")
+                : List.of();
+    }
+
+    /** A blank doc line before the operation examples, when the operation has examples. */
+    public List<String> operationExampleLines() {
+        return OptionalBlock.isSet(decorators.get("hasOperationExamples")) ? List.of("///") : List.of();
+    }
+
+    /** A blank doc line before the extensions, when the operation exposes extensions. */
+    public List<String> exposedExtensionLines() {
+        return OptionalBlock.isSet(decorators.get("hasExposedExtensions")) ? List.of("///") : List.of();
+    }
+
+    /** The flag of a record separated stream, as a line of its own, empty when the stream is not record separated. */
+    public List<String> recordSeparatedLines() {
+        return OptionalBlock.isSet(decorators.get("streamRecordSeparated")) ? List.of("recordSeparated: true,") : List.of();
+    }
+
+    /** The statement that discards the result of an operation that returns nothing, empty otherwise. */
+    public List<String> discardedResultLines() {
+        return voids() ? List.of("_ = result") : List.of();
+    }
+
+    /** The call that returns the bytes of a binary stream, as a list of one item when the operation streams bytes. */
+    public List<String> binaryStreamCalls() {
+        return OptionalBlock.isSet(decorators.get("streamsBinary"))
+                ? List.of("return try await invokeAPIForStream(params)")
+                : List.of();
+    }
+
+    /** The call that returns nothing, as a list of one item when the operation returns nothing. */
+    public List<String> emptyResultCalls() {
+        return voids() ? List.of("return try await invokeAPIForEmptyResult(params)") : List.of();
+    }
+
+    /** The availability attribute of the operation, as a list of one item when the operation is deprecated. */
+    public List<String> deprecationLines() {
+        return deprecations()
+                ? List.of("@available(*, deprecated, message: \"This operation is deprecated.\")")
+                : List.of();
+    }
+
+    /** The guard that refuses an undeclared content type, as a list of one item when only declared types are accepted. */
+    public List<String> exactContentTypeGuards() {
+        return exactContentTypes()
+                ? List.of("guard declaredRequestContentTypes.contains(requestContentType) else {")
+                : List.of();
+    }
+
+    /** The request body of an operation that sends none, as a list of one item when it has neither a body nor form fields. */
+    public List<String> bodylessRequestLines() {
+        return bodylessRequests() ? List.of("let requestBody: Any? = nil") : List.of();
+    }
+
+    /** The request body of an operation that sends form fields, as a list of one item. */
+    public List<String> formRequestLines() {
+        return formRequests() ? List.of("let requestBody: Any? = formBody") : List.of();
+    }
+
+    /** The name of the stream method, as a list of one item when the operation only streams. */
+    public List<String> streamMethodNames() {
+        return OptionalBlock.of(OptionalBlock.isSet(decorators.get("streamOnly"))
+                ? Objects.toString(decorators.get("streamMethodName"), "")
+                : null);
+    }
+
+    /** The name of the pages method, as a list of one item when the operation has one. */
+    public List<String> pagesMethodNames() {
+        return OptionalBlock.of(OptionalBlock.isSet(decorators.get("hasPagesMethod"))
+                ? Objects.toString(decorators.get("pagesMethodName"), "")
+                : null);
     }
 
     static <T> List<Item> items(List<T> values, Function<T, Function<String, Object>> reader) {

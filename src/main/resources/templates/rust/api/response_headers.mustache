@@ -6,9 +6,9 @@ use crate::errors::SerializationException;
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct {{className}} {
 {{#rustHeaders.headers}}
-{{#decided.when.hasDescription}}
-    /// {{{descriptionDoc}}}
-{{/decided.when.hasDescription}}
+{{#descriptionLines}}
+    {{{.}}}
+{{/descriptionLines}}
 {{#undescribed}}
     /// The `{{{headerNameDoc}}}` response header.
 {{/undescribed}}
@@ -41,78 +41,31 @@ impl {{className}} {
     pub fn from_headers(headers: &ResponseHeaders) -> Result<Self, SerializationException> {
         Ok(Self {
 {{#rustHeaders.headers}}
-{{#decided.when.isSetCookie}}
-            {{varName}}: Some(headers.get_all("{{{wireLiteral}}}")).filter(|lines| !lines.is_empty()),
-{{/decided.when.isSetCookie}}
+{{#setCookieLines}}
+            {{{.}}}
+{{/setCookieLines}}
 {{#decided.when.isTextList}}
             {{varName}}: headers
                 .get("{{{wireLiteral}}}")
                 .map(|raw| raw.split(',').map(|item| item.trim().to_string()).collect()),
 {{/decided.when.isTextList}}
 {{#decided.when.isParsedList}}
-            {{varName}}: headers
-                .get("{{{wireLiteral}}}")
-                .as_deref()
-                .map(|raw| {
-                    raw.split(',')
-                        .map(|item| {
-                            let item = item.trim();
-{{#when.fromStr}}
-                            item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireLiteral}}}", "{{kind}}", item))
-{{/when.fromStr}}
-{{#decided.when.isNumber}}
-                            item.parse::<{{{itemDataType}}}>()
-                                .ok()
-                                .filter(|value| value.is_finite())
-                                .ok_or_else(|| invalid("{{{wireLiteral}}}", "{{kind}}", item))
-{{/decided.when.isNumber}}
-{{#decided.when.isBoolean}}
-                            match item {
-                                "true" => Ok(true),
-                                "false" => Ok(false),
-                                _ => Err(invalid("{{{wireLiteral}}}", "{{kind}}", item)),
-                            }
-{{/decided.when.isBoolean}}
-                        })
-                        .collect::<Result<{{{fieldType}}}, SerializationException>>()
-                })
-                .transpose()?,
+{{>api/response_headers_is_parsed_list}}
 {{/decided.when.isParsedList}}
-{{#decided.when.isPlainText}}
-            {{varName}}: headers.get("{{{wireLiteral}}}"),
-{{/decided.when.isPlainText}}
+{{#plainTextLines}}
+            {{{.}}}
+{{/plainTextLines}}
 {{#decided.when.isParsedScalar}}
-            {{varName}}: headers
-                .get("{{{wireLiteral}}}")
-                .as_deref()
-                .map(|item| {
-{{#when.fromStr}}
-                    item.parse::<{{{itemDataType}}}>().map_err(|_| invalid("{{{wireLiteral}}}", "{{kind}}", item))
-{{/when.fromStr}}
-{{#decided.when.isNumber}}
-                    item.parse::<{{{itemDataType}}}>()
-                        .ok()
-                        .filter(|value| value.is_finite())
-                        .ok_or_else(|| invalid("{{{wireLiteral}}}", "{{kind}}", item))
-{{/decided.when.isNumber}}
-{{#decided.when.isBoolean}}
-                    match item {
-                        "true" => Ok(true),
-                        "false" => Ok(false),
-                        _ => Err(invalid("{{{wireLiteral}}}", "{{kind}}", item)),
-                    }
-{{/decided.when.isBoolean}}
-                })
-                .transpose()?,
+{{>api/response_headers_is_parsed_scalar}}
 {{/decided.when.isParsedScalar}}
 {{/rustHeaders.headers}}
         })
     }
 {{#rustHeaders.headers}}
 
-{{#decided.when.hasDescription}}
-    /// {{{descriptionDoc}}}
-{{/decided.when.hasDescription}}
+{{#descriptionLines}}
+    {{{.}}}
+{{/descriptionLines}}
 {{#undescribed}}
     /// The `{{{headerNameDoc}}}` response header.
 {{/undescribed}}

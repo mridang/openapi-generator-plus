@@ -1,0 +1,15 @@
+using System.Text.Json.Serialization;
+
+namespace {{packageName}}.Models;
+
+{{#vendorExtensions.cs.descriptionTexts}}
+/// <summary>
+/// {{{open}}}{{{first}}}{{{close}}}
+/// </summary>
+{{/vendorExtensions.cs.descriptionTexts}}
+{{#vendorExtensions.decided.when.hasNotedRequired}}
+{{>models/model_has_noted_required}}
+{{/vendorExtensions.decided.when.hasNotedRequired}}
+{{#vendorExtensions.cs.when.declarationWithoutRequiredNote}}
+{{>models/model_declaration_without_required_note}}
+{{/vendorExtensions.cs.when.declarationWithoutRequiredNote}}

@@ -61,15 +61,12 @@ class DecidedClientTest {
   @Test
   void aFlagBecomesABlockOfOneItemOrNone() {
     assertEquals(List.of(), client.clientWhen().get("hasServers"));
-    assertEquals(List.of(true), client.clientUnless().get("hasServers"));
     for (final Object off : new Object[] {false, ""}) {
       data.put("hasServers", off);
       assertEquals(List.of(), client.clientWhen().get("hasServers"));
-      assertEquals(List.of(true), client.clientUnless().get("hasServers"));
     }
     data.put("hasServers", true);
     assertEquals(List.of(true), client.clientWhen().get("hasServers"));
-    assertEquals(List.of(), client.clientUnless().get("hasServers"));
   }
 
   @Test

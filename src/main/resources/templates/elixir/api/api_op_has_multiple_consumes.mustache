@@ -1,0 +1,60 @@
+    # multiple-declared-consumes: this operation declares more than one request
+    # content-type ({{#vendorExtensions.ex.contentTypeChoices}}{{#exDeclared}}{{{raw}}}{{sep}}{{/exDeclared}}{{/vendorExtensions.ex.contentTypeChoices}}). The caller MAY select among the declared
+    # types via the optional `:content_type` key in `opts`; when omitted it
+    # defaults to the FIRST declared content-type ("{{{vendorExtensions.op.effectiveConsumes}}}"), so existing
+    # callers keep sending the first type unchanged. An unrecognised value is
+    # rejected so a typo cannot send an undeclared Content-Type on the wire.
+    declared_content_types = [{{#vendorExtensions.ex.contentTypeChoices}}{{#exDeclared}}"{{{raw}}}"{{sep}}{{/exDeclared}}{{/vendorExtensions.ex.contentTypeChoices}}]
+
+    content_type =
+      case Keyword.get(opts, :content_type) do
+        nil ->
+          "{{{vendorExtensions.op.effectiveConsumes}}}"
+
+        selected ->
+{{#vendorExtensions.ex.plainContentTypeChecks}}
+          {{{.}}}
+{{/vendorExtensions.ex.plainContentTypeChecks}}
+{{#vendorExtensions.ex.mediaRanges}}
+          # D216: a concrete type inside a declared media range is accepted; a
+          # range itself is never sent as a Content-Type.
+          chosen = selected |> String.split(";", parts: 2) |> hd() |> String.trim() |> String.downcase()
+
+          chosen_concrete =
+            length(String.split(chosen, "/")) == 2 and not String.starts_with?(chosen, "/") and
+              not String.ends_with?(chosen, "/") and not String.contains?(chosen, ["*", " "])
+
+          in_declared_range =
+            chosen_concrete and Enum.any?([{{#exPrefixes}}"{{prefix}}"{{sep}}{{/exPrefixes}}], &String.starts_with?(chosen, &1))
+
+          if not String.contains?(selected, "*") and
+               (selected in declared_content_types or in_declared_range) do
+{{/vendorExtensions.ex.mediaRanges}}
+            selected
+          else
+            raise ArgumentError,
+                  "Unsupported request content-type '#{selected}' for {{operationId}}; " <>
+                    "declared types are [#{Enum.join(declared_content_types, ", ")}]"
+          end
+      end
+
+{{#vendorExtensions.ex.when.rawBodyDispatches}}
+    # octet-stream-vs-multipart dispatch: this operation declares both
+    # multipart/form-data and a non-multipart binary content-type. The
+    # request_body above is always built as a multipart parts map, but that is
+    # only correct when the caller actually selected multipart/form-data — the
+    # transport turns any map body into a multipart envelope. When a non-multipart
+    # type (e.g. application/octet-stream) is selected the wire body must be the
+    # RAW bytes of the single binary part, NOT a multipart envelope. Collapse the
+    # parts map down to the binary file part's raw bytes in that case, mirroring
+    # the single-binary-body operations that pass their bytes straight through.
+    request_body =
+      if content_type == "multipart/form-data" do
+        request_body
+      else
+{{#vendorExtensions.ex.singleFileParameters}}
+        options.{{paramName}}
+{{/vendorExtensions.ex.singleFileParameters}}
+      end
+
+{{/vendorExtensions.ex.when.rawBodyDispatches}}

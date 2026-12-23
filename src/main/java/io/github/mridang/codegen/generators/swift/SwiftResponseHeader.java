@@ -93,6 +93,16 @@ public final class SwiftResponseHeader {
     }
 
 
+    /** The read of a Set-Cookie header, which keeps its values as they arrive, when the header is one. */
+    public List<String> setCookieLines() {
+        if (!header.isSetCookie()) {
+            return List.of();
+        }
+        final String wire = header.wireLiteral();
+        return List.of(header.varName() + ": headers.values(forName: \"" + wire
+                + "\").isEmpty ? nil : headers.values(forName: \"" + wire + "\")" + lineSeparator());
+    }
+
     /** One item when the header is a list of text. */
     public List<Boolean> textListReads() {
         return OptionalBlock.when(!header.isSetCookie() && header.isString() && header.isArray());

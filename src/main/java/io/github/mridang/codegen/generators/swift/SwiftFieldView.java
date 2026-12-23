@@ -174,36 +174,6 @@ public final class SwiftFieldView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(field, this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(field, this);
-    }
-
-
-    /** One item when the value must be an absolute URI. */
-    public boolean uriChecks() {
-        return shape(Shape::uri);
-    }
-
-    /** One item when the value must be an IPv4 address. */
-    public boolean ipv4Checks() {
-        return shape(Shape::ipv4);
-    }
-
-    /** One item when the value must be an IPv6 address. */
-    public boolean ipv6Checks() {
-        return shape(Shape::ipv6);
-    }
-
-    /** One item when every item must be an IPv4 address. */
-    public boolean ipv4ItemChecks() {
-        return item(Shape::ipv4);
-    }
-
-    /** One item when every item must be an IPv6 address. */
-    public boolean ipv6ItemChecks() {
-        return item(Shape::ipv6);
-    }
 
     enum Codec {
         TUPLE, DECIMAL, CHECKED, TEMPORAL_CONTAINER, TEMPORAL, PLAIN
@@ -314,24 +284,82 @@ public final class SwiftFieldView {
         return !required() && defaulted();
     }
 
-    /** One item for a list or map of temporal values that is optional and has no default. */
-    public boolean optionalContainerReads() {
-        return !required() && !defaulted();
+    private String coded(String key) {
+        return Objects.toString(coded().get(key), "");
     }
 
-    /** One item for a required list or map of temporal values that may be null. */
-    public boolean nullableContainers() {
-        return required() && nullable();
+    /** The statement that reads an optional list or map of temporal values, when the property is one. */
+    public List<String> optionalContainerReadLines() {
+        return !required() && !defaulted()
+                ? List.of("self." + name() + " = try container.decodeIfPresent(" + coded("textWire")
+                        + ".self, forKey: ." + name() + ").map { " + coded("textDecode") + " }")
+                : List.of();
     }
 
-    /** One item for a required list or map of temporal values. */
-    public boolean requiredContainers() {
-        return required() && !nullable();
+    /** The statement that reads a required list or map of temporal values that may be null. */
+    public List<String> nullableContainerReadLines() {
+        return required() && nullable()
+                ? List.of("self." + name() + " = try container.decode(" + coded("textWire") + "?.self, forKey: ."
+                        + name() + ").map { " + coded("textDecode") + " }")
+                : List.of();
     }
 
-    /** One item for an optional list or map of temporal values. */
-    public boolean optionalContainers() {
-        return !required();
+    /** The statement that reads a required list or map of temporal values. */
+    public List<String> requiredContainerReadLines() {
+        return required() && !nullable()
+                ? List.of("self." + name() + " = try container.decode(" + coded("textWire") + ".self, forKey: ."
+                        + name() + ")." + coded("mapper") + " { " + coded("itemDecode") + " }")
+                : List.of();
+    }
+
+    /** The statement that writes a required list or map of temporal values that may be null. */
+    public List<String> nullableContainerWriteLines() {
+        return required() && nullable()
+                ? List.of("try container.encode(try self." + name() + ".map { " + coded("textEncode") + " }, forKey: ."
+                        + name() + ")")
+                : List.of();
+    }
+
+    /** The statement that writes a required list or map of temporal values. */
+    public List<String> requiredContainerWriteLines() {
+        return required() && !nullable()
+                ? List.of("try container.encode(try self." + name() + "." + coded("mapper") + " { "
+                        + coded("itemEncode") + " }, forKey: ." + name() + ")")
+                : List.of();
+    }
+
+    /** The statement that writes an optional list or map of temporal values. */
+    public List<String> optionalContainerWriteLines() {
+        return !required()
+                ? List.of("try container." + optionalEncoder() + "(try self." + name() + ".map { "
+                        + coded("textEncode") + " }, forKey: ." + name() + ")")
+                : List.of();
+    }
+
+    /** The checks of the values of the property that must be a URI or an IP address, in the order they are made. */
+    public List<String> formatCheckLines() {
+        final List<String> lines = new java.util.ArrayList<>();
+        if (shape(Shape::uri)) {
+            lines.add("try ObjectSerializer.requireAbsoluteUri(self." + name() + ", property: \"" + wireLiteral() + "\")");
+        }
+        if (shape(Shape::ipv4)) {
+            lines.add(ipCheck("ipv4"));
+        }
+        if (shape(Shape::ipv6)) {
+            lines.add(ipCheck("ipv6"));
+        }
+        if (item(Shape::ipv4)) {
+            lines.add(ipCheck("ipv4"));
+        }
+        if (item(Shape::ipv6)) {
+            lines.add(ipCheck("ipv6"));
+        }
+        return lines;
+    }
+
+    private String ipCheck(String format) {
+        return "try ObjectSerializer.requireIpAddress(self." + name() + ", format: \"" + format + "\", property: \""
+                + wireLiteral() + "\")";
     }
 
     /** How an optional property is written: with its null, or left out when it is nil. */
@@ -412,5 +440,4 @@ public final class SwiftFieldView {
     public List<Boolean> optionalWrites() {
         return encodes(Writer.ORDERED, false);
     }
-
 }

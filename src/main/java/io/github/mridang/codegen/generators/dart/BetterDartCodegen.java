@@ -228,11 +228,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     @Override
-    protected boolean shouldEscapeQuotationMark() {
-        return false;
-    }
-
-    @Override
     protected String getSourceFolder() {
         return "lib";
     }
@@ -347,6 +342,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     @Override
+    protected String pageFetchPattern() {
+        return "_%sPage";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 
@@ -358,8 +358,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
-        additionalProperties.put(
-                "userAgentDefault", packageName + "/" + packageVersion + " (dart)");
+        putUserAgentDefault(packageName, packageVersion);
 
         final String srcDir = Path.of("lib", "src").toString();
 

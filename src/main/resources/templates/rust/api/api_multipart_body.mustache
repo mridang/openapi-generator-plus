@@ -1,0 +1,65 @@
+        /* multipart/form-data. Each form param is mapped to a MultipartValue so
+         * the API client's serialize_multipart_body owns the wire format:
+         *   - file params (Vec<u8>)      -> Bytes (one file part; its part
+         *     Content-Type is derived from the field-name extension, falling
+         *     back to application/octet-stream);
+         *   - arrays of files           -> List(Bytes ...) (repeated parts);
+         *   - text arrays               -> List(Text ...) (repeated parts);
+         *   - objects / scalars         -> Text;
+         *   - absent optional fields    -> omitted entirely.
+         * A field whose Encoding Object declares a part Content-Type or part
+         * headers is wrapped in MultipartValue::Encoded, which the client writes
+         * in place of the Content-Type it would choose (D166).
+         * Field names are emitted as UTF-8 by the client (non-ASCII preserved). */
+        let mut multipart: Vec<(String, MultipartValue)> = Vec::new();
+{{#vendorExtensions.rust.when.opRequiredMultipartBody}}
+        /* Required multipart request body: the parts come from the Options
+         * struct, so a missing Options would emit a body-less request. Reject it
+         * up front (matching the required path/query/header param validation)
+         * instead of silently sending an empty body. */
+        let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
+            Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.op.firstRequiredFormParamLiteral}}}")))
+        })?;
+{{/vendorExtensions.rust.when.opRequiredMultipartBody}}
+{{#vendorExtensions.rust.optionalOpenLines}}
+        {{{.}}}
+{{/vendorExtensions.rust.optionalOpenLines}}
+{{#formParams}}
+{{#vendorExtensions.decided.paramLines.optionalGuard}}
+            if let Some(ref val) = {{{.}}} {
+{{/vendorExtensions.decided.paramLines.optionalGuard}}
+            multipart.push(("{{{vendorExtensions.wireLiteral}}}".to_string(), {{{vendorExtensions.rust.partEncoderOpener}}}{{{vendorExtensions.rust.partValueExpression}}}{{{vendorExtensions.rust.partTail}}}));
+{{#vendorExtensions.decided.paramLines.optionalGuard}}
+            }
+{{/vendorExtensions.decided.paramLines.optionalGuard}}
+{{/formParams}}
+{{#vendorExtensions.rust.optionalCloseLines}}
+        {{{.}}}
+{{/vendorExtensions.rust.optionalCloseLines}}
+{{#vendorExtensions.rust.when.multipleConsumes}}
+        /* multi-content-type-multipart-or-raw: this operation also declares a
+         * non-multipart binary request content-type (e.g.
+         * application/octet-stream). When the caller selected that type the
+         * multipart envelope built above is wrong — the server expects the raw
+         * bytes of the single binary part with the chosen Content-Type, exactly
+         * as the dedicated set_*-style raw-binary path sends them. Only forward
+         * the multipart map when multipart/form-data is the resolved type;
+         * otherwise discard it and stream the file part's raw octets so the
+         * request body is NOT wrapped in a multipart boundary. */
+        let mut request_body: Option<Vec<u8>> = None;
+        let mut request_source: Option<BodySource> = None;
+        let mut multipart: Option<Vec<(String, MultipartValue)>> = Some(multipart);
+        if request_content_type != "multipart/form-data" {
+            /* A non-multipart binary content-type was selected: stream the single
+             * required file part as the raw body and drop the multipart map so the
+             * bytes are sent verbatim with the chosen Content-Type. */
+{{#vendorExtensions.rust.rawFileParts}}
+            request_source = Some(opts.{{paramName}}.clone());
+            multipart = None;
+{{/vendorExtensions.rust.rawFileParts}}
+        }
+{{/vendorExtensions.rust.when.multipleConsumes}}
+{{#vendorExtensions.rust.when.singleConsumes}}
+        let request_body: Option<Vec<u8>> = None;
+        let multipart = Some(multipart);
+{{/vendorExtensions.rust.when.singleConsumes}}

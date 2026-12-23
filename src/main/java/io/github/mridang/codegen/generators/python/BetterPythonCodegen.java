@@ -710,6 +710,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     @Override
+    protected String pageFetchPattern() {
+        return "_%s_page";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 
@@ -721,8 +726,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
          * pyproject name), not the import package, so the UA names what users
          * install. */
         final String distributionName = getPropertyOrDefault("projectName", packageName);
-        additionalProperties.put(
-                "userAgentDefault", distributionName + "/" + packageVersion + " (python)");
+        putUserAgentDefault(distributionName, packageVersion);
 
         /* The environment-variable prefix of the credentials the client reads
          * once at construction ({PREFIX}_TOKEN, {PREFIX}_BASE_URL). The shared
@@ -885,11 +889,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return sanitizeName(tag);
     }
 
-    @Override
-    protected boolean shouldEscapeQuotationMark() {
-        return false;
-    }
-
     /**
      * Keeps spec prose verbatim. Python has no block comments, so the base
      * class's comment-close rule does not apply, and every docstring the
@@ -984,7 +983,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         final UnaryOperator<String> memberDoc =
                 text -> docText().line(toRstText(DocText.Unescape.DOUBLE_QUOTED.apply(text)));
         model.vendorExtensions.put(
-                "py", new PythonModelView(model, memberDoc, text -> docText().singleLine(text)));
+                "py", new PythonModelView(model, memberDoc, text -> docText().singleLine(text), modelPackage));
         for (final CodegenProperty property : model.vars) {
             property.vendorExtensions.put(
                     "py",

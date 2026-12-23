@@ -1,0 +1,26 @@
+{{#vendorExtensions.rust.pathItemsLines}}
+        {{{.}}}
+{{/vendorExtensions.rust.pathItemsLines}}
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "{{{vendorExtensions.wireLiteral}}}",
+            {{{vendorExtensions.rust.pathValueArgument}}},
+            {{{vendorExtensions.rust.itemsArgument}}},
+            "path",
+            "{{{vendorExtensions.decided.schemaTag}}}",
+            "",
+            "{{style}}",
+            {{isExplode}},
+        ) {
+            value_serializer::reject_dot_segment("{{{vendorExtensions.wireLiteral}}}", &v)?;
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+{{#vendorExtensions.decided.when.pathAllowReserved}}
+            /* allowReserved: the reserved characters go into the path literally. */
+            path = path.replace("{{{vendorExtensions.rust.placeholder}}}", &value_serializer::allow_reserved_in_path(&v));
+{{/vendorExtensions.decided.when.pathAllowReserved}}
+{{#vendorExtensions.rust.plainPathReplaceLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.plainPathReplaceLines}}
+        }

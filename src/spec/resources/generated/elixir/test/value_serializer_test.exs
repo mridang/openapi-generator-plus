@@ -1,6 +1,23 @@
 defmodule PetstoreClient.ValueSerializerTest do
   use ExUnit.Case, async: true
 
+  # Two models as the generator writes them: the serializer reads the wire names and their order.
+  defmodule Criteria do
+    @moduledoc false
+    defstruct [:label, :min_count]
+
+    def attribute_map, do: %{label: "label", min_count: "min_count"}
+    def json_key_order, do: ["label", "min_count"]
+  end
+
+  defmodule Entry do
+    @moduledoc false
+    defstruct [:id, :complete, status: "open"]
+
+    def attribute_map, do: %{id: "id", status: "status", complete: "complete"}
+    def json_key_order, do: ["id", "status", "complete"]
+  end
+
   describe "path location" do
     @tag bhv: "serializationobject110"
     test "null returns empty string for a path value" do
@@ -839,50 +856,50 @@ defmodule PetstoreClient.ValueSerializerTest do
   describe "object-valued parameters (D47)" do
     @tag bhv: "serialization017"
     test "an object valued parameter built from a model is written under each wire name in every style" do
-      criteria = %PetstoreClient.Models.PetCriteria{breed: "lab", min_age: 3}
+      criteria = %Criteria{label: "lab", min_count: 3}
 
       assert PetstoreClient.ValueSerializer.serialize_styled(
                "criteria",
                criteria,
                :query,
-               "PetCriteria",
+               "Criteria",
                nil,
                "form",
                true
              ) ==
-               {:exploded_object, [{"breed", "lab"}, {"min_age", "3"}]}
+               {:exploded_object, [{"label", "lab"}, {"min_count", "3"}]}
 
       assert PetstoreClient.ValueSerializer.serialize_styled(
                "criteria",
                criteria,
                :query,
-               "PetCriteria",
+               "Criteria",
                nil,
                "form",
                false
              ) ==
-               "breed,lab,min_age,3"
+               "label,lab,min_count,3"
 
       assert PetstoreClient.ValueSerializer.serialize_styled(
                "criteria",
                criteria,
                :header,
-               "PetCriteria",
+               "Criteria",
                nil,
                "simple",
                false
              ) ==
-               "breed,lab,min_age,3"
+               "label,lab,min_count,3"
 
       assert PetstoreClient.ValueSerializer.serialize_deep_object("criteria", criteria) ==
-               [{"criteria[breed]", "lab"}, {"criteria[min_age]", "3"}]
+               [{"criteria[label]", "lab"}, {"criteria[min_count]", "3"}]
     end
 
     @tag bhv: "serialization019"
     test "an unset optional property or a null map entry is left out of the serialized output" do
-      assert PetstoreClient.ValueSerializer.object_pairs("p", %PetstoreClient.Models.PetCriteria{
-               breed: "lab"
-             }) == [{"breed", "lab"}]
+      criteria = %Criteria{label: "lab"}
+
+      assert PetstoreClient.ValueSerializer.object_pairs("p", criteria) == [{"label", "lab"}]
 
       assert PetstoreClient.ValueSerializer.object_pairs("p", %{"b" => 2, "a" => 1}) == [
                {"a", "1"},
@@ -1094,9 +1111,9 @@ defmodule PetstoreClient.ValueSerializerTest do
 
     @tag bhv: "serializationparam505"
     test "a deep object parameter built from a model keeps its declaration order" do
-      order = %PetstoreClient.Models.Order{id: 1, complete: true}
-      result = PetstoreClient.ValueSerializer.serialize_deep_object("order", order)
-      assert Enum.map(result, &elem(&1, 0)) == ["order[id]", "order[status]", "order[complete]"]
+      entry = %Entry{id: 1, complete: true}
+      result = PetstoreClient.ValueSerializer.serialize_deep_object("entry", entry)
+      assert Enum.map(result, &elem(&1, 0)) == ["entry[id]", "entry[status]", "entry[complete]"]
     end
 
     @tag bhv: "serializationparam017"

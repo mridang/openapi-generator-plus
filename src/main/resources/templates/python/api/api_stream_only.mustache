@@ -1,0 +1,70 @@
+
+    async def {{vendorExtensions.op.streamMethodName}}(
+        self,
+{{>api/operation_args}}        stream_options: Optional[StreamOptions] = None,
+    ) -> {{{returnType}}}:
+        """{{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.py.notes}}
+        {{{.}}}
+{{/vendorExtensions.py.notes}}
+{{#vendorExtensions.py.scopeNoteLines}}
+        {{{.}}}
+{{/vendorExtensions.py.scopeNoteLines}}
+{{#vendorExtensions.py.responseSummaries}}
+        {{{.}}}
+{{/vendorExtensions.py.responseSummaries}}
+{{#pathParams}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
+{{/pathParams}}
+{{#vendorExtensions.py.bodies}}
+        :param {{paramName}}: {{{vendorExtensions.decided.paramDocLine}}}{{vendorExtensions.requiredLabel}}{{{vendorExtensions.py.deprecatedText}}}
+{{/vendorExtensions.py.bodies}}
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
+        :return: {{{returnType}}}
+        :raises ApiException: if the first request fails
+{{>api/operation_doc_raises}}{{>api/operation_doc_examples}}{{#vendorExtensions.py.when.deprecations}}
+
+        .. deprecated::
+            This operation is deprecated.
+{{/vendorExtensions.py.when.deprecations}}
+        """
+{{>api/operation_prelude}}
+{{#vendorExtensions.py.typedErrorImport}}
+        from .. import errors as _errors
+
+{{/vendorExtensions.py.typedErrorImport}}
+        return await self._invoke_api_for_{{vendorExtensions.py.streamInvoker}}(
+            '{{httpMethod}}',
+            path,
+            query_params,
+            header_params,
+            body,
+            [{{#vendorExtensions.py.produces}}'{{{mediaType}}}'{{{separator}}}{{/vendorExtensions.py.produces}}],
+            {{{vendorExtensions.py.contentTypeArgument}}},
+            {{{vendorExtensions.py.authenticatorArgument}}},
+{{#vendorExtensions.py.rawBodyArgument}}
+            raw_body=True,
+{{/vendorExtensions.py.rawBodyArgument}}
+            operation_name='{{operationId}}',
+            operation_id='{{{vendorExtensions.decided.opIdLiteral}}}',
+            url_template='{{{vendorExtensions.decided.opUrlTemplate}}}',
+            request_options=options,
+{{#vendorExtensions.py.streamItemArgument}}
+            item_type='{{{.}}}',
+{{/vendorExtensions.py.streamItemArgument}}
+{{#vendorExtensions.py.recordSeparatedArgument}}
+            record_separated=True,
+{{/vendorExtensions.py.recordSeparatedArgument}}
+{{#vendorExtensions.py.sseTerminatorArgument}}
+            terminator='{{{.}}}',
+{{/vendorExtensions.py.sseTerminatorArgument}}
+            stream_options=stream_options,
+{{#vendorExtensions.py.when.typedErrors}}
+            error_schemas={
+{{#vendorExtensions.op.errorSchemaResponses}}
+                '{{{status}}}': _errors.{{{schemaClassName}}}.from_error_response,
+{{/vendorExtensions.op.errorSchemaResponses}}
+            },
+{{/vendorExtensions.py.when.typedErrors}}
+        )

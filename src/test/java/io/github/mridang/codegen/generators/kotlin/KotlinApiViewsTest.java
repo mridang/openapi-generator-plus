@@ -57,7 +57,6 @@ class KotlinApiViewsTest {
     @Test
     void aFlagFillsOneOfTwoBlocks() {
         for (final List<String> row : List.of(
-                List.of("hasMediaRangeConsumes", "mediaRanges", "noMediaRanges"),
                 List.of("streamOnly", "streamOnly", "buffered"))) {
             final String flag = row.get(0);
             final String whenSet = row.get(1);
@@ -114,7 +113,6 @@ class KotlinApiViewsTest {
                 List.of("isLink", "link"),
                 List.of("isBody", "nextUrl"),
                 List.of("isUrlPaged", "urlPaged"),
-                List.of("hasHasMore", "hasMore"),
                 List.of("itemsFromBody", "itemsFromBody"))) {
             final String fact = row.get(0);
             final String block = row.get(1);
@@ -306,17 +304,43 @@ class KotlinApiViewsTest {
     }
 
     @Test
-    void theFlagsOfTheClassBecomeBlocks() {
-        final Map<String, Object> group = views.group(Map.of("hasBodySource", true), new HashMap<>());
-        assertEquals(List.of(true), group.get("hasBodySource"));
-        assertEquals(List.of(), group.get("hasSseStream"));
+    void theStreamImportsOfTheClassAreListedInTheOrderTheClassDeclaresThem() {
+        final Map<String, Object> group = views.group(Map.of("hasBodySource", true, "hasBinaryStream", true,
+                "hasJsonLinesStream", true, "hasPagedOps", true, "hasSseStream", true, "hasEventStream", true),
+                new HashMap<>(), "pkg");
+        assertEquals(List.of("import pkg.BodySource", "import pkg.ByteStream", "import pkg.JsonLinesStream",
+                "import pkg.Paginator", "import pkg.SseStream", "import pkg.StreamOptions"), group.get("streamImports"));
+        assertEquals(List.of(), views.group(Map.of("hasBinaryStream", false), new HashMap<>(), "pkg")
+                .get("streamImports"));
+    }
+
+    @Test
+    void theNoAuthImportIsListedOnlyWhenAnOperationHasNoSecurity() {
+        assertEquals(List.of("import pkg.auth.NoAuth"),
+                views.group(Map.of("hasAnySecurityNoneOp", true), new HashMap<>(), "pkg").get("securityNoneImports"));
+        assertEquals(List.of(), views.group(Map.of(), new HashMap<>(), "pkg").get("securityNoneImports"));
+    }
+
+    @Test
+    void theExactContentTypeLineIsPrintedOnlyWhenNoMediaRangeIsDeclared() {
+        assertEquals(List.of("requestContentType in declaredConsumes -> requestContentType"),
+                view(Map.of()).get("exactContentTypeLines"));
+        assertEquals(List.of(), view(Map.of("hasMediaRangeConsumes", true)).get("exactContentTypeLines"));
+    }
+
+    @Test
+    void theMorePropertyNameIsListedOnlyWhenThePagingHasMore() {
+        assertEquals(List.of("more"), view(Map.of("pagination", Map.of("hasHasMore", true,
+                "hasMorePropertyName", "more"))).get("moreFlagPropertyNames"));
+        assertEquals(List.of(), view(Map.of("pagination", Map.of("hasMorePropertyName", "more")))
+                .get("moreFlagPropertyNames"));
     }
 
     @Test
     void theTagDocumentationIsEscapedWhereItExists() {
         final Map<String, Object> operations = new HashMap<>(Map.of("tagSummary", "short", "tagParent", "root",
                 "tagExternalDocs", Map.of("url", "https://example.com", "description", "more")));
-        final Map<String, Object> group = views.group(Map.of("tagDescription", "long"), operations);
+        final Map<String, Object> group = views.group(Map.of("tagDescription", "long"), operations, "pkg");
         assertEquals(List.of("c:short"), group.get("tagSummary"));
         assertEquals(List.of("c:long"), group.get("tagDescription"));
         assertEquals(List.of("c:root"), group.get("tagParent"));
@@ -332,7 +356,7 @@ class KotlinApiViewsTest {
                 List.of(Map.of("variants", List.of(
                         Map.of("url", "a", "hasVariables", true, "hasDescription", true,
                                 "serverVariables", List.of(variable, Map.of("name", "port"))),
-                        Map.of("url", "b")))))));
+                        Map.of("url", "b")))))), "pkg");
         final Map<String, Object> type = items(group, "serverTypeDefs").get(0);
         final List<Map<String, Object>> enums = items(type, "enums");
         assertEquals(1, enums.size());

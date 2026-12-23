@@ -26,12 +26,12 @@ class RustApiViewTest {
 
     @Test
     void anImportIsPrintedOnlyWhenTheFileUsesIt() {
-        assertEquals(false, view.bodySourceImports());
+        assertEquals(List.of(), view.bodySourceImportLines());
         assertEquals(NO, view.when().getOrDefault("hasBinaryStream", List.of()));
         assertEquals(NO, view.when().getOrDefault("hasJsonLinesStream", List.of()));
         assertEquals(NO, view.when().getOrDefault("hasSseStream", List.of()));
         assertEquals(NO, view.when().getOrDefault("hasEventStream", List.of()));
-        assertEquals(false, view.modelImports());
+        assertEquals(List.of(), view.modelImportLines());
         assertEquals(NO, view.when().getOrDefault("usesObjectSerializer", List.of()));
         assertEquals(NO, view.when().getOrDefault("usesValueSerializer", List.of()));
         assertEquals(NO, view.when().getOrDefault("usesSerializedValue", List.of()));
@@ -40,12 +40,12 @@ class RustApiViewTest {
                 "usesSerializedValue")) {
             file.put(key, true);
         }
-        assertEquals(true, view.bodySourceImports());
+        assertEquals(List.of("use crate::body_source::BodySource;"), view.bodySourceImportLines());
         assertEquals(YES, view.when().getOrDefault("hasBinaryStream", List.of()));
         assertEquals(YES, view.when().getOrDefault("hasJsonLinesStream", List.of()));
         assertEquals(YES, view.when().getOrDefault("hasSseStream", List.of()));
         assertEquals(YES, view.when().getOrDefault("hasEventStream", List.of()));
-        assertEquals(true, view.modelImports());
+        assertEquals(List.of("use crate::models::*;"), view.modelImportLines());
         assertEquals(YES, view.when().getOrDefault("usesObjectSerializer", List.of()));
         assertEquals(YES, view.when().getOrDefault("usesValueSerializer", List.of()));
         assertEquals(YES, view.when().getOrDefault("usesSerializedValue", List.of()));
@@ -56,12 +56,12 @@ class RustApiViewTest {
         operations.put("hasCursorPagedOps", true);
         operations.put("hasMorePagedOps", true);
         operations.put("hasBodyPagedOps", true);
-        assertEquals(false, view.cursorImports());
+        assertEquals(List.of(), view.cursorImportLines());
         assertEquals(NO, view.when().getOrDefault("hasPagedOps", List.of()));
         operations.put("hasPagedOps", true);
-        assertEquals(true, view.cursorImports());
-        assertEquals(true, view.moreImports());
-        assertEquals(true, view.urlImports());
+        assertEquals(List.of("use crate::paginator::CursorOf;"), view.cursorImportLines());
+        assertEquals(List.of("use crate::paginator::MoreOf;"), view.moreImportLines());
+        assertEquals(List.of("use crate::paginator::UrlOf;"), view.urlImportLines());
         assertEquals(YES, view.when().getOrDefault("hasPagedOps", List.of()));
     }
 
@@ -156,5 +156,93 @@ class RustApiViewTest {
         assertEquals(YES, last.get("closing"));
         assertEquals(YES, first.get("enumerated"));
         assertEquals(NO, decided.get("fixed"));
+    }
+
+    @Test
+    void theBinaryStreamImportIsPrintedForAFileThatStreamsBytes() {
+        file.put("hasBinaryStream", true);
+        assertEquals(List.of("use crate::byte_stream::ByteStream;"), view.binaryStreamImportLines());
+    }
+
+    @Test
+    void theBinaryStreamImportIsOmittedWithoutAByteStream() {
+        assertEquals(List.of(), view.binaryStreamImportLines());
+    }
+
+    @Test
+    void theJsonLinesStreamImportIsPrintedForAJsonLinesStream() {
+        file.put("hasJsonLinesStream", true);
+        assertEquals(List.of("use crate::json_lines_stream::JsonLinesStream;"), view.jsonLinesStreamImportLines());
+    }
+
+    @Test
+    void theJsonLinesStreamImportIsOmittedWithoutAJsonLinesStream() {
+        assertEquals(List.of(), view.jsonLinesStreamImportLines());
+    }
+
+    @Test
+    void theSseStreamImportIsPrintedForAnSseStream() {
+        file.put("hasSseStream", true);
+        assertEquals(List.of("use crate::sse_stream::SseStream;"), view.sseStreamImportLines());
+    }
+
+    @Test
+    void theSseStreamImportIsOmittedWithoutAnSseStream() {
+        assertEquals(List.of(), view.sseStreamImportLines());
+    }
+
+    @Test
+    void theEventStreamImportIsPrintedForAnEventStream() {
+        file.put("hasEventStream", true);
+        assertEquals(List.of("use crate::stream_options::StreamOptions;"), view.eventStreamImportLines());
+    }
+
+    @Test
+    void theEventStreamImportIsOmittedWithoutAnEventStream() {
+        assertEquals(List.of(), view.eventStreamImportLines());
+    }
+
+    @Test
+    void theObjectSerializerImportIsPrintedWhenTheFileUsesIt() {
+        file.put("usesObjectSerializer", true);
+        assertEquals(List.of("use crate::object_serializer;"), view.objectSerializerImportLines());
+    }
+
+    @Test
+    void theObjectSerializerImportIsOmittedWhenTheFileDoesNotUseIt() {
+        assertEquals(List.of(), view.objectSerializerImportLines());
+    }
+
+    @Test
+    void theValueSerializerImportIsPrintedWhenTheFileUsesIt() {
+        file.put("usesValueSerializer", true);
+        assertEquals(List.of("use crate::value_serializer;"), view.valueSerializerImportLines());
+    }
+
+    @Test
+    void theValueSerializerImportIsOmittedWhenTheFileDoesNotUseIt() {
+        assertEquals(List.of(), view.valueSerializerImportLines());
+    }
+
+    @Test
+    void theSerializedValueImportIsPrintedWhenTheFileUsesIt() {
+        file.put("usesSerializedValue", true);
+        assertEquals(List.of("use crate::value_serializer::SerializedValue;"), view.serializedValueImportLines());
+    }
+
+    @Test
+    void theSerializedValueImportIsOmittedWhenTheFileDoesNotUseIt() {
+        assertEquals(List.of(), view.serializedValueImportLines());
+    }
+
+    @Test
+    void thePagedImportIsPrintedForAFileWithAPagedOperation() {
+        operations.put("hasPagedOps", true);
+        assertEquals(List.of("use crate::paginator::{ItemsOf, PageFuture, Paginator};"), view.pagedImportLines());
+    }
+
+    @Test
+    void thePagedImportIsOmittedWithoutAPagedOperation() {
+        assertEquals(List.of(), view.pagedImportLines());
     }
 }

@@ -6,12 +6,7 @@
     pub fn new({{#rustOptions.requiredFields}}{{name}}: {{{parameterType}}}, {{/rustOptions.requiredFields}}) -> Self {
         Self {
 {{#rustOptions.fields}}
-{{#when.takenByConstructor}}
-            {{name}},
-{{/when.takenByConstructor}}
-{{#when.startsEmpty}}
-            {{name}}: None,
-{{/when.startsEmpty}}
+            {{{constructorArgument}}}
 {{/rustOptions.fields}}
             timeout: None,
             max_retries: None,

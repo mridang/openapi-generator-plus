@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -41,12 +42,16 @@ import javax.annotation.Nullable;
  *   <li>a whitelisted lambda;
  *   <li>a loop: a section (not inverted) over a list, which is either an accessor of the decided view
  *       that returns a collection or a name the vocabulary lists as {@code collection};
+ *   <li>an optional block: a flag (a name under {@code when} or {@code clientWhen}, or one the
+ *       vocabulary lists as {@code flag}) around several lines or a partial, outside every other flag;
+ *   <li>an optional value: a name under {@code opt} whose body prints the value or holds a partial;
  *   <li>a separator: {@code -first}, {@code -last} or {@code -index} around literal text only;
  *   <li>a gate: a section (not inverted) on a known name, whose body holds no section or partial and
  *       prints exactly one value, in a template that has no inverted section of the same name.
  * </ul>
  *
- * <p>Everything else is a violation, under one of three keys: {@code branch:<name>} for a known name
+ * <p>Everything else is a violation. {@code flag:<name>} is a flag that chooses one line or a part of
+ * a line, a flag that is negated, or a flag inside another one (D325). The other keys are {@code branch:<name>} for a known name
  * used to choose between texts (an inverted section, an else pair, a nested condition, text with no
  * value or with several values, or a dotted path into a decided value such as {@code shape.list}),
  * {@code section:<name>} for a name that is neither decided nor in the vocabulary, and {@code
@@ -61,7 +66,7 @@ public final class ThinTemplateScanner {
 
   /** The vocabulary kinds a name can be listed under. */
   private static final Set<String> KINDS =
-      Set.of("separator", "collection", "text", "project", "lambda");
+      Set.of("separator", "collection", "flag", "text", "project", "lambda");
 
   private static final List<String> DECIDED_ROOTS =
       List.of(
@@ -69,13 +74,17 @@ public final class ThinTemplateScanner {
           "decidedDoc.",
           "decidedSlot.",
           "decided.");
-  private static final Set<String> FLAG_BLOCKS = Set.of("clientWhen", "clientUnless", "when", "unless", "opt");
+  private static final Set<String> SET_FLAGS = Set.of("clientWhen", "when");
+  private static final Set<String> NEGATED_FLAGS = Set.of("clientUnless", "unless");
+  private static final String OPTIONAL_VALUE = "opt";
+  private static final Pattern FLAG_NAME = Pattern.compile("(?:.*\\.)?(?:has|no|any|not|non|with)[A-Z]\\w*");
   private static final Set<String> SCOPES = Set.of("decided", "vendorExtensions.decided");
 
   private final Set<String> decided;
   private final Set<String> decidedLists;
   private final Set<String> names;
   private final Set<String> collections;
+  private final Set<String> flags;
   private final Set<String> separators;
   private final Set<String> lambdas;
 
@@ -83,6 +92,7 @@ public final class ThinTemplateScanner {
     this.decided = decidedNames();
     this.decidedLists = decidedListNames();
     this.collections = vocabulary.getOrDefault("collection", Set.of());
+    this.flags = vocabulary.getOrDefault("flag", Set.of());
     this.separators = vocabulary.getOrDefault("separator", Set.of());
     this.lambdas = vocabulary.getOrDefault("lambda", Set.of());
     this.names = new HashSet<>(vocabulary.getOrDefault("text", Set.of()));
@@ -92,7 +102,8 @@ public final class ThinTemplateScanner {
 
   /**
    * Builds a scanner from the reviewed vocabulary file. Each non-blank, non-comment line is {@code
-   * <kind> <name>}, where kind is one of separator, collection, text, project or lambda.
+   * <kind> <name>}, where kind is one of separator, collection, flag, text, project or
+   * lambda. A name that reads as a flag, such as {@code hasServers}, is refused as a collection.
    */
   public static ThinTemplateScanner fromVocabulary(Path vocabulary) throws IOException {
     return fromVocabularyLines(Files.readAllLines(vocabulary, StandardCharsets.UTF_8));
@@ -112,9 +123,50 @@ public final class ThinTemplateScanner {
       if (name.isEmpty() || name.indexOf(' ') >= 0 || !KINDS.contains(kind)) {
         throw new IllegalArgumentException("Bad vocabulary line: " + raw);
       }
+      if ("collection".equals(kind) && FLAG_NAME.matcher(name).matches()) {
+        throw new IllegalArgumentException("A name that reads as a flag is listed as a flag: " + raw);
+      }
       vocabulary.computeIfAbsent(kind, k -> new HashSet<>()).add(name);
     }
     return new ThinTemplateScanner(vocabulary);
+  }
+
+  /**
+   * What is stale in the vocabulary: a name listed twice, or one that no template opens as a section.
+   *
+   * @param vocabulary the lines of the vocabulary file
+   * @param opened the names the templates open as sections
+   * @return one message per stale line
+   */
+  public static List<String> staleLines(List<String> vocabulary, Set<String> opened) {
+    final List<String> stale = new ArrayList<>();
+    final Set<String> seen = new HashSet<>();
+    for (final String raw : vocabulary) {
+      final String line = raw.strip();
+      if (line.isEmpty() || line.startsWith("#")) {
+        continue;
+      }
+      final String name = line.substring(line.indexOf(' ') + 1).strip();
+      if (!seen.add(name)) {
+        stale.add(line + ": listed twice");
+      } else if (!opened.contains(line.startsWith("lambda ") ? "lambda." + name : name)) {
+        stale.add(line + ": no template opens it");
+      }
+    }
+    return stale;
+  }
+
+  /** The names a template opens as sections, inverted ones included. */
+  public static Set<String> openedNames(String template) {
+    return tags(template).stream()
+        .filter(tag -> tag.kind() == '#' || tag.kind() == '^')
+        .map(Tag::name)
+        .collect(Collectors.toSet());
+  }
+
+  /** How many optional blocks a template holds: the sections on a flag that the rule lets stay. */
+  public long optionalBlocks(String template) {
+    return tags(template).stream().filter(tag -> tag.kind() == '#' && isFlag(tag.name())).count();
   }
 
   /**
@@ -183,10 +235,13 @@ public final class ThinTemplateScanner {
     private final char kind;
     private final String name;
     private final List<Node> children = new ArrayList<>();
+    private final int from;
+    private boolean spansLines;
 
-    Node(char kind, String name) {
+    Node(char kind, String name, int from) {
       this.kind = kind;
       this.name = name;
+      this.from = from;
     }
 
     boolean section() {
@@ -206,7 +261,7 @@ public final class ThinTemplateScanner {
     }
     final Set<String> inverted = new HashSet<>();
     collectInverted(root, inverted);
-    walk(root, false, inverted, counts);
+    walk(root, false, false, inverted, counts);
     return counts;
   }
 
@@ -219,13 +274,26 @@ public final class ThinTemplateScanner {
   record Tag(char kind, String name) {}
 
   /**
+   * A tag with its place in the text.
+   *
+   * @param tag the tag
+   * @param from where the tag starts
+   * @param to where the text after it starts
+   */
+  private record Placed(Tag tag, int from, int to) {}
+
+  /**
    * The tags of a template in order, read as the template engine reads them: a tag that meets an
    * opening brace before it closes is text, and the search starts again at that brace. Code of the
    * generated language such as {@code [][]byte{{}, x}} is therefore no tag. A comment is the one tag
    * that may hold an opening brace.
    */
   static List<Tag> tags(String template) {
-    final List<Tag> tags = new ArrayList<>();
+    return placed(template).stream().map(Placed::tag).collect(Collectors.toList());
+  }
+
+  private static List<Placed> placed(String template) {
+    final List<Placed> tags = new ArrayList<>();
     int at = template.indexOf("{{");
     while (at >= 0) {
       final boolean triple = template.startsWith("{", at + 2);
@@ -238,8 +306,9 @@ public final class ThinTemplateScanner {
       } else if (!comment && brace >= 0 && brace < close) {
         at = template.startsWith("{", brace + 1) ? brace : template.indexOf("{{", brace + 1);
       } else {
-        tags.add(tag(template.substring(body, close).strip(), triple));
-        at = template.indexOf("{{", close + (triple ? 3 : 2));
+        final int end = close + (triple ? 3 : 2);
+        tags.add(new Placed(tag(template.substring(body, close).strip(), triple), at, end));
+        at = template.indexOf("{{", end);
       }
     }
     return tags;
@@ -256,14 +325,15 @@ public final class ThinTemplateScanner {
 
   @Nullable
   private static Node parse(String template) {
-    final Node root = new Node('#', "");
+    final Node root = new Node('#', "", 0);
     final Deque<Node> open = new ArrayDeque<>();
     open.push(root);
-    for (final Tag tag : tags(template)) {
+    for (final Placed placed : placed(template)) {
+      final Tag tag = placed.tag();
       final Node top = java.util.Objects.requireNonNull(open.peek());
       switch (tag.kind()) {
         case '#', '^' -> {
-          final Node section = new Node(tag.kind(), tag.name());
+          final Node section = new Node(tag.kind(), tag.name(), placed.to());
           top.children.add(section);
           open.push(section);
         }
@@ -271,13 +341,27 @@ public final class ThinTemplateScanner {
           if (open.size() < 2 || !top.name.equals(tag.name())) {
             return null;
           }
+          top.spansLines = spansLines(template.substring(top.from, placed.from()));
           open.pop();
         }
         case '!', '=' -> {}
-        default -> top.children.add(new Node(tag.kind(), tag.name()));
+        default -> top.children.add(new Node(tag.kind(), tag.name(), placed.to()));
       }
     }
     return open.size() == 1 ? root : null;
+  }
+
+  /** Whether a body is more than one line, the line breaks beside its own tags left out. */
+  private static boolean spansLines(String body) {
+    int from = 0;
+    int to = body.length();
+    while (from < to && body.charAt(from) == '\n') {
+      from++;
+    }
+    while (to > from && body.charAt(to - 1) == '\n') {
+      to--;
+    }
+    return body.substring(from, to).indexOf('\n') >= 0;
   }
 
   private static void collectInverted(Node node, Set<String> inverted) {
@@ -289,14 +373,38 @@ public final class ThinTemplateScanner {
     }
   }
 
-  private void walk(Node node, boolean inDecided, Set<String> inverted, Map<String, Integer> counts) {
+  private void walk(
+      Node node, boolean inDecided, boolean inFlag, Set<String> inverted, Map<String, Integer> counts) {
     for (final Node child : node.children) {
       if (!child.section()) {
         continue;
       }
-      violation(child, inDecided, inverted).ifPresent(key -> counts.merge(key, 1, Integer::sum));
-      walk(child, inDecided || isDecidedPath(child.name), inverted, counts);
+      final boolean flag = isFlag(child.name) || isOptionalValue(child.name);
+      (flag ? flagViolation(child, inFlag) : violation(child, inDecided, inverted)).ifPresent(key -> counts.merge(key, 1, Integer::sum));
+      walk(child, inDecided || isDecidedPath(child.name), inFlag || flag, inverted, counts);
     }
+  }
+
+  /**
+   * A flag may only add a block of several lines, which Java never writes, or a partial. One line is a
+   * text Java decides, a negated flag is half of an if and an else, and a flag inside another one is a
+   * condition the template composes.
+   */
+  private static Optional<String> flagViolation(Node section, boolean inFlag) {
+    final boolean partial = holds(section, '>', null);
+    final boolean allowed =
+        isOptionalValue(section.name)
+            ? partial || holds(section, VALUE, ".")
+            : !NEGATED_FLAGS.contains(parent(section.name)) && (partial || section.spansLines);
+    return section.kind == '#' && !inFlag && allowed
+        ? Optional.empty()
+        : Optional.of("flag:" + section.name);
+  }
+
+  private static boolean holds(Node node, char kind, @Nullable String name) {
+    return node.children.stream()
+        .anyMatch(child -> (child.kind == kind && (name == null || name.equals(child.name)))
+            || holds(child, kind, name));
   }
 
   private Optional<String> violation(Node section, boolean inDecided, Set<String> inverted) {
@@ -342,8 +450,7 @@ public final class ThinTemplateScanner {
     if (name.equals(".")
         || name.equals("this")
         || names.contains(name)
-        || collections.contains(name)
-        || isFlagBlock(name)) {
+        || collections.contains(name)) {
       return true;
     }
     final boolean rooted = DECIDED_ROOTS.stream().anyMatch(name::startsWith);
@@ -356,23 +463,30 @@ public final class ThinTemplateScanner {
   }
 
   private boolean isLoop(String name, boolean inDecided) {
-    if (collections.contains(name) || isFlagBlock(name)) {
+    if (collections.contains(name)) {
       return true;
     }
     if (!DECIDED_ROOTS.stream().anyMatch(name::startsWith) && !inDecided) {
       return false;
     }
-    return decidedLists.contains(lastSegment(name)) || isFlagBlock(name);
+    return decidedLists.contains(lastSegment(name));
   }
 
-  /** A flag read by key from a decided view: {@code decided.clientWhen.hasServers}. */
-  private static boolean isFlagBlock(String name) {
+  /** A flag: read by name from a view, as in {@code decided.clientWhen.hasServers}, or listed as one. */
+  private boolean isFlag(String name) {
+    final String parent = parent(name);
+    return flags.contains(name) || SET_FLAGS.contains(parent) || NEGATED_FLAGS.contains(parent);
+  }
+
+  /** A value read by name from a view, a block of the one value or none. */
+  private static boolean isOptionalValue(String name) {
+    return OPTIONAL_VALUE.equals(parent(name));
+  }
+
+  /** The segment before the last one of a dotted name, empty when it has none. */
+  private static String parent(String name) {
     final int last = name.lastIndexOf('.');
-    if (last < 0) {
-      return false;
-    }
-    final String parent = name.substring(0, last);
-    return FLAG_BLOCKS.contains(parent.substring(parent.lastIndexOf('.') + 1));
+    return last < 0 ? "" : lastSegment(name.substring(0, last));
   }
 
   private static String lastSegment(String name) {

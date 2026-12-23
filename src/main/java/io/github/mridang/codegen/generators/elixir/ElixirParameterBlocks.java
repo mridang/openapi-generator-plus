@@ -5,6 +5,8 @@ import static io.github.mridang.codegen.generators.OptionalBlock.isSet;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.operation.DecidedParameter;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.function.UnaryOperator;
 import org.openapitools.codegen.CodegenParameter;
 
@@ -41,10 +43,6 @@ public final class ElixirParameterBlocks {
         return io.github.mridang.codegen.generators.DecidedFlags.when(decided(), this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided(), this);
-    }
 
 
     public boolean emptyListGuards() {
@@ -64,12 +62,33 @@ public final class ElixirParameterBlocks {
 
 
 
-    public boolean requiredFieldsFlag() {
-        return param.required;
+    /** Whether a cookie parameter is written as a plain value, which every cookie without a style is. */
+    public boolean unstyledCookie() {
+        return !decided().cookieStyle();
     }
 
-    public boolean optionalFieldsFlag() {
-        return !param.required;
+    /** The statement that adds a required form field to the request body, none for an optional field. */
+    public List<String> requiredFormFieldLines() {
+        return OptionalBlock.of(param.required ? "request_body = request_body ++ [{\"" + wire() + "\", " + formValue()
+                + "}]" : null);
+    }
+
+    /** The statement that adds an optional form field to the request body when the option is given. */
+    public List<String> optionalFormFieldLines() {
+        return OptionalBlock.of(param.required ? null : "request_body = if not is_nil(options) and not is_nil(options."
+                + param.paramName + "), do: request_body ++ [{\"" + wire() + "\", " + formValue()
+                + "}], else: request_body");
+    }
+
+    /** The wire name of the parameter, as the inside of a string literal. */
+    private String wire() {
+        return Objects.toString(param.vendorExtensions.get("wireLiteral"), "");
+    }
+
+    /** The value that a form field of the request body sends, as the Elixir expression that writes it. */
+    private String formValue() {
+        final Object texts = param.vendorExtensions.get("elixirText");
+        return texts instanceof Map ? Objects.toString(((Map<?, ?>) texts).get("formValue"), "") : "";
     }
 
     /** The named examples of the parameter, none when it has none. */

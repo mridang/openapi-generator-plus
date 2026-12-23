@@ -1,28 +1,28 @@
 package {{package}};
 
 import {{invokerPackage}}.ApiHttpResponse;
-{{#javaHeaders.when.parserFlag}}
+{{#javaHeaders.parserImport}}
 import {{invokerPackage}}.errors.SerializationException;
-{{/javaHeaders.when.parserFlag}}
-{{#javaHeaders.when.decimalFlag}}
+{{/javaHeaders.parserImport}}
+{{#javaHeaders.decimalImport}}
 import java.math.BigDecimal;
-{{/javaHeaders.when.decimalFlag}}
+{{/javaHeaders.decimalImport}}
 {{#javaHeaders.when.usesDateTime}}
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 {{/javaHeaders.when.usesDateTime}}
-{{#javaHeaders.when.hasSplitList}}
+{{#javaHeaders.splitListImport}}
 import java.util.ArrayList;
-{{/javaHeaders.when.hasSplitList}}
-{{#javaHeaders.when.arrayFlag}}
+{{/javaHeaders.splitListImport}}
+{{#javaHeaders.listImport}}
 import java.util.List;
-{{/javaHeaders.when.arrayFlag}}
-{{#javaHeaders.when.hasReaders}}
+{{/javaHeaders.listImport}}
+{{#javaHeaders.readersImport}}
 import java.util.function.BiFunction;
-{{/javaHeaders.when.hasReaders}}
-{{#javaHeaders.when.usesNumeric}}
+{{/javaHeaders.readersImport}}
+{{#javaHeaders.numericImport}}
 import java.util.regex.Pattern;
-{{/javaHeaders.when.usesNumeric}}
+{{/javaHeaders.numericImport}}
 import javax.annotation.Nullable;
 
 /**
@@ -74,9 +74,9 @@ public final class {{className}} {
      *
      * @param headers the response headers, as {@code ApiResult.headers()} returns them
      * @return the typed headers; a header the response does not carry is {@code null}
-{{#javaHeaders.when.parserFlag}}
+{{#javaHeaders.parserThrowsDoc}}
      * @throws SerializationException if a header value does not parse as its declared type
-{{/javaHeaders.when.parserFlag}}
+{{/javaHeaders.parserThrowsDoc}}
      */
     public static {{className}} from(ApiHttpResponse.ResponseHeaders headers) {
         return new {{className}}(headers);

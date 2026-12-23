@@ -5,9 +5,9 @@ edition = "2021"
 rust-version = "1.89"
 {{#rustClient.spdxLicenses}}license = "{{.}}"{{/rustClient.spdxLicenses}}{{{rustClient.licenseFileLine}}}
 description = "{{{decided.clientManifestDescription}}}"
-{{#decided.clientWhen.hasAuthors}}
-authors = [{{#rustClient.authors}}"{{{name}}}"{{{separator}}}{{/rustClient.authors}}]
-{{/decided.clientWhen.hasAuthors}}
+{{#rustClient.authorsManifestLines}}
+{{{.}}}
+{{/rustClient.authorsManifestLines}}
 {{#rustClient.repositoryUrls}}
 repository = "{{{.}}}"
 {{/rustClient.repositoryUrls}}

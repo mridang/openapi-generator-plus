@@ -135,21 +135,21 @@ func (a *{{operations.classname}}) {{vendorExtensions.op.pagesMethodName}}(ctx c
 {{#vendorExtensions.decided.when.pagingLink}}
 	return newLinkPaginator(a.config.BaseURL(), "{{{vendorExtensions.decided.opUrlTemplate}}}",
 		func(pageURL *string) (*ApiResult[{{{returnType}}}], error) {
-			return a.fetch{{operationId}}Page(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL, callOptions...)
+			return a.{{vendorExtensions.op.pageFetchName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL, callOptions...)
 		},
-{{#vendorExtensions.decided.when.pagingItemsFromBody}}
+{{#vendorExtensions.go.bodyItemsLines}}
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} { return body })
-{{/vendorExtensions.decided.when.pagingItemsFromBody}}
-{{#vendorExtensions.decided.unless.pagingItemsFromBody}}
+{{/vendorExtensions.go.bodyItemsLines}}
+{{#vendorExtensions.go.pageItemsLines}}
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})
 		})
-{{/vendorExtensions.decided.unless.pagingItemsFromBody}}
+{{/vendorExtensions.go.pageItemsLines}}
 {{/vendorExtensions.decided.when.pagingLink}}
 {{#vendorExtensions.decided.when.pagingBody}}
 	return newNextURLPaginator(a.config.BaseURL(), "{{{vendorExtensions.decided.opUrlTemplate}}}",
 		func(pageURL *string) (*ApiResult[{{{returnType}}}], error) {
-			return a.fetch{{operationId}}Page(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL, callOptions...)
+			return a.{{vendorExtensions.op.pageFetchName}}(ctx, {{#vendorExtensions.decided.opSignatureArgs}}{{paramName}}, {{/vendorExtensions.decided.opSignatureArgs}}pageURL, callOptions...)
 		},
 		func(body {{{returnType}}}) []{{{vendorExtensions.op.pagination.itemType}}} {
 			return pageItems[{{{vendorExtensions.op.pagination.itemType}}}](body.{{vendorExtensions.op.pagination.itemsPropertyName}})

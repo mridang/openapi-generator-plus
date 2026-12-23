@@ -69,12 +69,12 @@ class ElixirClientBlocksTest {
 
     @Test
     void theNegativeBlocksAreTheOppositeOfTheirFlag() {
-        assertThat(blocks.unless().getOrDefault("hasExampleOperation", List.of())).containsExactly(true);
-        assertThat(blocks.unless().getOrDefault("hasSecuritySchemeEnvVars", List.of())).containsExactly(true);
+        assertThat(blocks.when().getOrDefault("hasExampleOperation", List.of())).isEmpty();
+        assertThat(blocks.when().getOrDefault("hasSecuritySchemeEnvVars", List.of())).isEmpty();
         data.put("hasExampleOperation", true);
         data.put("hasSecuritySchemeEnvVars", true);
-        assertThat(blocks.unless().getOrDefault("hasExampleOperation", List.of())).isEmpty();
-        assertThat(blocks.unless().getOrDefault("hasSecuritySchemeEnvVars", List.of())).isEmpty();
+        assertThat(blocks.when().getOrDefault("hasExampleOperation", List.of())).containsExactly(true);
+        assertThat(blocks.when().getOrDefault("hasSecuritySchemeEnvVars", List.of())).containsExactly(true);
     }
 
     @Test
@@ -306,5 +306,50 @@ class ElixirClientBlocksTest {
         assertThat(blocks.roundTripSchemaChunks().toString()).isEqualTo(List.of("c").toString());
         assertThat(blocks.securitySchemeEnvVars().toString()).isEqualTo(List.of("v").toString());
         assertThat(blocks.authorNames()).extracting(row -> row.get("text")).containsExactly("A");
+    }
+
+    @Test
+    void theAuthorsAreNamedInOneLineOnlyWhenThereAreAny() {
+        assertThat(blocks.authorLines()).isEmpty();
+        data.put("hasAuthors", true);
+        data.put("authorList", List.of(Map.of("text", "Ann"), Map.of("text", "Bob")));
+        assertThat(blocks.authorLines()).containsExactly("- Authors: Ann, Bob");
+    }
+
+    @Test
+    void theClientSchemesAreListedInBackticksOnlyWhenThereAreSome() {
+        assertThat(blocks.clientSchemeNote()).isEmpty();
+        data.put("hasClientSchemes", true);
+        data.put("clientSchemes", List.of(Map.of("snakeName", "api_key"), Map.of("snakeName", "oauth")));
+        assertThat(blocks.clientSchemeNote()).isEqualTo(" (`api_key`, `oauth`)");
+    }
+
+    @Test
+    void anApiWithoutASchemeSaysSoInOneSentence() {
+        assertThat(blocks.schemelessApiLines())
+                .containsExactly("This API declares no security scheme, so there are no credential variables.");
+        data.put("hasSecuritySchemeEnvVars", true);
+        assertThat(blocks.schemelessApiLines()).isEmpty();
+    }
+
+    @Test
+    void theDeviceAndDigestParagraphsAreWrittenOnlyForTheirSchemes() {
+        assertThat(blocks.oauthDeviceLines()).isEmpty();
+        assertThat(blocks.digestLines()).isEmpty();
+        data.put("hasOAuth2DeviceAuthorization", true);
+        data.put("hasDigestAuth", true);
+        assertThat(blocks.oauthDeviceLines()).hasSize(1);
+        assertThat(blocks.oauthDeviceLines().getFirst()).startsWith("The device authorization flow (RFC 8628)");
+        assertThat(blocks.digestLines()).hasSize(1);
+        assertThat(blocks.digestLines().getFirst()).startsWith("HTTP Digest schemes get a DigestAuthenticator");
+    }
+
+    @Test
+    void theUsageExampleClosesTheClientOnlyWithoutAnExample() {
+        data.put("moduleName", "Petstore");
+        data.put("clientClassName", "Client");
+        assertThat(blocks.closeWithoutExampleLines()).containsExactly(":ok = Petstore.Client.close(client)");
+        data.put("hasExampleOperation", true);
+        assertThat(blocks.closeWithoutExampleLines()).isEmpty();
     }
 }

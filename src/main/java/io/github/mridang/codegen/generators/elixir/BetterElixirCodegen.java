@@ -807,6 +807,11 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     @Override
+    protected String pageFetchPattern() {
+        return "%s_page";
+    }
+
+    @Override
     public void processOpts() {
         super.processOpts();
 
@@ -815,8 +820,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put("moduleName", moduleName);
-        additionalProperties.put(
-                "userAgentDefault", packageName + "/" + packageVersion + " (elixir)");
+        putUserAgentDefault(packageName, packageVersion);
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
         additionalProperties.put(
                 "elixirView", new ElixirTemplateView(additionalProperties, text -> docText().comment(text)));
@@ -832,12 +836,13 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
         // Spec-independent unit tests exercise infrastructure modules
         // (value serializer, header selector, configuration, transport
-        // options, trace-context util, and the pure-unit default API
-        // client) that exist in every generated client regardless of the
+        // options and trace-context util) that exist in every generated client regardless of the
         // OpenAPI spec. These ship to real clients when unit tests are
         // requested. Everything else below stays golden-only because it
         // is petstore-coupled or depends on the container test harness.
         filePlan.when(FileCondition.UNIT_TESTS, () -> {
+            filePlan.add(
+                            "test/test_helper.mustache", "test", "test_helper.exs");
             filePlan.add(
                             "test/value_serializer_test.mustache",
                             "test",
@@ -869,10 +874,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                             "test",
                             "call_hook_recipe_test.exs");
             filePlan.add(
-                            "test/default_api_client_unit_test.mustache",
-                            "test",
-                            "default_api_client_unit_test.exs");
-            filePlan.add(
                             "test/server_configuration_test.mustache",
                             "test",
                             "server_configuration_test.exs");
@@ -886,7 +887,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
         filePlan.when(FileCondition.TESTS, () -> {
             filePlan.add(
-                            "test/test_helper.mustache", "test", "test_helper.exs");
+                            "test/default_api_client_unit_test.mustache",
+                            "test",
+                            "default_api_client_unit_test.exs");
             filePlan.add(
                             "test/api/pet_api_test.mustache", "test", "pet_api_test.exs");
             filePlan.add(
@@ -1572,7 +1575,8 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     protected Map<String, String> responseHeadersFiles(
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
         context.put("moduleName", moduleName);
-        context.put("elixirHeaders", new ElixirResponseHeaderBlocks(headers, text -> docText().comment(text)));
+        context.put("elixirHeaders",
+                new ElixirResponseHeaderBlocks(headers, moduleName, text -> docText().comment(text)));
         return Map.of("api/response_headers.mustache", Path.of(getOutputDir(), "lib", packageName, "api",
                 "response_headers", NamingConvention.SNAKE_CASE.apply(headers.className()) + ".ex").toString());
     }

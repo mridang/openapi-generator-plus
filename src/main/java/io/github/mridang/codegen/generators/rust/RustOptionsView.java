@@ -32,21 +32,24 @@ public final class RustOptionsView {
         return found;
     }
 
-    public boolean modelImports() {
-        return is("hasModelParams");
+    /** The import of the models, printed when a parameter is model-typed. */
+    public List<String> modelImportLines() {
+        return OptionalBlock.of(is("hasModelParams") ? "use crate::models::*;" : null);
     }
 
-    public boolean bodySourceImports() {
-        return is("hasBodySourceParams");
+    /** The import of the body source, printed when a parameter takes one. */
+    public List<String> bodySourceImportLines() {
+        return OptionalBlock.of(is("hasBodySourceParams") ? "use crate::body_source::BodySource;" : null);
     }
 
-    /** A struct with a required field cannot derive Default. */
-    public boolean withoutDefault() {
-        return is("hasRequiredParams");
-    }
-
+    /** A struct without a required field derives Default, and its constructor takes no argument. */
     public boolean withDefault() {
         return !is("hasRequiredParams");
+    }
+
+    /** The derive of the struct: a struct with a required field cannot derive Default. */
+    public String deriveAttribute() {
+        return withDefault() ? "#[derive(Debug, Clone, Default)]" : "#[derive(Debug, Clone)]";
     }
 
     /** The flags of this view and the shared views it reads, by name, printed when they are set. */
@@ -141,16 +144,14 @@ public final class RustOptionsView {
             return io.github.mridang.codegen.generators.DecidedFlags.when(this);
         }
 
-        public boolean asValue() {
-            return required && !nullable();
+        /** The field as the struct declares it: an Option, or the data type itself. */
+        public String declaration() {
+            return "pub " + name() + ": " + (asOption() ? "Option<" + dataType() + ">" : dataType()) + ",";
         }
 
-        public boolean takenByConstructor() {
-            return required;
-        }
-
-        public boolean startsEmpty() {
-            return !required;
+        /** The argument the constructor takes for a required field, or the field's empty start when it is optional. */
+        public String constructorArgument() {
+            return required ? name() + "," : name() + ": None,";
         }
     }
 }
