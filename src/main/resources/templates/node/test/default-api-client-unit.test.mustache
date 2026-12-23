@@ -214,7 +214,6 @@ describe('DefaultApiClient unit', () => {
     }
   });
 
-  // bhv: transport054
   // bhv: streaming046
   it('a negative body length is refused with one text and the argument error', () => {
     expect(() => BodySource.once((async function* (): AsyncGenerator<Uint8Array> {})(), -5)).toThrow(
@@ -222,6 +221,7 @@ describe('DefaultApiClient unit', () => {
     );
   });
 
+  // bhv: transport054
   it('sends get request and returns response', async () => {
     const client = new DefaultApiClient();
     const response = await client.sendRequest('GET', `${baseUrl}/echo`, {}, null);

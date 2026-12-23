@@ -1928,6 +1928,20 @@ import Testing
             "space must still be percent-encoded, got: \(spaced)")
     }
 
+    // An exploded object-valued parameter with allowReserved keeps the reserved characters of each field
+    // literal and still writes one pair per field under the field's own name.
+    // bhv: serializationparam002
+    @Test("an allow reserved object parameter writes each field with its reserved characters literal")
+    func testAnAllowReservedObjectParameterWritesEachFieldWithItsReservedCharactersLiteral() {
+        let object = ValueSerializer.ObjectParameter(
+            fields: [(name: "breed", value: "a/b:c"), (name: "min age", value: "3")], failure: nil)
+        let encoded = BaseApi.buildQueryString(
+            ["criteria": ValueSerializer.AllowReservedValue(value: object)])
+        #expect(encoded == "breed=a/b:c&min%20age=3", "got: \(encoded)")
+        let plain = BaseApi.buildQueryString(["criteria": object])
+        #expect(plain == "breed=a%2Fb%3Ac&min%20age=3", "got: \(plain)")
+    }
+
     // '#', '[' and ']' are percent-encoded by the encoder itself, so the bytes
     // it produces are the bytes the HTTP client sends.
     // bhv: langswift010

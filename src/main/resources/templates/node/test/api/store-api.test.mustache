@@ -4,14 +4,15 @@ import { {{secretTypeName}} } from '../../src/secret-string{{importFileExtension
 import { ResponseHeaders } from '../../src/response-headers{{importFileExtension}}';
 import * as http from 'node:http';
 import { GetMemoServerMemos, StoreApi } from '../../src/api/store-api{{importFileExtension}}';
-import { GetMemo404ResponseHeaders, GetMemoResponseHeaders, GetMemoServerResponseHeaders } from '../../src/api/options/index{{importFileExtension}}';
+import { GetAdoptionOptions, GetMemo404ResponseHeaders, GetMemoResponseHeaders, GetMemoServerResponseHeaders } from '../../src/api/options/index{{importFileExtension}}';
 import { Configuration } from '../../src/configuration{{importFileExtension}}';
 import { DefaultApiClient } from '../../src/default-api-client{{importFileExtension}}';
 import { TransportOptions } from '../../src/transport-options{{importFileExtension}}';
 import { Account, Availability, Defaults, DefaultsModeEnum, Order, OrderStatusEnum, Category, PhotoMetadata, PhotoMetadataLocation, Priority, ReservationReceipt, ReserveStockResponse, Swatch, TreeNode } from '../../src/models/index{{importFileExtension}}';
 import { BadGatewayException, BadRequestException, ClientException, ConflictException, ForbiddenException, InternalServerErrorException, NotFoundException, SerializationException, UnauthorizedException, UnprocessableEntityException } from '../../src/errors/index{{importFileExtension}}';
 
-import { uuid, type UUID } from '../../src/brand{{importFileExtension}}';
+import { Decimal, uuid, type UUID } from '../../src/brand{{importFileExtension}}';
+import { ValueSerializer } from '../../src/value-serializer{{importFileExtension}}';
 import { Temporal } from 'temporal-polyfill';
 import type { ApiClient } from '../../src/api-client{{importFileExtension}}';
 import type { ApiHttpResponse } from '../../src/api-http-response{{importFileExtension}}';
@@ -33,6 +34,15 @@ describe('StoreApi', () => {
         await new Promise(resolve => setTimeout(resolve, 500));
       }
     }
+  });
+
+  // bhv: serializationparam106
+  test('a plain number query parameter is an exact Decimal', () => {
+    const options: GetAdoptionOptions = { maxFee: new Decimal('10.12345678901234567890123') };
+
+    expect(ValueSerializer.serializeStyled('maxFee', options.maxFee, 'query', 'number', null, 'form', true)).toBe(
+      '10.12345678901234567890123',
+    );
   });
 
   // bhv: headers501
