@@ -20,6 +20,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -1220,5 +1221,27 @@ func TestStoreApi_AMaxEventBytesOfZeroOrBelowIsRefusedBeforeAnyRequestIsSent(t *
 	for _, value := range []int{0, -1} {
 		refusedStreamOption(t, petstore.WithMaxEventBytes(value),
 			fmt.Sprintf("invalid maxEventBytes: must be positive (got %d)", value))
+	}
+}
+
+// bhv: streaming028
+func TestStoreApi_AStreamingMediaTypeGetsAStreamMethodAndAJSONLinesOnlyOperationGetsNoBufferedOne(t *testing.T) {
+	t.Parallel()
+	api := reflect.TypeOf((*petstore.StoreApiInterface)(nil)).Elem()
+	for _, operation := range []string{"ExportOrders", "WatchOrders", "WatchNotices"} {
+		if _, ok := api.MethodByName(operation + "Stream"); !ok {
+			t.Errorf("expected %sStream", operation)
+		}
+		if _, ok := api.MethodByName(operation); ok {
+			t.Errorf("expected no buffered %s", operation)
+		}
+		if _, ok := api.MethodByName(operation + "WithHTTPInfo"); ok {
+			t.Errorf("expected no raw %s", operation)
+		}
+	}
+	export, _ := api.MethodByName("ExportOrdersStream")
+	notices, _ := api.MethodByName("WatchNoticesStream")
+	if !strings.Contains(export.Type.Out(0).String(), "JsonLinesStream") || !strings.Contains(notices.Type.Out(0).String(), "SseStream") {
+		t.Errorf("expected the carriers, got %v and %v", export.Type.Out(0), notices.Type.Out(0))
 	}
 }

@@ -1192,22 +1192,22 @@ public class ValueSerializerTest
     [Trait("bhv", "serialization015")]
     public void AnObjectValuedPathOrQueryParameterIsWrittenWithThePrefixSeparatorsAndExplodeOfItsStyle()
     {
-        var category = new Category { Id = 3, Name = "lab" };
-        Assert.Equal(";id=3;name=lab;type=standard", ValueSerializer.SerializeStyled("c", category, "query", "object", null, "matrix", true));
-        Assert.Equal(";c=id,3,name,lab,type,standard", ValueSerializer.SerializeStyled("c", category, "query", "object", null, "matrix", false));
-        Assert.Equal(".id=3.name=lab.type=standard", ValueSerializer.SerializeStyled("c", category, "query", "object", null, "label", true));
-        Assert.Equal(".id,3,name,lab,type,standard", ValueSerializer.SerializeStyled("c", category, "query", "object", null, "label", false));
+        var probe = new SerializerProbeModel { Name = "lab", Count = 3 };
+        Assert.Equal(";name=lab;count=3", ValueSerializer.SerializeStyled("c", probe, "query", "object", null, "matrix", true));
+        Assert.Equal(";c=name,lab,count,3", ValueSerializer.SerializeStyled("c", probe, "query", "object", null, "matrix", false));
+        Assert.Equal(".name=lab.count=3", ValueSerializer.SerializeStyled("c", probe, "query", "object", null, "label", true));
+        Assert.Equal(".name,lab,count,3", ValueSerializer.SerializeStyled("c", probe, "query", "object", null, "label", false));
     }
 
     [Theory(DisplayName = "an object valued parameter in a delimited style alternates keys and values joined by the delimiter")]
     [Trait("bhv", "serialization016")]
-    [InlineData("spaceDelimited", "id 3 name lab type standard")]
-    [InlineData("pipeDelimited", "id|3|name|lab|type|standard")]
+    [InlineData("spaceDelimited", "name lab count 3")]
+    [InlineData("pipeDelimited", "name|lab|count|3")]
     public void AnObjectValuedParameterInADelimitedStyleAlternatesKeysAndValuesJoinedByTheDelimiter(string style, string expected)
     {
-        var category = new Category { Id = 3, Name = "lab" };
-        Assert.Equal(expected, ValueSerializer.SerializeStyled("c", category, "query", "object", null, style, false));
-        Assert.Equal(expected, ValueSerializer.SerializeStyled("c", category, "query", "object", null, style, true));
+        var probe = new SerializerProbeModel { Name = "lab", Count = 3 };
+        Assert.Equal(expected, ValueSerializer.SerializeStyled("c", probe, "query", "object", null, style, false));
+        Assert.Equal(expected, ValueSerializer.SerializeStyled("c", probe, "query", "object", null, style, true));
     }
 
     [Theory(DisplayName = "an object valued parameter built from a model is written under each wire name in every style")]
@@ -1217,9 +1217,9 @@ public class ValueSerializerTest
     [InlineData("simple")]
     public void AnObjectValuedParameterBuiltFromAModelIsWrittenUnderEachWireNameInEveryStyle(string style)
     {
-        var category = new Category { Id = 3, Name = "lab" };
-        string text = Assert.IsType<string>(ValueSerializer.SerializeStyled("c", category, "query", "object", null, style, false));
-        Assert.True(text.IndexOf("id", StringComparison.Ordinal) < text.IndexOf("name", StringComparison.Ordinal));
+        var probe = new SerializerProbeModel { Name = "lab", Count = 3 };
+        string text = Assert.IsType<string>(ValueSerializer.SerializeStyled("c", probe, "query", "object", null, style, false));
+        Assert.True(text.IndexOf("name", StringComparison.Ordinal) < text.IndexOf("count", StringComparison.Ordinal));
     }
 
     [Fact(DisplayName = "a nested object or array inside an object valued parameter is refused with a serialization error")]
@@ -1230,8 +1230,8 @@ public class ValueSerializerTest
         Assert.Throws<SerializationException>(() => ValueSerializer.SerializeStyled("c", nested, "query", "object", null, "matrix", true));
         var listed = new Dictionary<string, object?> { { "tags", new List<string> { "a", "b" } } };
         Assert.Throws<SerializationException>(() => ValueSerializer.SerializeStyled("c", listed, "query", "object", null, "form", true));
-        var model = new NativeValues { Addresses = new List<System.Net.IPAddress> { System.Net.IPAddress.IPv6Loopback } };
-        Assert.Throws<SerializationException>(() => ValueSerializer.SerializeStyled("c", model, "query", "NativeValues", null, "form", true));
+        var model = new SerializerProbeListModel { Names = ["a"] };
+        Assert.Throws<SerializationException>(() => ValueSerializer.SerializeStyled("c", model, "query", "object", null, "form", true));
     }
     [Fact(DisplayName = "an exploded array or set query parameter repeats its key once for each element")]
     [Trait("bhv", "serialization107")]

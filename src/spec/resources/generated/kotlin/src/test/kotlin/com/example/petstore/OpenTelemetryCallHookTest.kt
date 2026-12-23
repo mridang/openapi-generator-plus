@@ -99,7 +99,7 @@ class OpenTelemetryCallHookTest {
     private class Replying(
         private val status: Int,
         private val replyBody: String = "{}",
-    ) : BaseApiTest.CapturingApiClient() {
+    ) : CapturingApiClient() {
         override suspend fun sendRequest(
             method: String,
             url: String,
@@ -309,7 +309,7 @@ class OpenTelemetryCallHookTest {
         val telemetry = Telemetry()
         val fake = FakeClock()
         val slow =
-            object : BaseApiTest.CapturingApiClient() {
+            object : CapturingApiClient() {
                 override val clock: Clock = fake
 
                 override suspend fun sendRequest(
@@ -346,7 +346,7 @@ class OpenTelemetryCallHookTest {
         val telemetry = Telemetry()
         val fake = FakeClock()
         val slow =
-            object : BaseApiTest.CapturingApiClient() {
+            object : CapturingApiClient() {
                 override val clock: Clock = fake
 
                 override suspend fun sendRequest(
@@ -446,7 +446,7 @@ class OpenTelemetryCallHookTest {
     @DisplayName("no attribute carries a query string a header value or a credential")
     fun noAttributeLeaksTheRequest() {
         val telemetry = Telemetry()
-        val secret = BaseApiTest.TestAuthenticator(mapOf("Authorization" to "Bearer s3cr3t"), emptyMap(), emptyMap())
+        val secret = TestAuthenticator(mapOf("Authorization" to "Bearer s3cr3t"), emptyMap(), emptyMap())
         runBlocking {
             Api(Replying(200), OpenTelemetryCallHook.create(telemetry.sdk))
                 .call(mutableMapOf("token" to "q-secret"), secret)

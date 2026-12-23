@@ -78,7 +78,29 @@ class AbstractBetterCodegenOutputTest {
 
   private static final Pattern WORD = Pattern.compile("\\b[A-Za-z_]\\w*\\b");
 
-  private static final Pattern COMMENT = Pattern.compile("(?s)/\\*.*?\\*/|(?m)^\\s*(?://|#).*$");
+  /** The languages whose single quotes hold a text; in the others they hold one character. */
+  private static final Set<String> QUOTES_TEXT = Set.of("php", "python", "ruby", "node", "dart", "elixir");
+
+  /** The languages whose line comments start with a hash; PHP has the other two kinds of comment as well. */
+  private static final Set<String> HASH_COMMENTS = Set.of("python", "ruby", "elixir", "php");
+
+  /** A name a Go file takes from the models package, which holds constants and functions besides types. */
+  private static final Pattern GO_MODEL = Pattern.compile("\\bmodels\\.([A-Z]\\w*)");
+
+  /**
+   * The uses of a library name that is also the name of a petstore model or helper, in the unit tests of each
+   * language. Each is written as the library is used, so the petstore's own class of that name is still found.
+   */
+  private static final Map<String, String> LIBRARY_USE = Map.of(
+      "csharp", "\\bTask\\b|\\.Token\\b|\\bFile\\.|ActivityKind\\.Client\\b",
+      "go", "\\.Type\\b|\\bType:|http\\.Client\\b",
+      "java", "@Tag\\b|api\\.Tag\\b|\\bVersion\\b|java\\.io\\.File\\b|Flow\\.Subscription\\b",
+      "kotlin", "@Tag\\b|api\\.Tag\\b|Dispatchers\\.Default\\b",
+      "node", "\\bObject\\b",
+      "php", "Psr\\\\Http\\\\Client\\\\|\\bClientInterface\\b",
+      "ruby", "\\bFile\\b|Docker::Network\\b",
+      "rust", "\\bOutput\\s*=|::Network\\b|\\bDefault\\b|::File\\b|::Client\\b",
+      "swift", "\\bTask\\b");
 
   /** A type declaration, in any of the twelve languages, or a Go function: the test files of a Go package share both. */
   private static final Pattern DECLARED_TYPE = Pattern.compile(
@@ -405,7 +427,8 @@ class AbstractBetterCodegenOutputTest {
   /**
    * The unit tests that {@code generateUnitTests} writes for any document name only what that document generates
    * (#637). A name counts when a file of the petstore output with the whole test tree declares it and no file of the
-   * unit test output does, so a helper of the petstore suite and a class behind a condition are both found.
+   * unit test output does, so a helper of the petstore suite and a class behind a condition are both found. The
+   * tests inside the Rust crate are unit tests as well, and every document gets them (#720).
    */
   @Test
   void theUnitTestsNameOnlyWhatTheirDocumentDeclares() throws IOException {
@@ -437,8 +460,20 @@ class AbstractBetterCodegenOutputTest {
       Path unit = dir.resolve("unit-" + language.name);
       props.put("generateUnitTests", "true");
       ClientGenerator.generateClient(language.name + "-plus", props, unit, spec.toString());
-      Set<String> missing = declared(sources(full, language.extension));
-      String output = sources(unit, language.extension);
+      // Ruby is listed by its signature files, and an Elixir test is a script.
+      List<String> extensions = switch (language.name) {
+        case "ruby" -> List.of(".rb");
+        case "elixir" -> List.of(".ex", ".exs");
+        default -> List.of(language.extension);
+      };
+      StringBuilder every = new StringBuilder();
+      StringBuilder own = new StringBuilder();
+      for (String extension : extensions) {
+        every.append(sources(full, extension));
+        own.append(sources(unit, extension));
+      }
+      String output = own.toString();
+      Set<String> missing = declared(every.toString());
       missing.removeAll(declared(output));
       missing.removeAll(Set.of("Error", "Thread", "Ledger"));
       GeneratedReferenceChecker.check(language.name + "-plus", unit)
@@ -446,15 +481,27 @@ class AbstractBetterCodegenOutputTest {
       try (Stream<Path> files = Files.walk(unit)) {
         for (Path file : files.filter(Files::isRegularFile).sorted().collect(Collectors.toList())) {
           String path = unit.relativize(file).toString().toLowerCase(java.util.Locale.ROOT);
-          if (!path.contains("test") || !path.endsWith(language.extension)) {
+          if (extensions.stream().noneMatch(path::endsWith)) {
             continue;
           }
-          String code = STRING_LITERAL.matcher(COMMENT.matcher(Files.readString(file)).replaceAll("")).replaceAll("''");
+          String text = Files.readString(file);
+          int inCrate = language.name.equals("rust") ? text.indexOf("#[cfg(test)]") : -1;
+          if (!path.contains("test") && inCrate < 0) {
+            continue;
+          }
+          String code = code(language.name, path.contains("test") ? text : text.substring(inCrate));
+          code = Pattern.compile(LIBRARY_USE.getOrDefault(language.name, "(?!)")).matcher(code).replaceAll("''");
           Matcher word = WORD.matcher(code);
           Set<String> named = new TreeSet<>();
           while (word.find()) {
             if (missing.contains(word.group())) {
               named.add(word.group());
+            }
+          }
+          Matcher model = GO_MODEL.matcher(code);
+          while (language.name.equals("go") && model.find()) {
+            if (!Pattern.compile("(?m)^\\s*(?:type |func |var |const )?" + model.group(1) + "\\b").matcher(output).find()) {
+              named.add(model.group());
             }
           }
           Matcher later = server.matcher(code);
@@ -466,6 +513,49 @@ class AbstractBetterCodegenOutputTest {
       }
     }
     assertEquals(List.of(), found);
+  }
+
+  /**
+   * The code of a source file: each comment and each text is replaced by an empty text. One expression reads both,
+   * from left to right, so a quote inside a comment starts no text and a slash inside a text starts no comment.
+   */
+  private static String code(String language, String source) {
+    boolean hash = HASH_COMMENTS.contains(language);
+    boolean slash = !hash || language.equals("php");
+    List<String> parts = new ArrayList<>();
+    if (slash) {
+      parts.add("/\\*[\\s\\S]*?\\*/");
+    }
+    parts.add("\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?'''");
+    if (language.equals("rust") || language.equals("swift")) {
+      parts.add("#+\"[\\s\\S]*?\"#+");
+    }
+    if (language.equals("go") || language.equals("node")) {
+      parts.add("`[^`]*`");
+    }
+    parts.add("\"(?:[^\"\\\\\\n]++|\\\\.)*+\"");
+    parts.add(QUOTES_TEXT.contains(language)
+        ? "'(?:[^'\\\\\\n]++|\\\\.)*+'" : "'(?:\\\\.[^'\\n]{0,8}|[^'\\\\\\n])'");
+    if (hash) {
+      parts.add("#(?!\\[).*");
+    }
+    if (slash) {
+      parts.add("//.*");
+    }
+    return Pattern.compile(String.join("|", parts)).matcher(source).replaceAll("''");
+  }
+
+  /** One petstore name in code, after a line comment, a quote in a comment and a comment start in a text. */
+  @Test
+  void theCodeOfAFileIsWhatIsLeftWithoutItsCommentsAndTexts() {
+    String source = "// don't name Pet\nurl(\"http://Pet\"); /* Pet */ use(Pet); // Pet\n";
+    for (String language : List.of("csharp", "dart", "go", "java", "kotlin", "node", "rust", "swift")) {
+      assertEquals("''\nurl(''); '' use(Pet); ''\n", code(language, source), language);
+    }
+    for (String language : List.of("elixir", "php", "python", "ruby")) {
+      assertEquals("''\nurl('') + use(Pet) ''\n",
+          code(language, "# don't name Pet\nurl(\"#Pet\") + use(Pet) # Pet\n"), language);
+    }
   }
 
   private static Set<String> declared(String text) {

@@ -1643,6 +1643,7 @@ mod tests {
         }
         let json = object_serializer::serialize(&Extras(map)).expect("serializes");
         assert_eq!(json, r#"{"alpha":2,"beta":4,"kappa":6,"mid":1,"omega":5,"zeta":0}"#);
+{{#decided.clientWhen.generateTests}}
         let metadata: crate::models::Metadata =
             object_serializer::deserialize(br#"{"y":"1","x":"2"}"#).expect("decodes").expect("a body");
         assert_eq!(object_serializer::serialize(&metadata).expect("serializes"), r#"{"x":"2","y":"1"}"#);
@@ -1650,6 +1651,7 @@ mod tests {
             object_serializer::deserialize(br#"{"limits":{"b":2,"a":1}}"#).expect("decodes").expect("a body");
         let json = object_serializer::serialize(&allowance).expect("serializes");
         assert!(json.contains(r#""limits":{"a":1,"b":2}"#), "{json}");
+{{/decided.clientWhen.generateTests}}
     }
 
     /* F1090: a typed map property (required or optional) is written in

@@ -8177,3 +8177,17 @@ func TestObjectSerializer_AUnionValueInsideAListAndAUnionDefaultSerialiseToTheBr
 		t.Errorf("expected measure written as 7, got %s", wire)
 	}
 }
+
+// A nanosecond-precision duration is written with a nine-digit fraction.
+// bhv: serialization129
+func TestObjectSerializer_ANanosecondPrecisionDurationIsWrittenWithANineDigitFraction(t *testing.T) {
+	t.Parallel()
+	d := 123456789 * time.Nanosecond
+	data, err := serialize(models.EdgeCases{RetryAfter: &d})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(string(data), `"retryAfter":"0.123456789s"`) {
+		t.Errorf("expected a nine-digit fraction, got %s", data)
+	}
+}

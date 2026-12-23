@@ -14,3 +14,10 @@ public sealed class SerializerProbeModel
     [System.Text.Json.Serialization.JsonPropertyName("count")]
     public int Count { get; set; }
 }
+
+/// <summary>A stand-in model that holds a list, which an object-valued parameter cannot carry.</summary>
+public sealed class SerializerProbeListModel
+{
+    [System.Text.Json.Serialization.JsonPropertyName("names")]
+    public List<string> Names { get; set; } = [];
+}

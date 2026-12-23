@@ -37,7 +37,14 @@ import { Decimal } from "../src/brand.js";
 import { SecretString } from "../src/secret-string.js";
 import { TransportOptions } from "../src/transport-options.js";
 import { FakeClock } from "./fake-clock.js";
-import { Account, EdgeCases } from "../src/models/index.js";
+
+/** A value of the shape a generated model takes: its property has another name on the wire. */
+class SamplePart {
+  static readonly __wireNames: Readonly<Record<string, string>> = {
+    n2fa: "2fa",
+  };
+  readonly n2fa = true;
+}
 
 let server: http.Server;
 let baseUrl: string;
@@ -1828,12 +1835,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     const { url, getBody, close } = await captureRawBody();
     try {
       const client = new DefaultApiClient();
-      await client.sendRequest(
-        "POST",
-        url,
-        {},
-        { edge: new EdgeCases({ n2fa: true }) },
-      );
+      await client.sendRequest("POST", url, {}, { edge: new SamplePart() });
       const body = getBody().toString("utf-8");
       expect(body).toContain("Content-Type: application/json");
       expect(body).toContain('"2fa":true');
@@ -1852,7 +1854,7 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
         url,
         {},
         {
-          edge: new EdgeCases({ n2fa: true }),
+          edge: new SamplePart(),
           stamp: { at: new Date(Date.UTC(2024, 0, 15, 10, 30, 0)) },
         },
       );
@@ -6238,7 +6240,7 @@ describe("DefaultApiClient transport and multipart behaviours", () => {
         "POST",
         url,
         {},
-        { n: 5, meta: new Account({ username: "user" }) },
+        { n: 5, meta: new SamplePart() },
       );
       const body = getBody();
       expect(body).toContain(

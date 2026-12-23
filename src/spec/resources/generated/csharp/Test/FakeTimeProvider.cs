@@ -61,7 +61,7 @@ internal sealed class FakeTimeProvider : TimeProvider
                 if (due.Period > TimeSpan.Zero)
                 {
                     due.Due += due.Period;
-                    due.Order = ++_order;
+                    due.Ticket = ++_order;
                 }
                 else
                 {
@@ -170,7 +170,7 @@ internal sealed class FakeTimeProvider : TimeProvider
                 && (
                     best is null
                     || timer.Due < best.Due
-                    || (timer.Due == best.Due && timer.Order < best.Order)
+                    || (timer.Due == best.Due && timer.Ticket < best.Ticket)
                 )
             )
             {
@@ -195,7 +195,7 @@ internal sealed class FakeTimeProvider : TimeProvider
             timer.Armed = dueTime;
             timer.Period = period;
             timer.Due = _elapsed + dueTime;
-            timer.Order = ++_order;
+            timer.Ticket = ++_order;
             if (dueTime == TimeSpan.Zero)
             {
                 fireNow = true;
@@ -241,7 +241,7 @@ internal sealed class FakeTimeProvider : TimeProvider
 
         public TimeSpan Period { get; set; }
 
-        public long Order { get; set; }
+        public long Ticket { get; set; }
 
         public void Fire() => _callback(_state);
 

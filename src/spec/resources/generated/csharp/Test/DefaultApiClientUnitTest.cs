@@ -14,7 +14,6 @@ using System.Net.Sockets;
 using System.Text;
 using PetstoreClient;
 using PetstoreClient.Errors;
-using PetstoreClient.Models;
 using Xunit;
 
 /* These tests exercise the SDK without a test-runner cancellation token on purpose. */
@@ -1052,6 +1051,13 @@ public class DefaultApiClientUnitTest
             directive,
             StringComparison.Ordinal
         );
+    }
+
+    /// <summary>A value of the shape a generated model takes, with a date-time.</summary>
+    private sealed class StampPart
+    {
+        [System.Text.Json.Serialization.JsonPropertyName("expiresAt")]
+        public DateTimeOffset ExpiresAt { get; init; }
     }
 
     private sealed class RawBodyHandler : HttpMessageHandler
@@ -7963,7 +7969,7 @@ public class DefaultApiClientUnitTest
         {
             {
                 "meta",
-                new EdgeCases { ExpiresAt = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero) }
+                new StampPart { ExpiresAt = new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.Zero) }
             },
         };
         await client.SendRequestAsync(

@@ -8,7 +8,6 @@ import (
 	"context"
 	"io"
 	"net"
-	"reflect"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -295,12 +294,12 @@ func TestBaseApi_AMultipartFilePartTakesItsContentTypeFromItsExtensionOrOctetStr
 func TestBaseApi_AModelSentAsAMultipartPartUsesItsWirePropertyNamesAndTheSDKDateFormat(t *testing.T) {
 	t.Parallel()
 	created := models.DateTime(time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC))
-	source, err := buildMultipartBodyOrdered(map[string]any{"meta": models.EdgeCases{ExpiresAt: &created}}, "bnd", []string{"meta"})
+	source, err := buildMultipartBodyOrdered(map[string]any{"meta": multipartWireStamp{Moment: created}}, "bnd", []string{"meta"})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	body := multipartBytes(t, source)
-	if !strings.Contains(string(body), `"expiresAt":"2026-01-02T03:04:05.000+00:00"`) || !strings.Contains(string(body), "Content-Type: application/json") {
+	if !strings.Contains(string(body), `"moment":"2026-01-02T03:04:05.000+00:00"`) || !strings.Contains(string(body), "Content-Type: application/json") {
 		t.Errorf("expected the wire name and date-time format in a JSON part, got %s", body)
 	}
 }
@@ -397,7 +396,7 @@ func TestBaseApi_ANonASCIIMultipartFieldNameIsPreservedAsUTF8InThePartHeader(t *
 // bhv: serialization127
 func TestBaseApi_PrimitiveMultipartPartsAreSentAsPlainTextAndOnlyModelPartsAreSentAsJSON(t *testing.T) {
 	t.Parallel()
-	source, err := buildMultipartBodyOrdered(map[string]any{"n": 5, "meta": models.Metadata{}}, "bnd", []string{"n", "meta"})
+	source, err := buildMultipartBodyOrdered(map[string]any{"n": 5, "meta": multipartSampleObject{Caption: "x"}}, "bnd", []string{"n", "meta"})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -722,28 +721,6 @@ func TestBaseApi_AnSSEReconnectSendsLastEventIDOnlyWhenTheLastEventIdIsNotEmpty(
 	}
 	if client.sent[2]["last-event-id"] != "5" {
 		t.Errorf("expected Last-Event-ID 5, got %q", client.sent[2]["last-event-id"])
-	}
-}
-
-// bhv: streaming028
-func TestBaseApi_AStreamingMediaTypeGetsAStreamMethodAndAJSONLinesOnlyOperationGetsNoBufferedOne(t *testing.T) {
-	t.Parallel()
-	api := reflect.TypeOf((*StoreApiInterface)(nil)).Elem()
-	for _, operation := range []string{"ExportOrders", "WatchOrders", "WatchNotices"} {
-		if _, ok := api.MethodByName(operation + "Stream"); !ok {
-			t.Errorf("expected %sStream", operation)
-		}
-		if _, ok := api.MethodByName(operation); ok {
-			t.Errorf("expected no buffered %s", operation)
-		}
-		if _, ok := api.MethodByName(operation + "WithHTTPInfo"); ok {
-			t.Errorf("expected no raw %s", operation)
-		}
-	}
-	export, _ := api.MethodByName("ExportOrdersStream")
-	notices, _ := api.MethodByName("WatchNoticesStream")
-	if !strings.Contains(export.Type.Out(0).String(), "JsonLinesStream") || !strings.Contains(notices.Type.Out(0).String(), "SseStream") {
-		t.Errorf("expected the carriers, got %v and %v", export.Type.Out(0), notices.Type.Out(0))
 	}
 }
 

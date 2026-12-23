@@ -2509,7 +2509,7 @@ type multipartSampleShade string
 
 // multipartSampleObject is a struct value, the shape a generated model takes.
 type multipartSampleObject struct {
-	Label string `json:"label"`
+	Caption string `json:"label"`
 }
 
 // bhv: serializationwire510
@@ -2572,7 +2572,7 @@ func TestDefaultApiClientUnit_MultipartPrimitivePartsArePlainTextAndOnlyModelsAr
 		"count":  int64(3),
 		"moment": moment,
 		"shade":  multipartSampleShade("red"),
-		"meta":   multipartSampleObject{Label: "x"},
+		"meta":   multipartSampleObject{Caption: "x"},
 	}, boundary)
 	if err != nil {
 		t.Fatalf("buildMultipartBody failed: %v", err)
@@ -4034,7 +4034,7 @@ func TestDefaultApiClientUnit_DecodesIso88591BodyToUtf8WhenCharsetDeclared(t *te
 
 // multipartWireStamp is a model whose Go field names differ from their wire names.
 type multipartWireStamp struct {
-	Label    string          `json:"label"`
+	Caption  string          `json:"label"`
 	FullName string          `json:"full_name"`
 	Moment   models.DateTime `json:"moment"`
 }
@@ -4045,7 +4045,7 @@ func TestDefaultApiClientUnit_MultipartModelPartUsesWirePropertyNamesAndDateTime
 	boundary := "test-boundary-model"
 	source, err := buildMultipartBody(map[string]any{
 		"stamp": multipartWireStamp{
-			Label:    "x",
+			Caption:  "x",
 			FullName: "y",
 			Moment:   models.DateTime(time.Date(2024, 1, 15, 10, 30, 0, 0, time.UTC)),
 		},
