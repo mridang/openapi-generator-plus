@@ -146,6 +146,8 @@ export abstract class AbstractApiClient implements ApiClient {
 
   /** Whether retry waits, and event stream reconnect waits, carry random jitter. */
   readonly jitter: boolean;
+  /** The transport's end-to-end timeout in milliseconds, or null for none; a call without its own timeout uses it. */
+  readonly defaultTimeout: number | null;
   /* The dispatcher (if any) is resolved once per client and cached. A `null`
    * resolution means "no special dispatcher; use plain fetch". */
   private dispatcherPromise?: Promise<unknown>;
@@ -173,6 +175,7 @@ export abstract class AbstractApiClient implements ApiClient {
       transportOptions ?? TransportOptions.builder().build();
     this.clock = clock;
     this.jitter = this.transportOptions.jitter;
+    this.defaultTimeout = this.transportOptions.timeout;
   }
 
   /**
@@ -279,7 +282,10 @@ export abstract class AbstractApiClient implements ApiClient {
       name === "TimeoutError" ||
       /^UND_ERR_(CONNECT|HEADERS|BODY)_TIMEOUT$/.test(causeCode)
     ) {
-      return new NetworkTimeoutException(message, { cause: error, ...request });
+      return new NetworkTimeoutException("Request timed out", {
+        cause: error,
+        ...request,
+      });
     }
     const proxyStatus = AbstractApiClient.proxyRefusalStatus(error);
     if (proxyStatus !== null) {
@@ -633,10 +639,9 @@ export abstract class AbstractApiClient implements ApiClient {
         /* The released response can no longer be returned: if the budget ends
          * during the wait, the call has timed out. */
         response = undefined;
-        failure = new NetworkTimeoutException(
-          "Timed out waiting for the response headers",
-          { requestMethod: method },
-        );
+        failure = new NetworkTimeoutException("Request timed out", {
+          requestMethod: method,
+        });
       }
       await this.pause(
         delay,
@@ -1472,6 +1477,7 @@ export abstract class AbstractApiClient implements ApiClient {
       }
     }
 
+    AbstractApiClient.assertHeaderValues(mergedHeaders);
     /* Gap BH: automatic redirect following re-sends Authorization / Cookie /
      * Proxy-Authorization across cross-origin 3xx redirects by default, which
      * leaks bearer tokens to attacker-controlled hosts via malicious 302. We
@@ -2632,6 +2638,23 @@ export abstract class AbstractApiClient implements ApiClient {
       header += `; filename*=UTF-8''${encoded}`;
     }
     return header;
+  }
+
+  /**
+   * Refuse a header value that holds a CR, LF or NUL byte, before anything is
+   * sent. The value is never put in the message.
+   *
+   * @param headers the final merged headers of one attempt
+   * @throws TypeError when a header value holds a line break or a NUL byte
+   */
+  private static assertHeaderValues(headers: Record<string, string>): void {
+    for (const [name, value] of Object.entries(headers)) {
+      if (/[\r\n\0]/.test(value)) {
+        throw new TypeError(
+          `Header '${name}' contains a line break or NUL byte; the value is not shown`,
+        );
+      }
+    }
   }
 
   /**

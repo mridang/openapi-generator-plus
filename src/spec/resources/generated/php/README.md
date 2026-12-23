@@ -66,7 +66,7 @@ try {
 }
 ```
 
-Closing the client is graceful: a request already sent finishes, every later request fails with a `\LogicException` (`client closed`), and only the transport the SDK built is released, never a client you supplied. Calling `close()` twice is harmless. Streams that are still open are cancelled. Errors derive from `OpenAPIException`; `NetworkException` and `NetworkTimeoutException` mean no HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See [SKILLS.md](SKILLS.md) for authentication, servers and error handling.
+Closing the client is graceful: a request already sent finishes, every later request fails with a `\LogicException` (`ApiClient has been closed and can no longer send requests`), and only the transport the SDK built is released, never a client you supplied. Calling `close()` twice is harmless. Streams that are still open are cancelled. Errors derive from `OpenAPIException`; `NetworkException` and `NetworkTimeoutException` mean no HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See [SKILLS.md](SKILLS.md) for authentication, servers and error handling.
 
 ### Raw responses
 

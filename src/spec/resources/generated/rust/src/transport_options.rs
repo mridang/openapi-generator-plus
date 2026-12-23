@@ -58,10 +58,6 @@ pub struct TransportOptions {
     /// `None` uses the system default.
     ca_cert_path: Option<String>,
 
-    /// The PEM bytes read from `ca_cert_path` by `build`, which also checked
-    /// that they parse as a certificate.
-    ca_cert_pem: Option<Vec<u8>>,
-
     /// HTTP or HTTPS proxy URL for all outbound requests.
     ///
     /// Example: `"http://proxy.corp.example.com:3128"`. `None` means direct
@@ -260,11 +256,6 @@ impl TransportOptions {
         self.ca_cert_path.as_deref()
     }
 
-    /// Returns the PEM bytes read from the CA certificate bundle.
-    pub(crate) fn ca_cert_pem(&self) -> Option<&[u8]> {
-        self.ca_cert_pem.as_deref()
-    }
-
     /// HTTP or HTTPS proxy URL for all outbound requests, or `None` for direct connections.
     pub fn proxy(&self) -> Option<&str> {
         self.proxy.as_deref()
@@ -366,7 +357,6 @@ pub struct TransportOptionsBuilder {
     verify_ssl: bool,
     ca_cert_path: Option<String>,
     proxy: Option<String>,
-    proxy_error: Option<ConfigurationException>,
     timeout: Option<i64>,
     follow_redirects: bool,
     max_redirects: Option<usize>,
@@ -390,7 +380,6 @@ impl TransportOptionsBuilder {
             verify_ssl: true,
             ca_cert_path: None,
             proxy: None,
-            proxy_error: None,
             /* Default 60-second end-to-end timeout (60_000 ms). Callers can
              * override it via `TransportOptionsBuilder::timeout`, which takes
              * `None` for no timeout; `Some(0)` is a zero-millisecond deadline. */
@@ -423,44 +412,21 @@ impl TransportOptionsBuilder {
         self
     }
 
-    /// Sets the HTTP/HTTPS proxy URL (e.g. `"http://proxy:3128"`). An invalid URL is reported by
-    /// [`build`](Self::build) as [`ConfigurationException::InvalidProxy`].
+    /// Sets the HTTP/HTTPS proxy URL (e.g. `"http://proxy:3128"`). The value is
+    /// checked by [`build`](Self::build), which reports an invalid one as
+    /// [`ConfigurationException::InvalidProxy`]; an empty string is refused there.
+    /// A caller clears a proxy set earlier with [`proxy_opt`](Self::proxy_opt) and `None`.
     ///
     /// Only HTTP and HTTPS proxy URLs are supported.
     pub fn proxy(mut self, val: &str) -> Self {
-        self.proxy = None;
-        self.proxy_error = None;
-        if val.is_empty() {
-            return self;
-        }
-        let shown = mask_userinfo(val);
-        match reqwest::Url::parse(val) {
-            Err(e) if e.to_string() == "empty host" => {
-                self.proxy_error = Some(ConfigurationException::InvalidProxy(format!(
-                    "Invalid proxy URL (missing host): {}",
-                    shown
-                )));
-            }
-            Err(_) => {
-                self.proxy_error = Some(ConfigurationException::InvalidProxy(format!(
-                    "Invalid proxy URL: {}",
-                    shown
-                )));
-            }
-            Ok(parsed) if parsed.scheme() != "http" && parsed.scheme() != "https" => {
-                self.proxy_error = Some(ConfigurationException::InvalidProxy(format!(
-                    "Invalid proxy URL (must use http or https scheme): {}",
-                    shown
-                )));
-            }
-            Ok(parsed) if parsed.host_str().unwrap_or("").is_empty() => {
-                self.proxy_error = Some(ConfigurationException::InvalidProxy(format!(
-                    "Invalid proxy URL (missing host): {}",
-                    shown
-                )));
-            }
-            Ok(_) => self.proxy = Some(val.to_string()),
-        }
+        self.proxy = Some(val.to_string());
+        self
+    }
+
+    /// Sets the proxy URL, or clears a proxy set earlier when `val` is `None`. A value
+    /// is checked by [`build`](Self::build) the same way as [`proxy`](Self::proxy).
+    pub fn proxy_opt(mut self, val: Option<&str>) -> Self {
+        self.proxy = val.map(|v| v.to_string());
         self
     }
 
@@ -610,15 +576,15 @@ impl TransportOptionsBuilder {
     /// [`ConfigurationException::InvalidArgument`] when the idle timeout is negative.
     pub fn build(self) -> Result<TransportOptions, ConfigurationException> {
         if let Some(reason) = crate::platform::unsupported_setting(
-            self.proxy.is_some() || self.proxy_error.is_some(),
+            self.proxy.is_some(),
             self.ca_cert_path.is_some(),
             self.verify_ssl,
         ) {
             return Err(ConfigurationException::InvalidArgument(reason.to_string()));
         }
 
-        if let Some(e) = self.proxy_error {
-            return Err(e);
+        if let Some(raw) = &self.proxy {
+            validate_proxy_url(raw)?;
         }
         if let Some(ms) = self.timeout {
             if ms <= 0 {
@@ -639,43 +605,14 @@ impl TransportOptionsBuilder {
                 )));
             }
         }
-        let ca_cert_pem = match &self.ca_cert_path {
-            None => None,
-            Some(path) => {
-                let pem = std::fs::read(path).map_err(|e| {
-                    ConfigurationException::InvalidCaCertificate(format!(
-                        "failed to read CA certificate from {:?}: {}",
-                        path, e
-                    ))
-                })?;
-                /* reqwest's rustls build only stores the PEM bytes and never
-                 * rejects them, so check the file here: a file with no
-                 * certificate would be silently ignored and a corrupt one would
-                 * panic when the client is built. */
-                validate_ca_pem(&pem).map_err(|reason| {
-                    ConfigurationException::InvalidCaCertificate(format!(
-                        "failed to parse CA certificate from {:?}: {}",
-                        path, reason
-                    ))
-                })?;
-                crate::platform::check_ca_bundle(&pem).map_err(|reason| {
-                    ConfigurationException::InvalidCaCertificate(format!(
-                        "failed to parse CA certificate from {:?}: {}",
-                        path, reason
-                    ))
-                })?;
-                Some(pem)
-            }
-        };
-        Ok(self.assemble(ca_cert_pem))
+        Ok(self.assemble())
     }
 
     /// Assembles the options from already-validated builder state.
-    fn assemble(self, ca_cert_pem: Option<Vec<u8>>) -> TransportOptions {
+    fn assemble(self) -> TransportOptions {
         TransportOptions {
             verify_ssl: self.verify_ssl,
             ca_cert_path: self.ca_cert_path,
-            ca_cert_pem,
             proxy: self.proxy,
             timeout: self.timeout,
             follow_redirects: self.follow_redirects,
@@ -701,6 +638,66 @@ fn is_content_decoder_name(encoding: &str) -> bool {
         && encoding
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || "!#$%&'*+-.^_`|~".contains(c))
+}
+
+/// Checks a proxy URL in three steps and reports the first failure. The scheme
+/// must be http or https, ignoring case, so an empty string fails here. The text
+/// must parse as a URL without a space, a control character or an unclosed `[`.
+/// The URL must then name a host. The message shows the URL with its userinfo masked.
+fn validate_proxy_url(raw: &str) -> Result<(), ConfigurationException> {
+    let shown = mask_userinfo(raw);
+    let lower = raw.to_ascii_lowercase();
+    if !(lower.starts_with("http:") || lower.starts_with("https:")) {
+        return Err(ConfigurationException::InvalidProxy(format!(
+            "Invalid proxy URL (must use http or https scheme): {}",
+            shown
+        )));
+    }
+    let malformed = raw.chars().any(|c| c.is_whitespace() || c.is_control())
+        || (raw.contains('[') && !raw.contains(']'));
+    if malformed {
+        return Err(ConfigurationException::InvalidProxy(format!("Invalid proxy URL: {}", shown)));
+    }
+    match reqwest::Url::parse(raw) {
+        Err(e) if e.to_string() == "empty host" => Err(ConfigurationException::InvalidProxy(format!(
+            "Invalid proxy URL (missing host): {}",
+            shown
+        ))),
+        Err(_) => Err(ConfigurationException::InvalidProxy(format!(
+            "Invalid proxy URL: {}",
+            shown
+        ))),
+        Ok(parsed) if parsed.host_str().unwrap_or("").is_empty() => {
+            Err(ConfigurationException::InvalidProxy(format!(
+                "Invalid proxy URL (missing host): {}",
+                shown
+            )))
+        }
+        Ok(_) => Ok(()),
+    }
+}
+
+/// Reads the CA certificate file at `path` and checks that it holds a certificate
+/// the TLS stack can use. The client reads it through this when it is constructed.
+pub(crate) fn load_ca_certificate(path: &str) -> Result<Vec<u8>, ConfigurationException> {
+    let pem = std::fs::read(path).map_err(|e| {
+        ConfigurationException::InvalidCaCertificate(format!(
+            "failed to read CA certificate from {:?}: {}",
+            path, e
+        ))
+    })?;
+    /* reqwest's rustls build only stores the PEM bytes and never rejects them, so
+     * check the file here: a file with no certificate would be silently ignored and a
+     * corrupt one would panic when the client is built. */
+    let parse_failure = |reason: String| {
+        ConfigurationException::InvalidCaCertificate(format!(
+            "failed to parse CA certificate from {:?}: {}",
+            path, reason
+        ))
+    };
+    validate_ca_pem(&pem).map_err(parse_failure)?;
+    crate::platform::check_ca_bundle(&pem).map_err(parse_failure)?;
+    Ok(pem)
 }
 
 const PEM_CERTIFICATE_BEGIN: &str = "-----BEGIN CERTIFICATE-----";
@@ -764,7 +761,7 @@ impl Default for TransportOptions {
     /// The options a `None` argument stands for. The defaults configure no
     /// proxy, no CA bundle a positive timeout and a positive idle timeout, so they need no validation.
     fn default() -> Self {
-        TransportOptionsBuilder::new().assemble(None)
+        TransportOptionsBuilder::new().assemble()
     }
 }
 

@@ -20,11 +20,14 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"unicode"
 )
 
 // ErrInvalidProxyURL is returned by TransportOptionsBuilder.Build when the
-// proxy URL does not parse, uses a scheme other than http or https, or has no
-// host. Match it with errors.Is.
+// proxy value does not start with http: or https:, does not parse, or has no
+// host, and when a supplied HttpClient or RoundTripper is combined with the
+// SDK's own proxy, CA certificate or verifySsl(false) setting. Match it with
+// errors.Is.
 var ErrInvalidProxyURL = errors.New("invalid proxy URL")
 
 // ErrInvalidTimeout is returned by Build when the timeout is not a positive
@@ -83,11 +86,10 @@ func (e *caCertificateError) Unwrap() []error {
 	return []error{ErrInvalidCACertificate, e.cause}
 }
 
-// ErrTransportConflict is returned by TransportOptionsBuilder.Build when a
-// caller-supplied HttpClient or RoundTripper is combined with the SDK's own
-// proxy, TLS verification or CA bundle settings (the supplied transport owns
-// those), or when both an HttpClient and a RoundTripper are supplied. Match it
-// with errors.Is.
+// ErrTransportConflict is returned by TransportOptionsBuilder.Build when both an
+// HttpClient and a RoundTripper are supplied. The conflict with the SDK's own
+// proxy, CA certificate or verifySsl(false) setting is ErrInvalidProxyURL.
+// Match it with errors.Is.
 var ErrTransportConflict = errors.New("conflicting transport options")
 
 // TransportOptions holds immutable HTTP transport configuration for DefaultApiClient.
@@ -299,8 +301,7 @@ func (t *TransportOptions) Context() context.Context { return t.ctx }
 type TransportOptionsBuilder struct {
 	verifySsl        bool
 	caCertPath       string
-	proxy            *url.URL
-	proxyErr         error
+	proxy            *string
 	timeout          *int
 	followRedirects  bool
 	maxRedirects     *int
@@ -325,7 +326,7 @@ type TransportOptionsBuilder struct {
 // for an *http.Client, the redirect policy applied around its Transport. The
 // caller owns the client's lifecycle: the SDK never closes it. It conflicts
 // with Proxy, CACertPath and VerifySsl(false), which belong to the supplied
-// client; Build then returns ErrTransportConflict.
+// client; Build then returns ErrInvalidProxyURL.
 func (b *TransportOptionsBuilder) HttpClient(doer HttpDoer) *TransportOptionsBuilder {
 	b.httpClient = doer
 	return b
@@ -358,33 +359,61 @@ func (b *TransportOptionsBuilder) CACertPath(val string) *TransportOptionsBuilde
 
 // Proxy sets the HTTP/HTTPS proxy URL.
 //
-// The val is the proxy URL (e.g. "http://proxy:3128"), or empty. A URL that does
-// not parse, that uses a scheme other than http or https, or that has no host is
-// reported by Build as ErrInvalidProxyURL.
+// The val is the proxy URL (e.g. "http://proxy:3128"). It is stored as given and
+// checked by Build, not here: a value that does not start with http: or https:
+// (an empty string included), does not parse, or has no host is reported by
+// Build as ErrInvalidProxyURL, and it never clears a proxy set earlier. Use
+// ClearProxy to remove the proxy.
 func (b *TransportOptionsBuilder) Proxy(val string) *TransportOptionsBuilder {
-	b.proxy = nil
-	b.proxyErr = nil
-	if val == "" {
-		return b
-	}
-	parsed, err := url.Parse(val)
-	shown := redactProxyUserinfo(val)
-	switch {
-	case err != nil:
-		// A *url.Error repeats the raw URL, so only its cause is shown.
-		var urlErr *url.Error
-		if errors.As(err, &urlErr) {
-			err = urlErr.Err
-		}
-		b.proxyErr = fmt.Errorf("%w %q: %v", ErrInvalidProxyURL, shown, err)
-	case parsed.Scheme != "http" && parsed.Scheme != "https":
-		b.proxyErr = fmt.Errorf("%w %q: must use http or https scheme", ErrInvalidProxyURL, shown)
-	case parsed.Host == "":
-		b.proxyErr = fmt.Errorf("%w %q: missing host", ErrInvalidProxyURL, shown)
-	default:
-		b.proxy = parsed
-	}
+	b.proxy = &val
 	return b
+}
+
+// ClearProxy removes the proxy set earlier, so requests connect directly.
+func (b *TransportOptionsBuilder) ClearProxy() *TransportOptionsBuilder {
+	b.proxy = nil
+	return b
+}
+
+// proxyURL checks the proxy value of the builder. An unset proxy is nil. A set
+// value must start with http: or https: (ignoring case), parse, hold no space,
+// no control character and no '[' without a ']', and name a host. The value is
+// shown with its user information redacted, and no parser text is shown.
+func (b *TransportOptionsBuilder) proxyURL() (*url.URL, error) {
+	if b.proxy == nil {
+		return nil, nil
+	}
+	raw := *b.proxy
+	shown := redactProxyUserinfo(raw)
+	lower := strings.ToLower(raw)
+	if !strings.HasPrefix(lower, "http:") && !strings.HasPrefix(lower, "https:") {
+		return nil, fmt.Errorf("%w (must use http or https scheme): %s", ErrInvalidProxyURL, shown)
+	}
+	parsed, err := url.Parse(raw)
+	if err != nil || hasInvalidProxyCharacter(raw) {
+		return nil, fmt.Errorf("%w: %s", ErrInvalidProxyURL, shown)
+	}
+	if parsed.Hostname() == "" {
+		return nil, fmt.Errorf("%w (missing host): %s", ErrInvalidProxyURL, shown)
+	}
+	return parsed, nil
+}
+
+// hasInvalidProxyCharacter reports whether a proxy value holds a space, a control
+// character, or a '[' with no ']' after it.
+func hasInvalidProxyCharacter(raw string) bool {
+	if strings.ContainsFunc(raw, func(r rune) bool { return r == ' ' || unicode.IsControl(r) }) {
+		return true
+	}
+	open := strings.Index(raw, "[")
+	return open >= 0 && !strings.Contains(raw[open:], "]")
+}
+
+// supplyConflict is the refusal of a supplied client combined with one of the
+// SDK's own settings: the setting is named, and the caller configures it on the
+// client instead.
+func supplyConflict(supplied, setting string) error {
+	return fmt.Errorf("%w: a supplied %s conflicts with the SDK's own %s setting; configure it on the %s instead", ErrInvalidProxyURL, supplied, setting, supplied)
 }
 
 // redactProxyUserinfo replaces the user:password part of a proxy URL with ***
@@ -549,13 +578,14 @@ func (b *TransportOptionsBuilder) Context(ctx context.Context) *TransportOptions
 
 // Build builds and returns an immutable TransportOptions instance.
 //
-// It returns ErrInvalidProxyURL when the proxy URL is invalid, and
+// It returns ErrInvalidProxyURL when the proxy value is invalid, and
 // ErrInvalidCACertificate when the CA certificate file cannot be read or holds
 // no PEM certificate. Both are caller mistakes, reported here rather than on
 // the first request.
 func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
-	if b.proxyErr != nil {
-		return nil, b.proxyErr
+	proxy, proxyErr := b.proxyURL()
+	if proxyErr != nil {
+		return nil, proxyErr
 	}
 	if b.timeout != nil && *b.timeout <= 0 {
 		return nil, fmt.Errorf("%w: must be a positive number of milliseconds (got %d)", ErrInvalidTimeout, *b.timeout)
@@ -576,15 +606,19 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 		return nil, fmt.Errorf("%w: must not be negative (got %d)", ErrInvalidMaxRedirects, *b.maxRedirects)
 	}
 	if b.httpClient != nil || b.roundTripper != nil {
+		supplied := "HttpDoer"
+		if b.httpClient == nil {
+			supplied = "http.RoundTripper"
+		}
 		switch {
 		case b.httpClient != nil && b.roundTripper != nil:
 			return nil, fmt.Errorf("%w: supply either an HttpClient or a RoundTripper, not both", ErrTransportConflict)
-		case b.proxy != nil:
-			return nil, fmt.Errorf("%w: Proxy cannot be combined with a supplied transport; configure the proxy on it", ErrTransportConflict)
+		case proxy != nil:
+			return nil, supplyConflict(supplied, "proxy")
 		case b.caCertPath != "":
-			return nil, fmt.Errorf("%w: CACertPath cannot be combined with a supplied transport; configure TLS on it", ErrTransportConflict)
+			return nil, supplyConflict(supplied, "caCertPath")
 		case !b.verifySsl:
-			return nil, fmt.Errorf("%w: VerifySsl(false) cannot be combined with a supplied transport; configure TLS on it", ErrTransportConflict)
+			return nil, supplyConflict(supplied, "verifySsl")
 		}
 	}
 	var caCertPool *x509.CertPool
@@ -625,7 +659,7 @@ func (b *TransportOptionsBuilder) Build() (*TransportOptions, error) {
 		verifySsl:        b.verifySsl,
 		caCertPath:       b.caCertPath,
 		caCertPool:       caCertPool,
-		proxy:            b.proxy,
+		proxy:            proxy,
 		timeout:          b.timeout,
 		followRedirects:  b.followRedirects,
 		maxRedirects:     b.maxRedirects,

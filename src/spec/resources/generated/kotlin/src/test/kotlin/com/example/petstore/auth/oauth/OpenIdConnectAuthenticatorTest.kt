@@ -12,12 +12,20 @@ package com.example.petstore.auth.oauth
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiHttpResponse
 import com.example.petstore.Clock
+import com.example.petstore.DefaultApiClient
 import com.example.petstore.FakeClock
+import com.example.petstore.FakeEngine
 import com.example.petstore.ResponseHeaders
 import com.example.petstore.SystemClock
+import com.example.petstore.TransportOptions
 import com.example.petstore.auth.CredentialEnvironment
 import com.example.petstore.errors.ApiException
+import com.example.petstore.errors.OAuth2ServerException
 import com.example.petstore.errors.OpenAPIException
+import com.example.petstore.respond
+import io.ktor.client.HttpClient
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
@@ -236,6 +244,43 @@ class OpenIdConnectAuthenticatorTest {
             }
         assertEquals(500, ex.statusCode)
         assertInstanceOf(OpenAPIException::class.java, ex)
+    }
+
+    @Test
+    @Tag("authoidc060")
+    @DisplayName("the discovery request is retried under the retry settings and the token request is sent once")
+    fun theDiscoveryRequestIsRetriedUnderTheRetrySettingsAndTheTokenRequestIsSentOnce() {
+        var discoveryRequests = 0
+        var tokenRequests = 0
+        val discovery = """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}"""
+        val engine =
+            FakeEngine { request ->
+                if (request.method.value == "GET") {
+                    discoveryRequests++
+                    if (discoveryRequests == 1) {
+                        respond("", HttpStatusCode.ServiceUnavailable, headersOf("Content-Type", "application/json"))
+                    } else {
+                        respond(discovery, HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
+                    }
+                } else {
+                    tokenRequests++
+                    respond("", HttpStatusCode.ServiceUnavailable, headersOf("Content-Type", "application/json"))
+                }
+            }
+        val transport =
+            TransportOptions
+                .builder()
+                .maxRetries(1)
+                .clock(FakeClock())
+                .build()
+        val auth = createAuthenticator()
+        auth.setApiClient(DefaultApiClient(HttpClient(engine) { followRedirects = false }, transport))
+        runBlocking { auth.buildAuthorizationUrl() }
+        assertEquals(2, discoveryRequests)
+        assertThrowsExactly(OAuth2ServerException::class.java) {
+            runBlocking { auth.exchangeCode("oidc-code") }
+        }
+        assertEquals(1, tokenRequests)
     }
 
     @Test

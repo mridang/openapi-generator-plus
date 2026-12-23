@@ -291,7 +291,7 @@ test('a request after close fails with the closed client error and never reaches
     $api = $client->adoptions;
     $method = new \ReflectionMethod($api, 'invokeApiForResult');
     expect(fn () => $method->invoke($api, 'GET', '/ping', [], [], null, ['application/json'], null, null))
-        ->toThrow(\LogicException::class, 'client closed');
+        ->toThrow(\LogicException::class, 'ApiClient has been closed and can no longer send requests');
     expect($counts->sent)->toBe(0);
 })->group('lifecycle035');
 
@@ -314,10 +314,11 @@ test('closing the client cancels open streams and the next read raises the close
     $client->close();
 
     expect(microtime(true) - $started)->toBeLessThan(5.0);
-    expect(fn (): string => $stream->read(1))->toThrow(\LogicException::class, 'client closed');
+    expect(fn (): string => $stream->read(1))
+        ->toThrow(\LogicException::class, 'ApiClient has been closed and can no longer send requests');
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn (): mixed => $open->invoke($api, 'GET', '/items/events', [], [], null, ['application/octet-stream'], null))
-        ->toThrow(\LogicException::class, 'client closed');
+        ->toThrow(\LogicException::class, 'ApiClient has been closed and can no longer send requests');
 })->group('streaming021');
 
 test('closing a client never closes a transport the caller supplied', function (): void {
@@ -946,16 +947,34 @@ test('closing the SDK client does not close an HTTP client or session the caller
 })->group('lifecycle045');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict', function (TransportOptions $options): void {
+test('supplying your own HTTP client with SDK proxy or TLS settings is a conflict', function (TransportOptions $options, ?string $expected): void {
     $factory = new Psr17Factory();
     $stub = new StubPsr18Client();
+    $build = fn (): Client => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options);
 
-    expect(fn () => Client::withHttpClient($this->authenticator, $stub, $factory, $factory, $options))
-        ->toThrow(\InvalidArgumentException::class, 'conflict');
+    if ($expected === null) {
+        expect($build())->toBeInstanceOf(Client::class);
+
+        return;
+    }
+    expect($build)->toThrow(function (\InvalidArgumentException $e) use ($expected): void {
+        expect($e::class)->toBe(\InvalidArgumentException::class);
+        expect($e->getMessage())->toBe($expected);
+    });
 })->group('lifecycle041')->with([
-    'proxy' => [TransportOptions::builder()->proxy('http://proxy:3128')->build()],
-    'ca bundle' => [TransportOptions::builder()->caCertPath('/tmp/ca.pem')->build()],
-    'tls verification off' => [TransportOptions::builder()->verifySsl(false)->build()],
+    'proxy' => [
+        TransportOptions::builder()->proxy('http://proxy:3128')->build(),
+        "A supplied ClientInterface conflicts with the SDK's own proxy setting; configure it on the ClientInterface instead",
+    ],
+    'ca bundle' => [
+        TransportOptions::builder()->caCertPath('/tmp/ca.pem')->build(),
+        "A supplied ClientInterface conflicts with the SDK's own caCertPath setting; configure it on the ClientInterface instead",
+    ],
+    'tls verification off' => [
+        TransportOptions::builder()->verifySsl(false)->build(),
+        "A supplied ClientInterface conflicts with the SDK's own verifySsl setting; configure it on the ClientInterface instead",
+    ],
+    'redirect limits' => [TransportOptions::builder()->followRedirects(false)->maxRedirects(3)->build(), null],
 ]);
 
 test('a custom HTTP connection with TLS verification disabled is refused when options are built', function (): void {

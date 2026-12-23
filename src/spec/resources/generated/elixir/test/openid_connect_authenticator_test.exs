@@ -2,12 +2,19 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
   use ExUnit.Case, async: true
 
   defmodule FakeApiClient do
-    defstruct [:agent]
+    defstruct [:agent, :transport_options]
 
     def new(responses) do
       {:ok, agent} =
         Agent.start_link(fn ->
-          %{responses: responses, last_url: nil, last_body: nil, last_method: nil, get_count: 0}
+          %{
+            responses: responses,
+            last_url: nil,
+            last_body: nil,
+            last_method: nil,
+            get_count: 0,
+            request_count: 0
+          }
         end)
 
       %__MODULE__{agent: agent}
@@ -27,7 +34,8 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
               last_url: url,
               last_body: body,
               last_method: method,
-              get_count: get_count
+              get_count: get_count,
+              request_count: state.request_count + 1
           }
 
           {response, new_state}
@@ -40,6 +48,7 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
     def last_body(%__MODULE__{agent: agent}), do: Agent.get(agent, & &1.last_body)
     def last_method(%__MODULE__{agent: agent}), do: Agent.get(agent, & &1.last_method)
     def get_count(%__MODULE__{agent: agent}), do: Agent.get(agent, & &1.get_count)
+    def request_count(%__MODULE__{agent: agent}), do: Agent.get(agent, & &1.request_count)
 
     # Queue one more response after the ones given to new/1.
     def push(%__MODULE__{agent: agent}, response) do
@@ -414,6 +423,51 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
         end
 
       assert err.status_code == 500
+    end
+
+    @tag bhv: "authoidc060"
+    test "the discovery request is retried under the retry settings and the token request is sent once" do
+      discovery = %PetstoreClient.ApiHttpResponse{
+        status_code: 200,
+        body:
+          Jason.encode!(%{
+            "issuer" => "https://auth.example.com",
+            "authorization_endpoint" => "https://auth.example.com/authorize",
+            "token_endpoint" => "https://auth.example.com/token"
+          })
+      }
+
+      unavailable = %PetstoreClient.ApiHttpResponse{
+        status_code: 503,
+        headers: %{"retry-after" => "0"},
+        body: "unavailable"
+      }
+
+      fake_client = FakeApiClient.new([unavailable, discovery, unavailable])
+
+      fake_client = %{
+        fake_client
+        | transport_options: PetstoreClient.TransportOptions.new(max_retries: 2, jitter: false)
+      }
+
+      auth =
+        PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(
+          create_authenticator(),
+          fake_client
+        )
+
+      assert PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth) =~
+               "https://auth.example.com/authorize"
+
+      assert FakeApiClient.get_count(fake_client) == 2
+
+      error =
+        assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
+          PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.exchange_code(auth, "oidc-code")
+        end
+
+      assert error.status_code == 503
+      assert FakeApiClient.request_count(fake_client) == 3
     end
 
     # oauth-oidc-missing-endpoint-guard: a discovery document missing the

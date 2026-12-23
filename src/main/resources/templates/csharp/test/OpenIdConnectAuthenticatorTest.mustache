@@ -558,6 +558,27 @@ public class OpenIdConnectAuthenticatorTest
         Assert.IsAssignableFrom<{{rootErrorClassName}}>(ex);
     }
 
+    [Fact(DisplayName = "the discovery request is retried under the retry settings and the token request is sent once")]
+    [Trait("bhv", "authoidc060")]
+    public async {{builtin.Task}} TheDiscoveryRequestIsRetriedUnderTheRetrySettingsAndTheTokenRequestIsSentOnce()
+    {
+        var handler = new DiscoveryAndTokenHandler();
+        var time = new FakeTimeProvider();
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().TimeProvider(time).MaxRetries(1).Jitter(false).Build());
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(client);
+
+        var discovery = auth.BuildAuthorizationUrlAsync();
+        await time.DriveAsync(discovery);
+
+        Assert.Equal(2, handler.DiscoveryRequests);
+
+        await Assert.ThrowsAsync<{{packageName}}.Errors.OAuth2ServerException>(() => auth.ExchangeCodeAsync("code-1"));
+        Assert.Equal(1, handler.TokenRequests);
+    }
+
     [Fact(DisplayName = "a discovery response without a usable max age is cached for the default lifetime")]
     [Trait("bhv", "auth011")]
     public async {{builtin.Task}} ADiscoveryResponseWithoutAUsableMaxAgeIsCachedForTheDefaultLifetime()
@@ -807,6 +828,37 @@ public class OpenIdConnectAuthenticatorTest
         Assert.Equal("Bearer at-2", headers["Authorization"]);
         Assert.Contains("grant_type=refresh_token", client.LastTokenBody!, StringComparison.Ordinal);
         Assert.Contains("refresh_token=rt-1", client.LastTokenBody!, StringComparison.Ordinal);
+    }
+
+    private sealed class DiscoveryAndTokenHandler : HttpMessageHandler
+    {
+        public int DiscoveryRequests { get; private set; }
+
+        public int TokenRequests { get; private set; }
+
+        protected override {{builtin.Task}}<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            if (request.RequestUri?.AbsolutePath == "/.well-known/openid-configuration")
+            {
+                DiscoveryRequests++;
+                if (DiscoveryRequests == 1)
+                {
+                    return {{builtin.Task}}.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable));
+                }
+                return {{builtin.Task}}.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                {
+                    Content = new System.Net.Http.StringContent(
+                        "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                            + "\"token_endpoint\":\"https://auth.example.com/token\"}",
+                        System.Text.Encoding.UTF8,
+                        "application/json"),
+                });
+            }
+            TokenRequests++;
+            return {{builtin.Task}}.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable));
+        }
     }
 
     [Fact(DisplayName = "invalidating the token before any exchange raises nothing and sends no request")]

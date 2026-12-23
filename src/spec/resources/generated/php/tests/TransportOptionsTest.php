@@ -149,13 +149,22 @@ test('rejects a non positive timeout with the canonical message', function (): v
     expect(fn () => TransportOptions::builder()->timeout(-1)->build())
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\InvalidArgumentException::class, 'Invalid timeout: must be a positive number of milliseconds (got -1)');
+    $message = 'Invalid timeout: must be a positive number of milliseconds (got 0)';
+    expect(fn () => TransportOptions::builder()->timeout(0)->build())
+        ->toThrow(\InvalidArgumentException::class, $message);
 })->group('options033');
 
-test('a proxy URL is rejected with the canonical message', function (): void {
-    expect(fn () => TransportOptions::builder()->timeout(0)->build())
-        /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        ->toThrow(\InvalidArgumentException::class, 'Invalid timeout: must be a positive number of milliseconds (got 0)');
-})->group('options031');
+test('an invalid proxy URL is refused with the canonical message', function (string $proxy, string $expected): void {
+    expect(fn () => TransportOptions::builder()->proxy($proxy)->build())
+        ->toThrow(function (\InvalidArgumentException $e) use ($expected): void {
+            expect($e->getMessage())->toBe($expected);
+        });
+})->group('options031')->with([
+    'an empty string' => ['', 'Invalid proxy URL (must use http or https scheme): '],
+    'no scheme' => ['proxy:3128', 'Invalid proxy URL (must use http or https scheme): proxy:3128'],
+    'an unterminated IPv6 literal' => ['http://[::1', 'Invalid proxy URL: http://[::1'],
+    'a string with a space' => ['not a url', 'Invalid proxy URL (must use http or https scheme): not a url'],
+]);
 
 test('a negative max Redirects is rejected at configuration', function (): void {
     expect(fn () => TransportOptions::builder()->maxRedirects(-1)->build())
@@ -307,7 +316,7 @@ test('constructing transport options directly with a non http proxy scheme is re
 
 test('a malformed proxy URL fails construction with an invalid proxy URL error', function (): void {
     expect(fn () => new TransportOptions(proxy: 'not-a-url'))
-        ->toThrow(\InvalidArgumentException::class, 'Invalid proxy URL: not-a-url');
+        ->toThrow(\InvalidArgumentException::class, 'Invalid proxy URL (must use http or https scheme): not-a-url');
 })->group('misc298');
 
 test('a proxy URL error never carries the user info', function (string $proxy, string $expected): void {
@@ -397,7 +406,9 @@ test('the printable form of transport options shows the configured maximum numbe
 
 test('an invalid proxy URL is rejected at build not in the setter', function (): void {
     $builder = TransportOptions::builder()->proxy('not-a-url');
-    expect(fn () => $builder->build())->toThrow(\InvalidArgumentException::class);
+    expect($builder)->toBeInstanceOf(\PetstoreClient\TransportOptionsBuilder::class);
+    expect(fn () => $builder->build())
+        ->toThrow(\InvalidArgumentException::class, 'Invalid proxy URL (must use http or https scheme): not-a-url');
 })->group('options013');
 
 test('the timeout defaults to 60000 ms which is 60 seconds', function (): void {
@@ -422,6 +433,10 @@ test('an operation refuses an option it cannot apply rather than ignoring it', f
 test('clearing the proxy with no value removes a proxy set earlier and an empty string is refused', function (): void {
     $opts = TransportOptions::builder()->proxy('http://proxy.example.com:8080')->proxy(null)->build();
     expect($opts->proxy)->toBeNull();
+    expect(fn () => TransportOptions::builder()->proxy('http://proxy.example.com:8080')->proxy('')->build())
+        ->toThrow(function (\InvalidArgumentException $e): void {
+            expect($e->getMessage())->toBe('Invalid proxy URL (must use http or https scheme): ');
+        });
 })->group('misc056');
 
 test('a SOCKS proxy scheme fails at construction with the documented error message', function (): void {

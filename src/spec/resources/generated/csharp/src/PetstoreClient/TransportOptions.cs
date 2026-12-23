@@ -368,8 +368,8 @@ public sealed class TransportOptionsBuilder
     /// <remarks>The URL is validated by <see cref="Build"/>, not here.</remarks>
     public TransportOptionsBuilder Proxy(string? proxy)
     {
-        /* An empty string clears a proxy set earlier, the same as null. */
-        _proxy = string.IsNullOrEmpty(proxy) ? null : proxy;
+        /* The value is stored as given; Build validates it, and an empty string is refused there. */
+        _proxy = proxy;
         return this;
     }
 
@@ -649,13 +649,19 @@ public sealed class TransportOptionsBuilder
             if (_proxy != null)
             {
                 throw new ArgumentException(
-                    $"A supplied {supplied} owns its proxy settings and conflicts with Proxy; configure the proxy on the {supplied}."
+                    $"A supplied {supplied} conflicts with the SDK's own proxy setting; configure it on the {supplied} instead"
                 );
             }
-            if (_caCertPath != null || !_verifySsl)
+            if (_caCertPath != null)
             {
                 throw new ArgumentException(
-                    $"A supplied {supplied} owns its TLS settings and conflicts with CaCertPath/VerifySsl; configure TLS on the {supplied}."
+                    $"A supplied {supplied} conflicts with the SDK's own caCertPath setting; configure it on the {supplied} instead"
+                );
+            }
+            if (!_verifySsl)
+            {
+                throw new ArgumentException(
+                    $"A supplied {supplied} conflicts with the SDK's own verifySsl setting; configure it on the {supplied} instead"
                 );
             }
             /* The browser follows redirects itself, so a supplied handler's setting is not read there. */
@@ -676,26 +682,26 @@ public sealed class TransportOptionsBuilder
         }
         if (_proxy != null)
         {
-            if (!Uri.TryCreate(_proxy, UriKind.Absolute, out Uri? uri))
+            if (
+                !_proxy.StartsWith("http:", StringComparison.OrdinalIgnoreCase)
+                && !_proxy.StartsWith("https:", StringComparison.OrdinalIgnoreCase)
+            )
             {
                 throw new ArgumentException(
-                    $"Invalid proxy URL: {RedactProxyUserInfo(_proxy)}",
-                    nameof(_proxy)
+                    $"Invalid proxy URL (must use http or https scheme): {RedactProxyUserInfo(_proxy)}"
                 );
             }
-            if (uri.Scheme is not "http" and not "https")
+            if (
+                !Uri.TryCreate(_proxy, UriKind.Absolute, out Uri? uri)
+                || _proxy.Any(c => c == ' ' || char.IsControl(c))
+                || (_proxy.Contains('[') && !_proxy.Contains(']'))
+            )
             {
-                throw new ArgumentException(
-                    $"Invalid proxy URL (must use http or https scheme): {RedactProxyUserInfo(_proxy)}",
-                    nameof(_proxy)
-                );
+                throw new ArgumentException($"Invalid proxy URL: {RedactProxyUserInfo(_proxy)}");
             }
             if (string.IsNullOrEmpty(uri.Host))
             {
-                throw new ArgumentException(
-                    $"Invalid proxy URL (missing host): {RedactProxyUserInfo(_proxy)}",
-                    nameof(_proxy)
-                );
+                throw new ArgumentException($"Invalid proxy URL (missing host): {RedactProxyUserInfo(_proxy)}");
             }
         }
         return new TransportOptions(

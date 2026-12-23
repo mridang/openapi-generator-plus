@@ -663,6 +663,7 @@ DefaultApiClient.protected static isDecodeFailure(error: unknown): boolean
 DefaultApiClient.protected static transportError(error: unknown, method: string, url: string): ApiException
 DefaultApiClient.protected supportedEncodings(): string
 DefaultApiClient.readonly clock: Clock
+DefaultApiClient.readonly defaultTimeout: number | null
 DefaultApiClient.readonly jitter: boolean
 DefaultApiClient.sendRequest(method: string, url: string, headers: Record<string, string>, body: string | Uint8Array | Record<string, unknown> | BodySource | null, options?: SendRequestOptions): Promise<ApiHttpResponse>
 DefaultApiClient.sendStreaming(method: string, url: string, headers: Record<string, string>, body: string | Uint8Array | Record<string, unknown> | BodySource | null, callOptions?: SendStreamingOptions): Promise<ApiStreamResponse>

@@ -12,27 +12,51 @@ function proxyForMessage(proxy: string): string {
 }
 
 /**
- * Reject a proxy URL that cannot be parsed, does not use http or https, or
- * has no host. Shared by the builder and the constructor so the invariant
- * holds however an instance is created.
+ * Parse a proxy URL, or return null when it cannot be parsed. A space, a
+ * control character or a `[` with no `]` is refused before the URL parser runs.
+ *
+ * @param proxy proxy URL as supplied by the caller
+ * @returns the parsed URL, or null when it is not a parseable URL
+ */
+function parseProxy(proxy: string): URL | null {
+  for (const c of proxy) {
+    const code = c.charCodeAt(0);
+    if (c === ' ' || code < 0x20 || code === 0x7f) {
+      return null;
+    }
+  }
+  const open = proxy.indexOf('[');
+  if (open >= 0 && proxy.indexOf(']', open) < 0) {
+    return null;
+  }
+  try {
+    return new URL(proxy);
+  } catch {
+    /* The parser's own error carries the raw input (and so its userinfo),
+     * which is why it is not chained as the cause. */
+    return null;
+  }
+}
+
+/**
+ * Reject a proxy URL that does not use http or https, cannot be parsed, or has
+ * no host. Runs when the options are built, so the builder setter only stores
+ * the value and the constructor applies the same check however an instance is
+ * created.
  *
  * @param proxy proxy URL, or null for none
- * @throws TypeError if the URL cannot be parsed or is not an http(s) URL with a host
+ * @throws TypeError if the URL does not use http or https, cannot be parsed, or has no host
  */
 function assertValidProxy(proxy: string | null): void {
   if (proxy == null) {
     return;
   }
-  let parsed: URL;
-  try {
-    parsed = new URL(proxy);
-  } catch {
-    /* The parser's own error carries the raw input (and so its userinfo),
-     * which is why it is not chained as the cause. */
-    throw new TypeError(`Invalid proxy URL (unparseable): ${proxyForMessage(proxy)}`);
-  }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+  if (!/^https?:/i.test(proxy)) {
     throw new TypeError(`Invalid proxy URL (must use http or https scheme): ${proxyForMessage(proxy)}`);
+  }
+  const parsed = parseProxy(proxy);
+  if (parsed === null) {
+    throw new TypeError(`Invalid proxy URL: ${proxyForMessage(proxy)}`);
   }
   if (!parsed.hostname) {
     throw new TypeError(`Invalid proxy URL (missing host): ${proxyForMessage(proxy)}`);
@@ -67,12 +91,11 @@ function assertFetchCompatible(options: {
     conflicts.push('caCertPath');
   }
   if (!options.verifySsl) {
-    conflicts.push('verifySsl(false)');
+    conflicts.push('verifySsl');
   }
   if (conflicts.length > 0) {
     throw new TypeError(
-      `A custom fetch conflicts with the SDK's own ${conflicts.join(', ')} setting: `
-        + 'configure it on the fetch implementation you supply instead.'
+      `A supplied fetch conflicts with the SDK's own ${conflicts[0]} setting; configure it on the fetch instead`
     );
   }
 }
@@ -536,15 +559,14 @@ export class TransportOptionsBuilder {
   /**
    * Set the HTTP/HTTPS proxy URL.
    *
-   * @param proxy proxy URL (e.g. "http://proxy:3128"), or null
+   * The value is checked by {@link build}, not here: an empty string is refused
+   * there, and `null` clears a proxy set earlier.
+   *
+   * @param proxy proxy URL (e.g. "http://proxy:3128"), or null to clear it
    * @returns this builder
-   * @throws TypeError if the URL cannot be parsed or is not an http(s) URL with a host
    */
   proxy(proxy: string | null): this {
-    /* An empty string clears a proxy set earlier, like null. */
-    const value = proxy === '' ? null : proxy;
-    assertValidProxy(value);
-    this._proxy = value;
+    this._proxy = proxy;
     return this;
   }
 
@@ -746,6 +768,7 @@ export class TransportOptionsBuilder {
    * Build and return an immutable TransportOptions instance.
    *
    * @returns the configured transport options
+   * @throws TypeError if the proxy URL, the supplied fetch or another setting is invalid
    */
   build(): TransportOptions {
     return new TransportOptions({

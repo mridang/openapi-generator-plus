@@ -73,15 +73,40 @@ impl DefaultApiClient {
     /// Creates a client with the given transport settings.
     ///
     /// If `transport_options` is `None`, default transport settings are used.
+    ///
+    /// # Panics
+    ///
+    /// Panics when the CA certificate file cannot be read or holds no usable
+    /// certificate. [`DefaultApiClient::try_new`] reports that failure as an error.
     pub fn new(transport_options: Option<TransportOptions>) -> Self {
+        Self::try_new(transport_options)
+            .expect("the CA certificate file must be readable and valid")
+    }
+
+    /// Creates a client with the given transport settings, or fails when the CA
+    /// certificate file cannot be read or holds no usable certificate.
+    ///
+    /// If `transport_options` is `None`, default transport settings are used.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigurationException::InvalidCaCertificate`] when the file named by
+    /// `ca_cert_path` cannot be read or parsed, also when `verify_ssl` is off.
+    pub fn try_new(
+        transport_options: Option<TransportOptions>,
+    ) -> Result<Self, ConfigurationException> {
         let opts = transport_options.unwrap_or_default();
-        let http_client = platform::build_http_client(&opts);
-        Self {
+        let ca_pem = opts
+            .ca_cert_path()
+            .map(crate::transport_options::load_ca_certificate)
+            .transpose()?;
+        let http_client = platform::build_http_client(&opts, ca_pem.as_deref());
+        Ok(Self {
             transport_options: opts,
             http_client: Mutex::new(Some(http_client)),
             closed: Arc::new(AtomicBool::new(false)),
             streams: Arc::new(tokio::sync::Notify::new()),
-        }
+        })
     }
 
     /// Creates a client that sends through a caller-supplied
@@ -99,30 +124,30 @@ impl DefaultApiClient {
     ///
     /// # Errors
     ///
-    /// Returns [`ConfigurationException::InvalidArgument`] when `transport_options`
-    /// sets a proxy, a CA certificate, `verify_ssl(false)` or a redirect limit: those are
+    /// Returns [`ConfigurationException::InvalidProxy`] when `transport_options`
+    /// sets a proxy, a CA certificate path or `verify_ssl(false)`: those are
     /// properties of the HTTP client itself, which the SDK cannot change on a
     /// client it did not build, so the conflict is reported instead of ignored.
+    /// A redirect limit is not a conflict, because the SDK follows redirects
+    /// itself on each client.
     pub fn with_client(
         client: Client,
         transport_options: Option<TransportOptions>,
     ) -> Result<Self, ConfigurationException> {
         let opts = transport_options.unwrap_or_default();
         let conflict = if opts.proxy().is_some() {
-            Some("a proxy")
-        } else if opts.ca_cert_pem().is_some() {
-            Some("a CA certificate")
+            Some("proxy")
+        } else if opts.ca_cert_path().is_some() {
+            Some("ca_cert_path")
         } else if !opts.verify_ssl() {
-            Some("verify_ssl(false)")
-        } else if opts.max_redirects().is_some() {
-            Some("a redirect limit")
+            Some("verify_ssl")
         } else {
             None
         };
         if let Some(setting) = conflict {
-            return Err(ConfigurationException::InvalidArgument(format!(
-                "TransportOptions sets {} but a custom reqwest::Client was supplied; \
-                 configure proxy and TLS on that client instead",
+            return Err(ConfigurationException::InvalidProxy(format!(
+                "A supplied reqwest::Client conflicts with the SDK's own {} setting; \
+                 configure it on the reqwest::Client instead",
                 setting
             )));
         }
@@ -216,6 +241,16 @@ impl DefaultApiClient {
         }
         if !has_header(&merged, "X-Request-ID") && self.transport_options.inject_request_id() {
             merged.insert("X-Request-ID".to_string(), Uuid::new_v4().to_string());
+        }
+        /* The last check before the send: a value with a CR, LF or NUL byte is
+         * refused here whatever its source, so no byte reaches the wire. */
+        for (name, value) in &merged {
+            if value.contains(['\r', '\n', '\0']) {
+                return Err(Box::new(ConfigurationException::InvalidArgument(format!(
+                    "Header '{}' contains a line break or NUL byte; the value is not shown",
+                    name
+                ))));
+            }
         }
         /* T-new-3: Pre-serialize the body to a Vec<u8> up-front so we can
          * replay it across 307/308 redirects per RFC 7231 §6.4.7 / RFC 7538.
@@ -903,7 +938,7 @@ pub(crate) fn error_body_text(raw: &[u8], headers: &mut ResponseHeaders) -> Stri
 /// response arrived.
 fn timed_out_error(message: &str) -> Box<dyn std::error::Error + Send + Sync> {
     let cause = std::io::Error::new(std::io::ErrorKind::TimedOut, message.to_string());
-    let api_error = ApiException::transport(TransportFailure::Timeout, "request timed out".to_string(), Arc::new(cause));
+    let api_error = ApiException::transport(TransportFailure::Timeout, "Request timed out".to_string(), Arc::new(cause));
     match NetworkException::try_from(api_error) {
         Ok(network) => Box::new(NetworkTimeoutException::from(network)),
         Err(other) => Box::new(other),
@@ -1210,7 +1245,7 @@ fn transport_error_before(
      * and the message and the source chain end up in logs and error trackers. */
     let e = e.without_url();
     let message = if timed_out {
-        "request timed out".to_string()
+        "Request timed out".to_string()
     } else {
         e.to_string()
     };

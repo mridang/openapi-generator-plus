@@ -613,7 +613,7 @@ Constraint validation can be turned on with the `validate_constraints` configura
 
 ### SOCKS proxies
 
-`TransportOptions.builder.proxy(url)` accepts only `http://` and `https://` URLs.
+`TransportOptions.builder.proxy(url)` accepts only `http://` and `https://` URLs. The URL is checked when the options are built (`build`), not in the setter. Pass `nil` to clear a proxy; an empty string is refused.
 Passing a `socks://`, `socks4://`, or `socks5://` scheme is rejected
 at construction time with a clear error. SOCKS support would
 require enabling extra dependencies / feature flags on the underlying

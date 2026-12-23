@@ -148,7 +148,7 @@ When an OAuth2 grant (Authorization Code, Password, or OpenID Connect) returns a
 
 #### Renewal on 401
 
-When the API answers `401` to a call authenticated by OAuth2 or OpenID Connect, the authenticator drops the cached access token (`invalidateAccessToken()`, the refresh token is kept), obtains a new one and the call is replayed once. A second `401` is thrown as the usual `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not replayed, and Bearer, Basic and API key authenticators never replay.
+When the API answers `401` to a call authenticated by OAuth2 or OpenID Connect, the authenticator drops the cached access token (`invalidateAccessToken()`, the refresh token is kept), obtains a new one and the call is replayed once, within the time left of the call's timeout. A second `401` is thrown as the usual `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not replayed, and Bearer, Basic and API key authenticators never replay.
 
 #### PKCE
 

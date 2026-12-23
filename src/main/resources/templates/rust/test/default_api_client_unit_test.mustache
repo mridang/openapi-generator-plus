@@ -754,6 +754,19 @@ async fn nonexistent_ca_cert_path_fails_even_when_verify_ssl_is_false() {
         .expect("unexpected error");
 
     assert_eq!(resp.status_code(), 200);
+
+    /* A missing CA file with verify_ssl(false) is still a failure: the options build,
+     * and the client construction is refused. */
+    let missing = TransportOptionsBuilder::new()
+        .verify_ssl(false)
+        .ca_cert_path("/nonexistent/ca.pem")
+        .build()
+        .expect("the options build without reading the file");
+    match DefaultApiClient::try_new(Some(missing)) {
+        Err(ConfigurationException::InvalidCaCertificate(_)) => {}
+        Err(other) => panic!("expected InvalidCaCertificate, got {:?}", other),
+        Ok(_) => panic!("client construction must fail for a missing CA file"),
+    }
 }
 
 #[tokio::test]
@@ -2274,7 +2287,8 @@ async fn a_per_call_timeout_bounds_the_whole_call_including_the_body_and_a_trick
         .await
         .expect_err("a body that trickles past the budget must fail");
 
-    assert!(err.downcast_ref::<NetworkTimeoutException>().is_some(), "got: {}", err);
+    let timeout = err.downcast_ref::<NetworkTimeoutException>().expect("a NetworkTimeoutException");
+    assert_eq!("Request timed out", timeout.network_error().api_error().message());
     assert!(started.elapsed() < std::time::Duration::from_secs(3), "took {:?}", started.elapsed());
 }
 
@@ -2735,11 +2749,13 @@ async fn a_redirect_to_a_non_http_scheme_is_reported_as_an_error_carrying_the_st
 #[test]
 /* bhv: errors041 */
 fn non_existent_ca_cert_path_throws_argument_error_at_construction() {
-    let result = TransportOptionsBuilder::new()
+    let opts = TransportOptionsBuilder::new()
         .ca_cert_path("/nonexistent/ca.pem")
-        .build();
+        .build()
+        .expect("the options build without reading the file");
+    let result = DefaultApiClient::try_new(Some(opts)).err();
     assert!(
-        matches!(result, Err(ConfigurationException::InvalidCaCertificate(_))),
+        matches!(result, Some(ConfigurationException::InvalidCaCertificate(_))),
         "expected InvalidCaCertificate, got {:?}",
         result
     );
@@ -4357,7 +4373,7 @@ fn a_non_connection_http_connection_value_or_one_with_a_ca_bundle_is_refused_whe
     let err = DefaultApiClient::with_client(reqwest::Client::new(), Some(options))
         .err()
         .expect("the conflict is refused");
-    assert!(err.to_string().contains("verify_ssl(false)"), "got: {}", err);
+    assert!(err.to_string().contains("SDK's own verify_ssl setting"), "got: {}", err);
 }
 
 #[tokio::test]

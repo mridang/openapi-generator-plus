@@ -125,6 +125,11 @@ class DefaultApiClient extends AbstractApiClient {
           '${e.osError?.message ?? e.message}',
         );
       }
+      if (!utf8.decode(bytes, allowMalformed: true).contains('-----BEGIN ')) {
+        throw ArgumentError(
+          'failed to parse CA certificate from "$path": no PEM blocks found',
+        );
+      }
       try {
         context.setTrustedCertificatesBytes(bytes);
       } on TlsException catch (e) {
@@ -138,6 +143,10 @@ class DefaultApiClient extends AbstractApiClient {
 
     final ioClient = HttpClient(context: context);
     ioClient.autoUncompress = false;
+    if (options.userAgent == null) {
+      /* dart:io adds its own User-Agent unless the client's is null. */
+      ioClient.userAgent = null;
+    }
 
     if (!options.verifySsl) {
       ioClient.badCertificateCallback = (_, __, ___) => true;

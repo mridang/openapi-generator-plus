@@ -2413,7 +2413,7 @@ class TestCaCertPathFailsFast:
     def test_a_custom_http_connection_with_tls_verification_disabled_is_refused_when_options_are_built(self) -> None:
         transport = TransportOptions.builder().verify_ssl(False).build()
 
-        with pytest.raises(ValueError, match='verify_ssl=False'):
+        with pytest.raises(ValueError, match="verify_ssl setting"):
             DefaultApiClient(transport, pool_manager=urllib3.PoolManager())
 
     @pytest.mark.bhv("errors041")
@@ -2428,11 +2428,43 @@ class TestCaCertPathFailsFast:
 
 
     @pytest.mark.bhv("lifecycle041")
-    def test_supplying_your_own_http_client_with_sdk_proxy_tls_or_redirect_settings_is_a_conflict(self) -> None:
-        transport = TransportOptions.builder().proxy('http://proxy.example.com:3128').build()
+    def test_supplying_your_own_http_client_with_sdk_proxy_or_tls_settings_is_a_conflict(self) -> None:
+        with pytest.raises(ValueError) as proxy_error:
+            DefaultApiClient(
+                TransportOptions.builder().proxy('http://proxy.example.com:3128').build(),
+                pool_manager=urllib3.PoolManager(),
+            )
+        assert type(proxy_error.value) is ValueError
+        assert str(proxy_error.value) == (
+            "A supplied urllib3.PoolManager conflicts with the SDK's own proxy setting; "
+            'configure it on the urllib3.PoolManager instead'
+        )
 
-        with pytest.raises(ValueError, match='owns the proxy and TLS settings'):
-            DefaultApiClient(transport, pool_manager=urllib3.PoolManager())
+        with pytest.raises(ValueError) as ca_error:
+            DefaultApiClient(
+                TransportOptions.builder().ca_cert_path('/nonexistent/ca.pem').build(),
+                pool_manager=urllib3.PoolManager(),
+            )
+        assert type(ca_error.value) is ValueError
+        assert str(ca_error.value) == (
+            "A supplied urllib3.PoolManager conflicts with the SDK's own ca_cert_path setting; "
+            'configure it on the urllib3.PoolManager instead'
+        )
+
+        with pytest.raises(ValueError) as verify_error:
+            DefaultApiClient(
+                TransportOptions.builder().verify_ssl(False).build(),
+                pool_manager=urllib3.PoolManager(),
+            )
+        assert type(verify_error.value) is ValueError
+        assert str(verify_error.value) == (
+            "A supplied urllib3.PoolManager conflicts with the SDK's own verify_ssl setting; "
+            'configure it on the urllib3.PoolManager instead'
+        )
+
+        redirects = TransportOptions.builder().max_redirects(3).follow_redirects(False).build()
+        client = DefaultApiClient(redirects, pool_manager=urllib3.PoolManager())
+        assert client.transport_options.max_redirects == 3
 
     @pytest.mark.bhv("transport048")
     def test_nonexistent_ca_cert_path_fails_even_when_verify_ssl_is_false(self) -> None:
@@ -3192,7 +3224,7 @@ class TestInjectedPoolManager:
     def test_a_supplied_http_client_conflicts_with_sdk_proxy_and_tls_settings(
         self, transport: TransportOptions
     ) -> None:
-        with pytest.raises(ValueError, match="pool_manager"):
+        with pytest.raises(ValueError, match="conflicts with the SDK's own"):
             DefaultApiClient(transport, pool_manager=_RecordingPool())
 
 
@@ -3353,6 +3385,7 @@ class TestRetryPolicy:
             )
 
         assert type(raised.value) is NetworkTimeoutException
+        assert str(raised.value) == 'Request timed out'
         assert time.monotonic() - started < 3, 'the trickling body held the call past its deadline'
 
     @pytest.mark.bhv("misc169")
@@ -3401,9 +3434,18 @@ class TestTransportBehaviours:
 
         assert str(tmp_path) in str(excinfo.value)
 
+        empty_file = tmp_path / "empty.pem"
+        empty_file.write_text("")
+        with pytest.raises(ValueError) as no_certificate:
+            DefaultApiClient(TransportOptions.builder().ca_cert_path(str(empty_file)).build())
+
+        assert str(no_certificate.value) == (
+            f'failed to parse CA certificate from "{empty_file}": no PEM blocks found'
+        )
+
     @pytest.mark.bhv("transport078")
     def test_a_caller_http_client_or_connection_is_refused_at_construction_when_a_proxy_is_also_configured(self) -> None:
-        with pytest.raises(ValueError, match='verify_ssl=False'):
+        with pytest.raises(ValueError, match='verify_ssl setting'):
             DefaultApiClient(TransportOptions.builder().verify_ssl(False).build(), urllib3.PoolManager())
 
     @pytest.mark.bhv("transport081")

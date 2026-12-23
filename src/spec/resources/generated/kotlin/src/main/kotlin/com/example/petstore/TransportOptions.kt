@@ -235,8 +235,8 @@ class TransportOptions private constructor(
         /**
          * Set the HTTP/HTTPS proxy URL.
          *
-         * @param proxy proxy URL (e.g. `"http://proxy:3128"`)
-         * @return this builder (the URL is validated by [build], not here)
+         * @param proxy proxy URL (e.g. `"http://proxy:3128"`), or `null` to clear a proxy set earlier
+         * @return this builder (the URL is validated by [build], not here; an empty string is refused there)
          */
         fun proxy(proxy: String?): Builder = apply { this.proxy = proxy }
 
@@ -380,30 +380,27 @@ class TransportOptions private constructor(
             if (proxy == null) {
                 return null
             }
+            // The first class: a value that does not start with http: or https:, ignoring case,
+            // and the empty string are refused. RFC 3986 schemes are case-insensitive.
+            val lower = proxy.lowercase()
+            if (!lower.startsWith("http:") && !lower.startsWith("https:")) {
+                throw IllegalArgumentException("Invalid proxy URL (must use http or https scheme): ${maskUserInfo(proxy)}")
+            }
+            // The second class: a space or control character, or a `[` with no `]` after it.
+            val hasControlOrSpace = proxy.any { it.code <= 0x20 || it.code == 0x7F }
+            val openBracket = proxy.indexOf('[')
+            val unclosedBracket = openBracket != -1 && proxy.indexOf(']', openBracket) == -1
+            if (hasControlOrSpace || unclosedBracket) {
+                throw IllegalArgumentException("Invalid proxy URL: ${maskUserInfo(proxy)}")
+            }
+            val scheme = lower.substringBefore(':')
             val schemeEnd = proxy.indexOf("://")
-            if (schemeEnd == -1) {
-                throw IllegalArgumentException("Invalid proxy URL (missing scheme): ${maskUserInfo(proxy)}")
-            }
-            // RFC 3986 schemes are case-insensitive: accept HTTP:// and
-            // keep the lower-case form.
-            val scheme = proxy.substring(0, schemeEnd).lowercase()
-            if (scheme !in listOf("http", "https")) {
-                throw IllegalArgumentException(
-                    "Invalid proxy URL (must use http or https scheme): ${maskUserInfo(proxy)}",
-                )
-            }
-            /* The host is what follows the optional user-info and precedes the
+            /* The third class: the host is what follows the optional user-info and precedes the
              * port: `http://@:3128` has the user-info `` and no host at all. */
-            val authority = proxy.substring(schemeEnd + 3).split("/", "?", "#").first()
+            val authority = if (schemeEnd == -1) "" else proxy.substring(schemeEnd + 3).split("/", "?", "#").first()
             val hostAndPort = authority.substringAfterLast('@')
             val host =
                 if (hostAndPort.startsWith("[")) {
-                    // An IPv6 literal must be closed by a bracket.
-                    if (!hostAndPort.contains(']')) {
-                        throw IllegalArgumentException(
-                            "Invalid proxy URL (unterminated IPv6 literal): ${maskUserInfo(proxy)}",
-                        )
-                    }
                     hostAndPort.substringBefore(']').removePrefix("[")
                 } else {
                     hostAndPort.substringBefore(':')
@@ -411,7 +408,15 @@ class TransportOptions private constructor(
             if (host.isEmpty()) {
                 throw IllegalArgumentException("Invalid proxy URL (missing host): ${maskUserInfo(proxy)}")
             }
-            return scheme + proxy.substring(schemeEnd)
+            /* The fourth class: a port that is present must be digits, so `http://proxy:notaport` is refused. */
+            val portSeparator = if (hostAndPort.startsWith("[")) "]:" else ":"
+            if (hostAndPort.contains(portSeparator)) {
+                val port = hostAndPort.substringAfter(portSeparator, "")
+                if (port.isEmpty() || !port.all { it in '0'..'9' }) {
+                    throw IllegalArgumentException("Invalid proxy URL: ${maskUserInfo(proxy)}")
+                }
+            }
+            return scheme + proxy.substring(scheme.length)
         }
 
         /**
@@ -424,9 +429,14 @@ class TransportOptions private constructor(
          */
         fun build(): TransportOptions {
             val canonical = canonicalProxy(proxy)
-            require(httpClient == null || (canonical == null && caCertPath == null && verifySsl)) {
-                "A custom httpClient cannot be combined with proxy, caCertPath or verifySsl=false: " +
-                    "configure the supplied client instead"
+            require(httpClient == null || canonical == null) {
+                "A supplied HttpClient conflicts with the SDK's own proxy setting; configure it on the HttpClient instead"
+            }
+            require(httpClient == null || caCertPath == null) {
+                "A supplied HttpClient conflicts with the SDK's own caCertPath setting; configure it on the HttpClient instead"
+            }
+            require(httpClient == null || verifySsl) {
+                "A supplied HttpClient conflicts with the SDK's own verifySsl setting; configure it on the HttpClient instead"
             }
             require(httpClient?.pluginOrNull(HttpRedirect) == null) {
                 "A custom httpClient must not follow redirects: build it with followRedirects = false, " +

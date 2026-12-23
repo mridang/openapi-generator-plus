@@ -61,7 +61,7 @@ pub(crate) fn check_ca_bundle(_pem: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
-pub(crate) fn build_http_client(_opts: &TransportOptions) -> Client {
+pub(crate) fn build_http_client(_opts: &TransportOptions, _ca_pem: Option<&[u8]>) -> Client {
     Client::builder()
         .build()
         .expect("failed to build HTTP client")

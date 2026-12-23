@@ -536,7 +536,7 @@ class BaseApi {
                   timeSource,
                   _budgetLeft(budgetMs, elapsedMs),
                   () => NetworkTimeoutException(
-                    message: 'Request timed out after $budgetMs ms',
+                    message: 'Request timed out',
                   ),
                   /* A stream that opens after the budget is gone is never
                    * handed out, so its connection is dropped. */
@@ -582,6 +582,7 @@ class BaseApi {
                 ),
                 tokens,
               );
+              retries = 0;
               continue;
             } on CancelledException {
               /* A cancelled re-authentication is the caller's cancellation. */
@@ -599,6 +600,7 @@ class BaseApi {
             reauthenticated = true;
             final challenge = response.headers.value('www-authenticate');
             if (challenge != null && effectiveAuth.acceptChallenge(challenge)) {
+              retries = 0;
               continue;
             }
           } else if (replayable &&
@@ -1071,6 +1073,62 @@ class BaseApi {
     final jittered =
         seconds * (1 - 0.25 * (jitter ? Random().nextDouble() : 0));
     return Duration(milliseconds: (jittered * 1000).round());
+  }
+
+  /// Sends one request that has no operation of its own, such as the OpenID
+  /// Connect discovery GET, under the retry settings of [transport]: the
+  /// outcomes an idempotent operation retries, with the same backoff, budget
+  /// and clock. [sendOnce] makes one attempt. An answer that is not retried is
+  /// returned, so the caller raises its own error.
+  static Future<ApiHttpResponse> sendIdempotentRetrying({
+    required ApiClient transport,
+    required Future<ApiHttpResponse> Function() sendOnce,
+  }) async {
+    final maxRetriesLeft =
+        transport is RetryingApiClient ? transport.maxRetries : 0;
+    final budgetMs =
+        transport is RetryingApiClient ? transport.timeoutMillis : null;
+    final clock =
+        transport is ClockedApiClient ? transport.clock : const SystemClock();
+    final jitter = transport is ClockedApiClient ? transport.jitter : true;
+    final started = clock.elapsed();
+    int elapsedMs() => (clock.elapsed() - started).inMilliseconds;
+    var retries = 0;
+    while (true) {
+      ApiHttpResponse? response;
+      NetworkException? failure;
+      try {
+        response = await sendOnce();
+      } on NetworkException catch (e) {
+        failure = e;
+      }
+      if (response != null) {
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          return response;
+        }
+        if (retries < maxRetriesLeft &&
+            _isRetryableStatus(response.statusCode)) {
+          final delay =
+              _retryDelay(retries, response.headers, clock.now(), jitter);
+          if (_withinBudget(delay, budgetMs, elapsedMs)) {
+            retries++;
+            await clock.sleep(delay);
+            continue;
+          }
+        }
+        return response;
+      }
+      if (retries < maxRetriesLeft && failure is! NetworkTimeoutException) {
+        final delay =
+            _retryDelay(retries, ResponseHeaders.empty, clock.now(), jitter);
+        if (_withinBudget(delay, budgetMs, elapsedMs)) {
+          retries++;
+          await clock.sleep(delay);
+          continue;
+        }
+      }
+      throw failure!;
+    }
   }
 
   /// Invoke an API operation and return the full result including status

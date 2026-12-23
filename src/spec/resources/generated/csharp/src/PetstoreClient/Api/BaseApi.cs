@@ -1095,6 +1095,7 @@ public abstract class BaseApi
                     nameof(path)
                 );
             }
+            int? callBudget = timeout ?? ApiClient.TransportTimeout;
             if (timeout.HasValue && effectiveAuth is not null)
             {
                 /* One end-to-end budget: time spent obtaining credentials counts against it, and a
@@ -1186,6 +1187,19 @@ public abstract class BaseApi
                 if (replayHeaders is not null)
                 {
                     headers = replayHeaders;
+                    int? replayTimeout = timeout;
+                    if (callBudget.HasValue)
+                    {
+                        /* The replay runs under the deadline of the call: it gets the time left of the
+                           call's budget, counted from the start of the call, and never a new timeout. */
+                        TimeSpan elapsed = ApiClient.TimeProvider.GetElapsedTime(budgetStart);
+                        long left = callBudget.Value - (long)elapsed.TotalMilliseconds;
+                        if (left <= 0)
+                        {
+                            throw new NetworkTimeoutException("Request timed out");
+                        }
+                        replayTimeout = (int)left;
+                    }
                     if (openStream is not null)
                     {
                         /* The refused response is closed unread before the replay. */
@@ -1197,7 +1211,7 @@ public abstract class BaseApi
                                 headers,
                                 requestBody,
                                 () => BuildHeadersAsync(false),
-                                timeout,
+                                replayTimeout,
                                 maxRetries,
                                 idleTimeout,
                                 cancellationToken
@@ -1218,7 +1232,7 @@ public abstract class BaseApi
                                 headers,
                                 requestBody,
                                 () => BuildHeadersAsync(false),
-                                timeout,
+                                replayTimeout,
                                 maxRetries,
                                 cancellationToken
                             )

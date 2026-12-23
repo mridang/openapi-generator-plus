@@ -970,7 +970,7 @@ describe('generated documentation', () => {
 
     expect(readme).toContain('`TransportOptionsBuilder.proxy()` accepts only `http://` and `https://` URLs.');
     expect(readme).not.toContain('`TransportOptions.proxy()`');
-    expect(() => TransportOptions.builder().proxy('socks5://proxy:1080')).toThrow(TypeError);
+    expect(() => TransportOptions.builder().proxy('socks5://proxy:1080').build()).toThrow(TypeError);
   });
 {{#exampleBlocks}}
 

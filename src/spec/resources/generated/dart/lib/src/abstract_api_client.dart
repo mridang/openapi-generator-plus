@@ -490,11 +490,11 @@ abstract class AbstractApiClient
     final message = error is http.ClientException
         ? error.message
         : error is TimeoutException
-        ? (error.message ?? 'Response body timed out')
+        ? 'Request timed out'
         : error.toString();
     if (error is TimeoutException || isTimeoutMessage(message)) {
       return NetworkTimeoutException(
-        message: message,
+        message: 'Request timed out',
         cause: error,
         requestMethod: method,
         requestPath: path,
@@ -766,7 +766,10 @@ abstract class AbstractApiClient
        * NetworkException (an ApiException with status 0) -- unless the
        * connect deadline is what expired, which is a timeout. */
       if (isTimeoutMessage(e.message)) {
-        throw NetworkTimeoutException(message: e.message, cause: e);
+        throw NetworkTimeoutException(
+          message: 'Request timed out',
+          cause: e,
+        );
       }
       throw NetworkException(message: e.message, cause: e);
     } on TimeoutException catch (e) {
@@ -774,7 +777,7 @@ abstract class AbstractApiClient
        * why the SDK type is NetworkTimeoutException and not a name that
        * would clash with it. */
       throw NetworkTimeoutException(
-        message: e.message ?? 'Request timed out',
+        message: 'Request timed out',
         cause: e,
       );
     } catch (e) {
@@ -785,7 +788,10 @@ abstract class AbstractApiClient
        * type escapes the SDK surface. */
       if (isNetworkError(e)) {
         if (isTimeoutMessage(e.toString())) {
-          throw NetworkTimeoutException(message: e.toString(), cause: e);
+          throw NetworkTimeoutException(
+            message: 'Request timed out',
+            cause: e,
+          );
         }
         throw NetworkException(message: e.toString(), cause: e);
       }
@@ -878,7 +884,9 @@ abstract class AbstractApiClient
         throw ArgumentError('Invalid header name');
       }
       if (RegExp(r'[\r\n\x00]').hasMatch(value)) {
-        throw ArgumentError('Header "$name" contains CR, LF, or NUL');
+        throw ArgumentError(
+          "Header '$name' contains a line break or NUL byte; the value is not shown",
+        );
       }
     });
     http.BaseRequest request;
@@ -1217,7 +1225,7 @@ abstract class AbstractApiClient
       pending,
       this.clock,
       _remaining(clock),
-      () => TimeoutException('Request timed out after $limit ms'),
+      () => TimeoutException('Request timed out'),
       (http.StreamedResponse unread) => unread.stream.listen(null).cancel(),
     );
   }
@@ -1275,7 +1283,7 @@ abstract class AbstractApiClient
             subscription.cancel();
             if (!done.isCompleted) {
               done.completeError(
-                TimeoutException('Request timed out after $limit ms'),
+                TimeoutException('Request timed out'),
               );
             }
           });

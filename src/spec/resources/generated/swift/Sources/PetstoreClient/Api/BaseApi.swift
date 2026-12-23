@@ -423,9 +423,10 @@ public class BaseApi: @unchecked Sendable {
         effectiveAuth, response.headers, method: params.method, url: requestURL)
     {
       headers = Self.mergeHeaders(headers, overriding: ["Authorization": answer])
+      let budget = try replayTimeout(params, since: callStart, url: requestURL)
       response = try await send(
         method: params.method, url: requestURL, headers: headers, body: serializedBody,
-        refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries)
+        refresh: refresh, timeout: budget, maxRetries: params.maxRetries)
     }
 
     /* A revoked or rotated token keeps failing while it is cached. On a 401
@@ -440,9 +441,10 @@ public class BaseApi: @unchecked Sendable {
        * then the request is not replayed with the token the server just refused. */
       if call.isReplayable, let fresh = try? await invalidating.authHeaders(), !fresh.isEmpty {
         headers = Self.mergeHeaders(headers, overriding: fresh)
+        let budget = try replayTimeout(params, since: callStart, url: requestURL)
         response = try await send(
           method: params.method, url: requestURL, headers: headers, body: serializedBody,
-          refresh: refresh, timeout: params.timeout, maxRetries: params.maxRetries)
+          refresh: refresh, timeout: budget, maxRetries: params.maxRetries)
       }
     }
 
@@ -459,6 +461,25 @@ public class BaseApi: @unchecked Sendable {
     }
 
     return (response, ApiException.pathOfRequestURL(requestURL))
+  }
+
+  /// The timeout of a replay after a 401: the time left of the call's own timeout, or of the
+  /// transport's when the call sets none, counted from the start of the call. A replay never
+  /// gets a new timeout. Nil when neither sets one. Throws the timeout error when none is left.
+  private func replayTimeout(
+    _ params: InvokeAPIParams, since callStart: Duration, url: String
+  ) throws -> Int? {
+    guard let budget = params.timeout ?? (apiClient as? DefaultApiClient)?.transportTimeout else {
+      return nil
+    }
+    let left = Duration.milliseconds(budget) - (apiClient.clock.uptime() - callStart)
+    guard left > .zero else {
+      throw NetworkTimeoutException(
+        message: "Request timed out",
+        requestMethod: params.method.uppercased(),
+        requestPath: ApiException.pathOfRequestURL(url))
+    }
+    return Int((left / .milliseconds(1)).rounded(.up))
   }
 
   /// The answer of a challenge authenticator (HTTP Digest) for a request, or
@@ -709,9 +730,11 @@ public class BaseApi: @unchecked Sendable {
   > {
     try Self.validatePerCall(
       timeout: params.timeout, maxRetries: params.maxRetries, rawQuery: params.rawQuery)
+    let callStart = apiClient.clock.uptime()
     let call = try await prepareCall(params, run: run)
     var headers = call.headers
-    var response = try await sendStream(call, headers: headers, params: params)
+    var response = try await sendStream(
+      call, headers: headers, params: params, timeout: params.timeout)
 
     /* The Digest answer of a buffered call: the refused response is closed
      * unread and the request is sent once more with the answer. */
@@ -721,7 +744,8 @@ public class BaseApi: @unchecked Sendable {
     {
       response.close()
       headers = Self.mergeHeaders(headers, overriding: ["Authorization": answer])
-      response = try await sendStream(call, headers: headers, params: params)
+      let budget = try replayTimeout(params, since: callStart, url: call.url)
+      response = try await sendStream(call, headers: headers, params: params, timeout: budget)
     }
 
     /* The 401 replay of a buffered call: the refused response is closed
@@ -732,7 +756,8 @@ public class BaseApi: @unchecked Sendable {
       if call.isReplayable, let fresh = try? await invalidating.authHeaders(), !fresh.isEmpty {
         response.close()
         headers = Self.mergeHeaders(headers, overriding: fresh)
-        response = try await sendStream(call, headers: headers, params: params)
+        let budget = try replayTimeout(params, since: callStart, url: call.url)
+        response = try await sendStream(call, headers: headers, params: params, timeout: budget)
       }
     }
 
@@ -756,19 +781,19 @@ public class BaseApi: @unchecked Sendable {
   /// transport (which retries and re-applies the authentication headers) or
   /// through the one the caller supplied, which sees exactly one call.
   private func sendStream(
-    _ call: PreparedCall, headers: [String: String], params: InvokeAPIParams
+    _ call: PreparedCall, headers: [String: String], params: InvokeAPIParams, timeout: Int?
   ) async throws -> ApiStreamResponse {
     do {
       if let client = apiClient as? DefaultApiClient {
         return try await client.openStreaming(
           method: call.method, url: call.url, headers: headers, body: call.body,
-          timeout: params.timeout, maxRetries: params.maxRetries,
+          timeout: timeout, maxRetries: params.maxRetries,
           idleTimeout: params.idleTimeout, refreshHeaders: call.refresh,
           acceptCompression: params.acceptCompression)
       }
       return try await apiClient.sendStreaming(
         method: call.method, url: call.url, headers: headers, body: call.body,
-        timeout: params.timeout, maxRetries: params.maxRetries,
+        timeout: timeout, maxRetries: params.maxRetries,
         idleTimeout: params.idleTimeout)
     } catch let error as ApiException {
       /* A failure that arrived without a response carries the request too. */

@@ -215,7 +215,7 @@ fn a_malformed_proxy_url_fails_construction_with_an_invalid_proxy_url_error() {
 /* bhv: options024 */
 fn invalid_proxy_url_throws_error() {
     for (proxy, message) in [
-        ("not-a-valid-url", "Invalid proxy URL: not-a-valid-url"),
+        ("not-a-valid-url", "Invalid proxy URL (must use http or https scheme): not-a-valid-url"),
         (
             "ftp://proxy.example.com:21",
             "Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com:21",
@@ -349,11 +349,10 @@ fn an_invalid_proxy_url_is_rejected_at_build_not_in_the_setter() {
 /* bhv: options031 */
 fn a_proxy_url_is_rejected_with_the_canonical_message() {
     for (proxy, message) in [
-        ("not-a-valid-url", "Invalid proxy URL: not-a-valid-url"),
-        (
-            "ftp://proxy.example.com:21",
-            "Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com:21",
-        ),
+        ("", "Invalid proxy URL (must use http or https scheme): "),
+        ("proxy:3128", "Invalid proxy URL (must use http or https scheme): proxy:3128"),
+        ("http://[::1", "Invalid proxy URL: http://[::1"),
+        ("not a url", "Invalid proxy URL (must use http or https scheme): not a url"),
     ] {
         let text = TransportOptionsBuilder::new()
             .proxy(proxy)
@@ -379,31 +378,37 @@ fn an_upper_case_proxy_scheme_is_accepted() {
 #[test]
 /* bhv: misc270 */
 fn a_missing_ca_certificate_file_is_rejected_even_when_verification_is_off_naming_the_file() {
-    let result = TransportOptionsBuilder::new()
+    let opts = TransportOptionsBuilder::new()
         .ca_cert_path("/nonexistent/ca.pem")
-        .build();
-    match result {
+        .verify_ssl(false)
+        .build()
+        .expect("the options build without reading the file");
+    match DefaultApiClient::try_new(Some(opts)) {
         Err(ConfigurationException::InvalidCaCertificate(message)) => assert!(
             message.starts_with("failed to read CA certificate from \"/nonexistent/ca.pem\": "),
             "unexpected message: {}",
             message
         ),
-        other => panic!("expected InvalidCaCertificate, got {:?}", other),
+        Err(other) => panic!("expected InvalidCaCertificate, got {:?}", other),
+        Ok(_) => panic!("client construction must fail for a missing CA file"),
     }
 }
 
 /// Builds transport options around a CA file holding `contents` and returns the
-/// reason the build was rejected, panicking if it was accepted.
+/// reason the client construction was rejected, panicking if it was accepted.
 fn ca_file_rejection(name: &str, contents: &str) -> String {
     let path = std::env::temp_dir().join(format!("ca-cert-{}-{}.pem", std::process::id(), name));
     std::fs::write(&path, contents).expect("failed to write the CA file");
-    let result = TransportOptionsBuilder::new()
+    let opts = TransportOptionsBuilder::new()
         .ca_cert_path(path.to_str().expect("temp path is UTF-8"))
-        .build();
+        .build()
+        .expect("the options build without reading the file");
+    let result = DefaultApiClient::try_new(Some(opts));
     let _ = std::fs::remove_file(&path);
     match result {
         Err(ConfigurationException::InvalidCaCertificate(reason)) => reason,
-        other => panic!("expected InvalidCaCertificate, got {:?}", other),
+        Err(other) => panic!("expected InvalidCaCertificate, got {:?}", other),
+        Ok(_) => panic!("expected the client construction to be rejected"),
     }
 }
 
@@ -540,11 +545,11 @@ fn rejects_a_non_positive_timeout_with_the_canonical_message() {
 /* bhv: options030 */
 fn null_proxy_url_is_accepted() {
     let opts = TransportOptionsBuilder::new()
-        .proxy("")
+        .proxy_opt(None)
         .build()
         .expect("valid transport options");
 
-    assert!(opts.proxy().is_none(), "expected no proxy for empty string");
+    assert!(opts.proxy().is_none(), "expected no proxy when the proxy is cleared");
 }
 
 #[test]
@@ -927,15 +932,41 @@ fn a_proxy_setting_the_client_cannot_apply_fails_construction_rather_than_being_
 
 #[test]
 /* bhv: transport077 */
-fn an_unreadable_directory_or_empty_ca_certificate_path_fails_at_build_naming_the_file() {
+fn an_unusable_ca_certificate_path_fails_client_construction_naming_the_file() {
+    let path = std::env::temp_dir().join(format!(
+        "ca-cert-{}-no-certificate.pem",
+        std::process::id()
+    ));
+    std::fs::write(&path, "this is not a certificate\n").expect("failed to write the CA file");
+    let path_text = path.to_str().expect("temp path is UTF-8").to_string();
+    let opts = TransportOptions::builder()
+        .ca_cert_path(&path_text)
+        .build()
+        .expect("the options build without reading the file");
+    let result = DefaultApiClient::try_new(Some(opts));
+    let _ = std::fs::remove_file(&path);
+    match result {
+        Err(ConfigurationException::InvalidCaCertificate(message)) => assert_eq!(
+            format!("failed to parse CA certificate from {:?}: no PEM blocks found", path_text),
+            message
+        ),
+        Err(other) => panic!("expected InvalidCaCertificate, got {:?}", other),
+        Ok(_) => panic!("client construction must fail for a file with no certificate"),
+    }
+
     let dir = std::env::temp_dir();
     let dir_text = dir.to_str().expect("a UTF-8 temp directory");
-    let result = TransportOptions::builder().ca_cert_path(dir_text).build();
-    assert!(result.is_err(), "a directory is not a certificate file");
-    assert!(
-        result.unwrap_err().to_string().contains(dir_text),
-        "the error must name the path"
-    );
+    let directory = TransportOptions::builder()
+        .ca_cert_path(dir_text)
+        .build()
+        .expect("the options build without reading the file");
+    match DefaultApiClient::try_new(Some(directory)) {
+        Err(ConfigurationException::InvalidCaCertificate(message)) => {
+            assert!(message.contains(dir_text), "the error must name the path: {}", message)
+        }
+        Err(other) => panic!("expected InvalidCaCertificate, got {:?}", other),
+        Ok(_) => panic!("a directory is not a certificate file"),
+    }
 }
 
 #[test]
@@ -949,7 +980,7 @@ fn supplying_both_a_caller_http_client_and_a_caller_transport_is_refused_at_cons
         .err()
         .expect("a caller client and a transport together must be refused");
     assert!(
-        err.to_string().contains("a proxy"),
+        err.to_string().contains("SDK's own proxy setting"),
         "the refusal names the conflict, got: {}",
         err
     );
@@ -966,7 +997,7 @@ fn a_custom_http_connection_with_tls_verification_disabled_is_refused_when_optio
         .err()
         .expect("a caller client with verification disabled must be refused");
     assert!(
-        err.to_string().contains("verify_ssl(false)"),
+        err.to_string().contains("SDK's own verify_ssl setting"),
         "the refusal names the setting, got: {}",
         err
     );
@@ -1024,10 +1055,15 @@ fn an_invalid_per_call_timeout_retry_count_or_header_set_is_refused_with_an_argu
 fn clearing_the_proxy_with_no_value_removes_a_proxy_set_earlier_and_an_empty_string_is_refused() {
     let opts = TransportOptions::builder()
         .proxy("http://proxy.example.com:3128")
-        .proxy("")
+        .proxy_opt(None)
         .build()
         .expect("valid transport options");
     assert_eq!(None, opts.proxy());
+    let err = TransportOptions::builder()
+        .proxy("")
+        .build()
+        .expect_err("an empty proxy URL is refused at build");
+    assert_eq!("Invalid proxy URL (must use http or https scheme): ", err.to_string());
 }
 
 #[test]

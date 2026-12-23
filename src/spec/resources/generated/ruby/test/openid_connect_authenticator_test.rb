@@ -14,6 +14,7 @@ require 'base64'
 require 'digest'
 require 'json'
 require 'uri'
+require 'test_helper'
 require 'petstore_client'
 
 class FakeOidcClient
@@ -310,6 +311,37 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
     )
     auth.api_client = client
     assert_raises(Petstore::Client::Errors::ApiException) { auth.build_authorization_url }
+  end
+
+  # bhv: authoidc060
+  it 'the discovery request is retried under the retry settings and the token request is sent once' do
+    discovery = { 'issuer' => 'https://auth.example.com',
+                  'authorization_endpoint' => 'https://auth.example.com/authorize',
+                  'token_endpoint' => 'https://auth.example.com/token' }
+    discovery_seen = 0
+    token_seen = 0
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      10.times do
+        stub.get('/.well-known/openid-configuration') do
+          discovery_seen += 1
+          discovery_seen == 1 ? [503, {}, 'busy'] : [200, { 'content-type' => 'application/json' }, discovery.to_json]
+        end
+        stub.post('/token') do
+          token_seen += 1
+          [503, {}, 'busy']
+        end
+      end
+    end
+    connection = Faraday.new('https://auth.example.com') { |f| f.adapter :test, stubs }
+    client = SeamDefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(connection).max_retries(2).build)
+    auth = oidc_authenticator(client)
+
+    _(auth.build_authorization_url).must_include 'https://auth.example.com/authorize'
+    _(discovery_seen).must_equal 2
+
+    err = assert_raises(Petstore::Client::Errors::OAuth2ServerException) { auth.exchange_code('oidc_code_123') }
+    _(err).must_be_instance_of Petstore::Client::Errors::OAuth2ServerException
+    _(token_seen).must_equal 1
   end
 
   # oauth-oidc-missing-endpoint-guard: a discovery document missing the

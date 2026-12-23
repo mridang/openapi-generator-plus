@@ -917,7 +917,8 @@ defmodule PetstoreClient.Api.BaseApi do
            cancellation_token: PetstoreClient.CancellationToken.t() | nil,
            tokens: [PetstoreClient.CancellationToken.t()],
            clock: module(),
-           jitter: boolean()
+           jitter: boolean(),
+           no_default_headers: boolean()
          }
 
   @months %{
@@ -936,7 +937,8 @@ defmodule PetstoreClient.Api.BaseApi do
   }
 
   # Sends the request built by `build_request` and answers with `{:ok, response}`
-  # or `{:error, exception}`.
+  # or `{:error, exception}`. Other SDK code that sends an HTTP call (the OpenID
+  # Connect discovery document) uses it too, so the retry rules are one copy.
   #
   # A 401 on a call authenticated by an OAuth2 or OpenID Connect authenticator
   # drops the cached access token (the refresh token stays) and replays the
@@ -946,6 +948,7 @@ defmodule PetstoreClient.Api.BaseApi do
   # retried up to `TransportOptions.max_retries` times with backoff. Neither
   # happens for a body that cannot be sent twice (a single use stream), and a retry never
   # waits past the end-to-end timeout.
+  @doc false
   @spec send_with_retries(
           state(),
           atom(),
@@ -954,7 +957,7 @@ defmodule PetstoreClient.Api.BaseApi do
           keyword()
         ) ::
           {:ok, term()} | {:error, Exception.t()}
-  defp send_with_retries(state, method, effective_auth, build_request, call) do
+  def send_with_retries(state, method, effective_auth, build_request, call) do
     transport = transport_options(state.api_client)
 
     attempt(state, method, effective_auth, build_request, %{
@@ -964,6 +967,7 @@ defmodule PetstoreClient.Api.BaseApi do
         end),
       clock: PetstoreClient.Clock.for_client(state.api_client),
       jitter: if(transport, do: transport.jitter, else: true),
+      no_default_headers: Keyword.get(call, :no_default_headers, false),
       retries: 0,
       call_timeout: Keyword.get(call, :timeout),
       timeout: Keyword.get(call, :timeout) || timeout(transport),
@@ -1015,7 +1019,7 @@ defmodule PetstoreClient.Api.BaseApi do
           url,
           headers,
           serialized_body,
-          {ctx.deadline, ctx.call_timeout, ctx.cancellation_token}
+          {ctx.deadline, ctx.call_timeout, ctx.cancellation_token, ctx.no_default_headers}
         )
       end
 
@@ -1028,11 +1032,7 @@ defmodule PetstoreClient.Api.BaseApi do
         case build_for_replay(build_request) do
           {:ok, request} ->
             discard(result)
-
-            attempt(state, method, effective_auth, fn _mode -> request end, %{
-              ctx
-              | replayed: true
-            })
+            replay(state, method, effective_auth, request, ctx)
 
           :error ->
             result
@@ -1068,6 +1068,24 @@ defmodule PetstoreClient.Api.BaseApi do
       :error
   end
 
+  # The replay after a 401 runs under the deadline of the call, so it has only the
+  # time that is left, and it starts its own retry count. With no time left it fails
+  # with the timeout error instead of being sent.
+  defp replay(state, method, effective_auth, request, ctx) do
+    if is_integer(ctx.deadline) and ctx.deadline <= ctx.clock.monotonic_ms() do
+      timeout =
+        PetstoreClient.Errors.NetworkTimeoutException.exception(
+          message: "Request timed out",
+          status_code: 0
+        )
+
+      {:error, timeout}
+    else
+      next = %{ctx | replayed: true, retries: 0}
+      attempt(state, method, effective_auth, fn _mode -> request end, next)
+    end
+  end
+
   # The wait before a retry. With a cancellation token it wakes every 10 ms to
   # look at the tokens, so a cancel stops the retrying at once.
   defp pause(clock, delay, []), do: clock.sleep(delay)
@@ -1087,22 +1105,26 @@ defmodule PetstoreClient.Api.BaseApi do
     end
   end
 
-  defp send_once(api_client, method, url, headers, body, {deadline, call_timeout, cancel}) do
+  defp present_opts(pairs) do
+    Enum.reject(pairs, fn {_key, value} -> value in [nil, false] end)
+  end
+
+  defp send_once(api_client, method, url, headers, body, timing) do
+    {deadline, call_timeout, cancel, no_default_headers} = timing
+
+    opts =
+      present_opts(
+        deadline: deadline,
+        timeout: call_timeout,
+        cancellation_token: cancel,
+        no_default_headers: no_default_headers
+      )
+
     {:ok,
      case api_client do
        %{__struct__: mod} = client ->
-         if (deadline != nil or cancel != nil) and function_exported?(mod, :send_request, 6) do
-           mod.send_request(
-             client,
-             method,
-             url,
-             headers,
-             body,
-             Enum.reject(
-               [deadline: deadline, timeout: call_timeout, cancellation_token: cancel],
-               fn {_key, value} -> is_nil(value) end
-             )
-           )
+         if opts != [] and function_exported?(mod, :send_request, 6) do
+           mod.send_request(client, method, url, headers, body, opts)
          else
            mod.send_request(client, method, url, headers, body)
          end

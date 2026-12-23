@@ -1406,7 +1406,7 @@ describe("generated documentation", () => {
     );
     expect(readme).not.toContain("`TransportOptions.proxy()`");
     expect(() =>
-      TransportOptions.builder().proxy("socks5://proxy:1080"),
+      TransportOptions.builder().proxy("socks5://proxy:1080").build(),
     ).toThrow(TypeError);
   });
 

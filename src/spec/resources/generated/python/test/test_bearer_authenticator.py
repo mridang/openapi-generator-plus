@@ -350,8 +350,10 @@ class TestBearerBehaviours:
             host="https://api.example.com", token_provider=lambda: "abc\ndef"
         )
 
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError) as refused:
             auth.get_auth_headers()
+
+        assert "abc" not in str(refused.value)
 
     @pytest.mark.bhv("auth012")
     def test_each_rejected_credential_raises_a_message_that_states_why_it_was_refused(

@@ -77,6 +77,8 @@ struct FakeApiClient {
     last_method: Mutex<Option<String>>,
     discovery_no_redirect: Mutex<Option<bool>>,
     get_count: Mutex<u32>,
+    post_count: Mutex<u32>,
+    retries: u32,
     gate_posts: AtomicBool,
     post_entered: AtomicBool,
     post_released: AtomicBool,
@@ -96,10 +98,18 @@ impl FakeApiClient {
             last_method: Mutex::new(None),
             discovery_no_redirect: Mutex::new(None),
             get_count: Mutex::new(0),
+            post_count: Mutex::new(0),
+            retries: 0,
             gate_posts: AtomicBool::new(false),
             post_entered: AtomicBool::new(false),
             post_released: AtomicBool::new(false),
         }
+    }
+
+    fn retrying(clock: Arc<dyn Clock>, retries: u32) -> Self {
+        let mut client = Self::with_clock(clock);
+        client.retries = retries;
+        client
     }
 
     /// Makes every POST (a token request) wait, once it has started, until
@@ -120,6 +130,10 @@ impl FakeApiClient {
 
     fn get_count(&self) -> u32 {
         *self.get_count.lock().unwrap()
+    }
+
+    fn post_count(&self) -> u32 {
+        *self.post_count.lock().unwrap()
     }
 
     fn enqueue(&self, body: &str, status_code: u16) {
@@ -167,6 +181,10 @@ impl ApiClient for FakeApiClient {
         self.clock.clone()
     }
 
+    fn max_retries(&self) -> u32 {
+        self.retries
+    }
+
     fn send_request_with_options(
         &self,
         method: &str,
@@ -207,6 +225,9 @@ impl ApiClient for FakeApiClient {
         if method == "GET" {
             let mut get_count = self.get_count.lock().unwrap();
             *get_count += 1;
+        }
+        if method == "POST" {
+            *self.post_count.lock().unwrap() += 1;
         }
         {
             let mut last_url = self.last_url.lock().unwrap();
@@ -384,6 +405,27 @@ async fn throws_when_discovery_returns_a_non_2xx_status() {
         .downcast_ref::<InternalServerErrorException>()
         .unwrap_or_else(|| panic!("expected InternalServerErrorException, got: {}", err));
     assert_eq!(internal.server_error().api_error().status_code(), 500);
+}
+
+/// The discovery request is retried under the retry settings and the token request is sent once.
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoidc060 */
+async fn the_discovery_request_is_retried_under_the_retry_settings_and_the_token_request_is_sent_once()
+{
+    let client = Arc::new(FakeApiClient::retrying(Arc::new(FakeClock::new()), 1));
+    client.enqueue("unavailable", 503);
+    client.enqueue_cached(DISCOVERY, "public, max-age=3600");
+    client.enqueue("unavailable", 503);
+    let mut auth = create_authenticator();
+    auth.set_api_client(client.clone());
+
+    auth.build_authorization_url("")
+        .await
+        .expect("the discovery succeeds on its retry");
+    assert_eq!(2, client.get_count());
+
+    assert!(auth.exchange_code("oidc-code").await.is_err(), "the token endpoint answers 503");
+    assert_eq!(1, client.post_count());
 }
 
 /// A 404 from discovery is a `NotFoundException`.

@@ -144,6 +144,16 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
     }
 
     /**
+     * The request timeout of the transport in milliseconds, or null when it is disabled.
+     *
+     * @internal Not part of the public API; read by the SDK's call path.
+     */
+    public function transportTimeoutMs(): ?int
+    {
+        return $this->transportOptions->timeout;
+    }
+
+    /**
      * The sleeper this transport waits through: the injected one, or {@see SystemSleeper}.
      *
      * @internal Not part of the public API; read by the SDK's call path.
@@ -375,16 +385,6 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         $mergedHeaders = $noDefaultHeaders
             ? $headers
             : $this->mergeHeaders($this->transportOptions->defaultHeaders, $headers);
-        /* A CR, LF or NUL in a header value would end the header line early and let
-         * the rest be read as a forged header, so it is refused before the transport
-         * is touched. The value is never echoed: only the header name is named. */
-        foreach ($mergedHeaders as $headerName => $headerValue) {
-            if (preg_match("/[\r\n\0]/", $headerValue) === 1) {
-                throw new \InvalidArgumentException(
-                    "Header '$headerName' must not contain CR, LF, or NUL characters"
-                );
-            }
-        }
         /* Field names are case-insensitive (RFC 9110 section 5.1): a caller's
          * user-agent or x-request-id in any casing wins and is left as written. */
         $presentHeaders = array_change_key_case($mergedHeaders, CASE_LOWER);
@@ -437,6 +437,17 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             $upperMethod = strtoupper($method);
             if (in_array($upperMethod, ['POST', 'PUT', 'PATCH'], true)) {
                 $mergedHeaders['Content-Length'] = '0';
+            }
+        }
+
+        /* A CR, LF or NUL in a header value would end the header line early and let
+         * the rest be read as a forged header, so it is refused before the transport
+         * is touched. The value is never echoed: only the header name is named. */
+        foreach ($mergedHeaders as $headerName => $headerValue) {
+            if (preg_match("/[\r\n\0]/", $headerValue) === 1) {
+                throw new \InvalidArgumentException(
+                    "Header '$headerName' contains a line break or NUL byte; the value is not shown"
+                );
             }
         }
 
@@ -628,10 +639,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     $currentBody = $redirectBody;
                     $currentHeaders = $redirectHeaders;
                     if ($this->remainingTimeout() === 0.0) {
-                        throw new NetworkTimeoutException(
-                            "API Request timed out: the $timeoutMs ms timeout "
-                            . "was spent before following the redirect to $nextUrl"
-                        );
+                        throw new NetworkTimeoutException('Request timed out');
                     }
                     $response = $execute($nextMethod, $nextUrl, $redirectHeaders, $redirectBody);
                     $hops++;
@@ -722,6 +730,36 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         } finally {
             $this->callTimeoutMs = null;
         }
+    }
+
+    /**
+     * Sends the OpenID Connect discovery request under the retry settings of the transport, with
+     * no default headers, so the caller's API credentials never reach the identity provider. The
+     * retries and their backoff are those of {@see sendWithRetries()}.
+     *
+     * @internal used by the OpenID Connect authenticator, not part of the public API
+     * @param array<string, string> $headers the headers of the discovery request
+     */
+    public function sendDiscoveryRequest(string $url, array $headers): ApiHttpResponse
+    {
+        $response = $this->sendAndRetry(
+            'GET',
+            $url,
+            static fn (): array => $headers,
+            null,
+            $this->transportOptions->timeout,
+            $this->transportOptions->maxRetries,
+            fn (array $attemptHeaders): ApiHttpResponse => $this->sendRequest(
+                'GET',
+                $url,
+                $attemptHeaders,
+                null,
+                noDefaultHeaders: true
+            )
+        );
+        assert($response instanceof ApiHttpResponse);
+
+        return $response;
     }
 
     /**

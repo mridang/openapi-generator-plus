@@ -9,6 +9,10 @@ import { ApiException } from '../src/errors/api-exception{{importFileExtension}}
 import { NetworkException } from '../src/errors/network-exception{{importFileExtension}}';
 import { OAuth2TokenException } from '../src/errors/oauth2-token-exception{{importFileExtension}}';
 import { SerializationException } from '../src/errors/serialization-exception{{importFileExtension}}';
+import { OAuth2ServerException } from '../src/errors/oauth2-server-exception{{importFileExtension}}';
+import { DefaultApiClient } from '../src/default-api-client{{importFileExtension}}';
+import { TransportOptions } from '../src/transport-options{{importFileExtension}}';
+import * as http from 'node:http';
 import type { ApiClient } from '../src/api-client{{importFileExtension}}';
 import type { ApiHttpResponse } from '../src/api-http-response{{importFileExtension}}';
 import { FakeClock } from './fake-clock{{importFileExtension}}';
@@ -204,6 +208,59 @@ describe('OpenIdConnectAuthenticator', () => {
     const error = await authenticator.buildAuthorizationUrl().catch((e: unknown) => e);
 
     expect((error as Error).constructor).toBe(InternalServerErrorException);
+  });
+
+  // bhv: authoidc060
+  test('the discovery request is retried under the retry settings and the token request is sent once', async () => {
+    const counts = { discovery: 0, token: 0 };
+    let base = '';
+    const server = http.createServer((request, response) => {
+      if (request.url === '/.well-known/openid-configuration') {
+        counts.discovery += 1;
+        if (counts.discovery === 1) {
+          response.writeHead(503, { 'Retry-After': '0', 'Content-Type': 'text/plain' });
+          response.end('busy');
+          return;
+        }
+        response.writeHead(200, { 'Content-Type': 'application/json' });
+        response.end(JSON.stringify({
+          issuer: base,
+          authorization_endpoint: `${base}/authorize`,
+          token_endpoint: `${base}/token`
+        }));
+        return;
+      }
+      counts.token += 1;
+      response.writeHead(503, { 'Content-Type': 'text/plain' });
+      response.end('busy');
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+    const transport = new DefaultApiClient(TransportOptions.builder().maxRetries(2).build());
+    try {
+      const oidc = new OpenIdConnectAuthenticator(
+        base,
+        `${base}/.well-known/openid-configuration`,
+        'my-client-id',
+        'my-client-secret',
+        'https://myapp.example.com/callback',
+        ['profile']
+      );
+      oidc.setApiClient(transport);
+
+      await oidc.buildAuthorizationUrl();
+      expect(counts.discovery).toBe(2);
+
+      const exchanged = oidc.exchangeCode('my-auth-code');
+      const error = await exchanged.catch((e: unknown) => e);
+      expect((error as Error).constructor).toBe(OAuth2ServerException);
+      expect((error as OAuth2ServerException).statusCode).toBe(503);
+      expect(counts.token).toBe(1);
+    } finally {
+      await transport.close();
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
   });
 
   // bhv: authoauthtwoauthcode018

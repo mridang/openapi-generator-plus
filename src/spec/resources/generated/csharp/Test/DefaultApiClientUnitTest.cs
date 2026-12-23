@@ -3399,24 +3399,52 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a request header value with a carriage return or line feed is refused before sending"
+        DisplayName = "a request header value with a carriage return, line feed or NUL byte is refused before sending"
     )]
     [Trait("bhv", "headers031")]
-    public async global::System.Threading.Tasks.Task ARequestHeaderValueWithACarriageReturnOrLineFeedIsRefusedBeforeSending()
+    public async global::System.Threading.Tasks.Task ARequestHeaderValueWithACarriageReturnLineFeedOrNULByteIsRefusedBeforeSending()
     {
         var handler = new ScriptedRedirectHandler([]);
+        var defaultHeaderClient = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().DefaultHeader("X-Trace", "a\r\nInjected: 1").Build()
+        );
         var client = new DefaultApiClient(new HttpClient(handler));
 
-        var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
-            client.SendRequestAsync(
+        var defaultHeader = await Assert.ThrowsAsync<ArgumentException>(() =>
+            defaultHeaderClient.SendRequestAsync(
                 "GET",
                 new Uri("https://secure.example.com/start"),
-                new Dictionary<string, string> { ["X-Custom"] = "ok\r\nInjected: yes" },
+                new Dictionary<string, string>(),
                 null
             )
         );
+        Assert.Equal(
+            "Header 'X-Trace' contains a line break or NUL byte; the value is not shown",
+            defaultHeader.Message
+        );
+        Assert.Empty(handler.Requests);
 
-        Assert.Contains("X-Custom", ex.Message, StringComparison.Ordinal);
+        var perCall = await Assert.ThrowsAsync<ArgumentException>(() =>
+            client.SendRequestAsync(
+                "GET",
+                new Uri("https://secure.example.com/start"),
+                new Dictionary<string, string> { ["X-Trace"] = "a\0b" },
+                null
+            )
+        );
+        Assert.Equal("Header 'X-Trace' contains a line break or NUL byte; the value is not shown", perCall.Message);
+        Assert.Empty(handler.Requests);
+
+        var bareLf = await Assert.ThrowsAsync<ArgumentException>(() =>
+            client.SendRequestAsync(
+                "GET",
+                new Uri("https://secure.example.com/start"),
+                new Dictionary<string, string> { ["X-Trace"] = "a\nb" },
+                null
+            )
+        );
+        Assert.Equal("Header 'X-Trace' contains a line break or NUL byte; the value is not shown", bareLf.Message);
         Assert.Empty(handler.Requests);
     }
 
@@ -5109,18 +5137,30 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "an unreadable directory or empty CA certificate path fails at build naming the file"
+        DisplayName = "an unreadable directory or a CA certificate file with no certificate fails at construction naming the file"
     )]
     [Trait("bhv", "transport077")]
-    public void AnUnreadableDirectoryOrEmptyCACertificatePathFailsAtBuildNamingTheFile()
+    public void AnUnreadableDirectoryOrACACertificateFileWithNoCertificateFailsAtConstructionNamingTheFile()
     {
-        string directory = Path.GetTempPath()
-            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        string directory = Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         var transport = TransportOptions.Builder().CaCertPath(directory).Build();
 
         var ex = Assert.Throws<ArgumentException>(() => new DefaultApiClient(transport));
 
         Assert.Contains(directory, ex.Message, StringComparison.Ordinal);
+
+        string path = Path.GetTempFileName();
+        try
+        {
+            global::System.IO.File.WriteAllText(path, "this file holds no certificate\n");
+            var empty = TransportOptions.Builder().CaCertPath(path).Build();
+            var emptyEx = Assert.Throws<ArgumentException>(() => new DefaultApiClient(empty));
+            Assert.Equal($"failed to parse CA certificate from \"{path}\": no PEM blocks found", emptyEx.Message);
+        }
+        finally
+        {
+            global::System.IO.File.Delete(path);
+        }
     }
 
     [Fact(
@@ -6806,7 +6846,7 @@ public class DefaultApiClientUnitTest
         );
 
         long started = Stopwatch.GetTimestamp();
-        await Assert.ThrowsAsync<PetstoreClient.Errors.NetworkTimeoutException>(() =>
+        var timeout = await Assert.ThrowsAsync<PetstoreClient.Errors.NetworkTimeoutException>(() =>
             client.SendRequestAsync(
                 "GET",
                 new Uri(server.Url("/items/blob")),
@@ -6820,6 +6860,7 @@ public class DefaultApiClientUnitTest
             )
         );
 
+        Assert.Equal("Request timed out", timeout.Message);
         Assert.True(
             Stopwatch.GetElapsedTime(started) < TimeSpan.FromSeconds(3),
             "the trickling body was cut off by the per-call timeout"

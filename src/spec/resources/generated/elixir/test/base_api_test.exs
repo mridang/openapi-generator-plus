@@ -283,6 +283,26 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert error.status_code == 401
   end
 
+  @tag bhv: "redirects060"
+  test "a 3xx response that reaches an operation is raised as the API error for its status" do
+    state = answering_state(Req.Response.new(status: 304, body: ""))
+
+    assert {:error, %PetstoreClient.Errors.ApiException{} = error} =
+             PetstoreClient.Api.BaseApi.invoke_api(
+               state,
+               :get,
+               "/things",
+               %{},
+               %{},
+               nil,
+               ["application/json"],
+               "application/json",
+               nil
+             )
+
+    assert error.status_code == 304
+  end
+
   @tag bhv: "errors059"
   test "a 403 response maps to the forbidden error", %{state: state} do
     assert {:error, error} =
@@ -4757,6 +4777,87 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     assert length(api_requests(client)) == 1
     assert length(token_requests(client)) == 2
+  end
+
+  @tag bhv: "retries061"
+  test "the replay after a 401 is retried with its own retry count" do
+    statuses = [503, 401, 503, 200]
+    token = token_answer(fn _ -> 200 end)
+
+    client =
+      ScriptedApiClient.new(fn url, headers, requests ->
+        if String.ends_with?(url, "/token") do
+          token.(url, headers, requests)
+        else
+          sent =
+            Enum.count(requests, fn {requested, _} ->
+              not String.ends_with?(requested, "/token")
+            end)
+
+          %PetstoreClient.ApiHttpResponse{
+            status_code: Enum.at(statuses, sent - 1),
+            headers: %{"retry-after" => "0"},
+            body: ""
+          }
+        end
+      end)
+
+    assert {:ok, _} =
+             PetstoreClient.Api.BaseApi.invoke_api(
+               oauth_state(client),
+               :put,
+               "/things",
+               %{},
+               %{},
+               nil,
+               ["application/json"],
+               "application/json",
+               nil,
+               nil,
+               max_retries: 1
+             )
+
+    assert length(api_requests(client)) == 4
+  end
+
+  @tag bhv: "retries060"
+  test "the replay after a 401 runs under the deadline of the call" do
+    {:ok, hits} = Agent.start_link(fn -> 0 end)
+
+    adapter = fn request ->
+      if String.ends_with?(URI.to_string(request.url), "/token") do
+        body = Jason.encode!(%{"access_token" => "tok", "expires_in" => 3600})
+        {request, Req.Response.new(status: 200, body: body)}
+      else
+        hit = Agent.get_and_update(hits, fn count -> {count + 1, count + 1} end)
+        Process.sleep(700)
+        {request, Req.Response.new(status: if(hit == 1, do: 401, else: 200), body: "")}
+      end
+    end
+
+    transport =
+      PetstoreClient.TransportOptions.new(
+        req_options: [adapter: adapter],
+        timeout: 1000,
+        max_retries: 0
+      )
+
+    client = PetstoreClient.DefaultApiClient.new(transport)
+
+    assert {:error, %PetstoreClient.Errors.NetworkTimeoutException{} = error} =
+             PetstoreClient.Api.BaseApi.invoke_api(
+               oauth_state(client),
+               :put,
+               "/things",
+               %{},
+               %{},
+               nil,
+               ["application/json"],
+               "application/json",
+               nil
+             )
+
+    assert error.message == "Request timed out"
   end
 
   @tag bhv: "retries002"

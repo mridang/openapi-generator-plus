@@ -36,7 +36,7 @@ pub(crate) fn unsupported_setting(
 }
 
 /// Checks that a CA bundle holds certificates the TLS stack can use, so a bad
-/// one is reported when the options are built and not when the client is.
+/// one is reported when the client is constructed and not later.
 pub(crate) fn check_ca_bundle(pem: &[u8]) -> Result<(), String> {
     let certs = reqwest::Certificate::from_pem_bundle(pem).map_err(|e| e.to_string())?;
     /* A DER-shaped block that is not an X.509 certificate is only rejected
@@ -57,7 +57,7 @@ pub(crate) fn root_certificates(pem: &[u8]) -> Vec<reqwest::Certificate> {
     reqwest::Certificate::from_pem_bundle(pem).unwrap_or_default()
 }
 
-pub(crate) fn build_http_client(opts: &TransportOptions) -> Client {
+pub(crate) fn build_http_client(opts: &TransportOptions, ca_pem: Option<&[u8]>) -> Client {
     /* `TransportOptions::proxy` is the only proxy source: reqwest would
      * otherwise honour HTTP(S)_PROXY / ALL_PROXY / NO_PROXY and the system
      * settings, silently routing traffic through a proxy the caller never
@@ -78,13 +78,13 @@ pub(crate) fn build_http_client(opts: &TransportOptions) -> Client {
     builder = builder.danger_accept_invalid_certs(!opts.verify_ssl());
     builder = builder.danger_accept_invalid_hostnames(!opts.verify_ssl());
 
-    /* The CA bundle was read and parsed by TransportOptionsBuilder::build,
-     * which reports an unreadable file as ConfigurationException::InvalidCaCertificate
+    /* The CA bundle was read and parsed when the client was constructed, which
+     * reports an unreadable or unusable file as ConfigurationException::InvalidCaCertificate
      * rather than silently falling back to the system trust store.
      * A configured CA is the only trust anchor: the built-in (native) roots are
      * turned off so a certificate from any public or OS-installed CA is refused,
      * matching the SDKs that pin to the given CA. */
-    if let Some(pem) = opts.ca_cert_pem() {
+    if let Some(pem) = ca_pem {
         builder = builder.tls_certs_only(root_certificates(pem));
     }
 

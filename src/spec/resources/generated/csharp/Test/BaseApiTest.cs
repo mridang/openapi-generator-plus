@@ -1630,6 +1630,35 @@ public class BaseApiTest
         Assert.Equal("name=alice&tags=a&tags=b", client.CapturedBody?.ToString());
     }
 
+    private sealed class ScriptedAnswerHandler(params (int Status, int DelayMs, string? RetryAfter)[] answers)
+        : HttpMessageHandler
+    {
+        public int Requests { get; private set; }
+
+        protected override async global::System.Threading.Tasks.Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            var (status, delayMs, retryAfter) = answers[Math.Min(Requests, answers.Length - 1)];
+            Requests++;
+            await global::System.Threading.Tasks.Task
+                .Delay(delayMs, cancellationToken)
+                .ConfigureAwait(false);
+            var response = new System.Net.Http.HttpResponseMessage(
+                (System.Net.HttpStatusCode)status
+            )
+            {
+                Content = new System.Net.Http.StringContent("{}"),
+            };
+            if (retryAfter is not null)
+            {
+                _ = response.Headers.TryAddWithoutValidation("Retry-After", retryAfter);
+            }
+            return response;
+        }
+    }
+
     [Fact(
         DisplayName = "form keys and values percent encode reserved characters and a literal plus sign is encoded"
     )]
@@ -3256,6 +3285,58 @@ public class BaseApiTest
         Assert.Equal("Bearer t2", client.Authorizations[1]);
     }
 
+    [Fact(DisplayName = "the replay after a 401 is retried with its own retry count")]
+    [Trait("bhv", "retries061")]
+    public async global::System.Threading.Tasks.Task TheReplayAfter401IsRetriedWithItsOwnRetryCount()
+    {
+        var handler = new ScriptedAnswerHandler(
+            (503, 0, "0"),
+            (401, 0, null),
+            (503, 0, "0"),
+            (200, 0, null)
+        );
+        var api = new TestableApi(
+            new DefaultApiClient(TransportOptions.Builder().HttpMessageHandler(handler).Build()),
+            "http://localhost",
+            new RefreshableAuthenticator()
+        );
+
+        _ = await api.CallWithCallOptionsAsync<object>(
+            "/items",
+            [],
+            null,
+            new Dictionary<string, string>(),
+            1
+        );
+
+        Assert.Equal(4, handler.Requests);
+    }
+
+    [Fact(DisplayName = "the replay after a 401 runs under the deadline of the call")]
+    [Trait("bhv", "retries060")]
+    public async global::System.Threading.Tasks.Task TheReplayAfter401RunsUnderTheDeadlineOfTheCall()
+    {
+        var handler = new ScriptedAnswerHandler((401, 700, null), (200, 700, null));
+        var api = new TestableApi(
+            new DefaultApiClient(TransportOptions.Builder().HttpMessageHandler(handler).Build()),
+            "http://localhost",
+            new RefreshableAuthenticator()
+        );
+
+        var ex = await Assert.ThrowsAsync<NetworkTimeoutException>(() =>
+            api.CallWithCallOptionsAsync<object>(
+                "/items",
+                [],
+                1000,
+                new Dictionary<string, string>(),
+                0
+            )
+        );
+
+        Assert.Equal("Request timed out", ex.Message);
+        Assert.Equal(2, handler.Requests);
+    }
+
     [Fact(DisplayName = "a bearer authenticator never replays")]
     [Trait("bhv", "retries002")]
     public async global::System.Threading.Tasks.Task ABearerAuthenticatorNeverReplays()
@@ -4657,6 +4738,27 @@ public class BaseApiTest
         );
 
         Assert.Equal(status, ex.StatusCode);
+    }
+
+    [Fact(DisplayName = "a 3xx response that reaches an operation is raised as the API error for its status")]
+    [Trait("bhv", "redirects060")]
+    public async global::System.Threading.Tasks.Task A3xxResponseThatReachesAnOperationIsRaisedAsTheAPIErrorForItsStatus()
+    {
+        var api = new TestableApi(new CallOptionsApiClient(304, ""), "http://localhost");
+
+        var ex = await Assert.ThrowsAnyAsync<ApiException>(() =>
+            api.CallAsync<object>(
+                "GET",
+                "/items",
+                new Dictionary<string, object?>(),
+                new Dictionary<string, string>(),
+                null,
+                ["application/json"],
+                "application/json"
+            )
+        );
+
+        Assert.Equal(304, ex.StatusCode);
     }
 
     [Fact(

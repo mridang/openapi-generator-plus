@@ -127,13 +127,22 @@ defmodule PetstoreClient.DefaultApiClient do
         case :public_key.pem_decode(contents) do
           [] ->
             raise ArgumentError,
-                  "failed to parse CA certificate from #{inspect(path)}: " <>
-                    "no PEM blocks found or unparseable"
+                  "failed to parse CA certificate from #{inspect(path)}: no PEM blocks found"
 
-          _entries ->
-            :ok
+          entries ->
+            Enum.each(entries, &validate_pem_entry!(&1, path))
         end
     end
+  end
+
+  # A PEM block that is present must also decode; the cause's message follows the colon.
+  defp validate_pem_entry!(entry, path) do
+    _ = :public_key.pem_entry_decode(entry)
+    :ok
+  rescue
+    error ->
+      raise ArgumentError,
+            "failed to parse CA certificate from #{inspect(path)}: " <> Exception.message(error)
   end
 
   # Finch's proxy tuple has no slot for basic-auth credentials,
@@ -523,7 +532,19 @@ defmodule PetstoreClient.DefaultApiClient do
         {serialized_body, merged}
       end
 
+    ensure_header_values!(merged)
     {merged, serialized_body}
+  end
+
+  # A header value holding a line break or a NUL byte is refused before any byte is
+  # sent, whatever layer it came from. The message names the header and never the value.
+  defp ensure_header_values!(headers) do
+    Enum.each(headers, fn {name, value} ->
+      if String.contains?(to_string(value), ["\r", "\n", <<0>>]) do
+        raise ArgumentError,
+              "Header '#{name}' contains a line break or NUL byte; the value is not shown"
+      end
+    end)
   end
 
   # Only advertise "br" when the optional :brotli NIF is actually loaded, and
@@ -562,7 +583,7 @@ defmodule PetstoreClient.DefaultApiClient do
   # the Req exception as `cause`.
   defp transport_error(%Req.TransportError{reason: :timeout} = e) do
     PetstoreClient.Errors.NetworkTimeoutException.exception(
-      message: Exception.message(e),
+      message: "Request timed out",
       status_code: 0,
       cause: e
     )
@@ -574,7 +595,7 @@ defmodule PetstoreClient.DefaultApiClient do
   # other three deadlines and gets the same type.
   defp transport_error(%Finch.Error{reason: :pool_timeout} = e) do
     PetstoreClient.Errors.NetworkTimeoutException.exception(
-      message: Exception.message(e),
+      message: "Request timed out",
       status_code: 0,
       cause: e
     )
@@ -1408,8 +1429,7 @@ defmodule PetstoreClient.DefaultApiClient do
 
       :timeout ->
         raise PetstoreClient.Errors.NetworkTimeoutException,
-          message:
-            "request exceeded total timeout of #{call_timeout || client.transport_options.timeout}ms",
+          message: "Request timed out",
           status_code: 0
     end
   end
@@ -1431,7 +1451,7 @@ defmodule PetstoreClient.DefaultApiClient do
     :ok
   end
 
-  defp run_hop(deadline, req_fun, client, {call_timeout, tokens}) when tokens != [] do
+  defp run_hop(deadline, req_fun, client, {_call_timeout, tokens}) when tokens != [] do
     total =
       if deadline,
         do: max(deadline - PetstoreClient.Clock.for_client(client).monotonic_ms(), 0),
@@ -1456,13 +1476,12 @@ defmodule PetstoreClient.DefaultApiClient do
 
       :timeout ->
         raise PetstoreClient.Errors.NetworkTimeoutException,
-          message:
-            "request exceeded total timeout of #{call_timeout || client.transport_options.timeout}ms",
+          message: "Request timed out",
           status_code: 0
     end
   end
 
-  defp run_hop(deadline, req_fun, client, {call_timeout, _tokens}) do
+  defp run_hop(deadline, req_fun, client, {_call_timeout, _tokens}) do
     case deadline do
       nil ->
         case req_fun.() do
@@ -1489,8 +1508,7 @@ defmodule PetstoreClient.DefaultApiClient do
 
           nil ->
             raise PetstoreClient.Errors.NetworkTimeoutException,
-              message:
-                "request exceeded total timeout of #{call_timeout || client.transport_options.timeout}ms",
+              message: "Request timed out",
               status_code: 0
         end
     end

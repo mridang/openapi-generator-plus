@@ -4739,6 +4739,141 @@ public class BaseApiTest {
     assertEquals(1, auth.invalidations);
   }
 
+  @Test
+  @Tag("retries061")
+  @DisplayName("the replay after a 401 is retried with its own retry count")
+  void theReplayAfterA401IsRetriedWithItsOwnRetryCount() throws Exception {
+    var hits = new java.util.concurrent.atomic.AtomicInteger();
+    int[] statuses = {503, 401, 503, 200};
+    var server =
+        com.sun.net.httpserver.HttpServer.create(
+            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          int status = statuses[Math.min(hits.getAndIncrement(), statuses.length - 1)];
+          exchange.getRequestBody().readAllBytes();
+          byte[] reply = "{}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().add("Content-Type", "application/json");
+          exchange.getResponseHeaders().add("Retry-After", "0");
+          exchange.sendResponseHeaders(status, reply.length);
+          exchange.getResponseBody().write(reply);
+          exchange.close();
+        });
+    server.start();
+    try {
+      var api =
+          new TestableApi(
+              new DefaultApiClient(TransportOptions.builder().maxRetries(1).jitter(false).build()),
+              "http://127.0.0.1:" + server.getAddress().getPort(),
+              new RotatingTokenAuthenticator(true));
+      api.call(
+          "POST",
+          "/items",
+          new HashMap<>(),
+          new HashMap<>(),
+          "{}",
+          new String[] {"application/json"},
+          "application/json",
+          null,
+          null);
+      assertEquals(4, hits.get());
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("retries060")
+  @DisplayName("the replay after a 401 runs under the deadline of the call")
+  void theReplayAfterA401RunsUnderTheDeadlineOfTheCall() throws Exception {
+    var hits = new java.util.concurrent.atomic.AtomicInteger();
+    var server =
+        com.sun.net.httpserver.HttpServer.create(
+            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          int status = hits.getAndIncrement() == 0 ? 401 : 200;
+          exchange.getRequestBody().readAllBytes();
+          try {
+            Thread.sleep(700);
+          } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+          }
+          byte[] reply = "{}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().add("Content-Type", "application/json");
+          exchange.sendResponseHeaders(status, reply.length);
+          exchange.getResponseBody().write(reply);
+          exchange.close();
+        });
+    server.start();
+    try {
+      var api =
+          new TestableApi(
+              new DefaultApiClient(TransportOptions.builder().timeout(1000).maxRetries(0).build()),
+              "http://127.0.0.1:" + server.getAddress().getPort(),
+              new RotatingTokenAuthenticator(true));
+      com.example.petstore.errors.NetworkTimeoutException timeout =
+          assertThrowsExactly(
+              com.example.petstore.errors.NetworkTimeoutException.class,
+              () ->
+                  api.call(
+                      "POST",
+                      "/items",
+                      new HashMap<>(),
+                      new HashMap<>(),
+                      "{}",
+                      new String[] {"application/json"},
+                      "application/json",
+                      null,
+                      null));
+      assertEquals("Request timed out", timeout.getMessage());
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  @Test
+  @Tag("redirects060")
+  @DisplayName("a 3xx response that reaches an operation is raised as the API error for its status")
+  void aThreeXxResponseThatReachesAnOperationIsRaisedAsTheApiErrorForItsStatus() throws Exception {
+    var server =
+        com.sun.net.httpserver.HttpServer.create(
+            new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+    server.createContext(
+        "/",
+        exchange -> {
+          exchange.getRequestBody().readAllBytes();
+          exchange.sendResponseHeaders(304, -1);
+          exchange.close();
+        });
+    server.start();
+    try {
+      var api =
+          new TestableApi(
+              new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
+              "http://127.0.0.1:" + server.getAddress().getPort());
+      ApiException refused =
+          assertThrowsExactly(
+              ApiException.class,
+              () ->
+                  api.call(
+                      "GET",
+                      "/items",
+                      new HashMap<>(),
+                      new HashMap<>(),
+                      null,
+                      new String[] {"application/json"},
+                      "application/json",
+                      null,
+                      null));
+      assertEquals(304, refused.getStatusCode());
+    } finally {
+      server.stop(0);
+    }
+  }
+
   static Stream<Arguments> misc212ErrorStatuses() {
     return Stream.of(
         Arguments.of(404, NotFoundException.class),

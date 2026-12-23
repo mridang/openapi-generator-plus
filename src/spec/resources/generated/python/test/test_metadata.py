@@ -534,10 +534,10 @@ class TestReadmeAndSkillsText:
             assert "cookie-octet" in text
 
     @pytest.mark.bhv("options044")
-    def test_readme_names_the_builder_setter_that_rejects_a_socks_proxy(self) -> None:
+    def test_readme_names_the_build_step_that_rejects_a_socks_proxy(self) -> None:
         readme = self._read("README.md")
         assert (
-            "`TransportOptions.builder().proxy()` accepts only `http://` and `https://` URLs."
+            "`TransportOptions.builder().proxy()` takes only `http://` and `https://` URLs, and `build()` checks the value and refuses any other one."
             in readme
         )
         assert "`TransportOptions.proxy()`" not in readme

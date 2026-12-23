@@ -108,7 +108,7 @@ Where: `api/api.mustache` (the `signatureArgs` loop), `api/options.mustache`.
 Test: server-override rows in `test/api/pet_api_test.mustache`.
 
 ### Injected transport (S9)
-Rule: `TransportOptionsBuilder.HttpClient(HttpDoer)` accepts any value with `Do(*http.Request) (*http.Response, error)` (an `*http.Client` is wrapped), and `TransportOptionsBuilder.RoundTripper(http.RoundTripper)` wraps the caller's round tripper with the SDK defaults. Supplying both, or combining one with the SDK's own proxy, TLS or pool settings, fails `Build()` with `ErrTransportConflict`; the SDK never closes a caller-supplied client. Landed.
+Rule: `TransportOptionsBuilder.HttpClient(HttpDoer)` accepts any value with `Do(*http.Request) (*http.Response, error)` (an `*http.Client` is wrapped), and `TransportOptionsBuilder.RoundTripper(http.RoundTripper)` wraps the caller's round tripper with the SDK defaults. Supplying both fails `Build()` with `ErrTransportConflict`; combining one with the SDK's own proxy, `caCertPath` or `verifySsl(false)` setting fails `Build()` with `ErrInvalidProxyURL`, naming the setting and the client. Redirect settings are not a conflict. The SDK never closes a caller-supplied client. Landed.
 Why: OpenAI, Stainless, Speakeasy, Fern, Azure and Stripe SDKs all accept the standard client. Go is done.
 Where: `transport_options.mustache`, `default_api_client.mustache` (`newPolicyClient`, `locationGuardTransport`), `client.mustache`, `readme.mustache`.
 Test: `test/transport_options_test.mustache`, `test/default_api_client_test.mustache`.
@@ -144,7 +144,7 @@ Where: `configuration.mustache`, `transport_options.mustache`.
 Test: `test/configuration_test.mustache`, `test/transport_options_test.mustache`.
 
 ### Timeouts, redirects, validation timing (S16, D76, D77, D79, D72, D73)
-Rule: one end-to-end timeout budget; a caller-supplied stream or file handle is never closed; proxy URL validation happens in `Build()`, not in the builder setter (the setter stores `proxyErr`); `caCertPath` is validated even when `verifySsl` is false. `Build()` rejects a zero or negative timeout with `ErrInvalidTimeout` and the canonical text `invalid timeout: must be a positive number of milliseconds (got N)` (D77, batch 6); `nil` is the only way to ask for no timeout.
+Rule: one end-to-end timeout budget; a caller-supplied stream or file handle is never closed; proxy value validation happens in `Build()`, not in the builder setter (the setter stores the raw value, and `ClearProxy()` removes it, so an empty string is refused rather than clearing); `caCertPath` is validated even when `verifySsl` is false. `Build()` rejects a zero or negative timeout with `ErrInvalidTimeout` and the canonical text `invalid timeout: must be a positive number of milliseconds (got N)` (D77, batch 6); `nil` is the only way to ask for no timeout.
 Why: the budget used to apply per hop; redirects could multiply it.
 Where: `default_api_client.mustache`, `transport_options.mustache`.
 Test: `test/transport_options_test.mustache`, `test/default_api_client_test.mustache`.

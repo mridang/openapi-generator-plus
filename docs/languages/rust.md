@@ -230,7 +230,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 | Setting | Native | `wasm32-unknown-unknown` |
 |---|---|---|
-| `proxy`, `ca_cert_path`, `verify_ssl(false)` | honoured | `TransportOptionsBuilder::build` returns `ConfigurationException::InvalidArgument`, so nothing is silently ignored |
+| `proxy`, `ca_cert_path`, `verify_ssl(false)` | honoured | a bad proxy URL fails `TransportOptionsBuilder::build` with `ConfigurationException::InvalidProxy`, and a bad CA file fails `DefaultApiClient::try_new` with `ConfigurationException::InvalidCaCertificate`, so nothing is silently ignored |
 | `follow_redirects`, `max_redirects` | the SDK follows redirects itself | accepted; the browser follows redirects, so the SDK never sees a 3xx and the cap does not apply |
 | `BodySource::of_file` and a file part | streamed from disk | the constructor exists and opening it fails with an `io::Error` of kind `Unsupported` |
 | request bodies from a stream | sent as they are read | collected into memory first, because `fetch` cannot stream a request body |

@@ -738,6 +738,7 @@
       def self.decode: (String?) -> untyped
     end
     attr_reader clock: untyped
+    attr_reader transport_options: TransportOptions
     def jitter: () -> bool
 
     def initialize: (?TransportOptions?, ?clock: untyped) -> void
@@ -752,14 +753,14 @@
     def open_stream: (StreamBody) -> ApiStreamResponse
     def register_stream: (StreamBody) -> void
     def abort_hop: (untyped) -> void
-    def open_hop: (Symbol, String, untyped, Hash[String, String], Float?, Numeric?, StreamSpec) -> StreamBody
+    def open_hop: (Symbol, String, untyped, Hash[String, String], Float?, StreamSpec) -> StreamBody
     def with_client_cancellation: [T] () { () -> T } -> T
     def perform_request: (Symbol | String, String, Hash[String, String], untyped, bool, (^() -> Hash[String, String])?, bool, (Numeric | false)?, Integer?) -> ApiHttpResponse
     def enter_request: () -> void
     def leave_request: () -> void
     def release_connection: () -> void
-    def transmit: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, bool, Numeric?, ?StreamSpec?) -> untyped
-    def transmit_with_retries: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, (^() -> Hash[String, String])?, bool, Numeric?, Integer, ?StreamSpec?) -> untyped
+    def transmit: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, bool, ?StreamSpec?) -> untyped
+    def transmit_with_retries: (Symbol | String, String, Hash[String, String], untyped, bool, Float?, (^() -> Hash[String, String])?, bool, Integer, ?StreamSpec?) -> untyped
     def give_up: (Errors::NetworkException?, untyped) -> untyped
     def retryable_network_error?: (Errors::NetworkException) -> bool
     def renewed_headers: (^() -> Hash[String, String]) -> Hash[String, String]?
@@ -767,7 +768,7 @@
     def retry_delay: (Integer, untyped) -> Float
     def pause: (Float) -> void
     def jitter_sample: () -> Float
-    def run_hop: (Symbol, String, untyped, Hash[String, String], Float?, Numeric?, ?StreamSpec?) -> untyped
+    def run_hop: (Symbol, String, untyped, Hash[String, String], Float?, ?StreamSpec?) -> untyped
     def dispatch: (Symbol, String, untyped, Hash[String, String]) ?{ (untyped) -> void } -> untyped
     def buffered_dispatch: (Symbol, String, untyped, Hash[String, String]) ?{ (untyped) -> void } -> untyped
     def response_too_large: (untyped, untyped, untyped) -> Errors::ResponseTooLargeException
@@ -1300,6 +1301,7 @@
       def append_raw_query: (String, String?) -> String
       def transport_call_options: (untyped) -> Hash[Symbol, untyped]
       def remaining_deadline: (Hash[Symbol, untyped], Float) -> Hash[Symbol, untyped]
+      def replay_call_options: (Hash[Symbol, untyped], untyped, Float) -> Hash[Symbol, untyped]
       def build_query_string: (Hash[String, untyped]) -> String
       def encode_query_value: (untyped, bool) -> String
       def serialize_body: (untyped, String?, ?raw_body: bool) -> untyped

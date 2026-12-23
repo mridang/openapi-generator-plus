@@ -1599,7 +1599,7 @@ test('calling send after close throws the invalid state error', function (): voi
     expect(fn (): mixed => $client->sendRequest('GET', 'http://example.com/after-close', [], null))
         ->toThrow(function (\Exception $e): void {
             expect($e::class)->toBe(\LogicException::class);
-            expect($e->getMessage())->toBe('client closed');
+            expect($e->getMessage())->toBe('ApiClient has been closed and can no longer send requests');
             expect($e)->not->toBeInstanceOf(\PetstoreClient\Errors\OpenAPIException::class);
         });
 })->group('lifecycle023');
@@ -2347,6 +2347,7 @@ test('a per call timeout bounds the whole call including the body and a tricklin
         test()->fail('Expected the trickling body to raise NetworkTimeoutException');
     } catch (NetworkTimeoutException $e) {
         expect($e::class)->toBe(NetworkTimeoutException::class);
+        expect($e->getMessage())->toBe('Request timed out');
     }
 
     expect(microtime(true) - $started)->toBeLessThan(3.0);
@@ -3566,7 +3567,9 @@ test('an unreadable directory or empty CA certificate path fails at build naming
     $empty = (string) tempnam(sys_get_temp_dir(), 'ca');
     try {
         expect(fn (): mixed => new DefaultApiClient(TransportOptions::builder()->caCertPath($empty)->build()))
-            ->toThrow(\InvalidArgumentException::class, $empty);
+            ->toThrow(function (\InvalidArgumentException $e) use ($empty): void {
+                expect($e->getMessage())->toBe('failed to parse CA certificate from "' . $empty . '": no PEM blocks found');
+            });
     } finally {
         unlink($empty);
     }
@@ -3599,15 +3602,28 @@ test('closing a client a second time raises no error and releases nothing furthe
 })->group('lifecycle036');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('a request header value with a carriage return or line feed is refused before sending', function (string $value): void {
-    $client = new DefaultApiClient();
+test('a header value with a line break or NUL byte is refused before sending', function (): void {
+    $refuse = function (?TransportOptions $transport, array $headers, string $name): void {
+        $sent = 0;
+        $client = new StubbedDefaultApiClient(new MockHttpClient(function () use (&$sent): MockResponse {
+            $sent++;
 
-    expect(fn () => $client->sendRequest('GET', 'http://example.com/echo', ['X-Bad' => $value], null))
-        ->toThrow(\InvalidArgumentException::class, 'X-Bad');
-})->group('headers031')->with([
-    'a line feed' => ["a\nInjected: yes"],
-    'a carriage return and line feed' => ["a\r\nInjected: yes"],
-]);
+            return new MockResponse('ok', ['http_code' => 200]);
+        }), $transport);
+
+        expect(fn (): mixed => $client->sendRequest('GET', 'http://example.com/echo', $headers, null))
+            ->toThrow(function (\Exception $e) use ($name): void {
+                expect($e::class)->toBe(\InvalidArgumentException::class);
+                expect($e->getMessage())
+                    ->toBe("Header '$name' contains a line break or NUL byte; the value is not shown");
+            });
+        expect($sent)->toBe(0);
+    };
+
+    $refuse(TransportOptions::builder()->defaultHeaders(['X-Trace' => "a\r\nInjected: 1"])->build(), [], 'X-Trace');
+    $refuse(null, ['X-Trace' => "a\0b"], 'X-Trace');
+    $refuse(null, ['X-Trace' => 'ok', 'X-Other' => "a\nb"], 'X-Other');
+})->group('headers031');
 
 test('a CA certificate path that does not exist fails construction naming the certificate', function (): void {
     $transport = TransportOptions::builder()->caCertPath('/nonexistent/ca.pem')->build();

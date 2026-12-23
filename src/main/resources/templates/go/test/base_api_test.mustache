@@ -4568,6 +4568,83 @@ func TestBaseApi_A401IsReplayedOnceEvenWithRetriesOffWhenAnAuthenticatorCanRefre
 	}
 }
 
+// The replay after a 401 is retried with its own retry count, not the count of the first attempt.
+// bhv: retries061
+func TestBaseApi_TheReplayAfterA401IsRetriedWithItsOwnRetryCount(t *testing.T) {
+	t.Parallel()
+	var hits atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/token" {
+			_, _ = w.Write([]byte(`{"access_token":"tok","expires_in":3600}`))
+			return
+		}
+		switch hits.Add(1) {
+		case 1, 3:
+			w.Header().Set("Retry-After", "0")
+			w.WriteHeader(503)
+		case 2:
+			w.WriteHeader(401)
+		default:
+			_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
+		}
+	}))
+	t.Cleanup(srv.Close)
+	authObj := oauth.NewOAuth2ClientCredentialsAuthenticator(srv.URL, "id", "secret", srv.URL+"/token", nil)
+	transport, err := {{packageName}}.NewTransportOptionsBuilder().MaxRetries(1).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client := {{packageName}}.New{{clientClassName}}(authObj, transport)
+	t.Cleanup(func() { _ = client.Close() })
+
+	if _, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil); err != nil {
+		t.Fatalf("expected the call to succeed, got %v", err)
+	}
+	if got := hits.Load(); got != 4 {
+		t.Errorf("expected exactly four requests, got %d", got)
+	}
+}
+
+// The replay after a 401 runs under the deadline of the call: it gets only the time that is left.
+// bhv: retries060
+func TestBaseApi_TheReplayAfterA401RunsUnderTheDeadlineOfTheCall(t *testing.T) {
+	t.Parallel()
+	var hits atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/token" {
+			_, _ = w.Write([]byte(`{"access_token":"tok","expires_in":3600}`))
+			return
+		}
+		n := hits.Add(1)
+		time.Sleep(700 * time.Millisecond)
+		if n == 1 {
+			w.WriteHeader(401)
+			return
+		}
+		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
+	}))
+	t.Cleanup(srv.Close)
+	authObj := oauth.NewOAuth2ClientCredentialsAuthenticator(srv.URL, "id", "secret", srv.URL+"/token", nil)
+	timeout := 1000
+	transport, err := {{packageName}}.NewTransportOptionsBuilder().Timeout(&timeout).MaxRetries(0).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client := {{packageName}}.New{{clientClassName}}(authObj, transport)
+	t.Cleanup(func() { _ = client.Close() })
+
+	_, err = client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil)
+	var timeoutErr *apierrors.NetworkTimeoutException
+	if !errors.As(err, &timeoutErr) {
+		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
+	}
+	if timeoutErr.Msg() != "request timed out" {
+		t.Errorf("expected the message %q, got %q", "request timed out", timeoutErr.Msg())
+	}
+}
+
 // bhv: misc160
 func TestBaseApi_AnErrorThatIsNotANetworkFailureIsNeverRetried(t *testing.T) {
 	t.Parallel()
@@ -5381,14 +5458,19 @@ func TestBaseApi_A3xxResponseWithNoLocationHeaderIsReturnedToTheCallerAsTheFinal
 		w.WriteHeader(http.StatusFound)
 	}))
 	t.Cleanup(origin.Close)
-	api := retryApi(t, &scriptedServer{Server: origin}, func(b *{{packageName}}.TransportOptionsBuilder) { b.FollowRedirects(true) }, nil)
+	transport, err := {{packageName}}.NewTransportOptionsBuilder().FollowRedirects(true).Build()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	client := {{packageName}}.NewDefaultApiClient(transport)
+	t.Cleanup(func() { _ = client.Close() })
 
-	result, err := api.AddPetWithHTTPInfo(context.Background(), *models.NewPet("Test", []string{}), nil)
+	resp, err := client.SendRequest("GET", origin.URL+"/items", map[string]string{}, nil)
 	if err != nil {
 		t.Fatalf("expected no error for a 3xx without Location, got %v", err)
 	}
-	if result.StatusCode != http.StatusFound {
-		t.Errorf("expected the 302 as the final response, got %d", result.StatusCode)
+	if resp.StatusCode != http.StatusFound {
+		t.Errorf("expected the 302 as the final response, got %d", resp.StatusCode)
 	}
 }
 
@@ -5564,6 +5646,20 @@ func TestBaseApi_EachListedErrorStatusFromTheServerRaisesTheSDKAPIErrorWithThatS
 		if apiErr.StatusCode() != status {
 			t.Errorf("expected StatusCode %d, got %d", status, apiErr.StatusCode())
 		}
+	}
+}
+
+// bhv: redirects060
+func TestBaseApi_A3xxResponseThatReachesAnOperationIsRaisedAsTheAPIErrorForItsStatus(t *testing.T) {
+	t.Parallel()
+	api := retryApi(t, newScriptedServer(t, scriptedReply{status: http.StatusNotModified}), nil, nil)
+
+	var apiErr *apierrors.ApiException
+	if err := addPetCall(api); !errors.As(err, &apiErr) {
+		t.Fatalf("expected *ApiException for 304, got %T: %v", err, err)
+	}
+	if apiErr.StatusCode() != http.StatusNotModified {
+		t.Errorf("expected StatusCode 304, got %d", apiErr.StatusCode())
 	}
 }
 

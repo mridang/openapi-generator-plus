@@ -27,29 +27,31 @@ def _proxy_in_message(proxy: str) -> str:
 def _assert_valid_proxy(proxy: Optional[str]) -> None:
     """Reject a proxy URL that is not an ``http``/``https`` URL with a host.
 
-    Shared by the constructor and the builder so a ``TransportOptions`` built
-    directly cannot carry a proxy the builder would have refused.
+    Validation runs when the options are built, never in the builder's setter.
+    An empty string is refused, so it cannot clear a proxy set earlier.
 
     Raises:
-        ValueError: If the proxy URL has another scheme, no host or an
-            unterminated IPv6 literal.
+        ValueError: If the proxy URL does not start with ``http:`` or ``https:``
+            (ignoring case), cannot be parsed, holds a space, a control character
+            or an unmatched bracket, or has no host.
     """
     if proxy is None:
         return
+    shown = _proxy_in_message(proxy)
+    lowered = proxy.lower()
+    if not (lowered.startswith("http:") or lowered.startswith("https:")):
+        raise ValueError(f"Invalid proxy URL (must use http or https scheme): {shown}")
+    if (
+        any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in proxy)
+        or proxy.count("[") != proxy.count("]")
+    ):
+        raise ValueError(f"Invalid proxy URL: {shown}")
     try:
         parsed = urlparse(proxy)
     except ValueError:
-        raise ValueError(
-            f"Invalid proxy URL (unterminated IPv6 literal): {_proxy_in_message(proxy)}"
-        ) from None
-    if parsed.scheme not in ("http", "https"):
-        raise ValueError(
-            f"Invalid proxy URL (must use http or https scheme): {_proxy_in_message(proxy)}"
-        )
+        raise ValueError(f"Invalid proxy URL: {shown}") from None
     if not parsed.hostname:
-        raise ValueError(
-            f"Invalid proxy URL (missing host): {_proxy_in_message(proxy)}"
-        )
+        raise ValueError(f"Invalid proxy URL (missing host): {shown}")
 
 
 def _assert_valid_timeout(timeout: Optional[int]) -> None:
@@ -537,16 +539,15 @@ class TransportOptionsBuilder:
     def proxy(self, proxy: Optional[str]) -> "TransportOptionsBuilder":
         """Set the HTTP/HTTPS proxy URL.
 
+        The value is only stored here. :meth:`build` validates it, so an invalid
+        proxy raises there. ``None`` clears the proxy; an empty string does not and is refused at build.
+
         Args:
             proxy: Proxy URL (e.g. ``'http://proxy:3128'``), or ``None``.
 
         Returns:
             This builder.
-
-        Raises:
-            ValueError: If the proxy URL is not a valid URL with a scheme.
         """
-        _assert_valid_proxy(proxy)
         self._proxy = proxy
         return self
 

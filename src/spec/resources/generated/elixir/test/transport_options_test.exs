@@ -132,15 +132,16 @@ defmodule PetstoreClient.TransportOptionsTest do
         PetstoreClient.TransportOptions.new(proxy: "http://[::1:3128")
       end
 
-    assert error.message == "Invalid proxy URL (unterminated IPv6 literal): http://[::1:3128"
+    assert error.message == "Invalid proxy URL: http://[::1:3128"
   end
 
   @tag bhv: "options031"
   test "a proxy URL is rejected with the canonical message" do
     for {url, message} <- [
-          {"proxy.example.com:8080",
-           "Invalid proxy URL (must use http or https scheme): proxy.example.com:8080"},
-          {"http://", "Invalid proxy URL (missing host): http://"}
+          {"", "Invalid proxy URL (must use http or https scheme): "},
+          {"proxy:3128", "Invalid proxy URL (must use http or https scheme): proxy:3128"},
+          {"http://[::1", "Invalid proxy URL: http://[::1"},
+          {"not a url", "Invalid proxy URL (must use http or https scheme): not a url"}
         ] do
       error =
         assert_raise ArgumentError, fn ->
@@ -149,6 +150,17 @@ defmodule PetstoreClient.TransportOptionsTest do
 
       assert error.message == message
     end
+  end
+
+  @tag bhv: "misc056"
+  test "an empty proxy string is refused at build and only nil means no proxy" do
+    error =
+      assert_raise ArgumentError, fn ->
+        PetstoreClient.TransportOptions.new(proxy: "")
+      end
+
+    assert error.message == "Invalid proxy URL (must use http or https scheme): "
+    assert PetstoreClient.TransportOptions.new(proxy: nil).proxy == nil
   end
 
   @tag bhv: "options042"
@@ -620,7 +632,7 @@ defmodule PetstoreClient.TransportOptionsTest do
 
   @tag bhv: "transport078"
   test "a caller HTTP client or connection is refused at construction when a proxy is also configured" do
-    assert_raise ArgumentError, ~r/conflicts with the SDK's own proxy\/TLS settings/, fn ->
+    assert_raise ArgumentError, ~r/conflicts with the SDK's own \w+ setting/, fn ->
       PetstoreClient.TransportOptions.new(
         proxy: "http://proxy:8080",
         req_options: [connect_options: [timeout: 1]]
@@ -630,7 +642,7 @@ defmodule PetstoreClient.TransportOptionsTest do
 
   @tag bhv: "transport079"
   test "turning off certificate verification fails at construction on a client that cannot honour it" do
-    assert_raise ArgumentError, ~r/conflicts with the SDK's own proxy\/TLS settings/, fn ->
+    assert_raise ArgumentError, ~r/conflicts with the SDK's own \w+ setting/, fn ->
       PetstoreClient.TransportOptions.new(
         verify_ssl: false,
         req_options: [connect_options: [timeout: 1]]
@@ -640,7 +652,7 @@ defmodule PetstoreClient.TransportOptionsTest do
 
   @tag bhv: "transport080"
   test "a proxy setting the client cannot apply fails construction rather than being dropped" do
-    assert_raise ArgumentError, ~r/conflicts with the SDK's own proxy\/TLS settings/, fn ->
+    assert_raise ArgumentError, ~r/conflicts with the SDK's own \w+ setting/, fn ->
       PetstoreClient.TransportOptions.new(
         proxy: "http://proxy:8080",
         req_options: [finch: MyFinch]
@@ -649,10 +661,45 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "lifecycle041"
-  test "supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict" do
-    assert_raise ArgumentError, ~r/conflicts with the SDK's own proxy\/TLS settings/, fn ->
-      PetstoreClient.TransportOptions.new(verify_ssl: false, req_options: [finch: MyFinch])
-    end
+  test "supplying your own HTTP client with SDK proxy or TLS settings is a conflict" do
+    error =
+      assert_raise ArgumentError, fn ->
+        PetstoreClient.TransportOptions.new(
+          proxy: "http://proxy:8080",
+          req_options: [finch: MyFinch]
+        )
+      end
+
+    assert error.message ==
+             "A supplied Req options conflicts with the SDK's own proxy setting; configure it on the Req options instead"
+
+    error =
+      assert_raise ArgumentError, fn ->
+        PetstoreClient.TransportOptions.new(
+          ca_cert_path: "/path/to/ca.pem",
+          req_options: [connect_options: [timeout: 1]]
+        )
+      end
+
+    assert error.message ==
+             "A supplied Req options conflicts with the SDK's own ca_cert_path setting; configure it on the Req options instead"
+
+    error =
+      assert_raise ArgumentError, fn ->
+        PetstoreClient.TransportOptions.new(verify_ssl: false, req_options: [finch: MyFinch])
+      end
+
+    assert error.message ==
+             "A supplied Req options conflicts with the SDK's own verify_ssl setting; configure it on the Req options instead"
+
+    options =
+      PetstoreClient.TransportOptions.new(
+        max_redirects: 3,
+        follow_redirects: false,
+        req_options: [finch: MyFinch]
+      )
+
+    assert options.max_redirects == 3
   end
 
   @tag bhv: "misc042"
@@ -664,14 +711,14 @@ defmodule PetstoreClient.TransportOptionsTest do
 
   @tag bhv: "lifecycle024"
   test "a supplied HTTP client conflicts with sdk proxy and tls settings" do
-    assert_raise ArgumentError, ~r/conflicts with the SDK's own proxy\/TLS settings/, fn ->
+    assert_raise ArgumentError, ~r/conflicts with the SDK's own \w+ setting/, fn ->
       PetstoreClient.TransportOptions.new(
         proxy: "http://proxy:8080",
         req_options: [finch: MyFinch]
       )
     end
 
-    assert_raise ArgumentError, ~r/conflicts with the SDK's own proxy\/TLS settings/, fn ->
+    assert_raise ArgumentError, ~r/conflicts with the SDK's own \w+ setting/, fn ->
       PetstoreClient.TransportOptions.new(
         verify_ssl: false,
         req_options: [connect_options: [timeout: 1]]

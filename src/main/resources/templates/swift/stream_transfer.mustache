@@ -450,7 +450,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
             finish(
                 .failed(
                     NetworkTimeoutException(
-                        statusCode: 0, message: urlError.localizedDescription, underlyingError: urlError)))
+                        statusCode: 0, message: "Request timed out", underlyingError: urlError)))
             return
         }
         if let urlError = error as? URLError, StreamTransfer.isUndecodable(urlError),

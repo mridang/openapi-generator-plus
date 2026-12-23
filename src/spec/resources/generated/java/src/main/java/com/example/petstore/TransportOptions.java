@@ -607,16 +607,16 @@ public final class TransportOptions {
       if (proxy == null) {
         return;
       }
+      if (!proxy.regionMatches(true, 0, "http:", 0, 5)
+          && !proxy.regionMatches(true, 0, "https:", 0, 6)) {
+        throw new IllegalArgumentException(
+            "Invalid proxy URL (must use http or https scheme): " + redactUserInfo(proxy));
+      }
       java.net.URI uri;
       try {
         uri = java.net.URI.create(proxy);
       } catch (IllegalArgumentException e) {
         throw new IllegalArgumentException("Invalid proxy URL: " + redactUserInfo(proxy), e);
-      }
-      String scheme = uri.getScheme();
-      if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
-        throw new IllegalArgumentException(
-            "Invalid proxy URL (must use http or https scheme): " + redactUserInfo(proxy));
       }
       if (uri.getHost() == null || uri.getHost().isEmpty()) {
         throw new IllegalArgumentException(
@@ -797,16 +797,34 @@ public final class TransportOptions {
     }
 
     /**
+     * The refusal for a supplied {@link java.net.http.HttpClient} combined with an SDK setting that
+     * the client owns instead.
+     *
+     * @param setting the name of the conflicting SDK setting
+     * @return the error to throw
+     */
+    private static IllegalArgumentException suppliedClientConflict(String setting) {
+      return new IllegalArgumentException(
+          "A supplied HttpClient conflicts with the SDK's own "
+              + setting
+              + " setting; configure it on the HttpClient instead");
+    }
+
+    /**
      * Build and return an immutable {@link TransportOptions} instance.
      *
      * @return the configured transport options
      */
     public TransportOptions build() {
       if (httpClient != null) {
-        if (proxy != null || caCertPath != null || !verifySsl) {
-          throw new IllegalArgumentException(
-              "A caller-supplied HttpClient owns its own proxy and TLS settings; "
-                  + "do not combine it with proxy, caCertPath or verifySsl(false)");
+        if (proxy != null) {
+          throw suppliedClientConflict("proxy");
+        }
+        if (caCertPath != null) {
+          throw suppliedClientConflict("caCertPath");
+        }
+        if (!verifySsl) {
+          throw suppliedClientConflict("verifySsl");
         }
         if (httpClient.followRedirects() != java.net.http.HttpClient.Redirect.NEVER) {
           throw new IllegalArgumentException(

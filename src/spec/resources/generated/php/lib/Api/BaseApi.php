@@ -967,6 +967,7 @@ class BaseApi
          * the call is the time from the end of the hook's start to the end of the call on that clock
          * (CallOutcome). */
         $clock = SystemClock::of($this->apiClient);
+        $callStartedAt = self::microseconds($clock);
 
         /* Builds the headers of one attempt. A retry calls it again, so every
          * attempt is a fresh request carrying the authenticator's current
@@ -1136,11 +1137,15 @@ class BaseApi
                         $retryAuthHeaders = null;
                     }
                     if ($retryAuthHeaders !== null) {
-                        $response = $this->apiClient->sendRequest(
+                        $response = $this->sendReplay(
                             $method,
                             $url,
-                            array_merge($headersForAttempt(), $retryAuthHeaders),
-                            $serializedBody
+                            static fn (): array => array_merge($headersForAttempt(), $retryAuthHeaders),
+                            $serializedBody,
+                            $timeout,
+                            $maxRetries,
+                            $callStartedAt,
+                            $clock
                         );
                         $statusCode = $response->statusCode;
                         $responseHeaders = $response->headers;
@@ -1155,7 +1160,16 @@ class BaseApi
                 ) {
                     /* HTTP Digest (D192): the challenge is answered and the request
                      * replayed once; a second 401 stands. */
-                    $response = $this->apiClient->sendRequest($method, $url, $headersForAttempt(), $serializedBody);
+                    $response = $this->sendReplay(
+                        $method,
+                        $url,
+                        $headersForAttempt,
+                        $serializedBody,
+                        $timeout,
+                        $maxRetries,
+                        $callStartedAt,
+                        $clock
+                    );
                     $statusCode = $response->statusCode;
                     $responseHeaders = $response->headers;
                 }
@@ -1415,6 +1429,40 @@ class BaseApi
     private function microseconds(ClockInterface $clock): int
     {
         return (int) $clock->now()->format('Uu');
+    }
+
+    /**
+     * Sends the replay of a request that the server refused with a 401, under the deadline of the call:
+     * the time left of the call's timeout is the budget, and the retries start again with the call's own
+     * retry count. A transport that is not an AbstractApiClient sends the replay once.
+     *
+     * @param callable(): array<string, string> $headers builds the headers of the replay
+     * @throws \PetstoreClient\Errors\NetworkTimeoutException when the timeout of the call is used up
+     */
+    private function sendReplay(
+        string $method,
+        string $url,
+        callable $headers,
+        mixed $body,
+        ?int $timeout,
+        ?int $maxRetries,
+        int $callStartedAt,
+        ClockInterface $clock,
+    ): ApiHttpResponse {
+        $transport = $this->apiClient;
+        if (!$transport instanceof AbstractApiClient) {
+            return $transport->sendRequest($method, $url, $headers(), $body);
+        }
+        $budgetMs = $timeout ?? $transport->transportTimeoutMs();
+        $remainingMs = null;
+        if ($budgetMs !== null) {
+            $remainingMs = $budgetMs - intdiv($this->microseconds($clock) - $callStartedAt, 1000);
+            if ($remainingMs <= 0) {
+                throw new \PetstoreClient\Errors\NetworkTimeoutException('Request timed out');
+            }
+        }
+
+        return $transport->sendWithRetries($method, $url, $headers, $body, $remainingMs, $maxRetries);
     }
 
     /** A duration of whole microseconds, as the seconds and the fraction of a {@see PreciseDuration}. */

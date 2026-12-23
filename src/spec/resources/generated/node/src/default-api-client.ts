@@ -91,22 +91,29 @@ export class DefaultApiClient extends AbstractApiClient {
     let caCert: Buffer | undefined;
     if (transportOptions.caCertPath != null) {
       const caCertPath = transportOptions.caCertPath;
+      let pem: Buffer;
       try {
-        caCert = fs.readFileSync(caCertPath);
+        pem = fs.readFileSync(caCertPath);
       } catch (e) {
         throw new TypeError(
           `failed to read CA certificate from "${caCertPath}": ${e instanceof Error ? e.message : String(e)}`,
           { cause: e },
         );
       }
+      if (!pem.includes("-----BEGIN CERTIFICATE-----")) {
+        throw new TypeError(
+          `failed to parse CA certificate from "${caCertPath}": no PEM blocks found`,
+        );
+      }
       try {
-        new nodeCrypto.X509Certificate(caCert);
+        new nodeCrypto.X509Certificate(pem);
       } catch (e) {
         throw new TypeError(
-          `failed to parse CA certificate from "${caCertPath}": no PEM blocks found or unparseable`,
+          `failed to parse CA certificate from "${caCertPath}": ${e instanceof Error ? e.message : String(e)}`,
           { cause: e },
         );
       }
+      caCert = pem;
     }
     let tlsOptions: Record<string, unknown> | undefined;
     if (needsTls) {

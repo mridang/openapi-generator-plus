@@ -473,6 +473,24 @@ import Testing
         }
     }
 
+    // bhv: redirects060
+    @Test("a 3xx response that reaches an operation is raised as the API error for its status")
+    func testA3xxResponseThatReachesAnOperationIsRaisedAsTheAPIErrorForItsStatus() async throws {
+        let mockClient = MockApiClient()
+        mockClient.responseStatusCode = 304
+        mockClient.responseBody = ""
+
+        let config = ConfigurationBuilder().baseURL("https://example.com").build()
+        let api = PetApi(apiClient: mockClient, config: config)
+
+        do {
+            _ = try await api.getPetById(petId: 1)
+            Issue.record("Expected ApiException")
+        } catch let error as ApiException {
+            #expect(error.statusCode == 304)
+        }
+    }
+
     // bhv: errors031
     @Test("internal server error exception is a server exception")
     func testInternalServerErrorExceptionIsAServerException() async throws {
@@ -3243,6 +3261,60 @@ import Testing
 
         #expect(auth.invalidations == 1)
         #expect(client.seenAuthorization.count == 2)
+    }
+
+    /* The replay after a 401 gets its own retry count, so an earlier retry does not use it up. */
+    // bhv: retries061
+    @Test("the replay after a 401 is retried with its own retry count")
+    func testTheReplayAfter401IsRetriedWithItsOwnRetryCount() async throws {
+        var requests = 0
+        let server = try scriptedServer { _ in
+            requests += 1
+            switch requests {
+            case 2:
+                return (Data(), 401, [:])
+            case 4:
+                return (Data("{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}".utf8), 200, ["Content-Type": "application/json"])
+            default:
+                return (Data(), 503, ["Retry-After": "0"])
+            }
+        }
+        defer { server.stop() }
+        let transport = try TransportOptionsBuilder().maxRetries(1).build()
+        let client = try DefaultApiClient(transportOptions: transport)
+        let api = PetApi(
+            apiClient: client, config: ConfigurationBuilder().baseURL(server.origin).build(),
+            authenticator: RotatingAuth())
+
+        _ = try await api.getPetById(petId: 1)
+
+        #expect(requests == 4)
+    }
+
+    /* The replay after a 401 is sent with the time left of the call, so a slow replay times out. */
+    // bhv: retries060
+    @Test("the replay after a 401 runs under the deadline of the call")
+    func testTheReplayAfter401RunsUnderTheDeadlineOfTheCall() async throws {
+        var requests = 0
+        let server = try scriptedServer { _ in
+            requests += 1
+            {{{builtin.Thread}}}.sleep(forTimeInterval: 0.7)
+            if requests == 1 {
+                return (Data(), 401, [:])
+            }
+            return (Data("{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}".utf8), 200, ["Content-Type": "application/json"])
+        }
+        defer { server.stop() }
+        let transport = try TransportOptionsBuilder().timeout(1000).maxRetries(0).build()
+        let client = try DefaultApiClient(transportOptions: transport)
+        let api = PetApi(
+            apiClient: client, config: ConfigurationBuilder().baseURL(server.origin).build(),
+            authenticator: RotatingAuth())
+
+        let error = await #expect(throws: NetworkTimeoutException.self) {
+            _ = try await api.getPetById(petId: 1)
+        }
+        #expect(error?.message == "Request timed out")
     }
 
     /* A required cookie parameter is sent in the Cookie header with its value. */

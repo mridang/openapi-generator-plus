@@ -290,6 +290,74 @@ class BaseApiTest {
     }
 
     @Test
+    @Tag("retries061")
+    @DisplayName("the replay after a 401 is retried with its own retry count")
+    fun theReplayAfter401IsRetriedWithItsOwnRetryCount() {
+        var requests = 0
+        val answers = listOf(HttpStatusCode.ServiceUnavailable, HttpStatusCode.Unauthorized, HttpStatusCode.ServiceUnavailable, HttpStatusCode.OK)
+        val engine =
+            FakeEngine { _ ->
+                val status = answers[minOf(requests, answers.size - 1)]
+                requests++
+                respond("{}", status, headersOf("Retry-After", "0"))
+            }
+        val transport =
+            TransportOptions
+                .builder()
+                .maxRetries(1)
+                .clock(FakeClock())
+                .build()
+        val client = DefaultApiClient(HttpClient(engine), transport)
+        val auth = RotatingOAuthAuthenticator()
+        val api =
+            object : com.example.petstore.api.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+                suspend fun call(body: Any?) =
+                    invokeApi("POST", "/items", mutableMapOf(), mutableMapOf(), body, arrayOf("application/json"), "text/plain", auth)
+            }
+
+        val response = runBlocking { api.call("payload") }
+
+        assertEquals(200, response.statusCode)
+        assertEquals(4, requests)
+    }
+
+    @Test
+    @Tag("retries060")
+    @DisplayName("the replay after a 401 runs under the deadline of the call")
+    fun theReplayAfter401RunsUnderTheDeadlineOfTheCall() {
+        var requests = 0
+        val engine =
+            FakeEngine { _ ->
+                requests++
+                kotlinx.coroutines.delay(700)
+                if (requests == 1) {
+                    respond("{}", HttpStatusCode.Unauthorized, headersOf("Content-Type", "application/json"))
+                } else {
+                    respond("{}", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
+                }
+            }
+        val transport =
+            TransportOptions
+                .builder()
+                .timeout(1000L)
+                .maxRetries(0)
+                .build()
+        val client = DefaultApiClient(HttpClient(engine), transport)
+        val auth = RotatingOAuthAuthenticator()
+        val api =
+            object : com.example.petstore.api.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+                suspend fun call(body: Any?) =
+                    invokeApi("POST", "/items", mutableMapOf(), mutableMapOf(), body, arrayOf("application/json"), "text/plain", auth)
+            }
+
+        val ex =
+            assertThrows(com.example.petstore.errors.NetworkTimeoutException::class.java) {
+                runBlocking { api.call("payload") }
+            }
+        assertEquals("Request timed out", ex.message)
+    }
+
+    @Test
     @Tag("misc072")
     @DisplayName("each API group of a client holds the default and scheme credentials it was built with")
     fun eachAPIGroupOfAClientHoldsTheDefaultAndSchemeCredentialsItWasBuiltWith() {
@@ -755,6 +823,16 @@ class BaseApiTest {
         assertThrows(NotFoundException::class.java) { runBlocking { PerCallApi(notFound).call() } }
         val (serverError, _) = statusClient(500)
         assertThrows(InternalServerErrorException::class.java) { runBlocking { PerCallApi(serverError).call(callMaxRetries = 0) } }
+    }
+
+    @Test
+    @Tag("redirects060")
+    @DisplayName("a 3xx response that reaches an operation is raised as the API error for its status")
+    fun a3xxResponseThatReachesAnOperationIsRaisedAsTheAPIErrorForItsStatus() {
+        val engine = FakeEngine { _ -> respond("", HttpStatusCode.NotModified, headersOf("Content-Type", "application/json")) }
+        val client = DefaultApiClient(HttpClient(engine), TransportOptions.builder().build())
+        val ex = assertThrows(ApiException::class.java) { runBlocking { PerCallApi(client).call() } }
+        assertEquals(304, ex.statusCode)
     }
 
     @Test

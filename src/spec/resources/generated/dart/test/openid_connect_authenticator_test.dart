@@ -79,6 +79,23 @@ class _ClockedClient extends _FakeApiClient implements ClockedApiClient {
   bool get jitter => false;
 }
 
+/// A client that retries like the SDK transport: two retries, no jitter, and a
+/// clock the test moves.
+class _RetryingClient extends _FakeApiClient
+    implements RetryingApiClient, ClockedApiClient {
+  @override
+  final FakeClock clock = FakeClock();
+
+  @override
+  bool get jitter => false;
+
+  @override
+  int get maxRetries => 2;
+
+  @override
+  int? get timeoutMillis => null;
+}
+
 /// A discovery document that names [issuer] and [tokenEndpoint].
 String _discoveryNaming(String issuer, String tokenEndpoint) => jsonEncode({
   'issuer': issuer,
@@ -789,6 +806,38 @@ void main() {
                 .having((e) => e.statusCode, 'statusCode', 500),
           ),
         );
+      },
+    );
+
+    test(
+      'the discovery request is retried under the retry settings and the token request is sent once',
+      tags: ['authoidc060'],
+      () async {
+        final client = _RetryingClient();
+        client.enqueue('', statusCode: 503);
+        client.enqueue(_issuerDiscovery);
+
+        final auth = _createAuthenticator();
+        auth.setApiClient(client);
+        await auth.buildAuthorizationUrl();
+
+        expect(client.urls, hasLength(2));
+
+        client.enqueue('', statusCode: 503);
+        await expectLater(
+          auth.exchangeCode('oidc-code'),
+          throwsA(
+            isA<OAuth2ServerException>()
+                .having(
+                  (e) => e.runtimeType,
+                  'runtimeType',
+                  OAuth2ServerException,
+                )
+                .having((e) => e.statusCode, 'statusCode', 503),
+          ),
+        );
+        expect(client.urls, hasLength(3));
+        expect(client.urls.last, equals('https://auth.example.com/token'));
       },
     );
 

@@ -5114,6 +5114,53 @@ class TestUnauthorizedReplay:
             "Bearer t2",
         ]
 
+    @pytest.mark.bhv("retries061")
+    async def test_the_replay_after_a_401_is_retried_with_its_own_retry_count(
+        self, scripted: Any
+    ) -> None:
+        server = scripted(
+            (503, {"Retry-After": "0"}, "{}"),
+            (401, {}, "{}"),
+            (503, {"Retry-After": "0"}, "{}"),
+            _OK,
+        )
+        auth = OAuthStubAuthenticator()
+
+        await self._call(_retry_api(server, max_retries=1), auth)
+
+        assert auth.invalidations == 1
+        assert len(server.requests) == 4
+
+    @pytest.mark.bhv("retries060")
+    async def test_the_replay_after_a_401_runs_under_the_deadline_of_the_call(
+        self, raw_server: Any
+    ) -> None:
+        def script(connection: Any) -> None:
+            time.sleep(0.7)
+            if connection.hit == 1:
+                connection.head(401, "Content-Length: 0")
+            else:
+                connection.head(
+                    200, "Content-Type: application/json", "Content-Length: 2"
+                )
+                connection.send("{}")
+
+        server = raw_server(script)
+        api = StubApi(
+            api_client=DefaultApiClient(
+                TransportOptions.builder().timeout(1000).max_retries(0).build()
+            ),
+            config=Configuration(base_url=server.base_url),
+        )
+        auth = OAuthStubAuthenticator()
+
+        with pytest.raises(NetworkTimeoutException) as raised:
+            await self._call(api, auth)
+
+        assert type(raised.value) is NetworkTimeoutException
+        assert raised.value.message == "Request timed out"
+        assert server.hits == 2
+
     @pytest.mark.bhv("retries008")
     async def test_reports_a_second_401_as_unauthorized_after_exactly_one_replay(
         self, scripted: Any
@@ -6230,16 +6277,28 @@ class TestRetryOutcomesAndBodyReplay:
         assert "x-api-key" not in sent
 
     @pytest.mark.bhv("misc225")
-    async def test_a_3xx_response_with_no_location_header_is_returned_to_the_caller_as_the_final_response(
+    def test_a_3xx_response_with_no_location_header_is_returned_to_the_caller_as_the_final_response(
         self, scripted: Any
     ) -> None:
         server = scripted((302, {}, "{}"))
 
-        result = await _retry_api(server).call_result(
-            "GET", "/x", {}, {}, None, ["application/json"], "application/json", None
+        response = DefaultApiClient(TransportOptions.builder().build()).send_request(
+            "GET", server.url + "/x", {}, None
         )
 
-        assert result.status_code == 302
+        assert response.status_code == 302
+
+    @pytest.mark.bhv("redirects060")
+    async def test_a_3xx_response_that_reaches_an_operation_is_raised_as_the_api_error_for_its_status(
+        self, scripted: Any
+    ) -> None:
+        server = scripted((304, {}, ""))
+
+        with pytest.raises(ApiException) as raised:
+            await _get(_retry_api(server))
+
+        assert type(raised.value) is ApiException
+        assert raised.value.status_code == 304
 
     @pytest.mark.bhv("misc226")
     async def test_with_redirects_followed_a_302_is_followed_to_its_target_and_the_final_200_is_returned(

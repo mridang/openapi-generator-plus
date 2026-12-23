@@ -1741,6 +1741,7 @@ method (*petstore/pkg.TransportOptions).UserAgent() *string
 method (*petstore/pkg.TransportOptions).VerifySsl() bool
 method (*petstore/pkg.TransportOptionsBuilder).Build() (*petstore/pkg.TransportOptions, error)
 method (*petstore/pkg.TransportOptionsBuilder).CACertPath(string) *petstore/pkg.TransportOptionsBuilder
+method (*petstore/pkg.TransportOptionsBuilder).ClearProxy() *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).ContentDecoder(string, petstore/pkg.ContentDecoder) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).Context(context.Context) *petstore/pkg.TransportOptionsBuilder
 method (*petstore/pkg.TransportOptionsBuilder).DefaultHeader(string, string) *petstore/pkg.TransportOptionsBuilder

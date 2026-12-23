@@ -375,7 +375,7 @@ class Client implements \PetstoreClient\ClientInterface
 
     /**
      * Closes the client gracefully: a request already sent finishes, and every
-     * later request fails with a \LogicException ("client closed"). Only the
+     * later request fails with a \LogicException ("ApiClient has been closed and can no longer send requests"). Only the
      * HTTP transport the SDK built itself is released; a transport supplied by
      * the caller is never closed here, the caller owns it and it keeps working
      * for its other users. Safe to call more than once.
@@ -530,13 +530,16 @@ class Client implements \PetstoreClient\ClientInterface
         ?CallHook $callHook = null
     ): self {
         $transportOptions ??= TransportOptions::builder()->build();
-        $conflicts = $transportOptions->proxy !== null
-            || $transportOptions->caCertPath !== null
-            || !$transportOptions->verifySsl;
-        if ($conflicts) {
+        $setting = match (true) {
+            $transportOptions->proxy !== null => 'proxy',
+            $transportOptions->caCertPath !== null => 'caCertPath',
+            !$transportOptions->verifySsl => 'verifySsl',
+            default => null,
+        };
+        if ($setting !== null) {
             throw new \InvalidArgumentException(
-                'TransportOptions proxy, caCertPath and verifySsl conflict with a supplied PSR-18 client: '
-                . 'configure proxy and TLS on the client you pass in, not on TransportOptions.'
+                "A supplied ClientInterface conflicts with the SDK's own $setting setting; "
+                . 'configure it on the ClientInterface instead'
             );
         }
 

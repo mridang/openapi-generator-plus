@@ -991,6 +991,7 @@ public abstract class BaseApi {
           returnType,
           effectiveAuth,
           sentAuthHeaders,
+          callStartNanos,
           timeoutMillis,
           maxRetries,
           idleTimeoutMillis,
@@ -1011,6 +1012,7 @@ public abstract class BaseApi {
               returnType,
               effectiveAuth,
               sentAuthHeaders,
+              callStartNanos,
               timeoutMillis,
               maxRetries,
               idleTimeoutMillis,
@@ -1126,6 +1128,7 @@ public abstract class BaseApi {
       @Nullable Type returnType,
       @Nullable Authenticator effectiveAuth,
       Map<String, String> sentAuthHeaders,
+      long callStartNanos,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
@@ -1226,6 +1229,7 @@ public abstract class BaseApi {
           requestBody,
           effectiveAuth,
           sentAuthHeaders,
+          callStartNanos,
           timeoutMillis,
           maxRetries,
           idleTimeoutMillis,
@@ -1240,6 +1244,7 @@ public abstract class BaseApi {
             requestBody,
             effectiveAuth,
             sentAuthHeaders,
+            callStartNanos,
             timeoutMillis,
             maxRetries);
 
@@ -1370,6 +1375,7 @@ public abstract class BaseApi {
       @Nullable Object requestBody,
       @Nullable Authenticator auth,
       Map<String, String> sentAuthHeaders,
+      long callStartNanos,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis,
@@ -1382,6 +1388,7 @@ public abstract class BaseApi {
             requestBody,
             auth,
             sentAuthHeaders,
+            callStartNanos,
             timeoutMillis,
             maxRetries,
             idleTimeoutMillis);
@@ -1407,6 +1414,7 @@ public abstract class BaseApi {
       @Nullable Object requestBody,
       @Nullable Authenticator auth,
       Map<String, String> sentAuthHeaders,
+      long callStartNanos,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries,
       @Nullable Integer idleTimeoutMillis) {
@@ -1422,7 +1430,13 @@ public abstract class BaseApi {
       headers.keySet().removeIf(name -> name.equalsIgnoreCase("Authorization"));
       headers.put("Authorization", answer);
       return apiClient.sendStreaming(
-          method, url, headers, requestBody, timeoutMillis, maxRetries, idleTimeoutMillis);
+          method,
+          url,
+          headers,
+          requestBody,
+          replayTimeout(timeoutMillis, callStartNanos, method, url),
+          maxRetries,
+          idleTimeoutMillis);
     }
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
@@ -1444,7 +1458,13 @@ public abstract class BaseApi {
     headers.keySet().removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));
     headers.putAll(fresh);
     return apiClient.sendStreaming(
-        method, url, headers, requestBody, timeoutMillis, maxRetries, idleTimeoutMillis);
+        method,
+        url,
+        headers,
+        requestBody,
+        replayTimeout(timeoutMillis, callStartNanos, method, url),
+        maxRetries,
+        idleTimeoutMillis);
   }
 
   /**
@@ -1523,6 +1543,29 @@ public abstract class BaseApi {
   }
 
   /**
+   * The timeout a replay after a {@code 401} gets: the time left of the call's own timeout,
+   * measured from the start of the call with the SDK clock, so a replay never starts a new budget.
+   * Fails with the timeout error when no time is left.
+   */
+  @Nullable
+  private Integer replayTimeout(
+      @Nullable Integer timeoutMillis, long callStartNanos, String method, String url) {
+    if (timeoutMillis == null) {
+      return null;
+    }
+    long elapsedMillis = (apiClient.clock().nanoTime() - callStartNanos) / 1_000_000L;
+    long remainingMillis = timeoutMillis - elapsedMillis;
+    if (remainingMillis <= 0) {
+      throw new com.example.petstore.errors.NetworkTimeoutException(
+          "Request timed out",
+          new java.util.concurrent.TimeoutException("deadline already passed"),
+          method.toUpperCase(java.util.Locale.ROOT),
+          requestPathOf(url));
+    }
+    return (int) remainingMillis;
+  }
+
+  /**
    * Send the request, and when an OAuth2 or OpenID Connect authenticator was refused with {@code
    * 401}, drop its cached access token and send the request once more with the fresh authentication
    * headers.
@@ -1541,6 +1584,7 @@ public abstract class BaseApi {
       @Nullable Object requestBody,
       @Nullable Authenticator auth,
       Map<String, String> sentAuthHeaders,
+      long callStartNanos,
       @Nullable Integer timeoutMillis,
       @Nullable Integer maxRetries) {
     ApiHttpResponse response = send(method, url, headers, requestBody, timeoutMillis, maxRetries);
@@ -1551,7 +1595,13 @@ public abstract class BaseApi {
       }
       headers.keySet().removeIf(name -> name.equalsIgnoreCase("Authorization"));
       headers.put("Authorization", answer);
-      return send(method, url, headers, requestBody, timeoutMillis, maxRetries);
+      return send(
+          method,
+          url,
+          headers,
+          requestBody,
+          replayTimeout(timeoutMillis, callStartNanos, method, url),
+          maxRetries);
     }
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
@@ -1571,7 +1621,13 @@ public abstract class BaseApi {
     }
     headers.keySet().removeIf(name -> fresh.keySet().stream().anyMatch(name::equalsIgnoreCase));
     headers.putAll(fresh);
-    return send(method, url, headers, requestBody, timeoutMillis, maxRetries);
+    return send(
+        method,
+        url,
+        headers,
+        requestBody,
+        replayTimeout(timeoutMillis, callStartNanos, method, url),
+        maxRetries);
   }
 
   /**

@@ -366,13 +366,32 @@ void main() {
 {{/dartApiGroups}}
     });
 
-    test('supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict', tags: ['lifecycle041'], () {
+    test('supplying your own HTTP client with SDK proxy or TLS settings is a conflict', tags: ['lifecycle041'], () {
+      final custom = MockClient((_) async => http.Response('', 200));
       expect(
-        () => TransportOptionsBuilder()
-            .httpClient(MockClient((_) async => http.Response('', 200)))
-            .proxy('http://proxy.example.com:3128')
-            .build(),
-        throwsArgumentError,
+        () => TransportOptionsBuilder().httpClient(custom).proxy('http://proxy.example.com:3128').build(),
+        throwsA(isA<ArgumentError>()
+            .having((e) => e.runtimeType, 'runtimeType', ArgumentError)
+            .having((e) => e.message, 'message',
+                equals("A supplied http.Client conflicts with the SDK's own proxy setting; configure it on the http.Client instead"))),
+      );
+      expect(
+        () => TransportOptionsBuilder().httpClient(custom).caCertPath('ca.pem').build(),
+        throwsA(isA<ArgumentError>()
+            .having((e) => e.runtimeType, 'runtimeType', ArgumentError)
+            .having((e) => e.message, 'message',
+                equals("A supplied http.Client conflicts with the SDK's own caCertPath setting; configure it on the http.Client instead"))),
+      );
+      expect(
+        () => TransportOptionsBuilder().httpClient(custom).verifySsl(false).build(),
+        throwsA(isA<ArgumentError>()
+            .having((e) => e.runtimeType, 'runtimeType', ArgumentError)
+            .having((e) => e.message, 'message',
+                equals("A supplied http.Client conflicts with the SDK's own verifySsl setting; configure it on the http.Client instead"))),
+      );
+      expect(
+        () => TransportOptionsBuilder().httpClient(custom).maxRedirects(3).followRedirects(false).build(),
+        returnsNormally,
       );
     });
 

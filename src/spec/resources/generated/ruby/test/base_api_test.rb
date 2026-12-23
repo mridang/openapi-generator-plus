@@ -441,6 +441,15 @@ describe Petstore::Client::Api::BaseApi do
     _(err.status_code).must_equal 404
   end
 
+  # bhv: redirects060
+  it 'a 3xx response that reaches an operation is raised as the API error for its status' do
+    err = assert_raises(Petstore::Client::Errors::ApiException) do
+      api.call('GET', '/test/status/304', {}, {}, nil, ['application/json'], 'application/json', nil)
+    end
+    _(err).must_be_instance_of Petstore::Client::Errors::ApiException
+    _(err.status_code).must_equal 304
+  end
+
   # bhv: errors066
   it 'a 429 response becomes a too many requests error that is a client error' do
     err = assert_raises(Petstore::Client::Errors::TooManyRequestsException) do
@@ -2080,6 +2089,58 @@ describe Petstore::Client::Api::BaseApi do
     replay_call(api, body: { 'a' => 1 })
     _(client.api_requests.map { |r| r[:headers]['Authorization'] }).must_equal ['Bearer tok1', 'Bearer tok2']
     _(client.api_requests.map { |r| r[:body] }.uniq.length).must_equal 1
+  end
+
+  # bhv: retries061
+  it 'the replay after a 401 is retried with its own retry count' do
+    answers = [[503, {}, '{}'], [401, {}, '{}'], [503, {}, '{}'], [200, { 'content-type' => 'application/json' }, '{}']]
+    seen = 0
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      10.times do
+        stub.post('/token') do
+          [200, { 'content-type' => 'application/json' }, { 'access_token' => 'tok', 'expires_in' => 3600 }.to_json]
+        end
+        stub.get('/items/7') do
+          seen += 1
+          answers[[seen, answers.length].min - 1]
+        end
+      end
+    end
+    connection = Faraday.new('https://api.example.com') { |f| f.adapter :test, stubs }
+    client = SeamDefaultApiClient.new(Petstore::Client::TransportOptions.builder.connection(connection).max_retries(1).build)
+    api = replay_api(client, client_credentials_auth)
+
+    result = api.call_for_result('GET', '/items/7', {}, {}, nil, ['application/json'], 'application/json', nil)
+    _(result.status_code).must_equal 200
+    _(seen).must_equal 4
+  end
+
+  # bhv: retries060
+  it 'the replay after a 401 runs under the deadline of the call' do
+    answers = [[401, {}, '{}'], [200, { 'content-type' => 'application/json' }, '{}']]
+    seen = 0
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      10.times do
+        stub.post('/token') do
+          [200, { 'content-type' => 'application/json' }, { 'access_token' => 'tok', 'expires_in' => 3600 }.to_json]
+        end
+        stub.get('/items/7') do
+          seen += 1
+          sleep 0.7
+          answers[[seen, answers.length].min - 1]
+        end
+      end
+    end
+    connection = Faraday.new('https://api.example.com') { |f| f.adapter :test, stubs }
+    transport = Petstore::Client::TransportOptions.builder.connection(connection).timeout(1000).max_retries(0).build
+    api = replay_api(Petstore::Client::DefaultApiClient.new(transport), client_credentials_auth)
+
+    err = assert_raises(Petstore::Client::Errors::NetworkTimeoutException) do
+      api.call('GET', '/items/7', {}, {}, nil, ['application/json'], 'application/json', nil)
+    end
+    _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutException
+    _(err.message).must_equal 'Request timed out'
+    _(seen).must_equal 2
   end
 
   # bhv: auth058

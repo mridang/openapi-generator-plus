@@ -1582,6 +1582,7 @@ fn petstore::Credentials::with_user_auth(self, impl petstore::Authenticator + 's
 fn petstore::DefaultApiClient::close(&self)
 fn petstore::DefaultApiClient::is_closed(&self) -> bool
 fn petstore::DefaultApiClient::new(Option<petstore::TransportOptions>) -> Self
+fn petstore::DefaultApiClient::try_new(Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::DefaultApiClient::with_client(reqwest::Client, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationException>
 fn petstore::JsonLinesStream<T>::close(&mut self)
 fn petstore::JsonLinesStream<T>::headers(&self) -> &petstore::ResponseHeaders
@@ -1676,6 +1677,7 @@ fn petstore::TransportOptionsBuilder::max_response_bytes(self, Option<u64>) -> S
 fn petstore::TransportOptionsBuilder::max_retries(self, u32) -> Self
 fn petstore::TransportOptionsBuilder::new() -> Self
 fn petstore::TransportOptionsBuilder::proxy(self, &str) -> Self
+fn petstore::TransportOptionsBuilder::proxy_opt(self, Option<&str>) -> Self
 fn petstore::TransportOptionsBuilder::timeout(self, Option<i64>) -> Self
 fn petstore::TransportOptionsBuilder::user_agent(self, &str) -> Self
 fn petstore::TransportOptionsBuilder::user_agent_opt(self, Option<&str>) -> Self

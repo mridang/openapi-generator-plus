@@ -261,15 +261,15 @@ impl OpenIdConnectAuthenticator {
          * transport's default headers out, so an `Authorization` or API-key
          * header meant for the API never reaches the identity provider, and a
          * 307 or 308 from the discovery URL is an error rather than a hop. */
-        let response = client
-            .send_request_with_options(
-                "GET",
-                &self.openid_connect_url,
-                &headers,
-                None,
-                &RequestOptions::new().no_redirect(true),
-            )
-            .await?;
+        let response = crate::api::base_api::send_with_retries(
+            client.as_ref(),
+            "GET",
+            &self.openid_connect_url,
+            &headers,
+            &RequestOptions::new().no_redirect(true),
+            None,
+        )
+        .await?;
 
         /* oauth-oidc-discovery-no-status-check: reject a non-2xx discovery
          * response BEFORE attempting to JSON-parse it, as the typed error for

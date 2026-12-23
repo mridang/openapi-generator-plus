@@ -73,7 +73,7 @@ Where: `api/api.mustache`, `api/api_rbs.mustache`, `api/options.mustache`.
 Test: `test/api/` and the golden RBS under Steep.
 
 ### Injected transport is a Faraday connection (S9, 2026-11-16)
-Rule: `TransportOptions.builder.connection(conn)` takes a `Faraday::Connection`, keeps the SDK defaults applied, never closes it, and rejects a non-connection with `ArgumentError`.
+Rule: `TransportOptions.builder.connection(conn)` takes a `Faraday::Connection`, keeps the SDK defaults applied, never closes it, and rejects a non-connection with `ArgumentError`. A supplied connection with a proxy, a `ca_cert_path` or `verify_ssl(false)` is refused at build with `A supplied Faraday connection conflicts with the SDK's own <setting> setting; configure it on the Faraday connection instead`, naming the first conflict in that order; redirect settings are not a conflict.
 Why: Faraday is the ecosystem's standard client; the other SDKs' standard client object is accepted the same way.
 Where: `transport_options.mustache` (`connection`, line about `respond_to?(:run_request)`), `default_api_client.mustache`.
 Test: `transport_options_test.mustache`, `default_api_client_test.mustache`.
@@ -136,7 +136,7 @@ Where: `configuration.mustache`, `transport_options.mustache`.
 Test: `configuration_test`, `transport_options_test`.
 
 ### Timeouts, redirects, proxy validation (S16, D76, D77, D73, D79)
-Rule: `timeout` is one end-to-end monotonic budget across redirect hops (each hop gets the remaining time, none left raises `NetworkTimeoutException`); a timeout below one millisecond (milliseconds are the unit) raises `ArgumentError` in `Builder#timeout` and per call; proxy URL validation happens in `build`, not in the setter; `caCertPath` is validated even with `verify_ssl` false; error text is `Invalid proxy URL: <url>` with credentials redacted; a caller-supplied stream or file is never closed.
+Rule: `timeout` is one end-to-end monotonic budget across redirect hops (each hop gets the remaining time, none left raises `NetworkTimeoutException`); a timeout below one millisecond (milliseconds are the unit) raises `ArgumentError` in `Builder#timeout` and per call; proxy URL validation happens in `build`, not in the setter; `caCertPath` is validated even with `verify_ssl` false; proxy URL errors are one of `Invalid proxy URL (must use http or https scheme): <url>`, `Invalid proxy URL: <url>` (the URL cannot be parsed) and `Invalid proxy URL (missing host): <url>`, with credentials redacted; an empty string is refused and `nil` clears the proxy; a call that runs out of time raises `NetworkTimeoutException` with the message `Request timed out`; the replay after a 401 gets only the time left of the call's timeout; a caller-supplied stream or file is never closed.
 Why: one grammar and one budget in all twelve.
 Where: `default_api_client.mustache`, `transport_options.mustache`.
 Test: `default_api_client_unit_test`, `transport_options_test`.

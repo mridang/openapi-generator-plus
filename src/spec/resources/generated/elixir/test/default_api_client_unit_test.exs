@@ -1061,7 +1061,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "headers031"
-  test "a request header value with a carriage return or line feed is refused before sending" do
+  test "a request header value with a line break or NUL byte is refused before sending" do
     {:ok, listen_socket} =
       :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
 
@@ -1076,18 +1076,28 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
         end
       end)
 
-    client = PetstoreClient.DefaultApiClient.new()
+    url = "http://127.0.0.1:#{port}/items"
+    plain = PetstoreClient.DefaultApiClient.new()
 
-    for value <- ["ok\r\nX-Injected: yes", "ok\nX-Injected: yes"] do
-      assert_raise PetstoreClient.Errors.NetworkException, fn ->
-        PetstoreClient.DefaultApiClient.send_request(
-          client,
-          :get,
-          "http://127.0.0.1:#{port}/items",
-          %{"X-Probe" => value},
-          nil
-        )
-      end
+    defaulted =
+      PetstoreClient.DefaultApiClient.new(
+        PetstoreClient.TransportOptions.new(default_headers: %{"X-Trace" => "a\r\nInjected: 1"})
+      )
+
+    cases = [
+      {defaulted, %{}},
+      {plain, %{"X-Trace" => "a\0b"}},
+      {plain, %{"X-Trace" => "a\nb"}}
+    ]
+
+    for {client, headers} <- cases do
+      error =
+        assert_raise ArgumentError, fn ->
+          PetstoreClient.DefaultApiClient.send_request(client, :get, url, headers, nil)
+        end
+
+      assert error.message ==
+               "Header 'X-Trace' contains a line break or NUL byte; the value is not shown"
     end
 
     assert {:error, _reason} = Task.await(receiver, 10_000)
@@ -2320,19 +2330,48 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "transport077"
-  test "an unreadable directory or empty CA certificate path fails at build naming the file" do
+  test "a CA certificate path that is a directory or holds no certificate fails at build naming the file" do
     dir = Path.join(System.tmp_dir!(), "ca-dir-#{System.unique_integer([:positive])}")
     File.mkdir_p!(dir)
     on_exit(fn -> File.rm_rf(dir) end)
 
+    transport = PetstoreClient.TransportOptions.new(ca_cert_path: dir)
+
     err =
       assert_raise ArgumentError, fn ->
-        PetstoreClient.DefaultApiClient.new(
-          PetstoreClient.TransportOptions.new(ca_cert_path: dir)
-        )
+        PetstoreClient.DefaultApiClient.new(transport)
       end
 
     assert err.message =~ inspect(dir)
+
+    path = Path.join(System.tmp_dir!(), "no-cert-ca-#{System.unique_integer([:positive])}.pem")
+    File.write!(path, "this is not a certificate")
+    on_exit(fn -> File.rm(path) end)
+
+    transport = PetstoreClient.TransportOptions.new(ca_cert_path: path)
+
+    err =
+      assert_raise ArgumentError, fn ->
+        PetstoreClient.DefaultApiClient.new(transport)
+      end
+
+    assert err.message ==
+             "failed to parse CA certificate from #{inspect(path)}: no PEM blocks found"
+
+    # A certificate block that does not decode names the cause after the colon.
+    bad = Path.join(System.tmp_dir!(), "bad-block-ca-#{System.unique_integer([:positive])}.pem")
+    File.write!(bad, "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n")
+    on_exit(fn -> File.rm(bad) end)
+
+    transport = PetstoreClient.TransportOptions.new(ca_cert_path: bad)
+
+    err =
+      assert_raise ArgumentError, fn ->
+        PetstoreClient.DefaultApiClient.new(transport)
+      end
+
+    assert err.message =~
+             ~r/\Afailed to parse CA certificate from #{Regex.escape(inspect(bad))}: ./
   end
 
   @tag bhv: "errors039"
@@ -2349,7 +2388,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
       end
 
     assert err.message ==
-             "failed to parse CA certificate from #{inspect(path)}: no PEM blocks found or unparseable"
+             "failed to parse CA certificate from #{inspect(path)}: no PEM blocks found"
 
     refute PetstoreClient.Errors.OpenAPIException.open_api_error?(err)
   end
@@ -4228,12 +4267,14 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
 
     started = System.monotonic_time(:millisecond)
 
-    assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
-      DefaultApiClient.send_request(client, :get, RawServer.url(server, "/items/blob"), %{}, nil,
-        timeout: 500
-      )
-    end
+    error =
+      assert_raise PetstoreClient.Errors.NetworkTimeoutException, fn ->
+        DefaultApiClient.send_request(client, :get, RawServer.url(server, "/items/blob"), %{}, nil,
+          timeout: 500
+        )
+      end
 
+    assert error.message == "Request timed out"
     assert System.monotonic_time(:millisecond) - started < 3_000
   end
 

@@ -128,7 +128,7 @@ Test: `BetterKotlinCodegenTest.aRequiredOptionsObjectComesBeforeAnOptionalBody`.
 Test: generated `PetApiTest`.
 
 ### Injected transport (S9, 2026-11-16) - implemented
-Rule: the client builder accepts a Ktor `HttpClient`, keeps the SDK defaults applied, never closes a caller-supplied client, and fails fast on conflicts with the SDK's own proxy, TLS or pool settings.
+Rule: the client builder accepts a Ktor `HttpClient`, keeps the SDK defaults applied, never closes a caller-supplied client, and refuses a supplied client that comes with the SDK's own proxy or TLS settings: `build()` raises `A supplied HttpClient conflicts with the SDK's own <setting> setting; configure it on the HttpClient instead` for `proxy`, `caCertPath` or `verifySsl`, in that order. Redirect settings are not a conflict.
 Why: OpenAI, Stainless, Speakeasy, Fern, Azure and Stripe SDKs all accept the standard client. `TransportOptions.builder().httpClient(...)` is the public path, `build()` rejects the conflicting settings, and `Client` is `AutoCloseable` and closes only a transport it created.
 Where: `client.mustache`, `configuration.mustache`, `default_api_client.mustache`, `http_client_factory_jvm.mustache`.
 Test: generated `ClientTest`, `DefaultApiClientTest`.
@@ -169,7 +169,7 @@ Where: `base_api.mustache`, `api/api.mustache`.
 Test: generated `BaseApiTest`.
 
 ### Redirect, timeout and trust rules (D71, D73, D75, D76, D77)
-Rule: an unparseable `Location` behaves like a missing one and returns the 3xx before the body is read; `caCertPath` is validated even with `verifySsl=false`; the SDK's own `Proxy-Authorization` is re-added after the redirect strip; `timeout` is one monotonic deadline across all hops and the body read (a per-request Ktor timeout of the remaining time, `NetworkTimeoutException` at zero); `timeout` must be null or positive and the builder `require`s it.
+Rule: an unparseable `Location` behaves like a missing one and returns the 3xx before the body is read; `caCertPath` is read and parsed when the client is constructed, even with `verifySsl=false`; a replay after a 401 runs under the time left of the call's deadline with its own retry count, and a spent deadline raises `Request timed out`; the SDK's own `Proxy-Authorization` is re-added after the redirect strip; `timeout` is one monotonic deadline across all hops and the body read (a per-request Ktor timeout of the remaining time, `NetworkTimeoutException` at zero); `timeout` must be null or positive and the builder `require`s it.
 Why: one end-to-end budget and one validation point in all twelve.
 Where: `default_api_client.mustache`, `http_client_factory_jvm.mustache`, `transport_options.mustache`.
 Test: generated `DefaultApiClientTest`, `TransportOptionsTest`.

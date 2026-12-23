@@ -163,8 +163,12 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         let parsed = !certificates.isEmpty
 #endif
         guard parsed else {
+            /* A file with no certificate block says so; a block that does not parse is its own cause. */
+            let text = String(data: certData, encoding: .utf8) ?? ""
+            let blockFound = !certificates.isEmpty || text.contains("-----BEGIN CERTIFICATE-----")
+            let cause = blockFound ? "not a valid X.509 certificate" : "no PEM blocks found"
             throw ConfigurationException.invalidCACertificate(
-                "failed to parse CA certificate from \"\(path)\": no PEM blocks found"
+                "failed to parse CA certificate from \"\(path)\": \(cause)"
             )
         }
     }
@@ -224,7 +228,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         if urlError.code == .timedOut {
             return NetworkTimeoutException(
                 statusCode: 0,
-                message: message,
+                message: "Request timed out",
                 underlyingError: urlError
             )
         }
@@ -343,11 +347,6 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
         timeout: Int?, maxRetries callRetries: Int?, sendDefaultHeaders: Bool
     ) async throws -> ApiHttpResponse {
-        /* A line break in a header value would start a header line of its own. */
-        for (name, value) in headers where value.unicodeScalars.contains(where: { $0 == "\r" || $0 == "\n" }) {
-            throw ConfigurationException.invalidArgument(
-                "Header '\(name)' must not contain a carriage return or line feed")
-        }
         /* One logical request, retries included, counts as one in flight: a
            retry or a refreshed token after close() still finishes. */
         guard lifecycle.enter() else {
@@ -453,11 +452,6 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
         refreshHeaders: (@Sendable () async throws -> [String: String])?,
         acceptCompression: Bool
     ) async throws -> ApiStreamResponse {
-        /* A line break in a header value would start a header line of its own. */
-        for (name, value) in headers where value.unicodeScalars.contains(where: { $0 == "\r" || $0 == "\n" }) {
-            throw ConfigurationException.invalidArgument(
-                "Header '\(name)' must not contain a carriage return or line feed")
-        }
         /* The wait for the headers, retries included, counts as one request in
            flight; the open stream is tracked on its own and cancelled by close(). */
         guard lifecycle.enter() else {
@@ -1287,6 +1281,13 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
             }
         }
 
+        /* A line break or NUL byte would start a header line of its own or end the value early. */
+        for (name, value) in merged {
+            if value.unicodeScalars.contains(where: { $0 == "\r" || $0 == "\n" || $0.value == 0 }) {
+                throw ConfigurationException.invalidArgument(
+                    "Header '\(name)' contains a line break or NUL byte; the value is not shown")
+            }
+        }
         for (k, v) in merged {
             request.setValue(v, forHTTPHeaderField: k)
         }
@@ -1967,6 +1968,11 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     /// Whether ``close()`` has been called.
     var isClosed: Bool {
         return lifecycle.isClosed
+    }
+
+    /// The transport's own call timeout in milliseconds, or nil when none is set.
+    var transportTimeout: Int? {
+        return transportOptions.timeout
     }
 
     /// Whether the session this client built has been released. It is false

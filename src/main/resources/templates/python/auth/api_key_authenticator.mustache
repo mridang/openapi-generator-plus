@@ -32,6 +32,11 @@ class ApiKeyAuthenticator(BaseAuthenticator):
                 f"API key value for '{self.key_param_name}' must not be empty"
             )
         if any(c in ('\r', '\n', '\x00') for c in raw):
+            if self.location == ApiKeyLocation.HEADER:
+                raise ValueError(
+                    f"Header '{self.key_param_name}' contains a line break or NUL byte; "
+                    "the value is not shown"
+                )
             raise ValueError(
                 f"API key value for '{self.key_param_name}' contains "
                 f"forbidden control characters (CR/LF/NUL)"

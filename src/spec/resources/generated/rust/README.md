@@ -236,7 +236,7 @@ top. Build the client with `reqwest::redirect::Policy::none()` so the SDK's own
 redirect handling stays in charge. You own the client's lifecycle: the SDK never
 shuts it down. Setting a proxy, a CA certificate or `verify_ssl(false)` on
 `TransportOptions` together with a supplied client fails with
-`ConfigurationException::InvalidArgument`, because those belong to the client you
+`ConfigurationException::InvalidProxy`, because those belong to the client you
 built.
 
 ### Testing your code
@@ -716,7 +716,7 @@ browser's `fetch`. It is not run in a browser by any test, and the retry and
 timeout code uses `std::time::Instant` and `tokio::time`, which do not work on
 that target yet. In the browser `fetch` owns proxies, TLS roots, redirects and
 content decoding, so a proxy, a custom CA certificate or `verify_ssl(false)` is
-refused when the transport options are built, redirects are followed by the
+refused when the client is built, redirects are followed by the
 browser, a request body is read into memory before it is sent, and opening a
 file body fails. `wasm32-wasip1` is not supported.
 

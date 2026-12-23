@@ -47,7 +47,9 @@ class DigestAuthenticator(BaseAuthenticator):
         if username == '':
             raise ValueError('Digest username must not be empty')
         if any(c in ('\r', '\n', '\x00') for c in username + password):
-            raise ValueError('Digest credentials must not contain a line break or NUL')
+            raise ValueError(
+                "Header 'Authorization' contains a line break or NUL byte; the value is not shown"
+            )
         if '"' in username:
             raise ValueError('Digest username must not contain a double quote')
         self.host = host

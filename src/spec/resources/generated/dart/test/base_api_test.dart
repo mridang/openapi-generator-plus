@@ -2434,6 +2434,23 @@ void main() {
     );
 
     test(
+      'a 3xx response that reaches an operation is raised as the API error for its status',
+      tags: ['redirects060'],
+      () async {
+        await expectLater(
+          _RecordingApi(
+            _ScriptedApiClient([_reply(304)]),
+          ).invokeApi(method: 'GET', path: '/x'),
+          throwsA(
+            isA<ApiException>()
+                .having((e) => e.runtimeType, 'runtimeType', ApiException)
+                .having((e) => e.statusCode, 'statusCode', 304),
+          ),
+        );
+      },
+    );
+
+    test(
       'an optional array query parameter is serialized in its declared style never bracketed',
       tags: ['misc213'],
       () async {
@@ -5420,6 +5437,66 @@ void main() {
         await api.invokeApi(method: 'GET', path: '/x');
 
         expect(client.sentHeaders, hasLength(2));
+      },
+    );
+
+    test(
+      'the replay after a 401 is retried with its own retry count',
+      tags: ['retries061'],
+      () async {
+        final client = _ScriptedApiClient(
+          [_reply(503), _reply(401), _reply(503), _reply(200)],
+          maxRetries: 1,
+        );
+        final api = _RecordingApi(client, authenticator: _RotatingAuth());
+
+        final response = await api.invokeApi(method: 'GET', path: '/x');
+
+        expect(response.statusCode, equals(200));
+        expect(client.sentHeaders, hasLength(4));
+      },
+    );
+
+    test(
+      'the replay after a 401 runs under the deadline of the call',
+      tags: ['retries060'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        var answers = 0;
+        server.listen((request) async {
+          answers++;
+          final status = answers == 1 ? 401 : 200;
+          await request.drain<void>();
+          await Future<void>.delayed(const Duration(milliseconds: 700));
+          try {
+            request.response.statusCode = status;
+            await request.response.close();
+          } on Object {
+            /* The client has given up on this answer. */
+          }
+        });
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .timeout(1000)
+              .maxRetries(0)
+              .build(),
+        );
+        final api = _RecordingApi(client, authenticator: _RotatingAuth());
+
+        await expectLater(
+          api.invokeApi(
+            method: 'GET',
+            path: 'http://127.0.0.1:${server.port}/x',
+          ),
+          throwsA(
+            isA<NetworkTimeoutException>().having(
+              (e) => e.message,
+              'message',
+              equals('Request timed out'),
+            ),
+          ),
+        );
       },
     );
 

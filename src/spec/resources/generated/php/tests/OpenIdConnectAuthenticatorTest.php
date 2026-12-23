@@ -512,6 +512,48 @@ test('throws when discovery returns a non 2xx status', function (): void {
         });
 })->group('authoidc027');
 
+test('the discovery request is retried under the retry settings and the token request is sent once', function (): void {
+    $discovery = (string) json_encode([
+        'issuer' => 'https://auth.example.com',
+        'authorization_endpoint' => 'https://auth.example.com/authorize',
+        'token_endpoint' => 'https://auth.example.com/token',
+    ]);
+    $discoveryRequests = 0;
+    $tokenRequests = 0;
+    $transport = new \Symfony\Component\HttpClient\MockHttpClient(
+        function (string $method, string $url) use ($discovery, &$discoveryRequests, &$tokenRequests): \Symfony\Component\HttpClient\Response\MockResponse {
+            if (str_ends_with($url, '/.well-known/openid-configuration')) {
+                $discoveryRequests++;
+
+                return $discoveryRequests === 1
+                    ? new \Symfony\Component\HttpClient\Response\MockResponse('', ['http_code' => 503])
+                    : new \Symfony\Component\HttpClient\Response\MockResponse($discovery, ['http_code' => 200]);
+            }
+            $tokenRequests++;
+
+            return new \Symfony\Component\HttpClient\Response\MockResponse('', ['http_code' => 503]);
+        }
+    );
+    $client = new StubbedDefaultApiClient($transport, \PetstoreClient\TransportOptions::builder()->maxRetries(1)->build());
+
+    $authenticator = new OpenIdConnectAuthenticator(
+        'https://api.example.com',
+        'https://auth.example.com/.well-known/openid-configuration',
+        'my-client-id',
+        'my-client-secret',
+        'https://app.example.com/callback',
+        []
+    );
+    $authenticator->setApiClient($client);
+
+    $authenticator->buildAuthorizationUrl();
+    expect($discoveryRequests)->toBe(2);
+
+    expect(fn () => $authenticator->exchangeCode('an-authorization-code'))
+        ->toThrow(\PetstoreClient\Errors\OAuth2ServerException::class);
+    expect($tokenRequests)->toBe(1);
+})->group('authoidc060');
+
 function makeOpenIdConnectAuthenticatorForErrors(MockTokenApiClient $client): OpenIdConnectAuthenticator
 {
     $authenticator = new OpenIdConnectAuthenticator(

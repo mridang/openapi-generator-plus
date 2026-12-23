@@ -636,7 +636,7 @@ validator library for your language.
 
 ### SOCKS proxies
 
-`TransportOptionsBuilder.Proxy(...)` accepts only `http://` and `https://` URLs.
+`TransportOptionsBuilder.Proxy(...)` accepts only `http://` and `https://` URLs, checked in `Build()`. An empty string is refused, and `null` clears the proxy.
 Passing a `socks://`, `socks4://`, or `socks5://` scheme is rejected
 with an `ArgumentException` when `Build()` is called. SOCKS support would
 require enabling extra dependencies / feature flags on the underlying

@@ -268,7 +268,8 @@ module Petstore::Client
             if renewed
               # The refused response is closed unread before the replay.
               response.close if stream
-              response = send_call(stream, method, url, renewed, serialized_body, fresh_headers, call_options)
+              response = send_call(stream, method, url, renewed, serialized_body, fresh_headers,
+                                   replay_call_options(call_options, request_options, started_at))
             end
           elsif response.status_code == 401 && effective_auth.respond_to?(:accept_challenge) &&
                 replayable_body?(serialized_body)
@@ -280,7 +281,7 @@ module Petstore::Client
               # The refused response is closed unread before the replay.
               response.close if stream
               response = send_call(stream, method, url, fresh_headers.call(true), serialized_body, fresh_headers,
-                                   call_options)
+                                   replay_call_options(call_options, request_options, started_at))
             end
           end
           if response.status_code < 200 || response.status_code >= 300
@@ -770,6 +771,22 @@ module Petstore::Client
 
         elapsed_ms = ((::Petstore::Client.clock_of(@api_client).monotonic - started_at) * 1000).floor
         raise ::Petstore::Client::Errors::NetworkTimeoutException.new(message: 'The call timed out before it was sent') if elapsed_ms >= timeout
+
+        call_options.merge(timeout: timeout - elapsed_ms)
+      end
+
+      # The call options of the replay after a 401. The replay gets what is left of
+      # the call's own timeout (the per-call value, else the transport's), measured
+      # from the start of the call, so it never starts a new budget. The retry count
+      # is the transport's own: each send counts its retries from zero.
+      def replay_call_options(call_options, request_options, started_at)
+        return call_options unless @api_client.is_a?(::Petstore::Client::DefaultApiClient)
+
+        timeout = request_options&.timeout || @api_client.transport_options.timeout
+        return call_options if timeout.nil?
+
+        elapsed_ms = ((::Petstore::Client.clock_of(@api_client).monotonic - started_at) * 1000).floor
+        raise ::Petstore::Client::Errors::NetworkTimeoutException.new(message: 'Request timed out') if elapsed_ms >= timeout
 
         call_options.merge(timeout: timeout - elapsed_ms)
       end

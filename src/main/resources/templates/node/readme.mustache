@@ -112,7 +112,7 @@ Set `clock` in the `{{clientClassName}}Options` argument, as `{ clock }`, to inj
 
 When an OAuth2 or OpenID Connect call is answered with 401, the cached access
 token is dropped (the refresh token is kept) and the request is sent once more
-with fresh headers. A second 401 is raised as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not replayed, and API key, basic and bearer authenticators never replay.
+with fresh headers. The replay gets only the time left of the call's timeout, and its own retry count; when no time is left it fails with `NetworkTimeoutException`. A second 401 is raised as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not replayed, and API key, basic and bearer authenticators never replay.
 
 ### Response compression
 

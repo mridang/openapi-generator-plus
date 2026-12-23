@@ -250,7 +250,8 @@ class TransportOptionsTest {
         @Tag("options013")
         @DisplayName("an invalid proxy URL is rejected at build not in the setter")
         fun invalidProxyUrlIsRejectedAtBuildNotInSetter() {
-            val builder = TransportOptions.builder().proxy("proxy:3128")
+            val builder = TransportOptions.builder()
+            assertDoesNotThrow { builder.proxy("proxy:3128") }
             assertThrowsExactly(IllegalArgumentException::class.java) { builder.build() }
         }
 
@@ -285,8 +286,8 @@ class TransportOptionsTest {
             val cases =
                 mapOf(
                     "socks5://svc:s3cret@proxy:1080" to "Invalid proxy URL (must use http or https scheme): socks5://***@proxy:1080",
-                    "svc:s3cret@proxy:3128" to "Invalid proxy URL (missing scheme): ***@proxy:3128",
-                    "http://svc:s3cret@[::1:3128" to "Invalid proxy URL (unterminated IPv6 literal): http://***@[::1:3128",
+                    "svc:s3cret@proxy:3128" to "Invalid proxy URL (must use http or https scheme): ***@proxy:3128",
+                    "http://svc:s3cret@[::1:3128" to "Invalid proxy URL: http://***@[::1:3128",
                     "http://svc:s3cret@:3128" to "Invalid proxy URL (missing host): http://***@:3128",
                 )
             for ((proxy, expected) in cases) {
@@ -385,7 +386,7 @@ class TransportOptionsTest {
                     assertThrowsExactly(IllegalArgumentException::class.java) {
                         TransportOptions.builder().proxy(proxy).build()
                     }
-                assertEquals("Invalid proxy URL (unterminated IPv6 literal): ${proxy.replace("user@", "***@")}", ex.message)
+                assertEquals("Invalid proxy URL: ${proxy.replace("user@", "***@")}", ex.message)
             }
         }
 
@@ -441,12 +442,20 @@ class TransportOptionsTest {
         @Tag("options031")
         @DisplayName("a proxy URL is rejected with the canonical message")
         fun schemelessProxyUrlIsRejected() {
-            for (proxy in listOf("", "proxy:3128", "not a valid url ^%$")) {
+            val cases =
+                mapOf(
+                    "" to "Invalid proxy URL (must use http or https scheme): ",
+                    "proxy:3128" to "Invalid proxy URL (must use http or https scheme): proxy:3128",
+                    "http://[::1" to "Invalid proxy URL: http://[::1",
+                "http://proxy:notaport" to "Invalid proxy URL: http://proxy:notaport",
+                    "not a url" to "Invalid proxy URL (must use http or https scheme): not a url",
+                )
+            for ((proxy, expected) in cases) {
                 val ex =
                     assertThrowsExactly(IllegalArgumentException::class.java) {
                         TransportOptions.builder().proxy(proxy).build()
                     }
-                assertEquals("Invalid proxy URL (missing scheme): $proxy", ex.message)
+                assertEquals(expected, ex.message)
             }
         }
     }
@@ -647,8 +656,8 @@ class TransportOptionsTest {
 
         @Test
         @Tag("lifecycle041")
-        @DisplayName("supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict")
-        fun supplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict() = httpClientConflictsWithSdkTransportSettings()
+        @DisplayName("supplying your own HTTP client with SDK proxy or TLS settings is a conflict")
+        fun supplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict() = httpClientConflictsWithSdkTransportSettings()
 
         @Test
         @Tag("misc034")
@@ -695,26 +704,38 @@ class TransportOptionsTest {
             val custom = HttpClient(FakeEngine { respondOk() }) { followRedirects = false }
             try {
                 val proxy =
-                    assertThrows(IllegalArgumentException::class.java) {
+                    assertThrowsExactly(IllegalArgumentException::class.java) {
                         TransportOptions
                             .builder()
                             .httpClient(custom)
                             .proxy("http://proxy.example.com:8080")
                             .build()
                     }
-                assertTrue(proxy.message!!.contains("custom httpClient"))
-                assertThrows(IllegalArgumentException::class.java) {
+                assertEquals("A supplied HttpClient conflicts with the SDK's own proxy setting; configure it on the HttpClient instead", proxy.message)
+                val caCert =
+                    assertThrowsExactly(IllegalArgumentException::class.java) {
+                        TransportOptions
+                            .builder()
+                            .httpClient(custom)
+                            .caCertPath("/tmp/ca.pem")
+                            .build()
+                    }
+                assertEquals("A supplied HttpClient conflicts with the SDK's own caCertPath setting; configure it on the HttpClient instead", caCert.message)
+                val verify =
+                    assertThrowsExactly(IllegalArgumentException::class.java) {
+                        TransportOptions
+                            .builder()
+                            .httpClient(custom)
+                            .verifySsl(false)
+                            .build()
+                    }
+                assertEquals("A supplied HttpClient conflicts with the SDK's own verifySsl setting; configure it on the HttpClient instead", verify.message)
+                assertDoesNotThrow {
                     TransportOptions
                         .builder()
                         .httpClient(custom)
-                        .caCertPath("/tmp/ca.pem")
-                        .build()
-                }
-                assertThrows(IllegalArgumentException::class.java) {
-                    TransportOptions
-                        .builder()
-                        .httpClient(custom)
-                        .verifySsl(false)
+                        .maxRedirects(3)
+                        .followRedirects(false)
                         .build()
                 }
             } finally {

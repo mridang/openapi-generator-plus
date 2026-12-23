@@ -266,8 +266,7 @@ class Psr18ApiClient extends AbstractApiClient
              * wraps it); anything else is a failure with no HTTP response. */
             for ($cause = $e; $cause instanceof \Throwable; $cause = $cause->getPrevious()) {
                 if ($cause instanceof \Symfony\Contracts\HttpClient\Exception\TimeoutExceptionInterface) {
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
-                    throw new NetworkTimeoutException("API Request timed out: " . self::redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
+                    throw new NetworkTimeoutException("Request timed out", $e, $method, $url);
                 }
             }
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -316,8 +315,7 @@ class Psr18ApiClient extends AbstractApiClient
         } catch (ClientExceptionInterface $e) {
             for ($cause = $e; $cause instanceof \Throwable; $cause = $cause->getPrevious()) {
                 if ($cause instanceof \Symfony\Contracts\HttpClient\Exception\TimeoutExceptionInterface) {
-                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
-                    throw new NetworkTimeoutException("API Request timed out: " . self::redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
+                    throw new NetworkTimeoutException("Request timed out", $e, $method, $url);
                 }
             }
             /* phpcs:ignore Generic.Files.LineLength.TooLong */

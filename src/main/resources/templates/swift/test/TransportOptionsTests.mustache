@@ -176,38 +176,58 @@ import FoundationNetworking
         let builder = TransportOptionsBuilder().session(URLSession(configuration: .ephemeral))
         builder.caCertPath("/path/to/ca.pem")
         builder.verifySsl(false)
-        #expect(throws: ConfigurationException.invalidArgument(
-            "a supplied URLSession conflicts with the SDK's own settings: caCertPath, verifySsl(false); configure them on the session instead")
+        #expect(throws: ConfigurationException.invalidProxy(
+            "A supplied URLSession conflicts with the SDK's own "
+              + "caCertPath setting; configure it on the URLSession instead")
         ) {
             _ = try builder.build()
         }
     }
 
-    /* A supplied session refused with the SDK's own redirect setting fails with a configuration error. */
+    /* A supplied session conflicts with the SDK's proxy or TLS settings only. */
     // bhv: lifecycle041
-    @Test("supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict")
-    func testSupplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict() throws {
-        let builder = TransportOptionsBuilder().session(URLSession(configuration: .ephemeral))
-        builder.followRedirects(false)
-        #expect(throws: ConfigurationException.self) {
-            _ = try builder.build()
+    @Test("supplying your own HTTP client with SDK proxy or TLS settings is a conflict")
+    func testSupplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict() throws {
+        let session = URLSession(configuration: .ephemeral)
+        let proxy = TransportOptionsBuilder().session(session).proxy("http://proxy.example.com:8080")
+        let caCert = TransportOptionsBuilder().session(session).caCertPath("/path/to/ca.pem")
+        let verify = TransportOptionsBuilder().session(session).verifySsl(false)
+        let follow = TransportOptionsBuilder().session(session).maxRedirects(3).followRedirects(false)
+        #expect(throws: ConfigurationException.invalidProxy(
+            "A supplied URLSession conflicts with the SDK's own "
+              + "proxy setting; configure it on the URLSession instead")
+        ) {
+            _ = try proxy.build()
         }
+        #expect(throws: ConfigurationException.invalidProxy(
+            "A supplied URLSession conflicts with the SDK's own "
+              + "caCertPath setting; configure it on the URLSession instead")
+        ) {
+            _ = try caCert.build()
+        }
+        #expect(throws: ConfigurationException.invalidProxy(
+            "A supplied URLSession conflicts with the SDK's own "
+              + "verifySsl setting; configure it on the URLSession instead")
+        ) {
+            _ = try verify.build()
+        }
+        _ = try follow.build()
     }
 
-    /* A supplied session cannot be combined with the SDK's own proxy, TLS or
-       redirect settings: build() fails fast. */
-    @Test(arguments: ["proxy", "caCertPath", "verifySsl", "followRedirects", "maxRedirects"])
+    /* A supplied session cannot be combined with the SDK's proxy or TLS settings; build() fails. */
+    @Test(arguments: ["proxy", "caCertPath", "verifySsl"])
     // bhv: transport078
     func testACallerHTTPClientOrConnectionIsRefusedAtConstructionWhenAProxyIsAlsoConfigured(setting: String) {
         let builder = TransportOptionsBuilder().session(URLSession(configuration: .ephemeral))
         switch setting {
         case "proxy": builder.proxy("http://proxy.example.com:8080")
         case "caCertPath": builder.caCertPath("/path/to/ca.pem")
-        case "verifySsl": builder.verifySsl(false)
-        case "followRedirects": builder.followRedirects(false)
-        default: builder.maxRedirects(3)
+        default: builder.verifySsl(false)
         }
-        #expect(throws: ConfigurationException.self) {
+        #expect(throws: ConfigurationException.invalidProxy(
+            "A supplied URLSession conflicts with the SDK's own "
+              + "\(setting) setting; configure it on the URLSession instead")
+        ) {
             _ = try builder.build()
         }
     }
@@ -253,7 +273,8 @@ import FoundationNetworking
     // bhv: options024
     @Test("invalid proxy URL throws error")
     func testInvalidProxyURLThrowsError() throws {
-        #expect(throws: ConfigurationException.invalidProxy("Invalid proxy URL: not a valid url")) {
+        let message = "Invalid proxy URL (must use http or https scheme): not a valid url"
+        #expect(throws: ConfigurationException.invalidProxy(message)) {
             try TransportOptionsBuilder().proxy("not a valid url").build()
         }
     }
@@ -264,7 +285,8 @@ import FoundationNetworking
     @Test("an invalid proxy URL is rejected at build not in the setter")
     func testAnInvalidProxyURLIsRejectedAtBuildNotInTheSetter() {
         let builder = TransportOptionsBuilder().proxy("ftp://proxy.example.com:21")
-        #expect(throws: ConfigurationException.self) {
+        let message = "Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com:21"
+        #expect(throws: ConfigurationException.invalidProxy(message)) {
             _ = try builder.build()
         }
     }
@@ -285,17 +307,21 @@ import FoundationNetworking
         }
     }
 
-    /* A proxy without a scheme is refused, whichever way the platform parses
-     * it, and the message names the offending text. */
+    /* A proxy value is refused with the canonical message for its class, echoing the text. */
     // bhv: options031
     @Test("a proxy URL is rejected with the canonical message")
     func testAProxyURLIsRejectedWithTheCanonicalMessage() throws {
-        let error = #expect(throws: ConfigurationException.self) {
-            try TransportOptionsBuilder().proxy("proxy.example.com:8080").build()
+        let cases = [
+            ("", "Invalid proxy URL (must use http or https scheme): "),
+            ("proxy:3128", "Invalid proxy URL (must use http or https scheme): proxy:3128"),
+            ("http://[::1", "Invalid proxy URL: http://[::1"),
+            ("not a url", "Invalid proxy URL (must use http or https scheme): not a url"),
+        ]
+        for (url, message) in cases {
+            #expect(throws: ConfigurationException.invalidProxy(message)) {
+                try TransportOptionsBuilder().proxy(url).build()
+            }
         }
-        let message = error?.errorDescription ?? ""
-        #expect(message.hasPrefix("Invalid proxy URL"))
-        #expect(message.hasSuffix(": proxy.example.com:8080"))
     }
 
     /* The proxy URL goes into the message, so its userinfo never does:

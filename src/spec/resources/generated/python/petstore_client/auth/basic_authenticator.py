@@ -35,13 +35,13 @@ class BasicAuthenticator(BaseAuthenticator):
         # are read from .env files or interactive prompts).
         if any(c in ("\r", "\n", "\x00") for c in self.username):
             raise ValueError(
-                "Basic auth username must not contain CR, LF, or NUL characters"
+                "Header 'Authorization' contains a line break or NUL byte; the value is not shown"
             )
         if ":" in self.username:
             raise ValueError("Basic auth username must not contain ':' (RFC 7617 §2)")
         if any(c in ("\r", "\n", "\x00") for c in raw):
             raise ValueError(
-                "Basic auth password must not contain CR, LF, or NUL characters"
+                "Header 'Authorization' contains a line break or NUL byte; the value is not shown"
             )
         object.__setattr__(self, "password", SecretString(raw))
 

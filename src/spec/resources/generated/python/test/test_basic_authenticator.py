@@ -395,27 +395,27 @@ class TestDigestAuthenticator:
             (
                 "Muf\rasa",
                 _DIGEST_SECRET,
-                "Digest credentials must not contain a line break or NUL",
+                "Header 'Authorization' contains a line break or NUL byte; the value is not shown",
             ),
             (
                 "Muf\nasa",
                 _DIGEST_SECRET,
-                "Digest credentials must not contain a line break or NUL",
+                "Header 'Authorization' contains a line break or NUL byte; the value is not shown",
             ),
             (
                 "Muf\x00asa",
                 _DIGEST_SECRET,
-                "Digest credentials must not contain a line break or NUL",
+                "Header 'Authorization' contains a line break or NUL byte; the value is not shown",
             ),
             (
                 "Mufasa",
                 "Circle\r\nof Life",
-                "Digest credentials must not contain a line break or NUL",
+                "Header 'Authorization' contains a line break or NUL byte; the value is not shown",
             ),
             (
                 "Mufasa",
                 "Circle\x00of Life",
-                "Digest credentials must not contain a line break or NUL",
+                "Header 'Authorization' contains a line break or NUL byte; the value is not shown",
             ),
             (
                 'Muf"asa',

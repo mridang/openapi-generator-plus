@@ -589,15 +589,6 @@ impl BaseApi {
         if params.call.raw_query.as_deref().is_some_and(|raw| !is_raw_query(raw)) {
             return Err(Box::new(ConfigurationException::InvalidRawQuery));
         }
-        /* A header value with a CR or LF would split the request head; refuse it before anything is sent. */
-        for (name, value) in params.header_params.iter().chain(params.call.headers.iter()) {
-            if value.contains(['\r', '\n']) {
-                return Err(Box::new(ConfigurationException::InvalidArgument(format!(
-                    "header '{}' must not contain CR or LF characters",
-                    name
-                ))));
-            }
-        }
         let mut request_url = self.request_url_of(params.path);
 
         /* Three-state auth resolution. The no-auth sentinel (security: [])
@@ -716,6 +707,17 @@ impl BaseApi {
                 } else {
                     headers.insert("Cookie".to_string(), cookie_str);
                 }
+            }
+        }
+
+        /* A header value with a CR, LF or NUL byte would split the request head,
+         * so the final set of headers is checked before anything is sent. */
+        for (name, value) in &headers {
+            if value.contains(['\r', '\n', '\0']) {
+                return Err(Box::new(ConfigurationException::InvalidArgument(format!(
+                    "Header '{}' contains a line break or NUL byte; the value is not shown",
+                    name
+                ))));
             }
         }
 
@@ -878,6 +880,7 @@ impl BaseApi {
                                 auth.challenge_authorization(params.method, &request_target_of(&request_url))
                             {
                                 insert_header(&mut headers, "Authorization".to_string(), answer);
+                                attempt = 0;
                                 continue;
                             }
                         }
@@ -887,6 +890,7 @@ impl BaseApi {
                             for (k, v) in fresh {
                                 insert_header(&mut headers, k, v);
                             }
+                            attempt = 0;
                             continue;
                         }
                     }
@@ -1422,6 +1426,49 @@ pub(crate) fn retry_delay(attempt: u32, retry_after: Option<std::time::Duration>
     }
 }
 
+/// Sends a request that is retried under the retry settings of `client`, with the
+/// policy of an idempotent operation call: a network failure, or a 408, 409, 429 or
+/// 500-599 status other than 501, is sent again after the backoff (or the
+/// `Retry-After` wait), up to the client's `max_retries` and within `deadline`.
+pub(crate) async fn send_with_retries(
+    client: &dyn ApiClient,
+    method: &str,
+    url: &str,
+    headers: &HashMap<String, String>,
+    options: &RequestOptions,
+    deadline: Option<std::time::Instant>,
+) -> Result<ApiHttpResponse, Box<dyn std::error::Error + Send + Sync>> {
+    let clock = client.clock();
+    let idempotent = is_idempotent_method(method);
+    let mut attempt: u32 = 0;
+    loop {
+        let retryable = attempt < client.max_retries();
+        match client.send_request_with_options(method, url, headers, None, options).await {
+            Ok(response) if retryable && is_retryable_status(response.status_code()) => {
+                let retry_after = response
+                    .headers()
+                    .get("retry-after")
+                    .and_then(|value| parse_retry_after(&value, clock.now()));
+                let delay = retry_delay(attempt, retry_after, jitter_sample(client.jitter()));
+                if !fits_budget(clock.as_ref(), deadline, delay) {
+                    return Ok(response);
+                }
+                clock.sleep(delay).await;
+                attempt += 1;
+            }
+            Err(err) if retryable && idempotent && is_retryable_error(err.as_ref()) => {
+                let delay = retry_delay(attempt, None, jitter_sample(client.jitter()));
+                if !fits_budget(clock.as_ref(), deadline, delay) {
+                    return Err(err);
+                }
+                clock.sleep(delay).await;
+                attempt += 1;
+            }
+            outcome => return outcome,
+        }
+    }
+}
+
 /// Whether a wait of `delay` leaves time in the end-to-end budget for another
 /// request, read on `clock`. Without a deadline there is no budget to protect.
 fn fits_budget(clock: &dyn Clock, deadline: Option<std::time::Instant>, delay: std::time::Duration) -> bool {
@@ -1755,6 +1802,7 @@ mod tests {
     }
     use crate::api_http_response::{ApiHttpResponse, ResponseHeaders};
     use crate::ConfigurationBuilder;
+    use crate::errors::configuration_exception::ConfigurationException;
     use std::collections::HashMap;
     use std::sync::Arc;
 
@@ -2730,18 +2778,53 @@ mod tests {
         assert_eq!(1, client.calls(), "no authenticator can refresh the credential, so it is not replayed");
     }
 
+    /* A refused header names the header and never its value, and the reason is
+     * the ConfigurationException::InvalidArgument of a bad cookie. */
+    fn assert_header_refused(err: &(dyn std::error::Error + Send + Sync + 'static), name: &str) {
+        match err.downcast_ref::<ConfigurationException>() {
+            Some(ConfigurationException::InvalidArgument(reason)) => assert_eq!(
+                format!("Header '{}' contains a line break or NUL byte; the value is not shown", name),
+                *reason
+            ),
+            other => panic!("expected ConfigurationException::InvalidArgument, got {:?}", other),
+        }
+    }
+
     #[tokio::test]
     /* bhv: headers031 */
-    async fn a_request_header_value_with_a_carriage_return_or_line_feed_is_refused_before_sending() {
-        let client = ScriptedClient::new(200);
-        let api = api_for(client.clone());
+    async fn a_request_header_value_with_a_line_break_or_nul_byte_is_refused_before_sending() {
+        let default_client = ScriptedClient::new(200);
+        let config = ConfigurationBuilder::new()
+            .base_url("http://localhost")
+            .default_header("X-Trace", "a\r\nInjected: 1")
+            .build();
+        let default_api = BaseApi::new(default_client.clone(), config, None);
+        let err = default_api
+            .invoke_api(call_params(CallOptions::default()))
+            .await
+            .expect_err("a default header with a line break must be refused");
+        assert_header_refused(err.as_ref(), "X-Trace");
+        assert_eq!(0, default_client.calls(), "nothing may be sent");
+
+        let call_client = ScriptedClient::new(200);
+        let api = api_for(call_client.clone());
+        let err = api
+            .invoke_api(call_params(CallOptions {
+                headers: HashMap::from([("X-Trace".to_string(), "a\0b".to_string())]),
+                ..CallOptions::default()
+            }))
+            .await
+            .expect_err("a per-call header with a NUL byte must be refused");
+        assert_header_refused(err.as_ref(), "X-Trace");
+        assert_eq!(0, call_client.calls(), "nothing may be sent");
+
+        let param_client = ScriptedClient::new(200);
+        let api = api_for(param_client.clone());
         let mut params = call_params(CallOptions::default());
-        params.header_params.insert("X-Bad".to_string(), "a\r\nInjected: yes".to_string());
-
-        let result = api.invoke_api(params).await;
-
-        assert!(result.is_err(), "a CR or LF in a header value must be refused");
-        assert_eq!(0, client.calls(), "nothing may be sent");
+        params.header_params.insert("X-Bad".to_string(), "a\nb".to_string());
+        let err = api.invoke_api(params).await.expect_err("a header parameter with a bare line feed must be refused");
+        assert_header_refused(err.as_ref(), "X-Bad");
+        assert_eq!(0, param_client.calls(), "nothing may be sent");
     }
 
     #[tokio::test]

@@ -407,7 +407,7 @@ describe 'Client' do
     client.close
 
     error = _ { api_client.send_request(:get, 'http://localhost/ping', {}, nil) }.must_raise RuntimeError
-    _(error.message).must_include('closed')
+    _(error.message).must_equal 'ApiClient has been closed and can no longer send requests'
   end
 
   # bhv: streaming021

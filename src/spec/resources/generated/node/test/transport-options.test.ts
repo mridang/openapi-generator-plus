@@ -194,7 +194,7 @@ describe("TransportOptions", () => {
   test("invalid proxy URL throws error", () => {
     let caught: unknown;
     try {
-      TransportOptions.builder().proxy("not-a-valid-url");
+      TransportOptions.builder().proxy("not-a-valid-url").build();
     } catch (e) {
       caught = e;
     }
@@ -205,7 +205,7 @@ describe("TransportOptions", () => {
   // bhv: options051
   test("a proxy URL with a scheme other than http or https is rejected", () => {
     expect(() => {
-      TransportOptions.builder().proxy("ftp://proxy.example.com");
+      TransportOptions.builder().proxy("ftp://proxy.example.com").build();
     }).toThrow(TypeError);
   });
 
@@ -246,47 +246,56 @@ describe("TransportOptions", () => {
 
   // bhv: options013
   test("an invalid proxy URL is rejected at build not in the setter", () => {
-    const construct = () =>
-      new TransportOptions({ ...directOptions, proxy: "not-a-valid-url" });
-    expect(construct).toThrow(TypeError);
-    expect(construct).toThrow(
-      "Invalid proxy URL (unparseable): not-a-valid-url",
+    const builder = TransportOptions.builder();
+    expect(() => builder.proxy("not-a-valid-url")).not.toThrow();
+    expect(() => builder.build()).toThrow(TypeError);
+    expect(() => builder.build()).toThrow(
+      "Invalid proxy URL (must use http or https scheme): not-a-valid-url",
     );
   });
 
   // bhv: options031
   test("a proxy URL is rejected with the canonical message", () => {
-    const rows: Array<[string, string, string]> = [
+    const rows: Array<[string, string]> = [
+      ["", "Invalid proxy URL (must use http or https scheme): "],
       [
-        "a scheme without a host",
-        "http://",
-        "Invalid proxy URL (unparseable): http://",
+        "proxy:3128",
+        "Invalid proxy URL (must use http or https scheme): proxy:3128",
+      ],
+      ["http://[::1", "Invalid proxy URL: http://[::1"],
+      [
+        "not a url",
+        "Invalid proxy URL (must use http or https scheme): not a url",
       ],
       [
-        "a socks scheme",
         "socks5://proxy.example.com:1080",
         "Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080",
       ],
       [
-        "an ftp scheme",
         "ftp://proxy.example.com:21",
         "Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com:21",
       ],
     ];
-    for (const [, proxy, message] of rows) {
-      expect(() => TransportOptions.builder().proxy(proxy)).toThrow(TypeError);
-      expect(() => TransportOptions.builder().proxy(proxy)).toThrow(message);
+    for (const [proxy, message] of rows) {
+      let caught: unknown;
+      try {
+        TransportOptions.builder().proxy(proxy).build();
+      } catch (e) {
+        caught = e;
+      }
+      expect(caught).toBeInstanceOf(TypeError);
+      expect((caught as Error).message).toBe(message);
     }
   });
 
   // bhv: options011
   test("a proxy URL with no host is rejected", () => {
-    expect(() => TransportOptions.builder().proxy("http://")).toThrow(
+    expect(() => TransportOptions.builder().proxy("http://").build()).toThrow(
       TypeError,
     );
     expect(
       () => new TransportOptions({ ...directOptions, proxy: "http://" }),
-    ).toThrow("Invalid proxy URL (unparseable): http://");
+    ).toThrow("Invalid proxy URL: http://");
   });
 
   // bhv: options008
@@ -305,11 +314,15 @@ describe("TransportOptions", () => {
       [
         "an unparseable value",
         "http://u:p@",
-        "Invalid proxy URL (unparseable): http://***@",
+        "Invalid proxy URL: http://***@",
       ],
     ] as const) {
-      expect(() => TransportOptions.builder().proxy(proxy)).toThrow(TypeError);
-      expect(() => TransportOptions.builder().proxy(proxy)).toThrow(message);
+      expect(() => TransportOptions.builder().proxy(proxy).build()).toThrow(
+        TypeError,
+      );
+      expect(() => TransportOptions.builder().proxy(proxy).build()).toThrow(
+        message,
+      );
       expect(() => new TransportOptions({ ...directOptions, proxy })).toThrow(
         message,
       );
@@ -329,12 +342,12 @@ describe("TransportOptions", () => {
 
   // bhv: options010
   test("a proxy URL with an unterminated IPv6 literal is rejected", () => {
-    expect(() => TransportOptions.builder().proxy("http://[::1:3128")).toThrow(
-      TypeError,
-    );
-    expect(() => TransportOptions.builder().proxy("http://[::1:3128")).toThrow(
-      "Invalid proxy URL (unparseable): http://[::1:3128",
-    );
+    expect(() =>
+      TransportOptions.builder().proxy("http://[::1:3128").build(),
+    ).toThrow(TypeError);
+    expect(() =>
+      TransportOptions.builder().proxy("http://[::1:3128").build(),
+    ).toThrow("Invalid proxy URL: http://[::1:3128");
   });
 
   // bhv: options014
@@ -567,19 +580,41 @@ describe("TransportOptions", () => {
     });
 
     // bhv: lifecycle041
-    test("supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict", () => {
+    test("supplying your own HTTP client with SDK proxy or TLS settings is a conflict", () => {
+      const conflicts = [
+        [
+          "a proxy",
+          TransportOptions.builder().proxy("http://proxy:8080"),
+          "A supplied fetch conflicts with the SDK's own proxy setting; configure it on the fetch instead",
+        ],
+        [
+          "a CA certificate path",
+          TransportOptions.builder().caCertPath("/etc/ca.pem"),
+          "A supplied fetch conflicts with the SDK's own caCertPath setting; configure it on the fetch instead",
+        ],
+        [
+          "disabled verification",
+          TransportOptions.builder().verifySsl(false),
+          "A supplied fetch conflicts with the SDK's own verifySsl setting; configure it on the fetch instead",
+        ],
+      ] as const;
+      for (const [, builder, message] of conflicts) {
+        let caught: unknown;
+        try {
+          builder.fetch(customFetch).build();
+        } catch (e) {
+          caught = e;
+        }
+        expect((caught as Error).constructor).toBe(TypeError);
+        expect((caught as Error).message).toBe(message);
+      }
       expect(() =>
         TransportOptions.builder()
           .fetch(customFetch)
-          .proxy("http://proxy:8080")
+          .maxRedirects(3)
+          .followRedirects(false)
           .build(),
-      ).toThrow(TypeError);
-      expect(() =>
-        TransportOptions.builder()
-          .fetch(customFetch)
-          .proxy("http://proxy:8080")
-          .build(),
-      ).toThrow(/^A custom fetch conflicts with the SDK's own proxy setting: /);
+      ).not.toThrow();
     });
 
     // bhv: options059
@@ -677,12 +712,25 @@ describe("TransportOptions builder refusals and proxy", () => {
   });
 
   // bhv: misc056
-  it("clearing the proxy with no value removes a proxy set earlier and an empty string is refused", () => {
-    const options = TransportOptions.builder()
+  it("clearing the proxy with no value removes a proxy set earlier and an empty string is refused at build", () => {
+    const cleared = TransportOptions.builder()
       .proxy("http://proxy.example.com:8080")
-      .proxy("")
+      .proxy(null)
       .build();
-    expect(options.proxy).toBeFalsy();
+    expect(cleared.proxy).toBeNull();
+    let caught: unknown;
+    try {
+      TransportOptions.builder()
+        .proxy("http://proxy.example.com:8080")
+        .proxy("")
+        .build();
+    } catch (e) {
+      caught = e;
+    }
+    expect((caught as Error).constructor).toBe(TypeError);
+    expect((caught as Error).message).toBe(
+      "Invalid proxy URL (must use http or https scheme): ",
+    );
   });
 });
 
@@ -726,7 +774,7 @@ describe("TransportOptions misc proxy schemes", () => {
   // bhv: options068
   test("a SOCKS proxy scheme fails at construction with the documented error message", () => {
     expect(() =>
-      TransportOptions.builder().proxy("socks5://proxy.example.com:1080"),
+      TransportOptions.builder().proxy("socks5://proxy.example.com:1080").build(),
     ).toThrow("Invalid proxy URL (must use http or https scheme)");
   });
 });

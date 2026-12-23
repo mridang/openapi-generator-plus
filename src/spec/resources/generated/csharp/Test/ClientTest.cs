@@ -136,7 +136,7 @@ public sealed class ClientTest : IDisposable
             client.Store.GetInventoryAsync()
         );
 
-        Assert.Contains("closed", ex.Message, StringComparison.Ordinal);
+        Assert.Equal("ApiClient has been closed and can no longer send requests", ex.Message);
         Assert.Equal(0, handler.Requests);
         Assert.False(handler.Disposed);
     }

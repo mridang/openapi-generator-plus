@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Auth\OAuth;
 
+use PetstoreClient\AbstractApiClient;
 use PetstoreClient\ApiClient;
 use PetstoreClient\CancellationToken;
 use PetstoreClient\SystemClock;
@@ -178,14 +179,18 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
         }
 
         /* Discovery is an HTTP call like any other: a transport failure
-         * propagates unchanged as NetworkException / NetworkTimeoutException. */
-        $response = $apiClient->sendRequest(
-            'GET',
-            $this->openIdConnectUrl,
-            ['Accept' => 'application/json'],
-            null,
-            noDefaultHeaders: true
-        );
+         * propagates unchanged as NetworkException / NetworkTimeoutException. The
+         * request is retried under the transport's retry settings when the client
+         * is an AbstractApiClient; any other client sends it once. */
+        $response = $apiClient instanceof AbstractApiClient
+            ? $apiClient->sendDiscoveryRequest($this->openIdConnectUrl, ['Accept' => 'application/json'])
+            : $apiClient->sendRequest(
+                'GET',
+                $this->openIdConnectUrl,
+                ['Accept' => 'application/json'],
+                null,
+                noDefaultHeaders: true
+            );
 
         if ($response->statusCode < 200 || $response->statusCode >= 300) {
             throw ApiException::fromResponse(

@@ -259,9 +259,10 @@ A list whose page body carries the next URL in a property (a next URL list) is f
 `TransportOptionsBuilder.session(_:)` sends every request through your own `URLSession`
 you supply. The timeout, `User-Agent`, default headers and request id still
 apply on top. You own the session: `close()` never invalidates it. A session
-cannot be combined with the SDK's own `proxy`, `caCertPath`, `verifySsl(false)`,
-`followRedirects(false)` or `maxRedirects`, because those are properties of the
-session itself; `build()` throws a `ConfigurationException` naming the conflict.
+cannot be combined with the SDK's own `proxy`, `caCertPath` or `verifySsl(false)`,
+because those are properties of the session itself; `build()` throws a
+`ConfigurationException` naming the conflict. Redirect settings do not conflict: the SDK
+follows redirects itself on each client.
 
 ## Testing your code
 
@@ -624,7 +625,7 @@ Constraint validation can be turned on with the `validateConstraints` configurat
 
 `TransportOptionsBuilder.proxy(_:)` accepts only `http://` and `https://` URLs.
 Passing a `socks://`, `socks4://`, or `socks5://` scheme is rejected
-when the proxy is set, with a `ConfigurationException.invalidProxy`. SOCKS support would
+when the options are built, with a `ConfigurationException.invalidProxy`. SOCKS support would
 require enabling extra dependencies / feature flags on the underlying
 HTTP library in every one of the 12 SDKs we generate, with non-trivial
 API divergence; we explicitly chose not to. If you need SOCKS, route

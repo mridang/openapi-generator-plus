@@ -178,15 +178,24 @@ final class TransportOptions
         if ($proxy === null) {
             return;
         }
-        if (filter_var($proxy, FILTER_VALIDATE_URL) === false) {
-            throw new \InvalidArgumentException('Invalid proxy URL: ' . self::redactProxyUserinfo($proxy));
-        }
-        $parsed = parse_url($proxy);
-        $scheme = strtolower($parsed['scheme'] ?? '');
-        if ($scheme !== 'http' && $scheme !== 'https') {
+        if (preg_match('~^https?:~i', $proxy) !== 1) {
             throw new \InvalidArgumentException(
                 'Invalid proxy URL (must use http or https scheme): ' . self::redactProxyUserinfo($proxy)
             );
+        }
+        if (preg_match('~^https?://(?:[^/?#@]*@)?(?::[0-9]*)?(?:[/?#]|$)~i', $proxy) === 1) {
+            throw new \InvalidArgumentException(
+                'Invalid proxy URL (missing host): ' . self::redactProxyUserinfo($proxy)
+            );
+        }
+        $parsed = parse_url($proxy);
+        if (
+            $parsed === false
+            || filter_var($proxy, FILTER_VALIDATE_URL) === false
+            || preg_match('~[\x00-\x20\x7f]~', $proxy) === 1
+            || preg_match('~\[(?![^\]]*\])~', $proxy) === 1
+        ) {
+            throw new \InvalidArgumentException('Invalid proxy URL: ' . self::redactProxyUserinfo($proxy));
         }
         if (empty($parsed['host'])) {
             throw new \InvalidArgumentException(

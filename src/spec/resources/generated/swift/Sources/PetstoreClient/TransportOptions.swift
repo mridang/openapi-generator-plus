@@ -113,7 +113,7 @@ public final class TransportOptions: Sendable {
   /// timeout, the `User-Agent`, the default headers and the request id are
   /// set per request. The caller owns the session's lifecycle, so
   /// ``DefaultApiClient/close()`` never invalidates it. A session cannot be
-  /// combined with the SDK's own proxy, TLS or redirect settings;
+  /// combined with the SDK's own proxy or TLS settings;
   /// ``TransportOptionsBuilder/build()`` rejects that combination.
   public let session: URLSession?
 
@@ -349,10 +349,10 @@ public final class TransportOptionsBuilder {
   ///
   /// The SDK keeps its timeout, `User-Agent`, default headers and request id
   /// on top of the session, and never invalidates it: the caller owns its
-  /// lifecycle. Do not combine it with ``proxy(_:)``, ``caCertPath(_:)``,
-  /// ``verifySsl(_:)`` set to false, ``followRedirects(_:)`` set to false or
-  /// ``maxRedirects(_:)``: those are properties of the session itself, and
-  /// ``build()`` rejects the conflict.
+  /// lifecycle. Do not combine it with ``proxy(_:)`` or ``caCertPath(_:)``, or
+  /// with ``verifySsl(_:)`` set to false: those are properties of the session
+  /// itself, and ``build()`` rejects the conflict. Redirect settings are not a
+  /// conflict, since the SDK follows redirects on each client.
   @discardableResult
   public func session(_ val: URLSession?) -> TransportOptionsBuilder {
     self.session = val
@@ -448,9 +448,8 @@ public final class TransportOptionsBuilder {
   ///   decoder name is not an HTTP token or is `identity`,
   ///   ``ConfigurationException/invalidArgument(_:)`` if `maxRetries`
   ///   is negative, and
-  ///   ``ConfigurationException/invalidArgument(_:)`` if a supplied session is
-  ///   combined with a proxy, a CA certificate, disabled TLS verification
-  ///   or a redirect policy.
+  ///   ``ConfigurationException/invalidProxy(_:)`` if a supplied session is
+  ///   combined with a proxy, a CA certificate or disabled TLS verification.
   public func build() throws -> TransportOptions {
     if let timeout = timeout, timeout <= 0 {
       throw ConfigurationException.invalidTimeout(timeout)
@@ -476,15 +475,20 @@ public final class TransportOptionsBuilder {
     }
     var parsedProxy: URL? = nil
     if let val = proxy {
-      /* A string with no scheme at all is "not a valid URL", whether or
-         not the platform's parser accepts it (Foundation on Linux
-         percent-encodes spaces and parses it as a relative reference). */
-      guard let parsed = URL(string: val), parsed.scheme?.isEmpty == false else {
-        throw ConfigurationException.invalidProxyURL(val)
-      }
-      let scheme = parsed.scheme?.lowercased() ?? ""
-      guard scheme == "http" || scheme == "https" else {
+      /* Only a value that starts with http: or https:, in any letter case, is a proxy URL. */
+      let lowered = val.lowercased()
+      guard lowered.hasPrefix("http:") || lowered.hasPrefix("https:") else {
         throw ConfigurationException.invalidProxyURL(val, reason: "must use http or https scheme")
+      }
+      /* The rest must parse, with no space or control character and every opening bracket closed.
+         Foundation on Linux percent-encodes spaces, so they are refused here. */
+      let spaceOrControl = val.unicodeScalars.contains {
+        $0 == " " || CharacterSet.controlCharacters.contains($0)
+      }
+      let rest = val.drop(while: { $0 != "[" })
+      let unclosedBracket = !rest.isEmpty && !rest.contains("]")
+      guard let parsed = URL(string: val), !spaceOrControl, !unclosedBracket else {
+        throw ConfigurationException.invalidProxyURL(val)
       }
       guard let host = parsed.host, !host.isEmpty else {
         throw ConfigurationException.invalidProxyURL(val, reason: "missing host")
@@ -492,17 +496,20 @@ public final class TransportOptionsBuilder {
       parsedProxy = parsed
     }
     if session != nil {
-      var conflicts: [String] = []
-      if parsedProxy != nil { conflicts.append("proxy") }
-      if caCertPath != nil { conflicts.append("caCertPath") }
-      if !verifySsl { conflicts.append("verifySsl(false)") }
-      if !followRedirects { conflicts.append("followRedirects(false)") }
-      if maxRedirects != nil { conflicts.append("maxRedirects") }
-      if !conflicts.isEmpty {
-        throw ConfigurationException.invalidArgument(
-          "a supplied URLSession conflicts with the SDK's own settings: "
-            + conflicts.joined(separator: ", ")
-            + "; configure them on the session instead")
+      /* The first conflicting setting in this order is named. Redirect settings do not conflict:
+         the SDK follows redirects itself on each client. */
+      var conflict: String?
+      if parsedProxy != nil {
+        conflict = "proxy"
+      } else if caCertPath != nil {
+        conflict = "caCertPath"
+      } else if !verifySsl {
+        conflict = "verifySsl"
+      }
+      if let setting = conflict {
+        throw ConfigurationException.invalidProxy(
+          "A supplied URLSession conflicts with the SDK's own \(setting) setting; "
+            + "configure it on the URLSession instead")
       }
     }
     return assemble(proxy: parsedProxy)

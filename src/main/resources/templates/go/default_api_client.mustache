@@ -278,6 +278,24 @@ func removeHeader(headers map[string]string, name string) {
 	}
 }
 
+// checkHeaderValues refuses a header value holding a carriage return, a line
+// feed or a NUL byte, before any byte is sent. The header name is shown in the
+// error; the value never is. Names are visited in sorted order, so the first
+// refused header is the same on every run.
+func checkHeaderValues(headers map[string]string) error {
+	names := make([]string, 0, len(headers))
+	for k := range headers {
+		names = append(names, k)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		if strings.ContainsAny(headers[name], "\r\n\x00") {
+			return fmt.Errorf("%w: header '%s' contains a line break or NUL byte; the value is not shown", ErrInvalidRequest, name)
+		}
+	}
+	return nil
+}
+
 // prepareRequest merges the headers of a request and turns its body into a
 // reader: the part a buffered call and a streaming call share. It returns the
 // merged headers, the body reader (nil for no body), the BodySource of a streamed
@@ -289,8 +307,14 @@ func (c *DefaultApiClient) prepareRequest(method string, headers map[string]stri
 		mergeHeaders(merged, c.transportOptions.DefaultHeaders())
 	}
 	mergeHeaders(merged, headers)
-	if !hasHeader(merged, "User-Agent") && c.transportOptions.UserAgent() != nil {
-		merged["User-Agent"] = *c.transportOptions.UserAgent()
+	if !hasHeader(merged, "User-Agent") {
+		/* net/http adds its own User-Agent to a request that has none. A cleared
+		 * user agent is sent as an empty value instead, which net/http leaves off
+		 * the wire. */
+		merged["User-Agent"] = ""
+		if ua := c.transportOptions.UserAgent(); ua != nil {
+			merged["User-Agent"] = *ua
+		}
 	}
 	if !hasHeader(merged, "X-Request-ID") && c.transportOptions.InjectRequestID() {
 		merged["X-Request-ID"] = uuid.New().String()
@@ -354,6 +378,9 @@ func (c *DefaultApiClient) prepareRequest(method string, headers map[string]stri
 		}
 	}
 
+	if err := checkHeaderValues(merged); err != nil {
+		return nil, nil, nil, err
+	}
 	return merged, bodyReader, source, nil
 }
 
@@ -669,7 +696,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 		/* The headers deadline cancels the request context, which also ends the
 		 * merge with the client-level context, so it is checked first. */
 		if headersTimedOut.Load() {
-			return nil, errors_pkg.NewNetworkTimeoutException("request failed: timed out waiting for the response headers", context.DeadlineExceeded)
+			return nil, errors_pkg.NewNetworkTimeoutException("request timed out", context.DeadlineExceeded)
 		}
 		if errors.Is(callCtx.Err(), context.Canceled) {
 			return nil, c.cancellationError()
@@ -687,7 +714,7 @@ func (c *DefaultApiClient) SendStreaming(method, url string, headers map[string]
 		 * cancelled already, so the answer is the timeout. */
 		_ = resp.Body.Close()
 		cancel()
-		return nil, errors_pkg.NewNetworkTimeoutException("request failed: timed out waiting for the response headers", context.DeadlineExceeded)
+		return nil, errors_pkg.NewNetworkTimeoutException("request timed out", context.DeadlineExceeded)
 	}
 
 	respHeaders := NewResponseHeaders(resp.Header)
@@ -857,7 +884,7 @@ func (s *streamBody) classify(err error) error {
 	case errors.Is(s.callCtx.Err(), context.Canceled):
 		return s.client.cancellationError()
 	case errors.Is(s.callCtx.Err(), context.DeadlineExceeded):
-		return errors_pkg.NewNetworkTimeoutException("the call context expired while the response body was being read", context.DeadlineExceeded)
+		return errors_pkg.NewNetworkTimeoutException("request timed out", context.DeadlineExceeded)
 	}
 	if s.encoding != "" && s.raw.err == nil && !errors.Is(err, io.ErrUnexpectedEOF) {
 		/* The connection is fine and the decoder failed: the body is corrupt. */
@@ -980,11 +1007,12 @@ func redactLocation(location string) string {
 
 // newTransportError classifies a net/http transport failure. An error that
 // reports Timeout() — a *url.Error from http.Client.Timeout, or the body read
-// cut short by it — becomes *NetworkTimeoutException; anything else *NetworkException.
+// cut short by it — becomes *NetworkTimeoutException with the text "request
+// timed out", whichever phase ran out; anything else *NetworkException with msg.
 func newTransportError(msg string, err error) error {
 	var timeout interface{ Timeout() bool }
 	if errors.Is(err, context.DeadlineExceeded) || (errors.As(err, &timeout) && timeout.Timeout()) {
-		return errors_pkg.NewNetworkTimeoutException(msg, err)
+		return errors_pkg.NewNetworkTimeoutException("request timed out", err)
 	}
 	return errors_pkg.NewNetworkException(msg, err)
 }

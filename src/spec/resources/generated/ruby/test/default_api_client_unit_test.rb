@@ -2575,8 +2575,7 @@ describe 'DefaultApiClientUnit' do
 
     err = assert_raises(ArgumentError) { Petstore::Client::DefaultApiClient.new(transport) }
     _(err).must_be_instance_of ArgumentError
-    _(err.message).must_include %(failed to parse CA certificate from "#{file.path}")
-    _(err.message).must_include 'no PEM blocks found or unparseable'
+    _(err.message).must_equal %(failed to parse CA certificate from "#{file.path}": no PEM blocks found)
   ensure
     file&.unlink
   end
@@ -2796,6 +2795,7 @@ describe 'DefaultApiClientUnit' do
     elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
 
     _(err).must_be_instance_of Petstore::Client::Errors::NetworkTimeoutException
+    _(err.message).must_equal 'Request timed out'
     _(err.status_code).must_equal 0
     _(elapsed).must_be :<, 3.0
     thread.kill
@@ -3700,7 +3700,7 @@ describe 'DefaultApiClientUnit' do
     path = '/nonexistent/bhv-ca.pem'
     transport = Petstore::Client::TransportOptions.builder.ca_cert_path(path).build
     err = assert_raises(ArgumentError) { Petstore::Client::DefaultApiClient.new(transport) }
-
+    _(err).must_be_instance_of ArgumentError
     _(err.message).must_include path
   end
 
@@ -3739,7 +3739,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: headers031
-  it 'a request header value with a carriage return or line feed is refused before sending' do
+  it 'a request header value with a carriage return, line feed or NUL byte is refused before sending' do
     sent = false
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/echo') do
@@ -3747,12 +3747,22 @@ describe 'DefaultApiClientUnit' do
         [200, {}, 'ok']
       end
     end
+    defaults = Petstore::Client::TransportOptions.builder.default_header('X-Trace', "a\r\nInjected: 1").build
+    client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), defaults))
+    err = assert_raises(ArgumentError) { client.send_request(:GET, 'http://localhost/echo', {}, nil) }
+    _(err).must_be_instance_of ArgumentError
+    _(err.message).must_equal "Header 'X-Trace' contains a line break or NUL byte; the value is not shown"
+
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs)))
-    ["a\r\nInjected: b", "a\nb"].each do |value|
-      assert_raises(ArgumentError) do
-        client.send_request(:GET, 'http://localhost/echo', { 'X-Trace' => value }, nil)
-      end
+    err = assert_raises(ArgumentError) { client.send_request(:GET, 'http://localhost/echo', { 'X-Trace' => "a\0b" }, nil) }
+    _(err).must_be_instance_of ArgumentError
+    _(err.message).must_equal "Header 'X-Trace' contains a line break or NUL byte; the value is not shown"
+
+    err = assert_raises(ArgumentError) do
+      client.send_request(:GET, 'http://localhost/echo', { 'X-Trace' => 'ok', 'X-Other' => "a\nb" }, nil)
     end
+    _(err).must_be_instance_of ArgumentError
+    _(err.message).must_equal "Header 'X-Other' contains a line break or NUL byte; the value is not shown"
     _(sent).must_equal false
   end
 
@@ -4009,12 +4019,22 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: transport077
-  it 'an unreadable directory or empty CA certificate path fails at build naming the file' do
+  it 'a CA certificate file with no certificate fails at construction with the whole message' do
     dir = Dir.tmpdir
     error = assert_raises(ArgumentError) do
       Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.ca_cert_path(dir).build)
     end
     _(error.message).must_include dir
+
+    file = Tempfile.new(['no-cert', '.pem'])
+    file.write("no certificate in this file\n")
+    file.close
+    error = assert_raises(ArgumentError) do
+      Petstore::Client::DefaultApiClient.new(Petstore::Client::TransportOptions.builder.ca_cert_path(file.path).build)
+    end
+    _(error.message).must_equal %(failed to parse CA certificate from "#{file.path}": no PEM blocks found)
+  ensure
+    file&.unlink
   end
 
   # bhv: transport081

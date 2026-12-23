@@ -244,6 +244,10 @@ module Petstore::Client
     # @return [#now, #monotonic, #sleep]
     attr_reader :clock
 
+    # The transport options this client was built with.
+    # @return [TransportOptions]
+    attr_reader :transport_options
+
     # Whether retry and reconnect waits have up to 25% of jitter taken off.
     #
     # @return [Boolean] the +jitter+ setting of the transport options
@@ -309,8 +313,6 @@ module Petstore::Client
     # @return [ApiHttpResponse] the HTTP response
     def send_request(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
                      timeout: nil, max_retries: nil)
-      validate_header_values!(headers)
-      validate_header_values!(@transport_options.default_headers) unless no_default_headers
       enter_request
       begin
         with_client_cancellation do
@@ -350,8 +352,6 @@ module Petstore::Client
     # @raise [Errors::NetworkException] if the request fails before the headers
     def send_streaming(method, url, headers, body, no_redirect: false, retry_headers: nil, no_default_headers: false,
                        timeout: nil, max_retries: nil, idle_timeout: nil)
-      validate_header_values!(headers)
-      validate_header_values!(@transport_options.default_headers) unless no_default_headers
       idle_ms = idle_timeout.nil? ? @transport_options.idle_timeout : TransportOptions.validate_idle_timeout!(idle_timeout)
       enter_request
       handed_over = false
@@ -483,7 +483,7 @@ module Petstore::Client
 
       Thread.current[HeadSignal::RAW_HEAD_KEY] = nil
       response = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers,
-                                       timeout_ms, max_retries || @transport_options.max_retries)
+                                       max_retries || @transport_options.max_retries)
       raw_head = Thread.current[HeadSignal::RAW_HEAD_KEY]
       Thread.current[HeadSignal::RAW_HEAD_KEY] = nil
       raw_lines = raw_head && raw_head[0] == response.status.to_i ? raw_head[1] : nil
@@ -543,7 +543,7 @@ module Petstore::Client
       deadline = seconds ? (@clock.monotonic + seconds.to_f).to_f : nil
 
       hop = transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers,
-                                  timeout_ms, max_retries || @transport_options.max_retries, StreamSpec.new(idle_ms))
+                                  max_retries || @transport_options.max_retries, StreamSpec.new(idle_ms))
       open_stream(hop)
     end
 
@@ -628,7 +628,7 @@ module Petstore::Client
 
     # One attempt: merge the headers, send the request (following redirects)
     # and return the Faraday response, or raise the SDK's network error.
-    def transmit(method, url, headers, body, no_redirect, deadline, no_default_headers, timeout_ms, stream = nil)
+    def transmit(method, url, headers, body, no_redirect, deadline, no_default_headers, stream = nil)
       # Field names are case-insensitive (RFC 9110 section 5.1): a caller's
       # header replaces a default of the same name whatever its casing.
       # @type var defaults: Hash[String, String]
@@ -675,8 +675,9 @@ module Petstore::Client
       # call advertises only the built-in codecs.
       merged['Accept-Encoding'] = (stream ? STREAM_ENCODINGS : advertised_encodings) unless header?(merged, 'Accept-Encoding')
 
+      validate_header_values!(merged)
       begin
-        response = run_hop(method.downcase.to_sym, url, serialized_body, merged, deadline, timeout_ms, stream)
+        response = run_hop(method.downcase.to_sym, url, serialized_body, merged, deadline, stream)
         # Gap BH: Faraday's follow_redirects middleware re-sends Authorization /
         # Cookie / Proxy-Authorization across cross-origin 3xx redirects by
         # default, which leaks bearer tokens to attacker-controlled hosts via
@@ -789,7 +790,7 @@ module Petstore::Client
             current_body = next_body
             current_headers = redirect_headers
             abort_hop(response)
-            response = run_hop(next_method.to_s.downcase.to_sym, next_url, next_body, redirect_headers, deadline, timeout_ms,
+            response = run_hop(next_method.to_s.downcase.to_sym, next_url, next_body, redirect_headers, deadline,
                                stream)
             hops += 1
           end
@@ -813,7 +814,7 @@ module Petstore::Client
     # Send the request, and send it again after a failure that is worth
     # another try, as far as +max_retries+, the body and the deadline allow.
     # The last failure is what the caller gets.
-    def transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers, timeout_ms, call_max_retries,
+    def transmit_with_retries(method, url, headers, body, no_redirect, deadline, retry_headers, no_default_headers, call_max_retries,
                               stream = nil)
       max_retries = replayable_body?(body) ? call_max_retries : 0
       attempt = 0
@@ -824,7 +825,7 @@ module Petstore::Client
         # @type var response: untyped
         response = nil
         begin
-          response = transmit(method, url, current_headers, body, no_redirect, deadline, no_default_headers, timeout_ms, stream)
+          response = transmit(method, url, current_headers, body, no_redirect, deadline, no_default_headers, stream)
           return response unless attempt < max_retries && RETRYABLE_STATUS_CODES.include?(response.status.to_i)
         rescue Errors::NetworkException => e
           raise unless attempt < max_retries && retryable_network_error?(e) &&
@@ -925,8 +926,8 @@ module Petstore::Client
     # Send one hop of a call. With a +deadline+ (a monotonic clock reading)
     # the hop's connect, write and read timeouts are what remains of the
     # call's budget, and a hop is never started once the budget is spent.
-    def run_hop(method, url, body, headers, deadline, timeout_ms, stream = nil)
-      return open_hop(method, url, body, headers, deadline, timeout_ms, stream) if stream
+    def run_hop(method, url, body, headers, deadline, stream = nil)
+      return open_hop(method, url, body, headers, deadline, stream) if stream
 
       if deadline.nil?
         return buffered_dispatch(method, url, body, headers) do |request|
@@ -935,7 +936,7 @@ module Petstore::Client
       end
 
       remaining = deadline - @clock.monotonic
-      raise Errors::NetworkTimeoutException.new(message: "Request timed out after #{timeout_ms} ms") if remaining <= 0
+      raise Errors::NetworkTimeoutException.new(message: 'Request timed out') if remaining <= 0
 
       # The socket timeouts bound each read; the outer deadline bounds the hop as a
       # whole, body included, so a server that trickles the body cannot hold the
@@ -954,7 +955,7 @@ module Petstore::Client
       # The outer deadline starts before the socket timers, so it usually fires first. It carries
       # the same cause as a socket timeout, a Faraday::TimeoutError, so a timed-out call looks the
       # same whichever bound ended it.
-      raise Errors::NetworkTimeoutException.new(message: "Request timed out after #{timeout_ms} ms"),
+      raise Errors::NetworkTimeoutException.new(message: 'Request timed out'),
             cause: Faraday::TimeoutError.new(e)
     end
 
@@ -1053,9 +1054,9 @@ module Petstore::Client
     # Send one hop of a streamed call: the request runs on a producer thread
     # and this returns, with the status and headers, as soon as they arrive.
     # Only the wait for them is bounded by the call's budget.
-    def open_hop(method, url, body, headers, deadline, timeout_ms, stream)
+    def open_hop(method, url, body, headers, deadline, stream)
       remaining = deadline ? deadline - @clock.monotonic : nil
-      raise Errors::NetworkTimeoutException.new(message: "Request timed out after #{timeout_ms} ms") if remaining && remaining <= 0
+      raise Errors::NetworkTimeoutException.new(message: 'Request timed out') if remaining && remaining <= 0
 
       hop = StreamBody.new(method: method.to_s.upcase, url: url, idle_ms: stream.idle_ms, clock: @clock)
       hop.start do |sink|
@@ -1075,7 +1076,7 @@ module Petstore::Client
         sink.push_head(response.status, response.headers)
         sink.push_data(response.body) if response.body.is_a?(String)
       end
-      hop.await_head(remaining&.to_f) || raise(Errors::NetworkTimeoutException.new(message: "Request timed out after #{timeout_ms} ms"))
+      hop.await_head(remaining&.to_f) || raise(Errors::NetworkTimeoutException.new(message: 'Request timed out'))
     end
 
     # Faraday's +run_request+ refuses any verb outside its eight fixed ones,
@@ -1123,16 +1124,17 @@ module Petstore::Client
       conn.builder.build_response(conn, request)
     end
 
-    # Refuses a header whose value holds a carriage return or line feed, before
-    # anything is sent, so a value cannot split the request. The message names
-    # the header and never echoes its value.
+    # Refuses a header whose value holds a carriage return, line feed or NUL
+    # byte. It runs on the merged headers just before each send, so no source of
+    # a header (default, per-call, operation, hook or authenticator) gets past it.
+    # The message names the header and never echoes its value.
     #
-    # @raise [ArgumentError] if a value contains CR or LF
+    # @raise [ArgumentError] if a value contains CR, LF or NUL
     def validate_header_values!(headers)
       headers.each do |name, value|
         next unless value.to_s.match?(/[\r\n\0]/)
 
-        raise ArgumentError, "Header #{name} value must not contain a carriage return, line feed or NUL byte"
+        raise ArgumentError, "Header '#{name}' contains a line break or NUL byte; the value is not shown"
       end
     end
 
@@ -1176,11 +1178,12 @@ module Petstore::Client
         raise ArgumentError, %(failed to read CA certificate from "#{ca_cert_path}": #{e.message})
       end
 
+      raise ArgumentError, %(failed to parse CA certificate from "#{ca_cert_path}": no PEM blocks found) unless pem.match?(/-----BEGIN [A-Z0-9 ]+-----/)
+
       begin
         OpenSSL::X509::Certificate.new(pem)
       rescue OpenSSL::X509::CertificateError => e
-        raise ArgumentError,
-              %(failed to parse CA certificate from "#{ca_cert_path}": no PEM blocks found or unparseable: #{e.message})
+        raise ArgumentError, %(failed to parse CA certificate from "#{ca_cert_path}": #{e.message})
       end
     end
 

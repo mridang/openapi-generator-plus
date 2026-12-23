@@ -936,13 +936,19 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("transport052")
-  @DisplayName("sends an empty user agent header when the option is the empty string")
-  void sendsAnEmptyUserAgentHeaderWhenTheOptionIsTheEmptyString() throws Exception {
+  @DisplayName("an empty user agent option sends an empty header and a cleared one sends none")
+  void anEmptyUserAgentOptionSendsAnEmptyHeaderAndAClearedOneSendsNone() throws Exception {
     TransportOptions transport = TransportOptions.builder().userAgent("").build();
     DefaultApiClient client = new DefaultApiClient(transport);
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null);
     assertEquals(200, response.statusCode());
     assertTrue(response.body().contains("\"user-agent\":\"\""), response.body());
+    RecordingHttpClient recorder = new RecordingHttpClient();
+    DefaultApiClient cleared =
+        new DefaultApiClient(
+            TransportOptions.builder().httpClient(recorder).userAgent(null).build());
+    cleared.sendRequest("GET", baseUrl + "/echo", Map.of(), null);
+    assertTrue(recorder.requests.get(0).headers().firstValue("User-Agent").isEmpty());
   }
 
   @Test
@@ -974,16 +980,41 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("headers031")
   @DisplayName(
-      "a request header value with a carriage return or line feed is refused before sending")
-  void requestHeaderValueWithACarriageReturnOrLineFeedIsRefusedBeforeSending() {
+      "a request header value with a carriage return, line feed or NUL byte is refused before"
+          + " sending")
+  void requestHeaderValueWithACarriageReturnLineFeedOrNulByteIsRefusedBeforeSending() {
     RecordingHttpClient transport = new RecordingHttpClient();
+    DefaultApiClient defaulted =
+        new DefaultApiClient(
+            TransportOptions.builder()
+                .httpClient(transport)
+                .defaultHeader("X-Trace", "a\r\nInjected: 1")
+                .build());
+    IllegalArgumentException fromDefault =
+        assertThrowsExactly(
+            IllegalArgumentException.class,
+            () -> defaulted.sendRequest("GET", baseUrl + "/echo", Map.of(), null));
+    assertEquals(
+        "Header 'X-Trace' contains a line break or NUL byte; the value is not shown",
+        fromDefault.getMessage());
     DefaultApiClient client =
         new DefaultApiClient(TransportOptions.builder().httpClient(transport).build());
-    assertThrows(
-        IllegalArgumentException.class,
-        () ->
-            client.sendRequest(
-                "GET", baseUrl + "/echo", Map.of("X-Injected", "a\r\nX-Evil: 1"), null));
+    IllegalArgumentException fromCall =
+        assertThrowsExactly(
+            IllegalArgumentException.class,
+            () -> client.sendRequest("GET", baseUrl + "/echo", Map.of("X-Trace", "a\0b"), null));
+    assertEquals(
+        "Header 'X-Trace' contains a line break or NUL byte; the value is not shown",
+        fromCall.getMessage());
+    IllegalArgumentException fromSecond =
+        assertThrowsExactly(
+            IllegalArgumentException.class,
+            () ->
+                client.sendRequest(
+                    "GET", baseUrl + "/echo", Map.of("X-Trace", "ok", "X-Second", "a\nb"), null));
+    assertEquals(
+        "Header 'X-Second' contains a line break or NUL byte; the value is not shown",
+        fromSecond.getMessage());
     assertTrue(transport.requests.isEmpty(), "nothing may be sent for a refused header");
   }
 
@@ -1591,18 +1622,6 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
-  @Tag("misc043")
-  @DisplayName("a user agent that is explicitly cleared is omitted from the request entirely")
-  void userAgentThatIsExplicitlyClearedIsOmittedFromTheRequestEntirely() throws Exception {
-    RecordingHttpClient recorder = new RecordingHttpClient();
-    DefaultApiClient client =
-        new DefaultApiClient(
-            TransportOptions.builder().httpClient(recorder).userAgent(null).build());
-    client.sendRequest("GET", baseUrl + "/echo", Map.of(), null);
-    assertTrue(recorder.requests.get(0).headers().firstValue("User-Agent").isEmpty());
-  }
-
-  @Test
   @Tag("transport068")
   @DisplayName(
       "a call whose cancellation has already happened raises the cancellation error and sends"
@@ -1896,8 +1915,9 @@ class DefaultApiClientUnitTest {
   @Test
   @Tag("transport077")
   @DisplayName(
-      "an unreadable directory or empty CA certificate path fails at build naming the file")
-  void anUnreadableDirectoryOrEmptyCACertificatePathFailsAtBuildNamingTheFile() throws Exception {
+      "an unreadable directory or empty CA certificate path fails at construction naming the file")
+  void anUnreadableDirectoryOrEmptyCACertificatePathFailsAtConstructionNamingTheFile()
+      throws Exception {
     java.io.File empty = java.io.File.createTempFile("empty-ca", ".pem");
     empty.deleteOnExit();
     TransportOptions transport =
@@ -1907,7 +1927,7 @@ class DefaultApiClientUnitTest {
     assertEquals(
         "failed to parse CA certificate from \""
             + empty.getAbsolutePath()
-            + "\": no PEM blocks found or unparseable",
+            + "\": no PEM blocks found",
         ex.getMessage());
   }
 
@@ -4216,9 +4236,12 @@ class DefaultApiClientUnitTest {
       DefaultApiClient client =
           new DefaultApiClient(TransportOptions.builder().timeout(60000).maxRetries(0).build());
       long started = System.nanoTime();
-      assertThrowsExactly(
-          com.example.petstore.errors.NetworkTimeoutException.class,
-          () -> client.sendRequest("GET", server.url("/items/blob"), Map.of(), null, 500, null));
+      com.example.petstore.errors.NetworkTimeoutException timeout =
+          assertThrowsExactly(
+              com.example.petstore.errors.NetworkTimeoutException.class,
+              () ->
+                  client.sendRequest("GET", server.url("/items/blob"), Map.of(), null, 500, null));
+      assertEquals("Request timed out", timeout.getMessage());
       assertTrue(
           System.nanoTime() - started < java.util.concurrent.TimeUnit.SECONDS.toNanos(3),
           "the trickling body was cut off by the per-call timeout");

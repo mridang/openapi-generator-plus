@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.petstore.ApiClient;
 import com.example.petstore.ApiHttpResponse;
+import com.example.petstore.DefaultApiClient;
+import com.example.petstore.TransportOptions;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.errors.InternalServerErrorException;
 import com.example.petstore.errors.NetworkException;
@@ -284,6 +286,96 @@ class OpenIdConnectAuthenticatorTest {
             InternalServerErrorException.class, () -> auth.buildAuthorizationUrl(null));
     assertEquals(500, ex.getStatusCode());
     assertInstanceOf(OpenAPIException.class, ex);
+  }
+
+  @Test
+  @Tag("authoidc060")
+  @DisplayName(
+      "the discovery request is retried under the retry settings and the token request is sent"
+          + " once")
+  void theDiscoveryRequestIsRetriedUnderTheRetrySettingsAndTheTokenRequestIsSentOnce()
+      throws Exception {
+    java.util.concurrent.atomic.AtomicInteger discoveries =
+        new java.util.concurrent.atomic.AtomicInteger();
+    java.util.concurrent.atomic.AtomicInteger tokens =
+        new java.util.concurrent.atomic.AtomicInteger();
+    com.sun.net.httpserver.HttpServer server =
+        com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
+    String base = "http://127.0.0.1:" + server.getAddress().getPort();
+    server.createContext(
+        "/.well-known/openid-configuration",
+        exchange -> {
+          if (discoveries.incrementAndGet() == 1) {
+            respondWith(exchange, 503, "unavailable");
+          } else {
+            respondWith(exchange, 200, discoveryDocument(base));
+          }
+        });
+    server.createContext(
+        "/token",
+        exchange -> {
+          tokens.incrementAndGet();
+          respondWith(exchange, 503, "unavailable");
+        });
+    server.start();
+    try {
+      DefaultApiClient client =
+          new DefaultApiClient(
+              TransportOptions.builder()
+                  .maxRetries(1)
+                  .jitter(false)
+                  .clock(new NoSleepClock())
+                  .build());
+      OpenIdConnectAuthenticator auth =
+          createAuthenticator(base + "/.well-known/openid-configuration");
+      auth.setApiClient(client);
+
+      assertThrowsExactly(
+          com.example.petstore.errors.OAuth2ServerException.class,
+          () -> auth.exchangeCode("oidc-code"));
+      assertEquals(2, discoveries.get());
+      assertEquals(1, tokens.get());
+    } finally {
+      server.stop(0);
+    }
+  }
+
+  private static String discoveryDocument(String base) {
+    return "{\"issuer\":\""
+        + base
+        + "\",\"authorization_endpoint\":\""
+        + base
+        + "/authorize\",\"token_endpoint\":\""
+        + base
+        + "/token\"}";
+  }
+
+  private static void respondWith(
+      com.sun.net.httpserver.HttpExchange exchange, int status, String body)
+      throws java.io.IOException {
+    byte[] bytes = body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    exchange.sendResponseHeaders(status, bytes.length);
+    try (java.io.OutputStream out = exchange.getResponseBody()) {
+      out.write(bytes);
+    }
+  }
+
+  /** A clock that never waits, so a retry runs without a real delay. */
+  private static final class NoSleepClock implements com.example.petstore.Clock {
+    @Override
+    public java.time.Instant instant() {
+      return java.time.Instant.parse("2026-01-01T00:00:00Z");
+    }
+
+    @Override
+    public long nanoTime() {
+      return 0L;
+    }
+
+    @Override
+    public void sleep(java.time.Duration duration) {
+      /* a retry waits no time in these tests */
+    }
   }
 
   @Test

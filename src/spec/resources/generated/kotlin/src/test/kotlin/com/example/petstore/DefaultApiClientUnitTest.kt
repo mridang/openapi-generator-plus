@@ -107,6 +107,16 @@ class DefaultApiClientUnitTest {
                 apiClient.sendRequest("GET", "http://localhost/test", emptyMap(), null)
             }
             assertEquals("", capturedUserAgent)
+            var clearedUserAgent: String? = "unset"
+            val cleared =
+                mockClient(requestCapture = { req ->
+                    clearedUserAgent = req.headers["User-Agent"]
+                })
+            runBlocking {
+                DefaultApiClient(cleared, TransportOptions.builder().userAgent(null).build())
+                    .sendRequest("GET", "http://localhost/test", emptyMap(), null)
+            }
+            assertNull(clearedUserAgent, "a cleared user agent must not be sent")
         }
     }
 
@@ -523,10 +533,34 @@ class DefaultApiClientUnitTest {
                 }
             val apiClient = DefaultApiClient(HttpClient(engine) { followRedirects = false })
             for (bad in listOf("a\rb", "a\nb", "a\r\nX-Injected: yes")) {
-                assertThrows(IllegalArgumentException::class.java) {
-                    runBlocking { apiClient.sendRequest("GET", "http://localhost/test", mapOf("X-Test" to bad), null) }
-                }
+                val ex =
+                    assertThrowsExactly(IllegalArgumentException::class.java) {
+                        runBlocking { apiClient.sendRequest("GET", "http://localhost/test", mapOf("X-Test" to bad), null) }
+                    }
+                assertEquals("Header 'X-Test' contains a line break or NUL byte; the value is not shown", ex.message)
             }
+            val defaulted =
+                DefaultApiClient(
+                    HttpClient(engine) { followRedirects = false },
+                    TransportOptions.builder().defaultHeader("X-Trace", "a\r\nInjected: 1").build(),
+                )
+            val defaultEx =
+                assertThrows(IllegalArgumentException::class.java) {
+                    runBlocking { defaulted.sendRequest("GET", "http://localhost/test", emptyMap(), null) }
+                }
+            assertEquals("Header 'X-Trace' contains a line break or NUL byte; the value is not shown", defaultEx.message)
+            val nulEx =
+                assertThrows(IllegalArgumentException::class.java) {
+                    runBlocking { apiClient.sendRequest("GET", "http://localhost/test", mapOf("X-Trace" to "a\u0000b"), null) }
+                }
+            assertEquals("Header 'X-Trace' contains a line break or NUL byte; the value is not shown", nulEx.message)
+            val bareEx =
+                assertThrows(IllegalArgumentException::class.java) {
+                    runBlocking {
+                        apiClient.sendRequest("GET", "http://localhost/test", mapOf("X-Other" to "ok", "X-Trace" to "a\nb"), null)
+                    }
+                }
+            assertEquals("Header 'X-Trace' contains a line break or NUL byte; the value is not shown", bareEx.message)
             assertFalse(sent, "a request with a bad header value reached the transport")
         }
 
@@ -3113,16 +3147,18 @@ class DefaultApiClientUnitTest {
                                 .build(),
                         )
                     val started = System.nanoTime()
-                    assertThrows(
-                        com.example.petstore.errors.NetworkTimeoutException::class.java,
-                        {
-                            runBlocking {
-                                kotlinx.coroutines.withContext(CallSettings(500L, 0)) {
-                                    apiClient.sendRequest("GET", server.url("/items/blob"), emptyMap(), null)
+                    val ex =
+                        assertThrows(
+                            com.example.petstore.errors.NetworkTimeoutException::class.java,
+                            {
+                                runBlocking {
+                                    kotlinx.coroutines.withContext(CallSettings(500L, 0)) {
+                                        apiClient.sendRequest("GET", server.url("/items/blob"), emptyMap(), null)
+                                    }
                                 }
-                            }
-                        },
-                    )
+                            },
+                        )
+                    assertEquals("Request timed out", ex.message)
                     apiClient.close()
                     assertTrue(
                         System.nanoTime() - started <
@@ -4342,23 +4378,6 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
-        @Tag("misc043")
-        @DisplayName("a user agent that is explicitly cleared is omitted from the request entirely")
-        fun aUserAgentThatIsExplicitlyClearedIsOmittedFromTheRequestEntirely() {
-            var agent: String? = "unset"
-            val engine =
-                FakeEngine { request ->
-                    agent = request.headers[io.ktor.http.HttpHeaders.UserAgent]
-                    respond(content = "{}", status = HttpStatusCode.OK, headers = headersOf("Content-Type" to listOf("application/json")))
-                }
-            runBlocking {
-                DefaultApiClient(HttpClient(engine) { followRedirects = false }, TransportOptions.builder().userAgent(null).build())
-                    .sendRequest("GET", "http://localhost/echo", emptyMap(), null)
-            }
-            assertNull(agent, "a cleared user agent must not be sent")
-        }
-
-        @Test
         @Tag("transport067")
         @DisplayName("a successful response with no body is returned as a success with an empty body")
         fun successWithNoBodyIsReturnedAsSuccess() {
@@ -4459,16 +4478,21 @@ class DefaultApiClientUnitTest {
         @Tag("transport077")
         @DisplayName("an unreadable directory or empty CA certificate path fails at build naming the file")
         fun caPathNamingADirectoryFailsWhenBuilt() {
-            val dir =
-                java.nio.file.Files
-                    .createTempDirectory("ca-dir")
-                    .toString()
+            val dir = java.nio.file.Files.createTempDirectory("ca-dir").toString()
             val transport = TransportOptions.builder().caCertPath(dir).build()
             val ex =
                 assertThrows(IllegalArgumentException::class.java) {
                     DefaultApiClient(transport)
                 }
             assertTrue(ex.message!!.contains(dir), ex.message)
+            val file = java.io.File.createTempFile("ca-empty", ".pem")
+            file.deleteOnExit()
+            val emptyTransport = TransportOptions.builder().caCertPath(file.path).build()
+            val emptyEx =
+                assertThrows(IllegalArgumentException::class.java) {
+                    DefaultApiClient(emptyTransport)
+                }
+            assertEquals("failed to parse CA certificate from \"${file.path}\": no PEM blocks found", emptyEx.message)
         }
 
         @Test
@@ -4483,7 +4507,7 @@ class DefaultApiClientUnitTest {
                         .proxy("http://proxy.example.com:3128")
                         .build()
                 }
-            assertTrue(ex.message!!.startsWith("A custom httpClient cannot be combined"), ex.message)
+            assertEquals("A supplied HttpClient conflicts with the SDK's own proxy setting; configure it on the HttpClient instead", ex.message)
         }
 
         @Test

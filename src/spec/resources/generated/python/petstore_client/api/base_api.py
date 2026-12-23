@@ -856,12 +856,7 @@ class BaseApi:
                 error._with_request(method, request_path)
                 raise
 
-            is_terminal_3xx = (
-                300 <= response.status_code < 400 and "location" not in response.headers
-            )
-            if (
-                response.status_code < 200 or response.status_code >= 300
-            ) and not is_terminal_3xx:
+            if response.status_code < 200 or response.status_code >= 300:
                 self._throw_api_exception(response, method, request_path, error_schemas)
 
             data: Any = None
@@ -1083,12 +1078,10 @@ class BaseApi:
             method, headers, body, rebuild_headers, max_retries, deadline, send
         )
         invalidate = getattr(auth, "invalidate_access_token", None)
-        if (
-            response.status_code == 401
-            and replayable
-            and callable(invalidate)
-            and (deadline is None or clock.monotonic() < deadline)
-        ):
+        if response.status_code == 401 and replayable and callable(invalidate):
+            if deadline is not None and clock.monotonic() >= deadline:
+                self._discard(response)
+                raise NetworkTimeoutException(message="Request timed out")
             # A revoked or rotated token keeps failing while it is cached: drop
             # it, obtain a new one (a refresh grant first) and send once more.
             # A failed re-authentication leaves the 401 as it is.
@@ -1111,12 +1104,14 @@ class BaseApi:
             response.status_code == 401
             and replayable
             and isinstance(auth, ChallengeAuthenticator)
-            and (deadline is None or clock.monotonic() < deadline)
         ):
             # HTTP Digest (D192): a challenge the authenticator accepts is
             # answered and the request replayed once; a second 401 stands.
             challenge = response.headers.get("www-authenticate")
             if challenge is not None and auth.accept_challenge(challenge):
+                if deadline is not None and clock.monotonic() >= deadline:
+                    self._discard(response)
+                    raise NetworkTimeoutException(message="Request timed out")
                 fresh_headers = await rebuild_headers(True)
                 self._discard(response)
                 return await self._send_with_retries(

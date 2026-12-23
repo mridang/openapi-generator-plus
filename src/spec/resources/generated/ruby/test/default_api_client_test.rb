@@ -77,10 +77,10 @@ describe Petstore::Client::DefaultApiClient do
     # bhv: misc270
     it 'a missing CA certificate file is rejected even when verification is off naming the file' do
       transport = Petstore::Client::TransportOptions.builder.verify_ssl(false).ca_cert_path('/nonexistent/missing-ca.pem').build
-      err = assert_raises(StandardError) do
+      err = assert_raises(ArgumentError) do
         Petstore::Client::DefaultApiClient.new(transport).send_request(:GET, 'http://localhost/echo', {}, nil)
       end
-      _(err.message).must_include 'missing-ca.pem'
+      _(err.message).must_start_with 'failed to read CA certificate from "/nonexistent/missing-ca.pem": '
     end
 
     # bhv: transport018

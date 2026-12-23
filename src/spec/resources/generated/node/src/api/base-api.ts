@@ -854,6 +854,8 @@ export abstract class BaseApi {
           effectiveAuth,
           signal,
           sendOptions,
+          callStart,
+          callTimeout,
         );
         statusCode = opened.statusCode;
         responseHeaders = opened.headers;
@@ -940,7 +942,7 @@ export abstract class BaseApi {
             url,
             replayHeaders,
             serializedBody,
-            sendOptions,
+            this.replayOptions(method, sendOptions, callStart, callTimeout),
           );
           statusCode = response.statusCode;
           responseHeaders = response.headers;
@@ -966,7 +968,7 @@ export abstract class BaseApi {
             url,
             BaseApi.withAuthorization(headers, answer),
             serializedBody,
-            sendOptions,
+            this.replayOptions(method, sendOptions, callStart, callTimeout),
           );
           statusCode = response.statusCode;
           responseHeaders = response.headers;
@@ -1107,6 +1109,46 @@ export abstract class BaseApi {
     return AbstractApiClient.isReplayableRequestBody(body);
   }
 
+  /**
+   * The options of a 401 replay, which is a second send. It gets only the time
+   * left of the call's timeout (the per-call value, else the transport's), never
+   * a new budget. Its retry count is the call's own: the transport starts that
+   * count again for each send.
+   *
+   * @param method HTTP method, for the timeout error
+   * @param sendOptions the options of the first send
+   * @param callStart the monotonic time the call started
+   * @param callTimeout the per-call timeout, null for none, or undefined when the call has none
+   * @returns the replay options, with the time left as their timeout
+   * @throws NetworkTimeoutException with the message `Request timed out` when no time is left
+   */
+  private replayOptions<O extends { timeout?: number | null }>(
+    method: string,
+    sendOptions: O,
+    callStart: number,
+    callTimeout: number | null | undefined,
+  ): O {
+    const timeout =
+      callTimeout !== undefined ? callTimeout : this.defaultTimeout();
+    if (timeout == null) {
+      return sendOptions;
+    }
+    const left = timeout - (this.clockOf().monotonic() - callStart);
+    if (left <= 0) {
+      throw new NetworkTimeoutException("Request timed out", {
+        requestMethod: method.toUpperCase(),
+      });
+    }
+    return { ...sendOptions, timeout: left };
+  }
+
+  /** The transport's own end-to-end timeout, or null when the transport has none or is not the SDK's. */
+  private defaultTimeout(): number | null {
+    return this.apiClient instanceof AbstractApiClient
+      ? this.apiClient.defaultTimeout
+      : null;
+  }
+
   /** The most of an error body a stream call reads before it raises the error. */
   private static readonly STREAM_ERROR_BODY_LIMIT = 64 * 1024;
 
@@ -1126,6 +1168,8 @@ export abstract class BaseApi {
     effectiveAuth: Authenticator | null,
     signal: AbortSignal | undefined,
     sendOptions: SendStreamingOptions,
+    callStart: number,
+    callTimeout: number | null | undefined,
   ): Promise<ApiStreamResponse> {
     const transport = this.apiClient;
     if (typeof transport.sendStreaming !== "function") {
@@ -1178,7 +1222,7 @@ export abstract class BaseApi {
           url,
           replayHeaders,
           serializedBody,
-          sendOptions,
+          this.replayOptions(method, sendOptions, callStart, callTimeout),
         );
       }
     }
@@ -1200,7 +1244,7 @@ export abstract class BaseApi {
           url,
           BaseApi.withAuthorization(headers, answer),
           serializedBody,
-          sendOptions,
+          this.replayOptions(method, sendOptions, callStart, callTimeout),
         );
       }
     }

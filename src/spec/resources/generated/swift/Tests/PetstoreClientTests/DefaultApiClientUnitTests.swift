@@ -84,7 +84,8 @@ import Testing
   func testClearingTheProxyWithNoValueRemovesAProxySetEarlierAndAnEmptyStringIsRefused() throws {
     let opts = try TransportOptionsBuilder().proxy("http://127.0.0.1:1").proxy(nil).build()
     #expect(opts.proxy == nil)
-    #expect(throws: ConfigurationException.self) {
+    let refused = "Invalid proxy URL (must use http or https scheme): "
+    #expect(throws: ConfigurationException.invalidProxy(refused)) {
       try TransportOptionsBuilder().proxy("http://127.0.0.1:1").proxy("").build()
     }
   }
@@ -2572,6 +2573,7 @@ import Testing
         noRedirect: false, refreshHeaders: nil, timeout: 500, maxRetries: 0)
     }
     #expect(error != nil)
+    #expect(error?.message == "Request timed out")
     #expect(Date().timeIntervalSince(started) < 3.0)
   }
 
@@ -3832,8 +3834,19 @@ import Testing
     }
 
     // bhv: transport077
-    @Test("an unreadable directory or empty CA certificate path fails at build naming the file")
-    func testAnUnreadableDirectoryOrEmptyCACertificatePathFailsAtBuildNamingTheFile() throws {
+    @Test("a CA certificate file with no certificate is named in the error at construction")
+    func testACACertificateFileWithNoCertificateIsNamedInTheErrorAtConstruction() throws {
+      let noCertificate = FileManager.default.temporaryDirectory
+        .appendingPathComponent("no-cert-\(UUID().uuidString).pem")
+      try Data("not a certificate".utf8).write(to: noCertificate)
+      defer { try? FileManager.default.removeItem(at: noCertificate) }
+      let refused = try TransportOptionsBuilder().caCertPath(noCertificate.path).build()
+      #expect(
+        throws: ConfigurationException.invalidCACertificate(
+          "failed to parse CA certificate from \"\(noCertificate.path)\": no PEM blocks found")
+      ) {
+        _ = try DefaultApiClient(transportOptions: refused)
+      }
       let file = FileManager.default.temporaryDirectory
         .appendingPathComponent("der-\(UUID().uuidString).der")
       try Data([0x30, 0x03, 0x02, 0x01, 0x05]).write(to: file)
@@ -4040,20 +4053,42 @@ import Testing
 
   // MARK: - Behaviour catalogue: header refusal and lifecycle
 
-  /* A header value with a line break is refused before the request is sent. */
+  /* A header value with a line break or NUL byte is refused before the request is sent. */
   // bhv: headers031
-  @Test("a request header value with a carriage return or line feed is refused before sending")
-  func testARequestHeaderValueWithACarriageReturnOrLineFeedIsRefusedBeforeSending() async throws {
+  @Test("a request header value with a line break or NUL byte is refused before sending")
+  func testARequestHeaderValueWithALineBreakOrNULByteIsRefusedBeforeSending() async throws {
+    let message = "Header 'X-Trace' contains a line break or NUL byte; the value is not shown"
+    let injected = "a\r\nInjected: 1"
+    let defaults = TransportOptionsBuilder().defaultHeader(name: "X-Trace", value: injected)
     var sent = 0
+    let (defaulted, base) = try makeClient(transport: try defaults.build()) { _ in
+      sent += 1
+      return (Data("{}".utf8), 200, [:])
+    }
+    let defaultError = await #expect(throws: ConfigurationException.self) {
+      _ = try await defaulted.sendRequest(
+        method: "GET", url: base + "/headers", headers: [:], body: nil
+      )
+    }
+    #expect(defaultError == ConfigurationException.invalidArgument(message))
+    #expect(sent == 0)
+
     let (client, origin) = try makeClient { _ in
       sent += 1
       return (Data("{}".utf8), 200, [:])
     }
-    await #expect(throws: ConfigurationException.self) {
+    let nulError = await #expect(throws: ConfigurationException.self) {
       _ = try await client.sendRequest(
-        method: "GET", url: origin + "/headers", headers: ["X-Bad": "a\r\nInjected: yes"], body: nil
+        method: "GET", url: origin + "/headers", headers: ["X-Trace": "a\0b"], body: nil
       )
     }
+    #expect(nulError == ConfigurationException.invalidArgument(message))
+    let lineError = await #expect(throws: ConfigurationException.self) {
+      _ = try await client.sendRequest(
+        method: "GET", url: origin + "/headers", headers: ["X-Trace": "a\nb"], body: nil
+      )
+    }
+    #expect(lineError == ConfigurationException.invalidArgument(message))
     #expect(sent == 0)
   }
 

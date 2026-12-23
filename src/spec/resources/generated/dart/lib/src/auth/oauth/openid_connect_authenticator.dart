@@ -11,6 +11,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import '../../api/base_api.dart';
 import '../../api_client.dart';
 import '../../api_http_response.dart';
 import '../../cancellation_token.dart';
@@ -283,12 +284,15 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
       throw ArgumentError('OIDC discovery URL must use https');
     }
 
-    final response = await client.sendRequest(
-      'GET',
-      _openIdConnectUrl,
-      {'Accept': 'application/json'},
-      null,
-      noDefaultHeaders: true,
+    final response = await BaseApi.sendIdempotentRetrying(
+      transport: client,
+      sendOnce: () => client.sendRequest(
+        'GET',
+        _openIdConnectUrl,
+        {'Accept': 'application/json'},
+        null,
+        noDefaultHeaders: true,
+      ),
     );
 
     /* Discovery is an HTTP call like any other: a non-2xx answer throws the

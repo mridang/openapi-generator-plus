@@ -87,6 +87,9 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
     /// <inheritdoc/>
     public bool Jitter => _transportOptions.Jitter;
 
+    /// <inheritdoc/>
+    public int? TransportTimeout => _transportOptions.Timeout;
+
     /// <summary>
     /// The SDK's configured JSON serializer. A multipart JSON model part MUST
     /// be serialized through this — not a bare
@@ -276,7 +279,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
                 );
                 throw new ArgumentException(
                     $"failed to read CA certificate from \"{transportOptions.CaCertPath}\": {notFound.Message}",
-                    nameof(transportOptions),
                     notFound
                 );
             }
@@ -292,7 +294,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             {
                 throw new ArgumentException(
                     $"failed to read CA certificate from \"{transportOptions.CaCertPath}\": {ex.Message}",
-                    nameof(transportOptions),
                     ex
                 );
             }
@@ -300,7 +301,6 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             {
                 throw new ArgumentException(
                     $"failed to parse CA certificate from \"{transportOptions.CaCertPath}\": {ex.Message}",
-                    nameof(transportOptions),
                     ex
                 );
             }
@@ -308,8 +308,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             if (caCerts.Count == 0)
             {
                 throw new ArgumentException(
-                    $"failed to parse CA certificate from \"{transportOptions.CaCertPath}\": no PEM blocks found",
-                    nameof(transportOptions)
+                    $"failed to parse CA certificate from \"{transportOptions.CaCertPath}\": no PEM blocks found"
                 );
             }
             if (transportOptions.VerifySsl)
@@ -1010,8 +1009,7 @@ public sealed partial class DefaultApiClient : IApiClient, IDisposable
             if (header.Value.IndexOfAny(['\r', '\n', '\0']) >= 0)
             {
                 throw new ArgumentException(
-                    $"Header {header.Key} must not contain CR, LF or NUL characters",
-                    nameof(headers)
+                    $"Header '{header.Key}' contains a line break or NUL byte; the value is not shown"
                 );
             }
         }

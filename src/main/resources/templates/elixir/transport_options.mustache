@@ -286,25 +286,7 @@ defmodule {{moduleName}}.TransportOptions do
             "Invalid max_redirects: must be a non-negative integer (got #{inspect(result.max_redirects)})"
     end
 
-    if result.proxy do
-      # URI.parse/1 accepts an IPv6 host with no closing bracket, so it is refused here.
-      if String.contains?(result.proxy, "[") and not String.contains?(result.proxy, "]") do
-        raise ArgumentError,
-              "Invalid proxy URL (unterminated IPv6 literal): #{mask_userinfo(result.proxy)}"
-      end
-
-      parsed = URI.parse(result.proxy)
-
-      unless parsed.scheme in ["http", "https"] do
-        raise ArgumentError,
-              "Invalid proxy URL (must use http or https scheme): #{mask_userinfo(result.proxy)}"
-      end
-
-      if is_nil(parsed.host) or parsed.host == "" do
-        raise ArgumentError,
-              "Invalid proxy URL (missing host): #{mask_userinfo(result.proxy)}"
-      end
-    end
+    if result.proxy, do: validate_proxy!(result.proxy)
 
     validate_req_options!(result)
 
@@ -314,6 +296,33 @@ defmodule {{moduleName}}.TransportOptions do
     end
 
     %{result | content_decoders: validate_content_decoders!(result.content_decoders)}
+  end
+
+  # The proxy URL is checked here, when the options are built, in three classes:
+  # not an http or https URL, a URL the parser refuses (or one with a space, a
+  # control character or an unclosed bracket), and a URL with no host. An empty
+  # string is in the first class; only nil means no proxy.
+  defp validate_proxy!(proxy) do
+    masked = mask_userinfo(proxy)
+
+    unless String.starts_with?(String.downcase(proxy), ["http:", "https:"]) do
+      raise ArgumentError, "Invalid proxy URL (must use http or https scheme): #{masked}"
+    end
+
+    unparseable? =
+      (String.contains?(proxy, "[") and not String.contains?(proxy, "]")) or
+        String.match?(proxy, ~r/[\x00-\x20\x7F]/) or
+        match?({:error, _}, URI.new(proxy))
+
+    if unparseable?, do: raise(ArgumentError, "Invalid proxy URL: #{masked}")
+
+    host = URI.parse(proxy).host
+
+    if is_nil(host) or host == "" do
+      raise ArgumentError, "Invalid proxy URL (missing host): #{masked}"
+    end
+
+    :ok
   end
 
   # Checks every content decoder name and keys the decoders by lower-case name,
@@ -374,8 +383,8 @@ defmodule {{moduleName}}.TransportOptions do
 
     if own_pool_settings != [] and (Keyword.has_key?(req_options, :connect_options) or Keyword.has_key?(req_options, :finch)) do
       raise ArgumentError,
-            "req_options :connect_options/:finch conflicts with the SDK's own proxy/TLS settings " <>
-              "(#{Enum.join(own_pool_settings, ", ")}); configure the connection pool in one place"
+            "A supplied Req options conflicts with the SDK's own #{hd(own_pool_settings)} setting; " <>
+              "configure it on the Req options instead"
     end
 
     :ok

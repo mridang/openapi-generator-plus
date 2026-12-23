@@ -290,14 +290,14 @@ class TransportOptionsBuilder {
 
   /// Set the HTTP/HTTPS proxy URL.
   ///
-  /// Pass a proxy URL (e.g. `http://proxy:3128`), or null (or an empty
-  /// string) for no proxy. Only HTTP and HTTPS proxy URLs are supported.
+  /// Pass a proxy URL (e.g. `http://proxy:3128`), or null for no proxy. Only
+  /// HTTP and HTTPS proxy URLs are supported; an empty string is refused.
   ///
   /// The URL is validated by [build], which throws [ArgumentError] if it is not
-  /// a valid HTTP or HTTPS URL. The error never carries the URL, which may
-  /// embed `user:password` credentials.
+  /// a valid HTTP or HTTPS URL. The error carries the URL with its user info
+  /// replaced by `***@`.
   TransportOptionsBuilder proxy(String? val) {
-    _proxy = val == null || val.isEmpty ? null : val;
+    _proxy = val;
     return this;
   }
 
@@ -460,33 +460,57 @@ class TransportOptionsBuilder {
     return this;
   }
 
+  /// The proxy text with its user info replaced by `***@`, for an error text.
+  static String _redactedProxyText(String raw) {
+    final authority = raw.indexOf('://');
+    final start = authority < 0 ? 0 : authority + 3;
+    final slash = raw.indexOf('/', start);
+    final end = slash < 0 ? raw.length : slash;
+    final at = raw.substring(start, end).lastIndexOf('@');
+    if (at < 0) return raw;
+    return '${raw.substring(0, start)}***@${raw.substring(start + at + 1)}';
+  }
+
   /// Build and return an immutable [TransportOptions] instance.
   ///
   /// Throws [ArgumentError] if the proxy URL is invalid, or if a custom
   /// [httpClient] is combined with a proxy, a custom CA certificate or
-  /// disabled TLS verification.
+  /// disabled TLS verification; the message names the first such setting.
   TransportOptions build() {
-    if (_httpClient != null &&
-        ((_proxy != null) || _caCertPath != null || !_verifySsl)) {
-      throw ArgumentError(
-        'A custom httpClient cannot be combined with proxy, caCertPath or '
-        'verifySsl(false): configure those on the supplied client instead.',
-      );
+    if (_httpClient != null) {
+      String? setting;
+      if (_proxy != null) {
+        setting = 'proxy';
+      } else if (_caCertPath != null) {
+        setting = 'caCertPath';
+      } else if (!_verifySsl) {
+        setting = 'verifySsl';
+      }
+      if (setting != null) {
+        throw ArgumentError(
+          "A supplied http.Client conflicts with the SDK's own $setting setting; "
+          'configure it on the http.Client instead',
+        );
+      }
     }
     Uri? proxy;
     final rawProxy = _proxy;
     if (rawProxy != null) {
-      final parsed = Uri.tryParse(rawProxy);
-      if (parsed == null || parsed.scheme.isEmpty) {
-        throw ArgumentError('Invalid proxy URL');
-      }
-      if (parsed.scheme != 'http' && parsed.scheme != 'https') {
+      final shown = _redactedProxyText(rawProxy);
+      final lower = rawProxy.toLowerCase();
+      if (!lower.startsWith('http:') && !lower.startsWith('https:')) {
         throw ArgumentError(
-          'Invalid proxy URL (must use http or https scheme)',
+          'Invalid proxy URL (must use http or https scheme): $shown',
         );
       }
+      final parsed = RegExp(r'[\x00-\x20\x7F]').hasMatch(rawProxy)
+          ? null
+          : Uri.tryParse(rawProxy);
+      if (parsed == null) {
+        throw ArgumentError('Invalid proxy URL: $shown');
+      }
       if (parsed.host.isEmpty) {
-        throw ArgumentError('Invalid proxy URL (missing host)');
+        throw ArgumentError('Invalid proxy URL (missing host): $shown');
       }
       proxy = parsed;
     }

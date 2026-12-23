@@ -56,7 +56,7 @@ The java generator (`java-plus`) emits a Maven project for Java 21 or newer (the
 The 2026-11-16 session decisions come first. The rules are written once in the shared file; each entry here says how java realises it. Where a decision is not landed in java yet, the entry says so.
 
 ### Injected transport is `java.net.http.HttpClient` (S9, 2026-11-16)
-Rule: the client builder accepts a caller-supplied `java.net.http.HttpClient`, keeps the SDK defaults applied, never closes the caller's client and fails fast when it conflicts with the SDK's own proxy, TLS or pool settings.
+Rule: the client builder accepts a caller-supplied `java.net.http.HttpClient`, keeps the SDK defaults applied, never closes the caller's client and fails fast when it conflicts with the SDK's own proxy, TLS or pool settings. The refusal names the setting (`A supplied HttpClient conflicts with the SDK's own proxy setting; configure it on the HttpClient instead`), and the three checks run in the order proxy, `caCertPath`, `verifySsl`.
 Why: every SDK generator compared (OpenAI, Stainless, Speakeasy, Fern, Azure, Stripe) accepts the standard client object.
 Where: `client.mustache`, `default_api_client.mustache`, `transport_options.mustache` (`TransportOptions.builder().httpClient(...)`). Landed.
 Test: `ClientTest`, `DefaultApiClientUnitTest` (add rows there).
@@ -124,7 +124,7 @@ Where: `configuration.mustache`, `transport_options.mustache`. Not landed in jav
 Test: `ConfigurationTest`, `TransportOptionsTest`.
 
 ### Timeouts, redirects and proxy validation (S16, D76, D71, D73, D74, D75, 2026-11-16)
-Rule: `timeout` is one end-to-end deadline: a `System.nanoTime()` deadline is taken before the first send and each redirect hop gets the remaining budget, throwing `NetworkTimeoutException` at zero (D76). An unparseable `Location` behaves like a missing one: the 3xx is returned (D71). `caCertPath` is validated whenever set, even with `verifySsl=false` (D73). Ambient proxy settings are ignored: without `TransportOptions.proxy` the client uses `ProxySelector.of(null)` (D74). The SDK's own `Proxy-Authorization` survives redirect hops (D75). A caller-supplied stream or file handle is never closed by the SDK; proxy URL validation happens in `build()`.
+Rule: `timeout` is one end-to-end deadline: a `System.nanoTime()` deadline is taken before the first send and each redirect hop gets the remaining budget, throwing `NetworkTimeoutException` at zero (D76). An unparseable `Location` behaves like a missing one: the 3xx is returned (D71). `caCertPath` is validated whenever set, even with `verifySsl=false` (D73). Ambient proxy settings are ignored: without `TransportOptions.proxy` the client uses `ProxySelector.of(null)` (D74). The SDK's own `Proxy-Authorization` survives redirect hops (D75). A caller-supplied stream or file handle is never closed by the SDK; proxy URL validation happens in `build()`. A replay after a `401` gets the time left of the call deadline, measured from the call start, never a fresh budget; when none is left it throws `NetworkTimeoutException` with the message `Request timed out`. An unusable proxy with a non-http(s) scheme fails with `Invalid proxy URL (must use http or https scheme)`.
 Why: byte-identical behaviour across the twelve; the JDK client otherwise honours `http.proxyHost` and the system proxy.
 Where: `default_api_client.mustache`, `transport_options.mustache`.
 Test: `DefaultApiClientUnitTest`, `DefaultApiClientTest`, `TransportOptionsTest`.
@@ -448,7 +448,7 @@ Where: `api_error.mustache`. Test: `ApiExceptionTest`.
 ## Decisions taken in batch 10
 
 ### Fixed (code and test)
-- F1103 (D79): a CA certificate that cannot be read says `failed to read CA certificate from "<path>": <cause>`, one that holds no certificate or does not parse says `failed to parse CA certificate from "<path>": <cause>` (an empty or non-PEM file gives `no PEM blocks found or unparseable`). Where: `default_api_client.mustache`. Test: `DefaultApiClientUnitTest` (`nonexistentCaCertPathFailsFast`, `garbagePemCaCertPathThrowsIllegalArgumentException`, `emptyCaCertFileIsReportedAsNoPemBlocks`).
+- F1103 (D79): a CA certificate that cannot be read says `failed to read CA certificate from "<path>": <cause>`, one that holds no certificate or does not parse says `failed to parse CA certificate from "<path>": <cause>` (an empty or non-PEM file gives `no PEM blocks found`). Where: `default_api_client.mustache`. Test: `DefaultApiClientUnitTest` (`nonexistentCaCertPathFailsFast`, `garbagePemCaCertPathThrowsIllegalArgumentException`, `emptyCaCertFileIsReportedAsNoPemBlocks`).
 - F1118: `ServerConfiguration.getUrl` validates every variable, then substitutes in one pass over the template, so a value that contains `{other}` is never expanded again and an unknown placeholder stays literal. Where: `server_configuration.mustache`. Test: `ServerConfigurationTest`.
 - F1088: `make lint` runs `mvn spotless:check checkstyle:check spotbugs:check`. Where: `makefile.mustache`.
 - F1094: the jar manifest carries `Automatic-Module-Name` set to the invoker package (maven-jar-plugin 3.4.2). No `module-info.java`. Where: `pom.mustache`.

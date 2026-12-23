@@ -606,10 +606,16 @@ abstract class BaseApi {
                     null
                 }
 
-            suspend fun send(sentHeaders: Map<String, String>): R =
+            /* A replay after a 401 is a second send of this call. It runs under the deadline the call
+             * started with (the time left, never a new timeout) and with its own retry count. */
+            val replaySettings = CallSettings(callTimeout, callMaxRetries, idleTimeout, callStartedAt)
+            suspend fun send(
+                sentHeaders: Map<String, String>,
+                settings: CallSettings? = callSettings,
+            ): R =
                 try {
-                    if (callSettings != null) {
-                        withContext(callSettings) { transport.send(method, url, sentHeaders, requestBody) }
+                    if (settings != null) {
+                        withContext(settings) { transport.send(method, url, sentHeaders, requestBody) }
                     } else {
                         transport.send(method, url, sentHeaders, requestBody)
                     }
@@ -638,7 +644,7 @@ abstract class BaseApi {
                         val replayHeaders = headers.toMutableMap()
                         replayHeaders.keys.removeAll { it.equals("Authorization", ignoreCase = true) }
                         replayHeaders["Authorization"] = answer
-                        response = send(replayHeaders)
+                        response = send(replayHeaders, replaySettings)
                     }
                 }
             }
@@ -664,7 +670,7 @@ abstract class BaseApi {
                             replayHeaders.keys.removeAll { it.equals(name, ignoreCase = true) }
                         }
                         replayHeaders.putAll(freshAuthHeaders)
-                        response = send(replayHeaders)
+                        response = send(replayHeaders, replaySettings)
                     }
                 }
             }

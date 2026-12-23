@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 from ...api_client import ApiClient
 from ...api_http_response import ResponseHeaders
 from ...clock import Clock, SystemClock, clock_of
+from ...default_api_client import DefaultApiClient, send_idempotent_with_retries
 from ..http_aware_authenticator import HttpAwareAuthenticator
 from .oauth2_authorization_code_authenticator import OAuth2AuthorizationCodeAuthenticator
 from ...errors import ApiException
@@ -200,8 +201,21 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         # no_redirect also leaves out the transport's default headers, so an
         # Authorization or API-key header meant for the API never reaches the
         # identity provider's host.
-        response = self._api_client.send_request(
-            'GET', self._openid_connect_url, headers, None, no_redirect=True
+        # The discovery GET is idempotent, so it is retried under the retry settings of the
+        # transport, as an operation request is. The token POST is sent once, never retried.
+        client = self._api_client
+        options = client.transport_options if isinstance(client, DefaultApiClient) else None
+        clock = clock_of(client)
+        timeout = options.timeout if options is not None else None
+        deadline = None if timeout is None else clock.monotonic() + timeout / 1000.0
+        response = send_idempotent_with_retries(
+            lambda: client.send_request(
+                'GET', self._openid_connect_url, headers, None, no_redirect=True
+            ),
+            options.max_retries if options is not None else 0,
+            deadline,
+            clock,
+            0.0 if options is not None and not options.jitter else None,
         )
         # Guard the HTTP status before parsing: a 500-HTML error page would
         # otherwise surface as a confusing "invalid JSON" error instead of

@@ -323,7 +323,7 @@ void main() {
             isA<ArgumentError>().having(
               (e) => e.message,
               'message',
-              'Invalid proxy URL (must use http or https scheme)',
+              'Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080',
             ),
           ),
         );
@@ -376,7 +376,7 @@ void main() {
             isA<ArgumentError>().having(
               (e) => e.message,
               'message',
-              equals('Invalid proxy URL'),
+              equals('Invalid proxy URL: http://[::1:3128'),
             ),
           ),
         );
@@ -390,7 +390,7 @@ void main() {
           isA<ArgumentError>().having(
             (e) => e.message,
             'message',
-            equals('Invalid proxy URL (missing host)'),
+            equals('Invalid proxy URL (missing host): http://:3128'),
           ),
         ),
       );
@@ -458,11 +458,13 @@ void main() {
       tags: ['options008'],
       () {
         const rejected = {
-          'a secret@proxy:3128': 'Invalid proxy URL',
+          'a secret@proxy:3128':
+              'Invalid proxy URL (must use http or https scheme): ***@proxy:3128',
           'ftp://user:secret@proxy:21':
-              'Invalid proxy URL (must use http or https scheme)',
-          'http://user:secret@:3128': 'Invalid proxy URL (missing host)',
-          'http://user:secret@[::1:3128': 'Invalid proxy URL',
+              'Invalid proxy URL (must use http or https scheme): ftp://***@proxy:21',
+          'http://user:secret@:3128':
+              'Invalid proxy URL (missing host): http://***@:3128',
+          'http://user:secret@[::1:3128': 'Invalid proxy URL: http://***@[::1:3128',
         };
         rejected.forEach((url, message) {
           expect(
@@ -518,20 +520,33 @@ void main() {
     );
 
     test(
-      'clearing the proxy with no value removes a proxy set earlier and an empty string is refused',
+      'an empty proxy string does not clear a proxy set earlier and is refused at build',
       tags: ['misc056'],
       () {
-        final opts = TransportOptionsBuilder()
+        expect(
+          () => TransportOptionsBuilder()
+              .proxy('http://proxy.test:8080')
+              .proxy('')
+              .build(),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              equals('Invalid proxy URL (must use http or https scheme): '),
+            ),
+          ),
+        );
+        final cleared = TransportOptionsBuilder()
             .proxy('http://proxy.test:8080')
-            .proxy('')
+            .proxy(null)
             .build();
 
-        expect(opts.proxy, isNull);
+        expect(cleared.proxy, isNull);
       },
     );
 
     test('null proxy url is accepted', tags: ['options030'], () {
-      final opts = TransportOptionsBuilder().proxy('').build();
+      final opts = TransportOptionsBuilder().proxy(null).build();
 
       expect(opts.proxy, isNull);
     });
@@ -661,12 +676,11 @@ void main() {
     });
 
     const rejected = {
-      'not-a-valid-url': 'Invalid proxy URL',
-      'ftp://proxy.example.com:21':
-          'Invalid proxy URL (must use http or https scheme)',
-      'socks5://proxy.example.com:1080':
-          'Invalid proxy URL (must use http or https scheme)',
-      'http://': 'Invalid proxy URL (missing host)',
+      '': 'Invalid proxy URL (must use http or https scheme): ',
+      'proxy:3128':
+          'Invalid proxy URL (must use http or https scheme): proxy:3128',
+      'http://[::1': 'Invalid proxy URL: http://[::1',
+      'not a url': 'Invalid proxy URL (must use http or https scheme): not a url',
     };
     test(
       'a proxy URL is rejected with the canonical message',
@@ -900,7 +914,9 @@ void main() {
             isA<ArgumentError>().having(
               (e) => e.message,
               'message',
-              equals('Invalid proxy URL (must use http or https scheme)'),
+              equals(
+                'Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080',
+              ),
             ),
           ),
         );

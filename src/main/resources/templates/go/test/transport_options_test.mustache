@@ -339,14 +339,14 @@ func TestTransportOptions_AnUnreadableCACertificatePathFailsAtConstructionWithAn
 func TestTransportOptions_NullProxyUrlIsAccepted(t *testing.T) {
 	t.Parallel()
 	opts, err := {{packageName}}.NewTransportOptionsBuilder().
-		Proxy("").
+		ClearProxy().
 		Build()
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	if opts.Proxy() != nil {
-		t.Error("expected nil Proxy for empty string")
+		t.Error("expected nil Proxy after ClearProxy")
 	}
 }
 
@@ -616,8 +616,8 @@ func TestTransportOptions_GarbagePEMCaCertPathThrowsArgumentErrorAtConstruction(
 	}
 }
 
-// Every rejected proxy value names itself and says why: a scheme other than
-// http or https, and a URL with no host.
+// Every rejected proxy value names itself and says why: a value that does not
+// start with http: or https:, a value that does not parse, and a URL with no host.
 // bhv: options031
 func TestTransportOptions_AProxyURLIsRejectedWithTheCanonicalMessage(t *testing.T) {
 	t.Parallel()
@@ -625,13 +625,18 @@ func TestTransportOptions_AProxyURLIsRejectedWithTheCanonicalMessage(t *testing.
 		proxy string
 		want  string
 	}{
-		{"not-a-valid-url", `invalid proxy URL "not-a-valid-url": must use http or https scheme`},
-		{"ftp://proxy.example.com:21", `invalid proxy URL "ftp://proxy.example.com:21": must use http or https scheme`},
-		{"socks5://proxy.example.com:1080", `invalid proxy URL "socks5://proxy.example.com:1080": must use http or https scheme`},
-		{"http://", `invalid proxy URL "http://": missing host`},
-		{"https:///only-a-path", `invalid proxy URL "https:///only-a-path": missing host`},
-		{"socks5://svc:s3cret@proxy.example.com:1080", `invalid proxy URL "socks5://***@proxy.example.com:1080": must use http or https scheme`},
-		{"http://svc:s3cret@", `invalid proxy URL "http://***@": missing host`},
+		{"", `invalid proxy URL (must use http or https scheme): `},
+		{"proxy:3128", `invalid proxy URL (must use http or https scheme): proxy:3128`},
+		{"not a url", `invalid proxy URL (must use http or https scheme): not a url`},
+		{"http://[::1", `invalid proxy URL: http://[::1`},
+		{"not-a-valid-url", `invalid proxy URL (must use http or https scheme): not-a-valid-url`},
+		{"ftp://proxy.example.com:21", `invalid proxy URL (must use http or https scheme): ftp://proxy.example.com:21`},
+		{"socks5://proxy.example.com:1080", `invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080`},
+		{"http://", `invalid proxy URL (missing host): http://`},
+		{"https:///only-a-path", `invalid proxy URL (missing host): https:///only-a-path`},
+		{"socks5://svc:s3cret@proxy.example.com:1080", `invalid proxy URL (must use http or https scheme): socks5://***@proxy.example.com:1080`},
+		{"http://svc:s3cret@", `invalid proxy URL (missing host): http://***@`},
+		{"http://:3128", `invalid proxy URL (missing host): http://:3128`},
 	}
 	for _, tc := range cases {
 		_, err := {{packageName}}.NewTransportOptionsBuilder().Proxy(tc.proxy).Build()
@@ -747,7 +752,7 @@ func TestTransportOptions_AProxyURLWithAnUnterminatedIPv6LiteralIsRejected(t *te
 	if !errors.Is(err, {{packageName}}.ErrInvalidProxyURL) {
 		t.Fatalf("expected ErrInvalidProxyURL for an unterminated IPv6 literal, got %v", err)
 	}
-	if want := `invalid proxy URL "http://[::1:3128": missing ']' in host`; err.Error() != want {
+	if want := `invalid proxy URL: http://[::1:3128`; err.Error() != want {
 		t.Errorf("expected message %q, got %q", want, err.Error())
 	}
 }
@@ -1001,8 +1006,8 @@ func TestTransportOptions_ACallerHTTPClientOrConnectionIsRefusedAtConstructionWh
 		HttpClient(&http.Client{}).
 		Proxy("http://proxy.example.com:8080").
 		Build()
-	if !errors.Is(err, {{packageName}}.ErrTransportConflict) {
-		t.Errorf("expected ErrTransportConflict, got %v", err)
+	if !errors.Is(err, {{packageName}}.ErrInvalidProxyURL) {
+		t.Errorf("expected ErrInvalidProxyURL, got %v", err)
 	}
 	if opts != nil {
 		t.Error("expected no TransportOptions for a conflicting configuration")
@@ -1016,8 +1021,8 @@ func TestTransportOptions_TurningOffCertificateVerificationFailsAtConstructionOn
 		HttpClient(&http.Client{}).
 		VerifySsl(false).
 		Build()
-	if !errors.Is(err, {{packageName}}.ErrTransportConflict) {
-		t.Errorf("expected ErrTransportConflict for VerifySsl(false) on a supplied client, got %v", err)
+	if !errors.Is(err, {{packageName}}.ErrInvalidProxyURL) {
+		t.Errorf("expected ErrInvalidProxyURL for VerifySsl(false) on a supplied client, got %v", err)
 	}
 	if opts != nil {
 		t.Error("expected no TransportOptions when verification cannot be turned off")
@@ -1036,28 +1041,43 @@ func TestTransportOptions_AProxySettingTheClientCannotApplyFailsConstructionRath
 	}
 }
 
-// A caller-supplied transport refuses every SDK proxy and TLS setting, and a second transport, at construction.
+// A caller-supplied transport refuses every SDK proxy, CA certificate and TLS setting, and a second transport, at construction. Redirect settings are not a conflict.
 // bhv: lifecycle041
-func TestTransportOptions_SupplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict(t *testing.T) {
+func TestTransportOptions_SupplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict(t *testing.T) {
 	t.Parallel()
-	builds := map[string]func() error{
-		"proxy": func() error {
-			_, err := {{packageName}}.NewTransportOptionsBuilder().RoundTripper(http.DefaultTransport).Proxy("http://proxy.example.com:8080").Build()
-			return err
-		},
-		"verify off": func() error {
-			_, err := {{packageName}}.NewTransportOptionsBuilder().RoundTripper(http.DefaultTransport).VerifySsl(false).Build()
-			return err
-		},
-		"client and transport": func() error {
-			_, err := {{packageName}}.NewTransportOptionsBuilder().HttpClient(&http.Client{}).RoundTripper(http.DefaultTransport).Build()
-			return err
-		},
+	const conflictPrefix = "invalid proxy URL: "
+	cases := []struct {
+		name  string
+		build func() (*{{packageName}}.TransportOptions, error)
+		want  string
+	}{
+		{"proxy", func() (*{{packageName}}.TransportOptions, error) {
+			return {{packageName}}.NewTransportOptionsBuilder().RoundTripper(http.DefaultTransport).Proxy("http://proxy.example.com:8080").Build()
+		}, conflictPrefix + "a supplied http.RoundTripper conflicts with the SDK's own proxy setting; configure it on the http.RoundTripper instead"},
+		{"CA certificate path", func() (*{{packageName}}.TransportOptions, error) {
+			return {{packageName}}.NewTransportOptionsBuilder().RoundTripper(http.DefaultTransport).CACertPath("/nonexistent/ca.pem").Build()
+		}, conflictPrefix + "a supplied http.RoundTripper conflicts with the SDK's own caCertPath setting; configure it on the http.RoundTripper instead"},
+		{"verify off", func() (*{{packageName}}.TransportOptions, error) {
+			return {{packageName}}.NewTransportOptionsBuilder().RoundTripper(http.DefaultTransport).VerifySsl(false).Build()
+		}, conflictPrefix + "a supplied http.RoundTripper conflicts with the SDK's own verifySsl setting; configure it on the http.RoundTripper instead"},
 	}
-	for name, build := range builds {
-		if err := build(); !errors.Is(err, {{packageName}}.ErrTransportConflict) {
-			t.Errorf("%s: expected ErrTransportConflict, got %v", name, err)
+	for _, tc := range cases {
+		opts, err := tc.build()
+		if !errors.Is(err, {{packageName}}.ErrInvalidProxyURL) {
+			t.Errorf("%s: expected ErrInvalidProxyURL, got %v", tc.name, err)
 		}
+		if err == nil || err.Error() != tc.want {
+			t.Errorf("%s: expected message %q, got %v", tc.name, tc.want, err)
+		}
+		if opts != nil {
+			t.Errorf("%s: expected no TransportOptions, got one", tc.name)
+		}
+	}
+	if _, err := {{packageName}}.NewTransportOptionsBuilder().HttpClient(&http.Client{}).RoundTripper(http.DefaultTransport).Build(); !errors.Is(err, {{packageName}}.ErrTransportConflict) {
+		t.Errorf("client and transport: expected ErrTransportConflict, got %v", err)
+	}
+	if _, err := {{packageName}}.NewTransportOptionsBuilder().HttpClient(&http.Client{}).MaxRedirects(3).FollowRedirects(false).Build(); err != nil {
+		t.Errorf("redirect settings on a supplied client: expected no error, got %v", err)
 	}
 }
 
@@ -1147,8 +1167,8 @@ func TestTransportOptions_SupplyingBothACallerHTTPClientAndACallerTransportIsRef
 func TestTransportOptions_ACustomHTTPConnectionWithTLSVerificationDisabledIsRefusedWhenOptionsAreBuilt(t *testing.T) {
 	t.Parallel()
 	_, err := {{packageName}}.NewTransportOptionsBuilder().HttpClient(&http.Client{}).VerifySsl(false).Build()
-	if !errors.Is(err, {{packageName}}.ErrTransportConflict) || !strings.Contains(err.Error(), "VerifySsl") {
-		t.Errorf("expected a conflict naming VerifySsl, got %v", err)
+	if !errors.Is(err, {{packageName}}.ErrInvalidProxyURL) || !strings.Contains(err.Error(), "verifySsl") {
+		t.Errorf("expected a conflict naming verifySsl, got %v", err)
 	}
 }
 

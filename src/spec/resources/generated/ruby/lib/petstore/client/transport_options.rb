@@ -168,8 +168,10 @@ module Petstore::Client
       Builder.new
     end
 
-    # Validate a proxy URL, so the check holds for direct construction as well
-    # as for the builder.
+    # Validate a proxy URL. It runs when the options are built, so the check holds
+    # for direct construction as well as for the builder. +nil+ clears the proxy;
+    # an empty string is refused like any other value that is not an http or
+    # https URL.
     # @api private
     # @param val [String, nil] proxy URL, or +nil+ for none
     # @return [void]
@@ -177,12 +179,13 @@ module Petstore::Client
     def self.validate_proxy!(val)
       return unless val
 
+      raise ArgumentError, mask_userinfo("Invalid proxy URL (must use http or https scheme): #{val}") unless val.to_s.match?(/\Ahttps?:/i)
+
       begin
         uri = URI.parse(val)
-      rescue URI::InvalidURIError => e
-        raise ArgumentError, mask_userinfo("Invalid proxy URL (#{e.message}): #{val}")
+      rescue URI::InvalidURIError
+        raise ArgumentError, mask_userinfo("Invalid proxy URL: #{val}")
       end
-      raise ArgumentError, mask_userinfo("Invalid proxy URL (must use http or https scheme): #{val}") unless uri.scheme && %w[http https].include?(uri.scheme.downcase)
       raise ArgumentError, mask_userinfo("Invalid proxy URL (missing host): #{val}") unless uri.host && !uri.host.empty?
     end
 
@@ -309,15 +312,18 @@ module Petstore::Client
 
       raise ArgumentError, 'A custom connection must not follow redirects itself: the SDK follows them' if follows_redirects?(connection)
 
-      conflicts = [] # : Array[String]
-      conflicts << 'proxy' if proxy
-      conflicts << 'ca_cert_path' if ca_cert_path
-      conflicts << 'verify_ssl(false)' unless verify_ssl
-      return if conflicts.empty?
+      setting = if proxy
+                  'proxy'
+                elsif ca_cert_path
+                  'ca_cert_path'
+                elsif !verify_ssl
+                  'verify_ssl'
+                end
+      return if setting.nil?
 
       raise ArgumentError,
-            "A custom connection conflicts with the SDK's own #{conflicts.join(', ')} setting; " \
-            'configure it on the connection instead'
+            "A supplied Faraday connection conflicts with the SDK's own #{setting} setting; " \
+            'configure it on the Faraday connection instead'
     end
 
     # Whether +connection+ carries a Faraday middleware that follows redirects
@@ -445,7 +451,6 @@ module Petstore::Client
       # @return [self]
       # @raise [ArgumentError] if the URL is invalid
       def proxy(val)
-        TransportOptions.validate_proxy!(val)
         @proxy = val
         self
       end

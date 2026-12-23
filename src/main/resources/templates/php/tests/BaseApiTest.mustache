@@ -592,6 +592,79 @@ test('a 401 drops the token and replays the request once with fresh headers', fu
     expect($apiCalls[1]['headers']['Authorization'])->toBe('Bearer t2');
 })->group('retries001');
 
+/** An authenticator that hands out a new token after each token it is asked to drop. */
+function rotatingTokenAuthenticator(): Authenticator
+{
+    return new class () implements Authenticator {
+        private int $issued = 0;
+
+        public function getHost(): string
+        {
+            return '';
+        }
+
+        public function getAuthHeaders(?CancellationToken $cancellationToken = null): array
+        {
+            $this->issued++;
+
+            return ['Authorization' => 'Bearer t' . $this->issued];
+        }
+
+        public function getQueryParams(): array
+        {
+            return [];
+        }
+
+        public function getCookieParams(): array
+        {
+            return [];
+        }
+
+        public function invalidateAccessToken(): void
+        {
+        }
+    };
+}
+
+test('the replay after a 401 is retried with its own retry count', function (): void {
+    $statuses = [503, 401, 503, 200];
+    $sent = 0;
+    $transport = new MockHttpClient(
+        function () use (&$sent, $statuses): MockResponse {
+            $status = $statuses[$sent];
+            $sent++;
+
+            return new MockResponse($status === 200 ? '{}' : '', ['http_code' => $status]);
+        }
+    );
+    $client = new StubbedDefaultApiClient($transport, TransportOptions::builder()->maxRetries(1)->build());
+    $api = new TestableApi($client, new Configuration('http://localhost'), rotatingTokenAuthenticator());
+
+    $result = $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object');
+
+    expect($result)->toBeArray();
+    expect($sent)->toBe(4);
+})->group('retries061');
+
+test('the replay after a 401 runs under the deadline of the call', function (): void {
+    $server = RawServer::serve(<<<'PHP'
+        usleep(700_000);
+        if ($hit === 1) {
+            reply($socket, 401, 'Content-Length: 0');
+            return;
+        }
+        reply($socket, 200, 'Content-Type: application/json', 'Content-Length: 2');
+        @fwrite($socket, '{}');
+        PHP);
+    $client = new DefaultApiClient(TransportOptions::builder()->timeout(1000)->maxRetries(0)->build());
+    $api = new TestableApi($client, new Configuration($server->url('')), rotatingTokenAuthenticator());
+
+    expect(fn () => $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object'))
+        ->toThrow(function (NetworkTimeoutException $e): void {
+            expect($e->getMessage())->toBe('Request timed out');
+        });
+})->group('retries060');
+
 test('a per call HTTP aware authenticator is given the APIs client', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
     $requests = new \ArrayObject();
@@ -2963,6 +3036,16 @@ test('a 404 or 500 response raises the corresponding error through the API layer
         expect(fn () => $api->call('GET', '/items', [], [], null, ['application/json'], 'application/json', 'string'))->toThrow($class);
     }
 })->group('misc212');
+
+test('a 3xx response that reaches an operation is raised as the API error for its status', function (): void {
+    $client = new ScriptedApiClient([new ApiHttpResponse(304, '', new ResponseHeaders([]))]);
+    $api = new TestableApi($client, new Configuration('https://example.test'));
+
+    expect(fn () => $api->call('GET', '/items', [], [], null, ['application/json'], 'application/json', 'string'))
+        ->toThrow(function (ApiException $e): void {
+            expect($e->getStatusCode())->toBe(304);
+        });
+})->group('redirects060');
 
 test('a binary response is returned as decoded bytes while the raw body keeps the encoded text', function (): void {
     $api = new TestableApi(new ScriptedApiClient([new ApiHttpResponse(200, 'aGVsbG8=', new ResponseHeaders(['Content-Type' => 'application/octet-stream']))]), new Configuration('https://example.test'));

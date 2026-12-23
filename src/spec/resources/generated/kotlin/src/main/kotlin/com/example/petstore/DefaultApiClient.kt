@@ -338,7 +338,7 @@ class DefaultApiClient internal constructor(
         // `timeout` is one end-to-end budget for the whole call: every attempt, every redirect
         // hop, the body read and every wait between retries draw from it.
         val callSettings = kotlin.coroutines.coroutineContext[CallSettings]
-        val budget = TimeoutBudget(clock, callSettings?.timeout ?: transportOptions.timeout)
+        val budget = TimeoutBudget(clock, callSettings?.timeout ?: transportOptions.timeout, callSettings?.startedAt)
         /* A single-use body has been read to its end by the first request, so there is nothing to
          * send again: it is never retried and the first outcome is reported unchanged. */
         val maxRetries = if (!isReplayableRequestBody(body)) 0 else callSettings?.maxRetries ?: transportOptions.maxRetries
@@ -827,14 +827,14 @@ class DefaultApiClient internal constructor(
             is io.ktor.client.network.sockets.ConnectTimeoutException,
             is io.ktor.client.network.sockets.SocketTimeoutException,
             is java.net.SocketTimeoutException,
-            -> NetworkTimeoutException(redactUrlsInMessage(e.toString()), e)
+            -> NetworkTimeoutException("Request timed out", e)
             is kotlinx.coroutines.CancellationException -> e
             is java.nio.channels.UnresolvedAddressException -> NetworkException(redactUrlsInMessage(e.toString()), e)
             is IllegalArgumentException -> e
             is OpenAPIException -> e
             else ->
                 if (isTimeoutCause(e)) {
-                    NetworkTimeoutException(redactUrlsInMessage(e.toString()), e)
+                    NetworkTimeoutException("Request timed out", e)
                 } else {
                     NetworkException(redactUrlsInMessage(e.toString()), e)
                 }
@@ -1580,6 +1580,8 @@ internal class CallSettings(
     val timeout: Long?,
     val maxRetries: Int?,
     val idleTimeout: Long? = null,
+    /** The moment the call started: a replay after a 401 counts its deadline from here. */
+    val startedAt: TimeMark? = null,
 ) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
     internal companion object Key : kotlin.coroutines.CoroutineContext.Key<CallSettings>
 }
@@ -1627,8 +1629,9 @@ private suspend fun <T> withClockDeadline(
 internal class TimeoutBudget(
     private val clock: Clock,
     private val timeoutMillis: Long?,
+    startedAt: TimeMark? = null,
 ) {
-    private val deadline: TimeMark? = timeoutMillis?.let { clock.markNow() + it.milliseconds }
+    private val deadline: TimeMark? = timeoutMillis?.let { (startedAt ?: clock.markNow()) + it.milliseconds }
 
     /** Milliseconds left, or null when there is no timeout. May be zero or negative once spent. */
     fun remainingMillis(): Long? = deadline?.let { -it.elapsedNow().inWholeMilliseconds }
@@ -1636,14 +1639,14 @@ internal class TimeoutBudget(
     /** The error of an end-to-end timeout that ran out while the response headers were awaited. */
     fun expired(cause: Throwable): NetworkTimeoutException =
         NetworkTimeoutException(
-            "Request timed out: no response headers within the $timeoutMillis ms timeout",
+            "Request timed out",
             java.net.SocketTimeoutException("end-to-end timeout of $timeoutMillis ms exhausted").also { it.initCause(cause) },
         )
 
     /** The error of an end-to-end timeout that ran out while a buffered body was being read. */
     fun bodyExpired(cause: Throwable): NetworkTimeoutException =
         NetworkTimeoutException(
-            "Request timed out: the response body was not read within the $timeoutMillis ms timeout",
+            "Request timed out",
             java.net.SocketTimeoutException("end-to-end timeout of $timeoutMillis ms exhausted").also { it.initCause(cause) },
         )
 
@@ -1660,7 +1663,7 @@ internal class TimeoutBudget(
         val remaining = end?.let { -it.elapsedNow().inWholeMilliseconds }
         if (remaining != null && remaining <= 0) {
             throw NetworkTimeoutException(
-                "Request timed out: the $timeoutMillis ms end-to-end timeout was spent before the next hop",
+                "Request timed out",
                 java.net.SocketTimeoutException("end-to-end timeout of $timeoutMillis ms exhausted"),
             )
         }
@@ -1682,7 +1685,7 @@ internal class TimeoutBudget(
         val remaining = -end.elapsedNow().inWholeMilliseconds
         if (remaining <= 0) {
             throw NetworkTimeoutException(
-                "Request timed out: the $timeoutMillis ms end-to-end timeout was spent before the next hop",
+                "Request timed out",
                 java.net.SocketTimeoutException("end-to-end timeout of $timeoutMillis ms exhausted"),
             )
         }

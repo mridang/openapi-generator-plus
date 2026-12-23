@@ -498,7 +498,8 @@ class TransportOptionsTest {
         "http://|Invalid proxy URL: http://",
         "http://:8080|Invalid proxy URL (missing host): http://:8080",
         "https:///path|Invalid proxy URL (missing host): https:///path",
-        "not a valid url ^%$|Invalid proxy URL: not a valid url ^%$",
+        "not a valid url ^%$|Invalid proxy URL (must use http or https scheme): not a valid url"
+            + " ^%$",
         "socks5://svc:s3cret@proxy.example.com:1080|Invalid proxy URL (must use http or https"
             + " scheme): socks5://***@proxy.example.com:1080",
         "http://svc:s3cret@:8080|Invalid proxy URL (missing host): http://***@:8080",
@@ -553,8 +554,15 @@ class TransportOptionsTest {
   @Tag("options013")
   @DisplayName("an invalid proxy URL is rejected at build not in the setter")
   void anInvalidProxyURLIsRejectedAtBuildNotInTheSetter() {
-    TransportOptions.Builder builder = TransportOptions.builder().proxy("not a valid url ^%$");
-    assertThrowsExactly(IllegalArgumentException.class, builder::build);
+    TransportOptions.Builder builder = TransportOptions.builder();
+    assertDoesNotThrow(
+        () -> {
+          builder.proxy("not a valid url ^%$");
+        });
+    IllegalArgumentException ex =
+        assertThrowsExactly(IllegalArgumentException.class, builder::build);
+    assertEquals(
+        "Invalid proxy URL (must use http or https scheme): not a valid url ^%$", ex.getMessage());
   }
 
   @Test
@@ -596,10 +604,19 @@ class TransportOptionsTest {
   @Tag("options031")
   @DisplayName("a proxy URL is rejected with the canonical message")
   void proxyURLIsRejectedWithTheCanonicalMessage() {
-    IllegalArgumentException ex =
-        assertThrowsExactly(
-            IllegalArgumentException.class, () -> TransportOptions.builder().proxy("").build());
-    assertEquals("Invalid proxy URL (must use http or https scheme): ", ex.getMessage());
+    String[][] cases = {
+      {"", "Invalid proxy URL (must use http or https scheme): "},
+      {"proxy:3128", "Invalid proxy URL (must use http or https scheme): proxy:3128"},
+      {"http://[::1", "Invalid proxy URL: http://[::1"},
+      {"not a url", "Invalid proxy URL (must use http or https scheme): not a url"}
+    };
+    for (String[] proxyCase : cases) {
+      IllegalArgumentException ex =
+          assertThrowsExactly(
+              IllegalArgumentException.class,
+              () -> TransportOptions.builder().proxy(proxyCase[0]).build());
+      assertEquals(proxyCase[1], ex.getMessage());
+    }
   }
 
   @Test
@@ -781,16 +798,23 @@ class TransportOptionsTest {
 
   @Test
   @Tag("lifecycle041")
-  @DisplayName(
-      "supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict")
-  void supplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict() {
+  @DisplayName("supplying your own HTTP client with SDK proxy or TLS settings is a conflict")
+  void supplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict() {
     {
       java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
       try {
-        org.junit.jupiter.api.Assertions.assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                TransportOptions.builder().httpClient(supplied).proxy("http://proxy:3128").build());
+        IllegalArgumentException ex =
+            assertThrowsExactly(
+                IllegalArgumentException.class,
+                () ->
+                    TransportOptions.builder()
+                        .httpClient(supplied)
+                        .proxy("http://proxy:3128")
+                        .build());
+        assertEquals(
+            "A supplied HttpClient conflicts with the SDK's own proxy setting; configure it on the"
+                + " HttpClient instead",
+            ex.getMessage());
       } finally {
         supplied.close();
       }
@@ -798,9 +822,48 @@ class TransportOptionsTest {
     {
       java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
       try {
-        org.junit.jupiter.api.Assertions.assertThrows(
-            IllegalArgumentException.class,
-            () -> TransportOptions.builder().httpClient(supplied).verifySsl(false).build());
+        IllegalArgumentException ex =
+            assertThrowsExactly(
+                IllegalArgumentException.class,
+                () ->
+                    TransportOptions.builder()
+                        .httpClient(supplied)
+                        .caCertPath("/certs/ca.pem")
+                        .build());
+        assertEquals(
+            "A supplied HttpClient conflicts with the SDK's own caCertPath setting; configure it on"
+                + " the HttpClient instead",
+            ex.getMessage());
+      } finally {
+        supplied.close();
+      }
+    }
+    {
+      java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
+      try {
+        IllegalArgumentException ex =
+            assertThrowsExactly(
+                IllegalArgumentException.class,
+                () -> TransportOptions.builder().httpClient(supplied).verifySsl(false).build());
+        assertEquals(
+            "A supplied HttpClient conflicts with the SDK's own verifySsl setting; configure it on"
+                + " the HttpClient instead",
+            ex.getMessage());
+      } finally {
+        supplied.close();
+      }
+    }
+    {
+      java.net.http.HttpClient supplied = java.net.http.HttpClient.newHttpClient();
+      try {
+        assertDoesNotThrow(
+            () -> {
+              TransportOptions.builder()
+                  .httpClient(supplied)
+                  .maxRedirects(3)
+                  .followRedirects(false)
+                  .build();
+            });
       } finally {
         supplied.close();
       }
@@ -825,6 +888,11 @@ class TransportOptionsTest {
   void clearingTheProxyWithNoValueRemovesAProxySetEarlierAndAnEmptyStringIsRefused() {
     assertNull(
         TransportOptions.builder().proxy("http://proxy:3128").proxy(null).build().getProxy());
+    IllegalArgumentException ex =
+        assertThrowsExactly(
+            IllegalArgumentException.class,
+            () -> TransportOptions.builder().proxy("http://proxy:3128").proxy("").build());
+    assertEquals("Invalid proxy URL (must use http or https scheme): ", ex.getMessage());
   }
 
   @Test

@@ -1368,14 +1368,14 @@ fn a_supplied_http_client_conflicts_with_sdk_proxy_and_tls_settings() {
     for built in options {
         let transport = built.expect("valid transport options");
         match DefaultApiClient::with_client(reqwest::Client::new(), Some(transport)) {
-            Err(ConfigurationException::InvalidArgument(message)) => {
+            Err(ConfigurationException::InvalidProxy(message)) => {
                 assert!(
-                    message.contains("custom reqwest::Client"),
+                    message.contains("reqwest::Client conflicts"),
                     "unexpected message: {}",
                     message
                 );
             }
-            Err(other) => panic!("expected InvalidArgument, got {:?}", other),
+            Err(other) => panic!("expected InvalidProxy, got {:?}", other),
             Ok(_) => panic!("expected a conflict error, got a client"),
         }
     }
@@ -1410,22 +1410,45 @@ fn start_counting_server(
 /// A supplied client combined with SDK redirect settings is a conflict, refused at construction.
 #[test]
 /* bhv: lifecycle041 */
-fn supplying_your_own_http_client_with_sdk_proxy_tls_or_redirect_settings_is_a_conflict() {
+fn supplying_your_own_http_client_with_sdk_proxy_or_tls_settings_is_a_conflict() {
+    let ca_path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/certs/ca.pem");
+    let conflicts = [
+        (
+            TransportOptionsBuilder::new()
+                .proxy("http://proxy.invalid:3128")
+                .build(),
+            "proxy",
+        ),
+        (
+            TransportOptionsBuilder::new().ca_cert_path(ca_path).build(),
+            "ca_cert_path",
+        ),
+        (
+            TransportOptionsBuilder::new().verify_ssl(false).build(),
+            "verify_ssl",
+        ),
+    ];
+    for (built, setting) in conflicts {
+        let transport = built.expect("valid transport options");
+        match DefaultApiClient::with_client(reqwest::Client::new(), Some(transport)) {
+            Err(ConfigurationException::InvalidProxy(message)) => {
+                let expected = format!(
+                    "A supplied reqwest::Client conflicts with the SDK's own {} setting; configure it on the reqwest::Client instead",
+                    setting
+                );
+                assert_eq!(expected, message);
+            }
+            Err(other) => panic!("expected InvalidProxy, got {:?}", other),
+            Ok(_) => panic!("expected a conflict error, got a client"),
+        }
+    }
     let transport = TransportOptionsBuilder::new()
         .max_redirects(Some(3))
+        .follow_redirects(false)
         .build()
         .expect("valid transport options");
-    match DefaultApiClient::with_client(reqwest::Client::new(), Some(transport)) {
-        Err(ConfigurationException::InvalidArgument(message)) => {
-            assert!(
-                message.contains("custom reqwest::Client"),
-                "unexpected message: {}",
-                message
-            );
-        }
-        Err(other) => panic!("expected InvalidArgument, got {:?}", other),
-        Ok(_) => panic!("expected a conflict error, got a client"),
-    }
+    DefaultApiClient::with_client(reqwest::Client::new(), Some(transport))
+        .expect("a redirect limit is not a conflict");
 }
 
 /// A caller-supplied HTTP client carries the requests: the server receives them through it.

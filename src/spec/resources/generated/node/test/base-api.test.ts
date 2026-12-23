@@ -347,6 +347,45 @@ describe("BaseApi", () => {
     expect((error as Error).constructor).toBe(UnauthorizedException);
     expect((error as ApiException).statusCode).toBe(401);
   });
+  // bhv: redirects060
+  test("a 3xx response that reaches an operation is raised as the API error for its status", async () => {
+    const server = http.createServer((_request, response) => {
+      response.writeHead(304);
+      response.end();
+    });
+    await new Promise<void>((resolve) =>
+      server.listen(0, "127.0.0.1", resolve),
+    );
+    try {
+      const baseUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+      const testable = new TestableApi(
+        new DefaultApiClient(TransportOptions.builder().maxRetries(0).build()),
+        new Configuration({ baseUrl }),
+      );
+
+      const error = await testable
+        .call(
+          "GET",
+          "/items",
+          {},
+          {},
+          null,
+          ["application/json"],
+          "application/json",
+          null,
+        )
+        .then(
+          () => undefined,
+          (e: unknown) => e,
+        );
+
+      expect((error as Error).constructor).toBe(ApiException);
+      expect((error as ApiException).statusCode).toBe(304);
+    } finally {
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  });
 });
 
 describe("BaseApi", () => {
@@ -1220,6 +1259,134 @@ describe("BaseApi", () => {
       expect(
         seen.filter((entry) => entry.url === "https://api.example.com/items"),
       ).toHaveLength(2);
+    });
+
+    // bhv: retries061
+    test("the replay after a 401 is retried with its own retry count", async () => {
+      const apiStatuses = [503, 401, 503, 200];
+      let apiHits = 0;
+      let tokens = 0;
+      const server = http.createServer((request, response) => {
+        if (request.url === "/token") {
+          tokens += 1;
+          response.writeHead(200, { "Content-Type": "application/json" });
+          response.end(
+            JSON.stringify({ access_token: `tok-${tokens}`, expires_in: 3600 }),
+          );
+          return;
+        }
+        const status = apiStatuses[apiHits] ?? 200;
+        apiHits += 1;
+        response.writeHead(status, {
+          "Content-Type": "application/json",
+          "Retry-After": "0",
+        });
+        response.end("{}");
+      });
+      await new Promise<void>((resolve) =>
+        server.listen(0, "127.0.0.1", resolve),
+      );
+      const transport = new DefaultApiClient(
+        TransportOptions.builder().maxRetries(1).build(),
+      );
+      try {
+        const baseUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+        const authenticator = new OAuth2ClientCredentialsAuthenticator(
+          baseUrl,
+          "client-id",
+          "client-secret",
+          `${baseUrl}/token`,
+          [],
+        );
+        const testable = new TestableApi(
+          transport,
+          new Configuration({ baseUrl }),
+          authenticator,
+        );
+
+        await testable.call(
+          "GET",
+          "/items",
+          {},
+          {},
+          null,
+          ["application/json"],
+          "application/json",
+          null,
+        );
+
+        expect(apiHits).toBe(4);
+      } finally {
+        await transport.close();
+        server.closeAllConnections();
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+      }
+    });
+
+    // bhv: retries060
+    test("the replay after a 401 runs under the deadline of the call", async () => {
+      let apiHits = 0;
+      const server = http.createServer((request, response) => {
+        if (request.url === "/token") {
+          response.writeHead(200, { "Content-Type": "application/json" });
+          response.end(
+            JSON.stringify({ access_token: "tok-1", expires_in: 3600 }),
+          );
+          return;
+        }
+        apiHits += 1;
+        const status = apiHits === 1 ? 401 : 200;
+        setTimeout(() => {
+          if (response.destroyed) return;
+          response.writeHead(status, { "Content-Type": "application/json" });
+          response.end("{}");
+        }, 700);
+      });
+      await new Promise<void>((resolve) =>
+        server.listen(0, "127.0.0.1", resolve),
+      );
+      const transport = new DefaultApiClient(
+        TransportOptions.builder().timeout(1000).maxRetries(0).build(),
+      );
+      try {
+        const baseUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+        const authenticator = new OAuth2ClientCredentialsAuthenticator(
+          baseUrl,
+          "client-id",
+          "client-secret",
+          `${baseUrl}/token`,
+          [],
+        );
+        const testable = new TestableApi(
+          transport,
+          new Configuration({ baseUrl }),
+          authenticator,
+        );
+
+        const error = await testable
+          .call(
+            "GET",
+            "/items",
+            {},
+            {},
+            null,
+            ["application/json"],
+            "application/json",
+            null,
+          )
+          .then(
+            () => undefined,
+            (e: unknown) => e,
+          );
+
+        expect((error as Error).constructor).toBe(NetworkTimeoutException);
+        expect((error as Error).message).toBe("Request timed out");
+        expect(apiHits).toBe(2);
+      } finally {
+        await transport.close();
+        server.closeAllConnections();
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+      }
     });
 
     // bhv: misc191

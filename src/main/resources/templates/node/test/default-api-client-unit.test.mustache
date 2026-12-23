@@ -546,12 +546,22 @@ describe('DefaultApiClient CA certificate fail-fast', () => {
   });
 
   // bhv: transport077
-  it('an unreadable directory or empty CA certificate path fails at build naming the file', () => {
+  it('a CA certificate path that is a directory or a file with no certificate fails at construction naming the file', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ca-cert-'));
+    const empty = path.join(dir, 'empty.pem');
+    fs.writeFileSync(empty, '');
     try {
       const transport = TransportOptions.builder().caCertPath(dir).build();
       expect(() => new DefaultApiClient(transport)).toThrow(TypeError);
       expect(() => new DefaultApiClient(transport)).toThrow(`failed to read CA certificate from "${dir}": `);
+      let caught: unknown;
+      try {
+        new DefaultApiClient(TransportOptions.builder().caCertPath(empty).build());
+      } catch (e) {
+        caught = e;
+      }
+      expect((caught as Error).constructor).toBe(TypeError);
+      expect((caught as Error).message).toBe(`failed to parse CA certificate from "${empty}": no PEM blocks found`);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -565,7 +575,7 @@ describe('DefaultApiClient CA certificate fail-fast', () => {
     try {
       const transport = TransportOptions.builder().caCertPath(empty).build();
       expect(() => new DefaultApiClient(transport)).toThrow(
-        `failed to parse CA certificate from "${empty}": no PEM blocks found or unparseable`
+        `failed to parse CA certificate from "${empty}": no PEM blocks found`
       );
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -581,7 +591,7 @@ describe('DefaultApiClient CA certificate fail-fast', () => {
       const transport = TransportOptions.builder().caCertPath(garbage).build();
       expect(() => new DefaultApiClient(transport)).toThrow(TypeError);
       expect(() => new DefaultApiClient(transport)).toThrow(
-        `failed to parse CA certificate from "${garbage}": no PEM blocks found or unparseable`
+        `failed to parse CA certificate from "${garbage}": no PEM blocks found`
       );
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
@@ -914,6 +924,7 @@ describe('DefaultApiClient transport-failure responseHeaders', () => {
     }
     const elapsed = Date.now() - started;
     expect((caught as Error).constructor).toBe(NetworkTimeoutException);
+    expect((caught as Error).message).toBe('Request timed out');
     expect(elapsed).toBeLessThan(3000);
   });
 
@@ -973,20 +984,39 @@ describe('DefaultApiClient transport-failure responseHeaders', () => {
   });
 
   // bhv: headers031
-  it('a request header value with a carriage return or line feed is refused before sending', async () => {
-    const client = new DefaultApiClient();
-    let caught: unknown;
+  it('a header value with a carriage return, line feed or NUL byte is refused before anything is sent', async () => {
+    let hits = 0;
+    const counting = http.createServer((_request, response) => {
+      hits += 1;
+      response.end('ok');
+    });
+    await new Promise<void>(resolve => counting.listen(0, '127.0.0.1', resolve));
+    const url = `http://127.0.0.1:${(counting.address() as net.AddressInfo).port}/echo`;
+    const cases: Array<[DefaultApiClient, Record<string, string>]> = [
+      [new DefaultApiClient(TransportOptions.builder().defaultHeader('X-Trace', 'a\r\nInjected: 1').build()), {}],
+      [new DefaultApiClient(), { 'X-Trace': 'a\0b' }],
+      [new DefaultApiClient(), { 'X-Trace': 'a\nb' }],
+    ];
     try {
-      await client.sendRequest('GET', `${baseUrl}/echo`, { 'X-Bad': 'a\r\nInjected: yes' }, null);
-    } catch (e) {
-      caught = e;
+      for (const [client, headers] of cases) {
+        let caught: unknown;
+        try {
+          await client.sendRequest('GET', url, headers, null);
+        } catch (e) {
+          caught = e;
+        } finally {
+          await client.close();
+        }
+        expect((caught as Error).constructor).toBe(TypeError);
+        expect((caught as Error).message).toBe(
+          "Header 'X-Trace' contains a line break or NUL byte; the value is not shown"
+        );
+      }
+      expect(hits).toBe(0);
     } finally {
-      await client.close();
+      counting.closeAllConnections();
+      await new Promise<void>(resolve => counting.close(() => resolve()));
     }
-    // fetch's TypeError may come from another realm, so match it by name.
-    expect((caught as Error).name).toBe('TypeError');
-    expect(caught).not.toBeInstanceOf(NetworkException);
-    expect(caught).not.toBeInstanceOf({{rootErrorClassName}});
   });
 
   // bhv: transport030

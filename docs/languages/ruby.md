@@ -185,7 +185,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - A `BigDecimal` keeps no trailing zero of its own, so the SDK remembers the decimal places of each decoded value in a weak side table and writes `12.50` back as `12.50`; a `BigDecimal` you build yourself is written as it is.
 - An overflowing double literal such as `1e400` decodes to Infinity.
 - Faraday's default `net_http` adapter opens a connection per request. Connection reuse would need `net_http_persistent`, which is an open decision.
-- SOCKS proxies are not supported; `proxy` accepts `http://` and `https://` only.
+- SOCKS proxies are not supported; `proxy` accepts `http://` and `https://` only, is checked when the options are built, and an empty string is refused (`nil` clears it).
 - Callbacks, webhooks, XML bodies, Link Objects and mutual TLS are out of scope. OpenAPI 3.1 and 3.2 support is tracked in the epics #96 and #49.
 - The YARD documentation build (`yard --fail-on-warning`) is in the generated Makefile but no test runs it. No `LICENSE` file is generated.
 - Operations are blocking only, as a plain method call, by decision D111. There is no asynchronous variant of an operation, because each SDK follows the style of its own language. Run the call on your own thread or task when you need concurrency.

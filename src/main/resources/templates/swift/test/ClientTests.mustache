@@ -195,7 +195,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     // bhv: misc298
     @Test("a malformed proxy URL fails construction with an invalid proxy URL error")
     func testAMalformedProxyURLFailsConstructionWithAnInvalidProxyURLError() {
-        #expect(throws: ConfigurationException.invalidProxy("Invalid proxy URL: not a valid url")) {
+        let message = "Invalid proxy URL (must use http or https scheme): not a valid url"
+        #expect(throws: ConfigurationException.invalidProxy(message)) {
             let transport = try TransportOptionsBuilder().proxy("not a valid url").build()
             _ = try {{clientClassName}}(authenticator: authenticator, transportOptions: transport)
         }

@@ -332,26 +332,24 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator do
 
     headers = %{"Accept" => "application/json"}
 
+    # The discovery GET is retried under the transport's retry settings, through the
+    # same helper as an operation. A transport failure is already a NetworkException
+    # or NetworkTimeoutException and propagates as is.
     response =
-      case self.api_client do
-        %{__struct__: mod} = c ->
-          if function_exported?(mod, :send_request, 6) do
-            mod.send_request(c, :get, self.openid_connect_url, headers, nil,
-              no_default_headers: true
-            )
-          else
-            mod.send_request(c, :get, self.openid_connect_url, headers, nil)
-          end
-
-        mod when is_atom(mod) ->
-          mod.send_request(:get, self.openid_connect_url, headers, nil)
+      case PetstoreClient.Api.BaseApi.send_with_retries(
+             %{api_client: self.api_client},
+             :get,
+             nil,
+             fn _mode -> {self.openid_connect_url, headers, nil} end,
+             no_default_headers: true
+           ) do
+        {:ok, response} -> response
+        {:error, error} -> raise error
       end
 
-    # Discovery is an HTTP call like any other: a transport failure is
-    # already a NetworkException or NetworkTimeoutException and propagates as is, and
-    # a non-2xx status is the typed ApiException for that status. Guarding the
-    # status before parsing keeps a 500-HTML / 404 body from surfacing as a
-    # confusing "invalid JSON" error.
+    # Discovery is an HTTP call like any other: a non-2xx status is the typed
+    # ApiException for that status. Guarding the status before parsing keeps a
+    # 500-HTML / 404 body from surfacing as a confusing "invalid JSON" error.
     if response.status_code < 200 or response.status_code >= 300 do
       raise PetstoreClient.Errors.ApiException.with_request(
               PetstoreClient.Errors.ApiException.from_response(

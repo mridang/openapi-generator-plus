@@ -687,6 +687,32 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact(
+        DisplayName = "the discovery request is retried under the retry settings and the token request is sent once"
+    )]
+    [Trait("bhv", "authoidc060")]
+    public async global::System.Threading.Tasks.Task TheDiscoveryRequestIsRetriedUnderTheRetrySettingsAndTheTokenRequestIsSentOnce()
+    {
+        var handler = new DiscoveryAndTokenHandler();
+        var time = new FakeTimeProvider();
+        var client = new DefaultApiClient(
+            new HttpClient(handler),
+            TransportOptions.Builder().TimeProvider(time).MaxRetries(1).Jitter(false).Build()
+        );
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(client);
+
+        var discovery = auth.BuildAuthorizationUrlAsync();
+        await time.DriveAsync(discovery);
+
+        Assert.Equal(2, handler.DiscoveryRequests);
+
+        await Assert.ThrowsAsync<PetstoreClient.Errors.OAuth2ServerException>(() =>
+            auth.ExchangeCodeAsync("code-1")
+        );
+        Assert.Equal(1, handler.TokenRequests);
+    }
+
+    [Fact(
         DisplayName = "a discovery response without a usable max age is cached for the default lifetime"
     )]
     [Trait("bhv", "auth011")]
@@ -980,19 +1006,43 @@ public class OpenIdConnectAuthenticatorTest
         Assert.Contains("refresh_token=rt-1", client.LastTokenBody!, StringComparison.Ordinal);
     }
 
-    [Fact(
-        DisplayName = "invalidating the token before any exchange raises nothing and sends no request"
-    )]
-    [Trait("bhv", "auth002")]
-    public void InvalidatingTheTokenBeforeAnyExchangeRaisesNothingAndSendsNoRequest()
+    private sealed class DiscoveryAndTokenHandler : HttpMessageHandler
     {
-        var client = new FakeApiClient();
-        var auth = CreateAuthenticator();
-        auth.SetApiClient(client);
+        public int DiscoveryRequests { get; private set; }
 
-        auth.InvalidateAccessToken();
+        public int TokenRequests { get; private set; }
 
-        Assert.Null(client.LastUrl);
+        protected override global::System.Threading.Tasks.Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            if (request.RequestUri?.AbsolutePath == "/.well-known/openid-configuration")
+            {
+                DiscoveryRequests++;
+                if (DiscoveryRequests == 1)
+                {
+                    return global::System.Threading.Tasks.Task.FromResult(
+                        new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable)
+                    );
+                }
+                return global::System.Threading.Tasks.Task.FromResult(
+                    new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+                    {
+                        Content = new System.Net.Http.StringContent(
+                            "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\","
+                                + "\"token_endpoint\":\"https://auth.example.com/token\"}",
+                            System.Text.Encoding.UTF8,
+                            "application/json"
+                        ),
+                    }
+                );
+            }
+            TokenRequests++;
+            return global::System.Threading.Tasks.Task.FromResult(
+                new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable)
+            );
+        }
     }
 
     private sealed class RotatingDiscoveryApiClient : IApiClient

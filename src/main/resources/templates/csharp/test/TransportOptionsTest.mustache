@@ -229,9 +229,14 @@ public class TransportOptionsTest
     [Trait("bhv", "options031")]
     public void AProxyURLIsRejectedWithTheCanonicalMessage()
     {
-        var ex = Assert.Throws<ArgumentException>(() =>
-            TransportOptions.Builder().Proxy("not a valid url").Build());
-        Assert.StartsWith("Invalid proxy URL", ex.Message, StringComparison.Ordinal);
+        var empty = Assert.Throws<ArgumentException>(() => TransportOptions.Builder().Proxy("").Build());
+        Assert.Equal("Invalid proxy URL (must use http or https scheme): ", empty.Message);
+        var noScheme = Assert.Throws<ArgumentException>(() => TransportOptions.Builder().Proxy("proxy:3128").Build());
+        Assert.Equal("Invalid proxy URL (must use http or https scheme): proxy:3128", noScheme.Message);
+        var brackets = Assert.Throws<ArgumentException>(() => TransportOptions.Builder().Proxy("http://[::1").Build());
+        Assert.Equal("Invalid proxy URL: http://[::1", brackets.Message);
+        var words = Assert.Throws<ArgumentException>(() => TransportOptions.Builder().Proxy("not a url").Build());
+        Assert.Equal("Invalid proxy URL (must use http or https scheme): not a url", words.Message);
     }
 
     [Fact(DisplayName = "a zero timeout is rejected with the canonical message")]
@@ -282,7 +287,8 @@ public class TransportOptionsTest
     [Trait("bhv", "options013")]
     public void AnInvalidProxyURLIsRejectedAtBuildNotInTheSetter()
     {
-        var builder = TransportOptions.Builder().Proxy("not a valid url");
+        var builder = TransportOptions.Builder();
+        Assert.Null(Record.Exception(() => builder.Proxy("not a valid url")));
         Assert.Throws<ArgumentException>(() => builder.Build());
     }
 
@@ -597,13 +603,46 @@ public class TransportOptionsTest
             TransportOptions.Builder().HttpMessageHandler(handler).VerifySsl(false).Build());
     }
 
-    [Fact(DisplayName = "supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict")]
+    [Fact(DisplayName = "supplying your own HTTP client with SDK proxy or TLS settings is a conflict")]
     [Trait("bhv", "lifecycle041")]
-    public void SupplyingYourOwnHTTPClientWithSDKProxyTLSOrRedirectSettingsIsAConflict()
+    public void SupplyingYourOwnHTTPClientWithSDKProxyOrTLSSettingsIsAConflict()
     {
-        using var handler = new HttpClientHandler { AllowAutoRedirect = false };
-        Assert.Throws<ArgumentException>(() =>
-            TransportOptions.Builder().HttpMessageHandler(handler).Proxy("http://proxy.example.com:8080").Build());
+        using var httpClient = new HttpClient();
+
+        var proxyBuilder = TransportOptions.Builder();
+        proxyBuilder.HttpClient(httpClient);
+        proxyBuilder.Proxy("http://proxy.example.com:8080");
+        var proxyError = Assert.Throws<ArgumentException>(() => proxyBuilder.Build());
+        Assert.Equal(
+            "A supplied HttpClient conflicts with the SDK's own proxy setting; configure it on the HttpClient instead",
+            proxyError.Message
+        );
+
+        var caBuilder = TransportOptions.Builder();
+        caBuilder.HttpClient(httpClient);
+        caBuilder.CaCertPath("/certs/ca.pem");
+        var caError = Assert.Throws<ArgumentException>(() => caBuilder.Build());
+        Assert.Equal(
+            "A supplied HttpClient conflicts with the SDK's own caCertPath setting; configure it on the HttpClient instead",
+            caError.Message
+        );
+
+        var verifyBuilder = TransportOptions.Builder();
+        verifyBuilder.HttpClient(httpClient);
+        verifyBuilder.VerifySsl(false);
+        var verifyError = Assert.Throws<ArgumentException>(() => verifyBuilder.Build());
+        Assert.Equal(
+            "A supplied HttpClient conflicts with the SDK's own verifySsl setting; configure it on the HttpClient instead",
+            verifyError.Message
+        );
+
+        var redirectBuilder = TransportOptions.Builder();
+        redirectBuilder.HttpClient(httpClient);
+        redirectBuilder.MaxRedirects(3);
+        redirectBuilder.FollowRedirects(false);
+        var built = redirectBuilder.Build();
+        Assert.Equal(3, built.MaxRedirects);
+        Assert.False(built.FollowRedirects);
     }
 
     [Fact(DisplayName = "a transport that follows redirects on its own is refused since the SDK manages redirects")]

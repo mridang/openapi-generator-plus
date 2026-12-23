@@ -880,6 +880,7 @@ validator library for your language.
 ### SOCKS proxies
 
 `TransportOptionsBuilder.proxy()` accepts only `http://` and `https://` URLs.
+Passing `null` clears the proxy; an empty string is refused when the options are built.
 Passing a `socks://`, `socks4://`, or `socks5://` scheme is rejected
 at construction time with a clear error. SOCKS support would
 require enabling extra dependencies / feature flags on the underlying

@@ -1096,8 +1096,58 @@ class TestEncodeContent:
     def test_a_request_header_value_with_a_carriage_return_or_line_feed_is_refused_before_sending(
         self,
     ) -> None:
+        from petstore_client.default_api_client import DefaultApiClient
+        from petstore_client.transport_options import TransportOptions
+
         with pytest.raises(ValueError):
             ValueSerializer.encode_content("h", '{"a":"x\ny"}', "header")
+
+        class _Pool:
+            headers: dict[str, str] = {}
+
+            def __init__(self) -> None:
+                self.sent = 0
+
+            def request(self, method: str, url: str, **kwargs: object) -> object:
+                self.sent += 1
+                raise AssertionError("a request was sent")
+
+        pool = _Pool()
+        message = "Header 'X-Trace' contains a line break or NUL byte; the value is not shown"
+
+        default_client = DefaultApiClient(
+            TransportOptions.builder()
+            .default_header("X-Trace", "a\r\nInjected: 1")
+            .build(),
+            pool_manager=pool,
+        )
+        with pytest.raises(ValueError) as default_error:
+            default_client.send_request("GET", "https://example.com/items", {}, None)
+        assert type(default_error.value) is ValueError
+        assert str(default_error.value) == message
+
+        client = DefaultApiClient(TransportOptions.builder().build(), pool_manager=pool)
+        with pytest.raises(ValueError) as nul_error:
+            client.send_request(
+                "GET", "https://example.com/items", {"X-Trace": "a\0b"}, None
+            )
+        assert type(nul_error.value) is ValueError
+        assert str(nul_error.value) == message
+
+        with pytest.raises(ValueError) as line_feed_error:
+            client.send_request(
+                "GET",
+                "https://example.com/items",
+                {"X-Trace": "ok", "X-Other": "a\nb"},
+                None,
+            )
+        assert type(line_feed_error.value) is ValueError
+        assert (
+            str(line_feed_error.value)
+            == "Header 'X-Other' contains a line break or NUL byte; the value is not shown"
+        )
+
+        assert pool.sent == 0
 
     @pytest.mark.bhv("langpython200")
     def test_query_value_is_left_for_the_query_builder(self) -> None:

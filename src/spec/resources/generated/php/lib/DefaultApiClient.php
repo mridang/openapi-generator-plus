@@ -107,11 +107,15 @@ class DefaultApiClient extends AbstractApiClient
              * \ErrorException and the caller would never see the documented
              * \InvalidArgumentException below. */
             if (@openssl_x509_read($pem) === false) {
+                $reason = 'no PEM blocks found';
+                if (str_contains($pem, '-----BEGIN')) {
+                    $reason = 'the certificate does not parse';
+                    for ($error = openssl_error_string(); $error !== false; $error = openssl_error_string()) {
+                        $reason = $error;
+                    }
+                }
                 throw new \InvalidArgumentException(
-                    sprintf(
-                        'failed to parse CA certificate from "%s": no PEM blocks found or unparseable',
-                        $configuredCa
-                    )
+                    sprintf('failed to parse CA certificate from "%s": %s', $configuredCa, $reason)
                 );
             }
             /* The CA is only a trust anchor when peers are verified. */
@@ -284,8 +288,7 @@ class DefaultApiClient extends AbstractApiClient
             return new RawHttpResponse($statusCode, $responseBody, $rawHeaders);
         } catch (TimeoutExceptionInterface $e) {
             $this->throwIfCancelledBy($cancellation, $e);
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            throw new NetworkTimeoutException("API Request timed out: " . $this->redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
+            throw new NetworkTimeoutException("Request timed out", $e, $method, $url);
         } catch (TransportExceptionInterface $e) {
             $this->throwIfCancelledBy($cancellation, $e);
             /* Only the inactivity timer throws Symfony's timeout type. Blowing
@@ -294,8 +297,7 @@ class DefaultApiClient extends AbstractApiClient
              * NetworkException or NetworkTimeoutException depending on which
              * timer fired first. Classify that message as the timeout it is. */
             if (preg_match('/max duration|timed? ?out/i', $e->getMessage()) === 1) {
-                /* phpcs:ignore Generic.Files.LineLength.TooLong */
-                throw new NetworkTimeoutException("API Request timed out: " . $this->redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
+                throw new NetworkTimeoutException("Request timed out", $e, $method, $url);
             }
 
             /* Connection refused, DNS, TLS handshake, reset: no HTTP response. */
@@ -398,13 +400,11 @@ class DefaultApiClient extends AbstractApiClient
             $rawHeaders = $response->getHeaders(false);
         } catch (TimeoutExceptionInterface $e) {
             $this->throwIfCancelledBy($cancellation, $e);
-            /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            throw new NetworkTimeoutException("API Request timed out: " . $this->redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
+            throw new NetworkTimeoutException("Request timed out", $e, $method, $url);
         } catch (TransportExceptionInterface $e) {
             $this->throwIfCancelledBy($cancellation, $e);
             if (preg_match('/max duration|timed? ?out/i', $e->getMessage()) === 1) {
-                /* phpcs:ignore Generic.Files.LineLength.TooLong */
-                throw new NetworkTimeoutException("API Request timed out: " . $this->redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
+                throw new NetworkTimeoutException("Request timed out", $e, $method, $url);
             }
 
             /* phpcs:ignore Generic.Files.LineLength.TooLong */

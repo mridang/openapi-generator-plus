@@ -680,7 +680,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	if callTimeout != nil {
 		timeout = *callTimeout
 	}
-	if timeout > 0 && (maxRetries > 0 || callTimeout != nil) {
+	if timeout > 0 {
 		var cancel context.CancelFunc
 		ctx, cancel = clock.WithTimeout(ctx, clk, timeout)
 		defer cancel()
@@ -707,6 +707,11 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	for {
 		attemptURL, headers, buildErr := buildAttempt()
 		if buildErr != nil {
+			/* A deadline that ran out during the replay's credential refresh is a
+			 * timeout, not the 401 that made the replay necessary. */
+			if replayed && ctx.Err() == context.DeadlineExceeded {
+				return nil, nil, errors_pkg.NewNetworkTimeoutException("request timed out", context.DeadlineExceeded)
+			}
 			/* Failing to authenticate a second time leaves the failure that
 			 * made it necessary as the answer. */
 			if lastFailure != nil {
@@ -771,7 +776,7 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if streamed != nil {
 			return response, streamed, nil
 		}
-		if !stream && response.StatusCode >= 200 && response.StatusCode < 400 {
+		if !stream && response.StatusCode >= 200 && response.StatusCode < 300 {
 			return response, nil, nil
 		}
 		failure := throwAPIError(response, params.method, requestPath, params.errorFactories)
@@ -782,6 +787,8 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 			if challenger, ok := effectiveAuth.(auth.ChallengeAuthenticator); ok {
 				if challenge := response.Headers.Get("WWW-Authenticate"); challenge != "" && challenger.AcceptChallenge(challenge) {
 					replayed = true
+					/* The replay has its own retry count, under the same deadline. */
+					retries = 0
 					lastFailure = failure
 					continue
 				}
@@ -790,6 +797,8 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		if response.StatusCode == http.StatusUnauthorized && canReplay && !replayed {
 			invalidator.InvalidateAccessToken()
 			replayed = true
+			/* The replay has its own retry count, under the same deadline. */
+			retries = 0
 			lastFailure = failure
 			continue
 		}

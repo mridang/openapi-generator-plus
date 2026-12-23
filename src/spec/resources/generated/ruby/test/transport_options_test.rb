@@ -81,7 +81,7 @@ describe Petstore::Client::TransportOptions do
   # bhv: options068
   it 'a SOCKS proxy scheme fails at construction with the documented error message' do
     err = assert_raises(ArgumentError) do
-      Petstore::Client::TransportOptions.builder.proxy('socks5://proxy.example.com:1080')
+      Petstore::Client::TransportOptions.builder.proxy('socks5://proxy.example.com:1080').build
     end
 
     _(err.message).must_equal 'Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080'
@@ -207,7 +207,7 @@ describe Petstore::Client::TransportOptions do
 
   # bhv: options051
   it 'a proxy URL with a scheme other than http or https is rejected' do
-    err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy('ftp://proxy.example.com') }
+    err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy('ftp://proxy.example.com').build }
     _(err.message).must_equal 'Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com'
   end
 
@@ -231,10 +231,11 @@ describe Petstore::Client::TransportOptions do
 
   # bhv: options013
   it 'an invalid proxy URL is rejected at build not in the setter' do
-    error = assert_raises(ArgumentError) do
-      Petstore::Client::TransportOptions.builder.proxy('http://[bad').build
-    end
+    builder = Petstore::Client::TransportOptions.builder
+    _(builder.proxy('http://[bad')).must_be_same_as builder
+    error = assert_raises(ArgumentError) { builder.build }
     _(error).must_be_instance_of ArgumentError
+    _(error.message).must_equal 'Invalid proxy URL: http://[bad'
   end
 
   # bhv: options009
@@ -248,7 +249,7 @@ describe Petstore::Client::TransportOptions do
     error = assert_raises(ArgumentError) do
       Petstore::Client::TransportOptions.builder.proxy('http://[::1:3128').build
     end
-    _(error.message).must_match(%r{\AInvalid proxy URL \(.*\): http://\[::1:3128\z}m)
+    _(error.message).must_equal 'Invalid proxy URL: http://[::1:3128'
   end
 
   # bhv: options046
@@ -277,7 +278,8 @@ describe Petstore::Client::TransportOptions do
   it 'clearing the proxy with no value removes a proxy set earlier and an empty string is refused' do
     set = Petstore::Client::TransportOptions.builder.proxy('http://proxy.example.com:8080')
     _(set.proxy(nil).build.proxy).must_be_nil
-    assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy('').build }
+    error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy('').build }
+    _(error.message).must_equal 'Invalid proxy URL (must use http or https scheme): '
     opts = Petstore::Client::TransportOptions.builder.proxy(nil).build
     _(opts.proxy).must_be_nil
   end
@@ -406,13 +408,16 @@ describe Petstore::Client::TransportOptions do
   # bhv: options031
   it 'a proxy URL is rejected with the canonical message' do
     {
+      '' => 'Invalid proxy URL (must use http or https scheme): ',
+      'proxy:3128' => 'Invalid proxy URL (must use http or https scheme): proxy:3128',
+      'http://[::1' => 'Invalid proxy URL: http://[::1',
+      'not a url' => 'Invalid proxy URL (must use http or https scheme): not a url',
       'socks5://proxy.example.com:1080' => 'Invalid proxy URL (must use http or https scheme): socks5://proxy.example.com:1080',
       'ftp://proxy.example.com:21' => 'Invalid proxy URL (must use http or https scheme): ftp://proxy.example.com:21',
       'proxy.example.com:8080' => 'Invalid proxy URL (must use http or https scheme): proxy.example.com:8080',
-      '' => 'Invalid proxy URL (must use http or https scheme): ',
       'http://' => 'Invalid proxy URL (missing host): http://'
     }.each_case do |proxy, message|
-      error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy(proxy) }
+      error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy(proxy).build }
       _(error.message).must_equal message
     end
   end
@@ -423,7 +428,7 @@ describe Petstore::Client::TransportOptions do
   }.each do |proxy, message|
     # bhv: options008
     it 'a proxy URL error never carries the user info' do
-      error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy(proxy) }
+      error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.proxy(proxy).build }
       _(error.message).must_equal message
       _(error.message).wont_include 'secret'
     end
@@ -538,11 +543,15 @@ describe Petstore::Client::TransportOptions do
     end
 
     # bhv: lifecycle041
-    it 'supplying your own HTTP client with SDK proxy TLS or redirect settings is a conflict' do
+    it 'supplying your own HTTP client with SDK proxy or TLS settings is a conflict' do
       conn = Faraday.new('http://localhost')
-      _(-> { Petstore::Client::TransportOptions.builder.connection(conn).proxy('http://proxy:3128').build }).must_raise ArgumentError
-      _(-> { Petstore::Client::TransportOptions.builder.connection(conn).verify_ssl(false).build }).must_raise ArgumentError
-      _(-> { Petstore::Client::TransportOptions.builder.connection(conn).ca_cert_path('/tmp/ca.pem').build }).must_raise ArgumentError
+      error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.connection(conn).proxy('http://proxy:3128').build }
+      _(error.message).must_equal "A supplied Faraday connection conflicts with the SDK's own proxy setting; configure it on the Faraday connection instead"
+      error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.connection(conn).ca_cert_path('/tmp/ca.pem').build }
+      _(error.message).must_equal "A supplied Faraday connection conflicts with the SDK's own ca_cert_path setting; configure it on the Faraday connection instead"
+      error = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.connection(conn).verify_ssl(false).build }
+      _(error.message).must_equal "A supplied Faraday connection conflicts with the SDK's own verify_ssl setting; configure it on the Faraday connection instead"
+      _(Petstore::Client::TransportOptions.builder.connection(conn).max_redirects(3).follow_redirects(false).build.connection).must_be_same_as conn
     end
 
     # bhv: lifecycle024

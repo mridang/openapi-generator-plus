@@ -2777,6 +2777,56 @@ async fn a_401_drops_the_token_and_replays_the_request_once_with_fresh_headers()
 }
 
 #[tokio::test]
+/* bhv: retries060 */
+async fn the_replay_after_a_401_runs_under_the_deadline_of_the_call() {
+    let answers = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counter = answers.clone();
+    let server = RawServer::serve(move |conn| {
+        let answer = counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        std::thread::sleep(std::time::Duration::from_millis(700));
+        if answer == 0 {
+            reply(conn, 401, "{}", &[]);
+        } else {
+            reply(conn, 200, "{}", &[]);
+        }
+    });
+    let transport = TransportOptions::builder()
+        .max_retries(0)
+        .timeout(Some(1000))
+        .build()
+        .expect("valid transport options");
+    let config = ConfigurationBuilder::new().base_url(&server.url("")).build();
+    let auth = Arc::new(RenewableAuthenticator::new());
+    let api = PetApi::new(Arc::new(DefaultApiClient::new(Some(transport))), config, Some(auth));
+
+    let err = api.delete_pet(1, None).await.expect_err("the replay has no time left");
+
+    let timeout = err.downcast_ref::<NetworkTimeoutException>().expect("a network timeout");
+    assert_eq!("Request timed out", timeout.network_error().api_error().message());
+}
+
+#[tokio::test]
+/* bhv: retries061 */
+async fn the_replay_after_a_401_is_retried_with_its_own_retry_count() {
+    let client = ScriptedApiClient::new(
+        vec![
+            Scripted::Status(503, Some("0")),
+            Scripted::Status(401, None),
+            Scripted::Status(503, Some("0")),
+            Scripted::Status(200, None),
+        ],
+        1,
+        None,
+    );
+    let auth = Arc::new(RenewableAuthenticator::new());
+    retrying_api_with(&client, auth)
+        .delete_pet(1, None)
+        .await
+        .expect("the call succeeds after its own retry");
+    assert_eq!(4, client.calls());
+}
+
+#[tokio::test]
 /* bhv: retries008 */
 async fn reports_a_second_401_as_unauthorized_after_exactly_one_replay() {
     let client = Arc::new(StatusSequenceApiClient {
@@ -4843,6 +4893,20 @@ async fn a_404_or_500_response_raises_the_corresponding_error_through_the_api_la
         "got: {}",
         err
     );
+}
+
+#[tokio::test]
+/* bhv: redirects060 */
+async fn a_3xx_response_that_reaches_an_operation_is_raised_as_the_api_error_for_its_status() {
+    let server = RawServer::serve(|conn| {
+        let _ = conn.head(304, &[]);
+    });
+    let err = raw_server_api(&server, 0)
+        .delete_pet(1, None)
+        .await
+        .expect_err("a 304 fails the call");
+    let api = err.downcast_ref::<ApiException>().expect("the API error for a 304");
+    assert_eq!(304, api.status_code());
 }
 
 #[tokio::test]

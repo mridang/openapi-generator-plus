@@ -3150,16 +3150,85 @@ void main() {
     );
 
     test(
-      'a request header value with a carriage return or line feed is refused before sending',
+      'a request header value with a carriage return, line feed or NUL byte is refused before sending',
       tags: ['headers031'],
       () async {
-        final client = DefaultApiClient();
-        await expectLater(
-          client.sendRequest('GET', 'http://127.0.0.1:1/x', {
-            'X-Bad': 'a\r\nInjected: yes',
-          }, null),
-          throwsA(isA<ArgumentError>()),
+        var sent = 0;
+        final custom = MockClient((_) async {
+          sent++;
+          return http.Response('', 200);
+        });
+        final withDefault = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .defaultHeader('X-Trace', 'a\r\nInjected: 1')
+              .httpClient(custom)
+              .build(),
         );
+        final plain = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .httpClient(custom)
+              .build(),
+        );
+        await expectLater(
+          withDefault.sendRequest('GET', 'http://127.0.0.1:1/x', {}, null),
+          throwsA(
+            isA<ArgumentError>()
+                .having(
+                  (e) => e.runtimeType,
+                  'runtimeType',
+                  ArgumentError,
+                )
+                .having(
+                  (e) => e.message,
+                  'message',
+                  equals(
+                    "Header 'X-Trace' contains a line break or NUL byte; the value is not shown",
+                  ),
+                ),
+          ),
+        );
+        await expectLater(
+          plain.sendRequest('GET', 'http://127.0.0.1:1/x', {
+            'X-Trace': 'a\x00b',
+          }, null),
+          throwsA(
+            isA<ArgumentError>()
+                .having(
+                  (e) => e.runtimeType,
+                  'runtimeType',
+                  ArgumentError,
+                )
+                .having(
+                  (e) => e.message,
+                  'message',
+                  equals(
+                    "Header 'X-Trace' contains a line break or NUL byte; the value is not shown",
+                  ),
+                ),
+          ),
+        );
+        await expectLater(
+          plain.sendRequest('GET', 'http://127.0.0.1:1/x', {
+            'X-Trace': 'ok',
+            'X-Other': 'b\nc',
+          }, null),
+          throwsA(
+            isA<ArgumentError>()
+                .having(
+                  (e) => e.runtimeType,
+                  'runtimeType',
+                  ArgumentError,
+                )
+                .having(
+                  (e) => e.message,
+                  'message',
+                  equals(
+                    "Header 'X-Other' contains a line break or NUL byte; the value is not shown",
+                  ),
+                ),
+          ),
+        );
+        expect(sent, equals(0));
       },
     );
 
@@ -3177,7 +3246,9 @@ void main() {
                 .having(
                   (e) => e.message,
                   'message',
-                  equals('Header "Authorization" contains CR, LF, or NUL'),
+                  equals(
+                    "Header 'Authorization' contains a line break or NUL byte; the value is not shown",
+                  ),
                 )
                 .having((e) => e.invalidValue, 'invalidValue', isNull)
                 .having(
@@ -3515,7 +3586,7 @@ void main() {
                     isA<TimeoutException>().having(
                       (t) => t.message,
                       'message',
-                      'Request timed out after 300 ms',
+                      'Request timed out',
                     ),
                   ),
             ),
@@ -3570,7 +3641,7 @@ void main() {
                     isA<TimeoutException>().having(
                       (t) => t.message,
                       'message',
-                      'Request timed out after 300 ms',
+                      'Request timed out',
                     ),
                   ),
             ),
@@ -3913,7 +3984,7 @@ void main() {
                 isA<TimeoutException>().having(
                   (t) => t.message,
                   'message',
-                  'Request timed out after 300 ms',
+                  'Request timed out',
                 ),
               ),
             ),
@@ -3982,6 +4053,35 @@ void main() {
                 .having((e) => e.statusCode, 'statusCode', 0),
           ),
         );
+      },
+    );
+
+    test(
+      'a call that runs out of time raises the timeout error with the message Request timed out',
+      tags: ['transport094'],
+      () async {
+        final stalled = Completer<http.Response>();
+        final custom = MockClient((_) => stalled.future);
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .timeout(100)
+              .httpClient(custom)
+              .build(),
+        );
+        await expectLater(
+          client.sendRequest('GET', 'http://127.0.0.1:1/stalled', {}, null),
+          throwsA(
+            isA<NetworkTimeoutException>()
+                .having(
+                  (e) => e.runtimeType,
+                  'runtimeType',
+                  NetworkTimeoutException,
+                )
+                .having((e) => e.message, 'message', equals('Request timed out'))
+                .having((e) => e.cause, 'cause', isA<TimeoutException>()),
+          ),
+        );
+        stalled.complete(http.Response('', 200));
       },
     );
 
@@ -5642,23 +5742,25 @@ void main() {
     );
 
     test(
-      'an unreadable directory or empty CA certificate path fails at build naming the file',
+      'a CA certificate file with no certificate block fails at construction with the whole message',
       tags: ['transport077'],
       () {
-        final dir = Directory.systemTemp.createTempSync('ca-dir');
+        final dir = Directory.systemTemp.createTempSync('ca-none');
         addTearDown(() => dir.deleteSync(recursive: true));
+        final path = '${dir.path}/empty.pem';
+        io.File(path).writeAsStringSync('no certificate here\n');
 
         expect(
           () => DefaultApiClient(
-            transportOptions: TransportOptionsBuilder()
-                .caCertPath(dir.path)
-                .build(),
+            transportOptions: TransportOptionsBuilder().caCertPath(path).build(),
           ),
           throwsA(
             isA<ArgumentError>().having(
-              (e) => '${e.message}',
+              (e) => e.message,
               'message',
-              contains(dir.path),
+              equals(
+                'failed to parse CA certificate from "$path": no PEM blocks found',
+              ),
             ),
           ),
         );
@@ -6132,25 +6234,27 @@ void main() {
       'a user agent that is explicitly cleared is omitted from the request entirely',
       tags: ['misc043'],
       () async {
-        http.BaseRequest? seen;
-        final mock = MockClient((request) async {
-          seen = request;
-          return http.Response('ok', 200);
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => server.close(force: true));
+        var seen = 'unset';
+        server.listen((request) {
+          seen = request.headers.value('user-agent') ?? 'absent';
+          request.response
+            ..statusCode = 200
+            ..close();
         });
         final client = DefaultApiClient(
-          transportOptions: TransportOptionsBuilder()
-              .httpClient(mock)
-              .userAgent(null)
-              .build(),
+          transportOptions: TransportOptionsBuilder().userAgent(null).build(),
         );
 
-        await client.sendRequest('GET', 'http://example.com/a', {}, null);
-
-        expect(seen, isNotNull);
-        expect(
-          seen!.headers.keys.map((k) => k.toLowerCase()),
-          isNot(contains('user-agent')),
+        await client.sendRequest(
+          'GET',
+          'http://127.0.0.1:${server.port}/a',
+          {},
+          null,
         );
+
+        expect(seen, equals('absent'));
       },
     );
 

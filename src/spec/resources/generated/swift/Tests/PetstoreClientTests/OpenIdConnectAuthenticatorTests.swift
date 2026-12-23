@@ -451,6 +451,51 @@ import Testing
     #expect(error?.statusCode == 500)
   }
 
+  /* The discovery GET is retried under the retry settings; the token POST is sent once. */
+  // bhv: authoidc060
+  @Test(
+    "the discovery request is retried under the retry settings and the token request is sent once")
+  func testTheDiscoveryRequestIsRetriedAndTheTokenRequestIsSentOnce() async throws {
+    var discoveryRequests = 0
+    var tokenRequests = 0
+    let server = try scriptedServer { request in
+      if request.url?.path == "/token" {
+        tokenRequests += 1
+        return (Data(), 503, [:])
+      }
+      discoveryRequests += 1
+      if discoveryRequests == 1 {
+        return (Data(), 503, [:])
+      }
+      let issuer = (request.url?.absoluteString ?? "")
+        .replacingOccurrences(of: "/.well-known/openid-configuration", with: "")
+      let document =
+        "{\"issuer\":\"\(issuer)\",\"authorization_endpoint\":\"\(issuer)/authorize\","
+        + "\"token_endpoint\":\"\(issuer)/token\"}"
+      return (Data(document.utf8), 200, ["Content-Type": "application/json"])
+    }
+    defer { server.stop() }
+    let transport = try TransportOptionsBuilder().maxRetries(2).build()
+    let auth = OpenIdConnectAuthenticator(
+      host: "https://api.example.com",
+      openIDConnectURL: server.origin + "/.well-known/openid-configuration",
+      clientID: "my-client-id",
+      clientSecret: "my-client-secret",
+      redirectURI: "https://app.example.com/callback",
+      scopes: ["openid", "profile"]
+    )
+    auth.setApiClient(try DefaultApiClient(transportOptions: transport))
+
+    _ = try await auth.buildAuthorizationURL()
+    #expect(discoveryRequests == 2)
+
+    let error = await #expect(throws: OAuth2ServerException.self) {
+      try await auth.exchangeCode("oidc-code")
+    }
+    #expect(error?.statusCode == 503)
+    #expect(tokenRequests == 1)
+  }
+
   // bhv: authoidc025
   @Test("throws when discovery missing authorization endpoint")
   func testThrowsWhenDiscoveryMissingAuthorizationEndpoint() async {

@@ -1691,15 +1691,14 @@ fn a_typed_http_error_is_caught_by_a_handler_for_the_sdk_root_error_and_keeps_it
 /* bhv: errors083 */
 fn an_unreadable_ca_certificate_path_fails_at_construction_with_an_error_that_names_the_path() {
     let missing = "/definitely/not/here/ca.pem";
-    let built = petstore::TransportOptions::builder()
+    let opts = petstore::TransportOptions::builder()
         .ca_cert_path(missing)
-        .build();
-    let err = built.expect_err("a missing CA file must be refused");
-    assert!(
-        err.to_string().contains(missing),
-        "the error must name the file: {}",
-        err
-    );
+        .build()
+        .expect("the options build without reading the file");
+    let err = petstore::DefaultApiClient::try_new(Some(opts))
+        .err()
+        .expect("a missing CA file must be refused");
+    assert!(err.to_string().contains(missing), "the error must name the file: {}", err);
 }
 
 #[test]
@@ -2078,22 +2077,17 @@ fn an_unrecognised_4xx_status_raises_the_generic_client_error() {
 /* bhv: errors098 */
 fn a_ca_certificate_path_that_does_not_exist_fails_construction_naming_the_certificate() {
     let missing = "/definitely/not/here/ca.pem";
-    let err = petstore::TransportOptions::builder()
+    let opts = petstore::TransportOptions::builder()
         .ca_cert_path(missing)
         .build()
-        .expect_err("a missing CA file must be refused");
+        .expect("the options build without reading the file");
+    let err = petstore::DefaultApiClient::try_new(Some(opts))
+        .err()
+        .expect("a missing CA file must be refused");
     match err {
         petstore::errors::ConfigurationException::InvalidCaCertificate(message) => {
-            assert!(
-                message.contains(missing),
-                "the message must name the file: {}",
-                message
-            );
-            assert!(
-                message.contains("failed to read CA certificate"),
-                "{}",
-                message
-            );
+            assert!(message.contains(missing), "the message must name the file: {}", message);
+            assert!(message.contains("failed to read CA certificate"), "{}", message);
         }
         other => panic!("expected InvalidCaCertificate, got {}", other),
     }

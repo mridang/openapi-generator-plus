@@ -290,7 +290,7 @@ qualifies) and `TransportOptionsBuilder.RoundTripper(rt)` wraps your
 timeout and, around a RoundTripper or an `*http.Client`'s transport, its
 redirect policy) and never closes what you supply. Combining a supplied
 transport with `Proxy`, `CACertPath` or `VerifySsl(false)` is rejected by
-`Build()` with `ErrTransportConflict`: configure those on your own transport.
+`Build()` with `ErrInvalidProxyURL`: configure those on your own transport.
 
 ### Testing your code
 
@@ -596,7 +596,8 @@ validator library for your language.
 ### SOCKS proxies
 
 `TransportOptionsBuilder.Proxy(...)` accepts only `http://` and `https://` URLs.
-Passing a `socks://`, `socks4://`, or `socks5://` scheme is rejected
+`Build()` refuses an empty string; to send requests without a proxy, call
+`TransportOptionsBuilder.ClearProxy()`. Passing a `socks://`, `socks4://`, or `socks5://` scheme is rejected
 at construction time with a clear error. SOCKS support would
 require enabling extra dependencies / feature flags on the underlying
 HTTP library in every one of the 12 SDKs we generate, with non-trivial

@@ -1706,8 +1706,12 @@ func TestDefaultApiClient_ASuppliedHTTPClientConflictsWithSdkProxyAndTlsSettings
 		"both supplied": NewTransportOptionsBuilder().HttpClient(&recordingDoer{}).RoundTripper(http.DefaultTransport),
 	}
 	for name, builder := range cases {
-		if _, err := builder.Build(); !errors.Is(err, ErrTransportConflict) {
-			t.Errorf("%s: expected ErrTransportConflict, got %v", name, err)
+		want := ErrInvalidProxyURL
+		if name == "both supplied" {
+			want = ErrTransportConflict
+		}
+		if _, err := builder.Build(); !errors.Is(err, want) {
+			t.Errorf("%s: expected %v, got %v", name, want, err)
 		}
 	}
 }
@@ -2505,9 +2509,25 @@ func TestDefaultApiClient_ARequestHeaderValueWithACarriageReturnOrLineFeedIsRefu
 	}))
 	defer server.Close()
 
-	_, err := NewDefaultApiClient(nil).SendRequest("GET", server.URL+"/items", map[string]string{"X-Injected": "a\r\nX-Evil: 1"}, nil)
-	if err == nil {
-		t.Error("expected the header value with a line break to be refused")
+	transport, err := NewTransportOptionsBuilder().DefaultHeader("X-Trace", "a\r\nInjected: 1").Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name    string
+		client  *DefaultApiClient
+		headers map[string]string
+		want    string
+	}{
+		{"a default header", NewDefaultApiClient(transport), map[string]string{}, "invalid request: header 'X-Trace' contains a line break or NUL byte; the value is not shown"},
+		{"a per-call header with NUL", NewDefaultApiClient(nil), map[string]string{"X-Trace": "a\x00b"}, "invalid request: header 'X-Trace' contains a line break or NUL byte; the value is not shown"},
+		{"a per-call header with a bare LF", NewDefaultApiClient(nil), map[string]string{"X-Trace": "a\nb"}, "invalid request: header 'X-Trace' contains a line break or NUL byte; the value is not shown"},
+	}
+	for _, tc := range cases {
+		_, err = tc.client.SendRequest("GET", server.URL+"/items", tc.headers, nil)
+		if err == nil || !errors.Is(err, ErrInvalidRequest) || err.Error() != tc.want {
+			t.Errorf("%s: expected ErrInvalidRequest with %q, got %v", tc.name, tc.want, err)
+		}
 	}
 	if got := atomic.LoadInt32(&hits); got != 0 {
 		t.Errorf("expected no request to be sent, got %d", got)
@@ -3357,18 +3377,18 @@ func TestDefaultApiClient_AWellFormedGzipOrDeflateStreamOfEmptyOrZeroContentIsRe
 	}
 }
 
-// A user agent that is explicitly cleared is omitted from the request entirely.
+// A user agent that is cleared with nil is left off the request entirely.
 // bhv: misc043
 func TestDefaultApiClient_AUserAgentThatIsExplicitlyClearedIsOmittedFromTheRequestEntirely(t *testing.T) {
 	t.Parallel()
-	var got string
+	seen := make(chan bool, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		got = r.Header.Get("User-Agent")
+		_, present := r.Header["User-Agent"]
+		seen <- present
 		w.WriteHeader(200)
 	}))
 	defer server.Close()
-	empty := ""
-	opts, err := NewTransportOptionsBuilder().UserAgent(&empty).Build()
+	opts, err := NewTransportOptionsBuilder().UserAgent(nil).Build()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3378,12 +3398,12 @@ func TestDefaultApiClient_AUserAgentThatIsExplicitlyClearedIsOmittedFromTheReque
 	if _, err := client.SendRequest("GET", server.URL, nil, nil); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if got != "" {
-		t.Errorf("expected no User-Agent, got %q", got)
+	if <-seen {
+		t.Error("expected no User-Agent header on the wire")
 	}
 }
 
-// Setting the proxy to an empty string removes a proxy set earlier, so the request goes direct.
+// An empty proxy string never clears a proxy set earlier: it is refused at build. ClearProxy removes the proxy, so the request goes direct.
 // bhv: misc056
 func TestDefaultApiClient_ClearingTheProxyWithNoValueRemovesAProxySetEarlierAndAnEmptyStringIsRefused(t *testing.T) {
 	t.Parallel()
@@ -3396,9 +3416,16 @@ func TestDefaultApiClient_ClearingTheProxyWithNoValueRemovesAProxySetEarlierAndA
 		w.WriteHeader(200)
 	}))
 	defer server.Close()
-	opts, err := NewTransportOptionsBuilder().Proxy("http://127.0.0.1:1").Proxy("").Build()
+	_, refusedErr := NewTransportOptionsBuilder().Proxy("http://127.0.0.1:1").Proxy("").Build()
+	if !errors.Is(refusedErr, ErrInvalidProxyURL) || refusedErr.Error() != "invalid proxy URL (must use http or https scheme): " {
+		t.Fatalf("expected the empty proxy string to be refused at build, got %v", refusedErr)
+	}
+	opts, err := NewTransportOptionsBuilder().Proxy("http://127.0.0.1:1").ClearProxy().Build()
 	if err != nil {
 		t.Fatal(err)
+	}
+	if opts.Proxy() != nil {
+		t.Fatalf("expected no proxy after ClearProxy, got %v", opts.Proxy())
 	}
 	client := NewDefaultApiClient(opts)
 	defer func() { _ = client.Close() }()

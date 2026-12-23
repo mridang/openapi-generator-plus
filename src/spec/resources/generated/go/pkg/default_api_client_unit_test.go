@@ -2333,6 +2333,9 @@ func TestDefaultApiClientUnit_APerCallTimeoutBoundsTheWholeCallIncludingTheBodyA
 	if !errors.As(err, &timeoutErr) {
 		t.Fatalf("expected *NetworkTimeoutException, got %T: %v", err, err)
 	}
+	if timeoutErr.Msg() != "request timed out" {
+		t.Errorf("expected the message %q, got %q", "request timed out", timeoutErr.Msg())
+	}
 	if elapsed >= 3*time.Second {
 		t.Errorf("expected the call to end within the per-call budget, took %s", elapsed)
 	}
@@ -4743,8 +4746,8 @@ func TestDefaultApiClientUnit_ClosingAClientReturnsWithoutWaitingForARunningRequ
 func TestDefaultApiClientUnit_ANonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt(t *testing.T) {
 	t.Parallel()
 	_, err := NewTransportOptionsBuilder().HttpClient(&http.Client{}).CACertPath("/tmp/ca.pem").Build()
-	if !errors.Is(err, ErrTransportConflict) {
-		t.Errorf("expected ErrTransportConflict, got %v", err)
+	if !errors.Is(err, ErrInvalidProxyURL) {
+		t.Errorf("expected ErrInvalidProxyURL, got %v", err)
 	}
 }
 

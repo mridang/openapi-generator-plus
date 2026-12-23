@@ -219,6 +219,13 @@ public interface IApiClient : IDisposable
     bool Jitter => true;
 
     /// <summary>
+    /// The transport's end-to-end timeout in milliseconds, or null for none. A call without its own timeout
+    /// is bounded by this one, and a replay after a 401 gets the time left of the call's budget. The default is
+    /// null; <see cref="DefaultApiClient"/> returns the one set in its <see cref="TransportOptions"/>.
+    /// </summary>
+    int? TransportTimeout => null;
+
+    /// <summary>
     /// Releases any resources held by this client (connection pool, sockets).
     /// The default implementation is a no-op; implementations that own a
     /// pooled HTTP client should dispose of it. A transport that hands out

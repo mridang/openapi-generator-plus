@@ -342,8 +342,7 @@ public final class DefaultApiClient implements ApiClient {
             certificates = cf.generateCertificates(fis);
         }
         if (certificates.isEmpty()) {
-            throw new java.security.cert.CertificateException(
-                    "no PEM blocks found or unparseable");
+            throw new java.security.cert.CertificateException("no PEM blocks found");
         }
         KeyStore trustStore = KeyStore.getInstance(KeyStore.getDefaultType());
         trustStore.load(null, null);
@@ -521,7 +520,7 @@ public final class DefaultApiClient implements ApiClient {
             handedOver = true;
             return opened;
         } catch (HttpTimeoutException e) {
-            throw new NetworkTimeoutException(e.toString(), e, method, url);
+            throw new NetworkTimeoutException("Request timed out", e, method, url);
         } catch (IOException e) {
             throw new NetworkException(e.toString(), e, method, url);
         } catch (InterruptedException e) {
@@ -1132,7 +1131,7 @@ public final class DefaultApiClient implements ApiClient {
         } catch (HttpTimeoutException e) {
             /* Covers HttpConnectTimeoutException too: the request timed out
              * before a response arrived. */
-            throw new NetworkTimeoutException(e.toString(), e, method, url);
+            throw new NetworkTimeoutException("Request timed out", e, method, url);
         } catch (IOException e) {
             BodyTooLarge tooLarge = tooLarge(e);
             if (tooLarge != null) {
@@ -1392,6 +1391,17 @@ public final class DefaultApiClient implements ApiClient {
         if (transportOptions.isInjectRequestId()
                 && !hasHeader(mergedHeaders, "X-Request-ID")) {
             mergedHeaders.put("X-Request-ID", UUID.randomUUID().toString());
+        }
+
+        /* A value holding a carriage return, a line feed or a NUL byte could split the request,
+         * so it is refused before anything is sent. The value itself is never named. */
+        for (Map.Entry<String, String> header : mergedHeaders.entrySet()) {
+            String value = header.getValue();
+            if (value.indexOf('\r') >= 0 || value.indexOf('\n') >= 0 || value.indexOf('\0') >= 0) {
+                throw new IllegalArgumentException(
+                        "Header '" + header.getKey()
+                                + "' contains a line break or NUL byte; the value is not shown");
+            }
         }
 
         /* A stream body is single-use and a multipart handle may wrap one, so

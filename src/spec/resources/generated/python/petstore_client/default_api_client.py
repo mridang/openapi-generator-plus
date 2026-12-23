@@ -241,7 +241,8 @@ def _network_exception(error: urllib3.exceptions.HTTPError) -> NetworkException:
     if isinstance(cause, urllib3.exceptions.NewConnectionError):
         return NetworkException(message=message)
     if isinstance(cause, (urllib3.exceptions.TimeoutError, TimeoutError)):
-        return NetworkTimeoutException(message=message)
+        # The timeout text is the SDK's own; the library error stays as the cause.
+        return NetworkTimeoutException(message="Request timed out")
     return NetworkException(message=message)
 
 
@@ -351,6 +352,66 @@ def _retry_delay(
         return hinted
     base = min(_RETRY_BASE_DELAY_S * 2 ** min(attempt, 10), _RETRY_MAX_DELAY_S)
     return base * (1.0 - 0.25 * (random.random() if jitter is None else jitter))
+
+
+def send_idempotent_with_retries(
+    send: Callable[[], ApiHttpResponse],
+    max_retries: int,
+    deadline: Optional[float],
+    clock: Clock,
+    jitter: Optional[float] = None,
+) -> ApiHttpResponse:
+    """Send an idempotent request again after a retryable outcome, from a worker thread.
+
+    This is the blocking form of the operation layer's retry rules, for a request
+    the authenticators send before any operation runs: a network error that came
+    before any response (not a timeout, not a TLS failure), and a 408, 409, 429 or 5xx
+    response (not 501), are sent again after the ``Retry-After`` wait or the exponential
+    backoff. A wait that would end after ``deadline`` is not taken; the last outcome stands.
+
+    Args:
+        send: Sends the request once and returns its response.
+        max_retries: How many times the request is sent again.
+        deadline: The ``time.monotonic()`` instant the call must end by, or ``None``.
+        clock: The clock that reads the time and waits.
+        jitter: The backoff jitter, as in :func:`_retry_delay`.
+
+    Returns:
+        The response of the last attempt.
+
+    Raises:
+        NetworkException: The last network failure, when no retry is left.
+        NetworkTimeoutException: A timeout, which is never retried.
+    """
+    attempt = 0
+    while True:
+        try:
+            response = send()
+        except NetworkTimeoutException:
+            raise
+        except NetworkException as error:
+            if attempt >= max_retries or isinstance(
+                error.__cause__, (ssl.SSLError, urllib3.exceptions.SSLError)
+            ):
+                raise
+            delay = _retry_delay(attempt, now=clock.now().timestamp(), jitter=jitter)
+            if deadline is not None and clock.monotonic() + delay >= deadline:
+                raise
+        else:
+            if attempt >= max_retries or not _is_retryable_status(
+                response.status_code
+            ):
+                return response
+            delay = _retry_delay(
+                attempt,
+                response.headers.get("retry-after"),
+                now=clock.now().timestamp(),
+                jitter=jitter,
+            )
+            if deadline is not None and clock.monotonic() + delay >= deadline:
+                return response
+        clock.sleep(delay)
+        attempt += 1
 
 
 def _has_header(headers: Dict[str, str], name: str) -> bool:
@@ -810,7 +871,9 @@ class _StreamBody:
             if isinstance(error, (urllib3.exceptions.TimeoutError, TimeoutError)):
                 # The socket timeout of a streamed body is the idle timeout.
                 message = (
-                    str(error) if self._idle_seconds is None else self._idle_message()
+                    "Request timed out"
+                    if self._idle_seconds is None
+                    else self._idle_message()
                 )
                 raise NetworkTimeoutException(message=message) from error
             raise StreamException(message=str(error)) from error
@@ -937,15 +1000,14 @@ class DefaultApiClient:
                 for name, in_use in (
                     ("proxy", transport_options.proxy is not None),
                     ("ca_cert_path", transport_options.ca_cert_path is not None),
-                    ("verify_ssl=False", not transport_options.verify_ssl),
+                    ("verify_ssl", not transport_options.verify_ssl),
                 )
                 if in_use
             ]
             if conflicts:
                 raise ValueError(
-                    "A caller-supplied pool_manager owns the proxy and TLS settings; "
-                    f"remove {', '.join(conflicts)} from the transport options "
-                    "or configure it on the pool manager instead"
+                    f"A supplied urllib3.PoolManager conflicts with the SDK's own {conflicts[0]} setting; "
+                    "configure it on the urllib3.PoolManager instead"
                 )
             self._pool_manager = pool_manager
         else:
@@ -962,16 +1024,24 @@ class DefaultApiClient:
                 # system trust store. If the caller explicitly asked for SSL
                 # pinning we must not pretend it succeeded -- validate the
                 # PEM eagerly at construction, even when verify_ssl is False.
+                ca_path = transport_options.ca_cert_path
                 try:
-                    ctx = ssl.create_default_context()
-                    ctx.load_verify_locations(cafile=transport_options.ca_cert_path)
-                except ssl.SSLError as e:
-                    raise ValueError(
-                        f'failed to parse CA certificate from "{transport_options.ca_cert_path}": {e}'
-                    ) from e
+                    with open(ca_path, "rb") as ca_file:
+                        ca_pem = ca_file.read()
                 except OSError as e:
                     raise ValueError(
-                        f'failed to read CA certificate from "{transport_options.ca_cert_path}": {e}'
+                        f'failed to read CA certificate from "{ca_path}": {e}'
+                    ) from e
+                if b"-----BEGIN" not in ca_pem:
+                    raise ValueError(
+                        f'failed to parse CA certificate from "{ca_path}": no PEM blocks found'
+                    )
+                try:
+                    ctx = ssl.create_default_context()
+                    ctx.load_verify_locations(cafile=ca_path)
+                except ssl.SSLError as e:
+                    raise ValueError(
+                        f'failed to parse CA certificate from "{ca_path}": {e}'
                     ) from e
             if not transport_options.verify_ssl:
                 kwargs["cert_reqs"] = "CERT_NONE"
@@ -1471,6 +1541,15 @@ class DefaultApiClient:
             connect=0,
         )
 
+        # A header value with a line break or a NUL byte is refused before any byte is sent,
+        # whatever its source: a transport default, a per-call header, an operation or
+        # authenticator header. The value is never put in the message.
+        for header_name, header_value in merged_headers.items():
+            if any(char in header_value for char in "\r\n\0"):
+                raise ValueError(
+                    f"Header '{header_name}' contains a line break or NUL byte; the value is not shown"
+                )
+
         opened: List[OpenedBody] = []
         try:
             response = self._pool_manager.request(
@@ -1561,9 +1640,7 @@ class DefaultApiClient:
                 remaining = deadline - self._clock.monotonic()
                 if remaining <= 0:
                     DefaultApiClient._abort_response(response)
-                    raise NetworkTimeoutException(
-                        message="Request timed out: the timeout budget was used up while the response body was read"
-                    )
+                    raise NetworkTimeoutException(message="Request timed out")
                 # The read that ends a closed connection closes its socket, so the next
                 # pass finds it gone; there is nothing left to bound then.
                 sock = DefaultApiClient._live_socket(sock)
@@ -1893,9 +1970,7 @@ class DefaultApiClient:
             if deadline is not None:
                 remaining = deadline - self._clock.monotonic()
                 if remaining <= 0:
-                    raise NetworkTimeoutException(
-                        message="Request timed out: the timeout budget was used up before the redirect was followed"
-                    )
+                    raise NetworkTimeoutException(message="Request timed out")
                 hop_kwargs["timeout"] = urllib3.Timeout(total=remaining)
 
             response = self._pool_manager.request(

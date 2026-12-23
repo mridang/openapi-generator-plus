@@ -29,6 +29,7 @@ from petstore_client.errors.oauth2_token_exception import OAuth2TokenException
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from petstore_client.clock import Clock
 from petstore_client.default_api_client import DefaultApiClient, RequestHandle
+from petstore_client.transport_options import TransportOptions
 
 
 class _SentRequest(NamedTuple):
@@ -48,8 +49,13 @@ class _ScriptedApiClient(DefaultApiClient):
     the default client does, so an authenticator times its caches on that clock.
     """
 
-    def __init__(self, *replies: Any, clock: Optional[Clock] = None) -> None:
-        super().__init__(clock=clock)
+    def __init__(
+        self,
+        *replies: Any,
+        clock: Optional[Clock] = None,
+        options: Optional[TransportOptions] = None,
+    ) -> None:
+        super().__init__(options, clock=clock)
         self.replies: List[Any] = list(replies)
         self.requests: List[_SentRequest] = []
 
@@ -262,6 +268,50 @@ class TestOpenIdConnectAuthenticator:
             auth.build_authorization_url()
         assert type(exc_info.value) is expected
         assert exc_info.value.status_code == status
+
+    @pytest.mark.bhv("authoidc060")
+    def test_the_discovery_request_is_retried_under_the_retry_settings_and_the_token_request_is_sent_once(
+        self,
+    ) -> None:
+        from petstore_client.errors.oauth2_server_exception import OAuth2ServerException
+
+        auth = _create_authenticator()
+        discovery = ApiHttpResponse(
+            status_code=200,
+            body=json.dumps(
+                {
+                    "authorization_endpoint": "https://auth.example.com/authorize",
+                    "token_endpoint": "https://auth.example.com/token",
+                    "issuer": "https://auth.example.com",
+                }
+            ),
+            headers=ResponseHeaders({"content-type": "application/json"}),
+        )
+        unavailable = ApiHttpResponse(
+            status_code=503,
+            body="down",
+            headers=ResponseHeaders(
+                {"content-type": "text/plain", "retry-after": "0"}
+            ),
+        )
+        api_client = _ScriptedApiClient(
+            unavailable,
+            discovery,
+            options=TransportOptions.builder().max_retries(2).build(),
+        )
+        auth.set_api_client(api_client)
+
+        auth.build_authorization_url()
+
+        assert [request.method for request in api_client.requests] == ["GET", "GET"]
+
+        api_client.requests.clear()
+        api_client.replies = [unavailable]
+        with pytest.raises(OAuth2ServerException) as exc_info:
+            auth.exchange_code("oidc_code")
+
+        assert exc_info.value.status_code == 503
+        assert [request.method for request in api_client.requests] == ["POST"]
 
     @pytest.mark.bhv("authoidc016")
     def test_malformed_discovery_document_raises_serialization_exception(self) -> None:
