@@ -150,7 +150,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact(
-        DisplayName = "the authorization URL encodes spaces between scopes as 20 never as a plus sign"
+        DisplayName = "the authorization URL encodes spaces between scopes as %20 and never as a plus sign"
     )]
     [Trait("bhv", "auth014")]
     public void TheAuthorizationURLEncodesSpacesBetweenScopesAs20NeverAsAPlusSign()
@@ -162,7 +162,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact(
-        DisplayName = "APKCE code verifier is sent only with the first code exchange never with a refresh"
+        DisplayName = "a PKCE code verifier is sent only with the first code exchange and never with a refresh"
     )]
     [Trait("bhv", "auth020")]
     public async global::System.Threading.Tasks.Task APKCECodeVerifierIsSentOnlyWithTheFirstCodeExchangeNeverWithARefresh()
@@ -201,7 +201,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     }
 
     [Fact(
-        DisplayName = "the authorization url carries APKCES 256 challenge that the code exchange proves"
+        DisplayName = "the authorization URL carries a PKCE S256 challenge that the code exchange proves"
     )]
     [Trait("bhv", "authoauthtwoauthcode023")]
     public async global::System.Threading.Tasks.Task TheAuthorizationUrlCarriesAPKCES256ChallengeThatTheCodeExchangeProves()
@@ -450,7 +450,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         Assert.Same(failure, ex);
     }
 
-    [Fact(DisplayName = "throws before exchange code called")]
+    [Fact(DisplayName = "asking for headers before the code is exchanged raises an error")]
     [Trait("bhv", "authoauthtwoauthcode027")]
     public async global::System.Threading.Tasks.Task ThrowsBeforeExchangeCodeCalled()
     {
@@ -462,7 +462,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         Assert.Equal("Must call ExchangeCodeAsync() before making API requests", ex.Message);
     }
 
-    [Fact(DisplayName = "get host returns configured host")]
+    [Fact(DisplayName = "the authenticator host is the configured host")]
     [Trait("bhv", "authoauthtwoauthcode014")]
     public void GetHostReturnsConfiguredHost()
     {
@@ -612,7 +612,9 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
     /// ToString() must redact the client secret: the raw value must be absent
     /// and the masked placeholder present.
     /// </summary>
-    [Fact(DisplayName = "redacts secret")]
+    [Fact(
+        DisplayName = "the string form of an authorization code authenticator masks the client secret"
+    )]
     [Trait("bhv", "authbasic006")]
     public void RedactsSecret()
     {

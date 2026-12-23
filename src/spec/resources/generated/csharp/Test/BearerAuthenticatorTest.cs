@@ -138,7 +138,7 @@ public class BearerAuthenticatorTest
     /// The default ToString() must mask the stored token: the secret value
     /// must be absent and a *** redaction marker present.
     /// </summary>
-    [Fact(DisplayName = "redacts the token in to string")]
+    [Fact(DisplayName = "the string form of a bearer authenticator masks the token")]
     [Trait("bhv", "authbearer011")]
     public void RedactsTheTokenInToString()
     {
@@ -177,7 +177,7 @@ public class BearerAuthenticatorTest
         Assert.Equal("Bearer t2", second["Authorization"]);
     }
 
-    [Fact(DisplayName = "with token takes a token provider instead of a token")]
+    [Fact(DisplayName = "a client built with a token provider asks it for the token")]
     [Trait("bhv", "lifecycle017")]
     public async global::System.Threading.Tasks.Task WithTokenTakesATokenProviderInsteadOfAToken()
     {

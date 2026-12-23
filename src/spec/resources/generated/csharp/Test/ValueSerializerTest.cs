@@ -96,7 +96,7 @@ public class ValueSerializerTest
         );
     }
 
-    [Fact(DisplayName = "serialize value expands a set like a list")]
+    [Fact(DisplayName = "a set parameter is expanded like a list")]
     [Trait("bhv", "serializationparam083")]
     public void SerializeValueExpandsASetLikeAList()
     {
@@ -197,7 +197,7 @@ public class ValueSerializerTest
 
     // -- query location --
 
-    [Fact(DisplayName = "null returns nil")]
+    [Fact(DisplayName = "a null parameter value serializes to null")]
     [Trait("bhv", "serializationparam067")]
     public void NullReturnsNil()
     {
@@ -1166,7 +1166,7 @@ public class ValueSerializerTest
         Assert.Equal("large", result["filter[size]"]);
     }
 
-    [Fact(DisplayName = "null returns empty map")]
+    [Fact(DisplayName = "a null deep object parameter serializes to no pairs")]
     [Trait("bhv", "serializationparam061")]
     public void NullReturnsEmptyMap()
     {
@@ -1185,28 +1185,28 @@ public class ValueSerializerTest
         Assert.Equal("abc123", ValueSerializer.Serialize("abc123", "path", "string"));
     }
 
-    [Fact(DisplayName = "a space is encoded as 20")]
+    [Fact(DisplayName = "a space in a path value is encoded as %20")]
     [Trait("bhv", "serializationparam092")]
     public void ASpaceIsEncodedAs20()
     {
         Assert.Equal("a%20b", ValueSerializer.Serialize("a b", "path", "string"));
     }
 
-    [Fact(DisplayName = "slash encoded")]
+    [Fact(DisplayName = "a slash in a path value is percent-encoded")]
     [Trait("bhv", "serializationparam091")]
     public void SlashEncoded()
     {
         Assert.Equal("a%2Fb", ValueSerializer.Serialize("a/b", "path", "string"));
     }
 
-    [Fact(DisplayName = "question mark encoded")]
+    [Fact(DisplayName = "a question mark in a path value is percent-encoded")]
     [Trait("bhv", "serializationparam079")]
     public void QuestionMarkEncoded()
     {
         Assert.Equal("a%3Fb", ValueSerializer.Serialize("a?b", "path", "string"));
     }
 
-    [Fact(DisplayName = "hash encoded")]
+    [Fact(DisplayName = "a hash sign in a path value is percent-encoded")]
     [Trait("bhv", "serializationparam043")]
     public void HashEncoded()
     {
@@ -1288,7 +1288,7 @@ public class ValueSerializerTest
         Assert.Equal("%E6%97%A5%E6%9C%AC", ValueSerializer.Serialize("日本", "path", "string"));
     }
 
-    [Fact(DisplayName = "empty string preserved")]
+    [Fact(DisplayName = "an empty string value is written as an empty string")]
     [Trait("bhv", "serializationparam034")]
     public void EmptyStringPreserved()
     {
@@ -1302,7 +1302,7 @@ public class ValueSerializerTest
         Assert.Equal("", ValueSerializer.Serialize(null, "path", "string"));
     }
 
-    [Fact(DisplayName = "simple style encodes value")]
+    [Fact(DisplayName = "a simple-style path value is percent-encoded")]
     [Trait("bhv", "serializationparam089")]
     public void SimpleStyleEncodesValue()
     {
@@ -1383,7 +1383,7 @@ public class ValueSerializerTest
         Assert.NotEqual(once, twice);
     }
 
-    [Fact(DisplayName = "matrix style encodes value")]
+    [Fact(DisplayName = "a matrix-style path value is written with its prefix and percent-encoded")]
     [Trait("bhv", "serializationparam059")]
     public void MatrixStyleEncodesValue()
     {
@@ -1393,7 +1393,7 @@ public class ValueSerializerTest
         );
     }
 
-    [Fact(DisplayName = "label style encodes value")]
+    [Fact(DisplayName = "a label-style path value is written with its prefix and percent-encoded")]
     [Trait("bhv", "serializationparam053")]
     public void LabelStyleEncodesValue()
     {
@@ -1472,7 +1472,7 @@ public class ValueSerializerTest
         Assert.Equal("a%20b:c", ValueSerializer.EncodeQueryAllowingReserved("a b:c"));
     }
 
-    [Fact(DisplayName = "allow reserved still percent encodes non ascii")]
+    [Fact(DisplayName = "an allowReserved value still percent-encodes non-ASCII characters")]
     [Trait("bhv", "serializationparam003")]
     public void AllowReservedStillPercentEncodesNonAscii()
     {
@@ -1716,7 +1716,9 @@ public class ValueSerializerTest
         );
     }
 
-    [Fact(DisplayName = "maybe allow reserved wraps only when allow reserved is true")]
+    [Fact(
+        DisplayName = "a value is marked allow-reserved only when the parameter allows reserved characters"
+    )]
     [Trait("bhv", "serializationparam060")]
     public void MaybeAllowReservedWrapsOnlyWhenAllowReservedIsTrue()
     {

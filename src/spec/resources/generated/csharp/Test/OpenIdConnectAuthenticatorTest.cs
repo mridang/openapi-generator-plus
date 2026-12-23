@@ -548,7 +548,7 @@ public class OpenIdConnectAuthenticatorTest
         Assert.IsAssignableFrom<OpenAPIException>(ex);
     }
 
-    [Fact(DisplayName = "discovery 404 raises not found exception")]
+    [Fact(DisplayName = "a discovery response with status 404 raises the not found error")]
     [Trait("bhv", "authoidc007")]
     public async global::System.Threading.Tasks.Task Discovery404RaisesNotFoundException()
     {
@@ -699,7 +699,7 @@ public class OpenIdConnectAuthenticatorTest
         Assert.Same(failure, ex);
     }
 
-    [Fact(DisplayName = "get host returns configured host")]
+    [Fact(DisplayName = "the authenticator host is the configured host")]
     [Trait("bhv", "authoauthtwoauthcode014")]
     public void GetHostReturnsConfiguredHost()
     {
@@ -708,7 +708,7 @@ public class OpenIdConnectAuthenticatorTest
         Assert.Equal("https://api.example.com", auth.GetHost());
     }
 
-    [Fact(DisplayName = "throws when discovery returns a non 2 xx status")]
+    [Fact(DisplayName = "a discovery response with a non-2xx status raises an error")]
     [Trait("bhv", "authoidc027")]
     public async global::System.Threading.Tasks.Task ThrowsWhenDiscoveryReturnsANon2xxStatus()
     {
@@ -810,7 +810,9 @@ public class OpenIdConnectAuthenticatorTest
         }
     }
 
-    [Fact(DisplayName = "redacts secret")]
+    [Fact(
+        DisplayName = "the string form of an OpenID Connect authenticator masks the client secret"
+    )]
     [Trait("bhv", "authbasic006")]
     public void RedactsSecret()
     {
@@ -1277,7 +1279,7 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     [Fact(
-        DisplayName = "a discovery document that is not AJSON object raises a serialization error without the body"
+        DisplayName = "a discovery document that is not a JSON object raises a serialization error without the body"
     )]
     [Trait("bhv", "misc070")]
     public async global::System.Threading.Tasks.Task ADiscoveryDocumentThatIsNotAJSONObjectRaisesASerializationErrorWithoutTheBody()

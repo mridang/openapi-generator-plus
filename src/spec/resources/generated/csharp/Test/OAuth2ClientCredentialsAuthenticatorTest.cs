@@ -171,7 +171,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         );
     }
 
-    [Fact(DisplayName = "sends client id and secret")]
+    [Fact(DisplayName = "the token request sends the client id and secret")]
     [Trait("bhv", "authoauthtwoclientcred011")]
     public async global::System.Threading.Tasks.Task SendsClientIdAndSecret()
     {
@@ -333,7 +333,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         );
     }
 
-    [Fact(DisplayName = "get host returns configured host")]
+    [Fact(DisplayName = "the authenticator host is the configured host")]
     [Trait("bhv", "authoauthtwoauthcode014")]
     public void GetHostReturnsConfiguredHost()
     {
@@ -380,7 +380,9 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     /// ToString() must redact the client secret: the raw value must be absent
     /// and the masked placeholder present.
     /// </summary>
-    [Fact(DisplayName = "redacts secret")]
+    [Fact(
+        DisplayName = "the string form of a client credentials authenticator masks the client secret"
+    )]
     [Trait("bhv", "authbasic006")]
     public void RedactsSecret()
     {

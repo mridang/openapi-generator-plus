@@ -15,7 +15,7 @@ namespace Test;
 
 public class ApiKeyAuthenticatorTest
 {
-    [Fact(DisplayName = "valid header key passes")]
+    [Fact(DisplayName = "a valid header API key is added to the request headers")]
     [Trait("bhv", "authapikey014")]
     public void ValidHeaderKeyPasses()
     {
@@ -29,7 +29,7 @@ public class ApiKeyAuthenticatorTest
         Assert.Equal("abc123", headers["X-API-Key"]);
     }
 
-    [Fact(DisplayName = "valid query key passes")]
+    [Fact(DisplayName = "a valid query API key is added to the query parameters")]
     [Trait("bhv", "authapikey016")]
     public void ValidQueryKeyPasses()
     {
@@ -222,7 +222,7 @@ public class ApiKeyAuthenticatorTest
     /// The default ToString() must mask the stored API key: the secret value
     /// must be absent and a *** redaction marker present.
     /// </summary>
-    [Fact(DisplayName = "redacts the API key in to string")]
+    [Fact(DisplayName = "the string form of an API key authenticator masks the key")]
     [Trait("bhv", "authapikey010")]
     public void RedactsTheAPIKeyInToString()
     {
@@ -255,7 +255,7 @@ public class ApiKeyAuthenticatorTest
         );
     }
 
-    [Fact(DisplayName = "valid cookie key passes")]
+    [Fact(DisplayName = "a valid cookie API key is added to the request cookies")]
     [Trait("bhv", "authapikey013")]
     public void ValidCookieKeyPasses()
     {
@@ -274,7 +274,9 @@ public class ApiKeyAuthenticatorTest
         Assert.Empty(auth.GetQueryParams());
     }
 
-    [Fact(DisplayName = "valid query key is exposed in query params")]
+    [Fact(
+        DisplayName = "a valid query API key is exposed in the query parameters and not in the headers"
+    )]
     [Trait("bhv", "authapikey015")]
     public void ValidQueryKeyIsExposedInQueryParams()
     {
