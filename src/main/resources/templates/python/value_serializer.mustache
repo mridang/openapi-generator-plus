@@ -672,7 +672,10 @@ class ValueSerializer:
             else:
                 pairs.append((str(key), text))
         if not pairs:
-            return None if location == 'query' else ''
+            # An empty object in a non-exploded form query is sent as `name=`, like an empty array.
+            if location == 'query' and not (style == 'form' and not explode):
+                return None
+            return ''
         flat = [part for pair in pairs for part in pair]
         assigned = [f'{key}={text}' for key, text in pairs]
         csv = ','.join(flat)
