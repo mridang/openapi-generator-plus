@@ -1350,7 +1350,7 @@ void main() {
 
     test(
       'the instant of a wall clock time at a positive offset is kept and written in UTC',
-      tags: ['langdart087'],
+      tags: ['langdart089'],
       () {
         // 12:30:45+05:30 is 07:00:45 UTC. A Dart DateTime holds no offset, so only the instant is kept.
         final utcDt = DateTime.utc(2024, 1, 1, 7, 0, 45);
@@ -1361,7 +1361,7 @@ void main() {
 
     test(
       'the instant of a wall clock time at a negative offset is kept and written in UTC',
-      tags: ['langdart088'],
+      tags: ['langdart090'],
       () {
         final utcDt = DateTime.utc(
           2024,
