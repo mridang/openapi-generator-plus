@@ -647,7 +647,7 @@ class ObjectSerializerTest {
     inner class SerializeTests {
         @Test
         @Tag("serializationobject087")
-        @DisplayName("serializing undefined writes the JSON literal null")
+        @DisplayName("serializing null writes the JSON literal null")
         fun handlesNull() {
             val json = serializer.serialize(null)
             assertEquals("null", json)
