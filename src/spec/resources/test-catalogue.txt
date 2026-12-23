@@ -2029,7 +2029,7 @@ misc221 | A credential is sent using the security scheme the operation declares,
 misc222 | A success response with a 201 status and an empty body returns no data, without an error.
 misc223 | When a redirect turns the follow-up into a GET, the request body and its Content-Length are dropped, and otherwise the body is forwarded unchanged.
 misc224 | A transport default header whose name says it carries a credential is not sent on a request that goes to another origin after a redirect.
-misc225 | A 3xx response that has no Location header is returned to the caller as the final response instead of raising an error.
+misc225 | A 3xx response that has no Location header is returned by the transport as the final response instead of raising an error; an operation raises an API error for it.
 misc226 | With redirect following enabled, a 302 response is followed to its target and the final 200 response is returned to the caller.
 misc227 | A network error that happens before any response is received is retried, so a dropped connection produces a second request.
 misc228 | A Retry-After header that cannot be parsed is ignored and the retry uses the normal backoff delay.

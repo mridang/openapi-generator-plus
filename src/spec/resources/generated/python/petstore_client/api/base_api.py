@@ -870,12 +870,7 @@ class BaseApi:
                 error._with_request(method, request_path)
                 raise
 
-            is_terminal_3xx = (
-                300 <= response.status_code < 400 and "location" not in response.headers
-            )
-            if (
-                response.status_code < 200 or response.status_code >= 300
-            ) and not is_terminal_3xx:
+            if response.status_code < 200 or response.status_code >= 300:
                 self._throw_api_exception(response, method, request_path, error_schemas)
 
             data: Any = None

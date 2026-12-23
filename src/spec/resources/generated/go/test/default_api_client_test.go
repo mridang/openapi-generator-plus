@@ -3425,6 +3425,29 @@ func TestDefaultApiClient_ClearingTheProxyWithNoValueRemovesAProxySetEarlierAndA
 	}
 }
 
+// bhv: misc225
+func TestDefaultApiClient_A3xxResponseWithNoLocationHeaderIsReturnedToTheCallerAsTheFinalResponse(t *testing.T) {
+	t.Parallel()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusFound)
+	}))
+	defer server.Close()
+	opts, err := NewTransportOptionsBuilder().FollowRedirects(true).Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := NewDefaultApiClient(opts)
+	defer func() { _ = client.Close() }()
+
+	response, err := client.SendRequest("GET", server.URL, nil, nil)
+	if err != nil {
+		t.Fatalf("expected no error for a 3xx without Location, got %v", err)
+	}
+	if response.StatusCode != http.StatusFound {
+		t.Errorf("expected the 302 as the final response, got %d", response.StatusCode)
+	}
+}
+
 // bhv: misc299
 func TestDefaultApiClient_AHeaderSetByTheCallerIsSentWithItsOwnValueOverridingTheTransportDefault(t *testing.T) {
 	t.Parallel()
