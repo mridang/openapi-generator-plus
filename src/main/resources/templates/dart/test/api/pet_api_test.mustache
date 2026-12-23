@@ -305,7 +305,7 @@ void main() {
       expect(result, isNotNull);
     });
 
-    test('get pet by id with http info', tags: ['operations048'], () async {
+    test('get pet by id with http info returns the full result with its status code', tags: ['operations048'], () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.getPetByIdWithHttpInfo(1, null, null);
@@ -321,7 +321,7 @@ void main() {
       expect(result, isNotNull);
     });
 
-    test('find pets by status with http info', tags: ['operations042'], () async {
+    test('find pets by status with http info returns the full result with its status code', tags: ['operations042'], () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.findPetsByStatusWithHttpInfo(const FindPetsByStatusOptions(status: 'available'));
@@ -364,7 +364,7 @@ void main() {
       expect(result, isNotNull);
     });
 
-    test('get pet passport with http info', tags: ['operations054'], () async {
+    test('get pet passport with http info returns the full result with its status code', tags: ['operations054'], () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.getPetPassportWithHttpInfo(1, null);

@@ -378,7 +378,7 @@ void main() {
     );
 
     test(
-      'get pet by id with http info',
+      'get pet by id with http info returns the full result with its status code',
       tags: ['operations048'],
       () async {
         final api = _newPetApiForIntegration();
@@ -404,7 +404,7 @@ void main() {
     );
 
     test(
-      'find pets by status with http info',
+      'find pets by status with http info returns the full result with its status code',
       tags: ['operations042'],
       () async {
         final api = _newPetApiForIntegration();
@@ -491,7 +491,7 @@ void main() {
     );
 
     test(
-      'get pet passport with http info',
+      'get pet passport with http info returns the full result with its status code',
       tags: ['operations054'],
       () async {
         final api = _newPetApiForIntegration();

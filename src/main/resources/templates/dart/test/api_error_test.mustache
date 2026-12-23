@@ -331,7 +331,7 @@ void main() {
       expect(const NetworkException(message: 'refused').statusCode, equals(0));
     });
 
-    test('a serialization exception is an SDK root error', tags: ['errors025'], () {
+    test('a serialization error is a root error of the SDK', tags: ['errors025'], () {
       const err = SerializationException('nope');
 
       expect(err, isA<SerializationException>());

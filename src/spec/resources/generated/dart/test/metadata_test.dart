@@ -475,7 +475,7 @@ void main() {
     });
 
     test(
-      'a round trip preserves additional properties',
+      'a round trip preserves the additional properties of a model',
       tags: ['models011'],
       () {
         const original = Metadata(

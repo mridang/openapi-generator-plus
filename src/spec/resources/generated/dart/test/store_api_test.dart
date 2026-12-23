@@ -880,7 +880,7 @@ void main() {
     );
 
     test(
-      'get order by id with http info',
+      'get order by id with http info returns the full result with its status code',
       tags: ['operations105'],
       () async {
         final api = _newStoreApiForIntegration();

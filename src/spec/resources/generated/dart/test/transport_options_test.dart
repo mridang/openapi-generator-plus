@@ -68,7 +68,7 @@ void main() {
     );
 
     test(
-      'a non connection HTTP connection value or one with a CA bundle is refused when built',
+      'a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built',
       tags: ['misc186'],
       () {
         expect(

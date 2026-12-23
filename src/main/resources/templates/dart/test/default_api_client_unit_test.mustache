@@ -4099,7 +4099,7 @@ void main() {
       }
     });
 
-    test('no redirect false follows redirects as before', tags: ['redirects014'], () async {
+    test('a call that does not turn redirects off follows redirects as before', tags: ['redirects014'], () async {
       var targetHits = 0;
       final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       target.listen((request) {

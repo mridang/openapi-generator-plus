@@ -651,7 +651,7 @@ void main() {
           throwsA(isA<SerializationException>()));
     });
 
-    test('building a union wrapper from a value never validates it or raises even for null', tags: ['unions039'], () {
+    test('building a union wrapper from a value never validates it or throws even for null', tags: ['unions039'], () {
       expect(() => PetFood(null), returnsNormally);
       expect(() => PetFood('not a food'), returnsNormally);
       expect(() => PetFood.dryFood(DryFood(weightKg: 1)), returnsNormally);

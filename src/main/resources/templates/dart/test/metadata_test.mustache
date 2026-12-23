@@ -296,7 +296,7 @@ void main() {
       expect(metadata.additionalProperties, equals({'customField': 'hello'}));
     });
 
-    test('a round trip preserves additional properties', tags: ['models011'], () {
+    test('a round trip preserves the additional properties of a model', tags: ['models011'], () {
       const original = Metadata(
           additionalProperties: {'customField': 'hello', 'anotherField': 'world'});
 

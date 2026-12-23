@@ -644,7 +644,7 @@ void main() {
       expect(result, isNotNull);
     });
 
-    test('get order by id with http info', tags: ['operations105'], () async {
+    test('get order by id with http info returns the full result with its status code', tags: ['operations105'], () async {
       final api = _newStoreApiForIntegration();
 
       final result = await api.getOrderByIdWithHttpInfo(1, null);

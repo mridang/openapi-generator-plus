@@ -5091,7 +5091,7 @@ void main() {
     );
 
     test(
-      'the raw body is a non-null string even for an empty body',
+      'the raw body is a string and never null even for an empty body',
       tags: ['operations006'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);

@@ -499,7 +499,7 @@ void main() {
     );
 
     test(
-      'a serialization exception is an SDK root error',
+      'a serialization error is a root error of the SDK',
       tags: ['errors025'],
       () {
         const err = SerializationException('nope');

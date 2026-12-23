@@ -5004,7 +5004,7 @@ void main() {
     );
 
     test(
-      'no redirect false follows redirects as before',
+      'a call that does not turn redirects off follows redirects as before',
       tags: ['redirects014'],
       () async {
         var targetHits = 0;

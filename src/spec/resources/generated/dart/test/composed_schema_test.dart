@@ -899,7 +899,7 @@ void main() {
     );
 
     test(
-      'building a union wrapper from a value never validates it or raises even for null',
+      'building a union wrapper from a value never validates it or throws even for null',
       tags: ['unions039'],
       () {
         expect(() => PetFood(null), returnsNormally);
