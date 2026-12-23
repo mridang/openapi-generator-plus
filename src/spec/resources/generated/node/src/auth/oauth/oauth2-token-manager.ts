@@ -12,6 +12,19 @@ import { systemClock, type Clock } from "../../clock.js";
 import { OAuth2ServerException } from "../../errors/oauth2-server-exception.js";
 import { OAuth2TokenException } from "../../errors/oauth2-token-exception.js";
 
+/** The fixed order of the token request body keys shared by every SDK; keys outside it follow, sorted. */
+const TOKEN_FORM_KEY_ORDER = [
+  "grant_type",
+  "code",
+  "refresh_token",
+  "username",
+  "password",
+  "client_id",
+  "client_secret",
+  "redirect_uri",
+  "scope",
+];
+
 /**
  * Manages OAuth2 token lifecycle including fetching, caching, and refreshing tokens.
  *
@@ -338,7 +351,13 @@ export class OAuth2TokenManager {
      * %7E for '~' while keeping '*' literal; the RFC 3986 unreserved set keeps
      * '~' and escapes '*', so normalise both ('%7E' -> '~', '*' -> %2A) so
      * every SDK emits byte-identical bodies. */
-    const body = new URLSearchParams(params)
+    const keys = [
+      ...TOKEN_FORM_KEY_ORDER.filter((key) => key in params),
+      ...Object.keys(params)
+        .filter((key) => !TOKEN_FORM_KEY_ORDER.includes(key))
+        .sort(),
+    ];
+    const body = new URLSearchParams(keys.map((key) => [key, params[key]]))
       .toString()
       .replace(/%7E/g, "~")
       .replace(/\*/g, "%2A");

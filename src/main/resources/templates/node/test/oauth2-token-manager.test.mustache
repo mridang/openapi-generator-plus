@@ -642,16 +642,18 @@ describe('OAuth2TokenManager', () => {
     mockClient.responseBody = JSON.stringify({ access_token: 'order-tok', expires_in: 3600 });
 
     await tokenManager.getAccessToken('https://auth.example.com/token', {
-      grant_type: 'password',
-      username: 'testuser',
-      password: 'testpass',
-      client_id: 'my-client-id',
+      resource: 'r',
+      code_verifier: 'v',
+      scope: 'read write',
       client_secret: 'my-client-secret',
-      scope: 'read write'
+      client_id: 'my-client-id',
+      password: 'testpass',
+      username: 'testuser',
+      grant_type: 'password'
     });
 
     expect(mockClient.lastBody).toBe(
-      'grant_type=password&username=testuser&password=testpass&client_id=my-client-id&client_secret=my-client-secret&scope=read+write'
+      'grant_type=password&username=testuser&password=testpass&client_id=my-client-id&client_secret=my-client-secret&scope=read+write&code_verifier=v&resource=r'
     );
   });
 
