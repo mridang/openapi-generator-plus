@@ -192,7 +192,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # bhv: authoidc010
-  it 'fetches discovery document' do
+  it 'the OpenID Connect authenticator fetches the discovery document' do
     client = FakeOidcClient.new([discovery_response])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -248,7 +248,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # bhv: authoauthtwotokenmgr030
-  it 'throws when no api client injected' do
+  it 'raises when no api client injected' do
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
       'https://auth.example.com/.well-known/openid-configuration',
@@ -300,7 +300,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   # oauth-oidc-discovery-no-status-check: a non-2xx discovery response must
   # surface as a typed ApiException, not as a downstream "invalid JSON" error.
   # bhv: authoidc027
-  it 'throws when discovery returns a non 2xx status' do
+  it 'discovery that returns a non-2xx status raises an error' do
     client = FakeOidcClient.new([{ status: 500, body: '<html>error</html>' }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -315,7 +315,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   # oauth-oidc-missing-endpoint-guard: a discovery document missing the
   # required endpoints must raise a typed ApiException up front, not NPE later.
   # bhv: authoidc025
-  it 'throws when discovery missing authorization endpoint' do
+  it 'raises when discovery missing authorization endpoint' do
     client = FakeOidcClient.new([{ status: 200, body: { 'token_endpoint' => 'https://auth.example.com/token' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
       'https://api.example.com',
@@ -329,7 +329,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # bhv: authoidc024
-  it 'throws when discovery issuer does not match the discovery url' do
+  it 'raises when discovery issuer does not match the discovery url' do
     client = FakeOidcClient.new([{ status: 200, body: { 'issuer' => 'https://evil.example.com',
                                                         'authorization_endpoint' => 'https://auth.example.com/authorize',
                                                         'token_endpoint' => 'https://auth.example.com/token' } }])
@@ -392,7 +392,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # bhv: authoidc026
-  it 'throws when discovery missing token endpoint' do
+  it 'raises when discovery missing token endpoint' do
     client = FakeOidcClient.new([{ status: 200, body: { 'issuer' => 'https://auth.example.com',
                                                         'authorization_endpoint' => 'https://auth.example.com/authorize' } }])
     auth = Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator.new(
@@ -463,7 +463,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # bhv: authbasic006
-  it 'redacts secret' do
+  it 'the OpenID Connect authenticator hides its secrets when printed' do
     # client-secret-leak-in-default-repr: the default Object#inspect dumps
     # every instance variable, leaking @client_secret. The overridden
     # inspect must mask it.
@@ -532,7 +532,7 @@ describe Petstore::Client::Auth::OAuth::OpenIdConnectAuthenticator do
   end
 
   # bhv: authoidc003
-  it 'caches the discovery document for the Cache Control max age' do
+  it 'caches the discovery document for the Cache-Control max age' do
     client = FakeOidcClient.new([discovery_response.merge(headers: { 'cache-control' => 'public, max-age=3600' })])
     auth = oidc_authenticator(client)
 

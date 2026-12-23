@@ -122,7 +122,7 @@ class TestOAuth2ClientCredentialsAuthenticator:
         assert "client_secret=my_client_secret" in body
 
     @pytest.mark.bhv("authoauthtwoclientcred013")
-    def test_sends_scopes(self) -> None:
+    def test_the_token_request_sends_the_configured_scopes(self) -> None:
         auth, api_client = _create_authenticator_with_client()
 
         auth.get_auth_headers()
@@ -253,7 +253,9 @@ class TestOAuth2ClientCredentialsAuthenticator:
         assert decoded == "id%2Bwith%2Fspecial:secret%26with%3Dstuff"
 
     @pytest.mark.bhv("authbasic006")
-    def test_redacts_secret(self) -> None:
+    def test_the_client_credentials_authenticator_hides_its_secrets_when_printed(
+        self,
+    ) -> None:
         """The repr masks the client_secret as ``***`` and never leaks it."""
         auth = _create_authenticator()
         rendered = repr(auth)
@@ -350,7 +352,9 @@ class TestOAuth2ClientCredentialsImmutability:
             cast(Any, auth).token_url = "https://evil.example.com/token"
 
     @pytest.mark.bhv("langpython105")
-    def test_equal_credentials_are_not_equal_by_value(self) -> None:
+    def test_two_client_credentials_authenticators_with_equal_credentials_are_never_equal(
+        self,
+    ) -> None:
         first = _create_authenticator()
         second = _create_authenticator()
 

@@ -773,7 +773,7 @@ describe Petstore::Client::DefaultApiClient do
 
   describe 'User-Agent header' do
     # bhv: transport012
-    it 'injects custom User Agent header' do
+    it 'injects custom User-Agent header' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = Petstore::Client::TransportOptions.builder
@@ -789,7 +789,7 @@ describe Petstore::Client::DefaultApiClient do
     end
 
     # bhv: transport003
-    it 'a caller header in any letter case suppresses the injected User Agent and X Request ID' do
+    it 'a caller header in any letter case suppresses the injected User-Agent and X Request ID' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
 
       transport = Petstore::Client::TransportOptions.builder
@@ -1151,7 +1151,7 @@ describe Petstore::Client::DefaultApiClient do
 
   describe 'max redirects' do
     # bhv: redirects006
-    it 'respects max Redirects limit' do
+    it 'respects maxRedirects limit' do
       transport = Petstore::Client::TransportOptions.builder
         .follow_redirects(true)
         .max_redirects(5)
@@ -1249,7 +1249,7 @@ describe Petstore::Client::DefaultApiClient do
     # with no Content-Length (411 Length Required). The client sends an
     # empty body and Content-Length: 0 explicitly on body-bearing verbs.
     # bhv: misc037
-    it 'a response body that is not decoded keeps its Content Length header' do
+    it 'a response body that is not decoded keeps its Content-Length header' do
       chasm_url = ENV.fetch('CHASM_HTTP_URL')
       client = Petstore::Client::DefaultApiClient.new
       response = client.send_request(:POST, "#{chasm_url}/test/echo", {}, nil)
@@ -1400,7 +1400,7 @@ describe Petstore::Client::DefaultApiClient do
     end
 
     # bhv: langruby100
-    it 'a body shorter than its Content Length on a kept alive connection is a network error' do
+    it 'a body shorter than its Content-Length on a kept alive connection is a network error' do
       server = TCPServer.new('127.0.0.1', 0) # steep:ignore UnexpectedPositionalArgument
       thread = Thread.new do
         conn = server.accept
@@ -1553,7 +1553,7 @@ describe Petstore::Client::DefaultApiClient do
     end
 
     # bhv: redirects048
-    it 'a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs' do
+    it 'a 301 or 302 turns a POST follow-up into a GET with no body, and other methods keep theirs' do
       [301, 302].each do |status|
         seen = [] # : Array[Array[String]]
         transport = Petstore::Client::TransportOptions.builder
@@ -1653,7 +1653,7 @@ describe Petstore::Client::DefaultApiClient do
     end
 
     # bhv: redirects051
-    it 'a 303 turns a follow up request into a GET except that a HEAD request stays HEAD' do
+    it 'a 303 turns a follow-up request into a GET except that a HEAD request stays HEAD' do
       run = lambda do |verb, body|
         seen = [] # : Array[Array[String]]
         transport = Petstore::Client::TransportOptions.builder

@@ -49,12 +49,12 @@ describe Petstore::Client::HeaderSelector do
     end
 
     # bhv: headers015
-    it 'returns false for nil' do
+    it 'a nil media type is not a JSON media type' do
       _(@header_selector.json_mime?(nil)).must_equal(false)
     end
 
     # bhv: headers014
-    it 'returns false for empty string' do
+    it 'an empty media type is not a JSON media type' do
       _(@header_selector.json_mime?('')).must_equal(false)
     end
   end
@@ -101,7 +101,7 @@ describe Petstore::Client::HeaderSelector do
     end
 
     # bhv: headers025
-    it 'sets Content Type header when not multipart' do
+    it 'sets Content-Type header when not multipart' do
       headers = @header_selector.select_headers(
         ['application/json'],
         'application/json',
@@ -111,7 +111,7 @@ describe Petstore::Client::HeaderSelector do
     end
 
     # bhv: headers007
-    it 'does not set Content Type header when multipart' do
+    it 'does not set Content-Type header when multipart' do
       headers = @header_selector.select_headers(
         ['application/json'],
         'application/json',
@@ -121,7 +121,7 @@ describe Petstore::Client::HeaderSelector do
     end
 
     # bhv: headers001
-    it 'defaults Content Type to application json when empty' do
+    it 'defaults Content-Type to application json when empty' do
       headers = @header_selector.select_headers(
         ['application/json'],
         '',
@@ -131,7 +131,7 @@ describe Petstore::Client::HeaderSelector do
     end
 
     # bhv: headers002
-    it 'defaults Content Type to application json when nil' do
+    it 'defaults Content-Type to application json when nil' do
       headers = @header_selector.select_headers(
         ['application/json'],
         nil,
@@ -218,7 +218,7 @@ describe Petstore::Client::HeaderSelector do
     end
 
     # bhv: headers023
-    it 'select Headers with single accept' do
+    it 'a single accept type is sent as the Accept header' do
       _(@header_selector.send(:select_accept_header, ['application/json'])).must_equal('application/json')
     end
 

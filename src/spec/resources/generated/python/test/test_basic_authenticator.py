@@ -78,7 +78,7 @@ class TestBasicAuthenticator:
         assert "https://api.example.com" in repr(auth)
 
     @pytest.mark.bhv("authbasic006")
-    def test_redacts_secret(self) -> None:
+    def test_the_basic_authenticator_hides_its_secrets_when_printed(self) -> None:
         """The repr masks the password as ``***`` and never leaks its value."""
         auth = BasicAuthenticator(
             host="https://api.example.com", username="alice", password="s3cret"
@@ -88,7 +88,9 @@ class TestBasicAuthenticator:
         assert "***" in rendered
 
     @pytest.mark.bhv("langpython034")
-    def test_equal_credentials_are_not_equal_by_value(self) -> None:
+    def test_two_basic_authenticators_with_equal_credentials_are_never_equal(
+        self,
+    ) -> None:
         """Authenticators compare by identity, so a secret is never compared or hashed by value."""
         first = BasicAuthenticator(
             host="https://api.example.com", username="alice", password="s3cret"
@@ -145,7 +147,7 @@ class TestApiKeyAuthenticatorRedaction:
 
 class TestBasicNonAsciiCredentials:
     @pytest.mark.bhv("authbasic004")
-    def test_non_ascii_credentials_are_encoded_as_utf8(self) -> None:
+    def test_non_ascii_credentials_are_encoded_as_utf_8(self) -> None:
         auth = BasicAuthenticator(
             host="https://api.example.com",
             username="ünïcødé",

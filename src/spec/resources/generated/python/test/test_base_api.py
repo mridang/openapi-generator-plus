@@ -248,7 +248,7 @@ class TestExceptionDispatch:
         ],
     )
     @pytest.mark.bhv("errors037")
-    async def test_throws_correct_exception(
+    async def test_a_response_status_raises_the_exception_class_declared_for_that_status(
         self, api: Any, status: Any, expected_class: Any
     ) -> None:
         with pytest.raises(expected_class) as exc_info:
@@ -360,7 +360,7 @@ class TestExceptionDispatch:
         assert client.captured_url == "http://localhost/test/echo?q="
 
     @pytest.mark.bhv("misc255")
-    async def test_separate_query_parameters_encode_a_space_as_20(self) -> None:
+    async def test_separate_query_parameters_encode_a_space_as_percent_20(self) -> None:
         client = CapturingApiClient()
         api = StubApi(
             api_client=client, config=Configuration(base_url="http://localhost")
@@ -448,7 +448,9 @@ class TestExceptionDispatch:
 
 class TestErrorBodyParsing:
     @pytest.mark.bhv("errors034")
-    async def test_parses_json_error_body(self, api: Any) -> None:
+    async def test_a_json_error_body_is_parsed_and_kept_as_structured_data_on_the_error(
+        self, api: Any
+    ) -> None:
         with pytest.raises(BadRequestException) as exc_info:
             await api.call(
                 "GET",
@@ -1148,7 +1150,9 @@ class TestMultipleSuccessResponses:
 
 class TestExceptionHierarchy:
     @pytest.mark.bhv("errors033")
-    async def test_not_found_error_is_client_error_is_api_error(self, api: Any) -> None:
+    async def test_a_not_found_error_is_a_client_error_and_an_api_error(
+        self, api: Any
+    ) -> None:
         with pytest.raises(NotFoundException) as exc_info:
             await api.call(
                 "GET",
@@ -1165,7 +1169,7 @@ class TestExceptionHierarchy:
         assert isinstance(exc_info.value, OpenAPIException)
 
     @pytest.mark.bhv("errors031")
-    async def test_internal_server_error_exception_is_a_server_exception(
+    async def test_an_internal_server_error_exception_is_a_server_exception(
         self, api: Any
     ) -> None:
         with pytest.raises(InternalServerErrorException) as exc_info:
@@ -1186,7 +1190,9 @@ class TestExceptionHierarchy:
 
 class TestSuccessDeserialization:
     @pytest.mark.bhv("serializationwire004")
-    async def test_deserializes_json_response(self, api: Any) -> None:
+    async def test_a_json_response_body_is_deserialized_into_the_declared_return_type(
+        self, api: Any
+    ) -> None:
         result = await api.call(
             "GET",
             "/test/echo",
@@ -1239,7 +1245,9 @@ class TestSuccessDeserialization:
         assert json.loads(result)["method"] == "GET"
 
     @pytest.mark.bhv("operations015")
-    async def test_returns_nil_when_the_return_type_is_nil(self, api: Any) -> None:
+    async def test_an_operation_with_no_return_type_returns_nothing(
+        self, api: Any
+    ) -> None:
         result = await api.call(
             "GET",
             "/test/echo",
@@ -1253,7 +1261,7 @@ class TestSuccessDeserialization:
         assert result is None
 
     @pytest.mark.bhv("operations006")
-    async def test_the_raw_body_is_a_non_nil_string_even_for_an_empty_body(
+    async def test_the_raw_body_is_a_string_and_never_none_even_for_an_empty_body(
         self, api: Any
     ) -> None:
         # ApiResult.raw_body is typed non-null (str); the transport always
@@ -1423,7 +1431,7 @@ class TestQuerySerialization:
         assert client.captured_url == "http://localhost/test/echo?a%20b%3Dc=1"
 
     @pytest.mark.bhv("serialization007")
-    async def test_a_literal_plus_sign_is_sent_as_2_b_and_non_ascii_text_as_percent_encoded_utf_8_bytes(
+    async def test_a_literal_plus_sign_is_sent_as_percent_2b_and_non_ascii_text_as_percent_encoded_utf_8_bytes(
         self,
     ) -> None:
         client = CapturingApiClient()
@@ -1479,7 +1487,9 @@ class TestQuerySerialization:
         assert str(client.captured_body) == "name=%C3%A9"
 
     @pytest.mark.bhv("serializationwire009")
-    async def test_expands_array_query_params(self) -> None:
+    async def test_an_array_query_parameter_is_expanded_into_one_pair_per_element_by_default(
+        self,
+    ) -> None:
         client = CapturingApiClient()
         config = Configuration(base_url="http://localhost")
         stub = StubApi(api_client=client, config=config)
@@ -1548,7 +1558,7 @@ class TestQuerySerialization:
         assert "?" not in client.captured_url
 
     @pytest.mark.bhv("operations007")
-    async def test_collapses_double_slash_when_base_url_has_trailing_slash(
+    async def test_a_base_url_with_a_trailing_slash_does_not_produce_a_double_slash_in_the_request_url(
         self,
     ) -> None:
         # Gap Z — baseUrl='http://x/' + path='/y' must produce
@@ -1627,7 +1637,7 @@ class TestAllowEmptyValueQueryParams:
         )
 
     @pytest.mark.bhv("serializationwire001")
-    async def test_allow_empty_value_param_omitted_when_value_is_null_in_options(
+    async def test_an_allow_empty_value_query_parameter_is_omitted_when_its_value_is_null(
         self,
     ) -> None:
         client = CapturingApiClient()
@@ -1644,7 +1654,7 @@ class TestAllowEmptyValueQueryParams:
         )
 
     @pytest.mark.bhv("operations003")
-    async def test_allow_empty_value_param_included_when_value_is_empty_string(
+    async def test_an_allow_empty_value_query_parameter_is_sent_when_its_value_is_an_empty_string(
         self,
     ) -> None:
         client = CapturingApiClient()
@@ -1661,7 +1671,9 @@ class TestAllowEmptyValueQueryParams:
 
 class TestAuthInjection:
     @pytest.mark.bhv("authintegration010")
-    async def test_forwards_auth_headers(self, api: Any) -> None:
+    async def test_the_headers_an_authenticator_supplies_are_sent_with_the_call(
+        self, api: Any
+    ) -> None:
         auth = StubAuthenticator(headers={"X-Custom": "auth-value"})
         result = await api.call(
             "GET",
@@ -1679,7 +1691,9 @@ class TestAuthInjection:
         assert result["headers"]["x-custom"] == "auth-value"
 
     @pytest.mark.bhv("authintegration017")
-    async def test_sets_cookie_header_from_auth_cookies(self, api: Any) -> None:
+    async def test_authentication_cookies_are_sent_in_the_cookie_header(
+        self, api: Any
+    ) -> None:
         auth = StubAuthenticator(cookies={"session": "abc123"})
         result = await api.call(
             "GET",
@@ -2573,7 +2587,9 @@ class TestBodySerialization:
         assert client.captured_body is None
 
     @pytest.mark.bhv("serializationobject183")
-    async def test_handles_null(self, api: Any) -> None:
+    async def test_a_request_with_no_body_is_answered_with_status_200(
+        self, api: Any
+    ) -> None:
         result = await api.call_result(
             "GET",
             "/test/echo",
@@ -2686,7 +2702,9 @@ class TestBodySerialization:
         assert client.captured_headers["Content-Type"] == declared
 
     @pytest.mark.bhv("serializationwire012")
-    async def test_a_form_urlencoded_body_encodes_a_space_as_plus_not_20(self) -> None:
+    async def test_a_form_urlencoded_body_encodes_a_space_as_plus_not_percent_20(
+        self,
+    ) -> None:
         # form-urlencoded-space-plus-vs-pct20: application/x-www-form-urlencoded
         # mandates '+' for a space (WHATWG/HTML form-encoding), not '%20'.
         # urllib.parse.urlencode emits '+', matching the other SDKs.
@@ -3721,7 +3739,7 @@ class TestServerVariableOverrides:
         assert config.base_url == "https://api.example.com/api/v3"
 
     @pytest.mark.bhv("errors032")
-    def test_invalid_enum_value_throws_error(self) -> None:
+    def test_invalid_enum_value_raises_error(self) -> None:
         with pytest.raises(ValueError):
             Configuration.builder().server(
                 Servers.SERVER_1, {"environment": "invalid"}
@@ -3893,7 +3911,9 @@ class TestBinaryResponse:
         assert result == "hello"
 
     @pytest.mark.bhv("operations010")
-    async def test_empty_body_yields_null(self) -> None:
+    async def test_an_empty_response_body_yields_none_for_an_operation_that_returns_a_value(
+        self,
+    ) -> None:
         client = EmptyBinaryApiClient()
         config = Configuration(base_url="http://localhost")
         stub = StubApi(api_client=client, config=config)
@@ -3973,7 +3993,7 @@ class TestNoPerCallBaseUrlParam:
 
 class TestNullBodyContentType:
     @pytest.mark.bhv("operations013")
-    async def test_null_body_post_does_not_send_content_type(self) -> None:
+    async def test_a_post_with_a_null_body_sends_no_content_type_header(self) -> None:
         client = CapturingApiClient()
         config = Configuration(base_url="http://localhost")
         stub = StubApi(api_client=client, config=config)

@@ -207,7 +207,7 @@ describe TelemetryCallHook do
   end
 
   # bhv: telemetry002
-  it 'a 2xx response sets the method URL template server address and status code span unset' do
+  it 'a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset' do
     telemetry = RecipeTelemetry.new
 
     api_for(ok_client, telemetry.hook).call('/items/7')
@@ -393,7 +393,7 @@ describe TelemetryCallHook do
   end
 
   # bhv: telemetry013
-  it 'the span ends exactly once also when the call throws' do
+  it 'the span ends exactly once also when the call raises' do
     telemetry = RecipeTelemetry.new
     counting = RecipeCountingTracerProvider.new(telemetry.tracer_provider)
     hook = TelemetryCallHook.new(tracer_provider: counting, meter_provider: OpenTelemetry.meter_provider)
