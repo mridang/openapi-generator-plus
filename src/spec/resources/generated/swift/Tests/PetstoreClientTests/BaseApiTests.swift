@@ -2330,7 +2330,7 @@ import Testing
   }
 
   // bhv: operations006
-  @Test("the raw body is a non-null string even for an empty body")
+  @Test("the raw body is a string and never null even for an empty body")
   func testTheRawBodyIsANonNilStringEvenForAnEmptyBody() async throws {
     let mockClient = MockApiClient()
     mockClient.responseBody = ""
@@ -2409,7 +2409,7 @@ import Testing
   }
 
   // bhv: errors037
-  @Test("raises correct exception")
+  @Test("a response status raises the exception class declared for that status")
   func testThrowsCorrectException() async throws {
     // An authorization-code authenticator whose code was never exchanged
     // must fail the call with codeNotExchanged; the request must NOT go

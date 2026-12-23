@@ -1189,7 +1189,7 @@ import Testing
   }
 
   // bhv: redirects014
-  @Test("no redirect false follows redirects as before")
+  @Test("a call that does not turn redirects off follows redirects as before")
   func testNoRedirectFalseFollowsRedirectsAsBefore() async throws {
     let (client, origin) = try makeClient { _ in (self.body("ok"), 200, [:]) }
     let resp = try await client.sendRequest(

@@ -161,7 +161,7 @@ import Testing
 
   /* A ready-made session combined with a CA bundle setting is rejected when the options are built. */
   // bhv: misc186
-  @Test("a non connection HTTP connection value or one with a CA bundle is refused when built")
+  @Test("a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built")
   func testANonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt() {
     let session = URLSession(configuration: .ephemeral)
     defer { session.invalidateAndCancel() }

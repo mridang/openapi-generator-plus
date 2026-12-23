@@ -2065,7 +2065,7 @@ import Testing
 
   /* Nil writes as the empty string on the form and header paths and stays nil on the query path. */
   // bhv: serializationobject087
-  @Test("handles null")
+  @Test("serializing undefined writes the JSON literal null")
   func testHandlesNil() {
     #expect(ObjectSerializer.toFormValue(nil) == "")
     #expect(ObjectSerializer.toHeaderValue(nil) == "")

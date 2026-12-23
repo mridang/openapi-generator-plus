@@ -792,7 +792,7 @@ import Testing
 
   /* Building a union wrapper from a value never validates it or throws. */
   // bhv: unions039
-  @Test("building a union wrapper from a value never validates it or raises even for null")
+  @Test("building a union wrapper from a value never validates it or throws even for null")
   func testBuildingAUnionWrapperFromAValueNeverValidatesItOrThrowsEvenForNull() {
     let food = PetFood(DryFood(weightKg: -1))
     #expect(food.isDryFood)

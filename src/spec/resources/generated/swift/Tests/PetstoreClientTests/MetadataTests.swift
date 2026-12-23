@@ -234,7 +234,7 @@ import Testing
   }
 
   // bhv: models011
-  @Test("a round trip preserves additional properties")
+  @Test("a round trip preserves the additional properties of a model")
   func testARoundTripPreservesAdditionalProperties() throws {
     let original = Metadata(additionalProperties: ["customField": "hello", "anotherField": "world"])
 

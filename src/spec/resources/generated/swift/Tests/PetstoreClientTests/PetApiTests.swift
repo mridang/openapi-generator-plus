@@ -199,7 +199,7 @@ final class PetApiTests {
   }
 
   // bhv: operations048
-  @Test("get pet by id with http info")
+  @Test("get pet by id with http info returns the full result with its status code")
   func testGetPetByIdWithHttpInfo() async throws {
     let api = petApiForIntegration()
 
@@ -260,7 +260,7 @@ final class PetApiTests {
   }
 
   // bhv: operations042
-  @Test("find pets by status with http info")
+  @Test("find pets by status with http info returns the full result with its status code")
   func testFindPetsByStatusWithHttpInfo() async throws {
     let api = petApiForIntegration()
 
@@ -279,7 +279,7 @@ final class PetApiTests {
   }
 
   // bhv: operations054
-  @Test("get pet passport with http info")
+  @Test("get pet passport with http info returns the full result with its status code")
   func testGetPetPassportWithHttpInfo() async throws {
     let api = petApiForIntegration()
 

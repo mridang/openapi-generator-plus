@@ -58,7 +58,7 @@ import Testing
     }
 
     // bhv: operations105
-    @Test("get order by id with http info")
+    @Test("get order by id with http info returns the full result with its status code")
     func testGetOrderByIdWithHttpInfo() async throws {
         let api = storeApiForIntegration()
 
