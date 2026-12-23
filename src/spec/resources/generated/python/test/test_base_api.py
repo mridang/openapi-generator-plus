@@ -18,7 +18,7 @@ import time
 from dataclasses import dataclass, field
 from email.utils import formatdate
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, Callable, Dict, Iterator, Optional, Union
+from typing import Any, Callable, Dict, Iterator, Optional, Union, cast
 from urllib.parse import parse_qsl, urlsplit
 
 from urllib3._collections import HTTPHeaderDict
@@ -446,6 +446,30 @@ class TestExceptionDispatch:
                 "application/json",
                 "str",
             )
+
+
+class TestScopeHook:
+    @pytest.mark.bhv("langpython219")
+    def test_a_custom_authenticator_receives_the_scopes_of_an_operation_through_a_public_with_scopes(
+        self,
+    ) -> None:
+        received: list[tuple[str, ...]] = []
+
+        class ScopedAuthenticator:
+            def with_scopes(self, scopes: Any) -> "ScopedAuthenticator":
+                received.append(tuple(scopes))
+                return self
+
+        api = StubApi(
+            api_client=_ScriptedApiClient(_json(200, "{}")),
+            config=Configuration(base_url="https://example.test"),
+        )
+        authenticator = ScopedAuthenticator()
+
+        scoped = api._scoped_authenticator(cast(Any, authenticator), ["read", "write"])
+
+        assert scoped is authenticator
+        assert received == [("read", "write")]
 
 
 class TestErrorBodyParsing:
