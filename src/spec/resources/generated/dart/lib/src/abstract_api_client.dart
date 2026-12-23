@@ -1531,7 +1531,7 @@ abstract class AbstractApiClient
   static String _charsetOf(String contentType) {
     if (contentType.isEmpty) return '';
     final match = RegExp(
-      r'charset=([^;]+)',
+      r'(?:^|;)\s*charset\s*=\s*([^;]+)',
       caseSensitive: false,
     ).firstMatch(contentType);
     var value = match?.group(1)?.trim().toLowerCase() ?? '';

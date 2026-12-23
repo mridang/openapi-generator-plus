@@ -2119,7 +2119,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @returns the decoded text
    */
   static decodeBody(buf: Uint8Array, contentType?: string): string {
-    const m = /charset=([^;]+)/i.exec(contentType ?? '');
+    const m = /(?:^|;)\s*charset\s*=\s*([^;]+)/i.exec(contentType ?? '');
     let cs = m ? m[1].trim().toLowerCase().replace(/^["']|["']$/g, '') : 'utf-8';
     if (cs === 'utf-16' || cs === 'utf16') {
       /* A BOM decides the byte order; without one the RFC 2781 default is
