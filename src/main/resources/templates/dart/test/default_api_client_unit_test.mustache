@@ -4912,6 +4912,13 @@ void main() {
       expect(response.body, equals('é'));
     });
 
+    test('a leading byte order mark stays in a UTF-8 text body', tags: ['langdart092'], () {
+      final bytes = Uint8List.fromList([0xEF, 0xBB, 0xBF, 0x68, 0x69]);
+
+      expect(AbstractApiClient.decodeText(bytes, 'text/plain'), equals('\uFEFFhi'));
+      expect(AbstractApiClient.decodeText(bytes, 'text/plain; charset=utf-8'), equals('\uFEFFhi'));
+    });
+
     test('a parameter whose name only ends in charset is not the charset parameter', tags: ['serialization055'], () async {
       final mock = MockClient((_) async => http.Response.bytes(
             [0xE9],

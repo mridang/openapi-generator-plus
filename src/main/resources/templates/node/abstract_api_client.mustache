@@ -2128,7 +2128,8 @@ export abstract class AbstractApiClient implements ApiClient {
       cs = buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe ? 'utf-16le' : 'utf-16be';
     }
     try {
-      return new TextDecoder(cs, { fatal: false }).decode(buf);
+      /* A leading byte order mark of a UTF-8 text stays in the string, as in every other SDK. */
+      return new TextDecoder(cs, { fatal: false, ignoreBOM: cs === 'utf-8' || cs === 'utf8' }).decode(buf);
     } catch {
       return utf8Text(buf);
     }

@@ -713,6 +713,7 @@ langdart088 | Two exchanges at the same time run one after the other, and the fa
 langdart089 | The instant of a wall clock time at a positive offset is kept and written in UTC
 langdart090 | The instant of a wall clock time at a negative offset is kept and written in UTC
 langdart091 | The public cancellation token has cancel and isCancelled only, and its cancellation future is private.
+langdart092 | A leading byte order mark stays in a UTF-8 text body.
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.
@@ -1226,6 +1227,7 @@ langnode179 | An int64 that is a fraction, quoted or out of range is refused
 langnode180 | Stringify writes a bigint as its decimal digits
 langnode181 | The bigint leaf reads the digits of the number, refusing a fraction and a string
 langnode182 | A pet with an int64 above 2^53 round-trips exactly through the request and the response
+langnode183 | A leading byte order mark stays in a UTF-8 text body.
 langphp001 | An object without a string form is stringified through its fallback rather than failing.
 langphp002 | A forward slash in a serialized string is written without escaping.
 langphp003 | A string leaf inside a container keeps its text and is never parsed as JSON again.
@@ -1683,6 +1685,7 @@ langrust083 | A token provider is called for every request, not once at construc
 langrust085 | A panic in one observer's finish does not stop the other observers from finishing.
 langrust087 | Configuration carries its call hook and has none by default.
 langrust094 | The operation error sorts a boxed error into the variant that names its type, and any other error into Other with its text kept
+langrust095 | A leading byte order mark stays in a UTF-8 text body.
 langswift001 | An API error conforms to the platform error protocol and reports a non-empty description
 langswift002 | An OAuth2 token error's localized description is exactly its message
 langswift003 | A refused loopback connection with no response raises a network error with status zero that keeps the transport error

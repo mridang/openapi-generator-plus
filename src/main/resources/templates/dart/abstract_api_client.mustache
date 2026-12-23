@@ -1364,7 +1364,14 @@ abstract class AbstractApiClient
       case 'utf8':
       case '':
       default:
-        return utf8.decode(bytes, allowMalformed: true);
+        /* A leading byte order mark stays in the text, as in every other SDK;
+         * utf8.decode would drop it. */
+        final text = utf8.decode(bytes, allowMalformed: true);
+        final hasMark = bytes.length >= 3 &&
+            bytes[0] == 0xEF &&
+            bytes[1] == 0xBB &&
+            bytes[2] == 0xBF;
+        return hasMark && !text.startsWith('\uFEFF') ? '\uFEFF$text' : text;
     }
   }
 

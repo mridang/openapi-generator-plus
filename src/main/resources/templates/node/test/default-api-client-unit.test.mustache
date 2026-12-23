@@ -1053,6 +1053,13 @@ describe('DefaultApiClient.decodeBody charset handling', () => {
     expect(DefaultApiClient.decodeBody(buf, 'text/plain; xcharset=iso-8859-1')).toBe('\ufffd');
   });
 
+  // bhv: langnode183
+  it('a leading byte order mark stays in a UTF-8 text body', () => {
+    const bytes = Buffer.from([0xef, 0xbb, 0xbf, 0x68, 0x69]);
+    expect(DefaultApiClient.decodeBody(bytes, 'text/plain')).toBe('\ufeffhi');
+    expect(DefaultApiClient.decodeBody(bytes, 'text/plain; charset=utf-8')).toBe('\ufeffhi');
+  });
+
   // bhv: serializationwire033
   it('decodes response body using declared charset', () => {
     expect(DefaultApiClient.decodeBody(Buffer.from([0x80]), 'text/plain; charset=windows-1252')).toBe('€');

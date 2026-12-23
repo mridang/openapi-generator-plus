@@ -1767,6 +1767,11 @@ pub fn decode_text_body(bytes: &[u8], content_type: &str) -> String {
                 let (decoded, _, _) = encoding_rs::UTF_16BE.decode(bytes);
                 return decoded.into_owned();
             }
+            /* A leading byte order mark of a UTF-8 text stays in the string, as in every other SDK. */
+            if encoding == encoding_rs::UTF_8 {
+                let (decoded, _) = encoding.decode_without_bom_handling(bytes);
+                return decoded.into_owned();
+            }
             let (decoded, _, _) = encoding.decode(bytes);
             return decoded.into_owned();
         }
@@ -2827,6 +2832,16 @@ mod tests {
         );
 {{/decided.clientApiKeyHeaderLiterals}}    }
 {{/decided.clientWhen.hasApiKeyHeaderNames}}
+    #[test]
+    /* bhv: langrust095 */
+    fn a_leading_byte_order_mark_stays_in_a_utf_8_text_body() {
+        assert_eq!(decode_text_body(&[0xEF, 0xBB, 0xBF, b'h', b'i'], "text/plain"), "\u{FEFF}hi");
+        assert_eq!(
+            decode_text_body(&[0xEF, 0xBB, 0xBF, b'h', b'i'], "text/plain; charset=utf-8"),
+            "\u{FEFF}hi"
+        );
+    }
+
     #[test]
     /* bhv: misc095 */
     fn a_response_body_with_bytes_invalid_in_its_charset_decodes_each_bad_byte_to_u_fffd() {
