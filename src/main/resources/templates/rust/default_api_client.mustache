@@ -1569,7 +1569,8 @@ fn append_multipart_part(
                     }
                 }
             }
-            out.extend_from_slice(format!("--{inner}--\r\n").as_bytes());
+            /* The closing delimiter of the inner body, then the line break that ends the part. */
+            out.extend_from_slice(format!("--{inner}--\r\n\r\n").as_bytes());
         }
         MultipartValue::Encoded {
             value,

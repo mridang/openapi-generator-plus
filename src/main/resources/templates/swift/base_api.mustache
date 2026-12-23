@@ -1483,7 +1483,8 @@ public class BaseApi: @unchecked Sendable {
                 }
             }
         }
-        body.append(Data("--\(inner)--\r\n".utf8))
+        /* The closing delimiter of the inner body, then the line break that ends the part. */
+        body.append(Data("--\(inner)--\r\n\r\n".utf8))
     }
 
     /// Whether a non-string multipart value is a primitive that is written as

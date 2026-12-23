@@ -812,6 +812,7 @@ langelixir097 | The debug text of a JSON Lines stream names its lines read and i
 langelixir098 | The text form of a server-sent event shows its name and id and never its data.
 langelixir099 | The helper modules of the SDK are hidden from the documentation of its public surface.
 langelixir100 | An SSE stream read after it was closed ends with no items and never raises.
+langelixir101 | A nested multipart part ends with the closing delimiter of its body and the line break that ends the part.
 langgo001 | Multipart model part uses wire keys.
 langgo002 | A multipart file part takes the field name as its filename and its content type from that name's extension, application/octet-stream when it has none.
 langgo003 | Upload field accepts an io reader.

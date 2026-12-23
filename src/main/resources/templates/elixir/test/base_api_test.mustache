@@ -859,6 +859,16 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert elem(:binary.match(body, "name=\"z\""), 0) < elem(:binary.match(body, "name=\"a\""), 0)
   end
 
+  @tag bhv: "langelixir101"
+  test "a nested multipart part ends with its closing delimiter and the line break of the part" do
+    nested = {{moduleName}}.ValueSerializer.nested_encoding(%{}, [], nil)
+    part = {{moduleName}}.ValueSerializer.encoded_part(%{"a" => "1"}, "multipart/mixed", [], nested)
+    body = {{moduleName}}.DefaultApiClient.build_multipart_body([{"meta", part}], "BOUNDARY")
+
+    assert [_, inner] = Regex.run(~r/boundary=([0-9a-f-]{36})\r\n/, body)
+    assert body =~ "--#{inner}--\r\n\r\n--BOUNDARY--\r\n"
+  end
+
   @tag bhv: "retries003"
   test "a multipart body with a single-use file part is not retried" do
     state = retry_state([{503, [{"retry-after", "0"}]}, 200], max_retries: 2)

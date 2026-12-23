@@ -1816,7 +1816,7 @@ defmodule {{moduleName}}.DefaultApiClient do
     {disposition, _type, _content} = if name, do: multipart_part(name, ""), else: unnamed_part("")
     header_lines = Enum.map_join(headers, fn {header, text} -> "#{part_header_text(header)}: #{part_header_text(text)}\r\n" end)
     head = "--#{boundary}\r\n#{disposition}\r\nContent-Type: #{part_header_text("#{content_type}; boundary=#{inner}")}\r\n#{header_lines}\r\n"
-    [head | nested_body_parts(value, nested, inner)] ++ ["--#{inner}--\r\n"]
+    [head | nested_body_parts(value, nested, inner)] ++ ["--#{inner}--\r\n", "\r\n"]
   end
 
   # The parts of a nested body: a positional body takes one unnamed part per item with the encoding of its position,
