@@ -809,7 +809,7 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject087
-    it 'serializing undefined writes the JSON literal null' do
+    it 'serializing null writes the JSON literal null' do
       json = Petstore::Client::ObjectSerializer.serialize(nil)
       _(json).must_equal('null')
     end
