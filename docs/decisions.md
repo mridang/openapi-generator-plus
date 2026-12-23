@@ -1399,6 +1399,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 **Context.** Swift joined the query with a second question mark to a paged link that already carried one ([#726](https://github.com/mridang/openapi-generator-plus/issues/726)).
 
 **Decision.** The query the SDK builds is appended with `&` when the URL has a `?`, in every SDK, exactly as the raw query already was.
+
 ## D313: The https to http body refusal covers 301, 302, 307 and 308
 
 **Context.** D70 said the refusal of a request body on a redirect from https to http fired only for 307 and 308, while all twelve SDKs also refuse it for 301 and 302 and let only 303 through ([#728](https://github.com/mridang/openapi-generator-plus/issues/728)).
