@@ -23,7 +23,7 @@ module Petstore::Client
       # @param options [AcknowledgeNoticeOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       #
       # Response 200 example: Example
-      # <tt>{"ok":true,"hosts":"see</tt> [Mozilla's code of conduct enforcement ladder][Mozilla <tt>CoC]"}</tt>
+      # <tt>{"ok":true,"hosts":"see [Mozilla's code of conduct enforcement ladder][Mozilla CoC]"}</tt>
       # @return [NoticeAcknowledgement]
       # @raise [ApiException] if fails to make API call
       def acknowledge_notice(options = nil)

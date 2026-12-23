@@ -19,7 +19,7 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Read the name through <tt>{@link</tt> <tt>java}</tt> and <tt>{@code</tt> <tt>system},</tt> as the prose says.
+    # Read the name through <tt>{@link java}</tt> and <tt>{@code system},</tt> as the prose says.
     class PackageRoots < Dry::Struct
       # Allowed values of the kind property.
       class KindEnum
