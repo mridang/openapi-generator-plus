@@ -156,7 +156,8 @@ import Testing
     let failure = await #expect(throws: SerializationException.self) {
       _ = try await nextElement(of: stream)
     }
-    #expect(failure?.message.contains("Line 3") == true)
+    #expect(
+      failure?.message.contains("Line 3 of the JSON Lines response does not decode: ") == true)
     #expect(failure?.requestPath == "/items")
     #expect(try await nextElement(of: stream) == nil, "the stream ended at the bad line")
   }
@@ -206,7 +207,8 @@ import Testing
     let failure = await #expect(throws: SerializationException.self) {
       _ = try await nextElement(of: stream)
     }
-    #expect(failure?.message.contains("Record 3") == true)
+    #expect(
+      failure?.message.contains("Record 3 of the JSON sequence response does not decode: ") == true)
     #expect(try await nextElement(of: stream) == nil, "the stream ended at the bad record")
   }
 
@@ -328,17 +330,23 @@ import Testing
       source: bytes("ok\n\(String(repeating: "x", count: 50))\nlater\n"),
       decode: { (line: String) -> String in line }, maxLineBytes: 10, method: "GET", path: "/items")
     #expect(try await nextElement(of: lineStream) == "ok")
-    await #expect(throws: SerializationException.self) {
+    let longLine = await #expect(throws: SerializationException.self) {
       _ = try await nextElement(of: lineStream)
     }
+    #expect(
+      longLine?.message.contains(
+        "Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes") == true)
     #expect(try await nextElement(of: lineStream) == nil)
 
     let events = try await sse(
       Script([.body("data: \(String(repeating: "y", count: 50))\n\n")]),
       StreamOptions(maxEventBytes: 10))
-    await #expect(throws: SerializationException.self) {
+    let longEvent = await #expect(throws: SerializationException.self) {
       _ = try await nextElement(of: events)
     }
+    #expect(
+      longEvent?.message.contains(
+        "An event of the stream is too long: A line is longer than 10 bytes") == true)
     #expect(try await nextElement(of: events) == nil)
   }
 

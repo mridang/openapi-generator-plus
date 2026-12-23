@@ -98,43 +98,33 @@ class CallHookTest {
             assertEquals(List.of("start a", "finish a"), events);
             assertNull(CallHook.chain(silent).start(INFO, new HashMap<>()));
         }
-        {
-            List<String> events = new ArrayList<>();
-            IllegalStateException failure = new IllegalStateException("refused");
-            CallHook failing = (info, headers) -> {
-                throw failure;
-            };
+    }
 
-            IllegalStateException caught = assertThrows(
-                    IllegalStateException.class,
-                    () -> CallHook.chain(recording("a", events), failing, recording("b", events))
-                            .start(INFO, new HashMap<>()));
+    @Test
+    @Tag("hooks025")
+    @DisplayName("a later hook that refuses the call finishes the observers already started and the caller gets its error")
+    void laterHookThatRefusesTheCallFinishesTheObserversAlreadyStartedAndTheCallerGetsItsError() {
+        List<String> events = new ArrayList<>();
+        ManualClock clock = new ManualClock();
+        CallInfo timed =
+                new CallInfo("echo_operation", "GET", "/items/{id}", "http://localhost/items/7", "localhost", clock);
+        List<CallOutcome> outcomes = new ArrayList<>();
+        CallHook watching = (info, headers) -> outcomes::add;
+        IllegalStateException refused = new IllegalStateException("refused");
+        CallHook slowRefusal = (info, headers) -> {
+            clock.advance(Duration.ofMillis(40));
+            throw refused;
+        };
 
-            assertSame(failure, caught);
-            assertEquals(List.of("start a", "finish a"), events);
-        }
-        {
-            ManualClock clock = new ManualClock();
-            CallInfo timed =
-                    new CallInfo("echo_operation", "GET", "/items/{id}", "http://localhost/items/7", "localhost", clock);
-            List<CallOutcome> outcomes = new ArrayList<>();
-            CallHook measuring = (info, headers) -> {
-                clock.advance(Duration.ofMillis(100));
-                return outcomes::add;
-            };
-            IllegalStateException refused = new IllegalStateException("refused");
-            CallHook slowRefusal = (info, headers) -> {
-                clock.advance(Duration.ofMillis(40));
-                throw refused;
-            };
+        IllegalStateException caught = assertThrows(
+                IllegalStateException.class,
+                () -> CallHook.chain(recording("a", events), watching, recording("b", events), slowRefusal,
+                                recording("c", events))
+                        .start(timed, new HashMap<>()));
 
-            assertThrows(
-                    IllegalStateException.class,
-                    () -> CallHook.chain(measuring, slowRefusal).start(timed, new HashMap<>()));
-
-            assertEquals(1, outcomes.size());
-            assertEquals(Duration.ofMillis(40), outcomes.get(0).duration());
-        }
+        assertSame(refused, caught);
+        assertEquals(List.of("start a", "start b", "finish b", "finish a"), events);
+        assertEquals(List.of(new CallOutcome(0, null, refused, Duration.ZERO)), outcomes);
     }
 
 

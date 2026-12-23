@@ -36,6 +36,7 @@ import '../header_selector.dart';
 import '../json_lines_stream.dart';
 import '../object_serializer.dart';
 import '../retry_after.dart';
+import '../secret_string.dart';
 import '../sse_stream.dart';
 import '../stream_options.dart';
 import '../value_serializer.dart';
@@ -287,7 +288,12 @@ class BaseApi {
     }
     if (maxRetries != null && maxRetries < 0) {
       throw ArgumentError(
-        'Invalid maxRetries: must be zero or a positive number (got $maxRetries)',
+        'Invalid maxRetries: must be a non-negative integer (got $maxRetries)',
+      );
+    }
+    if (idleTimeout != null && idleTimeout < 0) {
+      throw ArgumentError(
+        'Invalid idleTimeout: must be a non-negative number of milliseconds (got $idleTimeout)',
       );
     }
     if (rawQuery != null && !_rawQueryPattern.hasMatch(rawQuery)) {
@@ -420,6 +426,13 @@ class BaseApi {
           }
         }
 
+        /* A header of the caller replaces the one of the authenticator (D21). */
+        if (callHeaders != null) {
+          _mergeHeaders(headers, callHeaders);
+          authNames.removeAll(
+            callHeaders.keys.map((name) => name.toLowerCase()),
+          );
+        }
         final cookies = effectiveAuth.cookieParams();
         if (cookies.isNotEmpty) {
           /* RFC 6265 — don't URL-encode cookie name/value; most cookie
@@ -512,7 +525,14 @@ class BaseApi {
     final replayable = _bodyIsReplayable(body);
     var retries = 0;
     var reauthenticated = false;
-    final Object? credential = effectiveAuth;
+    /* A 401 to the caller's own Authorization says nothing about the
+     * authenticator's credential, so nothing is renewed and nothing is sent again. */
+    final ownAuthorization =
+        callHeaders?.keys.any(
+          (name) => name.toLowerCase() == 'authorization',
+        ) ??
+        false;
+    final Object? credential = ownAuthorization ? null : effectiveAuth;
     final invalidating = credential is AccessTokenInvalidating
         ? credential
         : null;
@@ -592,13 +612,17 @@ class BaseApi {
           } else if (response.statusCode == 401 &&
               !reauthenticated &&
               replayable &&
+              !ownAuthorization &&
               effectiveAuth is DigestAuthenticator) {
             /* HTTP Digest (D192): the first request goes without credentials.
              * A Digest challenge the authenticator accepts is answered and the
              * request replayed once; anything else leaves the 401 as it is. */
             reauthenticated = true;
-            final challenge = response.headers.value('www-authenticate');
-            if (challenge != null && effectiveAuth.acceptChallenge(challenge)) {
+            /* A server may send one line per scheme, so every line is read, joined as one value. */
+            final challenge = response.headers
+                .values('www-authenticate')
+                .join(', ');
+            if (effectiveAuth.acceptChallenge(challenge)) {
               continue;
             }
           } else if (replayable &&
@@ -1489,7 +1513,7 @@ class BaseApi {
       _isScalar(value) ? stringify(value) : serialize(value);
 
   /// Reports whether [value] is a primitive that [stringify] renders in its
-  /// canonical text form (string, number, boolean, date-time, duration,
+  /// canonical text form (string, number, decimal, secret, boolean, date-time, duration,
   /// `format: byte` bytes, uuid or enum), as opposed to a map or model.
   bool _isScalar(Object value) =>
       value is String ||
@@ -1499,11 +1523,13 @@ class BaseApi {
       value is Duration ||
       value is Uint8List ||
       value is UuidValue ||
+      value is Decimal ||
+      value is SecretString ||
       value is Enum;
 
   /// Build a multipart/form-data request body from a map of form fields.
   ///
-  /// Each entry value may be a `List<int>` (binary), a `List` (repeated
+  /// Each entry value may be a `Uint8List` (binary), a `List` (repeated
   /// field), or any other value which is converted to its string
   /// representation.
   BodySource _buildMultipartBody(
@@ -1531,7 +1557,7 @@ class BaseApi {
       if (value is AllowReservedValue) {
         value = value.value;
       }
-      if (value is List && value is! List<int>) {
+      if (value is List && value is! Uint8List) {
         for (final item in value) {
           _appendMultipartField(
             parts,
@@ -1577,7 +1603,7 @@ class BaseApi {
     var value = field;
     if (value is EncodedPart) value = value.value;
     if (value is AllowReservedValue) value = value.value;
-    if (value is List && value is! List<int>) {
+    if (value is List && value is! Uint8List) {
       return value.every(_fieldIsReplayable);
     }
     return value is! BodySource || value.isReplayable;
@@ -1624,7 +1650,7 @@ class BaseApi {
     final extraHeaders = partHeaders.entries
         .map((h) => '${h.key}: ${h.value}\r\n')
         .join();
-    if (value is BodySource || value is List<int>) {
+    if (value is BodySource || value is Uint8List) {
       parts.add(
         utf8.encode(
           '--$boundary\r\nContent-Disposition: form-data\r\nContent-Type: ${contentType ?? 'application/octet-stream'}\r\n$extraHeaders\r\n',
@@ -1765,7 +1791,7 @@ class BaseApi {
     final extraHeaders = headers.entries
         .map((h) => '${h.key}: ${h.value}\r\n')
         .join();
-    if (value is BodySource || value is List<int>) {
+    if (value is BodySource || value is Uint8List) {
       /* Derive the part's Content-Type from the filename extension
        * (`.png` -> `image/png`), falling back to `application/octet-stream`
        * when the name carries no recognised extension. The form field name

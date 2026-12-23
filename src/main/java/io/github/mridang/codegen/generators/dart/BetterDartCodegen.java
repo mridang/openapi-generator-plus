@@ -1403,6 +1403,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         }
     }
 
+    @Override
+    protected String manifestDescriptionText(String description) {
+        return doubleQuotedBodyOf(description);
+    }
+
     /**
      * Tells the constraint validator templates which kinds of constraint the models carry.
      */

@@ -403,7 +403,7 @@ public sealed class TransportOptionsBuilder
         if (idleTimeout is < 0)
         {
             throw new ArgumentException(
-                $"Invalid idleTimeout: must not be negative (got {idleTimeout})",
+                $"Invalid idleTimeout: must be a non-negative number of milliseconds (got {idleTimeout})",
                 nameof(idleTimeout)
             );
         }
@@ -428,7 +428,7 @@ public sealed class TransportOptionsBuilder
         if (maxRedirects is < 0)
         {
             throw new ArgumentException(
-                $"Invalid maxRedirects: must not be negative (got {maxRedirects})",
+                $"Invalid maxRedirects: must be a non-negative integer (got {maxRedirects})",
                 nameof(maxRedirects)
             );
         }
@@ -486,7 +486,7 @@ public sealed class TransportOptionsBuilder
         if (maxRetries < 0)
         {
             throw new ArgumentException(
-                $"Invalid maxRetries: must not be negative (got {maxRetries})",
+                $"Invalid maxRetries: must be a non-negative integer (got {maxRetries})",
                 nameof(maxRetries)
             );
         }

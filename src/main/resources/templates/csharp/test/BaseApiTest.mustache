@@ -42,11 +42,6 @@ public class BaseApiTest
         public TestableApi(IApiClient apiClient, string baseUrl, IAuthenticator? authenticator)
             : base(apiClient, new Configuration(baseUrl), authenticator) { }
 
-        public IDictionary<string, object?> DeepObjectFields(object value)
-        {
-            return ToDeepObjectFields(value);
-        }
-
         public {{builtin.Task}}<SseStream<string>> EventsAsync(
             Dictionary<string, string> headerParams, StreamOptions? streamOptions)
         {
@@ -99,6 +94,14 @@ public class BaseApiTest
             return InvokeApiForResultAsync<T>(
                 method, path, queryParams, headerParams, body,
                 accepts, contentType, typeof(T), cancellationToken: cancellationToken);
+        }
+
+        public {{builtin.Task}}<ApiResult<object>> CallWithHeadersAsync(
+            Dictionary<string, string> callHeaders, IAuthenticator auth)
+        {
+            return InvokeApiForResultAsync<object>(
+                "GET", "/items", [], [], null, ["application/json"], "application/json", typeof(object), auth,
+                extraHeaders: callHeaders);
         }
 
         public async {{builtin.Task}}<object?> CallAsyncWithNullReturnType(
@@ -782,9 +785,6 @@ public class BaseApiTest
             null, ["application/json"], "application/json");
 
         Assert.Contains("q=a%21b%2Ac%27d%28e%29f~g", client.CapturedUrl!.AbsoluteUri, StringComparison.Ordinal);
-        Assert.Equal(
-            new Dictionary<string, object?> { ["0"] = "a", ["1"] = "b" },
-            testApi.DeepObjectFields(new List<string> { "a", "b" }));
     }
 
     private sealed class DelayedAuthenticator : IAuthenticator
@@ -1275,6 +1275,20 @@ public class BaseApiTest
                 { "Content-Type", "application/problem+json" }
             })));
         }
+    }
+
+    [Fact(DisplayName = "a negative idle timeout is refused on the options and for one stream call")]
+    [Trait("bhv", "options071")]
+    public async {{builtin.Task}} ANegativeIdleTimeoutIsRefusedOnTheOptionsAndForOneStreamCall()
+    {
+        const string text = "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)";
+        var configured = Assert.Throws<ArgumentException>(() => TransportOptions.Builder().IdleTimeout(-1));
+        Assert.StartsWith(text, configured.Message, StringComparison.Ordinal);
+
+        var api = new TestableApi(new CapturingApiClient(), "http://localhost");
+        var called = await Assert.ThrowsAsync<ArgumentException>(
+            () => api.EventsAsync([], new StreamOptions { IdleTimeout = -1 }));
+        Assert.StartsWith(text, called.Message, StringComparison.Ordinal);
     }
 
     private sealed class RefreshableAuthenticator : IInvalidatableAuthenticator
@@ -2399,6 +2413,21 @@ public class BaseApiTest
         Assert.Equal(1, auth.Invalidations);
         Assert.Equal(2, client.Authorizations.Count);
     }
+
+    [Fact(DisplayName = "a per call authorization header replaces the authenticators and a 401 to it renews nothing")]
+    [Trait("bhv", "authintegration020")]
+    public async {{builtin.Task}} APerCallAuthorizationHeaderReplacesTheAuthenticatorsAndA401ToItRenewsNothing()
+    {
+        var client = new StatusSequenceApiClient(401);
+        var auth = new RefreshableAuthenticator();
+
+        await Assert.ThrowsAsync<UnauthorizedException>(() =>
+            new TestableApi(client, "http://localhost").CallWithHeadersAsync(
+                new Dictionary<string, string> { ["Authorization"] = "Bearer mine" }, auth));
+
+        Assert.Equal("Bearer mine", Assert.Single(client.Authorizations));
+        Assert.Equal(0, auth.Invalidations);
+    }
 {{#csDigests}}
 
     /* Answers with the given statuses in turn (the last one repeats); a 401 carries a Digest challenge. */
@@ -2411,11 +2440,11 @@ public class BaseApiTest
         {
             Authorizations.Add(headers.GetValueOrDefault("Authorization"));
             int status = statuses[Math.Min(Authorizations.Count, statuses.Length) - 1];
-            Dictionary<string, string> responseHeaders = new() { { "Content-Type", "application/json" } };
+            Dictionary<string, IEnumerable<string>> responseHeaders = new() { { "Content-Type", ["application/json"] } };
             if (status == 401)
             {
                 responseHeaders["WWW-Authenticate"] =
-                    "Basic realm=\"test\", Digest realm=\"test\", qop=\"auth\", nonce=\"abc\"";
+                    ["Basic realm=\"test\"", "Digest realm=\"test\", qop=\"auth\", nonce=\"abc\""];
             }
             return {{builtin.Task}}.FromResult(new ApiHttpResponse(status, "{}", ResponseHeaders.From(responseHeaders)));
         }
@@ -4274,6 +4303,64 @@ public class BaseApiTest
 
         Assert.DoesNotContain("p=1", refused.Message, StringComparison.Ordinal);
         Assert.Empty(elsewhere.Seen);
+    }
+
+    [Fact(DisplayName = "a Link header on several lines is read whole and a rel next on the second line is followed")]
+    [Trait("bhv", "pagination033")]
+    public async {{builtin.Task}} ALinkHeaderOnSeveralLinesIsReadWholeAndARelNextOnTheSecondLineIsFollowed()
+    {
+        List<string?> asked = [];
+        Dictionary<string, IEnumerable<string>> links = new()
+        {
+            ["Link"] = ["</items?page=0>; rel=\"prev\"", "</items?page=2>; rel=\"next\""],
+        };
+        Paginator<string, string?> pages = Paginator<string, string?>.OfLink<List<string>>(
+            "http://localhost/items",
+            (url, _) =>
+            {
+                asked.Add(url);
+                ResponseHeaders headers = url is null ? ResponseHeaders.From(links) : ResponseHeaders.Empty;
+                return {{builtin.Task}}.FromResult(new ApiResult<List<string>>(200, ["i" + asked.Count], "", headers));
+            },
+            body => body,
+            "/items",
+            CancellationToken.None);
+
+        Assert.Equal(["i1", "i2"], await ItemsOfAsync(pages));
+        Assert.Equal([null, "http://localhost/items?page=2"], asked);
+    }
+
+    [Theory(DisplayName = "an empty or blank next URL in the body ends the list after one request")]
+    [InlineData("")]
+    [InlineData("  ")]
+    [Trait("bhv", "pagination034")]
+    public async {{builtin.Task}} AnEmptyOrBlankNextURLInTheBodyEndsTheListAfterOneRequest(string next)
+    {
+        int requests = 0;
+        Paginator<string, string?> pages = Paginator<string, string?>.OfNextUrl<List<string>>(
+            "http://localhost/items",
+            (_, _) =>
+            {
+                requests++;
+                return {{builtin.Task}}.FromResult(new ApiResult<List<string>>(200, ["i0"], "", ResponseHeaders.Empty));
+            },
+            body => body,
+            _ => next,
+            "/items",
+            CancellationToken.None);
+
+        Assert.Equal(["i0"], await ItemsOfAsync(pages));
+        Assert.Equal(1, requests);
+    }
+
+    private static async {{builtin.Task}}<List<string>> ItemsOfAsync(IAsyncEnumerable<string> pages)
+    {
+        List<string> items = [];
+        await foreach (string item in pages)
+        {
+            items.Add(item);
+        }
+        return items;
     }
 
     [Fact(DisplayName = "a vendor extension on an operation is read as a hint and the override option wins over it")]

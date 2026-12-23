@@ -36,6 +36,28 @@ class _StepObserver implements CallObserver {
   }
 }
 
+class _Watching implements CallHook, CallObserver {
+  _Watching(this.outcomes);
+
+  final List<CallOutcome> outcomes;
+
+  @override
+  CallObserver? start(CallInfo info, Map<String, String> headers) => this;
+
+  @override
+  void finish(CallOutcome outcome) => outcomes.add(outcome);
+}
+
+class _Refusing implements CallHook {
+  _Refusing(this.refusal);
+
+  final Error refusal;
+
+  @override
+  CallObserver? start(CallInfo info, Map<String, String> headers) =>
+      throw refusal;
+}
+
 final _outcome = CallOutcome(
   statusCode: 200,
   headers: ResponseHeaders.fromMap({}),
@@ -52,6 +74,35 @@ CallInfo _info() => CallInfo.of(
 
 void main() {
   group('chainCallHooks', () {
+    test(
+      'a later hook that refuses the call finishes the observers already started and the caller gets its error',
+      tags: ['hooks025'],
+      () {
+        final log = <String>[];
+        final outcomes = <CallOutcome>[];
+        final refusal = StateError('refused');
+        final hook = chainCallHooks([
+          _Step('a', log),
+          _Watching(outcomes),
+          _Step('b', log),
+          _Refusing(refusal),
+          _Step('c', log),
+        ]);
+
+        expect(
+          () => hook.start(_info(), <String, String>{}),
+          throwsA(same(refusal)),
+        );
+
+        expect(log, equals(['start a', 'start b', 'finish b', 'finish a']));
+        expect(outcomes, hasLength(1));
+        expect(outcomes.single.statusCode, equals(0));
+        expect(outcomes.single.headers, isNull);
+        expect(outcomes.single.error, same(refusal));
+        expect(outcomes.single.duration, equals(Duration.zero));
+      },
+    );
+
     test(
       'chained hooks start in order finish their observers in reverse and skip a no op hook',
       tags: ['hooks020'],

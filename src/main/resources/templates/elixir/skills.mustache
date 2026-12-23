@@ -36,7 +36,6 @@ All authentication is handled via `Authenticator` implementations passed to the 
 {{/ex.securitySchemeDescriptions}}
 
 {{/decided.clientWhen.hasSecuritySchemeDescriptions}}
-
 ### Bearer Token
 
 ```elixir file
@@ -161,6 +160,56 @@ end
 ```
 
 {{/decided.clientWhen.hasOpenIdConnect}}
+{{#decided.clientWhen.hasClientSchemes}}
+### Credentials per security scheme
+
+`{{moduleName}}.{{clientClassName}}.new/3` takes one optional credential for each security scheme of the API, named after the scheme in a keyword list: {{#ex.clientSchemes}}`{{snakeName}}`{{spacedComma}}{{/ex.clientSchemes}}. Each is an authenticator. An operation uses the credential of the first scheme its own security requirement lists that the client holds, and there is no per-call override. The optional first argument, the authenticator, serves an operation that none of the scheme credentials matches. An operation whose spec says `security: []` sends no credential. The base URL comes from the first credential given, the authenticator first. The client is refused (`ArgumentError`) when it gets no credential at all, or a key that names no scheme of this API.
+
+```elixir file
+defmodule SchemeCredential do
+  def client(credential) do
+    {{moduleName}}.{{clientClassName}}.new(nil, nil, {{elixirFirstSchemeName}}: credential)
+  end
+end
+```
+
+{{/decided.clientWhen.hasClientSchemes}}
+### Credentials from the environment
+
+{{#decided.clientWhen.hasClientSchemes}}
+The client takes one optional credential for each security scheme, named after the scheme, in the keyword list that is its third argument: {{#ex.clientSchemes}}`{{snakeName}}`{{spacedComma}}{{/ex.clientSchemes}}. An operation uses the credential of the first scheme its own security requirement lists that the client holds; the authenticator in the first argument serves an operation that none of them matches, and an operation declared `security: []` sends no credential. There is no per-call override, and the client is refused when it gets no credential at all.
+
+```elixir file
+defmodule EnvironmentCredential do
+  def client(credential) do
+    {{moduleName}}.{{clientClassName}}.new(nil, nil, {{elixirFirstSchemeName}}: credential)
+  end
+end
+```
+
+{{/decided.clientWhen.hasClientSchemes}}
+Pass `nil` for a credential (or leave it out of a security scheme's authenticator) and the authenticator reads it once, when it is built, from an environment variable. A value you pass wins, an empty variable counts as unset, and a missing required credential raises `ArgumentError` when the client is built. A bearer token or an API key may be a zero-argument function that returns it, called for every request.
+{{#decided.clientWhen.hasSecuritySchemeEnvVars}}
+
+Each security scheme reads its own variables, named `{{envVarPrefix}}_<FIELD>`, or `{{envVarPrefix}}_<SCHEME>_<FIELD>` for every scheme that shares a field name with another:
+
+| Security scheme | Credential | Environment variable |
+|---|---|---|
+{{#ex.securitySchemeEnvVars}}
+| `{{schemeId}}` | `{{snakeField}}` | `{{envName}}` |
+{{/ex.securitySchemeEnvVars}}
+
+An authenticator you build without a scheme (`BearerAuthenticator`, `BasicAuthenticator`, `ApiKeyAuthenticator`) reads `{{envTokenVariable}}`, `{{envUsernameVariable}}`, `{{envPasswordVariable}}` or `{{envApiKeyVariable}}`. Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
+{{/decided.clientWhen.hasSecuritySchemeEnvVars}}
+
+```elixir file
+defmodule RotatingToken do
+  def authenticator do
+    {{moduleName}}.Auth.BearerAuthenticator.new("https://api.example.com", fn -> System.fetch_env!("{{envTokenVariable}}") end)
+  end
+end
+```
+
 {{#decided.clientWhen.hasAnyOAuth2}}
 ### OAuth2 token lifecycle
 
@@ -172,17 +221,17 @@ OAuth2 authenticators resolve the access token by making an HTTP call to the tok
 
 When an OAuth2 grant (Authorization Code, Password, or OpenID Connect) returns a `refresh_token` alongside the access token, the generated `OAuth2TokenManager` will automatically use `grant_type=refresh_token` to obtain a fresh access token when the cached one expires. If the refresh attempt fails (for example because the refresh token itself has been revoked or has expired), the token manager falls back to re-running the original grant. Client Credentials never receives a refresh token; that flow always re-runs the client-credentials grant.
 
-#### A 401 replays the request once
+#### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the SDK drops the cached access token (the refresh token is kept; `invalidate_access_token/1` on the authenticator does the same by hand) and sends the request once more with fresh headers. A second 401 is reported as the usual `UnauthorizedException`. API key, basic and bearer authenticators never replay.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
 #### PKCE
 
-The Authorization Code and OpenID Connect flows use PKCE with S256 (RFC 7636). `build_authorization_url/2` draws a new 43-character verifier, keeps it, and adds `code_challenge` and `code_challenge_method=S256` to the URL; `exchange_code/2` sends the `code_verifier`. Call `build_authorization_url/2` before `exchange_code/2` with the same authenticator.
+The authorization code and OpenID Connect flows use PKCE with S256 (RFC 7636). `build_authorization_url` adds the `code_challenge` to the URL and keeps the matching verifier in the authenticator, and `exchange_code` sends it as `code_verifier`. Build the URL and exchange the code on the same authenticator.
 
 #### Token caching
 
-The token manager caches the access token in memory and refreshes it before its declared expiry, by one margin of at most `60` seconds and never more than half of `expires_in` (a 60 second token is reused for 30 seconds). Expiry is measured on the monotonic clock, so a wall clock change does not extend or cut a token's life. A token response without `expires_in` is cached until the API answers 401 or the token is invalidated.
+The token manager caches the access token in memory and refreshes it before its declared expiry, by one safety margin of `60` seconds or half of the token's lifetime, whichever is smaller. The margin avoids a race where a token returned by `/token` could be rejected by the API moments later because the clocks of the two services drift. A token valid for 60 seconds is therefore reused for 30 seconds. A token response without `expires_in` is cached until the API answers 401 or the token is invalidated.
 
 #### Client authentication method
 
@@ -219,7 +268,6 @@ end
 ```
 
 {{/decided.clientWhen.hasServers}}
-
 ## Testing
 
 The `Authenticator` behaviour is the seam for tests: substitute a fake authenticator that returns a known header map, and assert your code calls the API the way you expect.
@@ -472,6 +520,22 @@ defmodule AdapterClient do
 end
 ```
 
+### Cancellation
+
+Every operation takes a `:cancellation_token` option in its trailing `opts` (a `{{moduleName}}.CancellationToken`, next to the per-call options above). A client-level token goes in `TransportOptions.new(cancellation_token: token)` and is merged with the per-call token; either one cancels the call, and a streamed body for its whole life (the next read raises `CancelledException`). A cancelled call returns `{:error, %{{moduleName}}.Errors.CancelledException{}}` (the bang form raises it), never `NetworkTimeoutException`, and a call whose token is already cancelled sends nothing.
+
+{{#ex.exampleCalls}}
+```elixir file
+defmodule Cancelling do
+  def call(client) do
+    token = {{moduleName}}.CancellationToken.new()
+    {:ok, _timer} = :timer.apply_after(2_000, {{moduleName}}.CancellationToken, :cancel, [token])
+    {{moduleName}}.Api.{{classname}}.{{operationId}}(client.{{clientPropertyName}}, nil, cancellation_token: token)
+  end
+end
+```
+{{/ex.exampleCalls}}
+
 ### Per-call options
 
 Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries `timeout` (milliseconds), `headers` (a map), `max_retries` and `raw_query`; there is no per-call credential. The same four settings can be passed as `:timeout`, `:headers`, `:max_retries` and `:raw_query` in the trailing `opts` keyword list, which wins over the struct. Each replaces the client's own setting for that one call. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
@@ -488,57 +552,21 @@ end
 ```
 {{/ex.exampleCalls}}
 
-### Credentials
+### Raw responses, timeouts and the request id
 
-{{#decided.clientWhen.hasClientSchemes}}
-The client takes one optional credential for each security scheme, named after the scheme, in the keyword list that is its third argument: {{#ex.clientSchemes}}`{{snakeName}}`{{spacedComma}}{{/ex.clientSchemes}}. An operation uses the credential of the first scheme its own security requirement lists that the client holds; the authenticator in the first argument serves an operation that none of them matches, and an operation declared `security: []` sends no credential. There is no per-call override, and the client is refused when it gets no credential at all.
+Every operation has a `..._with_http_info` variant that returns an `ApiResult` with the status code, the headers, the raw body and the decoded data; it is the way to read a response header. `timeout` on the transport options is one end-to-end budget in milliseconds for the whole call (default 60000), and a call that exceeds it fails with `NetworkTimeoutException`. `TransportOptions.new(inject_request_id: true)` adds a unique `X-Request-ID` header to every request unless you set your own.
 
-```elixir file
-defmodule SchemeCredential do
-  def client(credential) do
-    {{moduleName}}.{{clientClassName}}.new(nil, nil, {{elixirFirstSchemeName}}: credential)
-  end
-end
-```
+### Cookie parameters
 
-{{/decided.clientWhen.hasClientSchemes}}
-Pass `nil` for a credential (or leave it out of a security scheme's authenticator) and the authenticator reads it once, when it is built, from an environment variable. A value you pass wins, an empty variable counts as unset, and a missing required credential raises `ArgumentError` when the client is built. A bearer token or an API key may be a zero-argument function that returns it, called for every request.
-{{#decided.clientWhen.hasSecuritySchemeEnvVars}}
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
 
-Each security scheme reads its own variables, named `{{envVarPrefix}}_<FIELD>`, or `{{envVarPrefix}}_<SCHEME>_<FIELD>` for every scheme that shares a field name with another:
+### Closing the client
 
-| Security scheme | Credential | Environment variable |
-|---|---|---|
-{{#ex.securitySchemeEnvVars}}
-| `{{schemeId}}` | `{{snakeField}}` | `{{envName}}` |
-{{/ex.securitySchemeEnvVars}}
+`{{moduleName}}.{{clientClassName}}.close(client)` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `RuntimeError`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a Req `:adapter` you supplied.
 
-An authenticator you build without a scheme (`BearerAuthenticator`, `BasicAuthenticator`, `ApiKeyAuthenticator`) reads `{{envTokenVariable}}`, `{{envUsernameVariable}}`, `{{envPasswordVariable}}` or `{{envApiKeyVariable}}`. Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
-{{/decided.clientWhen.hasSecuritySchemeEnvVars}}
+### Response compression, logging and versioning
 
-```elixir file
-defmodule RotatingToken do
-  def authenticator do
-    {{moduleName}}.Auth.BearerAuthenticator.new("https://api.example.com", fn -> System.fetch_env!("{{envTokenVariable}}") end)
-  end
-end
-```
-
-### Cancellation
-
-Every operation takes a `:cancellation_token` option in its trailing `opts` (a `{{moduleName}}.CancellationToken`, next to the per-call options above). A client-level token goes in `TransportOptions.new(cancellation_token: token)` and is merged with the per-call token; either one cancels the call, and a streamed body for its whole life (the next read raises `CancelledException`). A cancelled call returns `{:error, %{{moduleName}}.Errors.CancelledException{}}` (the bang form raises it), never `NetworkTimeoutException`, and a call whose token is already cancelled sends nothing.
-
-{{#ex.exampleCalls}}
-```elixir file
-defmodule Cancelling do
-  def call(client) do
-    token = {{moduleName}}.CancellationToken.new()
-    {:ok, _timer} = :timer.apply_after(2_000, {{moduleName}}.CancellationToken, :cancel, [token])
-    {{moduleName}}.Api.{{classname}}.{{operationId}}(client.{{clientPropertyName}}, nil, cancellation_token: token)
-  end
-end
-```
-{{/ex.exampleCalls}}
+A compressed response is decoded for you, and [README.md](README.md) lists the encodings. The SDK writes no logs; the README shows how to see the requests. The package follows semantic versioning.
 
 ### Hooks and telemetry
 
@@ -565,24 +593,6 @@ end
 ```
 
 For OpenTelemetry the SDK ships no adapter, and the README shows a `TelemetryCallHook` recipe that records one span, one request count and one duration per call.
-
-### Closing the client
-
-`{{moduleName}}.{{clientClassName}}.close/1` closes the client and is idempotent. A call already in flight finishes, and a call that starts after it raises `RuntimeError` ("ApiClient has been closed and can no longer send requests"). Streams that are still open are cancelled. The processes the SDK started (OAuth2 token managers, OpenID Connect discovery) are stopped when the last call in flight is over, or at once when none is. A transport you supply through `req_options` is never closed by the SDK.
-
-```elixir file
-defmodule Closing do
-  def close(client), do: :ok = {{moduleName}}.{{clientClassName}}.close(client)
-end
-```
-
-### Cookie parameters
-
-A cookie parameter is sent raw when every character is a legal RFC 6265 cookie-octet (printable ASCII except space, double quote, comma, semicolon and backslash). Any other character raises `ArgumentError` before the request is sent: percent-encode the value yourself first.
-
-### Raw responses, timeouts and the request id
-
-Each operation has a `_with_http_info` variant returning an `ApiResult` (`status_code`, `data`, `raw_body`, `headers`). `timeout` on `TransportOptions` is one end-to-end budget in positive milliseconds; a call that exceeds it ends with `NetworkTimeoutException`. With `inject_request_id: true` an `X-Request-ID` header is added to each request unless you set one.
 
 ## API Methods
 

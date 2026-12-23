@@ -107,7 +107,7 @@ func TestTransportOptions_ANegativeMaxRetriesIsRejected(t *testing.T) {
 	if !errors.Is(err, petstore.ErrInvalidMaxRetries) {
 		t.Fatalf("expected ErrInvalidMaxRetries, got %v", err)
 	}
-	if want := "invalid max retries: must not be negative (got -1)"; err.Error() != want {
+	if want := "invalid maxRetries: must be a non-negative integer (got -1)"; err.Error() != want {
 		t.Errorf("expected %q, got %q", want, err.Error())
 	}
 }
@@ -810,7 +810,7 @@ func TestTransportOptions_ANegativeMaxRedirectsIsRejectedAtConfiguration(t *test
 	if !errors.Is(err, petstore.ErrInvalidMaxRedirects) {
 		t.Fatalf("expected ErrInvalidMaxRedirects, got %v", err)
 	}
-	if want := "invalid max redirects: must not be negative (got -1)"; err.Error() != want {
+	if want := "invalid maxRedirects: must be a non-negative integer (got -1)"; err.Error() != want {
 		t.Errorf("expected %q, got %q", want, err.Error())
 	}
 	zero, err := petstore.NewTransportOptionsBuilder().MaxRedirects(0).Build()

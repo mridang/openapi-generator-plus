@@ -30,6 +30,7 @@ use PetstoreClient\Models\StockItem;
 use PetstoreClient\Models\Swatch;
 use PetstoreClient\Models\Tag;
 use PetstoreClient\Models\TreeNode;
+use PetstoreClient\ValueSerializer;
 
 test('a geo point tuple round-trips through a JSON array with its elements in order', function (): void {
     $point = new GeoPoint(1.5, -2.25, 'north');
@@ -2045,6 +2046,19 @@ test('models decoded from the same JSON are equal and a nested change makes them
     expect($first->equals('Pet'))->toBeFalse();
     expect($first->equals(null))->toBeFalse();
 })->group('equality002');
+
+test('models that differ only in a secret field are not equal', function (): void {
+    $account = '{"username":"u","password":"a"}';
+    $decode = static function (string $json): \PetstoreClient\Models\Account {
+        $model = ObjectSerializer::deserialize($json, \PetstoreClient\Models\Account::class);
+        assert($model instanceof \PetstoreClient\Models\Account);
+
+        return $model;
+    };
+
+    expect($decode($account)->equals($decode($account)))->toBeTrue();
+    expect($decode($account)->equals($decode(str_replace('"a"', '"b"', $account))))->toBeFalse();
+})->group('equality010');
 
 test('a differing byte inside a map VALUE makes them unequal', function (): void {
     $base = ObjectSerializer::serialize(
@@ -5067,6 +5081,12 @@ test('every model round-trips random schema-valid values through JSON', function
         }
     }
 })->group('serialization850');
+
+test('a deep object parameter built from a model keeps its declaration order', function (): void {
+    $order = new Order(id: 1, complete: true);
+    expect(array_keys(ValueSerializer::serializeDeepObject('order', $order)))
+        ->toBe(['order[id]', 'order[status]', 'order[complete]']);
+})->group('serializationparam505');
 
 test('a union value in a list and a union default serialise to the branch wire value', function (): void {
     $json = str_replace(' ', '', ObjectSerializer::serialize(new Defaults()));

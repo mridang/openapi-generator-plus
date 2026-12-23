@@ -728,6 +728,10 @@ impl BaseApi {
             {
                 insert_header(&mut headers, "Authorization".to_string(), answer);
             }
+            /* A header of the caller replaces the one of the authenticator (D21). */
+            for (k, v) in &params.call.headers {
+                insert_header(&mut headers, k.clone(), v.clone());
+            }
             /* RFC 6265 -- cookie name is a token (RFC 7230 s3.2.6); cookie
              * value is *cookie-octet (US-ASCII excluding whitespace, DQUOTE,
              * comma, semicolon, backslash, controls). DO NOT URL-encode here:
@@ -921,6 +925,7 @@ impl BaseApi {
                             && refresh_request_headers(
                                 effective_auth,
                                 &mut headers,
+                                &params.call.headers,
                                 trace,
                                 hooked,
                                 params.method,
@@ -942,22 +947,32 @@ impl BaseApi {
              * first) and replay the request once. A multipart body with a
              * single-use file part is not replayed, and a failure to
              * re-authenticate leaves the original 401 to be reported. */
-            if response.status_code() == 401 && !renewed_after_401 && replayable {
+            /* A 401 to the caller's own Authorization says nothing about the
+             * authenticator's credential, so nothing is renewed and nothing is sent again. */
+            let own_authorization = params
+                .call
+                .headers
+                .keys()
+                .any(|name| name.eq_ignore_ascii_case("authorization"));
+            if response.status_code() == 401
+                && !renewed_after_401
+                && replayable
+                && !own_authorization
+            {
                 renewed_after_401 = true;
                 if let Some(auth) = effective_auth {
                     /* A 401 with a challenge the challenge authenticator (HTTP
                      * Digest) accepts is answered: the request is replayed once
                      * with the answer. */
-                    let challenge = response.headers().get("www-authenticate");
-                    if let Some(challenge) = challenge {
-                        if auth.accept_challenge(&challenge) {
-                            if let Some(answer) = auth.challenge_authorization(
-                                params.method,
-                                &request_target_of(&request_url),
-                            ) {
-                                insert_header(&mut headers, "Authorization".to_string(), answer);
-                                continue;
-                            }
+                    /* A server may send one line per scheme, so every line is read, joined as one value. */
+                    let challenge = response.headers().get_all("www-authenticate").join(", ");
+                    if auth.accept_challenge(&challenge) {
+                        if let Some(answer) = auth.challenge_authorization(
+                            params.method,
+                            &request_target_of(&request_url),
+                        ) {
+                            insert_header(&mut headers, "Authorization".to_string(), answer);
+                            continue;
                         }
                     }
                     if auth.invalidate_access_token().await {
@@ -985,6 +1000,7 @@ impl BaseApi {
                     && refresh_request_headers(
                         effective_auth,
                         &mut headers,
+                        &params.call.headers,
                         trace,
                         hooked,
                         params.method,
@@ -1582,6 +1598,7 @@ fn fits_budget(
 async fn refresh_request_headers(
     auth: Option<&dyn Authenticator>,
     headers: &mut HashMap<String, String>,
+    call_headers: &HashMap<String, String>,
     trace: &trace_context_util::TraceContext,
     hooked: bool,
     method: &str,
@@ -1600,6 +1617,10 @@ async fn refresh_request_headers(
         if let Some(answer) = auth.challenge_authorization(method, &request_target_of(request_url))
         {
             insert_header(headers, "Authorization".to_string(), answer);
+        }
+        /* A header of the caller replaces the one of the authenticator (D21). */
+        for (k, v) in call_headers {
+            insert_header(headers, k.clone(), v.clone());
         }
     }
     /* With a call hook the headers already carry the trace context as the hook
@@ -2442,6 +2463,49 @@ mod tests {
             "each attempt must carry a new id: {:?}",
             ids
         );
+    }
+
+    /* a request id of the caller is not the SDK's to change, so every attempt carries it. */
+    #[tokio::test]
+    /* bhv: retries060 */
+    async fn a_request_id_the_caller_sends_stays_the_same_on_every_retry() {
+        let (base_url, captured) = start_flaky_request_id_server(2);
+        let transport = crate::transport_options::TransportOptionsBuilder::new()
+            .inject_request_id(true)
+            .build()
+            .expect("valid transport options");
+        let client = Arc::new(crate::default_api_client::DefaultApiClient::new(Some(
+            transport,
+        )));
+        let config = ConfigurationBuilder::new().base_url(&base_url).build();
+        let api = BaseApi::new(client, config, None);
+        let params = InvokeApiParams {
+            operation: "TestApi.test",
+            method: "GET",
+            path: "/probe",
+            operation_id: "echo_operation",
+            url_template: "/items/{id}",
+            query_params: Vec::new(),
+            header_params: HashMap::from([("X-Request-ID".to_string(), "mine".to_string())]),
+            body: None,
+            multipart: None,
+            ordered_multipart: None,
+            source: None,
+            accepts: vec!["application/json"],
+            content_type: "application/json",
+            return_type: "",
+            auth: None,
+            call: CallOptions {
+                max_retries: Some(2),
+                ..CallOptions::default()
+            },
+            error_schemas: &[],
+        };
+
+        let _ = api.invoke_api(params).await;
+
+        let ids = captured.lock().unwrap().clone();
+        assert_eq!(vec!["mine"; 3], ids);
     }
 
     /* a default header in another case replaces the negotiated Accept

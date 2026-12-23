@@ -358,22 +358,43 @@ public class ValueSerializerTest
     [Trait("bhv", "serializationparam108")]
     public void ANestedObjectLeafInAStyledParameterIsRejectedWithASerializationError()
     {
-        var nested = new Dictionary<string, object?>
+        foreach (
+            object leaf in new object[]
+            {
+                new Dictionary<string, object?> { ["b"] = 1 },
+                new List<int> { 1, 2 },
+            }
+        )
         {
-            ["a"] = new Dictionary<string, object?> { ["b"] = 1 },
-        };
+            var nested = new Dictionary<string, object?> { ["a"] = leaf };
+            const string text =
+                "Parameter 'criteria' has a nested value under 'a', which cannot be written in this style";
 
-        Assert.Throws<SerializationException>(() =>
-            ValueSerializer.SerializeStyled(
-                "criteria",
-                nested,
-                "query",
-                "object",
-                null,
-                "form",
-                true
-            )
-        );
+            Assert.Equal(
+                text,
+                Assert
+                    .Throws<SerializationException>(() =>
+                        ValueSerializer.SerializeStyled(
+                            "criteria",
+                            nested,
+                            "query",
+                            "object",
+                            null,
+                            "form",
+                            true
+                        )
+                    )
+                    .Message
+            );
+            Assert.Equal(
+                text,
+                Assert
+                    .Throws<SerializationException>(() =>
+                        ValueSerializer.SerializeDeepObject("criteria", nested)
+                    )
+                    .Message
+            );
+        }
     }
 
     [Fact(DisplayName = "an unknown parameter style falls back to plain value serialization")]
@@ -453,11 +474,15 @@ public class ValueSerializerTest
     {
         var result = ValueSerializer.SerializeDeepObject(
             "filter",
-            new Dictionary<string, object?> { { "color", "blue" } }
+            new Dictionary<string, object?> { { "type", "dog" }, { "status", "active" } }
         );
 
-        Assert.Single(result);
-        Assert.Equal("blue", result["filter[color]"]);
+        Assert.Equal(new[] { "filter[status]", "filter[type]" }, result.Keys);
+        Assert.Equal("dog", result["filter[type]"]);
+        Assert.Equal(
+            new Dictionary<string, string> { ["expand[0]"] = "a", ["expand[1]"] = "b" },
+            ValueSerializer.SerializeDeepObject("expand", new List<string> { "a", "b" })
+        );
     }
 
     [Fact(
@@ -468,11 +493,32 @@ public class ValueSerializerTest
     {
         var result = ValueSerializer.SerializeDeepObject(
             "filter",
-            new Dictionary<string, object?> { { "type", "alpha" }, { "status", null } }
+            new Dictionary<string, object?>
+            {
+                { "b", "2" },
+                { "c", null },
+                { "a", "1" },
+            }
         );
 
-        Assert.False(result.ContainsKey("filter[status]"));
-        Assert.Equal("alpha", result["filter[type]"]);
+        Assert.Equal(new[] { "filter[a]", "filter[b]" }, result.Keys);
+        Assert.Equal(
+            "a,1,b,2",
+            ValueSerializer.SerializeStyled(
+                "filter",
+                new Dictionary<string, object?>
+                {
+                    { "b", "2" },
+                    { "c", null },
+                    { "a", "1" },
+                },
+                "query",
+                "object",
+                null,
+                "form",
+                false
+            )
+        );
     }
 
     [Fact(

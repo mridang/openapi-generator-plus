@@ -64,6 +64,7 @@ from petstore_client.errors.service_unavailable_exception import (
     ServiceUnavailableException,
 )
 from petstore_client.errors.pagination_exception import PaginationException
+from petstore_client.paginator import Paginator
 from petstore_client.errors.bad_gateway_exception import BadGatewayException
 from petstore_client.errors.client_exception import ClientException
 from petstore_client.errors.server_exception import ServerException
@@ -4888,6 +4889,26 @@ class TestAutomaticRetries:
         assert len(ids) == 3
         assert len(set(ids)) == 3
 
+    @pytest.mark.bhv("retries060")
+    async def test_a_request_id_the_caller_sends_stays_the_same_on_every_retry(
+        self, scripted: Any
+    ) -> None:
+        server = scripted((503, _SOON, "{}"), (503, _SOON, "{}"), _OK)
+        api = _retry_api(server, max_retries=2, inject_request_id=True)
+
+        await api.call(
+            "GET",
+            "/x",
+            {},
+            {"X-Request-ID": "mine"},
+            None,
+            ["application/json"],
+            "",
+            None,
+        )
+
+        assert [r["x-request-id"] for r in server.requests] == ["mine"] * 3
+
     @pytest.mark.bhv("retries034")
     async def test_a_string_body_is_sent_again_unchanged_on_every_retry(
         self, scripted: Any
@@ -5147,6 +5168,34 @@ class TestUnauthorizedReplay:
         assert auth.invalidations == 1
         assert len(server.requests) == 2
 
+    @pytest.mark.bhv("authintegration020")
+    async def test_a_per_call_authorization_header_replaces_the_authenticators_and_a_401_to_it_renews_nothing(
+        self, scripted: Any
+    ) -> None:
+        server = scripted((401, {}, "{}"))
+        auth = OAuthStubAuthenticator()
+
+        with pytest.raises(UnauthorizedException):
+            await _retry_api(server).call_result(
+                "GET",
+                "/items",
+                {},
+                {},
+                None,
+                ["application/json"],
+                "application/json",
+                None,
+                auth,
+                request_options=FindPetsByStatusOptions(
+                    headers={"authorization": "Bearer mine"}
+                ),
+            )
+
+        assert [request["authorization"] for request in server.requests] == [
+            "Bearer mine"
+        ]
+        assert auth.invalidations == 0
+
     @pytest.mark.bhv("retries002")
     async def test_a_bearer_authenticator_never_replays(self, scripted: Any) -> None:
         server = scripted((401, {}, "{}"), _OK)
@@ -5211,7 +5260,8 @@ class TestUnauthorizedReplay:
 _DIGEST_CHALLENGE: Reply = (
     401,
     {
-        "WWW-Authenticate": 'Basic realm="other", Digest realm="r", nonce="n", qop="auth"'
+        "WWW-Authenticate": 'Basic realm="other"',
+        "www-authenticate": 'Digest realm="r", nonce="n", qop="auth"',
     },
     "{}",
 )
@@ -6223,7 +6273,7 @@ class TestRetryOutcomesAndBodyReplay:
         assert server.bodies[1] == ""
 
     @pytest.mark.bhv("misc224")
-    async def test_transport_default_headers_are_not_sent_to_another_origin_after_a_redirect(
+    async def test_credential_default_headers_are_not_sent_to_another_origin_after_a_redirect(
         self,
     ) -> None:
         pool = _ScriptedPool(
@@ -7596,6 +7646,52 @@ class TestPagedLists:
             _pet_api(server, max_retries=2).list_pet_catalog_pages()
         ) == ["p0-0", "p1-0"]
         assert _params_seen(server, "cursor") == [None, None, "c1"]
+
+    @pytest.mark.bhv("pagination033")
+    async def test_a_link_header_on_several_lines_is_read_whole_and_a_rel_next_on_the_second_line_is_followed(
+        self,
+    ) -> None:
+        asked: list[Optional[str]] = []
+
+        async def fetch(url: Optional[str]) -> ApiResult[list[str]]:
+            asked.append(url)
+            links = [
+                ("Link", '</items?page=0>; rel="prev"'),
+                ("Link", '</items?page=2>; rel="next"'),
+            ]
+            return ApiResult(
+                200,
+                [f"i{len(asked)}"],
+                "",
+                ResponseHeaders(links if url is None else []),
+            )
+
+        pages = Paginator.of_link(
+            "http://localhost/items", fetch, lambda body: body, "/items"
+        )
+        assert [item async for item in pages] == ["i1", "i2"]
+        assert asked == [None, "http://localhost/items?page=2"]
+
+    @pytest.mark.bhv("pagination034")
+    @pytest.mark.parametrize("next_url", ["", "  "])
+    async def test_an_empty_or_blank_next_url_in_the_body_ends_the_list_after_one_request(
+        self, next_url: str
+    ) -> None:
+        asked: list[Optional[str]] = []
+
+        async def fetch(url: Optional[str]) -> ApiResult[list[str]]:
+            asked.append(url)
+            return ApiResult(200, ["i0"], "", ResponseHeaders())
+
+        pages = Paginator.of_next_url(
+            "http://localhost/items",
+            fetch,
+            lambda body: body,
+            lambda _body: next_url,
+            "/items",
+        )
+        assert [item async for item in pages] == ["i0"]
+        assert asked == [None]
 
     @pytest.mark.bhv("pagination029")
     async def test_a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_refused(

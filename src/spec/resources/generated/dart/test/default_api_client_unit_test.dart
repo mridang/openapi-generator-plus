@@ -2298,7 +2298,7 @@ void main() {
     );
 
     test(
-      'strips default headers and credential named headers on a cross origin redirect',
+      'strips credential named headers and keeps the other default headers on a cross origin redirect',
       tags: ['redirects025'],
       () async {
         final seen = <String, String?>{};
@@ -2306,6 +2306,8 @@ void main() {
         target.listen((request) {
           seen['x-tenant-token'] = request.headers.value('x-tenant-token');
           seen['x-custom-secret'] = request.headers.value('x-custom-secret');
+          seen['x-tenant'] = request.headers.value('x-tenant');
+          seen['x-default-token'] = request.headers.value('x-default-token');
           seen['x-trace'] = request.headers.value('x-trace');
           request.response
             ..statusCode = 200
@@ -2322,7 +2324,12 @@ void main() {
         });
 
         try {
-          final client = DefaultApiClient();
+          final client = DefaultApiClient(
+            transportOptions: TransportOptionsBuilder().defaultHeaders({
+              'X-Tenant': 'acme',
+              'X-Default-Token': 'd',
+            }).build(),
+          );
           await client
               .sendRequest('GET', 'http://localhost:${source.port}/start', {
                 'X-Tenant-Token': 'secret-1',
@@ -2330,6 +2337,8 @@ void main() {
                 'X-Trace': 'keep',
               }, null);
           expect(seen['x-tenant-token'], isNull);
+          expect(seen['x-default-token'], isNull);
+          expect(seen['x-tenant'], equals('acme'));
           expect(seen['x-custom-secret'], isNull);
           expect(seen['x-trace'], equals('keep'));
         } finally {
@@ -2919,13 +2928,13 @@ void main() {
     );
 
     test(
-      'transport default headers are not sent to another origin after a redirect',
+      'credential default headers are not sent to another origin after a redirect',
       tags: ['misc224'],
       () async {
         final seen = <String?>[];
         final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         target.listen((request) {
-          seen.add(request.headers.value('x-probe'));
+          seen.add(request.headers.value('x-probe-token'));
           request.response.close();
         });
         final source = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2939,7 +2948,7 @@ void main() {
         try {
           final transport = TransportOptionsBuilder()
               .followRedirects(true)
-              .defaultHeader('X-Probe', 'transport')
+              .defaultHeader('X-Probe-Token', 'transport')
               .build();
           final client = DefaultApiClient(transportOptions: transport);
           await client.sendRequest(
@@ -4691,6 +4700,32 @@ void main() {
         } finally {
           await server.close();
         }
+      },
+    );
+
+    test(
+      'a multipart part that cannot be serialized raises the serialization error and sends nothing',
+      tags: ['serializationwire511'],
+      () async {
+        var requests = 0;
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .httpClient(
+                MockClient((_) async {
+                  requests++;
+                  return http.Response('', 204);
+                }),
+              )
+              .build(),
+        );
+
+        await expectLater(
+          client.sendRequest('POST', 'http://example.com/upload', {}, {
+            'meta': {'v': double.nan},
+          }),
+          throwsA(isA<SerializationException>()),
+        );
+        expect(requests, equals(0));
       },
     );
 
@@ -7169,6 +7204,35 @@ void main() {
             equals(1),
             reason: 'a stalled body is not retried',
           );
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
+      'a request without a body carries no content length unless its method is POST PUT or PATCH',
+      tags: ['headers810'],
+      () async {
+        final lengths = <String?>[];
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          lengths.add(request.headers.value('content-length'));
+          request.response
+            ..statusCode = 204
+            ..close();
+        });
+        try {
+          final client = DefaultApiClient();
+          for (final method in ['GET', 'DELETE', 'POST']) {
+            await client.sendRequest(
+              method,
+              'http://127.0.0.1:${server.port}/items',
+              {},
+              null,
+            );
+          }
+          expect(lengths, equals([null, null, '0']));
         } finally {
           await server.close();
         }

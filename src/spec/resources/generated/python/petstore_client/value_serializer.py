@@ -530,11 +530,16 @@ class ValueSerializer:
             fields = (
                 value.model_dump(by_alias=True, exclude_none=True)
                 if isinstance(value, BaseModel)
-                else {k: v for k, v in value.items() if v is not None}
+                else dict(
+                    sorted(
+                        ((str(k), v) for k, v in value.items() if v is not None),
+                        key=lambda kv: kv[0],
+                    )
+                )
             )
             pairs: List[Tuple[str, str]] = []
             for key, item in fields.items():
-                cls._refuse_object_leaf(name, key, item)
+                cls._refuse_nested_value(name, key, item)
                 pairs.append(
                     (checked(str(key)), checked(ObjectSerializer.stringify(item)))
                 )
@@ -727,11 +732,16 @@ class ValueSerializer:
         fields = (
             value.model_dump(by_alias=True, exclude_none=True)
             if isinstance(value, BaseModel)
-            else {k: v for k, v in value.items() if v is not None}
+            else dict(
+                sorted(
+                    ((str(k), v) for k, v in value.items() if v is not None),
+                    key=lambda kv: kv[0],
+                )
+            )
         )
         pairs: List[Tuple[str, str]] = []
         for key, item in fields.items():
-            cls._refuse_object_leaf(param_name, key, item)
+            cls._refuse_nested_value(param_name, key, item)
             text = ObjectSerializer.stringify(item)
             if location == "path":
                 pairs.append(
@@ -778,7 +788,11 @@ class ValueSerializer:
                 items under their indexes.
 
         Returns:
-            A dict of expanded keys to serialized values.
+            The expanded keys and their values, a model's in declaration order
+            and a dict's in key order.
+
+        Raises:
+            SerializationException: When a property is itself an object or an array.
         """
         result: Dict[str, str] = {}
         if value is None:
@@ -787,16 +801,15 @@ class ValueSerializer:
         if isinstance(value, list):
             entries = list(enumerate(value))
         else:
-            fields = (
-                value.model_dump(by_alias=True, exclude_none=True)
+            entries = (
+                list(value.model_dump(by_alias=True, exclude_none=True).items())
                 if isinstance(value, BaseModel)
-                else value
+                else sorted(value.items(), key=lambda kv: str(kv[0]))
             )
-            entries = sorted(fields.items(), key=lambda kv: str(kv[0]))
         for key, val in entries:
             if val is None:
                 continue
-            ValueSerializer._refuse_object_leaf(param_name, key, val)
+            ValueSerializer._refuse_nested_value(param_name, key, val)
             result[f"{param_name}[{key}]"] = ObjectSerializer.stringify(val)
         return result
 
@@ -837,32 +850,25 @@ class ValueSerializer:
             elif isinstance(item, (list, tuple, set, frozenset)):
                 texts = []
                 for part in item:
-                    cls._refuse_object_leaf(param_name, name, part)
+                    cls._refuse_nested_value(param_name, name, part)
                     texts.append(ObjectSerializer.stringify(part))
                 if not texts:
                     continue
                 written = texts if form is None else form.join(texts)
             else:
-                cls._refuse_object_leaf(param_name, name, item)
+                cls._refuse_nested_value(param_name, name, item)
                 written = ObjectSerializer.stringify(item)
             result[name] = cls.maybe_allow_reserved(written, name in reserved)
         return result
 
     @staticmethod
-    def _refuse_object_leaf(param_name: str, key: Any, item: Any) -> None:
-        """Refuse a property whose value is itself an object.
+    def _refuse_nested_value(param_name: str, key: Any, item: Any) -> None:
+        """Refuse a property whose value is itself an object or an array (D47).
 
-        A nested object has no styled wire form, so ``stringify`` would write
-        its Python repr. The other SDKs refuse it with a serialization error,
-        and so does this one.
+        No style can write one, so ``stringify`` would write its Python repr.
         """
-        if isinstance(item, (BaseModel, dict)):
+        if isinstance(item, (BaseModel, dict, list, tuple, set, frozenset)):
             raise SerializationException(
-                f"Parameter '{param_name}' property '{key}' is an object; "
-                "a nested object cannot be written as a styled parameter"
-            )
-        if isinstance(item, (list, tuple, set, frozenset)):
-            raise SerializationException(
-                f"Parameter '{param_name}' property '{key}' is an array; "
-                "an array inside an object cannot be written as a styled parameter"
+                f"Parameter '{param_name}' has a nested value under '{key}', "
+                "which cannot be written in this style"
             )

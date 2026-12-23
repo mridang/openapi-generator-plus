@@ -1752,4 +1752,11 @@ class BetterNodeCodegenTest {
         new BetterNodeCodegen().decorateErrorSchemaContext(bare);
         assertEquals("", bare.get("superStatusArgument"));
     }
+
+  @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "a \\\"b\\\" c's */ d ]]> $e #{f} \\\\g",
+        new BetterNodeCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
 }

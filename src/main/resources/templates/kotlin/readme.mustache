@@ -1,8 +1,8 @@
 # {{{appNameBaseMarkdown}}} SDK
 
 Auto-generated Kotlin SDK client for the {{{appNameMarkdown}}} API.
-{{#kotlinClient.hasInfoBlock}}
 
+{{#kotlinClient.hasInfoBlock}}
 ## API information
 
 {{#kotlinClient.appSummary}}
@@ -26,7 +26,6 @@ Auto-generated Kotlin SDK client for the {{{appNameMarkdown}}} API.
 {{/kotlinClient.infoTermsOfService}}
 
 {{/kotlinClient.hasInfoBlock}}
-
 ## Requirements
 
 - **Kotlin** 2.2 (Kotlin Multiplatform — `jvm` target)
@@ -54,60 +53,49 @@ import kotlinx.coroutines.runBlocking
 {{>usage_statements}}
 ```
 
-## Build
+### Raw responses
 
-```bash
-gradle build
+Every operation has a `*WithHttpInfo` variant that returns an `ApiResult`
+holding the status code, the response headers (lower-cased names) and the
+decoded body; use it when you need to read a header. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers. A declared `Set-Cookie` header is a list of every cookie line.
+
+### Timeouts
+
+`TransportOptions.builder().timeout(5000)` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `null` waits indefinitely.
+
+`TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
+
+### Automatic retries
+
+A failed request is sent again up to twice (`TransportOptions.maxRetries`,
+default 2; `0` turns retries off). A request is retried after a network error
+that happened before any response arrived, and after a 408, 409, 429 or 5xx
+answer except 501. The wait starts at 0.5 seconds, doubles up to 8 seconds and
+loses up to 25% of its length at random; a `Retry-After` header (seconds or an
+HTTP date) replaces it, capped at 60 seconds. Retries share the one end-to-end
+`timeout`: a wait that does not fit in what is left of it ends the retrying and
+the last answer or error is reported. A timeout is never retried, and
+cancelling the calling coroutine stops the wait. Every retry is a new request:
+its headers are built again (a new `X-Request-ID`), and the body is sent again. A request whose
+body is a single-use `BodySource` is never retried.
+
+```kotlin statements
+import {{invokerPackage}}.TransportOptions
+
+val transport = TransportOptions.builder().maxRetries(0).build()
 ```
 
-## Test
+`TransportOptions.builder().clock(clock)` injects the clock the SDK reads time from and waits on: a `Clock` (by default `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `CallInfo.clock` is the clock the client was built with, so a call hook that needs the start of a call reads it there. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
-```bash
-gradle test
-```
+### Expired tokens
 
-## Lint, format & static analysis
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
-The SDK ships with two configured tools:
+### Request id
 
-- **ktlint** — formatter / style enforcer (`org.jlleitschuh.gradle.ktlint`)
-- **detekt** — linter + static analyser with the `detekt-formatting`
-  and `detekt-rules-libraries` rulesets enabled
+The SDK sends no request id by default. `TransportOptions.builder().injectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
 
-Run them together:
-
-```bash
-gradle ktlintCheck detekt
-```
-
-To auto-fix formatting issues:
-
-```bash
-gradle ktlintFormat
-```
-
-## Package
-
-- Group: `{{groupId}}`
-- Artifact: `{{artifactId}}`
-- Version: `{{artifactVersion}}`
-{{#kotlinClient.repositoryUrl}}
-- Repository: {{{.}}}
-{{/kotlinClient.repositoryUrl}}
-{{#kotlinClient.homepageUrl}}
-- Homepage: {{{.}}}
-{{/kotlinClient.homepageUrl}}
-{{#kotlinClient.documentationUrl}}
-- Documentation: {{{.}}}
-{{/kotlinClient.documentationUrl}}
-{{#kotlinClient.issueTrackerUrl}}
-- Issues: {{{.}}}
-{{/kotlinClient.issueTrackerUrl}}
-{{#kotlinClient.authors}}
-- Authors: {{#names}}{{separator}}{{{name}}}{{/names}}
-{{/kotlinClient.authors}}
-
-## Cancellation
+### Cancellation
 
 Operations are `suspend` functions, so cancellation is coroutine cancellation:
 cancel the calling coroutine (or use `withTimeout`) and the request is aborted.
@@ -131,7 +119,7 @@ suspend fun {{operation.operationId}}WithinTwoSeconds(client: {{clientClassName}
 ```
 {{/kotlinClient.examples}}
 
-## Streaming
+### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (`use { }`). `readAll()` reads the rest into memory and leaves the stream closed.
 {{#kotlinClient.binaryStreams}}
@@ -214,7 +202,7 @@ suspend fun readEvents(client: {{clientClassName}}{{#arguments}}, {{argument.par
 
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
 
-## Pagination
+### Pagination
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Collect `items()` for a `Flow<T>` of the items, or `pages()` for a `Flow<Page<T, C>>` of `Page<T, C>` values with `items`, `nextCursor` and `result`, the same `ApiResult` that the `WithHttpInfo` variant returns, so the status and headers stay reachable. Collecting again starts again from the starting position.
 {{#kotlinClient.pagedSections}}
@@ -254,7 +242,7 @@ A list whose page body carries the next URL in a property (a next URL list) is f
 
 {{{decided.clientPagingDetection}}}
 
-## Custom HTTP client
+### Custom HTTP client
 
 `TransportOptions.builder().httpClient(myKtorClient)` sends every request
 through your own Ktor `HttpClient`, which must be built with `followRedirects = false`
@@ -264,7 +252,7 @@ it: you own its lifecycle. It cannot be combined with `proxy`, `caCertPath` or
 `verifySsl(false)`; `build()` rejects the combination, so configure proxy and
 TLS on the client you supply.
 
-## Testing your code
+### Testing your code
 
 Every API group has an interface (`{{#kotlinClient.firstGroups}}{{apiInterfaceName}}{{/kotlinClient.firstGroups}}`) and the client has one (`{{clientInterfaceName}}`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
@@ -303,44 +291,51 @@ fun main() {
 
 A new operation in the API adds a method to the interface, so a fake that implements the whole interface stops compiling after you regenerate; delegate to a base fake with `by` or use a proxy like this one, so only the operation you fake is written.
 
-## Raw responses, timeouts and request ids
+### Per-call options
 
-Every operation has a `*WithHttpInfo` variant that returns an `ApiResult`
-holding the status code, the response headers (lower-cased names) and the
-decoded body; use it when you need to read a header. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers. A declared `Set-Cookie` header is a list of every cookie line.
+Every operation takes an options object, also an operation with no parameters and no
+security. Besides the operation's own parameters it carries `timeout` (milliseconds,
+one end-to-end budget for this call), `headers` (sent with this call only; a header
+of the same name set anywhere else is replaced), `maxRetries` (`0` turns the
+retries of this call off) and `rawQuery`. Each replaces the client-wide setting
+for that call and leaves it as it was for every other.
+`rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
-`TransportOptions.timeout` is in milliseconds (default 60000) and is one
-end-to-end budget for the whole call: connection, every redirect hop and the
-response body. When it elapses the call raises `NetworkTimeoutException`.
-With `injectRequestId(true)` (off by default), the SDK sends a generated
-`X-Request-ID` header on every request, and a header of the same name that you
-supply always wins.
+{{>per_call_options}}
 
-## Retries
+### Hooks and telemetry
 
-A failed request is sent again up to twice (`TransportOptions.maxRetries`,
-default 2; `0` turns retries off). A request is retried after a network error
-that happened before any response arrived, and after a 408, 409, 429 or 5xx
-answer except 501. The wait starts at 0.5 seconds, doubles up to 8 seconds and
-loses up to 25% of its length at random; a `Retry-After` header (seconds or an
-HTTP date) replaces it, capped at 60 seconds. Retries share the one end-to-end
-`timeout`: a wait that does not fit in what is left of it ends the retrying and
-the last answer or error is reported. A timeout is never retried, and
-cancelling the calling coroutine stops the wait. Every retry is a new request:
-its headers are built again (a new `X-Request-ID`), and the body is sent again. A request whose
-body is a single-use `BodySource` is never retried.
+Every operation calls one small, optional hook around the call. The hook can edit the request headers before the send and observe the status or the error afterwards. With no hook set nothing changes, and the hook is the only seam for tracing.
+
+`start` runs once per operation call, however many sends happen inside it (retries, the one replay after a `401`), after the request headers are final and before the body is encoded. It receives the call (`operationId` as written in the spec, `method`, `urlTemplate`, the `url` without its query string and `serverAddress`) and the headers, which it may read and replace; what it sets is on every send of the call. It returns an observer, or nothing. The observer's `finish` runs exactly once, whatever way the call ends, with the `statusCode` (0 when no response arrived), the lower-cased response `headers` (nothing when no response arrived) and the very error the caller receives. An error thrown by `start` reaches the caller unchanged, nothing is sent and `finish` is not called; an error thrown by `finish` is swallowed. A hook never changes the result or the error of a call, and it also runs when you supply your own transport. Several hooks are combined with `chain`, which starts them in the order given and finishes them in the reverse order.
 
 ```kotlin statements
-import {{invokerPackage}}.TransportOptions
+import {{invokerPackage}}.CallHook
+import {{invokerPackage}}.CallObserver
+import {{invokerPackage}}.{{clientClassName}}
 
-val transport = TransportOptions.builder().maxRetries(0).build()
+val hook = CallHook { info, headers ->
+    headers["X-Request-Source"] = "reports"
+    CallObserver { outcome -> println("${info.operationId} ended with ${outcome.statusCode}") }
+}
+val client = {{clientClassName}}.withToken("https://api.example.com", "token", callHook = hook)
 ```
 
-`TransportOptions.builder().clock(clock)` injects the clock the SDK reads time from and waits on: a `Clock` (by default `SystemClock`) that supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `CallInfo.clock` is the clock the client was built with, so a call hook that needs the start of a call reads it there. `TransportOptions.builder().jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+The hook runs inline on the calling coroutine, so it must not block.
+{{#kotlinClient.hasOpenTelemetryAdapter}}
 
-`TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
+The optional `OpenTelemetryCallHook` records one span, one request count and one duration value per call. It is built on the OpenTelemetry API package only; add `io.opentelemetry:opentelemetry-api` to your project to use it. The span is named with the operation id, has kind client and is a child of the active span; the hook injects `traceparent` itself. Attributes are `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure); the instruments are the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`), whose own count equals the counter; the duration value is `CallOutcome.duration`, the time from the start of the call to its end, on the client's clock. The instrumentation scope is `{{artifactId}}` with the SDK version. Without a configured provider the hook does nothing.
 
-{{#kotlinClient.schemeDescriptions}}
+```kotlin statements
+import {{invokerPackage}}.{{clientClassName}}
+import {{invokerPackage}}.OpenTelemetryCallHook
+
+val client = {{clientClassName}}.withToken("https://api.example.com", "token", callHook = OpenTelemetryCallHook.create())
+```
+
+`OpenTelemetryCallHook.create(openTelemetry)` uses the instance you give it instead of the global one.
+{{/kotlinClient.hasOpenTelemetryAdapter}}
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
@@ -351,6 +346,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `{{operation.operationId}}` | `{{operation.httpMethod}} {{{operation.path}}}` | {{{scope}}} |
 {{/kotlinClient.operations}}
 
+{{#kotlinClient.schemeDescriptions}}
 ### Security schemes
 
 {{#rows}}
@@ -358,8 +354,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 {{/rows}}
 
 {{/kotlinClient.schemeDescriptions}}
-
-## Credentials
+### Credentials
 
 A credential you pass to an authenticator always wins. When you pass none, the
 authenticator reads an environment variable once, when it is built, and an empty
@@ -393,7 +388,7 @@ fun rotatingAuthenticator(currentToken: suspend () -> String): BearerAuthenticat
 ```
 
 {{#kotlinClient.hasClientSchemes}}
-## Credentials per security scheme
+### Credentials per security scheme
 
 `{{clientClassName}}(host, <scheme> = credential, transportOptions)` takes one optional
 credential for each security scheme of the API, named after the scheme:{{#kotlinClient.schemes}}{{separator}} `{{{scheme.argName}}}`{{/kotlinClient.schemes}}.
@@ -412,42 +407,30 @@ The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthen
 HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
 
 {{/kotlinClient.hasDigestAuth}}
-## Closing the client
+### Cookie parameters
 
-`close()` is graceful and idempotent: a request already in flight finishes, the transport
-the SDK created is released after the last one, and a request issued afterwards fails with
-`IllegalStateException`. Streams that are still open are cancelled. A Ktor client you supplied is never closed.
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `IllegalArgumentException` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
 
-## Cookie parameters
-
-A cookie parameter is sent as you give it when every character is a legal RFC 6265
-cookie-octet, and otherwise fails with `IllegalArgumentException` before anything is sent.
-Percent-encode a value that needs it first; the SDK does not encode cookie values.
-
-## Per-call options
-
-Every operation takes an options object, also an operation with no parameters and no
-security. Besides the operation's own parameters it carries `timeout` (milliseconds,
-one end-to-end budget for this call), `headers` (sent with this call only; a header
-of the same name set anywhere else is replaced), `maxRetries` (`0` turns the
-retries of this call off) and `rawQuery`. Each replaces the client-wide setting
-for that call and leaves it as it was for every other.
-`rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
-
-{{>per_call_options}}
-
-## Errors
+### Errors
 
 Every `ApiException` has `requestMethod` and `requestPath` (the path of the
 request, without its query string) next to `statusCode`, the headers and the
 body, and its string form shows them on a `Request:` line. They are null for an
 exception you built yourself.
 
-When an operation declares several `2xx` responses with different schemas, its
-result is a union and the body is decoded by the status code the server sent, not
-by guessing from its shape.
+### Operations with several success responses
 
-## Response compression
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `asVariant()` reads it, and is `null` when it holds another schema.
+
+### Models
+
+Models are immutable: a model is a `data class` whose properties are all `val`. `copy(name = "x")` returns a changed copy and leaves the original as it was. The copy is shallow, so a list or map property still refers to the same collection. A union (`oneOf` or `anyOf`) is read with `asVariant()`, which returns `null` when it holds another schema.
+
+### Closing the client
+
+`client.close()` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `IllegalStateException`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a Ktor `HttpClient` you supplied.
+
+### Response compression
 
 The SDK sends `Accept-Encoding: gzip, deflate` and decodes the answer itself;
 `br` and `zstd` are offered too when `org.brotli:dec` and `com.github.luben:zstd-jni` are on the
@@ -457,84 +440,95 @@ headers.
 
 To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder("zstd") { encoded -> Zstd.decompress(encoded) }`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
-## Logging
+### Logging
 
 The SDK writes no logs. To see requests and responses, pass your own Ktor
 `HttpClient` with the `Logging` plugin installed through
 `TransportOptions.builder().httpClient(...)`; headers that carry credentials are
 masked in the string form of an exception.
 
-## Hooks and telemetry
+### Configuration and transport options
 
-Every operation calls one small, optional hook around the call. The hook can edit the request headers before the send and observe the status or the error afterwards. With no hook set nothing changes, and the hook is the only seam for tracing.
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
 
-`start` runs once per operation call, however many sends happen inside it (retries, the one replay after a `401`), after the request headers are final and before the body is encoded. It receives the call (`operationId` as written in the spec, `method`, `urlTemplate`, the `url` without its query string and `serverAddress`) and the headers, which it may read and replace; what it sets is on every send of the call. It returns an observer, or nothing. The observer's `finish` runs exactly once, whatever way the call ends, with the `statusCode` (0 when no response arrived), the lower-cased response `headers` (nothing when no response arrived) and the very error the caller receives. An error thrown by `start` reaches the caller unchanged, nothing is sent and `finish` is not called; an error thrown by `finish` is swallowed. A hook never changes the result or the error of a call, and it also runs when you supply your own transport. Several hooks are combined with `chain`, which starts them in the order given and finishes them in the reverse order.
+### Versioning
 
-```kotlin statements
-import {{invokerPackage}}.CallHook
-import {{invokerPackage}}.CallObserver
-import {{invokerPackage}}.{{clientClassName}}
+The version of this package is `{{artifactVersion}}`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
 
-val hook = CallHook { info, headers ->
-    headers["X-Request-Source"] = "reports"
-    CallObserver { outcome -> println("${info.operationId} ended with ${outcome.statusCode}") }
-}
-val client = {{clientClassName}}.withToken("https://api.example.com", "token", callHook = hook)
+## Development
+
+The package has a `Makefile` with a target for each step below.
+
+### Build
+
+```bash
+gradle build
 ```
 
-The hook runs inline on the calling coroutine, so it must not block.
-{{#kotlinClient.hasOpenTelemetryAdapter}}
+### Test
 
-The optional `OpenTelemetryCallHook` records one span, one request count and one duration value per call. It is built on the OpenTelemetry API package only; add `io.opentelemetry:opentelemetry-api` to your project to use it. The span is named with the operation id, has kind client and is a child of the active span; the hook injects `traceparent` itself. Attributes are `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure); the instruments are the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`), whose own count equals the counter; the duration value is `CallOutcome.duration`, the time from the start of the call to its end, on the client's clock. The instrumentation scope is `{{artifactId}}` with the SDK version. Without a configured provider the hook does nothing.
-
-```kotlin statements
-import {{invokerPackage}}.{{clientClassName}}
-import {{invokerPackage}}.OpenTelemetryCallHook
-
-val client = {{clientClassName}}.withToken("https://api.example.com", "token", callHook = OpenTelemetryCallHook.create())
+```bash
+gradle test
 ```
 
-`OpenTelemetryCallHook.create(openTelemetry)` uses the instance you give it instead of the global one.
-{{/kotlinClient.hasOpenTelemetryAdapter}}
+### Format and lint
 
-## Versioning
+The SDK ships with two configured tools:
 
-The version in the build file (`{{artifactVersion}}`) comes from the `artifactVersion`
-generator option; publish releases with semantic versioning so that callers can
-rely on the major number. The generated code needs the JVM 17 or newer, the floor
-the build and the static analysis target.
+- **ktlint** — formatter / style enforcer (`org.jlleitschuh.gradle.ktlint`)
+- **detekt** — linter + static analyser with the `detekt-formatting`
+  and `detekt-rules-libraries` rulesets enabled
+
+Run them together:
+
+```bash
+gradle ktlintCheck detekt
+```
+
+To auto-fix formatting issues:
+
+```bash
+gradle ktlintFormat
+```
+
+### Dependency audit
+
+The package has no `audit` target, because the toolchain has no audit command of its own. Use the dependency alerts of your repository host.
+
+### Package
+
+- Group: `{{groupId}}`
+- Artifact: `{{artifactId}}`
+- Version: `{{artifactVersion}}`
+{{#kotlinClient.repositoryUrl}}
+- Repository: {{{.}}}
+{{/kotlinClient.repositoryUrl}}
+{{#kotlinClient.homepageUrl}}
+- Homepage: {{{.}}}
+{{/kotlinClient.homepageUrl}}
+{{#kotlinClient.documentationUrl}}
+- Documentation: {{{.}}}
+{{/kotlinClient.documentationUrl}}
+{{#kotlinClient.issueTrackerUrl}}
+- Issues: {{{.}}}
+{{/kotlinClient.issueTrackerUrl}}
+{{#kotlinClient.authors}}
+- Authors: {{#names}}{{separator}}{{{name}}}{{/names}}
+{{/kotlinClient.authors}}
+
+## Platform notes
+
+**Ambient proxy settings.**
+
+`TransportOptions.builder().proxy(...)` is the way to configure a proxy, but it is not the
+only source on the JVM: when no proxy is configured, the Ktor CIO engine asks the JVM's
+default `ProxySelector`, so `http.proxyHost` and the system proxy settings apply. The engine
+offers no way to ask for a direct connection, so the SDKs' rule that ambient proxy settings
+are ignored cannot hold here; set a `ProxySelector` of your own if you need to override it.
 
 ## Caveats
 
-### Optional and nullable
-
-A property that is optional and a property that is nullable are both a nullable type
-(`T?`), so an absent key and an explicit `null` read the same once decoded. A required
-property that is nullable keeps its key: it is written as `null` when unset, and must be
-present when decoding. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
-
-### Unknown enum values and discriminators
-
-A value the SDK does not know fails loudly: an enum value outside the declared set, and
-a discriminator value with no matching subtype, both raise `SerializationException`
-rather than falling back to a default or dropping the field.
-
-### Repeated response headers
-
-`ApiResult.headers` and `ApiException.responseHeaders` keep every repeated line of a header, in
-the order received, under its lower-cased name, and nothing is joined. `get(name)` (or `headers[name]`)
-returns the first value, and `getAll(name)` returns every value as a list, empty when the response does
-not carry the header. A `Set-Cookie` whose `Expires` contains a comma comes back intact. Error text
-still masks the cookie values.
-
-### Configuration and transport options
-
-`Configuration` (base URL and default headers of an API class) and `TransportOptions`
-(proxy, TLS, timeout, retries, redirects of the HTTP client) are separate on purpose: the
-first says what is sent, the second how. `{{clientClassName}}` builds the `Configuration` from the
-authenticator's host, and you pass `TransportOptions` next to it.
-
-### Decimal / `format: number` precision
+### Decimal precision
 
 `format: number` / `format: decimal` fields are typed as
 `java.math.BigDecimal` and serialized through a precision-preserving
@@ -554,6 +548,18 @@ yourself.
 
 `format: int64` is unaffected — Kotlin's `Long` natively represents the
 full 64-bit range without precision loss.
+
+### Optional and nullable
+
+A property that is optional and a property that is nullable are both a nullable type (`T?`), so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
+
+### Unknown enum values and discriminators
+
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
+
+### Response headers
+
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `get(name)` returns the first value and `getAll(name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Schema constraints
 
@@ -575,7 +581,7 @@ Constraint validation can be turned on with the `validateConstraints` configurat
 
 ## Not supported
 
-### Webhooks and callbacks (#53)
+### Webhooks and callbacks
 
 This SDK is **client → server** only. Spec entries describing
 server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
@@ -584,21 +590,17 @@ generation. If you need to receive webhook deliveries, write the
 handler yourself and use this SDK only to deserialize the incoming
 payload (e.g. by reusing the relevant request-body model).
 
-### XML bodies and `nodeType` (#70, #88)
+### XML bodies and `nodeType`
 
-Only JSON, form, multipart and binary bodies are generated. An operation
-that offers only `application/xml` has no usable request or response
-body; encode and decode the XML yourself.
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
 
-### Link Objects (#78)
+### Link Objects
 
-Response `links` are ignored; build the follow-up call yourself.
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
 
-### Mutual TLS security schemes (#90)
+### Mutual TLS security schemes
 
-A `mutualTLS` security scheme is not generated. Configure the client
-certificate on the Ktor `HttpClient` you pass to
-`TransportOptions.builder().httpClient(...)`.
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own Ktor `HttpClient` and pass it as described under Custom HTTP client.
 
 ### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
 
@@ -607,14 +609,6 @@ also required" are **not enforced** by this SDK. No mainstream
 OpenAPI client codegen implements them. The server is the authoritative
 validator; if you want client-side checking, plug in a JSON Schema
 validator library for your language.
-
-### Ambient proxy settings
-
-`TransportOptions.builder().proxy(...)` is the way to configure a proxy, but it is not the
-only source on the JVM: when no proxy is configured, the Ktor CIO engine asks the JVM's
-default `ProxySelector`, so `http.proxyHost` and the system proxy settings apply. The engine
-offers no way to ask for a direct connection, so the SDKs' rule that ambient proxy settings
-are ignored cannot hold here; set a `ProxySelector` of your own if you need to override it.
 
 ### SOCKS proxies
 

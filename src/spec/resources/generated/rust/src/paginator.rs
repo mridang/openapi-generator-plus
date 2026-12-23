@@ -372,10 +372,7 @@ where
             fetch,
             items,
             |result: &ApiResult<B>| {
-                result
-                    .headers()
-                    .get("link")
-                    .and_then(|value| crate::link_header::next(&value))
+                crate::link_header::next(&result.headers().get_all("link").join(", "))
             },
             request_path,
         )
@@ -446,7 +443,7 @@ where
                         Some(body) => items(body),
                         None => Vec::new(),
                     };
-                    let link = next(&result);
+                    let link = next(&result).filter(|link| !link.trim().is_empty());
                     match link {
                         None => state.done = true,
                         Some(link) => {

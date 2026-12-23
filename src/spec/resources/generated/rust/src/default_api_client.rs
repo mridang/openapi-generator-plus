@@ -2728,6 +2728,47 @@ mod tests {
     }
 
     #[test]
+    /* bhv: serializationwire510 */
+    fn a_multipart_decimal_and_secret_are_text_parts_a_list_of_integers_repeats_its_part_and_a_map_is_one_json_part(
+    ) {
+        let price = rust_decimal::Decimal::new(125, 1);
+        let code = crate::secret_string::SecretString::from("abc");
+        let labels = std::collections::HashMap::from([("a".to_string(), 1)]);
+        let sizes = [1i64, 300]
+            .iter()
+            .map(|size| MultipartValue::Text(crate::object_serializer::stringify(size)))
+            .collect();
+        let fields = [
+            (
+                "price".to_string(),
+                MultipartValue::Text(crate::object_serializer::stringify(&price)),
+            ),
+            (
+                "code".to_string(),
+                MultipartValue::Text(crate::object_serializer::stringify(&code)),
+            ),
+            ("sizes".to_string(), MultipartValue::List(sizes)),
+            (
+                "labels".to_string(),
+                MultipartValue::Json(
+                    crate::object_serializer::serialize(&labels).expect("the map serializes"),
+                ),
+            ),
+        ];
+        let body = serialize_multipart_body(&fields, "BOUNDARY").unwrap();
+        let body = String::from_utf8_lossy(&body).into_owned();
+        for part in [
+            "Content-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n",
+            "Content-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n",
+            "Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n",
+            "Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n",
+            "Content-Disposition: form-data; name=\"labels\"\r\nContent-Type: application/json\r\n\r\n{\"a\":1}\r\n",
+        ] {
+            assert!(body.contains(part), "missing {:?} in {:?}", part, body);
+        }
+    }
+
+    #[test]
     /* bhv: serializationwire048 */
     fn multipart_primitive_parts_are_plain_text_and_only_models_are_json() {
         let fields = [

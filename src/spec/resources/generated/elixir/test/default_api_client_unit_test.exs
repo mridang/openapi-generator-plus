@@ -603,6 +603,18 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     end
   end
 
+  @tag bhv: "headers810"
+  test "a request without a body carries no content length unless its method is POST PUT or PATCH" do
+    client = PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new())
+
+    for {method, length} <- [get: nil, delete: nil, options: nil, post: "0"] do
+      {base_url, _port} = start_header_capture_server()
+      PetstoreClient.DefaultApiClient.send_request(client, method, "#{base_url}/items", %{}, nil)
+      assert_receive {:captured_headers, headers}, 5000
+      assert headers["content-length"] == length
+    end
+  end
+
   @tag bhv: "transport041"
   test "injects custom user agent" do
     {base_url, _port} = start_header_capture_server()
@@ -1752,21 +1764,21 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "misc224"
-  test "transport default headers are not sent to another origin after a redirect" do
+  test "credential default headers are not sent to another origin after a redirect" do
     {target_url, _port} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, target_url)
 
     transport =
       PetstoreClient.TransportOptions.new(
         follow_redirects: true,
-        default_headers: %{"X-Probe" => "transport"}
+        default_headers: %{"X-Probe-Token" => "transport"}
       )
 
     client = PetstoreClient.DefaultApiClient.new(transport)
     PetstoreClient.DefaultApiClient.send_request(client, :get, source_url, %{}, nil)
 
     assert_receive {:captured_headers, headers}, 5000
-    refute Map.has_key?(headers, "x-probe")
+    refute Map.has_key?(headers, "x-probe-token")
   end
 
   @tag bhv: "redirects031"
@@ -1801,11 +1813,15 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects025"
-  test "strips default headers and credential named headers on a cross origin redirect" do
+  test "strips credential named headers and keeps the other default headers on a cross origin redirect" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(302, "#{target_url}/echo")
 
-    transport = PetstoreClient.TransportOptions.new(default_headers: %{"X-Default-Token" => "d"})
+    transport =
+      PetstoreClient.TransportOptions.new(
+        default_headers: %{"X-Default-Token" => "d", "X-Tenant" => "acme"}
+      )
+
     client = PetstoreClient.DefaultApiClient.new(transport)
 
     PetstoreClient.DefaultApiClient.send_request(
@@ -1820,6 +1836,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert source_headers["x-default-token"] == "d"
     assert_receive {:captured_headers, target_headers}, 5000
     refute Map.has_key?(target_headers, "x-default-token")
+    assert target_headers["x-tenant"] == "acme"
     assert target_headers["x-trace"] == "keep"
   end
 
@@ -3567,6 +3584,44 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   describe "multipart parts" do
+    @tag bhv: "serializationwire510"
+    test "a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part" do
+      body =
+        PetstoreClient.DefaultApiClient.build_multipart_body(
+          [
+            {"price", Decimal.new("12.5")},
+            {"code", PetstoreClient.SecretString.new("abc")},
+            {"sizes", [1, 300]},
+            {"labels", %{"a" => 1}}
+          ],
+          "b"
+        )
+
+      assert body ==
+               ~s(--b\r\nContent-Disposition: form-data; name="price"\r\n\r\n12.5\r\n) <>
+                 ~s(--b\r\nContent-Disposition: form-data; name="code"\r\n\r\nabc\r\n) <>
+                 ~s(--b\r\nContent-Disposition: form-data; name="sizes"\r\n\r\n1\r\n) <>
+                 ~s(--b\r\nContent-Disposition: form-data; name="sizes"\r\n\r\n300\r\n) <>
+                 ~s(--b\r\nContent-Disposition: form-data; name="labels"\r\n) <>
+                 ~s(Content-Type: application/json\r\n\r\n{"a":1}\r\n) <>
+                 "--b--\r\n"
+    end
+
+    @tag bhv: "serializationwire511"
+    test "a multipart part that cannot be serialized raises the serialization error and sends nothing" do
+      {base_url, _port} = start_header_capture_server()
+      client = PetstoreClient.DefaultApiClient.new(PetstoreClient.TransportOptions.new())
+
+      # Elixir has no NaN, so the value that JSON cannot carry is a byte string that is not UTF-8.
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
+        PetstoreClient.DefaultApiClient.send_request(client, :post, "#{base_url}/upload", %{}, %{
+          "meta" => %{"v" => <<255>>}
+        })
+      end
+
+      refute_received {:captured_headers, _}
+    end
+
     @tag bhv: "serializationwire048"
     test "multipart primitive parts are plain text and only models are json" do
       body =
@@ -4512,7 +4567,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     error =
       assert_raise ArgumentError, fn -> PetstoreClient.TransportOptions.new(idle_timeout: -1) end
 
-    assert error.message =~ "Invalid idle_timeout"
+    assert error.message =~ "Invalid idleTimeout"
 
     server =
       RawServer.start(fn server, socket, _hit, _head ->

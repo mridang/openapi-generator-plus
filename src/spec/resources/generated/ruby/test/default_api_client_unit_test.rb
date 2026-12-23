@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'bigdecimal'
 require 'minitest/autorun'
 require 'json'
 require 'openssl'
@@ -966,6 +967,34 @@ describe 'DefaultApiClientUnit' do
     ]
     _(parts.last).must_include "Content-Disposition: form-data; name=\"meta\"\r\nContent-Type: application/json\r\n\r\n{\"isEnabled\":true"
     stubs.verify_stubbed_calls
+  end
+
+  # bhv: serializationwire510
+  it 'a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part' do
+    server, received = upload_server(204)
+    form = { 'price' => BigDecimal('12.5'), 'code' => Petstore::Client::SecretString.new('abc'),
+             'sizes' => [1, 300], 'labels' => { 'a' => 1 } }
+    uploading_client.send_request(:POST, server.url('/upload'), {}, form)
+    body = received.first.last
+    [
+      "Content-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n",
+      "Content-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n",
+      "Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n",
+      "Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n",
+      "Content-Disposition: form-data; name=\"labels\"\r\nContent-Type: application/json\r\n\r\n{\"a\":1}\r\n"
+    ].each { |part| _(body).must_include part }
+  ensure
+    server&.close
+  end
+
+  # bhv: serializationwire511
+  it 'a multipart part that cannot be serialized raises the serialization error and sends nothing' do
+    server, received = upload_server(204)
+    _ { uploading_client.send_request(:POST, server.url('/upload'), {}, { 'meta' => { 'v' => Float::NAN } }) }
+      .must_raise Petstore::Client::Errors::SerializationException
+    _(received).must_be_empty
+  ensure
+    server&.close
   end
 
   # bhv: serializationwire048
@@ -2544,7 +2573,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: redirects025
-  it 'strips default headers and credential named headers on a cross origin redirect' do
+  it 'strips credential named headers and keeps the other default headers on a cross origin redirect' do
     captured = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/start') { [302, { 'location' => 'http://other.test/landing' }, ''] }
@@ -2553,14 +2582,15 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain' }, 'ok']
       end
     end
-    transport = Petstore::Client::TransportOptions.builder.default_header('X-Tenant', 'acme').build
+    transport = Petstore::Client::TransportOptions.builder.default_headers({ 'X-Tenant' => 'acme', 'X-Default-Token' => 'd' }).build
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
-    headers = { 'X-Custom-Auth' => 'abc', 'X-Session-Token' => 'def', 'X-Trace' => 'keep' }
+    headers = { 'X-Client-Secret' => 'abc', 'X-Session-Token' => 'def', 'X-Trace' => 'keep' }
     client.send_request(:GET, 'http://origin.test/start', headers, nil)
     followed = captured&.transform_keys(&:downcase)
     _(followed).wont_be_nil
-    _(followed.key?('x-tenant')).must_equal false
-    _(followed.key?('x-custom-auth')).must_equal false
+    _(followed.key?('x-default-token')).must_equal false
+    _(followed.key?('x-client-secret')).must_equal false
+    _(followed['x-tenant']).must_equal 'acme'
     _(followed.key?('x-session-token')).must_equal false
     _(followed['x-trace']).must_equal 'keep'
   end
@@ -3136,7 +3166,7 @@ describe 'DefaultApiClientUnit' do
   end
 
   # bhv: misc224
-  it 'transport default headers are not sent to another origin after a redirect' do
+  it 'credential default headers are not sent to another origin after a redirect' do
     followup = nil
     stubs = Faraday::Adapter::Test::Stubs.new do |stub|
       stub.get('/start') { [302, { 'location' => 'http://otherhost.example.com/landing' }, ''] }
@@ -3145,11 +3175,11 @@ describe 'DefaultApiClientUnit' do
         [200, { 'content-type' => 'text/plain' }, 'ok']
       end
     end
-    transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).default_header('X-Default', 'configured').build
+    transport = Petstore::Client::TransportOptions.builder.follow_redirects(true).default_header('X-Default-Token', 'configured').build
     client = Petstore::Client::DefaultApiClient.new(with_connection(stub_connection(stubs), transport))
     client.send_request(:GET, 'http://localhost/start', {}, nil)
 
-    _(followup['X-Default']).must_be_nil
+    _(followup['X-Default-Token']).must_be_nil
   end
 
   # bhv: misc226
@@ -3606,6 +3636,15 @@ describe 'DefaultApiClientUnit' do
 
     ids = envs.map { |env| env.request_headers['X-Request-ID'] }
     _(ids.uniq.length).must_equal 2
+  end
+
+  # bhv: retries060
+  it 'a request id the caller sends stays the same on every retry' do
+    options = Petstore::Client::TransportOptions.builder.inject_request_id(true).build
+    _outcome, envs, = run_retry_probe(options: options, headers: { 'X-Request-ID' => 'mine' },
+                                      &ok_after(1, [503, {}, 'busy']))
+
+    _(envs.map { |env| env.request_headers['X-Request-ID'] }).must_equal %w[mine mine]
   end
 
   # bhv: retries024
@@ -4577,6 +4616,18 @@ describe 'DefaultApiClientUnit' do
     upload(uploading_client, server, factory)
     _(received.first.first.downcase).must_include 'transfer-encoding: chunked'
     _(received.first.last).must_equal payload
+  ensure
+    server&.close
+  end
+
+  # bhv: headers810
+  it 'a request without a body carries no content length unless its method is POST PUT or PATCH' do
+    server, received = upload_server(204)
+    %i[GET DELETE OPTIONS POST].each do |verb|
+      uploading_client.send_request(verb, server.url('/items'), {}, nil)
+    end
+    lengths = received.map { |head, _body| head.downcase.lines(chomp: true).grep(/\Acontent-length/) }
+    _(lengths).must_equal [[], [], [], ['content-length: 0']]
   ensure
     server&.close
   end

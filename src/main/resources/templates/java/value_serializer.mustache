@@ -294,7 +294,7 @@ final class ValueSerializer {
         if (value == null) {
             return "";
         }
-        Map<String, String> fields = SERIALIZER.toWireMap(value);
+        Map<String, String> fields = SERIALIZER.toWireMap(name, value);
         if (fields != null) {
             List<String> parts = new ArrayList<>();
             for (Map.Entry<String, String> field : fields.entrySet()) {
@@ -678,7 +678,7 @@ final class ValueSerializer {
             return serialize(value, location, schemaType, collectionFormat);
         }
 
-        Map<String, String> fields = SERIALIZER.toWireMap(value);
+        Map<String, String> fields = SERIALIZER.toWireMap(paramName, value);
         if (fields != null) {
             return serializeFields(paramName, fields, location, style, explode);
         }
@@ -844,7 +844,9 @@ final class ValueSerializer {
      * @param paramName the parameter name (e.g. "filter")
      * @param value     the map or model value to serialize; a model is read
      *                  through its JSON form so its wire property names are used
-     * @return a map of expanded keys to serialized values, or an empty map if value is null
+     * @return the expanded keys and their values, a model's in declaration order and a map's in
+     *         key order, or an empty map if value is null
+     * @throws {{invokerPackage}}.errors.SerializationException if a property is itself an object or an array
      */
     public static Map<String, String> serializeDeepObject(
             String paramName, @Nullable Object value) {
@@ -852,36 +854,26 @@ final class ValueSerializer {
         if (value == null) {
             return result;
         }
-        Map<?, ?> fields;
         if (value instanceof java.util.Collection<?> items) {
             /* A list is written under its indexes, in the order of its items. */
             int index = 0;
             for (Object item : items) {
                 if (item != null) {
-                    result.put(paramName + "[" + index + "]", ObjectSerializer.stringify(item));
+                    putDeepObjectFields(result, paramName, Map.of(String.valueOf(index), item));
                 }
                 index++;
             }
             return result;
         }
-        if (value instanceof Map<?, ?> map) {
-            fields = map;
-        } else {
-            ObjectSerializer serializer = new ObjectSerializer();
-            Map<?, ?> decoded = serializer.deserialize(serializer.serialize(value), Map.class);
-            if (decoded == null) {
-                return result;
-            }
-            fields = decoded;
+        putDeepObjectFields(result, paramName, value);
+        return result;
+    }
+
+    private static void putDeepObjectFields(Map<String, String> result, String paramName, Object value) {
+        Map<String, String> fields = SERIALIZER.toWireMap(paramName, value);
+        if (fields != null) {
+            fields.forEach((key, text) -> result.put(paramName + "[" + key + "]", text));
         }
-        for (Map.Entry<?, ?> entry : fields.entrySet()) {
-            if (entry.getValue() == null) {
-                continue;
-            }
-            String key = paramName + "[" + entry.getKey() + "]";
-            result.put(key, ObjectSerializer.stringify(entry.getValue()));
-        }
-        return new java.util.TreeMap<>(result);
     }
 
     /**

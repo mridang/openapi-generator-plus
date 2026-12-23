@@ -1,6 +1,5 @@
 package io.github.mridang.codegen.generators.python;
 
-import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.OptionalBlock;
 import java.util.ArrayList;
@@ -23,12 +22,9 @@ public final class PythonSdkView {
     private final Map<String, Object> data;
     private final UnaryOperator<String> literal;
 
-    private final UnaryOperator<String> quotedBody;
-
-    PythonSdkView(Map<String, Object> data, UnaryOperator<String> literal, UnaryOperator<String> quotedBody) {
+    PythonSdkView(Map<String, Object> data, UnaryOperator<String> literal) {
         this.data = data;
         this.literal = literal;
-        this.quotedBody = quotedBody;
     }
 
     private boolean has(String key) {
@@ -101,20 +97,6 @@ public final class PythonSdkView {
     private String text(String key) {
         final Object value = data.get(key);
         return value == null ? "" : value.toString();
-    }
-
-    /** The description of the application, escaped for a manifest string, as no item or one. */
-    public List<String> manifestDescriptions() {
-        return OptionalBlock.of(
-                has("appDescription")
-                        ? quotedBody.apply(DocText.Unescape.DOUBLE_QUOTED.apply(text("appDescription")))
-                        : null);
-    }
-
-    /** The project name, escaped for the manifest description that stands in for a missing one. */
-    @javax.annotation.Nullable
-    public String manifestProjectNames() {
-        return has("appDescription") ? null : quotedBody.apply(text("projectName"));
     }
 
     /** The values of this view by name, as blocks of one item or none. */

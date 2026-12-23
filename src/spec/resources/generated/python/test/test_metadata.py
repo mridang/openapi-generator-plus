@@ -395,7 +395,7 @@ class TestReadmeAndSkillsText:
         assert (
             readme.index("## Installation")
             < readme.index("## Usage")
-            < readme.index("## Configuration")
+            < readme.index("## Development")
         )
         assert f"pip install {self._manifest_name()}\n" in readme
         assert "[SKILLS.md](SKILLS.md)" in readme
@@ -425,16 +425,16 @@ class TestReadmeAndSkillsText:
             "### Per-call options",
             "### Errors",
             "### Operations with several success responses",
-            "### Constructing and decoding models",
-            "### Models are immutable",
-            "### Logging and tracing",
-            "### Versioning and supported Python",
-            "### Behaviours to know",
+            "### Models",
+            "### Logging",
+            "### Versioning",
+            "### Unknown enum values and discriminators",
+            "### Configuration and transport options",
         ):
             assert readme.index(heading) < not_supported
-        assert "Unknown values fail loudly" in readme
+        assert "fail loudly with `SerializationException`" in readme
         assert "Streaming is not supported" not in readme
-        assert "stay separate objects" in readme
+        assert "They stay two objects on purpose" in readme
 
     @pytest.mark.bhv("langpython094")
     def test_readme_not_supported_lists_xml_links_and_mutual_tls(self) -> None:
@@ -529,7 +529,7 @@ class TestReadmeAndSkillsText:
     def test_readme_and_skills_describe_a_graceful_close_and_raw_cookies(self) -> None:
         for document in ("README.md", "SKILLS.md"):
             text = self._read(document)
-            assert "graceful" in text
+            assert "call already in flight finishes" in text
             assert "cancels every request" not in text
             assert "cookie-octet" in text
 
@@ -566,7 +566,7 @@ class TestReadmeAndSkillsText:
         section = (
             self._read("SKILLS.md").split("## Configuration", 1)[1].split("\n## ", 1)[0]
         )
-        assert "### Automatic retries" in section
+        assert "### Retries" in section
         assert "max_retries(0)" in section
         assert "`Retry-After`" in section
         for name in ("`offset`", "`page`", "`has_more`", "`next_url`"):
@@ -681,7 +681,7 @@ class TestReadmeAndSkillsText:
     ) -> None:
         makefile = self._read("Makefile")
         assert "\nexamples: install\n" in makefile
-        assert "\nexamples-run: install\n" in makefile
+        assert "\nexamples-run: examples\n" in makefile
         assert "mypy examples/" in makefile
 
 
@@ -745,7 +745,7 @@ class TestOptionsPerCallSettings:
     def test_a_per_call_retry_budget_of_zero_is_accepted_and_a_negative_or_fractional_budget_is_refused(
         self, max_retries: Any
     ) -> None:
-        with pytest.raises(ValueError, match="max_retries"):
+        with pytest.raises(ValueError, match="Invalid maxRetries"):
             self._options()(max_retries=max_retries)
 
     @pytest.mark.parametrize("timeout, max_retries", [(0, None), (None, -1)])

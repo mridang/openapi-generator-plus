@@ -231,7 +231,7 @@ func pageNextURL(value any) (string, bool) {
 // baseURL is refused with a *PaginationException and nothing is sent to it.
 func newLinkPaginator[T any, B any](baseURL, requestPath string, fetch func(*string) (*ApiResult[B], error), items func(B) []T) *Paginator[T, NoCursor] {
 	return newNextURLPaginator(baseURL, requestPath, fetch, items, func(result *ApiResult[B]) (string, bool) {
-		return linkNext(result.Headers.Get("link"))
+		return linkNext(strings.Join(result.Headers.Values("link"), ", "))
 	})
 }
 
@@ -254,7 +254,7 @@ func newNextURLPaginator[T any, B any](baseURL, requestPath string, fetch func(*
 				page.Items = items(*result.Data)
 			}
 			link, found := nextURL(result)
-			if !found {
+			if !found || strings.TrimSpace(link) == "" {
 				yield(page, nil)
 				return
 			}

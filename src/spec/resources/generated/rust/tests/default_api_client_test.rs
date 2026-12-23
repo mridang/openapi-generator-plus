@@ -1258,6 +1258,50 @@ async fn post_with_null_body_sends_content_length_zero() {
     );
 }
 
+/* D330: only a method that is expected to carry a body declares the zero length. */
+#[tokio::test]
+/* bhv: headers810 */
+async fn a_request_without_a_body_carries_no_content_length_unless_its_method_is_post_put_or_patch()
+{
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("failed to bind");
+    let url = format!("http://{}/items", listener.local_addr().unwrap());
+    let seen = std::thread::spawn(move || {
+        let mut lengths = Vec::new();
+        for stream in listener.incoming().take(4) {
+            let mut stream = stream.unwrap();
+            let mut head = Vec::new();
+            let mut byte = [0u8; 1];
+            while !head.ends_with(b"\r\n\r\n")
+                && std::io::Read::read(&mut stream, &mut byte).unwrap() == 1
+            {
+                head.push(byte[0]);
+            }
+            let head = String::from_utf8(head).unwrap().to_lowercase();
+            let length = head
+                .lines()
+                .find(|line| line.starts_with("content-length"))
+                .map(str::to_string);
+            lengths.push(length);
+            let _ = std::io::Write::write_all(
+                &mut stream,
+                b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            );
+        }
+        lengths
+    });
+    let client = DefaultApiClient::new(None);
+    for method in ["GET", "DELETE", "OPTIONS", "POST"] {
+        client
+            .send_request(method, &url, &HashMap::new(), None)
+            .await
+            .expect("unexpected error");
+    }
+    assert_eq!(
+        seen.join().unwrap(),
+        vec![None, None, None, Some("content-length: 0".to_string())]
+    );
+}
+
 /* F405: a caller-supplied reqwest::Client is the transport. The mock server
  * below records the raw request, so the test proves the request went through
  * the supplied client (its default header is on the wire) while the SDK's own

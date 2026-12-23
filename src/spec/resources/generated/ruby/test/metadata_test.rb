@@ -291,6 +291,14 @@ describe 'Department', 'value equality' do
     nothing = [].first
     _(first == nothing).must_equal(false)
   end
+
+  # bhv: equality010
+  it 'models that differ only in a secret field are not equal' do
+    account = '{"username":"u","password":"a"}'
+    decode = ->(json) { Petstore::Client::ObjectSerializer.deserialize(json, 'Account') }
+    _(decode.call(account)).must_equal(decode.call(account))
+    _(decode.call(account)).wont_equal(decode.call(account.sub('"a"', '"b"')))
+  end
 end
 
 describe 'generated file header' do

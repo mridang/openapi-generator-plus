@@ -1068,6 +1068,13 @@ class BetterJavaCodegenTest {
                 syntax.write(false, false, false, key -> null));
     }
 
+  @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "<![CDATA[a \"b\" c's */ d ]]]]><![CDATA[> $e #{f} \\g]]>",
+        new BetterJavaCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
+
     /** The files of the API package sit where {@code apiPackage} says, beside the classes they share it with (#533). */
     @Test
     void everyFileSitsInTheFolderOfItsPackage(@TempDir final Path out) throws IOException {

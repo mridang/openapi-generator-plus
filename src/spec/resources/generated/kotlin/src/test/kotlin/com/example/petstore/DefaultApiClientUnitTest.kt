@@ -229,6 +229,33 @@ class DefaultApiClientUnitTest {
         }
 
         @Test
+        @Tag("retries060")
+        @DisplayName("a request id the caller sends stays the same on every retry")
+        fun aRequestIdTheCallerSendsStaysTheSameOnEveryRetry() {
+            val ids = mutableListOf<String?>()
+            val engine =
+                FakeEngine { request ->
+                    ids.add(request.headers["X-Request-ID"])
+                    respond(
+                        content = "{}",
+                        status = if (ids.size < 3) HttpStatusCode.ServiceUnavailable else HttpStatusCode.OK,
+                        headers = headersOf("Content-Type", "application/json"),
+                    )
+                }
+            val transport =
+                TransportOptions
+                    .builder()
+                    .httpClient(HttpClient(engine) { followRedirects = false })
+                    .injectRequestId(true)
+                    .maxRetries(2)
+                    .clock(FakeClock())
+                    .build()
+            val apiClient = DefaultApiClient(transport)
+            runBlocking { apiClient.sendRequest("GET", "http://localhost/test", mapOf("X-Request-ID" to "mine"), null) }
+            assertEquals(listOf<String?>("mine", "mine", "mine"), ids)
+        }
+
+        @Test
         @Tag("transport007")
         @DisplayName("generates unique request ids")
         fun generatesUniqueRequestIdsForEachCall() {
@@ -745,6 +772,50 @@ class DefaultApiClientUnitTest {
             }
             assertTrue(wire.contains("Content-Disposition: form-data; name=\"a\\\"b\\\\c\"\r\n"), wire)
             assertEquals(bodyBytes!!.size.toLong(), contentLength, "the request carries one Content-Length")
+        }
+
+        @Test
+        @Tag("serializationwire510")
+        @DisplayName("a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part")
+        fun aMultipartDecimalAndSecretAreTextPartsAListOfIntegersRepeatsItsPartAndAMapIsOneJsonPart() {
+            var wire = ""
+            val client = mockClient(requestCapture = { request -> wire = String(runBlocking { request.body.toByteArray() }) })
+            val form: Map<String, Any?> =
+                linkedMapOf(
+                    "price" to java.math.BigDecimal("12.5"),
+                    "code" to SecretString("abc"),
+                    "sizes" to listOf(1, 300),
+                    "labels" to mapOf("a" to 1),
+                )
+            runBlocking { DefaultApiClient(client).sendRequest("POST", "http://localhost/upload", emptyMap(), form) }
+            for (part in listOf(
+                "Content-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n",
+                "Content-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n",
+                "Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n",
+                "Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n",
+                "Content-Disposition: form-data; name=\"labels\"\r\nContent-Type: application/json\r\n\r\n{\"a\":1}\r\n",
+            )) {
+                assertTrue(wire.contains(part), "missing $part in: $wire")
+            }
+        }
+
+        @Test
+        @Tag("serializationwire511")
+        @DisplayName("a multipart part that cannot be serialized raises the serialization error and sends nothing")
+        fun aMultipartPartThatCannotBeSerializedRaisesTheSerializationErrorAndSendsNothing() {
+            var requests = 0
+            val client = mockClient(requestCapture = { requests++ })
+            assertThrows(com.example.petstore.errors.SerializationException::class.java) {
+                runBlocking {
+                    DefaultApiClient(client).sendRequest(
+                        "POST",
+                        "http://localhost/upload",
+                        emptyMap(),
+                        mapOf("meta" to mapOf("v" to Double.NaN)),
+                    )
+                }
+            }
+            assertEquals(0, requests)
         }
 
         @Test
@@ -1575,8 +1646,8 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects025")
-        @DisplayName("strips default headers and credential named headers on a cross origin redirect")
-        fun credentialLookingHeadersAreStrippedOnCrossOriginRedirect() {
+        @DisplayName("strips credential named headers and keeps the other default headers on a cross origin redirect")
+        fun stripsCredentialNamedHeadersAndKeepsTheOtherDefaultHeadersOnACrossOriginRedirect() {
             var hopHeaders: io.ktor.http.Headers? = null
             var hopCount = 0
             val engine =
@@ -1593,7 +1664,13 @@ class DefaultApiClientUnitTest {
                         respond("ok", HttpStatusCode.OK, headersOf("Content-Type", "text/plain"))
                     }
                 }
-            val transport = TransportOptions.builder().followRedirects(true).build()
+            val transport =
+                TransportOptions
+                    .builder()
+                    .followRedirects(true)
+                    .defaultHeader("X-Tenant", "acme")
+                    .defaultHeader("X-Default-Token", "d")
+                    .build()
             val apiClient = DefaultApiClient(HttpClient(engine) { followRedirects = false }, transport)
             runBlocking {
                 apiClient.sendRequest(
@@ -1608,10 +1685,12 @@ class DefaultApiClientUnitTest {
                     null,
                 )
             }
+            assertNull(hopHeaders?.get("X-Default-Token"))
             assertNull(hopHeaders?.get("X-Auth-Token"))
             assertNull(hopHeaders?.get("Api-Key"))
             assertNull(hopHeaders?.get("X-Tenant-Secret"))
             assertEquals("keep", hopHeaders?.get("X-Trace"))
+            assertEquals("acme", hopHeaders?.get("X-Tenant"))
         }
 
         @Test
@@ -5525,8 +5604,8 @@ class DefaultApiClientUnitTest {
 
     @Test
     @Tag("misc224")
-    @DisplayName("transport default headers are not sent to another origin after a redirect")
-    fun transportDefaultHeadersAreNotSentToAnotherOriginAfterARedirect() =
+    @DisplayName("credential default headers are not sent to another origin after a redirect")
+    fun credentialDefaultHeadersAreNotSentToAnotherOriginAfterARedirect() =
         runBlocking<Unit> {
             val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
             val engine =
@@ -5542,12 +5621,12 @@ class DefaultApiClientUnitTest {
                 TransportOptions
                     .builder()
                     .followRedirects(true)
-                    .defaultHeader("X-Default-Header", "transport-default")
+                    .defaultHeader("X-Default-Token", "transport-default")
                     .build()
             DefaultApiClient(HttpClient(engine) { followRedirects = false }, options)
                 .sendRequest("GET", "http://origin.example.com/", emptyMap(), null)
             assertEquals(2, seen.size)
-            assertNull(seen[1].headers["X-Default-Header"])
+            assertNull(seen[1].headers["X-Default-Token"])
         }
 
     @Test
@@ -6695,6 +6774,20 @@ class DefaultApiClientUnitTest {
                     assertArrayEquals(data, seen[index].bytes, "source $index: every byte arrived in order")
                 }
             }
+    }
+
+    @Test
+    @Tag("headers810")
+    @DisplayName("a request without a body carries no content length unless its method is POST PUT or PATCH")
+    fun aRequestWithoutABodyCarriesNoContentLengthUnlessItsMethodIsPostPutOrPatch() {
+        RawServer.serve { _, socket, _, _ -> rawReply(socket, 200) }.use { server ->
+            val client = DefaultApiClient()
+            for (method in listOf("GET", "DELETE", "OPTIONS", "POST")) {
+                runBlocking { client.sendRequest(method, server.url("/items"), emptyMap(), null) }
+            }
+            val lengths = server.heads.map { head -> head.lowercase().lines().filter { it.startsWith("content-length") } }
+            assertEquals(listOf(emptyList(), emptyList(), emptyList(), listOf("content-length: 0")), lengths)
+        }
     }
 
     @Test

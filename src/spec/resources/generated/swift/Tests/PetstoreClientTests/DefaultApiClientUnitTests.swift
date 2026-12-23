@@ -709,6 +709,57 @@ import Testing
       "expected UTF-8 bytes for é in the multipart body")
   }
 
+  // bhv: serializationwire510
+  @Test(
+    "a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part"
+  )
+  func testAMultipartDecimalAndSecretAreTextPartsAListOfIntegersRepeatsItsPartAndAMapIsOneJsonPart()
+    throws
+  {
+    let form: [String: Any] = [
+      "price": try #require(ExactDecimal(string: "12.5")),
+      "code": SecretString("abc"),
+      "sizes": [1, 300],
+      "labels": ["a": 1],
+    ]
+    let bodies = [
+      try DefaultApiClient.buildMultipartBody(form, boundary: "b"),
+      try BaseApi.buildMultipartBody(form, boundary: "b"),
+    ]
+    for body in bodies.map({ String(data: $0, encoding: .utf8) ?? "" }) {
+      #expect(body.contains("Content-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n"))
+      #expect(body.contains("Content-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n"))
+      #expect(body.contains("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n"))
+      #expect(body.contains("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n"))
+      #expect(
+        body.contains(
+          "Content-Disposition: form-data; name=\"labels\"\r\nContent-Type: application/json\r\n\r\n{\"a\":1}\r\n"
+        ))
+    }
+  }
+
+  // bhv: serializationwire511
+  @Test(
+    "a multipart part that cannot be serialized raises the serialization error and sends nothing")
+  func testAMultipartPartThatCannotBeSerializedRaisesTheSerializationErrorAndSendsNothing()
+    async throws
+  {
+    var requests = 0
+    let (client, origin) = try makeClient { _ in
+      requests += 1
+      return (Data(), 204, [:])
+    }
+    let form: [String: Any] = ["meta": ["v": Double.nan]]
+    await #expect(throws: SerializationException.self) {
+      _ = try await client.sendRequest(
+        method: "POST", url: origin + "/upload", headers: [:], body: form)
+    }
+    #expect(throws: SerializationException.self) {
+      _ = try BaseApi.buildMultipartBody(form, boundary: "b")
+    }
+    #expect(requests == 0)
+  }
+
   /* Every primitive is a plain text part in its canonical stringify form
    * with no part Content-Type; only a model is an application/json part. */
   // bhv: serializationwire048
@@ -1100,10 +1151,8 @@ import Testing
     ("Authorization", true), ("cookie", true), ("Proxy-Authorization", true),
     ("Accept", false), ("User-Agent", false), ("X-Request-ID", false),
   ])
-  // bhv: redirects025
-  func testStripsDefaultHeadersAndCredentialNamedHeadersOnACrossOriginRedirect(
-    name: String, sensitive: Bool
-  ) {
+  // bhv: langswift092
+  func testSensitiveHeaderNamesAreFoundByNameAndByWord(name: String, sensitive: Bool) {
     #expect(DefaultApiClient.isSensitiveRedirectHeader(name) == sensitive)
   }
 
@@ -1438,8 +1487,7 @@ import Testing
     #expect(try TransportOptionsBuilder().idleTimeout(2500).build().idleTimeout == 2500)
     #expect(try TransportOptionsBuilder().idleTimeout(0).build().idleTimeout == nil)
     #expect(try TransportOptionsBuilder().idleTimeout(nil).build().idleTimeout == nil)
-    #expect(throws: ConfigurationException.invalidArgument("idleTimeout must not be negative: -1"))
-    {
+    #expect(throws: ConfigurationException.invalidIdleTimeout(-1)) {
       try TransportOptionsBuilder().idleTimeout(-1).build()
     }
     let server = try RawServer { connection, _, _ in
@@ -3040,6 +3088,20 @@ import Testing
       method: "GET", url: origin + "/ids", headers: [:], body: nil)
     #expect(ids.count == 2)
     #expect(ids[0] != nil && ids[0] != ids[1])
+  }
+
+  // bhv: retries060
+  @Test("a request id the caller sends stays the same on every retry")
+  func testARequestIdTheCallerSendsStaysTheSameOnEveryRetry() async throws {
+    var ids: [String?] = []
+    let transport = try TransportOptionsBuilder().injectRequestID(true).build()
+    let (client, origin) = try makeClient(transport: transport) { request in
+      ids.append(request.value(forHTTPHeaderField: "X-Request-ID"))
+      return ids.count < 3 ? (Data(), 503, ["Retry-After": "0"]) : (Data("{}".utf8), 200, [:])
+    }
+    _ = try await client.sendRequest(
+      method: "GET", url: origin + "/ids", headers: ["X-Request-ID": "mine"], body: nil)
+    #expect(ids == ["mine", "mine", "mine"])
   }
 
   // bhv: retries027

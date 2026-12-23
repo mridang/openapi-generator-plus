@@ -302,7 +302,7 @@ Each entry uses the audit finding's own proposal as the default. The owner may r
 
 ### Object-valued query and header parameters (D47)
 
-Rule: a model struct or a map in a query, header or cookie parameter is written by its wire names: a model in `json_key_order/0` order, a map in key order; unset properties are left out. `form` with `explode: true` in the query repeats each property as its own `name=value` pair (`ValueSerializer.serialize_styled/7` returns `{:exploded_object, pairs}`, which `BaseApi.query_string_pairs` unpacks); `form` with `explode: false` and `simple` write `k1,v1,k2,v2`; `deepObject` writes `name[k]=v`. A nested object or array leaf raises `SerializationException`. Where: `value_serializer.mustache` (`object_pairs/1`), `base_api.mustache`. Test: `test/value_serializer_test.mustache`, `test/api/pet_api_test.mustache`.
+Rule: a model struct or a map in a query, header or cookie parameter is written by its wire names: a model in `json_key_order/0` order, a map in key order; unset properties are left out. `form` with `explode: true` in the query repeats each property as its own `name=value` pair (`ValueSerializer.serialize_styled/7` returns `{:exploded_object, pairs}`, which `BaseApi.query_string_pairs` unpacks); `form` with `explode: false` and `simple` write `k1,v1,k2,v2`; `deepObject` writes `name[k]=v`. A nested object or array leaf raises `SerializationException`. Where: `value_serializer.mustache` (`object_pairs/2`), `base_api.mustache`. Test: `test/value_serializer_test.mustache`, `test/api/pet_api_test.mustache`.
 
 ### Scheme credentials get the transport
 

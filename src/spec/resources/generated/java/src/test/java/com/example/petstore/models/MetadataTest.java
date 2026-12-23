@@ -267,6 +267,21 @@ class MetadataTest {
   }
 
   @Test
+  @Tag("equality010")
+  @DisplayName("models that differ only in a secret field are not equal")
+  void modelsThatDifferOnlyInASecretFieldAreNotEqual() {
+    String account = "{\"username\":\"u\",\"password\":\"a\"}";
+    Account first = Objects.requireNonNull(serializer.deserialize(account, Account.class));
+    Account same = Objects.requireNonNull(serializer.deserialize(account, Account.class));
+    Account other =
+        Objects.requireNonNull(
+            serializer.deserialize(account.replace("\"a\"", "\"b\""), Account.class));
+
+    assertThat(first).isEqualTo(same);
+    assertThat(first).isNotEqualTo(other);
+  }
+
+  @Test
   @Tag("models010")
   @DisplayName("test declared property wins over colliding additional property")
   void testDeclaredPropertyWinsOverCollidingAdditionalProperty() {

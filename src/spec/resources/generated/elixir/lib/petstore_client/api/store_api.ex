@@ -4962,11 +4962,7 @@ defmodule PetstoreClient.Api.StoreApi do
     query_params =
       if not is_nil(options) and options.window do
         query_params ++
-          Enum.sort(
-            Enum.to_list(
-              PetstoreClient.ValueSerializer.serialize_deep_object("window", options.window)
-            )
-          )
+          PetstoreClient.ValueSerializer.serialize_deep_object("window", options.window)
       else
         query_params
       end
@@ -4974,11 +4970,7 @@ defmodule PetstoreClient.Api.StoreApi do
     query_params =
       if not is_nil(options) and options.expand do
         query_params ++
-          Enum.sort(
-            Enum.to_list(
-              PetstoreClient.ValueSerializer.serialize_deep_object("expand", options.expand)
-            )
-          )
+          PetstoreClient.ValueSerializer.serialize_deep_object("expand", options.expand)
       else
         query_params
       end

@@ -419,8 +419,8 @@ class ExplodedObject {
   const ExplodedObject(this.entries);
 }
 
-/// Returns the properties of an object-valued parameter: a [Map] as is, or the
-/// `toJson()` map of a generated model. Returns null for every other value
+/// Returns the properties of an object-valued parameter: a [Map] in key order,
+/// because it declares none, or the `toJson()` map of a generated model. Returns null for every other value
 /// (scalars, lists, sets, bytes, dates, durations, decimals and enums), which
 /// keep their own serialization.
 Map<String, Object?>? parameterObject(Object? value) {
@@ -436,7 +436,9 @@ Map<String, Object?>? parameterObject(Object? value) {
     return null;
   }
   if (value is Map<Object?, Object?>) {
-    return value.map((k, v) => MapEntry(k.toString(), v));
+    final entries = [for (final e in value.entries) MapEntry(e.key.toString(), e.value)]
+      ..sort((a, b) => a.key.compareTo(b.key));
+    return Map.fromEntries(entries);
   }
   try {
     final json = (value as dynamic).toJson();
@@ -465,10 +467,10 @@ Map<String, String> _flatProperties(
   for (final entry in properties.entries) {
     final v = entry.value;
     if (v == null) continue;
-    if (v is Map<Object?, Object?> || v is Iterable<Object?>) {
+    if (v is Iterable<Object?> || parameterObject(v) != null) {
       throw SerializationException(
-        "Parameter '$paramName' has a nested value at '${entry.key}', which "
-        'cannot be serialized in this style',
+        "Parameter '$paramName' has a nested value under '${entry.key}', which "
+        'cannot be written in this style',
       );
     }
     pairs[entry.key] = stringify(v);
@@ -655,10 +657,12 @@ Object? _writeStyled(
 ///
 /// Parameters:
 ///   - [paramName]: the parameter name (e.g. "filter")
-///   - [value]: the map value to serialize
+///   - [value]: the properties to serialize, in the order they are written: see
+///     [parameterObject] and [indexedObject]
 ///
-/// Returns a map of expanded keys to serialized values, or an empty map if
-/// [value] is null.
+/// Returns the expanded keys and their values, or an empty map if [value] is
+/// null. Throws a [SerializationException] when a property is itself an object
+/// or an array.
 Map<String, String> serializeDeepObject(
   String paramName,
   Map<String, Object?>? value,
@@ -666,20 +670,9 @@ Map<String, String> serializeDeepObject(
   final result = <String, String>{};
   if (value == null) return result;
 
-  /* Pairs come out sorted by wire name, and an absent (null) property is
-   * left out entirely. */
-  final keys = value.keys.toList()..sort();
-  for (final key in keys) {
-    final v = value[key];
-    if (v == null) continue;
-    if (v is Map<Object?, Object?> || v is Iterable<Object?>) {
-      throw SerializationException(
-        "Parameter '$paramName' has a nested value at '$key', which "
-        'cannot be serialized as a deepObject',
-      );
-    }
-    result['$paramName[$key]'] = stringify(v);
-  }
+  _flatProperties(paramName, value).forEach((key, text) {
+    result['$paramName[$key]'] = text;
+  });
   return result;
 }
 

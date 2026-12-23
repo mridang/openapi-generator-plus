@@ -213,16 +213,16 @@ void main() {
           '### Per-call options',
           '### Errors',
           '### Credentials',
-          '### Copying models',
-          '### Several success responses',
+          '### Models',
+          '### Operations with several success responses',
           '### Response compression',
           '### Logging',
           '### Versioning',
-          '### Optional and nullable are one type',
-          '### Unknown enum values and discriminators fail loudly',
+          '### Optional and nullable',
+          '### Unknown enum values and discriminators',
           '### Response headers',
           '### Streaming',
-          '### `Configuration` and `TransportOptions` are separate',
+          '### Configuration and transport options',
         ]) {
           expect(readme, contains(heading));
         }
@@ -832,6 +832,22 @@ void main() {
         );
         expect(first == otherType, isFalse);
         expect(first == nothing, isFalse);
+      },
+    );
+
+    test(
+      'models that differ only in a secret field are not equal',
+      tags: ['equality010'],
+      () {
+        const account = '{"username":"u","password":"a"}';
+        Account decode(String json) =>
+            Account.fromJson(jsonDecode(json) as Map<String, dynamic>);
+
+        expect(decode(account), equals(decode(account)));
+        expect(
+          decode(account),
+          isNot(equals(decode(account.replaceFirst('"a"', '"b"')))),
+        );
       },
     );
 

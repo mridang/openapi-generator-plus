@@ -2791,7 +2791,7 @@ public class StoreApi : BaseApi, IStoreApi
         {
             Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
                 "window",
-                ToDeepObjectFields(options.Window)
+                options.Window
             );
             foreach (KeyValuePair<string, string> entry in deepObj)
             {
@@ -2802,7 +2802,7 @@ public class StoreApi : BaseApi, IStoreApi
         {
             Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
                 "expand",
-                ToDeepObjectFields(options.Expand)
+                options.Expand
             );
             foreach (KeyValuePair<string, string> entry in deepObj)
             {

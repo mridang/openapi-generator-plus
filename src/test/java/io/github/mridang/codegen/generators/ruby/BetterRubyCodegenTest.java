@@ -684,4 +684,11 @@ class BetterRubyCodegenTest {
         assertEquals("paged_options", slotTexts("options", "options", true).get("pageArgument"));
         assertEquals("id", slotTexts("path", "id", false).get("pageArgument"));
     }
+
+  @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "a \"b\" c\\'s */ d ]]> $e #{f} \\\\g",
+        new BetterRubyCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
 }

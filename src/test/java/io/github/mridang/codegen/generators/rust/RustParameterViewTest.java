@@ -211,18 +211,20 @@ class RustParameterViewTest {
     @Test
     void aPathValueIsSerializedUnlessItIsAnArray() {
         parameter.paramName = "petId";
+        parameter.vendorExtensions.put("wireLiteral", "pet-id");
         parameter.style = "simple";
         parameter.isExplode = false;
-        assertEquals("Some(&object_serializer::stringify_param(&petId, \"simple\", false)?)", view().pathValueArgument());
+        assertEquals("Some(&object_serializer::stringify_param(\"pet-id\", &petId, \"simple\", false)?)", view().pathValueArgument());
         parameter.isArray = true;
         assertEquals("None", view().pathValueArgument());
     }
 
     @Test
     void aQueryValueIsSerializedUnlessItIsAnArray() {
+        parameter.vendorExtensions.put("wireLiteral", "tags");
         parameter.style = "form";
         parameter.isExplode = true;
-        assertEquals("Some(&object_serializer::stringify_param(val, \"form\", true)?)", view().queryValueArgument());
+        assertEquals("Some(&object_serializer::stringify_param(\"tags\", val, \"form\", true)?)", view().queryValueArgument());
         parameter.isArray = true;
         assertEquals("None", view().queryValueArgument());
     }

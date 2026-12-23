@@ -21,7 +21,7 @@ void checkStreamOptions(StreamOptions options) {
   final idleTimeout = options.idleTimeout;
   if (idleTimeout != null && idleTimeout < 0) {
     throw ArgumentError(
-      'Invalid idleTimeout: must not be negative (got $idleTimeout)',
+      'Invalid idleTimeout: must be a non-negative number of milliseconds (got $idleTimeout)',
     );
   }
   final maxReconnects = options.maxReconnects;

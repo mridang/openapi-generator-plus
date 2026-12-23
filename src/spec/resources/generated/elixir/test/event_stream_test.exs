@@ -96,7 +96,7 @@ defmodule PetstoreClient.EventStreamTest do
         Enum.each(stream, fn item -> send(parent, {:item, item}) end)
       end
 
-    assert error.message =~ "Line 3"
+    assert error.message =~ "Line 3 of the JSON Lines response does not decode: "
     assert_received {:item, 1}
     assert_received {:item, 2}
     refute_received {:item, 4}
@@ -138,7 +138,7 @@ defmodule PetstoreClient.EventStreamTest do
         Enum.each(stream, fn item -> send(parent, {:item, item}) end)
       end
 
-    assert error.message =~ "Record 3"
+    assert error.message =~ "Record 3 of the JSON sequence response does not decode: "
     assert_received {:item, 1}
     assert_received {:item, 2}
     refute_received {:item, 4}
@@ -228,9 +228,13 @@ defmodule PetstoreClient.EventStreamTest do
 
     parent = self()
 
-    assert_raise SerializationException, fn ->
-      Enum.each(lines, fn item -> send(parent, {:line, item}) end)
-    end
+    too_long =
+      assert_raise SerializationException, fn ->
+        Enum.each(lines, fn item -> send(parent, {:line, item}) end)
+      end
+
+    assert Exception.message(too_long) =~
+             "Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes"
 
     assert_received {:line, "ok"}
     refute_received {:line, "later"}
@@ -241,7 +245,10 @@ defmodule PetstoreClient.EventStreamTest do
         max_event_bytes: 10
       )
 
-    assert_raise SerializationException, fn -> Enum.to_list(events) end
+    too_long = assert_raise SerializationException, fn -> Enum.to_list(events) end
+
+    assert Exception.message(too_long) =~
+             "An event of the stream is too long: A line is longer than 10 bytes"
   end
 
   @tag bhv: "sse001"

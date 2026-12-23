@@ -539,10 +539,7 @@ class DefaultApiClient internal constructor(
 
                     val redirectHeaders = currentHeaders.toMutableMap()
                     if (!sameOrigin) {
-                        val defaultNames = transportOptions.defaultHeaders.keys
-                        val keysToRemove =
-                            redirectHeaders.keys
-                                .filter { name -> isSensitiveHeader(name) || defaultNames.any { it.equals(name, ignoreCase = true) } }
+                        val keysToRemove = redirectHeaders.keys.filter { name -> isSensitiveHeader(name) }
                         keysToRemove.forEach { redirectHeaders.remove(it) }
                         // The SDK's own proxy credentials authenticate to the proxy,
                         // which is the same for every hop, so they are re-applied
@@ -857,7 +854,7 @@ class DefaultApiClient internal constructor(
         when {
             body == null && method in listOf("POST", "PUT", "PATCH") ->
                 builder.setBody(ByteArray(0))
-            body == null -> {}
+            body == null -> builder.setBody(NoBody)
             body is ValueSerializer.OrderedParts -> {
                 val parts = MultipartWriter()
                 for (wrapped in body.parts) {
@@ -942,7 +939,7 @@ class DefaultApiClient internal constructor(
             is BodySource -> parts.filePart(null, null, declaredType ?: "application/octet-stream", value, partHeaders)
             is ByteArray -> parts.part(null, null, declaredType ?: "application/octet-stream", value, partHeaders)
             is String, is Number, is Boolean, is Enum<*>, is java.time.temporal.TemporalAccessor,
-            is java.time.Duration, is java.net.URI,
+            is java.time.Duration, is java.net.URI, is SecretString,
             -> parts.part(null, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
             else ->
                 parts.part(
@@ -1068,7 +1065,7 @@ class DefaultApiClient internal constructor(
             // duration, uri, uuid) is a plain text part carrying the canonical
             // stringify form; only an object or model becomes a JSON part.
             is String, is Number, is Boolean, is Enum<*>, is java.time.temporal.TemporalAccessor,
-            is java.time.Duration, is java.net.URI,
+            is java.time.Duration, is java.net.URI, is SecretString,
             -> parts.part(fieldName, null, declaredType, objectSerializer.stringify(value).toByteArray(Charsets.UTF_8), partHeaders)
             else ->
                 if (value::class.qualifiedName == "kotlin.uuid.Uuid") {
@@ -1583,6 +1580,12 @@ internal class CallSettings(
 ) : kotlin.coroutines.AbstractCoroutineContextElement(Key) {
     internal companion object Key : kotlin.coroutines.CoroutineContext.Key<CallSettings>
 }
+
+/**
+ * The content of a request that has no body. ktor's own empty content declares a length of zero,
+ * which its CIO engine writes on a DELETE; this one declares no length, so no header is sent.
+ */
+private object NoBody : OutgoingContent.NoContent()
 
 /**
  * The content of a [BodySource] that is not held in memory: it is written to the connection piece

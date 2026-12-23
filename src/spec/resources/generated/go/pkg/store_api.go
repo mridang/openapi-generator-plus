@@ -3716,8 +3716,8 @@ func (a *StoreApi) GetWorkspaceWithHTTPInfo(ctx context.Context, quote string, o
 		if err != nil {
 			return nil, err
 		}
-		for k, v := range deepParams {
-			queryParams[k] = v
+		if len(deepParams) > 0 {
+			queryParams["window"] = deepParams
 		}
 	}
 	if options != nil && options.Expand != nil {
@@ -3725,8 +3725,8 @@ func (a *StoreApi) GetWorkspaceWithHTTPInfo(ctx context.Context, quote string, o
 		if err != nil {
 			return nil, err
 		}
-		for k, v := range deepParams {
-			queryParams[k] = v
+		if len(deepParams) > 0 {
+			queryParams["expand"] = deepParams
 		}
 	}
 

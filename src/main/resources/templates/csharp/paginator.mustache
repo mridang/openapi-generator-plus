@@ -325,7 +325,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
             TBody? body = result.Data;
             List<T> list = body is null ? [] : Delivered(items(body));
             string? link = nextUrl(result);
-            if (string.IsNullOrEmpty(link))
+            if (string.IsNullOrWhiteSpace(link))
             {
                 yield return new Page<T, TCursor>(list, default!, result);
                 yield break;
@@ -359,7 +359,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <summary>The URL of the rel="next" link in a page's Link header, or null when it names none.</summary>
     private static string? LinkHeaderNext<TBody>(ApiResult<TBody> result)
     {
-        return ResponseHeaders.FirstOf(result.Headers.GetValues("link")) is { } link ? LinkHeader.Next(link) : null;
+        return LinkHeader.Next(string.Join(", ", result.Headers.GetValues("link")));
     }
 
     /// <summary>

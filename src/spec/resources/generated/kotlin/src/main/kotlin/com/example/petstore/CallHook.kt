@@ -107,7 +107,15 @@ private class ChainedCallHook(
     ): CallObserver? {
         val observers = ArrayList<CallObserver>(hooks.size)
         for (hook in hooks) {
-            val observer = hook.start(info, headers)
+            val observer =
+                try {
+                    hook.start(info, headers)
+                } catch (failure: Throwable) {
+                    // The hooks that already started learn that the call was refused. It never
+                    // began, so its duration is zero (D141).
+                    finishAll(observers, CallOutcome(0, null, failure, java.time.Duration.ZERO))
+                    throw failure
+                }
             if (observer != null) {
                 observers.add(observer)
             }
@@ -115,13 +123,18 @@ private class ChainedCallHook(
         if (observers.isEmpty()) {
             return null
         }
-        return CallObserver { outcome ->
-            for (observer in observers.asReversed()) {
-                try {
-                    observer.finish(outcome)
-                } catch (_: Exception) {
-                    // A failing observer never stops the others from finishing.
-                }
+        return CallObserver { outcome -> finishAll(observers, outcome) }
+    }
+
+    private fun finishAll(
+        observers: List<CallObserver>,
+        outcome: CallOutcome,
+    ) {
+        for (observer in observers.asReversed()) {
+            try {
+                observer.finish(outcome)
+            } catch (_: Exception) {
+                // A failing observer never stops the others from finishing.
             }
         }
     }

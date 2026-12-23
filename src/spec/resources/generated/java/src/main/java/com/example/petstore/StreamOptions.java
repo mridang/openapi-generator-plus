@@ -39,7 +39,9 @@ public final class StreamOptions {
   public StreamOptions idleTimeout(@Nullable Integer idleTimeout) {
     if (idleTimeout != null && idleTimeout < 0) {
       throw new IllegalArgumentException(
-          "Invalid idleTimeout: must not be negative (got " + idleTimeout + ")");
+          "Invalid idleTimeout: must be a non-negative number of milliseconds (got "
+              + idleTimeout
+              + ")");
     }
     this.idleTimeout = idleTimeout;
     return this;

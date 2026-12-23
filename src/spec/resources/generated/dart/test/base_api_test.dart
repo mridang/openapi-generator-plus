@@ -226,13 +226,14 @@ class _ClockedClient implements RetryingApiClient, ClockedApiClient {
 
 /// A [BaseApi] that records the waits before a retry instead of sleeping.
 class _RecordingApi extends BaseApi {
-  _RecordingApi(ApiClient client, {super.authenticator})
-    : super(
-        apiClient: client,
-        config: ConfigurationBuilder()
-            .baseUrl('https://api.example.com')
-            .build(),
-      );
+  _RecordingApi(
+    ApiClient client, {
+    super.authenticator,
+    String baseUrl = 'https://api.example.com',
+  }) : super(
+         apiClient: client,
+         config: ConfigurationBuilder().baseUrl(baseUrl).build(),
+       );
 
   final List<Duration> waits = [];
 
@@ -371,10 +372,17 @@ class _ScriptedStreamingClient
 }
 
 /// The headers of a scripted response: a 401 carries a Digest challenge.
-ResponseHeaders _digestHeaders(int status) => ResponseHeaders.fromMap(
+ResponseHeaders _digestHeaders(int status) => ResponseHeaders(
   status == 401
-      ? {'WWW-Authenticate': 'Digest realm="api", nonce="abc", qop="auth"'}
-      : {'content-type': 'application/octet-stream'},
+      ? {
+          'WWW-Authenticate': [
+            'Basic realm="api"',
+            'Digest realm="api", nonce="abc", qop="auth"',
+          ],
+        }
+      : {
+          'content-type': ['application/octet-stream'],
+        },
 );
 
 /// Answers each stream call from a script of statuses, every 401 with a
@@ -3824,6 +3832,85 @@ void main() {
      * raw multipart bytes. The cross-language contract must hold byte-for-
      * byte across all 12 SDKs. */
     test(
+      'a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part',
+      tags: ['serializationwire510'],
+      () async {
+        final bodies = <String>[];
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) async {
+          bodies.add(await utf8.decoder.bind(request).join());
+          request.response
+            ..statusCode = 204
+            ..close();
+        });
+        try {
+          final form = <String, Object?>{
+            'price': Decimal.parse('12.5'),
+            'code': const SecretString('abc'),
+            'sizes': <int>[1, 300],
+            'labels': {'a': 1},
+          };
+          final base = 'http://127.0.0.1:${server.port}';
+          await _RecordingApi(DefaultApiClient(), baseUrl: base).invokeApi(
+            method: 'POST',
+            path: '/upload',
+            body: form,
+            contentType: 'multipart/form-data',
+          );
+          await DefaultApiClient().sendRequest(
+            'POST',
+            '$base/upload',
+            {},
+            form,
+          );
+        } finally {
+          await server.close();
+        }
+        expect(
+          bodies[0],
+          contains(
+            'Content-Disposition: form-data; name="price"\r\n\r\n12.5\r\n',
+          ),
+        );
+        expect(
+          bodies[0],
+          contains(
+            'Content-Disposition: form-data; name="code"\r\n\r\nabc\r\n',
+          ),
+        );
+        expect(
+          bodies[0],
+          contains('Content-Disposition: form-data; name="sizes"\r\n\r\n1\r\n'),
+        );
+        expect(
+          bodies[0],
+          contains(
+            'Content-Disposition: form-data; name="sizes"\r\n\r\n300\r\n',
+          ),
+        );
+        expect(
+          bodies[0],
+          contains(
+            'Content-Disposition: form-data; name="labels"\r\nContent-Type: application/json\r\n\r\n{"a":1}\r\n',
+          ),
+        );
+        // The transport's own form body has the same parts, with the header lines in its order.
+        for (final part in [
+          'price"\r\n\r\n12.5\r\n',
+          'code"\r\n\r\nabc\r\n',
+          'labels"\r\n\r\n{"a":1}\r\n',
+        ]) {
+          expect(bodies[1], contains('name="$part'));
+        }
+        expect(RegExp('name="sizes"').allMatches(bodies[1]), hasLength(2));
+        expect(
+          'content-type: application/json'.allMatches(bodies[1]),
+          hasLength(1),
+        );
+      },
+    );
+
+    test(
       'a multipart model part is sent with wire property names and ISO date time values',
       tags: ['langdart013'],
       () async {
@@ -5315,6 +5402,30 @@ void main() {
         );
         expect(client.sentHeaders, hasLength(2));
         expect(auth.invalidations, equals(1));
+      },
+    );
+
+    test(
+      'a per call authorization header replaces the authenticators and a 401 to it renews nothing',
+      tags: ['authintegration020'],
+      () async {
+        final auth = _RotatingAuth();
+        final client = _ScriptedApiClient([_reply(401)]);
+        final api = _RecordingApi(client, authenticator: auth);
+
+        await expectLater(
+          api.invokeApi(
+            method: 'GET',
+            path: '/x',
+            callHeaders: {'authorization': 'Bearer mine'},
+          ),
+          throwsA(isA<UnauthorizedException>()),
+        );
+        final sent = client.sentHeaders.single.entries.where(
+          (e) => e.key.toLowerCase() == 'authorization',
+        );
+        expect(sent.map((e) => e.value), equals(['Bearer mine']));
+        expect(auth.invalidations, equals(0));
       },
     );
 
@@ -7064,7 +7175,7 @@ void main() {
             isA<ArgumentError>().having(
               (e) => e.message,
               'message',
-              'Invalid maxRetries: must be zero or a positive number (got -1)',
+              'Invalid maxRetries: must be a non-negative integer (got -1)',
             ),
           ),
         );
@@ -8058,6 +8169,45 @@ void main() {
     );
 
     test(
+      'a request id the caller sends stays the same on every retry',
+      tags: ['retries060'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        final ids = <String?>[];
+        server.listen((request) {
+          ids.add(request.headers.value('x-request-id'));
+          request.response
+            ..statusCode = ids.length < 3 ? 503 : 200
+            ..headers.contentType = ContentType.json
+            ..write('{"id":1,"name":"Fido","photoUrls":[]}')
+            ..close();
+        });
+
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final transport = TransportOptionsBuilder()
+              .injectRequestId(true)
+              .build();
+          final api = PetApi(
+            apiClient: DefaultApiClient(transportOptions: transport),
+            config: config,
+          );
+
+          await api.getPetTag(
+            1,
+            'favorite',
+            GetPetTagOptions(headers: {'X-Request-ID': 'mine'}),
+          );
+          expect(ids, equals(['mine', 'mine', 'mine']));
+        } finally {
+          await server.close();
+        }
+      },
+    );
+
+    test(
       'a per call timeout is passed to the transport and never exceeded by the request deadline',
       tags: ['transport070'],
       () async {
@@ -8223,6 +8373,29 @@ void main() {
         await expectLater(
           api.getPetTag(1, 'favorite', GetPetTagOptions(maxRetries: -1)),
           throwsArgumentError,
+        );
+      },
+    );
+
+    test(
+      'a negative idle timeout is refused on the options and for one stream call',
+      tags: ['options071'],
+      () async {
+        final refused = throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            'Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)',
+          ),
+        );
+        expect(() => TransportOptionsBuilder().idleTimeout(-1), refused);
+        final api = BaseApi(
+          apiClient: DefaultApiClient(),
+          config: ConfigurationBuilder().baseUrl('http://127.0.0.1:1').build(),
+        );
+        await expectLater(
+          api.invokeApiForStream(method: 'GET', path: '/x', idleTimeout: -1),
+          refused,
         );
       },
     );
@@ -10008,6 +10181,66 @@ void main() {
           );
         } finally {
           await server.close();
+        }
+      },
+    );
+
+    test(
+      'a Link header on several lines is read whole and a rel next on the second line is followed',
+      tags: ['pagination033'],
+      () async {
+        final asked = <String?>[];
+        final pages = Paginator.ofLink<String, List<String>>(
+          baseUrl: 'http://localhost/items',
+          fetch: (url) async {
+            asked.add(url);
+            return ApiResult(
+              statusCode: 200,
+              data: ['i${asked.length}'],
+              rawBody: '',
+              headers: ResponseHeaders(
+                url == null
+                    ? {
+                        'Link': [
+                          '</items?page=0>; rel="prev"',
+                          '</items?page=2>; rel="next"',
+                        ],
+                      }
+                    : const {},
+              ),
+            );
+          },
+          items: (body) => body,
+          requestPath: '/items',
+        );
+        expect(await pages.items().toList(), equals(['i1', 'i2']));
+        expect(asked, equals([null, 'http://localhost/items?page=2']));
+      },
+    );
+
+    test(
+      'an empty or blank next URL in the body ends the list after one request',
+      tags: ['pagination034'],
+      () async {
+        for (final next in ['', '  ']) {
+          var requests = 0;
+          final pages = Paginator.ofNextUrl<String, List<String>>(
+            baseUrl: 'http://localhost/items',
+            fetch: (_) async {
+              requests++;
+              return ApiResult(
+                statusCode: 200,
+                data: ['i0'],
+                rawBody: '',
+                headers: ResponseHeaders.empty,
+              );
+            },
+            items: (body) => body,
+            next: (_) => next,
+            requestPath: '/items',
+          );
+          expect(await pages.items().toList(), equals(['i0']));
+          expect(requests, equals(1));
         }
       },
     );

@@ -3,7 +3,7 @@
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
-import 'package:{{packageName}}/{{packageName}}.dart' show Category, SerializationException;
+import 'package:{{packageName}}/{{packageName}}.dart' show Category, Order, SerializationException;
 import 'package:{{packageName}}/src/value_serializer.dart';
 import 'package:{{packageName}}/src/object_serializer.dart' show stringify;
 
@@ -27,8 +27,9 @@ void main() {
     });
 
     test('an object parameter becomes name and value pairs keyed by wire name sorted', tags: ['misc120'], () {
-      final result = serializeDeepObject('filter', {'b': '2', 'c': null, 'a': '1'});
-      expect(result.keys.toList(), equals(['filter[a]', 'filter[b]']));
+      final map = {'b': '2', 'c': null, 'a': '1'};
+      expect(serializeDeepObject('filter', parameterObject(map)).keys, equals(['filter[a]', 'filter[b]']));
+      expect(serializeStyled('filter', map, 'query', 'object', '', 'form', false), equals('a,1,b,2'));
       expect(serializeDeepObject('expand', indexedObject(['a', 'b'])), equals({'expand[0]': 'a', 'expand[1]': 'b'}));
     });
 
@@ -479,15 +480,16 @@ void main() {
     });
 
     test('a nested object leaf in a styled parameter is rejected with a serialization error', tags: ['serializationparam108'], () {
-      final nested = <String, Object?>{'a': {'b': 1}};
-      expect(
-        () => serializeStyled('criteria', nested, 'query', 'object', '', 'form', true),
-        throwsA(isA<SerializationException>()),
-      );
-      expect(
-        () => serializeDeepObject('criteria', nested),
-        throwsA(isA<SerializationException>()),
-      );
+      final refused = throwsA(isA<SerializationException>().having(
+        (e) => e.message,
+        'message',
+        "Parameter 'criteria' has a nested value under 'a', which cannot be written in this style",
+      ));
+      for (final leaf in <Object?>[{'b': 1}, [1, 2]]) {
+        final nested = <String, Object?>{'a': leaf};
+        expect(() => serializeStyled('criteria', nested, 'query', 'object', '', 'form', true), refused);
+        expect(() => serializeDeepObject('criteria', nested), refused);
+      }
     });
 
     test('a querystring parameter repeats a key per item applies the encodings and refuses a nested object', tags: ['serializationparam504'], () {
@@ -523,8 +525,17 @@ void main() {
 
     test('a deep Object parameter writes each property as name key', tags: ['serializationparam111'], () {
       expect(
-        serializeDeepObject('filter', <String, Object?>{'status': 'active', 'type': 'dog'}),
-        equals(<String, String>{'filter[status]': 'active', 'filter[type]': 'dog'}),
+        serializeDeepObject('filter', parameterObject({'type': 'dog', 'status': 'active'}))
+            .entries
+            .map((e) => '${e.key}=${e.value}'),
+        equals(['filter[status]=active', 'filter[type]=dog']),
+      );
+    });
+
+    test('a deep object parameter built from a model keeps its declaration order', tags: ['serializationparam505'], () {
+      expect(
+        serializeDeepObject('order', parameterObject(Order(id: 1, complete: true))).keys,
+        equals(['order[id]', 'order[status]', 'order[complete]']),
       );
     });
 
@@ -917,7 +928,7 @@ void main() {
 
     test('an object valued path or query parameter is written with the prefix separators and explode of its style', tags: ['serialization015'], () {
       expect(serializeStyled('color', {'R': '100', 'G': '200'}, 'path', 'object', '', 'simple', false),
-          equals('R,100,G,200'));
+          equals('G,200,R,100'));
       expect(serializeStyled('color', {'R': '100'}, 'path', 'object', '', 'label', false),
           equals('.R,100'));
     });
@@ -951,9 +962,9 @@ void main() {
     test('an object valued parameter in a delimited style alternates keys and values joined by the delimiter', tags: ['serialization016'], () {
       for (final explode in [false, true]) {
         expect(serializeStyled('color', {'R': '100', 'G': '200'}, 'query', 'object', '', 'pipeDelimited', explode),
-            equals('R|100|G|200'));
+            equals('G|200|R|100'));
         expect(serializeStyled('color', {'R': '100', 'G': '200'}, 'query', 'object', '', 'spaceDelimited', explode),
-            equals('R 100 G 200'));
+            equals('G 200 R 100'));
       }
     });
 

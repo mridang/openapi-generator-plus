@@ -35,6 +35,8 @@ pub enum ConfigurationException {
     InvalidTimeout(i64),
     /// The response size limit (`max_response_bytes`) is zero.
     InvalidMaxResponseBytes(u64),
+    /// The idle timeout is negative.
+    InvalidIdleTimeout(i64),
     /// A stream setting is out of range: `max_reconnects` below -1 or a
     /// `max_event_bytes` of zero. Holds the full message.
     InvalidStreamOption(String),
@@ -74,6 +76,11 @@ impl fmt::Display for ConfigurationException {
                 f,
                 "Invalid maxResponseBytes: must be a positive number of bytes (got {})",
                 bytes
+            ),
+            Self::InvalidIdleTimeout(ms) => write!(
+                f,
+                "Invalid idleTimeout: must be a non-negative number of milliseconds (got {})",
+                ms
             ),
             Self::InvalidStreamOption(reason) => f.write_str(reason),
             Self::InvalidContentDecoderName(name) => write!(

@@ -369,7 +369,7 @@ internal object ValueSerializer {
         if (value == null) {
             return ""
         }
-        val fields = serializer.toWireMap(value)
+        val fields = serializer.toWireMap(name, value)
         if (fields != null) {
             fields.forEach { (key, field) -> requireCookieOctets(name, listOf(key, field)) }
             return when {
@@ -471,7 +471,7 @@ internal object ValueSerializer {
             return rejectDotSegment(paramName, location, serialize(value, location, schemaType, collectionFormat))
         }
 
-        val fields = serializer.toWireMap(value)
+        val fields = serializer.toWireMap(paramName, value)
         if (fields != null) {
             return serializeFields(paramName, fields, location, style, explode)
         }
@@ -628,8 +628,10 @@ internal object ValueSerializer {
      * are not percent-encoded here; the query-string builder encodes them.
      *
      * @param paramName the parameter name (e.g. "filter")
-     * @param value the map value to serialize
-     * @return a map of expanded keys to serialized values, or an empty map if value is null
+     * @param value the map, list or model value to serialize
+     * @return the expanded keys and their values, a model's in declaration order and a map's in key
+     *   order, or an empty map if value is null
+     * @throws SerializationException if a property is itself an object or an array
      */
     @JvmStatic
     fun serializeDeepObject(paramName: String, value: Any?): Map<String, String> {
@@ -638,29 +640,16 @@ internal object ValueSerializer {
         if (value is Collection<*>) {
             // A list is written under its indexes, in the order of its items.
             value.forEachIndexed { index, item ->
-                if (item != null) result["$paramName[$index]"] = serializer.stringify(item)
+                if (item != null) putDeepObjectFields(result, paramName, mapOf(index to item))
             }
             return result
         }
-        if (value is Map<*, *>) {
-            // Keys are written in ascending order and absent values are left out, as the OAS deepObject style requires.
-            for ((key, v) in value.entries.filter { it.value != null }.sortedBy { it.key.toString() }) {
-                result["$paramName[$key]"] = serializer.stringify(v)
-            }
-            return result
-        }
-        // A model value: expand its JSON object form, one key per property.
-        val fields = kotlinx.serialization.json.Json.parseToJsonElement(serializer.serialize(value))
-        if (fields is kotlinx.serialization.json.JsonObject) {
-            for ((key, v) in fields.entries.sortedBy { it.key }) {
-                when (v) {
-                    is kotlinx.serialization.json.JsonNull -> {}
-                    is kotlinx.serialization.json.JsonPrimitive -> result["$paramName[$key]"] = v.content
-                    else -> result["$paramName[$key]"] = v.toString()
-                }
-            }
-        }
+        putDeepObjectFields(result, paramName, value)
         return result
+    }
+
+    private fun putDeepObjectFields(result: MutableMap<String, String>, paramName: String, value: Any) {
+        serializer.toWireMap(paramName, value)?.forEach { (key, text) -> result["$paramName[$key]"] = text }
     }
 
     /**

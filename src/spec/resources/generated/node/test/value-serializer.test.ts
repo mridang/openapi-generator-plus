@@ -1257,11 +1257,26 @@ describe("ValueSerializer", () => {
         "criteria[color]": "red",
         "criteria[min_count]": "3",
       });
-      expect(() =>
-        ValueSerializer.serializeDeepObject("criteria", {
-          inner: { deeper: 1 },
-        }),
-      ).toThrow(SerializationException);
+      expect(
+        Object.entries(
+          ValueSerializer.serializeDeepObject("filter", {
+            type: "dog",
+            status: "active",
+          }),
+        ),
+      ).toEqual([
+        ["filter[status]", "active"],
+        ["filter[type]", "dog"],
+      ]);
+      for (const leaf of [{ deeper: 1 }, [1, 2]]) {
+        expect(() =>
+          ValueSerializer.serializeDeepObject("criteria", { inner: leaf }),
+        ).toThrow(
+          new SerializationException(
+            "Parameter 'criteria' has a nested value under 'inner', which cannot be written in this style",
+          ),
+        );
+      }
     });
   });
 
@@ -1805,7 +1820,18 @@ describe("ValueSerializer misc behaviours", () => {
   // bhv: misc120
   it("an object parameter becomes name and value pairs keyed by wire name sorted", () => {
     expect(
-      ValueSerializer.toWireMap("filter", { a: "1", c: undefined, b: "2" }),
+      ValueSerializer.serializeStyled(
+        "filter",
+        { b: "2", a: "1" },
+        "query",
+        "object",
+        null,
+        "form",
+        false,
+      ),
+    ).toBe("a,1,b,2");
+    expect(
+      ValueSerializer.toWireMap("filter", { b: "2", c: undefined, a: "1" }),
     ).toEqual([
       ["a", "1"],
       ["b", "2"],

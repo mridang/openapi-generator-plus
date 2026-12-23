@@ -107,8 +107,7 @@ module Petstore::Client
     def self.of_next_url(base_url:, fetch:, items:, next_url:, request_path:)
       following = lambda do |result|
         body = result.data
-        url = body.nil? ? nil : next_url.call(body)
-        url == '' ? nil : url
+        body.nil? ? nil : next_url.call(body)
       end
       new(-> { LinkPages.new(base_url, fetch, items, following, request_path) })
     end
@@ -244,7 +243,7 @@ module Petstore::Client
         body = result.data
         list = Array(body.nil? ? nil : @items.call(body))
         link = @next_link.call(result)
-        if link.nil?
+        if link.nil? || link.strip.empty?
           @done = true
         else
           # The page itself is good: it is delivered, and the next read raises.
@@ -264,7 +263,7 @@ module Petstore::Client
       #
       # @api private
       def self.link_header_of(headers)
-        headers.get('link')
+        headers.get_fields('link').join(', ')
       end
 
       private

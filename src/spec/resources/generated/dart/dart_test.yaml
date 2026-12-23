@@ -201,6 +201,7 @@ tags:
   config016:
   equality001:
   equality002:
+  equality010:
   errors001:
   errors002:
   errors003:
@@ -840,6 +841,8 @@ tags:
   serializationwire046:
   serializationwire047:
   serializationwire048:
+  serializationwire510:
+  serializationwire511:
   serializationwire049:
   serializationwire050:
   serializationwire051:
@@ -1024,6 +1027,7 @@ tags:
   authbearer027:
   authintegration018:
   authintegration019:
+  authintegration020:
   serializationparam107:
   authoauthtwoauthcode030:
   errors049:
@@ -1460,6 +1464,7 @@ tags:
   hooks022:
   hooks023:
   hooks024:
+  hooks025:
   readme001:
   examples001:
   examples002:
@@ -1833,6 +1838,7 @@ tags:
   options068:
   options069:
   options070:
+  options071:
   options800:
   options801:
   redirects046:
@@ -1855,6 +1861,7 @@ tags:
   retries050:
   retries051:
   retries052:
+  retries060:
   serialization067:
   serialization068:
   serialization069:
@@ -2029,6 +2036,7 @@ tags:
   langdart084:
   langdart085:
   langdart086:
+  langswift092:
   serialization131:
   serialization850:
   serialization851:
@@ -2129,6 +2137,8 @@ tags:
   pagination030:
   pagination031:
   pagination032:
+  pagination033:
+  pagination034:
   enums013:
   servers031:
   operations166:
@@ -2138,6 +2148,7 @@ tags:
   serializationparam502:
   serializationparam503:
   serializationparam504:
+  serializationparam505:
   serializationwire501:
   serializationwire502:
   serializationwire503:
@@ -2157,6 +2168,7 @@ tags:
   headers801:
   headers802:
   headers803:
+  headers810:
   authoauthtwotokenmgr800:
   clock001:
   clock002:

@@ -252,8 +252,8 @@ func (a *AdoptionsApi) FindPetsByStatusWithHTTPInfo(ctx context.Context, options
 		if err != nil {
 			return nil, err
 		}
-		for k, v := range deepParams {
-			queryParams[k] = v
+		if len(deepParams) > 0 {
+			queryParams["filter"] = deepParams
 		}
 	}
 	if options != nil && options.BornAfter != nil {

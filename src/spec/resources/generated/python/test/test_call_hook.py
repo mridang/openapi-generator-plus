@@ -16,6 +16,7 @@ from petstore_client.clock import SystemClock
 class _Log:
     def __init__(self) -> None:
         self.events: list[str] = []
+        self.outcomes: list[CallOutcome] = []
 
 
 class _Hook:
@@ -36,6 +37,7 @@ class _Observer:
 
     def finish(self, outcome: CallOutcome) -> None:
         self._log.events.append(f"finish {self._name}")
+        self._log.outcomes.append(outcome)
 
 
 _INFO = CallInfo(
@@ -75,6 +77,35 @@ class TestChain:
             "finish b",
             "finish a",
         ]
+
+    @pytest.mark.bhv("hooks025")
+    def test_a_later_hook_that_refuses_the_call_finishes_the_observers_already_started_and_the_caller_gets_its_error(
+        self,
+    ) -> None:
+        log = _Log()
+        refusal = RuntimeError("refused")
+
+        class Refusing:
+            def start(
+                self, info: CallInfo, headers: dict[str, str]
+            ) -> Optional[CallObserver]:
+                raise refusal
+
+        hook = chain(_Hook("a", log), _Hook("b", log), Refusing(), _Hook("c", log))
+        with pytest.raises(RuntimeError) as caught:
+            hook.start(_INFO, {})
+
+        assert caught.value is refusal
+        assert log.events == ["start a", "start b", "finish b", "finish a"]
+        assert (
+            log.outcomes
+            == [
+                CallOutcome(
+                    status_code=0, headers=None, error=refusal, duration=timedelta()
+                )
+            ]
+            * 2
+        )
 
     @pytest.mark.bhv("hooks024")
     def test_a_hook_sees_the_headers_as_edited_by_the_hooks_before_it(self) -> None:

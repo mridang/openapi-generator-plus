@@ -515,6 +515,61 @@ class GeneratedFileLayoutTest {
   }
 
   @Test
+  void aMakefileThatWritesReportsHasAnIgnoreLineForThem() throws IOException {
+    for (Path sdk : sdks()) {
+      if (Files.readString(sdk.resolve("Makefile")).contains(".out/")) {
+        assertThat(Files.readAllLines(sdk.resolve(".gitignore")))
+            .as("%s/.gitignore", sdk.getFileName())
+            .anyMatch(line -> line.matches("/?\\.out/?"));
+      }
+    }
+  }
+
+  @Test
+  void theEditorSettingsIndentAMakefileWithTabs() throws IOException {
+    for (Path sdk : sdks()) {
+      assertThat(Files.readString(sdk.resolve(".editorconfig")))
+          .as("%s/.editorconfig", sdk.getFileName())
+          .containsPattern("(?m)^\\[Makefile]\nindent_style = tab$");
+    }
+  }
+
+  @Test
+  void theJavaEditorIndentIsTheIndentOfTheFormatter() throws IOException {
+    int indent =
+        Files.readAllLines(GOLDENS.resolve("java/src/main/java/com/example/petstore/Clock.java"))
+            .stream()
+            .filter(line -> line.matches(" +[a-zA-Z@].*"))
+            .mapToInt(line -> line.length() - line.stripLeading().length())
+            .min()
+            .orElseThrow();
+    assertThat(Files.readString(GOLDENS.resolve("java/.editorconfig")))
+        .contains("[*.java]\nindent_size = " + indent + "\n");
+  }
+
+  @Test
+  void everyMakefileBuildsTheExamplesBeforeItRunsThem() throws IOException {
+    for (Path sdk : sdks()) {
+      assertThat(Files.readAllLines(sdk.resolve("Makefile")))
+          .as("%s/Makefile", sdk.getFileName())
+          .contains("examples-run: examples");
+    }
+  }
+
+  /** The twelve golden SDK folders. */
+  private static List<Path> sdks() throws IOException {
+    try (java.util.stream.Stream<Path> folders = Files.list(GOLDENS)) {
+      List<Path> sdks =
+          folders
+              .filter(folder -> Files.exists(folder.resolve("Makefile")))
+              .sorted()
+              .collect(java.util.stream.Collectors.toList());
+      assertThat(sdks).hasSize(12);
+      return sdks;
+    }
+  }
+
+  @Test
   void everyLanguageHasEveryCoreRole() {
     Layout layout = layout();
     List<String> problems = new ArrayList<>();

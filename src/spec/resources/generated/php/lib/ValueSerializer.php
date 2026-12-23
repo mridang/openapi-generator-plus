@@ -644,8 +644,9 @@ final class ValueSerializer
 
     /**
      * Flattens a model, a \Ds\Map or an associative array into its wire
-     * entries: wire names in declaration order mapped to their stringified
-     * values, with null entries (unset values) left out.
+     * entries: wire names mapped to their stringified values, with null
+     * entries (unset values) left out. A model keeps its declaration order and
+     * a map is written in key order, because it declares none.
      *
      * @param object|array<array-key, mixed> $model a model, a \Ds\Map or an associative array
      *
@@ -657,8 +658,12 @@ final class ValueSerializer
     {
         if (is_array($model)) {
             $entries = $model;
+            if (!array_is_list($entries)) {
+                ksort($entries, SORT_STRING);
+            }
         } elseif ($model instanceof \Ds\Map) {
             $entries = $model->toArray();
+            ksort($entries, SORT_STRING);
         } else {
             /* A model is flattened through the object serializer, so its keys are the wire names. */
             $decoded = json_decode(ObjectSerializer::serialize($model), true);
@@ -751,7 +756,10 @@ final class ValueSerializer
      * @param string              $paramName the parameter name (e.g. 'filter')
      * @param array<array-key,mixed>|object|null $value the associative array, list or model to serialize
      *
-     * @return array<string,string> expanded keys to serialized values
+     * @return array<string,string> the expanded keys and their values, a model's in declaration
+     *                              order and a map's in key order
+     *
+     * @throws SerializationException when a property is itself an object, map or list
      */
     public static function serializeDeepObject(string $paramName, array|object|null $value): array
     {
@@ -759,22 +767,8 @@ final class ValueSerializer
         if ($value === null) {
             return $result;
         }
-        if (is_object($value)) {
-            /* A model is flattened through the object serializer so its keys
-             * are the wire names and unset fields are left out. */
-            $decoded = json_decode(ObjectSerializer::serialize($value), true);
-            $value = is_array($decoded) ? $decoded : [];
-        }
-        /* Entries are written in name order, so the same object always gives the same pairs. */
-        ksort($value);
-
-        foreach ($value as $key => $val) {
-            /* A null entry is an unset value and is left out, as an unset model property is. */
-            if ($val === null) {
-                continue;
-            }
-            self::assertScalarLeaf($paramName, $val, (string) $key, true);
-            $result[$paramName . '[' . $key . ']'] = ObjectSerializer::stringify($val);
+        foreach (self::wireEntries($paramName, $value) as $key => $text) {
+            $result[$paramName . '[' . $key . ']'] = $text;
         }
 
         return $result;

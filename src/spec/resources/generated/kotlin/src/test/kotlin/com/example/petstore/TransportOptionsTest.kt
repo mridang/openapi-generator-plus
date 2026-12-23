@@ -338,7 +338,7 @@ class TransportOptionsTest {
                 assertThrowsExactly(IllegalArgumentException::class.java) {
                     TransportOptions.builder().maxRedirects(-1)
                 }
-            assertEquals("Invalid maxRedirects: must not be negative (got -1)", ex.message)
+            assertEquals("Invalid maxRedirects: must be a non-negative integer (got -1)", ex.message)
             assertEquals(
                 0,
                 TransportOptions
@@ -350,6 +350,23 @@ class TransportOptionsTest {
         }
 
         @Test
+        @Tag("options071")
+        @DisplayName("a negative idle timeout is refused on the options and for one stream call")
+        fun negativeIdleTimeoutIsRefused() {
+            val text = "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)"
+            assertEquals(
+                text,
+                assertThrowsExactly(IllegalArgumentException::class.java) {
+                    TransportOptions.builder().idleTimeout(-1)
+                }.message,
+            )
+            assertEquals(
+                text,
+                assertThrowsExactly(IllegalArgumentException::class.java) { StreamOptions(idleTimeout = -1) }.message,
+            )
+        }
+
+        @Test
         @Tag("options007")
         @DisplayName("a negative max Retries is rejected")
         fun negativeMaxRetriesIsRejected() {
@@ -357,7 +374,7 @@ class TransportOptionsTest {
                 assertThrowsExactly(IllegalArgumentException::class.java) {
                     TransportOptions.builder().maxRetries(-1)
                 }
-            assertEquals("Invalid maxRetries: must not be negative (got -1)", ex.message)
+            assertEquals("Invalid maxRetries: must be a non-negative integer (got -1)", ex.message)
             assertEquals(
                 0,
                 TransportOptions

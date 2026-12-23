@@ -22,7 +22,6 @@ import { {{clientClassName}} } from '{{npmName}}';
 
 All authentication is handled via `Authenticator` implementations passed to the client constructor.
 
-{{#bearerDocBlocks}}
 {{#schemeDescriptionBlocks}}
 ### Security schemes
 
@@ -31,7 +30,7 @@ All authentication is handled via `Authenticator` implementations passed to the 
 {{/schemeDescriptionLines}}
 
 {{/schemeDescriptionBlocks}}
-
+{{#bearerDocBlocks}}
 ### Bearer Token
 
 ```typescript statements
@@ -135,6 +134,16 @@ const client = new {{clientClassName}}(authenticator);
 ```
 
 {{/barrelOpenIdConnectBlocks}}
+{{#clientSchemeBlocks}}
+### Credentials per security scheme
+
+`{{clientClassName}}` takes one optional credential for each security scheme, named after the scheme:{{#clientSchemeItems}} `{{item}}`{{separator}}{{/clientSchemeItems}}. Pass an object in place of the authenticator: `new {{clientClassName}}({ {{#firstClientSchemes}}{{paramName}}{{/firstClientSchemes}}: schemeAuthenticator })`. An operation uses the credential of the first scheme in its own security requirement that was given; there is no per-call override. An optional `authenticator` in the same object serves an operation no scheme credential matches, and an operation that needs no authentication never sends a credential. A client with no credential at all throws a `TypeError`.
+
+{{/clientSchemeBlocks}}
+### Credentials from the environment
+
+An authenticator without an explicit credential reads an environment variable once, when it is built (an empty variable is unset): `{{envTokenVariable}}` (`{{clientClassName}}.withToken`, `BearerAuthenticator`), `{{envApiKeyVariable}}` (`ApiKeyAuthenticator`), `{{envUsernameVariable}}` and `{{envPasswordVariable}}` (`BasicAuthenticator`). The authenticator of a security scheme reads the variable named for that scheme:{{#schemeEnvironmentLines}} `{{className}}` reads {{{envVarsText}}};{{/schemeEnvironmentLines}} the OAuth 2.0 and OpenID Connect authenticators take their credentials as arguments only. A missing credential throws a `TypeError` when the authenticator is built. `BearerAuthenticator` and `withToken` also take a function returning the token (or a promise of it), called for every request.
+
 {{#anyOAuth2Blocks}}
 ### OAuth2 token lifecycle
 
@@ -146,17 +155,17 @@ OAuth2 authenticators resolve the access token by making an HTTP call to the tok
 
 When an OAuth2 grant (Authorization Code, Password, or OpenID Connect) returns a `refresh_token` alongside the access token, the generated `OAuth2TokenManager` will automatically use `grant_type=refresh_token` to obtain a fresh access token when the cached one expires. If the refresh attempt fails (for example because the refresh token itself has been revoked or has expired), the token manager falls back to re-running the original grant. Client Credentials never receives a refresh token; that flow always re-runs the client-credentials grant.
 
-#### Renewal on 401
+#### Expired tokens
 
-When the API answers `401` to a call authenticated by OAuth2 or OpenID Connect, the authenticator drops the cached access token (`invalidateAccessToken()`, the refresh token is kept), obtains a new one and the call is replayed once. A second `401` is thrown as the usual `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not replayed, and Bearer, Basic and API key authenticators never replay.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
 #### PKCE
 
-The Authorization Code and OpenID Connect `buildAuthorizationUrl()` adds a PKCE (RFC 7636) `code_challenge` with `code_challenge_method=S256` and keeps the matching 43-character verifier, which `exchangeCode()` sends as `code_verifier`. Building the URL again starts a new verifier.
+The authorization code and OpenID Connect flows use PKCE with S256 (RFC 7636). `buildAuthorizationUrl` adds the `code_challenge` to the URL and keeps the matching verifier in the authenticator, and `exchangeCode` sends it as `code_verifier`. Build the URL and exchange the code on the same authenticator.
 
 #### Token caching
 
-The token manager caches the access token in memory and refreshes it `60` seconds before its declared expiry. This safety margin avoids a race where a token returned by `/token` could be rejected by the API moments later because the clocks of the two services drift. The margin is fixed; tune your authorization server's `expires_in` if it is too tight.
+The token manager caches the access token in memory and refreshes it before its declared expiry, by one safety margin of `60` seconds or half of the token's lifetime, whichever is smaller. The margin avoids a race where a token returned by `/token` could be rejected by the API moments later because the clocks of the two services drift. A token valid for 60 seconds is therefore reused for 30 seconds. A token response without `expires_in` is cached until the API answers 401 or the token is invalidated.
 
 {{#barrelOAuth2ClientCredentialsBlocks}}
 #### Client authentication method
@@ -190,7 +199,6 @@ const client = {{clientClassName}}.withToken(Servers.SERVER_0.getUrl(), 'your-to
 ```
 
 {{/serverDocBlocks}}
-
 ## Testing
 
 To stub responses, pass your own `fetch` through `TransportOptions` and return a canned `Response`; to control credentials, substitute a fake `Authenticator` that returns a known header map. Together they let a test run without a network.
@@ -433,28 +441,6 @@ const transport = TransportOptions.builder()
 
 `TransportOptions.builder().fetch(myFetch).fetchOptions({ keepalive: true })` sends every request through your own `fetch`. SDK defaults (timeout, user agent, redirect policy) still apply; the SDK never closes what you supply, and a custom `fetch` combined with `proxy`, `caCertPath` or `verifySsl(false)` throws a `TypeError`.
 
-### Per-call options
-
-Every operation takes a trailing `RequestOptions` object: `{ signal?, timeout?, maxRetries?, headers?, rawQuery? }`. `timeout` (positive milliseconds, or `null` to wait indefinitely) and `maxRetries` (a non-negative integer) replace the transport's values for that call; `headers` are extra request headers that replace a client default or operation header of the same name but never the authentication headers. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An invalid value throws a `TypeError` before the request is sent.
-
-### Credentials
-
-An authenticator without an explicit credential reads an environment variable once, when it is built (an empty variable is unset): `{{envTokenVariable}}` (`{{clientClassName}}.withToken`, `BearerAuthenticator`), `{{envApiKeyVariable}}` (`ApiKeyAuthenticator`), `{{envUsernameVariable}}` and `{{envPasswordVariable}}` (`BasicAuthenticator`). The authenticator of a security scheme reads the variable named for that scheme:{{#schemeEnvironmentLines}} `{{className}}` reads {{{envVarsText}}};{{/schemeEnvironmentLines}} the OAuth 2.0 and OpenID Connect authenticators take their credentials as arguments only. A missing credential throws a `TypeError` when the authenticator is built. `BearerAuthenticator` and `withToken` also take a function returning the token (or a promise of it), called for every request.
-
-{{#clientSchemeBlocks}}
-### Credentials per security scheme
-
-`{{clientClassName}}` takes one optional credential for each security scheme, named after the scheme:{{#clientSchemeItems}} `{{item}}`{{separator}}{{/clientSchemeItems}}. Pass an object in place of the authenticator: `new {{clientClassName}}({ {{#firstClientSchemes}}{{paramName}}{{/firstClientSchemes}}: schemeAuthenticator })`. An operation uses the credential of the first scheme in its own security requirement that was given; there is no per-call override. An optional `authenticator` in the same object serves an operation no scheme credential matches, and an operation that needs no authentication never sends a credential. A client with no credential at all throws a `TypeError`.
-
-{{/clientSchemeBlocks}}
-### Cookie parameters
-
-A cookie parameter is sent raw when every character is an RFC 6265 cookie-octet (printable ASCII except space, double quote, comma, semicolon and backslash); otherwise the call throws a `TypeError` before sending, so percent-encode the value first.
-
-### Closing
-
-`await client.close()` (or `await using client = ...`) is graceful and idempotent: new calls fail with `ApiClient has been closed and can no longer send requests`, a call already running finishes, the connection pool the SDK built is released when the last one completes, and a `fetch` you supplied is never closed. Streams that are still open are cancelled. Cancel one call with its own `signal`.
-
 ### Cancellation
 
 Every operation takes a trailing `RequestOptions` object (`{ signal?: AbortSignal }` plus the per-call options above). A client-level signal goes on the transport options (`TransportOptions.builder().cancellationToken(controller.signal)`) and is merged with the per-call signal; either one cancels the call, a streamed body that is still open included. Cancellation rejects with the signal's reason (an `AbortError` by default), never `NetworkTimeoutException`.
@@ -475,9 +461,25 @@ async function {{nickname}}Cancelled(client: {{clientClassName}}, authenticator:
 ```
 {{/requestExamples}}
 
+### Per-call options
+
+Every operation takes a trailing `RequestOptions` object: `{ signal?, timeout?, maxRetries?, headers?, rawQuery? }`. `timeout` (positive milliseconds, or `null` to wait indefinitely) and `maxRetries` (a non-negative integer) replace the transport's values for that call; `headers` are extra request headers that replace a client default or operation header of the same name but never the authentication headers. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An invalid value throws a `TypeError` before the request is sent.
+
 ### Raw responses, timeouts and the request id
 
-Each operation has a `...WithHttpInfo` variant returning `ApiResult<T>` (`statusCode`, `data`, `rawBody`, `headers`). `timeout` is one end-to-end budget in positive milliseconds (default 60000; `null` waits indefinitely). `TransportOptions.builder().injectRequestId(true)` adds an `X-Request-ID` header to each request unless you set one.
+Every operation has a `...WithHttpInfo` variant that returns an `ApiResult` with the status code, the headers, the raw body and the decoded data; it is the way to read a response header. `timeout` on the transport options is one end-to-end budget in milliseconds for the whole call (default 60000), and a call that exceeds it fails with `NetworkTimeoutException`. `TransportOptions.builder().injectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own.
+
+### Cookie parameters
+
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `TypeError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
+
+### Closing the client
+
+`await client.close()` closes the client, and closing it twice does nothing more. `await using` closes it for you. The client is marked closed at once, so a call that starts afterwards fails with `Error`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a `fetch` you supplied.
+
+### Response compression, logging and versioning
+
+A compressed response is decoded for you, and [README.md](README.md) lists the encodings. The SDK writes no logs; the README shows how to see the requests. The package follows semantic versioning.
 
 ### Hooks and telemetry
 

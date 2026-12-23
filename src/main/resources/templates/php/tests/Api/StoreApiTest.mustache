@@ -141,7 +141,7 @@ test('an invalid per call timeout retry count or header set is refused with an a
     expect(fn () => new GetInventoryOptions(timeout: 0))
         ->toThrow(\InvalidArgumentException::class, 'Invalid timeout: must be a positive number of milliseconds (got 0)');
     expect(fn () => new GetInventoryOptions(maxRetries: -1))
-        ->toThrow(\InvalidArgumentException::class, 'Invalid maxRetries: must not be negative (got -1)');
+        ->toThrow(\InvalidArgumentException::class, 'Invalid maxRetries: must be a non-negative integer (got -1)');
 })->group('misc055');
 
 // -- Integration tests via Chasm --

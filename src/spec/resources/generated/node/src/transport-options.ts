@@ -129,7 +129,7 @@ function assertValidMaxRetries(maxRetries: number): void {
 export function assertValidIdleTimeout(idleTimeout: number | null): void {
   if (idleTimeout !== null && !(idleTimeout >= 0)) {
     throw new TypeError(
-      `Invalid idleTimeout: must not be negative (got ${idleTimeout})`,
+      `Invalid idleTimeout: must be a non-negative number of milliseconds (got ${idleTimeout})`,
     );
   }
 }

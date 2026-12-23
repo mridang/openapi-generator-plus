@@ -523,11 +523,11 @@ class ValueSerializerTest {
       user.put("role", "admin");
       user.put("firstName", "Alex");
       assertEquals(
-          "role,admin,firstName,Alex",
+          "firstName,Alex,role,admin",
           ValueSerializer.serializeStyled("user", user, "header", "object", null, "simple", false));
       for (String location : new String[] {"header", "path"}) {
         assertEquals(
-            "role=admin,firstName=Alex",
+            "firstName=Alex,role=admin",
             ValueSerializer.serializeStyled(
                 "user", user, location, "object", null, "simple", true));
       }
@@ -854,11 +854,11 @@ class ValueSerializerTest {
       fields.put("firstName", "Alex");
       for (boolean explode : new boolean[] {false, true}) {
         assertEquals(
-            "role|admin|firstName|Alex",
+            "firstName|Alex|role|admin",
             ValueSerializer.serializeStyled(
                 "user", fields, "query", "object", null, "pipeDelimited", explode));
         assertEquals(
-            "role admin firstName Alex",
+            "firstName Alex role admin",
             ValueSerializer.serializeStyled(
                 "user", fields, "query", "object", null, "spaceDelimited", explode));
       }
@@ -1185,11 +1185,19 @@ class ValueSerializerTest {
     @DisplayName("a deep Object parameter writes each property as name key")
     void deepObjectParameterWritesEachPropertyAsNameKey() {
       Map<String, Object> fields = new java.util.LinkedHashMap<>();
-      fields.put("color", "blue");
-      fields.put("size", "large");
+      fields.put("type", "dog");
+      fields.put("status", "active");
       var result = ValueSerializer.serializeDeepObject("filter", fields);
-      assertEquals(List.of("filter[color]", "filter[size]"), List.copyOf(result.keySet()));
-      assertEquals("large", result.get("filter[size]"));
+      assertEquals(List.of("filter[status]", "filter[type]"), List.copyOf(result.keySet()));
+      assertEquals("dog", result.get("filter[type]"));
+    }
+
+    @Test
+    @Tag("serializationparam505")
+    @DisplayName("a deep object parameter built from a model keeps its declaration order")
+    void deepObjectParameterBuiltFromAModelKeepsItsDeclarationOrder() {
+      var result = ValueSerializer.serializeDeepObject("shelf", new Shelf());
+      assertEquals(List.of("shelf[size]", "shelf[color]"), List.copyOf(result.keySet()));
     }
 
     @Test
@@ -1258,12 +1266,25 @@ class ValueSerializerTest {
     @DisplayName(
         "a nested object leaf in a styled parameter is rejected with a serialization error")
     void nestedObjectLeafInAStyledParameterIsRejectedWithASerializationError() {
-      Map<String, Object> nested = new java.util.LinkedHashMap<>();
-      nested.put("inner", Map.of("a", "b"));
-      assertThrows(
-          SerializationException.class,
-          () ->
-              ValueSerializer.serializeStyled("c", nested, "query", "object", null, "form", false));
+      for (Object leaf : List.of(Map.of("a", "b"), List.of("a", "b"))) {
+        Map<String, Object> nested = Map.of("inner", leaf);
+        String text =
+            "Parameter 'c' has a nested value under 'inner', which cannot be written in this style";
+        assertEquals(
+            text,
+            assertThrows(
+                    SerializationException.class,
+                    () ->
+                        ValueSerializer.serializeStyled(
+                            "c", nested, "query", "object", null, "form", false))
+                .getMessage());
+        assertEquals(
+            text,
+            assertThrows(
+                    SerializationException.class,
+                    () -> ValueSerializer.serializeDeepObject("c", nested))
+                .getMessage());
+      }
     }
   }
 
@@ -1400,6 +1421,9 @@ class ValueSerializerTest {
     assertEquals(
         List.of("filter[a]", "filter[b]"),
         List.copyOf(ValueSerializer.serializeDeepObject("filter", filter).keySet()));
+    assertEquals(
+        "a,1,b,2",
+        ValueSerializer.serializeStyled("filter", filter, "query", "object", null, "form", false));
   }
 
   @Test
@@ -1544,6 +1568,12 @@ class ValueSerializerTest {
             null,
             "simple",
             false));
+  }
+
+  /** A model that declares its fields in another order than the order of their names. */
+  static class Shelf {
+    public int size = 3;
+    public String color = "red";
   }
 
   /** A transport that keeps the URL it was asked for. */

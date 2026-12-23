@@ -43,8 +43,7 @@ import { ApiKeyLocation } from '../src/auth/api-key-location{{importFileExtensio
 import { Allowance, Category, Counters, Pet, PetCatalogPage } from '../src/models/index{{importFileExtension}}';
 import { ObjectSerializer } from '../src/object-serializer{{importFileExtension}}';
 import { {{rootErrorClassName}}, NetworkException, NetworkTimeoutException, SerializationException } from '../src/errors/index{{importFileExtension}}';
-import { chain } from '../src/call-hook{{importFileExtension}}';
-import type { CallHook, CallInfo, CallOutcome } from '../src/call-hook{{importFileExtension}}';
+import type { CallHook, CallInfo, CallObserver, CallOutcome } from '../src/call-hook{{importFileExtension}}';
 import { TransportOptions } from '../src/transport-options{{importFileExtension}}';
 import { Paginator } from '../src/paginator{{importFileExtension}}';
 import type { Page } from '../src/paginator{{importFileExtension}}';
@@ -763,6 +762,22 @@ describe('BaseApi', () => {
       expect(seen.filter((request) => request.url !== tokenUrl)).toHaveLength(2);
     });
 
+    // bhv: authintegration020
+    test('a per call authorization header replaces the authenticators and a 401 to it renews nothing', async () => {
+      const { seen, stub } = renewingServer(() => 401);
+      const testable = new TestableApi(stub, new Configuration({ baseUrl: 'https://api.example.com' }), oauth(stub));
+
+      const error = await testable
+        .callForResult('GET', '/items', {}, {}, null, ['application/json'], 'application/json', null, undefined, {
+          headers: { Authorization: 'Bearer mine' }
+        })
+        .catch((e: unknown) => e);
+
+      expect((error as Error).constructor).toBe(UnauthorizedException);
+      const sent = seen.filter((request) => request.url !== tokenUrl).map((request) => request.authorization);
+      expect(sent).toEqual(['Bearer mine']);
+    });
+
     // bhv: retries002
     test('a bearer authenticator never replays', async () => {
       const seen: Array<string | undefined> = [];
@@ -877,7 +892,7 @@ describe('BaseApi', () => {
   describe('a 401 with a Digest challenge', () => {
     const challengeHeaders = new ResponseHeaders({
       'content-type': 'application/json',
-      'www-authenticate': 'Basic realm="other", Digest realm="r", nonce="n", qop="auth"'
+      'www-authenticate': ['Basic realm="other"', 'Digest realm="r", nonce="n", qop="auth"']
     });
 
     /* An API that answers 401 with the challenge until a Digest answer arrives. */
@@ -2166,6 +2181,15 @@ describe('BaseApi per-call request options', () => {
     expect(client.url).toBe('');
   });
 
+  // bhv: options071
+  test('a negative idle timeout is refused on the options and for one stream call', async () => {
+    const text = 'Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)';
+    expect(() => TransportOptions.builder().idleTimeout(-1)).toThrow(text);
+    const client = new RecordingApiClient();
+    await expect(send(client, { idleTimeout: -1 } as RequestOptions)).rejects.toThrow(text);
+    expect(client.url).toBe('');
+  });
+
   // bhv: options057
   test('a per call timeout below one millisecond is refused', async () => {
     await expect(send(new RecordingApiClient(), { timeout: 0.5 })).rejects.toThrow(/Invalid timeout/);
@@ -2225,15 +2249,9 @@ describe('BaseApi per-call request options', () => {
   test('a retry asks the authenticator for the headers again', async () => {
     const client = new RecordingApiClient();
     const testApi = new TestableApi(client, new Configuration({ baseUrl: 'http://localhost' }), new TestAuthenticator({ Authorization: 'Bearer real' }));
-    await testApi.callForResult('GET', '/items', {}, {}, null, ['application/json'], 'application/json', null, undefined, { headers: { Authorization: 'Bearer spoofed' } });
+    await testApi.callForResult('GET', '/items', {}, {}, null, ['application/json'], 'application/json', null);
     expect(client.headers['Authorization']).toBe('Bearer real');
-  });
-
-  // bhv: misc132
-  test('a header set for a single call is treated as a credential header when a redirect is followed', async () => {
-    const client = new RecordingApiClient();
-    await send(client, { headers: { 'X-Call-Token': 'abc' } });
-    expect(client.sendOptions?.credentialHeaderNames).toContain('X-Call-Token');
+    expect(await client.sendOptions?.refreshAuthHeaders?.()).toEqual({ Authorization: 'Bearer real' });
   });
 
   // bhv: misc055
@@ -2613,14 +2631,14 @@ describe('BaseApi call hook', () => {
     const { client, sent } = scripted({ status: 200 });
     const failure = new Error('refused by the hook');
     let finished = 0;
-    const hook: CallHook = {
+    const hook: CallHook & CallObserver = {
       start() {
         throw failure;
-      }
+      },
+      finish: () => void finished++
     };
-    const observed: CallHook = { start: () => ({ finish: () => void finished++ }) };
 
-    await expect(get(hooked(client, chain(observed, hook)))).rejects.toBe(failure);
+    await expect(get(hooked(client, hook))).rejects.toBe(failure);
 
     expect(sent).toHaveLength(0);
     expect(finished).toBe(0);
@@ -3926,6 +3944,51 @@ describe('BaseApi paged lists', () => {
 
     expect(paramsSeen(server, 'cursor')).toEqual([undefined, undefined, 'c1']);
   });
+
+    // bhv: pagination033
+    test('a Link header on several lines is read whole and a rel next on the second line is followed', async () => {
+      const asked: Array<string | undefined> = [];
+      const pages = Paginator.ofLink<string, string[]>(
+        'http://localhost/items',
+        async (url) => {
+          asked.push(url);
+          const links = { link: ['</items?page=0>; rel="prev"', '</items?page=2>; rel="next"'] };
+          const headers = new ResponseHeaders(url === undefined ? links : {});
+          return { statusCode: 200, data: [`i${asked.length}`], rawBody: '', headers };
+        },
+        (body) => body,
+        '/items',
+      );
+      const items: string[] = [];
+      for await (const item of pages) {
+        items.push(item);
+      }
+      expect(items).toEqual(['i1', 'i2']);
+      expect(asked).toEqual([undefined, 'http://localhost/items?page=2']);
+    });
+
+    // bhv: pagination034
+    test('an empty or blank next URL in the body ends the list after one request', async () => {
+      for (const next of ['', '  ']) {
+        let requests = 0;
+        const pages = Paginator.ofNextUrl<string, string[]>(
+          'http://localhost/items',
+          async () => {
+            requests++;
+            return { statusCode: 200, data: ['i0'], rawBody: '', headers: new ResponseHeaders() };
+          },
+          (body) => body,
+          () => next,
+          '/items',
+        );
+        const items: string[] = [];
+        for await (const item of pages) {
+          items.push(item);
+        }
+        expect(items).toEqual(['i0']);
+        expect(requests).toBe(1);
+      }
+    });
 
   // bhv: pagination029
   test('a next URL in the body is followed and a next URL on another origin is refused', async () => {

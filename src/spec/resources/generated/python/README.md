@@ -43,11 +43,53 @@ asyncio.run(main())
 
 See [SKILLS.md](SKILLS.md) for authentication, errors, transport options and a worked example.
 
-## Configuration
+### Raw responses
 
-`TransportOptions.builder()` sets `timeout` (milliseconds, one end-to-end budget across redirects and retries; `None` or at least 1), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries`, `idle_timeout` and `max_response_bytes`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored. With `inject_request_id(True)` every request carries an `X-Request-ID` header unless you send one.
+Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a read-only copy), `raw_body` and the typed `data`.
+An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers.
+
+### Timeouts
+
+`TransportOptions.builder().timeout(5000)` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `None` waits indefinitely.
 
 `TransportOptions.builder().max_response_bytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
+
+### Automatic retries
+
+A request that fails with a transient error is retried by the SDK. `TransportOptions.builder().max_retries(n)` sets how many times (default 2, so up to three attempts); `max_retries(0)` disables retrying.
+
+```python file
+from petstore_client.transport_options import TransportOptions
+
+def make_transport() -> TransportOptions:
+    return TransportOptions.builder().max_retries(4).build()
+```
+
+A request is retried after a network error that happened before a response arrived, and after a 408, 409, 429 or 5xx response (not 501). The wait starts at 0.5 s, doubles up to 8 s and is shortened by up to 25% at random; a `Retry-After` header (seconds or an HTTP date, at most 60 s) replaces it. Retries never extend the request timeout: when the next wait would outlast what is left of it, the last failure is reported, and a timeout itself is not retried. A single-use `BodySource`, or a multipart body with a single-use file part, is never retried, and every retry is a new request with freshly built authentication headers.
+
+The `clock` argument of the client's constructor injects the clock the SDK reads time from and waits on: an object with `now()`, `monotonic()`, `sleep(seconds)` and `asleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(False)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+
+### Expired tokens
+
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+
+### Request id
+
+The SDK sends no request id by default. `TransportOptions.builder().inject_request_id(True)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
+
+### Cancellation
+
+Cancelling the asyncio task that awaits an operation aborts that request
+itself: its socket is shut down and the connection dropped, instead of the
+call running on in a worker thread. A `CancellationToken` set with
+`TransportOptions.builder().cancellation_token(token)` does the same for every
+call of the client: `token.cancel()` aborts the calls in flight and refuses the
+later ones with a `RuntimeError` ("The call was cancelled"). It covers a
+streamed body for its whole life: cancelling it while the body is open aborts
+the connection, and the next read raises the same error. To bound how long a
+call can take, set the
+request timeout on `TransportOptions`; a call that exceeds it fails with
+`NetworkTimeoutException`.
 
 ### Streaming
 
@@ -153,20 +195,52 @@ use(cast(AdoptionsApiProtocol, Fake()))
 
 A new operation in the API adds a method to the interface, so a fake that implements the whole interface stops type-checking after you regenerate; give the fake only the operations your code calls and cast it, as above, so only the operation you fake is written.
 
-### Automatic retries
+### Per-call options
 
-A request that fails with a transient error is retried by the SDK. `TransportOptions.builder().max_retries(n)` sets how many times (default 2, so up to three attempts); `max_retries(0)` disables retrying.
+Every operation takes an optional `options` argument, an Options object that also carries four settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off) and `raw_query`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```python file
-from petstore_client.transport_options import TransportOptions
+from petstore_client.api.options import SearchDocumentsOptions
+from petstore_client.client import Client
 
-def make_transport() -> TransportOptions:
-    return TransportOptions.builder().max_retries(4).build()
+async def call(client: Client) -> object:
+    return await client.documents.search_documents(options=SearchDocumentsOptions(timeout=2000, max_retries=0))
 ```
 
-A request is retried after a network error that happened before a response arrived, and after a 408, 409, 429 or 5xx response (not 501). The wait starts at 0.5 s, doubles up to 8 s and is shortened by up to 25% at random; a `Retry-After` header (seconds or an HTTP date, at most 60 s) replaces it. Retries never extend the request timeout: when the next wait would outlast what is left of it, the last failure is reported, and a timeout itself is not retried. A single-use `BodySource`, or a multipart body with a single-use file part, is never retried, and every retry is a new request with freshly built authentication headers.
+A custom `ApiClient` owns its own timeout, so only the headers, the retry budget and the raw query reach it.
 
-The `clock` argument of the client's constructor injects the clock the SDK reads time from and waits on: an object with `now()`, `monotonic()`, `sleep(seconds)` and `asleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(False)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+### Hooks and telemetry
+
+One optional hook runs around every operation call. It can edit the request headers before the send and observe the status or the error afterwards, and it does nothing when none is set. It runs once per call, however many sends happen inside it (retries, the one replay after a `401`), once for the plain and the `with_http_info` variant alike, and also when you supply your own transport.
+
+```python file
+from petstore_client import CallInfo, CallOutcome, Client
+
+class TimingHook:
+    def start(self, info: CallInfo, headers: dict[str, str]):
+        headers['X-Caller'] = 'billing'
+
+        class Observer:
+            def finish(self, outcome: CallOutcome) -> None:
+                print(info.operation_id, outcome.status_code, outcome.duration.total_seconds())
+
+        return Observer()
+
+client = Client.with_token("https://api.example.com", "your-token", call_hook=TimingHook())
+```
+
+`start(info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `operation_id` (as written in the spec), `method`, `url_template`, `url` (without query string and fragment), `server_address` and `clock`, the clock the client was built with. It returns the observer to call when the call ends, or `None`. `finish(outcome)` runs exactly once on every way the call can end, with `status_code` (`0` when no response arrived), the lower-cased response `headers` (`None` when no response arrived), the `error` the caller receives (`None` on success) and `duration`, the time from the start of the call to its end, on the client's clock. A hook that times a call reads `duration`; a hook that needs the start reads `info.clock` when the call starts. An error raised by `start` reaches the caller unchanged, nothing is sent and `finish` is not called; an error raised by `finish` is swallowed. The hook never changes the result or the error of the call. Combine several hooks with `chain(first, second)`: they start in the order given and finish in the reverse order. `start` and `finish` are plain functions called on the event loop, so they must not block.
+
+`OpenTelemetryCallHook` is the hook that records one span, one request count and one duration histogram per call with the OpenTelemetry API. Install `petstore-client[opentelemetry]` (the SDK itself does not need it), then pass `OpenTelemetryCallHook()` for the global providers or `OpenTelemetryCallHook(tracer_provider, meter_provider)` for your own.
+
+```python statements
+from petstore_client import Client
+from petstore_client.opentelemetry_call_hook import OpenTelemetryCallHook
+
+client = Client.with_token("https://api.example.com", "your-token", call_hook=OpenTelemetryCallHook())
+```
+
+The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, the outcome's `duration`) carry the same attributes; the histogram's own count equals the request count. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
 
 ### Operations and OAuth scopes
 
@@ -296,9 +370,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 
 - `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes.
 
-### OAuth2 and OpenID Connect
-
-When the API answers 401 to a call authenticated through an OAuth2 or OpenID Connect authenticator, the SDK drops the cached access token (the refresh token is kept), obtains a new one and sends the call once more; a second 401 raises `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. `invalidate_access_token()` on the authenticator does the same by hand.
+### Credentials
 
 The authorization-code flow uses PKCE (`S256`): `build_authorization_url()` creates the code verifier, keeps it in the authenticator and puts the `code_challenge` on the URL, and `exchange_code()` sends the `code_verifier`. Build the URL and exchange the code on the same authenticator.
 
@@ -307,42 +379,6 @@ The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthen
 HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
 
 A token response whose `token_type` is not `bearer` (any case) raises `OAuth2TokenException`, and an OpenID Connect discovery document whose `issuer` differs from the discovery URL, or whose endpoints are not https (loopback hosts excepted), raises `SerializationException`.
-
-### Response compression
-
-The client sends an `Accept-Encoding` header naming the codecs it can decode (`gzip` and `deflate` always; `br` and `zstd` when the optional extra is installed with `pip install petstore-client[compression]`) and decodes the body for you. A decoded response drops `content-encoding` and `content-length` from `headers`; a body sent with `Content-Encoding: identity` is passed through untouched.
-
-To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().content_decoder('zstd', lambda encoded: zstandard.decompress(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
-
-### Raw responses
-
-Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a read-only copy), `raw_body` and the typed `data`.
-An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers.
-
-### Cancellation
-
-Cancelling the asyncio task that awaits an operation aborts that request
-itself: its socket is shut down and the connection dropped, instead of the
-call running on in a worker thread. A `CancellationToken` set with
-`TransportOptions.builder().cancellation_token(token)` does the same for every
-call of the client: `token.cancel()` aborts the calls in flight and refuses the
-later ones with a `RuntimeError` ("The call was cancelled"). It covers a
-streamed body for its whole life: cancelling it while the body is open aborts
-the connection, and the next read raises the same error. To bound how long a
-call can take, set the
-request timeout on `TransportOptions`; a call that exceeds it fails with
-`NetworkTimeoutException`.
-
-### Closing the client
-
-`Client.close()` (also `with Client(...)`) is graceful and safe to call again.
-It marks the client closed at once; calls already in flight, retries included,
-run to their end, and the transport the SDK created is released when the last
-of them completes. A call started afterwards raises `RuntimeError`
-(`ApiClient has been closed and can no longer send requests`). Streams that
-are still open are cancelled. A `urllib3.PoolManager` you passed in is never closed.
-
-### Credentials
 
 `Client.with_token(host, access_token)` builds a client with a Bearer token. Each credential is resolved once, when the client is built: the argument you pass wins, then the environment variable (`SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` for the host, `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` for the token); an empty value counts as unset. A host or token that cannot be resolved raises `ValueError` there and then, not on the first request. Pass `token_provider=` (a callable returning the current token, run for every request) instead of a static token when the token rotates. 
 
@@ -404,21 +440,7 @@ def make_client() -> Client:
 
 ### Cookie parameters
 
-A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet. A value with any other character (a space, comma, semicolon, double quote, backslash or a non-ASCII character) raises `ValueError` before anything is sent, so percent-encode it yourself first.
-
-### Per-call options
-
-Every operation takes an optional `options` argument, an Options object that also carries four settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off) and `raw_query`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
-
-```python file
-from petstore_client.api.options import SearchDocumentsOptions
-from petstore_client.client import Client
-
-async def call(client: Client) -> object:
-    return await client.documents.search_documents(options=SearchDocumentsOptions(timeout=2000, max_retries=0))
-```
-
-A custom `ApiClient` owns its own timeout, so only the headers, the retry budget and the raw query reach it.
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ValueError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
 
 ### Errors
 
@@ -426,65 +448,73 @@ An API error (`ApiException` and every subclass) carries `status_code`, `respons
 
 ### Operations with several success responses
 
-When an operation declares more than one 2xx response with different schemas, it returns a union (a generated `<Operation>Response` model with the decoded value in `actual_instance`), and the body is decoded by the status code the server answered with, never by guessing from its shape.
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. Its `actual_instance` holds the decoded value.
 
-### Constructing and decoding models
+### Models
 
-Constructing a model never validates and never raises on a value: a value that fits its field is coerced as usual (a list given for a set field becomes a set), and one that does not, such as a wrong type, an unknown enum string or a value outside a constraint, is kept exactly as given and sent to the server. Only a required field you leave out raises `TypeError`. Validation happens when a document is decoded, which raises `SerializationException`, and an unknown enum value fails there loudly.
-
-### Models are immutable
+**Constructing and decoding models.** Constructing a model never validates and never raises on a value: a value that fits its field is coerced as usual (a list given for a set field becomes a set), and one that does not, such as a wrong type, an unknown enum string or a value outside a constraint, is kept exactly as given and sent to the server. Only a required field you leave out raises `TypeError`. Validation happens when a document is decoded, which raises `SerializationException`, and an unknown enum value fails there loudly.
 
 Models are frozen pydantic models: assigning a field raises `pydantic.ValidationError`, and they are hashable (a model that holds a list, map or set is hashed by value), so they work as dict keys and set members. Make a changed copy with `model.copy_with(name="new")`, which takes attribute or wire names and raises `TypeError` naming any attribute the model does not declare; the copy is not validated, and neither is a constructor, so validate a value that comes from outside with `Model.model_validate(...)`.
 
-### Hooks and telemetry
+### Closing the client
 
-One optional hook runs around every operation call. It can edit the request headers before the send and observe the status or the error afterwards, and it does nothing when none is set. It runs once per call, however many sends happen inside it (retries, the one replay after a `401`), once for the plain and the `with_http_info` variant alike, and also when you supply your own transport.
+`client.close()` closes the client, and closing it twice does nothing more. A `with` block closes it for you. The client is marked closed at once, so a call that starts afterwards fails with `RuntimeError`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a `urllib3.PoolManager` you supplied.
 
-```python file
-from petstore_client import CallInfo, CallOutcome, Client
+### Response compression
 
-class TimingHook:
-    def start(self, info: CallInfo, headers: dict[str, str]):
-        headers['X-Caller'] = 'billing'
+The client sends an `Accept-Encoding` header naming the codecs it can decode (`gzip` and `deflate` always; `br` and `zstd` when the optional extra is installed with `pip install petstore-client[compression]`) and decodes the body for you. A decoded response drops `content-encoding` and `content-length` from `headers`; a body sent with `Content-Encoding: identity` is passed through untouched.
 
-        class Observer:
-            def finish(self, outcome: CallOutcome) -> None:
-                print(info.operation_id, outcome.status_code, outcome.duration.total_seconds())
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().content_decoder('zstd', lambda encoded: zstandard.decompress(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
-        return Observer()
-
-client = Client.with_token("https://api.example.com", "your-token", call_hook=TimingHook())
-```
-
-`start(info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `operation_id` (as written in the spec), `method`, `url_template`, `url` (without query string and fragment), `server_address` and `clock`, the clock the client was built with. It returns the observer to call when the call ends, or `None`. `finish(outcome)` runs exactly once on every way the call can end, with `status_code` (`0` when no response arrived), the lower-cased response `headers` (`None` when no response arrived), the `error` the caller receives (`None` on success) and `duration`, the time from the start of the call to its end, on the client's clock. A hook that times a call reads `duration`; a hook that needs the start reads `info.clock` when the call starts. An error raised by `start` reaches the caller unchanged, nothing is sent and `finish` is not called; an error raised by `finish` is swallowed. The hook never changes the result or the error of the call. Combine several hooks with `chain(first, second)`: they start in the order given and finish in the reverse order. `start` and `finish` are plain functions called on the event loop, so they must not block.
-
-`OpenTelemetryCallHook` is the hook that records one span, one request count and one duration histogram per call with the OpenTelemetry API. Install `petstore-client[opentelemetry]` (the SDK itself does not need it), then pass `OpenTelemetryCallHook()` for the global providers or `OpenTelemetryCallHook(tracer_provider, meter_provider)` for your own.
-
-```python statements
-from petstore_client import Client
-from petstore_client.opentelemetry_call_hook import OpenTelemetryCallHook
-
-client = Client.with_token("https://api.example.com", "your-token", call_hook=OpenTelemetryCallHook())
-```
-
-The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, the outcome's `duration`) carry the same attributes; the histogram's own count equals the request count. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
-
-### Logging and tracing
+### Logging
 
 The SDK writes no log lines. To log requests, pass your own `urllib3.PoolManager` or wrap `DefaultApiClient`; every `repr` of a configuration, authenticator or error masks credentials. When `opentelemetry` is installed, the current trace context is sent as `traceparent` and `tracestate` request headers.
 
-### Versioning and supported Python
+### Configuration and transport options
 
-The package version follows semantic versioning; the clients, Options objects, models and errors are the public API, and a name that starts with an underscore is private. Python is supported from the oldest release that has not reached end of life; the floor moves up when a release does.
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
 
-### Behaviours to know
+`TransportOptions.builder()` sets `timeout` (milliseconds, one end-to-end budget across redirects and retries; `None` or at least 1), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries`, `idle_timeout` and `max_response_bytes`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored.
 
-- Optional and nullable: an optional property that is absent and one that is `null` both read as `None`, and `None` is left out when a model is encoded, so a decoded `null` is not sent again. A required, nullable property is the exception: the key must be present, `null` is kept, and encoding writes it. A required nullable query parameter is kept the same way: when its value is `None` the key is still sent, with an empty value (`?key=`).
-- Unknown values fail loudly: an enum value or a discriminator value the SDK does not know raises `SerializationException` and names the value; it is never coerced to a default.
-- Repeated response headers keep every value and are never joined. The response headers are a `ResponseHeaders` container: `get(name, default=None)` returns the first value, or `default` when the header is absent, and `get_all(name)` returns a tuple of every value in order. A `Set-Cookie` whose `Expires` date contains a comma comes back intact through `get_all`. `ApiException.response_headers` and `CallOutcome.headers` are the same container.
-- `Configuration` (base URL, default headers) and `TransportOptions` (timeout, proxy, TLS, retries) stay separate objects: the client builds the first from the authenticator's host and takes the second as an argument.
+### Versioning
 
-## Dependency audit
+The version of this package is `2.4.1`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
+
+## Development
+
+The package has a `Makefile` with a target for each step below.
+
+```bash
+pip install -e . --group dev
+```
+
+### Build
+
+```bash
+make build
+```
+
+### Test
+
+```bash
+pytest
+```
+
+### Format and lint
+
+```bash
+ruff format .
+```
+
+```bash
+ruff check .
+```
+
+```bash
+mypy .
+```
+
+### Dependency audit
 
 ```bash
 make audit
@@ -492,15 +522,15 @@ make audit
 
 Fails when a dependency has a known vulnerability (`pip-audit --skip-editable`, every installed distribution).
 
-## Package
+### Package
 
 - Name: `petstore-client`
 - Version: `2.4.1`
 - License: Apache-2.0
 
-## OpenAPI type mapping
+## Platform notes
 
-This SDK leans on pydantic 2's native typed surfaces:
+**OpenAPI type mapping.** This SDK leans on pydantic 2's native typed surfaces:
 
 | OAS `type` / `format`              | Python type                       |
 | ---------------------------------- | --------------------------------- |
@@ -528,7 +558,7 @@ offset.
 
 ## Caveats
 
-### Decimal / `format: number` precision
+### Decimal precision
 
 A bare `type: number` (no `format`) maps to `decimal.Decimal`, which
 preserves exact decimal representation in Python — safe for in-process
@@ -549,6 +579,18 @@ and feed the string into `decimal.Decimal`.
 
 `format: int64` is unaffected — Python's `int` is arbitrary-precision and
 represents the full 64-bit range (and beyond) without loss.
+
+### Optional and nullable
+
+A property that is optional and a property that is nullable are both `None`, so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `None` the key is still sent, with an empty value (`?key=`).
+
+### Unknown enum values and discriminators
+
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
+
+### Response headers
+
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `get(name)` returns the first value and `get_all(name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Schema constraints
 
@@ -581,15 +623,15 @@ payload (e.g. by reusing the relevant request-body model).
 
 ### XML bodies and `nodeType`
 
-Only JSON, form, multipart and binary bodies are generated. `application/xml` request and response bodies and the `xml` schema keywords (`nodeType`, `attribute`, `wrapped`) are not supported.
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
 
 ### Link Objects
 
-Response Link Objects are ignored; follow links in your own code.
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
 
 ### Mutual TLS security schemes
 
-`mutualTLS` security schemes are not generated. Supply a client certificate through your own `urllib3.PoolManager` (see Custom HTTP client).
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own `urllib3.PoolManager` and pass it as described under Custom HTTP client.
 
 ### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
 
@@ -617,35 +659,3 @@ into the generated tree as part of your release pipeline before
 publishing to a registry — most registries warn or block on a missing
 file, and the GitHub license auto-detect cannot pick up a manifest-only
 declaration.
-
-## Development
-
-### Install
-
-```bash
-pip install -e . --group dev
-```
-
-### Format
-
-```bash
-ruff format .
-```
-
-### Lint
-
-```bash
-ruff check .
-```
-
-### Type-check
-
-```bash
-mypy .
-```
-
-### Test
-
-```bash
-pytest
-```

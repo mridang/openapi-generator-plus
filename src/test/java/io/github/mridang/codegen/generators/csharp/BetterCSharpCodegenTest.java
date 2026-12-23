@@ -1690,6 +1690,13 @@ class BetterCSharpCodegenTest {
     }
 
   @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "<![CDATA[a \"b\" c's */ d ]]]]><![CDATA[> $e #{f} \\g]]>",
+        new BetterCSharpCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
+
+  @Test
   void aUnionWhoseVariantsBelongToAnotherUnionReadsItsDiscriminator(
       @org.junit.jupiter.api.io.TempDir java.nio.file.Path directory) throws java.io.IOException {
     final String text = io.github.mridang.codegen.generators.ProbeGenerator.generateText("csharp-plus",

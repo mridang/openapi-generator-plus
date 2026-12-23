@@ -30,6 +30,7 @@ use {{modelPackage}}\StockItem;
 use {{modelPackage}}\Swatch;
 use {{modelPackage}}\Tag;
 use {{modelPackage}}\TreeNode;
+use {{invokerPackage}}\ValueSerializer;
 
 test('a geo point tuple round-trips through a JSON array with its elements in order', function (): void {
     $point = new GeoPoint(1.5, -2.25, 'north');
@@ -2067,6 +2068,19 @@ test('models decoded from the same JSON are equal and a nested change makes them
     expect($first->equals(null))->toBeFalse();
 })->group('equality002');
 
+test('models that differ only in a secret field are not equal', function (): void {
+    $account = '{"username":"u","password":"a"}';
+    $decode = static function (string $json): \{{modelPackage}}\Account {
+        $model = ObjectSerializer::deserialize($json, \{{modelPackage}}\Account::class);
+        assert($model instanceof \{{modelPackage}}\Account);
+
+        return $model;
+    };
+
+    expect($decode($account)->equals($decode($account)))->toBeTrue();
+    expect($decode($account)->equals($decode(str_replace('"a"', '"b"', $account))))->toBeFalse();
+})->group('equality010');
+
 test('a differing byte inside a map VALUE makes them unequal', function (): void {
     $base = ObjectSerializer::serialize(
         new BinaryVault(seal: "\x01", shards: new \Ds\Vector(["\x02"]), labels: new \Ds\Map(['a' => "\x03"]))
@@ -3942,6 +3956,12 @@ test('every model round-trips random schema-valid values through JSON', function
 
 
 
+
+test('a deep object parameter built from a model keeps its declaration order', function (): void {
+    $order = new Order(id: 1, complete: true);
+    expect(array_keys(ValueSerializer::serializeDeepObject('order', $order)))
+        ->toBe(['order[id]', 'order[status]', 'order[complete]']);
+})->group('serializationparam505');
 
 test('a union value in a list and a union default serialise to the branch wire value', function (): void {
     $json = str_replace(' ', '', ObjectSerializer::serialize(new Defaults()));

@@ -14,6 +14,7 @@ import {
   plainDate,
   reattachAdditionalProperties,
 } from '../src/object-serializer{{importFileExtension}}';
+import { ValueSerializer } from '../src/value-serializer{{importFileExtension}}';
 import { {{rootErrorClassName}}, SerializationException } from '../src/errors/index{{importFileExtension}}';
 import { GeoPoint, NativeValues, Account, Allowance, BinaryVault, Category, Department, Employee, EdgeCases, ModelError, ModelResult, Separator, DryFood, WetFood, PetFood, PetPassport, Pet, PetStatusEnum, Order, OrderStatusEnum, TreeNode, Defaults, DefaultsModeEnum, FormatDefaults, StockItem, Priority, Availability, PhotoMetadata, PhotoMetadataLocation, Metadata, PetWithOwner, StrictTag, Ledger, Roster, Tag, RequiredNullable, Tier, Rank, Stage, Subscription, SubscriptionIntervalEnum, Swatch, Reading, Audit, Shipment, Parcel, ParcelSeal, ParcelSealKeyed, Letter, Packet, EnumFlags, Moments } from '../src/models/index{{importFileExtension}}';
 // SetPetAvatarThumbnailRequest is a non-discriminated oneOf rendered as a
@@ -3300,6 +3301,14 @@ describe('model value-equality', () => {
     expect(first.equals(undefined)).toBe(false);
   });
 
+  // bhv: equality010
+  test('models that differ only in a secret field are not equal', () => {
+    const account = '{"username":"u","password":"a"}';
+    const decode = (json: string): Account => ObjectSerializer.deserialize(JSON.parse(json), Account) as Account;
+    expect(decode(account).equals(decode(account))).toBe(true);
+    expect(decode(account).equals(decode(account.replace('"a"', '"b"')))).toBe(false);
+  });
+
   // bhv: serializationobject005
   test('a differing byte inside a map VALUE makes them unequal', () => {
     const vault = (seal: number[], shard: number[], label: number[]): BinaryVault =>
@@ -4685,6 +4694,16 @@ function roundTripObject(
   }
   return result;
 }
+
+// bhv: serializationparam505
+test('a deep object parameter built from a model keeps its declaration order', () => {
+  const order = new Order({ id: 1n, complete: true });
+  expect(Object.keys(ValueSerializer.serializeDeepObject('order', order as unknown as Record<string, unknown>))).toEqual([
+    'order[id]',
+    'order[status]',
+    'order[complete]',
+  ]);
+});
 
 // bhv: serialization852
 test('a union value in a list and a union default serialise to the branch wire value', () => {

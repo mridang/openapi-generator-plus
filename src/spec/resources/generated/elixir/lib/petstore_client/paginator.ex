@@ -186,8 +186,10 @@ defmodule PetstoreClient.Paginator do
     list = items_of(paginator, result.data)
     page = %Page{items: list, next_cursor: nil, result: result}
 
-    case paginator.next.(result) do
-      link when link in [nil, ""] ->
+    link = paginator.next.(result)
+
+    case String.trim(link || "") do
+      "" ->
         {[page], %{state | done: true}}
 
       link ->
@@ -241,10 +243,7 @@ defmodule PetstoreClient.Paginator do
   # ---------------------------------------------------------------------------
 
   defp next_link(headers) do
-    case PetstoreClient.ResponseHeaders.get(headers, "link") do
-      nil -> nil
-      value -> next_target(value)
-    end
+    headers |> PetstoreClient.ResponseHeaders.get_all("link") |> Enum.join(", ") |> next_target()
   end
 
   @doc false

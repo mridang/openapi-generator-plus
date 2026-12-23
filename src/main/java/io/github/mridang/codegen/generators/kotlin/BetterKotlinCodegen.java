@@ -191,10 +191,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     @Override
-    protected String manifestDescriptionText(String description, String appName) {
-        return chunkKotlinString(description.isEmpty()
-                ? "Generated API client for " + appName
-                : description.replace("$", "\\$"));
+    protected String manifestDescriptionText(String description) {
+        return chunkKotlinString(KotlinModelDescriptor.DESCRIPTOR.stringBody(description));
     }
 
     @Override

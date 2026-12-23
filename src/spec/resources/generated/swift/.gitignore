@@ -1,6 +1,9 @@
 # Build artifacts
 .build/
 
+# Reports and documentation written by the Makefile
+.out/
+
 # Xcode
 *.xcodeproj/
 *.xcworkspace/

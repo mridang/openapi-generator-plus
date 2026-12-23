@@ -1,12 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <Version>{{packageVersion}}</Version>
-{{#csDescribed}}
-    <Description>{{{decided.clientDescriptionXml}}}</Description>
-{{/csDescribed}}
-{{#csUndescribed}}
-    <Description>Generated API client{{#csAppNames}} for {{{.}}}{{/csAppNames}}</Description>
-{{/csUndescribed}}
+    <Description>{{{decided.clientManifestDescription}}}</Description>
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>

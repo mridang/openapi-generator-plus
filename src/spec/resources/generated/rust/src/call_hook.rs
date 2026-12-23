@@ -500,26 +500,6 @@ mod tests {
             Some(TimeDelta::milliseconds(100)),
             *dropped_seen.lock().unwrap()
         );
-
-        struct Refuser;
-        impl CallHook for Refuser {
-            fn start(
-                &self,
-                _info: &CallInfo,
-                _headers: &mut HashMap<String, String>,
-            ) -> Option<Box<dyn CallObserver>> {
-                panic!("refused");
-            }
-        }
-        let seen = Arc::new(Mutex::new(None));
-        let chained = chain(vec![Arc::new(Timed(seen.clone())), Arc::new(Refuser)]);
-
-        let caught = catch_unwind(AssertUnwindSafe(|| {
-            chained.start(&info(), &mut HashMap::new())
-        }));
-
-        assert!(caught.is_err(), "the refusal reaches the caller");
-        assert_eq!(Some(TimeDelta::zero()), *seen.lock().unwrap());
     }
 
     #[test]
@@ -558,7 +538,12 @@ mod tests {
         assert!(chain(vec![silent])
             .start(&info(), &mut HashMap::new())
             .is_none());
+    }
 
+    #[test]
+    /* bhv: hooks025 */
+    fn a_later_hook_that_refuses_the_call_finishes_the_observers_already_started_and_the_caller_gets_its_error(
+    ) {
         let events = Arc::new(Mutex::new(Vec::new()));
         let refusing: Arc<dyn CallHook> = Arc::new(Recording {
             name: "refuser",
@@ -574,6 +559,26 @@ mod tests {
 
         assert!(caught.is_err(), "the refusal reaches the caller");
         assert_eq!(vec!["start a", "finish a"], *events.lock().unwrap());
+
+        struct Refuser;
+        impl CallHook for Refuser {
+            fn start(
+                &self,
+                _info: &CallInfo,
+                _headers: &mut HashMap<String, String>,
+            ) -> Option<Box<dyn CallObserver>> {
+                panic!("refused");
+            }
+        }
+        let seen = Arc::new(Mutex::new(None));
+        let chained = chain(vec![Arc::new(Timed(seen.clone())), Arc::new(Refuser)]);
+
+        let caught = catch_unwind(AssertUnwindSafe(|| {
+            chained.start(&info(), &mut HashMap::new())
+        }));
+
+        assert!(caught.is_err(), "the refusal reaches the caller");
+        assert_eq!(Some(TimeDelta::zero()), *seen.lock().unwrap());
     }
 
     #[test]

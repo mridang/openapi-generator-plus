@@ -868,7 +868,8 @@ import Testing
       if status == 401 {
         responseHeaders = [
           "Content-Type": "application/json",
-          "WWW-Authenticate":
+          "WWW-Authenticate": "Basic realm=\"api\"",
+          "www-authenticate":
             "Digest realm=\"http-auth@example.org\", qop=\"auth\", algorithm=MD5, "
             + "nonce=\"7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v\", "
             + "opaque=\"FQhe/qaU925kfnzjCev0ciny7QMkPqMAFRtzCUYo5tdS\"",
@@ -950,6 +951,25 @@ import Testing
       _ = try await api.getPetById(petId: 1)
     }
     #expect(client.seenAuthorization.count == 2)
+  }
+
+  // bhv: authintegration020
+  @Test(
+    "a per call authorization header replaces the authenticators and a 401 to it renews nothing")
+  func testAPerCallAuthorizationHeaderReplacesTheAuthenticatorsAndA401ToItRenewsNothing()
+    async throws
+  {
+    let client = ScriptedApiClient(statuses: [401, 401])
+    let auth = RotatingAuth()
+    let config = ConfigurationBuilder().baseURL("https://example.com").build()
+    let api = PetApi(apiClient: client, config: config, authenticator: auth)
+
+    await #expect(throws: UnauthorizedException.self) {
+      _ = try await api.getPetById(
+        petId: 1, options: GetPetByIdOptions(headers: ["Authorization": "Bearer mine"]))
+    }
+    #expect(client.seenAuthorization == ["Bearer mine"])
+    #expect(auth.invalidations == 0)
   }
 
   /* When the token cannot be renewed after a 401, the second 401 is the
@@ -3098,9 +3118,7 @@ import Testing
     let config = ConfigurationBuilder().baseURL("https://example.com").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    await #expect(
-      throws: ConfigurationException.invalidArgument("maxRetries must not be negative: -1")
-    ) {
+    await #expect(throws: ConfigurationException.invalidMaxRetries(-1)) {
       _ = try await api.addPet(
         pet: Pet(name: "test", photoUrls: []), options: AddPetOptions(maxRetries: -1))
     }
@@ -3132,9 +3150,7 @@ import Testing
     await #expect(throws: ConfigurationException.invalidTimeout(0)) {
       _ = try await api.getInventory(options: GetInventoryOptions(timeout: 0))
     }
-    await #expect(
-      throws: ConfigurationException.invalidArgument("maxRetries must not be negative: -1")
-    ) {
+    await #expect(throws: ConfigurationException.invalidMaxRetries(-1)) {
       _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: -1))
     }
     #expect(mockClient.lastURL.isEmpty)
@@ -3150,9 +3166,7 @@ import Testing
     await #expect(throws: ConfigurationException.invalidTimeout(0)) {
       _ = try await api.getInventory(options: GetInventoryOptions(timeout: 0))
     }
-    await #expect(
-      throws: ConfigurationException.invalidArgument("maxRetries must not be negative: -1")
-    ) {
+    await #expect(throws: ConfigurationException.invalidMaxRetries(-1)) {
       _ = try await api.getInventory(options: GetInventoryOptions(maxRetries: -1))
     }
     #expect(mockClient.lastURL.isEmpty)
@@ -3819,6 +3833,22 @@ import Testing
 
   private func headerCount(_ name: String, in headers: [String: String]) -> Int {
     return headers.keys.filter { $0.caseInsensitiveCompare(name) == .orderedSame }.count
+  }
+
+  // bhv: options071
+  @Test("a negative idle timeout is refused on the options and for one stream call")
+  func testANegativeIdleTimeoutIsRefusedOnTheOptionsAndForOneStreamCall() async throws {
+    let refused = ConfigurationException.invalidIdleTimeout(-1)
+    #expect(
+      refused.errorDescription
+        == "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)")
+    #expect(throws: refused) {
+      try TransportOptionsBuilder().idleTimeout(-1).build()
+    }
+    await #expect(throws: refused) {
+      try await drainEvents(
+        ScriptedEventClient([""]), streamOptions: StreamOptions(idleTimeout: -1))
+    }
   }
 
   /* An SSE request sends Accept text/event-stream, Cache-Control no-cache and identity encoding unless the caller set them. */
@@ -4718,6 +4748,43 @@ extension TraceContextUtilTests {
         "p0-0", "p1-0",
       ])
     #expect(paramsSeen(server, "cursor") == [nil, nil, "c1"])
+  }
+
+  // bhv: pagination033
+  @Test(
+    "a Link header on several lines is read whole and a rel next on the second line is followed")
+  func testALinkHeaderOnSeveralLinesIsReadWholeAndARelNextOnTheSecondLineIsFollowed() async throws {
+    let pages: Paginator<String, Void> = Paginator<String, Void>.ofLink(
+      baseURL: "http://localhost/items", requestPath: "/items",
+      fetch: { (url: String?) async throws -> ApiResult<[String]> in
+        let links = ["Link": ["</items?page=0>; rel=\"prev\"", "</items?page=2>; rel=\"next\""]]
+        return ApiResult(
+          statusCode: 200, data: [url ?? "first"], rawBody: "",
+          headers: ResponseHeaders(lines: url == nil ? links : [:]))
+      },
+      items: { $0 })
+    var items: [String] = []
+    for try await item in pages.items() {
+      items.append(item)
+    }
+    #expect(items == ["first", "http://localhost/items?page=2"])
+  }
+
+  // bhv: pagination034
+  @Test(
+    "an empty or blank next URL in the body ends the list after one request", arguments: ["", "  "])
+  func testAnEmptyOrBlankNextURLInTheBodyEndsTheListAfterOneRequest(next: String) async throws {
+    let pages: Paginator<String, Void> = Paginator<String, Void>.ofNextUrl(
+      baseURL: "http://localhost/items", requestPath: "/items",
+      fetch: { (url: String?) async throws -> ApiResult<[String]> in
+        ApiResult(statusCode: 200, data: [url ?? "first"], rawBody: "", headers: [:])
+      },
+      items: { $0 }, next: { (_: [String]) -> String? in next })
+    var items: [String] = []
+    for try await item in pages.items() {
+      items.append(item)
+    }
+    #expect(items == ["first"])
   }
 
   /* A next URL in the body is followed, and a next URL on another origin is refused and nothing is sent to it. */

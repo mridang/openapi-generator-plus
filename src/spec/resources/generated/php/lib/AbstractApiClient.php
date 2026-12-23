@@ -592,22 +592,12 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     $redirectHeaders = $currentHeaders;
                     if ($crossOrigin) {
                         /* Besides the fixed list, a header is a credential when
-                         * its name says so (key, token, secret, auth,
-                         * credential: the rule that redacts string forms) or
-                         * when the caller set it as a transport default, since
-                         * defaults and custom authenticators are where an
-                         * arbitrary secret header comes from. */
-                        /* phpcs:ignore Generic.Files.LineLength.TooLong */
-                        $defaultHeaderNames = array_change_key_case($this->transportOptions->defaultHeaders, CASE_LOWER);
+                         * its name says so: the rule that redacts string forms. */
                         foreach (array_keys($redirectHeaders) as $hname) {
                             $lower = strtolower((string) $hname);
                             if (
                                 in_array($lower, static::SENSITIVE_HEADER_NAMES, true)
-                                || preg_match('/key|secret|token|auth|credential/', $lower) === 1
-                                || (
-                                    $lower !== 'user-agent'
-                                    && array_key_exists($lower, $defaultHeaderNames)
-                                )
+                                || preg_match('/key|secret|token/', $lower) === 1
                             ) {
                                 unset($redirectHeaders[$hname]);
                             }
@@ -1924,7 +1914,8 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                 self::validateMultipartFieldName((string) $name);
             }
             $quotedName = $name === null ? '' : self::escapeMultipartFieldName((string) $name);
-            $values = $ordered || !is_array($value) ? [$value] : $value;
+            /* A list is one part per item; an array with keys is a map, which is one JSON part. */
+            $values = $ordered || !is_array($value) || !array_is_list($value) ? [$value] : $value;
             foreach ($values as $v) {
                 /* A part whose Encoding Object declares a Content-Type or part headers. */
                 $encoding = null;
@@ -2002,7 +1993,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
                     if ($name !== null) {
                         $disposition .= '; ' . self::buildFilenameDirective($filename);
                     }
-                } elseif (is_object($v)) {
+                } elseif (is_object($v) || is_array($v)) {
                     $partType = 'application/json';
                     $content = ObjectSerializer::serialize($v);
                 }

@@ -1306,6 +1306,13 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "a \\\"b\\\" c's */ d ]]> $e #{f} \\\\g",
+        new BetterDartCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
+
+  @Test
   void anHttpSchemeReadsTheCredentialFieldsItsAuthenticatorTakes() {
     final SecurityScheme basic = httpScheme("basic");
     final SecurityScheme digest = httpScheme("Digest");

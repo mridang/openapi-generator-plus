@@ -783,6 +783,13 @@ class BetterRustCodegenTest {
         assertEquals("Some(label)", fieldForm("assignedValue", false));
     }
 
+  @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "a \\\"b\\\" c's */ d ]]> $e #{f} \\\\g",
+        new BetterRustCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
+
     /** The unit tests start an in-process TLS server, so a client that asks for them alone needs its crate (#637). */
     @Test
     void theUnitTestsAloneDeclareTheCrateTheirServerNeeds(@org.junit.jupiter.api.io.TempDir final java.nio.file.Path out)

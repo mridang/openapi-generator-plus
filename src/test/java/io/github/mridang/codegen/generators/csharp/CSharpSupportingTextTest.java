@@ -115,10 +115,9 @@ class CSharpSupportingTextTest {
     final Map<String, Object> bare = complete(Map.of("packageName", "Acme"));
     assertEquals("Acme", bare.get("csTitleJson"));
     assertEquals("Acme", bare.get("csTitleMarkdown"));
-    assertEquals(List.of(true), bare.get("csUndescribed"));
     assertEquals("<PackageLicenseFile>LICENSE</PackageLicenseFile>", bare.get("csLicenseXml"));
     assertEquals(List.of(), bare.get("csAuthors"));
-    final Map<String, Object> given = new java.util.HashMap<>(Map.of("appName", "Shop", "appDescription", "a\nb",
+    final Map<String, Object> given = new java.util.HashMap<>(Map.of("appName", "Shop",
         "licenseIsSpdx", true, "licenseId", "MIT", "authors", "me", "homepageUrl", "h", "repositoryUrl", "r",
         "repositoryIsGitHub", true));
     given.put("appNameJson", "Sh\\\"op");
@@ -126,8 +125,6 @@ class CSharpSupportingTextTest {
     final Map<String, Object> full = complete(given);
     assertEquals("Sh\\\"op", full.get("csTitleJson"));
     assertEquals("Sh\\<op", full.get("csTitleMarkdown"));
-    assertEquals(List.of("Shop"), full.get("csAppNames"));
-    assertEquals(List.of("a b"), full.get("csDescriptionLines"));
     assertEquals("<PackageLicenseExpression>MIT</PackageLicenseExpression>", full.get("csLicenseXml"));
     assertEquals(List.of(true), full.get("csGitHubRepositories"));
   }

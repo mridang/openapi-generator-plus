@@ -1148,6 +1148,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     @Override
+    protected String manifestDescriptionText(String description) {
+        return io.github.mridang.codegen.generators.model.DocText.Escape.XML.apply(description);
+    }
+
+    @Override
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         final Map<String, Object> result = super.postProcessSupportingFileData(objs);
         result.put("javaFiles", new JavaFilesView(result, additionalProperties, docText()));

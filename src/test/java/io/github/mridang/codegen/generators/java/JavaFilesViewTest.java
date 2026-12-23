@@ -69,12 +69,10 @@ class JavaFilesViewTest {
     void thePackageMetadataIsPrintedOnlyWhenItIsKnown() {
         assertEquals(List.of(), view.organizations());
         assertEquals(List.of(), view.developerBlocks());
-        data.put("appDescription", "Pets.");
         data.put("homepageUrl", "https://example.com");
         data.put("repositoryUrl", "");
         data.put("infoContactName", "Acme");
         data.put("authorList", List.of(Map.of("name", "Ann")));
-        assertEquals(List.of("Pets."), view.descriptions());
         assertEquals(List.of("https://example.com"), view.homepages());
         assertEquals(List.of(), view.repositories());
         assertEquals(List.of(), view.issueTrackers());

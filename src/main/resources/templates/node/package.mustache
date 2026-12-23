@@ -1,12 +1,7 @@
 {
   "name": "{{npmName}}",
   "version": "{{packageVersion}}",
-{{#manifestDescriptions}}
-  "description": "{{{.}}}",
-{{/manifestDescriptions}}
-{{#manifestSubjects}}
-  "description": "Generated API client for {{{.}}}",
-{{/manifestSubjects}}
+  "description": "{{{decided.clientManifestDescription}}}",
   "license": "{{manifestLicense}}",
 {{#authorsJsonLines}}
   "author": "{{{.}}}",

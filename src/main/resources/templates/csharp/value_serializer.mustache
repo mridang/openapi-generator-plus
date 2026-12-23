@@ -402,7 +402,7 @@ internal static class ValueSerializer
                 : name + "=" + string.Join(",", items);
         }
 
-        if ((DictionaryFields(name, value) ?? ModelFields(value)) is { } fields)
+        if ((DictionaryFields(name, value) ?? ModelFields(name, value)) is { } fields)
         {
             if (fields.Count == 0)
             {
@@ -567,7 +567,7 @@ internal static class ValueSerializer
         /* URL-encoding is applied for path parameters only. */
         string enc(string s) { return location == "path" ? EncodePathSegment(s) : s; }
 
-        if (items == null && (DictionaryFields(paramName, value) ?? ModelFields(value)) is { } fields)
+        if (items == null && (DictionaryFields(paramName, value) ?? ModelFields(paramName, value)) is { } fields)
         {
             return SerializeObjectStyled(paramName, fields, style, explode, enc);
         }
@@ -642,8 +642,8 @@ internal static class ValueSerializer
     private static readonly ObjectSerializer FieldSerializer = new();
 
     /* A dictionary is an object-valued parameter like a model: its keys are
-     * the wire names, in the dictionary's own order, and a null entry is left
-     * out. A nested dictionary or list has no styled form and is refused. */
+     * the wire names, in key order because a dictionary declares none, and a
+     * null entry is left out. A nested value has no styled form and is refused. */
     private static List<KeyValuePair<string, string>>? DictionaryFields(string paramName, object value)
     {
         if (value is not IDictionary dictionary)
@@ -653,27 +653,36 @@ internal static class ValueSerializer
         List<KeyValuePair<string, string>> fields = [];
         foreach (DictionaryEntry entry in dictionary)
         {
-            if (entry.Value is IDictionary || (entry.Value is IEnumerable && entry.Value is not string && entry.Value is not byte[]))
-            {
-                throw new SerializationException(
-                    "Parameter '" + paramName + "' holds a nested object or array, which a styled parameter cannot carry");
-            }
             if (entry.Value is null)
             {
                 continue;
             }
-            fields.Add(
-                new KeyValuePair<string, string>(
-                    System.Convert.ToString(entry.Key, System.Globalization.CultureInfo.InvariantCulture) ?? "",
-                    ObjectSerializer.Stringify(entry.Value)));
+            string key = System.Convert.ToString(entry.Key, System.Globalization.CultureInfo.InvariantCulture) ?? "";
+            fields.Add(new KeyValuePair<string, string>(key, FlatText(paramName, key, entry.Value)));
         }
+        fields.Sort(static (a, b) => string.CompareOrdinal(a.Key, b.Key));
         return fields;
+    }
+
+    /* The text of one property or item of an object-valued parameter. */
+    private static string FlatText(string paramName, string key, object value)
+    {
+        return value is IEnumerable and not string and not byte[] || ModelFields(paramName, value) is not null
+            ? throw NestedValue(paramName, key)
+            : ObjectSerializer.Stringify(value);
+    }
+
+    /* The error of a parameter value that holds an object or an array, which no style can write (D47). */
+    private static SerializationException NestedValue(string paramName, string key)
+    {
+        return new SerializationException(
+            $"Parameter '{paramName}' has a nested value under '{key}', which cannot be written in this style");
     }
 
     /* A generated model (never an enum) is an object-valued parameter. Its
      * wire fields are the top-level JSON properties: strings unquoted, other
      * values as their JSON text, null properties omitted. */
-    private static List<KeyValuePair<string, string>>? ModelFields(object value)
+    private static List<KeyValuePair<string, string>>? ModelFields(string paramName, object value)
     {
         System.Type type = value.GetType();
         if (type.IsEnum || type.Namespace != "{{packageName}}.Models")
@@ -691,8 +700,7 @@ internal static class ValueSerializer
         {
             if (property.Value.ValueKind is System.Text.Json.JsonValueKind.Object or System.Text.Json.JsonValueKind.Array)
             {
-                throw new SerializationException(
-                    "Property '" + property.Name + "' holds a nested object or array, which a styled parameter cannot carry");
+                throw NestedValue(paramName, property.Name);
             }
             fields.Add(
                 new KeyValuePair<string, string>(
@@ -741,28 +749,37 @@ internal static class ValueSerializer
     /// stringified values, suitable for inclusion in a query string.
     /// </summary>
     /// <param name="paramName">The parameter name (e.g. "filter").</param>
-    /// <param name="value">The dictionary value to serialize.</param>
-    /// <returns>A dictionary of expanded keys to serialized values.</returns>
-    public static Dictionary<string, string> SerializeDeepObject(
-        string paramName,
-        IDictionary<string, object?>? value
-    )
+    /// <param name="value">The dictionary, list or model to serialize.</param>
+    /// <returns>The expanded keys and their values: a model's in declaration order and a dictionary's in key order.</returns>
+    /// <exception cref="SerializationException">When a property is itself an object or an array.</exception>
+    public static Dictionary<string, string> SerializeDeepObject(string paramName, object? value)
     {
         Dictionary<string, string> result = [];
-        if (value == null)
+        if (value is null)
         {
             return result;
         }
-
-        foreach (KeyValuePair<string, object?> entry in value)
+        if ((DictionaryFields(paramName, value) ?? ModelFields(paramName, value)) is { } fields)
         {
-            if (entry.Value == null)
+            foreach (KeyValuePair<string, string> field in fields)
             {
-                continue;
+                result[$"{paramName}[{field.Key}]"] = field.Value;
             }
-            result[$"{paramName}[{entry.Key}]"] = ObjectSerializer.Stringify(entry.Value);
         }
-
+        else if (value is IEnumerable items and not string and not byte[])
+        {
+            /* A list is written under its indexes. */
+            int index = 0;
+            foreach (object? item in items)
+            {
+                if (item is not null)
+                {
+                    string key = index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    result[$"{paramName}[{key}]"] = FlatText(paramName, key, item);
+                }
+                index++;
+            }
+        }
         return result;
     }
 

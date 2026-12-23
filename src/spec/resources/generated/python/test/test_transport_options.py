@@ -86,7 +86,7 @@ class TestTransportOptions:
     @pytest.mark.parametrize("value", [-1, True])
     @pytest.mark.bhv("options007")
     def test_a_negative_max_retries_is_rejected(self, value: int) -> None:
-        message = f"Invalid max_retries: must be an integer of at least 0 (got {value})"
+        message = f"Invalid maxRetries: must be a non-negative integer (got {value})"
         with pytest.raises(ValueError) as exc_info:
             TransportOptions.builder().max_retries(value)
         assert str(exc_info.value) == message
@@ -151,12 +151,29 @@ class TestTransportOptions:
         assert type(exc_info.value) is ValueError
         assert not isinstance(exc_info.value, OpenAPIException)
 
+    @pytest.mark.bhv("options071")
+    def test_a_negative_idle_timeout_is_refused_on_the_options_and_for_one_stream_call(
+        self,
+    ) -> None:
+        from petstore_client.stream_options import StreamOptions
+
+        for refused in (
+            lambda: TransportOptions.builder().idle_timeout(-1),
+            lambda: TransportOptions(idle_timeout=-1),
+            lambda: StreamOptions(idle_timeout=-1),
+        ):
+            with pytest.raises(ValueError) as raised:
+                refused()
+            assert str(raised.value) == (
+                "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)"
+            )
+
     @pytest.mark.bhv("options045")
     def test_a_negative_max_redirects_is_rejected_at_configuration(self) -> None:
         with pytest.raises(ValueError) as exc_info:
             TransportOptions.builder().max_redirects(-1)
         assert str(exc_info.value) == (
-            "Invalid max_redirects: must be an integer of at least 0 (got -1)"
+            "Invalid maxRedirects: must be a non-negative integer (got -1)"
         )
         with pytest.raises(ValueError):
             TransportOptions(max_redirects=-1)

@@ -690,7 +690,10 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 	if parts, isParts := params.body.(orderedParts); isParts && !orderedPartsReplayable(parts) {
 		streamBody = true
 	}
-	canReplay = canReplay && !streamBody
+	/* A 401 to the caller's own Authorization says nothing about the
+	 * authenticator's credential, so nothing is renewed and nothing is sent again. */
+	ownAuthorization := params.settings != nil && hasHeader(params.settings.headers, "Authorization")
+	canReplay = canReplay && !streamBody && !ownAuthorization
 	replayed := false
 	retries := 0
 	var lastFailure error
@@ -768,9 +771,10 @@ func (b *baseApi) invokeCall(params invokeApiParams, stream bool) (*ApiHttpRespo
 		/* A 401 with a challenge the challenge authenticator accepts is
 		 * answered: the request is replayed once with the answer. A body that
 		 * cannot be replayed is not sent again. */
-		if response.StatusCode == http.StatusUnauthorized && !replayed && !streamBody {
+		if response.StatusCode == http.StatusUnauthorized && !replayed && !streamBody && !ownAuthorization {
 			if challenger, ok := effectiveAuth.(auth.ChallengeAuthenticator); ok {
-				if challenge := response.Headers.Get("WWW-Authenticate"); challenge != "" && challenger.AcceptChallenge(challenge) {
+				// A server may send one line per scheme, so every line is read, joined as one value.
+				if challenge := strings.Join(response.Headers.Values("WWW-Authenticate"), ", "); challenge != "" && challenger.AcceptChallenge(challenge) {
 					replayed = true
 					lastFailure = failure
 					continue

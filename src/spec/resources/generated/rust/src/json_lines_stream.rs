@@ -564,7 +564,13 @@ mod tests {
         let failure = failure
             .downcast::<SerializationException>()
             .expect("a serialization error");
-        assert!(failure.to_string().contains("Line 3"), "{}", failure);
+        assert!(
+            failure
+                .to_string()
+                .contains("Line 3 of the JSON Lines response does not decode: "),
+            "{}",
+            failure
+        );
         assert_eq!(Some(200), failure.status_code());
         assert!(
             stream.next().await.is_none(),
@@ -628,7 +634,13 @@ mod tests {
         let failure = failure
             .downcast::<SerializationException>()
             .expect("a serialization error");
-        assert!(failure.to_string().contains("Record 3"), "{}", failure);
+        assert!(
+            failure
+                .to_string()
+                .contains("Record 3 of the JSON sequence response does not decode: "),
+            "{}",
+            failure
+        );
         assert!(
             stream.next().await.is_none(),
             "the stream ended at the bad record"

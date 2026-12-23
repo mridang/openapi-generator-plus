@@ -189,7 +189,7 @@ func TestEventStream_AJSONLinesLineThatDoesNotDecodeRaisesASerializationErrorNam
 		t.Errorf("expected the items before the bad line, got %v", items)
 	}
 	var serialization *pkgerrors.SerializationException
-	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "line 3") {
+	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "line 3 of the JSON Lines response does not decode: ") {
 		t.Errorf("expected a *SerializationException naming line 3, got %v", failure)
 	}
 }
@@ -239,7 +239,7 @@ func TestEventStream_AJSONSequenceRecordThatDoesNotDecodeNamesItsRecordNumberAnd
 		t.Errorf("expected the items before the bad record, got %v", items)
 	}
 	var serialization *pkgerrors.SerializationException
-	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "record 3") {
+	if !errors.As(failure, &serialization) || !strings.Contains(failure.Error(), "record 3 of the JSON sequence response does not decode: ") {
 		t.Errorf("expected a *SerializationException naming record 3, got %v", failure)
 	}
 }
@@ -367,7 +367,8 @@ func TestEventStream_ALineOrEventLongerThanTheLimitRaisesASerializationErrorAndE
 		items = append(items, item)
 	}
 	var serialization *pkgerrors.SerializationException
-	if !errors.As(lineFailure, &serialization) {
+	if !errors.As(lineFailure, &serialization) ||
+		!strings.Contains(lineFailure.Error(), "line 2 of the JSON Lines response is too long: a line is longer than 10 bytes") {
 		t.Errorf("expected a *SerializationException for a long line, got %v", lineFailure)
 	}
 	wantStrings(t, items, "ok")
@@ -375,7 +376,8 @@ func TestEventStream_ALineOrEventLongerThanTheLimitRaisesASerializationErrorAndE
 	limit := 10
 	events := sseOf(t, scripted("data: "+strings.Repeat("y", 50)+"\n\n").open, &callSettings{maxEventBytes: &limit})
 	data, eventFailure := dataOf(events)
-	if !errors.As(eventFailure, &serialization) || len(data) != 0 {
+	if !errors.As(eventFailure, &serialization) || len(data) != 0 ||
+		!strings.Contains(eventFailure.Error(), "an event of the stream is too long: a line is longer than 10 bytes") {
 		t.Errorf("expected a *SerializationException for a long event, got %v (%q)", eventFailure, data)
 	}
 }

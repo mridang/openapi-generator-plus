@@ -4,7 +4,6 @@ import io.github.mridang.codegen.generators.OptionalBlock;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.DocText;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -88,13 +87,6 @@ public final class JavaFilesView {
     }
 
 
-
-
-    /** The description of the package, when the document has one. */
-    public List<String> descriptions() {
-        final Object description = value("appDescription");
-        return OptionalBlock.isSet(description) ? List.of(unescaped(description)) : List.of();
-    }
 
 
     /** The homepage, when one is configured. */

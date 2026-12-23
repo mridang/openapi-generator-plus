@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 
 	"cloud.google.com/go/civil"
@@ -390,74 +391,49 @@ func cookiePairs(name string, value any, explode bool) (string, error) {
 
 // serializeDeepObject serializes a deepObject-style query parameter.
 //
-// Produces a map of flattened keys in the form paramName[key] to stringified
-// values, suitable for inclusion in a query string. Accepts map[string]any,
-// map[string]string, or pointers to these types.
-//
-// Parameters:
-//   - paramName: the parameter name (e.g. "filter")
-//   - value: the map value to serialize
-//
-// Returns a map of expanded keys to serialized values, or an empty map if value is nil.
-// A nested object or array under any key is refused with a *SerializationException,
-// because deepObject expresses one level of properties only.
-func serializeDeepObject(paramName string, value any) (map[string]string, error) {
-	result := make(map[string]string)
+// Produces one paramName[key] pair per property, a model's in declaration order
+// and a map's in key order, or per item of a list, under its index. A nil value
+// has no pairs. A nested object or array under any key is refused with a
+// *SerializationException, because the style writes one level of properties only.
+func serializeDeepObject(paramName string, value any) (queryPairs, error) {
 	if value == nil {
-		return result, nil
+		return nil, nil
 	}
-	if rv := reflect.ValueOf(value); rv.Kind() == reflect.Pointer {
+	rv := reflect.ValueOf(value)
+	for rv.Kind() == reflect.Pointer {
 		if rv.IsNil() {
-			return result, nil
+			return nil, nil
 		}
-		value = rv.Elem().Interface()
+		rv = rv.Elem()
 	}
-
-	nestedError := func(key string) error {
-		return newSerializationException(fmt.Sprintf("deepObject parameter %s[%s] holds a nested object or array", paramName, key), nil)
-	}
-	/* A list is written under its indexes. */
-	if rv := reflect.ValueOf(value); rv.Kind() == reflect.Slice && rv.Type().Elem().Kind() != reflect.Uint8 {
+	var pairs queryPairs
+	if rv.Kind() == reflect.Slice && rv.Type().Elem().Kind() != reflect.Uint8 {
 		for i := 0; i < rv.Len(); i++ {
-			key := fmt.Sprintf("%d", i)
 			item := rv.Index(i).Interface()
 			if item == nil {
 				continue
 			}
 			if isNestedValue(item) {
-				return nil, nestedError(key)
+				return nil, nestedParameterValue(paramName, strconv.Itoa(i))
 			}
-			result[fmt.Sprintf("%s[%s]", paramName, key)] = stringify(item)
+			pairs = append(pairs, [2]string{fmt.Sprintf("%s[%d]", paramName, i), stringify(item)})
 		}
-		return result, nil
+		return pairs, nil
 	}
-	switch m := value.(type) {
-	case map[string]any:
-		for key, val := range m {
-			if val == nil {
-				continue
-			}
-			if isNestedValue(val) {
-				return nil, nestedError(key)
-			}
-			result[fmt.Sprintf("%s[%s]", paramName, key)] = stringify(val)
-		}
-	case map[string]string:
-		for key, val := range m {
-			result[fmt.Sprintf("%s[%s]", paramName, key)] = val
-		}
-	default:
-		/* A model (or any other object): one entry per property. */
-		if pairs, ok := objectEntries(value); ok {
-			if key, found := nestedProperty(value); found {
-				return nil, nestedError(key)
-			}
-			for _, pair := range pairs {
-				result[fmt.Sprintf("%s[%s]", paramName, pair[0])] = pair[1]
-			}
-		}
+	if err := rejectNestedObjectLeaf(paramName, value); err != nil {
+		return nil, err
 	}
-	return result, nil
+	entries, _ := objectEntries(value)
+	for _, entry := range entries {
+		pairs = append(pairs, [2]string{fmt.Sprintf("%s[%s]", paramName, entry[0]), entry[1]})
+	}
+	return pairs, nil
+}
+
+// nestedParameterValue is the error of a parameter value that holds an object or
+// an array, which no style can write (D47).
+func nestedParameterValue(paramName, key string) error {
+	return newSerializationException(fmt.Sprintf("parameter '%s' has a nested value under '%s', which cannot be written in this style", paramName, key), nil)
 }
 
 // serializeQueryString serializes a parameter that is the whole query string
@@ -530,8 +506,8 @@ func queryStringText(paramName, name string, raw json.RawMessage) (string, error
 }
 
 // isNestedValue reports whether a value is an object or an array, the shapes
-// deepObject cannot express. Date-times, durations, byte strings and scalars
-// are not nested.
+// no parameter style can write inside another. Date-times, durations, byte
+// strings and scalars are not nested.
 func isNestedValue(value any) bool {
 	if value == nil {
 		return false
@@ -553,26 +529,6 @@ func isNestedValue(value any) bool {
 	default:
 		return false
 	}
-}
-
-// nestedProperty returns the wire name of the first property of a model whose
-// JSON value is an object or an array. objectEntries writes such a value as its
-// JSON text, so the check looks at the JSON kind rather than the text.
-func nestedProperty(value any) (string, bool) {
-	data, err := json.Marshal(value)
-	if err != nil {
-		return "", false
-	}
-	var props map[string]json.RawMessage
-	if err := json.Unmarshal(data, &props); err != nil {
-		return "", false
-	}
-	for key, raw := range props {
-		if len(raw) > 0 && (raw[0] == '{' || raw[0] == '[') {
-			return key, true
-		}
-	}
-	return "", false
 }
 
 // queryPairs is an object-valued query parameter that explodes into one
@@ -769,7 +725,7 @@ func serializeStyled(paramName string, value any, location, schemaType, collecti
 // turns "." into "..", while the matrix style never yields one.
 func serializeStyledChecked(paramName string, value any, location, schemaType, collectionFormat, style string, explode bool) (any, error) {
 	if style != "" && value != nil {
-		if err := rejectNestedObjectLeaf(value); err != nil {
+		if err := rejectNestedObjectLeaf(paramName, value); err != nil {
 			return nil, err
 		}
 	}
@@ -783,7 +739,7 @@ func serializeStyledChecked(paramName string, value any, location, schemaType, c
 // rejectNestedObjectLeaf returns a *SerializationException when value is an object
 // with a property that is itself an object or an array. Scalars, arrays and
 // values that are not objects pass.
-func rejectNestedObjectLeaf(value any) error {
+func rejectNestedObjectLeaf(paramName string, value any) error {
 	if _, isArray := toStringSlice(value); isArray {
 		return nil
 	}
@@ -805,7 +761,7 @@ func rejectNestedObjectLeaf(value any) error {
 	sort.Strings(names)
 	for _, name := range names {
 		if trimmed := bytes.TrimSpace(properties[name]); len(trimmed) > 0 && (trimmed[0] == '{' || trimmed[0] == '[') {
-			return newSerializationException(fmt.Sprintf("object-valued parameter property '%s' must be a scalar, not a nested value", name), nil)
+			return nestedParameterValue(paramName, name)
 		}
 	}
 	return nil

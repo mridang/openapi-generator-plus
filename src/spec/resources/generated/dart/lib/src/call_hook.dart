@@ -58,7 +58,21 @@ class _ChainedCallHook implements CallHook {
   CallObserver? start(CallInfo info, Map<String, String> headers) {
     final observers = <CallObserver>[];
     for (final hook in _hooks) {
-      final observer = hook.start(info, headers);
+      final CallObserver? observer;
+      try {
+        observer = hook.start(info, headers);
+      } catch (failure) {
+        /* The hooks that already started learn that the call was refused. It never began, so its
+         * duration is zero (D141). */
+        try {
+          _ChainedObserver(
+            observers.reversed.toList(),
+          ).finish(CallOutcome(statusCode: 0, headers: null, error: failure));
+        } catch (_) {
+          /* An error thrown by finish never hides the refusal. */
+        }
+        rethrow;
+      }
       if (observer != null) {
         observers.add(observer);
       }

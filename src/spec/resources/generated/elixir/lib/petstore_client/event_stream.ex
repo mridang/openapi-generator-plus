@@ -106,9 +106,14 @@ defmodule PetstoreClient.EventStream do
 
   defp too_long(what, max) do
     PetstoreClient.Errors.SerializationException.exception(
-      message: "#{what} of the stream is longer than #{max} bytes"
+      message: "#{what} is longer than #{max} bytes"
     )
   end
+
+  # The failure of an event stream whose line or event is over the limit.
+  defp event_too_long(exception),
+    do:
+      {:error, %{exception | message: "An event of the stream is too long: #{exception.message}"}}
 
   @doc "A server-sent events parser; `last_event_id` is the id the stream resumes from."
   @spec new_parser(pos_integer(), String.t() | nil) :: parser()
@@ -152,7 +157,7 @@ defmodule PetstoreClient.EventStream do
     {parser, Enum.reverse(events)}
   end
 
-  defp step(parser, {:error, _exception} = failure), do: {parser, failure}
+  defp step(parser, {:error, exception}), do: {parser, event_too_long(exception)}
 
   defp step(parser, "") do
     parser = %{parser | last_event_id: parser.id_buffer}
@@ -190,7 +195,7 @@ defmodule PetstoreClient.EventStream do
     size = parser.data_size + byte_size(value) + 1
 
     if size > parser.max do
-      {parser, {:error, too_long("An event", parser.max)}}
+      {parser, event_too_long(too_long("An event", parser.max))}
     else
       {%{parser | data: [value | parser.data], data_size: size}, nil}
     end

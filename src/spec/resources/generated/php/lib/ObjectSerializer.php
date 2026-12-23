@@ -462,7 +462,7 @@ class ObjectSerializer
         $items = $set->toArray();
         $count = count($items);
 
-        $strings = array_values(array_filter($items, static fn (mixed $item): bool => is_string($item)));
+        $strings = array_values(array_filter($items, is_string(...)));
         if (count($strings) === $count) {
             sort($strings, SORT_STRING);
 
@@ -891,7 +891,7 @@ class ObjectSerializer
 
     /**
      * Whether a value is a primitive that {@see stringify()} renders as plain
-     * text: a scalar, a date-time, a duration, a uuid or a backed enum. Models,
+     * text: a scalar, a decimal, a secret, a date-time, a duration, a uuid or a backed enum. Models,
      * maps and lists are not primitives.
      */
     public static function isPrimitiveValue(mixed $value): bool
@@ -900,6 +900,8 @@ class ObjectSerializer
             || $value instanceof \DateTimeInterface
             || $value instanceof \DateInterval
             || $value instanceof \UnitEnum
+            || $value instanceof BigDecimal
+            || $value instanceof SecretString
             || $value instanceof \Symfony\Component\Uid\Uuid;
     }
 

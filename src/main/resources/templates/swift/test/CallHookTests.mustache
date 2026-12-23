@@ -33,6 +33,7 @@ import Testing
 
             func finish(_ outcome: CallOutcome) throws {
                 hook.log.add("\(hook.name).finish")
+                hook.log.add(outcome)
                 if let failure = hook.finishError {
                     throw failure
                 }
@@ -43,7 +44,10 @@ import Testing
     private final class Log: @unchecked Sendable {
         private let lock = NSLock()
         private var lines: [String] = []
+        private var told: [CallOutcome] = []
 
+        func add(_ outcome: CallOutcome) { lock.withLock { told.append(outcome) } }
+        var outcomes: [CallOutcome] { lock.withLock { told } }
         func add(_ line: String) { lock.withLock { lines.append(line) } }
         var entries: [String] { lock.withLock { lines } }
     }
@@ -109,20 +113,23 @@ import Testing
         #expect(reader.seen == ["X-Order": "a"])
     }
 
-    // bhv: langswift079
-    @Test("a call hook chain stops at the hook whose start throws and starts no later hook")
-    func testACallHookChainStopsAtTheHookWhoseStartThrowsAndStartsNoLaterHook() throws {
+    // bhv: hooks025
+    @Test("a later hook that refuses the call finishes the observers already started and the caller gets its error")
+    func testALaterHookThatRefusesTheCallFinishesTheObserversAlreadyStartedAndTheCallerGetsItsError() throws {
         let log = Log()
         let refusing = LoggingHook("b", log: log)
         refusing.startError = Refusal.refused
         let hook = CallHooks.chain(LoggingHook("a", log: log), refusing, LoggingHook("c", log: log))
         var headers: [String: String] = [:]
 
-        #expect(throws: Refusal.self) {
+        #expect(throws: Refusal.refused) {
             _ = try hook.start(info: info, headers: &headers)
         }
 
-        #expect(log.entries == ["a.start", "b.start"])
+        #expect(log.entries == ["a.start", "b.start", "a.finish"])
+        let told = try #require(log.outcomes.first)
+        #expect(told.statusCode == 0 && told.headers == nil && told.duration == .zero)
+        #expect(told.error as? Refusal == .refused)
     }
 
     // bhv: langswift080

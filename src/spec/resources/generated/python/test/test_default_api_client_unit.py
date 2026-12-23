@@ -5,6 +5,7 @@ import json
 import threading
 import time
 import zlib
+from decimal import Decimal
 from email.utils import formatdate
 
 import pytest
@@ -26,6 +27,7 @@ from petstore_client.default_api_client import (
     _sanitize_multipart_filename,
 )
 from petstore_client.body_source import BodySource
+from petstore_client.secret_string import SecretString
 from petstore_client.byte_stream import ByteStream
 from petstore_client.json_lines_stream import JsonLinesStream
 from petstore_client.sse_stream import SseStream
@@ -37,6 +39,7 @@ from petstore_client.errors import (
     NetworkTimeoutException,
     ResponseTooLargeException,
     StreamException,
+    SerializationException,
 )
 from petstore_client.transport_options import TransportOptions
 
@@ -1277,6 +1280,43 @@ class TestMultipartContentType:
             b'Content-Disposition: form-data; name="note"\r\n'
             b"Content-Type: application/json\r\n\r\n"
         ) in body
+
+    @pytest.mark.bhv("serializationwire510")
+    def test_a_multipart_decimal_and_secret_are_text_parts_a_list_of_integers_repeats_its_part_and_a_map_is_one_json_part(
+        self,
+    ) -> None:
+        body = _multipart_bytes(
+            DefaultApiClient()._build_multipart_body(
+                {
+                    "price": Decimal("12.5"),
+                    "code": SecretString("abc"),
+                    "sizes": [1, 300],
+                    "labels": {"a": 1},
+                    "rows": [{"b": 2}],
+                },
+                "b",
+            )
+        )
+        assert body == (
+            b'--b\r\nContent-Disposition: form-data; name="price"\r\n\r\n12.5\r\n'
+            b'--b\r\nContent-Disposition: form-data; name="code"\r\n\r\nabc\r\n'
+            b'--b\r\nContent-Disposition: form-data; name="sizes"\r\n\r\n1\r\n'
+            b'--b\r\nContent-Disposition: form-data; name="sizes"\r\n\r\n300\r\n'
+            b'--b\r\nContent-Disposition: form-data; name="labels"\r\nContent-Type: application/json\r\n\r\n{"a":1}\r\n'
+            b'--b\r\nContent-Disposition: form-data; name="rows"\r\nContent-Type: application/json\r\n\r\n{"b":2}\r\n'
+            b"--b--\r\n"
+        )
+
+    @pytest.mark.bhv("serializationwire511")
+    def test_a_multipart_part_that_cannot_be_serialized_raises_the_serialization_error_and_sends_nothing(
+        self, raw_server: Any
+    ) -> None:
+        server = raw_server(_receiving([]))
+        with pytest.raises(SerializationException):
+            DefaultApiClient().send_request(
+                "POST", server.url("/upload"), {}, {"meta": {"v": float("nan")}}
+            )
+        assert server.heads == []
 
     @pytest.mark.bhv("serializationwire048")
     def test_multipart_primitive_parts_are_plain_text_and_only_models_are_json(
@@ -3129,11 +3169,18 @@ class _RedirectPool:
 
 
 def _headers_on_second_hop(
-    start: str, location: str, headers: dict[str, str]
+    start: str,
+    location: str,
+    headers: dict[str, str],
+    defaults: Optional[dict[str, str]] = None,
 ) -> dict[str, str]:
     pool = _RedirectPool(location)
     client = DefaultApiClient(
-        TransportOptions.builder().follow_redirects(True).build(), pool_manager=pool
+        TransportOptions.builder()
+        .follow_redirects(True)
+        .default_headers(defaults or {})
+        .build(),
+        pool_manager=pool,
     )
     client.send_request("GET", start, headers, None)
     assert len(pool.calls) == 2
@@ -3154,16 +3201,19 @@ class TestRedirectCredentialForwarding:
         ],
     )
     @pytest.mark.bhv("redirects025")
-    def test_strips_default_headers_and_credential_named_headers_on_a_cross_origin_redirect(
+    def test_strips_credential_named_headers_and_keeps_the_other_default_headers_on_a_cross_origin_redirect(
         self, name: str, value: str
     ) -> None:
         followed = _headers_on_second_hop(
             "https://example.com/start",
             "https://other.example.com/dest",
             {name: value, "X-Trace": "keep"},
+            {"X-Tenant": "acme", "X-Default-Token": "d"},
         )
 
         assert name.lower() not in followed
+        assert "x-default-token" not in followed
+        assert followed["x-tenant"] == "acme"
         assert followed["x-trace"] == "keep"
 
     @pytest.mark.parametrize(
@@ -4360,9 +4410,9 @@ class TestByteStreamTransport:
         assert (
             TransportOptions.builder().idle_timeout(None).build().idle_timeout is None
         )
-        with pytest.raises(ValueError, match="Invalid idle_timeout"):
+        with pytest.raises(ValueError, match="Invalid idleTimeout"):
             TransportOptions.builder().idle_timeout(-1)
-        with pytest.raises(ValueError, match="Invalid idle_timeout"):
+        with pytest.raises(ValueError, match="Invalid idleTimeout"):
             TransportOptions(idle_timeout=-5)
 
     @pytest.mark.bhv("clock004")
@@ -4826,6 +4876,23 @@ class TestUploadTransport:
         assert seen[0] == (data, True), (
             "an async source is read on the loop of the call"
         )
+
+    @pytest.mark.bhv("headers810")
+    async def test_a_request_without_a_body_carries_no_content_length_unless_its_method_is_post_put_or_patch(
+        self, raw_server: Any
+    ) -> None:
+        server = raw_server(_receiving([]))
+        for method in ("GET", "DELETE", "OPTIONS", "POST"):
+            assert (await _upload(server, None, "/items", method)).status_code == 200
+        lengths = [
+            [
+                line
+                for line in head.lower().splitlines()
+                if line.startswith("content-length")
+            ]
+            for head in server.heads
+        ]
+        assert lengths == [[], [], [], ["content-length: 0"]]
 
     @pytest.mark.bhv("streaming024")
     async def test_a_streamed_upload_with_a_known_length_sends_content_length(

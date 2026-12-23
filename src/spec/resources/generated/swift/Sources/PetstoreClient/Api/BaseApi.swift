@@ -308,7 +308,7 @@ public class BaseApi: @unchecked Sendable {
       throw ConfigurationException.invalidTimeout(timeout)
     }
     if let maxRetries = maxRetries, maxRetries < 0 {
-      throw ConfigurationException.invalidArgument("maxRetries must not be negative: \(maxRetries)")
+      throw ConfigurationException.invalidMaxRetries(maxRetries)
     }
     if let rawQuery = rawQuery, !isRawQuery(rawQuery) {
       throw ConfigurationException.invalidRawQuery
@@ -474,9 +474,10 @@ public class BaseApi: @unchecked Sendable {
   private static func answerChallenge(
     _ auth: Authenticator?, _ responseHeaders: ResponseHeaders, method: String, url: String
   ) -> String? {
+    /* A server may send one line per scheme, so every line is read, joined as one value. */
     guard let challenger = auth as? ChallengeAuthenticating,
-      let challenge = responseHeaders.value(forName: "WWW-Authenticate"),
-      challenger.acceptChallenge(challenge)
+      challenger.acceptChallenge(
+        responseHeaders.values(forName: "WWW-Authenticate").joined(separator: ", "))
     else { return nil }
     return challenger.authorization(method: method, requestTarget: requestTarget(of: url))
   }
@@ -671,17 +672,23 @@ public class BaseApi: @unchecked Sendable {
       /* A Digest answer carries a nonce count, so a retry answers again. */
       let method = params.method
       let url = requestURL
+      let perCall = params.requestHeaders ?? [:]
       refresh = {
         var fresh = try await auth.authHeaders()
         if let answer = Self.challengeAnswer(auth, method: method, url: url) {
           fresh["Authorization"] = answer
         }
-        return fresh
+        /* A header of the caller replaces the one of the authenticator (D21). */
+        return Self.mergeHeaders(fresh, overriding: perCall)
       }
     }
+    /* A 401 to the caller's own Authorization says nothing about the authenticator's credential, so
+       nothing is renewed and nothing is sent again. */
+    let ownAuthorization =
+      params.requestHeaders?.keys.contains { $0.lowercased() == "authorization" } == true
     return PreparedCall(
       method: params.method, url: requestURL, headers: headers, body: serializedBody,
-      refresh: refresh, effectiveAuth: effectiveAuth)
+      refresh: refresh, effectiveAuth: ownAuthorization ? nil : effectiveAuth)
   }
 
   /// The most of an error body a stream call reads before it raises the error.
@@ -1436,17 +1443,11 @@ public class BaseApi: @unchecked Sendable {
             .utf8))
     } else {
       /* Model objects -- serialize to JSON */
-      if let jsonString = try? ObjectSerializer.serialize(value) {
-        body.append(
-          Data(
-            "--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders("application/json"))\r\n\r\n\(jsonString)\r\n"
-              .utf8))
-      } else {
-        body.append(
-          Data(
-            "--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders(nil))\r\n\r\n\(value)\r\n"
-              .utf8))
-      }
+      let jsonString = try ObjectSerializer.serialize(value)
+      body.append(
+        Data(
+          "--\(boundary)\r\nContent-Disposition: \(dispositionName)\(partHeaders("application/json"))\r\n\r\n\(jsonString)\r\n"
+            .utf8))
     }
   }
 
@@ -1517,11 +1518,12 @@ public class BaseApi: @unchecked Sendable {
 
   /// Whether a non-string multipart value is a primitive that is written as
   /// a plain text part: a boolean, any integer or floating-point width, a
-  /// date-time, a uuid, or an enum.
+  /// date-time, a uuid, an exact decimal, a secret, or an enum.
   static func isMultipartPrimitive(_ value: Any) -> Bool {
     return value is Bool || value is any BinaryInteger || value is any BinaryFloatingPoint
       || value is Date || value is DateComponents || value is UUID || value is Duration
       || value is any RawRepresentable
+      || value is ExactDecimal || value is SecretString
   }
 
   /// Validates and escapes a value destined for a quoted multipart header.

@@ -206,9 +206,10 @@ class DigestChallengeApiClient
   end
 
   def response_headers(status)
-    headers = { 'content-type' => 'application/json' }
-    headers['WWW-Authenticate'] = 'Digest realm="api", nonce="abc", qop="auth"' if status == 401
-    headers
+    return { 'content-type' => 'application/json' } unless status == 401
+
+    { 'content-type' => 'application/json',
+      'WWW-Authenticate' => ['Basic realm="api"', 'Digest realm="api", nonce="abc", qop="auth"'] }
   end
 end
 
@@ -2100,6 +2101,21 @@ describe Petstore::Client::Api::BaseApi do
 
     assert_raises(Petstore::Client::Errors::UnauthorizedException) { replay_call(api) }
     _(client.api_requests.length).must_equal 2
+  end
+
+  # bhv: authintegration020
+  it 'a per call authorization header replaces the authenticators and a 401 to it renews nothing' do
+    client = ReplayApiClient.new([401, 401])
+    api = replay_api(client, client_credentials_auth)
+    options = CallOptions.new(nil, { 'authorization' => 'Bearer mine' }, nil)
+
+    assert_raises(Petstore::Client::Errors::UnauthorizedException) do
+      api.call_for_result(:GET, '/items', {}, {}, nil, ['application/json'], 'application/json', nil,
+                          nil, request_options: options)
+    end
+    _(client.api_requests.length).must_equal 1
+    sent = client.api_requests[0][:headers].select { |name, _| name.casecmp?('Authorization') }
+    _(sent.values).must_equal ['Bearer mine']
   end
 
   # bhv: retries045

@@ -638,6 +638,18 @@ class TestDeepObjectSerialization:
             "filter", {"b": "2", "c": None, "a": "1"}
         )
         assert list(result) == ["filter[a]", "filter[b]"]
+        assert (
+            ValueSerializer.serialize_styled(
+                "filter",
+                {"b": "2", "c": None, "a": "1"},
+                "query",
+                "object",
+                None,
+                "form",
+                False,
+            )
+            == "a,1,b,2"
+        )
 
     @pytest.mark.bhv("serializationparam061")
     def test_a_none_deep_object_value_serializes_to_no_parameters(self) -> None:
@@ -1215,10 +1227,20 @@ class TestObjectValuedParameters:
     ) -> None:
         from petstore_client.errors import SerializationException
 
-        with pytest.raises(SerializationException):
-            ValueSerializer.serialize_styled(
-                "criteria", {"a": {"b": 1}}, "query", "object", None, "form", True
-            )
+        for leaf in ({"b": 1}, [1, 2]):
+            for refused in (
+                lambda leaf=leaf: ValueSerializer.serialize_styled(
+                    "criteria", {"a": leaf}, "query", "object", None, "form", True
+                ),
+                lambda leaf=leaf: ValueSerializer.serialize_deep_object(
+                    "criteria", {"a": leaf}
+                ),
+            ):
+                with pytest.raises(SerializationException) as raised:
+                    refused()
+                assert str(raised.value) == (
+                    "Parameter 'criteria' has a nested value under 'a', which cannot be written in this style"
+                )
         for explode in (True, False):
             with pytest.raises(SerializationException):
                 ValueSerializer.serialize_styled(
@@ -1282,12 +1304,14 @@ class TestObjectValuedParameters:
 
     @pytest.mark.bhv("serializationparam111")
     def test_a_deep_object_parameter_writes_each_property_as_name_key(self) -> None:
-        assert ValueSerializer.serialize_deep_object(
-            "filter", {"status": "active", "type": "dog"}
-        ) == {
-            "filter[status]": "active",
-            "filter[type]": "dog",
-        }
+        assert list(
+            ValueSerializer.serialize_deep_object(
+                "filter", {"type": "dog", "status": "active"}
+            ).items()
+        ) == [
+            ("filter[status]", "active"),
+            ("filter[type]", "dog"),
+        ]
 
     @pytest.mark.bhv("serializationparam118")
     def test_a_content_cookie_value_is_encoded_to_the_shared_percent_encoded_bytes(

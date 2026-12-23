@@ -2109,12 +2109,14 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     public Map<String, Object> postProcessSupportingFileData(Map<String, Object> objs) {
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
-        data.put("phpSupport", PhpSupportView.of(data, docText(), text -> {
-            final String literal = toDoubleQuotedLiteral(text);
-            return literal.substring(1, literal.length() - 1);
-        }));
+        data.put("phpSupport", PhpSupportView.of(data, docText()));
         data.put("phpDocs", PhpDocsView.of(data, docText()));
         return data;
+    }
+
+    @Override
+    protected String manifestDescriptionText(String description) {
+        return doubleQuotedBodyOf(description);
     }
 
     /**

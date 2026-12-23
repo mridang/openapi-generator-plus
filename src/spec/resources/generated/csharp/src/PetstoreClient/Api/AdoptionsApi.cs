@@ -218,7 +218,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
         {
             Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
                 "filter",
-                options.Filter.ToDictionary(entry => entry.Key, entry => (object?)entry.Value)
+                options.Filter
             );
             foreach (KeyValuePair<string, string> entry in deepObj)
             {

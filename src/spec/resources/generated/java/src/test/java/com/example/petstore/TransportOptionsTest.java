@@ -296,13 +296,30 @@ class TransportOptionsTest {
   }
 
   @Test
+  @Tag("options071")
+  @DisplayName("a negative idle timeout is refused on the options and for one stream call")
+  void negativeIdleTimeoutIsRefusedOnTheOptionsAndForOneStreamCall() {
+    String text = "Invalid idleTimeout: must be a non-negative number of milliseconds (got -1)";
+    assertEquals(
+        text,
+        assertThrowsExactly(
+                IllegalArgumentException.class, () -> TransportOptions.builder().idleTimeout(-1))
+            .getMessage());
+    assertEquals(
+        text,
+        assertThrowsExactly(
+                IllegalArgumentException.class, () -> new StreamOptions().idleTimeout(-1))
+            .getMessage());
+  }
+
+  @Test
   @Tag("options007")
   @DisplayName("a negative max Retries is rejected")
   void negativeMaxRetriesIsRejected() {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().maxRetries(-1));
-    assertEquals("Invalid maxRetries: must not be negative (got -1)", ex.getMessage());
+    assertEquals("Invalid maxRetries: must be a non-negative integer (got -1)", ex.getMessage());
   }
 
   @Test
@@ -398,7 +415,7 @@ class TransportOptionsTest {
     IllegalArgumentException ex =
         assertThrowsExactly(
             IllegalArgumentException.class, () -> TransportOptions.builder().maxRedirects(-1));
-    assertEquals("Invalid maxRedirects: must not be negative (got -1)", ex.getMessage());
+    assertEquals("Invalid maxRedirects: must be a non-negative integer (got -1)", ex.getMessage());
     assertEquals(0, TransportOptions.builder().maxRedirects(0).build().getMaxRedirects());
   }
 

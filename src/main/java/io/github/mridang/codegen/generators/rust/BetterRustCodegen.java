@@ -1214,15 +1214,17 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         final Map<String, Object> data = super.postProcessSupportingFileData(objs);
-        data.put("rustClient", new RustClientView(data, docText(), text -> {
-            final String literal = toDoubleQuotedLiteral(text);
-            return literal.substring(1, literal.length() - 1);
-        }));
+        data.put("rustClient", new RustClientView(data, docText()));
         data.put(
                 "hasEventStreamOperation",
                 Boolean.TRUE.equals(data.get("hasSseStreamOperation"))
                         || Boolean.TRUE.equals(data.get("hasJsonLinesStreamOperation")));
         return data;
+    }
+
+    @Override
+    protected String manifestDescriptionText(String description) {
+        return doubleQuotedBodyOf(description);
     }
 
     /**

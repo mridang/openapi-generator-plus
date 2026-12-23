@@ -886,7 +886,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
     assert {:ok, result} = {{moduleName}}.Api.PetApi.find_pets_by_status(api, options)
     assert is_list(result)
 
-    assert_raise ArgumentError, "Invalid max_retries: must be a non-negative integer (got -1)", fn ->
+    assert_raise ArgumentError, "Invalid maxRetries: must be a non-negative integer (got -1)", fn ->
       {{moduleName}}.Api.PetApi.find_pets_by_status(
         api,
         %{{moduleName}}.Api.Options.FindPetsByStatusOptions{status: "available", max_retries: -1}

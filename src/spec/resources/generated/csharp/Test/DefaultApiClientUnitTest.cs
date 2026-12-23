@@ -2042,12 +2042,12 @@ public class DefaultApiClientUnitTest
     }
 
     [Theory(
-        DisplayName = "strips default headers and credential named headers on a cross origin redirect"
+        DisplayName = "strips credential named headers and keeps the other default headers on a cross origin redirect"
     )]
     [Trait("bhv", "redirects025")]
     [InlineData("Cookie")]
     [InlineData("Proxy-Authorization")]
-    public async global::System.Threading.Tasks.Task StripsDefaultHeadersAndCredentialNamedHeadersOnACrossOriginRedirect(
+    public async global::System.Threading.Tasks.Task StripsCredentialNamedHeadersAndKeepsTheOtherDefaultHeadersOnACrossOriginRedirect(
         string credentialHeader
     )
     {
@@ -2055,7 +2055,12 @@ public class DefaultApiClientUnitTest
             firstStatus: HttpStatusCode.RedirectKeepVerb,
             location: new Uri("http://other.example.com/landed")
         );
-        var client = new DefaultApiClient(new HttpClient(handler));
+        var transport = TransportOptions
+            .Builder()
+            .DefaultHeader("X-Tenant", "acme")
+            .DefaultHeader("X-Default-Token", "d")
+            .Build();
+        var client = new DefaultApiClient(new HttpClient(handler), transport);
         await client.SendRequestAsync(
             "GET",
             new Uri("http://origin.example.com/start"),
@@ -2071,6 +2076,9 @@ public class DefaultApiClientUnitTest
         Assert.True(handler.Requests[0].Headers.Contains(credentialHeader));
         Assert.False(handler.Requests[1].Headers.Contains(credentialHeader));
         Assert.True(handler.Requests[1].Headers.Contains("X-Trace"));
+        Assert.True(handler.Requests[1].Headers.Contains("X-Tenant"));
+        Assert.True(handler.Requests[0].Headers.Contains("X-Default-Token"));
+        Assert.False(handler.Requests[1].Headers.Contains("X-Default-Token"));
     }
 
     [Theory(
@@ -5235,6 +5243,83 @@ public class DefaultApiClientUnitTest
         Assert.DoesNotContain("\"location\"", wireText, StringComparison.Ordinal);
     }
 
+    [Fact(
+        DisplayName = "a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part"
+    )]
+    [Trait("bhv", "serializationwire510")]
+    public async global::System.Threading.Tasks.Task AMultipartDecimalAndSecretAreTextPartsAListOfIntegersRepeatsItsPartAndAMapIsOneJsonPart()
+    {
+        string? wireText = null;
+        var handler = new CapturingHandler(async req =>
+            wireText = await req.Content!.ReadAsStringAsync()
+        );
+        var client = new DefaultApiClient(new HttpClient(handler));
+
+        _ = await client.SendRequestAsync(
+            "POST",
+            new Uri("http://example.com/upload"),
+            new Dictionary<string, string>(),
+            new Dictionary<string, object>
+            {
+                ["price"] = 12.5m,
+                ["code"] = new SecretString("abc"),
+                ["sizes"] = new List<int> { 1, 300 },
+                ["labels"] = new Dictionary<string, int> { ["a"] = 1 },
+            }
+        );
+
+        Assert.NotNull(wireText);
+        Assert.Contains(
+            "Content-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n",
+            wireText,
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "Content-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n",
+            wireText,
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n",
+            wireText,
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n",
+            wireText,
+            StringComparison.Ordinal
+        );
+        Assert.Contains(
+            "Content-Disposition: form-data; name=\"labels\"\r\nContent-Type: application/json\r\n\r\n{\"a\":1}\r\n",
+            wireText,
+            StringComparison.Ordinal
+        );
+    }
+
+    [Fact(
+        DisplayName = "a multipart part that cannot be serialized raises the serialization error and sends nothing"
+    )]
+    [Trait("bhv", "serializationwire511")]
+    public async global::System.Threading.Tasks.Task AMultipartPartThatCannotBeSerializedRaisesTheSerializationErrorAndSendsNothing()
+    {
+        var handler = new SequenceHandler(_ => Respond(200, null));
+        var client = new DefaultApiClient(new HttpClient(handler));
+
+        _ = await Assert.ThrowsAsync<PetstoreClient.Errors.SerializationException>(() =>
+            client.SendRequestAsync(
+                "POST",
+                new Uri("http://example.com/upload"),
+                new Dictionary<string, string>(),
+                new Dictionary<string, object>
+                {
+                    ["meta"] = new Dictionary<string, double> { ["v"] = double.NaN },
+                }
+            )
+        );
+
+        Assert.Empty(handler.Requests);
+    }
+
     [Fact(DisplayName = "multipart primitive parts are plain text and only models are json")]
     [Trait("bhv", "serializationwire048")]
     public async global::System.Threading.Tasks.Task MultipartPrimitivePartsArePlainTextAndOnlyModelsAreJson()
@@ -5847,10 +5932,10 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "transport default headers are not sent to another origin after a redirect"
+        DisplayName = "credential default headers are not sent to another origin after a redirect"
     )]
     [Trait("bhv", "misc224")]
-    public async global::System.Threading.Tasks.Task TransportDefaultHeadersAreNotSentToAnotherOriginAfterARedirect()
+    public async global::System.Threading.Tasks.Task CredentialDefaultHeadersAreNotSentToAnotherOriginAfterARedirect()
     {
         var handler = new RedirectingHandler(
             HttpStatusCode.Redirect,
@@ -5858,14 +5943,14 @@ public class DefaultApiClientUnitTest
         );
         var transport = TransportOptions
             .Builder()
-            .DefaultHeader("X-Custom", "custom-value")
+            .DefaultHeader("X-Custom-Token", "custom-value")
             .Build();
         var client = new DefaultApiClient(new HttpClient(handler), transport);
 
         await SendGet(client);
 
         Assert.Equal(2, handler.Requests.Count);
-        Assert.False(handler.Requests[1].Headers.Contains("X-Custom"));
+        Assert.False(handler.Requests[1].Headers.Contains("X-Custom-Token"));
     }
 
     [Fact(
@@ -7099,6 +7184,54 @@ public class DefaultApiClientUnitTest
         Assert.Equal(200, response.StatusCode);
         Assert.Equal(3, handler.RequestIds.Count);
         Assert.Equal(3, handler.RequestIds.Distinct().Count());
+    }
+
+    [Fact(DisplayName = "a request id the caller sends stays the same on every retry")]
+    [Trait("bhv", "retries060")]
+    public async global::System.Threading.Tasks.Task ARequestIdTheCallerSendsStaysTheSameOnEveryRetry()
+    {
+        var handler = new SequenceHandler(n => n < 2 ? Respond(503) : Respond(200, null));
+        var transport = TransportOptions.Builder().InjectRequestId(true).MaxRetries(2).Build();
+        var client = new DefaultApiClient(new HttpClient(handler), transport);
+
+        _ = await client.SendRequestAsync(
+            "GET",
+            new Uri("http://example.com/retry"),
+            new Dictionary<string, string> { ["X-Request-ID"] = "mine" },
+            null
+        );
+
+        Assert.Equal(["mine", "mine", "mine"], handler.RequestIds);
+    }
+
+    [Fact(
+        DisplayName = "a request without a body carries no content length unless its method is POST PUT or PATCH"
+    )]
+    [Trait("bhv", "headers810")]
+    public async global::System.Threading.Tasks.Task ARequestWithoutABodyCarriesNoContentLengthUnlessItsMethodIsPostPutOrPatch()
+    {
+        using RawServer server = RawServer.Serve(
+            async (_, socket, _, _) => await RawServer.HeadAsync(socket, 200, "Content-Length: 0")
+        );
+        using DefaultApiClient client = StreamClient();
+
+        foreach (string method in new[] { "GET", "DELETE", "OPTIONS", "POST" })
+        {
+            _ = await client.SendRequestAsync(
+                method,
+                new Uri(server.Url("/items")),
+                new Dictionary<string, string>(),
+                null
+            );
+        }
+
+        Assert.Equal(4, server.Heads.Count);
+        Assert.All(
+            server.Heads.Take(3),
+            head =>
+                Assert.DoesNotContain("content-length", head, StringComparison.OrdinalIgnoreCase)
+        );
+        Assert.Contains("content-length: 0", server.Heads[3], StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact(

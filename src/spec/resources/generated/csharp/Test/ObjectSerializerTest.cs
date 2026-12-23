@@ -6924,6 +6924,20 @@ public static class ObjectSerializerTest
         private readonly ObjectSerializer _serializer = new();
 
         [Fact(
+            DisplayName = "a deep object parameter built from a model keeps its declaration order"
+        )]
+        [Trait("bhv", "serializationparam505")]
+        public void ADeepObjectParameterBuiltFromAModelKeepsItsDeclarationOrder()
+        {
+            var result = ValueSerializer.SerializeDeepObject(
+                "order",
+                new Order { Id = 1L, Complete = true }
+            );
+
+            Assert.Equal(new[] { "order[id]", "order[status]", "order[complete]" }, result.Keys);
+        }
+
+        [Fact(
             DisplayName = "a union value in a list and a union default serialise to the branch wire value"
         )]
         [Trait("bhv", "serialization852")]

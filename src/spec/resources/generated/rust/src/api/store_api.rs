@@ -521,7 +521,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "orderId",
             Some(&object_serializer::stringify_param(
-                &order_id, "simple", false,
+                "orderId", &order_id, "simple", false,
             )?),
             None,
             "path",
@@ -1185,6 +1185,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "pathSwatch",
             Some(&object_serializer::stringify_param(
+                "pathSwatch",
                 &path_swatch,
                 "simple",
                 false,
@@ -1207,7 +1208,8 @@ impl StoreApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.query_swatch {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("querySwatch", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -1216,7 +1218,12 @@ impl StoreApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "querySwatch",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "querySwatch",
+                            val,
+                            "form",
+                            true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -1232,7 +1239,12 @@ impl StoreApi {
             if let Some(ref val) = opts.preferred_swatch {
                 if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
                     "Preferred-Swatch",
-                    Some(&object_serializer::stringify_param(val, "simple", false)?),
+                    Some(&object_serializer::stringify_param(
+                        "Preferred-Swatch",
+                        val,
+                        "simple",
+                        false,
+                    )?),
                     None,
                     "header",
                     "Swatch",
@@ -1716,6 +1728,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "accountId",
             Some(&object_serializer::stringify_param(
+                "accountId",
                 &account_id,
                 "simple",
                 false,
@@ -1737,6 +1750,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "path",
             Some(&object_serializer::stringify_param(
+                "path",
                 &path_param,
                 "simple",
                 false,
@@ -1759,7 +1773,8 @@ impl StoreApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.account_id2 {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("accountId", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -1768,7 +1783,12 @@ impl StoreApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "accountId",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "accountId",
+                            val,
+                            "form",
+                            true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -1991,7 +2011,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "memoId",
             Some(&object_serializer::stringify_param(
-                &memo_id, "simple", false,
+                "memoId", &memo_id, "simple", false,
             )?),
             None,
             "path",
@@ -2195,7 +2215,8 @@ impl StoreApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.address4 {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("address4", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -2204,7 +2225,9 @@ impl StoreApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "address4",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "address4", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -2216,7 +2239,8 @@ impl StoreApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.delay {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("delay", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -2225,7 +2249,9 @@ impl StoreApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "delay",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "delay", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -2237,7 +2263,8 @@ impl StoreApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.amount {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("amount", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -2246,7 +2273,9 @@ impl StoreApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "amount",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "amount", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -2258,7 +2287,8 @@ impl StoreApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.wait {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("wait", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -2267,7 +2297,9 @@ impl StoreApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "wait",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "wait", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -2279,7 +2311,8 @@ impl StoreApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.to_string {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("toString", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -2288,7 +2321,9 @@ impl StoreApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "toString",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "toString", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -2304,7 +2339,12 @@ impl StoreApi {
             if let Some(ref val) = opts.x_address6 {
                 if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
                     "X-Address6",
-                    Some(&object_serializer::stringify_param(val, "simple", false)?),
+                    Some(&object_serializer::stringify_param(
+                        "X-Address6",
+                        val,
+                        "simple",
+                        false,
+                    )?),
                     None,
                     "header",
                     "string",
@@ -2424,7 +2464,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "orderId",
             Some(&object_serializer::stringify_param(
-                &order_id, "simple", false,
+                "orderId", &order_id, "simple", false,
             )?),
             None,
             "path",
@@ -2535,6 +2575,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "trackingId",
             Some(&object_serializer::stringify_param(
+                "trackingId",
                 &tracking_id,
                 "simple",
                 false,
@@ -2563,7 +2604,8 @@ impl StoreApi {
         })?;
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
-        let object_pairs = object_serializer::object_query_pairs(&opts.session_id, "form", true)?;
+        let object_pairs =
+            object_serializer::object_query_pairs("sessionId", &opts.session_id, "form", true)?;
         if let Some(pairs) = object_pairs {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
@@ -2573,6 +2615,7 @@ impl StoreApi {
                 &mut query_params,
                 "sessionId",
                 Some(&object_serializer::stringify_param(
+                    "sessionId",
                     &opts.session_id,
                     "form",
                     true,
@@ -2592,7 +2635,8 @@ impl StoreApi {
         })?;
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
-        let object_pairs = object_serializer::object_query_pairs(&opts.since, "form", true)?;
+        let object_pairs =
+            object_serializer::object_query_pairs("since", &opts.since, "form", true)?;
         if let Some(pairs) = object_pairs {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
@@ -2602,6 +2646,7 @@ impl StoreApi {
                 &mut query_params,
                 "since",
                 Some(&object_serializer::stringify_param(
+                    "since",
                     &opts.since,
                     "form",
                     true,
@@ -2704,7 +2749,8 @@ impl StoreApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.as_of {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("asOf", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -2713,7 +2759,9 @@ impl StoreApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "asOf",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "asOf", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -3194,7 +3242,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "quote",
             Some(&object_serializer::stringify_param(
-                &quote, "simple", false,
+                "quote", &quote, "simple", false,
             )?),
             None,
             "path",
@@ -3329,7 +3377,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "memoId",
             Some(&object_serializer::stringify_param(
-                &memo_id, "simple", false,
+                "memoId", &memo_id, "simple", false,
             )?),
             None,
             "path",
@@ -3541,7 +3589,8 @@ impl StoreApi {
         })?;
         /* An object-valued parameter in form style with explode=true becomes one
          * `name=value` pair per property, in declaration order (D47). */
-        let object_pairs = object_serializer::object_query_pairs(&opts.passphrase, "form", true)?;
+        let object_pairs =
+            object_serializer::object_query_pairs("passphrase", &opts.passphrase, "form", true)?;
         if let Some(pairs) = object_pairs {
             for (k, v) in pairs {
                 query_params.push((k, v, false));
@@ -3551,6 +3600,7 @@ impl StoreApi {
                 &mut query_params,
                 "passphrase",
                 Some(&object_serializer::stringify_param(
+                    "passphrase",
                     &opts.passphrase,
                     "form",
                     true,
@@ -3568,7 +3618,12 @@ impl StoreApi {
             if let Some(ref val) = opts.x_account_pin {
                 if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
                     "X-Account-Pin",
-                    Some(&object_serializer::stringify_param(val, "simple", false)?),
+                    Some(&object_serializer::stringify_param(
+                        "X-Account-Pin",
+                        val,
+                        "simple",
+                        false,
+                    )?),
                     None,
                     "header",
                     "string",
@@ -3674,7 +3729,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "memoId",
             Some(&object_serializer::stringify_param(
-                &memo_id, "simple", false,
+                "memoId", &memo_id, "simple", false,
             )?),
             None,
             "path",
@@ -3824,7 +3879,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "memoId",
             Some(&object_serializer::stringify_param(
-                &memo_id, "simple", false,
+                "memoId", &memo_id, "simple", false,
             )?),
             None,
             "path",
@@ -4286,7 +4341,7 @@ impl StoreApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.at {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs = object_serializer::object_query_pairs("at", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -4295,7 +4350,9 @@ impl StoreApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "at",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "at", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -4508,7 +4565,12 @@ impl StoreApi {
             if let Some(ref val) = opts.x_ticket_channel {
                 if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
                     "X-Ticket-Channel",
-                    Some(&object_serializer::stringify_param(val, "simple", false)?),
+                    Some(&object_serializer::stringify_param(
+                        "X-Ticket-Channel",
+                        val,
+                        "simple",
+                        false,
+                    )?),
                     None,
                     "header",
                     "string",
@@ -4709,6 +4771,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "ticketCode",
             Some(&object_serializer::stringify_param(
+                "ticketCode",
                 &ticket_code,
                 "simple",
                 false,
@@ -4827,7 +4890,7 @@ impl StoreApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "memoId",
             Some(&object_serializer::stringify_param(
-                &memo_id, "simple", false,
+                "memoId", &memo_id, "simple", false,
             )?),
             None,
             "path",
@@ -5067,7 +5130,8 @@ impl StoreApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.status {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("status", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -5076,7 +5140,9 @@ impl StoreApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "status",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "status", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",

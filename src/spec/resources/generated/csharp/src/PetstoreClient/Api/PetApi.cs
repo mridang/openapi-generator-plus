@@ -1722,7 +1722,7 @@ public class PetApi : BaseApi, IPetApi
         {
             Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
                 "filter",
-                options.Filter.ToDictionary(entry => entry.Key, entry => (object?)entry.Value)
+                options.Filter
             );
             foreach (KeyValuePair<string, string> entry in deepObj)
             {
@@ -3478,7 +3478,7 @@ public class PetApi : BaseApi, IPetApi
         {
             Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
                 "criteriaDeep",
-                ToDeepObjectFields(options.CriteriaDeep)
+                options.CriteriaDeep
             );
             foreach (KeyValuePair<string, string> entry in deepObj)
             {

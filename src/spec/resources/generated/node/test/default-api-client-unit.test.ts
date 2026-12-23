@@ -29,9 +29,12 @@ import {
   NetworkException,
   NetworkTimeoutException,
   ResponseTooLargeException,
+  SerializationException,
   StreamException,
 } from "../src/errors/index.js";
 import { ClientException } from "../src/errors/client-exception.js";
+import { Decimal } from "../src/brand.js";
+import { SecretString } from "../src/secret-string.js";
 import { TransportOptions } from "../src/transport-options.js";
 import { FakeClock } from "./fake-clock.js";
 import { Account, EdgeCases } from "../src/models/index.js";
@@ -1587,6 +1590,60 @@ describe("DefaultApiClient multipart wire form (canonical behaviors #4, #5)", ()
     }
   });
 
+  // bhv: serializationwire510
+  it("a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part", async () => {
+    const { url, getBody, close } = await captureRawBody();
+    try {
+      await new DefaultApiClient().sendRequest(
+        "POST",
+        url,
+        {},
+        {
+          price: new Decimal("12.5"),
+          code: new SecretString("abc"),
+          sizes: [1, 300],
+          labels: { a: 1 },
+        },
+      );
+      const body = getBody().toString("utf-8");
+      expect(body).toContain(
+        'Content-Disposition: form-data; name="price"\r\n\r\n12.5\r\n',
+      );
+      expect(body).toContain(
+        'Content-Disposition: form-data; name="code"\r\n\r\nabc\r\n',
+      );
+      expect(body).toContain(
+        'Content-Disposition: form-data; name="sizes"\r\n\r\n1\r\n',
+      );
+      expect(body).toContain(
+        'Content-Disposition: form-data; name="sizes"\r\n\r\n300\r\n',
+      );
+      expect(body).toContain(
+        'Content-Disposition: form-data; name="labels"\r\nContent-Type: application/json\r\n\r\n{"a":1}\r\n',
+      );
+    } finally {
+      close();
+    }
+  });
+
+  // bhv: serializationwire511
+  it("a multipart part that cannot be serialized raises the serialization error and sends nothing", async () => {
+    const { url, getBody, close } = await captureRawBody();
+    try {
+      await expect(
+        new DefaultApiClient().sendRequest(
+          "POST",
+          url,
+          {},
+          { meta: { v: Number.NaN } },
+        ),
+      ).rejects.toThrow(SerializationException);
+      expect(getBody()).toHaveLength(0);
+    } finally {
+      close();
+    }
+  });
+
   // bhv: serializationwire048
   it("multipart primitive parts are plain text and only models are json", async () => {
     const { url, getBody, close } = await captureRawBody();
@@ -2081,21 +2138,21 @@ describe("cross-origin redirect strips API-key headers", () => {
   });
 
   // bhv: redirects025
-  it("strips default headers and credential named headers on a cross origin redirect", async () => {
+  it("strips credential named headers and keeps the other default headers on a cross origin redirect", async () => {
     const transport = TransportOptions.builder()
       .followRedirects(true)
-      .defaultHeaders({ "X-Tenant-Token": "tenant-secret" })
+      .defaultHeaders({ "X-Tenant-Token": "tenant-secret", "X-Tenant": "acme" })
       .build();
     const client = new DefaultApiClient(transport);
     await client.sendRequest(
       "GET",
       `${srcUrl}/start`,
-      { "X-Custom-Auth": "custom-secret", "X-Correlation-Id": "corr-1" },
+      { "X-Client-Secret": "custom-secret", "X-Correlation-Id": "corr-1" },
       null,
-      { credentialHeaderNames: ["X-Custom-Auth"] },
     );
     expect(lastReceivedHeaders["x-tenant-token"]).toBeUndefined();
-    expect(lastReceivedHeaders["x-custom-auth"]).toBeUndefined();
+    expect(lastReceivedHeaders["x-client-secret"]).toBeUndefined();
+    expect(lastReceivedHeaders["x-tenant"]).toBe("acme");
     expect(lastReceivedHeaders["x-correlation-id"]).toBe("corr-1");
   });
 
@@ -2757,6 +2814,29 @@ describe("HTTPS -> HTTP body replay guard", () => {
     expect(
       (calls[1]!.init.headers as Record<string, string>)["Content-Length"],
     ).toBe("0");
+  });
+
+  // bhv: headers810
+  it("a request without a body carries no content length unless its method is POST PUT or PATCH", async () => {
+    const lengths: Array<string | undefined> = [];
+    const receiver = http.createServer((req, res) => {
+      lengths.push(req.headers["content-length"]);
+      res.writeHead(204);
+      res.end();
+    });
+    await new Promise<void>((resolve) =>
+      receiver.listen(0, "127.0.0.1", resolve),
+    );
+    try {
+      const url = `http://127.0.0.1:${(receiver.address() as net.AddressInfo).port}/items`;
+      const client = new DefaultApiClient();
+      for (const method of ["GET", "DELETE", "OPTIONS", "POST"]) {
+        await client.sendRequest(method, url, {}, null);
+      }
+      expect(lengths).toEqual([undefined, undefined, undefined, "0"]);
+    } finally {
+      await new Promise((resolve) => receiver.close(resolve));
+    }
   });
 
   // bhv: redirects043
@@ -4729,6 +4809,28 @@ describe("automatic retries (TransportOptions.maxRetries)", () => {
     expect(new Set(ids).size).toBe(3);
   });
 
+  // bhv: retries060
+  it("a request id the caller sends stays the same on every retry", async () => {
+    calls = [];
+    const client = clientPlaying(
+      [reply(503), reply(503), reply(200)],
+      (builder) => builder.injectRequestId(true).maxRetries(2),
+    );
+
+    await client.sendRequest(
+      "GET",
+      "http://api.example/items",
+      { "X-Request-ID": "mine" },
+      null,
+    );
+
+    expect(calls.map((call) => call.headers["X-Request-ID"])).toEqual([
+      "mine",
+      "mine",
+      "mine",
+    ]);
+  });
+
   // bhv: retries018
   it("max Retries 0 sends the request once", async () => {
     const response = await send(
@@ -6154,8 +6256,47 @@ describe("DefaultApiClient redirect and body misc behaviours", () => {
     expect(names).not.toContain("content-length");
   });
 
+  // bhv: misc132
+  it("a header set for a single call is treated as a credential header when a redirect is followed", async () => {
+    const calls: Array<RequestInit> = [];
+    global.fetch = (async (
+      _input: string | URL | Request,
+      init?: RequestInit,
+    ): Promise<Response> => {
+      calls.push(init ?? {});
+      if (calls.length === 1) {
+        return new Response(null, {
+          status: 302,
+          headers: { Location: "https://other.example.invalid/end" },
+        });
+      }
+      return new Response('{"ok":true}', {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }) as typeof fetch;
+    const client = new DefaultApiClient(
+      TransportOptions.builder().followRedirects(true).build(),
+    );
+
+    await client.sendRequest(
+      "GET",
+      "https://example.invalid/start",
+      { "X-Call-Token": "abc" },
+      null,
+    );
+
+    const names = calls.map((init) =>
+      Object.keys((init.headers ?? {}) as Record<string, string>).map((key) =>
+        key.toLowerCase(),
+      ),
+    );
+    expect(names[0]).toContain("x-call-token");
+    expect(names[1]).not.toContain("x-call-token");
+  });
+
   // bhv: misc224
-  it("transport default headers are not sent to another origin after a redirect", async () => {
+  it("credential default headers are not sent to another origin after a redirect", async () => {
     const calls: Array<{ url: string; init: RequestInit }> = [];
     global.fetch = (async (
       input: string | URL | Request,

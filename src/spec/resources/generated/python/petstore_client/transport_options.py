@@ -89,7 +89,7 @@ def _assert_valid_max_retries(max_retries: int) -> None:
         or max_retries < 0
     ):
         raise ValueError(
-            f"Invalid max_retries: must be an integer of at least 0 (got {max_retries})"
+            f"Invalid maxRetries: must be a non-negative integer (got {max_retries})"
         )
 
 
@@ -109,7 +109,7 @@ def _assert_valid_idle_timeout(idle_timeout: Optional[int]) -> None:
         or not idle_timeout >= 0
     ):
         raise ValueError(
-            f"Invalid idle_timeout: must be a number of milliseconds of at least 0 (got {idle_timeout})"
+            f"Invalid idleTimeout: must be a non-negative number of milliseconds (got {idle_timeout})"
         )
 
 
@@ -174,7 +174,7 @@ def _assert_valid_max_redirects(max_redirects: Optional[int]) -> None:
         or max_redirects < 0
     ):
         raise ValueError(
-            f"Invalid max_redirects: must be an integer of at least 0 (got {max_redirects})"
+            f"Invalid maxRedirects: must be a non-negative integer (got {max_redirects})"
         )
 
 

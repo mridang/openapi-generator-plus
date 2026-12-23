@@ -18,20 +18,6 @@ Pets, owners and orders for integration tests
 - [`gofumpt`](https://github.com/mvdan/gofumpt) — stricter formatter (superset of `gofmt`)
 - [`golangci-lint`](https://golangci-lint.run/) — linter aggregator (the generated `.golangci.yml` runs its default linters: `errcheck`, `govet`, `ineffassign`, `staticcheck`, `unused`, over the generated sources as well)
 
-### Tooling
-
-```bash
-# Format (gofmt is built into the Go toolchain)
-go fmt ./...
-gofumpt -w .
-
-# Static analysis
-go vet ./...
-
-# Lint (runs errcheck, govet, ineffassign, staticcheck and unused)
-golangci-lint run
-```
-
 ## Installation
 
 ```bash
@@ -54,9 +40,7 @@ if err != nil {
 defer func() { _ = client.Close() }()
 ```
 
-Close the client to release its connections: requests already in flight finish, a request sent afterwards returns `ErrClientClosed`, and a second `Close` does nothing. Streams that are still open are cancelled. Cancel a single request through its context. Errors satisfy the `OpenAPIException` interface; `NetworkException` and `NetworkTimeoutException` mean no HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See [SKILLS.md](SKILLS.md) for authentication, servers and error handling.
-
-## Configuration
+Cancel a single request through its context. Errors satisfy the `OpenAPIException` interface; `NetworkException` and `NetworkTimeoutException` mean no HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See [SKILLS.md](SKILLS.md) for authentication, servers and error handling.
 
 ### Raw responses
 
@@ -64,11 +48,11 @@ Every operation has a `...WithHTTPInfo` variant returning an `*ApiResult[T]` wit
 
 ### Timeouts
 
-`NewTransportOptionsBuilder().Timeout(&ms)` sets one end-to-end budget in milliseconds (a positive integer) for the whole call, redirects and retries included. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms; `Timeout(nil)` asks for none.
+`NewTransportOptionsBuilder().Timeout(&ms)` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `nil` waits indefinitely.
 
 `NewTransportOptionsBuilder().MaxResponseBytes(&n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
-### Retries
+### Automatic retries
 
 A failed request is retried automatically, up to `MaxRetries` times (default 2; `MaxRetries(0)` disables retries). The retry applies to a network error that happened before a response and to the statuses 408, 409, 429 and 500-599 except 501. The wait starts at 0.5 seconds, doubles up to 8 seconds and loses up to 25% to jitter; a `Retry-After` header (seconds or an HTTP date, capped at 60 seconds) replaces it. The retries never extend the end-to-end `Timeout`: a wait that would outlast it ends the retries and the last failure is returned. Cancelling the context stops them. Every retry is a fresh request, so the authentication headers are applied again. A request whose body is a single-use `BodySource`, or a multipart body with a single-use file part, is sent once and never retried.
 
@@ -86,11 +70,11 @@ func newTransport() (*petstore.TransportOptions, error) {
 
 ### Expired tokens
 
-A 401 on a request authenticated by an OAuth2 or OpenID Connect authenticator is handled separately: the cached access token is dropped (`InvalidateAccessToken`, the refresh token is kept) and the request is replayed once with new headers; a second 401 is returned as an `UnauthorizedException`. API key, basic and bearer authenticators never replay.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
 ### Request id
 
-The SDK sends no request id by default. Set `NewTransportOptionsBuilder().InjectRequestID(true)` and it adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
+The SDK sends no request id by default. `NewTransportOptionsBuilder().InjectRequestID(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
 
 ### Cancellation
 
@@ -272,6 +256,75 @@ func example() {
 
 A new operation in the API adds a method to the interface, so a fake that implements the whole interface stops compiling after you regenerate; embed the interface so only the operation you fake is written.
 
+### Per-call options
+
+Every operation takes any number of `RequestOption` values as its last arguments, including an operation with no parameters and no security, which has no options struct of its own: `WithTimeout` (one end-to-end budget of at least one millisecond, retries included), `WithHeaders` (they replace a default header of the same name) and `WithMaxRetries` (at least 0; `0` turns retrying off for the call). `WithRawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An operation that declares several request content types also takes `WithRequestContentType`. An option you leave out keeps the client's setting.
+
+```go file
+import (
+	"time"
+
+	"petstore/pkg"
+)
+
+func newCallOptions() []petstore.RequestOption {
+	return []petstore.RequestOption{
+		petstore.WithTimeout(2 * time.Second),
+		petstore.WithHeaders(map[string]string{"X-Trace": "abc"}),
+		petstore.WithMaxRetries(0),
+		petstore.WithRawQuery("trace=1"),
+	}
+}
+```
+
+Pass them with `callOptions...` after the other arguments of any operation. A client built around your own `ApiClient` never retries, and that client owns its timeout, so for it a per-call timeout only bounds the call's context.
+
+### Hooks and telemetry
+
+One optional hook runs around every operation call. It can edit the request headers before the send and observe the status or the error afterwards, and it does nothing when none is set. It runs once per call, however many sends happen inside it (retries, the one replay after a `401`), once for the plain and the `WithHTTPInfo` variant alike, and also when you supply your own transport.
+
+```go file
+import (
+	"context"
+	"fmt"
+
+	"petstore/pkg"
+)
+
+type timing struct {
+    operation string
+}
+
+func (t timing) Finish(outcome petstore.CallOutcome) {
+    fmt.Println(t.operation, outcome.StatusCode, outcome.Duration)
+}
+
+func newHooked() (*petstore.Client, error) {
+    hook := petstore.CallHookFunc(func(ctx context.Context, info petstore.CallInfo, headers map[string]string) (petstore.CallObserver, error) {
+        headers["X-Caller"] = "billing"
+        return timing{operation: info.OperationID}, nil
+    })
+    return petstore.NewClientWithToken("https://api.example.com", "your-token", nil, petstore.WithCallHook(hook))
+}
+```
+
+`Start(ctx, info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `OperationID` (as written in the spec), `Method`, `URLTemplate`, `URL` (without query string and fragment), `ServerAddress` and `Clock` (the clock the client was built with). It returns the observer to call when the call ends, or `nil`. `Finish(outcome)` runs exactly once on every way the call can end, with `StatusCode` (`0` when no response arrived), the response `Headers` (the zero value when no response arrived; `Get` joins the repeated lines of a header except `Set-Cookie`, which gives its first line, and `Values` returns every line, with each `Set-Cookie` line kept as its own row), the `Error` the caller receives (`nil` on success) and the `Duration` of the call on the client's clock, from just after `Start` returns to the moment the outcome is known (before `Finish` runs), retries and waits included. An error returned by `Start` reaches the caller unchanged, nothing is sent and `Finish` is not called; a panic in `Finish` is recovered. The hook never changes the result or the error of the call. Combine several hooks with `ChainCallHooks(first, second)`: they start in the order given and finish in the reverse order. The hook is also set with `NewConfigurationBuilder().CallHook(hook)`.
+
+`otelhook.New()` in the package `pkg/otelhook` is the hook that records one span, one request count and one duration histogram per call with the OpenTelemetry API. Add `go.opentelemetry.io/otel` to your module (the SDK core does not import it), then pass `otelhook.New()` for the global providers or `otelhook.New(otelhook.WithTracerProvider(tp), otelhook.WithMeterProvider(mp))` for your own.
+
+```go file
+import (
+	"petstore/pkg"
+	"petstore/pkg/otelhook"
+)
+
+func newTraced() (*petstore.Client, error) {
+	return petstore.NewClientWithToken("https://api.example.com", "your-token", nil, petstore.WithCallHook(otelhook.New()))
+}
+```
+
+The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`) carry the same attributes; the histogram's own count equals the request count. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
+
 ### Operations and OAuth scopes
 
 Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
@@ -404,7 +457,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 
 `NewClientWithToken(host, accessToken, transportOptions)` builds a client with a Bearer token. Each credential is resolved once, when the client is built: the argument you pass wins, then the environment variable (`SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` for the host, `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` for the token); an empty value counts as unset. A host or token that cannot be resolved returns `ErrMissingCredential` there and then, not on the first request. `NewClientWithTokenProvider(host, provider, transportOptions)` takes a function returning the current token instead of a static one; the function runs for every request and receives the context of the call.
 
-Each security scheme has an authenticator of its own in `pkg/auth` (`pkg/auth/oauth` for OAuth2 and OpenID Connect), and its constructor resolves credentials the same way. A credential you pass wins. An empty string is read once, when the authenticator is built, from the variable of that scheme, and an empty variable counts as unset. A credential found in neither place returns an error that matches `auth.ErrMissingCredential` (and, for a Bearer scheme, `auth.ErrInvalidBearerToken`) and names the variable, so the client fails when it is built and not on the first request. To hold a credential for several security schemes in one client, build it with `NewClientWithCredentials(host, petstore.Credentials{...}, transportOptions)`: `Credentials` has one optional `Authenticator` field per scheme, named after the scheme. Each operation uses the credential of the scheme its spec requires (the first scheme it accepts, in spec order, that you set), never one of a scheme it does not accept, and an operation declared without security sends none. A call cannot override the scheme. A Bearer scheme also has a `New<Scheme>AuthenticatorWithProvider(host, provider)` constructor, which asks the provider for the token on every request and reads no variable.
+Each security scheme has an authenticator of its own in `pkg/auth` (`pkg/auth/oauth` for OAuth2 and OpenID Connect), and its constructor resolves credentials the same way. A credential you pass wins. An empty string is read once, when the authenticator is built, from the variable of that scheme, and an empty variable counts as unset. A credential found in neither place returns an error that matches `auth.ErrMissingCredential` (and, for a Bearer scheme, `auth.ErrInvalidBearerToken`) and names the variable, so the client fails when it is built and not on the first request. A Bearer scheme also has a `New<Scheme>AuthenticatorWithProvider(host, provider)` constructor, which asks the provider for the token on every request and reads no variable.
 
 | Variable | Security scheme | Credential |
 |---|---|---|
@@ -465,74 +518,13 @@ The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthen
 
 HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
 
-### Per-call options
+### Credentials per security scheme
 
-Every operation takes any number of `RequestOption` values as its last arguments, including an operation with no parameters and no security, which has no options struct of its own: `WithTimeout` (one end-to-end budget of at least one millisecond, retries included), `WithHeaders` (they replace a default header of the same name) and `WithMaxRetries` (at least 0; `0` turns retrying off for the call). `WithRawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. An operation that declares several request content types also takes `WithRequestContentType`. An option you leave out keeps the client's setting.
+`NewClientWithCredentials(host, petstore.Credentials{...}, transportOptions)` takes one optional `Authenticator` for each security scheme of the API, in a field named after the scheme. Each operation uses the credential of the first scheme in its own security requirement that you configured, and there is no per-call override. The single authenticator, when there is one, serves an operation none of your scheme credentials matches. An operation that declares no security never sends a credential.
 
-```go file
-import (
-	"time"
+### Cookie parameters
 
-	"petstore/pkg"
-)
-
-func newCallOptions() []petstore.RequestOption {
-	return []petstore.RequestOption{
-		petstore.WithTimeout(2 * time.Second),
-		petstore.WithHeaders(map[string]string{"X-Trace": "abc"}),
-		petstore.WithMaxRetries(0),
-		petstore.WithRawQuery("trace=1"),
-	}
-}
-```
-
-Pass them with `callOptions...` after the other arguments of any operation. A client built around your own `ApiClient` never retries, and that client owns its timeout, so for it a per-call timeout only bounds the call's context.
-
-### Hooks and telemetry
-
-One optional hook runs around every operation call. It can edit the request headers before the send and observe the status or the error afterwards, and it does nothing when none is set. It runs once per call, however many sends happen inside it (retries, the one replay after a `401`), once for the plain and the `WithHTTPInfo` variant alike, and also when you supply your own transport.
-
-```go file
-import (
-	"context"
-	"fmt"
-
-	"petstore/pkg"
-)
-
-type timing struct {
-    operation string
-}
-
-func (t timing) Finish(outcome petstore.CallOutcome) {
-    fmt.Println(t.operation, outcome.StatusCode, outcome.Duration)
-}
-
-func newHooked() (*petstore.Client, error) {
-    hook := petstore.CallHookFunc(func(ctx context.Context, info petstore.CallInfo, headers map[string]string) (petstore.CallObserver, error) {
-        headers["X-Caller"] = "billing"
-        return timing{operation: info.OperationID}, nil
-    })
-    return petstore.NewClientWithToken("https://api.example.com", "your-token", nil, petstore.WithCallHook(hook))
-}
-```
-
-`Start(ctx, info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `OperationID` (as written in the spec), `Method`, `URLTemplate`, `URL` (without query string and fragment), `ServerAddress` and `Clock` (the clock the client was built with). It returns the observer to call when the call ends, or `nil`. `Finish(outcome)` runs exactly once on every way the call can end, with `StatusCode` (`0` when no response arrived), the response `Headers` (the zero value when no response arrived; `Get` joins the repeated lines of a header except `Set-Cookie`, which gives its first line, and `Values` returns every line, with each `Set-Cookie` line kept as its own row), the `Error` the caller receives (`nil` on success) and the `Duration` of the call on the client's clock, from just after `Start` returns to the moment the outcome is known (before `Finish` runs), retries and waits included. An error returned by `Start` reaches the caller unchanged, nothing is sent and `Finish` is not called; a panic in `Finish` is recovered. The hook never changes the result or the error of the call. Combine several hooks with `ChainCallHooks(first, second)`: they start in the order given and finish in the reverse order. The hook is also set with `NewConfigurationBuilder().CallHook(hook)`.
-
-`otelhook.New()` in the package `pkg/otelhook` is the hook that records one span, one request count and one duration histogram per call with the OpenTelemetry API. Add `go.opentelemetry.io/otel` to your module (the SDK core does not import it), then pass `otelhook.New()` for the global providers or `otelhook.New(otelhook.WithTracerProvider(tp), otelhook.WithMeterProvider(mp))` for your own.
-
-```go file
-import (
-	"petstore/pkg"
-	"petstore/pkg/otelhook"
-)
-
-func newTraced() (*petstore.Client, error) {
-	return petstore.NewClientWithToken("https://api.example.com", "your-token", nil, petstore.WithCallHook(otelhook.New()))
-}
-```
-
-The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`) carry the same attributes; the histogram's own count equals the request count. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ErrInvalidCookie` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
 
 ### Errors
 
@@ -540,15 +532,15 @@ An API error (`ApiException` and every subclass) carries `StatusCode()`, `Respon
 
 ### Operations with several success responses
 
-When an operation declares more than one 2xx response with different schemas, it returns a union (a generated `<Operation>Response` type), and the body is decoded by the status code the server answered with, never by guessing from its shape. Read the variant with `As<Variant>()` or test it with `Is<Variant>()`.
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `IsVariant()` tells which schema it holds and `AsVariant()` reads it.
 
-### Models are immutable
+### Models
 
 A model is a plain struct, and every property has a `With<Property>` method with a value receiver that returns a changed copy, so the original is never touched; an optional or nullable property also has `Without<Property>`. The copy is shallow: a slice or a map in the copy is the same one the original holds, so clone it before you change it in place.
 
-### Logging and tracing
+### Closing the client
 
-The SDK writes no log lines. To log requests, pass your own `http.RoundTripper` with `TransportOptionsBuilder.RoundTripper` or your own `ApiClient`; every `String` form of an authenticator and an error masks credentials. The current trace context is sent as `traceparent` and `tracestate` request headers once you register a propagator with `SetTraceContextPropagator`.
+`client.Close()` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `ErrClientClosed`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes an `http.RoundTripper` you supplied.
 
 ### Response compression
 
@@ -556,30 +548,49 @@ Requests advertise `Accept-Encoding: gzip, deflate, br, zstd` unless you set you
 
 To decode an encoding the SDK has no codec for, register a decoder on the transport options: `NewTransportOptionsBuilder().ContentDecoder("zstd", func(encoded []byte) ([]byte, error) { return zstd.Decompress(nil, encoded) })`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
-### Versioning and supported Go
+### Logging
 
-The module version follows semantic versioning; the clients, the `RequestOption` functions, the `opts` option structs, the models and the errors are the public API, and an unexported name is private. Go is supported from the oldest release that has not reached end of life; the floor moves up when a release does.
+The SDK writes no log lines. To log requests, pass your own `http.RoundTripper` with `TransportOptionsBuilder.RoundTripper` or your own `ApiClient`; every `String` form of an authenticator and an error masks credentials. The current trace context is sent as `traceparent` and `tracestate` request headers once you register a propagator with `SetTraceContextPropagator`.
 
-### Behaviours to know
+### Configuration and transport options
 
-- Optional and nullable: an optional property that is absent and one that is `null` both read as a nil pointer, and a nil pointer is left out when a model is encoded, so a decoded `null` is not sent again. An optional nullable property that has a schema default is a `models.Nullable[T]` instead, so the three states stay apart: absent writes the default, `null` writes `null` and a value writes the value. A required, nullable property is the exception: the key must be present, `null` is kept, and encoding writes it. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
-- Unknown values fail loudly: an enum value or a discriminator value the SDK does not know returns an error that names the value; it is never coerced to a default.
-- Repeated response headers keep every value and are never joined. `Get` returns the first value of a header and `Values` returns every value, in the order received, so a `Set-Cookie` whose `Expires` contains a comma comes back intact. Names match without regard to case.
-- `Configuration` (base URL, default headers) and `TransportOptions` (timeout, proxy, TLS, retries) stay separate objects: the client builds the first from the authenticator's host and takes the second as an argument.
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
 
-## Build
+### Versioning
+
+The version of this package is `2.4.1`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
+
+## Development
+
+The package has a `Makefile` with a target for each step below.
+
+### Build
 
 ```bash
 go build ./...
 ```
 
-## Test
+### Test
 
 ```bash
 go test ./...
 ```
 
-## Dependency audit
+### Format and lint
+
+```bash
+# Format (gofmt is built into the Go toolchain)
+go fmt ./...
+gofumpt -w .
+
+# Static analysis
+go vet ./...
+
+# Lint (runs errcheck, govet, ineffassign, staticcheck and unused)
+golangci-lint run
+```
+
+### Dependency audit
 
 ```bash
 make audit
@@ -587,15 +598,19 @@ make audit
 
 Fails when a dependency has a known vulnerability (`govulncheck`, only the vulnerable code the module actually calls).
 
-## Module
+### Package
 
 - Module: `petstore`
 - Version: `2.4.1`
 - License: Apache-2.0
 
+## Platform notes
+
+A `format: date` value is a `civil.Date` (`cloud.google.com/go/civil`), which has no time of day and no time zone.
+
 ## Caveats
 
-### Decimal / `format: number` precision
+### Decimal precision
 
 `format: decimal` fields and parameters are typed as `decimal.Decimal`
 from `github.com/shopspring/decimal`. The digits are read from the
@@ -613,6 +628,18 @@ represent every decimal fraction exactly (`0.1 + 0.2` is
 
 `format: int64` is unaffected — Go's `int64` natively represents the
 full 64-bit range without precision loss.
+
+### Optional and nullable
+
+A property that is optional and a property that is nullable are both a nil pointer, so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`). An optional nullable property that has a schema default is a `models.Nullable[T]` instead: absent writes the default, `null` writes `null` and a value writes the value.
+
+### Unknown enum values and discriminators
+
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
+
+### Response headers
+
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `Get(name)` returns the first value and `Values(name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Schema constraints
 
@@ -646,19 +673,15 @@ payload (e.g. by reusing the relevant request-body model).
 
 ### XML bodies and `nodeType`
 
-Request and response bodies in `application/xml` and the XML `nodeType`
-keyword are not generated (#70, #88). An operation that only declares XML has
-no usable body in this SDK.
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
 
 ### Link Objects
 
-OpenAPI Link Objects are ignored (#78).
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
 
 ### Mutual TLS security schemes
 
-`mutualTLS` security schemes produce no authenticator (#90). Configure a client
-certificate on your own `http.Client` or `http.RoundTripper` and pass it with
-`TransportOptionsBuilder.HttpClient(...)` or `TransportOptionsBuilder.RoundTripper(...)`.
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own `http.RoundTripper` and pass it as described under Custom HTTP client.
 
 ### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
 

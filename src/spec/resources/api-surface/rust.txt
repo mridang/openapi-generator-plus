@@ -7573,6 +7573,7 @@ variant petstore::errors::ApiErrorKind::UnsupportedMediaType(petstore::errors::A
 variant petstore::errors::ConfigurationException::InvalidArgument(String)
 variant petstore::errors::ConfigurationException::InvalidCaCertificate(String)
 variant petstore::errors::ConfigurationException::InvalidContentDecoderName(String)
+variant petstore::errors::ConfigurationException::InvalidIdleTimeout(i64)
 variant petstore::errors::ConfigurationException::InvalidMaxResponseBytes(u64)
 variant petstore::errors::ConfigurationException::InvalidProxy(String)
 variant petstore::errors::ConfigurationException::InvalidRawQuery

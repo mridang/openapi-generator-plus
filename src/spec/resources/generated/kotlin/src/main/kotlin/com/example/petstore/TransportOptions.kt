@@ -271,7 +271,7 @@ class TransportOptions private constructor(
         fun maxRedirects(maxRedirects: Int?): Builder =
             apply {
                 require(maxRedirects == null || maxRedirects >= 0) {
-                    "Invalid maxRedirects: must not be negative (got $maxRedirects)"
+                    "Invalid maxRedirects: must be a non-negative integer (got $maxRedirects)"
                 }
                 this.maxRedirects = maxRedirects
             }
@@ -339,7 +339,7 @@ class TransportOptions private constructor(
         fun maxRetries(maxRetries: Int): Builder =
             apply {
                 require(maxRetries >= 0) {
-                    "Invalid maxRetries: must not be negative (got $maxRetries)"
+                    "Invalid maxRetries: must be a non-negative integer (got $maxRetries)"
                 }
                 this.maxRetries = maxRetries
             }
@@ -354,7 +354,7 @@ class TransportOptions private constructor(
         fun idleTimeout(idleTimeout: Long?): Builder =
             apply {
                 require(idleTimeout == null || idleTimeout >= 0) {
-                    "Invalid idleTimeout: must not be negative (got $idleTimeout)"
+                    "Invalid idleTimeout: must be a non-negative number of milliseconds (got $idleTimeout)"
                 }
                 this.idleTimeout = if (idleTimeout == null || idleTimeout == 0L) null else idleTimeout
             }

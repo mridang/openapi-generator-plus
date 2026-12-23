@@ -178,7 +178,7 @@ void main() {
             isA<SerializationException>().having(
               (e) => e.message,
               'message',
-              contains('Line 3'),
+              contains('Line 3 of the JSON Lines response does not decode: '),
             ),
           ),
         );
@@ -246,7 +246,9 @@ void main() {
             isA<SerializationException>().having(
               (e) => e.message,
               'message',
-              contains('Record 3'),
+              contains(
+                'Record 3 of the JSON sequence response does not decode: ',
+              ),
             ),
           ),
         );
@@ -410,7 +412,15 @@ void main() {
         expect(lines.current, equals('ok'));
         await expectLater(
           lines.moveNext(),
-          throwsA(isA<SerializationException>()),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.message,
+              'message',
+              contains(
+                'Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes',
+              ),
+            ),
+          ),
         );
         expect(await lines.moveNext(), isFalse);
 
@@ -421,7 +431,15 @@ void main() {
         final reader = StreamIterator(events);
         await expectLater(
           reader.moveNext(),
-          throwsA(isA<SerializationException>()),
+          throwsA(
+            isA<SerializationException>().having(
+              (e) => e.message,
+              'message',
+              contains(
+                'An event of the stream is too long: A line is longer than 10 bytes',
+              ),
+            ),
+          ),
         );
         expect(await reader.moveNext(), isFalse);
       },

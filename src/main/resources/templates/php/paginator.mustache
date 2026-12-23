@@ -312,7 +312,7 @@ final class Paginator implements \IteratorAggregate
             $body = $result->data;
             $list = $body === null ? [] : self::listOf($items($body));
             $link = $nextOf($result);
-            if ($link === null || $link === '') {
+            if ($link === null || trim($link) === '') {
                 yield new Page($list, null, $result);
 
                 return;

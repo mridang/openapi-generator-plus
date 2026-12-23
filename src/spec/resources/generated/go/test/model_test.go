@@ -638,6 +638,25 @@ func TestModelEqual_ModelsDecodedFromTheSameJSONAreEqualAndANestedChangeMakesThe
 	}
 }
 
+// bhv: equality010
+func TestModelEqual_ModelsThatDifferOnlyInASecretFieldAreNotEqual(t *testing.T) {
+	t.Parallel()
+	account := `{"username":"u","password":"a"}`
+	decode := func(body string) *models.Account {
+		var value models.Account
+		if err := json.Unmarshal([]byte(body), &value); err != nil {
+			t.Fatalf("failed to deserialize Account: %v", err)
+		}
+		return &value
+	}
+	if !decode(account).Equal(decode(account)) {
+		t.Error("expected two accounts with the same secret to be equal")
+	}
+	if decode(account).Equal(decode(strings.Replace(account, `"a"`, `"b"`, 1))) {
+		t.Error("expected two accounts with different secrets to be unequal")
+	}
+}
+
 // bhv: misc093
 func TestModel_AdditionalPropertiesWithNumericNamesAreWrittenAsMembersBesideTheNamedFields(t *testing.T) {
 	t.Parallel()

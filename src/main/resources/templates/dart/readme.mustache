@@ -1,8 +1,8 @@
 # {{{appNameBaseMarkdown}}} SDK
 
 Auto-generated Dart SDK client for the {{{appNameMarkdown}}} API.
-{{#dartInfoBlocks}}
 
+{{#dartInfoBlocks}}
 ## API information
 
 {{#dartReadmeAppSummary}}
@@ -51,18 +51,6 @@ Authors: {{{.}}}
 
 - **Dart SDK:** `>=3.11.0 <4.0.0`
 
-### Tooling
-
-The Dart toolchain bundles the formatter, linter, static analyser, and
-upgrade tool. No additional tools need to be installed.
-
-| Tool        | Command                | Notes                                                |
-|-------------|------------------------|------------------------------------------------------|
-| Formatter   | `dart format .`        | Built into the Dart SDK                              |
-| Linter      | `dart analyze`         | Uses `package:lints/recommended.yaml`                |
-| Analyser    | `dart analyze`         | Strict casts, inference and raw types (`analysis_options.yaml`) |
-| Auto-fix    | `dart fix --apply`     | Applies analyser-suggested fixes (Rector-equivalent) |
-
 ## Installation
 
 Add the dependency to your `pubspec.yaml`:
@@ -84,7 +72,7 @@ import 'package:{{packageName}}/{{packageName}}.dart';
 {{>usage_statements}}
 ```
 
-Close the client with `client.close()` to release its connections. Streams that are still open are cancelled. Errors derive
+Errors derive
 from `{{rootErrorClassName}}`; `NetworkException` and `NetworkTimeoutException` mean no
 HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See
 `SKILLS.md` for authentication, servers and error handling.
@@ -100,10 +88,7 @@ reads them in their declared types. A 4xx, 5xx or default response that declares
 
 ### Timeouts
 
-`TransportOptions.builder().timeout(5000)` sets one end-to-end budget in
-milliseconds for the whole call, redirects included; the default is 60 seconds
-and `null` waits indefinitely. A call that exceeds it fails with
-`NetworkTimeoutException`.
+`TransportOptions.builder().timeout(5000)` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `null` waits indefinitely.
 
 `TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
@@ -131,30 +116,11 @@ The `clock` argument of the client's constructor injects the clock the SDK reads
 
 ### Expired tokens
 
-When an OAuth2 or OpenID Connect call answers 401, the SDK drops the cached
-access token (the refresh token is kept), obtains a new one and sends the
-request once more. A second 401 is reported as `UnauthorizedException`. API-key,
-basic and bearer authenticators are never replayed, and neither is a single-use body or a multipart body with a single-use file part. `invalidateAccessToken()` on the OAuth2 and OpenID Connect authenticators
-does the same on demand.
-
-The authorization-code flow (also through OpenID Connect) is protected with
-PKCE `S256`: `buildAuthorizationUrl` adds `code_challenge` and
-`code_challenge_method=S256`, keeps the matching verifier in the authenticator,
-and `exchangeCode` sends it as `code_verifier`.
-{{#dartDeviceFlow}}
-
-The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and verification URI to show to the user, then pollForToken() to wait for the approval.
-{{/dartDeviceFlow}}
-{{#dartDigest}}
-
-HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
-{{/dartDigest}}
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
 ### Request id
 
-Set `TransportOptions.builder().injectRequestId(true)` and the SDK adds a unique
-`X-Request-ID` header to every request unless you set your own (header names are
-matched case-insensitively). Quote it when you report a problem with a call.
+The SDK sends no request id by default. `TransportOptions.builder().injectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
 
 ### Cancellation
 
@@ -316,100 +282,6 @@ and anything else is refused before the request is sent.
 
 {{>per_call_options_fence}}
 
-### Errors
-
-`ApiException` and every subclass carry `requestMethod` and `requestPath` (the
-path only, never the query string), and the message names them:
-`GET /items/7 returned status code 404`. `NetworkException` and
-`NetworkTimeoutException` carry them too.
-
-{{#dartSchemeDescriptions}}
-### Operations and OAuth scopes
-
-Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
-
-| Operation | Method and path | OAuth scopes |
-| --- | --- | --- |
-{{#operations}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{scopeText}}} |
-{{/operations}}
-
-### Security schemes
-
-{{#schemes}}
-- `{{schemeId}}`: {{{text}}}
-{{/schemes}}
-
-{{/dartSchemeDescriptions}}
-
-### Credentials
-
-Each credential comes from, in order: the argument you pass or a callback (a
-bearer token or API key can come from a callback that is called on every
-request, which suits a rotating or short-lived credential; passing both is
-refused), then an environment variable read once when the authenticator is
-built (an empty value counts as unset). A credential found nowhere
-fails when the authenticator (and so the client) is built.
-{{#dartCredentialTests}}
-The authenticator of each security scheme reads its own variables:
-
-| Security scheme | Credential | Environment variable |
-|---|---|---|
-{{#credentialEnvVars}}
-| `{{schemeId}}` | `{{field}}` | `{{envName}}` |
-{{/credentialEnvVars}}
-
-{{/dartCredentialTests}}
-`{{envTokenVariable}}`, `{{envApiKeyVariable}}`, `{{envUsernameVariable}}` and
-`{{envPasswordVariable}}` are the variables of the base authenticators, which
-`{{clientClassName}}.withToken` uses. Set the `envVarPrefix` option to change the prefix.
-The browser has no environment: pass `environment:` a map.
-
-```dart file
-import 'package:{{packageName}}/{{packageName}}.dart';
-
-{{clientClassName}} clientWithRotatingToken(Future<String> Function() readToken) {
-  return {{clientClassName}}.withToken(
-    host: 'https://api.example.com',
-    tokenProvider: () async => await readToken(),
-  );
-}
-```
-
-### Credentials per security scheme
-
-{{clientClassName}} takes one optional credential for each security scheme of the API, named after the scheme{{{dartSchemeNotesColon}}}. Each operation uses the credential of the scheme its spec names; there is no per-call override. An optional `authenticator` serves any operation no scheme credential matches. The client is refused when it gets no credential at all.
-
-### Copying models
-
-Models are immutable: every field is `final`. `copyWith` returns a changed copy
-and leaves the original alone; a field you leave out keeps its value, and a
-nullable field is cleared by passing `null`. The collections inside a model are
-shared with the copy, not duplicated.
-
-### Several success responses
-
-An operation whose 2xx responses have different schemas returns a union, and
-the body is decoded as the schema of the status code the server answered with.
-The union has one named constructor, `isX` and `asX` accessor per model variant
-as well as `actualInstance`.
-
-### Response compression
-
-The SDK sends `Accept-Encoding: gzip, deflate` and decodes either; it has no
-built-in `br` or `zstd` codec. In the browser `fetch` negotiates and decodes the
-encoding itself.
-
-To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder('zstd', (encoded) => zstd.decode(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
-
-### Logging
-
-The SDK writes no logs. To see requests, give it your own `package:http`
-`Client` (see above) that logs, or wrap calls in your own code; a failed call
-carries its method, path, status and headers on the `ApiException`, with
-credential headers redacted in `toString()`. Set
-`TransportOptions.builder().injectRequestId(true)` to correlate with server logs.
-
 ### Hooks and telemetry
 
 Every operation calls one small, optional hook around the call: it can edit the request headers before the request is sent and observe the status or the error afterwards, and it does nothing when no hook is set. Set it once on the client or on the `Configuration`, and combine several with `chainCallHooks`, which starts them in the order given and finishes their observers in the reverse order.
@@ -451,16 +323,165 @@ The function at the end of the recipe passes it as the `callHook`, with your tra
 );
 ```
 
+### Operations and OAuth scopes
+
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+{{#operations}}
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{scopeText}}} |
+{{/operations}}
+
+{{#dartSchemeDescriptions}}
+### Security schemes
+
+{{#schemes}}
+- `{{schemeId}}`: {{{text}}}
+{{/schemes}}
+
+{{/dartSchemeDescriptions}}
+### Credentials
+
+Each credential comes from, in order: the argument you pass or a callback (a
+bearer token or API key can come from a callback that is called on every
+request, which suits a rotating or short-lived credential; passing both is
+refused), then an environment variable read once when the authenticator is
+built (an empty value counts as unset). A credential found nowhere
+fails when the authenticator (and so the client) is built.
+{{#dartCredentialTests}}
+The authenticator of each security scheme reads its own variables:
+
+| Security scheme | Credential | Environment variable |
+|---|---|---|
+{{#credentialEnvVars}}
+| `{{schemeId}}` | `{{field}}` | `{{envName}}` |
+{{/credentialEnvVars}}
+
+{{/dartCredentialTests}}
+`{{envTokenVariable}}`, `{{envApiKeyVariable}}`, `{{envUsernameVariable}}` and
+`{{envPasswordVariable}}` are the variables of the base authenticators, which
+`{{clientClassName}}.withToken` uses. Set the `envVarPrefix` option to change the prefix.
+The browser has no environment: pass `environment:` a map.
+
+```dart file
+import 'package:{{packageName}}/{{packageName}}.dart';
+
+{{clientClassName}} clientWithRotatingToken(Future<String> Function() readToken) {
+  return {{clientClassName}}.withToken(
+    host: 'https://api.example.com',
+    tokenProvider: () async => await readToken(),
+  );
+}
+```
+
+The authorization-code flow (also through OpenID Connect) is protected with
+PKCE `S256`: `buildAuthorizationUrl` adds `code_challenge` and
+`code_challenge_method=S256`, keeps the matching verifier in the authenticator,
+and `exchangeCode` sends it as `code_verifier`.
+{{#dartDeviceFlow}}
+
+The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and verification URI to show to the user, then pollForToken() to wait for the approval.
+{{/dartDeviceFlow}}
+{{#dartDigest}}
+
+HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
+{{/dartDigest}}
+
+### Credentials per security scheme
+
+{{clientClassName}} takes one optional credential for each security scheme of the API, named after the scheme{{{dartSchemeNotesColon}}}. Each operation uses the credential of the scheme its spec names; there is no per-call override. An optional `authenticator` serves any operation no scheme credential matches. The client is refused when it gets no credential at all.
+
+### Cookie parameters
+
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
+
+### Errors
+
+`ApiException` and every subclass carry `requestMethod` and `requestPath` (the
+path only, never the query string), and the message names them:
+`GET /items/7 returned status code 404`. `NetworkException` and
+`NetworkTimeoutException` carry them too.
+
+### Operations with several success responses
+
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `isVariant` tells which schema it holds and `asVariant` reads it.
+
+### Models
+
+Models are immutable: every field is `final`. `copyWith` returns a changed copy
+and leaves the original alone; a field you leave out keeps its value, and a
+nullable field is cleared by passing `null`. The collections inside a model are
+shared with the copy, not duplicated.
+
+### Closing the client
+
+`client.close()` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `StateError`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a `package:http` client you supplied.
+
+### Response compression
+
+The SDK sends `Accept-Encoding: gzip, deflate` and decodes either; it has no
+built-in `br` or `zstd` codec. In the browser `fetch` negotiates and decodes the
+encoding itself.
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder('zstd', (encoded) => zstd.decode(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
+### Logging
+
+The SDK writes no logs. To see requests, give it your own `package:http`
+`Client` (see above) that logs, or wrap calls in your own code; a failed call
+carries its method, path, status and headers on the `ApiException`, with
+credential headers redacted in `toString()`. Set
+`TransportOptions.builder().injectRequestId(true)` to correlate with server logs.
+
+### Configuration and transport options
+
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
 ### Versioning
 
-The package version is `{{packageVersion}}` and follows semantic versioning: a
-breaking change to the public API raises the major version. Pin a range such as
-`^{{packageVersion}}` in `pubspec.yaml`. The Dart SDK floor is part of the
-contract and only rises in a major version.
+The version of this package is `{{packageVersion}}`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
 
-## Platform support
+## Development
 
-The HTTP transport ships in two variants selected automatically at compile time
+The package has a `Makefile` with a target for each step below.
+
+### Build
+
+```bash
+dart pub get
+```
+
+### Test
+
+```bash
+dart test
+```
+
+### Format and lint
+
+The Dart toolchain bundles the formatter, linter, static analyser, and
+upgrade tool. No additional tools need to be installed.
+
+| Tool        | Command                | Notes                                                |
+|-------------|------------------------|------------------------------------------------------|
+| Formatter   | `dart format .`        | Built into the Dart SDK                              |
+| Linter      | `dart analyze`         | Uses `package:lints/recommended.yaml`                |
+| Analyser    | `dart analyze`         | Strict casts, inference and raw types (`analysis_options.yaml`) |
+| Auto-fix    | `dart fix --apply`     | Applies analyser-suggested fixes (Rector-equivalent) |
+
+### Dependency audit
+
+`dart pub get` and `dart pub outdated` name the dependencies that have a known security advisory.
+
+### Package
+
+- Name: `{{packageName}}`
+- Version: `{{packageVersion}}`
+
+## Platform notes
+
+**Platform support.** The HTTP transport ships in two variants selected automatically at compile time
 by a conditional export (`default_api_client.dart`); both share a single
 `AbstractApiClient` built on `package:http`, so redirect handling, multipart
 encoding, decompression, charset decoding, and header injection are identical
@@ -477,44 +498,15 @@ everywhere:
   gzip-lie response hardening is a native-only extra (the browser already
   decodes `Content-Encoding`).
 
-## Build
-
-```bash
-dart pub get
-```
-
-## Format
-
-```bash
-dart format .
-```
-
-## Analyse
-
-```bash
-dart analyze
-```
-
-## Auto-fix
-
-```bash
-dart fix --apply
-```
-
-## Test
-
-```bash
-dart test
-```
-
-## Package
-
-- Name: `{{packageName}}`
-- Version: `{{packageVersion}}`
+**`ClientException` shares its name with `package:http`.** The SDK's `ClientException` (every 4xx response) has the same name as
+`package:http`'s `ClientException`. A file that imports both must import
+`package:http` with a prefix, for example
+`import 'package:http/http.dart' as http;`, and refer to its type as
+`http.ClientException`. The SDK itself imports `package:http` that way.
 
 ## Caveats
 
-### Decimal / `format: number` precision
+### Decimal precision
 
 Dart's `jsonDecode` returns a `num` (the union of `int` and `double`).
 On the Dart VM (Flutter mobile and desktop, servers) an integer literal
@@ -538,36 +530,17 @@ it loses exact decimal representation: `0.1 + 0.2` is
 other money-typed fields typed that way; ask for `format: decimal` in
 the API description instead.
 
-### `ClientException` shares its name with `package:http`
+### Optional and nullable
 
-The SDK's `ClientException` (every 4xx response) has the same name as
-`package:http`'s `ClientException`. A file that imports both must import
-`package:http` with a prefix, for example
-`import 'package:http/http.dart' as http;`, and refer to its type as
-`http.ClientException`. The SDK itself imports `package:http` that way.
+A property that is optional and a property that is nullable are both a nullable type (`T?`), so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
 
-### Optional and nullable are one type
+### Unknown enum values and discriminators
 
-A property that is optional, a property that is nullable and one that is both
-are all `T?`, so a missing key and an explicit `null` read the same after
-decoding. A required property that is nullable keeps its key mandatory on
-decode, and encoding always writes it (`null` when unset). A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
-
-### Unknown enum values and discriminators fail loudly
-
-A value that is not one of an enum's declared values throws `ArgumentError`
-and a discriminator value that is not mapped throws `SerializationException`;
-the SDK never maps an unknown value to a default.
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
 
 ### Response headers
 
-`headers` on a response is a `ResponseHeaders` with lower-cased names. Every line of a repeated header is its own value, in the order received, and nothing is joined. `value(name)` returns the first value, or `null` when it is absent, and does not throw on a repeated header (unlike `dart:io`'s `HttpHeaders.value`). `values(name)` returns every value as a list (an empty list when absent). `Set-Cookie` keeps each cookie whole, so `values('set-cookie')` holds every cookie even when its `Expires` contains a comma.
-
-### `Configuration` and `TransportOptions` are separate
-
-`Configuration` holds what belongs to the API (base URL, default headers).
-`TransportOptions` holds how the bytes travel (proxy, TLS, timeouts, retries,
-the HTTP client). They are built and passed separately on purpose.
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `value(name)` returns the first value and `values(name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Schema constraints
 
@@ -600,19 +573,15 @@ payload (e.g. by reusing the relevant request-body model).
 
 ### XML bodies and `nodeType`
 
-Request and response bodies in `application/xml` and the XML `nodeType`
-keyword are not generated (#70, #88). An operation that only declares XML has
-no usable body in this SDK.
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
 
 ### Link Objects
 
-OpenAPI Link Objects are ignored (#78).
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
 
 ### Mutual TLS security schemes
 
-`mutualTLS` security schemes produce no authenticator (#90). Configure a client
-certificate on your own `package:http` `Client` and pass it with
-`TransportOptions.builder().httpClient(client)`.
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own `package:http` client and pass it as described under Custom HTTP client.
 
 ### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
 

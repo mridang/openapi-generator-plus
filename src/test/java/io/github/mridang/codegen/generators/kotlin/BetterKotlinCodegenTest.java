@@ -1153,6 +1153,13 @@ class BetterKotlinCodegenTest {
         org.junit.jupiter.api.Assertions.assertEquals("null", BetterKotlinCodegen.nestedExpression(null));
     }
 
+  @Test
+  void theManifestDescriptionIsEscapedOnceForItsFormat() {
+    assertEquals(
+        "a \\\"b\\\" c's */ d ]]> \\$e #{f} \\\\g",
+        new BetterKotlinCodegen().manifestDescriptionText("a \"b\" c's */ d ]]> $e #{f} \\g"));
+  }
+
     /** The files of the API package sit where {@code apiPackage} says, beside the classes they share it with (#533). */
     @Test
     void everyFileSitsInTheFolderOfItsPackage(@TempDir final Path out) throws IOException {

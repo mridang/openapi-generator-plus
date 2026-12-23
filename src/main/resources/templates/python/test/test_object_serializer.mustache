@@ -719,6 +719,14 @@ class TestNativeValueFormats:
         assert ObjectSerializer.stringify(Decimal('12.345678901234567890123')) == '12.345678901234567890123'
         assert ObjectSerializer.stringify(Decimal('1E+3')) == '1000'
 
+    @pytest.mark.bhv("serializationparam505")
+    def test_a_deep_object_parameter_built_from_a_model_keeps_its_declaration_order(self) -> None:
+        from {{packageName}}.value_serializer import ValueSerializer
+
+        assert list(ValueSerializer.serialize_deep_object('order', Order(id=1, complete=True))) == [
+            'order[id]', 'order[status]', 'order[complete]'
+        ]
+
     @pytest.mark.bhv("misc245")
     def test_a_time_of_day_in_a_plain_object_is_serialized_as_a_json_string(self) -> None:
         out = json.loads(ObjectSerializer().serialize({'at': datetime.time(10, 20, 30)}))
@@ -2422,6 +2430,13 @@ class TestModelValueEquality:
         assert first != first_roster
         none_value: Any = None
         assert first != none_value
+
+    @pytest.mark.bhv("equality010")
+    def test_models_that_differ_only_in_a_secret_field_are_not_equal(self) -> None:
+        account = '{"username":"u","password":"a"}'
+        first = ObjectSerializer().deserialize(account, 'Account')
+        assert first == ObjectSerializer().deserialize(account, 'Account')
+        assert first != ObjectSerializer().deserialize(account.replace('"a"', '"b"'), 'Account')
 
 
 class TestTimeFormat:

@@ -5064,6 +5064,7 @@ var petstore/pkg.ErrClientClosed error
 var petstore/pkg.ErrInvalidCACertificate error
 var petstore/pkg.ErrInvalidContentDecoderName error
 var petstore/pkg.ErrInvalidCookie error
+var petstore/pkg.ErrInvalidIdleTimeout error
 var petstore/pkg.ErrInvalidMaxRedirects error
 var petstore/pkg.ErrInvalidMaxResponseBytes error
 var petstore/pkg.ErrInvalidMaxRetries error

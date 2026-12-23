@@ -416,6 +416,20 @@ fn models_decoded_from_the_same_json_are_equal_and_a_nested_change_makes_them_un
     );
 }
 
+/// The secret field takes part in the equality of its model.
+#[test]
+/* bhv: equality010 */
+fn models_that_differ_only_in_a_secret_field_are_not_equal() {
+    use petstore::models::Account;
+
+    let account = r#"{"username":"u","password":"a"}"#;
+    let decode =
+        |json: &str| serde_json::from_str::<Account>(json).expect("failed to deserialize Account");
+
+    assert_eq!(decode(account), decode(account));
+    assert_ne!(decode(account), decode(&account.replace("\"a\"", "\"b\"")));
+}
+
 // F867: a `format: password` property is shown as `***` in the Debug output,
 // and the wire form still carries the value.
 #[test]

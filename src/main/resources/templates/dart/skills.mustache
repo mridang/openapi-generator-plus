@@ -37,7 +37,6 @@ All authentication is handled via `Authenticator` implementations passed to the 
 {{/schemes}}
 
 {{/dartSchemeDescriptions}}
-
 ### Bearer Token
 
 ```dart file
@@ -48,19 +47,6 @@ import 'package:{{packageName}}/{{packageName}}.dart';
   return {{clientClassName}}(authenticator: authenticator);
 }
 ```
-
-{{#dartCredentialTests}}
-### Credentials from the environment
-
-An authenticator reads a credential you do not pass from an environment variable, once, when it is built. An empty value counts as unset, an explicit argument wins, and a credential found nowhere fails the build of the authenticator with `ArgumentError`. Pass `environment:` a map where there is no process environment, such as the browser.
-
-| Security scheme | Credential | Environment variable |
-|---|---|---|
-{{#credentialEnvVars}}
-| `{{schemeId}}` | `{{field}}` | `{{envName}}` |
-{{/credentialEnvVars}}
-
-{{/dartCredentialTests}}
 
 {{#dartBasicAuth}}
 ### Basic Auth
@@ -197,6 +183,22 @@ import 'package:{{packageName}}/{{packageName}}.dart';
 ```
 
 {{/dartOpenId}}
+### Credentials per security scheme
+
+{{clientClassName}} takes one optional credential for each security scheme of the API, named after the scheme{{{dartSchemeNotesColon}}}. Each operation uses the credential of the scheme its spec names; there is no per-call override. An optional `authenticator` serves any operation no scheme credential matches. The client is refused when it gets no credential at all.
+
+{{#dartCredentialTests}}
+### Credentials from the environment
+
+An authenticator reads a credential you do not pass from an environment variable, once, when it is built. An empty value counts as unset, an explicit argument wins, and a credential found nowhere fails the build of the authenticator with `ArgumentError`. Pass `environment:` a map where there is no process environment, such as the browser.
+
+| Security scheme | Credential | Environment variable |
+|---|---|---|
+{{#credentialEnvVars}}
+| `{{schemeId}}` | `{{field}}` | `{{envName}}` |
+{{/credentialEnvVars}}
+
+{{/dartCredentialTests}}
 {{#dartAnyOAuth2}}
 ### OAuth2 token lifecycle
 
@@ -208,17 +210,17 @@ OAuth2 authenticators resolve the access token by making an HTTP call to the tok
 
 When an OAuth2 grant (Authorization Code, Password, or OpenID Connect) returns a `refresh_token` alongside the access token, the generated `OAuth2TokenManager` will automatically use `grant_type=refresh_token` to obtain a fresh access token when the cached one expires. If the refresh attempt fails (for example because the refresh token itself has been revoked or has expired), the token manager falls back to re-running the original grant. Client Credentials never receives a refresh token; that flow always re-runs the client-credentials grant.
 
-#### Unauthorized answers
+#### Expired tokens
 
-When the API answers 401 to a call authenticated by an OAuth2 or OpenID Connect authenticator, the SDK calls the authenticator's `invalidateAccessToken()` (the cached access token is dropped, the refresh token is kept), obtains a new token and sends the request once more. A second 401 is raised as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not replayed, and Basic, Bearer, API key and Implicit authenticators never replay.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
 #### PKCE
 
-`buildAuthorizationUrl` adds a PKCE S256 `code_challenge` (RFC 7636) to every authorization URL and keeps the matching 43-character verifier in the authenticator; `exchangeCode` sends it as `code_verifier`. Build the URL and exchange the code on the same authenticator instance.
+The authorization code and OpenID Connect flows use PKCE with S256 (RFC 7636). `buildAuthorizationUrl` adds the `code_challenge` to the URL and keeps the matching verifier in the authenticator, and `exchangeCode` sends it as `code_verifier`. Build the URL and exchange the code on the same authenticator.
 
 #### Token caching
 
-The token manager caches the access token in memory and refreshes it up to `60` seconds before its declared expiry (never more than half of the token's lifetime). This single safety margin avoids a race where a token returned by `/token` could be rejected by the API moments later because the clocks of the two services drift. The margin is fixed and is not applied twice: a token valid for 60 seconds is reused for 30. A token valid for 1 second or less is fetched again on every call; tune your authorization server's `expires_in` if it is too short.
+The token manager caches the access token in memory and refreshes it before its declared expiry, by one safety margin of `60` seconds or half of the token's lifetime, whichever is smaller. The margin avoids a race where a token returned by `/token` could be rejected by the API moments later because the clocks of the two services drift. A token valid for 60 seconds is therefore reused for 30 seconds. A token response without `expires_in` is cached until the API answers 401 or the token is invalidated.
 
 #### Client authentication method
 
@@ -258,7 +260,6 @@ import 'package:{{packageName}}/{{packageName}}.dart';
 ```
 
 {{/dartServerSections}}
-
 ## Testing
 
 The `Authenticator` interface is the seam for tests: substitute a fake authenticator that returns a known header map, and assert your code calls the API the way you expect.
@@ -335,16 +336,6 @@ import 'package:{{packageName}}/{{packageName}}.dart';
   }
 }{{/dartFirstCalls}}
 ```
-
-### Credentials per security scheme
-
-{{clientClassName}} takes one optional credential for each security scheme of the API, named after the scheme{{{dartSchemeNotesColon}}}. Each operation uses the credential of the scheme its spec names; there is no per-call override. An optional `authenticator` serves any operation no scheme credential matches. The client is refused when it gets no credential at all.
-
-## Per-call options
-
-Every operation takes an options object as its trailing argument, `null` when nothing is set. Besides any query, header, form or cookie parameters it carries `timeout` (milliseconds, end to end), `headers` (replace a header already set), `maxRetries` (`0` turns retries off), `rawQuery` and `cancellationToken` for that call only. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
-
-{{>per_call_options_fence}}
 
 ## Configuration
 
@@ -500,11 +491,29 @@ Every operation's options take a `cancellationToken` (a `CancellationToken`, wit
 
 {{>cancellation_fence}}
 
+### Per-call options
+
+Every operation takes an options object as its trailing argument, `null` when nothing is set. Besides any query, header, form or cookie parameters it carries `timeout` (milliseconds, end to end), `headers` (replace a header already set), `maxRetries` (`0` turns retries off), `rawQuery` and `cancellationToken` for that call only. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+
+{{>per_call_options_fence}}
+
 ### Raw responses, timeouts and the request id
 
-Each operation has a `...WithHttpInfo` variant returning `ApiResult<T>` (`statusCode`, `data`, `rawBody`, `headers`). `timeout` is one end-to-end budget in milliseconds. An `X-Request-ID` header is added to each request when you set `TransportOptions.builder().injectRequestId(true)`.
+Every operation has a `...WithHttpInfo` variant that returns an `ApiResult` with the status code, the headers, the raw body and the decoded data; it is the way to read a response header. `timeout` on the transport options is one end-to-end budget in milliseconds for the whole call (default 60000), and a call that exceeds it fails with `NetworkTimeoutException`. `TransportOptions.builder().injectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own.
 
-## Hooks and telemetry
+### Cookie parameters
+
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
+
+### Closing the client
+
+`client.close()` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `StateError`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a `package:http` client you supplied.
+
+### Response compression, logging and versioning
+
+A compressed response is decoded for you, and [README.md](README.md) lists the encodings. The SDK writes no logs; the README shows how to see the requests. The package follows semantic versioning.
+
+### Hooks and telemetry
 
 Every operation calls one small, optional hook around the call: it can edit the request headers before the request is sent and observe the status or the error afterwards, and it does nothing when no hook is set. Set it with `callHook:` on the client or `.callHook(hook)` on the `ConfigurationBuilder`, and combine several with `chainCallHooks`.
 

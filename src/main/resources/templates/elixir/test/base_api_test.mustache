@@ -3104,6 +3104,24 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert length(token_requests(client)) == 2
   end
 
+  @tag bhv: "authintegration020"
+  test "a per call authorization header replaces the authenticators and a 401 to it renews nothing" do
+    client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
+
+    assert {:error, %{{moduleName}}.Errors.UnauthorizedException{status_code: 401}} =
+             {{moduleName}}.Api.BaseApi.invoke_api(
+               oauth_state(client), :get, "/things", %{}, %{}, nil, ["application/json"], "application/json", nil, nil,
+               headers: %{"authorization" => "Bearer mine"}
+             )
+
+    assert [{_, headers}] = api_requests(client)
+
+    assert for({name, value} <- headers, String.downcase(name) == "authorization", do: value) ==
+             ["Bearer mine"]
+
+    assert length(token_requests(client)) <= 1
+  end
+
   @tag bhv: "authintegration001"
   test "a failed re authentication leaves the 401 as it is" do
     client =
@@ -3171,6 +3189,15 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert length(ids) == 3
     assert Enum.all?(ids, &match?([_], &1))
     assert length(Enum.uniq(ids)) == 3
+  end
+
+  @tag bhv: "retries060"
+  test "a request id the caller sends stays the same on every retry" do
+    state = retry_state([503, 503, 200], inject_request_id: true)
+
+    assert {:ok, _} = get_thing_with(state, headers: %{"X-Request-ID" => "mine"})
+
+    assert Enum.map(attempts(), &Req.Request.get_header(&1, "x-request-id")) == [["mine"], ["mine"], ["mine"]]
   end
 
   @tag bhv: "retries006"
@@ -3567,7 +3594,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert {{moduleName}}.Api.BaseApi.call_settings(nil, max_retries: 0) == [max_retries: 0]
 
     for bad <- [-1, 1.5] do
-      assert_raise ArgumentError, ~r/Invalid max_retries/, fn ->
+      assert_raise ArgumentError, ~r/Invalid maxRetries/, fn ->
         {{moduleName}}.Api.BaseApi.call_settings(nil, max_retries: bad)
       end
     end
@@ -3661,7 +3688,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     for {opts, message} <- [
           {[timeout: 0], "Invalid timeout: must be a positive number of milliseconds (got 0)"},
           {[timeout: 1.5], "Invalid timeout: must be a positive number of milliseconds (got 1.5)"},
-          {[max_retries: -1], "Invalid max_retries: must be a non-negative integer (got -1)"},
+          {[max_retries: -1], "Invalid maxRetries: must be a non-negative integer (got -1)"},
           {[headers: "x"], "Invalid headers: must be a map of header names to values (got \"x\")"},
           {[headers: [:a]], "Invalid headers: must be a map of header names to values (got [:a])"}
         ] do
@@ -5898,6 +5925,39 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert seen_param(server, "cursor") == [nil, nil, "c1"]
   end
 
+  @tag bhv: "pagination033"
+  test "a Link header on several lines is read whole and a rel next on the second line is followed" do
+    test_pid = self()
+
+    fetch = fn url ->
+      send(test_pid, {:asked, url})
+      links = if is_nil(url), do: %{"link" => [~s(</items?page=0>; rel="prev"), ~s(</items?page=2>; rel="next")]}, else: %{}
+      {:ok, %{{moduleName}}.ApiResult{status_code: 200, data: [url || "first"], headers: {{moduleName}}.ResponseHeaders.new(links)}}
+    end
+
+    pages = {{moduleName}}.Paginator.of_link("http://localhost/items", fetch, & &1, "/items")
+
+    assert pages |> {{moduleName}}.Paginator.items() |> Enum.to_list() == ["first", "http://localhost/items?page=2"]
+  end
+
+  @tag bhv: "pagination034"
+  test "an empty or blank next URL in the body ends the list after one request" do
+    for next <- ["", "  "] do
+      test_pid = self()
+
+      fetch = fn url ->
+        send(test_pid, {:asked, url})
+        {:ok, %{{moduleName}}.ApiResult{status_code: 200, data: ["i0"]}}
+      end
+
+      pages = {{moduleName}}.Paginator.of_next_url("http://localhost/items", fetch, & &1, fn _body -> next end, "/items")
+
+      assert pages |> {{moduleName}}.Paginator.items() |> Enum.to_list() == ["i0"]
+      assert_received {:asked, nil}
+      refute_received {:asked, _}
+    end
+  end
+
   @tag bhv: "pagination029"
   test "a next URL in the body is followed and a next URL on another origin is refused" do
     server = next_url_server(3)
@@ -5977,7 +6037,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
 
     def sent(%__MODULE__{agent: agent}), do: Agent.get(agent, & &1)
 
-    def digest_challenge_headers(401), do: %{"www-authenticate" => ~s(Digest realm="api", nonce="abc", qop="auth")}
+    def digest_challenge_headers(401), do: %{"www-authenticate" => [~s(Basic realm="api"), ~s(Digest realm="api", nonce="abc", qop="auth")]}
     def digest_challenge_headers(_status), do: %{"content-type" => "application/octet-stream"}
   end
 

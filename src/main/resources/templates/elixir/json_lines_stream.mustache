@@ -206,13 +206,26 @@ defmodule {{moduleName}}.JsonLinesStream do
     do: Enum.reduce(lines, state, &fold_part/2)
 
   defp enqueue(state, lines) do
-    {numbered, line_no} = Enum.map_reduce(lines, state.line_no, fn line, count -> {{count + 1, line}, count + 1} end)
+    {numbered, line_no} =
+      Enum.map_reduce(lines, state.line_no, fn line, count ->
+        {{count + 1, too_long(line, "Line #{count + 1} of the JSON Lines response")}, count + 1}
+      end)
+
     %{state | queue: state.queue ++ numbered, line_no: line_no}
   end
 
+  # A line over the limit fails with the number of the line, record or part it belongs to; any other line is kept.
+  defp too_long({:error, exception}, unit),
+    do: {:error, %{exception | message: "#{unit} is too long: #{exception.message}"}}
+
+  defp too_long(line, _unit), do: line
+
   # A line that starts with RS opens a record and ends the one before it; any other line continues
   # the open record with a newline in front of it. Each finished record is queued as {number, text}.
-  defp fold_record({:error, _exception} = error, state), do: %{state | queue: state.queue ++ [{state.record_no, error}]}
+  defp fold_record({:error, _exception} = error, state) do
+    number = max(state.record_no, 1)
+    %{state | queue: state.queue ++ [{number, too_long(error, "Record #{number} of the JSON sequence response")}]}
+  end
 
   defp fold_record(<<@rs, rest::binary>>, state) do
     state = close_record(state)
@@ -239,10 +252,10 @@ defmodule {{moduleName}}.JsonLinesStream do
   # and the lines around the parts are ignored. Each finished part is queued as {number, text}.
   defp fold_part(_line, %{closed: true} = state), do: state
 
-  defp fold_part({:error, exception}, state) do
+  defp fold_part({:error, _exception} = error, state) do
     number = max(state.part_no, 1)
-    error = %{exception | message: "Part #{number} of the multipart response is too long: #{exception.message}"}
-    %{state | part: nil, closed: true, eof: true, queue: state.queue ++ [{number, {:error, error}}]}
+    failure = too_long(error, "Part #{number} of the multipart response")
+    %{state | part: nil, closed: true, eof: true, queue: state.queue ++ [{number, failure}]}
   end
 
   defp fold_part(line, %{boundary: boundary} = state) do
@@ -287,9 +300,9 @@ defmodule {{moduleName}}.JsonLinesStream do
     %{state | part: nil, queue: state.queue ++ [{number, lines |> Enum.reverse() |> Enum.join("\n")}]}
   end
 
-  defp unit(%{record_separated: true}), do: {"Record", "the stream"}
+  defp unit(%{record_separated: true}), do: {"Record", "the JSON sequence response"}
   defp unit(%{boundary: boundary}) when is_binary(boundary), do: {"Part", "the multipart response"}
-  defp unit(_state), do: {"Line", "the stream"}
+  defp unit(_state), do: {"Line", "the JSON Lines response"}
 
   # At the end of the body the open record is finished, and a body that had no RS byte is an error.
   defp close_records(state) do

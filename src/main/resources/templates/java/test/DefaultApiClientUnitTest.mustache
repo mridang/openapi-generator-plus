@@ -1138,6 +1138,40 @@ class DefaultApiClientUnitTest {
 
 
   @Test
+  @Tag("retries060")
+  @DisplayName("a request id the caller sends stays the same on every retry")
+  void requestIdTheCallerSendsStaysTheSameOnEveryRetry() {
+    RecordingHttpClient transport = new RecordingHttpClient();
+    transport.responder =
+        request ->
+            transport.requests.size() < 2
+                ? RecordingHttpClient.redirect(503, null, request)
+                : RecordingHttpClient.redirect(200, null, request);
+    DefaultApiClient client =
+        new DefaultApiClient(TransportOptions.builder().httpClient(transport).maxRetries(2).injectRequestId(true).build());
+    client.sendRequest("GET", "http://example.test/echo", Map.of("X-Request-ID", "mine"), null);
+    assertEquals(
+        List.of("mine", "mine"),
+        transport.requests.stream()
+            .flatMap(request -> request.headers().allValues("X-Request-ID").stream())
+            .toList());
+  }
+
+  @Test
+  @Tag("headers810")
+  @DisplayName("a request without a body carries no content length unless its method is POST PUT or PATCH")
+  void requestWithoutABodyCarriesNoContentLengthUnlessItsMethodIsPostPutOrPatch() throws Exception {
+    DefaultApiClient client = new DefaultApiClient();
+    for (String method : List.of("GET", "DELETE", "OPTIONS")) {
+      ApiHttpResponse echoed = client.sendRequest(method, baseUrl + "/echo-headers", Map.of(), null);
+      assertEquals(200, echoed.statusCode());
+      assertFalse(echoed.body().contains("content-length"), method + " echoed: " + echoed.body());
+    }
+    ApiHttpResponse posted = client.sendRequest("POST", baseUrl + "/echo-headers", Map.of(), null);
+    assertTrue(posted.body().contains("\"content-length\":\"0\""), "echoed: " + posted.body());
+  }
+
+  @Test
   @Tag("retries015")
   @DisplayName("does not replay a set cookie response header on the next request")
   void doesNotReplayASetCookieResponseHeaderOnTheNextRequest() throws Exception {
@@ -2126,6 +2160,58 @@ class DefaultApiClientUnitTest {
   {{! -- no spec is guaranteed to contain a model with these properties. }}
 
   @Test
+  @Tag("serializationwire510")
+  @DisplayName("a multipart decimal and secret are text parts a list of integers repeats its part and a map is one json part")
+  void multipartDecimalAndSecretAreTextPartsAListOfIntegersRepeatsItsPartAndAMapIsOneJsonPart()
+      throws Exception {
+    assertEquals(
+        "--BOUNDARY\r\nContent-Disposition: form-data; name=\"price\"\r\n\r\n12.5\r\n",
+        renderMultipartPart("price", new java.math.BigDecimal("12.5")));
+    assertEquals(
+        "--BOUNDARY\r\nContent-Disposition: form-data; name=\"code\"\r\n\r\nabc\r\n",
+        renderMultipartPart("code", new {{secretTypeName}}("abc")));
+    String labels = renderMultipartPart("labels", Map.of("a", 1));
+    assertTrue(labels.contains("Content-Type: application/json\r\n\r\n{\"a\":1}\r\n"), labels);
+    List<String> bodies = new java.util.concurrent.CopyOnWriteArrayList<>();
+    HttpServer server = HttpServer.create(new InetSocketAddress(0), 0);
+    server.createContext(
+        "/upload",
+        exchange -> {
+          bodies.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+          exchange.sendResponseHeaders(204, -1);
+          exchange.close();
+        });
+    server.start();
+    try {
+      new DefaultApiClient()
+          .sendRequest(
+              "POST",
+              "http://localhost:" + server.getAddress().getPort() + "/upload",
+              Map.of(),
+              Map.of("sizes", List.of(1, 300)));
+    } finally {
+      server.stop(0);
+    }
+    assertTrue(bodies.get(0).contains("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n1\r\n"), bodies.get(0));
+    assertTrue(bodies.get(0).contains("Content-Disposition: form-data; name=\"sizes\"\r\n\r\n300\r\n"), bodies.get(0));
+  }
+
+  @Test
+  @Tag("serializationwire511")
+  @DisplayName("a multipart part that cannot be serialized raises the serialization error and sends nothing")
+  void multipartPartThatCannotBeSerializedRaisesTheSerializationErrorAndSendsNothing() {
+    RecordingHttpClient transport = new RecordingHttpClient();
+    DefaultApiClient client =
+        new DefaultApiClient(TransportOptions.builder().httpClient(transport).build());
+    assertThrows(
+        {{invokerPackage}}.errors.SerializationException.class,
+        () ->
+            client.sendRequest(
+                "POST", "http://example.test/upload", Map.of(), Map.of("meta", Map.of("v", Double.NaN))));
+    assertTrue(transport.requests.isEmpty());
+  }
+
+  @Test
   @Tag("serializationwire048")
   @DisplayName("multipart primitive parts are plain text and only models are json")
   void multipartPrimitivePartsArePlainTextAndOnlyModelsAreJson() throws Exception {
@@ -2585,14 +2671,14 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("redirects025")
-  @DisplayName("strips default headers and credential named headers on a cross origin redirect")
-  void stripsDefaultHeadersAndCredentialNamedHeadersOnACrossOriginRedirect() throws Exception {
+  @DisplayName("strips credential named headers and keeps the other default headers on a cross origin redirect")
+  void stripsCredentialNamedHeadersAndKeepsTheOtherDefaultHeadersOnACrossOriginRedirect() throws Exception {
     final Map<String, String> seen = new java.util.concurrent.ConcurrentHashMap<>();
     HttpServer target = HttpServer.create(new InetSocketAddress(0), 0);
     target.createContext(
         "/landed",
         exchange -> {
-          for (String name : List.of("Authorization", "Cookie", "X-Trace")) {
+          for (String name : List.of("Authorization", "Cookie", "X-Client-Secret", "X-Trace")) {
             String value = exchange.getRequestHeaders().getFirst(name);
             seen.put(name, value == null ? "<absent>" : value);
           }
@@ -2623,12 +2709,17 @@ class DefaultApiClientUnitTest {
       DefaultApiClient client = new DefaultApiClient(transport);
       Map<String, String> headers = new HashMap<>();
       headers.put("Cookie", "session=secret");
+      headers.put("X-Client-Secret", "s");
       ApiHttpResponse response = client.sendRequest("GET", originUrl, headers, null);
       assertEquals(200, response.statusCode());
       assertEquals(
-          Map.of("Authorization", "<absent>", "Cookie", "<absent>", "X-Trace", "keep"),
+          Map.of(
+              "Authorization", "<absent>",
+              "Cookie", "<absent>",
+              "X-Client-Secret", "<absent>",
+              "X-Trace", "keep"),
           seen,
-          "a cross-origin redirect drops default and credential headers, other defaults stay");
+          "a cross-origin redirect drops the credential headers, other defaults stay");
     } finally {
       origin.stop(0);
       target.stop(0);
@@ -5330,8 +5421,8 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("misc224")
-  @DisplayName("transport default headers are not sent to another origin after a redirect")
-  void transportDefaultHeadersAreNotSentToAnotherOriginAfterARedirect()
+  @DisplayName("credential default headers are not sent to another origin after a redirect")
+  void credentialDefaultHeadersAreNotSentToAnotherOriginAfterARedirect()
       throws Exception {
     RecordingHttpClient transport = redirectingOnceTo(302, "https://other.example.test/");
     DefaultApiClient client =

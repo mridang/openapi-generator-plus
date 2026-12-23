@@ -169,7 +169,7 @@ test('defaults to UTF 8 when no charset is declared', function (): void {
     expect($response->body)->toBe("\xC3\xA9"); // UTF-8 'é'
 })->group('serializationwire034');
 
-test('transport default headers are not sent to another origin after a redirect', function (): void {
+test('credential default headers are not sent to another origin after a redirect', function (): void {
     $stub = new StubPsr18Client(
         psr18Response(302, '', ['Location' => 'https://other.example.com/final']),
         psr18Response(200, 'ok')

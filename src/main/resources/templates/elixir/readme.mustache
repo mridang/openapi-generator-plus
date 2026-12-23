@@ -1,8 +1,8 @@
 # {{{appNameBaseMarkdown}}} SDK
 
 Auto-generated Elixir SDK client for the {{{appNameMarkdown}}} API.
-{{#decided.clientWhen.hasInfoBlock}}
 
+{{#decided.clientWhen.hasInfoBlock}}
 ## API information
 
 {{#ex.summaries}}
@@ -26,79 +26,73 @@ Auto-generated Elixir SDK client for the {{{appNameMarkdown}}} API.
 {{/ex.termsOfService}}
 
 {{/decided.clientWhen.hasInfoBlock}}
-
 ## Requirements
 
 - **Elixir** 1.17+
 - **Erlang/OTP** 27+
 - **mix** (ships with Elixir)
 
-## Build
+## Installation
 
-```bash
-mix deps.get && mix compile
+Add the package to the `deps` in `mix.exs`, and run `mix deps.get`:
+
+```text
+{:{{packageName}}, "~> {{packageVersion}}"}
 ```
-
-## Test
-
-```bash
-mix test
-```
-
-## Format
-
-```bash
-mix format
-```
-
-## Lint
-
-```bash
-mix credo --strict
-```
-
-## Static analysis
-
-```bash
-mix dialyzer
-```
-
-## Dependency audit
-
-```bash
-mix hex.audit
-```
-
-## Package
-
-- Name: `{{packageName}}`
-- Version: `{{packageVersion}}`
-- License: {{{licenseIdMarkdown}}}
-{{#decided.clientWhen.hasAuthors}}
-- Authors: {{#ex.authorNames}}{{{text}}}{{spacedComma}}{{/ex.authorNames}}
-{{/decided.clientWhen.hasAuthors}}
-{{#ex.repositoryUrls}}
-- Repository: <{{{.}}}>
-{{/ex.repositoryUrls}}
-{{#ex.homepageUrls}}
-- Homepage: <{{{.}}}>
-{{/ex.homepageUrls}}
-{{#ex.documentationUrls}}
-- Documentation: <{{{.}}}>
-{{/ex.documentationUrls}}
-{{#ex.issueTrackerUrls}}
-- Issue tracker: <{{{.}}}>
-{{/ex.issueTrackerUrls}}
 
 ## Usage
-
-Add `{:{{packageName}}, "~> {{packageVersion}}"}` to the `deps` in `mix.exs`, then:
 
 ```elixir statements
 {{>usage_statements}}
 ```
 
 [SKILLS.md](SKILLS.md) covers authentication, error handling, transport options and models.
+
+### Raw responses
+
+Every operation has a `_with_http_info` variant that returns the status, headers and body as an `ApiResult`. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` struct in `Api.ResponseHeaders`; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), `Client` for 4XX, `Server` for 5XX or `Default`, read the same way from the error's response headers.
+
+### Timeouts
+
+`TransportOptions.new(timeout: 5000)` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `nil` waits indefinitely.
+
+`TransportOptions.new(max_response_bytes: n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
+
+### Automatic retries
+
+A failed call is retried up to `max_retries` times (default `2`; `0` turns retries off): after a network error that happened before any response, and after a response with status 408, 409, 429 or 500 to 599 other than 501. The wait starts at 0.5 s and doubles up to 8 s, less up to 25% jitter, and a `Retry-After` header (seconds or an HTTP date, capped at 60 s) replaces it. Every retry is a fresh request with its authentication headers rebuilt, and no retry runs past the end-to-end `timeout`. A 401 on a call authenticated by OAuth2 or OpenID Connect drops the cached access token (the refresh token is kept) and replays the request once, rebuilt; a second 401 is the usual `UnauthorizedException`.
+
+```elixir file
+defmodule Retries do
+  def transport, do: {{moduleName}}.TransportOptions.new(max_retries: 0)
+end
+```
+
+`{{moduleName}}.TransportOptions.new(clock: MyClock)` injects the clock the SDK reads time from and waits on: a module that implements the `{{moduleName}}.Clock` behaviour (by default `{{moduleName}}.Clock.System`), which supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `{{moduleName}}.TransportOptions.new(jitter: false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
+
+### Expired tokens
+
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+
+### Request id
+
+The SDK sends no request id by default. `TransportOptions.new(inject_request_id: true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
+
+### Cancellation
+
+Every operation takes a `:cancellation_token` option in its trailing `opts`, next to `:timeout`, `:headers` and `:max_retries`: a `{{moduleName}}.CancellationToken`. Cancelling it with `CancellationToken.cancel/1` shuts down the request in flight, which closes its connection, and the call returns `{:error, %{{moduleName}}.Errors.CancelledException{}}` (the bang form raises it). A call whose token is already cancelled is refused before any request is sent, a token request included, and a token request the call started is stopped with it. `TransportOptions.new(cancellation_token: token)` sets a client-level token; the client-level and the per-call tokens are merged, so either one cancels the call. A streamed body is covered for its whole life: cancelling either token while the body is open aborts the connection, and the next read raises `CancelledException`. Cancellation is distinct from the timeout, which still fails with `NetworkTimeoutException`. Ending the process that makes a call stops it as well.
+
+{{#ex.exampleCalls}}
+```elixir file
+defmodule Cancelling do
+  def call(api) do
+    token = {{moduleName}}.CancellationToken.new()
+    {:ok, _timer} = :timer.apply_after(2_000, {{moduleName}}.CancellationToken, :cancel, [token])
+    {{moduleName}}.Api.{{classname}}.{{operationId}}(api, nil, cancellation_token: token)
+  end
+end
+```
+{{/ex.exampleCalls}}
 
 ### Streaming
 
@@ -228,20 +222,6 @@ end
 
 A new operation in the API adds a callback to the behaviour, and the loop above gives it a stub the moment you regenerate, so a fake module that implements the whole behaviour never warns about a missing callback; keep one fake module in your test support code so only the operation you fake is written.
 
-### Retries
-
-A failed call is retried up to `max_retries` times (default `2`; `0` turns retries off): after a network error that happened before any response, and after a response with status 408, 409, 429 or 500 to 599 other than 501. The wait starts at 0.5 s and doubles up to 8 s, less up to 25% jitter, and a `Retry-After` header (seconds or an HTTP date, capped at 60 s) replaces it. Every retry is a fresh request with its authentication headers rebuilt, and no retry runs past the end-to-end `timeout`. A 401 on a call authenticated by OAuth2 or OpenID Connect drops the cached access token (the refresh token is kept) and replays the request once, rebuilt; a second 401 is the usual `UnauthorizedException`.
-
-```elixir file
-defmodule Retries do
-  def transport, do: {{moduleName}}.TransportOptions.new(max_retries: 0)
-end
-```
-
-`{{moduleName}}.TransportOptions.new(clock: MyClock)` injects the clock the SDK reads time from and waits on: a module that implements the `{{moduleName}}.Clock` behaviour (by default `{{moduleName}}.Clock.System`), which supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `{{moduleName}}.TransportOptions.new(jitter: false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
-
-`TransportOptions.new(max_response_bytes: n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
-
 ### Per-call options
 
 Every operation takes an optional options struct, even one with no query, header, form or cookie parameter. It carries the per-call settings `timeout` (milliseconds), `headers` (a map), `max_retries` and `raw_query`; there is no per-call credential (see Credentials). The same four settings can also be passed as `:timeout`, `:headers`, `:max_retries` and `:raw_query` in the trailing `opts` keyword list. A setting replaces the client's own for that call only; the `opts` key wins over the options struct. `headers` are merged after the default headers and before the authentication headers, and replace a header of the same name in any casing. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
@@ -257,95 +237,6 @@ defmodule PerCall do
 end
 ```
 {{/ex.exampleCalls}}
-
-{{#decided.clientWhen.hasSecuritySchemeDescriptions}}
-### Operations and OAuth scopes
-
-Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
-
-| Operation | Method and path | OAuth scopes |
-| --- | --- | --- |
-{{#ex.scopedOperations}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{exScopeText}}} |
-{{/ex.scopedOperations}}
-
-### Security schemes
-
-{{#ex.securitySchemeDescriptions}}
-- `{{schemeId}}`: {{{line}}}
-{{/ex.securitySchemeDescriptions}}
-
-{{/decided.clientWhen.hasSecuritySchemeDescriptions}}
-
-### Credentials
-
-{{#decided.clientWhen.hasClientSchemes}}
-`{{moduleName}}.{{clientClassName}}.new/3` takes one optional credential for each security scheme of the API, named after the scheme in a keyword list: {{#ex.clientSchemes}}`{{snakeName}}`{{spacedComma}}{{/ex.clientSchemes}}. Each is an authenticator. An operation uses the credential of the first scheme its own security requirement lists that the client holds, and there is no per-call override. The optional first argument, the authenticator, serves an operation that none of the scheme credentials matches. An operation whose spec says `security: []` sends no credential. The base URL comes from the first credential given, the authenticator first. The client is refused (`ArgumentError`) when it gets no credential at all, or a key that names no scheme of this API.
-
-```elixir file
-defmodule SchemeCredential do
-  def client(credential) do
-    {{moduleName}}.{{clientClassName}}.new(nil, nil, {{elixirFirstSchemeName}}: credential)
-  end
-end
-```
-
-{{/decided.clientWhen.hasClientSchemes}}
-An authenticator takes its credentials as arguments. A credential you do not pass (a `nil`) is read, once, when the authenticator is built, from an environment variable; an argument you pass always wins, and an empty variable counts as unset. A required credential found in neither place raises `ArgumentError` when the authenticator, and so the client, is built. A bearer token or an API key may also be a zero-argument function, called for every request, so a token that rotates is read fresh each time.
-{{#decided.clientWhen.hasSecuritySchemeEnvVars}}
-
-Each security scheme reads its own variables, named `{{envVarPrefix}}_<FIELD>`, or `{{envVarPrefix}}_<SCHEME>_<FIELD>` for every scheme that shares a field name with another:
-
-| Security scheme | Credential | Environment variable |
-|---|---|---|
-{{#ex.securitySchemeEnvVars}}
-| `{{schemeId}}` | `{{snakeField}}` | `{{envName}}` |
-{{/ex.securitySchemeEnvVars}}
-
-An authenticator you build without a scheme (`BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envTokenVariable}}`, `{{envUsernameVariable}}`, `{{envPasswordVariable}}` or `{{envApiKeyVariable}}`. Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
-{{/decided.clientWhen.hasSecuritySchemeEnvVars}}
-{{#ex.unless.hasSecuritySchemeEnvVars}}
-
-This API declares no security scheme, so there are no credential variables.
-{{/ex.unless.hasSecuritySchemeEnvVars}}
-{{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
-
-The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization/1 to get the user code and verification URI to show to the user, then poll_for_token/2 to wait for the approval.
-{{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
-{{#decided.clientWhen.hasDigestAuth}}
-
-HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
-{{/decided.clientWhen.hasDigestAuth}}
-
-### Cancellation
-
-Every operation takes a `:cancellation_token` option in its trailing `opts`, next to `:timeout`, `:headers` and `:max_retries`: a `{{moduleName}}.CancellationToken`. Cancelling it with `CancellationToken.cancel/1` shuts down the request in flight, which closes its connection, and the call returns `{:error, %{{moduleName}}.Errors.CancelledException{}}` (the bang form raises it). A call whose token is already cancelled is refused before any request is sent, a token request included, and a token request the call started is stopped with it. `TransportOptions.new(cancellation_token: token)` sets a client-level token; the client-level and the per-call tokens are merged, so either one cancels the call. A streamed body is covered for its whole life: cancelling either token while the body is open aborts the connection, and the next read raises `CancelledException`. Cancellation is distinct from the timeout, which still fails with `NetworkTimeoutException`. Ending the process that makes a call stops it as well.
-
-{{#ex.exampleCalls}}
-```elixir file
-defmodule Cancelling do
-  def call(api) do
-    token = {{moduleName}}.CancellationToken.new()
-    {:ok, _timer} = :timer.apply_after(2_000, {{moduleName}}.CancellationToken, :cancel, [token])
-    {{moduleName}}.Api.{{classname}}.{{operationId}}(api, nil, cancellation_token: token)
-  end
-end
-```
-{{/ex.exampleCalls}}
-
-### Closing the client
-
-`{{moduleName}}.{{clientClassName}}.close/1` closes the client and is idempotent. A call already in flight finishes; a call that starts after it raises `RuntimeError` with the message "ApiClient has been closed and can no longer send requests". Streams that are still open are cancelled. The processes the SDK started for the client (OAuth2 token managers, OpenID Connect discovery) are stopped when the last call in flight is over, or at once when none is. Req and Finch own the HTTP pool, and a transport you supply through `req_options` is never closed by the SDK.
-
-### Cookie parameters
-
-A cookie parameter goes into the `Cookie` header exactly as given when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentError` before the request is sent, so percent-encode such a value yourself first. The SDK never encodes it for you, because a cookie parser does not decode it.
-
-### Raw responses, request id and logging
-
-Every operation has a `_with_http_info` variant that returns the status, headers and body as an `ApiResult`. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` struct in `Api.ResponseHeaders`; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), `Client` for 4XX, `Server` for 5XX or `Default`, read the same way from the error's response headers. With `inject_request_id: true` on `TransportOptions`, the SDK sends an `X-Request-ID` it generates, unless the caller already set one. It does not log: wrap a call, or give `TransportOptions` a Req `:adapter` or step through `req_options`, to log requests.
-
-An error carries the request it answers: `request_method` and `request_path` (the path without the query string), and its message has a `Request: GET /path` line after the status line.
 
 ### Hooks and telemetry
 
@@ -373,9 +264,7 @@ defmodule TenantClient do
 end
 ```
 
-#### OpenTelemetry
-
-This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTelemetry package: the Elixir OpenTelemetry metrics API is not stable yet, so the same hook is shown as a recipe instead. It records one span per call, named with the operation id, of kind client, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (the status code as text for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). It also records the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, taken from the outcome's `duration`) with the same attributes, under an instrumentation scope named after the package and carrying its version. It injects the `traceparent` header itself, so the span sent to the server is the client span. Add `opentelemetry_api` and `opentelemetry_api_experimental` to your own `mix.exs`; without an OpenTelemetry SDK it does nothing. The module at the end of the recipe passes it as the `call_hook`.
+**OpenTelemetry.** This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTelemetry package: the Elixir OpenTelemetry metrics API is not stable yet, so the same hook is shown as a recipe instead. It records one span per call, named with the operation id, of kind client, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (the status code as text for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). It also records the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, taken from the outcome's `duration`) with the same attributes, under an instrumentation scope named after the package and carrying its version. It injects the `traceparent` header itself, so the span sent to the server is the client span. Add `opentelemetry_api` and `opentelemetry_api_experimental` to your own `mix.exs`; without an OpenTelemetry SDK it does nothing. The module at the end of the recipe passes it as the `call_hook`.
 
 ```elixir file
 {{>call_hook_recipe}}
@@ -387,31 +276,168 @@ defmodule TelemetryClient do
 end
 ```
 
+### Operations and OAuth scopes
+
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+{{#ex.scopedOperations}}
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{exScopeText}}} |
+{{/ex.scopedOperations}}
+
+{{#decided.clientWhen.hasSecuritySchemeDescriptions}}
+### Security schemes
+
+{{#ex.securitySchemeDescriptions}}
+- `{{schemeId}}`: {{{line}}}
+{{/ex.securitySchemeDescriptions}}
+
+{{/decided.clientWhen.hasSecuritySchemeDescriptions}}
+### Credentials
+
+An authenticator takes its credentials as arguments. A credential you do not pass (a `nil`) is read, once, when the authenticator is built, from an environment variable; an argument you pass always wins, and an empty variable counts as unset. A required credential found in neither place raises `ArgumentError` when the authenticator, and so the client, is built. A bearer token or an API key may also be a zero-argument function, called for every request, so a token that rotates is read fresh each time.
+{{#decided.clientWhen.hasSecuritySchemeEnvVars}}
+
+Each security scheme reads its own variables, named `{{envVarPrefix}}_<FIELD>`, or `{{envVarPrefix}}_<SCHEME>_<FIELD>` for every scheme that shares a field name with another:
+
+| Security scheme | Credential | Environment variable |
+|---|---|---|
+{{#ex.securitySchemeEnvVars}}
+| `{{schemeId}}` | `{{snakeField}}` | `{{envName}}` |
+{{/ex.securitySchemeEnvVars}}
+
+An authenticator you build without a scheme (`BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envTokenVariable}}`, `{{envUsernameVariable}}`, `{{envPasswordVariable}}` or `{{envApiKeyVariable}}`. Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
+{{/decided.clientWhen.hasSecuritySchemeEnvVars}}
+{{#ex.unless.hasSecuritySchemeEnvVars}}
+
+This API declares no security scheme, so there are no credential variables.
+{{/ex.unless.hasSecuritySchemeEnvVars}}
+{{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
+
+The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization/1 to get the user code and verification URI to show to the user, then poll_for_token/2 to wait for the approval.
+{{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
+{{#decided.clientWhen.hasDigestAuth}}
+
+HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
+{{/decided.clientWhen.hasDigestAuth}}
+
+{{#decided.clientWhen.hasClientSchemes}}
+### Credentials per security scheme
+
+`{{moduleName}}.{{clientClassName}}.new/3` takes one optional credential for each security scheme of the API, named after the scheme in a keyword list: {{#ex.clientSchemes}}`{{snakeName}}`{{spacedComma}}{{/ex.clientSchemes}}. Each is an authenticator. An operation uses the credential of the first scheme its own security requirement lists that the client holds, and there is no per-call override. The optional first argument, the authenticator, serves an operation that none of the scheme credentials matches. An operation whose spec says `security: []` sends no credential. The base URL comes from the first credential given, the authenticator first. The client is refused (`ArgumentError`) when it gets no credential at all, or a key that names no scheme of this API.
+
+```elixir file
+defmodule SchemeCredential do
+  def client(credential) do
+    {{moduleName}}.{{clientClassName}}.new(nil, nil, {{elixirFirstSchemeName}}: credential)
+  end
+end
+```
+
+{{/decided.clientWhen.hasClientSchemes}}
+### Cookie parameters
+
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
+
+### Errors
+
+An `ApiException` and every other error of a response carry the request that failed: `request_method` and `request_path` (the path without its query string), next to the status code, the headers and the body. The message has a `Request: GET /path` line after the status line.
+
+### Operations with several success responses
+
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `<variant>?/1` tells which schema it holds and `as_<variant>/1` reads it.
+
+### Models
+
+A model is a struct, and a struct never changes in place. Make a changed copy with the update syntax, `%{model | name: "new"}`, which leaves the original as it was.
+
+### Closing the client
+
+`{{moduleName}}.{{clientClassName}}.close(client)` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `RuntimeError`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a Req `:adapter` you supplied.
+
 ### Response compression
 
 The SDK sends `Accept-Encoding` for the codecs it can decode (`gzip` and `deflate`, `br` when the optional `:brotli` dependency is present, `zstd` on OTP 28) and decodes the body before it returns; the returned headers no longer carry `content-encoding` or `content-length`. A caller-supplied `Accept-Encoding` header, in any casing, replaces the SDK's.
 
 To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.new(content_decoders: [{"zstd", &:ezstd.decompress/1}])`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
+### Logging
+
+The SDK writes no logs. To log requests, wrap a call, or give `TransportOptions` a Req `:adapter` or step through `req_options`.
+
+### Configuration and transport options
+
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
 ### Versioning
 
-The package follows semantic versioning: a new operation or field is a minor release, a removed or renamed one is a major release, and a deprecated operation is marked `@deprecated` before it goes. The Elixir floor is the oldest release that still gets security fixes (1.17 today) and moves up when that release reaches end of life.
+The version of this package is `{{packageVersion}}`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
 
-### Models are immutable
+## Development
 
-A model is a struct, and a struct never changes in place. Make a changed copy with the update syntax, `%{model | name: "new"}`, which leaves the original as it was.
+The package has a `Makefile` with a target for each step below.
 
-### Behaviours that differ from what you may expect
+### Build
 
-- An optional property that is absent and a property that is `null` both decode to `nil`; the model cannot tell them apart. A required property that is also nullable must be present, and an explicit `null` is kept. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
-- An enum value or a discriminator value the SDK does not know raises a `SerializationException` instead of passing through, so a spec that is out of date fails loudly.
-- A response header that repeats keeps every line as its own value, and nothing is joined. `ResponseHeaders.get(headers, name)` returns the first value, or `nil` when the header is absent, and `ResponseHeaders.get_all(headers, name)` returns every value in order, `[]` when absent. A `Set-Cookie` whose `Expires` date contains a comma comes back intact through `get_all`.
-- A request body (except a raw binary upload, which is a `BodySource`) and a JSON, text or form response body are held in memory. A binary, JSON Lines or server-sent events response is a stream (see the Streaming section).
-- `Configuration` (the base URL and the headers of API calls) and `TransportOptions` (proxy, TLS, timeouts, retries) stay separate structs on purpose: the first describes the API, the second the connection.
+```bash
+mix deps.get && mix compile
+```
+
+### Test
+
+```bash
+mix test
+```
+
+### Format and lint
+
+```bash
+mix format
+```
+
+```bash
+mix credo --strict
+```
+
+```bash
+mix dialyzer
+```
+
+### Dependency audit
+
+```bash
+mix hex.audit
+```
+
+### Package
+
+- Name: `{{packageName}}`
+- Version: `{{packageVersion}}`
+- License: {{{licenseIdMarkdown}}}
+{{#decided.clientWhen.hasAuthors}}
+- Authors: {{#ex.authorNames}}{{{text}}}{{spacedComma}}{{/ex.authorNames}}
+{{/decided.clientWhen.hasAuthors}}
+{{#ex.repositoryUrls}}
+- Repository: <{{{.}}}>
+{{/ex.repositoryUrls}}
+{{#ex.homepageUrls}}
+- Homepage: <{{{.}}}>
+{{/ex.homepageUrls}}
+{{#ex.documentationUrls}}
+- Documentation: <{{{.}}}>
+{{/ex.documentationUrls}}
+{{#ex.issueTrackerUrls}}
+- Issue tracker: <{{{.}}}>
+{{/ex.issueTrackerUrls}}
+
+## Platform notes
+
+A request body (except a raw binary upload, which is a `BodySource`) and a JSON, text or form response body are held in memory. A binary, JSON Lines or server-sent events response is a stream (see Streaming).
 
 ## Caveats
 
-### Decimal / `format: number` precision
+### Decimal precision
 
 `format: decimal` values are `Decimal.t()` from the `decimal` package.
 Their digits are read from the JSON text without passing through a
@@ -431,24 +457,17 @@ other money-typed fields typed that way.
 `format: int64` is unaffected — Elixir integers are arbitrary-precision
 and represent the full 64-bit range without loss.
 
-## Not supported
+### Optional and nullable
 
-### Webhooks and callbacks
+A property that is optional and a property that is nullable are both `nil`, so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
 
-This SDK is **client → server** only. Spec entries describing
-server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
-per-operation `callbacks` — are intentionally skipped during code
-generation. If you need to receive webhook deliveries, write the
-handler yourself and use this SDK only to deserialize the incoming
-payload (e.g. by reusing the relevant request-body model).
+### Unknown enum values and discriminators
 
-### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
 
-JSON Schema 2019-09 keywords for "if field X is present, field Y is
-also required" are **not enforced** by this SDK. No mainstream
-OpenAPI client codegen implements them. The server is the authoritative
-validator; if you want client-side checking, plug in a JSON Schema
-validator library for your language.
+### Response headers
+
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `ResponseHeaders.get(headers, name)` returns the first value and `ResponseHeaders.get_all(headers, name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Schema constraints
 
@@ -470,6 +489,37 @@ rely on the order of any other kind of member.
 
 Constraint validation can be turned on with the `validate_constraints` configuration option, which is off by default. The SDK then checks every request body against the `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`, `minProperties` and `maxProperties` keywords of its schema and of the models it holds before the request is sent, and refuses a body that breaks one with an argument error such as `Invalid request body: label must be at least 2 characters long`. Responses are never checked, and a pattern the regular expression engine cannot compile is not enforced.
 
+## Not supported
+
+### Webhooks and callbacks
+
+This SDK is **client → server** only. Spec entries describing
+server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
+per-operation `callbacks` — are intentionally skipped during code
+generation. If you need to receive webhook deliveries, write the
+handler yourself and use this SDK only to deserialize the incoming
+payload (e.g. by reusing the relevant request-body model).
+
+### XML bodies and `nodeType`
+
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
+
+### Link Objects
+
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
+
+### Mutual TLS security schemes
+
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own Req options and pass it as described under Custom HTTP client.
+
+### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
+
+JSON Schema 2019-09 keywords for "if field X is present, field Y is
+also required" are **not enforced** by this SDK. No mainstream
+OpenAPI client codegen implements them. The server is the authoritative
+validator; if you want client-side checking, plug in a JSON Schema
+validator library for your language.
+
 ### SOCKS proxies
 
 The `proxy:` option of `TransportOptions.new/1` accepts only `http://` and `https://` URLs.
@@ -479,11 +529,6 @@ require enabling extra dependencies / feature flags on the underlying
 HTTP library in every one of the 12 SDKs we generate, with non-trivial
 API divergence; we explicitly chose not to. If you need SOCKS, route
 through a local HTTP-CONNECT bridge or configure it at the OS level.
-
-### XML bodies, Link Objects and mutual TLS
-
-XML request and response bodies (including `xml` `nodeType` annotations),
-OpenAPI Link Objects and `mutualTLS` security schemes are not generated.
 
 ### `LICENSE` file is not auto-emitted
 

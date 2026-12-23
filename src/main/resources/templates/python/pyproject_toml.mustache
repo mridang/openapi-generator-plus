@@ -1,7 +1,7 @@
 [project]
 name = "{{projectName}}"
 version = "{{packageVersion}}"
-description = "{{#pySdk.manifestDescriptions}}{{{.}}}{{/pySdk.manifestDescriptions}}{{#pySdk.opt.manifestProjectNames}}{{{.}}} - OpenAPI client{{/pySdk.opt.manifestProjectNames}}"
+description = "{{{decided.clientManifestDescription}}}"
 {{{pySdk.licenseLine}}}{{{pySdk.fileLicenseLine}}}
 requires-python = ">=3.10"
 {{#decided.clientWhen.hasAuthors}}

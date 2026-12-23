@@ -20,17 +20,14 @@ final class NodeSupportBlocks {
 
     private final DocText doc;
     private final UnaryOperator<String> literal;
-    private final UnaryOperator<String> manifestText;
 
     /**
      * @param doc the doc comment rules of the language
      * @param literal how a text is written as a TypeScript string literal
-     * @param manifestText how a text is written inside the quotes of a JSON string
      */
-    NodeSupportBlocks(DocText doc, UnaryOperator<String> literal, UnaryOperator<String> manifestText) {
+    NodeSupportBlocks(DocText doc, UnaryOperator<String> literal) {
         this.doc = doc;
         this.literal = literal;
-        this.manifestText = manifestText;
     }
 
     private static boolean on(@Nullable Object value) {
@@ -219,11 +216,6 @@ final class NodeSupportBlocks {
 
     /** Puts the lists of the package manifest. */
     void manifest(Map<String, Object> data) {
-        data.put("manifestDescriptions", NodeTemplateBlocks.text(data.get("appDescription"),
-                text -> manifestText.apply(DocText.Unescape.DOUBLE_QUOTED.apply(text))));
-        final boolean described = on(data.get("appDescription"));
-        final Object subject = on(data.get("appName")) ? data.getOrDefault("appNameJson", data.get("appName")) : data.get("npmName");
-        data.put("manifestSubjects", OptionalBlock.of(described ? null : text(subject)));
         data.put("manifestLicense", manifestLicense(on(data.get("licenseIsSpdx")), text(data.get("licenseId"))));
         for (final String key : List.of("authorsJson", "homepageUrlJson", "repositoryUrlJson", "issueTrackerUrlJson")) {
             data.put(key + "Lines", NodeTemplateBlocks.text(data.get(key), UnaryOperator.identity()));

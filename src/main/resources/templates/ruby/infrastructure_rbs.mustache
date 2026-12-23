@@ -881,7 +881,7 @@
     def self.encode_item: (untyped value, Symbol location) -> String
     def self.object_fields: (untyped) -> Hash[untyped, untyped]?
     def self.serialize_object: (String, Hash[untyped, untyped], Symbol, String?, bool) -> String
-    def self.object_field_text: (untyped, untyped) -> String
+    def self.object_field_text: (String, untyped, untyped) -> String
     def self.cookie_octets: (String, String) -> String
   end
 
@@ -1275,9 +1275,9 @@
       def invoke_api_for_stream: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, ?(Auth::Authenticator | Object)?, ?raw_body: bool, ?operation_id: String?, ?request_options: untyped, ?error_schemas: Hash[String, untyped]?, ?spec_operation_id: String?, ?url_template: String?) -> ApiResult[ByteStream]
       def invoke_api: (Symbol, String, Hash[String, untyped], Hash[String, String], untyped, Array[String], String?, String?, ?(Auth::Authenticator | Object)?, ?operation_id: String?) -> untyped
       private
-      def authenticated_headers: (Hash[String, String], untyped, untyped, String) -> Hash[String, String]
-      def credentialed_headers: (Hash[String, String], untyped, untyped, String) -> Hash[String, String]
-      def rebuilt_headers: (Hash[String, String], untyped, bool, Hash[Symbol, untyped]?, bool, untyped, String) -> Hash[String, String]
+      def authenticated_headers: (Hash[String, String], untyped, untyped, String, Hash[String, String]) -> Hash[String, String]
+      def credentialed_headers: (Hash[String, String], untyped, untyped, String, Hash[String, String]) -> Hash[String, String]
+      def rebuilt_headers: (Hash[String, String], untyped, bool, Hash[Symbol, untyped]?, bool, untyped, String, Hash[String, String]) -> Hash[String, String]
       def request_target_of: (String) -> String
       def header_delta: (Hash[String, String], Hash[String, String]) -> Hash[Symbol, untyped]
       def apply_header_delta: (Hash[String, String], Hash[Symbol, untyped], Array[String]) -> void

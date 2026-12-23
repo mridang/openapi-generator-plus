@@ -633,10 +633,7 @@ impl TransportOptionsBuilder {
         }
         if let Some(ms) = self.idle_timeout {
             if ms < 0 {
-                return Err(ConfigurationException::InvalidArgument(format!(
-                    "Invalid idle_timeout: must not be negative (got {})",
-                    ms
-                )));
+                return Err(ConfigurationException::InvalidIdleTimeout(ms));
             }
         }
         let ca_cert_pem = match &self.ca_cert_path {

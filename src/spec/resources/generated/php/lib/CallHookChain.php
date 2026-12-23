@@ -51,7 +51,15 @@ final class CallHookChain implements CallHook
     {
         $observers = [];
         foreach ($this->hooks as $hook) {
-            $observer = $hook->start($info, $headers);
+            try {
+                $observer = $hook->start($info, $headers);
+            } catch (\Throwable $failure) {
+                /* The hooks that already started learn that the call was refused. It never began,
+                 * so its duration is zero (D141). */
+                $this->observing($observers)->finish(new CallOutcome(0, null, $failure, new PreciseDuration()));
+
+                throw $failure;
+            }
             if ($observer !== null) {
                 $observers[] = $observer;
             }
@@ -60,6 +68,16 @@ final class CallHookChain implements CallHook
             return null;
         }
 
+        return $this->observing($observers);
+    }
+
+    /**
+     * One observer over several: it finishes them in the reverse of the order they started.
+     *
+     * @param list<CallObserver> $observers the observers, in the order they started
+     */
+    private function observing(array $observers): CallObserver
+    {
         return new readonly class (array_reverse($observers)) implements CallObserver {
             /**
              * @param list<CallObserver> $observers the observers, in the order they finish

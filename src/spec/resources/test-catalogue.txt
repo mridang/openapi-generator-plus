@@ -199,6 +199,7 @@ config015 | Inspect masks sensitive default headers
 config016 | Invalid server variable enum value throws
 equality001 | Two models built from the same values are equal, and a change in any nested value makes them unequal
 equality002 | Equality reaches every nested value: models decoded from the same JSON are equal, a change inside a nested model, a list element or a map value makes them unequal, and comparing with null or another type returns false without throwing
+equality010 | Two models that differ only in a secret field are not equal, and two models with the same secret are
 errors001 | Escapes control characters in the rendered body
 errors002 | Every status exception carries the request context
 errors003 | Every status-specific error accepts an optional cause
@@ -451,7 +452,7 @@ options003 | Server variable overrides resolve in base URL
 options004 | Caller headers override transport defaults
 options005 | A header the caller passes for a call overrides the default header of the same name
 options006 | Does not override caller request id
-options007 | A negative maxRetries is rejected
+options007 | A negative maxRetries is rejected with the one decided text
 options008 | A proxy URL error never carries the user-info
 options009 | A proxy URL with an IPv6 literal host is accepted and kept verbatim
 options010 | A proxy URL with an unterminated IPv6 literal is rejected
@@ -510,7 +511,7 @@ redirects021 | Returns the 307 verbatim when no_redirect: true
 redirects022 | Returns the 308 verbatim when no_redirect: true
 redirects023 | The client returns the last 3xx without a Location when the redirect budget is used up
 redirects024 | Same origin redirect keeps sensitive headers
-redirects025 | Strips default headers and credential-named headers on a cross-origin redirect
+redirects025 | On a cross-origin redirect a header is removed when its name says it carries a credential, whether the call or a default set it, and every other header is kept
 redirects026 | Throws ApiException when maxRedirects is exceeded
 results001 | An API result allows null data for an empty response
 results002 | An API result exposes the response headers it was built with
@@ -848,6 +849,8 @@ serializationwire045 | Multipart model part uses wire property names and date ti
 serializationwire046 | A multipart field name with non-ASCII characters stays UTF-8 in the part header
 serializationwire047 | Multipart png file gets image png content type
 serializationwire048 | Multipart primitive parts are plain text and only models are json
+serializationwire510 | An exact decimal and a secret in a multipart body are plain text parts, a list of integers is one text part per item, and a map is one application/json part
+serializationwire511 | A multipart part that cannot be serialized raises the serialization error and no request is sent
 serializationwire049 | Multipart raw bytes part reuses field name as filename with octet stream
 serializationwire050 | Rejects multipart filename containing NUL
 serializationwire051 | Returns json body for vendor json content type
@@ -1032,6 +1035,7 @@ authbearer026 | A token and a token provider passed together are refused
 authbearer027 | A bearer authenticator rejects a whitespace-only token
 authintegration018 | A configured client authenticator is applied to a secured operation
 authintegration019 | An invalid auth cookie fails the call with an invalid argument error before any request is sent
+authintegration020 | A per-call Authorization header replaces the one of the client's authenticator, and a 401 to it is returned without renewing the credential or sending the request again
 serializationparam107 | A query value keeps only the unreserved set literal and percent-encodes * ! ' ( )
 authoauthtwoauthcode030 | Auth headers before the code exchange fail naming the exchange call to make first
 errors049 | An OAuth2 server error message names the status and the error code
@@ -1112,7 +1116,7 @@ lifecycle032 | A token passed to the client is preferred to the one in the envir
 authbearer028 | A bearer token containing CRLF is rejected at construction
 authdigest700 | The MD5 answer to the RFC 7616 example challenge (Mufasa, http-auth@example.org, GET /dir/index.html, the example nonce, cnonce and opaque) has the response 8ca523f5e9506fed4657c9700eebdbec and the header fields in the fixed order
 authdigest701 | The SHA-256 answer to the RFC 7616 example challenge has the response 753927fa0e85d155564e2e272a28d1802ca10daf4496794697cf8db5856cb6c1, and the -sess variants hash the first value with the nonce and cnonce
-authdigest702 | A request is sent without credentials, a 401 with a Digest challenge is answered and the request replayed once with the Authorization header, and a second 401 is returned as is
+authdigest702 | A request is sent without credentials, a 401 with a Digest challenge on a header line after a Basic one is answered and the request replayed once with the Authorization header, and a second 401 is returned as is
 authdigest703 | A later request answers the remembered challenge up front with the nonce count incremented to 00000002
 authdigest704 | A challenge without qop is answered in the RFC 2069 form (no qop, nc or cnonce), opaque is echoed only when sent and algorithm only when named
 authdigest705 | A challenge that offers only qop=auth-int or an unknown algorithm is not answered and the 401 stands
@@ -1136,7 +1140,7 @@ operations151 | A passport in a second media type with the same schema decodes t
 skills002 | The skills guide documents the retries in its configuration section
 operations153 | An operation with no chosen server is sent to the client base URL
 serializationobject189 | Mutually recursive models decode from nested JSON
-options045 | A negative maxRedirects is rejected at configuration
+options045 | A negative maxRedirects is rejected at configuration with the one decided text
 options046 | Constructing transport options directly with a non-http proxy scheme is rejected
 options047 | A negative timeout is rejected at configuration
 options051 | A proxy URL with a scheme other than http or https is rejected
@@ -1183,7 +1187,7 @@ serializationobject224 | A content cookie value is the serializer JSON percent e
 serializationobject227 | A model externalDocs description is documented verbatim without HTML entities
 serializationobject229 | Deserializing a map of models returns a model instance for each value
 serializationobject230 | A time value survives a stringify and parse round trip
-serializationparam108 | A nested object leaf in a styled parameter is rejected with a serialization error
+serializationparam108 | A nested object or array in a styled or deepObject parameter is rejected with the one serialization error text that names the parameter and the key
 serializationparam109 | An unknown parameter style falls back to plain value serialization
 serializationparam110 | A date value is written as YYYY-MM-DD
 serializationparam111 | A deepObject parameter writes each property as name[key]
@@ -1473,6 +1477,7 @@ hooks021 | The url given to the hook never carries the query string or the fragm
 hooks022 | The string form of a configuration does not print the call hook
 hooks023 | A call hook given to the client reaches every API group
 hooks024 | A hook sees the headers as edited by the hooks before it in the chain
+hooks025 | When a later hook of a chain throws from start, the observers already started are finished in reverse order with status 0, no headers, that error and a zero duration, and the caller receives the same error | multi
 readme001 | The README names the environment variable of every credential of every security scheme
 examples001 | A generated SDK ships examples/quickstart, one complete program that builds a client, calls one operation and closes the client
 examples002 | The quickstart takes the host and the token from the environment variables its README names and holds no literal credential
@@ -1657,7 +1662,7 @@ misc116 | An int32 field, and an additional property whose schema is int32, acce
 misc117 | Serializing an absent value writes the JSON literal null.
 misc118 | When a payload carries a property name and a differently cased duplicate, the exact-case value is the one decoded.
 misc119 | Two object keys that differ only by an escape sequence are the same key, and the last value wins.
-misc120 | An object parameter becomes name and value pairs keyed by wire name, sorted by name, with absent values left out.
+misc120 | An object parameter built from a map becomes name and value pairs in ascending key order in every style, with absent values left out.
 misc121 | An object with no declared schema is written as a JSON object of its properties
 misc122 | A string default from the schema is applied as the exact literal, including quotes, backslashes, control characters and template-like text.
 misc123 | A cookie value the caller has already percent-encoded reaches the wire unchanged, with no second encoding.
@@ -1761,7 +1766,7 @@ misc220 | A call returning the full response keeps the status code and decodes t
 misc221 | A credential is sent using the security scheme the operation declares, such as an API key header rather than bearer.
 misc222 | A success response with a 201 status and an empty body returns no data, without an error.
 misc223 | When a redirect turns the follow-up into a GET, the request body and its Content-Length are dropped, and otherwise the body is forwarded unchanged.
-misc224 | Transport default headers are not sent on a request that goes to another origin after a redirect.
+misc224 | A transport default header whose name says it carries a credential is not sent on a request that goes to another origin after a redirect.
 misc225 | A 3xx response that has no Location header is returned to the caller as the final response instead of raising an error.
 misc226 | With redirect following enabled, a 302 response is followed to its target and the final 200 response is returned to the caller.
 misc227 | A network error that happens before any response is received is retried, so a dropped connection produces a second request.
@@ -1846,6 +1851,7 @@ operations165 | A path parameter is written into the request path using the seri
 options068 | Configuring a proxy with a SOCKS scheme fails at construction with the documented error message.
 options069 | maxResponseBytes is off by default, keeps a positive value and refuses zero or a negative value with the canonical message
 options070 | A per-call timeout is refused with the same canonical message as the timeout of the transport options
+options071 | A negative idleTimeout is refused with the one decided text, on the transport options and for one stream call
 options800 | A raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message. | multi
 options801 | A raw query on a call with no query parameters starts the query, and an empty raw query adds nothing.
 redirects046 | A redirect chain within the configured redirect limit is followed to its target, and a redirect past the limit raises a too-many-redirects error that carries the 3xx status and the canonical message.
@@ -1868,6 +1874,7 @@ retries049 | The max retries setting allows that many retries after the first at
 retries050 | A Retry-After header given as an HTTP date is honoured: the wait is the time left until that date and the request is retried after it.
 retries051 | A request with a body is refused, and fails with status 307, when a redirect downgrades https to http rather than resending the body.
 retries052 | Retry-After is digits with an optional fraction or one of the three HTTP date forms, and any other value is ignored and the backoff applies
+retries060 | A request id that the caller sends stays the same on every retry, also when the client injects request ids
 serialization067 | Extra properties set on a model are written as top-level keys beside its declared fields.
 serialization068 | Building a model in code does not validate it: wrong types, unknown enum values and missing required fields are kept as given and raise nothing.
 serialization069 | Schema constraint keywords such as maximum, pattern and length are not enforced, so out-of-bound values are accepted.
@@ -2039,13 +2046,13 @@ langswift075 | A redirect chain that finishes inside the timeout budget complete
 langswift076 | A default configuration has no call hook
 langswift077 | A client built without a hook has none on any API
 langswift078 | A hook given to the client fires with a supplied transport
-langswift079 | A call hook chain stops at the hook whose start throws and starts no later hook
 langswift080 | A call hook chain finishes every observer even when one throws and throws the first error
 langswift081 | CallInfo cuts the query string and the fragment from the url and reads the host
 langswift082 | CallInfo reads the lower-case host without port, userinfo or brackets as the server address
 langswift083 | A per-call max retries replaces the transport limit
 langswift084 | EncodeCookieValue keeps only the unreserved set literal
 langswift085 | An ipv4 or ipv6 address parameter is written as its text unchanged
+langswift092 | A header is sensitive when its name is on the list or contains key, token or secret, and Accept, User-Agent and X-Request-ID are not
 langkotlin001 | The generated scheme wrapper reads each of its credentials from its own environment variable
 langkotlin002 | A generated scheme wrapper with no credential of its own falls back to the authenticator it was built with
 langkotlin003 | An API key containing a line break or a NUL character is refused when the authenticator is built
@@ -2381,7 +2388,6 @@ langnode027 | A request is never replayed for a scheme that has no replay suppor
 langnode028 | A form-urlencoded body rejects a lone surrogate with a URI error
 langnode029 | A scheme name never resolves to an Object.prototype member
 langcsharp051 | A chain of hooks that observe nothing returns no observer
-langcsharp052 | An error from a later hook reaches the caller and finishes the observers already started
 langcsharp053 | A call hook chain refuses a null hook list
 langnode030 | A token provider may return a promise
 langnode031 | A token provider is used in place of the environment variable
@@ -2962,7 +2968,6 @@ langgo017 | Base retries anetwork error that happened before aresponse.
 langgo018 | Base per call timeout longer than the clients lets aslow response through.
 langgo019 | Base attach request context is kept once and ignores other errors.
 langgo020 | Call hook chain of hooks that observe nothing returns no observer.
-langgo021 | Call hook chain finishes the observers already started when alater hook fails to start. | multi
 langgo022 | Call hook anew call info cuts the query and the fragment and reads the host.
 langgo023 | Client sub accessors use short group names.
 langgo024 | Client with token fails when acredential cannot be resolved.
@@ -3276,6 +3281,8 @@ pagination029 | A next URL in the body is followed and a next URL on another ori
 pagination030 | A vendor extension on an operation is read as a hint, and the override option wins over it
 pagination031 | The repeated-cursor failure is a PaginationError and is not a network error or an API error
 pagination032 | An operation that is streamed is never also given a paged method
+pagination033 | A Link header sent on several lines is read whole, so a rel=next on the second line is followed
+pagination034 | An empty or blank next URL in the body ends the list after one request
 enums013 | A referenced enum property whose enum component declares a default starts at that member when it is absent
 servers031 | An operation under a path item that declares its own servers is sent to the server chosen from them
 operations166 | A PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method
@@ -3285,6 +3292,7 @@ serializationparam501 | A style: cookie value is written as RFC 6265 pairs and n
 serializationparam502 | A style: cookie value holding a character outside the RFC 6265 cookie-octet set, such as a space, a semicolon or a comma inside an item, is refused with the error that names the parameter
 serializationparam503 | A path value with allowReserved keeps '/' and the other path-legal reserved characters literal, and still percent-encodes '?', '#', '[', ']', '%' and a space
 serializationparam504 | A querystring parameter gives one pair per item of an array, applies the encoding of each property, and a nested object in it is a serialization error
+serializationparam505 | A deepObject parameter built from a model writes its properties in declaration order, and one built from a map in ascending key order
 serializationwire501 | A form-urlencoded field whose Encoding Object sets allowReserved keeps the query-legal reserved characters literal, while the other fields of the form are encoded as before
 serializationwire502 | A form-urlencoded field whose Encoding Object declares a style, such as pipeDelimited, is written with that style's separator and the form rules, while the other fields of the form are encoded as before
 serializationwire503 | A multipart part whose Encoding Object declares a Content-Type and a part header with a fixed value is sent with that Content-Type and that header after its Content-Disposition
@@ -3305,6 +3313,7 @@ headers800 | A declared response header of format date-time is read into the SDK
 headers801 | A declared date-time response header whose value is not an RFC 3339 date-time with an offset raises the serialization error naming the header and the kind date-time
 headers802 | A header declared on an error response is read through the headers type named for the operation and the status, such as a 404, in its declared type, whatever the case of the header name, and leaves an absent header empty
 headers803 | A header declared on a status range response, such as 5XX, is read through the headers type named for the operation and the class of the range, Server for 5XX
+headers810 | A GET without a body carries no Content-Length header, and a POST without one declares a length of zero
 authoauthtwotokenmgr800 | An injected clock decides when a cached token expires: a token with expires_in 60 is fetched once, reused after the clock moves 29 s, and fetched again after 2 s more
 authoauthtwotokenmgr801 | Many virtual threads that ask one token manager for a token at the same time share one token request
 authoauthtwotokenmgr802 | A caller that waits for a token request in flight parks its thread instead of blocking on a monitor

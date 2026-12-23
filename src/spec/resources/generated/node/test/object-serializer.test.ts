@@ -21,6 +21,7 @@ import {
   plainDate,
   reattachAdditionalProperties,
 } from "../src/object-serializer.js";
+import { ValueSerializer } from "../src/value-serializer.js";
 import {
   OpenAPIException,
   SerializationException,
@@ -4300,6 +4301,17 @@ describe("model value-equality", () => {
     expect(first.equals(undefined)).toBe(false);
   });
 
+  // bhv: equality010
+  test("models that differ only in a secret field are not equal", () => {
+    const account = '{"username":"u","password":"a"}';
+    const decode = (json: string): Account =>
+      ObjectSerializer.deserialize(JSON.parse(json), Account) as Account;
+    expect(decode(account).equals(decode(account))).toBe(true);
+    expect(decode(account).equals(decode(account.replace('"a"', '"b"')))).toBe(
+      false,
+    );
+  });
+
   // bhv: serializationobject005
   test("a differing byte inside a map VALUE makes them unequal", () => {
     const vault = (
@@ -8464,6 +8476,19 @@ function roundTripObject(
   }
   return result;
 }
+
+// bhv: serializationparam505
+test("a deep object parameter built from a model keeps its declaration order", () => {
+  const order = new Order({ id: 1n, complete: true });
+  expect(
+    Object.keys(
+      ValueSerializer.serializeDeepObject(
+        "order",
+        order as unknown as Record<string, unknown>,
+      ),
+    ),
+  ).toEqual(["order[id]", "order[status]", "order[complete]"]);
+});
 
 // bhv: serialization852
 test("a union value in a list and a union default serialise to the branch wire value", () => {

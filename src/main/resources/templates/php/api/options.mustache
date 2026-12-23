@@ -65,7 +65,7 @@ class {{className}}
         }
         if ($maxRetries !== null && $maxRetries < 0) {
             throw new \InvalidArgumentException(
-                "Invalid maxRetries: must not be negative (got $maxRetries)"
+                "Invalid maxRetries: must be a non-negative integer (got $maxRetries)"
             );
         }
         if ($rawQuery !== null && preg_match('/\A(?:[A-Za-z0-9\-._~!$&\'()*+,;=:@\/?]|%[0-9A-Fa-f]{2})*\z/', $rawQuery) !== 1) {

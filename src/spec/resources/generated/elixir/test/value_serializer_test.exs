@@ -875,16 +875,16 @@ defmodule PetstoreClient.ValueSerializerTest do
                "breed,lab,min_age,3"
 
       assert PetstoreClient.ValueSerializer.serialize_deep_object("criteria", criteria) ==
-               %{"criteria[breed]" => "lab", "criteria[min_age]" => "3"}
+               [{"criteria[breed]", "lab"}, {"criteria[min_age]", "3"}]
     end
 
     @tag bhv: "serialization019"
     test "an unset optional property or a null map entry is left out of the serialized output" do
-      assert PetstoreClient.ValueSerializer.object_pairs(%PetstoreClient.Models.PetCriteria{
+      assert PetstoreClient.ValueSerializer.object_pairs("p", %PetstoreClient.Models.PetCriteria{
                breed: "lab"
              }) == [{"breed", "lab"}]
 
-      assert PetstoreClient.ValueSerializer.object_pairs(%{"b" => 2, "a" => 1}) == [
+      assert PetstoreClient.ValueSerializer.object_pairs("p", %{"b" => 2, "a" => 1}) == [
                {"a", "1"},
                {"b", "2"}
              ]
@@ -893,7 +893,10 @@ defmodule PetstoreClient.ValueSerializerTest do
     @tag bhv: "serializationparam108"
     test "a nested object leaf in a styled parameter is rejected with a serialization error" do
       for leaf <- [%{"x" => 1}, [1, 2]] do
-        assert_raise PetstoreClient.Errors.SerializationException, fn ->
+        text =
+          "Parameter 'criteria' has a nested value under 'a', which cannot be written in this style"
+
+        assert_raise PetstoreClient.Errors.SerializationException, text, fn ->
           PetstoreClient.ValueSerializer.serialize_styled(
             "criteria",
             %{"a" => leaf},
@@ -903,6 +906,10 @@ defmodule PetstoreClient.ValueSerializerTest do
             "form",
             false
           )
+        end
+
+        assert_raise PetstoreClient.Errors.SerializationException, text, fn ->
+          PetstoreClient.ValueSerializer.serialize_deep_object("criteria", %{"a" => leaf})
         end
       end
     end
@@ -994,7 +1001,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     test "a nested object or array inside an object valued parameter is refused with a serialization error" do
       for nested <- [%{"c" => 1}, [1, 2]] do
         assert_raise PetstoreClient.Errors.SerializationException, fn ->
-          PetstoreClient.ValueSerializer.object_pairs(%{"a" => nested})
+          PetstoreClient.ValueSerializer.object_pairs("p", %{"a" => nested})
         end
       end
     end
@@ -1078,11 +1085,18 @@ defmodule PetstoreClient.ValueSerializerTest do
     test "a deep Object parameter writes each property as name key" do
       result =
         PetstoreClient.ValueSerializer.serialize_deep_object("filter", %{
-          "status" => "active",
-          "type" => "dog"
+          "type" => "dog",
+          "status" => "active"
         })
 
-      assert result == %{"filter[status]" => "active", "filter[type]" => "dog"}
+      assert result == [{"filter[status]", "active"}, {"filter[type]", "dog"}]
+    end
+
+    @tag bhv: "serializationparam505"
+    test "a deep object parameter built from a model keeps its declaration order" do
+      order = %PetstoreClient.Models.Order{id: 1, complete: true}
+      result = PetstoreClient.ValueSerializer.serialize_deep_object("order", order)
+      assert Enum.map(result, &elem(&1, 0)) == ["order[id]", "order[status]", "order[complete]"]
     end
 
     @tag bhv: "serializationparam017"
@@ -1093,14 +1107,13 @@ defmodule PetstoreClient.ValueSerializerTest do
           "size" => "large"
         })
 
-      assert result["filter[color]"] == "blue"
-      assert result["filter[size]"] == "large"
+      assert result == [{"filter[color]", "blue"}, {"filter[size]", "large"}]
     end
 
     @tag bhv: "serializationparam061"
     test "null returns empty map" do
       result = PetstoreClient.ValueSerializer.serialize_deep_object("filter", nil)
-      assert result == %{}
+      assert result == []
     end
   end
 
@@ -1785,10 +1798,21 @@ defmodule PetstoreClient.ValueSerializerTest do
                "c" => nil,
                "a" => "1"
              }) ==
-               %{"filter[a]" => "1", "filter[b]" => "2"}
+               [{"filter[a]", "1"}, {"filter[b]", "2"}]
+
+      assert PetstoreClient.ValueSerializer.serialize_styled(
+               "filter",
+               %{"b" => "2", "c" => nil, "a" => "1"},
+               :query,
+               "object",
+               nil,
+               "form",
+               false
+             ) ==
+               "a,1,b,2"
 
       assert PetstoreClient.ValueSerializer.serialize_deep_object("expand", ["a", "b"]) ==
-               %{"expand[0]" => "a", "expand[1]" => "b"}
+               [{"expand[0]", "a"}, {"expand[1]", "b"}]
     end
   end
 

@@ -510,13 +510,13 @@ public class MetadataTest
     [Theory(DisplayName = "the readme documents the behaviour that most surprises callers")]
     [Trait("bhv", "langcsharp033")]
     [InlineData("### Per-call options")]
-    [InlineData("### Error details")]
-    [InlineData("### Immutable models")]
-    [InlineData("### Several success responses")]
-    [InlineData("### Credentials from the environment")]
+    [InlineData("### Errors")]
+    [InlineData("### Models")]
+    [InlineData("### Operations with several success responses")]
+    [InlineData("### Credentials")]
     [InlineData("### Response compression")]
     [InlineData("### Logging")]
-    [InlineData("### Optional versus nullable")]
+    [InlineData("### Optional and nullable")]
     [InlineData("### Unknown enum values and discriminators")]
     [InlineData("### Response headers")]
     [InlineData("### Streaming")]
@@ -729,6 +729,22 @@ public class MetadataTest
         );
         Assert.False(first!.Equals(firstRoster));
         Assert.False(first.Equals(NoObject()));
+    }
+
+    [Fact(DisplayName = "models that differ only in a secret field are not equal")]
+    [Trait("bhv", "equality010")]
+    public void ModelsThatDifferOnlyInASecretFieldAreNotEqual()
+    {
+        const string account = "{\"username\":\"u\",\"password\":\"a\"}";
+        var first = _serializer.Deserialize<Account>(account);
+
+        Assert.Equal(first, _serializer.Deserialize<Account>(account));
+        Assert.NotEqual(
+            first,
+            _serializer.Deserialize<Account>(
+                account.Replace("\"a\"", "\"b\"", StringComparison.Ordinal)
+            )
+        );
     }
 
     [Fact(DisplayName = "to string dumps the fields and the additional properties map")]

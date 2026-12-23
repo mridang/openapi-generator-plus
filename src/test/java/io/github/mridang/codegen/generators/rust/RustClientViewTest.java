@@ -16,7 +16,7 @@ class RustClientViewTest {
 
     private final Map<String, Object> data = new HashMap<>();
     private final RustClientView view = new RustClientView(
-            data, new DocText(RustModelDescriptor.DESCRIPTOR), text -> "<" + text + ">");
+            data, new DocText(RustModelDescriptor.DESCRIPTOR));
 
     private void decided(Map<String, Object> values) {
         data.putAll(values);
@@ -115,16 +115,6 @@ class RustClientViewTest {
         data.put("licenseId", "MIT");
         assertEquals(List.of("MIT"), view.spdxLicenses());
         assertEquals(NO, view.unless().getOrDefault("licenseIsSpdx", List.of()));
-    }
-
-    @Test
-    void theManifestDescriptionIsQuotedOrStock() {
-        data.put("packageName", "petstore");
-        assertEquals(List.of(), view.manifestDescriptions());
-        assertEquals(YES, view.unless().getOrDefault("appDescription", List.of()));
-        data.put("appDescription", "Pets");
-        assertEquals(List.of("<Pets>"), view.manifestDescriptions());
-        assertEquals(NO, view.unless().getOrDefault("appDescription", List.of()));
     }
 
     @Test
@@ -228,14 +218,6 @@ class RustClientViewTest {
         assertEquals("license-file = \"LICENSE\"", view.licenseFileLine());
         data.put("licenseIsSpdx", true);
         assertEquals("", view.licenseFileLine());
-    }
-
-    @Test
-    void theFallbackDescriptionNamesTheGeneratedClient() {
-        data.put("packageName", "pets");
-        assertEquals("Generated API client for pets", view.descriptionFallback());
-        data.put("appDescription", "Pets");
-        assertEquals("", view.descriptionFallback());
     }
 
     @Test

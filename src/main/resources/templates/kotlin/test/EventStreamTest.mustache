@@ -137,7 +137,7 @@ class EventStreamTest {
             assertEquals(1, stream.next())
             assertEquals(2, stream.next())
             val failure = assertThrows(SerializationException::class.java) { runBlocking { stream.next() } }
-            assertTrue(failure.message!!.contains("Line 3"), failure.message)
+            assertTrue(failure.message!!.contains("Line 3 of the JSON Lines response does not decode: "), failure.message)
             assertEquals(200, failure.statusCode)
             assertEquals("/items", failure.requestPath)
             assertNull(stream.next(), "the stream ended at the bad line")
@@ -182,7 +182,7 @@ class EventStreamTest {
             assertEquals(1, stream.next())
             assertEquals(2, stream.next())
             val failure = assertThrows(SerializationException::class.java) { runBlocking { stream.next() } }
-            assertTrue(failure.message!!.contains("Record 3"), failure.message)
+            assertTrue(failure.message!!.contains("Record 3 of the JSON sequence response does not decode: "), failure.message)
             assertNull(stream.next(), "the stream ended at the bad record")
         }
     }
@@ -284,11 +284,13 @@ class EventStreamTest {
         runBlocking {
             val lineStream = JsonLinesStream(bytes("ok\n" + "x".repeat(50) + "\nlater\n"), { it }, 10, "GET", "/items")
             assertEquals("ok", lineStream.next())
-            assertThrows(SerializationException::class.java) { runBlocking { lineStream.next() } }
+            val longLine = assertThrows(SerializationException::class.java) { runBlocking { lineStream.next() } }
+            assertTrue(longLine.message!!.contains("Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes"), longLine.message)
             assertNull(lineStream.next())
 
             val events = sse(EventScript("data: " + "y".repeat(50) + "\n\n"), StreamOptions(reconnectDelay = 1, maxEventBytes = 10))
-            assertThrows(SerializationException::class.java) { runBlocking { events.next() } }
+            val longEvent = assertThrows(SerializationException::class.java) { runBlocking { events.next() } }
+            assertTrue(longEvent.message!!.contains("An event of the stream is too long: A line is longer than 10 bytes"), longEvent.message)
             assertNull(events.next())
         }
     }

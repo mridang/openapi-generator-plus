@@ -2756,10 +2756,10 @@ SearchStoreOptions.readonly labels?: Set<string> | undefined
 SearchStoreOptions.readonly q?: PhotoMetadata | undefined
 SearchStoreOptions.readonly xFilter?: { [key: string]: string; } | undefined
 SecretString.constructor(value: string)
+SecretString.equals(other: unknown): boolean
 SecretString.expose(): string
 SecretString.toJSON(): string
 SecretString.toString(): string
-SendRequestOptions.readonly credentialHeaderNames?: readonly string[] | undefined
 SendRequestOptions.readonly maxRetries?: number | undefined
 SendRequestOptions.readonly noDefaultHeaders?: boolean | undefined
 SendRequestOptions.readonly noRedirect?: boolean | undefined

@@ -4007,7 +4007,7 @@ class ObjectSerializerTest {
     void nestedObjectOrArrayInsideAnObjectValuedParameterIsRefusedWithASerializationError() {
       assertThrows(
           SerializationException.class,
-          () -> serializer.toWireMap(Map.of("outer", Map.of("inner", "1"))));
+          () -> serializer.toWireMap("p", Map.of("outer", Map.of("inner", "1"))));
     }
 
     @Test
@@ -4018,7 +4018,7 @@ class ObjectSerializerTest {
       java.util.Map<String, Object> fields = new java.util.LinkedHashMap<>();
       fields.put("a", "1");
       fields.put("b", null);
-      assertEquals(Map.of("a", "1"), serializer.toWireMap(fields));
+      assertEquals(Map.of("a", "1"), serializer.toWireMap("p", fields));
     }
 
     @Test
@@ -4466,7 +4466,7 @@ class ObjectSerializerTest {
     void anObjectValuedParameterBuiltFromAModelIsWrittenUnderEachWireNameInEveryStyle() {
       java.util.Map<String, String> fields =
           serializer.toWireMap(
-              com.example.petstore.models.Category.builder().id(1L).name("x").build());
+              "p", com.example.petstore.models.Category.builder().id(1L).name("x").build());
       assertNotNull(fields);
       java.util.List<String> keys = new java.util.ArrayList<>(fields.keySet());
       assertEquals(java.util.List.of("id", "name"), keys.subList(0, 2));

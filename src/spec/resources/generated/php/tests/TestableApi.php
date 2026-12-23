@@ -48,6 +48,26 @@ class TestableApi extends BaseApi
     }
 
     /**
+     * Sends a GET with headers of the caller for this one call.
+     *
+     * @param array<string, string> $callHeaders
+     */
+    public function callWithHeaders(array $callHeaders): mixed
+    {
+        return $this->invokeApiForResult(
+            'GET',
+            '/items',
+            [],
+            [],
+            null,
+            ['application/json'],
+            null,
+            'object',
+            headers: $callHeaders
+        )->data;
+    }
+
+    /**
      * Sends a request the way a generated operation does, naming the operation, so a test can
      * see what the call hook is told.
      *

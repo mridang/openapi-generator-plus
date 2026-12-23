@@ -11,7 +11,7 @@ import 'dart:typed_data';
 
 import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart'
-    show Category, SerializationException;
+    show Category, Order, SerializationException;
 import 'package:petstore_client/src/value_serializer.dart';
 import 'package:petstore_client/src/object_serializer.dart' show stringify;
 
@@ -76,12 +76,15 @@ void main() {
       'an object parameter becomes name and value pairs keyed by wire name sorted',
       tags: ['misc120'],
       () {
-        final result = serializeDeepObject('filter', {
-          'b': '2',
-          'c': null,
-          'a': '1',
-        });
-        expect(result.keys.toList(), equals(['filter[a]', 'filter[b]']));
+        final map = {'b': '2', 'c': null, 'a': '1'};
+        expect(
+          serializeDeepObject('filter', parameterObject(map)).keys,
+          equals(['filter[a]', 'filter[b]']),
+        );
+        expect(
+          serializeStyled('filter', map, 'query', 'object', '', 'form', false),
+          equals('a,1,b,2'),
+        );
         expect(
           serializeDeepObject('expand', indexedObject(['a', 'b'])),
           equals({'expand[0]': 'a', 'expand[1]': 'b'}),
@@ -1023,25 +1026,32 @@ void main() {
       'a nested object leaf in a styled parameter is rejected with a serialization error',
       tags: ['serializationparam108'],
       () {
-        final nested = <String, Object?>{
-          'a': {'b': 1},
-        };
-        expect(
-          () => serializeStyled(
-            'criteria',
-            nested,
-            'query',
-            'object',
-            '',
-            'form',
-            true,
+        final refused = throwsA(
+          isA<SerializationException>().having(
+            (e) => e.message,
+            'message',
+            "Parameter 'criteria' has a nested value under 'a', which cannot be written in this style",
           ),
-          throwsA(isA<SerializationException>()),
         );
-        expect(
-          () => serializeDeepObject('criteria', nested),
-          throwsA(isA<SerializationException>()),
-        );
+        for (final leaf in <Object?>[
+          {'b': 1},
+          [1, 2],
+        ]) {
+          final nested = <String, Object?>{'a': leaf};
+          expect(
+            () => serializeStyled(
+              'criteria',
+              nested,
+              'query',
+              'object',
+              '',
+              'form',
+              true,
+            ),
+            refused,
+          );
+          expect(() => serializeDeepObject('criteria', nested), refused);
+        }
       },
     );
 
@@ -1092,14 +1102,25 @@ void main() {
       tags: ['serializationparam111'],
       () {
         expect(
-          serializeDeepObject('filter', <String, Object?>{
-            'status': 'active',
-            'type': 'dog',
-          }),
-          equals(<String, String>{
-            'filter[status]': 'active',
-            'filter[type]': 'dog',
-          }),
+          serializeDeepObject(
+            'filter',
+            parameterObject({'type': 'dog', 'status': 'active'}),
+          ).entries.map((e) => '${e.key}=${e.value}'),
+          equals(['filter[status]=active', 'filter[type]=dog']),
+        );
+      },
+    );
+
+    test(
+      'a deep object parameter built from a model keeps its declaration order',
+      tags: ['serializationparam505'],
+      () {
+        expect(
+          serializeDeepObject(
+            'order',
+            parameterObject(Order(id: 1, complete: true)),
+          ).keys,
+          equals(['order[id]', 'order[status]', 'order[complete]']),
         );
       },
     );
@@ -1832,7 +1853,7 @@ void main() {
             'simple',
             false,
           ),
-          equals('R,100,G,200'),
+          equals('G,200,R,100'),
         );
         expect(
           serializeStyled(
@@ -1929,7 +1950,7 @@ void main() {
               'pipeDelimited',
               explode,
             ),
-            equals('R|100|G|200'),
+            equals('G|200|R|100'),
           );
           expect(
             serializeStyled(
@@ -1941,7 +1962,7 @@ void main() {
               'spaceDelimited',
               explode,
             ),
-            equals('R 100 G 200'),
+            equals('G 200 R 100'),
           );
         }
       },

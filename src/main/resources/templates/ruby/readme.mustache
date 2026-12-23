@@ -1,8 +1,8 @@
 # {{{appNameBaseMarkdown}}} SDK
 
 Auto-generated Ruby SDK client for the {{{appNameMarkdown}}} API.
-{{#rubyInfoBlocks}}
 
+{{#rubyInfoBlocks}}
 ## API information
 
 {{#rubySummaries}}
@@ -26,7 +26,6 @@ Auto-generated Ruby SDK client for the {{{appNameMarkdown}}} API.
 {{/rubyTerms}}
 
 {{/rubyInfoBlocks}}
-
 ## Requirements
 
 - Ruby `>= 4.0` (the minimum is an owner decision; older runtimes are not
@@ -49,68 +48,33 @@ require '{{gemName}}'
 {{>usage_statements}}
 ```
 
-{{#rubySchemeDescriptionBlocks}}
-### Operations and OAuth scopes
+### Raw responses
 
-Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a frozen `ResponseHeaders` whose names are lower-cased) and `data`. It is the way to read a response header: `result.headers.get('x-revision')` returns the first value of the header, or `nil` when it is absent, and `result.headers.get_fields('set-cookie')` returns every `Set-Cookie` value in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers.
 
-| Operation | Method and path | OAuth scopes |
-| --- | --- | --- |
-{{#rubyScopeRows}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{scopeText}}} |
-{{/rubyScopeRows}}
+### Timeouts
 
-### Security schemes
-
-{{#rubySchemeDescriptions}}
-- `{{schemeId}}`: {{{line}}}
-{{/rubySchemeDescriptions}}
-
-{{/rubySchemeDescriptionBlocks}}
-
-### Credentials
-
-A credential comes from the first of: the value you pass to the constructor, for a Bearer token a token provider (`token_provider:`, called for every request), and the environment variable of its security scheme. The variable is read only when neither was passed, once, when the authenticator is built, and an empty variable counts as unset. A client whose required credential is missing is not built: the constructor raises `ArgumentError`.
-{{#rubyEnvVarBlocks}}
-
-| Security scheme | Credential | Environment variable |
-|---|---|---|
-{{#securitySchemeEnvVars}}
-| `{{schemeId}}` | `{{fieldSnake}}` | `{{envName}}` |
-{{/securitySchemeEnvVars}}
-
-An authenticator you build without a scheme (`{{clientClassName}}.with_token`, or `BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envTokenVariable}}`, `{{envUsernameVariable}}`, `{{envPasswordVariable}}` or `{{envApiKeyVariable}}`.
-{{/rubyEnvVarBlocks}}
-
-{{#rubySchemeClientBlocks}}
-### Credentials per security scheme
-
-`{{clientClassName}}.new` takes one optional credential for each security scheme of the API, named after the scheme: {{#rubyClientSchemes}}`{{argName}}:`{{separator}}{{/rubyClientSchemes}}. Each operation uses the credential of the first scheme in its own security requirement that you configured; there is no per-call override. An optional `authenticator` (the first argument) serves any operation no scheme credential matches, and an operation that declares no security sends no credential of its own. The client is refused, with an `ArgumentError`, when it gets no credential at all.
-
-{{/rubySchemeClientBlocks}}
-{{#rubyDeviceBlocks}}
-The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization() to get the user code and verification URI to show to the user, then poll_for_token() to wait for the approval.
-
-{{/rubyDeviceBlocks}}
-{{#rubyDigestBlocks}}
-HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
-
-{{/rubyDigestBlocks}}
-See [SKILLS.md](SKILLS.md) for authentication, errors, transport options and a worked example.
-
-## Configuration
-
-`TransportOptions.builder` sets `timeout` (milliseconds, one end-to-end budget across redirects; a non-positive value raises `ArgumentError`), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries` and `max_response_bytes`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored. Every request carries an `X-Request-ID` header unless you send one.
+`TransportOptions.builder.timeout(5000)` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `nil` waits indefinitely.
 
 `TransportOptions.builder.max_response_bytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
-### Closing the client
+### Automatic retries
 
-`client.close` is graceful and idempotent. The client is marked closed at once and a request started afterwards raises a `RuntimeError` ("ApiClient has been closed and can no longer send requests"); a request already in flight finishes, and the connection the SDK built is released when the last one completes. Streams that are still open are cancelled. A second `close` does nothing, and a `Faraday::Connection` you supplied is never closed.
+`TransportOptions.builder.max_retries(n)` sets how many times a failed request is sent again (default `2`; `0` turns retries off). A request is retried after a network error that happened before any response, and after a `408`, `409`, `429` or `5xx` (not `501`) response. The wait starts at 0.5 seconds and doubles up to 8 seconds, with up to 25% jitter; a `Retry-After` header (seconds or an HTTP date, at most 60 seconds) is honoured instead. The `timeout` budget is never extended by retries, a TLS failure is not retried, and a single-use `BodySource`, or a multipart body with a single-use file part, is never sent twice. Every retry is a new request: its headers, authentication included, are built again.
 
-### Cookie parameters
+The `clock:` keyword of the client's `new` injects the clock the SDK reads time from and waits on: an object that responds to `now`, `monotonic` and `sleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder.jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
-A cookie parameter is sent as it is, without percent-encoding, when every character of its value is a legal RFC 6265 cookie-octet (printable ASCII except space, double quote, comma, semicolon and backslash). Any other value raises an `ArgumentError` before the request is sent, so encode the value yourself first if it holds one of those characters.
+### Expired tokens
+
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
+
+### Request id
+
+The SDK sends no request id by default. `TransportOptions.builder.inject_request_id(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
+
+### Cancellation
+
+Ruby's native mechanisms (`Timeout`, raising into or killing the thread) cancel a call. A `CancellationToken` set with `TransportOptions.builder.cancellation_token(token)` cancels every call of the client: `token.cancel` aborts the calls in flight and refuses the later ones with `Errors::CancelledException` ("The call was cancelled"). It covers a streamed body for its whole life: cancelling it while the body is open aborts the connection, and the next read raises the same error. A call that exceeds the request timeout fails with `NetworkTimeoutException`.
 
 ### Streaming
 
@@ -219,12 +183,6 @@ use.call(fake)
 
 A new operation in the API adds a method to the interface, so a fake that must satisfy the whole interface for Steep fails to type-check after you regenerate; fake only the operations your code calls, or delegate the rest to a base fake.
 
-### Automatic retries
-
-`TransportOptions.builder.max_retries(n)` sets how many times a failed request is sent again (default `2`; `0` turns retries off). A request is retried after a network error that happened before any response, and after a `408`, `409`, `429` or `5xx` (not `501`) response. The wait starts at 0.5 seconds and doubles up to 8 seconds, with up to 25% jitter; a `Retry-After` header (seconds or an HTTP date, at most 60 seconds) is honoured instead. The `timeout` budget is never extended by retries, a TLS failure is not retried, and a single-use `BodySource`, or a multipart body with a single-use file part, is never sent twice. Every retry is a new request: its headers, authentication included, are built again.
-
-The `clock:` keyword of the client's `new` injects the clock the SDK reads time from and waits on: an object that responds to `now`, `monotonic` and `sleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder.jitter(false)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
-
 ### Per-call options
 
 Every operation takes an optional Options object, which accepts four members that apply to that call alone: `timeout` (milliseconds, replacing the client's end-to-end timeout), `headers` (sent in addition to the default headers, and replacing a default of the same name), `max_retries` (replacing the client's retry count) and `raw_query`. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent. A member left `nil` keeps the client's value. A client built with your own `ApiClient` receives the headers and the raw query only. An operation that has no query, header, form or cookie parameter and no security has an Options object that carries only these four members.
@@ -241,34 +199,6 @@ end
 ```
 {{/operations}}
 {{/rubyCallExamples}}
-
-### `Configuration` and `TransportOptions`
-
-`Configuration` holds what a request says (the base URL and the default headers) and `TransportOptions` holds how it is sent (timeouts, proxy, TLS, redirects, retries). They stay two objects on purpose: a `Configuration` is cheap to rebuild per tenant, while a `TransportOptions` owns the connection settings the client reuses.
-
-### Errors
-
-An `ApiException` (and every subclass, `NetworkException` included) carries `status_code`, `response_headers`, `response_body`, `error_body`, `request_method` and `request_path`, the path of the request without its query string. The message names them as `Request: GET /items/1` after the status code line.
-
-An operation that declares an error response with a schema raises a class of its own for it: one error class per distinct schema, named after the schema with an `Error` suffix, subclassing the class of the status it is declared under (`4XX` gives `ClientException`, `5XX` gives `ServerException`, `default` gives `ApiException`). Its `error_body` is the decoded schema object, and the same status can be a different class in two operations. A body that does not match the schema never hides the real error: the status error is raised with the raw body and the decoding failure as its `cause`. `retryable?` is true for the statuses the client itself retries and `request_id` is the `x-request-id` response header. A response body that cannot be decoded raises a `SerializationException` carrying `status_code`, `response_headers`, `response_body`, `request_method` and `request_path`.
-
-### Raw responses
-
-Every operation has a `<operation>_with_http_info` variant returning an `ApiResult` with `status_code`, `headers` (a frozen `ResponseHeaders` whose names are lower-cased) and `data`. It is the way to read a response header: `result.headers.get('x-revision')` returns the first value of the header, or `nil` when it is absent, and `result.headers.get_fields('set-cookie')` returns every `Set-Cookie` value in order. An operation whose success response declares headers also has a `<Operation>ResponseHeaders` type; `<Operation>ResponseHeaders.from_headers(result.headers)` reads them in their declared types. A 4xx, 5xx or default response that declares headers has its own `<Operation><Status>ResponseHeaders` type, where the status is the code (404), Client for 4XX, Server for 5XX or Default, read the same way from the error's response headers.
-
-### Cancellation
-
-Ruby's native mechanisms (`Timeout`, raising into or killing the thread) cancel a call. A `CancellationToken` set with `TransportOptions.builder.cancellation_token(token)` cancels every call of the client: `token.cancel` aborts the calls in flight and refuses the later ones with `Errors::CancelledException` ("The call was cancelled"). It covers a streamed body for its whole life: cancelling it while the body is open aborts the connection, and the next read raises the same error. A call that exceeds the request timeout fails with `NetworkTimeoutException`.
-
-### Response compression
-
-The SDK asks for `gzip, deflate` and decompresses the body itself; `br` and `zstd` are also advertised when the optional `brotli` and `zstd-ruby` gems are installed (the `optional` group in the `Gemfile`). A body that cannot be decoded raises an `ApiException` carrying the response's status.
-
-To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder.content_decoder('zstd', ->(encoded) { Zstd.decompress(encoded) })`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
-
-### Logging
-
-The SDK writes no log. To log requests, supply a `Faraday::Connection` with the logging middleware you want through `TransportOptions.builder.connection(...)`. Authorization headers and other credentials are never part of an error message or of `inspect`.
 
 ### Hooks and telemetry
 
@@ -291,9 +221,7 @@ end.new
 client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}', 'token', call_hook: tenant_hook)
 ```
 
-#### OpenTelemetry
-
-This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTelemetry gem: the Ruby OpenTelemetry metrics API is not stable yet, so the same hook is shown as a recipe instead. It records one span per call, named with the operation id, of kind client, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (the status code as text for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). It also records the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, the call's `duration` in seconds) with the same attributes, under an instrumentation scope named after the gem and carrying its version. It injects the `traceparent` header itself, so the span sent to the server is the client span. Add `opentelemetry-api` and `opentelemetry-metrics-api` to your own `Gemfile`; without an OpenTelemetry SDK it does nothing.
+**OpenTelemetry.** This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTelemetry gem: the Ruby OpenTelemetry metrics API is not stable yet, so the same hook is shown as a recipe instead. It records one span per call, named with the operation id, of kind client, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (the status code as text for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). It also records the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, the call's `duration` in seconds) with the same attributes, under an instrumentation scope named after the gem and carrying its version. It injects the `traceparent` header itself, so the span sent to the server is the client span. Add `opentelemetry-api` and `opentelemetry-metrics-api` to your own `Gemfile`; without an OpenTelemetry SDK it does nothing.
 
 ```rb
 {{>call_hook_recipe}}
@@ -303,11 +231,139 @@ This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTel
 client = {{moduleName}}::{{clientClassName}}.with_token('{{{basePathLiteral}}}', 'token', call_hook: TelemetryCallHook.new)
 ```
 
+### Operations and OAuth scopes
+
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+{{#rubyScopeRows}}
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{scopeText}}} |
+{{/rubyScopeRows}}
+
+{{#rubySchemeDescriptionBlocks}}
+### Security schemes
+
+{{#rubySchemeDescriptions}}
+- `{{schemeId}}`: {{{line}}}
+{{/rubySchemeDescriptions}}
+
+{{/rubySchemeDescriptionBlocks}}
+### Credentials
+
+A credential comes from the first of: the value you pass to the constructor, for a Bearer token a token provider (`token_provider:`, called for every request), and the environment variable of its security scheme. The variable is read only when neither was passed, once, when the authenticator is built, and an empty variable counts as unset. A client whose required credential is missing is not built: the constructor raises `ArgumentError`.
+{{#rubyEnvVarBlocks}}
+
+| Security scheme | Credential | Environment variable |
+|---|---|---|
+{{#securitySchemeEnvVars}}
+| `{{schemeId}}` | `{{fieldSnake}}` | `{{envName}}` |
+{{/securitySchemeEnvVars}}
+
+An authenticator you build without a scheme (`{{clientClassName}}.with_token`, or `BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envTokenVariable}}`, `{{envUsernameVariable}}`, `{{envPasswordVariable}}` or `{{envApiKeyVariable}}`.
+{{/rubyEnvVarBlocks}}
+
+{{#rubySchemeClientBlocks}}
+### Credentials per security scheme
+
+`{{clientClassName}}.new` takes one optional credential for each security scheme of the API, named after the scheme: {{#rubyClientSchemes}}`{{argName}}:`{{separator}}{{/rubyClientSchemes}}. Each operation uses the credential of the first scheme in its own security requirement that you configured; there is no per-call override. An optional `authenticator` (the first argument) serves any operation no scheme credential matches, and an operation that declares no security sends no credential of its own. The client is refused, with an `ArgumentError`, when it gets no credential at all.
+
+{{/rubySchemeClientBlocks}}
+{{#rubyDeviceBlocks}}
+The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization() to get the user code and verification URI to show to the user, then poll_for_token() to wait for the approval.
+
+{{/rubyDeviceBlocks}}
+{{#rubyDigestBlocks}}
+HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
+
+{{/rubyDigestBlocks}}
+See [SKILLS.md](SKILLS.md) for authentication, errors, transport options and a worked example.
+
+### Cookie parameters
+
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ArgumentError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
+
+### Errors
+
+An `ApiException` (and every subclass, `NetworkException` included) carries `status_code`, `response_headers`, `response_body`, `error_body`, `request_method` and `request_path`, the path of the request without its query string. The message names them as `Request: GET /items/1` after the status code line.
+
+An operation that declares an error response with a schema raises a class of its own for it: one error class per distinct schema, named after the schema with an `Error` suffix, subclassing the class of the status it is declared under (`4XX` gives `ClientException`, `5XX` gives `ServerException`, `default` gives `ApiException`). Its `error_body` is the decoded schema object, and the same status can be a different class in two operations. A body that does not match the schema never hides the real error: the status error is raised with the raw body and the decoding failure as its `cause`. `retryable?` is true for the statuses the client itself retries and `request_id` is the `x-request-id` response header. A response body that cannot be decoded raises a `SerializationException` carrying `status_code`, `response_headers`, `response_body`, `request_method` and `request_path`.
+
+**Discriminator no-match raises.** A `oneOf` payload whose discriminator value is missing, or whose
+value is not listed in the schema's `discriminator.mapping`, raises
+`SerializationException` instead of silently falling through to the
+base type.
+
+### Operations with several success responses
+
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `<variant>_variant?` tells which schema it holds and `as_<variant>` reads it.
+
+### Models
+
+Models are immutable: a model has no writers. `with` returns a copy with the given attributes replaced and leaves the original as it was, and `additional_properties` holds the extra keys of a schema that allows them.
+
+### Closing the client
+
+`client.close` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `RuntimeError`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a `Faraday::Connection` you supplied.
+
+### Response compression
+
+The SDK asks for `gzip, deflate` and decompresses the body itself; `br` and `zstd` are also advertised when the optional `brotli` and `zstd-ruby` gems are installed (the `optional` group in the `Gemfile`). A body that cannot be decoded raises an `ApiException` carrying the response's status.
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder.content_decoder('zstd', ->(encoded) { Zstd.decompress(encoded) })`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
+### Logging
+
+The SDK writes no log. To log requests, supply a `Faraday::Connection` with the logging middleware you want through `TransportOptions.builder.connection(...)`. Authorization headers and other credentials are never part of an error message or of `inspect`.
+
+### Configuration and transport options
+
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+`TransportOptions.builder` sets `timeout` (milliseconds, one end-to-end budget across redirects; a non-positive value raises `ArgumentError`), `proxy`, `verify_ssl`, `ca_cert_path`, `follow_redirects`, `max_redirects`, `user_agent`, `default_headers`, `inject_request_id`, `max_retries` and `max_response_bytes`. The proxy is exactly what you configure: `HTTP_PROXY` and `NO_PROXY` are ignored.
+
 ### Versioning
 
-The gem follows semantic versioning (`{{gemVersion}}` today). The supported Ruby versions are `>= 4.0` today; dropping an end-of-life Ruby is a minor release.
+The version of this package is `{{gemVersion}}`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
 
-## Dependency audit
+## Development
+
+The package has a `Makefile` with a target for each step below.
+
+```bash
+bundle install
+```
+
+### Build
+
+```bash
+make build
+```
+
+### Test
+
+```bash
+bundle exec rake test
+```
+
+### Format and lint
+
+`rubocop` is the formatter and the linter. Lint without modifying
+files, then auto-correct in place:
+
+```bash
+bundle exec rubocop          # lint only
+bundle exec rubocop -A       # auto-correct (format)
+```
+
+`steep` type-checks the gem against the bundled RBS signatures in
+`sig/`:
+
+```bash
+bundle exec steep check
+```
+
+### Dependency audit
 
 ```bash
 make audit
@@ -315,7 +371,7 @@ make audit
 
 Fails when a dependency has a known vulnerability (`bundle-audit check --update`, every locked gem).
 
-## Gem
+### Package
 
 - Name: `{{gemName}}`
 - Version: `{{gemVersion}}`
@@ -333,29 +389,9 @@ Fails when a dependency has a known vulnerability (`bundle-audit check --update`
 - Issues: {{{.}}}
 {{/rubyIssueLinks}}
 
-## Caveats
+## Platform notes
 
-### Decimal / `format: number` precision
-
-`format: decimal` / `format: number` values are typed as `BigDecimal`
-(stdlib `bigdecimal`). A typed field is read from the JSON text with
-`decimal_class: BigDecimal`, so no digit passes through a binary float, and it
-is written back as a bare JSON number in plain notation with no exponent. A
-decoded value keeps the decimal places it was read with, so `12.50` is written
-as `12.50`. A
-`type: string` decimal is read from a JSON string only and written as a JSON
-string. A number in an untyped or free-form value is still a `Float`, and
-`format: float` / `format: double` map to `Float`, which **cannot** represent
-every decimal fraction exactly (`0.1 + 0.2` is `0.30000000000000004`): do not
-use a `Float`-typed field for money.
-
-`format: int64` is unaffected — Ruby's `Integer` is arbitrary-
-precision (`Bignum`) and represents the full 64-bit range without
-loss.
-
-### `format: byte` is base64-decoded into binary Strings
-
-Properties typed `string` + `format: byte` are exposed as raw,
+**`format: byte` is base64-decoded into binary Strings.** Properties typed `string` + `format: byte` are exposed as raw,
 binary-encoded Ruby `String`s on the model surface — **not** as the
 base64 text from the wire. The transport layer base64-decodes on
 read and base64-encodes (strict, no line breaks) on write.
@@ -375,68 +411,44 @@ Assigning a non-base64 string when serializing raises
 `SerializationException`. Round-tripping a wire value preserves the
 original bytes exactly.
 
-### `format: uuid` is a validated String
-
-Properties typed `string` + `format: uuid` remain Ruby `String`s
+**`format: uuid` is a validated String.** Properties typed `string` + `format: uuid` remain Ruby `String`s
 (no `uuid` gem dependency), but are validated against RFC 4122
 canonical form (`/\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/`) on both
 the deserialize and serialize paths. Invalid values raise
 `SerializationException`. Use `SecureRandom.uuid` to generate new
 identifiers.
 
-### Optional and nullable are not told apart
+## Caveats
 
-A property that is optional and a property that is nullable both read as `nil` when absent or `null`. Use `with` to build a changed copy of a model (models have no writers) and `additional_properties` where the schema allows extras. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
+### Decimal precision
 
-### An unknown enum value or discriminator fails loudly
+`format: decimal` / `format: number` values are typed as `BigDecimal`
+(stdlib `bigdecimal`). A typed field is read from the JSON text with
+`decimal_class: BigDecimal`, so no digit passes through a binary float, and it
+is written back as a bare JSON number in plain notation with no exponent. A
+decoded value keeps the decimal places it was read with, so `12.50` is written
+as `12.50`. A
+`type: string` decimal is read from a JSON string only and written as a JSON
+string. A number in an untyped or free-form value is still a `Float`, and
+`format: float` / `format: double` map to `Float`, which **cannot** represent
+every decimal fraction exactly (`0.1 + 0.2` is `0.30000000000000004`): do not
+use a `Float`-typed field for money.
 
-A response holding an enum value the SDK does not list, or a discriminator it does not map, raises `SerializationException` instead of being kept as a raw value.
+`format: int64` is unaffected — Ruby's `Integer` is arbitrary-
+precision (`Bignum`) and represents the full 64-bit range without
+loss.
 
-### Repeated response headers
+### Optional and nullable
 
-`headers` of a response is a `ResponseHeaders`: every line of a header the server sent several times is kept as its own value, in the order received, and nothing is joined. `get(name)` returns the first value, or `nil` when the header is absent. `get_fields(name)` returns an array of every value, `Set-Cookie` included, and an empty array when the header is absent. Names are matched without regard to case, and a `Set-Cookie` whose `Expires` date contains a comma comes back intact.
+A property that is optional and a property that is nullable are both `nil`, so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `nil` the key is still sent, with an empty value (`?key=`).
 
-### Several 2xx responses decode by status
+### Unknown enum values and discriminators
 
-An operation that declares different schemas for several 2xx statuses returns the union, and the body is decoded as the schema of the status the response actually carries; use `as_<variant>`, `<variant>_variant?` and `from_<variant>` on the union module to narrow the result.
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
 
-### Discriminator no-match raises
+### Response headers
 
-A `oneOf` payload whose discriminator value is missing, or whose
-value is not listed in the schema's `discriminator.mapping`, raises
-`SerializationException` instead of silently falling through to the
-base type.
-
-## Not supported
-
-### Webhooks and callbacks
-
-This SDK is **client → server** only. Spec entries describing
-server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
-per-operation `callbacks` — are intentionally skipped during code
-generation. If you need to receive webhook deliveries, write the
-handler yourself and use this SDK only to deserialize the incoming
-payload (e.g. by reusing the relevant request-body model).
-
-### XML bodies and `nodeType`
-
-Only JSON, form, multipart and binary bodies are generated. `application/xml` request and response bodies and the `xml` schema keywords (`nodeType`, `attribute`, `wrapped`) are not supported.
-
-### Link Objects
-
-Response Link Objects are ignored; follow links in your own code.
-
-### Mutual TLS security schemes
-
-`mutualTLS` security schemes are not generated. Supply a client certificate through your own `Faraday::Connection` (see Custom HTTP client).
-
-### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
-
-JSON Schema 2019-09 keywords for "if field X is present, field Y is
-also required" are **not enforced** by this SDK. No mainstream
-OpenAPI client codegen implements them. The server is the authoritative
-validator; if you want client-side checking, plug in a JSON Schema
-validator library for your language.
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `get(name)` returns the first value and `get_fields(name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Schema constraints
 
@@ -454,6 +466,36 @@ rely on the order of any other kind of member.
 
 Constraint validation can be turned on with the `validate_constraints` configuration option, which is off by default. The SDK then checks every request body against the `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`, `minProperties` and `maxProperties` keywords of its schema and of the models it holds before the request is sent, and refuses a body that breaks one with an argument error such as `Invalid request body: label must be at least 2 characters long`. Responses are never checked, and a pattern the regular expression engine cannot compile is not enforced.
 
+## Not supported
+
+### Webhooks and callbacks
+
+This SDK is **client → server** only. Spec entries describing
+server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
+per-operation `callbacks` — are intentionally skipped during code
+generation. If you need to receive webhook deliveries, write the
+handler yourself and use this SDK only to deserialize the incoming
+payload (e.g. by reusing the relevant request-body model).
+
+### XML bodies and `nodeType`
+
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
+
+### Link Objects
+
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
+
+### Mutual TLS security schemes
+
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own `Faraday::Connection` and pass it as described under Custom HTTP client.
+
+### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
+
+JSON Schema 2019-09 keywords for "if field X is present, field Y is
+also required" are **not enforced** by this SDK. No mainstream
+OpenAPI client codegen implements them. The server is the authoritative
+validator; if you want client-side checking, plug in a JSON Schema
+validator library for your language.
 
 ### SOCKS proxies
 
@@ -473,36 +515,3 @@ into the generated tree as part of your release pipeline before
 publishing to a registry — most registries warn or block on a missing
 file, and the GitHub license auto-detect cannot pick up a manifest-only
 declaration.
-
-## Development
-
-### Install
-
-```bash
-bundle install
-```
-
-### Test
-
-```bash
-bundle exec rake test
-```
-
-### Lint / Format
-
-`rubocop` is the formatter and the linter. Lint without modifying
-files, then auto-correct in place:
-
-```bash
-bundle exec rubocop          # lint only
-bundle exec rubocop -A       # auto-correct (format)
-```
-
-### Static analysis
-
-`steep` type-checks the gem against the bundled RBS signatures in
-`sig/`:
-
-```bash
-bundle exec steep check
-```

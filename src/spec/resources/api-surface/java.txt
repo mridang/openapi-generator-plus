@@ -231,7 +231,7 @@ com.example.petstore.ObjectSerializer: public <T> T resolveAnyOf(java.lang.Strin
 com.example.petstore.ObjectSerializer: public <T> T resolveOneOf(java.lang.String, java.util.List<java.util.function.Function<java.lang.String, T>>)
 com.example.petstore.ObjectSerializer: public com.example.petstore.ObjectSerializer()
 com.example.petstore.ObjectSerializer: public java.lang.String serialize(java.lang.Object)
-com.example.petstore.ObjectSerializer: public java.util.Map<java.lang.String, java.lang.String> toWireMap(java.lang.Object)
+com.example.petstore.ObjectSerializer: public java.util.Map<java.lang.String, java.lang.String> toWireMap(java.lang.String, java.lang.Object)
 com.example.petstore.ObjectSerializer: public static boolean structuralEquals(java.lang.Object, java.lang.Object)
 com.example.petstore.ObjectSerializer: public static final int MAX_JSON_DEPTH
 com.example.petstore.ObjectSerializer: public static int structuralHashCode(java.lang.Object)

@@ -33,7 +33,7 @@ public sealed class StreamOptions
         init =>
             _idleTimeout = value is < 0
                 ? throw new ArgumentException(
-                    $"Invalid idleTimeout: must not be negative (got {value})",
+                    $"Invalid idleTimeout: must be a non-negative number of milliseconds (got {value})",
                     nameof(value)
                 )
                 : value;

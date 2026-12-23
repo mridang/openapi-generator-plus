@@ -1,8 +1,8 @@
 # {{{appNameBaseMarkdown}}} SDK
 
 Auto-generated TypeScript SDK client for the {{{appNameMarkdown}}} API.
-{{#infoBlocks}}
 
+{{#infoBlocks}}
 ## API information
 
 {{#summaryLines}}
@@ -26,33 +26,11 @@ Auto-generated TypeScript SDK client for the {{{appNameMarkdown}}} API.
 {{/termsLines}}
 
 {{/infoBlocks}}
-
 ## Requirements
 
 - **Node.js**: 22 LTS or newer (`engines.node >= 22`)
 - **Package manager**: npm 10.x (bundled with Node 22) or pnpm
 - **TypeScript**: 5.7 or newer (installed as a devDependency)
-
-## Runtime support
-
-The HTTP transport ships in two variants resolved automatically by the
-package's [subpath imports](https://nodejs.org/api/packages.html#subpath-imports)
-(`#transport`); both share a single `AbstractApiClient` built on Web-standard
-`fetch` / `crypto` / `DecompressionStream`, so redirect handling, decompression,
-charset decoding, and header injection are identical everywhere:
-
-- **Node.js** resolves to the `undici`-backed transport, with full support for
-  proxy routing, custom CA certificates, and TLS-verification toggling. `undici`
-  is an `optionalDependency` — installed on Node, skipped elsewhere.
-- **Deno, Bun, and edge runtimes** (Cloudflare Workers, Vercel Edge) resolve to a
-  portable transport that uses only the Fetch API and imports no `undici` or
-  `node:*` module, so the package loads on runtimes that provide `fetch` but no
-  Node built-ins. Proxy / custom-CA / TLS-off are not expressible through the
-  standard Fetch API there, so requesting one throws a `TypeError` rather
-  than being silently ignored; everything else (including the `maxRedirects`
-  cap) works unchanged. Browsers are best-effort only — the manual redirect loop
-  relies on reading `Location` from a `redirect: 'manual'` response, which CORS
-  makes opaque.
 
 ## Installation
 
@@ -87,10 +65,7 @@ declares headers also has a `<Operation>ResponseHeaders` type;
 
 ### Timeouts
 
-`TransportOptions.builder().timeout(5000)` sets one end-to-end budget in
-milliseconds (a positive number) for the whole call, redirects and retries
-included. A call that exceeds it fails with `NetworkTimeoutException`. The default is
-60 seconds; `timeout(null)` waits indefinitely.
+`TransportOptions.builder().timeout(5000)` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `null` waits indefinitely.
 
 `TransportOptions.builder().maxResponseBytes(n)` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
@@ -110,166 +85,11 @@ Set `clock` in the `{{clientClassName}}Options` argument, as `{ clock }`, to inj
 
 ### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access
-token is dropped (the refresh token is kept) and the request is sent once more
-with fresh headers. A second 401 is raised as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not replayed, and API key, basic and bearer authenticators never replay.
-
-### Response compression
-
-The SDK asks for a compressed response (`Accept-Encoding: gzip, deflate, br`, and `zstd` where
-the running Node.js decodes it) unless you set your own `Accept-Encoding`, and decodes the body
-before it reaches you, so `ApiResult.rawBody` is always the decoded text. A body whose
-`Content-Encoding` does not match its bytes fails with an `ApiException` instead of being passed on
-corrupt.
-
-To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder('zstd', (encoded) => decompress(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
-
-### Logging
-
-The SDK writes nothing to the console or to a logger. To log requests, wrap the `fetch` you pass
-to `TransportOptions.builder().fetch(...)`; log the method and URL, never the headers, which carry
-credentials. An `ApiException` renders its response headers with the credential-bearing ones masked
-(`{{secretPlaceholder}}`), so logging `error.toString()` is safe.
-
-### Versioning and support
-
-The package follows [semantic versioning](https://semver.org): a patch release fixes bugs, a minor
-release adds API without breaking any, and a breaking change is a major release. The supported
-runtimes are the Node.js releases that are not end-of-life (`engines.node >= 22`); a release that
-drops one is a major release.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
 ### Request id
 
-`TransportOptions.builder().injectRequestId(true)` adds a unique `X-Request-ID`
-header to every request unless you set your own (header names are matched
-case-insensitively). Quote it when you report a problem with a call.
-
-### Per-call options
-
-Every operation takes a trailing `RequestOptions` object. Besides the `signal` below it
-carries four overrides for that one call: `timeout` (milliseconds, a positive number,
-or `null` to wait indefinitely), `maxRetries` (a non-negative integer, `0` disables
-retries), `headers` (extra request headers) and `rawQuery` (query text). They replace the
-transport's `timeout` and `maxRetries` for the call; `headers` replace a client default or
-an operation header of the same name, whatever its case, but never the authentication
-headers. `rawQuery` appends query text after the encoded query parameters exactly as
-written, for a parameter the specification does not declare; it may hold only URL query
-characters and complete percent-encodings, and anything else is refused before the
-request is sent. A value that is not valid throws a `TypeError` before anything is sent.
-
-{{#requestExamples}}
-```typescript file
-import { {{clientClassName}} } from '{{npmName}}';
-
-async function {{nickname}}WithinTwoSeconds(client: {{clientClassName}}): Promise<void> {
-  await client.{{clientPropertyName}}.{{nickname}}({{#leadingArguments}}{{.}}, {{/leadingArguments}}{ timeout: 2000, maxRetries: 0, headers: { 'X-Trace-Id': 'abc' } });
-}
-```
-{{/requestExamples}}
-
-{{#schemeDescriptionBlocks}}
-### Operations and OAuth scopes
-
-Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
-
-| Operation | Method and path | OAuth scopes |
-| --- | --- | --- |
-{{#apiInfo.apis}}
-{{#operations.operation}}
-| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{vendorExtensions.nodeScopeCell}}} |
-{{/operations.operation}}
-{{/apiInfo.apis}}
-
-### Security schemes
-
-{{#schemeDescriptionLines}}
-- `{{schemeId}}`: {{{descriptionLine}}}
-{{/schemeDescriptionLines}}
-
-{{/schemeDescriptionBlocks}}
-
-### Credentials
-
-An authenticator takes its credential from the argument you pass. When you pass none, it
-reads an environment variable once, when it is built (an empty variable counts as unset):
-`{{envTokenVariable}}` for `{{clientClassName}}.withToken` and `BearerAuthenticator`,
-`{{envApiKeyVariable}}` for `ApiKeyAuthenticator`, and `{{envUsernameVariable}}` with
-`{{envPasswordVariable}}` for `BasicAuthenticator`. The authenticator of a security scheme
-reads the variable named for that scheme, so two schemes with a field of the same name never
-share a variable:
-
-{{#schemeEnvironmentLines}}
-- `{{className}}`: {{{envVarsText}}}
-{{/schemeEnvironmentLines}}
-
-The OAuth 2.0 and OpenID Connect authenticators take their credentials as arguments only. A
-credential that is missing from both throws a `TypeError` when the authenticator (and so the client)
-is built, never at the first call. `BearerAuthenticator` and `withToken` also take a function in place
-of the token; it is called for every request, so a token that rotates is always current:
-
-```typescript file
-import { {{clientClassName}} } from '{{npmName}}';
-
-function clientWithRotatingToken(readToken: () => Promise<string>): {{clientClassName}} {
-  return {{clientClassName}}.withToken('https://api.example.com', async () => await readToken());
-}
-```
-{{#deviceFlowBlocks}}
-
-The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and verification URI to show to the user, then pollForToken() to wait for the approval.
-{{/deviceFlowBlocks}}
-{{#decided.clientDigestAuthBlocks}}
-
-HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
-{{/decided.clientDigestAuthBlocks}}
-
-{{#clientSchemeBlocks}}
-### Credentials per security scheme
-
-`{{clientClassName}}` takes one optional credential for each security scheme of the API, named after the scheme:{{#clientSchemeItems}} `{{item}}`{{separator}}{{/clientSchemeItems}}. Pass them as an object in place of the authenticator:
-
-```typescript file
-import { {{clientClassName}}, type Authenticator } from '{{npmName}}';
-
-function clientWithSchemeCredential(schemeAuthenticator: Authenticator): {{clientClassName}} {
-  return new {{clientClassName}}({ {{#firstClientSchemes}}{{paramName}}{{/firstClientSchemes}}: schemeAuthenticator });
-}
-```
-
-Each operation uses the credential of the first scheme in its own security requirement that you gave, so a credential is only sent to an operation whose spec names its scheme, and there is no per-call override. An optional `authenticator` in the same object serves any operation none of your scheme credentials matches. An operation the spec marks as needing no authentication never sends a credential. The client takes its base URL from the first credential given (`authenticator` first), and is refused with a `TypeError` when it gets none.
-
-{{/clientSchemeBlocks}}
-### Cookie parameters
-
-A cookie parameter is sent exactly as you give it when every character is an RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. The SDK does not encode it for you, so percent-encode a value that holds any other character before you pass it. A value that holds one is refused with a `TypeError` before anything is sent.
-
-### Closing the client
-
-`await client.close()` (or `await using client = ...`) closes the client gracefully. It marks the client closed at once; a call started afterwards fails with the error `ApiClient has been closed and can no longer send requests`. A call already running finishes, and the connection pool the SDK created for itself is released when the last of them completes, or straight away when none is running. Closing never waits for a running call, so a call with no timeout cannot make it hang; cancel one call with its own `signal`. Streams that are still open are cancelled. A `fetch` you supplied is never closed, and closing a second time does nothing.
-
-### Models
-
-Models are immutable: every field is `readonly`, so a changed model is a new one. `with` returns a
-copy with the given fields replaced and leaves the original alone. Building a model validates
-nothing: the constructor accepts any value and never throws, so the types you wrote are the only
-check until the model is decoded (see "Unknown enum values and discriminators").
-
-{{#firstModels}}
-```typescript file
-import { {{classname}} } from '{{npmName}}';
-
-function copyOf(original: {{classname}}): {{classname}} {
-  return original.with({});
-}
-```
-{{/firstModels}}
-
-### Dates
-
-A `format: date` value is a plain `YYYY-MM-DD` string, in models and in parameters alike. It is
-validated (it must name a real calendar day; a date-time is refused), sent exactly as given and
-read back as the same string, so it never moves with a time zone. A `Date` is also accepted where
-a date goes in, and is sent as its UTC date. A `format: date-time` value is a `Date`.
+The SDK sends no request id by default. `TransportOptions.builder().injectRequestId(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
 
 ### Cancellation
 
@@ -443,6 +263,29 @@ void client;
 
 A new operation in the API adds a member to the interface, so a fake typed as the whole interface stops compiling after you regenerate; type it as `Partial` of the interface and cast, as above, so only the operation you fake is written.
 
+### Per-call options
+
+Every operation takes a trailing `RequestOptions` object. Besides the `signal` below it
+carries four overrides for that one call: `timeout` (milliseconds, a positive number,
+or `null` to wait indefinitely), `maxRetries` (a non-negative integer, `0` disables
+retries), `headers` (extra request headers) and `rawQuery` (query text). They replace the
+transport's `timeout` and `maxRetries` for the call; `headers` replace a client default or
+an operation header of the same name, whatever its case, but never the authentication
+headers. `rawQuery` appends query text after the encoded query parameters exactly as
+written, for a parameter the specification does not declare; it may hold only URL query
+characters and complete percent-encodings, and anything else is refused before the
+request is sent. A value that is not valid throws a `TypeError` before anything is sent.
+
+{{#requestExamples}}
+```typescript file
+import { {{clientClassName}} } from '{{npmName}}';
+
+async function {{nickname}}WithinTwoSeconds(client: {{clientClassName}}): Promise<void> {
+  await client.{{clientPropertyName}}.{{nickname}}({{#leadingArguments}}{{.}}, {{/leadingArguments}}{ timeout: 2000, maxRetries: 0, headers: { 'X-Trace-Id': 'abc' } });
+}
+```
+{{/requestExamples}}
+
 ### Hooks and telemetry
 
 A call hook is one small, optional object that runs around every operation call. Before the request is sent it can read and edit the request headers, and when the call ends it is told the status or the error. A client with no hook does nothing extra. The hook runs once per call, however many sends happen inside it (transport retries, the one replay after a 401), and also when you supply the transport.
@@ -479,19 +322,161 @@ const authenticator = new BearerAuthenticator('https://api.example.com', 'your-t
 const traced = new {{clientClassName}}(authenticator, undefined, { callHook: createOpenTelemetryCallHook() });
 ```
 
-## Develop
+### Operations and OAuth scopes
+
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+{{#apiInfo.apis}}
+{{#operations.operation}}
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{{vendorExtensions.nodeScopeCell}}} |
+{{/operations.operation}}
+{{/apiInfo.apis}}
+
+{{#schemeDescriptionBlocks}}
+### Security schemes
+
+{{#schemeDescriptionLines}}
+- `{{schemeId}}`: {{{descriptionLine}}}
+{{/schemeDescriptionLines}}
+
+{{/schemeDescriptionBlocks}}
+### Credentials
+
+An authenticator takes its credential from the argument you pass. When you pass none, it
+reads an environment variable once, when it is built (an empty variable counts as unset):
+`{{envTokenVariable}}` for `{{clientClassName}}.withToken` and `BearerAuthenticator`,
+`{{envApiKeyVariable}}` for `ApiKeyAuthenticator`, and `{{envUsernameVariable}}` with
+`{{envPasswordVariable}}` for `BasicAuthenticator`. The authenticator of a security scheme
+reads the variable named for that scheme, so two schemes with a field of the same name never
+share a variable:
+
+{{#schemeEnvironmentLines}}
+- `{{className}}`: {{{envVarsText}}}
+{{/schemeEnvironmentLines}}
+
+The OAuth 2.0 and OpenID Connect authenticators take their credentials as arguments only. A
+credential that is missing from both throws a `TypeError` when the authenticator (and so the client)
+is built, never at the first call. `BearerAuthenticator` and `withToken` also take a function in place
+of the token; it is called for every request, so a token that rotates is always current:
+
+```typescript file
+import { {{clientClassName}} } from '{{npmName}}';
+
+function clientWithRotatingToken(readToken: () => Promise<string>): {{clientClassName}} {
+  return {{clientClassName}}.withToken('https://api.example.com', async () => await readToken());
+}
+```
+{{#deviceFlowBlocks}}
+
+The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and verification URI to show to the user, then pollForToken() to wait for the approval.
+{{/deviceFlowBlocks}}
+{{#decided.clientDigestAuthBlocks}}
+
+HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
+{{/decided.clientDigestAuthBlocks}}
+
+{{#clientSchemeBlocks}}
+### Credentials per security scheme
+
+`{{clientClassName}}` takes one optional credential for each security scheme of the API, named after the scheme:{{#clientSchemeItems}} `{{item}}`{{separator}}{{/clientSchemeItems}}. Pass them as an object in place of the authenticator:
+
+```typescript file
+import { {{clientClassName}}, type Authenticator } from '{{npmName}}';
+
+function clientWithSchemeCredential(schemeAuthenticator: Authenticator): {{clientClassName}} {
+  return new {{clientClassName}}({ {{#firstClientSchemes}}{{paramName}}{{/firstClientSchemes}}: schemeAuthenticator });
+}
+```
+
+Each operation uses the credential of the first scheme in its own security requirement that you gave, so a credential is only sent to an operation whose spec names its scheme, and there is no per-call override. An optional `authenticator` in the same object serves any operation none of your scheme credentials matches. An operation the spec marks as needing no authentication never sends a credential. The client takes its base URL from the first credential given (`authenticator` first), and is refused with a `TypeError` when it gets none.
+
+{{/clientSchemeBlocks}}
+### Cookie parameters
+
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `TypeError` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
+
+### Errors
+
+An `ApiException` and every subclass carry the request that failed: `requestMethod` and `requestPath` (the path without its query string), next to the status code, the headers and the body. The query string is left out, so a key or token sent in it never reaches a log.
+
+### Operations with several success responses
+
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. `isVariant()` tells which schema it holds and `asVariant()` reads it.
+
+### Models
+
+Models are immutable: every field is `readonly`, so a changed model is a new one. `with` returns a
+copy with the given fields replaced and leaves the original alone. Building a model validates
+nothing: the constructor accepts any value and never throws, so the types you wrote are the only
+check until the model is decoded (see "Unknown enum values and discriminators").
+
+{{#firstModels}}
+```typescript file
+import { {{classname}} } from '{{npmName}}';
+
+function copyOf(original: {{classname}}): {{classname}} {
+  return original.with({});
+}
+```
+{{/firstModels}}
+
+**Dates.** A `format: date` value is a plain `YYYY-MM-DD` string, in models and in parameters alike. It is
+validated (it must name a real calendar day; a date-time is refused), sent exactly as given and
+read back as the same string, so it never moves with a time zone. A `Date` is also accepted where
+a date goes in, and is sent as its UTC date. A `format: date-time` value is a `Date`.
+
+### Closing the client
+
+`await client.close()` closes the client, and closing it twice does nothing more. `await using` closes it for you. The client is marked closed at once, so a call that starts afterwards fails with `Error`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a `fetch` you supplied.
+
+### Response compression
+
+The SDK asks for a compressed response (`Accept-Encoding: gzip, deflate, br`, and `zstd` where
+the running Node.js decodes it) unless you set your own `Accept-Encoding`, and decodes the body
+before it reaches you, so `ApiResult.rawBody` is always the decoded text. A body whose
+`Content-Encoding` does not match its bytes fails with an `ApiException` instead of being passed on
+corrupt.
+
+To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions.builder().contentDecoder('zstd', (encoded) => decompress(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
+
+### Logging
+
+The SDK writes nothing to the console or to a logger. To log requests, wrap the `fetch` you pass
+to `TransportOptions.builder().fetch(...)`; log the method and URL, never the headers, which carry
+credentials. An `ApiException` renders its response headers with the credential-bearing ones masked
+(`{{secretPlaceholder}}`), so logging `error.toString()` is safe.
+
+### Configuration and transport options
+
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
+
+### Versioning
+
+The version of this package is `{{packageVersion}}`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
+
+## Development
+
+The package has a `Makefile` with a target for each step below.
 
 ```bash
 npm install
 ```
 
-## Test
+### Build
+
+```bash
+npm run build
+```
+
+### Test
 
 ```bash
 npm test
 ```
 
-## Tooling
+### Format and lint
 
 The package ships with a formatter, linter and static analyser, all
 runnable via the matching npm scripts:
@@ -503,13 +488,13 @@ npm run typecheck  # tsc --noEmit (strict mode)
 npm run build      # tsc (emit to ./dist)
 ```
 
-## Dependency audit
+### Dependency audit
 
 ```bash
 npm audit --omit=dev   # or: make audit
 ```
 
-## Package
+### Package
 
 - Name: `{{npmName}}`
 - Version: `{{packageVersion}}`
@@ -530,9 +515,30 @@ npm audit --omit=dev   # or: make audit
 - Issues: {{{.}}}
 {{/issueTrackerUrlLines}}
 
+## Platform notes
+
+**Runtime support.** The HTTP transport ships in two variants resolved automatically by the
+package's [subpath imports](https://nodejs.org/api/packages.html#subpath-imports)
+(`#transport`); both share a single `AbstractApiClient` built on Web-standard
+`fetch` / `crypto` / `DecompressionStream`, so redirect handling, decompression,
+charset decoding, and header injection are identical everywhere:
+
+- **Node.js** resolves to the `undici`-backed transport, with full support for
+  proxy routing, custom CA certificates, and TLS-verification toggling. `undici`
+  is an `optionalDependency` — installed on Node, skipped elsewhere.
+- **Deno, Bun, and edge runtimes** (Cloudflare Workers, Vercel Edge) resolve to a
+  portable transport that uses only the Fetch API and imports no `undici` or
+  `node:*` module, so the package loads on runtimes that provide `fetch` but no
+  Node built-ins. Proxy / custom-CA / TLS-off are not expressible through the
+  standard Fetch API there, so requesting one throws a `TypeError` rather
+  than being silently ignored; everything else (including the `maxRedirects`
+  cap) works unchanged. Browsers are best-effort only — the manual redirect loop
+  relies on reading `Location` from a `redirect: 'manual'` response, which CORS
+  makes opaque.
+
 ## Caveats
 
-### Decimal / `format: number` precision
+### Decimal precision
 
 A bare `type: number` and a `format: decimal` value, number- or
 string-shaped, are a `Decimal` from the `decimal.js` package
@@ -556,36 +562,23 @@ is written back as a bare JSON number. Reading it needs the `JSON.parse`
 source-text access of Node 21 and newer; a runtime without that access
 refuses an `int64` above 2^53 instead of rounding it.
 
-An integer with no `format` stays a `number` (decision D252), so an
+An integer with no `format` stays a `number`, so an
 identifier above 2^53 − 1 declared without a format is still rounded by
 `JSON.parse`. Declare such a field `format: int64` to get the exact type.
 
 Source: ECMA-262 §6.1.6.1.
 
-### Optional versus nullable
+### Optional and nullable
 
-A property that is optional and nullable cannot tell "absent" from "null" on the way out: a
-`null` or `undefined` value is left out of the request body in both cases. Only a property
-that is required and nullable is always sent, as `null` when it has no value. On the way in,
-a `null` on the wire is kept as `null` and a missing key stays `undefined`. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
+A property that is optional and a property that is nullable are both optional fields. A missing key reads as `undefined` and an explicit `null` as `null`, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `null` the key is still sent, with an empty value (`?key=`).
 
 ### Unknown enum values and discriminators
 
-Validation happens when a response is decoded, never when a model is built. An enum value the
-spec does not list, a missing required field, a value of the wrong type and a discriminator value
-that maps to no model fail loudly with a `SerializationException`. They are never coerced to a default or kept as a raw string,
-so a server that adds a value is noticed instead of silently mishandled.
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
 
-### Repeated response headers
+### Response headers
 
-`ApiResult.headers` is a `ResponseHeaders` keyed by lower-cased name. Every line of a header the server repeats (`Link`, `Set-Cookie`) is kept as its own value, in the order received, and nothing is joined. `get(name)` returns the first value, or `undefined` when the response carried none. `getAll(name)` returns every value as a new array, empty when the response carried none. Names match without regard to case, and `names()` lists the headers the response carried. A `Set-Cookie` whose `Expires` contains a comma comes back intact through `getAll`.
-
-### Configuration and TransportOptions are separate
-
-`Configuration` holds what belongs to the API (the base URL, the default headers, the client
-signal) and `TransportOptions` holds what belongs to the connection (TLS, proxy, timeout, retries,
-redirects, the request id). They stay two objects on purpose: the same API can be reached through
-different transports and one transport can serve several APIs. Pass each to the place that takes it.
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `get(name)` returns the first value and `getAll(name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Schema constraints
 
@@ -615,6 +608,18 @@ generation. If you need to receive webhook deliveries, write the
 handler yourself and use this SDK only to deserialize the incoming
 payload (e.g. by reusing the relevant request-body model).
 
+### XML bodies and `nodeType`
+
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
+
+### Link Objects
+
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
+
+### Mutual TLS security schemes
+
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own `fetch` and pass it as described under Custom HTTP client.
+
 ### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
 
 JSON Schema 2019-09 keywords for "if field X is present, field Y is
@@ -622,20 +627,6 @@ also required" are **not enforced** by this SDK. No mainstream
 OpenAPI client codegen implements them. The server is the authoritative
 validator; if you want client-side checking, plug in a JSON Schema
 validator library for your language.
-
-### XML bodies and `nodeType`
-
-Request and response bodies are JSON (or form and multipart); XML bodies and the
-`xml.nodeType` annotation are not generated.
-
-### Link Objects
-
-OpenAPI `links` on a response are ignored; follow-up calls are made explicitly.
-
-### Mutual TLS
-
-Client certificates (mutual TLS) are not configurable. `caCertPath` and
-`verifySsl` cover server verification only.
 
 ### SOCKS proxies
 

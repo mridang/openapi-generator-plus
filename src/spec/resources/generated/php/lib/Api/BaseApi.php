@@ -894,7 +894,7 @@ class BaseApi
         }
         if ($maxRetries !== null && $maxRetries < 0) {
             throw new \InvalidArgumentException(
-                "Invalid maxRetries: must not be negative (got $maxRetries)"
+                "Invalid maxRetries: must be a non-negative integer (got $maxRetries)"
             );
         }
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -1032,6 +1032,9 @@ class BaseApi
             return $headers;
         };
 
+        /* A 401 to the caller's own Authorization says nothing about the authenticator's credential,
+         * so nothing is renewed and nothing is sent again. */
+        $renewableAuth = isset(array_change_key_case($callHeaders ?? [])['authorization']) ? null : $effectiveAuth;
         $noBody = $body === null;
         $headersForAttempt = function () use ($buildHeaders, $noBody): array {
             $built = $buildHeaders();
@@ -1096,7 +1099,7 @@ class BaseApi
                     $serializedBody,
                     $timeout,
                     $maxRetries,
-                    $effectiveAuth,
+                    $renewableAuth,
                     $errorSchemas,
                     $statusCode,
                     $responseHeaders,
@@ -1121,17 +1124,17 @@ class BaseApi
 
                 if (
                     $response->statusCode === 401
-                    && $effectiveAuth instanceof Authenticator
-                    && method_exists($effectiveAuth, 'invalidateAccessToken')
+                    && $renewableAuth instanceof Authenticator
+                    && method_exists($renewableAuth, 'invalidateAccessToken')
                     && $this->isReplayableBody($serializedBody)
                 ) {
                     /* A revoked or rotated token keeps failing while it is cached.
                      * Drop it, obtain a new one (a refresh grant first) and replay the
                      * request once. A body that cannot be replayed (a stream) is not
                      * retried, and a failed re-authentication leaves the 401 as is. */
-                    $effectiveAuth->invalidateAccessToken();
+                    $renewableAuth->invalidateAccessToken();
                     try {
-                        $retryAuthHeaders = $effectiveAuth->getAuthHeaders(CancellationScope::current());
+                        $retryAuthHeaders = $renewableAuth->getAuthHeaders(CancellationScope::current());
                     } catch (\PetstoreClient\Errors\OpenAPIException) {
                         $retryAuthHeaders = null;
                     }
@@ -1149,9 +1152,9 @@ class BaseApi
 
                 if (
                     $response->statusCode === 401
-                    && $effectiveAuth instanceof DigestAuthenticator
+                    && $renewableAuth instanceof DigestAuthenticator
                     && $this->isReplayableBody($serializedBody)
-                    && $this->acceptsChallenge($effectiveAuth, $response->headers)
+                    && $this->acceptsChallenge($renewableAuth, $response->headers)
                 ) {
                     /* HTTP Digest (D192): the challenge is answered and the request
                      * replayed once; a second 401 stands. */
@@ -1917,9 +1920,8 @@ class BaseApi
      */
     private function acceptsChallenge(DigestAuthenticator $auth, ResponseHeaders $headers): bool
     {
-        $challenge = $headers->getFirstHeader('www-authenticate');
-
-        return $challenge !== null && $auth->acceptChallenge($challenge);
+        /* A server may send one line per scheme, so every line is read, joined as one value. */
+        return $auth->acceptChallenge(implode(', ', $headers->getHeader('www-authenticate')));
     }
 
     /**

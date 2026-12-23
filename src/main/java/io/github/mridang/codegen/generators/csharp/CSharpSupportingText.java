@@ -40,10 +40,6 @@ final class CSharpSupportingText {
         return OptionalBlock.when(OptionalBlock.isSet(lookup.apply(key)));
     }
 
-    private List<Boolean> unless(String key) {
-        return OptionalBlock.when(!OptionalBlock.isSet(lookup.apply(key)));
-    }
-
     /** Adds every list and value the client-wide templates read to {@code out}. */
     void complete(Map<String, Object> out) {
         putExample(out);
@@ -284,15 +280,9 @@ final class CSharpSupportingText {
 
     private void putPackage(Map<String, Object> out) {
         final Object appName = lookup.apply("appName");
-        final Object description = lookup.apply("appDescription");
         final boolean titled = OptionalBlock.isSet(appName);
         out.put("csTitleJson", titled ? lookup.apply("appNameJson") : lookup.apply("packageName"));
         out.put("csTitleMarkdown", titled ? lookup.apply("appNameMarkdown") : lookup.apply("packageName"));
-        out.put("csAppNames", OptionalBlock.of(appName));
-        out.put("csDescribed", when("appDescription"));
-        out.put("csUndescribed", unless("appDescription"));
-        out.put("csDescriptionLines", OptionalBlock.isSet(description)
-                ? List.of(singleLine.apply(String.valueOf(description))) : List.of());
         out.put("csLicenseXml", licenseXml());
         out.put("csAuthors", when("authors"));
         out.put("csHomepages", when("homepageUrl"));

@@ -24,7 +24,7 @@ import { ApiStreamResponse } from "./api-stream-response.js";
 import { ResponseHeaders, readRetryAfter } from "./response-headers.js";
 import { BodySource } from "./body-source.js";
 import type { OpenedBody } from "./body-source.js";
-import { ObjectSerializer, isTemporalValue } from "./object-serializer.js";
+import { ObjectSerializer, isScalarObject } from "./object-serializer.js";
 import { TransportOptions, type ContentDecoder } from "./transport-options.js";
 import { systemClock, type Clock } from "./clock.js";
 import {
@@ -1539,15 +1539,6 @@ export abstract class AbstractApiClient implements ApiClient {
         url,
         fetchOptions as Parameters<typeof fetch>[1],
       );
-      /* A secret can ride in a header the fixed list does not know: one the
-       * SDK attached from an authenticator or from default headers. Those
-       * names are tracked by origin and are never sent to another origin. */
-      const attachedCredentialNames = new Set<string>(
-        [
-          ...Object.keys(this.transportOptions.defaultHeaders),
-          ...(options?.credentialHeaderNames ?? []),
-        ].map((name) => name.toLowerCase()),
-      );
       const noRedirect = options?.noRedirect === true;
       if (this.transportOptions.followRedirects && !noRedirect) {
         const maxRedirects = this.transportOptions.maxRedirects ?? 20;
@@ -1666,11 +1657,7 @@ export abstract class AbstractApiClient implements ApiClient {
 
           const redirectHeaders: Record<string, string> = {};
           for (const [k, v] of Object.entries(currentHeaders)) {
-            if (
-              crossOrigin &&
-              (SENSITIVE_HEADER_NAMES.has(k.toLowerCase()) ||
-                attachedCredentialNames.has(k.toLowerCase()))
-            ) {
+            if (crossOrigin && AbstractApiClient.isCredentialHeader(k)) {
               continue;
             }
             if (
@@ -2251,8 +2238,7 @@ export abstract class AbstractApiClient implements ApiClient {
         utf8Bytes("\r\n"),
       ];
     }
-    const isScalarObject = value instanceof Date || isTemporalValue(value);
-    if (typeof value === "object" && value !== null && !isScalarObject) {
+    if (typeof value === "object" && value !== null && !isScalarObject(value)) {
       const json = ObjectSerializer.serialize(value);
       return [
         utf8Bytes(
@@ -2369,11 +2355,10 @@ export abstract class AbstractApiClient implements ApiClient {
         BodySource.fromFactory(() => value.stream(), value.size),
       );
     }
-    /* A date, date-time, time or duration is a primitive in the schema, so
+    /* A date, date-time, time, duration or decimal is a primitive in the schema, so
      * it is a plain text part in its canonical stringify form; only a
      * model, map or array is a JSON part. */
-    const isScalarObject = value instanceof Date || isTemporalValue(value);
-    if (typeof value === "object" && value !== null && !isScalarObject) {
+    if (typeof value === "object" && value !== null && !isScalarObject(value)) {
       AbstractApiClient.assertNoControlChars(name, "multipart field name");
       const escapedName = name.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
       /*
@@ -2732,6 +2717,16 @@ export abstract class AbstractApiClient implements ApiClient {
       }
     }
     return text;
+  }
+
+  /**
+   * Whether a header must not follow a redirect to another origin: a name in
+   * SENSITIVE_HEADER_NAMES, or one that contains key, token or secret
+   * (D288), whether the call, a default or an authenticator set it.
+   */
+  private static isCredentialHeader(name: string): boolean {
+    const lower = name.toLowerCase();
+    return SENSITIVE_HEADER_NAMES.has(lower) || /key|secret|token/.test(lower);
   }
 
   /**

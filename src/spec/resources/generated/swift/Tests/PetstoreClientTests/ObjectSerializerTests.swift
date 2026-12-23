@@ -1279,6 +1279,18 @@ import Testing
     #expect(first != nothing)
   }
 
+  // bhv: equality010
+  @Test("models that differ only in a secret field are not equal")
+  func testModelsThatDifferOnlyInASecretFieldAreNotEqual() throws {
+    let account = "{\"username\":\"u\",\"password\":\"a\"}"
+    func decode(_ json: String) throws -> PetstoreClient.Account? {
+      try ObjectSerializer.deserialize(Data(json.utf8), as: PetstoreClient.Account.self)
+    }
+    let first = try #require(try decode(account))
+    #expect(try decode(account) == first)
+    #expect(try decode(account.replacingOccurrences(of: "\"a\"", with: "\"b\"")) != first)
+  }
+
   // bhv: serializationobject088
   @Test("includes fields explicitly set to default values")
   func testIncludesFieldsExplicitlySetToDefaultValues() throws {
@@ -4752,6 +4764,14 @@ import Testing
     let json = try ObjectSerializer.serialize(defaults).filter { !$0.isWhitespace }
     #expect(json.contains("\"readings\":[\"high\"]"), "\(json)")
     #expect(json.contains("\"measure\":7"), "\(json)")
+  }
+
+  // bhv: serializationparam505
+  @Test("a deep object parameter built from a model keeps its declaration order")
+  func testADeepObjectParameterBuiltFromAModelKeepsItsDeclarationOrder() throws {
+    let result = try ValueSerializer.serializeDeepObjectValue(
+      "order", value: Order(id: 1, complete: true))
+    #expect(result.map { $0.key } == ["order[id]", "order[status]", "order[complete]"])
   }
 
   // bhv: serialization851

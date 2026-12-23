@@ -1762,6 +1762,21 @@ private final class HopCounter: @unchecked Sendable {
     #expect(landed.header("Content-Length") == "0")
   }
 
+  /* An empty body is declared for the methods whose request usually has one, and never for a GET.
+   * Foundation on Linux also writes a zero length for the other methods, such as a DELETE. */
+  // bhv: headers810
+  @Test("a request without a body carries no content length unless its method is POST PUT or PATCH")
+  func testARequestWithoutABodyCarriesNoContentLengthUnlessItsMethodIsPostPutOrPatch() async throws
+  {
+    let server = try LoopbackServer { _, _ in .ok() }
+    defer { server.stop() }
+    for method in ["GET", "POST"] {
+      _ = try await client().sendRequest(
+        method: method, url: server.origin + "/items", headers: [:], body: nil)
+    }
+    #expect(server.requests.map { $0.header("Content-Length") } == [nil, "0"])
+  }
+
   /* A relative Location is resolved against the URL of the request that received it. */
   // bhv: redirects043
   @Test("a relative location is resolved against the URL of the request that received the redirect")
@@ -1935,15 +1950,37 @@ private final class HopCounter: @unchecked Sendable {
     #expect(absent("Authorization", from: landed))
   }
 
-  /* Transport default headers are not sent on a request that goes to another origin after a redirect. */
+  /* A default header that names a credential does not follow a redirect to another origin. */
   // bhv: misc224
-  @Test("transport default headers are not sent to another origin after a redirect")
-  func testTransportDefaultHeadersAreNotSentToAnotherOriginAfterARedirect() async throws {
-    let landed = try await followUp(builder: follow().defaultHeader(name: "X-Team", value: "sdk")) {
-      _, other in
+  @Test("credential default headers are not sent to another origin after a redirect")
+  func testCredentialDefaultHeadersAreNotSentToAnotherOriginAfterARedirect() async throws {
+    let landed = try await followUp(
+      builder: follow().defaultHeader(name: "X-Team-Token", value: "sdk")
+    ) { _, other in
       other.origin + "/landing"
     }
-    #expect(absent("X-Team", from: landed))
+    #expect(absent("X-Team-Token", from: landed))
+  }
+
+  /* The name of a header decides whether it follows a redirect to another origin, whoever set it. */
+  // bhv: redirects025
+  @Test(
+    "strips credential named headers and keeps the other default headers on a cross origin redirect"
+  )
+  func testStripsCredentialNamedHeadersAndKeepsTheOtherDefaultHeadersOnACrossOriginRedirect()
+    async throws
+  {
+    let builder = follow().defaultHeader(name: "X-Tenant", value: "acme")
+      .defaultHeader(name: "X-Default-Token", value: "d")
+    let landed = try await followUp(
+      headers: ["X-Client-Secret": "s", "X-Trace": "keep"], builder: builder
+    ) { _, other in
+      other.origin + "/landing"
+    }
+    #expect(absent("X-Default-Token", from: landed))
+    #expect(absent("X-Client-Secret", from: landed))
+    #expect(landed.header("X-Tenant") == "acme")
+    #expect(landed.header("X-Trace") == "keep")
   }
 
   /* A header set for one call that names a credential is removed when a redirect leaves the origin. */

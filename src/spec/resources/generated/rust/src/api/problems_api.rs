@@ -147,6 +147,7 @@ impl ProblemsApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "fallbackId",
             Some(&object_serializer::stringify_param(
+                "fallbackId",
                 &fallback_id,
                 "simple",
                 false,
@@ -277,7 +278,7 @@ impl ProblemsApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "memberId",
             Some(&object_serializer::stringify_param(
-                &member_id, "simple", false,
+                "memberId", &member_id, "simple", false,
             )?),
             None,
             "path",
@@ -405,6 +406,7 @@ impl ProblemsApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "projectId",
             Some(&object_serializer::stringify_param(
+                "projectId",
                 &project_id,
                 "simple",
                 false,
@@ -535,7 +537,7 @@ impl ProblemsApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "rangeId",
             Some(&object_serializer::stringify_param(
-                &range_id, "simple", false,
+                "rangeId", &range_id, "simple", false,
             )?),
             None,
             "path",
@@ -665,6 +667,7 @@ impl ProblemsApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "upstreamId",
             Some(&object_serializer::stringify_param(
+                "upstreamId",
                 &upstream_id,
                 "simple",
                 false,
@@ -796,7 +799,7 @@ impl ProblemsApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "lockId",
             Some(&object_serializer::stringify_param(
-                &lock_id, "simple", false,
+                "lockId", &lock_id, "simple", false,
             )?),
             None,
             "path",

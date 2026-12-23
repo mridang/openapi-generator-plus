@@ -252,7 +252,7 @@ defmodule {{moduleName}}.TransportOptions do
 
     unless is_integer(result.max_retries) and result.max_retries >= 0 do
       raise ArgumentError,
-            "Invalid max_retries: must be a non-negative integer (got #{inspect(result.max_retries)})"
+            "Invalid maxRetries: must be a non-negative integer (got #{inspect(result.max_retries)})"
     end
 
     unless is_atom(result.clock) and not is_nil(result.clock) do
@@ -266,7 +266,7 @@ defmodule {{moduleName}}.TransportOptions do
 
     unless is_nil(result.idle_timeout) or (is_integer(result.idle_timeout) and result.idle_timeout >= 0) do
       raise ArgumentError,
-            "Invalid idle_timeout: must be a non-negative number of milliseconds or nil (got #{inspect(result.idle_timeout)})"
+            "Invalid idleTimeout: must be a non-negative number of milliseconds (got #{inspect(result.idle_timeout)})"
     end
 
     result = if result.idle_timeout == 0, do: %{result | idle_timeout: nil}, else: result
@@ -283,7 +283,7 @@ defmodule {{moduleName}}.TransportOptions do
 
     unless is_nil(result.max_redirects) or (is_integer(result.max_redirects) and result.max_redirects >= 0) do
       raise ArgumentError,
-            "Invalid max_redirects: must be a non-negative integer (got #{inspect(result.max_redirects)})"
+            "Invalid maxRedirects: must be a non-negative integer (got #{inspect(result.max_redirects)})"
     end
 
     if result.proxy do

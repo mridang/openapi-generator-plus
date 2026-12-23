@@ -233,9 +233,9 @@ class ElixirClientBlocksTest {
     void theManifestDescriptionIsAQuotedLiteral() {
         data.put("appName", "Pets");
         data.put(DecidedClient.Spelling.KEY, new DecidedClient.Spelling(text -> text, text -> text,
-                (description, name) -> name + " client", text -> text));
+                description -> "<" + description + ">", text -> text));
         data.put("decided", DecidedClient.of(data));
-        assertThat(blocks.manifestDescriptionLiteral()).isEqualTo("\"Pets client\"");
+        assertThat(blocks.manifestDescriptionLiteral()).isEqualTo("\"<Generated API client for Pets>\"");
     }
 
     @Test

@@ -1,7 +1,7 @@
 {{>api_info}}
 
 import type { ResponseHeaders } from './response-headers{{importFileExtension}}';
-import type { Temporal } from 'temporal-polyfill';
+import { Temporal } from 'temporal-polyfill';
 import type { Clock } from './clock{{importFileExtension}}';
 
 /**
@@ -85,22 +85,31 @@ export function chain(...hooks: CallHook[]): CallHook {
     start(info, headers) {
       const observers: CallObserver[] = [];
       for (const hook of hooks) {
-        const observer = hook.start(info, headers);
+        let observer: CallObserver | null | undefined | void;
+        try {
+          observer = hook.start(info, headers);
+        } catch (error) {
+          /* The hooks that already started learn that the call was refused. It never began, so its
+           * duration is zero (D141). */
+          finishAll(observers, { statusCode: 0, headers: null, error, duration: new Temporal.Duration() });
+          throw error;
+        }
         if (observer != null) {
           observers.push(observer);
         }
       }
-      return {
-        finish(outcome) {
-          for (const observer of [...observers].reverse()) {
-            try {
-              observer.finish(outcome);
-            } catch {
-              /* A failing observer never stops the others. */
-            }
-          }
-        }
-      };
+      return { finish: (outcome) => finishAll(observers, outcome) };
     }
   };
+}
+
+/** Finishes the observers in the reverse of the order they started. */
+function finishAll(observers: readonly CallObserver[], outcome: CallOutcome): void {
+  for (const observer of [...observers].reverse()) {
+    try {
+      observer.finish(outcome);
+    } catch {
+      /* A failing observer never stops the others. */
+    }
+  }
 }

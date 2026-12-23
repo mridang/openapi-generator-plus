@@ -178,7 +178,7 @@ internal enum ValueSerializer {
       }
       return "\(name)=" + parts.joined(separator: ",")
     }
-    if let object = objectFields(value) {
+    if let object = objectFields(value, of: name) {
       switch object {
       case .failure(let error):
         throw error
@@ -545,7 +545,7 @@ internal enum ValueSerializer {
   /// Serialize a value with OAS 3.0 parameter style formatting.
   ///
   /// Handles matrix, label, simple, form, spaceDelimited, and pipeDelimited
-  /// styles. deepObject is handled separately by ``serializeDeepObject(_:value:)``.
+  /// styles. deepObject is handled separately by ``serializeDeepObjectValue(_:value:)``.
   ///
   /// - Parameters:
   ///   - paramName: The parameter name.
@@ -582,7 +582,7 @@ internal enum ValueSerializer {
       guard let value = value else {
         return location == "query" ? nil : "" as Any
       }
-      if items == nil, let object = objectFields(value) {
+      if items == nil, let object = objectFields(value, of: paramName) {
         return styledObjectValue(
           object, style: "matrix", paramName: paramName, explode: explode, encode: encodeIfPath)
       }
@@ -598,7 +598,7 @@ internal enum ValueSerializer {
       guard let value = value else {
         return location == "query" ? nil : "" as Any
       }
-      if items == nil, let object = objectFields(value) {
+      if items == nil, let object = objectFields(value, of: paramName) {
         return styledObjectValue(
           object, style: "label", paramName: paramName, explode: explode, encode: encodeIfPath)
       }
@@ -614,7 +614,7 @@ internal enum ValueSerializer {
       guard let value = value else {
         return location == "query" ? nil : "" as Any
       }
-      if items == nil, let object = objectFields(value) {
+      if items == nil, let object = objectFields(value, of: paramName) {
         return styledObjectValue(
           object, style: "spaceDelimited", paramName: paramName, explode: explode,
           encode: encodeIfPath)
@@ -631,7 +631,7 @@ internal enum ValueSerializer {
       guard let value = value else {
         return location == "query" ? nil : "" as Any
       }
-      if items == nil, let object = objectFields(value) {
+      if items == nil, let object = objectFields(value, of: paramName) {
         return styledObjectValue(
           object, style: "pipeDelimited", paramName: paramName, explode: explode,
           encode: encodeIfPath)
@@ -654,7 +654,7 @@ internal enum ValueSerializer {
         }
         return items.joined(separator: ",")
       }
-      if let object = objectFields(value) {
+      if let object = objectFields(value, of: paramName) {
         return objectValue(
           object, style: "form", location: location, explode: explode, encode: { $0 })
       }
@@ -667,7 +667,7 @@ internal enum ValueSerializer {
       if let items = items {
         return items.map(encodeIfPath).joined(separator: ",")
       }
-      if let object = objectFields(value) {
+      if let object = objectFields(value, of: paramName) {
         return objectValue(
           object, style: "simple", location: location, explode: explode,
           encode: encodeIfPath)
@@ -690,12 +690,12 @@ internal enum ValueSerializer {
     let failure: SerializationException?
   }
 
-  /// The wire-keyed leaf fields of an object-valued parameter, sorted by
-  /// name, with null fields dropped. Returns `nil` when `value` is not an
+  /// The wire-keyed leaf fields of an object-valued parameter, a model's in
+  /// declaration order and a map's in key order, with null fields dropped. Returns `nil` when `value` is not an
   /// object (a scalar, a byte string, a date, an enum), and a failure when a
   /// field is nested. The names are the wire names, because the model is
   /// encoded first.
-  static func objectFields(_ value: Any) -> Result<
+  static func objectFields(_ value: Any, of paramName: String) -> Result<
     [(name: String, value: String)], SerializationException
   >? {
     switch value {
@@ -722,10 +722,7 @@ internal enum ValueSerializer {
       case is NSNull:
         continue
       case is [Any], is [String: Any]:
-        return .failure(
-          SerializationException(
-            message: "Object-valued parameter has a nested value for '\(name)'; "
-              + "only a flat object can be sent in a query or a header"))
+        return .failure(nestedParameterValue(paramName, name))
       default:
         pairs.append((name, ObjectSerializer.stringify(leaf)))
       }
@@ -804,23 +801,21 @@ internal enum ValueSerializer {
     return "\(value ?? "")"
   }
 
-  /// The `name[field]` pairs of a deepObject query parameter whose value is a
-  /// map or a model, sorted by field name. A nested field throws.
+  /// The `name[field]` pairs of a deepObject query parameter: the fields of a
+  /// model in declaration order, the keys of a map in ascending order, or the
+  /// items of a list under their indexes. A nested field throws.
   static func serializeDeepObjectValue(
     _ paramName: String, value: Any
   ) throws -> [(key: String, value: String)] {
     if let dict = value as? [String: Any] {
-      return dict.keys.sorted().map {
-        (key: "\(paramName)[\($0)]", value: ObjectSerializer.stringify(dict[$0]))
-      }
+      return try dict.keys.sorted().compactMap { try flatPair(paramName, $0, dict[$0]) }
     }
-    /* A list is written under its indexes. */
     if let list = value as? [Any] {
-      return list.enumerated().map {
-        (key: "\(paramName)[\($0.offset)]", value: ObjectSerializer.stringify($0.element))
+      return try list.enumerated().compactMap {
+        try flatPair(paramName, "\($0.offset)", $0.element)
       }
     }
-    guard let object = objectFields(value) else { return [] }
+    guard let object = objectFields(value, of: paramName) else { return [] }
     switch object {
     case .failure(let error):
       throw error
@@ -879,25 +874,25 @@ internal enum ValueSerializer {
     return pairs
   }
 
-  /// Serialize a deepObject-style query parameter.
-  ///
-  /// Produces a dictionary of flattened keys in the form `paramName[key]` to
-  /// stringified values, suitable for inclusion in a query string. The values
-  /// are not percent-encoded here; the query-string builder encodes them.
-  ///
-  /// - Parameters:
-  ///   - paramName: The parameter name (e.g. "filter").
-  ///   - value: The dictionary value to serialize.
-  /// - Returns: A dictionary of expanded keys to serialized values, or an
-  ///   empty dictionary if value is nil.
-  static func serializeDeepObject(_ paramName: String, value: [String: Any]?) -> [String: String] {
-    guard let value = value else { return [:] }
-
-    var result: [String: String] = [:]
-    for (key, val) in value {
-      result["\(paramName)[\(key)]"] = ObjectSerializer.stringify(val)
+  /// One `name[key]` pair, nil for an absent value. A value that is itself an
+  /// object or an array has no text in this style and throws (D47).
+  private static func flatPair(
+    _ paramName: String, _ key: String, _ value: Any?
+  ) throws -> (key: String, value: String)? {
+    guard let value = value, !(value is NSNull) else { return nil }
+    if value is [Any] || value is [String: Any] || objectFields(value, of: paramName) != nil {
+      throw nestedParameterValue(paramName, key)
     }
-    return result
+    return (key: "\(paramName)[\(key)]", value: ObjectSerializer.stringify(value))
+  }
+
+  /// The error of a parameter value that holds an object or an array.
+  private static func nestedParameterValue(_ paramName: String, _ key: String)
+    -> SerializationException
+  {
+    return SerializationException(
+      message: "Parameter '\(paramName)' has a nested value under '\(key)', "
+        + "which cannot be written in this style")
   }
 
   private static func serializeNil(location: String) -> Any? {

@@ -263,7 +263,9 @@ impl AdoptionsApi {
             if let Some(ref val) = opts.status {
                 if let Some(serialized) = value_serializer::serialize_styled(
                     "status",
-                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    Some(&object_serializer::stringify_param(
+                        "status", val, "form", true,
+                    )?),
                     None,
                     "query",
                     "string",
@@ -289,7 +291,8 @@ impl AdoptionsApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.born_after {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("bornAfter", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -298,7 +301,12 @@ impl AdoptionsApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "bornAfter",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "bornAfter",
+                            val,
+                            "form",
+                            true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -310,7 +318,8 @@ impl AdoptionsApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.n2nd_page {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("2ndPage", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -319,7 +328,9 @@ impl AdoptionsApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "2ndPage",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "2ndPage", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -335,7 +346,12 @@ impl AdoptionsApi {
             if let Some(ref val) = opts.report_date {
                 if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
                     "Report-Date",
-                    Some(&object_serializer::stringify_param(val, "simple", false)?),
+                    Some(&object_serializer::stringify_param(
+                        "Report-Date",
+                        val,
+                        "simple",
+                        false,
+                    )?),
                     None,
                     "header",
                     "date",
@@ -452,6 +468,7 @@ impl AdoptionsApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "adoptionId",
             Some(&object_serializer::stringify_param(
+                "adoptionId",
                 &adoption_id,
                 "simple",
                 false,
@@ -474,7 +491,8 @@ impl AdoptionsApi {
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
         if let Some(opts) = options {
             if let Some(ref val) = opts.max_fee {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("maxFee", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -483,7 +501,9 @@ impl AdoptionsApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "maxFee",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "maxFee", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -495,7 +515,8 @@ impl AdoptionsApi {
         }
         if let Some(opts) = options {
             if let Some(ref val) = opts.min_fee {
-                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                let object_pairs =
+                    object_serializer::object_query_pairs("minFee", val, "form", true)?;
                 if let Some(pairs) = object_pairs {
                     for (k, v) in pairs {
                         query_params.push((k, v, false));
@@ -504,7 +525,9 @@ impl AdoptionsApi {
                     value_serializer::push_styled_query(
                         &mut query_params,
                         "minFee",
-                        Some(&object_serializer::stringify_param(val, "form", true)?),
+                        Some(&object_serializer::stringify_param(
+                            "minFee", val, "form", true,
+                        )?),
                         None,
                         "",
                         "form",
@@ -610,6 +633,7 @@ impl AdoptionsApi {
         if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
             "adoptionId",
             Some(&object_serializer::stringify_param(
+                "adoptionId",
                 &adoption_id,
                 "simple",
                 false,

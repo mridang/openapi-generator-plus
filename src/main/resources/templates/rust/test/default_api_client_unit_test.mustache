@@ -1186,11 +1186,13 @@ async fn cross_origin_redirect_strips_sensitive_headers() {
 /// cross-origin hop although no spec declares it, while a plain header survives.
 #[tokio::test]
 /* bhv: redirects025 */
-async fn strips_default_headers_and_credential_named_headers_on_a_cross_origin_redirect() {
+async fn strips_credential_named_headers_and_keeps_the_other_default_headers_on_a_cross_origin_redirect() {
     let (origin_url, dest_captured) = start_cross_origin_redirect_servers();
 
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
+        .default_header("X-Tenant", "acme")
+        .default_header("X-Default-Token", "d")
         .build().expect("valid transport options");
     let client = DefaultApiClient::new(Some(transport));
 
@@ -1207,6 +1209,8 @@ async fn strips_default_headers_and_credential_named_headers_on_a_cross_origin_r
     let followup = calls[0].to_lowercase();
     assert!(!followup.contains("x-tenant-token:"), "got: {}", calls[0]);
     assert!(followup.contains("x-trace:"), "got: {}", calls[0]);
+    assert!(followup.contains("x-tenant:"), "got: {}", calls[0]);
+    assert!(!followup.contains("x-default-token:"), "got: {}", calls[0]);
 }
 /// A redirect to the same host on another port is a different origin, so the
 /// credentials are dropped on that hop.
@@ -4469,7 +4473,7 @@ async fn a_redirect_that_turns_the_follow_up_into_a_get_drops_the_body_and_its_l
 
 #[tokio::test]
 /* bhv: misc224 */
-async fn transport_default_headers_are_not_sent_to_another_origin_after_a_redirect() {
+async fn credential_default_headers_are_not_sent_to_another_origin_after_a_redirect() {
     let (origin_url, dest_captured) = start_cross_origin_redirect_servers();
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)

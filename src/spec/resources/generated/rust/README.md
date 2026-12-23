@@ -17,15 +17,6 @@ Pets, owners and orders for integration tests
 - Rust **1.89+** (MSRV; Rust edition 2021)
 - `cargo` (ships with Rust)
 
-### Tooling
-
-| Tool | Component | Invoke |
-| --- | --- | --- |
-| Formatter | `rustfmt` (`rustup component add rustfmt`) | `cargo fmt` (write) / `cargo fmt -- --check` (verify) |
-| Linter and static analyser | `clippy` (`rustup component add clippy`) | `cargo clippy --all-targets --all-features -- -D warnings` |
-| Dependency audit | `cargo-deny` (`cargo install --locked cargo-deny`) | `cargo deny check` |
-| Edition migration | built in | `cargo fix --edition` |
-
 ## Installation
 
 Add the dependency to your `Cargo.toml`:
@@ -75,9 +66,7 @@ response headers.
 
 ### Timeouts
 
-`TransportOptions::builder().timeout(Some(5000))` sets one end-to-end budget in
-milliseconds for the whole call, redirects and retries included. A call that
-exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms.
+`TransportOptions::builder().timeout(Some(5000))` sets one end-to-end budget in milliseconds for the whole call: the connection, every redirect, every retry and the response body. A call that exceeds it fails with `NetworkTimeoutException`. The default is 60000 ms, and `None` waits indefinitely.
 
 `TransportOptions::builder().max_response_bytes(Some(n))` bounds a buffered response body to `n` bytes (off by default): a body that passes it, on the wire or once decompressed, fails with `ResponseTooLargeException` and is never retried. A streamed response is not bounded by it.
 
@@ -100,17 +89,11 @@ apply to the generated operations; a request sent straight through
 
 ### Expired tokens
 
-When an OAuth2 or OpenID Connect call is answered with 401, the cached access
-token is dropped (the refresh token is kept) and the request is sent once more
-with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use
-or multipart body with a single-use file part is not replayed, and API key, basic and bearer authenticators never replay.
+When an OAuth2 or OpenID Connect call is answered with 401, the cached access token is dropped (the refresh token is kept) and the request is sent once more with fresh headers. A second 401 is reported as `UnauthorizedException`. A single-use body, or a multipart body with a single-use file part, is not sent again. API key, basic and bearer authenticators never send a request again, and neither does a call that carries its own `Authorization` header.
 
 ### Request id
 
-`TransportOptions::builder().inject_request_id(true)` adds a unique
-`X-Request-ID` header to every request that does not already carry one (header
-names are matched case-insensitively). Quote it when you report a problem with
-a call.
+The SDK sends no request id by default. `TransportOptions::builder().inject_request_id(true)` adds a unique `X-Request-ID` header to every request unless you set your own (header names are matched case-insensitively). Quote it when you report a problem with a call.
 
 ### Cancellation
 
@@ -254,6 +237,70 @@ fn use_group<A: AdoptionsApiTrait>(_api: &A) {}
 ```
 
 A new operation in the API adds a method to the trait, so a fake that implements the whole trait stops compiling after you regenerate; keep the fake in one place, or wrap the generated type and forward the operations you do not fake, so only the operation you fake is written.
+
+### Per-call options
+
+Every operation takes an `options` argument (`Option<&...Options>`), including an
+operation with no parameters and no security. Besides the operation's own
+optional parameters it carries four settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
+refused with `ConfigurationException::InvalidTimeout`), `max_retries(u32)` replaces
+its retry budget (`0` turns retries off), `header(name, value)` adds a header
+that wins over the client's default headers and the operation's header
+parameters, and `raw_query(&str)` sets query text for the call. Authentication headers are applied after the headers.
+`raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+
+### Hooks and telemetry
+
+One optional hook runs around every operation call. It can edit the request headers before the send and observe the status or the error afterwards, and it does nothing when none is set. It runs once per call, however many sends happen inside it (retries, the one replay after a `401`), once for the plain and the `_with_http_info` variant alike, and also when you supply your own transport.
+
+```rust file
+use std::collections::HashMap;
+use std::sync::Arc;
+use petstore::{CallHook, CallInfo, CallObserver, CallOutcome, ConfigurationException};
+use petstore::Client;
+
+struct Timing;
+struct Finish {
+    operation_id: String,
+}
+
+impl CallHook for Timing {
+    fn start(&self, info: &CallInfo, headers: &mut HashMap<String, String>) -> Option<Box<dyn CallObserver>> {
+        headers.insert("X-Caller".to_string(), "billing".to_string());
+        Some(Box::new(Finish { operation_id: info.operation_id.clone() }))
+    }
+}
+
+impl CallObserver for Finish {
+    fn finish(self: Box<Self>, outcome: &CallOutcome<'_>) {
+        println!("{} {} {} ms", self.operation_id, outcome.status_code, outcome.duration.num_milliseconds());
+    }
+}
+
+fn timed_client() -> Result<Client, ConfigurationException> {
+    let client = Client::with_token(Some("https://api.example.com"), Some("token"), None)?
+        .with_call_hook(Arc::new(Timing));
+    Ok(client)
+}
+```
+
+`start(info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `operation_id` (as written in the spec), `method`, `url_template`, `url` (without query string and fragment), `server_address` and `clock`, the clock the client was built with. It returns the observer to call when the call ends, or `None`. `finish(outcome)` runs exactly once on every way the call can end, with `status_code` (`0` when no response arrived), the lower-cased response `headers` (`None` when no response arrived), the `error` the caller receives (`None` on success) and `duration`, the time on the client's clock from right after `start` returns to the moment the outcome is known, before `finish` runs (zero when a hook refused the call before it starts); a call whose future is dropped finishes with `CallCancelled`. An error thrown by `start` (a panic) reaches the caller unchanged, nothing is sent and `finish` is not called; an error thrown by `finish` is swallowed. The hook never changes the result or the error of the call. Combine several hooks with `call_hook::chain(vec![first, second])`: they start in the order given and finish in the reverse order. Set a hook with `Client::with_call_hook` or `ConfigurationBuilder::call_hook`.
+
+`OpenTelemetryCallHook` is the hook that records one span, one request count and one duration histogram per call with the OpenTelemetry API. Enable the `opentelemetry` feature (the SDK itself does not need the OpenTelemetry SDK), then pass `OpenTelemetryCallHook::new()` for the global providers or `OpenTelemetryCallHook::with_providers(&tracer_provider, &meter_provider)` for your own.
+
+```rust file
+use std::sync::Arc;
+use petstore::Client;
+use petstore::ConfigurationException;
+
+fn traced_client() -> Result<Client, ConfigurationException> {
+    let client = Client::with_token(Some("https://api.example.com"), Some("token"), None)?
+        .with_call_hook(Arc::new(petstore::OpenTelemetryCallHook::new()));
+    Ok(client)
+}
+```
+
+The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`) carry the same attributes; the histogram's own count equals the request count. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
 
 ### Operations and OAuth scopes
 
@@ -456,69 +503,13 @@ The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthen
 
 HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
 
-### Per-call options
+### Credentials per security scheme
 
-Every operation takes an `options` argument (`Option<&...Options>`), including an
-operation with no parameters and no security. Besides the operation's own
-optional parameters it carries four settings for that one call: `timeout(Duration)` replaces the client's end-to-end timeout (zero is
-refused with `ConfigurationException::InvalidTimeout`), `max_retries(u32)` replaces
-its retry budget (`0` turns retries off), `header(name, value)` adds a header
-that wins over the client's default headers and the operation's header
-parameters, and `raw_query(&str)` sets query text for the call. Authentication headers are applied after the headers.
-`raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
+`Client::with_credentials` takes a `Credentials` with one optional authenticator for each security scheme of the API, in a field named after the scheme. Each operation uses the credential of the first scheme in its own security requirement that you configured, and there is no per-call override. The single authenticator, when there is one, serves an operation none of your scheme credentials matches. An operation that declares no security never sends a credential.
 
-### Hooks and telemetry
+### Cookie parameters
 
-One optional hook runs around every operation call. It can edit the request headers before the send and observe the status or the error afterwards, and it does nothing when none is set. It runs once per call, however many sends happen inside it (retries, the one replay after a `401`), once for the plain and the `_with_http_info` variant alike, and also when you supply your own transport.
-
-```rust file
-use std::collections::HashMap;
-use std::sync::Arc;
-use petstore::{CallHook, CallInfo, CallObserver, CallOutcome, ConfigurationException};
-use petstore::Client;
-
-struct Timing;
-struct Finish {
-    operation_id: String,
-}
-
-impl CallHook for Timing {
-    fn start(&self, info: &CallInfo, headers: &mut HashMap<String, String>) -> Option<Box<dyn CallObserver>> {
-        headers.insert("X-Caller".to_string(), "billing".to_string());
-        Some(Box::new(Finish { operation_id: info.operation_id.clone() }))
-    }
-}
-
-impl CallObserver for Finish {
-    fn finish(self: Box<Self>, outcome: &CallOutcome<'_>) {
-        println!("{} {} {} ms", self.operation_id, outcome.status_code, outcome.duration.num_milliseconds());
-    }
-}
-
-fn timed_client() -> Result<Client, ConfigurationException> {
-    let client = Client::with_token(Some("https://api.example.com"), Some("token"), None)?
-        .with_call_hook(Arc::new(Timing));
-    Ok(client)
-}
-```
-
-`start(info, headers)` runs after the headers are final (defaults, operation headers, per-call headers, authentication, cookies and the propagated trace context), so it can read and replace any of them; reuse the spelling a header already has. A header it sets is on every send of the call. `info` carries `operation_id` (as written in the spec), `method`, `url_template`, `url` (without query string and fragment), `server_address` and `clock`, the clock the client was built with. It returns the observer to call when the call ends, or `None`. `finish(outcome)` runs exactly once on every way the call can end, with `status_code` (`0` when no response arrived), the lower-cased response `headers` (`None` when no response arrived), the `error` the caller receives (`None` on success) and `duration`, the time on the client's clock from right after `start` returns to the moment the outcome is known, before `finish` runs (zero when a hook refused the call before it starts); a call whose future is dropped finishes with `CallCancelled`. An error thrown by `start` (a panic) reaches the caller unchanged, nothing is sent and `finish` is not called; an error thrown by `finish` is swallowed. The hook never changes the result or the error of the call. Combine several hooks with `call_hook::chain(vec![first, second])`: they start in the order given and finish in the reverse order. Set a hook with `Client::with_call_hook` or `ConfigurationBuilder::call_hook`.
-
-`OpenTelemetryCallHook` is the hook that records one span, one request count and one duration histogram per call with the OpenTelemetry API. Enable the `opentelemetry` feature (the SDK itself does not need the OpenTelemetry SDK), then pass `OpenTelemetryCallHook::new()` for the global providers or `OpenTelemetryCallHook::with_providers(&tracer_provider, &meter_provider)` for your own.
-
-```rust file
-use std::sync::Arc;
-use petstore::Client;
-use petstore::ConfigurationException;
-
-fn traced_client() -> Result<Client, ConfigurationException> {
-    let client = Client::with_token(Some("https://api.example.com"), Some("token"), None)?
-        .with_call_hook(Arc::new(petstore::OpenTelemetryCallHook::new()));
-    Ok(client)
-}
-```
-
-The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`) carry the same attributes; the histogram's own count equals the request count. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
+A cookie parameter is sent exactly as you give it when every character is a legal RFC 6265 cookie-octet: printable ASCII except space, double quote, comma, semicolon and backslash. A value with any other character fails with `ConfigurationException::InvalidArgument` before any request is sent, so percent-encode such a value first. The SDK never encodes a cookie value for you.
 
 ### Errors
 
@@ -531,11 +522,7 @@ credential in a query string never reaches an error. The message names them:
 
 ### Operations with several success responses
 
-When an operation declares several 2xx responses with different schemas, it
-returns the generated union (an enum with one variant per schema) and the body
-is decoded as the variant the actual status code declares, so a `201` is never
-read as the schema of the `200`. A 2xx status the operation does not declare is
-decoded by the union itself.
+When an operation declares several 2xx responses with different schemas, it returns a union, and the body is decoded as the schema of the status code the server answered with, never by guessing from its shape. It is an enum with one variant for each schema, so read it with `match`.
 
 ### Models
 
@@ -545,27 +532,11 @@ model with that one field replaced, so `model.clone().with_name("x".to_string())
 is a changed copy and the original stays as it was. An optional property takes
 the inner type and stores `Some(value)`.
 
-### Behaviours to know
+### Closing the client
 
-- **Optional versus nullable.** An optional property is an `Option<T>` whether or
-  not its schema also allows `null`: an absent key and an explicit `null` both
-  decode to `None`, and `None` is left out when the model is written. Only a
-  required nullable property keeps the difference: its key must be present when
-  decoding and is written as `null` when the value is `None`.
-  A required nullable query parameter is kept the same way: when its value is `None` the key is still sent, with an empty value (`?key=`).
-- **Unknown values fail loudly.** A string that is not one of an enum's values,
-  and a discriminator value that is not in the mapping, make decoding fail with a
-  `SerializationException` that names the value; they are never replaced by a
-  default.
-- **Repeated response headers.** `ApiResult::headers()` is a `ResponseHeaders` keyed by lower-cased name. Every value of a header the server sent more than once is kept as its own value, in wire order, and nothing is joined. `get(name)` returns the first value, and `get_all(name)` returns every value as a `Vec<String>`, empty when the header is absent. Names match without regard to case, and a `Set-Cookie` whose `Expires` contains a comma comes back intact through `get_all`. A declared `Set-Cookie` header in a `<Operation>ResponseHeaders` type is a list read through `get_all`.
-- **`Configuration` and `TransportOptions` are separate on purpose.**
-  `Configuration` describes the API the operations talk to (the base URL and the
-  headers an API group adds to its calls); `TransportOptions` configures the HTTP
-  transport underneath (timeout, retries, proxy, TLS, redirects, request ids).
-  The client builds the first from the authenticator and takes the second as an
-  argument.
+`client.close()` closes the client, and closing it twice does nothing more. The client is marked closed at once, so a call that starts afterwards fails with `ConfigurationException::InvalidState`. A call already in flight finishes, retries included, and the connections the SDK created are released when the last one ends. Streams that are still open are cancelled. The SDK never closes a `reqwest::Client` you supplied.
 
-### Compression
+### Response compression
 
 Requests send `Accept-Encoding: gzip, deflate, br, zstd` unless you set that
 header, and the response body is decoded from `gzip`, `deflate`, `br` or `zstd`
@@ -573,49 +544,57 @@ before it reaches you; `Content-Encoding: identity` passes through.
 
 To decode an encoding the SDK has no codec for, register a decoder on the transport options: `TransportOptions::builder().content_decoder("zstd", |encoded| zstd::stream::decode_all(encoded))`. A decoder is a function from the encoded body bytes to the decoded bytes. On a buffered call the name is advertised in `Accept-Encoding` after the built-in codecs and a body sent with that encoding is decoded through your decoder, which replaces a built-in codec of the same name. A streamed call advertises only the built-in codecs. No codec library is bundled.
 
-### Logging and tracing
+### Logging
 
 The crate does not log. With the `opentelemetry` feature each request carries the
 W3C `traceparent` of the span that is current when you call the operation; to hand a span to a call, wrap the call in `.with_context(cx)` (`opentelemetry::trace::FutureExt`). Without the feature, inject your own through
 `TransportOptions` default headers, or wrap the calls in your own spans.
 
-### Versioning and supported Rust
+### Configuration and transport options
 
-The crate version is `2.4.1`. The minimum supported Rust version is
-1.89, and the crate builds with the 2021 edition.
+`Configuration` holds what belongs to the API (the base URL and the default headers) and `TransportOptions` holds how bytes travel (proxy, TLS, timeout, retries and redirects). They stay two objects on purpose: one transport can serve several APIs, and one API can be reached through different transports.
 
-## Build
+### Versioning
+
+The version of this package is `2.4.1`. It is the version the generator was given and is not derived from the API document, so raise it when you generate from a changed document. The package follows semantic versioning: the clients, the options, the models and the errors are its public API. The oldest supported runtime is under Requirements, and it moves up when that release reaches its end of life.
+
+## Development
+
+The package has a `Makefile` with a target for each step below.
+
+### Build
 
 ```bash
 cargo build
 ```
 
-## Test
+### Test
 
 ```bash
 cargo test
 ```
 
-## Format
+### Format and lint
 
-```bash
-cargo fmt
-```
-
-## Lint / static analysis
+| Tool | Component | Invoke |
+| --- | --- | --- |
+| Formatter | `rustfmt` (`rustup component add rustfmt`) | `cargo fmt` (write) / `cargo fmt -- --check` (verify) |
+| Linter and static analyser | `clippy` (`rustup component add clippy`) | `cargo clippy --all-targets --all-features -- -D warnings` |
+| Dependency audit | `cargo-deny` (`cargo install --locked cargo-deny`) | `cargo deny check` |
+| Edition migration | built in | `cargo fix --edition` |
 
 ```bash
 cargo fmt -- --check
 cargo clippy --all-targets --all-features -- -D warnings
 ```
 
-## Dependency audit
+### Dependency audit
 
 ```bash
 cargo deny check
 ```
 
-## Crate
+### Package
 
 - Name: `petstore`
 - Version: `2.4.1`
@@ -623,9 +602,20 @@ cargo deny check
 - MSRV: `1.89`
 - License: Apache-2.0
 
+## Platform notes
+
+**WebAssembly in the browser.** The SDK compiles for `wasm32-unknown-unknown`, where `reqwest` runs on the
+browser's `fetch`. It is not run in a browser by any test, and the retry and
+timeout code uses `std::time::Instant` and `tokio::time`, which do not work on
+that target yet. In the browser `fetch` owns proxies, TLS roots, redirects and
+content decoding, so a proxy, a custom CA certificate or `verify_ssl(false)` is
+refused when the transport options are built, redirects are followed by the
+browser, a request body is read into memory before it is sent, and opening a
+file body fails. `wasm32-wasip1` is not supported.
+
 ## Caveats
 
-### Decimal / `format: number` precision
+### Decimal precision
 
 `format: decimal` fields and parameters are `rust_decimal::Decimal`.
 The digits are read from the JSON text, never through an `f64`, and
@@ -644,42 +634,17 @@ use them for prices, balances, or other money-typed fields.
 `format: int64` is unaffected — Rust's `i64` natively represents the
 full 64-bit range without precision loss.
 
-## Not supported
+### Optional and nullable
 
-### Webhooks and callbacks
+A property that is optional and a property that is nullable are both an `Option<T>`, so a missing key and an explicit `null` read the same once decoded, and neither is written back. A property that is required and nullable must be present when decoding and is always written, as `null` when it has no value. A required nullable query parameter is kept the same way: when its value is `None` the key is still sent, with an empty value (`?key=`).
 
-This SDK is **client → server** only. Spec entries describing
-server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
-per-operation `callbacks` — are intentionally skipped during code
-generation. If you need to receive webhook deliveries, write the
-handler yourself and use this SDK only to deserialize the incoming
-payload (e.g. by reusing the relevant request-body model).
+### Unknown enum values and discriminators
 
-### XML bodies and `xml.nodeType`
+An enum value the document does not list, and a discriminator value that maps to no schema, fail loudly with `SerializationException` when a response is decoded. They are never replaced by a default or kept as a raw value, so generate the SDK again when the API adds a value.
 
-Request and response bodies are JSON, form-urlencoded, multipart, text or
-binary. An operation that declares only `application/xml` has no typed body,
-and the `xml` object (`name`, `attribute`, `wrapped`, `nodeType`) is ignored.
-Encode and decode XML yourself and pass the bytes through a binary or text body.
+### Response headers
 
-### Link Objects
-
-OpenAPI `links` between operations are not generated: there is no helper that
-turns a response value into the next call. Make the follow-up call yourself.
-
-### Mutual TLS security schemes
-
-A `mutualTLS` security scheme (OAS 3.1) produces no authenticator. To present a
-client certificate, build the `reqwest::Client` yourself (with an identity) and
-pass it to `with_http_client`.
-
-### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
-
-JSON Schema 2019-09 keywords for "if field X is present, field Y is
-also required" are **not enforced** by this SDK. No mainstream
-OpenAPI client codegen implements them. The server is the authoritative
-validator; if you want client-side checking, plug in a JSON Schema
-validator library for your language.
+Every line of a header the server repeats is kept as its own value, in the order received, and nothing is joined. Names match without regard to case. `get(name)` returns the first value and `get_all(name)` returns every value, so a `Set-Cookie` whose `Expires` contains a comma comes back intact.
 
 ### Schema constraints
 
@@ -699,6 +664,37 @@ member.
 
 Constraint validation can be turned on with the `validate_constraints` configuration option, which is off by default. The SDK then checks every request body against the `minLength`, `maxLength`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`, `minItems`, `maxItems`, `minProperties` and `maxProperties` keywords of its schema and of the models it holds before the request is sent, and refuses a body that breaks one with an argument error such as `Invalid request body: label must be at least 2 characters long`. Responses are never checked, and a pattern the regular expression engine cannot compile is not enforced.
 
+## Not supported
+
+### Webhooks and callbacks
+
+This SDK is **client → server** only. Spec entries describing
+server-initiated calls — OAS 3.1 top-level `webhooks` and OAS 3.0
+per-operation `callbacks` — are intentionally skipped during code
+generation. If you need to receive webhook deliveries, write the
+handler yourself and use this SDK only to deserialize the incoming
+payload (e.g. by reusing the relevant request-body model).
+
+### XML bodies and `nodeType`
+
+Request and response bodies in `application/xml` and the `xml` keywords of a schema (`name`, `attribute`, `wrapped`, `nodeType`) are not generated. An operation that declares only XML has no usable body in this SDK, so encode and decode the XML yourself.
+
+### Link Objects
+
+OpenAPI Link Objects are ignored. Make the follow-up call yourself.
+
+### Mutual TLS security schemes
+
+`mutualTLS` security schemes produce no authenticator. Configure the client certificate on your own `reqwest::Client` and pass it as described under Custom HTTP client.
+
+### Conditional-required validation (`dependentRequired` / `dependentSchemas`)
+
+JSON Schema 2019-09 keywords for "if field X is present, field Y is
+also required" are **not enforced** by this SDK. No mainstream
+OpenAPI client codegen implements them. The server is the authoritative
+validator; if you want client-side checking, plug in a JSON Schema
+validator library for your language.
+
 ### SOCKS proxies
 
 `TransportOptionsBuilder::proxy()` accepts only `http://` and `https://` URLs.
@@ -708,17 +704,6 @@ require enabling extra dependencies / feature flags on the underlying
 HTTP library in every one of the 12 SDKs we generate, with non-trivial
 API divergence; we explicitly chose not to. If you need SOCKS, route
 through a local HTTP-CONNECT bridge or configure it at the OS level.
-
-### WebAssembly in the browser
-
-The SDK compiles for `wasm32-unknown-unknown`, where `reqwest` runs on the
-browser's `fetch`. It is not run in a browser by any test, and the retry and
-timeout code uses `std::time::Instant` and `tokio::time`, which do not work on
-that target yet. In the browser `fetch` owns proxies, TLS roots, redirects and
-content decoding, so a proxy, a custom CA certificate or `verify_ssl(false)` is
-refused when the transport options are built, redirects are followed by the
-browser, a request body is read into memory before it is sent, and opening a
-file body fails. `wasm32-wasip1` is not supported.
 
 ### `LICENSE` file is not auto-emitted
 

@@ -2657,6 +2657,43 @@ func TestBaseApi_ReportsASecond401AsUnauthorizedAfterExactlyOneReplay(t *testing
 	}
 }
 
+// bhv: authintegration020
+func TestBaseApi_APerCallAuthorizationHeaderReplacesTheAuthenticatorsAndA401ToItRenewsNothing(t *testing.T) {
+	t.Parallel()
+	var mu sync.Mutex
+	var sent [][]string
+	var tokens int
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		defer mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Path == "/token" {
+			tokens++
+			_, _ = w.Write([]byte(`{"access_token":"tok","expires_in":3600}`))
+			return
+		}
+		sent = append(sent, r.Header.Values("Authorization"))
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	t.Cleanup(server.Close)
+	client := replayClient(t, &oauthReplayServer{Server: server})
+
+	_, err := client.Pet.AddPet(context.Background(), *models.NewPet("Test", []string{}), nil,
+		petstore.WithHeaders(map[string]string{"authorization": "Bearer mine"}))
+	var unauthorized *apierrors.UnauthorizedException
+	if !errors.As(err, &unauthorized) {
+		t.Fatalf("expected *UnauthorizedException, got %T: %v", err, err)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if len(sent) != 1 || len(sent[0]) != 1 || sent[0][0] != "Bearer mine" {
+		t.Errorf("expected one request with the caller's header, got %v", sent)
+	}
+	if tokens > 1 {
+		t.Errorf("expected no renewed token, got %d token requests", tokens)
+	}
+}
+
 // bhv: authintegration001
 func TestBaseApi_AFailedReAuthenticationLeavesThe401AsItIs(t *testing.T) {
 	t.Parallel()
@@ -2751,7 +2788,7 @@ func (c *digestScriptedClient) SendRequestWithOptions(method, url string, header
 	status := c.statuses[min(len(c.sent), len(c.statuses)-1)]
 	c.sent = append(c.sent, headers["Authorization"])
 	if status == 401 {
-		return &petstore.ApiHttpResponse{StatusCode: 401, Body: `{"message":"challenge"}`, Headers: petstore.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}, "www-authenticate": {digestChallengeHeader}})}, nil
+		return &petstore.ApiHttpResponse{StatusCode: 401, Body: `{"message":"challenge"}`, Headers: petstore.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}, "www-authenticate": {`Basic realm="api"`, digestChallengeHeader}})}, nil
 	}
 	return &petstore.ApiHttpResponse{StatusCode: 200, Body: `{"id":1,"name":"Test","photoUrls":[]}`, Headers: petstore.NewResponseHeaders(map[string][]string{"content-type": {"application/json"}})}, nil
 }
@@ -3924,6 +3961,38 @@ func TestBaseApi_WhenRequestIdsAreSuppliedEachRetryIsSentWithAnIdentifierThatDif
 			t.Errorf("expected a distinct request id per attempt, got %q on attempt %d", id, attempts)
 		}
 		seen[id] = true
+	}
+	if attempts != 3 {
+		t.Errorf("expected the first attempt and two retries, got %d attempts", attempts)
+	}
+}
+
+// bhv: retries060
+func TestBaseApi_ARequestIdTheCallerSendsStaysTheSameOnEveryRetry(t *testing.T) {
+	t.Parallel()
+	ids := make(chan string, 10)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ids <- r.Header.Get("X-Request-ID")
+		w.Header().Set("Retry-After", "0")
+		w.WriteHeader(http.StatusServiceUnavailable)
+	}))
+	defer server.Close()
+
+	transport, err := petstore.NewTransportOptionsBuilder().InjectRequestID(true).MaxRetries(2).Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	config := petstore.NewConfigurationBuilder().BaseURL(server.URL).Build()
+	api := petstore.NewPetApi(petstore.NewDefaultApiClient(transport), config, nil, petstore.Credentials{})
+	_, _ = api.GetPetById(context.Background(), int64(1), nil, petstore.WithHeaders(map[string]string{"X-Request-ID": "mine"}))
+	close(ids)
+
+	attempts := 0
+	for id := range ids {
+		attempts++
+		if id != "mine" {
+			t.Errorf("expected the caller's request id on attempt %d, got %q", attempts, id)
+		}
 	}
 	if attempts != 3 {
 		t.Errorf("expected the first attempt and two retries, got %d attempts", attempts)

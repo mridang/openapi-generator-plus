@@ -2323,6 +2323,35 @@ test('reports a second 401 as Unauthorized after exactly one replay', function (
     expect($apiCalls)->toHaveCount(2);
 })->group('retries008');
 
+test('a per call authorization header replaces the authenticators and a 401 to it renews nothing', function (): void {
+    /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
+    $requests = new \ArrayObject();
+    $client = alwaysUnauthorizedApiClient($requests, 2);
+    $auth = new \PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator(
+        'https://api.example.com',
+        'id',
+        'secret',
+        'https://auth.example.com/token',
+        []
+    );
+    $auth->setApiClient($client);
+    $api = new TestableApi($client, new Configuration('http://localhost'), $auth);
+
+    expect(fn (): mixed => $api->callWithHeaders(['authorization' => 'Bearer mine']))
+        ->toThrow(UnauthorizedException::class);
+    $apiCalls = array_values(array_filter(
+        $requests->getArrayCopy(),
+        static fn (array $r): bool => $r['url'] !== 'https://auth.example.com/token'
+    ));
+    expect($apiCalls)->toHaveCount(1);
+    $sent = array_filter(
+        $apiCalls[0]['headers'],
+        static fn (string $name): bool => strtolower($name) === 'authorization',
+        ARRAY_FILTER_USE_KEY
+    );
+    expect(array_values($sent))->toBe(['Bearer mine']);
+})->group('authintegration020');
+
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('a streamed request body is sent once so after a 401 that invalidates the token it is not replayed', function (): void {
     /** @var \ArrayObject<int, array{url: string, headers: array<string, string>}> $requests */
@@ -2392,7 +2421,7 @@ function digestChallenge(): ApiHttpResponse
 {
     return new ApiHttpResponse(401, '{}', new ResponseHeaders([
         'content-type' => 'application/json',
-        'www-authenticate' => 'Basic realm="other", Digest realm="r", nonce="n", qop="auth"',
+        'www-authenticate' => ['Basic realm="other"', 'Digest realm="r", nonce="n", qop="auth"'],
     ]));
 }
 

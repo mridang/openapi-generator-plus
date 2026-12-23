@@ -160,7 +160,9 @@ class EventStreamTest {
     assertEquals(1, stream.next());
     assertEquals(2, stream.next());
     SerializationException failure = assertThrows(SerializationException.class, stream::next);
-    assertTrue(failure.getMessage().contains("Line 3"), failure.getMessage());
+    assertTrue(
+        failure.getMessage().contains("Line 3 of the JSON Lines response does not decode: "),
+        failure.getMessage());
     assertFalse(stream.hasNext(), "the stream ended at the bad line");
   }
 
@@ -207,7 +209,9 @@ class EventStreamTest {
     assertEquals(1, stream.next());
     assertEquals(2, stream.next());
     SerializationException failure = assertThrows(SerializationException.class, stream::next);
-    assertTrue(failure.getMessage().contains("Record 3"), failure.getMessage());
+    assertTrue(
+        failure.getMessage().contains("Record 3 of the JSON sequence response does not decode: "),
+        failure.getMessage());
     assertFalse(stream.hasNext(), "the stream ended at the bad record");
   }
 
@@ -329,12 +333,24 @@ class EventStreamTest {
         new JsonLinesStream<>(
             bytes("ok\n" + "x".repeat(50) + "\nlater\n"), line -> line, 10, "GET", "/items");
     assertEquals("ok", lineStream.next());
-    assertThrows(SerializationException.class, lineStream::hasNext);
+    SerializationException longLine =
+        assertThrows(SerializationException.class, lineStream::hasNext);
+    assertTrue(
+        longLine
+            .getMessage()
+            .contains(
+                "Line 2 of the JSON Lines response is too long: A line is longer than 10 bytes"),
+        longLine.getMessage());
     assertFalse(lineStream.hasNext());
 
     SseStream<String> events =
         sse(new Script("data: " + "y".repeat(50) + "\n\n"), new StreamOptions().maxEventBytes(10));
-    assertThrows(SerializationException.class, events::hasNext);
+    SerializationException longEvent = assertThrows(SerializationException.class, events::hasNext);
+    assertTrue(
+        longEvent
+            .getMessage()
+            .contains("An event of the stream is too long: A line is longer than 10 bytes"),
+        longEvent.getMessage());
     assertFalse(events.hasNext());
   }
 

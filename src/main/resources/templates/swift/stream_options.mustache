@@ -45,7 +45,7 @@ extension StreamOptions {
     /// Refuses a setting that is out of range, before any request is built.
     func validate() throws {
         if let idle = idleTimeout, idle < 0 {
-            throw ConfigurationException.invalidArgument("idleTimeout must not be negative: \(idle)")
+            throw ConfigurationException.invalidIdleTimeout(idle)
         }
         if let limit = maxReconnects, limit < -1 {
             throw ConfigurationException.invalidStreamOption(

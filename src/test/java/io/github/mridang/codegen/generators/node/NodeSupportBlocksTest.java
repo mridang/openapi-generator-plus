@@ -13,7 +13,7 @@ import org.openapitools.codegen.CodegenOperation;
 class NodeSupportBlocksTest {
 
     private static final NodeSupportBlocks BLOCKS = new NodeSupportBlocks(
-            new DocText(NodeModelDescriptor.DESCRIPTOR), v -> "'" + v + "'", v -> "<" + v + ">");
+            new DocText(NodeModelDescriptor.DESCRIPTOR), v -> "'" + v + "'");
 
     private static final List<Boolean> YES = List.of(true);
     private static final List<Boolean> NO = List.of();
@@ -79,15 +79,10 @@ class NodeSupportBlocksTest {
     }
 
     @Test
-    void theManifestNamesTheApplicationWhenItHasNoDescription() {
+    void theManifestNamesTheLicenseFileWhenNoIdentifierIsKnown() {
         final Map<String, Object> data = new HashMap<>(Map.of("npmName", "pets"));
         BLOCKS.manifest(data);
-        assertEquals(List.of("pets"), data.get("manifestSubjects"));
         assertEquals("SEE LICENSE IN LICENSE", data.get("manifestLicense"));
-        data.put("appDescription", "Pets");
-        BLOCKS.manifest(data);
-        assertEquals(List.of("<Pets>"), data.get("manifestDescriptions"));
-        assertEquals(List.of(), data.get("manifestSubjects"));
     }
 
     @Test
