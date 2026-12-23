@@ -3301,7 +3301,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("serializationobject183")
-  @DisplayName("handles null")
+  @DisplayName("a response with no declared charset is decoded as UTF-8")
   void handlesNull() throws Exception {
     DefaultApiClient client = new DefaultApiClient();
     ApiHttpResponse response = client.sendRequest("GET", baseUrl + "/utf8-default", Map.of(), null);

@@ -1249,7 +1249,7 @@ public class BaseApiTest {
 
         @Test
         @Tag("serializationwire015")
-        @DisplayName("handles empty query params")
+        @DisplayName("a call with no query parameters sends no query string")
         void handlesEmptyQueryParams() throws ApiException {
             var client = new CapturingApiClient();
             var testApi = new TestableApi(client, "http://localhost");

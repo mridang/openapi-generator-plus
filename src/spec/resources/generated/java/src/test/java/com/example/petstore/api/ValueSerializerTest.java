@@ -315,7 +315,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam070")
-    @DisplayName("path encoding parity null returns empty")
+    @DisplayName("an empty path value is written as an empty string")
     void pathEncodingParityNullReturnsEmpty() {
       assertEquals("", ValueSerializer.serialize("", "path", "string", null));
     }
