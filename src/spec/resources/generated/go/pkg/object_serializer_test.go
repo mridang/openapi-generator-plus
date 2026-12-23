@@ -1900,7 +1900,7 @@ func TestObjectSerializer_ObjectSerializerSerializationErrorIsCatchableViaErrors
 // errors.As, so callers can treat a serialization failure uniformly alongside
 // ApiException and the typed HTTP errors as "an error this SDK threw".
 // bhv: errors094
-func TestObjectSerializer_OpenAPIEverySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError(t *testing.T) {
+func TestObjectSerializer_EverySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError(t *testing.T) {
 	t.Parallel()
 	var result map[string]any
 	err := deserialize([]byte("not json"), &result)

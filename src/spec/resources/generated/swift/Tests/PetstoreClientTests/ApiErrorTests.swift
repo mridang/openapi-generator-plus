@@ -285,8 +285,8 @@ import Testing
   }
 
   // bhv: errors047
-  @Test("OpenAPI a typed internal server error is an API error a server error and the branded root")
-  func testOpenAPIATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot() {
+  @Test("a typed internal server error is an API error a server error and the branded root")
+  func testATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot() {
     // Branded root: every SDK-thrown error reaches OpenAPIException, so a
     // caller can catch the whole hierarchy with one `as? OpenAPIException`.
     let err: any Error = ApiException(statusCode: 500, message: "boom")
@@ -636,8 +636,8 @@ import Testing
   }
 
   // bhv: errors018
-  @Test("OpenAPI a typed error is an API error and the branded root of the SDK error family")
-  func testOpenAPIATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily() {
+  @Test("a typed error is an API error and the branded root of the SDK error family")
+  func testATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily() {
     // A typed HTTP error subclasses ApiException and therefore conforms to
     // OpenAPIException transitively.
     let err: any Error = BadRequestException(message: "bad")
@@ -659,8 +659,8 @@ import Testing
   }
 
   // bhv: errors025
-  @Test("OpenAPI serialization exception is a open API exception")
-  func testOpenAPISerializationExceptionIsAOpenAPIException() {
+  @Test("serialization exception is a open API exception")
+  func testSerializationExceptionIsAOpenAPIException() {
     // The serialization failure value type is branded too, so a single
     // OpenAPIException catch covers transport, HTTP, and (de)serialization.
     let err: any Error = SerializationException(message: "decode failed")
@@ -711,7 +711,7 @@ import Testing
   // bhv: errors094
   @Test(
     "OpenAPI every SDK error including serialization network and OAuth errors is the root error")
-  func testOpenAPIEverySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError() {
+  func testEverySDKErrorIncludingSerializationNetworkAndOAuthErrorsIsTheRootError() {
     // INVARIANT: every SDK-thrown error type — including the auth and
     // serialization value types that do not subclass ApiException — is branded
     // with OpenAPIException, so a single `as? OpenAPIException` catch covers the
@@ -740,7 +740,7 @@ import Testing
   // bhv: misc026
   @Test(
     "OpenAPI configuration mistakes and wrong call order produce errors that are not API errors")
-  func testOpenAPIConfigurationMistakesAndWrongCallOrderProduceErrorsThatAreNotAPIErrors() {
+  func testConfigurationMistakesAndWrongCallOrderProduceErrorsThatAreNotAPIErrors() {
     // A configuration mistake or a wrong call order is a programming error,
     // not an API failure, so ConfigurationException and
     // OAuth2AuthorizationCodeException conform to plain Error only.

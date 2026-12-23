@@ -603,7 +603,7 @@ func TestApiError_ThePackagesRootModuleReExportsEveryErrorTypeInTheErrorTree(t *
 // TestApiError_SatisfiesOpenAPIError confirms a plain *ApiException is recognised as
 // the branded root, both by direct assertion and via errors.As.
 // bhv: errors018
-func TestApiError_OpenAPIATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily(t *testing.T) {
+func TestApiError_ATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFamily(t *testing.T) {
 	t.Parallel()
 	var err error = apierrors.NewApiException(500, "boom", "", petstore.NewResponseHeaders(nil), nil, nil)
 
@@ -628,7 +628,7 @@ func TestApiError_OpenAPIATypedErrorIsAnAPIErrorAndTheBrandedRootOfTheSDKErrorFa
 // This preserves how consumers currently narrow typed errors while adding the
 // branded root.
 // bhv: errors047
-func TestApiError_OpenAPIATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot(t *testing.T) {
+func TestApiError_ATypedInternalServerErrorIsAnAPIErrorAServerErrorAndTheBrandedRoot(t *testing.T) {
 	t.Parallel()
 	err := apierrors.FromResponse(404, petstore.NewResponseHeaders(nil), `{"k":"v"}`)
 
