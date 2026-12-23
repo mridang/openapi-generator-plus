@@ -1787,7 +1787,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam070 */
-    fn path_encoding_parity_null_returns_empty() {
+    fn a_null_path_value_is_written_as_an_empty_string() {
         let result = super::serialize_value(None::<&str>, "path", "string", "");
         assert_eq!(result.unwrap(), "");
     }

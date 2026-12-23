@@ -316,7 +316,7 @@ async fn the_headers_an_authenticator_supplies_are_sent_with_the_call() {
 
 #[tokio::test]
 /* bhv: serializationobject183 */
-async fn handles_null() {
+async fn a_request_with_no_body_is_answered_with_status_200() {
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
     let resp = client
@@ -1461,7 +1461,7 @@ async fn an_array_query_parameter_is_expanded_into_one_pair_per_element_by_defau
 
 #[tokio::test]
 /* bhv: serializationwire015 */
-async fn handles_empty_query_params() {
+async fn a_call_with_no_query_parameters_sends_no_query_string() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
