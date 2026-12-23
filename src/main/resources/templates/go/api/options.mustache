@@ -15,33 +15,6 @@ import (
 {{/decided.clientExternalImports}}
 )
 
-{{#params}}
-{{#goEnums}}
-// {{enumTypeName}} is the typed enum of the {{name}} parameter of {{operationId}}.
-type {{enumTypeName}} {{enumBase}}
-
-const (
-{{#enumValues}}
-{{#goComments}}
-	// {{{.}}}
-{{/goComments}}
-	{{constName}} {{enumTypeName}} = {{{literal}}}
-{{/enumValues}}
-)
-
-// String returns the declared wire value of the enum, so a value passed as a
-// pointer still reaches the wire as its declared value.
-func (v {{enumTypeName}}) String() string {
-{{#goStringEnums}}
-	return string(v)
-{{/goStringEnums}}
-{{#goIntegerEnums}}
-	return strconv.FormatInt(int64(v), 10)
-{{/goIntegerEnums}}
-}
-
-{{/goEnums}}
-{{/params}}
 // {{className}} carries the parameters for the {{operationId}} operation.
 type {{className}} struct {
 {{#params}}

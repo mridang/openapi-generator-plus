@@ -152,12 +152,6 @@ const petstore/pkg/models.WorkspaceOutcomeEnumInvalidProfile petstore/pkg/models
 const petstore/pkg/models.WorkspaceOutcomeEnumReservedName petstore/pkg/models.WorkspaceOutcomeEnum = "reserved_name"
 const petstore/pkg/models.WrapperInnerModesEnumHigh petstore/pkg/models.WrapperInnerModesEnum = "high"
 const petstore/pkg/models.WrapperInnerModesEnumLow petstore/pkg/models.WrapperInnerModesEnum = "low"
-const petstore/pkg/options.FindPetsByStatusStatusAvailable petstore/pkg/options.FindPetsByStatusStatus = "available"
-const petstore/pkg/options.FindPetsByStatusStatusPending petstore/pkg/options.FindPetsByStatusStatus = "pending"
-const petstore/pkg/options.FindPetsByStatusStatusSold petstore/pkg/options.FindPetsByStatusStatus = "sold"
-const petstore/pkg/options.UploadPetDocumentDocumentTypeHealthCertificate petstore/pkg/options.UploadPetDocumentDocumentType = "health_certificate"
-const petstore/pkg/options.UploadPetDocumentDocumentTypeMicrochipRecord petstore/pkg/options.UploadPetDocumentDocumentType = "microchip_record"
-const petstore/pkg/options.UploadPetDocumentDocumentTypeVaccinationRecord petstore/pkg/options.UploadPetDocumentDocumentType = "vaccination_record"
 const petstore/pkg/otelhook.ScopeName untyped string = "petstore"
 const petstore/pkg/otelhook.ScopeVersion untyped string = "2.4.1"
 embeds petstore/pkg/errors.OpenAPIException error
@@ -823,7 +817,7 @@ field petstore/pkg/options.FindPetsByStatusOptions.BornAfter *cloud.google.com/g
 field petstore/pkg/options.FindPetsByStatusOptions.Filter *map[string]string
 field petstore/pkg/options.FindPetsByStatusOptions.N2ndPage *int32
 field petstore/pkg/options.FindPetsByStatusOptions.ReportDate *cloud.google.com/go/civil.Date
-field petstore/pkg/options.FindPetsByStatusOptions.Status *petstore/pkg/options.FindPetsByStatusStatus
+field petstore/pkg/options.FindPetsByStatusOptions.Status *string
 field petstore/pkg/options.GetAdoptionOptions.MaxFee *float64
 field petstore/pkg/options.GetAdoptionOptions.MinFee *float64
 field petstore/pkg/options.GetBySwatchOptions.PreferredSwatch *petstore/pkg/models.Swatch
@@ -905,7 +899,7 @@ field petstore/pkg/options.SetPetPreferencesOptions.Tags *[]string
 field petstore/pkg/options.SetPetPreferencesOptions.Urgent *bool
 field petstore/pkg/options.SubmitTicketOptions.XTicketChannel *string
 field petstore/pkg/options.UploadPetCertificateOptions.File *petstore/pkg/internal/bodysource.BodySource
-field petstore/pkg/options.UploadPetDocumentOptions.DocumentType *petstore/pkg/options.UploadPetDocumentDocumentType
+field petstore/pkg/options.UploadPetDocumentOptions.DocumentType *string
 field petstore/pkg/options.UploadPetDocumentOptions.File *petstore/pkg/internal/bodysource.BodySource
 field petstore/pkg/options.UploadPetDocumentOptions.IsPrimary *bool
 field petstore/pkg/options.UploadPetDocumentOptions.Notes *string
@@ -4222,8 +4216,6 @@ method (petstore/pkg/models.WrapperInner).WithoutModes() petstore/pkg/models.Wra
 method (petstore/pkg/models.WrapperInnerModesEnum).IsValid() bool
 method (petstore/pkg/models.WrapperInnerModesEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.WrapperInnerModesEnum).String() string
-method (petstore/pkg/options.FindPetsByStatusStatus).String() string
-method (petstore/pkg/options.UploadPetDocumentDocumentType).String() string
 method (petstore/pkg/secret.SecretString).Equal(petstore/pkg/secret.SecretString) bool
 method (petstore/pkg/secret.SecretString).Expose() string
 method (petstore/pkg/secret.SecretString).Format(fmt.State, rune)
@@ -5003,7 +4995,6 @@ type petstore/pkg/options.AttachPetImageOptions struct
 type petstore/pkg/options.CreateAdoptionOptions struct
 type petstore/pkg/options.DeletePetOptions struct
 type petstore/pkg/options.FindPetsByStatusOptions struct
-type petstore/pkg/options.FindPetsByStatusStatus string
 type petstore/pkg/options.GetAdoptionOptions struct
 type petstore/pkg/options.GetAuditTrailOptions struct
 type petstore/pkg/options.GetBySwatchOptions struct
@@ -5045,7 +5036,6 @@ type petstore/pkg/options.SetPetPreferencesOptions struct
 type petstore/pkg/options.SubmitTicketOptions struct
 type petstore/pkg/options.SubmitTicketResponseHeaders struct
 type petstore/pkg/options.UploadPetCertificateOptions struct
-type petstore/pkg/options.UploadPetDocumentDocumentType string
 type petstore/pkg/options.UploadPetDocumentOptions struct
 type petstore/pkg/options.WatchOrdersOptions struct
 type petstore/pkg/otelhook.Hook struct

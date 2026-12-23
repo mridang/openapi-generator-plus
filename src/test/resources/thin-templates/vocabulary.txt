@@ -717,17 +717,14 @@ collection dateTimeParsers
 collection decided.clientExternalImports
 collection decided.clientOwnImports
 collection decided.clientStandardImports
-collection goComments
 collection goDeprecationSeparators
 collection goDeprecations
 collection goDescriptions
 collection goHeaders.all
 collection goHeaders.parsed
-collection goIntegerEnums
 collection goPointerFields
 collection goReaderFields
 collection goRequiredFields
-collection goStringEnums
 collection integerParsers
 collection lists
 collection longParsers

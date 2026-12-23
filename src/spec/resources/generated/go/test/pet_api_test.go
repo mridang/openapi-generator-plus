@@ -283,7 +283,7 @@ func newPetApiRecordingQueries(t *testing.T) (*petstore.PetApi, *[]string) {
 func TestPetApi_ARawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyAsWritten(t *testing.T) {
 	t.Parallel()
 	api, queries := newPetApiRecordingQueries(t)
-	status := options.FindPetsByStatusStatusSold
+	status := "sold"
 
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status}, petstore.WithRawQuery("a=1&a=2&b=%20x%2B&c=%7E")); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -318,7 +318,7 @@ func TestPetApi_ARawQueryWithACharacterNotAllowedInAQueryIsRefused(t *testing.T)
 func TestPetApi_ARawQueryOnACallWithNoQueryParametersStartsTheQueryAndAnEmptyOneAddsNothing(t *testing.T) {
 	t.Parallel()
 	api, queries := newPetApiRecordingQueries(t)
-	status := options.FindPetsByStatusStatusSold
+	status := "sold"
 
 	if _, err := api.FindPetsByStatus(context.Background(), nil, petstore.WithRawQuery("a=1")); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -336,7 +336,7 @@ func TestPetApi_FindingPetsByStatusReturnsTheMatchingPets(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
-	status := options.FindPetsByStatusStatusAvailable
+	status := "available"
 	result, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &status})
 	if err != nil {
 		t.Fatalf("FindPetsByStatus failed: %v", err)
@@ -351,7 +351,7 @@ func TestPetApi_FindPetsByStatusWithHttpInfo(t *testing.T) {
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 
-	status := options.FindPetsByStatusStatusAvailable
+	status := "available"
 	result, err := api.FindPetsByStatusWithHTTPInfo(context.Background(), &options.FindPetsByStatusOptions{Status: &status})
 	if err != nil {
 		t.Fatalf("FindPetsByStatusWithHTTPInfo failed: %v", err)
@@ -394,7 +394,7 @@ func TestPetApi_FindPetsByStatusExplicitEmptyStatusSendsStatusKeyInQuery(t *test
 
 	// (b) explicit empty value: the bare key "status=" must appear.
 	capturedQuery = ""
-	empty := options.FindPetsByStatusStatus("")
+	empty := ""
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &empty}); err != nil {
 		t.Fatalf("FindPetsByStatus with explicit empty status failed: %v", err)
 	}
@@ -418,7 +418,7 @@ func TestPetApi_AllowEmptyValueParamIncludedWhenValueIsEmptyString(t *testing.T)
 	defer server.Close()
 	api := newPetApiForMock(t, server)
 
-	empty := options.FindPetsByStatusStatus("")
+	empty := ""
 	if _, err := api.FindPetsByStatus(context.Background(), &options.FindPetsByStatusOptions{Status: &empty}); err != nil {
 		t.Fatalf("FindPetsByStatus failed: %v", err)
 	}
@@ -885,7 +885,7 @@ func TestPetApi_UploadingAPetDocumentSendsTheDocumentAndReturnsTheResult(t *test
 	t.Parallel()
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "document-content")
-	docType := options.UploadPetDocumentDocumentTypeVaccinationRecord
+	docType := "vaccination_record"
 	notes := "Annual checkup"
 
 	result, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{

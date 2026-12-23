@@ -5181,22 +5181,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return toEnumVarName(wire, datatype);
     }
 
-    /** The declared {@code enumVars} entry (name, wire, description) for a wire value. */
-    @SuppressWarnings("unchecked")
-    @Nullable
-    protected static Map<String, Object> declaredEnumVar(
-            @Nullable Map<String, Object> allowableValues, String wire) {
-        if (allowableValues != null && allowableValues.get("enumVars") instanceof List) {
-            for (final Object entry : (List<Object>) allowableValues.get("enumVars")) {
-                if (entry instanceof Map
-                        && wire.equals(((Map<String, Object>) entry).get("wire"))) {
-                    return (Map<String, Object>) entry;
-                }
-            }
-        }
-        return null;
-    }
-
     /**
      * Names the member for a wire value from a property's final
      * {@code enumVars}, the table its template declares from, or falls back

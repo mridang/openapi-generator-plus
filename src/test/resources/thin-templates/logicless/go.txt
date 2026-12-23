@@ -213,17 +213,14 @@ loop decided.clientOwnImports
 loop decided.clientStandardImports
 loop descriptions
 loop examples
-loop goComments
 loop goDeprecationSeparators
 loop goDeprecations
 loop goDescriptions
 loop goHeaders.all
 loop goHeaders.parsed
-loop goIntegerEnums
 loop goPointerFields
 loop goReaderFields
 loop goRequiredFields
-loop goStringEnums
 loop params
 loop constructorFields
 loop allMapping

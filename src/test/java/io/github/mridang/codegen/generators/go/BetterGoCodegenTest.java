@@ -50,6 +50,25 @@ class BetterGoCodegenTest {
   }
 
   @Test
+  void anInlineEnumOptionsParameterKeepsItsPlainType() {
+    final CodegenParameter status = new CodegenParameter();
+    status.paramName = "status";
+    status.dataType = "string";
+    status.isString = true;
+    status.isPrimitiveType = true;
+    status.isEnum = true;
+    status._enum = List.of("available", "sold");
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "findPetsByStatus";
+
+    final String file =
+        new BetterGoCodegen()
+            .generateOptionsFileContent(op, List.of(status), "FindPetsByStatusOptions");
+
+    assertThat(file).contains("Status *string").doesNotContain("FindPetsByStatusStatus");
+  }
+
+  @Test
   void byteOrderMarkInAnEnumValueIsWrittenAsAnEscape() {
     assertThat(new BetterGoCodegen().toEnumValue("gold\uFEFF", "string"))
         .isEqualTo("\"gold\\ufeff\"");
@@ -487,16 +506,14 @@ class BetterGoCodegenTest {
 
   @Test
   void aRequiredNullableOptionsParameterIsAPointerAndEveryOtherOneIsNot() {
-    final io.github.mridang.codegen.generators.model.DocText doc =
-        new io.github.mridang.codegen.generators.model.DocText(new BetterGoCodegen().modelDescriptor());
     final Map<String, Object> nullable = new HashMap<>(Map.of("requiredNullable", true));
-    BetterGoCodegen.prepareOptionsParameter(nullable, true, doc);
+    BetterGoCodegen.prepareOptionsParameter(nullable, true);
     assertEquals("*", nullable.get("pointerMark"));
     final Map<String, Object> required = new HashMap<>();
-    BetterGoCodegen.prepareOptionsParameter(required, true, doc);
+    BetterGoCodegen.prepareOptionsParameter(required, true);
     assertEquals("", required.get("pointerMark"));
     final Map<String, Object> optional = new HashMap<>(Map.of("requiredNullable", true));
-    BetterGoCodegen.prepareOptionsParameter(optional, false, doc);
+    BetterGoCodegen.prepareOptionsParameter(optional, false);
     assertEquals("", optional.get("pointerMark"));
   }
 
