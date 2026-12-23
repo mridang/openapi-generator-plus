@@ -458,7 +458,7 @@ class TestSseStream:
         )
 
     @pytest.mark.bhv("sse009")
-    async def test_an_sse_get_stream_stops_after_five_failed_reconnects_by_default_and_raises_the_last_failure(
+    async def test_an_sse_get_stream_stops_after_five_consecutive_failed_reconnects_by_default_and_raises_the_last_failure(
         self,
     ) -> None:
         script = _Script("")
@@ -480,7 +480,7 @@ class TestSseStream:
         assert seen == ["a", "b", "c"], "three events survived a limit of one reconnect"
 
     @pytest.mark.bhv("sse011")
-    async def test_an_sse_stream_does_not_reconnect_after_a_204_a_4xx_or_a_non_event_stream_response(
+    async def test_an_sse_stream_does_not_reconnect_after_a_204_a_4xx_status_or_a_response_that_is_not_text_event_stream(
         self,
     ) -> None:
         none = _Script(_no_content())

@@ -6,12 +6,16 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
 
 /** The examples of a document as the generated docstrings and READMEs print them. */
 public final class DocExamples {
+
+    /** A line break with the white space around it. */
+    private static final Pattern LINE_BREAK = Pattern.compile("\\s*\\R\\s*");
 
     private DocExamples() {
     }
@@ -93,7 +97,7 @@ public final class DocExamples {
      * an example's summary, description and value into line comments, which a line break would end.
      */
     static String oneLine(String text) {
-        String folded = text.replaceAll("\\s*\\R\\s*", " ");
+        String folded = LINE_BREAK.matcher(text).replaceAll(" ");
         return folded.equals(text) ? text : folded.strip();
     }
 

@@ -35,6 +35,32 @@ public final class SecurityRequirements {
     }
 
     /**
+     * Whether an operation takes no credential at all: its security, or the document's when it
+     * declares none of its own, is an empty list or lists only empty requirements. An empty
+     * requirement makes security optional, so a list whose only alternative is {@code {}} asks for
+     * nothing, exactly like {@code security: []}. A list that also names a scheme is not anonymous.
+     *
+     * @param operation the operation being converted, or null
+     * @param spec the parsed document, or null
+     * @return whether no credential may be sent with the operation
+     */
+    public static boolean isAnonymous(final Operation operation, final OpenAPI spec) {
+        final List<io.swagger.v3.oas.models.security.SecurityRequirement> requirements =
+                operation != null && operation.getSecurity() != null
+                        ? operation.getSecurity()
+                        : (spec != null ? spec.getSecurity() : null);
+        if (requirements == null) {
+            return false;
+        }
+        for (final io.swagger.v3.oas.models.security.SecurityRequirement requirement : requirements) {
+            if (requirement != null && !requirement.isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * The security alternatives an operation accepts: one entry per requirement object, in
      * order, each listing {@code schemes} (the {@code schemeId}s the requirement names that the
      * client holds a credential for, in the order it names them). A requirement that names two

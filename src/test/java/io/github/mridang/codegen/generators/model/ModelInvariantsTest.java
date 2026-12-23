@@ -126,6 +126,18 @@ class ModelInvariantsTest {
     }
 
     @Test
+    void i7AllowsAParentThatIsAUnionVariant() {
+        ObjectModel base = new ObjectModel(ModelId.of("Base"), null, Collections.<Model.Field>emptyList(), null,
+                null, "kind");
+        ObjectModel child = new ObjectModel(ModelId.of("Child"), null, Collections.<Model.Field>emptyList(), null,
+                ModelId.of("Base"), null);
+        UnionModel union = new UnionModel(ModelId.of("U"), null, Collections.singletonList(
+                new Model.Variant("Base", null, new TypeNode.Ref(ModelId.of("Base")))), null);
+        ModelGraph g = ModelGraph.of(Arrays.asList(base, child, union), Collections.emptyList());
+        assertTrue(violations(g, java()).stream().noneMatch(v -> v.startsWith("I7")), violations(g, java()).toString());
+    }
+
+    @Test
     void i7ReportsAParentWithoutADiscriminator() {
         ObjectModel base = object("Base", Collections.<Model.Field>emptyList());
         ObjectModel child = new ObjectModel(ModelId.of("Child"), null, Collections.<Model.Field>emptyList(), null,

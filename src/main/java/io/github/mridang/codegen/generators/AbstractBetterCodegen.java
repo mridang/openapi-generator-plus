@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.github.mridang.codegen.generators.model.DecidedProperty;
 import io.github.mridang.codegen.generators.operation.ArgumentSyntax;
 import io.github.mridang.codegen.generators.operation.PositionalParts;
@@ -16,6 +17,8 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import com.samskivert.mustache.Template;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import io.github.mridang.codegen.generators.operation.DecidedOptions;
 import io.github.mridang.codegen.generators.operation.DecidedErrors;
@@ -106,6 +109,7 @@ import org.openapitools.codegen.CodegenServer;
 import org.openapitools.codegen.CodegenServerVariable;
 import org.openapitools.codegen.CodegenType;
 import org.openapitools.codegen.DefaultCodegen;
+import org.openapitools.codegen.PropertyCache;
 import org.openapitools.codegen.model.EnumVarMap;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
@@ -122,6 +126,7 @@ import org.openapitools.codegen.utils.ModelUtils;
 import org.openapitools.codegen.utils.URLPathUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
+import io.github.mridang.codegen.SpecDocuments;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ImportPlanner;
 import io.github.mridang.codegen.generators.model.DecidedTuple;
@@ -196,6 +201,12 @@ import org.slf4j.LoggerFactory;
  */
 public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
+    /** Printable ASCII that needs no escaping in any language. */
+    private static final Pattern SSE_TERMINATOR = Pattern.compile("[ -~&&[^\"'\\\\{}$#]]*");
+
+    /** What a byte array prints when it is written as a text. */
+    private static final Pattern BYTE_ARRAY_TEXT = Pattern.compile("\\[B@[0-9a-fA-F]+");
+
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractBetterCodegen.class);
 
     /** The literal kind of an enum kind: the raw type a descriptor declares is keyed by it. */
@@ -228,44 +239,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return descriptor.enumClause(kind);
     }
 
-    /** The swagger-parser system property that caps the code points of one YAML document. */
-    static final String MAX_YAML_CODE_POINTS = "maxYamlCodePoints";
-
-    /**
-     * The cap the generator raises the limit to when the user has not set one: SnakeYAML's
-     * default of 3 MB rejects large real specs such as the OpenAI API description (about 4 MB).
-     */
-    static final String MAX_YAML_CODE_POINTS_VALUE = "50000000";
-
     static {
-        raiseYamlCodePointLimit();
-    }
-
-    /**
-     * Raises the YAML code-point limit swagger-parser reads, unless the user set one already.
-     * swagger-parser copies the property into a static options object once, when its
-     * DeserializationUtils class loads, so a spec parsed before this class loads would freeze the
-     * 3 MB default. The live options object is therefore raised too, not only the property.
-     */
-    static void raiseYamlCodePointLimit() {
-        if (System.getProperty(MAX_YAML_CODE_POINTS) == null) {
-            System.setProperty(MAX_YAML_CODE_POINTS, MAX_YAML_CODE_POINTS_VALUE);
-            io.swagger.v3.parser.util.DeserializationUtils.getOptions()
-                    .setMaxYamlCodePoints(Integer.valueOf(MAX_YAML_CODE_POINTS_VALUE));
-        }
+        // The parser refuses a document over 3 MB otherwise, before the generator reads it itself.
+        SpecDocuments.raiseYamlCodePointLimit();
     }
 
     /** Default {@code errorPrefix}: the root error is OpenAPIException. */
     static final String DEFAULT_ERROR_PREFIX = "OpenAPI";
 
-    private final Set<String> globalAuthOperationIds = new HashSet<>();
+    private final Set<String> globalAuthOperationIds = BuildPosition.collected();
 
     /**
      * The method variants of an operation with several request media types (D261), keyed by the
      * plain variant that {@code fromOperation} returned, until {@code addOperationToGroup} adds them.
      */
-    private final java.util.IdentityHashMap<CodegenOperation, List<MediaVariant>>
-            pendingMediaVariants = new java.util.IdentityHashMap<>();
+    private final Map<CodegenOperation, List<MediaVariant>>
+            pendingMediaVariants = BuildPosition.notedByIdentity();
 
     /** Each method variant (D261) mapped to the plain variant it belongs to, until its fields are copied. */
     private final java.util.IdentityHashMap<CodegenOperation, CodegenOperation>
@@ -318,7 +307,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@code isUnevaluatedPropertiesFalse} flag on each {@link ModelMap} so per-language
      * templates can emit strict-mode deserializers that reject unknown JSON keys. Gap AX.1.
      */
-    private final Set<String> unevaluatedPropertiesFalseSchemas = new HashSet<>();
+    private final Set<String> unevaluatedPropertiesFalseSchemas = BuildPosition.collected();
 
     /**
      * Names of models that are themselves enums. Populated by
@@ -328,7 +317,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * A referenced enum has {@code prop.isEnum == false} but its {@code complexType} names
      * an enum model, so the plain {@code !prop.isEnum} check is insufficient.
      */
-    private final Set<String> enumModelNames = new HashSet<>();
+    private final Set<String> enumModelNames = BuildPosition.collected();
 
     protected boolean hasBasicAuth;
     protected boolean hasBearerAuth;
@@ -386,6 +375,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     protected AbstractBetterCodegen() {
         super();
         additionalProperties = new SharedData(additionalProperties);
+        PropertyCache.keepPerThread(this);
         typeMapping.clear();
         importMapping.clear();
         hideGenerationTimestamp = true;
@@ -928,7 +918,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
         final Object terminator = additionalProperties.get("sseTerminator");
         final String sseTerminator = terminator == null ? "" : terminator.toString();
-        if (!sseTerminator.matches("[ -~&&[^\"'\\\\{}$#]]*")) {
+        if (!SSE_TERMINATOR.matcher(sseTerminator).matches()) {
             throw new IllegalArgumentException("sseTerminator must be printable ASCII without"
                     + " quotes, backslashes, braces, $ or #: " + sseTerminator);
         }
@@ -1064,6 +1054,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /** Gives the round-trip description that is made on the pool for the models it is made of, null for others. */
+    @Nullable
+    private Function<List<ModelMap>, Map<String, Object>> startedRoundTrips;
+
+    /**
+     * Describes the finished models for the round-trip test on the pool, while the operations are decided. The
+     * stage of the operations changes neither the component schemas nor what a model is.
+     *
+     * @param models the finished models, which are handed to the supporting files later
+     */
+    public final void startRoundTrips(final List<ModelMap> models) {
+        final OpenAPI document = openAPI;
+        final Supplier<Map<String, Object>> started =
+                GenerationPool.shared().start(() -> RoundTripSchemas.describe(document, models));
+        startedRoundTrips = asked -> asked == models ? started.get() : null;
+    }
+
+    /** The description that was started for these models, or one made now for any other list. */
+    final Map<String, Object> roundTrips(final List<ModelMap> models) {
+        final Function<List<ModelMap>, Map<String, Object>> started = startedRoundTrips;
+        startedRoundTrips = null;
+        final Map<String, Object> made = started == null ? null : started.apply(models);
+        return made == null ? RoundTripSchemas.describe(openAPI, models) : made;
+    }
+
     /**
      * Hands the templates the example operation: the first operation, in the order the
      * documents are generated, that needs no path, query, header, cookie or body parameter and
@@ -1113,7 +1128,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final Object models = objs.get("models");
         if (models instanceof List) {
-            objs.putAll(RoundTripSchemas.describe(openAPI, (List<ModelMap>) models));
+            objs.putAll(roundTrips((List<ModelMap>) models));
             decideRoundTripRows(objs);
         }
         for (final String[] kind : new String[][] {{"streamsBinary", "binaryStream"}, {"streamsSse", "sseStream"},
@@ -1288,15 +1303,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new NormalizeConstRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new IgnoreReservedHeadersRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeIntegerWidthRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
-        // Gap AZ — degrade OAS 3.1 `prefixItems` tuple arrays to plain
-        // array-of-Object before the rest of the pipeline inspects schemas.
-        // See NormalizePrefixItemsRule for the chosen cross-language strategy.
-        // The normaliser drops prefixItems before this point, so the tuple components are taken
-        // back from the document as written (RawSpecReader.tupleComponents), then the rule runs.
+        // D188: the normalisers have typed every tuple before the stock rewrite and the inliner have
+        // named the inline ones. A normaliser class of the caller's own drops prefixItems instead, so
+        // a tuple component it lost is taken back from the document as written, then the rule runs.
         if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
-            openAPI.getComponents().getSchemas().putAll(
-                    RawSpecReader.tupleComponents(getInputSpec()));
-            // D188: a tuple declared inline in a component's property becomes a named component
+            RawSpecReader.restoreTupleComponents(openAPI.getComponents().getSchemas(), getInputSpec());
+            // A tuple declared inline in a component's property becomes a named component
             // <Owner><Property> that the property refers to, as the components above do.
             RawSpecReader.hoistInlineTuples(openAPI.getComponents().getSchemas(), getInputSpec());
         }
@@ -1318,6 +1330,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // endpoints baked into the petstore spec don't generate junk SDK
         // methods. No-op when the spec contains no x-internal operations.
         new DropInternalOperationsRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        nameUnnamedOperations(openAPI);
         // F1062 — an operation with several distinct 2xx schemas gets a synthesised
         // oneOf result union plus a status-to-variant mapping (see
         // MultipleSuccessResponsesRule); single-schema operations are untouched.
@@ -1365,6 +1378,33 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (generateTests) {
             writeTestFixtures();
         }
+        if (whenProcessed != null) {
+            whenProcessed.run();
+        }
+    }
+
+    @Nullable
+    private Runnable whenModelsDecided;
+
+    /**
+     * Sets what runs once the shared models are final, before the models of the templates are decorated.
+     *
+     * @param action the action of the generator that runs this language
+     */
+    public final void whenModelsDecided(final Runnable action) {
+        whenModelsDecided = action;
+    }
+
+    @Nullable
+    private Runnable whenProcessed;
+
+    /**
+     * Sets what runs once the document is processed.
+     *
+     * @param action the action of the generator that runs this language
+     */
+    public final void whenProcessed(final Runnable action) {
+        whenProcessed = action;
     }
 
     /**
@@ -2720,7 +2760,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     @Nullable
     private String decidedTypeText(final SharedModelGenerator.Result decided, final Schema schema) {
-        return operationTypes(decided).printedType(schema, responseHeaderSchemas.contains(schema), streamsBinary());
+        return operationTypes(decided).printedType(schema, position.here().responseHeaderSchemas.contains(schema), streamsBinary());
     }
 
     @Nullable
@@ -2744,14 +2784,41 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * The schemas of the headers of the response being built, and their items, by identity. The base class
-     * types a header through {@link #getTypeDeclaration(Schema)} like any other schema, so this is what
-     * tells the shared generator that the schema is in header position.
+     * Whether this language builds a model or an operation from the document and its own thread's
+     * {@link BuildPosition} alone, so that several can be built at a time. A language that keeps a field of its
+     * own while it builds one must not answer yes.
+     *
+     * @return false unless a language opts in
      */
-    private final Set<Schema<?>> responseHeaderSchemas = Collections.newSetFromMap(new IdentityHashMap<>());
+    protected boolean buildsInParallel() {
+        return false;
+    }
 
-    /** Remembers the header schemas of a response, through their items, see {@link #responseHeaderSchemas}. */
+    /**
+     * Prepares the building of several models or operations at a time: what they all read and the first of them would make
+     * is made here, once.
+     *
+     * @return whether the language can
+     */
+    public final boolean readyForParallelBuilding() {
+        if (!buildsInParallel()) {
+            return false;
+        }
+        pipelineInput();
+        allSdkOwnTypeNames();
+        componentNamedAsClass(null);
+        final SharedModelGenerator.Result decided = sharedModels();
+        if (decided != null) {
+            decided.models();
+            operationTypes(decided);
+            inlineEnumIndex(decided);
+        }
+        return true;
+    }
+
+    /** Remembers the header schemas of a response, through their items, see {@link BuildPosition}. */
     private void noteResponseHeaderSchemas(@Nullable final ApiResponse response) {
+        final Set<Schema<?>> responseHeaderSchemas = position.here().responseHeaderSchemas;
         responseHeaderSchemas.clear();
         if (response == null || response.getHeaders() == null) {
             return;
@@ -2781,7 +2848,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (decided != null && !sharedBuilding && parameter.get$ref() == null
                 && parameterSchema != null && parameterSchema.get$ref() != null) {
             final String text = operationTypes(decided).printedParameterType(
-                    parameterSchema, responseHeaderSchemas.contains(parameterSchema), streamsBinary());
+                    parameterSchema, position.here().responseHeaderSchemas.contains(parameterSchema), streamsBinary());
             if (text != null) {
                 return text;
             }
@@ -3030,6 +3097,33 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Sanitises a name as upstream does. Upstream runs thirteen patterns over every name; one that holds only
+     * letters of ASCII, digits and underscores passes them all unchanged, and most names of a document do.
+     *
+     * @param name the name
+     * @param removeCharRegEx the pattern of the characters that are removed
+     * @param exceptionList the patterns that are left alone
+     * @return the sanitised name
+     */
+    @Override
+    @SuppressWarnings("NonApiType")
+    public String sanitizeName(
+            final String name, final String removeCharRegEx, final ArrayList<String> exceptionList) {
+        return name != null && "\\W".equals(removeCharRegEx) && isWord(name)
+                ? name : super.sanitizeName(name, removeCharRegEx, exceptionList);
+    }
+
+    private static boolean isWord(final String name) {
+        for (int i = 0; i < name.length(); i++) {
+            final char c = name.charAt(i);
+            if ((c < 'a' || c > 'z') && (c < 'A' || c > 'Z') && (c < '0' || c > '9') && c != '_') {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * Records whether the source schema for this model declares
      * {@code unevaluatedProperties: false} (OAS 3.1 / JSON Schema
      * 2020-12 strict-mode). The flag is consumed by
@@ -3044,8 +3138,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     @SuppressWarnings("rawtypes")
     public CodegenModel fromModel(String name, Schema schema) {
-        final String enclosing = currentModel;
-        currentModel = toModelName(name);
+        final BuildPosition here = position.here();
+        final String enclosing = here.model;
+        here.model = toModelName(name);
         try {
             final CodegenModel model = buildModel(name, schema);
             final ModelDescriptor descriptor = modelDescriptor();
@@ -3054,7 +3149,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             return model;
         } finally {
-            currentModel = enclosing;
+            here.model = enclosing;
         }
     }
 
@@ -3081,15 +3176,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return trimmed + ".";
     }
 
-    /**
-     * The name of the model whose properties are being built, so an inline enum element names the
-     * enum the model declares (D225). Empty outside a model.
-     */
-    private String currentModel = "";
+    /** Where each thread stands in what it builds. */
+    private final BuildPosition.PerThread position = new BuildPosition.PerThread();
 
     /** The class name of the model whose properties are being built. */
     protected final String currentModelClassname() {
-        return currentModel;
+        return position.here().model;
     }
 
     @SuppressWarnings("rawtypes")
@@ -3100,13 +3192,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 unevaluatedPropertiesFalseSchemas.add(name);
             }
         }
-        final PropertyNames enclosingVarNames = propertyVarNames;
-        propertyVarNames = new PropertyNames(reservedMemberNames());
+        final BuildPosition here = position.here();
+        final PropertyNames enclosingVarNames = here.propertyNames;
+        here.propertyNames = new PropertyNames(reservedMemberNames());
         final CodegenModel built;
         try {
             built = super.fromModel(name, schema);
         } finally {
-            propertyVarNames = enclosingVarNames;
+            here.propertyNames = enclosingVarNames;
         }
         if (built != null) {
             populateTypedAdditionalProperties(built, schema);
@@ -4117,7 +4210,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // example here (universally, for all 12 generators) makes the templates'
         // `{{#example}}` sections fall through cleanly with no per-language guard.
         Optional.ofNullable(prop.example)
-                .filter(ex -> "null".equals(ex) || ex.matches("\\[B@[0-9a-fA-F]+"))
+                .filter(ex -> "null".equals(ex) || BYTE_ARRAY_TEXT.matcher(ex).matches())
                 .ifPresent(ignored -> prop.example = null);
     }
 
@@ -4319,14 +4412,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public String toVarName(String name) {
         final String cased = casedVarName(name);
-        if (propertyVarNames == null || !namingProperty) {
+        final BuildPosition here = position.here();
+        final PropertyNames names = here.propertyNames;
+        if (names == null || !here.namingProperty) {
             return cased;
         }
         // One-shot: the first name a property asks for is the property's own name; any later
         // name in the same build (an inline enum, a default) is not a property and is not registered.
-        namingProperty = false;
-        propertyNamed = true;
-        return propertyVarNames.assign(name, cased);
+        here.namingProperty = false;
+        here.propertyNamed = true;
+        return names.assign(name, cased);
     }
 
     /**
@@ -4336,7 +4431,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * identifier. The cached property is registered here, and copied when its name has to differ.
      */
     private CodegenProperty resolveCachedPropertyName(final String wireName, final CodegenProperty cached) {
-        final PropertyNames names = propertyVarNames;
+        final PropertyNames names = position.here().propertyNames;
         if (names == null) {
             return cached;
         }
@@ -4360,57 +4455,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * fresh each time.
      */
     private void forgetCachedProperties() {
-        final java.lang.reflect.Field cache = propertyCacheField();
-        if (cache == null) {
-            return;
-        }
-        try {
-            ((Map<?, ?>) cache.get(this)).clear();
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            // A parent class without the cache needs no clearing.
-        }
-    }
-
-    /** The cache field of the parent class, looked up once per JVM because it is read for every property. */
-    @Nullable private static final java.lang.reflect.Field PROPERTY_CACHE_FIELD = findPropertyCacheField();
-
-    /** The field the parent class keeps its built properties in, or null when it has none. */
-    @Nullable static java.lang.reflect.Field propertyCacheField() {
-        return PROPERTY_CACHE_FIELD;
-    }
-
-    @Nullable private static java.lang.reflect.Field findPropertyCacheField() {
-        try {
-            final java.lang.reflect.Field cache = DefaultCodegen.class.getDeclaredField("schemaCodegenPropertyCache");
-            cache.setAccessible(true);
-            return cache;
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return null;
-        }
+        PropertyCache.clear(this);
     }
 
     /** The variable name of {@code name} before any collision within its model is resolved. */
     private String casedVarName(String name) {
         return codeNames().variableName(name);
     }
-
-    /**
-     * The variable names of the model whose properties are being built. Two wire names that
-     * become the same identifier (C# {@code Name} and {@code name}, PHP {@code End} and
-     * {@code end}, Rust {@code name} and {@code Name}) would declare one member twice, so the
-     * later one takes the next free suffix. The wire name is kept by the property's baseName, and
-     * a name that does not collide is unchanged.
-     */
-    @Nullable private PropertyNames propertyVarNames;
-
-    /** True only while a property's own name is being built (the first name it asks for). */
-    private boolean namingProperty;
-
-    /** True once the property being built has had its name resolved against its model. */
-    private boolean propertyNamed;
-
-    /** How many {@code fromProperty} calls are open, so the outermost one is the model property. */
-    private int propertyDepth;
 
     /**
      * The member names a model already has from the language's own methods, so a property of the
@@ -4493,7 +4544,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** The operations that carry their method themselves, noted when the base class built them. */
-    private final Set<CodegenOperation> declaredMethodOperations = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final Set<CodegenOperation> declaredMethodOperations =
+            BuildPosition.collectedByIdentity();
 
     /**
      * Converts a raw enum value to its language representation.
@@ -4936,7 +4988,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             List.of("x-enum-descriptions", "x-enumDescriptions", "x-enumdescriptions");
 
     /** Warnings already logged, so a schema seen once per property copy warns once. */
-    private final Set<String> loggedEnumWarnings = new HashSet<>();
+    private final Set<String> loggedEnumWarnings = BuildPosition.collected();
 
     /**
      * Adds the raw wire text ({@code wire}) and the position in the schema's
@@ -7875,23 +7927,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             String name, Schema p, boolean required, boolean schemaIsFromAdditionalProperties) {
         // Only the outermost call names the model's property; an array's item or a nested
         // inline schema is built inside it and names something else.
-        final boolean outermost = propertyDepth == 0;
+        final BuildPosition here = position.here();
+        final boolean outermost = here.propertyDepth == 0;
         if (outermost) {
             forgetCachedProperties();
         }
-        propertyDepth++;
-        namingProperty = outermost;
+        here.propertyDepth++;
+        here.namingProperty = outermost;
         if (outermost) {
-            propertyNamed = false;
+            here.propertyNamed = false;
         }
         CodegenProperty property;
         try {
             property = super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
         } finally {
-            propertyDepth--;
-            namingProperty = false;
+            here.propertyDepth--;
+            here.namingProperty = false;
         }
-        if (outermost && !propertyNamed) {
+        if (outermost && !here.propertyNamed) {
             property = resolveCachedPropertyName(name, property);
         }
         DocExamples.captureForProperty(property, p);
@@ -8884,19 +8937,48 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         try {
             return fromPrimaryResponse(responseCode, response, resolved);
         } finally {
-            responseHeaderSchemas.clear();
+            position.here().responseHeaderSchemas.clear();
         }
     }
 
     private CodegenResponse fromPrimaryResponse(
             final String responseCode, final ApiResponse response, @Nullable final ApiResponse resolved) {
+        final ApiResponse copy = primaryFirst(resolved);
+        return super.fromResponse(responseCode, copy == null ? response : copy);
+    }
+
+    /**
+     * Types the return value of an operation from the primary media type of its success response
+     * (D261), as {@link #fromResponse} types the response itself. Upstream reads the first declared
+     * media type here too, so a response that declares a text or XML type before its JSON type gave a
+     * method the type of a body no SDK decodes for it (#816).
+     */
+    @Override
+    @SuppressWarnings("rawtypes")
+    protected void handleMethodResponse(
+            final Operation operation,
+            final Map<String, Schema> schemas,
+            final CodegenOperation op,
+            final ApiResponse methodResponse,
+            final Map<String, String> schemaMappings) {
+        final ApiResponse copy = primaryFirst(
+                org.openapitools.codegen.utils.ModelUtils.getReferencedApiResponse(openAPI, methodResponse));
+        super.handleMethodResponse(operation, schemas, op, copy == null ? methodResponse : copy, schemaMappings);
+    }
+
+    /**
+     * A copy of a response whose primary media type is declared first, or null when it already is, or
+     * when the response declares at most one media type.
+     */
+    @Nullable
+    private static ApiResponse primaryFirst(@Nullable final ApiResponse resolved) {
         if (resolved == null || resolved.getContent() == null || resolved.getContent().size() <= 1) {
-            return super.fromResponse(responseCode, response);
+            return null;
         }
         final List<String> types = new ArrayList<>(resolved.getContent().keySet());
         final int primary = MediaTypeVariants.primaryIndex(types);
         if (primary == 0) {
-            return super.fromResponse(responseCode, response);
+            return null;
         }
         final io.swagger.v3.oas.models.media.Content content =
                 new io.swagger.v3.oas.models.media.Content();
@@ -8912,7 +8994,40 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         copy.setLinks(resolved.getLinks());
         copy.setExtensions(resolved.getExtensions());
         copy.setContent(content);
-        return super.fromResponse(responseCode, copy);
+        return copy;
+    }
+
+    /**
+     * Gives every operation that declares no {@code operationId} the id the generator derives from its
+     * path and method (#799). The success union, the methods of the other request media types and the
+     * methods of the other response media types are all named from the id before an operation is built,
+     * and read the text {@code null} when it is still absent.
+     *
+     * @param openAPI the document, whose unnamed operations get their id
+     */
+    private void nameUnnamedOperations(final OpenAPI openAPI) {
+        if (openAPI.getPaths() == null) {
+            return;
+        }
+        for (final Map.Entry<String, io.swagger.v3.oas.models.PathItem> path : openAPI.getPaths().entrySet()) {
+            if (path.getValue() == null) {
+                continue;
+            }
+            for (final Map.Entry<io.swagger.v3.oas.models.PathItem.HttpMethod, Operation> op :
+                    path.getValue().readOperationsMap().entrySet()) {
+                final String declared = op.getValue().getOperationId();
+                if (declared == null || declared.isBlank()) {
+                    // A 3.2 QUERY or additional operation is held under post in a path item of its own
+                    // (D159); its name comes from the path and the method the document declares (#832).
+                    final String method = io.github.mridang.codegen.OpenApi32ParserExtension
+                            .declaredMethod(op.getValue());
+                    op.getValue().setOperationId(getOrGenerateOperationId(
+                            op.getValue(),
+                            io.github.mridang.codegen.OpenApi32ParserExtension.resourcePath(path.getKey()),
+                            (method == null ? op.getKey().name() : method).toLowerCase(Locale.ROOT)));
+                }
+            }
+        }
     }
 
     /**
@@ -9317,7 +9432,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * list and merely ABSENT security:
      *
      * <ul>
-     *   <li>Operation declares {@code security: []} → unauthenticated → suppress.
+     *   <li>Operation declares {@code security: []}, or only empty requirements
+     *       ({@code security: [{}]}) → unauthenticated → suppress.
      *   <li>Operation declares no security, but the global {@code security} is an
      *       explicit empty list → the inherited requirement is "no auth" →
      *       suppress.
@@ -9329,12 +9445,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * </ul>
      */
     static boolean isSecurityNone(Operation operation, OpenAPI openAPI) {
-        if (operation != null && operation.getSecurity() != null) {
-            return operation.getSecurity().isEmpty();
-        }
-        return openAPI != null
-                && openAPI.getSecurity() != null
-                && openAPI.getSecurity().isEmpty();
+        return SecurityRequirements.isAnonymous(operation, openAPI);
     }
 
     /**
@@ -10185,6 +10296,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         pendingFiles.writeAll().forEach(this::moveSignature);
     }
 
+    /**
+     * Waits until no file added by {@link #addPendingFile} is being written, after the generation failed.
+     *
+     * @param cause the failure, which takes the failures of the files as suppressed ones
+     */
+    public final void abandonPendingFiles(final Throwable cause) {
+        pendingFiles.abandon(cause);
+    }
+
     /** Writes a rendered text to a file of its own, once, and finishes the file as upstream does its own. */
     protected final void writeCleanFile(final String filePath, final String content) {
         final File file = Path.of(filePath).toFile();
@@ -10991,6 +11111,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         attachDecidedModels(result);
+        if (whenModelsDecided != null) {
+            whenModelsDecided.run();
+        }
         dropTupleModels(result);
         // Names every union variant before any template renders (#299), so the templates read
         // vendorExtensions.variantName and no language names a variant on its own.

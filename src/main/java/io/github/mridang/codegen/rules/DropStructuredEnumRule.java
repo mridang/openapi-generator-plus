@@ -5,7 +5,9 @@ import io.swagger.v3.oas.models.media.Schema;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import javax.annotation.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -16,6 +18,12 @@ import org.slf4j.Logger;
  * otherwise become a string enum that cannot decode its own values, or, as the value of a map, a
  * reference to an enum type that is never generated. Without the keyword the schema keeps its
  * declared type.
+ *
+ * <p>The same holds for an {@code enum} of scalars of different JSON types, such as
+ * {@code enum: [1, a, true]}: as a string enum it would write {@code "1"} for the number and refuse
+ * the number on the way in (#743). The value is then any JSON value, or the union a type array
+ * declares. A schema of {@code type: string} keeps its enum, since YAML reads an unquoted
+ * {@code 1.0} or {@code yes} there as a number or a boolean and the author meant the text.
  */
 public final class DropStructuredEnumRule extends SchemaWalkingRule {
 
@@ -28,7 +36,45 @@ public final class DropStructuredEnumRule extends SchemaWalkingRule {
         if (declaresStructure(schema) || values.stream().anyMatch(DropStructuredEnumRule::isStructured)) {
             schema.setEnum(null);
             logger.debug("Dropped an enum of object or array values.");
+        } else if (kinds(values) > 1 && !"string".equals(soleType(schema))) {
+            schema.setEnum(null);
+            if (soleType(schema) != null) {
+                // One number or boolean type cannot hold the other values. The parser also infers it
+                // from the first value when the schema declares none, so it says nothing here.
+                schema.setType(null);
+                schema.setTypes(null);
+                schema.setFormat(null);
+            }
+            logger.warn("Spec warning: an enum of values of different types ({}) is not generated as an enum;"
+                    + " the value is not checked against it.", values);
         }
+    }
+
+    /** The one type the schema declares besides null, or null when it declares none or several. */
+    @Nullable
+    private static String soleType(Schema<?> schema) {
+        if (schema.getType() != null) {
+            return schema.getType();
+        }
+        final Set<String> types = schema.getTypes();
+        if (types == null) {
+            return null;
+        }
+        final List<String> named = types.stream().filter(type -> !"null".equals(type)).toList();
+        return named.size() == 1 ? named.get(0) : null;
+    }
+
+    /** How many of the JSON kinds string, number and boolean the values have; a null is none of them. */
+    private static long kinds(List<?> values) {
+        return values.stream()
+                .filter(Objects::nonNull)
+                .map(value -> value instanceof JsonNode node ? node.getNodeType().name()
+                        : value instanceof Number ? "NUMBER"
+                        : value instanceof Boolean ? "BOOLEAN"
+                        : "STRING")
+                .filter(kind -> !"NULL".equals(kind))
+                .distinct()
+                .count();
     }
 
     private static boolean declaresStructure(Schema<?> schema) {

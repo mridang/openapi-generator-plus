@@ -64,6 +64,36 @@ import org.openapitools.codegen.model.OperationsMap;
 @SuppressWarnings("unused")
 public class BetterPHPCodegen extends AbstractBetterCodegen {
 
+    /** A run of characters a PHP name cannot hold. */
+    private static final Pattern NOT_WORD_CHARACTERS = Pattern.compile("[^A-Za-z0-9_]+");
+
+    /** A run of underscores. */
+    private static final Pattern UNDERSCORES = Pattern.compile("_+");
+
+    /** The underscore at the start and at the end of a name. */
+    private static final Pattern OUTER_UNDERSCORE = Pattern.compile("^_|_$");
+
+    /** What separates the authors in the option. */
+    private static final Pattern AUTHOR_SEPARATOR = Pattern.compile("[,;]");
+
+    /** What separates the parts of a package name. */
+    private static final Pattern PATH_SEPARATOR = Pattern.compile("[\\\\/.]");
+
+    /** The separator at the end of a path. */
+    private static final Pattern TRAILING_SEPARATOR = Pattern.compile("[\\\\/]$");
+
+    /** A map with no type arguments. */
+    private static final Pattern RAW_MAP = Pattern.compile("\\\\Ds\\\\Map(?!<)");
+
+    /** A vector with no type arguments. */
+    private static final Pattern RAW_VECTOR = Pattern.compile("\\\\Ds\\\\Vector(?!<)");
+
+    /** A set with no type arguments. */
+    private static final Pattern RAW_SET = Pattern.compile("\\\\Ds\\\\Set(?!<)");
+
+    /** A scalar type or the full name of a class. */
+    private static final Pattern NATIVE_TYPE = Pattern.compile("string|int|float|bool|\\\\[A-Za-z_][A-Za-z0-9_\\\\]*");
+
     private static final String SRC_BASE_PATH = "lib";
     private static final String API_DIR_NAME = "Api";
 
@@ -641,9 +671,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      * @return a valid PHP identifier
      */
     static String toPhpEnumCaseName(String name) {
-        String cleaned = name.replaceAll("[^A-Za-z0-9_]+", "_").replaceAll("_+", "_");
+        String cleaned = UNDERSCORES.matcher(NOT_WORD_CHARACTERS.matcher(name).replaceAll("_")).replaceAll("_");
         if (cleaned.length() > 1) {
-            cleaned = cleaned.replaceAll("^_|_$", "");
+            cleaned = OUTER_UNDERSCORE.matcher(cleaned).replaceAll("");
         }
         if (cleaned.isEmpty() || Character.isDigit(cleaned.charAt(0))) {
             cleaned = "V_" + cleaned;
@@ -712,7 +742,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 raw.add(String.valueOf(author));
             }
         } else if (option != null) {
-            raw.addAll(Arrays.asList(option.toString().split("[,;]")));
+            raw.addAll(Arrays.asList(AUTHOR_SEPARATOR.split(option.toString())));
         }
         final List<String> authors = new ArrayList<>();
         for (final String author : raw) {
@@ -991,12 +1021,12 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
      */
     private String toSrcPath(String packageName) {
         final String relative = packageName.replace(invokerPackage, "");
-        String packagePath = relative.replaceAll("[\\\\/.]", "/");
+        String packagePath = PATH_SEPARATOR.matcher(relative).replaceAll("/");
         if (packagePath.startsWith("/")) {
             packagePath = packagePath.substring(1);
         }
         if (!SRC_BASE_PATH.isEmpty()) {
-            final String base = SRC_BASE_PATH.replaceAll("[\\\\/]$", "");
+            final String base = TRAILING_SEPARATOR.matcher(SRC_BASE_PATH).replaceAll("");
             if (packagePath.isEmpty()) {
                 return base;
             }
@@ -1502,9 +1532,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         // as \Ds\Vector<\Ds\Map> (whose inner \Ds\Map carries no generics)
         // still satisfies PHPStan's missingType.generics rule. The lookahead
         // skips a container that already has a <...> argument list.
-        type = type.replaceAll("\\\\Ds\\\\Map(?!<)", "\\\\Ds\\\\Map<array-key, mixed>");
-        type = type.replaceAll("\\\\Ds\\\\Vector(?!<)", "\\\\Ds\\\\Vector<mixed>");
-        type = type.replaceAll("\\\\Ds\\\\Set(?!<)", "\\\\Ds\\\\Set<mixed>");
+        type = RAW_MAP.matcher(type).replaceAll("\\\\Ds\\\\Map<array-key, mixed>");
+        type = RAW_VECTOR.matcher(type).replaceAll("\\\\Ds\\\\Vector<mixed>");
+        type = RAW_SET.matcher(type).replaceAll("\\\\Ds\\\\Set<mixed>");
         return type;
     }
 
@@ -1568,7 +1598,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         }
         final int generics = phpDocType.indexOf('<');
         final String base = generics < 0 ? phpDocType : phpDocType.substring(0, generics);
-        if (base.matches("string|int|float|bool|\\\\[A-Za-z_][A-Za-z0-9_\\\\]*")) {
+        if (NATIVE_TYPE.matcher(base).matches()) {
             return base;
         }
         return null;

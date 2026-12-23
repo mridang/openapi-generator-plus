@@ -63,7 +63,7 @@ describe Petstore::Client::ValueSerializer do
 
   describe 'query location' do
     # bhv: serializationparam067
-    it 'null returns nil' do
+    it 'a nil query value serializes to nil' do
       _(Petstore::Client::ValueSerializer.serialize(nil, :query, 'string')).must_be_nil
     end
 
@@ -117,7 +117,7 @@ describe Petstore::Client::ValueSerializer do
     end
 
     # bhv: serializationparam015
-    it 'array returns list for multi' do
+    it 'a query array in the multi format returns its values as a list' do
       result = Petstore::Client::ValueSerializer.serialize(%w[a b c], :query, 'array', collection_format: :multi)
       _(result).must_equal(%w[a b c])
     end
@@ -197,7 +197,7 @@ describe Petstore::Client::ValueSerializer do
     end
 
     # bhv: serializationparam005
-    it 'array joins with comma' do
+    it 'a header array joins its values with commas' do
       _(Petstore::Client::ValueSerializer.serialize(%w[a b c], :header, 'array')).must_equal('a,b,c')
     end
 
@@ -314,7 +314,7 @@ describe Petstore::Client::ValueSerializer do
 
     describe 'spaceDelimited style' do
       # bhv: serializationparam093
-      it 'space Delimited array joins with space' do
+      it 'spaceDelimited array joins with space' do
         result = Petstore::Client::ValueSerializer.serialize_styled(
           'color', %w[blue black], :query, 'array', nil, 'spaceDelimited', false
         )
@@ -322,7 +322,7 @@ describe Petstore::Client::ValueSerializer do
       end
 
       # bhv: serializationparam094
-      it 'space Delimited array with explode true returns list' do
+      it 'a spaceDelimited array with explode true returns the values as a list' do
         result = Petstore::Client::ValueSerializer.serialize_styled(
           'color', %w[blue black], :query, 'array', nil, 'spaceDelimited', true
         )
@@ -330,7 +330,7 @@ describe Petstore::Client::ValueSerializer do
       end
 
       # bhv: serializationparam095
-      it 'space Delimited scalar returns stringified value' do
+      it 'spaceDelimited scalar returns stringified value' do
         result = Petstore::Client::ValueSerializer.serialize_styled(
           'color', 'blue', :query, 'string', nil, 'spaceDelimited', false
         )
@@ -340,7 +340,7 @@ describe Petstore::Client::ValueSerializer do
 
     describe 'pipeDelimited style' do
       # bhv: serializationparam074
-      it 'pipe Delimited array joins with pipe' do
+      it 'pipeDelimited array joins with pipe' do
         result = Petstore::Client::ValueSerializer.serialize_styled(
           'color', %w[blue black], :query, 'array', nil, 'pipeDelimited', false
         )
@@ -348,7 +348,7 @@ describe Petstore::Client::ValueSerializer do
       end
 
       # bhv: serializationparam075
-      it 'pipe Delimited array with explode true returns list' do
+      it 'pipeDelimited array with explode true returns list' do
         result = Petstore::Client::ValueSerializer.serialize_styled(
           'color', %w[blue black], :query, 'array', nil, 'pipeDelimited', true
         )
@@ -356,7 +356,7 @@ describe Petstore::Client::ValueSerializer do
       end
 
       # bhv: serializationparam076
-      it 'pipe Delimited scalar returns stringified value' do
+      it 'pipeDelimited scalar returns stringified value' do
         result = Petstore::Client::ValueSerializer.serialize_styled(
           'color', 'blue', :query, 'string', nil, 'pipeDelimited', false
         )
@@ -412,7 +412,7 @@ describe Petstore::Client::ValueSerializer do
       end
 
       # bhv: serializationparam083
-      it 'serialize Value expands a Set like a List' do
+      it 'serializeValue expands a Set like a List' do
         result = Petstore::Client::ValueSerializer.serialize_styled(
           'color', Set['red', 'blue'], :query, 'array', nil, 'form', true
         )
@@ -494,13 +494,13 @@ describe Petstore::Client::ValueSerializer do
     end
 
     # bhv: serializationparam111
-    it 'a deep Object parameter writes each property as name key' do
+    it 'a deepObject parameter writes each property as name key' do
       result = Petstore::Client::ValueSerializer.serialize_deep_object('filter', { 'type' => 'dog', 'status' => 'active' })
       _(result.to_a).must_equal([['filter[status]', 'active'], ['filter[type]', 'dog']])
     end
 
     # bhv: serializationparam061
-    it 'null returns empty map' do
+    it 'a nil deep object value serializes to no parameters' do
       result = Petstore::Client::ValueSerializer.serialize_deep_object('filter', nil)
       _(result).must_equal({})
     end
@@ -526,22 +526,22 @@ describe Petstore::Client::ValueSerializer do
     end
 
     # bhv: serializationparam092
-    it 'a space is encoded as 20' do
+    it 'a space in a path value is encoded as %20' do
       _(Petstore::Client::ValueSerializer.serialize('a b', :path, 'string')).must_equal('a%20b')
     end
 
     # bhv: serializationparam091
-    it 'slash encoded' do
+    it 'a slash in a path value is percent encoded' do
       _(Petstore::Client::ValueSerializer.serialize('a/b', :path, 'string')).must_equal('a%2Fb')
     end
 
     # bhv: serializationparam079
-    it 'question mark encoded' do
+    it 'a question mark in a path value is percent encoded' do
       _(Petstore::Client::ValueSerializer.serialize('a?b', :path, 'string')).must_equal('a%3Fb')
     end
 
     # bhv: serializationparam043
-    it 'hash encoded' do
+    it 'a hash sign in a path value is percent encoded' do
       _(Petstore::Client::ValueSerializer.serialize('a#b', :path, 'string')).must_equal('a%23b')
     end
 
@@ -597,7 +597,7 @@ describe Petstore::Client::ValueSerializer do
     end
 
     # bhv: serializationparam034
-    it 'empty string preserved' do
+    it 'an empty string path value is kept as an empty string' do
       _(Petstore::Client::ValueSerializer.serialize('', :path, 'string')).must_equal('')
     end
 
@@ -607,7 +607,7 @@ describe Petstore::Client::ValueSerializer do
     end
 
     # bhv: serializationparam089
-    it 'simple style encodes value' do
+    it 'a scalar in the simple style is percent encoded' do
       result = Petstore::Client::ValueSerializer.serialize_styled('color', 'a b', :path, 'string', nil, 'simple', false)
       _(result).must_equal('a%20b')
     end
@@ -657,7 +657,7 @@ describe Petstore::Client::ValueSerializer do
     end
 
     # bhv: serializationparam033
-    it 'empty string path param throws' do
+    it 'empty string path param raises' do
       # Gap W — empty-string path values silently produce malformed
       # URLs like `/resource//details`; reject at serialization time so
       # callers see the real error rather than a downstream 404.
@@ -667,7 +667,7 @@ describe Petstore::Client::ValueSerializer do
     end
 
     # bhv: serializationparam029
-    it 'dot segment path values raise Argument Error' do
+    it 'dot segment path values raise ArgumentError' do
       ['.', '..'].each_case do |segment|
         err = _(lambda {
           Petstore::Client::ValueSerializer.serialize_styled('id', segment, :path, 'string', nil, 'simple', false)
@@ -758,7 +758,7 @@ describe Petstore::Client::ValueSerializer do
     end
 
     # bhv: serializationparam060
-    it 'maybe Allow Reserved wraps only when allow Reserved is true' do
+    it 'maybeAllowReserved wraps only when allowReserved is true' do
       _(Petstore::Client::ValueSerializer.maybe_allow_reserved('plain', false)).must_equal('plain')
       wrapped = Petstore::Client::ValueSerializer.maybe_allow_reserved('v1/beta', true)
       _(wrapped).must_be_instance_of(Petstore::Client::ValueSerializer::AllowReservedValue)
@@ -793,7 +793,7 @@ describe Petstore::Client::ValueSerializer do
     end
 
     # bhv: serializationparam503
-    it 'a path value with allow Reserved keeps path legal reserved characters literal' do
+    it 'a path value with allowReserved keeps path legal reserved characters literal' do
       reserved = Petstore::Client::ValueSerializer.encode_path_segment('v1.0/beta:rc1@x')
       _(Petstore::Client::ValueSerializer.allow_reserved_in_path(reserved)).must_equal('v1.0/beta:rc1@x')
       other = Petstore::Client::ValueSerializer.encode_path_segment('a?b#c[d]e%f g')
@@ -822,7 +822,7 @@ describe Petstore::Client::ValueSerializer do
     end
 
     # bhv: serializationparam054
-    it 'local Date via serialize Styled simple path returns YYYY MM DD' do
+    it 'local Date via serializeStyled simple path returns YYYY MM DD' do
       date = Date.new(2024, 1, 15)
       result = Petstore::Client::ValueSerializer.serialize_styled('since', date, :path, 'string', nil, 'simple', false)
       _(result).must_equal('2024-01-15')
@@ -967,7 +967,7 @@ describe Petstore::Client::ValueSerializer do
     end
 
     # bhv: serializationparam082
-    it 'serialize Styled writes a simple style object as a header list' do
+    it 'serializeStyled writes a simple style object as a header list' do
       result = Petstore::Client::ValueSerializer.serialize_styled(
         'X-Criteria', object_model, :header, 'Criteria', nil, 'simple', false
       )
@@ -1004,7 +1004,7 @@ describe Petstore::Client::ValueSerializer do
   end
 
   # bhv: misc253
-  it 'an allow Reserved query value still percent encodes hash and bracket characters' do
+  it 'an allowReserved query value still percent encodes hash and bracket characters' do
     _(Petstore::Client::ValueSerializer.encode_query_allowing_reserved('a/b#c[d]')).must_equal('a/b%23c%5Bd%5D')
   end
 

@@ -19,7 +19,7 @@ class PythonApiFileViewTest {
     }
 
     @Test
-    void optionalImports() {
+    void anOptionalImportIsPrintedOnlyWhenItsFlagIsSet() {
         assertEquals(List.of(), view.when().getOrDefault("hasServerTypeDefs", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("hasAnySecurityNoneOp", List.of()));
         assertEquals(List.of(), view.optionsImports());
@@ -32,7 +32,7 @@ class PythonApiFileViewTest {
     }
 
     @Test
-    void theLinesOfTheTag() {
+    void theTagSummaryDescriptionParentAndLinksAppearOnlyWhenDeclared() {
         assertEquals(List.of(), view.when().getOrDefault("tagSummary", List.of()));
         assertEquals(List.of(), view.when().getOrDefault("tagDescription", List.of()));
         assertEquals(List.of(), view.tagParents());

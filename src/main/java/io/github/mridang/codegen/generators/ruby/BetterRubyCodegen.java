@@ -61,6 +61,30 @@ import org.openapitools.codegen.model.OperationsMap;
 @SuppressWarnings("unused")
 public class BetterRubyCodegen extends AbstractBetterCodegen implements WithTypeSignatureSupport {
 
+    /** A character a Ruby constant cannot hold. */
+    private static final Pattern NOT_A_CONSTANT_CHARACTER = Pattern.compile("[^A-Z0-9_]");
+
+    /** A run of underscores. */
+    private static final Pattern UNDERSCORES = Pattern.compile("_+");
+
+    /** The underscore at the start and at the end of a name. */
+    private static final Pattern OUTER_UNDERSCORE = Pattern.compile("^_|_$");
+
+    /** A tab or a line break. */
+    private static final Pattern TAB_OR_LINE_BREAK = Pattern.compile("[\\t\\n\\r]");
+
+    /** A whole number long enough to be written in groups. */
+    private static final Pattern LONG_INTEGER = Pattern.compile("-?\\d{5,}");
+
+    /** A run of characters a file name cannot hold. */
+    private static final Pattern NOT_WORD_CHARACTERS = Pattern.compile("[^\\w]+");
+
+    /** The type of a streamed file part. */
+    private static final Pattern BODY_SOURCE = Pattern.compile("\\bBodySource\\b");
+
+    /** The type of a file. */
+    private static final Pattern FILE = Pattern.compile("\\bFile\\b");
+
     private static final String DEFAULT_GEM_VERSION = "1.0.0";
     private static final String DEFAULT_API_ERROR_PARENT = "StandardError";
     private static final String LIB_FOLDER = "lib";
@@ -213,9 +237,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         final String resolvedGemName = Optional.ofNullable(
                 (String) additionalProperties.get(CodegenConstants.GEM_NAME))
                 .orElseGet(() -> NamingConvention.SNAKE_CASE.apply(
-                        resolvedModuleName.replaceAll("[^\\w]+", "")));
+                        NOT_WORD_CHARACTERS.matcher(resolvedModuleName).replaceAll("")));
         final String modulePath = NamingConvention.SNAKE_CASE.apply(
-                resolvedModuleName.replaceAll("::", "/"));
+                resolvedModuleName.replace("::", "/"));
         final String libPath = Path.of(LIB_FOLDER, modulePath).toString();
         final String errorsPath = Path.of(libPath, "errors").toString();
         
@@ -424,7 +448,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         moduleName = getPropertyOrDefault(CodegenConstants.MODULE_NAME, moduleName);
         gemName =
                 Optional.ofNullable((String) additionalProperties.get(CodegenConstants.GEM_NAME))
-                        .orElseGet(() -> NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("[^\\w]+", "")));
+                        .orElseGet(() -> NamingConvention.SNAKE_CASE.apply(NOT_WORD_CHARACTERS.matcher(moduleName).replaceAll("")));
         additionalProperties.put(CodegenConstants.GEM_NAME, gemName);
         final String gemVersion =
                 versionFromOptionOrSpec("gemVersion", DEFAULT_GEM_VERSION, io.github.mridang.codegen.generators.files.PackageVersions::isGemVersion);
@@ -519,7 +543,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         setModelPackage("models");
         setApiPackage("api");
 
-        final String modulePath = NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
+        final String modulePath = NamingConvention.SNAKE_CASE.apply(moduleName.replace("::", "/"));
         final String libPath = Path.of(LIB_FOLDER, modulePath).toString();
 
         // Lib-relative require root, mirroring the module nesting (e.g.
@@ -1004,10 +1028,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      * naming rules are Ruby-specific.
      */
     static String toRubyConstantName(String input) {
-        final String cleaned = input.toUpperCase(java.util.Locale.ROOT)
-                .replaceAll("[^A-Z0-9_]", "_")
-                .replaceAll("_+", "_")
-                .replaceAll("^_|_$", "");
+        final String words = NOT_A_CONSTANT_CHARACTER.matcher(input.toUpperCase(java.util.Locale.ROOT)).replaceAll("_");
+        final String cleaned = OUTER_UNDERSCORE.matcher(UNDERSCORES.matcher(words).replaceAll("_")).replaceAll("");
         if (cleaned.isEmpty()) {
             return "EMPTY";
         }
@@ -1027,14 +1049,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         if (input == null) {
             return null;
         }
-        final String flattened = input.replaceAll("[\\t\\n\\r]", " ");
+        final String flattened = TAB_OR_LINE_BREAK.matcher(input).replaceAll(" ");
         return RubyModelDescriptor.DESCRIPTOR.stringBody(flattened).replace("=end", "=_end").replace("=begin", "=_begin");
     }
 
     @Override
     protected String getAuthDir() {
         final String modulePath =
-                NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
+                NamingConvention.SNAKE_CASE.apply(moduleName.replace("::", "/"));
         return Path.of(LIB_FOLDER, modulePath, "auth").toString();
     }
 
@@ -1236,7 +1258,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      */
     static String rubyNumberLiteral(String literal) {
         final String text = literal.trim();
-        return text.matches("-?\\d{5,}") ? groupThousands(text) : text;
+        return LONG_INTEGER.matcher(text).matches() ? groupThousands(text) : text;
     }
 
     /**
@@ -1428,13 +1450,14 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     private String optionRbsType(CodegenParameter p) {
         if (p.dataType != null && p.dataType.contains("BodySource")) {
             /* A multipart file part (D234) is the SDK's BodySource, not a model. */
-            return io.github.mridang.codegen.generators.model.RbsSpelling.of(p.dataType).replaceAll("\\bBodySource\\b", qualifySingleType("BodySource"));
+            return BODY_SOURCE.matcher(io.github.mridang.codegen.generators.model.RbsSpelling.of(p.dataType))
+                    .replaceAll(qualifySingleType("BodySource"));
         }
         final String rbsType = qualifyRbsModels(String.valueOf(p.vendorExtensions.get("docType")), decidedModels(p));
         final boolean upload = p.isFile || p.isBinary
                 || (p.items != null && (p.items.isFile || p.items.isBinary));
         final String type =
-                upload ? rbsType.replaceAll("\\bFile\\b", "(::IO | ::StringIO)") : rbsType;
+                upload ? FILE.matcher(rbsType).replaceAll("(::IO | ::StringIO)") : rbsType;
         // A required nullable query parameter keeps its keyword required but
         // accepts nil: the RBS type is the nullable form of the type.
         return isRequiredNullableQuery(p) ? type + "?" : type;
@@ -1486,7 +1509,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         final String content = renderOptionsTemplate("api/options_rbs.mustache", context);
 
         final String modulePath =
-                NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
+                NamingConvention.SNAKE_CASE.apply(moduleName.replace("::", "/"));
         final String rbsFileName = NamingConvention.SNAKE_CASE.apply(className);
         final String rbsPath =
                 Path.of(
@@ -1518,7 +1541,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     protected String errorSchemaFilePath(String className) {
         final String modulePath =
-                NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
+                NamingConvention.SNAKE_CASE.apply(moduleName.replace("::", "/"));
         return Path.of(
                         getOutputDir(),
                         LIB_FOLDER,
@@ -1531,7 +1554,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     protected String getOptionsFilePath(String operationId, String optionsClassName) {
         final String modulePath =
-                NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
+                NamingConvention.SNAKE_CASE.apply(moduleName.replace("::", "/"));
         final String fileName = NamingConvention.SNAKE_CASE.apply(optionsClassName);
         return Path.of(getOutputDir(), LIB_FOLDER, modulePath, "api", "options", fileName + ".rb")
                 .toString();
@@ -1541,7 +1564,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     protected void enrichOptionsMetadata(
             Map<String, String> meta, String operationId, String optionsClassName) {
         final String modulePath =
-                NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
+                NamingConvention.SNAKE_CASE.apply(moduleName.replace("::", "/"));
         final String fileName = NamingConvention.SNAKE_CASE.apply(optionsClassName);
         meta.put("requirePath", modulePath + "/api/options/" + fileName);
     }
@@ -1611,7 +1634,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             CodegenOperation op, DecidedResponseHeaders headers, Map<String, Object> context) {
         context.put("moduleName", moduleName);
         context.put("rubyHeaders", new RubyOperationValues(docText()).headers(headers.headers()));
-        final String modulePath = NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"));
+        final String modulePath = NamingConvention.SNAKE_CASE.apply(moduleName.replace("::", "/"));
         final String fileName = NamingConvention.SNAKE_CASE.apply(headers.className());
         final Path dir = Path.of(getOutputDir(), LIB_FOLDER, modulePath, "api", "options");
         final Map<String, String> files = new LinkedHashMap<>();
@@ -1626,7 +1649,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         additionalProperties.put("hasAnyOptionsClasses", true);
         final List<String> requires = (List<String>) additionalProperties
                 .computeIfAbsent("optionsRequires", k -> new ArrayList<String>());
-        final String require = NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("::", "/"))
+        final String require = NamingConvention.SNAKE_CASE.apply(moduleName.replace("::", "/"))
                 + "/api/options/" + NamingConvention.SNAKE_CASE.apply(className);
         if (!requires.contains(require)) {
             requires.add(require);

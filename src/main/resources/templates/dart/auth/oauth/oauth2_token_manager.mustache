@@ -54,6 +54,10 @@ class OAuth2TokenManager {
   /// issuing their own token request (single-flight pattern).
   Future<String>? _inflightRefresh;
 
+  /// Whether the request in flight is an exchange, whose failure belongs to
+  /// its caller alone.
+  bool _inflightIsExchange = false;
+
   bool _stopped = false;
 
   /* One manager per scope set an operation asks for, sharing this one's client. */
@@ -142,6 +146,7 @@ class OAuth2TokenManager {
       if (existing == null) {
         break;
       }
+      final joinedExchange = _inflightIsExchange;
       try {
         return await raceCancellation(existing, [cancellationToken]);
       } on CancelledException {
@@ -150,21 +155,31 @@ class OAuth2TokenManager {
         }
         /* Only the call that started the shared request was cancelled: this
          * one asks again. */
-        if (identical(_inflightRefresh, existing)) {
-          _inflightRefresh = null;
+        _clearInflight(existing);
+      } catch (_) {
+        if (!joinedExchange) {
+          rethrow;
         }
+        /* A failed exchange restored the session it found, so this call looks
+         * at that session again. */
+        _clearInflight(existing);
       }
     }
 
     final refresh = _doRefresh(tokenUrl, params, extraHeaders,
         refreshUrl ?? tokenUrl, cancellationToken);
     _inflightRefresh = refresh;
+    _inflightIsExchange = false;
     try {
       return await refresh;
     } finally {
-      if (identical(_inflightRefresh, refresh)) {
-        _inflightRefresh = null;
-      }
+      _clearInflight(refresh);
+    }
+  }
+
+  void _clearInflight(Future<String> request) {
+    if (identical(_inflightRefresh, request)) {
+      _inflightRefresh = null;
     }
   }
 
@@ -222,6 +237,10 @@ class OAuth2TokenManager {
   /// restored and the error is rethrown, so a mistyped code does not end the
   /// current session.
   ///
+  /// An exchange waits for the token request in flight, and a call that needs
+  /// a token waits for the exchange, so the two never write the session at the
+  /// same time.
+  ///
   /// [idTokenCheck], when given, receives the response's `id_token` (null when
   /// it carried none, an empty string when it was not a JSON string) before
   /// the session is committed; when it throws, the previous session is
@@ -234,14 +253,34 @@ class OAuth2TokenManager {
     void Function(String? idToken)? idTokenCheck,
   ]) async {
     _throwIfStopped();
-    final inflight = _inflightRefresh;
-    if (inflight != null) {
+    while (true) {
+      final inflight = _inflightRefresh;
+      if (inflight == null) {
+        break;
+      }
       try {
         await inflight;
       } catch (_) {
         /* The exchange replaces the session whatever the refresh did. */
       }
+      _clearInflight(inflight);
     }
+    final exchange = _doExchange(tokenUrl, params, extraHeaders, idTokenCheck);
+    _inflightRefresh = exchange;
+    _inflightIsExchange = true;
+    try {
+      await exchange;
+    } finally {
+      _clearInflight(exchange);
+    }
+  }
+
+  Future<String> _doExchange(
+    String tokenUrl,
+    Map<String, String> params,
+    Map<String, String> extraHeaders,
+    void Function(String? idToken)? idTokenCheck,
+  ) async {
     final previousAccessToken = _accessToken;
     final previousRefreshToken = _refreshToken;
     final previousExpiry = _tokenExpiry;
@@ -251,6 +290,7 @@ class OAuth2TokenManager {
     try {
       await _fetchToken(tokenUrl, params, extraHeaders);
       idTokenCheck?.call(_lastIdToken);
+      return _accessToken;
     } catch (_) {
       _accessToken = previousAccessToken;
       _refreshToken = previousRefreshToken;

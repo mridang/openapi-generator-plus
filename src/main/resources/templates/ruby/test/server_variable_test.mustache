@@ -28,7 +28,7 @@ describe {{moduleName}}::ServerVariable do
   end
 
   # bhv: servers018
-  it 'enum Values are exposed for validation' do
+  it 'enumValues are exposed for validation' do
     var = {{moduleName}}::ServerVariable.new(default_value: 'prod', enum_values: %w[prod staging dev])
     _(var.enum_values).must_equal %w[prod staging dev]
   end

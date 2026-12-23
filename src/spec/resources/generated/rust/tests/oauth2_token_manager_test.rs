@@ -704,6 +704,78 @@ async fn single_flight_refresh_coalesces_concurrent_callers() {
     );
 }
 
+/* A token endpoint that holds the first grant until the test releases it and
+ * answers an authorization code at once. */
+struct HeldRefreshApiClient {
+    sessions: Mutex<Vec<&'static str>>,
+    arrived: tokio::sync::Notify,
+    release: tokio::sync::Notify,
+}
+
+impl ApiClient for HeldRefreshApiClient {
+    fn send_request(
+        &self,
+        _method: &str,
+        _url: &str,
+        _headers: &HashMap<String, String>,
+        body: Option<&RequestBody>,
+    ) -> Pin<Box<dyn Future<Output = Result<ApiHttpResponse, BoxError>> + Send + '_>> {
+        let is_login = matches!(body, Some(RequestBody::Bytes(form))
+            if String::from_utf8_lossy(form).contains("authorization_code"));
+        let session = if is_login { "new" } else { "old" };
+        self.sessions.lock().unwrap().push(session);
+        Box::pin(async move {
+            if session == "old" {
+                self.arrived.notify_one();
+                self.release.notified().await;
+            }
+            Ok(ApiHttpResponse::new(
+                200,
+                format!(
+                    r#"{{"access_token":"{session}-session","refresh_token":"{session}-refresh"}}"#
+                ),
+                petstore::ResponseHeaders::default(),
+            ))
+        })
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authoauthtwotokenmgr048 */
+async fn an_exchange_waits_for_a_refresh_in_flight_and_its_session_is_kept() {
+    let client = Arc::new(HeldRefreshApiClient {
+        sessions: Mutex::new(Vec::new()),
+        arrived: tokio::sync::Notify::new(),
+        release: tokio::sync::Notify::new(),
+    });
+    let manager = Arc::new(OAuth2TokenManager::new());
+    manager.set_api_client(client.clone());
+    let url = "https://auth.example.com/token";
+    let grant = |name: &str| HashMap::from([("grant_type".to_string(), name.to_string())]);
+
+    let refreshing = manager.clone();
+    let params = grant("client_credentials");
+    let refresh = tokio::spawn(async move { refreshing.get_access_token(url, &params).await });
+    client.arrived.notified().await;
+    let exchanging = manager.clone();
+    let code = grant("authorization_code");
+    let login = tokio::spawn(async move { exchanging.exchange(url, &code, &HashMap::new()).await });
+    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    assert_eq!(vec!["old"], *client.sessions.lock().unwrap());
+
+    client.release.notify_one();
+    let refreshed = refresh.await.expect("task should not panic");
+    assert_eq!("old-session", refreshed.expect("the refresh succeeds"));
+    let exchanged = login.await.expect("task should not panic");
+    assert_eq!("new-session", exchanged.expect("the exchange succeeds"));
+
+    assert_eq!(vec!["old", "new"], *client.sessions.lock().unwrap());
+    let token = manager
+        .get_access_token(url, &grant("client_credentials"))
+        .await;
+    assert_eq!("new-session", token.expect("the token is cached"));
+}
+
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwotokenmgr013 */
 async fn expires_in_short_lived_token_does_not_storm() {

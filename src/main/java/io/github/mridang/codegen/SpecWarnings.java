@@ -1,11 +1,13 @@
 package io.github.mridang.codegen;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import io.github.mridang.codegen.generators.files.GenerationPool;
 import io.swagger.v3.core.util.Json;
 import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
 
@@ -15,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * The warning pass of the shared normaliser. It lists every {@code $ref} that does not resolve
@@ -27,6 +30,9 @@ import java.util.Set;
  * strictness, any warning fails the run instead.
  */
 public final class SpecWarnings {
+
+    /** A URL that starts with a scheme. */
+    private static final Pattern URL_SCHEME = Pattern.compile("(?s)^[A-Za-z][A-Za-z0-9+.-]*:.*");
 
     /**
      * The system property that makes every warning fail the run. It is read as a boolean, so
@@ -115,6 +121,13 @@ public final class SpecWarnings {
      * @return the warnings in document order, empty when the specification is clean.
      */
     public static List<Warning> collect(OpenAPI openAPI) {
+        // Both walks only read the document, so the second one, which has its own mapper and its own list,
+        // runs on the pool while this thread does the first. The lists are joined in the order of a serial run.
+        final Supplier<List<Warning>> dialects = GenerationPool.shared().start(() -> {
+            final List<Warning> found = new ArrayList<>();
+            walkDialects(Json31.mapper().convertValue(openAPI, Map.class), "#", false, found);
+            return found;
+        });
         Map<String, Object> root = toMap(openAPI);
         List<Warning> warnings = new ArrayList<>();
         loaderWarnings(openAPI, warnings);
@@ -136,7 +149,7 @@ public final class SpecWarnings {
             }
         }
         walk(root, root, "#", false, warnings);
-        walkDialects(Json31.mapper().convertValue(openAPI, Map.class), "#", false, warnings);
+        warnings.addAll(dialects.get());
         return warnings;
     }
 
@@ -149,7 +162,7 @@ public final class SpecWarnings {
      */
     public static boolean isRelativeServerUrl(@Nullable String url) {
         return url != null && !url.isEmpty() && !url.startsWith("{")
-            && !url.matches("(?s)^[A-Za-z][A-Za-z0-9+.-]*:.*");
+            && !URL_SCHEME.matcher(url).matches();
     }
 
     /**

@@ -263,7 +263,7 @@ describe {{moduleName}}::Api::PetApi do
 
   describe '#get_pet_avatar_thumbnail malformed base64' do
     # bhv: operations063
-    it 'get Pet Avatar Thumbnail rejects malformed base64 with a Serialization Error' do
+    it 'getPetAvatarThumbnail rejects malformed base64 with a SerializationError' do
       api, server, thread, captured = capture_wire_request('"not*base64*!"')
       begin
         _(-> { api.get_pet_avatar_thumbnail(1) }).must_raise {{moduleName}}::Errors::SerializationException
@@ -277,7 +277,7 @@ describe {{moduleName}}::Api::PetApi do
 
   describe '#get_pet_by_name required query on the wire' do
     # bhv: operations065
-    it 'get Pet By Name sends the required query param on the wire' do
+    it 'getPetByName sends the required query param on the wire' do
       api, server, thread, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
       begin
         api.get_pet_by_name('Rex', {{moduleName}}::Api::Options::GetPetByNameOptions.new(category: 'dogs', x_correlation_id: 'corr-1'))
@@ -365,7 +365,7 @@ describe {{moduleName}}::Api::PetApi do
   # F1158: a deepObject query parameter reaches the wire as bracketed keys.
   describe '#find_pets_by_status deepObject filter' do
     # bhv: operations044
-    it 'find Pets By Status sends the deep Object filter as bracketed pairs' do
+    it 'findPetsByStatus sends the deepObject filter as bracketed pairs' do
       api, server, thread, captured = capture_wire_request('[]')
       begin
         api.find_pets_by_status(
@@ -636,7 +636,7 @@ describe {{moduleName}}::Api::PetApi do
     # depend on the mock's example: a JSON string literal of the base64 text
     # must be JSON-parsed and then base64-decoded to the raw bytes.
     # bhv: operations062
-    it 'get Pet Avatar Thumbnail decodes a JSON string literal as base64 bytes' do
+    it 'getting a pet avatar thumbnail decodes a JSON string literal as base64 bytes' do
       api, server, thread, captured = capture_wire_request('"dGVzdC1pbWFnZQ=="')
       begin
         result = api.get_pet_avatar_thumbnail(1)
@@ -668,7 +668,7 @@ describe {{moduleName}}::Api::PetApi do
 
   describe '#set_pet_avatar_thumbnail on the wire' do
     # bhv: operations077
-    it 'set Pet Avatar Thumbnail still sends a byte body as a base64 json string' do
+    it 'setPetAvatarThumbnail still sends a byte body as a base64 json string' do
       api, server, thread, captured = capture_wire_request('{}')
       begin
         api.set_pet_avatar_thumbnail(1, [0x89, 0x50, 0x4E, 0x47].pack('C*'))
@@ -803,7 +803,7 @@ describe {{moduleName}}::Api::PetApi do
     # F1125: non-string scalar form fields go out as plain text parts in their
     # canonical wire form, not as JSON parts and not through to_s.
     # bhv: operations095
-    it 'upload Pet Document sends primitive fields as plain text parts' do
+    it 'uploadPetDocument sends primitive fields as plain text parts' do
       api, server, thread, captured_body, = capture_document_request
       begin
         api.upload_pet_document(
@@ -842,7 +842,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations094
-    it 'upload Pet Document default selection still sends a multipart body' do
+    it 'uploadPetDocument default selection still sends a multipart body' do
       # Guards against over-correction: the plain method (the first declared
       # type) must keep shipping a multipart/form-data envelope.
       api, server, thread, captured_body, captured_content_type = capture_document_request
@@ -992,7 +992,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations067
-    it 'get Pet Tag sends object valued query and header parameters in their styles' do
+    it 'getPetTag sends object valued query and header parameters in their styles' do
       api, server, thread, captured = capture_wire_request('{"name":"Rex","photoUrls":["u"]}')
       begin
         criteria = {{moduleName}}::Models::PetCriteria.new(breed: 'lab', min_age: 3)
@@ -1078,7 +1078,7 @@ describe {{moduleName}}::Api::PetApi do
   # OAuth, is sent as the matched variant's JSON and the answer decoded back.
   describe '#add_pet_treatment' do
     # bhv: operations024
-    it 'add pet treatment sends the chosen any Of variant as the body' do
+    it 'add pet treatment sends the chosen anyOf variant as the body' do
       client = RecordingPetClient.new(body: '{"drugName":"aspirin","dosage":"5mg"}')
       config = {{moduleName}}::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
       api = {{moduleName}}::Api::PetApi.new(client, config, @auth)
@@ -1154,7 +1154,7 @@ describe {{moduleName}}::Api::PetApi do
 
   describe '#get_external_pet_info' do
     # bhv: operations061
-    it 'get External Pet Info uses the per operation server' do
+    it 'getExternalPetInfo uses the per operation server' do
       # The operation's own server wins over the client's base URL: the client
       # points at a closed port, the per-operation server at the mock server.
       mock_url = @base_url
@@ -1218,7 +1218,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations049
-    it 'get pet by name empty required string query param throws' do
+    it 'get pet by name empty required string query param raises' do
       # required-string-empty parity (go/rust/swift/elixir): an empty
       # string for a required string param means the caller omitted it,
       # so it must be rejected exactly like nil.
@@ -1229,7 +1229,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations052
-    it 'get pet by name throws when required path param is empty' do
+    it 'get pet by name raises when required path param is empty' do
       err = assert_raises(ArgumentError) do
         @api.get_pet_by_name('', {{moduleName}}::Api::Options::GetPetByNameOptions.new(category: 'dogs', x_correlation_id: 'corr-1'))
       end
@@ -1250,7 +1250,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations064
-    it 'get Pet By Name keeps a name that only contains dots' do
+    it 'getPetByName keeps a name that only contains dots' do
       client = RecordingPetClient.new
       config = {{moduleName}}::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
       api = {{moduleName}}::Api::PetApi.new(client, config)
@@ -1372,7 +1372,7 @@ describe {{moduleName}}::Api::PetApi do
     # receives an empty 200 body must raise a typed ApiException from the
     # unwrapped convenience method, never return a silent nil.
     # bhv: operations036
-    it 'empty body on a body returning op throws Api Error' do
+    it 'empty body on a body returning op raises ApiError' do
       api, server, thread = new_pet_api_for_mock(200, 'application/json', '')
       begin
         err = assert_raises({{moduleName}}::Errors::ApiException) do
@@ -1470,7 +1470,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations066
-    it 'an allow Reserved tag value keeps reserved characters and percent encodes the hash sign' do
+    it 'an allowReserved tag value keeps reserved characters and percent encodes the hash sign' do
       client = RecordingPetClient.new
       config = {{moduleName}}::Configuration.new(base_url: 'http://127.0.0.1:1', default_headers: {})
       api = {{moduleName}}::Api::PetApi.new(client, config)
@@ -1488,7 +1488,7 @@ describe {{moduleName}}::Api::PetApi do
     # wire. Here we assert the styled forms reach the wire and that no
     # debug/inspect blob does.
     # bhv: operations068
-    it 'get Pet Tag serializes optional array query params as styled values' do
+    it 'getPetTag serializes optional array query params as styled values' do
       body = '{"id":1,"name":"x","photoUrls":[],"status":"available"}'
       api, server, thread, captured = capture_request_line(200, 'application/json', body)
       begin
@@ -1524,7 +1524,7 @@ describe {{moduleName}}::Api::PetApi do
   describe 'with_http_info methods' do
     describe '#get_pet_by_id_with_http_info' do
       # bhv: operations048
-      it 'get pet by id with http info' do
+      it 'get pet by id with http info returns the full result with its status code' do
         result = @api.get_pet_by_id_with_http_info(1)
 
         _(result).wont_be_nil
@@ -1536,7 +1536,7 @@ describe {{moduleName}}::Api::PetApi do
 
     describe '#add_pet_with_http_info' do
       # bhv: operations025
-      it 'add pet with http info' do
+      it 'add pet with http info returns the full result with its status code' do
         pet = {{moduleName}}::Models::Pet.new(
           id: 99,
           name: 'HttpInfoDog',
@@ -1555,7 +1555,7 @@ describe {{moduleName}}::Api::PetApi do
 
     describe '#update_pet_with_http_info' do
       # bhv: operations088
-      it 'update pet with http info' do
+      it 'update pet with http info returns the full result with its status code' do
         pet = {{moduleName}}::Models::Pet.new(
           id: 1,
           name: 'UpdatedDog',
@@ -1573,7 +1573,7 @@ describe {{moduleName}}::Api::PetApi do
 
     describe '#delete_pet_with_http_info' do
       # bhv: operations031
-      it 'delete pet with http info' do
+      it 'delete pet with http info returns the full result with its status code' do
         result = @authed_api.delete_pet_with_http_info(1)
 
         _(result).wont_be_nil
@@ -1584,7 +1584,7 @@ describe {{moduleName}}::Api::PetApi do
 
     describe '#find_pets_by_status_with_http_info' do
       # bhv: operations042
-      it 'find pets by status with http info' do
+      it 'find pets by status with http info returns the full result with its status code' do
         result = @api.find_pets_by_status_with_http_info(
           {{moduleName}}::Api::Options::FindPetsByStatusOptions.new(status: 'available')
         )
@@ -1596,7 +1596,7 @@ describe {{moduleName}}::Api::PetApi do
 
     describe '#get_pet_passport_with_http_info' do
       # bhv: operations054
-      it 'get pet passport with http info' do
+      it 'get pet passport with http info returns the full result with its status code' do
         result = @api.get_pet_passport_with_http_info(1)
 
         _(result).wont_be_nil
@@ -1643,7 +1643,7 @@ describe {{moduleName}}::Api::PetApi do
     # is applied to the outgoing request. The default header carries one token;
     # the scheme credential carries a different one and must win on the wire.
     # bhv: operations079
-    it 'test add pet uses the credential of the scheme the spec requires' do
+    it 'add pet uses the credential of the scheme the spec requires' do
       server, port, thread, captured = capture_auth_header
 
       begin
@@ -1673,7 +1673,7 @@ describe {{moduleName}}::Api::PetApi do
     # credential for a scheme the operation names, the base client falls back to
     # the credentials configured on the Configuration object.
     # bhv: operations081
-    it 'test add pet using configured credentials' do
+    it 'adding a pet with a client level authenticator sends its credential' do
       server, port, thread, captured = capture_auth_header
 
       begin
@@ -1740,7 +1740,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations078
-    it 'test add pet uses configured credentials when no scheme credential is held' do
+    it 'add pet uses the client credentials when no scheme credential is held' do
       server, port, thread, captured = capture_auth_header
 
       begin
@@ -1761,7 +1761,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations080
-    it 'test add pet uses the first declared scheme the client holds a credential for' do
+    it 'add pet uses the first declared scheme the client holds a credential for' do
       _api, server, thread, captured = capture_wire_request('{"id":1,"name":"x","photoUrls":[]}')
 
       begin
@@ -1889,7 +1889,7 @@ describe {{moduleName}}::Api::PetApi do
     # A form field whose Encoding Object sets allowReserved keeps the RFC 3986
     # reserved characters literal and still encodes a space and a '#'.
     # bhv: serializationwire501
-    it 'a form field whose encoding sets allow Reserved keeps reserved characters literal' do
+    it 'a form field whose encoding sets allowReserved keeps reserved characters literal' do
       api, server, thread, captured = capture_request_body
       begin
         options = {{moduleName}}::Api::Options::SetPetPreferencesOptions.new(
@@ -2188,7 +2188,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # bhv: operations082
-    it 'test no operation options offers a per call authenticator' do
+    it 'no operation options object offers a per call authenticator' do
       _(doc_block('add_pet')).must_include '# @param options [AddPetOptions] ' \
                                            'per-call options: the optional timeout, headers and max_retries'
       _(doc_block('add_pet')).wont_include 'authenticator'

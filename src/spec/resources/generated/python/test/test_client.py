@@ -69,7 +69,9 @@ class TestClient:
             ApiKeyAuthenticator("/api/v3", "X-Api-Key", "kéy", ApiKeyLocation.HEADER)
 
     @pytest.mark.bhv("lifecycle003")
-    def test_api_key_query_accepts_non_ascii(self) -> None:
+    def test_the_api_key_authenticator_in_query_mode_accepts_non_ascii_characters(
+        self,
+    ) -> None:
         # Non-header locations accept arbitrary chars.
         auth = ApiKeyAuthenticator("/api/v3", "api_key", "kéy", ApiKeyLocation.QUERY)
         assert auth.get_query_params() == {"api_key": "kéy"}
@@ -83,7 +85,9 @@ class TestClient:
         assert client is not None
 
     @pytest.mark.bhv("lifecycle010")
-    def test_construct_with_authenticator_and_nil_transport_options(self) -> None:
+    def test_a_client_can_be_built_with_an_authenticator_and_no_transport_options(
+        self,
+    ) -> None:
         authenticator = BearerAuthenticator("/api/v3", "test-token")
 
         client = Client(authenticator, None)

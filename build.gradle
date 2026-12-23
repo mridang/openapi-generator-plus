@@ -158,7 +158,7 @@ tasks.withType(Test).configureEach {
 	}
 	testLogging {
 		events "passed", "skipped", "failed"
-		// The short format leaves out the message of a failed assertion, which is the list a guard found.
+		// The short format leaves out the message of a failed assertion, which carries the checker output.
 		exceptionFormat = 'full'
 	}
 	// The generators log every file they write, over 1 GB in a full run, which is too much for the

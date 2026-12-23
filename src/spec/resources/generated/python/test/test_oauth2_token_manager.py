@@ -254,7 +254,9 @@ class TestOAuth2TokenManager:
         assert token == "my_access_token"
 
     @pytest.mark.bhv("authoauthtwotokenmgr028")
-    def test_stores_refresh_token(self) -> None:
+    def test_the_token_manager_stores_the_refresh_token_from_a_token_response(
+        self,
+    ) -> None:
         manager = OAuth2TokenManager()
         api_client = _ScriptedApiClient(
             ApiHttpResponse(
@@ -397,7 +399,7 @@ class TestOAuth2TokenManager:
         assert len(api_client.requests) == 2
 
     @pytest.mark.bhv("authoauthtwotokenmgr030")
-    def test_throws_when_no_api_client_injected(self) -> None:
+    def test_raises_when_no_api_client_injected(self) -> None:
         manager = OAuth2TokenManager()
 
         # A wrong call order is a programming error: the invalid-state
@@ -454,6 +456,60 @@ class TestOAuth2TokenManager:
         assert all(token == "shared-tok" for token in tokens), (
             "all callers must observe the same token"
         )
+
+    @pytest.mark.bhv("authoauthtwotokenmgr048")
+    def test_an_exchange_waits_for_a_refresh_in_flight_and_its_session_is_kept(
+        self,
+    ) -> None:
+        arrived = threading.Event()
+        release = threading.Event()
+        grants: List[str] = []
+
+        def answer(
+            _method: str,
+            _url: str,
+            _headers: Dict[str, str],
+            body: Any,
+            **_kwargs: object,
+        ) -> ApiHttpResponse:
+            session = "new" if "authorization_code" in str(body) else "old"
+            grants.append(session)
+            if session == "old":
+                arrived.set()
+                assert release.wait(10)
+            return ApiHttpResponse(
+                status_code=200,
+                body=json.dumps(
+                    {
+                        "access_token": f"{session}-session",
+                        "refresh_token": f"{session}-refresh",
+                    }
+                ),
+                headers=ResponseHeaders({"content-type": "application/json"}),
+            )
+
+        manager = OAuth2TokenManager()
+        manager.set_api_client(_ScriptedApiClient(answer))
+        url = "https://auth.example.com/token"
+        params = {"grant_type": "client_credentials"}
+
+        refresh = threading.Thread(target=manager.get_access_token, args=(url, params))
+        refresh.start()
+        assert arrived.wait(10)
+        login = threading.Thread(
+            target=manager.exchange, args=(url, {"grant_type": "authorization_code"})
+        )
+        login.start()
+        time.sleep(0.05)
+        assert grants == ["old"], "the exchange must wait for the refresh"
+
+        release.set()
+        refresh.join(10)
+        login.join(10)
+
+        assert grants == ["old", "new"]
+        assert manager.get_access_token(url, params) == "new-session"
+        assert manager.refresh_token == "new-refresh"
 
     @pytest.mark.bhv("authoauthtwotokenmgr013")
     def test_expires_in_short_lived_token_does_not_storm(self) -> None:
@@ -704,7 +760,7 @@ class TestOAuth2TokenManager:
         assert len(api_client.requests) == 2
 
     @pytest.mark.bhv("authoauthtwotokenmgr031")
-    def test_throws_when_token_request_fails(self) -> None:
+    def test_raises_when_token_request_fails(self) -> None:
         manager = OAuth2TokenManager()
         api_client = _ScriptedApiClient(
             ApiHttpResponse(
@@ -725,7 +781,7 @@ class TestOAuth2TokenManager:
             pass
 
     @pytest.mark.bhv("authoauthtwotokenmgr036")
-    def test_token_response_missing_access_token_throws_typed_error(self) -> None:
+    def test_token_response_missing_access_token_raises_typed_error(self) -> None:
         # A 2xx response whose body omits access_token must surface as the
         # typed OAuth2TokenException, not silently cache an empty token.
         manager = OAuth2TokenManager()
@@ -748,7 +804,7 @@ class TestOAuth2TokenManager:
             pass
 
     @pytest.mark.bhv("authoauthtwotokenmgr001")
-    def test_a_2xx_token_response_that_is_not_json_raises_oauth2_token_error(
+    def test_a_2xx_token_response_that_is_not_json_raises_the_oauth2_token_error(
         self,
     ) -> None:
         # A 2xx body that is not a JSON object cannot yield a token: it

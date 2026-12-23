@@ -137,7 +137,7 @@ describe Petstore::Client::Configuration do
   end
 
   # bhv: config016
-  it 'invalid server variable enum value throws' do
+  it 'invalid server variable enum value raises' do
     server = Petstore::Client::ServerConfiguration.new(
       url_template: 'https://{env}.example.com',
       variables: {
@@ -156,7 +156,7 @@ describe Petstore::Client::Configuration do
   end
 
   # bhv: config001
-  it 'base Url overrides server' do
+  it 'baseUrl overrides server' do
     server = Petstore::Client::ServerConfiguration.new(
       url_template: 'https://api.example.com'
     )
@@ -296,7 +296,7 @@ describe Petstore::Client::Configuration do
   end
 
   # bhv: config003
-  it 'builder is fluent' do
+  it 'each configuration builder setter returns the same builder' do
     builder = Petstore::Client::Configuration.builder
 
     _(builder.base_url('https://example.com')).must_be_same_as(builder)

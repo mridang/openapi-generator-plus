@@ -36,7 +36,7 @@ describe 'Client' do
   end
 
   # bhv: lifecycle010
-  it 'construct with authenticator and nil transport options' do
+  it 'a client can be built with an authenticator and no transport options' do
     authenticator = Petstore::Client::Auth::BearerAuthenticator.new('/api/v3', 'test-token')
 
     client = Petstore::Client::Petstore.new(authenticator, nil)
@@ -151,7 +151,7 @@ describe 'Client' do
   end
 
   # bhv: lifecycle003
-  it 'api key query accepts non ascii' do
+  it 'the API key authenticator in query mode accepts non-ASCII characters' do
     query_auth = Petstore::Client::Auth::ApiKeyAuthenticator.new(
       '/api/v3', 'api_key', 'kéy', Petstore::Client::Auth::ApiKeyLocation::QUERY
     )

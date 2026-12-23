@@ -465,7 +465,7 @@ public final class GenerationRun {
         }
     }
 
-    private static CodegenConfigurator configurator(String spec, Job job, Options options) {
+    static CodegenConfigurator configurator(String spec, Job job, Options options) {
         final String configFile = job.configFile;
         final CodegenConfigurator configurator = configFile == null ? new CodegenConfigurator()
                 : CodegenConfigurator.fromFile(configFile);
@@ -476,11 +476,7 @@ public final class GenerationRun {
         if (validate != null) {
             configurator.setValidateSpec(validate);
         }
-        if (configFile == null) {
-            configurator.setAdditionalProperties(new HashMap<>(job.additionalProperties));
-        } else {
-            job.additionalProperties.forEach(configurator::addAdditionalProperty);
-        }
+        job.additionalProperties.forEach(configurator::addAdditionalProperty);
         return configurator;
     }
 

@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import java.io.IOException;
@@ -414,6 +415,49 @@ class RawSpecReaderTest {
         assertEquals(true, point.getExtensions().get("x-generator-tuple"));
     }
 
+    @Test
+    @DisplayName("a tuple component the parsed model lost is taken back, and one it still has is kept")
+    void restoresOnlyALostTupleComponent(@TempDir final Path dir) throws IOException {
+        final String spec = write(dir, """
+                components:
+                  schemas:
+                    Lost: {type: array, prefixItems: [{type: string}]}
+                    Kept: {type: array, prefixItems: [{type: string}]}
+                """).toString();
+        final Schema<?> kept = new Schema<>().type("object");
+        kept.addExtension("x-generator-tuple", true);
+        @SuppressWarnings("rawtypes")
+        final Map<String, Schema> schemas = new LinkedHashMap<>();
+        schemas.put("Lost", new Schema<>().type("array"));
+        schemas.put("Kept", kept);
+
+        RawSpecReader.restoreTupleComponents(schemas, spec);
+
+        assertEquals("object", Objects.requireNonNull(schemas.get("Lost")).getType());
+        assertSame(kept, schemas.get("Kept"));
+    }
+
+    @Test
+    @DisplayName("a hoisted tuple is the one the inliner made a component of, with its positions named")
+    void hoistsTheTupleTheInlinerNamed(@TempDir final Path dir) throws IOException {
+        final Schema<Object> letter = letterModel();
+        letter.getProperties().put("route", new Schema<>().$ref("#/components/schemas/Letter_route"));
+        final Schema<?> inlined = new Schema<>().type("object");
+        inlined.addProperty("item0", new Schema<>().$ref("#/components/schemas/Letter_route_item0"));
+        inlined.addExtension("x-generator-tuple", true);
+        @SuppressWarnings("rawtypes")
+        final Map<String, Schema> schemas = new LinkedHashMap<>();
+        schemas.put("Letter", letter);
+        schemas.put("Letter_route", inlined);
+
+        RawSpecReader.hoistInlineTuples(schemas, write(dir, INLINE_TUPLE_SPEC).toString());
+
+        assertEquals(Set.of("Letter", "LetterRoute"), schemas.keySet());
+        final Schema<?> tuple = Objects.requireNonNull(schemas.get("LetterRoute"));
+        assertEquals("#/components/schemas/Letter_route_item0",
+                Objects.requireNonNull(tuple.getProperties().get("item0")).get$ref());
+    }
+
     @SuppressWarnings("rawtypes")
     private static Schema<Object> letterModel() {
         final Schema<Object> letter = new Schema<>();
@@ -469,6 +513,26 @@ class RawSpecReaderTest {
         RawSpecReader.hoistInlineTuples(schemas, write(dir, INLINE_TUPLE_SPEC).toString());
 
         assertTrue(schemas.containsKey("Letter_route"));
+    }
+
+    @Test
+    @DisplayName("of two inliner components, the one a nested schema refers to stays and the other goes")
+    void keepsOnlyTheInlinerComponentsThatAreStillReferredTo(@TempDir final Path dir) throws IOException {
+        @SuppressWarnings("rawtypes")
+        final Map<String, Schema> schemas = new LinkedHashMap<>();
+        schemas.put("Letter", letterModel());
+        schemas.put("Letter_route", new Schema<>().type("array"));
+        schemas.put("Parcel", new Schema<>().addProperty("legs", new ArraySchema()
+                .items(new Schema<>().$ref("#/components/schemas/Letter_route"))));
+        for (int i = 0; i < 40; i++) {
+            schemas.put("Filler" + i, new Schema<>().type("string"));
+        }
+
+        RawSpecReader.hoistInlineTuples(schemas, write(dir, INLINE_TUPLE_SPEC).toString());
+
+        assertTrue(schemas.containsKey("Letter_route"));
+        assertTrue(schemas.containsKey("LetterRoute"));
+        assertEquals(44, schemas.size());
     }
 
     @Test

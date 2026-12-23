@@ -28,7 +28,9 @@ class TestOneOfPetFood:
     """oneOf with discriminator: PetFood"""
 
     @pytest.mark.bhv("unions012")
-    def test_pet_food_deserialize_dry_food(self) -> None:
+    def test_a_pet_food_one_of_deserializes_a_dry_food_payload_into_the_dry_food_variant(
+        self,
+    ) -> None:
         json_str = '{"foodType":"dry","weightKg":2.5}'
         result = ObjectSerializer().deserialize(json_str, "PetFood")
         assert result is not None
@@ -36,7 +38,9 @@ class TestOneOfPetFood:
         assert isinstance(result.actual_instance, DryFood)
 
     @pytest.mark.bhv("unions013")
-    def test_pet_food_deserialize_wet_food(self) -> None:
+    def test_a_pet_food_one_of_deserializes_a_wet_food_payload_into_the_wet_food_variant(
+        self,
+    ) -> None:
         json_str = '{"foodType":"wet","volumeMl":400}'
         result = ObjectSerializer().deserialize(json_str, "PetFood")
         assert result is not None
@@ -60,7 +64,7 @@ class TestOneOfPetFood:
         assert "Missing discriminator" in str(exc_info.value)
 
     @pytest.mark.bhv("unions024")
-    def test_throws_when_discriminator_value_is_empty(self) -> None:
+    def test_raises_when_discriminator_value_is_empty(self) -> None:
         """Gap AU: empty discriminator value must raise."""
         json_str = '{"foodType":"","weightKg":2.5}'
         with pytest.raises(SerializationException) as exc_info:
@@ -318,7 +322,7 @@ class TestAnyOfPetTreatment:
     """anyOf without discriminator: PetTreatment"""
 
     @pytest.mark.bhv("unions014")
-    def test_pet_treatment_deserialize_medication(self) -> None:
+    def test_a_pet_treatment_any_of_deserializes_a_medication_payload(self) -> None:
         json_str = '{"drugName":"Amoxicillin","dosage":"500mg"}'
         result = ObjectSerializer().deserialize(json_str, "PetTreatment")
         assert result is not None
@@ -326,7 +330,9 @@ class TestAnyOfPetTreatment:
         assert isinstance(result.actual_instance, Medication)
 
     @pytest.mark.bhv("unions006")
-    def test_any_of_deserializes_surgery(self) -> None:
+    def test_a_pet_treatment_any_of_deserializes_a_surgery_payload_into_the_surgery_variant(
+        self,
+    ) -> None:
         json_str = '{"procedureName":"Spay","durationMinutes":45}'
         result = ObjectSerializer().deserialize(json_str, "PetTreatment")
         assert result is not None
@@ -398,7 +404,7 @@ class TestAnyOfPetTreatment:
             ObjectSerializer().deserialize('{"unrelatedKey":"value"}', "PetTreatment")
 
     @pytest.mark.bhv("unions007")
-    def test_any_of_no_matching_variant_throws(self) -> None:
+    def test_any_of_no_matching_variant_raises(self) -> None:
         """oneof-nondiscriminator-no-match-silent: a payload matching neither
         Medication nor Surgery must raise rather than yield a silently-empty
         union.
@@ -599,7 +605,7 @@ class TestOneOfNonDiscriminatorValidator:
         assert not isinstance(restored.actual_instance, list)
 
     @pytest.mark.bhv("unions023")
-    def test_set_pet_avatar_thumbnail_byte_one_of_round_trips_through_base64(
+    def test_set_pet_avatar_thumbnail_round_trips_a_byte_one_of_through_base64(
         self,
     ) -> None:
         raw = b"\x01\x02\x03\x04"
@@ -621,18 +627,18 @@ class TestOneOfNonDiscriminatorValidator:
         assert req.actual_instance == [b"a", b"b"]
 
     @pytest.mark.bhv("serializationobject129")
-    def test_resolve_one_of_throws_when_no_variant_matches(self) -> None:
+    def test_resolve_one_of_raises_when_no_variant_matches(self) -> None:
         """The no-match error path is preserved by the first-match rewrite."""
         with pytest.raises(ValidationError):
             SetPetAvatarThumbnailRequest.model_validate({"actual_instance": object()})
 
     @pytest.mark.bhv("serializationobject127")
-    def test_resolve_any_of_throws_when_no_variant_matches(self) -> None:
+    def test_resolve_any_of_raises_when_no_variant_matches(self) -> None:
         with pytest.raises(SerializationException):
             ObjectSerializer().deserialize('{"unrelated": 1}', ReserveStockResponse)
 
     @pytest.mark.bhv("unions039")
-    def test_building_a_union_wrapper_from_a_value_never_validates_it_or_throws_even_for_null(
+    def test_building_a_union_wrapper_from_a_value_never_validates_it_or_raises_even_for_null(
         self,
     ) -> None:
         """F316: building a wrapper never validates; decoding does."""
@@ -680,7 +686,7 @@ class TestAllOfPetWithOwner:
         assert "John Doe" in serialized
 
     @pytest.mark.bhv("unions017")
-    def test_round_trip_preserves_all_fields(self) -> None:
+    def test_an_all_of_pet_with_owner_round_trip_preserves_all_fields(self) -> None:
         json_str = '{"name":"Buddy","photoUrls":["http://example.com/buddy.jpg"],"ownerName":"Jane Smith"}'
         original = ObjectSerializer().deserialize(json_str, "PetWithOwner")
         serialized = ObjectSerializer().serialize(original)

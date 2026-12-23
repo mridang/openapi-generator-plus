@@ -88,11 +88,17 @@ class OAuth2TokenManager {
      */
     private val refreshMutex = Mutex()
 
-    @Volatile
-    private var accessToken: String? = null
+    /**
+     * An access token and the instant from which it is stale (null: never). The two live in one
+     * object behind one reference, so no reader pairs a token with the expiry of another and an
+     * invalidate that races a refresh never leaves a token without its expiry.
+     */
+    private class CachedToken(
+        val accessToken: String,
+        val expiryMs: Long?,
+    )
 
-    @Volatile
-    private var tokenExpiryMs: Long? = null
+    private val cachedToken = java.util.concurrent.atomic.AtomicReference<CachedToken?>()
 
     @Volatile
     private var refreshToken: String? = null
@@ -138,13 +144,12 @@ class OAuth2TokenManager {
 
     private fun isJsonLiteral(content: String): Boolean = content == "true" || content == "false" || content == "null" || content.toDoubleOrNull() != null
 
-    private fun isTokenValid(
-        token: String?,
-        expiry: Long?,
-    ): Boolean {
-        if (token == null) return false
-        if (expiry == null) return true
-        return clock.now().toEpochMilliseconds() < expiry
+    /** The cached access token, or null when there is none or it is stale. */
+    private fun freshToken(): String? {
+        val cached = cachedToken.get() ?: return null
+        val expiryMs = cached.expiryMs
+        if (expiryMs != null && clock.now().toEpochMilliseconds() >= expiryMs) return null
+        return cached.accessToken
     }
 
     /**
@@ -178,22 +183,12 @@ class OAuth2TokenManager {
     ): String {
         requireRunning()
         // Fast path: serve the cached token without taking the lock.
-        val cached = accessToken
-        val cachedExpiry = tokenExpiryMs
-        if (isTokenValid(cached, cachedExpiry)) {
-            return cached!!
-        }
+        freshToken()?.let { return it }
         return refreshMutex.withLock {
             // Re-check inside the lock; another coroutine may have refreshed while we waited.
-            val current = accessToken
-            val currentExpiry = tokenExpiryMs
-            if (isTokenValid(current, currentExpiry)) {
-                return@withLock current!!
-            }
+            freshToken()?.let { return@withLock it }
             if (params["grant_type"] == "refresh_token") {
-                fetchToken(refreshUrl ?: tokenUrl, params, extraHeaders)
-                return@withLock accessToken
-                    ?: throw OAuth2TokenException("Token fetch did not return an access token")
+                return@withLock fetchToken(refreshUrl ?: tokenUrl, params, extraHeaders)
             }
             val currentRefreshToken = refreshToken
             if (!currentRefreshToken.isNullOrEmpty()) {
@@ -205,8 +200,7 @@ class OAuth2TokenManager {
                         params["client_secret"]?.let { put("client_secret", it) }
                     }
                 try {
-                    fetchToken(refreshUrl ?: tokenUrl, refreshParams, extraHeaders)
-                    accessToken?.let { return@withLock it }
+                    return@withLock fetchToken(refreshUrl ?: tokenUrl, refreshParams, extraHeaders)
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     /* Coroutine cancellation is not a refresh failure: let it
                      * through untouched so structured concurrency keeps working. */
@@ -217,7 +211,6 @@ class OAuth2TokenManager {
                 }
             }
             fetchToken(tokenUrl, params, extraHeaders)
-            accessToken ?: throw OAuth2TokenException("Token fetch did not return an access token")
         }
     }
 
@@ -249,20 +242,15 @@ class OAuth2TokenManager {
     ): String =
         refreshMutex.withLock {
             requireRunning()
-            val previousAccess = accessToken
-            val previousExpiry = tokenExpiryMs
+            val previousToken = cachedToken.getAndSet(null)
             val previousRefresh = refreshToken
-            accessToken = null
-            tokenExpiryMs = null
             refreshToken = null
             try {
-                fetchToken(tokenUrl, params, extraHeaders)
-                val token = accessToken ?: throw OAuth2TokenException("Token fetch did not return an access token")
+                val token = fetchToken(tokenUrl, params, extraHeaders)
                 idTokenCheck?.invoke(lastIdToken)
                 token
             } catch (e: Throwable) {
-                accessToken = previousAccess
-                tokenExpiryMs = previousExpiry
+                cachedToken.set(previousToken)
                 refreshToken = previousRefresh
                 throw e
             }
@@ -275,8 +263,7 @@ class OAuth2TokenManager {
      */
     fun invalidateAccessToken() {
         scoped.values.forEach { it.invalidateAccessToken() }
-        this.accessToken = null
-        this.tokenExpiryMs = null
+        cachedToken.set(null)
     }
 
     /**
@@ -285,8 +272,7 @@ class OAuth2TokenManager {
      * @param token the access token to use
      */
     fun setAccessToken(token: String) {
-        this.accessToken = token
-        this.tokenExpiryMs = null
+        cachedToken.set(CachedToken(token, null))
     }
 
     @Volatile
@@ -393,11 +379,12 @@ class OAuth2TokenManager {
         return response.body
     }
 
+    /** Run one grant, keep the session its response carries and return the access token. */
     private suspend fun fetchToken(
         tokenUrl: String,
         params: Map<String, String>,
         extraHeaders: Map<String, String> = emptyMap(),
-    ) {
+    ): String {
         val responseBody = postForm(tokenUrl, params, extraHeaders)
         val element =
             try {
@@ -438,7 +425,6 @@ class OAuth2TokenManager {
         ) {
             throw OAuth2TokenException("Unsupported token_type in token response")
         }
-        this.accessToken = accessTokenElement.content
         val idTokenElement = jsonObject["id_token"]
         this.lastIdToken =
             when {
@@ -459,6 +445,10 @@ class OAuth2TokenManager {
             }
         }
         val expiresInElement = jsonObject["expires_in"]
+        /* No expires_in: the lifetime is unknown, so the token has no expiry (as in
+         * the other SDKs) instead of keeping the previous token's stale one, which
+         * would refresh again on the very next call. */
+        var expiryMs: Long? = null
         if (expiresInElement != null && expiresInElement !is JsonNull) {
             /* RFC 6749 §5.1 says expires_in is a JSON number, but real-world
              * providers (Salesforce, some Apigee deployments) send a quoted
@@ -467,19 +457,17 @@ class OAuth2TokenManager {
              * mark the token as immediately stale so the next call refetches
              * (preferable to caching a token of unknown lifetime forever). */
             val expiresIn = minOf(parseExpiresIn(expiresInElement), MAX_EXPIRES_IN_SECONDS)
-            this.tokenExpiryMs =
+            expiryMs =
                 if (expiresIn > 0L) {
                     val bufferSecs = minOf((expiresIn + 1L) / 2L, EXPIRY_SAFETY_MARGIN_SECONDS)
                     clock.now().toEpochMilliseconds() + (expiresIn - bufferSecs) * 1000L
                 } else {
                     clock.now().toEpochMilliseconds()
                 }
-        } else {
-            /* No expires_in: the lifetime is unknown, so the token has no expiry (as in
-             * the other SDKs) instead of keeping the previous token's stale one, which
-             * would refresh again on the very next call. */
-            this.tokenExpiryMs = null
         }
+        val token = accessTokenElement.content
+        cachedToken.set(CachedToken(token, expiryMs))
+        return token
     }
 
     /**

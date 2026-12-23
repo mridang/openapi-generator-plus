@@ -16,7 +16,7 @@ describe Petstore::Client::ApiResult do
   parallelize_me!
 
   # bhv: results003
-  it 'exposes status Code data raw Body and headers' do
+  it 'exposes statusCode data rawBody and headers' do
     result = Petstore::Client::ApiResult.new(
       status_code: 200, data: nil, raw_body: '', headers: {}
     )
@@ -33,7 +33,7 @@ describe Petstore::Client::ApiResult do
   end
 
   # bhv: results001
-  it 'allows nil data for empty responses' do
+  it 'an API result allows nil data for an empty response' do
     result = Petstore::Client::ApiResult.new(
       status_code: 204, data: nil, raw_body: '', headers: {}
     )
@@ -49,7 +49,7 @@ describe Petstore::Client::ApiResult do
   end
 
   # bhv: results002
-  it 'exposes headers' do
+  it 'an API result exposes the response headers' do
     headers = { 'Content-Type' => 'application/json', 'X-Request-Id' => 'abc123' }
     result = Petstore::Client::ApiResult.new(
       status_code: 200, data: nil, raw_body: '', headers: headers

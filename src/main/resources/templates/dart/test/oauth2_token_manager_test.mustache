@@ -106,6 +106,40 @@ class _InstantDeviceScheme extends {{className}} {
 {{/deviceSchemes}}
 
 {{/dartDeviceFlow}}
+/// A token endpoint that holds every request until the test answers it.
+class _HeldApiClient implements ApiClient {
+  final List<Completer<ApiHttpResponse>> requests = [];
+
+  @override
+  Future<ApiHttpResponse> sendRequest(
+    String method,
+    String url,
+    Map<String, String> headers,
+    Object? body, {
+    bool noRedirect = false,
+    int? timeout,
+    bool noDefaultHeaders = false,
+    CancellationToken? cancellationToken,
+  }) {
+    final request = Completer<ApiHttpResponse>();
+    requests.add(request);
+    return request.future;
+  }
+
+  /// Answers the request with [index], once it has arrived.
+  Future<void> answer(int index, String body, {int statusCode = 200}) async {
+    await pumpEventQueue();
+    requests[index].complete(
+      ApiHttpResponse(
+        statusCode: statusCode,
+        body: body,
+        headers: ResponseHeaders.fromMap({}),
+      ),
+    );
+    await pumpEventQueue();
+  }
+}
+
 /// Slow fake that waits on a completer before responding, so that tests
 /// can stack multiple concurrent callers against an in-flight request.
 class _GatedApiClient implements ApiClient {
@@ -341,6 +375,94 @@ void main() {
         expect(token, equals('tok-shared'));
       }
     });
+
+    test(
+      'an exchange waits for a refresh in flight and its session is kept',
+      tags: ['authoauthtwotokenmgr048'],
+      () async {
+        final client = _HeldApiClient();
+        final manager = OAuth2TokenManager();
+        manager.setApiClient(client);
+        const url = 'https://auth.example.com/token';
+        const grant = {'grant_type': 'client_credentials'};
+
+        final refresh = manager.getAccessToken(url, grant);
+        final login = manager.exchange(url, {'grant_type': 'login'});
+        await client.answer(
+          0,
+          '{"access_token":"old-session","refresh_token":"old-refresh"}',
+        );
+        expect(await refresh, equals('old-session'));
+        await client.answer(
+          1,
+          '{"access_token":"new-session","refresh_token":"new-refresh"}',
+        );
+        await login;
+
+        expect(await manager.getAccessToken(url, grant), equals('new-session'));
+        expect(manager.refreshToken, equals('new-refresh'));
+        expect(client.requests, hasLength(2));
+      },
+    );
+
+    test(
+      'a call made during an exchange waits for it and gets the kept session',
+      tags: ['langdart087'],
+      () async {
+        final client = _HeldApiClient();
+        final manager = OAuth2TokenManager();
+        manager.setApiClient(client);
+        manager.setAccessToken('kept');
+        const url = 'https://auth.example.com/token';
+        const grant = {'grant_type': 'refresh_token'};
+
+        final failing = manager.exchange(url, {'grant_type': 'login'});
+        final served = manager.getAccessToken(url, grant);
+        final failure = expectLater(
+          failing,
+          throwsA(isA<OAuth2ServerException>()),
+        );
+        await client.answer(0, '{"error":"bad"}', statusCode: 400);
+        await failure;
+        expect(await served, equals('kept'));
+
+        final working = manager.exchange(url, {'grant_type': 'login'});
+        final waiting = manager.getAccessToken(url, grant);
+        await client.answer(1, '{"access_token":"new-session"}');
+        await working;
+        expect(await waiting, equals('new-session'));
+        expect(client.requests, hasLength(2));
+      },
+    );
+
+    test(
+      'two exchanges at the same time run one after the other',
+      tags: ['langdart088'],
+      () async {
+        final client = _HeldApiClient();
+        final manager = OAuth2TokenManager();
+        manager.setApiClient(client);
+        manager.setAccessToken('before');
+        const url = 'https://auth.example.com/token';
+
+        final first = manager.exchange(url, {'grant_type': 'login'});
+        final second = manager.exchange(url, {'grant_type': 'login'});
+        final failure = expectLater(
+          second,
+          throwsA(isA<OAuth2ServerException>()),
+        );
+        await pumpEventQueue();
+        expect(client.requests, hasLength(1));
+
+        await client.answer(0, '{"access_token":"first"}');
+        await first;
+        await client.answer(1, '{"error":"bad"}', statusCode: 400);
+        await failure;
+
+        expect(await manager.getAccessToken(url, {}), equals('first'));
+        expect(client.requests, hasLength(2));
+      },
+    );
 
     test('expires in short lived token does not storm', tags: ['authoauthtwotokenmgr013'], () async {
       // Gap CM: short-lived token (expires_in < buffer) must produce exactly
