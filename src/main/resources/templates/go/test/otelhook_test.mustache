@@ -154,7 +154,7 @@ func TestOtelHook_TheSpanIsNamedWithTheSpecOperationIdAndHasKindClient(t *testin
 }
 
 // bhv: telemetry002
-func TestOtelHook_A2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset(t *testing.T) {
+func TestOtelHook_A2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeOnTheSpanAndLeavesTheSpanStatusUnset(t *testing.T) {
 	t.Parallel()
 	h := newOtelHarness(t, otelOkReply())
 	if err := h.get(t); err != nil {
@@ -465,7 +465,7 @@ func (s countingSpan) End(opts ...trace.SpanEndOption) {
 }
 
 // bhv: telemetry013
-func TestOtelHook_TheSpanEndsExactlyOnceAlsoWhenTheCallThrows(t *testing.T) {
+func TestOtelHook_TheSpanEndsExactlyOnceAlsoWhenTheCallFails(t *testing.T) {
 	t.Parallel()
 	for _, reply := range []otelStubReply{otelOkReply(), {err: apierrors.NewNetworkException("refused", nil)}, {status: 500, body: `{}`}} {
 		var ends atomic.Int32

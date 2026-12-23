@@ -34,7 +34,7 @@ import (
 )
 
 // bhv: lifecycle012
-func TestClient_ConstructWithAuthenticatorOnly(t *testing.T) {
+func TestClient_AClientIsBuiltWithAnAuthenticatorAlone(t *testing.T) {
 	t.Parallel()
 	authenticator := mustBearer(t, "/api/v3", "test-token")
 
@@ -150,7 +150,7 @@ func TestClient_ApiKeyHeaderRejectsCrlfAndNonAscii(t *testing.T) {
 }
 
 // bhv: lifecycle001
-func TestClient_ApiGroupsAreAccessible(t *testing.T) {
+func TestClient_TheClientExposesEveryAPIGroup(t *testing.T) {
 	t.Parallel()
 	authenticator := mustBearer(t, "/api/v3", "test-token")
 
@@ -434,7 +434,7 @@ func TestClient_TheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacte
 }
 
 // bhv: lifecycle005
-func TestClient_BearerRejectsEmptyToken(t *testing.T) {
+func TestClient_ABearerAuthenticatorRefusesAnEmptyToken(t *testing.T) {
 	t.Parallel()
 	authenticator, err := auth.NewBearerAuthenticator("/api/v3", "")
 	if !errors.Is(err, auth.ErrInvalidBearerToken) {
@@ -446,7 +446,7 @@ func TestClient_BearerRejectsEmptyToken(t *testing.T) {
 }
 
 // bhv: lifecycle006
-func TestClient_TheBearerAuthenticatorRejectsCRLFAndNonASCIICharactersPerRFC7230(t *testing.T) {
+func TestClient_ABearerAuthenticatorRefusesATokenWithCRLFOrNonASCIICharacters(t *testing.T) {
 	t.Parallel()
 	for _, bad := range []string{"tok\r\nInjected: yes", "ñoño"} {
 		if _, err := auth.NewBearerAuthenticator("/api/v3", bad); !errors.Is(err, auth.ErrInvalidBearerToken) {

@@ -286,7 +286,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr028"
-    test "stores refresh token" do
+    test "the refresh token from the token response is stored" do
       fake_client = FakeApiClient.new([
         %{{moduleName}}.ApiHttpResponse{
           status_code: 200,
@@ -329,7 +329,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr021"
-    test "refetches token when expired" do
+    test "an expired token is fetched again on the next call" do
       fake_client = FakeApiClient.new([
         %{{moduleName}}.ApiHttpResponse{
           status_code: 200,
@@ -706,7 +706,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr001"
-    test "a 2xx token response that is not JSON raises OAuth2 Token Error" do
+    test "a 2xx token response that is not JSON raises the OAuth2 token error" do
       fake_client = FakeApiClient.new([
         %{{moduleName}}.ApiHttpResponse{status_code: 200, body: "<html>not json</html>"}
       ])
@@ -1450,7 +1450,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr011"
-    test "expires in negative skips caching" do
+    test "a token response with a negative lifetime is not cached" do
       # D1: a negative expires_in (e.g. -1) must mark the token as
       # immediately stale so the very next call refetches.
       fake_client = FakeApiClient.new([
@@ -1479,7 +1479,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr031"
-    test "throws when token request fails" do
+    test "a failed token request raises an error" do
       fake_client = FakeApiClient.new([
         %{{moduleName}}.ApiHttpResponse{
           status_code: 401,
@@ -1535,7 +1535,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
     end
 
     @tag bhv: "authoauthtwotokenmgr036"
-    test "token response missing access token throws typed error" do
+    test "a token response without an access token raises the typed token error" do
       # A 2xx response whose body omits access_token must surface as the typed
       # OAuth2TokenException, not silently cache an empty token.
       fake_client = FakeApiClient.new([
@@ -1616,7 +1616,7 @@ defmodule {{moduleName}}.Auth.OAuth.OAuth2TokenManagerTest do
     # a leaked Jason.DecodeError), and a transport failure propagates as the
     # NetworkException / NetworkTimeoutException it already is.
     @tag bhv: "authoauthtwotokenmgr037"
-    test "token transport failure propagates network exception" do
+    test "a transport failure during the token request surfaces as a network error" do
       fetch = fn response ->
         {:ok, manager} = {{moduleName}}.Auth.OAuth.OAuth2TokenManager.start_link()
 

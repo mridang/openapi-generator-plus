@@ -87,7 +87,7 @@ func TestObjectSerializer_AContentCookieValueIsEncodedToTheSharedPercentEncodedB
 }
 
 // bhv: serializationobject147
-func TestObjectSerializer_SerializeMapToJSON(t *testing.T) {
+func TestObjectSerializer_AMapIsWrittenAsAJSONObject(t *testing.T) {
 	t.Parallel()
 	input := map[string]any{
 		"name": "Fido",
@@ -1097,7 +1097,7 @@ func TestObjectSerializer_DeserializingEmptyDataReturnsNothing(t *testing.T) {
 }
 
 // bhv: serializationobject066
-func TestObjectSerializer_DeserializeRawInvalidJSON(t *testing.T) {
+func TestObjectSerializer_InvalidJSONRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	var result map[string]any
 	err := deserialize([]byte("not json"), &result)
@@ -1136,7 +1136,7 @@ func TestObjectSerializer_ConvertsIntegerToStringForAPathValue(t *testing.T) {
 }
 
 // bhv: serializationobject166
-func TestObjectSerializer_ToPathValueBool(t *testing.T) {
+func TestObjectSerializer_ABooleanPathValueIsWrittenAsTrueOrFalse(t *testing.T) {
 	t.Parallel()
 	result := toPathValue(true)
 	if result != "true" {
@@ -1168,7 +1168,7 @@ func TestObjectSerializer_ACsvQueryArrayKeepsAnEmptySlotForANullElement(t *testi
 }
 
 // bhv: serializationobject167
-func TestObjectSerializer_ToQueryValueString(t *testing.T) {
+func TestObjectSerializer_AStringQueryValueIsReturnedAsIs(t *testing.T) {
 	t.Parallel()
 	result := toQueryValue("hello", "")
 	if result != "hello" {
@@ -1177,7 +1177,7 @@ func TestObjectSerializer_ToQueryValueString(t *testing.T) {
 }
 
 // bhv: serializationobject168
-func TestObjectSerializer_ToQueryValueStringSliceCSV(t *testing.T) {
+func TestObjectSerializer_AListOfStringsIsJoinedWithCommasForACommaSeparatedQueryValue(t *testing.T) {
 	t.Parallel()
 	result := toQueryValue([]string{"a", "b", "c"}, "csv")
 	if result != "a,b,c" {
@@ -1186,7 +1186,7 @@ func TestObjectSerializer_ToQueryValueStringSliceCSV(t *testing.T) {
 }
 
 // bhv: serializationobject169
-func TestObjectSerializer_ToQueryValueStringSliceSSV(t *testing.T) {
+func TestObjectSerializer_AListOfStringsIsJoinedWithSpacesForASpaceSeparatedQueryValue(t *testing.T) {
 	t.Parallel()
 	result := toQueryValue([]string{"a", "b", "c"}, "ssv")
 	if result != "a b c" {
@@ -1348,7 +1348,7 @@ func TestObjectSerializer_ReturnsTheStringForAStringValueForAFormValue(t *testin
 }
 
 // bhv: serializationobject165
-func TestObjectSerializer_ToFormValueNull(t *testing.T) {
+func TestObjectSerializer_ANullFormValueIsWrittenAsAnEmptyString(t *testing.T) {
 	t.Parallel()
 	result := toFormValue(nil)
 	if result != "" {
@@ -1387,7 +1387,7 @@ func TestObjectSerializer_APasswordParameterIsSentAsItsPlainValueAndShowsThePlac
 }
 
 // bhv: serializationobject159
-func TestObjectSerializer_StringifyString(t *testing.T) {
+func TestObjectSerializer_AStringIsStringifiedAsItself(t *testing.T) {
 	t.Parallel()
 	result := stringify("hello")
 	if result != "hello" {
@@ -1405,7 +1405,7 @@ func TestObjectSerializer_AnInt64IsStringifiedToItsDecimalDigits(t *testing.T) {
 }
 
 // bhv: serializationobject155
-func TestObjectSerializer_StringifyBool(t *testing.T) {
+func TestObjectSerializer_ABooleanIsStringifiedAsTrueOrFalse(t *testing.T) {
 	t.Parallel()
 	if stringify(true) != "true" {
 		t.Error("expected 'true'")
@@ -1817,7 +1817,7 @@ func TestObjectSerializer_CJKCharactersSerializeWithoutUnicodeEscape(t *testing.
 }
 
 // bhv: serializationobject160
-func TestObjectSerializer_TabCharacterEscapedProperlyInJson(t *testing.T) {
+func TestObjectSerializer_ATabCharacterIsEscapedInJSON(t *testing.T) {
 	t.Parallel()
 	input := map[string]any{"key": "a\tb"}
 	data, err := serialize(input)
@@ -1832,7 +1832,7 @@ func TestObjectSerializer_TabCharacterEscapedProperlyInJson(t *testing.T) {
 // DeserializationErrorWrappingTests
 
 // bhv: serializationobject170
-func TestObjectSerializer_TruncatedJSONRaisesSerializationError(t *testing.T) {
+func TestObjectSerializer_TruncatedJSONRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	var result map[string]any
 	err := deserialize([]byte("{"), &result)
@@ -2418,7 +2418,7 @@ func TestObjectSerializer_ZeroDurationStringifiesAs0s(t *testing.T) {
 }
 
 // bhv: serializationobject106
-func TestObjectSerializer_NegativeFractionalDuration(t *testing.T) {
+func TestObjectSerializer_ANegativeFractionalDurationKeepsItsSignAndFraction(t *testing.T) {
 	t.Parallel()
 	if got := stringify(float64(1.5)); got != "1.5" {
 		t.Errorf("expected '1.5' for 1.5, got %q", got)
@@ -2546,7 +2546,7 @@ func TestObjectSerializer_AWholeNumberFloatingPointValueIsWrittenWithADecimalPoi
 // not only on the way in. ──
 
 // bhv: serializationobject172
-func TestObjectSerializer_UnknownEnumValueRaisesSerializationError(t *testing.T) {
+func TestObjectSerializer_AnUnknownEnumValueRaisesASerializationError(t *testing.T) {
 	t.Parallel()
 	bogus := models.OrderStatusEnum("bogus")
 	_, err := serialize(models.Order{Status: &bogus})
@@ -3018,7 +3018,7 @@ func TestObjectSerializer_AnInputObjectWithNoFieldsIsFilledWithEveryDeclaredDefa
 // *SerializationException, still decodes the declared keys, and does not leak onto
 // a model that does not declare it.
 // bhv: serializationobject047
-func TestObjectSerializer_DeclaredKeysDecode(t *testing.T) {
+func TestObjectSerializer_DeclaredKeysDecodeIntoTheirFields(t *testing.T) {
 	t.Parallel()
 	var strict models.StrictTag
 	err := deserialize([]byte(`{"id":1,"name":"a","extra":2}`), &strict)
@@ -4059,7 +4059,7 @@ func TestObjectSerializer_DeserializeSucceedsWhenAllRequiredFieldsArePresent(t *
 
 // A uuid given as a string decodes into the uuid property.
 // bhv: serializationobject065
-func TestObjectSerializer_DeserializeUuidFromString(t *testing.T) {
+func TestObjectSerializer_AUUIDStringDecodesToAUUID(t *testing.T) {
 	t.Parallel()
 	const wire = "e621e1f8-c36c-495a-93fc-0c247a3e6e5f"
 	var order models.Order
@@ -5942,7 +5942,7 @@ func TestObjectSerializer_WhenAPayloadHasAPropertyAndADifferentlyCasedDuplicateT
 
 // Two keys that differ only by an escape sequence are one key, and the last value wins.
 // bhv: misc119
-func TestObjectSerializer_ObjectKeysThatDifferOnlyByAnEscapeSequenceAreOneKeyAndTheLastValueWins(t *testing.T) {
+func TestObjectSerializer_TwoObjectKeysThatDifferOnlyByAnEscapeSequenceAreOneKeyAndTheLastValueWins(t *testing.T) {
 	t.Parallel()
 	var category models.Category
 	if err := deserialize([]byte(`{"name":"First","\u006eame":"Last"}`), &category); err != nil {

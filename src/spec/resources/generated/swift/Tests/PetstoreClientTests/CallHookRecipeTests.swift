@@ -308,8 +308,12 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
   }
 
   // bhv: telemetry002
-  @Test("a 2 xx response sets the method URL template server address and status code span unset")
-  func testA2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeSpanUnset() async throws {
+  @Test(
+    "a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset"
+  )
+  func testA2xxResponseSetsTheMethodURLTemplateServerAddressAndStatusCodeOnTheSpanAndLeavesTheSpanStatusUnset()
+    async throws
+  {
     let rig = Rig()
 
     try await call(rig.hook())
@@ -325,7 +329,7 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
 
   // bhv: telemetry003
   @Test(
-    "a 4 xx or 5 xx response sets the error type to the status code and marks the span as an error")
+    "a 4xx or 5xx response sets the error type to the status code and marks the span as an error")
   func testA4xxOr5xxResponseSetsTheErrorTypeToTheStatusCodeAndMarksTheSpanAsAnError() async throws {
     for status in [404, 503] {
       let rig = Rig()
@@ -491,8 +495,8 @@ private final class SpanObserver: CallObserver, @unchecked Sendable {
   }
 
   // bhv: telemetry013
-  @Test("the span ends exactly once also when the call throws")
-  func testTheSpanEndsExactlyOnceAlsoWhenTheCallThrows() async throws {
+  @Test("the span ends exactly once, also when the call fails")
+  func testTheSpanEndsExactlyOnceAlsoWhenTheCallFails() async throws {
     let rig = Rig()
 
     await #expect(throws: NetworkTimeoutException.self) {

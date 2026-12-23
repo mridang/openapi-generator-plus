@@ -123,14 +123,14 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serializationparam009"
-    test "array joins with space for ssv" do
+    test "an array is joined with spaces for space-separated values" do
       assert PetstoreClient.ValueSerializer.serialize(["a", "b", "c"], :query, "array",
                collection_format: :ssv
              ) == "a b c"
     end
 
     @tag bhv: "serializationparam010"
-    test "array joins with tab for tsv" do
+    test "an array is joined with tabs for tab-separated values" do
       assert PetstoreClient.ValueSerializer.serialize(["a", "b", "c"], :query, "array",
                collection_format: :tsv
              ) == "a\tb\tc"
@@ -151,7 +151,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serializationparam007"
-    test "array joins with comma for csv" do
+    test "an array is joined with commas for comma-separated values" do
       assert PetstoreClient.ValueSerializer.serialize(["a", "b", "c"], :query, "array",
                collection_format: :csv
              ) == "a,b,c"
@@ -239,7 +239,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serializationparam005"
-    test "array joins with comma" do
+    test "an array is joined with commas" do
       assert PetstoreClient.ValueSerializer.serialize(["a", "b", "c"], :header, "array") ==
                "a,b,c"
     end
@@ -1131,22 +1131,22 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serializationparam092"
-    test "a space is encoded as 20" do
+    test "a space is encoded as %20" do
       assert PetstoreClient.ValueSerializer.serialize("a b", :path, "string") == "a%20b"
     end
 
     @tag bhv: "serializationparam091"
-    test "slash encoded" do
+    test "a slash is percent-encoded" do
       assert PetstoreClient.ValueSerializer.serialize("a/b", :path, "string") == "a%2Fb"
     end
 
     @tag bhv: "serializationparam079"
-    test "question mark encoded" do
+    test "a question mark is percent-encoded" do
       assert PetstoreClient.ValueSerializer.serialize("a?b", :path, "string") == "a%3Fb"
     end
 
     @tag bhv: "serializationparam043"
-    test "hash encoded" do
+    test "a hash is percent-encoded" do
       assert PetstoreClient.ValueSerializer.serialize("a#b", :path, "string") == "a%23b"
     end
 
@@ -1226,13 +1226,13 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serializationparam103"
-    test "unicode encoded as UTF 8 percent" do
+    test "a Unicode character is percent-encoded as its UTF-8 bytes" do
       assert PetstoreClient.ValueSerializer.serialize("日本", :path, "string") ==
                "%E6%97%A5%E6%9C%AC"
     end
 
     @tag bhv: "serializationparam034"
-    test "empty string preserved" do
+    test "an empty string is kept as an empty value" do
       assert PetstoreClient.ValueSerializer.serialize("", :path, "string") == ""
     end
 
@@ -1242,7 +1242,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serializationparam089"
-    test "simple style encodes value" do
+    test "the simple style encodes the value" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -1312,7 +1312,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serializationparam059"
-    test "matrix style encodes value" do
+    test "the matrix style encodes the value" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -1328,7 +1328,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serializationparam053"
-    test "label style encodes value" do
+    test "the label style encodes the value" do
       result =
         PetstoreClient.ValueSerializer.serialize_styled(
           "color",
@@ -1360,7 +1360,7 @@ defmodule PetstoreClient.ValueSerializerTest do
     end
 
     @tag bhv: "serializationparam033"
-    test "empty string path param throws" do
+    test "an empty string path parameter is refused" do
       # Gap W — empty-string path values silently produce malformed
       # URLs like `/resource//details`; reject at serialization time so
       # callers see the real error rather than a downstream 404.

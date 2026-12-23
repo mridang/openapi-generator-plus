@@ -115,7 +115,7 @@ fn create_authenticator() -> OAuth2PasswordAuthenticator {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwopassword014 */
-async fn sends_password_grant_type() {
+async fn the_token_request_uses_the_password_grant_type() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","expires_in":3600}"#, 200);
 
@@ -130,7 +130,7 @@ async fn sends_password_grant_type() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwopassword016 */
-async fn sends_username_and_password() {
+async fn the_token_request_carries_the_username_and_password() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","expires_in":3600}"#, 200);
 
@@ -146,7 +146,7 @@ async fn sends_username_and_password() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwoclientcred011 */
-async fn sends_client_id_and_secret() {
+async fn the_token_request_carries_the_client_id_and_client_secret() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok1","expires_in":3600}"#, 200);
 
@@ -162,7 +162,7 @@ async fn sends_client_id_and_secret() {
 
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwoclientcred008 */
-async fn returns_authorization_bearer_header() {
+async fn the_access_token_is_returned_as_a_bearer_authorization_header() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(r#"{"access_token":"tok-pwd","expires_in":3600}"#, 200);
 
@@ -199,7 +199,7 @@ async fn uses_refresh_token_on_subsequent_calls() {
 
 #[test]
 /* bhv: authoauthtwoauthcode014 */
-fn get_host_returns_configured_host() {
+fn the_authenticator_reports_the_host_it_was_configured_with() {
     let auth = create_authenticator();
     assert_eq!("https://api.example.com", auth.host());
 }
@@ -244,7 +244,7 @@ async fn basic_auth_url_encodes_client_id_and_secret() {
 
 #[test]
 /* bhv: authbasic006 */
-fn redacts_secret() {
+fn the_string_form_of_the_authenticator_masks_its_secret() {
     let auth = create_authenticator();
     let debug = format!("{:?}", auth);
     assert!(!debug.contains("my-client-secret"));

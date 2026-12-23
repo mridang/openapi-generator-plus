@@ -299,7 +299,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
   end
 
   @tag bhv: "operations138"
-  test "an error response is thrown as the exception class for its status through the typed routes" do
+  test "an error response is raised as the error type of its status through the typed routes" do
     chasm_url = System.fetch_env!("CHASM_HTTP_URL")
 
     client =

@@ -100,7 +100,7 @@ func TestConfiguration_BuilderReturnsConfigurationBuilderInstance(t *testing.T) 
 
 // A builder with nothing set produces the same defaults as DefaultConfiguration.
 // bhv: config005
-func TestConfiguration_BuilderProducesCorrectDefaults(t *testing.T) {
+func TestConfiguration_AConfigurationBuiltWithNoSettingsHasTheDocumentedDefaults(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().Build()
 
@@ -140,7 +140,7 @@ func TestConfiguration_BuilderServerWithVariableOverrides(t *testing.T) {
 
 // Every field set on the builder is kept on the built configuration.
 // bhv: config010
-func TestConfiguration_BuilderSetsAllFields(t *testing.T) {
+func TestConfiguration_EveryFieldThatIsSetIsReadBack(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().
 		BaseURL("https://custom.example.com").
@@ -158,7 +158,7 @@ func TestConfiguration_BuilderSetsAllFields(t *testing.T) {
 }
 
 // bhv: config011
-func TestConfiguration_BuilderSetsBaseUrl(t *testing.T) {
+func TestConfiguration_TheBaseURLThatIsSetIsReadBack(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().
 		BaseURL("https://custom.example.com").
@@ -312,7 +312,7 @@ func TestConfiguration_AServerURLTemplateResolvesItsVariablesToTheirDefaults(t *
 }
 
 // bhv: config001
-func TestConfiguration_BaseUrlOverridesServer(t *testing.T) {
+func TestConfiguration_TheBaseURLOverridesTheServer(t *testing.T) {
 	t.Parallel()
 	config := petstore.NewConfigurationBuilder().
 		BaseURL("https://original.example.com").
@@ -356,7 +356,7 @@ func TestConfiguration_MutatingTheReturnedDefaultHeadersDoesNotChangeTheConfigur
 }
 
 // bhv: config016
-func TestConfiguration_InvalidServerVariableEnumValueThrows(t *testing.T) {
+func TestConfiguration_AServerVariableValueOutsideItsEnumIsRefused(t *testing.T) {
 	t.Parallel()
 	server := petstore.NewServerConfiguration(
 		"https://{env}.example.com",
@@ -402,7 +402,7 @@ func TestConfiguration_BuilderIsFluent(t *testing.T) {
 }
 
 // bhv: config006
-func TestConfiguration_BuilderProducesIndependentInstances(t *testing.T) {
+func TestConfiguration_TwoInstancesBuiltSeparatelyAreIndependentOfEachOther(t *testing.T) {
 	t.Parallel()
 	builder := petstore.NewConfigurationBuilder().BaseURL("https://example.com")
 	first := builder.Build()

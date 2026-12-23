@@ -49,7 +49,7 @@ defmodule PetstoreClient.ApiResultTest do
     end
 
     @tag bhv: "results002"
-    test "exposes headers" do
+    test "a result exposes the response headers" do
       result = %ApiResult{
         status_code: 200,
         headers: PetstoreClient.ResponseHeaders.new(%{"content-type" => "application/json"})

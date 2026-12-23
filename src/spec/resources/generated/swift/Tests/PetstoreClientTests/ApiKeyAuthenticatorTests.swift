@@ -55,8 +55,8 @@ import Testing
   }
 
   // bhv: authapikey014
-  @Test("valid header key passes")
-  func testValidHeaderKeyPasses() async throws {
+  @Test("a valid header API key is accepted")
+  func testAValidHeaderAPIKeyIsAccepted() async throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com",
       keyParamName: "X-API-Key",
@@ -68,8 +68,8 @@ import Testing
   }
 
   // bhv: authapikey016
-  @Test("valid query key passes")
-  func testValidQueryKeyPasses() throws {
+  @Test("a valid query API key is accepted")
+  func testAValidQueryAPIKeyIsAccepted() throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com",
       keyParamName: "api_key",
@@ -80,8 +80,8 @@ import Testing
   }
 
   // bhv: authapikey013
-  @Test("valid cookie key passes")
-  func testValidCookieKeyPasses() throws {
+  @Test("a valid cookie API key is accepted")
+  func testAValidCookieAPIKeyIsAccepted() throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com",
       keyParamName: "session",
@@ -95,8 +95,8 @@ import Testing
    * representation must never expose the stored API key and must show the
    * `***` redaction marker. */
   // bhv: authapikey010
-  @Test("redacts the API key in to string")
-  func testRedactsTheAPIKeyInToString() async throws {
+  @Test("the string form of the API key authenticator masks the key")
+  func testTheStringFormOfTheAPIKeyAuthenticatorMasksTheKey() async throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com",
       keyParamName: "X-API-Key",
@@ -206,7 +206,7 @@ import Testing
    * value may carry any other character. */
   @Test(arguments: [ApiKeyLocation.query, ApiKeyLocation.cookie])
   // bhv: authapikey009
-  func testQUERYLocationAcceptsANonASCIIKey(location: ApiKeyLocation) throws {
+  func testTheQueryLocationAcceptsANonASCIIAPIKey(location: ApiKeyLocation) throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com", keyParamName: "k", apiKey: "kéy", location: location)
     let emitted = location == .query ? auth.queryParams() : auth.cookieParams()
@@ -349,8 +349,8 @@ import Testing
   }
 
   // bhv: authapikey002
-  @Test("crlf in cookie key throws at construction")
-  func testCrlfInCookieKeyThrowsAtConstruction() {
+  @Test("a CR or LF in a cookie API key is refused at construction")
+  func testACROrLFInACookieAPIKeyIsRefusedAtConstruction() {
     #expect(
       throws: ConfigurationException.invalidArgument(
         "API key value for 'X-API-Key' contains forbidden control characters (CR/LF/NUL)")
@@ -362,8 +362,8 @@ import Testing
   }
 
   // bhv: authapikey003
-  @Test("crlf in query key throws at construction")
-  func testCrlfInQueryKeyThrowsAtConstruction() {
+  @Test("a CR or LF in a query API key is refused at construction")
+  func testACROrLFInAQueryAPIKeyIsRefusedAtConstruction() {
     #expect(
       throws: ConfigurationException.invalidArgument(
         "API key value for 'X-API-Key' contains forbidden control characters (CR/LF/NUL)")
@@ -375,8 +375,8 @@ import Testing
   }
 
   // bhv: authapikey004
-  @Test("empty key cookie throws at construction")
-  func testEmptyKeyCookieThrowsAtConstruction() {
+  @Test("an empty cookie API key is refused at construction")
+  func testAnEmptyCookieAPIKeyIsRefusedAtConstruction() {
     #expect(
       throws: ConfigurationException.invalidArgument(
         "API key value for 'X-API-Key' must not be empty")
@@ -387,8 +387,8 @@ import Testing
   }
 
   // bhv: authapikey005
-  @Test("empty key header throws at construction")
-  func testEmptyKeyHeaderThrowsAtConstruction() {
+  @Test("an empty header API key is refused at construction")
+  func testAnEmptyHeaderAPIKeyIsRefusedAtConstruction() {
     #expect(
       throws: ConfigurationException.invalidArgument(
         "API key value for 'X-API-Key' must not be empty")
@@ -399,8 +399,8 @@ import Testing
   }
 
   // bhv: authapikey006
-  @Test("empty key query throws at construction")
-  func testEmptyKeyQueryThrowsAtConstruction() {
+  @Test("an empty query API key is refused at construction")
+  func testAnEmptyQueryAPIKeyIsRefusedAtConstruction() {
     #expect(
       throws: ConfigurationException.invalidArgument(
         "API key value for 'X-API-Key' must not be empty")
@@ -461,16 +461,16 @@ import Testing
   }
 
   // bhv: authapikey015
-  @Test("valid query key is exposed in query params")
-  func testValidQueryKeyIsExposedInQueryParams() throws {
+  @Test("a valid query API key is exposed in the query parameters")
+  func testAValidQueryAPIKeyIsExposedInTheQueryParameters() throws {
     let auth = try ApiKeyAuthenticator(
       host: "https://api.example.com", keyParamName: "api_key", apiKey: "abc123", location: .query)
     #expect(auth.queryParams() == ["api_key": "abc123"])
   }
 
   // bhv: authapikey017
-  @Test("whitespace only key throws at construction")
-  func testWhitespaceOnlyKeyThrowsAtConstruction() {
+  @Test("an API key made only of whitespace is refused at construction")
+  func testAnAPIKeyMadeOnlyOfWhitespaceIsRefusedAtConstruction() {
     #expect(
       throws: ConfigurationException.invalidArgument(
         "API key value for 'X-API-Key' must not be empty")

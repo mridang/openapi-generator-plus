@@ -8,7 +8,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "options018"
-  test "ca Cert Path defaults to null" do
+  test "the CA certificate path is unset by default" do
     opts = PetstoreClient.TransportOptions.new()
     assert opts.ca_cert_path == nil
   end
@@ -34,7 +34,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "options032"
-  test "proxy defaults to null" do
+  test "the proxy is unset by default" do
     opts = PetstoreClient.TransportOptions.new()
     assert opts.proxy == nil
   end
@@ -52,7 +52,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "options025"
-  test "max Redirects defaults to null" do
+  test "the redirect limit is unset by default" do
     opts = PetstoreClient.TransportOptions.new()
     assert opts.max_redirects == nil
   end
@@ -77,7 +77,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "config010"
-  test "builder sets all fields" do
+  test "every field that is set is read back" do
     opts =
       PetstoreClient.TransportOptions.new(
         verify_ssl: false,
@@ -160,14 +160,14 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "options026"
-  test "max Retries defaults to 2" do
+  test "the retry limit defaults to 2" do
     assert PetstoreClient.TransportOptions.new().max_retries == 2
     assert PetstoreClient.TransportOptions.new(max_retries: 0).max_retries == 0
     assert PetstoreClient.TransportOptions.new(max_retries: 5).max_retries == 5
   end
 
   @tag bhv: "options007"
-  test "a negative max Retries is rejected" do
+  test "a negative retry limit is refused" do
     for bad <- [-1, 1.5, nil, "2"] do
       err =
         assert_raise ArgumentError, fn ->
@@ -271,7 +271,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "options024"
-  test "invalid proxy URL throws error" do
+  test "an invalid proxy URL is refused" do
     assert_raise ArgumentError, fn ->
       PetstoreClient.TransportOptions.new(proxy: "not-a-valid-url")
     end
@@ -418,7 +418,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "options036"
-  test "setting timeout to 5000 is accessible" do
+  test "a timeout that is set is read back" do
     opts = PetstoreClient.TransportOptions.new(timeout: 5000)
     assert opts.timeout == 5000
   end
@@ -447,7 +447,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   end
 
   @tag bhv: "options034"
-  test "setting proxy is supported on all platforms" do
+  test "a proxy that is set is read back" do
     # Proxy configuration must not raise on any Elixir platform.
     opts = PetstoreClient.TransportOptions.new(proxy: "http://proxy.example.com:8080")
     assert opts.proxy == "http://proxy.example.com:8080"

@@ -326,7 +326,7 @@ defmodule {{moduleName}}.EventStreamTest do
   end
 
   @tag bhv: "sse009"
-  test "an SSE GET stream stops after five failed reconnects by default and raises the last failure" do
+  test "an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure" do
     {stream, agent} = sse([""])
 
     assert_raise StreamException, fn -> Enum.to_list(stream) end
@@ -345,7 +345,7 @@ defmodule {{moduleName}}.EventStreamTest do
   end
 
   @tag bhv: "sse011"
-  test "an SSE stream does not reconnect after a 204 a 4xx or a non event stream response" do
+  test "an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream" do
     {none, agent} = sse([no_content()])
     assert data_of(none) == []
     assert length(ids(agent)) == 1

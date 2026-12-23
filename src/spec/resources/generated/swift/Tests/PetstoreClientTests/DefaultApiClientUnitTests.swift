@@ -263,8 +263,8 @@ import Testing
   // MARK: - User-Agent injection
 
   // bhv: transport041
-  @Test("injects custom user agent")
-  func testInjectsCustomUserAgent() async throws {
+  @Test("a custom user agent set in the transport options is sent in the User-Agent header")
+  func testACustomUserAgentSetInTheTransportOptionsIsSentInTheUserAgentHeader() async throws {
     var capturedUA: String?
     let transport = try TransportOptionsBuilder().userAgent("MyApp/1.0").build()
     let (client, origin) = try makeClient(transport: transport) { req in
@@ -352,8 +352,8 @@ import Testing
   // MARK: - X-Request-ID injection
 
   // bhv: transport043
-  @Test("injects request id")
-  func testInjectsRequestId() async throws {
+  @Test("a request id header is injected")
+  func testARequestIdHeaderIsInjected() async throws {
     var capturedId: String?
     let transport = try TransportOptionsBuilder().injectRequestID(true).build()
     let (client, origin) = try makeClient(transport: transport) { req in
@@ -446,8 +446,8 @@ import Testing
   }
 
   // bhv: options005
-  @Test("caller headers override defaults")
-  func testCallerHeadersOverrideDefaults() async throws {
+  @Test("a header the caller passes for a call overrides the default header of the same name")
+  func testAHeaderTheCallerPassesForACallOverridesTheDefaultHeaderOfTheSameName() async throws {
     var capturedAccept: String?
     let transport = try TransportOptionsBuilder().defaultHeader(name: "Accept", value: "text/plain")
       .build()
@@ -488,8 +488,8 @@ import Testing
   }
 
   // bhv: transport051
-  @Test("returns response headers")
-  func testReturnsResponseHeaders() async throws {
+  @Test("the transport returns the response headers with the response")
+  func testTheTransportReturnsTheResponseHeadersWithTheResponse() async throws {
     let (client, origin) = try makeClient { _ in
       (self.body("ok"), 200, ["X-Test-Header": "test-value"])
     }
@@ -501,8 +501,8 @@ import Testing
   }
 
   // bhv: transport050
-  @Test("returns non 2 xx status code")
-  func testReturnsNon2xxStatusCode() async throws {
+  @Test("the transport returns the status code of a non-2xx response")
+  func testTheTransportReturnsTheStatusCodeOfANon2xxResponse() async throws {
     let (client, origin) = try makeClient { _ in (self.body("not found"), 404, [:]) }
     let resp = try await client.sendRequest(
       method: "GET", url: origin + "/not-found", headers: [:], body: nil)
@@ -511,8 +511,8 @@ import Testing
   }
 
   // bhv: transport055
-  @Test("sends put request")
-  func testSendsPutRequest() async throws {
+  @Test("the transport sends a PUT request")
+  func testTheTransportSendsAPUTRequest() async throws {
     let (client, origin) = try makeClient { _ in (self.body(#"{"method":"PUT"}"#), 200, [:]) }
     let resp = try await client.sendRequest(
       method: "PUT", url: origin + "/echo", headers: [:], body: "update")
@@ -571,8 +571,8 @@ import Testing
   // MARK: - Multipart filename sanitisation (Gap F)
 
   // bhv: serializationwire043
-  @Test("multipart filename crlf rejected")
-  func testMultipartFilenameCrlfRejected() {
+  @Test("a multipart filename with a CR or LF is refused before sending")
+  func testAMultipartFilenameWithACROrLFIsRefusedBeforeSending() {
     let formParts: [String: Any] = ["a\r\nX-Injected: yes": Data([0x01, 0x02])]
     #expect(throws: ConfigurationException.self) {
       _ = try DefaultApiClient.buildMultipartBody(formParts, boundary: "BOUNDARY")
@@ -638,8 +638,8 @@ import Testing
   }
 
   // bhv: serializationwire044
-  @Test("multipart filename non ascii emits rfc 5987")
-  func testMultipartFilenameNonAsciiEmitsRfc5987() throws {
+  @Test("a non-ASCII multipart filename is sent with an RFC 5987 encoded form")
+  func testANonASCIIMultipartFilenameIsSentWithAnRFC5987EncodedForm() throws {
     let formParts: [String: Any] = ["日本.pdf": Data([0x01])]
     let body = try DefaultApiClient.buildMultipartBody(formParts, boundary: "BOUNDARY")
     let bodyStr = String(data: body, encoding: .utf8) ?? ""
@@ -936,8 +936,8 @@ import Testing
   // MARK: - Response charset handling (Gap H)
 
   // bhv: serializationwire032
-  @Test("decodes iso 88591 body to utf 8 when charset declared")
-  func testDecodesIso88591BodyToUtf8WhenCharsetDeclared() async throws {
+  @Test("a response body with a declared ISO-8859-1 charset is decoded to UTF-8 text")
+  func testAResponseBodyWithADeclaredISO88591CharsetIsDecodedToUTF8Text() async throws {
     let (client, origin) = try makeClient { _ in
       (Data([0xE9]), 200, ["Content-Type": "text/plain; charset=ISO-8859-1"])
     }
@@ -1141,8 +1141,8 @@ import Testing
   /// the caller verbatim rather than replaying the request body to the
   /// Location target. The token manager inspects/rejects the 3xx itself.
   // bhv: redirects015
-  @Test("no redirect returns 307 response")
-  func testNoRedirectReturns307Response() async throws {
+  @Test("a 307 is returned as the response when redirects are off")
+  func testA307IsReturnedAsTheResponseWhenRedirectsAreOff() async throws {
     let (client, origin) = try makeClient { _ in
       (self.body("moved"), 307, ["Location": "https://other.example/x"])
     }
@@ -1296,8 +1296,8 @@ import Testing
   /* A connect deadline that expires before any response arrives is a NetworkTimeoutException,
      never a NetworkException, and the timeout is not retried. */
   // bhv: transport031
-  @Test("connect deadline raises network timeout exception")
-  func testConnectDeadlineRaisesNetworkTimeoutException() async throws {
+  @Test("a connect deadline raises a network timeout error")
+  func testAConnectDeadlineRaisesANetworkTimeoutError() async throws {
     let server = try RawServer { connection, _, _ in connection.server.awaitRelease() }
     defer { server.stop() }
     let client = try DefaultApiClient(
@@ -1349,8 +1349,8 @@ import Testing
   }
 
   // bhv: transport029
-  @Test("a response body that stalls after the headers throws network timeout exception")
-  func testAResponseBodyThatStallsAfterTheHeadersThrowsNetworkTimeoutException() async throws {
+  @Test("a response body that stalls after the headers raises a network timeout error")
+  func testAResponseBodyThatStallsAfterTheHeadersRaisesANetworkTimeoutError() async throws {
     let server = try RawServer { connection, _, _ in
       connection.head(200, "Content-Type: application/json", "Content-Length: 100")
       connection.send("partial body")
@@ -2439,8 +2439,8 @@ import Testing
   }
 
   // bhv: retries018
-  @Test("max retries 0 sends the request once")
-  func testMaxRetries0SendsTheRequestOnce() async throws {
+  @Test("a retry limit of 0 sends the request once")
+  func testARetryLimitOf0SendsTheRequestOnce() async throws {
     var calls = 0
     let (client, origin) = try retryClient(maxRetries: 0) { _ in
       calls += 1
@@ -2828,7 +2828,7 @@ import Testing
   /* A failed discovery names the request it made. */
   @Test(arguments: [400, 401, 403, 404, 422, 501])
   // bhv: retries007
-  func testDoesNotReplayOtherStatuses(status: Int) async throws {
+  func testStatusesOutsideTheRetryableSetAreNotReplayed(status: Int) async throws {
     var calls = 0
     let (client, origin) = try retryClient { _ in
       calls += 1
@@ -2888,8 +2888,8 @@ import Testing
   /* Every call starts its own timeout budget: two calls on one client that each take 1 second complete under a
      1.5 second timeout, which a budget shared by the calls would not allow. */
   // bhv: retries019
-  @Test("psr 18 timeout budget starts afresh for every call")
-  func testPsr18TimeoutBudgetStartsAfreshForEveryCall() async throws {
+  @Test("the timeout budget starts afresh for every call")
+  func testTheTimeoutBudgetStartsAfreshForEveryCall() async throws {
     let server = try LoopbackServer { _, _ in
       LoopbackResponse(
         status: 200, headers: ["Content-Type": "application/json"], body: Data("{}".utf8),
@@ -3155,16 +3155,16 @@ import Testing
   }
 
   // bhv: retries023
-  @Test("retry after is capped at 60 seconds")
-  func testRetryAfterIsCappedAt60Seconds() {
+  @Test("a Retry-After delay is capped at 60 seconds")
+  func testARetryAfterDelayIsCappedAt60Seconds() {
     #expect(DefaultApiClient.retryDelay(attempt: 0, retryAfter: "3", jitter: 0) == 3)
     #expect(DefaultApiClient.retryDelay(attempt: 0, retryAfter: "0", jitter: 0) == 0)
     #expect(DefaultApiClient.retryDelay(attempt: 0, retryAfter: "600", jitter: 0) == 60)
   }
 
   // bhv: retries022
-  @Test("retry after as an HTTP date is honoured")
-  func testRetryAfterAsAnHTTPDateIsHonoured() {
+  @Test("a Retry-After header given as an HTTP date is honoured")
+  func testARetryAfterHeaderGivenAsAnHTTPDateIsHonoured() {
     let now = Date(timeIntervalSince1970: 784_111_777)
     let later = DefaultApiClient.retryDelay(
       attempt: 0, retryAfter: "Sun, 06 Nov 1994 08:49:47 GMT", now: now, jitter: 0)
@@ -3231,7 +3231,7 @@ import Testing
   // ConfigurationException.invalidArgument, never a NetworkException.
   @Test(arguments: ["http://[::1", "file:///etc/passwd"])
   // bhv: errors040
-  func testMalformedRequestURLRaisesArgumentError(url: String) async throws {
+  func testAMalformedRequestURLRaisesAnInvalidArgumentError(url: String) async throws {
     let (client, _) = try makeClient { _ in (self.body(), 200, [:]) }
     let error = await #expect(throws: ConfigurationException.self) {
       _ = try await client.sendRequest(method: "GET", url: url, headers: [:], body: nil)
@@ -3645,8 +3645,8 @@ import Testing
 
   /* D29: a request after close() is a wrong call order, with one text. */
   // bhv: lifecycle023
-  @Test("calling send after close throws the invalid state error")
-  func testCallingSendAfterCloseThrowsTheInvalidStateError() async throws {
+  @Test("sending a request after the client is closed raises the invalid-state error")
+  func testSendingARequestAfterTheClientIsClosedRaisesTheInvalidStateError() async throws {
     let (client, origin) = try makeClient { _ in (self.body(), 200, [:]) }
     client.close()
     let error = await #expect(throws: ConfigurationException.self) {
@@ -3873,8 +3873,8 @@ import Testing
   }
 
   // bhv: errors039
-  @Test("garbage PEM ca cert path throws argument error at construction")
-  func testGarbagePEMCaCertPathThrowsArgumentErrorAtConstruction() throws {
+  @Test("a CA certificate file that is not PEM is refused at construction")
+  func testACACertificateFileThatIsNotPEMIsRefusedAtConstruction() throws {
     let file = FileManager.default.temporaryDirectory
       .appendingPathComponent("garbage-\(UUID().uuidString).pem")
     try Data("not a certificate".utf8).write(to: file)
@@ -4080,7 +4080,7 @@ import Testing
 
   /* A 303 turns a follow-up into a GET, except that a HEAD request stays HEAD. */
   // bhv: redirects051
-  @Test("a 303 turns a follow up request into AGET except that AHEAD request stays HEAD")
+  @Test("a 303 turns a follow-up request into a GET except that a HEAD request stays HEAD")
   func testA303TurnsAFollowUpRequestIntoAGETExceptThatAHEADRequestStaysHEAD() {
     #expect(DefaultApiClient.redirectMethod(status: 303, method: "POST") == "GET")
     #expect(DefaultApiClient.redirectMethod(status: 303, method: "HEAD") == "HEAD")
@@ -4246,7 +4246,7 @@ import Testing
 
   /* A CA path that does not exist fails at construction, naming the path and wrapping the read failure. */
   // bhv: errors098
-  @Test("ACA certificate path that does not exist fails construction naming the certificate")
+  @Test("a CA certificate path that does not exist fails construction naming the certificate")
   func testACACertificatePathThatDoesNotExistFailsConstructionNamingTheCertificate() throws {
     let transport = try TransportOptionsBuilder().caCertPath("/nonexistent/ca.pem").build()
     let error = #expect(throws: ConfigurationException.self) {
@@ -4526,7 +4526,7 @@ import Testing
 
   /* When the connection drops before any response arrives, a POST or PATCH is sent exactly once, and QUERY is treated as an idempotent method. */
   // bhv: misc161
-  @Test("after a dropped connection APOST or PATCH is sent once while QUERY is replayed")
+  @Test("after a dropped connection a POST or PATCH is sent once while QUERY is replayed")
   func testAfterADroppedConnectionAPOSTOrPATCHIsSentOnceWhileQUERYIsReplayed() async throws {
     for method in ["POST", "PATCH"] {
       var calls = 0

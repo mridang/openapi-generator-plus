@@ -20,7 +20,7 @@ class GenerateRustClientTest {
 
   @Test
   @ResourceLock(value = "generated-rust", mode = ResourceAccessMode.READ_WRITE)
-  void generate() throws IOException {
+  void generatesTheRustClientFromThePetstoreSpec() throws IOException {
     ClientGenerator.generateClient("rust-plus", Map.of("packageName", "petstore"), OUTPUT_DIR);
   }
 

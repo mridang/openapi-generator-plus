@@ -15,7 +15,7 @@ use petstore::models::{
 
 #[test]
 /* bhv: models008 */
-fn serialize_empty_metadata() {
+fn a_model_with_no_fields_set_serializes_without_error() {
     let original = Metadata::new();
 
     let data = serde_json::to_string(&original).expect("failed to serialize Metadata");
@@ -37,7 +37,7 @@ fn a_model_decodes_from_its_json_object_form() {
 
 #[test]
 /* bhv: models003 */
-fn deserialize_empty_object() {
+fn an_empty_json_object_decodes_to_an_empty_model() {
     let json_data = "{}";
 
     let metadata: Metadata =
@@ -71,7 +71,7 @@ fn deserializes_additional_string_properties() {
 
 #[test]
 /* bhv: models011 */
-fn test_round_trip_preserves_additional_properties() {
+fn a_round_trip_preserves_additional_properties() {
     let original = Metadata::new().with_additional_properties(
         [("customField", "hello"), ("anotherField", "world")]
             .map(|(name, value)| (name.to_string(), value.to_string()))
@@ -561,7 +561,7 @@ fn generated_source_contains_no_line_comments() {
 
 #[test]
 /* bhv: models010 */
-fn test_declared_property_wins_over_colliding_additional_property() {
+fn a_declared_property_wins_over_a_colliding_additional_property() {
     let mut metadata: Metadata = serde_json::from_str(r#"{"createdAt":"2024-01-15T10:30:00Z"}"#)
         .expect("failed to deserialize Metadata");
     metadata

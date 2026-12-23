@@ -165,8 +165,8 @@ import Testing
   }
 
   // bhv: authoauthtwoauthcode007
-  @Test("builds authorization url with state")
-  func testBuildsAuthorizationUrlWithState() throws {
+  @Test("the authorization URL carries the state value")
+  func testTheAuthorizationURLCarriesTheStateValue() throws {
     let auth = createAuthenticator()
 
     let url = try auth.buildAuthorizationURL(state: "csrf-state-123")
@@ -279,8 +279,8 @@ import Testing
   }
 
   // bhv: authoauthtwoauthcode027
-  @Test("throws before exchange code called")
-  func testThrowsBeforeExchangeCodeCalled() async {
+  @Test("a request made before the authorization code is exchanged fails")
+  func testARequestMadeBeforeTheAuthorizationCodeIsExchangedFails() async {
     let auth = createAuthenticator()
 
     // authHeaders() (the protocol method the API client calls) must throw
@@ -336,8 +336,8 @@ import Testing
   // endpoint, surfacing a typed OAuth2AuthorizationCodeException.emptyCode
   // rather than a confusing server-side invalid_grant.
   // bhv: authoauthtwoauthcode010
-  @Test("exchange code rejects empty code")
-  func testExchangeCodeRejectsEmptyCode() async {
+  @Test("exchanging an empty authorization code is refused")
+  func testExchangingAnEmptyAuthorizationCodeIsRefused() async {
     let client = MockApiClient()
     let auth = createAuthenticator()
     auth.setApiClient(client)
@@ -386,8 +386,8 @@ import Testing
   }
 
   // bhv: authoauthtwoauthcode014
-  @Test("get host returns configured host")
-  func testGetHostReturnsConfiguredHost() {
+  @Test("the authenticator reports the host it was configured with")
+  func testTheAuthenticatorReportsTheHostItWasConfiguredWith() {
     let auth = createAuthenticator()
 
     #expect(auth.host() == "https://api.example.com")
@@ -414,8 +414,8 @@ import Testing
   }
 
   // bhv: authbasic006
-  @Test("redacts secret")
-  func testRedactsSecret() async {
+  @Test("the string form of the authenticator masks its secret")
+  func testTheStringFormOfTheAuthenticatorMasksItsSecret() async {
     let auth = createAuthenticator()
     let description = String(describing: auth)
     #expect(!description.contains("my-client-secret"))
@@ -598,8 +598,8 @@ import Testing
 
   /* RFC 7636 appendix B: the S256 challenge of the specification's verifier. */
   // bhv: auth008
-  @Test("the PKCES 256 challenge matches the RFC 7636 appendix b value")
-  func testThePKCES256ChallengeMatchesTheRFC7636AppendixBValue() {
+  @Test("the S256 PKCE challenge matches the RFC 7636 appendix B value")
+  func testTheS256PKCEChallengeMatchesTheRFC7636AppendixBValue() {
     #expect(
       PKCE.challenge(for: "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")
         == "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
@@ -670,8 +670,8 @@ import Testing
   /* A rejected refresh surfaces once as OAuth2ServerException: exactly one
    * refresh POST, no duplicate fallback. */
   // bhv: authoauthtwoauthcode002
-  @Test("a rejected refresh surfaces OAuth2 server exception after one POST")
-  func testARejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePOST() async throws {
+  @Test("a rejected refresh surfaces the OAuth2 server error after one POST")
+  func testARejectedRefreshSurfacesTheOAuth2ServerErrorAfterOnePOST() async throws {
     let client = MockApiClient()
     client.responses.append(
       makeResponse(body: "{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}"))

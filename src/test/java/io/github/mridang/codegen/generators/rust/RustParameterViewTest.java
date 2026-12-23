@@ -22,7 +22,7 @@ class RustParameterViewTest {
     }
 
     @Test
-    void presence() {
+    void requiredAndOptionalFlagsFollowTheParameterPresence() {
         parameter.required = true;
         assertEquals(YES, view().when().getOrDefault("requiredFlag", java.util.List.of()));
         assertEquals(NO, view().when().getOrDefault("optionalFlag", java.util.List.of()));
@@ -32,7 +32,7 @@ class RustParameterViewTest {
     }
 
     @Test
-    void arity() {
+    void singleAndArrayFlagsFollowWhetherTheParameterIsAnArray() {
         assertEquals(YES, view().when().getOrDefault("singleFlag", java.util.List.of()));
         assertEquals(NO, view().when().getOrDefault("arrayFlag", java.util.List.of()));
         parameter.isArray = true;

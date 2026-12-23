@@ -18,8 +18,8 @@ import Testing
 @Suite(.serialized) final class TraceContextUtilTests {
 
   // bhv: tracing007
-  @Test("no op without tracer")
-  func testNoOpWithoutTracer() {
+  @Test("adding trace context does nothing when no tracer is active")
+  func testAddingTraceContextDoesNothingWhenNoTracerIsActive() {
     var headers: [String: String] = [
       "X-Existing": "value"
     ]
@@ -32,8 +32,8 @@ import Testing
   }
 
   // bhv: tracing003
-  @Test("empty headers do not cause exception")
-  func testEmptyHeadersDoNotCauseException() {
+  @Test("empty headers are accepted")
+  func testEmptyHeadersAreAccepted() {
     var headers: [String: String] = [:]
 
     // Should not crash with empty headers dictionary

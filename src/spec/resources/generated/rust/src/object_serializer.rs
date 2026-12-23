@@ -2078,7 +2078,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject147 */
-    fn serialize_map_to_json() {
+    fn a_map_is_written_as_a_json_object() {
         let mut input = serde_json::Map::new();
         input.insert(
             "name".to_string(),
@@ -2164,7 +2164,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject066 */
-    fn deserialize_raw_invalid_json() {
+    fn invalid_json_raises_a_serialization_error() {
         let result: Result<Option<serde_json::Value>, _> =
             object_serializer::deserialize(b"not json");
         assert!(result.is_err(), "expected error for invalid JSON");
@@ -2477,7 +2477,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject166 */
-    fn to_path_value_bool() {
+    fn a_boolean_path_value_is_written_as_true_or_false() {
         let result = object_serializer::to_path_value(&true.to_string());
         assert_eq!(result, "true");
 
@@ -2487,7 +2487,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject167 */
-    fn to_query_value_string() {
+    fn a_string_query_value_is_returned_as_is() {
         let result = object_serializer::to_query_value(&"hello".to_string(), "");
         match result {
             QueryValue::Single(s) => assert_eq!(s, "hello"),
@@ -2517,7 +2517,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject168 */
-    fn to_query_value_string_slice_csv() {
+    fn a_list_of_strings_is_joined_with_commas_for_a_comma_separated_query_value() {
         let items = vec!["a".to_string(), "b".to_string(), "c".to_string()];
         let result = object_serializer::to_query_value(&items, "csv");
         match result {
@@ -2528,7 +2528,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject169 */
-    fn to_query_value_string_slice_ssv() {
+    fn a_list_of_strings_is_joined_with_spaces_for_a_space_separated_query_value() {
         let items = vec!["a".to_string(), "b".to_string(), "c".to_string()];
         let result = object_serializer::to_query_value(&items, "ssv");
         match result {
@@ -2661,7 +2661,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject165 */
-    fn to_form_value_null() {
+    fn a_null_form_value_is_written_as_an_empty_string() {
         let result = object_serializer::to_form_value(&Option::<String>::None);
         assert_eq!(result, "");
     }
@@ -2744,7 +2744,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject159 */
-    fn stringify_string() {
+    fn a_string_is_stringified_as_itself() {
         let result = object_serializer::stringify(&"hello".to_string());
         assert_eq!(result, "hello");
     }
@@ -2789,7 +2789,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject155 */
-    fn stringify_bool() {
+    fn a_boolean_is_stringified_as_true_or_false() {
         assert_eq!(object_serializer::stringify(&true.to_string()), "true");
         assert_eq!(object_serializer::stringify(&false.to_string()), "false");
     }
@@ -2865,7 +2865,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject160 */
-    fn tab_character_escaped_properly_in_json() {
+    fn a_tab_character_is_escaped_in_json() {
         let json_value = serde_json::json!({"key": "a\tb"});
         let serialized = object_serializer::serialize(&json_value).expect("serialize failed");
         assert!(
@@ -2878,7 +2878,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject170 */
-    fn truncated_json_raises_serialization_error() {
+    fn truncated_json_raises_a_serialization_error() {
         let result: Result<Option<serde_json::Value>, SerializationException> =
             object_serializer::deserialize(b"{");
         assert!(result.is_err(), "expected error for truncated JSON");
@@ -2923,7 +2923,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject065 */
-    fn deserialize_uuid_from_string() {
+    fn a_uuid_string_decodes_to_a_uuid() {
         let payload = br#""550e8400-e29b-41d4-a716-446655440000""#;
         let result: Option<uuid::Uuid> =
             object_serializer::deserialize(payload).expect("deserialize must succeed");
@@ -3135,7 +3135,8 @@ mod tests {
     /* keys that differ only by an escape sequence are one key, last wins. */
     #[test]
     /* bhv: misc119 */
-    fn object_keys_that_differ_only_by_an_escape_sequence_are_one_key_and_the_last_value_wins() {
+    fn two_object_keys_that_differ_only_by_an_escape_sequence_are_one_key_and_the_last_value_wins(
+    ) {
         let payload = br#"{"name":"First","\u006eame":"Last"}"#;
         let category: Option<Category> =
             object_serializer::deserialize(payload).expect("deserialize must succeed");
@@ -3447,7 +3448,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject172 */
-    fn unknown_enum_value_raises_serialization_error() {
+    fn an_unknown_enum_value_raises_a_serialization_error() {
         assert!(
             object_serializer::deserialize::<crate::models::Separator>(br#""banana""#).is_err(),
             "an enum value outside the schema must be refused"
@@ -3456,7 +3457,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject182 */
-    fn unknown_enum_value_on_deserialize_throws() {
+    fn decoding_an_unknown_enum_value_fails() {
         let err: crate::errors::SerializationException =
             object_serializer::deserialize::<crate::models::Separator>(br#""banana""#)
                 .expect_err("an enum value outside the schema must be refused");
@@ -3497,7 +3498,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationobject181 */
-    fn zero_duration_stringifies_as_0s() {
+    fn a_zero_duration_is_stringified_as_0s() {
         assert_eq!(
             object_serializer::stringify(&chrono::TimeDelta::zero()),
             "0s"

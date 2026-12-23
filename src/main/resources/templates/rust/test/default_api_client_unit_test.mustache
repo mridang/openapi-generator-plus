@@ -322,7 +322,7 @@ async fn a_3xx_whose_location_is_absent_or_unparseable_comes_back_as_the_redirec
 /// A 3xx that does carry a Location still fails once the budget is spent.
 #[tokio::test]
 /* bhv: redirects026 */
-async fn throws_api_exception_when_max_redirects_is_exceeded() {
+async fn exceeding_the_redirect_limit_raises_an_api_error() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 302 Found\r\nLocation: /next\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
     );
@@ -1492,7 +1492,7 @@ async fn sends_post_with_json_body() {
 
 #[tokio::test]
 /* bhv: transport051 */
-async fn returns_response_headers() {
+async fn the_transport_returns_the_response_headers_with_the_response() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -1509,7 +1509,7 @@ async fn returns_response_headers() {
 
 #[tokio::test]
 /* bhv: transport050 */
-async fn returns_non_2xx_status_code() {
+async fn the_transport_returns_the_status_code_of_a_non_2xx_response() {
     let base_url = start_404_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -1523,7 +1523,7 @@ async fn returns_non_2xx_status_code() {
 
 #[tokio::test]
 /* bhv: transport055 */
-async fn sends_put_request() {
+async fn the_transport_sends_a_put_request() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -1538,7 +1538,7 @@ async fn sends_put_request() {
 
 #[tokio::test]
 /* bhv: transport053 */
-async fn sends_delete_request() {
+async fn the_transport_sends_a_delete_request() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
@@ -2473,7 +2473,7 @@ async fn connect_deadline_raises_network_timeout_exception() {
 /// silent success, and not a foreign reqwest error.
 #[tokio::test]
 /* bhv: lifecycle023 */
-async fn calling_send_after_close_throws_the_invalid_state_error() {
+async fn sending_a_request_after_the_client_is_closed_raises_the_invalid_state_error() {
     let base_url = start_method_echo_server();
     let client = DefaultApiClient::new(None);
     assert!(!client.is_closed(), "client must start open");
@@ -2701,7 +2701,7 @@ async fn the_intermediate_response_of_a_refused_redirect_is_released() {
 /// InvalidArgument`, not a `NetworkException`.
 #[tokio::test]
 /* bhv: errors040 */
-async fn malformed_request_url_raises_argument_error() {
+async fn a_malformed_request_url_raises_an_invalid_argument_error() {
     let client = DefaultApiClient::new(None);
     let err = client
         .send_request("GET", "http://[::1", &HashMap::new(), None)
@@ -3119,7 +3119,7 @@ fn start_stalling_body_server() -> String {
 /// NetworkTimeoutException with status 0 once the timeout passes.
 #[tokio::test]
 /* bhv: transport029 */
-async fn a_response_body_that_stalls_after_the_headers_throws_network_timeout_exception() {
+async fn a_response_body_that_stalls_after_the_headers_raises_a_network_timeout_error() {
     let base_url = start_stalling_body_server();
     let transport = TransportOptionsBuilder::new()
         .timeout(Some(300))
@@ -3205,7 +3205,7 @@ async fn returns_redirect_response_when_disabled() {
 /// Location target without any option being set.
 #[tokio::test]
 /* bhv: redirects017 */
-async fn psr18_follows_redirect_when_not_suppressed() {
+async fn a_redirect_is_followed_when_redirect_following_is_not_suppressed() {
     let (base_url, head) = start_redirect_server(302);
     let client = DefaultApiClient::new(None);
 
@@ -3246,7 +3246,7 @@ async fn returns_the_last_3xx_without_a_location_when_the_redirect_budget_is_use
 /// Gap 3.2 variant: `no_redirect` returns a 307 as the response.
 #[tokio::test]
 /* bhv: redirects015 */
-async fn no_redirect_returns307_response() {
+async fn a_307_is_returned_as_the_response_when_redirects_are_off() {
     let base_url = start_fixed_response_server(
         "HTTP/1.1 307 Temporary Redirect\r\nLocation: /next\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
     );
@@ -3793,7 +3793,7 @@ async fn a_redirect_refusal_in_one_request_does_not_change_the_outcome_of_concur
 /// a 301 or 302 turns a POST into a bodyless GET, while PUT, PATCH, DELETE, HEAD and GET keep their method.
 #[tokio::test]
 /* bhv: redirects048 */
-async fn a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_other_methods_keep_theirs() {
+async fn a_301_or_302_turns_a_post_follow_up_into_a_get_with_no_body_and_other_methods_keep_theirs() {
     let transport = TransportOptionsBuilder::new()
         .follow_redirects(true)
         .build().expect("valid transport options");

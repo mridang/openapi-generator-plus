@@ -355,7 +355,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject160"
-    test "tab character escaped properly in json" do
+    test "a tab character is escaped in JSON" do
       result = PetstoreClient.ObjectSerializer.serialize("a\tb")
       assert String.contains?(result, "\\t"), "tab should be escaped: #{result}"
     end
@@ -363,7 +363,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
   describe "deserialize wraps decode failures" do
     @tag bhv: "serializationobject170"
-    test "truncated JSON raises Serialization Error" do
+    test "truncated JSON raises a serialization error" do
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.deserialize("{", "Category")
       end
@@ -659,7 +659,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject172"
-    test "unknown enum value raises Serialization Error" do
+    test "an unknown enum value raises a serialization error" do
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.convert_to_type("banana", "TestEnumStatus")
       end
@@ -760,13 +760,13 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject155"
-    test "stringify bool" do
+    test "a boolean is stringified as true or false" do
       assert PetstoreClient.ObjectSerializer.stringify(true) == "true"
       assert PetstoreClient.ObjectSerializer.stringify(false) == "false"
     end
 
     @tag bhv: "serializationobject159"
-    test "stringify string" do
+    test "a string is stringified as itself" do
       assert PetstoreClient.ObjectSerializer.stringify("a b") == "a b"
       assert PetstoreClient.ObjectSerializer.stringify("") == ""
     end
@@ -832,12 +832,12 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject168"
-    test "to Query Value string slice CSV" do
+    test "a list of strings is joined with commas for a comma-separated query value" do
       assert PetstoreClient.ObjectSerializer.to_query_value(["a", nil, "c"], :csv) == "a,,c"
     end
 
     @tag bhv: "serializationobject169"
-    test "to Query Value string slice SSV" do
+    test "a list of strings is joined with spaces for a space-separated query value" do
       assert PetstoreClient.ObjectSerializer.to_query_value(["a", nil, "c"], :ssv) == "a  c"
     end
 
@@ -1245,7 +1245,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject065"
-    test "deserialize uuid from string" do
+    test "a UUID string decodes to a UUID" do
       json = ~s("550E8400-E29B-41D4-A716-446655440000")
 
       assert PetstoreClient.ObjectSerializer.deserialize(json, "UUID") ==
@@ -1350,7 +1350,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject064"
-    test "deserialize time as Date Time Immutable preserves time portion" do
+    test "a time value keeps its time of day when decoded" do
       dt =
         PetstoreClient.ObjectSerializer.convert_to_type("2024-03-05T14:45:30+02:00", "DateTime")
 
@@ -1361,7 +1361,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject066"
-    test "deserialize Raw invalid JSON" do
+    test "invalid JSON raises a serialization error" do
       err =
         assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.deserialize(~s({"id": ), "Category")
@@ -1764,24 +1764,24 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject147"
-    test "serialize map to JSON" do
+    test "a map is written as a JSON object" do
       json = PetstoreClient.ObjectSerializer.serialize(%{"alpha" => "x", "beta" => 2})
       assert Jason.decode!(json) == %{"alpha" => "x", "beta" => 2}
     end
 
     @tag bhv: "serializationobject165"
-    test "to Form Value null" do
+    test "a null form value is written as an empty string" do
       assert PetstoreClient.ObjectSerializer.to_form_value(nil) == ""
     end
 
     @tag bhv: "serializationobject166"
-    test "to Path Value bool" do
+    test "a boolean path value is written as true or false" do
       assert PetstoreClient.ObjectSerializer.to_path_value(true) == "true"
       assert PetstoreClient.ObjectSerializer.to_path_value(false) == "false"
     end
 
     @tag bhv: "serializationobject167"
-    test "to Query Value string" do
+    test "a string query value is returned as is" do
       assert PetstoreClient.ObjectSerializer.to_query_value("a b&c") == "a b&c"
     end
   end
@@ -1829,7 +1829,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "misc256"
-    test "a duration fraction is never trimmed below three digits so 1 5 seconds is 1 500s" do
+    test "a duration fraction is never trimmed below three digits so 1.5 seconds is written 1.500s" do
       assert PetstoreClient.ObjectSerializer.stringify(
                Duration.new!(second: 1, microsecond: {500_000, 6})
              ) == "1.500s"
@@ -1893,7 +1893,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
   describe "format: duration round-tripping" do
     @tag bhv: "serializationobject181"
-    test "zero Duration stringifies as 0s" do
+    test "a zero duration is stringified as 0s" do
       assert PetstoreClient.ObjectSerializer.stringify(Duration.new!(second: 0)) == "0s"
     end
 
@@ -1922,7 +1922,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject184"
-    test "iso8601 duration string rejected" do
+    test "an ISO 8601 duration string is refused" do
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.convert_to_type("PT1H", "Duration")
       end
@@ -1962,7 +1962,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject106"
-    test "negative fractional duration" do
+    test "a negative fractional duration keeps its sign and fraction" do
       d = PetstoreClient.ObjectSerializer.convert_to_type("-1.5s", "Duration")
       assert PetstoreClient.ObjectSerializer.stringify(d) == "-1.500s"
     end
@@ -1974,7 +1974,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject113"
-    test "parses negative durations" do
+    test "a negative duration is parsed" do
       assert {:ok, d} = PetstoreClient.ObjectSerializer.parse_protobuf_duration("-90s")
       assert PetstoreClient.ObjectSerializer.stringify(d) == "-90s"
     end
@@ -3243,7 +3243,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject047"
-    test "declared keys decode" do
+    test "declared keys decode into their fields" do
       decoded = PetstoreClient.ObjectSerializer.deserialize(~s({"id":1,"name":"a"}), "StrictTag")
       assert decoded.id == 1
       assert decoded.name == "a"
@@ -4502,7 +4502,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "misc119"
-    test "object keys that differ only by an escape sequence are one key and the last value wins" do
+    test "two object keys that differ only by an escape sequence are one key and the last value wins" do
       assert PetstoreClient.ObjectSerializer.deserialize(
                ~S({"name":"First","\u006eame":"Last"}),
                "Category"

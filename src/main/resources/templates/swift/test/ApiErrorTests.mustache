@@ -27,8 +27,8 @@ import Testing
     }
 
     // bhv: errors021
-    @Test("null headers and body mark transport no response")
-    func testNullHeadersAndBodyMarkTransportNoResponse() {
+    @Test("an error with no headers and no body marks a transport failure with no response")
+    func testAnErrorWithNoHeadersAndNoBodyMarksATransportFailureWithNoResponse() {
         // apierror-responsebody-headers-nullable-split: nil is distinct from an
         // empty header map / empty body so a pre-response transport failure can
         // be encoded.
@@ -55,8 +55,8 @@ import Testing
     /* A body that starts with a byte-order mark still populates errorBody,
      * as it does on the success path. */
     // bhv: errors008
-    @Test("ABOM prefixed error body is parsed")
-    func testABOMPrefixedErrorBodyIsParsed() {
+    @Test("an error body that starts with a BOM is parsed")
+    func testAnErrorBodyThatStartsWithABOMIsParsed() {
         let err = ApiException.fromResponse(
             statusCode: 404, headers: [:], body: "\u{FEFF}{\"code\":1}")
         #expect((err.errorBody as? [String: Any])?["code"] as? Int == 1)
@@ -65,8 +65,8 @@ import Testing
     /* A top-level scalar error body (JSON fragment) populates errorBody like
      * the other SDKs; a bare null stays absent. */
     // bhv: errors010
-    @Test("from response keeps a scalar json body as the error body")
-    func testFromResponseKeepsAScalarJsonBodyAsTheErrorBody() {
+    @Test("an error built from a response keeps a scalar JSON body as the error body")
+    func testAnErrorBuiltFromAResponseKeepsAScalarJSONBodyAsTheErrorBody() {
         let text = ApiException.fromResponse(statusCode: 404, headers: [:], body: "\"Not found\"")
         #expect(text.errorBody as? String == "Not found")
         let number = ApiException.fromResponse(statusCode: 404, headers: [:], body: "123")
@@ -127,8 +127,8 @@ import Testing
     }
 
     // bhv: errors016
-    @Test("get typed error body returns null for an empty response body")
-    func testGetTypedErrorBodyReturnsNullForAnEmptyResponseBody() throws {
+    @Test("the typed error body of an empty response body is nothing")
+    func testTheTypedErrorBodyOfAnEmptyResponseBodyIsNothing() throws {
         let err = ApiException(statusCode: 500, message: "oops", responseBody: "")
 
         #expect(try err.getTypedErrorBody([String: Int].self) == nil)
@@ -137,8 +137,8 @@ import Testing
     /* A body that does not decode into the requested type is the SDK's
      * SerializationException, not a Foundation decoding error. */
     // bhv: errors017
-    @Test("get typed error body throws serialization exception for malformed JSON")
-    func testGetTypedErrorBodyThrowsSerializationExceptionForMalformedJSON() {
+    @Test("the typed error body of a malformed JSON body raises a serialization error")
+    func testTheTypedErrorBodyOfAMalformedJSONBodyRaisesASerializationError() {
         let err = ApiException(statusCode: 500, message: "oops", responseBody: "not json at all")
 
         let error = #expect(throws: SerializationException.self) {
@@ -238,7 +238,7 @@ import Testing
 
     /* The rendered body keeps 1 KiB and says how many bytes it left out. */
     // bhv: errors065
-    @Test("the error text cuts a long response body at 1 ki b and counts the bytes left out")
+    @Test("the error text cuts a long response body at 1 KiB and counts the bytes left out")
     func testTheErrorTextCutsALongResponseBodyAt1KiBAndCountsTheBytesLeftOut() {
         let body = String(repeating: "a", count: 1500)
         let err = ApiException(statusCode: 500, message: "boom", responseBody: body)
@@ -833,8 +833,8 @@ import Testing
     }
 
     // bhv: errors020
-    @Test("network exceptions extend api exception with status zero")
-    func testNetworkExceptionsExtendApiExceptionWithStatusZero() {
+    @Test("a network error is an API error with status zero")
+    func testANetworkErrorIsAnAPIErrorWithStatusZero() {
         let cause = URLError(.cannotConnectToHost)
         let network: ApiException = NetworkException(statusCode: 0, message: "refused", underlyingError: cause)
         let timeout: ApiException = NetworkTimeoutException(statusCode: 0, message: "timed out")
@@ -849,8 +849,16 @@ import Testing
 
     /* An error for a response names the request it answered, without the query string. */
     // bhv: errors011
+<<<<<<< HEAD
     @Test("from response keeps the request in the fields and shows it on a request line")
     func testFromResponseKeepsTheRequestInTheFieldsAndShowsItOnARequestLine() {
+||||||| 9e10ae5635
+    @Test("from response names the request in the message and the fields")
+    func testFromResponseNamesTheRequestInTheMessageAndTheFields() {
+=======
+    @Test("an error built from a response names the request in its message and fields")
+    func testAnErrorBuiltFromAResponseNamesTheRequestInItsMessageAndFields() {
+>>>>>>> origin/fix/test-names-c
         let err = ApiException.fromResponse(
             statusCode: 404, headers: [:], body: "", requestMethod: "GET",
             requestPath: "/v1/items/7?key=secret#top")
@@ -863,8 +871,8 @@ import Testing
     }
 
     // bhv: errors012
-    @Test("from response without a request keeps the plain message")
-    func testFromResponseWithoutARequestKeepsThePlainMessage() {
+    @Test("an error built from a response without a request keeps the plain message")
+    func testAnErrorBuiltFromAResponseWithoutARequestKeepsThePlainMessage() {
         let err = ApiException.fromResponse(statusCode: 404, headers: [:], body: "")
         #expect(err.requestMethod == nil)
         #expect(err.requestPath == nil)
@@ -1177,7 +1185,7 @@ import Testing
 
     /* A body of exactly 1 KiB is shown whole and the full body stays on responseBody. */
     // bhv: errors086
-    @Test("a message truncates a body only above 1 ki b and the full body stays on the error")
+    @Test("a message truncates a body only above 1 KiB and the full body stays on the error")
     func testAMessageTruncatesABodyOnlyAbove1KiBAndTheFullBodyStaysOnTheError() {
         let body = String(repeating: "a", count: 1024)
         let err = ApiException(statusCode: 500, message: "boom", responseBody: body)
@@ -1242,7 +1250,7 @@ import Testing
 
     /* A typed 4xx or 5xx error is found by its status-class family. */
     // bhv: errors095
-    @Test("a typed error for a 4 xx or 5 xx status is found by its status class family check")
+    @Test("a typed error for a 4xx or 5xx status is found by its status class family check")
     func testATypedErrorForA4xxOr5xxStatusIsFoundByItsStatusClassFamilyCheck() {
         let client: any Error = NotFoundException(message: "gone")
         let server: any Error = InternalServerErrorException(message: "boom")
@@ -1264,7 +1272,7 @@ import Testing
 
     /* An unrecognised 4xx status raises the generic client error. */
     // bhv: errors097
-    @Test("an unrecognised 4 xx status raises the generic client error")
+    @Test("an unrecognised 4xx status raises the generic client error")
     func testAnUnrecognised4xxStatusRaisesTheGenericClientError() {
         let err: any Error = ApiException.fromResponse(statusCode: 499, headers: [:], body: "")
         #expect(type(of: err) == ClientException.self)
@@ -1314,8 +1322,8 @@ import Testing
 
     /* A 5xx status with no specific class is the generic ServerException; any other unmapped status is the plain ApiException. */
     // bhv: misc023
-    @Test("a 5 xx status with no specific class is a generic server error other statuses a generic error")
-    func testA5xxStatusWithNoSpecificClassIsAGenericServerErrorOtherStatusesAGenericError() {
+    @Test("a 5xx status with no specific class is a generic server error and any other status is a generic error")
+    func testA5xxStatusWithNoSpecificClassIsAGenericServerErrorAndAnyOtherStatusIsAGenericError() {
         let server: any Error = ApiException.fromResponse(statusCode: 599, headers: [:], body: "")
         #expect(server is ServerException)
         let other: any Error = ApiException.fromResponse(statusCode: 399, headers: [:], body: "")

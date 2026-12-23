@@ -206,7 +206,7 @@ defmodule PetstoreClient.HeaderSelectorTest do
     end
 
     @tag bhv: "headers010"
-    test "filters out empty entries" do
+    test "empty entries are dropped" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["", "image/png", nil, "application/json"],
@@ -218,7 +218,7 @@ defmodule PetstoreClient.HeaderSelectorTest do
     end
 
     @tag bhv: "headers008"
-    test "drops whitespace only entries" do
+    test "whitespace-only entries are dropped" do
       headers =
         PetstoreClient.HeaderSelector.select_headers(
           ["   ", "application/json"],

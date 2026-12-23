@@ -102,7 +102,7 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     end
 
     @tag bhv: "authbearer007"
-    test "lowercase bearer prefix is stripped" do
+    test "a lowercase bearer prefix on the token is stripped" do
       auth = BearerAuthenticator.new("https://api.example.com", "bearer xyz")
       headers = BearerAuthenticator.auth_headers(auth)
       assert headers["Authorization"] == "Bearer xyz"
@@ -361,7 +361,7 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
     end
 
     @tag bhv: "authbearer011"
-    test "redacts the token in to String" do
+    test "the string form of the bearer authenticator masks the token" do
       auth = BearerAuthenticator.new("https://api.example.com", "super-secret-token")
 
       refute inspect(auth) =~ "super-secret-token"

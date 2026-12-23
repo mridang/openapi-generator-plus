@@ -64,7 +64,7 @@ fn a_result_exposes_the_raw_response_body() {
 
 #[test]
 /* bhv: results002 */
-fn exposes_headers() {
+fn a_result_exposes_the_response_headers() {
     let result: ApiResult<String> = ApiResult::new(
         200,
         Some("ok".to_string()),

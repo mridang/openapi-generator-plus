@@ -198,7 +198,7 @@ func TestValueSerializer_BooleanFalseReturnsFalseForAQueryValue(t *testing.T) {
 }
 
 // bhv: serializationparam007
-func TestValueSerializer_ArrayJoinsWithCommaForCsv(t *testing.T) {
+func TestValueSerializer_AnArrayIsJoinedWithCommasForCommaSeparatedValues(t *testing.T) {
 	t.Parallel()
 	result := serializeValue([]string{"a", "b", "c"}, "query", "array", "csv")
 	if result != "a,b,c" {
@@ -376,7 +376,7 @@ func TestValueSerializer_PathStyledSimpleKeepsDotsInsideAValue(t *testing.T) {
 }
 
 // bhv: serializationparam009
-func TestValueSerializer_ArrayJoinsWithSpaceForSsv(t *testing.T) {
+func TestValueSerializer_AnArrayIsJoinedWithSpacesForSpaceSeparatedValues(t *testing.T) {
 	t.Parallel()
 	result := serializeValue([]string{"a", "b", "c"}, "query", "array", "ssv")
 	if result != "a b c" {
@@ -385,7 +385,7 @@ func TestValueSerializer_ArrayJoinsWithSpaceForSsv(t *testing.T) {
 }
 
 // bhv: serializationparam010
-func TestValueSerializer_ArrayJoinsWithTabForTsv(t *testing.T) {
+func TestValueSerializer_AnArrayIsJoinedWithTabsForTabSeparatedValues(t *testing.T) {
 	t.Parallel()
 	result := serializeValue([]string{"a", "b", "c"}, "query", "array", "tsv")
 	if result != "a\tb\tc" {
@@ -492,7 +492,7 @@ func TestValueSerializer_BooleanTrueReturnsTrueForAHeaderValue(t *testing.T) {
 }
 
 // bhv: serializationparam005
-func TestValueSerializer_ArrayJoinsWithComma(t *testing.T) {
+func TestValueSerializer_AnArrayIsJoinedWithCommas(t *testing.T) {
 	t.Parallel()
 	result := serializeValue([]string{"a", "b", "c"}, "header", "array", "")
 	if result != "a,b,c" {
@@ -1172,7 +1172,7 @@ func TestValueSerializer_ASCIISafePassThrough(t *testing.T) {
 }
 
 // bhv: serializationparam092
-func TestValueSerializer_ASpaceIsEncodedAs20(t *testing.T) {
+func TestValueSerializer_ASpaceIsEncodedAsPercent20(t *testing.T) {
 	t.Parallel()
 	result := serializeValue("a b", "path", "string", "")
 	if result != "a%20b" {
@@ -1181,7 +1181,7 @@ func TestValueSerializer_ASpaceIsEncodedAs20(t *testing.T) {
 }
 
 // bhv: serializationparam091
-func TestValueSerializer_SlashEncoded(t *testing.T) {
+func TestValueSerializer_ASlashIsPercentEncoded(t *testing.T) {
 	t.Parallel()
 	result := serializeValue("a/b", "path", "string", "")
 	if result != "a%2Fb" {
@@ -1190,7 +1190,7 @@ func TestValueSerializer_SlashEncoded(t *testing.T) {
 }
 
 // bhv: serializationparam079
-func TestValueSerializer_QuestionMarkEncoded(t *testing.T) {
+func TestValueSerializer_AQuestionMarkIsPercentEncoded(t *testing.T) {
 	t.Parallel()
 	result := serializeValue("a?b", "path", "string", "")
 	if result != "a%3Fb" {
@@ -1199,7 +1199,7 @@ func TestValueSerializer_QuestionMarkEncoded(t *testing.T) {
 }
 
 // bhv: serializationparam043
-func TestValueSerializer_HashEncoded(t *testing.T) {
+func TestValueSerializer_AHashIsPercentEncoded(t *testing.T) {
 	t.Parallel()
 	result := serializeValue("a#b", "path", "string", "")
 	if result != "a%23b" {
@@ -1235,7 +1235,7 @@ func TestValueSerializer_APlusSignIsPreservedAsASubDelimiter(t *testing.T) {
 }
 
 // bhv: serializationparam103
-func TestValueSerializer_UnicodeEncodedAsUTF8Percent(t *testing.T) {
+func TestValueSerializer_AUnicodeCharacterIsPercentEncodedAsItsUTF8Bytes(t *testing.T) {
 	t.Parallel()
 	result := serializeValue("日本", "path", "string", "")
 	if result != "%E6%97%A5%E6%9C%AC" {
@@ -1244,7 +1244,7 @@ func TestValueSerializer_UnicodeEncodedAsUTF8Percent(t *testing.T) {
 }
 
 // bhv: serializationparam034
-func TestValueSerializer_EmptyStringPreserved(t *testing.T) {
+func TestValueSerializer_AnEmptyStringIsKeptAsAnEmptyValue(t *testing.T) {
 	t.Parallel()
 	result := serializeValue("", "path", "string", "")
 	if result != "" {
@@ -1262,7 +1262,7 @@ func TestValueSerializer_PathEncodingParityNullReturnsEmpty(t *testing.T) {
 }
 
 // bhv: serializationparam089
-func TestValueSerializer_SimpleStyleEncodesValue(t *testing.T) {
+func TestValueSerializer_TheSimpleStyleEncodesTheValue(t *testing.T) {
 	t.Parallel()
 	result := serializeStyled("color", "a b", "path", "string", "", "simple", false)
 	if result != "a%20b" {
@@ -1299,7 +1299,7 @@ func TestValueSerializer_PathArrayItemWithReservedCharIsPercentEncoded(t *testin
 }
 
 // bhv: serializationparam059
-func TestValueSerializer_MatrixStyleEncodesValue(t *testing.T) {
+func TestValueSerializer_TheMatrixStyleEncodesTheValue(t *testing.T) {
 	t.Parallel()
 	result := serializeStyled("color", "a b", "path", "string", "", "matrix", false)
 	if result != ";color=a%20b" {
@@ -1308,7 +1308,7 @@ func TestValueSerializer_MatrixStyleEncodesValue(t *testing.T) {
 }
 
 // bhv: serializationparam053
-func TestValueSerializer_LabelStyleEncodesValue(t *testing.T) {
+func TestValueSerializer_TheLabelStyleEncodesTheValue(t *testing.T) {
 	t.Parallel()
 	result := serializeStyled("color", "a b", "path", "string", "", "label", false)
 	if result != ".a%20b" {
@@ -1326,7 +1326,7 @@ func TestValueSerializer_QueryLocationIsNotPathEncoded(t *testing.T) {
 }
 
 // bhv: serializationparam033
-func TestValueSerializer_EmptyStringPathParamThrows(t *testing.T) {
+func TestValueSerializer_AnEmptyStringPathParameterIsRefused(t *testing.T) {
 	t.Parallel()
 	// Gap W — empty-string path values silently produce malformed
 	// URLs like `/resource//details`; reject them before the request is

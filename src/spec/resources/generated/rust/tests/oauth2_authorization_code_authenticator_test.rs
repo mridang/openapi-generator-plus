@@ -253,7 +253,7 @@ redirect_uri: \"https://app.example.com/callback\", scopes: [\"read\", \"write\"
 
 #[tokio::test]
 /* bhv: authoauthtwoauthcode007 */
-async fn builds_authorization_url_with_state() {
+async fn the_authorization_url_carries_the_state_value() {
     let auth = create_authenticator();
 
     let url = auth.build_authorization_url("csrf-state-123");
@@ -288,7 +288,7 @@ async fn exchanges_code_with_correct_grant_type() {
 /// be rejected up front with an error, NOT POSTed to the token endpoint.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwoauthcode010 */
-async fn exchange_code_rejects_empty_code() {
+async fn exchanging_an_empty_authorization_code_is_refused() {
     let client = Arc::new(FakeApiClient::new());
     // No response enqueued: if the guard fails and a POST is attempted, the
     // FakeApiClient would panic on the empty queue — so this also proves no
@@ -412,7 +412,7 @@ async fn auth_headers_before_exchange_returns_recoverable_error() {
 
 #[test]
 /* bhv: authoauthtwoauthcode014 */
-fn get_host_returns_configured_host() {
+fn the_authenticator_reports_the_host_it_was_configured_with() {
     let auth = create_authenticator();
     assert_eq!("https://api.example.com", auth.host());
 }
@@ -453,7 +453,7 @@ async fn authorize_url_with_existing_query_string_uses_amp_separator() {
 
 #[test]
 /* bhv: authbasic006 */
-fn redacts_secret() {
+fn the_string_form_of_the_authenticator_masks_its_secret() {
     let auth = create_authenticator();
     let debug = format!("{:?}", auth);
     assert!(!debug.contains("my-client-secret"));
@@ -524,7 +524,7 @@ async fn the_refresh_grant_carries_the_client_credentials() {
 /// refresh request, and the refresh is not retried.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: authoauthtwoauthcode002 */
-async fn a_rejected_refresh_surfaces_oauth2_server_exception_after_one_post() {
+async fn a_rejected_refresh_surfaces_the_oauth2_server_error_after_one_post() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":0}"#,
@@ -853,7 +853,8 @@ async fn the_authorization_code_exchange_body_uses_a_fixed_parameter_order() {
 /// The authorization URL separates scopes with `%20` and never with a plus sign.
 #[tokio::test]
 /* bhv: auth014 */
-async fn the_authorization_url_encodes_spaces_between_scopes_as_20_never_as_a_plus_sign() {
+async fn the_authorization_url_encodes_spaces_between_scopes_as_percent_20_and_never_as_a_plus_sign(
+) {
     let auth = create_authenticator();
 
     let url = auth.build_authorization_url("");
@@ -895,7 +896,7 @@ async fn the_authorization_url_and_token_request_bodies_keep_one_fixed_parameter
 /// The PKCE verifier is sent with the first successful exchange and never with a refresh.
 #[tokio::test(flavor = "multi_thread")]
 /* bhv: auth020 */
-async fn a_pkce_code_verifier_is_sent_only_with_the_first_code_exchange_never_with_a_refresh() {
+async fn a_pkce_code_verifier_is_sent_only_with_the_first_code_exchange_and_never_with_a_refresh() {
     let client = Arc::new(FakeApiClient::new());
     client.enqueue(
         r#"{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}"#,

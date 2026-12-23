@@ -260,7 +260,7 @@ func TestDefaultApiClient_TimesOutOnSlowEndpoint(t *testing.T) {
 }
 
 // bhv: transport012
-func TestDefaultApiClient_InjectsCustomUserAgentHeader(t *testing.T) {
+func TestDefaultApiClient_TheConfiguredUserAgentHeaderIsSent(t *testing.T) {
 	t.Parallel()
 	customAgent := "MyApp/1.0"
 	transport, buildErr := NewTransportOptionsBuilder().
@@ -423,7 +423,7 @@ func (dialTimeoutRoundTripper) RoundTrip(*http.Request) (*http.Response, error) 
 
 // A connect deadline raises the network timeout error.
 // bhv: transport031
-func TestDefaultApiClient_ConnectDeadlineRaisesNetworkTimeoutException(t *testing.T) {
+func TestDefaultApiClient_AConnectDeadlineRaisesANetworkTimeoutError(t *testing.T) {
 	t.Parallel()
 	transport, err := NewTransportOptionsBuilder().RoundTripper(dialTimeoutRoundTripper{}).MaxRetries(0).Build()
 	if err != nil {
@@ -649,7 +649,7 @@ func TestDefaultApiClient_ARedirectChainInsideTheBudgetCompletes(t *testing.T) {
 }
 
 // bhv: redirects008
-func TestDefaultApiClient_ReturnsRedirectWhenDisabled(t *testing.T) {
+func TestDefaultApiClient_ARedirectResponseIsReturnedToTheCallerWhenFollowingRedirectsIsDisabled(t *testing.T) {
 	t.Parallel()
 	transport, buildErr := NewTransportOptionsBuilder().
 		FollowRedirects(false).
@@ -670,7 +670,7 @@ func TestDefaultApiClient_ReturnsRedirectWhenDisabled(t *testing.T) {
 // Gap T3: 303 forces follow-up to GET and drops body per RFC 7231 §6.4.4.
 // Go's net/http already enforces this; the test pins the behaviour.
 // bhv: redirects005
-func TestDefaultApiClient_Redirect303SwitchesToGETAndDropsBody(t *testing.T) {
+func TestDefaultApiClient_A303RedirectSwitchesTheMethodToGETAndDropsTheBody(t *testing.T) {
 	t.Parallel()
 	transport, buildErr := NewTransportOptionsBuilder().
 		FollowRedirects(true).
@@ -774,7 +774,7 @@ func TestDefaultApiClient_DefaultClientRedirectMethodRewriting(t *testing.T) {
 // RFC 7231 §6.4.7 / RFC 7538. Regression test: ensure the follow-up
 // request after a 307 still carries the multipart form parts.
 // bhv: retries012
-func TestDefaultApiClient_MultipartBodyReplayedOn307Redirect(t *testing.T) {
+func TestDefaultApiClient_AMultipartBodyIsReplayedOnA307Redirect(t *testing.T) {
 	t.Parallel()
 	transport, buildErr := NewTransportOptionsBuilder().
 		FollowRedirects(true).
@@ -2266,7 +2266,7 @@ func TestDefaultApiClient_RefusesToReplayPOSTBodyWhenRedirectedFromHTTPSToHTTP(t
 // Between two HTTPS origins there is no downgrade, so a 307 replays the body
 // to the target unchanged.
 // bhv: retries016
-func TestDefaultApiClient_ABodyIsReplayedAcrossAnHttpsToHttpsRedirectBecauseNoSecurityIsDowngraded(t *testing.T) {
+func TestDefaultApiClient_ARequestBodyIsReplayedAcrossAnHttpsToHttpsRedirect(t *testing.T) {
 	t.Parallel()
 	const form = "client_secret=hunter2"
 	received := make(chan string, 1)
@@ -2762,7 +2762,7 @@ func redirectSeenByTarget(t *testing.T, status int, method, body string) (string
 
 // A 301 or 302 turns a POST follow-up into a GET with no body; other methods keep theirs.
 // bhv: redirects048
-func TestDefaultApiClient_A301Or302TurnsAPOSTFollowUpIntoAGETWithNoBodyOtherMethodsKeepTheirs(t *testing.T) {
+func TestDefaultApiClient_A301Or302TurnsAPOSTFollowUpIntoAGETWithNoBodyAndOtherMethodsKeepTheirs(t *testing.T) {
 	t.Parallel()
 	for _, status := range []int{301, 302} {
 		method, body := redirectSeenByTarget(t, status, "POST", "payload")

@@ -2,7 +2,7 @@ defmodule PetstoreClient.ConfigurationTest do
   use ExUnit.Case, async: true
 
   @tag bhv: "config005"
-  test "builder produces correct defaults" do
+  test "a configuration built with no settings has the documented defaults" do
     config = PetstoreClient.Configuration.new()
 
     assert config.base_url == "/api/v3"
@@ -10,7 +10,7 @@ defmodule PetstoreClient.ConfigurationTest do
   end
 
   @tag bhv: "config011"
-  test "builder sets base url" do
+  test "the base URL that is set is read back" do
     config = PetstoreClient.Configuration.new(base_url: "https://custom.example.com")
     assert config.base_url == "https://custom.example.com"
   end
@@ -30,7 +30,7 @@ defmodule PetstoreClient.ConfigurationTest do
   end
 
   @tag bhv: "config010"
-  test "builder sets all fields" do
+  test "every field that is set is read back" do
     config =
       PetstoreClient.Configuration.new(
         base_url: "https://api.example.com",
@@ -227,7 +227,7 @@ defmodule PetstoreClient.ConfigurationTest do
   end
 
   @tag bhv: "config001"
-  test "base Url overrides server" do
+  test "the base URL overrides the server" do
     server = %PetstoreClient.ServerConfiguration{
       url_template: "https://api.example.com"
     }
@@ -247,7 +247,7 @@ defmodule PetstoreClient.ConfigurationTest do
   end
 
   @tag bhv: "config016"
-  test "invalid server variable enum value throws" do
+  test "a server variable value outside its enum is refused" do
     server = %PetstoreClient.ServerConfiguration{
       url_template: "https://{env}.example.com",
       variables: %{
