@@ -90,7 +90,7 @@ test('a typed operation call fails when the server answers with a client error s
         ->toThrow(NotFoundException::class);
 })->group('misc025');
 
-test('raises correct exception', function (int $status, string $expectedClass): void {
+test('a response status raises the exception class declared for that status', function (int $status, string $expectedClass): void {
     try {
         makeBaseApiTestableApi()->call(
             'GET',

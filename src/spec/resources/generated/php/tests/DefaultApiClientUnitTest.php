@@ -1265,7 +1265,7 @@ test('a redirect response is returned as is when redirects are turned off for th
     expect($response->statusCode)->toBe(302);
 })->group('redirects015');
 
-test('no redirect false follows redirects as before', function (): void {
+test('a call that does not turn redirects off follows redirects as before', function (): void {
     $hop1 = new MockResponse('', [
         'http_code' => 302,
         'response_headers' => ['Location' => 'https://auth.example.com/final'],

@@ -156,7 +156,7 @@ test('the with http info variant returns a result with status data headers and r
     expect($result->rawBody)->toBe('{"name":"Dog","photoUrls":[]}');
 })->group('operations018');
 
-test('the raw body is a non-null string even for an empty body', function (): void {
+test('the raw body is a string and never null even for an empty body', function (): void {
     $api = newPetApiForMock(204, 'application/json', '');
 
     $result = $api->deletePetWithHttpInfo(1, new DeletePetOptions());
@@ -171,7 +171,7 @@ test('getting a pet by id returns that pet', function (): void {
     expect($result)->toBeInstanceOf(Pet::class);
 })->group('operations047');
 
-test('get pet by id with http info', function (): void {
+test('get pet by id with http info returns the full result with its status code', function (): void {
     $result = $this->api->getPetByIdWithHttpInfo(1);
 
     expect($result->statusCode)->toBe(200);
@@ -195,13 +195,13 @@ test('delete pet with http info returns the full result with its status code', f
     expect($result->statusCode)->toBeLessThan(300);
 })->group('operations031');
 
-test('find pets by status with http info', function (): void {
+test('find pets by status with http info returns the full result with its status code', function (): void {
     $result = $this->api->findPetsByStatusWithHttpInfo(new FindPetsByStatusOptions('available'));
 
     expect($result->statusCode)->toBe(200);
 })->group('operations042');
 
-test('get pet passport with http info', function (): void {
+test('get pet passport with http info returns the full result with its status code', function (): void {
     $result = $this->api->getPetPassportWithHttpInfo(1);
 
     expect($result->statusCode)->toBe(200);

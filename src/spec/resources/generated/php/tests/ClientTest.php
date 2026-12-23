@@ -968,7 +968,7 @@ test('a custom HTTP connection with TLS verification disabled is refused when op
 })->group('misc042');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('a non connection HTTP connection value or one with a CA bundle is refused when built', function (): void {
+test('a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built', function (): void {
     expect(fn () => newUnchecked(Client::class, [$this->authenticator, null, new \stdClass()]))
         ->toThrow(\TypeError::class);
 

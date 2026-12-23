@@ -497,7 +497,7 @@ test('a union wrapper built from a variant holds that exact value and cannot rep
         ->toBe([]);
 })->group('unions037');
 
-test('building a union wrapper from a value never validates it or raises even for null', function (): void {
+test('building a union wrapper from a value never validates it or throws even for null', function (): void {
     foreach ([null, 'not a variant', 42] as $value) {
         $food = new PetFood($value);
 

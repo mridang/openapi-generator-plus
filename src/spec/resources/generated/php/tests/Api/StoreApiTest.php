@@ -178,7 +178,7 @@ test('getting an order by id returns that order', function (): void {
     expect($result->id)->not->toBeNull();
 })->group('operations104');
 
-test('get order by id with http info', function (): void {
+test('get order by id with http info returns the full result with its status code', function (): void {
     $result = $this->api->getOrderByIdWithHttpInfo(1);
 
     expect($result)->toBeInstanceOf(ApiResult::class);
