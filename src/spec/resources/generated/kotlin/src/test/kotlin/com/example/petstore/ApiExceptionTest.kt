@@ -453,7 +453,7 @@ class ApiExceptionTest {
 
     @Test
     @Tag("errors025")
-    @DisplayName("a serialization exception is an SDK root error")
+    @DisplayName("a serialization error is a root error of the SDK")
     fun serializationExceptionIsAOpenAPIException() {
         // SerializationException is-a OpenAPI, so callers can catch the whole
         // SDK error surface via the single branded root.

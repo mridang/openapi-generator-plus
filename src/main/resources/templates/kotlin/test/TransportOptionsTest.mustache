@@ -780,7 +780,7 @@ class TransportOptionsTest {
     }
     @Test
     @Tag("misc186")
-    @DisplayName("a non connection HTTP connection value or one with a CA bundle is refused when built")
+    @DisplayName("a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built")
     fun aNonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt() {
         assertThrows(IllegalArgumentException::class.java) {
             TransportOptions.builder().httpClient(HttpClient(FakeEngine { respondOk() })).caCertPath("ca.pem").build()

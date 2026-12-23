@@ -446,7 +446,7 @@ class PetApiTest {
 
         @Test
         @Tag("operations048")
-        @DisplayName("get pet by id with http info")
+        @DisplayName("get pet by id with http info returns the full result with its status code")
         fun testGetPetByIdWithHttpInfo() {
             val result = runBlocking { api.getPetByIdWithHttpInfo(1L) }
 
@@ -520,7 +520,7 @@ class PetApiTest {
 
         @Test
         @Tag("operations042")
-        @DisplayName("find pets by status with http info")
+        @DisplayName("find pets by status with http info returns the full result with its status code")
         fun testFindPetsByStatusWithHttpInfo() {
             val result =
                 runBlocking {
@@ -548,7 +548,7 @@ class PetApiTest {
 
         @Test
         @Tag("operations054")
-        @DisplayName("get pet passport with http info")
+        @DisplayName("get pet passport with http info returns the full result with its status code")
         fun testGetPetPassportWithHttpInfo() {
             val result = runBlocking { api.getPetPassportWithHttpInfo(1L) }
 

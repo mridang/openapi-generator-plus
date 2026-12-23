@@ -1086,7 +1086,7 @@ class BaseApiTest {
 
         @Test
         @Tag("errors037")
-        @DisplayName("raises correct exception")
+        @DisplayName("a response status raises the exception class declared for that status")
         fun eachStatusThrowsTheMatchingClass() {
             val expected =
                 mapOf(

@@ -2015,7 +2015,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("redirects014")
-        @DisplayName("no redirect false follows redirects as before")
+        @DisplayName("a call that does not turn redirects off follows redirects as before")
         fun noRedirectFalseFollowsRedirects() {
             var hopCount = 0
             val engine =

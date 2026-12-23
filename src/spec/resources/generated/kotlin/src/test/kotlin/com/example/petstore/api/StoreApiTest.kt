@@ -112,7 +112,7 @@ class StoreApiTest {
 
         @Test
         @Tag("operations105")
-        @DisplayName("get order by id with http info")
+        @DisplayName("get order by id with http info returns the full result with its status code")
         fun testGetOrderByIdWithHttpInfo() {
             val result = runBlocking { api.getOrderByIdWithHttpInfo(1L) }
 
@@ -746,7 +746,7 @@ class StoreApiTest {
 
         @Test
         @Tag("operations006")
-        @DisplayName("the raw body is a non-null string even for an empty body")
+        @DisplayName("the raw body is a string and never null even for an empty body")
         fun theRawBodyIsANonNilStringEvenForAnEmptyBody() {
             val result = runBlocking { capturingStoreApi("", HttpStatusCode.NoContent).deleteOrderWithHttpInfo(1L) }
 

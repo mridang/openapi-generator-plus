@@ -179,7 +179,7 @@ class MetadataTest {
 
     @Test
     @Tag("models011")
-    @DisplayName("a round trip preserves additional properties")
+    @DisplayName("a round trip preserves the additional properties of a model")
     fun testRoundTripPreservesAdditionalProperties() {
         val original = Metadata(additionalProperties = mutableMapOf("customField" to "hello", "anotherField" to "world"))
         val serializer = ObjectSerializer()
