@@ -872,7 +872,7 @@ public abstract class BaseApi
             }
             else if (string.Equals(contentType, "text/plain", StringComparison.OrdinalIgnoreCase))
             {
-                requestBody = body.ToString();
+                requestBody = ObjectSerializer.Stringify(body);
             }
             else if (
                 string.Equals(
