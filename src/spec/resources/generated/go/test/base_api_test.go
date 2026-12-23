@@ -665,7 +665,7 @@ func TestBaseApi_InheritedSecurityOperationAppliesTheConfiguredClientAuthenticat
 // ── Nil body ──
 
 // bhv: serializationobject183
-func TestBaseApi_HandlesNull(t *testing.T) {
+func TestBaseApi_ARequestWithNoBodyIsAnsweredWithStatus200(t *testing.T) {
 	t.Parallel()
 	client := petstore.NewDefaultApiClient(nil)
 	resp, err := client.SendRequest("GET", chasmHTTPURL+"/test/echo", map[string]string{}, nil)
@@ -1038,7 +1038,7 @@ func TestBaseApi_ABaseURLWithATrailingSlashDoesNotProduceADoubleSlashInTheReques
 }
 
 // bhv: serializationwire015
-func TestBaseApi_HandlesEmptyQueryParams(t *testing.T) {
+func TestBaseApi_ACallWithNoQueryParametersSendsNoQueryString(t *testing.T) {
 	t.Parallel()
 	client := &queryCapturingApiClient{}
 	config := petstore.NewConfigurationBuilder().BaseURL("http://localhost").Build()

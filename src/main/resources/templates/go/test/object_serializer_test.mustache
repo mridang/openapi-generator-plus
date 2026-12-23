@@ -3656,7 +3656,7 @@ func TestObjectSerializer_ReturnsEmptyStringForNilForEveryLocation(t *testing.T)
 }
 
 // bhv: serializationobject087
-func TestObjectSerializer_HandlesNil(t *testing.T) {
+func TestObjectSerializer_SerializingNullWritesTheJSONLiteralNull(t *testing.T) {
 	t.Parallel()
 	if got := toQueryValue(nil, ""); got != nil {
 		t.Errorf("expected nil query value for nil, got %v", got)

@@ -1262,7 +1262,7 @@ func TestValueSerializer_AnEmptyStringIsKeptAsAnEmptyValue(t *testing.T) {
 }
 
 // bhv: serializationparam070
-func TestValueSerializer_PathEncodingParityNullReturnsEmpty(t *testing.T) {
+func TestValueSerializer_ANullPathValueIsWrittenAsAnEmptyString(t *testing.T) {
 	t.Parallel()
 	result := serializeValue(nil, "path", "string", "")
 	if result != "" {
