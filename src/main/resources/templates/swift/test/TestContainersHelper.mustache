@@ -6,7 +6,9 @@ import NIOHTTP1
 import NIOPosix
 import NIOSSL
 import Testing
+#if canImport(TestcontainersCore)
 import TestcontainersCore
+#endif
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
@@ -52,6 +54,17 @@ nonisolated(unsafe) var chasmInternalHttpUrl: String = ""
 nonisolated(unsafe) var chasmInternalHttpsUrl: String = ""
 nonisolated(unsafe) var caCertPath: String = ""
 
+/* Whether the Docker-based tests can run here. testcontainers-swift needs Docker and Process, which
+ * iOS, tvOS and watchOS lack, so the package manifest leaves it out of the test target there. The
+ * suites that start containers carry `.enabled(if: containersSupported)`: where it is false they
+ * are skipped, not removed, and the library target and the other tests still build and run. */
+#if canImport(TestcontainersCore)
+let containersSupported = true
+#else
+let containersSupported = false
+#endif
+
+#if canImport(TestcontainersCore)
 nonisolated(unsafe) private var squidContainer: DockerContainer?
 nonisolated(unsafe) private var chasmContainer: DockerContainer?
 nonisolated(unsafe) private var sharedNetwork: TestcontainersCore.Network?
@@ -220,6 +233,12 @@ func tearDownContainers() async throws {
         try await network.remove()
     }
 }
+#else
+/* No Docker on this platform: the suites that need it are disabled by `containersSupported`. */
+private func _setUpContainers() async throws {}
+
+func tearDownContainers() async throws {}
+#endif
 
 /// A loopback HTTPS server: it serves TLS with the fixture certificate and key
 /// (issued for 127.0.0.1 by the fixture CA in `Tests/Fixtures/certs/ca.pem`) and

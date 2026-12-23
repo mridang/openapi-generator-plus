@@ -348,12 +348,14 @@ class BetterKotlinCodegenTest {
         assertEquals("https://example.com", codegen.additionalProperties().get("homepageUrl"));
     }
 
+    /* Containers share /cache and each runs its shell as PID 1, so $$ is identical in all of them. */
     @Test
-    void theFormatterDownloadsKtlintToAFileNamedForItsOwnProcess() {
+    void theFormatterDownloadsKtlintToAUniqueFileThatIsMovedIntoPlace() {
         String commands = String.join("\n", new BetterKotlinCodegen().getFormatterCommands());
 
-        assertTrue(commands.contains("/cache/ktlint-1.5.0.part.$$"));
-        assertFalse(commands.contains("/cache/ktlint-1.5.0.part "));
+        assertTrue(commands.contains("mktemp /cache/ktlint-1.5.0.XXXXXX"));
+        assertFalse(commands.contains("$$"));
+        assertTrue(commands.contains("mv \"$t\" /cache/ktlint-1.5.0"));
     }
 
     /* Owner decision: generated Kotlin projects switch ktlint's max-line-length rule off, and no line is marked. */
