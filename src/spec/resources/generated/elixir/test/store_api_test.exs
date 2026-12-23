@@ -70,7 +70,7 @@ defmodule PetstoreClient.Api.StoreApiTest do
   end
 
   @tag bhv: "operations105"
-  test "get order by id with http info", %{api: api} do
+  test "get order by id with http info returns the full result with its status code", %{api: api} do
     assert {:ok, result} =
              PetstoreClient.Api.StoreApi.get_order_by_id_with_http_info(
                api,

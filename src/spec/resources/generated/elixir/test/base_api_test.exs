@@ -1773,7 +1773,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   # Exception hierarchy
 
   @tag bhv: "errors037"
-  test "raises correct exception", %{state: state} do
+  test "a response status raises the exception class declared for that status", %{state: state} do
     assert {:error, error} =
              PetstoreClient.Api.BaseApi.invoke_api(
                state,

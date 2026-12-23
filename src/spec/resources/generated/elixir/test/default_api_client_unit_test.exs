@@ -3111,7 +3111,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
   end
 
   @tag bhv: "redirects014"
-  test "no redirect false follows redirects as before" do
+  test "a call that does not turn redirects off follows redirects as before" do
     {target_url, _} = start_header_capture_server()
     {source_url, _} = start_redirect_server(307, "#{target_url}/echo")
 

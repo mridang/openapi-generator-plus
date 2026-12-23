@@ -1042,7 +1042,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject087"
-    test "handles null" do
+    test "serializing undefined writes the JSON literal null" do
       json = PetstoreClient.ObjectSerializer.serialize(nil)
       assert json == "null"
     end

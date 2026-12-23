@@ -1186,7 +1186,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   @tag bhv: "operations048"
-  test "get pet by id with http info", %{api: api} do
+  test "get pet by id with http info returns the full result with its status code", %{api: api} do
     assert {:ok, result} =
              PetstoreClient.Api.PetApi.get_pet_by_id_with_http_info(
                api,
@@ -1240,7 +1240,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   @tag bhv: "operations042"
-  test "find pets by status with http info", %{api: api} do
+  test "find pets by status with http info returns the full result with its status code", %{api: api} do
     options = %PetstoreClient.Api.Options.FindPetsByStatusOptions{status: "available"}
 
     assert {:ok, result} =
@@ -1250,7 +1250,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   @tag bhv: "operations054"
-  test "get pet passport with http info", %{api: api} do
+  test "get pet passport with http info returns the full result with its status code", %{api: api} do
     pet_id = :rand.uniform(1_000_000_000)
     assert {:ok, result} = PetstoreClient.Api.PetApi.get_pet_passport_with_http_info(api, pet_id)
     assert result.status_code == 200
@@ -2167,7 +2167,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   # nil) because ApiHttpResponse.body is always populated. Even an empty 200 body
   # surfaces raw_body as a binary, not nil.
   @tag bhv: "operations006"
-  test "the raw body is a non-null string even for an empty body" do
+  test "the raw body is a string and never null even for an empty body" do
     api = new_pet_api_for_mock(200, "application/json", "")
 
     assert {:ok, result} = PetstoreClient.Api.PetApi.delete_pet_with_http_info(api, 1)

@@ -67,7 +67,7 @@ defmodule {{moduleName}}.Api.StoreApiTest do
   end
 
   @tag bhv: "operations105"
-  test "get order by id with http info", %{api: api} do
+  test "get order by id with http info returns the full result with its status code", %{api: api} do
     assert {:ok, result} = {{moduleName}}.Api.StoreApi.get_order_by_id_with_http_info(api, :rand.uniform(1_000_000_000))
     assert result.status_code >= 200 and result.status_code < 300
     assert result.data != nil

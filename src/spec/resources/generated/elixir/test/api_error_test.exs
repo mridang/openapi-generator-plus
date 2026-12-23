@@ -678,7 +678,7 @@ defmodule PetstoreClient.ApiErrorTest do
 
   describe "SDK error grouping" do
     @tag bhv: "errors025"
-    test "a serialization exception is an SDK root error" do
+    test "a serialization error is a root error of the SDK" do
       api_error = PetstoreClient.Errors.ApiException.exception(status_code: 500, message: "boom")
       typed_error = PetstoreClient.Errors.BadRequestException.exception(%{message: "nope"})
       serialization_error = %PetstoreClient.Errors.SerializationException{message: "bad json"}
