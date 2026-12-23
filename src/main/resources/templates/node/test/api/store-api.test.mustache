@@ -42,6 +42,13 @@ describe('StoreApi', () => {
     expect([headers.xRevision, headers.xLabels, headers.xArchived]).toEqual([7, ['a', 'b'], undefined]);
   });
 
+  // bhv: headers501
+  test('a declared list header reads every line of a repeated header', () => {
+    const headers = GetMemoResponseHeaders.from(new ResponseHeaders({ 'X-Labels': ['a', 'b, c', ''] }));
+
+    expect(headers.xLabels).toEqual(['a', 'b', 'c', '']);
+  });
+
   // bhv: headers502
   test('a response header that does not parse as its declared type raises a serialization error', () => {
     let failure: unknown;
