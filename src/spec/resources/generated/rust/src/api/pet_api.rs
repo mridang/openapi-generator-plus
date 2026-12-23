@@ -4672,7 +4672,7 @@ impl PetApi {
                 })
             },
             |page: &PetCatalogPage| page.items.items_of(),
-            |page: &PetCatalogPage, _: Option<&String>, _: usize| page.next_cursor.cursor_of(),
+            |page: &PetCatalogPage| page.next_cursor.cursor_of(),
             |_: &PetCatalogPage| true,
             "/pet/catalog".to_string(),
         )
@@ -4827,7 +4827,7 @@ impl PetApi {
                 })
             },
             |page: &PetEventPage| page.events.items_of(),
-            |page: &PetEventPage, _: Option<&String>, _: usize| page.upto.cursor_of(),
+            |page: &PetEventPage| page.upto.cursor_of(),
             |_: &PetEventPage| true,
             "/pet/events".to_string(),
         )
@@ -5413,7 +5413,7 @@ impl PetApi {
                 })
             },
             |page: &PetNotePage| page.rows.items_of(),
-            |page: &PetNotePage, _: Option<&String>, _: usize| page.following.cursor_of(),
+            |page: &PetNotePage| page.following.cursor_of(),
             |_: &PetNotePage| true,
             "/pet/notes".to_string(),
         )
@@ -5573,7 +5573,7 @@ impl PetApi {
     ) -> Paginator<Pet, i32, PetOffsetPage> {
         let api = self.clone();
         let base_options: Option<ListPetOffsetsOptions> = options.cloned();
-        Paginator::of_cursor(
+        Paginator::of_offset(
             base_options.as_ref().and_then(|options| options.offset),
             move |cursor: Option<i32>| -> PageFuture<PetOffsetPage> {
                 let api = api.clone();
@@ -5589,13 +5589,6 @@ impl PetApi {
                 })
             },
             |page: &PetOffsetPage| page.items.items_of(),
-            |_: &PetOffsetPage, sent: Option<&i32>, count: usize| {
-                if count == 0 {
-                    None
-                } else {
-                    Some(sent.copied().unwrap_or(0) + count as i32)
-                }
-            },
             |page: &PetOffsetPage| page.has_more.more_of(),
             "/pet/offsets".to_string(),
         )
@@ -5755,7 +5748,7 @@ impl PetApi {
     ) -> Paginator<Pet, i32, PetPageNumberPage> {
         let api = self.clone();
         let base_options: Option<ListPetPageNumbersOptions> = options.cloned();
-        Paginator::of_cursor(
+        Paginator::of_page(
             base_options.as_ref().and_then(|options| options.page),
             move |cursor: Option<i32>| -> PageFuture<PetPageNumberPage> {
                 let api = api.clone();
@@ -5771,13 +5764,6 @@ impl PetApi {
                 })
             },
             |page: &PetPageNumberPage| page.items.items_of(),
-            |_: &PetPageNumberPage, sent: Option<&i32>, count: usize| {
-                if count == 0 {
-                    None
-                } else {
-                    Some(sent.copied().unwrap_or(1) + 1)
-                }
-            },
             |page: &PetPageNumberPage| page.has_more.more_of(),
             "/pet/pages".to_string(),
         )
@@ -5956,7 +5942,7 @@ impl PetApi {
                 })
             },
             |page: &PetAfterPage| page.data.items_of(),
-            |page: &PetAfterPage, _: Option<&String>, _: usize| page.last_id.cursor_of(),
+            |page: &PetAfterPage| page.last_id.cursor_of(),
             |page: &PetAfterPage| page.has_more.more_of(),
             "/pet/after".to_string(),
         )
@@ -6960,7 +6946,7 @@ impl PetApi {
                 })
             },
             |page: &PetNotePage| page.rows.items_of(),
-            |page: &PetNotePage, _: Option<&String>, _: usize| page.following.cursor_of(),
+            |page: &PetNotePage| page.following.cursor_of(),
             |_: &PetNotePage| true,
             "/pet/search".to_string(),
         )

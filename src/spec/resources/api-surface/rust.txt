@@ -1606,10 +1606,11 @@ fn petstore::Page<T, C, B>::next_cursor(&self) -> Option<&C>
 fn petstore::Page<T, C, B>::result(&self) -> &petstore::ApiResult<B>
 fn petstore::Paginator<T, (), B>::of_link<F, I>(String, F, I, String) -> Self where F: Fn(Option<String>) -> petstore::paginator::PageFuture<B> + Send + Sync + 'static, I: Fn(&B) -> Vec<T> + Send + Sync + 'static
 fn petstore::Paginator<T, (), B>::of_next_url<F, I, N>(String, F, I, N, String) -> Self where F: Fn(Option<String>) -> petstore::paginator::PageFuture<B> + Send + Sync + 'static, I: Fn(&B) -> Vec<T> + Send + Sync + 'static, N: Fn(&B) -> Option<String> + Send + Sync + 'static
-fn petstore::Paginator<T, C, B>::from_pages<F, S>(F) -> Self where F: Fn() -> S + Send + Sync + 'static, S: futures_core::Stream<Item = Result<petstore::Page<T, C, B>, petstore::errors::Error>> + Send + 'static
 fn petstore::Paginator<T, C, B>::items(&self) -> impl futures_core::Stream<Item = Result<T, petstore::errors::Error>> + Send + Unpin + 'static
-fn petstore::Paginator<T, C, B>::of_cursor<F, I, N, M>(Option<C>, F, I, N, M, String) -> Self where F: Fn(Option<C>) -> petstore::paginator::PageFuture<B> + Send + Sync + 'static, I: Fn(&B) -> Vec<T> + Send + Sync + 'static, N: Fn(&B, Option<&C>, usize) -> Option<C> + Send + Sync + 'static, M: Fn(&B) -> bool + Send + Sync + 'static
+fn petstore::Paginator<T, C, B>::of_cursor<F, I, N, M>(Option<C>, F, I, N, M, String) -> Self where F: Fn(Option<C>) -> petstore::paginator::PageFuture<B> + Send + Sync + 'static, I: Fn(&B) -> Vec<T> + Send + Sync + 'static, N: Fn(&B) -> Option<C> + Send + Sync + 'static, M: Fn(&B) -> bool + Send + Sync + 'static
 fn petstore::Paginator<T, C, B>::pages(&self) -> impl futures_core::Stream<Item = Result<petstore::Page<T, C, B>, petstore::errors::Error>> + Send + Unpin + 'static
+fn petstore::Paginator<T, i32, B>::of_offset<F, I, M>(Option<i32>, F, I, M, String) -> Self where F: Fn(Option<i32>) -> petstore::paginator::PageFuture<B> + Send + Sync + 'static, I: Fn(&B) -> Vec<T> + Send + Sync + 'static, M: Fn(&B) -> bool + Send + Sync + 'static
+fn petstore::Paginator<T, i32, B>::of_page<F, I, M>(Option<i32>, F, I, M, String) -> Self where F: Fn(Option<i32>) -> petstore::paginator::PageFuture<B> + Send + Sync + 'static, I: Fn(&B) -> Vec<T> + Send + Sync + 'static, M: Fn(&B) -> bool + Send + Sync + 'static
 fn petstore::ResponseHeaders::get(&self, &str) -> Option<String>
 fn petstore::ResponseHeaders::get_all(&self, &str) -> Vec<String>
 fn petstore::ResponseHeaders::is_empty(&self) -> bool

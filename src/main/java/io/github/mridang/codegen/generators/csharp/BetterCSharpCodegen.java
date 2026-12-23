@@ -2215,13 +2215,13 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return hasMoreFlags() ? " or when its has_more flag is false" : "";
         }
 
-        /** The predicate that tells whether a page has more, or null for a list whose pages do not say. */
+        /** The reader of the has_more flag of a page, or null for a list whose pages do not say. */
         public String hasMoreArgument() {
             if (!hasMoreFlags()) {
                 return "null";
             }
             final Object property = paging("hasMorePropertyName");
-            return "page => page." + (property == null ? "" : property) + " != false";
+            return "page => page." + (property == null ? "" : property);
         }
 
         /** The summary as documentation text. */

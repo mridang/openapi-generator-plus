@@ -497,7 +497,7 @@ class BetterCSharpCodegenTest {
     final BetterCSharpCodegen.OperationText url = operationText(true, false);
 
     assertEquals(" or when its has_more flag is false", cursor.listEndText());
-    assertEquals("page => page.HasMore != false", cursor.hasMoreArgument());
+    assertEquals("page => page.HasMore", cursor.hasMoreArgument());
     assertEquals("", cursor.nextUrlSuffix());
     assertEquals("?.ToString()", url.nextUrlSuffix());
   }

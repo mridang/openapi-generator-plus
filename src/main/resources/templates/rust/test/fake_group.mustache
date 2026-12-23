@@ -138,7 +138,7 @@ impl {{apiInterfaceName}} for Fake{{classname}} {
 {{/vendorExtensions.rust.when.multipleConsumes}}
     ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{{vendorExtensions.rust.paginatorPageKey}}}, {{{returnType}}}> {
         self.calls.lock().expect("calls lock").push(format!("{{vendorExtensions.op.pagesMethodName}}({{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormat}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeFormatOptions}}}{{/vendorExtensions.decided.opSignatureArgs}})", {{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgument}}}{{/vendorExtensions.decided.opSignatureArgs}}{{#vendorExtensions.decided.opSignatureArgs}}{{{decidedSlot.slotText.fakeArgumentOptions}}}{{/vendorExtensions.decided.opSignatureArgs}}));
-        Paginator::from_pages(|| futures_util::stream::once(std::future::ready(Err(Fake{{classname}}::fresh_failure()))))
+        Paginator::{{{vendorExtensions.rust.fakePaginatorHead}}}|_| Box::pin(std::future::ready(Err(Fake{{classname}}::fresh_failure()))), {{{vendorExtensions.rust.fakePaginatorTail}}})
     }
 {{/vendorExtensions.rust.when.opHasPagesMethod}}
 {{/vendorExtensions.rust.unless.opStreamOnly}}

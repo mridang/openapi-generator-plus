@@ -441,12 +441,25 @@ class RustOperationViewTest {
     }
 
     @Test
-    void thePaginatorConstructorNamesTheLinkOrTheBodyPaging() {
-        assertEquals("", view.paginatorConstructor());
+    void thePaginatorConstructorNamesTheFactoryOfThePagingStyle() {
+        assertEquals("of_cursor", view.paginatorConstructor());
+        paging("isOffset");
+        assertEquals("of_offset", view.paginatorConstructor());
+        paging("isPage");
+        assertEquals("of_page", view.paginatorConstructor());
         paging("isLink");
         assertEquals("of_link", view.paginatorConstructor());
         paging("isBody");
         assertEquals("of_next_url", view.paginatorConstructor());
+    }
+
+    @Test
+    void aFakePaginatorIsBuiltWithTheCursorFactoryOrTheLinkFactory() {
+        assertEquals("of_cursor(None, ", view.fakePaginatorHead());
+        assertEquals("|_| Vec::new(), |_| None, |_| false, String::new()", view.fakePaginatorTail());
+        paging("isUrlPaged");
+        assertEquals("of_link(String::new(), ", view.fakePaginatorHead());
+        assertEquals("|_| Vec::new(), String::new()", view.fakePaginatorTail());
     }
 
     @Test

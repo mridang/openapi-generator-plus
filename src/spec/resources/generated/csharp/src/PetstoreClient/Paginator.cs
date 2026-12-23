@@ -14,6 +14,180 @@ using PetstoreClient.Errors;
 namespace PetstoreClient;
 
 /// <summary>
+/// The factories of <see cref="Paginator{T, TCursor}"/>, one for each way a list is paged. The
+/// generated <c>...PagesAsync</c> methods use them, and so can a fetch function of your own.
+/// </summary>
+public static class Paginator
+{
+    /// <summary>
+    /// Creates a paginator that follows a token cursor or an id cursor, read from each page.
+    /// </summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <typeparam name="TCursor">The type of the cursor request parameter (nullable, such as <c>string?</c>).</typeparam>
+    /// <typeparam name="TBody">The decoded page type.</typeparam>
+    /// <param name="start">The cursor of the first request, or null to start at the beginning.</param>
+    /// <param name="fetch">Sends the request for a cursor and returns its result.</param>
+    /// <param name="items">Reads the items of a decoded page.</param>
+    /// <param name="next">Reads the cursor of the next page from a decoded page; absent, null or empty ends the list.</param>
+    /// <param name="hasMore">Reads the has_more flag of a decoded page, or null when the list has none; false ends the list.</param>
+    /// <param name="requestPath">The path of the operation, for errors.</param>
+    /// <param name="cancellationToken">Token that cancels every page request.</param>
+    /// <returns>The paginator.</returns>
+    public static Paginator<T, TCursor> OfCursor<T, TCursor, TBody>(
+        TCursor start,
+        Func<TCursor, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<TBody, IEnumerable<T>?> items,
+        Func<TBody, TCursor> next,
+        Func<TBody, bool?>? hasMore,
+        string requestPath,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return new Paginator<T, TCursor>(
+            () => Paginator<T, TCursor>.CursorPagesAsync(start, fetch, items, next, hasMore, null, requestPath, cancellationToken)
+        );
+    }
+
+    /// <summary>
+    /// Creates a paginator over an offset: each next request sends the offset past the items the
+    /// page received, and an empty page or a false has_more flag ends the list.
+    /// </summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <typeparam name="TBody">The decoded page type.</typeparam>
+    /// <param name="start">The offset of the first request, or null to send none.</param>
+    /// <param name="fetch">Sends the request for an offset and returns its result.</param>
+    /// <param name="items">Reads the items of a decoded page.</param>
+    /// <param name="hasMore">Reads the has_more flag of a decoded page, or null when the list has none; false ends the list.</param>
+    /// <param name="requestPath">The path of the operation, for errors.</param>
+    /// <param name="cancellationToken">Token that cancels every page request.</param>
+    /// <returns>The paginator.</returns>
+    public static Paginator<T, int?> OfOffset<T, TBody>(
+        int? start,
+        Func<int?, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<TBody, IEnumerable<T>?> items,
+        Func<TBody, bool?>? hasMore,
+        string requestPath,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return new Paginator<T, int?>(
+            () => Paginator<T, int?>.CursorPagesAsync(
+                start,
+                fetch,
+                items,
+                null,
+                hasMore,
+                (sent, count) => (sent ?? 0) + count,
+                requestPath,
+                cancellationToken
+            )
+        );
+    }
+
+    /// <summary>
+    /// Creates a paginator over a page number: each next request sends the page after the one just
+    /// sent, and an empty page or a false has_more flag ends the list.
+    /// </summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <typeparam name="TBody">The decoded page type.</typeparam>
+    /// <param name="start">The page number of the first request, or null to send none.</param>
+    /// <param name="fetch">Sends the request for a page number and returns its result.</param>
+    /// <param name="items">Reads the items of a decoded page.</param>
+    /// <param name="hasMore">Reads the has_more flag of a decoded page, or null when the list has none; false ends the list.</param>
+    /// <param name="requestPath">The path of the operation, for errors.</param>
+    /// <param name="cancellationToken">Token that cancels every page request.</param>
+    /// <returns>The paginator.</returns>
+    public static Paginator<T, int?> OfPage<T, TBody>(
+        int? start,
+        Func<int?, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<TBody, IEnumerable<T>?> items,
+        Func<TBody, bool?>? hasMore,
+        string requestPath,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return new Paginator<T, int?>(
+            () => Paginator<T, int?>.CursorPagesAsync(
+                start,
+                fetch,
+                items,
+                null,
+                hasMore,
+                (sent, _) => (sent ?? 1) + 1,
+                requestPath,
+                cancellationToken
+            )
+        );
+    }
+
+    /// <summary>
+    /// Creates a paginator that follows the <c>rel="next"</c> link of the <c>Link</c> header.
+    /// The URL is followed only within the origin of the client.
+    /// </summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <typeparam name="TBody">The decoded page type.</typeparam>
+    /// <param name="baseUrl">The base URL of the client; a next URL that leaves its scheme, host or port is refused.</param>
+    /// <param name="fetch">Sends the request for a URL (null for the first page) and returns its result.</param>
+    /// <param name="items">Reads the items of a decoded page.</param>
+    /// <param name="requestPath">The path of the operation, for errors.</param>
+    /// <param name="cancellationToken">Token that cancels every page request.</param>
+    /// <returns>The paginator.</returns>
+    public static Paginator<T, string?> OfLink<T, TBody>(
+        string baseUrl,
+        Func<string?, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<TBody, IEnumerable<T>?> items,
+        string requestPath,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return new Paginator<T, string?>(
+            () => Paginator<T, string?>.LinkPagesAsync(
+                baseUrl,
+                fetch,
+                items,
+                result => Paginator<T, string?>.LinkHeaderNext(result),
+                requestPath,
+                cancellationToken
+            )
+        );
+    }
+
+    /// <summary>
+    /// Creates a paginator that follows the next URL read from the body of each page. The URL is
+    /// followed only within the origin of the client.
+    /// </summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <typeparam name="TBody">The decoded page type.</typeparam>
+    /// <param name="baseUrl">The base URL of the client; a next URL that leaves its scheme, host or port is refused.</param>
+    /// <param name="fetch">Sends the request for a URL (null for the first page) and returns its result.</param>
+    /// <param name="items">Reads the items of a decoded page.</param>
+    /// <param name="next">Reads the next URL from a decoded page; absent, null or empty ends the list.</param>
+    /// <param name="requestPath">The path of the operation, for errors.</param>
+    /// <param name="cancellationToken">Token that cancels every page request.</param>
+    /// <returns>The paginator.</returns>
+    public static Paginator<T, string?> OfNextUrl<T, TBody>(
+        string baseUrl,
+        Func<string?, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<TBody, IEnumerable<T>?> items,
+        Func<TBody, string?> next,
+        string requestPath,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return new Paginator<T, string?>(
+            () => Paginator<T, string?>.LinkPagesAsync(
+                baseUrl,
+                fetch,
+                items,
+                result => result.Data is { } data ? next(data) : null,
+                requestPath,
+                cancellationToken
+            )
+        );
+    }
+}
+
+/// <summary>
 /// The items of a paged list, read lazily. The method that returns it sends no request; the
 /// first request goes out when you first read an item or a page, and each next request goes
 /// out only when you ask for more. Every page is an ordinary call, so the retries, timeouts,
@@ -39,236 +213,9 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
 {
     private readonly Func<IAsyncEnumerable<Page<T, TCursor>>> _source;
 
-    private Paginator(Func<IAsyncEnumerable<Page<T, TCursor>>> source)
+    internal Paginator(Func<IAsyncEnumerable<Page<T, TCursor>>> source)
     {
         _source = source;
-    }
-
-    /// <summary>
-    /// Creates a paginator that follows a token cursor. Used by the generated
-    /// <c>...PagesAsync</c> methods.
-    /// </summary>
-    /// <typeparam name="TBody">The decoded page type.</typeparam>
-    /// <param name="start">The cursor of the first request, or null to start at the beginning.</param>
-    /// <param name="fetch">Sends the request for a cursor and returns its result.</param>
-    /// <param name="items">Reads the items of a decoded page.</param>
-    /// <param name="next">Reads the cursor of the next page from a decoded page; absent, null or empty ends the list.</param>
-    /// <param name="requestPath">The path of the operation, for errors.</param>
-    /// <param name="cancellationToken">Token that cancels every page request.</param>
-    /// <returns>The paginator.</returns>
-    internal static Paginator<T, TCursor> OfCursor<TBody>(
-        TCursor start,
-        Func<
-            TCursor,
-            CancellationToken,
-            global::System.Threading.Tasks.Task<ApiResult<TBody>>
-        > fetch,
-        Func<TBody, IEnumerable<T>?> items,
-        Func<TBody, TCursor> next,
-        string requestPath,
-        CancellationToken cancellationToken
-    )
-    {
-        return new Paginator<T, TCursor>(() =>
-            CursorPagesAsync(start, fetch, items, next, null, null, requestPath, cancellationToken)
-        );
-    }
-
-    /// <summary>
-    /// Creates a paginator that follows an id cursor: the list ends when the page's has_more flag is
-    /// false. Used by the generated <c>...PagesAsync</c> methods.
-    /// </summary>
-    /// <typeparam name="TBody">The decoded page type.</typeparam>
-    /// <param name="start">The cursor of the first request, or null to start at the beginning.</param>
-    /// <param name="fetch">Sends the request for a cursor and returns its result.</param>
-    /// <param name="items">Reads the items of a decoded page.</param>
-    /// <param name="next">Reads the id of the last item of a decoded page, sent as the next cursor.</param>
-    /// <param name="hasMore">Reads the has_more flag of a decoded page; false ends the list.</param>
-    /// <param name="requestPath">The path of the operation, for errors.</param>
-    /// <param name="cancellationToken">Token that cancels every page request.</param>
-    /// <returns>The paginator.</returns>
-    internal static Paginator<T, TCursor> OfId<TBody>(
-        TCursor start,
-        Func<
-            TCursor,
-            CancellationToken,
-            global::System.Threading.Tasks.Task<ApiResult<TBody>>
-        > fetch,
-        Func<TBody, IEnumerable<T>?> items,
-        Func<TBody, TCursor> next,
-        Func<TBody, bool> hasMore,
-        string requestPath,
-        CancellationToken cancellationToken
-    )
-    {
-        return new Paginator<T, TCursor>(() =>
-            CursorPagesAsync(
-                start,
-                fetch,
-                items,
-                next,
-                hasMore,
-                null,
-                requestPath,
-                cancellationToken
-            )
-        );
-    }
-
-    /// <summary>
-    /// Creates a paginator over an offset: each next request sends the offset past the items the
-    /// page received, and an empty page or a false has_more flag ends the list. Used by the generated
-    /// <c>...PagesAsync</c> methods.
-    /// </summary>
-    /// <typeparam name="TBody">The decoded page type.</typeparam>
-    /// <param name="start">The offset of the first request, or null to send none.</param>
-    /// <param name="fetch">Sends the request for an offset and returns its result.</param>
-    /// <param name="items">Reads the items of a decoded page.</param>
-    /// <param name="hasMore">Reads the has_more flag of a decoded page, or null when the list has none.</param>
-    /// <param name="advance">Gives the next offset from the offset just sent and the count of items received.</param>
-    /// <param name="requestPath">The path of the operation, for errors.</param>
-    /// <param name="cancellationToken">Token that cancels every page request.</param>
-    /// <returns>The paginator.</returns>
-    internal static Paginator<T, TCursor> OfOffset<TBody>(
-        TCursor start,
-        Func<
-            TCursor,
-            CancellationToken,
-            global::System.Threading.Tasks.Task<ApiResult<TBody>>
-        > fetch,
-        Func<TBody, IEnumerable<T>?> items,
-        Func<TBody, bool>? hasMore,
-        Func<TCursor, int, TCursor> advance,
-        string requestPath,
-        CancellationToken cancellationToken
-    )
-    {
-        return new Paginator<T, TCursor>(() =>
-            CursorPagesAsync(
-                start,
-                fetch,
-                items,
-                null,
-                hasMore,
-                advance,
-                requestPath,
-                cancellationToken
-            )
-        );
-    }
-
-    /// <summary>
-    /// Creates a paginator over a page number: each next request sends the page after the one just
-    /// sent, and an empty page or a false has_more flag ends the list. Used by the generated
-    /// <c>...PagesAsync</c> methods.
-    /// </summary>
-    /// <typeparam name="TBody">The decoded page type.</typeparam>
-    /// <param name="start">The page number of the first request, or null to send none.</param>
-    /// <param name="fetch">Sends the request for a page number and returns its result.</param>
-    /// <param name="items">Reads the items of a decoded page.</param>
-    /// <param name="hasMore">Reads the has_more flag of a decoded page, or null when the list has none.</param>
-    /// <param name="advance">Gives the next page number from the page number just sent.</param>
-    /// <param name="requestPath">The path of the operation, for errors.</param>
-    /// <param name="cancellationToken">Token that cancels every page request.</param>
-    /// <returns>The paginator.</returns>
-    internal static Paginator<T, TCursor> OfPage<TBody>(
-        TCursor start,
-        Func<
-            TCursor,
-            CancellationToken,
-            global::System.Threading.Tasks.Task<ApiResult<TBody>>
-        > fetch,
-        Func<TBody, IEnumerable<T>?> items,
-        Func<TBody, bool>? hasMore,
-        Func<TCursor, int, TCursor> advance,
-        string requestPath,
-        CancellationToken cancellationToken
-    )
-    {
-        return new Paginator<T, TCursor>(() =>
-            CursorPagesAsync(
-                start,
-                fetch,
-                items,
-                null,
-                hasMore,
-                advance,
-                requestPath,
-                cancellationToken
-            )
-        );
-    }
-
-    /// <summary>
-    /// Creates a paginator that follows the next URL read from the body of each page. The URL is
-    /// followed only within the origin of the client. Used by the generated <c>...PagesAsync</c> methods.
-    /// </summary>
-    /// <typeparam name="TBody">The decoded page type.</typeparam>
-    /// <param name="baseUrl">The base URL of the client; a next URL that leaves its scheme, host or port is refused.</param>
-    /// <param name="fetch">Sends the request for a URL (null for the first page) and returns its result.</param>
-    /// <param name="items">Reads the items of a decoded page.</param>
-    /// <param name="next">Reads the next URL from a decoded page; absent, null or empty ends the list.</param>
-    /// <param name="requestPath">The path of the operation, for errors.</param>
-    /// <param name="cancellationToken">Token that cancels every page request.</param>
-    /// <returns>The paginator.</returns>
-    internal static Paginator<T, TCursor> OfNextUrl<TBody>(
-        string baseUrl,
-        Func<
-            string?,
-            CancellationToken,
-            global::System.Threading.Tasks.Task<ApiResult<TBody>>
-        > fetch,
-        Func<TBody, IEnumerable<T>?> items,
-        Func<TBody, string?> next,
-        string requestPath,
-        CancellationToken cancellationToken
-    )
-    {
-        return new Paginator<T, TCursor>(() =>
-            LinkPagesAsync(
-                baseUrl,
-                fetch,
-                items,
-                result => result.Data is { } data ? next(data) : null,
-                requestPath,
-                cancellationToken
-            )
-        );
-    }
-
-    /// <summary>
-    /// Creates a paginator that follows the <c>rel="next"</c> link of the <c>Link</c> header.
-    /// Used by the generated <c>...PagesAsync</c> methods.
-    /// </summary>
-    /// <typeparam name="TBody">The decoded page type.</typeparam>
-    /// <param name="baseUrl">The base URL of the client; a next URL that leaves its scheme, host or port is refused.</param>
-    /// <param name="fetch">Sends the request for a URL (null for the first page) and returns its result.</param>
-    /// <param name="items">Reads the items of a decoded page.</param>
-    /// <param name="requestPath">The path of the operation, for errors.</param>
-    /// <param name="cancellationToken">Token that cancels every page request.</param>
-    /// <returns>The paginator.</returns>
-    internal static Paginator<T, TCursor> OfLink<TBody>(
-        string baseUrl,
-        Func<
-            string?,
-            CancellationToken,
-            global::System.Threading.Tasks.Task<ApiResult<TBody>>
-        > fetch,
-        Func<TBody, IEnumerable<T>?> items,
-        string requestPath,
-        CancellationToken cancellationToken
-    )
-    {
-        return new Paginator<T, TCursor>(() =>
-            LinkPagesAsync(
-                baseUrl,
-                fetch,
-                items,
-                result => LinkHeaderNext(result),
-                requestPath,
-                cancellationToken
-            )
-        );
     }
 
     /// <summary>
@@ -323,7 +270,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// or an offset or page number advanced by the items received (<paramref name="advance"/>). A
     /// page without a next cursor, or one whose has_more flag is false, is the last.
     /// </summary>
-    private static async IAsyncEnumerable<Page<T, TCursor>> CursorPagesAsync<TBody>(
+    internal static async IAsyncEnumerable<Page<T, TCursor>> CursorPagesAsync<TBody>(
         TCursor start,
         Func<
             TCursor,
@@ -332,7 +279,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
         > fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, TCursor>? next,
-        Func<TBody, bool>? hasMore,
+        Func<TBody, bool?>? hasMore,
         Func<TCursor, int, TCursor>? advance,
         string requestPath,
         CancellationToken callToken,
@@ -350,7 +297,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
             TBody? body = result.Data;
             List<T> list = body is null ? [] : Delivered(items(body));
             TCursor following = default!;
-            if (body is not null && (hasMore is null || hasMore(body)))
+            if (body is not null && (hasMore is null || hasMore(body) != false))
             {
                 following =
                     advance is null ? next!(body)
@@ -377,7 +324,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     }
 
     /// <summary>The pages of a list that is followed by a Link header or a next URL in the body.</summary>
-    private static async IAsyncEnumerable<Page<T, TCursor>> LinkPagesAsync<TBody>(
+    internal static async IAsyncEnumerable<Page<T, TCursor>> LinkPagesAsync<TBody>(
         string baseUrl,
         Func<
             string?,
@@ -434,7 +381,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     }
 
     /// <summary>The URL of the rel="next" link in a page's Link header, or null when it names none.</summary>
-    private static string? LinkHeaderNext<TBody>(ApiResult<TBody> result)
+    internal static string? LinkHeaderNext<TBody>(ApiResult<TBody> result)
     {
         return ResponseHeaders.FirstOf(result.Headers.GetValues("link")) is { } link
             ? LinkHeader.Next(link)

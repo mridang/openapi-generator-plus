@@ -602,9 +602,30 @@ public final class RustOperationView {
                 : RustTexts.text(RustTexts.copy(decorators().get("pagination")).get("paginatorCursor"));
     }
 
-    /** The constructors a paginator of a link or of a body is built with, in that order. */
+    /** The public factory that builds the paginator of the operation's paging style. */
     public String paginatorConstructor() {
-        return (is(decided().pagingLink()) ? "of_link" : "") + (is(decided().pagingBody()) ? "of_next_url" : "");
+        if (is(decided().pagingLink())) {
+            return "of_link";
+        }
+        if (is(decided().pagingBody())) {
+            return "of_next_url";
+        }
+        if (is(decided().pagingOffset())) {
+            return "of_offset";
+        }
+        return is(decided().pagingPage()) ? "of_page" : "of_cursor";
+    }
+
+    /** The public factory a fake paginator is built with, up to its fetch function. */
+    public String fakePaginatorHead() {
+        return urlPagedValue() ? "of_link(String::new(), " : "of_cursor(None, ";
+    }
+
+    /** The arguments that follow the fetch function of a fake paginator. */
+    public String fakePaginatorTail() {
+        return urlPagedValue()
+                ? "|_| Vec::new(), String::new()"
+                : "|_| Vec::new(), |_| None, |_| false, String::new()";
     }
 
     /** The request source argument: the streamed body when there is one, else none. */

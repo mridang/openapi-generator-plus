@@ -3900,12 +3900,13 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         ListPetCatalogOptions pageOptions = options ?? new ListPetCatalogOptions();
-        return Paginator<Pet, string?>.OfCursor<PetCatalogPage>(
+        return Paginator.OfCursor<Pet, string?, PetCatalogPage>(
             pageOptions.Cursor,
             (pageCursor, pageToken) =>
                 ListPetCatalogWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Items,
             page => page.NextCursor,
+            null,
             "/pet/catalog",
             cancellationToken
         );
@@ -4026,12 +4027,13 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         ListPetEventsOptions pageOptions = options ?? new ListPetEventsOptions();
-        return Paginator<string, string?>.OfCursor<PetEventPage>(
+        return Paginator.OfCursor<string, string?, PetEventPage>(
             pageOptions.Since,
             (pageCursor, pageToken) =>
                 ListPetEventsWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Events,
             page => page.Upto,
+            null,
             "/pet/events",
             cancellationToken
         );
@@ -4162,7 +4164,7 @@ public class PetApi : BaseApi, IPetApi
         CancellationToken cancellationToken = default
     )
     {
-        return Paginator<Pet, string?>.OfLink<List<Pet>>(
+        return Paginator.OfLink<Pet, List<Pet>>(
             Config.BaseUrl,
             (pageUrl, pageToken) => ListPetFeedPageAsync(options, pageUrl, pageToken),
             page => page,
@@ -4394,7 +4396,7 @@ public class PetApi : BaseApi, IPetApi
         CancellationToken cancellationToken = default
     )
     {
-        return Paginator<Pet, string?>.OfNextUrl<PetNextUrlPage>(
+        return Paginator.OfNextUrl<Pet, PetNextUrlPage>(
             Config.BaseUrl,
             (pageUrl, pageToken) => ListPetNextUrlPageAsync(options, pageUrl, pageToken),
             page => page.Items,
@@ -4519,12 +4521,13 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         ListPetNotesOptions pageOptions = options ?? new ListPetNotesOptions();
-        return Paginator<string, string?>.OfCursor<PetNotePage>(
+        return Paginator.OfCursor<string, string?, PetNotePage>(
             pageOptions.Pos,
             (pageCursor, pageToken) =>
                 ListPetNotesWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Rows,
             page => page.Following,
+            null,
             "/pet/notes",
             cancellationToken
         );
@@ -4660,13 +4663,12 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         ListPetOffsetsOptions pageOptions = options ?? new ListPetOffsetsOptions();
-        return Paginator<Pet, int?>.OfOffset<PetOffsetPage>(
+        return Paginator.OfOffset<Pet, PetOffsetPage>(
             pageOptions.Offset,
             (pageCursor, pageToken) =>
                 ListPetOffsetsWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Items,
-            page => page.HasMore != false,
-            (sent, count) => (sent ?? 0) + count,
+            page => page.HasMore,
             "/pet/offsets",
             cancellationToken
         );
@@ -4802,13 +4804,12 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         ListPetPageNumbersOptions pageOptions = options ?? new ListPetPageNumbersOptions();
-        return Paginator<Pet, int?>.OfPage<PetPageNumberPage>(
+        return Paginator.OfPage<Pet, PetPageNumberPage>(
             pageOptions.Page,
             (pageCursor, pageToken) =>
                 ListPetPageNumbersWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Items,
-            page => page.HasMore != false,
-            (sent, _) => (sent ?? 1) + 1,
+            page => page.HasMore,
             "/pet/pages",
             cancellationToken
         );
@@ -4945,13 +4946,13 @@ public class PetApi : BaseApi, IPetApi
     )
     {
         ListPetsAfterOptions pageOptions = options ?? new ListPetsAfterOptions();
-        return Paginator<Pet, string?>.OfId<PetAfterPage>(
+        return Paginator.OfCursor<Pet, string?, PetAfterPage>(
             pageOptions.StartingAfter,
             (pageCursor, pageToken) =>
                 ListPetsAfterWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Data,
             page => page.LastId,
-            page => page.HasMore != false,
+            page => page.HasMore,
             "/pet/after",
             cancellationToken
         );
@@ -5734,12 +5735,13 @@ public class PetApi : BaseApi, IPetApi
     {
         ArgumentNullException.ThrowIfNull(options);
         SearchPetsByOwnerOptions pageOptions = options;
-        return Paginator<string, string?>.OfCursor<PetNotePage>(
+        return Paginator.OfCursor<string, string?, PetNotePage>(
             pageOptions.Cursor,
             (pageCursor, pageToken) =>
                 SearchPetsByOwnerWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
             page => page.Rows,
             page => page.Following,
+            null,
             "/pet/search",
             cancellationToken
         );

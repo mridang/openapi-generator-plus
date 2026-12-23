@@ -1831,9 +1831,14 @@ impl PetApiTrait for FakePetApi {
             "list_pet_catalog_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        Paginator::of_cursor(
+            None,
+            |_| Box::pin(std::future::ready(Err(FakePetApi::fresh_failure()))),
+            |_| Vec::new(),
+            |_| None,
+            |_| false,
+            String::new(),
+        )
     }
     fn list_pet_events(
         &self,
@@ -1867,9 +1872,14 @@ impl PetApiTrait for FakePetApi {
             "list_pet_events_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        Paginator::of_cursor(
+            None,
+            |_| Box::pin(std::future::ready(Err(FakePetApi::fresh_failure()))),
+            |_| Vec::new(),
+            |_| None,
+            |_| false,
+            String::new(),
+        )
     }
     fn list_pet_feed(
         &self,
@@ -1903,9 +1913,12 @@ impl PetApiTrait for FakePetApi {
             "list_pet_feed_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        Paginator::of_link(
+            String::new(),
+            |_| Box::pin(std::future::ready(Err(FakePetApi::fresh_failure()))),
+            |_| Vec::new(),
+            String::new(),
+        )
     }
     fn list_pet_matches(
         &self,
@@ -1962,9 +1975,12 @@ impl PetApiTrait for FakePetApi {
             "list_pet_next_url_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        Paginator::of_link(
+            String::new(),
+            |_| Box::pin(std::future::ready(Err(FakePetApi::fresh_failure()))),
+            |_| Vec::new(),
+            String::new(),
+        )
     }
     fn list_pet_notes(
         &self,
@@ -1998,9 +2014,14 @@ impl PetApiTrait for FakePetApi {
             "list_pet_notes_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        Paginator::of_cursor(
+            None,
+            |_| Box::pin(std::future::ready(Err(FakePetApi::fresh_failure()))),
+            |_| Vec::new(),
+            |_| None,
+            |_| false,
+            String::new(),
+        )
     }
     fn list_pet_offsets(
         &self,
@@ -2034,9 +2055,14 @@ impl PetApiTrait for FakePetApi {
             "list_pet_offsets_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        Paginator::of_cursor(
+            None,
+            |_| Box::pin(std::future::ready(Err(FakePetApi::fresh_failure()))),
+            |_| Vec::new(),
+            |_| None,
+            |_| false,
+            String::new(),
+        )
     }
     fn list_pet_page_numbers(
         &self,
@@ -2070,9 +2096,14 @@ impl PetApiTrait for FakePetApi {
             "list_pet_page_numbers_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        Paginator::of_cursor(
+            None,
+            |_| Box::pin(std::future::ready(Err(FakePetApi::fresh_failure()))),
+            |_| Vec::new(),
+            |_| None,
+            |_| false,
+            String::new(),
+        )
     }
     fn list_pets_after(
         &self,
@@ -2106,9 +2137,14 @@ impl PetApiTrait for FakePetApi {
             "list_pets_after_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        Paginator::of_cursor(
+            None,
+            |_| Box::pin(std::future::ready(Err(FakePetApi::fresh_failure()))),
+            |_| Vec::new(),
+            |_| None,
+            |_| false,
+            String::new(),
+        )
     }
     fn post_note(
         &self,
@@ -2304,9 +2340,14 @@ impl PetApiTrait for FakePetApi {
             "search_pets_by_owner_pages( options={})",
             options.is_some()
         ));
-        Paginator::from_pages(|| {
-            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
-        })
+        Paginator::of_cursor(
+            None,
+            |_| Box::pin(std::future::ready(Err(FakePetApi::fresh_failure()))),
+            |_| Vec::new(),
+            |_| None,
+            |_| false,
+            String::new(),
+        )
     }
     fn set_pet_avatar(
         &self,

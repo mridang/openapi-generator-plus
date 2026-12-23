@@ -1302,7 +1302,7 @@ impl {{classname}} {
         let request_content_type: Option<String> = request_content_type.map(str::to_string);
 {{/vendorExtensions.rust.when.multipleConsumes}}
 {{#vendorExtensions.rust.when.cursorPaged}}
-        Paginator::of_cursor(
+        Paginator::{{{vendorExtensions.rust.paginatorConstructor}}}(
             base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{{vendorExtensions.rust.cursorCloneSuffix}}}),
             move |cursor: Option<{{{vendorExtensions.op.pagination.cursorType}}}>| -> PageFuture<{{{returnType}}}> {
                 let api = api.clone();
@@ -1342,17 +1342,11 @@ impl {{classname}} {
             },
             |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.itemsPropertyName}}.items_of(),
 {{#vendorExtensions.rust.when.pagingToken}}
-            |page: &{{{returnType}}}, _: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, _: usize| page.{{vendorExtensions.op.pagination.responsePropertyName}}.cursor_of(),
+            |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.responsePropertyName}}.cursor_of(),
 {{/vendorExtensions.rust.when.pagingToken}}
 {{#vendorExtensions.rust.when.pagingId}}
-            |page: &{{{returnType}}}, _: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, _: usize| page.{{vendorExtensions.op.pagination.responsePropertyName}}.cursor_of(),
+            |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.responsePropertyName}}.cursor_of(),
 {{/vendorExtensions.rust.when.pagingId}}
-{{#vendorExtensions.rust.when.pagingOffset}}
-            |_: &{{{returnType}}}, sent: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, count: usize| if count == 0 { None } else { Some(sent.copied().unwrap_or(0) + count as {{{vendorExtensions.op.pagination.cursorType}}}) },
-{{/vendorExtensions.rust.when.pagingOffset}}
-{{#vendorExtensions.rust.when.pagingPage}}
-            |_: &{{{returnType}}}, sent: Option<&{{{vendorExtensions.op.pagination.cursorType}}}>, count: usize| if count == 0 { None } else { Some(sent.copied().unwrap_or(1) + 1) },
-{{/vendorExtensions.rust.when.pagingPage}}
 {{#vendorExtensions.rust.when.readsHasMoreFlag}}
             |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.hasMorePropertyName}}.more_of(),
 {{/vendorExtensions.rust.when.readsHasMoreFlag}}

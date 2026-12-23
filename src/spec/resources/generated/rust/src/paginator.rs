@@ -221,10 +221,9 @@ where
     C: Send + 'static,
     B: Send + 'static,
 {
-    /// Creates a paginator from a function that opens a fresh stream of pages
-    /// every time it is called. The generated `_pages` methods use the two
-    /// functions below instead.
-    pub fn from_pages<F, S>(open: F) -> Self
+    /// Makes a paginator from a function that opens a fresh stream of pages
+    /// every time it is called; the public factories are built on it.
+    pub(crate) fn from_pages<F, S>(open: F) -> Self
     where
         F: Fn() -> S + Send + Sync + 'static,
         S: Stream<Item = Result<Page<T, C, B>, Failure>> + Send + 'static,
@@ -268,17 +267,43 @@ where
     C: CursorValue,
     B: Send + 'static,
 {
-    /// Creates a paginator that follows a cursor: a token, the id of the last
-    /// item, an offset or a page number. Used by the generated `_pages` methods.
+    /// Creates a paginator that follows a cursor: a token or the id of the last
+    /// item. Used by the generated `_pages` methods.
     ///
     /// `start` is the cursor of the first request (`None` starts at the
     /// beginning), `fetch` sends the request for a cursor and `items` reads the
-    /// items of a decoded page. `next` reads the cursor of the page after it from
-    /// the page, the cursor that was sent for it (`None` for the first request)
-    /// and the number of items it held; an absent or empty cursor ends the list,
-    /// and so does a page after which `more` is false. `request_path` is the path
-    /// of the operation, for errors.
+    /// items of a decoded page. `next` reads the cursor of the next page from a
+    /// decoded page; an absent or empty cursor ends the list, and so does a page
+    /// for which `has_more` is false. `request_path` is the path of the
+    /// operation, for errors.
     pub fn of_cursor<F, I, N, M>(
+        start: Option<C>,
+        fetch: F,
+        items: I,
+        next: N,
+        has_more: M,
+        request_path: String,
+    ) -> Self
+    where
+        F: Fn(Option<C>) -> PageFuture<B> + Send + Sync + 'static,
+        I: Fn(&B) -> Vec<T> + Send + Sync + 'static,
+        N: Fn(&B) -> Option<C> + Send + Sync + 'static,
+        M: Fn(&B) -> bool + Send + Sync + 'static,
+    {
+        Self::of_sent(
+            start,
+            fetch,
+            items,
+            move |page: &B, _: Option<&C>, _: usize| next(page),
+            has_more,
+            request_path,
+        )
+    }
+
+    /// The shared reader of the cursor-driven lists: `next` computes the cursor
+    /// of the next request from the page, the cursor that was sent for it and
+    /// the number of items it held.
+    fn of_sent<F, I, N, M>(
         start: Option<C>,
         fetch: F,
         items: I,
@@ -353,6 +378,84 @@ where
                 }
             })
         })
+    }
+}
+
+impl<T, B> Paginator<T, i32, B>
+where
+    T: Send + 'static,
+    B: Send + 'static,
+{
+    /// Creates a paginator that follows an offset: the next offset is the offset
+    /// sent plus the items received, and the list ends on an empty page or on a
+    /// page for which `has_more` is false. Used by the generated `_pages` methods.
+    ///
+    /// `start` is the offset of the first request (`None` sends none), `fetch`
+    /// sends the request for an offset and `items` reads the items of a decoded
+    /// page. `request_path` is the path of the operation, for errors.
+    pub fn of_offset<F, I, M>(
+        start: Option<i32>,
+        fetch: F,
+        items: I,
+        has_more: M,
+        request_path: String,
+    ) -> Self
+    where
+        F: Fn(Option<i32>) -> PageFuture<B> + Send + Sync + 'static,
+        I: Fn(&B) -> Vec<T> + Send + Sync + 'static,
+        M: Fn(&B) -> bool + Send + Sync + 'static,
+    {
+        Self::of_sent(
+            start,
+            fetch,
+            items,
+            |_: &B, sent: Option<&i32>, count: usize| {
+                if count == 0 {
+                    None
+                } else {
+                    Some(sent.copied().unwrap_or(0) + count as i32)
+                }
+            },
+            has_more,
+            request_path,
+        )
+    }
+
+    /// Creates a paginator that counts pages: the first request sends the page
+    /// number given, or none, and each next request sends the page after the one
+    /// it asked for. The list ends on an empty page or on a page for which
+    /// `has_more` is false. Used by the generated `_pages` methods.
+    ///
+    /// `start` is the page number of the first request (`None` sends none, which
+    /// the server reads as page 1), `fetch` sends the request for a page number
+    /// and `items` reads the items of a decoded page. `request_path` is the path
+    /// of the operation, for errors.
+    pub fn of_page<F, I, M>(
+        start: Option<i32>,
+        fetch: F,
+        items: I,
+        has_more: M,
+        request_path: String,
+    ) -> Self
+    where
+        F: Fn(Option<i32>) -> PageFuture<B> + Send + Sync + 'static,
+        I: Fn(&B) -> Vec<T> + Send + Sync + 'static,
+        M: Fn(&B) -> bool + Send + Sync + 'static,
+    {
+        Self::of_sent(
+            start,
+            fetch,
+            items,
+            |_: &B, sent: Option<&i32>, count: usize| {
+                if count == 0 {
+                    None
+                } else {
+                    Some(sent.copied().unwrap_or(1) + 1)
+                }
+            },
+            has_more,
+            request_path,
+        )
     }
 }
 
