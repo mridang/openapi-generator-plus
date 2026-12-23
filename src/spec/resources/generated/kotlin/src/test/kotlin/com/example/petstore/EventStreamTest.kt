@@ -411,7 +411,7 @@ class EventStreamTest {
 
     @Test
     @Tag("sse009")
-    @DisplayName("an SSE GET stream stops after five failed reconnects by default and raises the last failure")
+    @DisplayName("an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure")
     fun anSSEGETStreamStopsAfterFiveFailedReconnectsByDefaultAndRaisesTheLastFailure() {
         runBlocking {
             val script = EventScript("")
@@ -437,7 +437,7 @@ class EventStreamTest {
 
     @Test
     @Tag("sse011")
-    @DisplayName("an SSE stream does not reconnect after a 204 a 4xx or a non event stream response")
+    @DisplayName("an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream")
     fun anSSEStreamDoesNotReconnectAfterA204A4xxOrANonEventStreamResponse() {
         runBlocking {
             val none = EventScript(noContent())

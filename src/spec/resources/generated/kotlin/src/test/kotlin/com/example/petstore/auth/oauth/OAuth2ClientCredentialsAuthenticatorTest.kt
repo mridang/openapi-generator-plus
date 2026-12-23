@@ -98,7 +98,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwoclientcred011")
-    @DisplayName("sends client id and secret")
+    @DisplayName("the token request sends the client id and secret")
     fun sendsClientIdAndSecret() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
@@ -160,7 +160,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwoauthcode014")
-    @DisplayName("get host returns configured host")
+    @DisplayName("the authenticator host is the configured host")
     fun getHostReturnsConfiguredHost() {
         val auth = createAuthenticator()
 
@@ -282,7 +282,7 @@ class OAuth2ClientCredentialsAuthenticatorTest {
 
     @Test
     @Tag("authbasic006")
-    @DisplayName("redacts secret")
+    @DisplayName("the string form of a client credentials authenticator masks the client secret")
     fun redactsSecret() {
         val auth = createAuthenticator()
         val rendered = auth.toString()

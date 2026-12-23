@@ -35,7 +35,7 @@ class ApiResultTest {
 
     @Test
     @Tag("results001")
-    @DisplayName("allows nil data for empty responses")
+    @DisplayName("an API result allows null data for an empty response")
     fun allowsNullData() {
         val result =
             ApiResult<String>(
@@ -74,7 +74,7 @@ class ApiResultTest {
 
     @Test
     @Tag("results002")
-    @DisplayName("exposes headers")
+    @DisplayName("an API result exposes the response headers it was built with")
     fun exposesHeaders() {
         val result = ApiResult(200, "x", "raw", ResponseHeaders.of(mapOf("X-Request-ID" to listOf("abc"))))
         assertEquals(ResponseHeaders.of(mapOf("X-Request-ID" to listOf("abc"))), result.headers)

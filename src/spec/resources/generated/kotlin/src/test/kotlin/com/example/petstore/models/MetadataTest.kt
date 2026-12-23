@@ -73,7 +73,7 @@ class MetadataTest {
 
     @Test
     @Tag("models012")
-    @DisplayName("to string dumps the fields and the additional properties map")
+    @DisplayName("the string form shows the fields and the additional properties map")
     fun toStringDumpsTheFieldsAndTheAdditionalPropertiesMap() {
         val metadata = Metadata()
         metadata.additionalProperties["customField"] = "hello"
@@ -179,7 +179,7 @@ class MetadataTest {
 
     @Test
     @Tag("models011")
-    @DisplayName("test round trip preserves additional properties")
+    @DisplayName("a round trip preserves additional properties")
     fun testRoundTripPreservesAdditionalProperties() {
         val original = Metadata(additionalProperties = mutableMapOf("customField" to "hello", "anotherField" to "world"))
         val serializer = ObjectSerializer()
@@ -296,7 +296,7 @@ class MetadataTest {
 
     @Test
     @Tag("models029")
-    @DisplayName("a free form additional Properties keeps accepting and returning any JSON value")
+    @DisplayName("a free-form additionalProperties keeps accepting and returning any JSON value")
     fun testFreeFormAdditionalPropertiesKeepAnyValue() {
         val serializer = ObjectSerializer()
         val freeform = serializer.deserialize<Freeform>("{\"a\":1,\"b\":\"x\",\"c\":[true],\"d\":null}")
@@ -309,7 +309,7 @@ class MetadataTest {
 
     @Test
     @Tag("models010")
-    @DisplayName("test declared property wins over colliding additional property")
+    @DisplayName("a declared property wins over a colliding additional property")
     fun testDeclaredPropertyWinsOverCollidingAdditionalProperty() {
         val serializer = ObjectSerializer()
         val metadata = Metadata(createdAt = OffsetDateTime.parse("2024-01-01T00:00:00Z"))

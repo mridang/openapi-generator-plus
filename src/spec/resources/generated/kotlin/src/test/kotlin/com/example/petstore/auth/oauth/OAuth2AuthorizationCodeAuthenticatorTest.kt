@@ -106,7 +106,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwoauthcode023")
-    @DisplayName("the authorization url carries APKCES 256 challenge that the code exchange proves")
+    @DisplayName("the authorization URL carries a PKCE S256 challenge that the code exchange proves")
     fun theAuthorizationUrlCarriesAPKCES256ChallengeThatTheCodeExchangeProves() {
         val url = createAuthenticator().buildAuthorizationUrl("st")
 
@@ -394,7 +394,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwoauthcode027")
-    @DisplayName("throws before exchange code called")
+    @DisplayName("asking for headers before the code is exchanged raises an error")
     fun throwsBeforeExchangeCodeCalled() {
         val auth = createAuthenticator()
 
@@ -405,7 +405,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwoauthcode014")
-    @DisplayName("get host returns configured host")
+    @DisplayName("the authenticator host is the configured host")
     fun getHostReturnsConfiguredHost() {
         val auth = createAuthenticator()
 
@@ -465,7 +465,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
     @Test
     @Tag("authbasic006")
-    @DisplayName("redacts secret")
+    @DisplayName("the string form of an authorization code authenticator masks the client secret")
     fun redactsSecret() {
         val auth = createAuthenticator()
         val rendered = auth.toString()
@@ -627,7 +627,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
     @Test
     @Tag("auth014")
-    @DisplayName("the authorization URL encodes spaces between scopes as 20 never as a plus sign")
+    @DisplayName("the authorization URL encodes spaces between scopes as %20 and never as a plus sign")
     fun theAuthorizationURLEncodesSpacesBetweenScopesAs20NeverAsAPlusSign() {
         val url = createAuthenticator().buildAuthorizationUrl()
         assertTrue(url.contains("scope=read%20write"), url)
@@ -655,7 +655,7 @@ class OAuth2AuthorizationCodeAuthenticatorTest {
 
     @Test
     @Tag("auth020")
-    @DisplayName("a PKCE code verifier is sent only with the first code exchange never with a refresh")
+    @DisplayName("a PKCE code verifier is sent only with the first code exchange and never with a refresh")
     fun apkceCodeVerifierIsSentOnlyWithTheFirstCodeExchangeNeverWithARefresh() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","refresh_token":"ref1","expires_in":0}""")

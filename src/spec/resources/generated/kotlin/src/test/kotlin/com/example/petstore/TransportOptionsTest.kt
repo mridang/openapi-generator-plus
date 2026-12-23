@@ -42,7 +42,7 @@ class TransportOptionsTest {
     inner class Defaults {
         @Test
         @Tag("options043")
-        @DisplayName("verify Ssl defaults to true")
+        @DisplayName("the verifySsl option defaults to true")
         fun verifySslDefaultsToTrue() {
             val opts = TransportOptions.builder().build()
             assertTrue(opts.verifySsl)
@@ -50,7 +50,7 @@ class TransportOptionsTest {
 
         @Test
         @Tag("options018")
-        @DisplayName("ca Cert Path defaults to null")
+        @DisplayName("the caCertPath option defaults to null")
         fun caCertPathDefaultsToNull() {
             val opts = TransportOptions.builder().build()
             assertNull(opts.caCertPath)
@@ -132,7 +132,7 @@ class TransportOptionsTest {
 
         @Test
         @Tag("options020")
-        @DisplayName("follow Redirects defaults to true")
+        @DisplayName("the followRedirects option defaults to true")
         fun followRedirectsDefaultsToTrue() {
             val opts = TransportOptions.builder().build()
             assertTrue(opts.followRedirects)
@@ -140,7 +140,7 @@ class TransportOptionsTest {
 
         @Test
         @Tag("options025")
-        @DisplayName("max Redirects defaults to null")
+        @DisplayName("the maxRedirects option defaults to null")
         fun maxRedirectsDefaultsToNull() {
             val opts = TransportOptions.builder().build()
             assertNull(opts.maxRedirects)
@@ -185,7 +185,7 @@ class TransportOptionsTest {
     inner class RedirectDefaults {
         @Test
         @Tag("options021")
-        @DisplayName("follow Redirects defaults to true with null max Redirects")
+        @DisplayName("the followRedirects option defaults to true with a null maxRedirects")
         fun followRedirectsDefaultsToTrueWithNullMaxRedirects() {
             val opts =
                 TransportOptions
@@ -203,7 +203,7 @@ class TransportOptionsTest {
     inner class SettingAllFields {
         @Test
         @Tag("config010")
-        @DisplayName("builder sets all fields")
+        @DisplayName("the builder carries every field it was given onto the built object")
         fun builderSetsAllFields() {
             val opts =
                 TransportOptions
@@ -445,7 +445,7 @@ class TransportOptionsTest {
 
         @Test
         @Tag("options044")
-        @DisplayName("README names the builder setter that rejects a SOCKS proxy")
+        @DisplayName("the README names the builder setter that rejects a SOCKS proxy")
         fun readmeNamesTheBuilderProxySetter() {
             val readme = java.io.File("README.md").readText()
             assertTrue(
@@ -549,7 +549,7 @@ class TransportOptionsTest {
 
         @Test
         @Tag("config006")
-        @DisplayName("builder produces independent instances")
+        @DisplayName("two objects built from one builder are separate instances")
         fun builderProducesIndependentInstances() {
             val builder = TransportOptions.builder().verifySsl(false)
             val first = builder.build()
@@ -959,7 +959,7 @@ class TransportOptionsTest {
 
     @Test
     @Tag("misc186")
-    @DisplayName("a non connection HTTP connection value or one with a CA bundle is refused when built")
+    @DisplayName("a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built")
     fun aNonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt() {
         assertThrows(IllegalArgumentException::class.java) {
             TransportOptions

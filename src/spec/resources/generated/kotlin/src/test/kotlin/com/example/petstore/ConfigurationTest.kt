@@ -82,7 +82,7 @@ class ConfigurationTest {
 
         @Test
         @Tag("config017")
-        @DisplayName("configuration is immutable")
+        @DisplayName("a built configuration cannot be modified")
         fun defaultHeadersAreUnmodifiable() {
             val config =
                 Configuration
@@ -106,7 +106,7 @@ class ConfigurationTest {
 
         @Test
         @Tag("config010")
-        @DisplayName("builder sets all fields")
+        @DisplayName("the builder carries every field it was given onto the built object")
         fun builderSetsEveryField() {
             val config =
                 Configuration
@@ -286,7 +286,7 @@ class ConfigurationTest {
 
         @Test
         @Tag("config001")
-        @DisplayName("base Url overrides server")
+        @DisplayName("a base URL set on the builder takes precedence over a chosen server")
         fun baseUrlOverridesServerUrl() {
             val server =
                 ServerConfiguration(
@@ -354,7 +354,7 @@ class ConfigurationTest {
     inner class CopyIsolation {
         @Test
         @Tag("config006")
-        @DisplayName("builder produces independent instances")
+        @DisplayName("two objects built from one builder are separate instances")
         fun builderReturnsNewConfiguration() {
             val builder = Configuration.builder().baseUrl("https://example.com")
             val first = builder.build()
@@ -407,7 +407,7 @@ class ConfigurationTest {
 
         @Test
         @Tag("config003")
-        @DisplayName("builder is fluent")
+        @DisplayName("every builder setter returns the same builder so calls chain")
         fun builderMethodsAreFluent() {
             val builder = Configuration.builder()
             val server = ServerConfiguration("https://example.com", null, emptyMap())

@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test
 class ApiKeyAuthenticatorTest {
     @Test
     @Tag("authapikey014")
-    @DisplayName("valid header key passes")
+    @DisplayName("a valid header API key is added to the request headers")
     fun validHeaderKeyPasses() =
         runBlocking {
             val auth =
@@ -35,7 +35,7 @@ class ApiKeyAuthenticatorTest {
 
     @Test
     @Tag("authapikey015")
-    @DisplayName("valid query key is exposed in query params")
+    @DisplayName("a valid query API key is exposed in the query parameters and not in the headers")
     fun validQueryKeyPasses() {
         val auth =
             ApiKeyAuthenticator(
@@ -50,7 +50,7 @@ class ApiKeyAuthenticatorTest {
 
     @Test
     @Tag("authapikey013")
-    @DisplayName("valid cookie key passes")
+    @DisplayName("a valid cookie API key is added to the request cookies")
     fun validCookieKeyPasses() {
         val auth =
             ApiKeyAuthenticator(
@@ -211,7 +211,7 @@ class ApiKeyAuthenticatorTest {
 
     @Test
     @Tag("authapikey016")
-    @DisplayName("valid query key passes")
+    @DisplayName("a valid query API key is added to the query parameters")
     fun validQueryKeyPassesAndIsExposed() {
         val auth =
             ApiKeyAuthenticator(
@@ -258,7 +258,7 @@ class ApiKeyAuthenticatorTest {
      */
     @Test
     @Tag("authapikey010")
-    @DisplayName("redacts the API key in to String")
+    @DisplayName("the string form of an API key authenticator masks the key")
     fun redactsSecret() {
         val auth =
             ApiKeyAuthenticator(
