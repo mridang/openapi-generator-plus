@@ -1295,7 +1295,7 @@ public class ValueSerializerTest
         Assert.Equal("", ValueSerializer.Serialize("", "path", "string"));
     }
 
-    [Fact(DisplayName = "path encoding parity null returns empty")]
+    [Fact(DisplayName = "a null path value is written as an empty string")]
     [Trait("bhv", "serializationparam070")]
     public void PathEncodingParityNullReturnsEmpty()
     {

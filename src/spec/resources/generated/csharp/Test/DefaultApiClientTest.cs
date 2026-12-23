@@ -30,7 +30,7 @@ public class DefaultApiClientTest
         _fixture = fixture;
     }
 
-    [Fact(DisplayName = "handles null")]
+    [Fact(DisplayName = "a request with no body is answered with status 200")]
     [Trait("bhv", "serializationobject183")]
     public async global::System.Threading.Tasks.Task HandlesNull()
     {

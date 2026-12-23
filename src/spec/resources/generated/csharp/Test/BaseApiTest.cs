@@ -3838,7 +3838,7 @@ public class BaseApiTest
         }
     }
 
-    [Fact(DisplayName = "handles empty query params")]
+    [Fact(DisplayName = "a call with no query parameters sends no query string")]
     [Trait("bhv", "serializationwire015")]
     public async global::System.Threading.Tasks.Task HandlesEmptyQueryParams()
     {
