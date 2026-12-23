@@ -806,6 +806,7 @@ langelixir094 | An object none of whose keys a variant of a union knows is refus
 langelixir095 | Closing an SSE stream frees its table and ends a read that is in progress
 langelixir096 | A call on the token manager waits as long as the token request in flight takes instead of exiting after five seconds
 langelixir097 | The debug text of a JSON Lines stream names its lines read and its status code
+langelixir098 | A later hook of a chain that exits or throws from start is reported to the observers already started as an exit or throw tuple
 langgo001 | Multipart model part uses wire keys.
 langgo002 | A multipart file part takes the field name as its filename and its content type from that name's extension, application/octet-stream when it has none.
 langgo003 | Upload field accepts an io reader.

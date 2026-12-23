@@ -97,7 +97,11 @@ defmodule PetstoreClient.CallHook do
   catch
     kind, reason ->
       error =
-        if kind == :error, do: Exception.normalize(kind, reason, __STACKTRACE__), else: reason
+        case kind do
+          :error -> Exception.normalize(kind, reason, __STACKTRACE__)
+          :exit -> {:exit, reason}
+          :throw -> {:throw, reason}
+        end
 
       finish(observers, %CallOutcome{
         status_code: 0,
