@@ -261,6 +261,7 @@ loop dartReadmeRepositoryUrl
 loop dartRepositoryUrl
 loop dartRequired
 loop dartSchemeDescriptions
+loop dartScopeRows
 loop dartSchemes
 loop dartServerSections
 loop dartServers
