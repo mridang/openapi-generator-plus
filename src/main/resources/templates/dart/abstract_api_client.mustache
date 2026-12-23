@@ -735,7 +735,7 @@ abstract class AbstractApiClient
     required bool streamed,
   }) async {
     /* The trigger package:http aborts the request with, on every hop. */
-    final trigger = cancel?.whenCancelled;
+    final trigger = cancel == null ? null : whenCancelled(cancel);
     final merged = <String, String>{};
 
     /* A call header replaces a default header of the same name whatever the

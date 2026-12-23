@@ -712,6 +712,7 @@ langdart087 | A call made during an exchange waits for it, and is served by the 
 langdart088 | Two exchanges at the same time run one after the other, and the failure of the second keeps the session of the first
 langdart089 | The instant of a wall clock time at a positive offset is kept and written in UTC
 langdart090 | The instant of a wall clock time at a negative offset is kept and written in UTC
+langdart091 | The public cancellation token has cancel and isCancelled only, and its cancellation future is private.
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.
@@ -1503,6 +1504,7 @@ langpython209 | A cookie value is fully percent-encoded on the wire.
 langpython216 | Python accepts a value outside the declared constraints at decode (D210).
 langpython217 | A canonical uuid given as a string to a uuid parameter is written in lower case.
 langpython218 | A refused token is dropped on a worker thread, so the event loop never waits for a token request of another call
+langpython219 | The public cancellation token has a cancel method and an is_cancelled flag, and its listener hook is private.
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values

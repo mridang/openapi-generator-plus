@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
 import 'package:{{packageName}}/{{packageName}}.dart';
+import 'package:{{packageName}}/src/cancellation_token.dart' as internal;
 
 void main() {
   group('TransportOptions', () {
@@ -14,6 +15,20 @@ void main() {
           TransportOptions.builder().cancellationToken(cancellation).build();
 
       expect(identical(options.cancellationToken, cancellation), isTrue);
+    });
+
+    test('the cancellation future of a token is an internal helper that completes on cancel', tags: ['langdart091'], () async {
+      final cancellation = CancellationToken();
+      var completed = false;
+      final waiting = internal.whenCancelled(cancellation).then((_) => completed = true);
+
+      await Future<void>.delayed(Duration.zero);
+      expect(completed, isFalse);
+      cancellation.cancel();
+      await waiting;
+
+      expect(completed, isTrue);
+      expect(cancellation.isCancelled, isTrue);
     });
 
     test('a zero timeout is refused when the configuration is built with an argument error', tags: ['misc134'], () {

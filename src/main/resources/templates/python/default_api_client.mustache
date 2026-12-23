@@ -1167,7 +1167,7 @@ class DefaultApiClient:
         token = self._transport_options.cancellation_token
         if token is None:
             return lambda: None
-        return token.on_cancel(handle.cancel)
+        return token._on_cancel(handle.cancel)
 
     @staticmethod
     def _abort_response(response: Any) -> None:
