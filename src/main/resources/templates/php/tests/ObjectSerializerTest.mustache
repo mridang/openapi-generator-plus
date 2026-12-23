@@ -689,7 +689,7 @@ test('serializing null writes the JSON literal null', function (): void {
     expect($json)->toBe('null');
 })->group('serializationobject087');
 
-test('serializing null writes the JSON literal null', function (): void {
+test('a null value is serialized to the JSON text null', function (): void {
     expect(ObjectSerializer::serialize(null))->toBe('null');
 })->group('serializationobject183');
 
