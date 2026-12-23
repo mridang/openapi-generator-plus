@@ -32,27 +32,27 @@ test('a valid query API key is added to the query parameters', function (): void
     expect($auth->getQueryParams())->toBe(['api_key' => 'abc123']);
 })->group('authapikey016');
 
-test('QUERY location accepts a non ASCII key', function (): void {
+test('the query location accepts a non-ASCII API key', function (): void {
     $auth = new ApiKeyAuthenticator('https://api.example.com', 'api_key', 'kéy', ApiKeyLocation::QUERY);
     expect($auth->getQueryParams())->toBe(['api_key' => 'kéy']);
 })->group('authapikey009');
 
-test('empty key header throws at construction', function (): void {
+test('an empty header API key is refused at construction', function (): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', '', ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
 })->group('authapikey005');
 
-test('empty key query throws at construction', function (): void {
+test('an empty query API key is refused at construction', function (): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'api_key', '', ApiKeyLocation::QUERY))
         ->toThrow(\InvalidArgumentException::class);
 })->group('authapikey006');
 
-test('empty key cookie throws at construction', function (): void {
+test('an empty cookie API key is refused at construction', function (): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'session', '', ApiKeyLocation::COOKIE))
         ->toThrow(\InvalidArgumentException::class);
 })->group('authapikey004');
 
-test('whitespace only key throws at construction', function (): void {
+test('an API key made only of whitespace is refused at construction', function (): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'X-API-Key', '   ', ApiKeyLocation::HEADER))
         ->toThrow(\InvalidArgumentException::class);
 })->group('authapikey017');
@@ -78,13 +78,13 @@ test('a Unicode space is not blank and is a valid query key', function (string $
     'em space' => ["\u{2003}"],
 ]);
 
-test('crlf in query key throws at construction', function (): void {
+test('a CR or LF in a query API key is refused at construction', function (): void {
     // CR/LF/NUL are forbidden control characters in ALL locations.
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'api_key', "abc\r\n", ApiKeyLocation::QUERY))
         ->toThrow(\InvalidArgumentException::class);
 })->group('authapikey003');
 
-test('crlf in cookie key throws at construction', function (): void {
+test('a CR or LF in a cookie API key is refused at construction', function (): void {
     expect(fn () => new ApiKeyAuthenticator('https://api.example.com', 'session', "abc\n", ApiKeyLocation::COOKIE))
         ->toThrow(\InvalidArgumentException::class);
 })->group('authapikey002');
@@ -483,15 +483,15 @@ test('generated API key scheme wrappers mask the key in their debug output', fun
     expect($wrappers)->toBeGreaterThan(0);
 })->group('authapikey025');
 
-test('an empty environment variable for the Api Key Header scheme counts as unset', function (): void {
+test('an empty environment variable for the API key header scheme counts as unset', function (): void {
     assertApiKeyWrappersRefuseEmptyVariable('header');
 })->group('authscheme005');
 
-test('an empty environment variable for the Api Key Query scheme counts as unset', function (): void {
+test('an empty environment variable for the API key query scheme counts as unset', function (): void {
     assertApiKeyWrappersRefuseEmptyVariable('query');
 })->group('authscheme006');
 
-test('an empty environment variable for the Session Cookie scheme counts as unset', function (): void {
+test('an empty environment variable for the session cookie scheme counts as unset', function (): void {
     assertApiKeyWrappersRefuseEmptyVariable('cookie');
 })->group('authscheme007');
 

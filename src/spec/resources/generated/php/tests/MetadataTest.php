@@ -55,7 +55,7 @@ test('undeclared keys are captured into additional properties', function (): voi
     expect($metadata->additionalProperties)->toHaveCount(0);
 })->group('models001');
 
-test('deserialize empty object', function (): void {
+test('an empty JSON object decodes to an empty model', function (): void {
     /** @var Metadata $metadata */
     $metadata = ObjectSerializer::deserialize('{}', Metadata::class);
 

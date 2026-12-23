@@ -21,7 +21,7 @@ test('already prefixed token is not doubled', function (): void {
     expect($headers['Authorization'])->toBe('Bearer xyz');
 })->group('authbearer003');
 
-test('lowercase bearer prefix is stripped', function (): void {
+test('a lowercase bearer prefix on the token is stripped', function (): void {
     $auth = new BearerAuthenticator('https://api.example.com', 'bearer xyz');
     $headers = $auth->getAuthHeaders();
     expect($headers['Authorization'])->toBe('Bearer xyz');

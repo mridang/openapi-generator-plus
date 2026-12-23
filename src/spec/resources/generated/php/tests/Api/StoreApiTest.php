@@ -162,7 +162,7 @@ test('getting the inventory returns the counts by status', function (): void {
     expect($result)->toBeInstanceOf(\Ds\Map::class);
 })->group('operations102');
 
-test('get inventory with http info', function (): void {
+test('get inventory with http info returns the full result with its status code', function (): void {
     $result = $this->api->getInventoryWithHttpInfo();
 
     expect($result)->toBeInstanceOf(ApiResult::class);
@@ -187,7 +187,7 @@ test('get order by id with http info', function (): void {
     expect($result->data)->toBeInstanceOf(Order::class);
 })->group('operations105');
 
-test('place order with http info', function (): void {
+test('place order with http info returns the full result with its status code', function (): void {
     $order = new Order(
         id: 1,
         petId: 12345,
@@ -473,7 +473,7 @@ test('content json query param is the object serializer output', function (): vo
     expect($captured->url)->toContain('q=%7B%22caption%22%3A%22a%2Fb%3C%C3%A9%22%7D');
 })->group('operations097');
 
-test('search Store sends the content header X Filter as the Object Serializer JSON', function (): void {
+test('search Store sends the content header X Filter as the object serializer JSON', function (): void {
     [$api, $captured] = newCapturingStoreApi();
 
     try {
@@ -564,7 +564,7 @@ test('get Swatch decodes a bare enum', function (): void {
     expect($api->getSwatch())->toBe(\PetstoreClient\Models\Swatch::RED);
 })->group('operations113');
 
-test('get Swatch Groups decodes enum leaves into Swatch', function (): void {
+test('get swatch groups decodes enum leaves into Swatch', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '[{"a":"red","b":"blue"},{"c":"green"}]');
 
     $groups = $api->getSwatchGroups();
@@ -579,7 +579,7 @@ test('get Swatch Groups decodes enum leaves into Swatch', function (): void {
     expect($second->get('c'))->toBe(\PetstoreClient\Models\Swatch::GREEN);
 })->group('operations114');
 
-test('get Timestamp Groups decodes date time leaves into Date', function (): void {
+test('get timestamp groups decodes date time leaves into Date', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '[{"at":"2024-01-15T10:00:00Z"}]');
 
     $groups = $api->getTimestampGroups();
@@ -644,7 +644,7 @@ test('get Matrix decodes an array of integer arrays', function (): void {
     expect($matrix->toArray()[1]->toArray())->toBe([3]);
 })->group('operations109');
 
-test('get Stock Item decodes the int enum and the nested arrays', function (): void {
+test('get stock item decodes the int enum and the nested arrays', function (): void {
     $api = newStoreApiForMock(
         200,
         'application/json',
@@ -748,7 +748,7 @@ test('a success response is decoded by the decoder for the status code actually 
 })->group('misc114');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
-test('a UUID not in canonical form is refused with a type error when built or passed as a parameter', function (): void {
+test('a UUID not in canonical form is refused with a type error when built or as a parameter', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '{}');
 
     $options = new GetOrderByTrackingIdOptions(
@@ -838,7 +838,7 @@ test('a date-time response header that is not rfc3339 raises a serialization err
         ->toThrow(SerializationException::class, "Response header 'X-Expires-At' is not a valid date-time: 'soon'");
 })->group('headers801');
 
-test('a 404 response header is read into its declared types leaving absent ones empty', function (): void {
+test('a header declared on a 404 response is read in its declared type whatever the case of its name, and an absent one stays empty', function (): void {
     $headers = GetMemo404ResponseHeaders::from(new ResponseHeaders(['x-request-id' => 'r1', 'RETRY-AFTER' => '7']));
 
     expect($headers->xRequestId)->toBe('r1');
@@ -847,7 +847,7 @@ test('a 404 response header is read into its declared types leaving absent ones 
     expect(GetMemo404ResponseHeaders::from(new ResponseHeaders([]))->retryAfter)->toBeNull();
 })->group('headers802');
 
-test('a 5XX response header is read into its declared type leaving an absent one empty', function (): void {
+test('a header declared on a 5XX response is read in its declared type, and an absent one stays empty', function (): void {
     $headers = GetMemoServerResponseHeaders::from(new ResponseHeaders(['x-trace-id' => 't1']));
 
     expect($headers->xTraceId)->toBe('t1');
