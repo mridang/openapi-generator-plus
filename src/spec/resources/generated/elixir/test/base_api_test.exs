@@ -2331,7 +2331,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   # Nil body handling
 
   @tag bhv: "serializationobject183"
-  test "handles null", %{state: state} do
+  test "a request with no body returns the echoed request", %{state: state} do
     assert {:ok, result} =
              PetstoreClient.Api.BaseApi.invoke_api(
                state,
@@ -2393,7 +2393,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
   end
 
   @tag bhv: "serializationwire015"
-  test "handles empty query params" do
+  test "a call with no query parameters sends no query string" do
     {:ok, name} = CapturingApiClient.start()
 
     state = %{

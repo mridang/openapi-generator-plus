@@ -1138,7 +1138,7 @@ defmodule PetstoreClient.ValueSerializerTest do
   # Every SDK must produce identical encoded strings for these inputs.
   describe "path encoding parity" do
     @tag bhv: "serializationparam070"
-    test "path encoding parity null returns empty" do
+    test "a null path value is written as an empty string" do
       assert PetstoreClient.ValueSerializer.serialize(nil, :path, "string") == ""
     end
 

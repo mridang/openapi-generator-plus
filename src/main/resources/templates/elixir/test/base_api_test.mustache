@@ -1366,7 +1366,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   # Nil body handling
 
   @tag bhv: "serializationobject183"
-  test "handles null", %{state: state} do
+  test "a request with no body returns the echoed request", %{state: state} do
     assert {:ok, result} =
              {{moduleName}}.Api.BaseApi.invoke_api(state, :get, "/test/echo", %{}, %{}, nil, ["application/json"], "application/json", "Object")
 
@@ -1394,7 +1394,7 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   end
 
   @tag bhv: "serializationwire015"
-  test "handles empty query params" do
+  test "a call with no query parameters sends no query string" do
     {:ok, name} = CapturingApiClient.start()
     state = %{config: {{moduleName}}.Configuration.new(base_url: "http://localhost"), api_client: CapturingApiClient}
 
