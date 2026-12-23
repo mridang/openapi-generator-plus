@@ -3708,7 +3708,7 @@ void main() {
     // serialize(null) must emit the literal "null" (regression guard for the
     // null-body fix), NOT throw or emit an empty string.
     test(
-      'serializing undefined writes the JSON literal null',
+      'serializing null writes the JSON literal null',
       tags: ['serializationobject087'],
       () {
         expect(serialize(null), equals('null'));
