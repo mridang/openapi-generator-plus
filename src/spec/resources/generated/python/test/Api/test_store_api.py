@@ -107,7 +107,9 @@ class TestStoreApi:
         assert "Content-Type" not in client.headers
 
     @pytest.mark.bhv("operations103")
-    async def test_get_inventory_with_http_info(self) -> None:
+    async def test_get_inventory_with_http_info_returns_the_full_result_with_its_status_code(
+        self,
+    ) -> None:
         result = await self.api.get_inventory_with_http_info()
 
         assert result is not None
@@ -115,7 +117,9 @@ class TestStoreApi:
         assert result.data is not None
 
     @pytest.mark.bhv("operations119")
-    async def test_place_order_with_http_info(self) -> None:
+    async def test_place_order_with_http_info_returns_the_full_result_with_its_status_code(
+        self,
+    ) -> None:
         order = Order(
             id=1,
             petId=12345,
@@ -139,7 +143,9 @@ class TestStoreApi:
         assert result.id is not None
 
     @pytest.mark.bhv("operations105")
-    async def test_get_order_by_id_with_http_info(self) -> None:
+    async def test_get_order_by_id_with_http_info_returns_the_full_result_with_its_status_code(
+        self,
+    ) -> None:
         result = await self.api.get_order_by_id_with_http_info(1)
 
         assert result is not None
@@ -417,7 +423,7 @@ class TestStoreApiFixtureOperations:
     request body: the reply is served by a local listener."""
 
     @pytest.mark.bhv("operations124")
-    async def test_test_get_order_by_tracking_id_puts_the_lowercase_uuid_in_the_path(
+    async def test_get_order_by_tracking_id_puts_the_lowercase_uuid_in_the_path(
         self,
     ) -> None:
         import uuid
@@ -562,7 +568,7 @@ class TestStoreApiFixtureOperations:
         assert tree.child.child.value == "c"
 
     @pytest.mark.bhv("operations123")
-    async def test_test_get_defaults_applies_the_schema_defaults_to_missing_fields(
+    async def test_get_defaults_applies_the_schema_defaults_to_missing_fields(
         self,
     ) -> None:
         from decimal import Decimal
@@ -641,7 +647,7 @@ class TestStoreApiFixtureOperations:
         assert result.actual_instance.reservation_id == 7
 
     @pytest.mark.bhv("operations122")
-    async def test_test_get_by_swatch_sends_the_enum_wire_value_in_path_query_and_header(
+    async def test_get_by_swatch_sends_the_enum_wire_value_in_path_query_and_header(
         self,
     ) -> None:
         api, seen = _recording_server('{"id":1,"name":"echo"}')

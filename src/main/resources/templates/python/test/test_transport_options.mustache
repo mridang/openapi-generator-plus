@@ -192,7 +192,7 @@ class TestTransportOptions:
         )
 
     @pytest.mark.bhv("options024")
-    def test_invalid_proxy_url_throws_error(self) -> None:
+    def test_invalid_proxy_url_raises_error(self) -> None:
         with pytest.raises(ValueError) as exc_info:
             TransportOptions.builder().proxy('not-a-url').build()
         assert type(exc_info.value) is ValueError

@@ -139,7 +139,9 @@ class TestOpenIdConnectAuthenticator:
         assert params["scope"] == ["openid profile"]
 
     @pytest.mark.bhv("authoidc010")
-    def test_fetches_discovery_document(self) -> None:
+    def test_the_openid_connect_authenticator_fetches_the_discovery_document(
+        self,
+    ) -> None:
         auth, api_client = _create_authenticator_with_discovery()
 
         auth.build_authorization_url()
@@ -217,7 +219,7 @@ class TestOpenIdConnectAuthenticator:
         assert headers["Authorization"] == "Bearer oidc-tok"
 
     @pytest.mark.bhv("authoauthtwotokenmgr030")
-    def test_throws_when_no_api_client_injected(self) -> None:
+    def test_raises_when_no_api_client_injected(self) -> None:
         auth = _create_authenticator()
 
         with pytest.raises(RuntimeError) as exc_info:
@@ -231,7 +233,9 @@ class TestOpenIdConnectAuthenticator:
         assert auth.get_host() == "https://api.example.com"
 
     @pytest.mark.bhv("authbasic006")
-    def test_redacts_secret(self) -> None:
+    def test_the_openid_connect_authenticator_hides_its_secrets_when_printed(
+        self,
+    ) -> None:
         """The repr masks the client_secret as ``***`` and never leaks it."""
         auth = _create_authenticator()
         rendered = repr(auth)
@@ -243,7 +247,7 @@ class TestOpenIdConnectAuthenticator:
         [(404, NotFoundException), (500, InternalServerErrorException)],
     )
     @pytest.mark.bhv("authoidc027")
-    def test_throws_when_discovery_returns_a_non_2xx_status(
+    def test_discovery_that_returns_a_non_2xx_status_raises_an_error(
         self, status: int, expected: type[ApiException]
     ) -> None:
         # Discovery is an HTTP call like any other: a non-2xx answer (e.g. a
@@ -279,7 +283,7 @@ class TestOpenIdConnectAuthenticator:
         assert type(exc_info.value) is SerializationException
 
     @pytest.mark.bhv("authoidc025")
-    def test_throws_when_discovery_missing_authorization_endpoint(self) -> None:
+    def test_raises_when_discovery_missing_authorization_endpoint(self) -> None:
         auth = _create_authenticator()
         api_client = _ScriptedApiClient(
             ApiHttpResponse(
@@ -312,7 +316,7 @@ class TestOpenIdConnectAuthenticator:
         assert exc_info.value.status_code == 404
 
     @pytest.mark.bhv("authoidc026")
-    def test_throws_when_discovery_missing_token_endpoint(self) -> None:
+    def test_raises_when_discovery_missing_token_endpoint(self) -> None:
         auth = _create_authenticator()
         api_client = _ScriptedApiClient(
             ApiHttpResponse(
@@ -497,7 +501,7 @@ class TestDiscoveryDocumentIsChecked:
         )
 
     @pytest.mark.bhv("authoidc024")
-    def test_throws_when_discovery_issuer_does_not_match_the_discovery_url(
+    def test_raises_when_discovery_issuer_does_not_match_the_discovery_url(
         self,
     ) -> None:
         auth = self._authenticator_serving()
