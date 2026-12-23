@@ -67,6 +67,7 @@ final class KotlinModelViews {
         out.put("ktClosed", OptionalBlock.when(view.closed()));
         out.put("ktPositional", OptionalBlock.when(view.positional()));
         out.put("ktWrittenEquality", OptionalBlock.when(view.writtenEquality()));
+        out.put("ktMasksSecrets", OptionalBlock.when(masksSecrets(model)));
         out.put("ktAdditionalNullable", OptionalBlock.when(view.additionalNullable()));
         final boolean open = view.openProperties();
         final boolean bytes = view.additionalShape() != null && view.additionalShape().bytes();
@@ -211,6 +212,16 @@ final class KotlinModelViews {
         return decided instanceof DecidedModel.Field field ? field : null;
     }
 
+    private static boolean masksSecrets(CodegenModel model) {
+        for (final CodegenProperty property : model.allVars) {
+            final DecidedModel.Field field = field(property);
+            if (field != null && field.redacted()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private List<Map<String, Object>> properties(CodegenModel model) {
         final List<Map<String, Object>> out = new ArrayList<>();
         for (final CodegenProperty property : model.allVars) {
@@ -276,14 +287,15 @@ final class KotlinModelViews {
     }
 
     /**
-     * The value a toString line prints for a property: a mask for a redacted one, the rendered value otherwise.
+     * The value a toString line prints for a property: the mask for a redacted one that is set and null for
+     * one that is not, the rendered value otherwise.
      *
      * @param redacted whether the property is redacted from the string form
      * @param name the name of the property
      * @return the Kotlin expression of the value
      */
     static String valueText(boolean redacted, String name) {
-        return redacted ? "\"***\"" : "renderForToString(" + name + ")";
+        return (redacted ? "maskForToString(" : "renderForToString(") + name + ")";
     }
 
     /**
