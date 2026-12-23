@@ -4088,7 +4088,7 @@ Petstore::Client::TransportOptions::Builder#jitter(val) [doc param val: Boolean;
 Petstore::Client::TransportOptions::Builder#max_redirects(val) [doc param val: Integer, nil; return: self]
 Petstore::Client::TransportOptions::Builder#max_response_bytes(val) [doc param val: Integer, nil; raise: ArgumentError; return: self]
 Petstore::Client::TransportOptions::Builder#max_retries(val) [doc param val: Integer; raise: ArgumentError; return: self]
-Petstore::Client::TransportOptions::Builder#proxy(val) [doc param val: String, nil; raise: ArgumentError; return: self]
+Petstore::Client::TransportOptions::Builder#proxy(val) [doc param val: String, nil; return: self]
 Petstore::Client::TransportOptions::Builder#timeout(val) [doc param val: Numeric, nil; raise: ArgumentError; return: self]
 Petstore::Client::TransportOptions::Builder#user_agent(val) [doc param val: String, nil; return: self]
 Petstore::Client::TransportOptions::Builder#verify_ssl(val) [doc param val: Boolean; return: self]
