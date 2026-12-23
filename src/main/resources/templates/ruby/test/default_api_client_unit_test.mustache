@@ -3900,7 +3900,14 @@ describe 'DefaultApiClientUnit' do
 
   # ── Wire and transport surface (ruby-03) ──
 
+  # bhv: streaming046
+  it 'a negative body length is refused with one text and the argument error' do
+    error = _(-> { {{moduleName}}::BodySource.once(StringIO.new('x'), length: -5) }).must_raise ArgumentError
+    _(error.message).must_equal 'The length of a body cannot be negative'
+  end
+
   # bhv: serialization055
+  it 'the charset in a response content type  # bhv: serialization055
   it 'the charset in a response content type is honoured matched by parameter name only' do
     client = {{moduleName}}::DefaultApiClient.new
     _(client.send(:detect_encoding, 'text/plain; Charset = "ISO-8859-1"')).must_equal Encoding::ISO_8859_1

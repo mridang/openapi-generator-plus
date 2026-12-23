@@ -3183,6 +3183,7 @@ streaming042 | A multipart part that does not decode names its 1-based part numb
 streaming043 | A multipart body whose last part has no closing delimiter is still decoded
 streaming044 | A multipart/mixed response with no boundary is a serialization error
 streaming045 | A JSON stream is read in the framing of its response Content-Type, and in the declared one when the type names none
+streaming046 | A negative length given to a request body is refused with one text and the argument error of the language.
 streaming800 | Cancelling the client-level cancellation token while a streamed body is open aborts the next read with the cancellation error, never a timeout
 streaming801 | A null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record | multi
 telemetry001 | The span is named with the spec operation id and has kind client

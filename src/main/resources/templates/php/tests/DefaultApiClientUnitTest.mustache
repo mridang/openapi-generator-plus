@@ -63,6 +63,12 @@ function collectDefaultApiClientRequestBody(mixed $body): string
     return '';
 }
 
+test('a negative body length is refused with one text and the argument error', function (): void {
+    $stream = fopen('php://memory', 'r');
+    expect(fn (): BodySource => BodySource::once($stream, -5))
+        ->toThrow(\InvalidArgumentException::class, 'The length of a body cannot be negative');
+})->group('streaming046');
+
 test('sends get request and returns response', function (): void {
     $mockResponse = new MockResponse('{"method":"GET","body":""}', [
         'http_code' => 200,
