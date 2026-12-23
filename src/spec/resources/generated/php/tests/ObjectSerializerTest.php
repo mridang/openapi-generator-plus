@@ -674,7 +674,7 @@ test('a kilogram weight survives a serialize and deserialize round trip as a num
     expect($back->weightKg)->toBe(2.25);
 })->group('serializationobject177');
 
-test('a null value is serialized to the JSON text null', function (): void {
+test('serializing null writes the JSON literal null', function (): void {
     $json = ObjectSerializer::serialize(null);
     expect($json)->toBe('null');
 })->group('serializationobject087');
