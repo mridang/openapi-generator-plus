@@ -28,7 +28,7 @@ class ConfigurationTest {
 
   @Test
   @Tag("config005")
-  @DisplayName("builder produces correct defaults")
+  @DisplayName("a configuration built with no settings has the documented defaults")
   void builderProducesCorrectDefaults() {
     Configuration config = Configuration.builder().build();
 
@@ -64,7 +64,7 @@ class ConfigurationTest {
 
   @Test
   @Tag("config011")
-  @DisplayName("builder sets base url")
+  @DisplayName("the base URL that is set is read back")
   void builderSetsBaseUrl() {
     Configuration config = Configuration.builder().baseUrl("https://custom.example.com").build();
 
@@ -167,7 +167,7 @@ class ConfigurationTest {
 
   @Test
   @Tag("config016")
-  @DisplayName("invalid server variable enum value throws")
+  @DisplayName("a server variable value outside its enum is refused")
   void invalidServerVariableEnumValueThrows() {
     ServerConfiguration server =
         new ServerConfiguration(

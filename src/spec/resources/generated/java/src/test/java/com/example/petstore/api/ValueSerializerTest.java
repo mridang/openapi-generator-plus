@@ -62,7 +62,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam029")
-    @DisplayName("dot segment path values raise Argument Error")
+    @DisplayName("dot segment path values raise argument error")
     void dotSegmentPathValuesRaiseArgumentError() {
       for (String dots : List.of(".", "..")) {
         IllegalArgumentException ex =
@@ -234,7 +234,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam103")
-    @DisplayName("unicode encoded as UTF 8 percent")
+    @DisplayName("unicode encoded as UTF-8 percent")
     void unicodeEncodedAsUTF8Percent() {
       assertEquals("%E6%97%A5%E6%9C%AC", ValueSerializer.serialize("日本", "path", "string", null));
     }
@@ -979,7 +979,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam040")
-    @DisplayName("form null returns nil for query location")
+    @DisplayName("form null returns null for query location")
     void formNullReturnsNilForQueryLocation() {
       assertNull(
           ValueSerializer.serializeStyled("color", null, "query", "string", null, "form", true));
@@ -1039,7 +1039,7 @@ class ValueSerializerTest {
 
     @Test
     @Tag("serializationparam033")
-    @DisplayName("empty string path param throws")
+    @DisplayName("an empty string path parameter is refused")
     void emptyStringPathParamThrows() {
       // Empty-string path values silently produce malformed URLs like
       // `/resource//details`; reject at serialization time so callers see

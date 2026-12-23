@@ -93,7 +93,7 @@ class StoreApiTest {
 
   @Test
   @Tag("operations103")
-  @DisplayName("get inventory with http info")
+  @DisplayName("get inventory with http info returns the full result with its status code")
   void getInventoryWithHttpInfo() throws Exception {
     ApiResult<Map<String, Integer>> result = api.getInventoryWithHttpInfo();
     assertNotNull(result);
@@ -103,7 +103,7 @@ class StoreApiTest {
 
   @Test
   @Tag("operations119")
-  @DisplayName("place order with http info")
+  @DisplayName("place order with http info returns the full result with its status code")
   void placeOrderWithHttpInfo() throws Exception {
     Order order =
         Order.builder()
