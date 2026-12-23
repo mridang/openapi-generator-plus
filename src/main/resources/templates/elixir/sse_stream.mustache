@@ -181,10 +181,13 @@ defmodule {{moduleName}}.SseStream do
   end
 
   defp start(stream) do
-    if closed?(stream), do: raise(RuntimeError, "SseStream has been closed and can no longer be read")
-
-    [{:last_id, last_id}] = :ets.lookup(stream.cell, :last_id)
-    open_state(stream, current(stream), last_id, 0)
+    # A stream read after it was closed has no items, as it has in every other SDK.
+    if closed?(stream) do
+      %{finished: true}
+    else
+      [{:last_id, last_id}] = :ets.lookup(stream.cell, :last_id)
+      open_state(stream, current(stream), last_id, 0)
+    end
   end
 
   defp open_state(stream, connection, last_id, consecutive) do

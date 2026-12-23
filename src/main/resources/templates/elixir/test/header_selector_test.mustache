@@ -1,6 +1,17 @@
 defmodule {{moduleName}}.HeaderSelectorTest do
   use ExUnit.Case, async: true
 
+  @tag bhv: "langelixir099"
+  test "the helper modules are hidden from the documentation" do
+    for module <- [
+          {{moduleName}}.HeaderSelector,
+          {{moduleName}}.ValueSerializer,
+          {{moduleName}}.EventStream
+        ] do
+      assert {:docs_v1, _, _, _, :hidden, _, _} = Code.fetch_docs(module)
+    end
+  end
+
   describe "json_mime?/1" do
     @tag bhv: "headers019"
     test "returns true for application json" do
