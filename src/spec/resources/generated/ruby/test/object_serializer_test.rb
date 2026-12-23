@@ -619,7 +619,7 @@ describe Petstore::Client::ObjectSerializer do
 
   describe '.to_path_value' do
     # bhv: serializationobject130
-    it 'a null path value is written as an empty string' do
+    it 'an object serializer path value of null is an empty string' do
       _(Petstore::Client::ObjectSerializer.to_path_value(nil)).must_equal('')
     end
 
