@@ -750,7 +750,8 @@ class BaseApi:
                     else:
                         serialized_body = body
                 elif content_type == "text/plain":
-                    serialized_body = str(body)
+                    # The shared stringify writes a bool as `true` and a date and a number in their canonical form.
+                    serialized_body = ObjectSerializer.stringify(body)
                 elif content_type == "application/x-www-form-urlencoded":
                     # Build a (key, value) pair list so array values become
                     # repeated keys (`tags=a&tags=b`) rather than a single

@@ -632,6 +632,10 @@ func objectEntries(value any) ([][2]string, bool) {
 // a single string.
 func serializeObject(paramName string, pairs [][2]string, location, style string, explode bool) any {
 	if len(pairs) == 0 {
+		/* An empty object in a non-exploded form query is sent as `name=`, like an empty array. */
+		if location == "query" && style == "form" && !explode {
+			return ""
+		}
 		return serializeNil(location)
 	}
 	flat := make([]string, 0, len(pairs)*2)

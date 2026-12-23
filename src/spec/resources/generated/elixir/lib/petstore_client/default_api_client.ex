@@ -1894,7 +1894,10 @@ defmodule PetstoreClient.DefaultApiClient do
         {value, encoding} = part_encoding(value)
         items = if is_list(value), do: value, else: [value]
 
-        Enum.flat_map(items, fn item -> render_entry(name, item, encoding, boundary) end)
+        # A null item of a list field is no part, as in the other SDKs.
+        items
+        |> Enum.reject(&is_nil/1)
+        |> Enum.flat_map(fn item -> render_entry(name, item, encoding, boundary) end)
       end)
 
     PetstoreClient.BodySource.multipart(parts ++ ["--#{boundary}--\r\n"])
@@ -1951,7 +1954,7 @@ defmodule PetstoreClient.DefaultApiClient do
     head =
       "--#{boundary}\r\n#{disposition}\r\nContent-Type: #{part_header_text("#{content_type}; boundary=#{inner}")}\r\n#{header_lines}\r\n"
 
-    [head | nested_body_parts(value, nested, inner)] ++ ["--#{inner}--\r\n"]
+    [head | nested_body_parts(value, nested, inner)] ++ ["--#{inner}--\r\n", "\r\n"]
   end
 
   # The parts of a nested body: a positional body takes one unnamed part per item with the encoding of its position,

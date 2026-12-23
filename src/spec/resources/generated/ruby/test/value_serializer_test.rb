@@ -749,6 +749,8 @@ describe Petstore::Client::ValueSerializer do
       # Space is illegal in a URL and must still be percent-encoded even
       # when reserved characters are preserved.
       _(Petstore::Client::ValueSerializer.encode_query_allowing_reserved('a b:c')).must_equal('a%20b:c')
+      # A percent sign is encoded like any character, so an existing triplet is not kept.
+      _(Petstore::Client::ValueSerializer.encode_query_allowing_reserved('a%2Fb')).must_equal('a%252Fb')
     end
 
     # bhv: serializationparam068

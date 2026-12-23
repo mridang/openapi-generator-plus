@@ -1568,6 +1568,14 @@ import Testing
   }
 
   // bhv: serialization007
+    @Test("a byte field of a form urlencoded body is written as its base64 text")
+    func testAByteFieldOfAFormUrlencodedBodyIsWrittenAsItsBase64Text() throws {
+        let params: [String: Any] = ["thumb": Data("hi".utf8)]
+        let result = try BaseApi.serializeBody(params, contentType: "application/x-www-form-urlencoded")
+        #expect(result.flatMap { String(data: $0, encoding: .utf8) } == "thumb=aGk%3D")
+    }
+
+    // bhv: serialization007
   @Test("a literal plus sign is sent as 2 b and non ASCII text as percent encoded UTF 8 bytes")
   func testALiteralPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes() {
     let params: [String: Any] = ["q": "a+b"]
@@ -3502,6 +3510,22 @@ import Testing
     _ = try await api.invokeAPI(params)
     #expect(transport.urls.first?.contains("api_key=abc123") == true)
   }
+    /* The API-key query wrapper joins its key with an ampersand when the path already carries a query. */
+    // bhv: misc189
+    @Test("the API key query wrapper joins its key with an ampersand when the path already has a query")
+    func testTheAPIKeyQueryWrapperJoinsItsKeyWithAnAmpersandWhenThePathAlreadyHasAQuery() async throws {
+        let transport = ScriptedTransport([.status(200)])
+        let auth = try ApiKeyQueryAuthenticator(host: "https://example.com", apiKey: "abc123")
+        let config = ConfigurationBuilder().baseURL("https://example.com").build()
+        let api = BaseApi(apiClient: transport, config: config, authenticator: auth)
+        let params = BaseApi.InvokeAPIParams(
+            method: "get", path: "/items?cursor=2", queryParams: [:], headerParams: [:], body: nil,
+            accepts: ["application/json"], contentType: "application/json", returnType: "String",
+            auth: nil, operationId: "listItems", urlTemplate: "/items")
+        _ = try await api.invokeAPI(params)
+        #expect(transport.urls.first?.hasSuffix("/items?cursor=2&api_key=abc123") == true)
+    }
+
 
   /* An operation whose named schemes the client does not hold is served by the client's default authenticator. */
   // bhv: misc197

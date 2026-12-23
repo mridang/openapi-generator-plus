@@ -1012,7 +1012,7 @@ public abstract class BaseApi
                     string.Equals(contentType, "text/plain", StringComparison.OrdinalIgnoreCase)
                 )
                 {
-                    requestBody = body.ToString();
+                requestBody = ObjectSerializer.Stringify(body);
                 }
                 else if (
                     string.Equals(

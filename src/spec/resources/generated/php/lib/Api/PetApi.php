@@ -211,14 +211,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -300,14 +292,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -403,14 +387,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -507,14 +483,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -587,14 +555,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -691,14 +651,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -798,14 +750,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -976,14 +920,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -1097,14 +1033,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -1116,14 +1044,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'documentId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -1214,14 +1134,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'bornOn' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -1443,14 +1355,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         if ($server instanceof \PetstoreClient\Api\GetExternalPetInfoServer) {
             $serverUrl = $server->getUrl();
@@ -1547,14 +1451,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         if ($server instanceof \PetstoreClient\Api\GetMultiServerPetInfoServer) {
             $serverUrl = $server->getUrl();
@@ -1652,14 +1548,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -1752,14 +1640,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -1864,14 +1744,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         if ($server instanceof \PetstoreClient\Api\GetPetByIdServer) {
             $serverUrl = $server->getUrl();
@@ -1981,14 +1853,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'name' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -2197,14 +2061,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -2296,14 +2152,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -2315,14 +2163,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'photoId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -2414,14 +2254,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -2433,14 +2265,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'photoId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -2532,14 +2356,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -2551,14 +2367,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'photoId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -2660,14 +2468,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -2679,14 +2479,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'matrix',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'asOf' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -2808,14 +2600,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'matrix',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -2827,14 +2611,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'label',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'tagName' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -3034,14 +2810,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         if ($server instanceof \PetstoreClient\Api\GetStagingPetInfoServer) {
             $serverUrl = $server->getUrl();
@@ -4503,14 +4271,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -4586,14 +4346,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -4678,14 +4430,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -4785,14 +4529,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -5054,14 +4790,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -5140,14 +4868,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -5227,14 +4947,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -5314,14 +5026,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -5420,14 +5124,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -5576,14 +5272,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -5677,14 +5365,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -5779,14 +5459,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -5900,14 +5572,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -6008,14 +5672,6 @@ class PetApi extends BaseApi implements PetApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`

@@ -967,6 +967,15 @@ describe Petstore::Client::Api::StoreApi do
       _(headers.x_archived).must_be_nil
     end
 
+    # bhv: headers501
+    it 'a declared list header reads every line of a repeated header and keeps empty items' do
+      headers = Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers(
+        { 'X-Labels' => ['a', 'b, c,'] }
+      )
+
+      _(headers.x_labels).must_equal ['a', 'b', 'c', '']
+    end
+
     # bhv: headers502
     it 'a response header that does not parse as its declared type raises a serialization error' do
       err = _ { Petstore::Client::Api::Options::GetMemoResponseHeaders.from_headers({ 'x-revision' => 'seven' }) }

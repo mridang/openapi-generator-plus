@@ -1951,7 +1951,7 @@ async fn a_text_plain_body_for_a_model_return_is_rejected_naming_the_content_typ
         .downcast_ref::<SerializationException>()
         .unwrap_or_else(|| panic!("expected a SerializationException, got {err}"));
     assert_eq!(
-        "Unexpected response Content-Type 'text/plain' for PetApi.get_pet_by_id",
+        "Unexpected response Content-Type 'text/plain' for PetApi.get_pet_by_id: expected a JSON body",
         serialization.message()
     );
 }

@@ -106,11 +106,6 @@ export class ServerConfiguration {
     const resolved = new Map<string, string>();
     for (const [varName, variable] of Object.entries(this.variables)) {
       const supplied = overrides[varName];
-      if (supplied === null && variable.enumValues.length > 0) {
-        throw new TypeError(
-          `Invalid null value for server variable '${varName}'. Allowed values: ${variable.enumValues.join(", ")}`,
-        );
-      }
       const value = supplied ?? variable.defaultValue;
 
       if (
@@ -118,7 +113,7 @@ export class ServerConfiguration {
         !variable.enumValues.includes(value)
       ) {
         throw new TypeError(
-          `Invalid value '${value}' for server variable '${varName}'. Allowed values: ${variable.enumValues.join(", ")}`,
+          `Invalid value '${value}' for server variable '${varName}'. Allowed values: [${variable.enumValues.join(", ")}]`,
         );
       }
 

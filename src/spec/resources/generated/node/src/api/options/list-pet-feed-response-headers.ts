@@ -14,8 +14,8 @@ export class ListPetFeedResponseHeaders {
 
   /**
    * Reads the declared headers from a response's headers, matching each name
-   * without regard to case. A declared Set-Cookie list takes every line; any
-   * other header is read as its single value.
+   * without regard to case. A declared list takes every line and splits
+   * each on its commas; any other header is read as its single value.
    *
    * @param headers the response headers, for example `ApiResult.headers`
    * @returns the headers in their declared types

@@ -2732,7 +2732,9 @@ public final class DefaultApiClient implements ApiClient {
 
       if (value instanceof java.util.List<?> list) {
         for (Object item : list) {
-          addMultipartField(segments, boundary, fieldName, item);
+                    if (item != null) {
+                        addMultipartField(segments, boundary, fieldName, item);
+                    }
         }
       } else if (value instanceof ObjectSerializer.EncodedPart encoded
           && encoded.value() instanceof java.util.List<?> list) {

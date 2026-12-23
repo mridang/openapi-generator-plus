@@ -194,6 +194,13 @@ class TestDefaultApiClientUnit:
     def teardown_class(cls) -> None:
         cls.server.shutdown()
 
+    @pytest.mark.bhv("streaming046")
+    def test_a_negative_body_length_is_refused_with_one_text_and_the_argument_error(self) -> None:
+        with pytest.raises(ValueError) as raised:
+            BodySource.once(io.BytesIO(b''), -5)
+
+        assert str(raised.value) == 'The length of a body cannot be negative'
+
     @pytest.mark.bhv("misc032")
     def test_the_raw_http_response_exposes_its_status_code_body_and_headers_under_public_names(
         self,
@@ -4387,6 +4394,17 @@ class TestClientLevelCancellation:
             listener.close()
         assert len(accepted) == 1
 
+    @pytest.mark.bhv("langpython219")
+    def test_the_public_token_has_cancel_and_is_cancelled_only(self) -> None:
+        from petstore_client.cancellation_token import CancellationToken
+
+        token = CancellationToken()
+        assert token.is_cancelled is False
+        token.cancel()
+        assert token.is_cancelled is True
+        public = [name for name in dir(token) if not name.startswith('_')]
+        assert sorted(public) == ['cancel', 'is_cancelled']
+
     @pytest.mark.bhv("cancellationtoken001")
     def test_a_listener_added_to_a_cancelled_token_runs_outside_its_lock(self) -> None:
         from petstore_client.cancellation_token import CancellationToken
@@ -4394,7 +4412,7 @@ class TestClientLevelCancellation:
         token = CancellationToken()
         token.cancel()
         held: list[bool] = []
-        token.on_cancel(lambda: held.append(token._lock.locked()))
+        token._on_cancel(lambda: held.append(token._lock.locked()))
         assert held == [False]
 
 

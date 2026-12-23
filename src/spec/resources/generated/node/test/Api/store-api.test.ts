@@ -85,6 +85,15 @@ describe("StoreApi", () => {
     ]);
   });
 
+  // bhv: headers501
+  test("a declared list header reads every line of a repeated header", () => {
+    const headers = GetMemoResponseHeaders.from(
+      new ResponseHeaders({ "X-Labels": ["a", "b, c", ""] }),
+    );
+
+    expect(headers.xLabels).toEqual(["a", "b", "c", ""]);
+  });
+
   // bhv: headers502
   test("a response header that does not parse as its declared type raises a serialization error", () => {
     let failure: unknown;
@@ -99,6 +108,14 @@ describe("StoreApi", () => {
     expect(failure).toBeInstanceOf(SerializationException);
     expect((failure as SerializationException).message).toBe(
       "Response header 'X-Revision' is not a valid integer: 'seven'",
+    );
+
+    expect(() =>
+      GetMemoResponseHeaders.from(
+        new ResponseHeaders({ "x-revision": "3000000000" }),
+      ),
+    ).toThrow(
+      "Response header 'X-Revision' is not a valid integer: '3000000000'",
     );
   });
 

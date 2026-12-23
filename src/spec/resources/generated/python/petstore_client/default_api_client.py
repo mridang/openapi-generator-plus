@@ -1274,7 +1274,7 @@ class DefaultApiClient:
         token = self._transport_options.cancellation_token
         if token is None:
             return lambda: None
-        return token.on_cancel(handle.cancel)
+        return token._on_cancel(handle.cancel)
 
     @staticmethod
     def _abort_response(response: Any) -> None:
@@ -2248,7 +2248,7 @@ class DefaultApiClient:
         from petstore_client.object_serializer import ObjectSerializer
         from petstore_client.value_serializer import EncodedPart
 
-        inner_boundary = uuid.uuid4().hex
+        inner_boundary = str(uuid.uuid4())
         disposition = (
             "form-data" if name is None else cls._build_disposition(name, None)
         )

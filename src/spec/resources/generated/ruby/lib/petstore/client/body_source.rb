@@ -208,7 +208,7 @@ module Petstore::Client
     # @api private
     def self.checked_length(length)
       return nil if length.nil?
-      raise ArgumentError, 'The length of a request body cannot be negative' unless length.is_a?(Integer) && length >= 0
+      raise ArgumentError, 'The length of a body cannot be negative' unless length.is_a?(Integer) && length >= 0
 
       length
     end

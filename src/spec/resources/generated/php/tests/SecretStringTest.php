@@ -27,6 +27,13 @@ test('every default text form prints the placeholder and never the value', funct
     expect(print_r($secret, true))->not->toContain('hunter2');
 })->group('secretstring001');
 
+test('the native serialisation of a secret is refused and never writes the value', function (): void {
+    $secret = new SecretString('hunter2');
+
+    expect(fn (): string => serialize($secret))
+        ->toThrow(\LogicException::class, 'SecretString cannot be serialized');
+})->group('langphp081');
+
 test('only the accessor reveals the value', function (): void {
     expect((new SecretString('hunter2'))->expose())->toBe('hunter2');
 })->group('secretstring002');

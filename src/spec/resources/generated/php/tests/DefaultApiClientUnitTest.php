@@ -63,6 +63,12 @@ function collectDefaultApiClientRequestBody(mixed $body): string
     return '';
 }
 
+test('a negative body length is refused with one text and the argument error', function (): void {
+    $stream = fopen('php://memory', 'r');
+    expect(fn (): BodySource => BodySource::once($stream, -5))
+        ->toThrow(\InvalidArgumentException::class, 'The length of a body cannot be negative');
+})->group('streaming046');
+
 test('sends get request and returns response', function (): void {
     $mockResponse = new MockResponse('{"method":"GET","body":""}', [
         'http_code' => 200,
@@ -916,6 +922,13 @@ test('the charset in a response content type is honoured matched by parameter na
 
     expect($response->statusCode)->toBe(500);
     expect($response->body)->toBe("\xC3\xA9rreur");
+
+    $other = new MockResponse($body, [
+        'http_code' => 500,
+        'response_headers' => ['Content-Type' => 'text/plain; xcharset=ISO-8859-1'],
+    ]);
+    $unmatched = (new StubbedDefaultApiClient(new MockHttpClient($other)))->sendRequest('GET', 'http://example.com/err', [], null);
+    expect($unmatched->body)->not->toBe("\xC3\xA9rreur");
 })->group('serialization055');
 
 // -- Proxy auth (gap #29) --
@@ -3873,7 +3886,7 @@ test('each element of a multipart array field is sent as its own part in order',
         'POST',
         'http://example.com/upload',
         [],
-        ['tags' => ['a', 'b'], 'name' => 'x']
+        ['tags' => ['a', null, 'b'], 'name' => 'x']
     );
 
     expect(substr_count($capturedBody, 'name="tags'))->toBe(2);
@@ -3947,6 +3960,8 @@ test('a multipart request keeps its declared subtype with a boundary or falls ba
 
     [, $value] = explode(': ', $capturedHeaders['content-type'][0], 2);
     expect($value)->toStartWith('multipart/form-data; boundary=');
+    /* The boundary is a lower-case UUID with dashes, as in every SDK. */
+    expect($value)->toMatch('/^multipart\/form-data; boundary=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/');
 })->group('misc100');
 
 /* phpcs:ignore Generic.Files.LineLength.TooLong */

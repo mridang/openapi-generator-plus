@@ -511,7 +511,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
         )
       end
 
-    assert err.message =~ "is not JSON"
+    assert err.message == "Unexpected response Content-Type 'text/plain': expected a JSON body"
   end
 
   @tag bhv: "operations015"
@@ -1370,6 +1370,16 @@ defmodule PetstoreClient.Api.BaseApiTest do
       PetstoreClient.DefaultApiClient.build_multipart_body([{"z", "1"}, {"a", "2"}], "BOUNDARY")
 
     assert elem(:binary.match(body, "name=\"z\""), 0) < elem(:binary.match(body, "name=\"a\""), 0)
+  end
+
+  @tag bhv: "langelixir101"
+  test "a nested multipart part ends with its closing delimiter and the line break of the part" do
+    nested = PetstoreClient.ValueSerializer.nested_encoding(%{}, [], nil)
+    part = PetstoreClient.ValueSerializer.encoded_part(%{"a" => "1"}, "multipart/mixed", [], nested)
+    body = PetstoreClient.DefaultApiClient.build_multipart_body([{"meta", part}], "BOUNDARY")
+
+    assert [_, inner] = Regex.run(~r/boundary=([0-9a-f-]{36})\r\n/, body)
+    assert body =~ "--#{inner}--\r\n\r\n--BOUNDARY--\r\n"
   end
 
   @tag bhv: "retries003"

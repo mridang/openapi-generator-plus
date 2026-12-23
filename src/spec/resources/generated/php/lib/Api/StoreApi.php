@@ -425,14 +425,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'orderId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -939,14 +931,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'pathSwatch' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -1387,14 +1371,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'accountId' . '}', $pathValue, $path);
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -1406,14 +1382,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'path' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -1610,14 +1578,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'memoId' . '}', $pathValue, $path);
         if ($server instanceof \PetstoreClient\Api\GetMemoServer) {
             $serverUrl = $server->getUrl();
@@ -1945,14 +1905,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'orderId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -2044,14 +1996,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'trackingId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -2563,14 +2507,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'quote' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -2656,14 +2592,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'memoId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -2921,14 +2849,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'memoId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -3039,14 +2959,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'memoId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -3740,14 +3652,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'ticketCode' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -3829,14 +3733,6 @@ class StoreApi extends BaseApi implements StoreApiInterface
             'simple',
             false,
         );
-        /* URL-encode the styled value for use as a URL path segment, preserving
-         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
-        $pathValue = strtr(rawurlencode($pathValue), [
-            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
-            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
-            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
-            '%2B' => '+',
-        ]);
         $path = str_replace('{' . 'memoId' . '}', $pathValue, $path);
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
