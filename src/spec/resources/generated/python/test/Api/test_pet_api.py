@@ -1811,7 +1811,7 @@ class TestPetApiErrorHandling:
         assert sent.get("authorization") == "Bearer bearer-token"
 
     @pytest.mark.bhv("operations080")
-    async def test_test_add_pet_uses_the_first_declared_scheme_the_client_holds_a_credential_for(
+    async def test_add_pet_uses_the_first_declared_scheme_the_client_holds_a_credential_for(
         self,
     ) -> None:
         pet = Pet(id=1, name="FirstSchemeDog", photoUrls={"http://example.com/f.jpg"})

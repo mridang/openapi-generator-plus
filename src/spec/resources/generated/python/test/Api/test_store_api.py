@@ -425,7 +425,7 @@ class TestStoreApiFixtureOperations:
     request body: the reply is served by a local listener."""
 
     @pytest.mark.bhv("operations124")
-    async def test_test_get_order_by_tracking_id_puts_the_lowercase_uuid_in_the_path(
+    async def test_get_order_by_tracking_id_puts_the_lowercase_uuid_in_the_path(
         self,
     ) -> None:
         import uuid
@@ -570,7 +570,7 @@ class TestStoreApiFixtureOperations:
         assert tree.child.child.value == "c"
 
     @pytest.mark.bhv("operations123")
-    async def test_test_get_defaults_applies_the_schema_defaults_to_missing_fields(
+    async def test_get_defaults_applies_the_schema_defaults_to_missing_fields(
         self,
     ) -> None:
         from decimal import Decimal

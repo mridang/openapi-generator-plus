@@ -556,7 +556,7 @@ class TestPathEncodingParity:
         assert ValueSerializer.serialize('', 'path', 'string') == ''
 
     @pytest.mark.bhv("serializationparam070")
-    def test_path_encoding_parity_null_returns_empty(self) -> None:
+    def test_a_null_path_value_is_written_as_an_empty_string(self) -> None:
         assert ValueSerializer.serialize(None, 'path', 'string') == ''
 
     @pytest.mark.bhv("serializationparam089")

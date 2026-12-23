@@ -1551,7 +1551,7 @@ class TestQuerySerialization:
         assert "limit=10.0" not in client.captured_url
 
     @pytest.mark.bhv("serializationwire015")
-    async def test_handles_empty_query_params(self) -> None:
+    async def test_a_call_with_no_query_parameters_sends_no_query_string(self) -> None:
         client = CapturingApiClient()
         config = Configuration(base_url="http://localhost")
         stub = StubApi(api_client=client, config=config)
