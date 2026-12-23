@@ -627,6 +627,7 @@ langcsharp074 | Every HTTP status maps to the exception class for that status
 langcsharp075 | An item holding a comma stays one item of a repeated query value
 langcsharp076 | A call that joined a token request outlives the cancellation of the call that started it, and a joiner that is cancelled leaves the request running
 langcsharp077 | A call that waited for a failed exchange is served by the session the exchange kept
+langcsharp078 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 langdart001 | a path or query value holding reserved punctuation is refused before any request is sent
 langdart002 | operation prose from the spec appears verbatim in the generated documentation
 langdart003 | a server variant substitutes each of its variables into the URL when selected
@@ -934,6 +935,7 @@ langgo137 | A Nullable field whose key is absent from the JSON stays unset
 langgo138 | A call that waits for the token request of another call leaves when its own context ends, and Stop does not wait for that request
 langgo139 | A request signed by a security requirement that names several schemes renews the token of the scheme that caches one when it is refused with 401, and sends the request again
 langgo140 | A call that waits for the discovery request of another call leaves when its own context ends, and the session is read and changed without waiting for that request
+langgo141 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 langjava001 | Closing a client leaves a transport the caller injected open, so another client can reuse it.
 langjava002 | A default header the caller sets wins over the SDK header of the same name, whatever the case of the name.
 langjava003 | The sensitive header names the SDK masks are stored lowercased so that lookups ignore case.
@@ -995,6 +997,7 @@ langjava063 | A 3xx response with an unusable or missing Location is returned to
 langjava064 | A null path parameter beside a null required options object is the first violation reported.
 langjava065 | A key made only of control characters reports as empty, not as a control-character failure.
 langjava066 | A client credentials wrapper reads both of its credentials from its own environment variables when none are passed.
+langjava067 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 langkotlin001 | The generated scheme wrapper reads each of its credentials from its own environment variable
 langkotlin002 | A generated scheme wrapper with no credential of its own falls back to the authenticator it was built with
 langkotlin003 | An API key containing a line break or a NUL character is refused when the authenticator is built
@@ -1049,6 +1052,7 @@ langkotlin052 | The client routes each operation to the first declared scheme it
 langkotlin053 | A partial time value is sent in its shortened form
 langkotlin054 | A password grant wrapper whose refresh is rejected falls back to the original grant
 langkotlin055 | An invalidate that lands while a refresh stores its token never leaves that token without its expiry
+langkotlin056 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 langnode001 | An HTTP date in Retry-After is read as the seconds left until that moment
 langnode002 | An error constructor accepts an optional cause
 langnode003 | Reading an error's message property returns the rendered text
@@ -1773,6 +1777,7 @@ langswift093 | A call that waited for a failed exchange asks for a token of its 
 langswift094 | A positive offset keeps the instant and is written in UTC
 langswift095 | A single use request body refuses a second send with an invalid state error
 langswift096 | A negative offset keeps the instant and is written in UTC
+langswift097 | The first boundary parameter of a multipart/mixed response is used and a lone quote stays in the boundary.
 lifecycle001 | The client exposes every API group
 lifecycle002 | An API key in header mode rejects CRLF and non-ASCII characters
 lifecycle003 | The API key authenticator in query mode accepts non-ASCII characters
