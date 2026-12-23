@@ -15,7 +15,7 @@ use petstore::*;
 
 #[test]
 /* bhv: options043 */
-fn verify_ssl_defaults_to_true() {
+fn the_verify_ssl_option_defaults_to_true() {
     let opts = TransportOptionsBuilder::new()
         .build()
         .expect("valid transport options");
@@ -59,7 +59,7 @@ fn the_timeout_defaults_to_60_seconds() {
 
 #[test]
 /* bhv: options020 */
-fn follow_redirects_defaults_to_true() {
+fn the_follow_redirects_option_defaults_to_true() {
     let opts = TransportOptionsBuilder::new()
         .build()
         .expect("valid transport options");
@@ -184,7 +184,7 @@ fn every_field_that_is_set_is_read_back() {
 
 #[test]
 /* bhv: options021 */
-fn follow_redirects_defaults_to_true_with_null_max_redirects() {
+fn the_follow_redirects_option_defaults_to_true_with_a_null_max_redirects() {
     let opts = TransportOptionsBuilder::new()
         .follow_redirects(true)
         .build()
@@ -272,7 +272,7 @@ fn a_proxy_url_with_an_ipv6_literal_host_is_accepted_and_kept_verbatim() {
 /// rejected URL masked as `***@`.
 #[test]
 /* bhv: options010 */
-fn a_proxy_url_with_an_unterminated_ipv6_literal_is_rejected() {
+fn a_proxy_url_with_an_unterminated_i_pv6_literal_is_rejected() {
     for (proxy, message) in [
         ("http://[::1:3128", "Invalid proxy URL: http://[::1:3128"),
         (

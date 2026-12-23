@@ -230,7 +230,7 @@ fn the_error_text_cuts_a_long_response_body_at_1_kib_and_counts_the_bytes_left_o
 /// OAuth error code was parsed, the code alone, or the code with its description.
 #[test]
 /* bhv: errors046 */
-fn oauth2_server_exception_message_has_three_forms() {
+fn an_oauth2_server_exception_message_takes_one_of_three_forms_by_which_fields_the_response_carries() {
     let raw = OAuth2ServerException::new(503, None, None, None, "upstream down".to_string());
     assert_eq!("Token request failed with status 503: upstream down", raw.to_string());
 
@@ -273,7 +273,7 @@ fn an_oauth2_server_error_message_names_the_status_and_the_error_code() {
 /// A JSON body that is a scalar rather than an object is still a parsed body.
 #[test]
 /* bhv: errors010 */
-fn from_response_keeps_a_scalar_json_body_as_the_error_body() {
+fn an_error_built_from_a_response_keeps_a_scalar_json_body_as_its_error_body() {
     let text = ApiException::new(500, "boom".to_string(), None, Some(r#""just text""#.to_string()));
     let parsed = text.error_body().expect("a scalar JSON body must parse");
     assert_eq!(Some("just text"), parsed.as_str());
@@ -326,7 +326,7 @@ fn get_typed_error_body_ignores_extraneous_fields_not_on_the_model() {
 
 #[test]
 /* bhv: errors016 */
-fn the_typed_error_body_of_an_empty_response_body_is_nothing() {
+fn the_typed_error_body_is_null_for_an_empty_response_body() {
     let err = ApiException::new(500, "oops".to_string(), None, Some(String::new()));
 
     let typed: Option<Category> = err.typed_error_body().expect("an empty body must not be an error");
@@ -974,7 +974,7 @@ fn from_response_records_the_request_method_and_path_without_the_query_string() 
 
 #[test]
 /* bhv: errors012 */
-fn an_error_built_from_a_response_without_a_request_keeps_the_plain_message() {
+fn an_error_built_from_a_response_with_no_request_keeps_the_plain_message() {
     let err = ApiException::from_response(404, &{{packageName}}::ResponseHeaders::default(), "", None, None);
     let api_error = std::iter::successors(Some(&*err as &(dyn std::error::Error + 'static)), |e| e.source())
         .find_map(|e| e.downcast_ref::<ApiException>())
@@ -1444,7 +1444,7 @@ fn a_control_character_in_an_error_body_appears_escaped_in_the_rendered_message(
 
 #[test]
 /* bhv: errors086 */
-fn a_message_truncates_a_body_only_above_1_ki_b_and_the_full_body_stays_on_the_error() {
+fn a_message_truncates_a_body_only_above_1_kib_and_the_full_body_stays_on_the_error() {
     let body = "a".repeat(1024);
     let err = ApiException::new(500, "boom".to_string(), None, Some(body.clone()));
     assert_eq!(format!("boom\nHTTP status code: 500\nResponse body: {}", body), err.to_string());

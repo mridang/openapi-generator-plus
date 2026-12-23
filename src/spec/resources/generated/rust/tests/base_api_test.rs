@@ -198,7 +198,7 @@ async fn a_successful_response_with_no_body_is_returned_as_a_success_with_an_emp
 
 #[tokio::test]
 /* bhv: serializationwire004 */
-async fn deserializes_json_response() {
+async fn a_json_response_body_is_deserialized_into_the_declared_return_type() {
     let client = DefaultApiClient::new(None);
     let headers = HashMap::new();
     let resp = client
@@ -292,7 +292,7 @@ async fn a_base_url_with_a_trailing_slash_does_not_produce_a_double_slash_in_the
 
 #[tokio::test]
 /* bhv: authintegration010 */
-async fn forwards_auth_headers() {
+async fn the_headers_an_authenticator_supplies_are_sent_with_the_call() {
     let client = DefaultApiClient::new(None);
     let mut headers = HashMap::new();
     headers.insert("Authorization".to_string(), "Bearer test-token".to_string());
@@ -639,7 +639,7 @@ async fn a_per_call_accept_header_replaces_the_declared_response_media_types_on_
 /* the named variant for image/jpeg sends only that media type in Accept. */
 #[tokio::test]
 /* bhv: operations502 */
-async fn a_named_media_type_method_sends_only_its_own_type_in_accept() {
+async fn a_method_named_for_a_non_primary_media_type_sends_only_that_type_in_accept() {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(200, &["Content-Type: image/jpeg", "Content-Length: 3"]);
         let _ = conn.write(b"jpg");
@@ -665,7 +665,7 @@ async fn a_named_media_type_method_sends_only_its_own_type_in_accept() {
 /* without a per-call Accept, every declared media type is sent in declaration order, joined by a comma. */
 #[tokio::test]
 /* bhv: operations503 */
-async fn without_a_per_call_accept_the_declared_media_types_are_sent_in_declaration_order() {
+async fn a_call_without_a_per_call_accept_sends_every_declared_media_type_in_order() {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(200, &["Content-Type: image/jpeg", "Content-Length: 3"]);
         let _ = conn.write(b"jpg");
@@ -737,7 +737,7 @@ impl petstore::auth::Authenticator for HeaderAuthenticator {
 
 #[tokio::test]
 /* bhv: errors037 */
-async fn throws_correct_exception() {
+async fn raises_correct_exception() {
     /* An authorization-code authenticator whose code was never exchanged must
      * fail the call with OAuth2AuthorizationCodeException::CodeNotExchanged; the
      * request must NOT go out unauthenticated. */
@@ -1320,7 +1320,7 @@ async fn an_invalid_auth_cookie_fails_the_call_before_any_request_is_sent() {
 /// `ConfigurationException::InvalidArgument` before any request is sent.
 #[tokio::test]
 /* bhv: operations164 */
-async fn a_call_with_a_missing_or_nil_required_parameter_raises_an_argument_error_and_sends_nothing(
+async fn a_call_with_a_missing_or_null_required_parameter_raises_an_argument_error_and_sends_nothing(
 ) {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new()
@@ -1591,7 +1591,7 @@ impl petstore::auth::Authenticator for StatusQueryAuthenticator {
 
 #[tokio::test]
 /* bhv: serializationwire002 */
-async fn appends_query_params_to_url() {
+async fn query_parameters_are_appended_to_the_request_url() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1985,7 +1985,7 @@ async fn an_unexpected_content_type_error_names_the_operation_rather_than_the_ht
 
 #[tokio::test]
 /* bhv: operations010 */
-async fn an_empty_response_body_yields_no_value() {
+async fn an_empty_response_body_yields_a_null_result() {
     let client = Arc::new(BinaryResponseApiClient {
         body: "".to_string(),
         content_type: "application/octet-stream".to_string(),
@@ -2095,7 +2095,7 @@ async fn a_binary_request_body_is_sent_as_is() {
 
 #[tokio::test]
 /* bhv: operations013 */
-async fn a_request_with_a_null_body_sends_no_content_type_header() {
+async fn a_post_with_a_null_body_sends_no_content_type_header() {
     let client = Arc::new(HeaderCapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -2349,7 +2349,7 @@ fn get_typed_error_body_returns_null_when_there_is_no_response_body() {
 
 #[test]
 /* bhv: errors028 */
-fn the_typed_error_body_of_an_empty_body_is_nothing() {
+fn the_typed_error_body_is_null_for_an_empty_body() {
     let err = petstore::ApiException::new(500, "boom".to_string(), None, None);
     let parsed: Result<Option<serde_json::Value>, _> = err.typed_error_body();
     assert!(
@@ -2360,7 +2360,7 @@ fn the_typed_error_body_of_an_empty_body_is_nothing() {
 
 #[test]
 /* bhv: errors029 */
-fn get_typed_error_body_deserializes_the_raw_body_into_the_requested_type() {
+fn the_typed_error_body_is_the_raw_body_deserialized_into_the_requested_type() {
     // The field is only a deserialization target and is never read directly;
     // underscore-prefixing exempts it from dead_code without a suppression,
     // while `serde(rename)` preserves the on-the-wire field name `id`.
@@ -2388,7 +2388,7 @@ fn get_typed_error_body_deserializes_the_raw_body_into_the_requested_type() {
 // produced them.
 #[test]
 /* bhv: operations006 */
-fn the_raw_body_is_a_non_nil_string_even_for_an_empty_body() {
+fn the_raw_body_is_a_non_null_string_even_for_an_empty_body() {
     let mut headers = HashMap::new();
     headers.insert("content-type".to_string(), "application/json".to_string());
 
@@ -3689,7 +3689,7 @@ async fn a_retryable_answer_after_a_redirect_starts_the_call_again_from_its_firs
 /// the request is not sent again.
 #[tokio::test]
 /* bhv: retries002 */
-async fn a_401_with_a_static_bearer_authenticator_is_not_replayed() {
+async fn a_401_is_not_replayed_when_the_authenticator_cannot_refresh_its_token() {
     let client = ScriptedApiClient::new(
         vec![Scripted::Status(401, None), Scripted::Status(200, None)],
         2,
@@ -4659,7 +4659,7 @@ async fn finish_gets_the_timeout_error_when_the_end_to_end_budget_runs_out() {
 
 #[test]
 /* bhv: hooks015 */
-fn finish_gets_the_cancellation_and_the_call_rethrows_it_never_as_the_timeout_error() {
+fn the_finish_hook_gets_the_cancellation_and_the_call_raises_it_again_never_as_the_timeout_error() {
     let client = HookClient::pending();
     let (hook, log) = RecordingHook::new();
     let api = hooked_pet_api(&client, hook, None);
@@ -4912,7 +4912,7 @@ async fn a_retry_after_header_given_as_an_http_date_is_honoured_as_the_time_left
 
 #[tokio::test]
 /* bhv: clock007 */
-async fn a_retry_after_http_date_is_waited_as_the_time_left_on_the_clock_after_earlier_waits() {
+async fn a_retry_after_given_as_an_http_date_is_counted_on_the_injected_clock() {
     let when = chrono::DateTime::from_timestamp(1_700_000_012, 0)
         .expect("a valid instant")
         .format("%a, %d %b %Y %H:%M:%S GMT")
@@ -4945,7 +4945,7 @@ async fn a_retry_after_http_date_is_waited_as_the_time_left_on_the_clock_after_e
 
 #[tokio::test]
 /* bhv: clock005 */
-async fn the_retry_budget_ends_the_call_once_the_injected_clock_has_passed_it() {
+async fn the_retry_budget_ends_a_call_with_its_last_response_once_the_injected_clock_passes_the_timeout() {
     let (client, clock) = ScriptedApiClient::recording_within(
         vec![
             Scripted::Status(503, Some("2")),
@@ -5152,7 +5152,7 @@ async fn an_unmarked_query_value_percent_encodes_reserved_characters_such_as_sla
 
 #[tokio::test]
 /* bhv: misc255 */
-async fn separate_query_parameters_encode_a_space_as_20() {
+async fn separate_query_parameters_encode_a_space_as_percent_20() {
     let client = Arc::new(QueryCapturingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -5763,7 +5763,7 @@ fn header_names_of(head: &str) -> HashMap<String, String> {
 
 #[tokio::test]
 /* bhv: streaming017 */
-async fn a_streaming_call_sends_the_same_user_agent_request_id_trace_and_auth_headers_as_buffered()
+async fn a_stream_call_sends_the_same_user_agent_request_id_trace_context_and_authentication_as_a_buffered_call()
 {
     let server = RawServer::serve(|conn| {
         let _ = conn.head(
@@ -7667,7 +7667,7 @@ async fn an_error_from_a_link_driven_page_request_carries_the_path_without_the_q
 
 #[tokio::test]
 /* bhv: pagination024 */
-async fn an_operation_with_ambiguous_cursors_several_arrays_or_a_non_get_method_gets_no_paged_method(
+async fn an_operation_with_two_candidate_cursors_two_array_properties_a_non_get_method_or_several_2xx_bodies_gets_no_paged_method(
 ) {
     let source = include_str!("../src/api/pet_api.rs");
 

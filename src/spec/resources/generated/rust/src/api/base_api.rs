@@ -3277,7 +3277,7 @@ mod tests {
 
     #[tokio::test]
     /* bhv: retries009 */
-    async fn timeout_and_max_retries_reach_the_transport() {
+    async fn a_per_call_timeout_and_max_retries_reach_the_transport() {
         let client = ScriptedClient::new(200);
         let api = api_for(client.clone());
 
@@ -3406,7 +3406,7 @@ mod tests {
      * as `+`, not `%20`. */
     #[test]
     /* bhv: serializationwire012 */
-    fn a_form_urlencoded_body_encodes_a_space_as_a_plus_and_not_as_percent_20() {
+    fn a_form_urlencoded_body_encodes_a_space_as_a_plus_sign_and_never_as_percent_20() {
         let json_bytes = encode_form_pairs(&[("full name", serde_json::json!("Ada Lovelace"))]);
         let result = serialize_body(Some(json_bytes), "application/x-www-form-urlencoded").unwrap();
         let body_str = String::from_utf8(result.unwrap()).unwrap();
@@ -3523,7 +3523,7 @@ mod tests {
 
     #[test]
     /* bhv: serializationparam060 */
-    fn maybe_allow_reserved_wraps_only_when_allow_reserved_is_true() {
+    fn a_value_is_marked_allow_reserved_only_when_the_parameter_allows_reserved_characters() {
         let query = build_query_string(&[("q".to_string(), "a:b/c".to_string(), false)]);
         assert_eq!(query, "q=a%3Ab%2Fc");
         let query = build_query_string(&[("q".to_string(), "a:b/c".to_string(), true)]);
@@ -3757,7 +3757,7 @@ mod tests {
 
     #[test]
     /* bhv: serialization007 */
-    fn a_literal_plus_sign_is_sent_as_2_b_and_non_ascii_text_as_percent_encoded_utf_8_bytes() {
+    fn a_literal_plus_sign_is_sent_as_percent_2_b_and_non_ascii_text_as_percent_encoded_utf_8_bytes() {
         let query =
             super::build_query_string(&[("q".to_string(), "1+2 \u{e9}".to_string(), false)]);
         assert_eq!(query, "q=1%2B2%20%C3%A9");
@@ -3899,7 +3899,7 @@ mod tests {
 
     #[tokio::test]
     /* bhv: hooks003 */
-    async fn the_server_address_is_the_host_without_the_port_and_without_the_brackets_of_an_ipv6_literal(
+    async fn the_server_address_is_the_host_without_the_port_and_without_the_brackets_of_an_i_pv6_literal(
     ) {
         for (base, address) in [
             ("http://[::1]:8080", "::1"),

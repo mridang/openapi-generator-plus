@@ -246,7 +246,7 @@ async fn getting_the_inventory_returns_the_counts_by_status() {
 
 #[tokio::test]
 /* bhv: operations103 */
-async fn get_inventory_with_http_info() {
+async fn get_inventory_with_http_info_returns_the_full_result_with_its_status_code() {
     let api = new_store_api_for_integration();
     let result = api.get_inventory_with_http_info(None).await;
     assert!(
@@ -284,7 +284,7 @@ async fn get_order_by_id_with_http_info() {
 
 #[tokio::test]
 /* bhv: operations119 */
-async fn place_order_with_http_info() {
+async fn place_order_with_http_info_returns_the_full_result_with_its_status_code() {
     let api = new_store_api_for_integration();
     let order = Order::new();
     let result = api.place_order_with_http_info(Some(order), None).await;
@@ -582,7 +582,7 @@ async fn get_order_by_tracking_id_rejects_a_malformed_uuid_before_sending_a_requ
 /// a header, never as the language's name for the variant.
 #[tokio::test]
 /* bhv: operations122 */
-async fn test_get_by_swatch_sends_the_enum_wire_value_in_path_query_and_header() {
+async fn get_by_swatch_sends_the_enum_wire_value_in_the_path_query_and_header() {
     let client = Arc::new(RecordingApiClient::new());
     let config = ConfigurationBuilder::new()
         .base_url("http://localhost")
@@ -1238,7 +1238,7 @@ fn a_date_time_response_header_that_is_not_rfc3339_raises_a_serialization_error(
  * declared types, and an absent one is left empty. */
 #[test]
 /* bhv: headers802 */
-fn a_client_error_response_header_is_read_into_its_declared_types_leaving_absent_ones_empty() {
+fn a_header_declared_on_a_404_response_is_read_in_its_declared_type_whatever_the_case_of_its_name_and_an_absent_one_stays_empty() {
     let raw = petstore::ResponseHeaders::from(HashMap::from([
         ("x-request-id".to_string(), "r1".to_string()),
         ("RETRY-AFTER".to_string(), "7".to_string()),
@@ -1261,7 +1261,7 @@ fn a_client_error_response_header_is_read_into_its_declared_types_leaving_absent
 /* a 5XX response header declared on get_memo is read by name, without case, and an absent one is left empty. */
 #[test]
 /* bhv: headers803 */
-fn a_server_error_response_header_is_read_into_its_declared_type_leaving_an_absent_one_empty() {
+fn a_header_declared_on_a_5xx_response_is_read_in_its_declared_type_and_an_absent_one_stays_empty() {
     let raw = petstore::ResponseHeaders::from(HashMap::from([(
         "X-TRACE-ID".to_string(),
         "t1".to_string(),

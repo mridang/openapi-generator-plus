@@ -116,7 +116,7 @@ fn a_malformed_duration_or_one_that_overflows_raises_the_sdk_serialization_excep
 
 #[test]
 /* bhv: serializationobject089 */
-fn incomplete_json_object_raises_serialization_error() {
+fn an_incomplete_json_object_raises_a_serialization_error() {
     use petstore::proto_duration;
 
     // google.protobuf.Duration is bounded at +-315,576,000,000 seconds.
@@ -610,7 +610,7 @@ fn byte_scalar_and_array_fields_round_trip_through_base64() {
 
 #[test]
 /* bhv: serializationobject081 */
-fn format_protobuf_duration_emits_whole_seconds() {
+fn a_whole_second_duration_is_written_without_a_fraction() {
     use chrono::TimeDelta as Duration;
     use petstore::models::EdgeCases;
 
@@ -626,7 +626,7 @@ fn format_protobuf_duration_emits_whole_seconds() {
 
 #[test]
 /* bhv: serializationobject083 */
-fn from_json_throws_when_a_required_field_is_absent() {
+fn from_json_raises_when_a_required_field_is_absent() {
     use petstore::models::Pet;
 
     let err = serde_json::from_str::<Pet>(r#"{"photoUrls":[]}"#)
@@ -636,7 +636,7 @@ fn from_json_throws_when_a_required_field_is_absent() {
 
 #[test]
 /* bhv: serializationobject086 */
-fn a_null_on_a_required_non_nullable_field_throws() {
+fn a_null_on_a_required_non_nullable_field_raises() {
     use petstore::models::Pet;
 
     let result = serde_json::from_str::<Pet>(r#"{"name":null,"photoUrls":[]}"#);
@@ -663,7 +663,7 @@ fn instances_holding_equal_content_are_equal_though_every_array_is_distinct() {
 
 #[test]
 /* bhv: serializationobject094 */
-fn invalid_base64_in_a_byte_field_throws_serialization_exception() {
+fn invalid_base64_in_a_byte_field_raises_serialization_exception() {
     use petstore::models::BinaryVault;
 
     let result = serde_json::from_str::<BinaryVault>(r#"{"seal":"!!not base64!!"}"#);
@@ -698,7 +698,7 @@ fn a_non_lowercase_string_enum_round_trips_with_its_wire_casing_preserved() {
 
 #[test]
 /* bhv: serializationobject112 */
-fn parse_protobuf_duration_parses_whole_seconds() {
+fn a_whole_second_duration_string_is_parsed_to_a_duration() {
     use chrono::TimeDelta as Duration;
     use petstore::proto_duration;
 
@@ -767,7 +767,7 @@ fn referenced_enum_field_rejects_an_unknown_wire_value() {
 
 #[test]
 /* bhv: serializationobject127 */
-fn resolve_any_of_throws_when_no_variant_matches() {
+fn an_any_of_value_with_no_matching_variant_raises_a_serialization_error() {
     use petstore::models::PetTreatment;
 
     assert!(
@@ -1164,7 +1164,7 @@ fn a_durations_fractional_seconds_use_the_shortest_group_of_three_six_or_nine_di
 
 #[test]
 /* bhv: misc256 */
-fn a_duration_fraction_is_never_trimmed_below_three_digits_so_1_point_5_seconds_is_written_1_point_500s(
+fn a_duration_fraction_is_never_trimmed_below_three_digits_so_1_5_seconds_is_1_500s(
 ) {
     use chrono::Duration;
     use petstore::proto_duration;
@@ -2794,7 +2794,7 @@ fn a_uuid_string_with_the_wrong_segment_lengths_is_rejected() {
 
 #[test]
 /* bhv: serialization851 */
-fn a_nullable_property_with_a_default_that_is_null_is_written_as_null() {
+fn a_nullable_property_with_a_default_that_is_null_is_written_as_null_and_reads_back_as_null() {
     use petstore::models::Defaults;
 
     let decoded: Defaults = serde_json::from_str(r#"{"label":null}"#).expect("failed to decode");
@@ -4257,7 +4257,7 @@ fn a_geo_point_tuple_with_a_missing_or_extra_element_is_rejected() {
 
 /* bhv: serialization852 */
 #[test]
-fn a_union_value_inside_a_list_and_a_union_default_serialise_to_the_branchs_wire_value() {
+fn a_union_value_in_a_list_and_a_union_default_serialise_to_the_branch_wire_value() {
     let wire = serde_json::to_value(Defaults::new()).expect("serializes");
     assert_eq!(wire["readings"], serde_json::json!(["high"]));
     assert_eq!(wire["measure"], serde_json::json!(7));
