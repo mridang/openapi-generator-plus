@@ -164,7 +164,7 @@ async fn getting_a_pet_by_id_returns_that_pet() {
 
 #[tokio::test]
 /* bhv: operations048 */
-async fn get_pet_by_id_with_http_info() {
+async fn get_pet_by_id_with_http_info_returns_the_full_result_with_its_status_code() {
     let api = new_pet_api_for_integration();
     let result = api.get_pet_by_id_with_http_info(1, None, None).await;
     assert!(result.is_ok(), "get_pet_by_id_with_http_info failed: {:?}", result.err());
@@ -315,7 +315,7 @@ async fn finding_pets_by_status_returns_the_matching_pets() {
 
 #[tokio::test]
 /* bhv: operations042 */
-async fn find_pets_by_status_with_http_info() {
+async fn find_pets_by_status_with_http_info_returns_the_full_result_with_its_status_code() {
     let api = new_pet_api_for_integration();
     let opts = FindPetsByStatusOptions::new().status("available".to_string());
     let result = api.find_pets_by_status_with_http_info(Some(&opts)).await;
@@ -336,7 +336,7 @@ async fn getting_a_pet_passport_returns_the_passport_with_its_fields() {
 
 #[tokio::test]
 /* bhv: operations054 */
-async fn get_pet_passport_with_http_info() {
+async fn get_pet_passport_with_http_info_returns_the_full_result_with_its_status_code() {
     let api = new_pet_api_for_integration();
     let result = api.get_pet_passport_with_http_info(1, None).await;
     assert!(result.is_ok(), "get_pet_passport_with_http_info failed: {:?}", result.err());

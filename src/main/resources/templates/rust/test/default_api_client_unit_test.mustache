@@ -1391,7 +1391,7 @@ async fn a_307_is_returned_verbatim_when_redirects_are_turned_off_for_the_call()
 /// server's second connection returns 200, so the chain ultimately succeeds.
 #[tokio::test]
 /* bhv: redirects014 */
-async fn no_redirect_false_follows_redirects_as_before() {
+async fn a_call_that_does_not_turn_redirects_off_follows_redirects_as_before() {
     // start_307_redirect_server: 1st conn -> 307 + Location; 2nd conn -> 200.
     // We point Location at the same server's /follow path so the SAME server
     // serves both connections.
@@ -4383,7 +4383,7 @@ async fn closing_a_client_returns_without_waiting_for_a_running_request_and_does
 
 #[test]
 /* bhv: misc186 */
-fn a_non_connection_http_connection_value_or_one_with_a_ca_bundle_is_refused_when_built() {
+fn a_value_that_is_not_an_http_connection_or_a_ready_made_connection_combined_with_a_ca_bundle_is_refused_when_the_options_are_built() {
     let options = TransportOptions::builder().verify_ssl(false).build().expect("valid options");
     let err = DefaultApiClient::with_client(reqwest::Client::new(), Some(options))
         .err()

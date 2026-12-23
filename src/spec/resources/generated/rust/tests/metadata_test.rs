@@ -71,7 +71,7 @@ fn deserializes_additional_string_properties() {
 
 #[test]
 /* bhv: models011 */
-fn a_round_trip_preserves_additional_properties() {
+fn a_round_trip_preserves_the_additional_properties_of_a_model() {
     let original = Metadata::new().with_additional_properties(
         [("customField", "hello"), ("anotherField", "world")]
             .map(|(name, value)| (name.to_string(), value.to_string()))

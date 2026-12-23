@@ -600,7 +600,7 @@ impl {{packageName}}::auth::Authenticator for HeaderAuthenticator {
 {{#decided.clientWhen.hasOAuth2AuthorizationCode}}
 #[tokio::test]
 /* bhv: errors037 */
-async fn raises_correct_exception() {
+async fn a_response_status_raises_the_exception_class_declared_for_that_status() {
     /* An authorization-code authenticator whose code was never exchanged must
      * fail the call with OAuth2AuthorizationCodeException::CodeNotExchanged; the
      * request must NOT go out unauthenticated. */
@@ -1895,7 +1895,7 @@ fn the_typed_error_body_is_the_raw_body_deserialized_into_the_requested_type() {
 // produced them.
 #[test]
 /* bhv: operations006 */
-fn the_raw_body_is_a_non_null_string_even_for_an_empty_body() {
+fn the_raw_body_is_a_string_and_never_null_even_for_an_empty_body() {
     let mut headers = HashMap::new();
     headers.insert("content-type".to_string(), "application/json".to_string());
 
