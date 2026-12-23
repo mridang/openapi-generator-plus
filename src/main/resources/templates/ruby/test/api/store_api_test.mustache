@@ -967,7 +967,7 @@ describe {{moduleName}}::Api::StoreApi do
       _(headers.x_labels).must_equal %w[a b]
       _(headers.x_archived).must_be_nil
       # A list header arriving on two lines is read from both, and a trailing comma keeps its empty item.
-      lines = {{moduleName}}::Api::Options::GetMemoResponseHeaders.from_headers({ 'x-labels' => %w[a b] })
+      lines = {{moduleName}}::Api::Options::GetMemoResponseHeaders.from_headers({{moduleName}}::ResponseHeaders.new({ 'x-labels' => %w[a b] }))
       _(lines.x_labels).must_equal %w[a b]
       trailing = {{moduleName}}::Api::Options::GetMemoResponseHeaders.from_headers({ 'x-labels' => 'a,b,' })
       _(trailing.x_labels).must_equal ['a', 'b', '']
