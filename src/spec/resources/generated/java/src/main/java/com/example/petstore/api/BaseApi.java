@@ -1472,7 +1472,6 @@ public abstract class BaseApi {
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
     }
-    dropRefusedToken(tokenAuth, headers);
     boolean replayable =
         requestBody == null
             || requestBody instanceof String
@@ -1481,6 +1480,7 @@ public abstract class BaseApi {
     if (!replayable) {
       return response;
     }
+    dropRefusedToken(tokenAuth, headers);
     Map<String, String> fresh = tokenAuth.getAuthHeaders();
     if (fresh.equals(sentAuthHeaders)) {
       return response;
@@ -1641,7 +1641,6 @@ public abstract class BaseApi {
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
     }
-    dropRefusedToken(tokenAuth, headers);
     boolean replayable =
         requestBody == null
             || requestBody instanceof String
@@ -1650,6 +1649,7 @@ public abstract class BaseApi {
     if (!replayable) {
       return response;
     }
+    dropRefusedToken(tokenAuth, headers);
     Map<String, String> fresh = tokenAuth.getAuthHeaders();
     if (fresh.equals(sentAuthHeaders)) {
       return response;

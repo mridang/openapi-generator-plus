@@ -620,7 +620,7 @@ public class BaseApiTest {
                       "application/octet-stream"));
       assertEquals(401, refused.getStatusCode());
       assertEquals(1, client.sentHeaders.size());
-      assertEquals(1, auth.invalidations);
+      assertEquals(0, auth.invalidations);
     }
 
     @Test
