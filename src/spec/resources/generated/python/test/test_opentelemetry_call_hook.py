@@ -4,6 +4,8 @@ import threading
 from typing import Any, Optional
 
 import pytest
+from opentelemetry import propagate
+from opentelemetry.propagators.textmap import TextMapPropagator
 from opentelemetry.sdk.metrics import MeterProvider
 from opentelemetry.sdk.metrics.export import InMemoryMetricReader
 from opentelemetry.sdk.trace import ReadableSpan, TracerProvider
@@ -322,6 +324,32 @@ class TestSpan:
         trace_id = f"{client.context.trace_id:032x}"
         span_id = f"{client.context.span_id:016x}"
         assert transport.sent[0]["traceparent"].split("-")[1:3] == [trace_id, span_id]
+
+    @pytest.mark.bhv("telemetry006")
+    async def test_the_trace_headers_are_written_by_the_propagator_the_application_configured(
+        self, recorded: _Recorded
+    ) -> None:
+        class _Marker(TextMapPropagator):
+            def inject(self, carrier: Any, context: Any = None, setter: Any = None) -> None:
+                carrier["x-marker"] = "client-span"
+
+            def extract(self, carrier: Any, context: Any = None, getter: Any = None) -> Any:
+                return context
+
+            @property
+            def fields(self) -> Any:
+                return {"x-marker"}
+
+        previous = propagate.get_global_textmap()
+        propagate.set_global_textmap(_Marker())
+        try:
+            transport = _Transport(_OK)
+            await recorded.api(transport).get()
+        finally:
+            propagate.set_global_textmap(previous)
+
+        assert transport.sent[0]["x-marker"] == "client-span"
+        assert [name for name in transport.sent[0] if name.lower() == "traceparent"] == []
 
     @pytest.mark.bhv("telemetry007")
     async def test_a_call_retried_by_the_transport_records_one_span_and_one_count(

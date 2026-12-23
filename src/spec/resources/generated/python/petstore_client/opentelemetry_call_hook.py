@@ -17,10 +17,9 @@ and is never imported by the rest of the package.
 import asyncio
 from typing import Dict, Optional
 
-from opentelemetry import metrics, trace
+from opentelemetry import metrics, propagate, trace
 from opentelemetry.metrics import MeterProvider
 from opentelemetry.trace import SpanKind, Status, StatusCode, TracerProvider
-from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 from opentelemetry.util.types import AttributeValue
 
 from petstore_client.call_hook import CallInfo, CallObserver, CallOutcome
@@ -29,8 +28,6 @@ from petstore_client.errors.serialization_exception import SerializationExceptio
 
 _SCOPE_NAME = "petstore-client"
 _SCOPE_VERSION = "2.4.1"
-
-_PROPAGATOR = TraceContextTextMapPropagator()
 
 
 def _error_type(outcome: CallOutcome) -> Optional[str]:
@@ -125,5 +122,5 @@ class OpenTelemetryCallHook:
         span = self._tracer.start_span(
             info.operation_id, kind=SpanKind.CLIENT, attributes=attributes
         )
-        _PROPAGATOR.inject(headers, trace.set_span_in_context(span))
+        propagate.inject(headers, context=trace.set_span_in_context(span))
         return _Observer(self, span, attributes)
