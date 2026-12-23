@@ -10056,11 +10056,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * The names {@link #planImportsOf} looks identifiers up in: the decided model of each class name, and every
      * generated class name. Built once for a set of decided models, because a Python run asks once per Options file.
      */
-    private record PlannedNames(
-            @Nullable SharedModelGenerator.Result source,
-            int generatedCount,
-            Map<String, DecidedModel> byName,
-            Set<String> names) {}
+    private static final class PlannedNames {
+        @Nullable private final SharedModelGenerator.Result source;
+        private final int generatedCount;
+        private final Map<String, DecidedModel> byName;
+        private final Set<String> names;
+
+        PlannedNames(@Nullable final SharedModelGenerator.Result source, final int generatedCount,
+                final Map<String, DecidedModel> byName, final Set<String> names) {
+            this.source = source;
+            this.generatedCount = generatedCount;
+            this.byName = Collections.unmodifiableMap(byName);
+            this.names = Collections.unmodifiableSet(names);
+        }
+
+        @Nullable SharedModelGenerator.Result source() { return source; }
+        int generatedCount() { return generatedCount; }
+        Map<String, DecidedModel> byName() { return byName; }
+        Set<String> names() { return names; }
+    }
 
     @Nullable private volatile PlannedNames plannedNames;
 
@@ -10077,7 +10091,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Set<String> names = new HashSet<>(generatedModelNames());
         names.addAll(byName.keySet());
         final PlannedNames built =
-                new PlannedNames(generated, count, Collections.unmodifiableMap(byName), Collections.unmodifiableSet(names));
+                new PlannedNames(generated, count, byName, names);
         plannedNames = built;
         return built;
     }
