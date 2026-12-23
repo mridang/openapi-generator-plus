@@ -210,7 +210,7 @@ class TestExceptionHierarchy:
         assert ApiException(message='connection reset').status_code == 0
 
     @pytest.mark.bhv("errors025")
-    def test_a_serialization_exception_is_an_sdk_root_error(self) -> None:
+    def test_a_serialization_error_is_a_root_error_of_the_sdk(self) -> None:
         err = SerializationException('boom')
 
         assert isinstance(err, {{rootErrorClassName}})

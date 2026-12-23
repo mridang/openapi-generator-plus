@@ -2194,7 +2194,7 @@ class TestPetApiWithHttpInfo:
         assert 200 <= result.status_code < 300
 
     @pytest.mark.bhv("operations042")
-    async def test_find_pets_by_status_with_http_info(
+    async def test_find_pets_by_status_with_http_info_returns_the_full_result_with_its_status_code(
         self,
     ) -> None:
         result = await self.api.find_pets_by_status_with_http_info(

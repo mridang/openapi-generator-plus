@@ -917,7 +917,7 @@ class TestGetMemoResponseHeaders:
         assert absent.retry_after is None
 
     @pytest.mark.bhv("headers803")
-    def test_a_header_declared_on_a_5xx_response_is_read_in_its_declared_type_and_an_absent_one_stays_empty(
+    def test_a_header_declared_on_a_5_xx_response_is_read_in_its_declared_type_and_an_absent_one_stays_empty(
         self,
     ) -> None:
         headers = GetMemoServerResponseHeaders.from_headers(

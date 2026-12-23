@@ -1616,7 +1616,7 @@ class TestSuppliedPoolManager:
         assert DefaultApiClient(pool_manager=pool)._pool_manager is pool
 
     @pytest.mark.bhv("misc186")
-    def test_a_non_connection_http_connection_value_or_one_with_a_ca_bundle_is_refused_when_built(
+    def test_a_value_that_is_not_an_http_connection_or_a_ready_made_connection_combined_with_a_ca_bundle_is_refused_when_the_options_are_built(
         self,
     ) -> None:
         import urllib3

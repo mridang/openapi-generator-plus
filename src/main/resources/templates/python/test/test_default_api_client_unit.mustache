@@ -1349,7 +1349,7 @@ class TestNoRedirectOnTokenPost:
         assert len(pool.calls) == 1
 
     @pytest.mark.bhv("redirects014")
-    def test_no_redirect_false_follows_redirects_as_before(self) -> None:
+    def test_a_call_that_does_not_turn_redirects_off_follows_redirects_as_before(self) -> None:
         # Without no_redirect, 307 follows normally (replays the body).
         transport = TransportOptions.builder().follow_redirects(True).build()
         pool = self._make_pool([

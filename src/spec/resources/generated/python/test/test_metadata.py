@@ -51,7 +51,7 @@ class TestMetadataTypedAdditionalProperties:
         assert metadata.additional_properties == {"customField": "hello"}
 
     @pytest.mark.bhv("models011")
-    def test_a_round_trip_preserves_additional_properties(self) -> None:
+    def test_a_round_trip_preserves_the_additional_properties_of_a_model(self) -> None:
         from petstore_client.models import Metadata
 
         extras = {"customField": "hello", "anotherField": "world"}

@@ -1271,7 +1271,7 @@ class TestSuccessDeserialization:
         assert result is None
 
     @pytest.mark.bhv("operations006")
-    async def test_the_raw_body_is_a_non_null_string_even_for_an_empty_body(
+    async def test_the_raw_body_is_a_string_and_never_null_even_for_an_empty_body(
         self, api: Any
     ) -> None:
         # ApiResult.raw_body is typed non-null (str); the transport always

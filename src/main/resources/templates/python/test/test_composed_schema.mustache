@@ -533,7 +533,7 @@ class TestOneOfNonDiscriminatorValidator:
             ObjectSerializer().deserialize('{"unrelated": 1}', ReserveStockResponse)
 
     @pytest.mark.bhv("unions039")
-    def test_building_a_union_wrapper_from_a_value_never_validates_it_or_raises_even_for_null(self) -> None:
+    def test_building_a_union_wrapper_from_a_value_never_validates_it_or_throws_even_for_null(self) -> None:
         """F316: building a wrapper never validates; decoding does."""
         value = object()
 
