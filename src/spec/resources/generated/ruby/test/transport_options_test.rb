@@ -109,8 +109,13 @@ describe Petstore::Client::TransportOptions do
 
   # bhv: options007
   it 'a negative maxRetries is rejected' do
+<<<<<<< HEAD
     err = assert_raises(ArgumentError) { Petstore::Client::TransportOptions.builder.max_retries(-1) }
     _(err.message).must_equal 'Invalid maxRetries: must be a non-negative integer (got -1)'
+||||||| 9e10ae5635
+  it 'a negative max Retries is rejected' do
+=======
+>>>>>>> origin/fix/test-names-b-node
     _(Petstore::Client::TransportOptions.builder.max_retries(0).build.max_retries).must_equal 0
   end
 

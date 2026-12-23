@@ -115,7 +115,7 @@ describe("Metadata", () => {
     });
 
     // bhv: serializationobject227
-    test("a model external Docs description is documented verbatim without HTML entities", () => {
+    test("a model externalDocs description is documented verbatim without HTML entities", () => {
       const source = fs.readFileSync(
         path.resolve(__dirname, "..", "src", "models", "account.ts"),
         "utf-8",
@@ -200,7 +200,7 @@ describe("Metadata", () => {
     });
 
     // bhv: models012
-    test("to String dumps the fields and the additional Properties map", () => {
+    test("toString dumps the fields and the additionalProperties map", () => {
       const metadata = new Metadata({
         createdAt: new Date("2024-01-15T10:30:00Z"),
         customField: "hello",
@@ -221,7 +221,7 @@ describe("Metadata", () => {
     });
 
     // bhv: models011
-    test("test round trip preserves additional properties", () => {
+    test("a round trip preserves the additional properties of a model", () => {
       const extras = { customField: "hello", anotherField: "world" };
       const original = reattachAdditionalProperties(new Metadata({}), extras);
       const serialized = ObjectSerializer.serialize(original);
@@ -243,7 +243,7 @@ describe("Metadata", () => {
     });
 
     // bhv: models704
-    test("a pattern Properties value schema types the extra properties and a wrong type fails decoding", () => {
+    test("a patternProperties value schema types the extra properties and a wrong type fails decoding", () => {
       const sensors = ObjectSerializer.deserialize(
         { site: "north", s1: 3, s2: 4 },
         Sensors,
@@ -316,7 +316,7 @@ describe("Metadata", () => {
     });
 
     // bhv: models029
-    test("a free form additional Properties keeps accepting and returning any JSON value", () => {
+    test("a free-form additionalProperties keeps accepting and returning any JSON value", () => {
       const freeform = ObjectSerializer.deserialize(
         { a: 1, b: "x", c: [true], d: null },
         Freeform,
@@ -364,7 +364,7 @@ describe("Metadata", () => {
 
   describe("Metadata additionalProperties accessor", () => {
     // bhv: models010
-    test("test declared property wins over colliding additional property", () => {
+    test("a declared property wins over a colliding additional property", () => {
       const metadata = ObjectSerializer.deserialize(
         { createdAt: "2024-01-01T00:00:00Z" },
         Metadata,

@@ -35,7 +35,7 @@ describe("Composed Schema", () => {
   // -- oneOf with discriminator: PetFood --
 
   // bhv: unions012
-  test("pet Food deserialize dry food", () => {
+  test("a PetFood oneOf deserializes a dry food payload into the DryFood variant", () => {
     const data = { foodType: "dry", weightKg: 2.5 };
     const result = ObjectSerializer.deserialize(data, PetFood);
     expect(result).toBeDefined();
@@ -45,7 +45,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions013
-  test("pet Food deserialize wet food", () => {
+  test("a PetFood oneOf deserializes a wet food payload into the WetFood variant", () => {
     const data = { foodType: "wet", volumeMl: 400 };
     const result = ObjectSerializer.deserialize(data, PetFood);
     expect(result).toBeDefined();
@@ -63,7 +63,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: langnode050
-  test("a discriminated one Of variant with a wrong typed field is rejected", () => {
+  test("a discriminated oneOf variant with a wrong typed field is rejected", () => {
     const data = { foodType: "dry", weightKg: "heavy" };
     expect(() => ObjectSerializer.deserialize(data, PetFood)).toThrow(
       /^Failed to deserialize JSON: weightKg must be a number, got string$/,
@@ -71,7 +71,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions016
-  test("raises Serialization Error for unknown discriminator value", () => {
+  test("raises SerializationError for unknown discriminator value", () => {
     // 4.7 — A discriminator value that is not listed in the schema mapping
     // used to silently fall through to the base envelope. We now surface
     // the wire/spec mismatch so callers see the bug instead of an
@@ -122,7 +122,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions015
-  test("raises Serialization Error for missing discriminator", () => {
+  test("raises SerializationError for missing discriminator", () => {
     // A payload omitting the discriminator property entirely cannot route to
     // any variant; the deserializer throws rather than structurally guessing
     // a variant. Aligns Node with Python / Swift / PHP / Ruby / Dart / Rust.
@@ -156,7 +156,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions020
-  test("serializes Dry Food back to JSON", () => {
+  test("serializes DryFood back to JSON", () => {
     const data = { foodType: "dry", weightKg: 2.5 };
     const result = ObjectSerializer.deserialize(data, PetFood);
     const serialized = ObjectSerializer.serialize(result!.getActualInstance());
@@ -173,7 +173,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions032
-  test("a one Of wrapper built from a variant holds it and serializes it with its discriminator", () => {
+  test("a oneOf wrapper built from a variant holds it and serializes it with its discriminator", () => {
     const food = new PetFood(new DryFood({ weightKg: 2.5 }));
     expect(food.isDryFood()).toBe(true);
     const wire = JSON.parse(
@@ -256,7 +256,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: misc293
-  test("resolving an any Of value returns every matching variant and skips the others", () => {
+  test("resolving an anyOf value returns every matching variant and skips the others", () => {
     const both = ObjectSerializer.deserialize(
       {
         drugName: "Amoxicillin",
@@ -292,7 +292,7 @@ describe("Composed Schema", () => {
   // -- allOf with a discriminator: Vehicle and Shape --
 
   // bhv: unions301
-  test("an all Of base decodes to the subtype its explicit discriminator mapping names", () => {
+  test("an allOf base decodes to the subtype its explicit discriminator mapping names", () => {
     const data = { vehicleType: "car", plate: "AB-12", doorCount: 4 };
     const result = ObjectSerializer.deserialize(data, Vehicle);
     expect(result).toBeInstanceOf(Car);
@@ -308,7 +308,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions302
-  test("an all Of base decodes to the subtype its implicit schema name mapping names", () => {
+  test("an allOf base decodes to the subtype its implicit schema name mapping names", () => {
     const result = ObjectSerializer.deserialize(
       { shapeType: "Circle", radius: 1.5 },
       Shape,
@@ -318,7 +318,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions303
-  test("an unknown all Of discriminator value fails and the error names the value", () => {
+  test("an unknown allOf discriminator value fails and the error names the value", () => {
     const data = { vehicleType: "boat", plate: "B-1" };
     expect(() => ObjectSerializer.deserialize(data, Vehicle)).toThrow(
       SerializationException,
@@ -327,20 +327,20 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions304
-  test("an all Of base payload without its discriminator fails", () => {
+  test("an allOf base payload without its discriminator fails", () => {
     expect(() =>
       ObjectSerializer.deserialize({ plate: "AB-12" }, Vehicle),
     ).toThrow(SerializationException);
   });
 
   // bhv: serializationobject301
-  test("an all Of subtype writes its discriminator value when serialized", () => {
+  test("an allOf subtype writes its discriminator value when serialized", () => {
     const car = new Car({ plate: "AB-12", doorCount: 4 });
     expect(JSON.parse(ObjectSerializer.serialize(car)).vehicleType).toBe("car");
   });
 
   // bhv: serializationobject302
-  test("an all Of subtype of a base with an optional discriminator writes its mapping value", () => {
+  test("an allOf subtype of a base with an optional discriminator writes its mapping value", () => {
     const boat = new Boat({ registration: "R-1" });
     expect(JSON.parse(ObjectSerializer.serialize(boat)).vesselType).toBe(
       "boat",
@@ -350,13 +350,13 @@ describe("Composed Schema", () => {
   // -- anyOf without discriminator: PetTreatment --
 
   // bhv: langnode051
-  test("an any Of composite is a constructable class", () => {
+  test("an anyOf composite is a constructable class", () => {
     // PetTreatment must be a class (not just a type alias) to support runtime deserialization
     expect(typeof PetTreatment).toBe("function");
   });
 
   // bhv: unions014
-  test("pet Treatment deserialize medication", () => {
+  test("a PetTreatment anyOf deserializes a medication payload", () => {
     const data = { drugName: "Amoxicillin", dosage: "500mg" };
     const result = ObjectSerializer.deserialize(data, PetTreatment);
     expect(result).toBeDefined();
@@ -365,7 +365,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions006
-  test("any of deserializes surgery", () => {
+  test("a PetTreatment anyOf deserializes a surgery payload into the Surgery variant", () => {
     const data = { procedureName: "Spay", durationMinutes: 45 };
     const result = ObjectSerializer.deserialize(data, PetTreatment);
     expect(result).toBeDefined();
@@ -387,7 +387,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: langnode052
-  test("an any Of variant with a wrong typed field is rejected", () => {
+  test("an anyOf variant with a wrong typed field is rejected", () => {
     // oneof-nondiscriminator-type-invalid-silent: a non-discriminated variant
     // was matched purely structurally via plainToInstance + a hasValues check,
     // without re-running the variant model's constructor type-assertions. A
@@ -411,7 +411,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions009
-  test("an any Of keeps all matching variants medication and surgery losslessly", () => {
+  test("an anyOf keeps all matching variants medication and surgery losslessly", () => {
     // PetTreatment is a non-discriminated anyOf of Medication (drugName,
     // dosage) and Surgery (procedureName, durationMinutes), documented as
     // matching a medication, a surgery, OR BOTH. A payload satisfying BOTH
@@ -451,7 +451,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions010
-  test("any Of shared property collision keeps the last variant emitted once", () => {
+  test("anyOf shared property collision keeps the last variant emitted once", () => {
     // anyOf-collision-last-wins: both Medication and Surgery declare `notes`.
     // When a PetTreatment retains both members with DIFFERENT `notes` values,
     // the merged encoding must keep the LAST-declared member's value (Surgery)
@@ -496,7 +496,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions003
-  test("a single variant any Of is its own actual and matched instance", () => {
+  test("a single variant anyOf is its own actual and matched instance", () => {
     // The both-variants retention must not break the single-variant case: a
     // medication-only and a surgery-only payload each still decode, exposing
     // exactly one matched variant.
@@ -518,7 +518,7 @@ describe("Composed Schema", () => {
   // -- allOf: PetWithOwner --
 
   // bhv: unions004
-  test("an all Of composite deserializes all of its properties", () => {
+  test("an allOf composite deserializes all of its properties", () => {
     const data = {
       name: "doggie",
       photoUrls: ["http://example.com/photo.jpg"],
@@ -533,7 +533,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions021
-  test("serializes Pet With Owner to JSON", () => {
+  test("serializes PetWithOwner to JSON", () => {
     const data = {
       name: "Fido",
       photoUrls: ["http://example.com/fido.jpg"],
@@ -547,7 +547,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions017
-  test("round trip preserves all fields", () => {
+  test("an allOf PetWithOwner round trip preserves all fields", () => {
     const data = {
       name: "Buddy",
       photoUrls: ["http://example.com/buddy.jpg"],
@@ -564,7 +564,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions005
-  test("an any Of keeps its variants in declaration order not alphabetical order", () => {
+  test("an anyOf keeps its variants in declaration order not alphabetical order", () => {
     expect(PetTreatment.ANY_OF_SCHEMAS).toEqual(["Medication", "Surgery"]);
     expect(TreatmentRecord.ANY_OF_SCHEMAS).toEqual(["Surgery", "Medication"]);
     const data = { drugName: "Amoxicillin", procedureName: "Spay" };
@@ -581,7 +581,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions011
-  test("any Of wrappers have value equality and a matching hash", () => {
+  test("anyOf wrappers have value equality and a matching hash", () => {
     const data = { drugName: "Amoxicillin", procedureName: "Spay" };
     const a = ObjectSerializer.deserialize(data, PetTreatment)!;
     const b = ObjectSerializer.deserialize(data, PetTreatment)!;
@@ -596,7 +596,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions029
-  test("one Of wrappers have value equality", () => {
+  test("oneOf wrappers have value equality", () => {
     const a = ObjectSerializer.deserialize(
       { foodType: "dry", weightKg: 2.5 },
       PetFood,
@@ -631,7 +631,7 @@ describe("Composed Schema", () => {
     expect(a.equals(c)).toBe(false);
   });
   // bhv: unions034
-  test("a one Of wrappers typed accessor returns the held variant and nothing for the other", () => {
+  test("a oneOf wrappers typed accessor returns the held variant and nothing for the other", () => {
     const food = ObjectSerializer.deserialize(
       { foodType: "dry", weightKg: 2.5 },
       PetFood,
@@ -699,7 +699,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions046
-  test("when a payload matches several any Of variants each matching variant reports itself", () => {
+  test("when a payload matches several anyOf variants each matching variant reports itself", () => {
     const both = ObjectSerializer.deserialize(
       { drugName: "Amoxicillin", procedureName: "Spay" },
       PetTreatment,

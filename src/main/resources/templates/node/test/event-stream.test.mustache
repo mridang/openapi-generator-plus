@@ -345,7 +345,7 @@ describe('the server-sent events parser and stream', () => {
   });
 
   // bhv: sse009
-  test('an SSE GET stream stops after five failed reconnects by default and raises the last failure', async () => {
+  test('an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure', async () => {
     const script = new Script('');
     const stream = await sse(script, fast);
 
@@ -371,7 +371,7 @@ describe('the server-sent events parser and stream', () => {
   });
 
   // bhv: sse011
-  test('an SSE stream does not reconnect after a 204 a 4xx or a non event stream response', async () => {
+  test('an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream', async () => {
     const none = new Script(noContent());
     expect(await dataOf(await sse(none, fast))).toEqual([]);
     expect(none.lastIds).toHaveLength(1);

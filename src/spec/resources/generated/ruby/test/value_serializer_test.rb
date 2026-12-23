@@ -495,8 +495,17 @@ describe Petstore::Client::ValueSerializer do
 
     # bhv: serializationparam111
     it 'a deepObject parameter writes each property as name key' do
+<<<<<<< HEAD
       result = Petstore::Client::ValueSerializer.serialize_deep_object('filter', { 'type' => 'dog', 'status' => 'active' })
       _(result.to_a).must_equal([['filter[status]', 'active'], ['filter[type]', 'dog']])
+||||||| 9e10ae5635
+    it 'a deep Object parameter writes each property as name key' do
+      result = Petstore::Client::ValueSerializer.serialize_deep_object('filter', { 'status' => 'active', 'type' => 'dog' })
+      _(result).must_equal({ 'filter[status]' => 'active', 'filter[type]' => 'dog' })
+=======
+      result = Petstore::Client::ValueSerializer.serialize_deep_object('filter', { 'status' => 'active', 'type' => 'dog' })
+      _(result).must_equal({ 'filter[status]' => 'active', 'filter[type]' => 'dog' })
+>>>>>>> origin/fix/test-names-b-node
     end
 
     # bhv: serializationparam061

@@ -89,7 +89,7 @@ describe("OpenIdConnectAuthenticator", () => {
   });
 
   // bhv: authbasic006
-  it("redacts secret", () => {
+  it("the OpenID Connect authenticator hides its secrets when printed", () => {
     expect(util.inspect(authenticator)).not.toContain("my-client-secret");
     expect(JSON.stringify(authenticator)).not.toContain("my-client-secret");
     expect(util.inspect(authenticator)).toContain("***");
@@ -244,7 +244,7 @@ describe("OpenIdConnectAuthenticator", () => {
   });
 
   // bhv: authoidc027
-  test("throws when discovery returns a non 2xx status", async () => {
+  test("discovery that returns a non-2xx status raises an error", async () => {
     mockClient.responses = [
       {
         statusCode: 500,
@@ -448,7 +448,7 @@ describe("OpenIdConnectAuthenticator", () => {
   });
 
   // bhv: authoidc010
-  test("fetches discovery document", async () => {
+  test("the OpenID Connect authenticator fetches the discovery document", async () => {
     mockClient.responses = [
       {
         statusCode: 200,
@@ -661,7 +661,7 @@ describe("OpenIdConnectAuthenticator", () => {
     }
 
     // bhv: authoidc003
-    test("caches the discovery document for the Cache Control max age", async () => {
+    test("caches the discovery document for the Cache-Control max age", async () => {
       const [first, second] = await urlsAfter(59, "public, max-age=60");
 
       expect(first).toContain("https://auth.example.com/authorize-1?");

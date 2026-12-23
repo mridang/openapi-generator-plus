@@ -27,13 +27,13 @@ const directOptions = {
 
 describe("TransportOptions", () => {
   // bhv: options043
-  test("verify Ssl defaults to true", () => {
+  test("verifySsl defaults to true", () => {
     const opts = TransportOptions.builder().build();
     expect(opts.verifySsl).toBe(true);
   });
 
   // bhv: options018
-  test("ca Cert Path defaults to null", () => {
+  test("caCertPath defaults to null", () => {
     const opts = TransportOptions.builder().build();
     expect(opts.caCertPath).toBeNull();
   });
@@ -51,25 +51,25 @@ describe("TransportOptions", () => {
   });
 
   // bhv: options020
-  test("follow Redirects defaults to true", () => {
+  test("followRedirects defaults to true", () => {
     const opts = TransportOptions.builder().build();
     expect(opts.followRedirects).toBe(true);
   });
 
   // bhv: options025
-  test("max Redirects defaults to null", () => {
+  test("maxRedirects defaults to null", () => {
     const opts = TransportOptions.builder().build();
     expect(opts.maxRedirects).toBeNull();
   });
 
   // bhv: options026
-  test("max Retries defaults to 2", () => {
+  test("maxRetries defaults to 2", () => {
     expect(TransportOptions.builder().build().maxRetries).toBe(2);
     expect(new TransportOptions({ ...directOptions }).maxRetries).toBe(2);
   });
 
   // bhv: options027
-  test("max Retries is set by the builder and by the constructor 0 disabling retries", () => {
+  test("maxRetries is set by the builder and by the constructor 0 disabling retries", () => {
     expect(TransportOptions.builder().maxRetries(5).build().maxRetries).toBe(5);
     expect(TransportOptions.builder().maxRetries(0).build().maxRetries).toBe(0);
     expect(
@@ -78,7 +78,7 @@ describe("TransportOptions", () => {
   });
 
   // bhv: options007
-  test("a negative max Retries is rejected", () => {
+  test("a negative maxRetries is rejected", () => {
     for (const value of [-1, 0.5, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(() => TransportOptions.builder().maxRetries(value)).toThrow(
         `Invalid maxRetries: must be a non-negative integer (got ${value})`,
@@ -115,7 +115,7 @@ describe("TransportOptions", () => {
   });
 
   // bhv: options022
-  test("inject Request Id defaults to false", () => {
+  test("injectRequestId defaults to false", () => {
     const opts = TransportOptions.builder().build();
     expect(opts.injectRequestId).toBe(false);
   });
@@ -146,7 +146,7 @@ describe("TransportOptions", () => {
   });
 
   // bhv: options021
-  test("follow Redirects defaults to true with null max Redirects", () => {
+  test("followRedirects defaults to true with null maxRedirects", () => {
     const opts = TransportOptions.builder().followRedirects(true).build();
 
     expect(opts.followRedirects).toBe(true);
@@ -223,7 +223,7 @@ describe("TransportOptions", () => {
   });
 
   // bhv: options045
-  test("a negative max Redirects is rejected at configuration", () => {
+  test("a negative maxRedirects is rejected at configuration", () => {
     expect(() => TransportOptions.builder().maxRedirects(-1)).toThrow(
       TypeError,
     );
@@ -383,7 +383,7 @@ describe("TransportOptions", () => {
   });
 
   // bhv: options061
-  test("a user agent set on transport options is kept as given and none sends no User Agent header", () => {
+  test("a user agent set on transport options is kept as given and none sends no User-Agent header", () => {
     expect(
       TransportOptions.builder().userAgent("my-agent/2.0").build().userAgent,
     ).toBe("my-agent/2.0");

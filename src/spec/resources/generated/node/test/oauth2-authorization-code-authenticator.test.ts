@@ -90,7 +90,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
   });
 
   // bhv: authbasic006
-  it("redacts secret", () => {
+  it("the authorization code authenticator hides its secrets when printed", () => {
     expect(util.inspect(authenticator)).not.toContain("my-client-secret");
     expect(JSON.stringify(authenticator)).not.toContain("my-client-secret");
     expect(util.inspect(authenticator)).toContain("***");
@@ -176,7 +176,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     });
 
     // bhv: authoauthtwoauthcode023
-    test("the authorization url carries a PKCE S256 challenge that the code exchange proves", () => {
+    test("the authorization URL carries a PKCE S256 challenge that the code exchange proves", () => {
       const query = new URL(authenticator.buildAuthorizationUrl("csrf"))
         .searchParams;
 
@@ -228,7 +228,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     });
 
     // bhv: auth020
-    test("a PKCE code verifier is sent only with the first code exchange never with a refresh", async () => {
+    test("a PKCE code verifier is sent only with the first code exchange and never with a refresh", async () => {
       mockClient.queued = [
         {
           status: 200,
@@ -448,7 +448,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
   });
 
   // bhv: authoauthtwoauthcode024
-  test("the code exchange goes to token Url and the refresh grant to refresh Url", async () => {
+  test("the code exchange goes to tokenUrl and the refresh grant to refreshUrl", async () => {
     const refreshing = new OAuth2AuthorizationCodeAuthenticator(
       "https://api.example.com",
       "my-client-id",
@@ -605,7 +605,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
   });
 
   // bhv: authoauthtwoauthcode016
-  test("invalidate Access Token drops the access token and keeps the refresh token", async () => {
+  test("invalidateAccessToken drops the access token and keeps the refresh token", async () => {
     mockClient.queued = [
       {
         status: 200,
@@ -638,7 +638,7 @@ describe("OAuth2AuthorizationCodeAuthenticator", () => {
     });
   });
   // bhv: auth014
-  test("the authorization URL encodes spaces between scopes as 20 never as a plus sign", () => {
+  test("the authorization URL encodes spaces between scopes as %20 never as a plus sign", () => {
     const scoped = new OAuth2AuthorizationCodeAuthenticator(
       "https://api.example.com",
       "my-client-id",

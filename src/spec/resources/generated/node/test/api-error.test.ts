@@ -328,7 +328,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors025
-    test("serialization Exception is a Open APIException", () => {
+    test("a serialization exception is an SDK root error", () => {
       expect(new SerializationException("bad input")).toBeInstanceOf(
         OpenAPIException,
       );
@@ -548,12 +548,12 @@ describe("ApiError", () => {
     });
 
     // bhv: errors010
-    test("from Response keeps a scalar json body as the error body", () => {
+    test("fromResponse keeps a scalar json body as the error body", () => {
       expect(ApiException.fromResponse(400, null, "42").errorBody).toBe(42);
     });
 
     // bhv: errors008
-    test("a BOM prefixed error body is parsed", () => {
+    test("an error body that starts with a BOM is parsed", () => {
       const err = ApiException.fromResponse(
         400,
         new ResponseHeaders(),
@@ -586,13 +586,13 @@ describe("ApiError", () => {
     });
 
     // bhv: errors016
-    test("get Typed Error Body returns null for an empty response body", () => {
+    test("getTypedErrorBody returns null for an empty response body", () => {
       const err = ApiException.fromResponse(500, new ResponseHeaders(), "");
       expect(err.getTypedErrorBody(Category)).toBeNull();
     });
 
     // bhv: errors017
-    test("get Typed Error Body throws Serialization Exception for malformed JSON", () => {
+    test("getTypedErrorBody throws SerializationException for malformed JSON", () => {
       const err = ApiException.fromResponse(
         500,
         new ResponseHeaders(),
@@ -663,7 +663,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors045
-    test("the OAuth2 errors are rooted at the branded base not at Api Error", () => {
+    test("the OAuth2 errors are rooted at the branded base not at ApiError", () => {
       const server = new OAuth2ServerException(
         400,
         "invalid_grant",
@@ -749,7 +749,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors048
-    test("a 418 throws Client Exception", () => {
+    test("a 418 response raises the generic client exception", () => {
       const err = ApiException.fromResponse(418, new ResponseHeaders(), null);
       expect(err.constructor).toBe(ClientException);
       expect(err).toBeInstanceOf(ApiException);
@@ -868,7 +868,7 @@ describe("ApiError", () => {
     });
 
     // bhv: langnode001
-    test("an HTTP date in Retry After is read as the seconds left until that moment", () => {
+    test("an HTTP date in Retry-After is read as the seconds left until that moment", () => {
       const seconds = tooMany({
         "retry-after": new Date(Date.now() + 30_000).toUTCString(),
       }).retryAfter;
@@ -991,7 +991,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors012
-    test("from Response without a request keeps the plain message", () => {
+    test("fromResponse without a request keeps the plain message", () => {
       const err = ApiException.fromResponse(404, new ResponseHeaders(), null);
       expect(err.message).toBe("API returned status code 404");
       expect(err.requestMethod).toBeNull();
@@ -1052,7 +1052,7 @@ describe("ApiError", () => {
 
   describe("toString", () => {
     // bhv: errors086
-    test("a message truncates a body only above 1 Ki B and the full body stays on the error", () => {
+    test("a message truncates a body only above 1 KiB and the full body stays on the error", () => {
       const body = "x".repeat(1024);
       const err = new ApiException(
         502,
@@ -1137,7 +1137,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors065
-    test("the error text cuts a long response body at 1 Ki B and counts the bytes left out", () => {
+    test("the error text cuts a long response body at 1 KiB and counts the bytes left out", () => {
       const body = "x".repeat(1030);
       const err = new ApiException(
         502,
@@ -1207,7 +1207,7 @@ describe("ApiError", () => {
     });
 
     // bhv: errors011
-    test("from Response names the request in the message and the fields", () => {
+    test("fromResponse names the request in the message and the fields", () => {
       const err = new ApiException(
         404,
         "not found",
@@ -1457,7 +1457,7 @@ describe("ApiError misc behaviours", () => {
   });
 
   // bhv: misc023
-  test("a 5xx status with no specific class is a generic server error other statuses a generic error", () => {
+  test("a 5xx status with no specific class is a generic server error and any other status is a generic error", () => {
     expect(
       ApiException.fromResponse(599, new ResponseHeaders(), null),
     ).toBeInstanceOf(ServerException);

@@ -159,7 +159,7 @@ describe("Configuration", () => {
   });
 
   // bhv: config001
-  test("base Url overrides server", () => {
+  test("baseUrl overrides server", () => {
     const server = new ServerConfiguration("https://api.example.com", null, {});
 
     const config = Configuration.builder()
@@ -272,7 +272,7 @@ describe("Configuration", () => {
   });
 
   // bhv: config003
-  test("builder is fluent", () => {
+  test("each configuration builder setter returns the same builder", () => {
     const builder = Configuration.builder();
 
     expect(builder.baseUrl("https://example.com")).toBe(builder);

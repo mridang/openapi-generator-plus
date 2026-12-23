@@ -195,7 +195,7 @@ describe("BearerAuthenticator", () => {
   });
 
   // bhv: authbearer011
-  it("redacts the token in to String", () => {
+  it("redacts the token in toString", () => {
     // authenticator-secret-in-default-string-repr: console.log / util.inspect
     // / JSON.stringify must never leak the live credential.
     const auth = new BearerAuthenticator(

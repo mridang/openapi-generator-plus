@@ -59,7 +59,7 @@ const {
 
 describe("TraceContextUtil", () => {
   // bhv: tracing007
-  test("no op without tracer", () => {
+  test("adding trace context does nothing when no tracer is active", () => {
     const headers: Record<string, string> = {};
     injectTraceContext(headers);
     expect(Object.keys(headers).length).toBe(0);
@@ -96,7 +96,7 @@ describe("TraceContextUtil", () => {
   });
 
   // bhv: tracing011
-  test("preserves Content Type header", () => {
+  test("preserves Content-Type header", () => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };

@@ -307,7 +307,7 @@ describe("BaseApi", () => {
   ];
 
   // bhv: errors037
-  test("throws correct exception", async () => {
+  test("a response status raises the exception class declared for that status", async () => {
     for (const [status, ErrorClass] of cases) {
       try {
         await api().call(
@@ -355,7 +355,7 @@ describe("BaseApi", () => {
 
 describe("BaseApi", () => {
   // bhv: errors034
-  test("parses JSON error body", async () => {
+  test("a JSON error body is parsed and kept as structured data on the error", async () => {
     try {
       await api().call(
         "GET",
@@ -377,7 +377,7 @@ describe("BaseApi", () => {
 
 describe("BaseApi exception hierarchy", () => {
   // bhv: errors033
-  test("not Found Error is Client Error is Api Error", async () => {
+  test("a not-found error is a client error and an API error", async () => {
     try {
       await api().call(
         "GET",
@@ -399,7 +399,7 @@ describe("BaseApi exception hierarchy", () => {
   });
 
   // bhv: errors031
-  test("internal Server Error Exception is a Server Exception", async () => {
+  test("an internal server error exception is a server exception", async () => {
     try {
       await api().call(
         "GET",
@@ -423,7 +423,7 @@ describe("BaseApi exception hierarchy", () => {
 
 describe("BaseApi", () => {
   // bhv: serializationwire004
-  test("deserializes JSON response", async () => {
+  test("a JSON response body is deserialized into the declared return type", async () => {
     const result = await api().call(
       "GET",
       "/test/echo",
@@ -457,7 +457,7 @@ describe("BaseApi", () => {
   });
 
   // bhv: operations015
-  test("returns nil when the return type is nil", async () => {
+  test("an operation with no return type returns nothing", async () => {
     const result = await api().call(
       "GET",
       "/test/echo",
@@ -549,7 +549,7 @@ describe("BaseApi config default Accept", () => {
   });
 
   // bhv: operations163
-  test("a request with no body sends no Content Type header whatever the default headers case", async () => {
+  test("a request with no body sends no Content-Type header whatever the default headers case", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({
       baseUrl: "http://localhost",
@@ -625,7 +625,7 @@ describe("BaseApi query parameters", () => {
 
 describe("BaseApi", () => {
   // bhv: serializationwire001
-  test("allow Empty Value param omitted when value is null in options", async () => {
+  test("an allowEmptyValue query parameter is omitted when its value is null", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -643,7 +643,7 @@ describe("BaseApi", () => {
   });
 
   // bhv: options002
-  test("null options omits allow Empty Value param", async () => {
+  test("null options omits allowEmptyValue param", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const petApi = new PetApi(client, config);
@@ -697,7 +697,7 @@ describe("BaseApi", () => {
   });
 
   // bhv: operations003
-  test("allow Empty Value param included when value is empty string", async () => {
+  test("an allowEmptyValue query parameter is sent when its value is an empty string", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -814,7 +814,7 @@ describe("BaseApi", () => {
 
 describe("BaseApi", () => {
   // bhv: serializationwire009
-  test("expands array query params", async () => {
+  test("an array query parameter is expanded into one pair per element by default", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -907,7 +907,7 @@ describe("BaseApi", () => {
   });
 
   // bhv: operations007
-  test("collapses double slash when base Url has trailing slash", async () => {
+  test("a base URL with a trailing slash does not produce a double slash in the request URL", async () => {
     // Gap Z — baseUrl='http://x/' + path='/y' must produce
     // 'http://x/y', not 'http://x//y' which most servers route to 404.
     const client = new CapturingApiClient();
@@ -929,7 +929,7 @@ describe("BaseApi", () => {
 
 describe("BaseApi", () => {
   // bhv: authintegration010
-  test("forwards auth headers", async () => {
+  test("the headers an authenticator supplies are sent with the call", async () => {
     const auth = new TestAuthenticator({ "X-Custom": "auth-value" });
     const result = await api().call(
       "GET",
@@ -973,7 +973,7 @@ describe("BaseApi", () => {
   });
 
   // bhv: authintegration017
-  test("sets Cookie header from auth cookies", async () => {
+  test("authentication cookies are sent in the Cookie header", async () => {
     const capturing = new CapturingApiClient();
     const auth = new TestAuthenticator(
       {},
@@ -1927,7 +1927,7 @@ describe("BaseApi", () => {
   });
 
   // bhv: operations131
-  test("a request with no body sends no Content Type header", async () => {
+  test("a request with no body sends no Content-Type header", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -1986,7 +1986,7 @@ describe("BaseApi", () => {
   });
 
   // bhv: serializationwire012
-  test("a form urlencoded body encodes a space as plus not 20", async () => {
+  test("a form urlencoded body encodes a space as plus not %20", async () => {
     // form-urlencoded-space-plus-vs-pct20: application/x-www-form-urlencoded
     // mandates '+' for a space (WHATWG/HTML form-encoding), not '%20'.
     // URLSearchParams.toString() emits '+', matching the other SDKs.
@@ -2036,7 +2036,7 @@ describe("BaseApi", () => {
   });
 
   // bhv: serialization007
-  test("a literal plus sign is sent as 2 B and non ASCII text as percent encoded UTF 8 bytes", async () => {
+  test("a literal plus sign is sent as %2B and non ASCII text as percent encoded UTF-8 bytes", async () => {
     const client = new CapturingApiClient();
     const testApi = new TestableApi(
       client,
@@ -2721,7 +2721,7 @@ describe("BaseApi", () => {
   });
 
   // bhv: operations010
-  test("empty body yields null", async () => {
+  test("an empty response body yields undefined for an operation that returns a value", async () => {
     const client = new CapturingApiClient();
     client.responseBody = "";
     client.responseHeaders = { "content-type": "application/octet-stream" };
@@ -2743,7 +2743,7 @@ describe("BaseApi", () => {
 
 describe("BaseApi", () => {
   // bhv: operations013
-  test("null body POST does not send Content Type", async () => {
+  test("a POST with a null body sends no Content-Type header", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);
@@ -2799,7 +2799,7 @@ describe("BaseApi", () => {
 
 describe("BaseApi WithHTTPInfo variant", () => {
   // bhv: operations006
-  test("the raw body is a non nil string even for an empty body", async () => {
+  test("the raw body is a string and never null even for an empty body", async () => {
     const client = new CapturingApiClient();
     client.responseBody = "";
     const testApi = new TestableApi(
@@ -3328,7 +3328,7 @@ describe("Container response leaves are type-checked", () => {
 
 describe("TypedErrorBodyTests", () => {
   // bhv: errors029
-  test("get Typed Error Body deserializes the raw body into the requested type", () => {
+  test("getTypedErrorBody deserializes the raw body into the requested type", () => {
     const err = new BadRequestException(
       "boom",
       new ResponseHeaders(),
@@ -3603,7 +3603,7 @@ describe("BaseApi per-call request options", () => {
   });
 
   // bhv: retries009
-  test("timeout and max Retries reach the transport", async () => {
+  test("timeout and maxRetries reach the transport", async () => {
     const client = new RecordingApiClient();
     await send(client, { timeout: 250, maxRetries: 0 });
     expect(client.sendOptions?.timeout).toBe(250);
@@ -5179,7 +5179,7 @@ describe("BaseApi binary streams", () => {
   });
 
   // bhv: streaming017
-  test("a streaming call sends the same User Agent request id trace and auth headers as buffered", async () => {
+  test("a streaming call sends the same User-Agent request id trace and auth headers as buffered", async () => {
     const seen: Array<http.IncomingHttpHeaders> = [];
     const server = http.createServer((request, response) => {
       seen.push(request.headers);

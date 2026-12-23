@@ -314,7 +314,7 @@ describe('ServerConfiguration misc substitution behaviours', () => {
   });
 
   // bhv: misc260
-  it('passing nil for an enum variable is rejected with an error instead of being substituted', () => {
+  it('passing null for an enum variable is rejected with an error instead of being substituted', () => {
     const config = new ServerConfiguration('https://{env}.example.com', null, {
       env: new ServerVariable('prod', null, ['prod', 'dev']),
     });

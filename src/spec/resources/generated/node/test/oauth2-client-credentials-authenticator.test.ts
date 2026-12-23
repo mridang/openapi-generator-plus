@@ -104,7 +104,7 @@ describe("OAuth2ClientCredentialsAuthenticator", () => {
   });
 
   // bhv: authoauthtwoclientcred005
-  test("invalidate Access Token drops the cached token so the next call fetches a new one", async () => {
+  test("invalidateAccessToken drops the cached token so the next call fetches a new one", async () => {
     const first = await authenticator.getAuthHeadersAsync();
     mockClient.responseBody = JSON.stringify({
       access_token: "access-token-456",
@@ -130,7 +130,7 @@ describe("OAuth2ClientCredentialsAuthenticator", () => {
   });
 
   // bhv: authoauthtwoclientcred013
-  test("sends scopes", async () => {
+  test("the token request sends the configured scopes", async () => {
     await authenticator.getAuthHeadersAsync();
 
     const body = mockClient.lastBody as string;
@@ -163,7 +163,7 @@ describe("OAuth2ClientCredentialsAuthenticator", () => {
   });
 
   // bhv: authbasic006
-  it("redacts secret", () => {
+  it("the client credentials authenticator hides its secrets when printed", () => {
     expect(util.inspect(authenticator)).not.toContain("my-client-secret");
     expect(JSON.stringify(authenticator)).not.toContain("my-client-secret");
     expect(util.inspect(authenticator)).toContain("***");

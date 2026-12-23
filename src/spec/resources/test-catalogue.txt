@@ -12,13 +12,20 @@ authapikey009 | QUERY location accepts a non-ASCII key
 authapikey010 | The string form of an API key authenticator masks the key
 ||||||| 9e10ae5635
 authapikey009 | QUERY location accepts a non-ASCII key
+<<<<<<< HEAD
 authapikey010 | Redacts the API key in toString
 =======
 authapikey009 | The query location accepts a non-ASCII API key
 authapikey010 | The string form of the API key authenticator masks the key
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+authapikey010 | Redacts the API key in toString
+=======
+authapikey010 | The string form of an API key authenticator masks the key
+>>>>>>> origin/fix/test-names-b-node
 authapikey011 | Rejects a key made only of ASCII whitespace such as a vertical tab
 authapikey012 | The redacted repr shows the non-secret fields and masks the key
+<<<<<<< HEAD
 <<<<<<< HEAD
 authapikey013 | A valid cookie API key is added to the request cookies
 authapikey014 | A valid header API key is added to the request headers | multi
@@ -30,6 +37,17 @@ authapikey013 | Valid cookie key passes
 authapikey014 | Valid header key passes | multi
 authapikey015 | Valid query key is exposed in query params
 authapikey016 | Valid query key passes
+||||||| 9e10ae5635
+authapikey013 | Valid cookie key passes
+authapikey014 | Valid header key passes | multi
+authapikey015 | Valid query key is exposed in query params
+authapikey016 | Valid query key passes
+=======
+authapikey013 | A valid cookie API key is added to the request cookies
+authapikey014 | A valid header API key is added to the request headers | multi
+authapikey015 | A valid query API key is exposed in the query parameters and not in the headers
+authapikey016 | A valid query API key is added to the query parameters
+>>>>>>> origin/fix/test-names-b-node
 authapikey017 | Whitespace only key throws at construction
 =======
 authapikey013 | A valid cookie API key is accepted
@@ -43,11 +61,18 @@ authbasic002 | Generated scheme wrapper emits a basic header and masks the passw
 authbasic003 | Missing or empty credentials fail at construction | multi
 authbasic004 | Non-ASCII credentials are encoded as UTF-8
 <<<<<<< HEAD
+<<<<<<< HEAD
 authbasic005 | The string form of a basic authenticator never contains the password
 authbasic006 | Redacts secret | multi
 ||||||| 9e10ae5635
 authbasic004 | Non ascii credentials are encoded as utf8
 authbasic005 | Password is not leaked in default to string
+||||||| 9e10ae5635
+authbasic004 | Non ascii credentials are encoded as utf8
+authbasic005 | Password is not leaked in default to string
+=======
+authbasic005 | The string form of a basic authenticator never contains the password
+>>>>>>> origin/fix/test-names-b-node
 authbasic006 | Redacts secret | multi
 =======
 authbasic005 | Password is not leaked in default to string
@@ -69,12 +94,18 @@ authbearer008 | Mixed case bearer prefix is stripped
 authbearer009 | Raw token is prefixed with bearer
 authbearer010 | Reads the token from the environment when none is passed | multi
 <<<<<<< HEAD
+<<<<<<< HEAD
 authbearer011 | The string form of a bearer authenticator masks the token
 ||||||| 9e10ae5635
 authbearer011 | Redacts the token in toString
 =======
 authbearer011 | The string form of the bearer authenticator masks the token
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+authbearer011 | Redacts the token in toString
+=======
+authbearer011 | The string form of a bearer authenticator masks the token
+>>>>>>> origin/fix/test-names-b-node
 authbearer012 | Rejects CR/LF and non-ASCII (RFC 7230 §3.2.6) | multi
 authbearer013 | The redacted repr shows the host and masks the token
 authbearer014 | Token provider is called for every request
@@ -112,12 +143,18 @@ authoauthtwoauthcode011 | Exchange code rejects whitespace only code
 authoauthtwoauthcode012 | Exchanges code with correct grant type
 authoauthtwoauthcode013 | Failed exchange keeps the previous session
 <<<<<<< HEAD
+<<<<<<< HEAD
 authoauthtwoauthcode014 | The authenticator host is the configured host | multi
 ||||||| 9e10ae5635
 authoauthtwoauthcode014 | Get host returns configured host | multi
 =======
 authoauthtwoauthcode014 | The authenticator reports the host it was configured with | multi
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+authoauthtwoauthcode014 | Get host returns configured host | multi
+=======
+authoauthtwoauthcode014 | The authenticator host is the configured host | multi
+>>>>>>> origin/fix/test-names-b-node
 authoauthtwoauthcode015 | Includes refresh token on refresh
 authoauthtwoauthcode016 | InvalidateAccessToken drops the access token and keeps the refresh token
 authoauthtwoauthcode017 | Keeps ~ literal and percent-encodes * ! \' ( ) in the code exchange body
@@ -130,12 +167,18 @@ authoauthtwoauthcode024 | The code exchange goes to tokenUrl and the refresh gra
 authoauthtwoauthcode025 | The redacted repr shows the non-secret fields | multi
 authoauthtwoauthcode026 | The refresh grant carries the client credentials
 <<<<<<< HEAD
+<<<<<<< HEAD
 authoauthtwoauthcode027 | Asking for headers before the code is exchanged raises an error
 ||||||| 9e10ae5635
 authoauthtwoauthcode027 | Throws before exchange code called
 =======
 authoauthtwoauthcode027 | A request made before the authorization code is exchanged fails
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+authoauthtwoauthcode027 | Throws before exchange code called
+=======
+authoauthtwoauthcode027 | Asking for headers before the code is exchanged raises an error
+>>>>>>> origin/fix/test-names-b-node
 authoauthtwoclientcred001 | Basic auth keeps the unreserved tilde literal and percent-encodes * ! ' ( ) | multi
 authoauthtwoclientcred002 | Basic auth url encodes client id and secret | multi
 authoauthtwoclientcred003 | A fetched token is reused across calls
@@ -145,12 +188,18 @@ authoauthtwoclientcred008 | The access token is returned as a Bearer Authorizati
 authoauthtwoclientcred009 | Scheme wrapper sends the spec scopes to the spec token url | multi
 authoauthtwoclientcred010 | Sends client credentials grant type
 <<<<<<< HEAD
+<<<<<<< HEAD
 authoauthtwoclientcred011 | The token request sends the client id and secret | multi
 ||||||| 9e10ae5635
 authoauthtwoclientcred011 | Sends client id and secret | multi
 =======
 authoauthtwoclientcred011 | The token request carries the client id and client secret | multi
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+authoauthtwoclientcred011 | Sends client id and secret | multi
+=======
+authoauthtwoclientcred011 | The token request sends the client id and secret | multi
+>>>>>>> origin/fix/test-names-b-node
 authoauthtwoclientcred012 | Sends request to token url
 authoauthtwoclientcred013 | The token request sends the configured scopes
 authoauthtwoclientcred015 | Token fetch error is surfaced not swallowed
@@ -199,12 +248,18 @@ authoauthtwotokenmgr025 | Returns cached token when not expired
 authoauthtwotokenmgr026 | Set access token bypasses endpoint
 authoauthtwotokenmgr027 | Single flight refresh coalesces concurrent callers
 <<<<<<< HEAD
+<<<<<<< HEAD
 authoauthtwotokenmgr028 | The token manager stores the refresh token from a token response
 ||||||| 9e10ae5635
 authoauthtwotokenmgr028 | Stores refresh token
 =======
 authoauthtwotokenmgr028 | The refresh token from the token response is stored
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+authoauthtwotokenmgr028 | Stores refresh token
+=======
+authoauthtwotokenmgr028 | The token manager stores the refresh token from a token response
+>>>>>>> origin/fix/test-names-b-node
 authoauthtwotokenmgr029 | The refresh grant goes to the refreshUrl
 authoauthtwotokenmgr030 | Throws when no api client injected | multi
 authoauthtwotokenmgr031 | A failed token request raises an error
@@ -224,14 +279,21 @@ authoidc004 | Discovery accepts a matching issuer with a trailing slash
 authoidc005 | Discovery rejects a clear text endpoint unless it is loopback
 authoidc006 | Discovery transport failure propagates network exception
 <<<<<<< HEAD
+<<<<<<< HEAD
 authoidc007 | A discovery response with status 404 raises the not found error
 ||||||| 9e10ae5635
 authoidc007 | Discovery404 raises not found exception
 =======
 authoidc007 | A 404 from the discovery endpoint raises a not-found error
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+authoidc007 | Discovery404 raises not found exception
+=======
+authoidc007 | A discovery response with status 404 raises the not found error
+>>>>>>> origin/fix/test-names-b-node
 authoidc008 | Does not send the transport default headers to the discovery endpoint
 authoidc009 | Failed rediscovery keeps the old delegate
+<<<<<<< HEAD
 <<<<<<< HEAD
 authoidc010 | The OpenID Connect authenticator fetches the discovery document
 ||||||| 9e10ae5635
@@ -239,6 +301,11 @@ authoidc010 | Fetches discovery document
 =======
 authoidc010 | The discovery document is fetched
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+authoidc010 | Fetches discovery document
+=======
+authoidc010 | The OpenID Connect authenticator fetches the discovery document
+>>>>>>> origin/fix/test-names-b-node
 authoidc011 | Fetches discovery document only once
 authoidc012 | Generated scheme wrapper discovers from its spec url and sends the open id scope
 authoidc013 | Get auth headers returns bearer after exchange
@@ -257,6 +324,7 @@ authoidc027 | A discovery response with a non-2xx status raises an error
 authoidc024 | Throws when discovery issuer does not match the discovery url
 authoidc025 | Throws when discovery missing authorization endpoint
 authoidc026 | Throws when discovery missing token endpoint
+<<<<<<< HEAD
 authoidc027 | Throws when discovery returns a non-2xx status
 =======
 authoidc024 | A discovery issuer that does not match the discovery URL is refused
@@ -264,8 +332,14 @@ authoidc025 | A discovery document without an authorization endpoint is refused
 authoidc026 | A discovery document without a token endpoint is refused
 authoidc027 | Discovery that returns a non-2xx status raises an error
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+authoidc027 | Throws when discovery returns a non-2xx status
+=======
+authoidc027 | A discovery response with a non-2xx status raises an error
+>>>>>>> origin/fix/test-names-b-node
 authscheme001 | ${name} reads its own credential variables from the environment
 authscheme002 | Explicit arguments need no environment
+<<<<<<< HEAD
 <<<<<<< HEAD
 config001 | A base URL set on the builder takes precedence over a chosen server
 ||||||| 9e10ae5635
@@ -273,6 +347,11 @@ config001 | BaseUrl overrides server
 =======
 config001 | The base URL overrides the server
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+config001 | BaseUrl overrides server
+=======
+config001 | A base URL set on the builder takes precedence over a chosen server
+>>>>>>> origin/fix/test-names-b-node
 config002 | Builder accumulates headers
 config003 | Every builder setter returns the same builder so calls chain
 config004 | Builder merges single and bulk headers
@@ -281,19 +360,31 @@ config005 | Builder produces correct defaults
 config006 | Two objects built from one builder are separate instances | multi
 ||||||| 9e10ae5635
 config005 | Builder produces correct defaults
+<<<<<<< HEAD
 config006 | Builder produces independent instances | multi
 =======
 config005 | A configuration built with no settings has the documented defaults
 config006 | Two instances built separately are independent of each other | multi
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+config006 | Builder produces independent instances | multi
+=======
+config006 | Two objects built from one builder are separate instances | multi
+>>>>>>> origin/fix/test-names-b-node
 config007 | Builder returns configuration builder instance
 config008 | Builder server resolves url
 config009 | Builder server with variable overrides
+<<<<<<< HEAD
 <<<<<<< HEAD
 config010 | The builder carries every field it was given onto the built object | multi
 config011 | Builder sets base url
 ||||||| 9e10ae5635
 config010 | Builder sets all fields | multi
+||||||| 9e10ae5635
+config010 | Builder sets all fields | multi
+=======
+config010 | The builder carries every field it was given onto the built object | multi
+>>>>>>> origin/fix/test-names-b-node
 config011 | Builder sets base url
 =======
 config010 | Every field that is set is read back | multi
@@ -317,6 +408,7 @@ errors007 | From response records the request method and path without the query 
 errors008 | An error body that starts with a BOM is parsed
 errors009 | From_response refuses a deeply nested error body
 <<<<<<< HEAD
+<<<<<<< HEAD
 errors010 | An error built from a response keeps a scalar JSON body as its error body
 errors011 | An error built from a response keeps the request in its fields and shows it on a request line
 errors012 | An error built from a response with no request keeps the plain message
@@ -329,8 +421,18 @@ errors010 | An error built from a response keeps a scalar JSON body as the error
 errors011 | An error built from a response names the request in its message and fields
 errors012 | An error built from a response without a request keeps the plain message
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+errors010 | FromResponse keeps a scalar json body as the error body
+errors011 | FromResponse names the request in the message and the fields
+errors012 | FromResponse without a request keeps the plain message
+=======
+errors010 | An error built from a response keeps a scalar JSON body as its error body
+errors011 | An error built from a response names the request in its message and fields
+errors012 | An error built from a response with no request keeps the plain message
+>>>>>>> origin/fix/test-names-b-node
 errors013 | Get typed error body deserializes the body into the given class
 errors014 | Get typed error body ignores extraneous fields not on the model
+<<<<<<< HEAD
 <<<<<<< HEAD
 errors015 | The typed error body is null when there is no response body | multi
 errors016 | The typed error body is null for an empty response body
@@ -343,6 +445,15 @@ errors021 | Null headers and body mark transport no response
 errors015 | Get typed error body returns null when there is no response body | multi
 errors016 | GetTypedErrorBody returns null for an empty response body
 errors017 | GetTypedErrorBody throws SerializationException for malformed JSON
+||||||| 9e10ae5635
+errors015 | Get typed error body returns null when there is no response body | multi
+errors016 | GetTypedErrorBody returns null for an empty response body
+errors017 | GetTypedErrorBody throws SerializationException for malformed JSON
+=======
+errors015 | The typed error body is null when there is no response body | multi
+errors016 | The typed error body is null for an empty response body
+errors017 | Reading the typed error body raises a serialization error for malformed JSON
+>>>>>>> origin/fix/test-names-b-node
 errors018 | Is a OpenAPIException (branded root)
 errors019 | Is an Exception subclass with status in its string form
 errors020 | Network exceptions extend api exception with status zero
@@ -360,14 +471,21 @@ errors022 | Omits empty headers and an empty body
 errors023 | Rendered form masks credential headers
 errors024 | Renders the message, status, headers and body
 <<<<<<< HEAD
+<<<<<<< HEAD
 errors025 | A serialization error is an OpenAPI error
 ||||||| 9e10ae5635
 errors025 | SerializationException is a OpenAPIException
 =======
 errors025 | A serialization error is a root error of the SDK
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+errors025 | SerializationException is a OpenAPIException
+=======
+errors025 | A serialization error is an OpenAPI error
+>>>>>>> origin/fix/test-names-b-node
 errors026 | The request method and path are rendered on their own line and never carry the query string
 errors027 | Absolute URL in path bypasses client base_url (per-op server override)
+<<<<<<< HEAD
 <<<<<<< HEAD
 errors028 | The typed error body is null for an empty body
 errors029 | The typed error body is the raw body deserialized into the requested type
@@ -377,7 +495,17 @@ errors032 | Invalid enum value throws error
 errors028 | Get typed error body returns null for empty body
 errors029 | GetTypedErrorBody deserializes the raw body into the requested type
 errors031 | InternalServerErrorException is a ServerException
+||||||| 9e10ae5635
+errors028 | Get typed error body returns null for empty body
+errors029 | GetTypedErrorBody deserializes the raw body into the requested type
+errors031 | InternalServerErrorException is a ServerException
+=======
+errors028 | The typed error body is null for an empty body
+errors029 | The typed error body is the raw body deserialized into the requested type
+errors031 | An internal server error is a server error
+>>>>>>> origin/fix/test-names-b-node
 errors032 | Invalid enum value throws error
+<<<<<<< HEAD
 errors033 | NotFoundError is ClientError is ApiError
 errors034 | Parses JSON error body
 =======
@@ -386,6 +514,11 @@ errors029 | The typed error body decodes the raw body into the requested type
 errors031 | An internal server error is a server error
 errors032 | An invalid enum value raises an error
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+errors033 | NotFoundError is ClientError is ApiError
+errors034 | Parses JSON error body
+=======
+>>>>>>> origin/fix/test-names-b-node
 errors033 | A not-found error is a client error and an API error
 errors034 | A JSON error body is parsed and kept as structured data on the error
 errors035 | Rejects a text/plain body for a model return with a SerializationError naming the Content-Type
@@ -399,12 +532,18 @@ errors041 | A CA certificate path that does not exist raises an argument error a
 ||||||| 9e10ae5635
 errors039 | Garbage-PEM caCertPath throws ArgumentError at construction
 errors040 | Malformed request URL raises ArgumentError
+<<<<<<< HEAD
 errors041 | Non-existent caCertPath throws ArgumentError at construction
 =======
 errors039 | A CA certificate file that is not PEM is refused at construction
 errors040 | A malformed request URL raises an invalid argument error
 errors041 | Non-existent caCertPath throws ArgumentError at construction
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+errors041 | Non-existent caCertPath throws ArgumentError at construction
+=======
+errors041 | A CA certificate path that does not exist raises an argument error at construction
+>>>>>>> origin/fix/test-names-b-node
 errors042 | Surfaces ApiError for an unsupported Content-Encoding
 errors043 | Wraps a body-read failure in NetworkException
 errors201 | An error is retryable exactly for the statuses the client retries
@@ -443,6 +582,7 @@ lifecycle002 | An API key in header mode rejects CRLF and non-ASCII characters
 lifecycle003 | The API key authenticator in query mode accepts non-ASCII characters
 ||||||| 9e10ae5635
 lifecycle001 | Api groups are accessible
+<<<<<<< HEAD
 lifecycle002 | Api key header rejects crlf and non ascii
 lifecycle003 | Api key query accepts non ascii
 =======
@@ -450,12 +590,24 @@ lifecycle001 | The client exposes every API group
 lifecycle002 | Api key header rejects crlf and non ascii
 lifecycle003 | Api key query accepts non ascii
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+lifecycle002 | Api key header rejects crlf and non ascii
+lifecycle003 | Api key query accepts non ascii
+=======
+lifecycle002 | An API key in header mode rejects CRLF and non-ASCII characters
+lifecycle003 | The API key authenticator in query mode accepts non-ASCII characters
+>>>>>>> origin/fix/test-names-b-node
 lifecycle004 | ApiKeyAuthenticator HEADER rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)
 lifecycle005 | A bearer authenticator refuses an empty token
+<<<<<<< HEAD
 <<<<<<< HEAD
 lifecycle006 | BearerAuthenticator rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)
 ||||||| 9e10ae5635
 lifecycle005 | Bearer rejects empty token
+||||||| 9e10ae5635
+lifecycle005 | Bearer rejects empty token
+=======
+>>>>>>> origin/fix/test-names-b-node
 lifecycle006 | BearerAuthenticator rejects CR/LF and non-ASCII (RFC 7230 §3.2.6)
 =======
 lifecycle006 | A bearer authenticator refuses a token with CR, LF or non-ASCII characters
@@ -466,12 +618,18 @@ lifecycle009 | Closing a client never closes a transport the caller supplied
 lifecycle010 | A client can be built with an authenticator and null transport options
 lifecycle011 | Construct with authenticator and transport options
 <<<<<<< HEAD
+<<<<<<< HEAD
 lifecycle012 | A client can be built with an authenticator alone
 ||||||| 9e10ae5635
 lifecycle012 | Construct with authenticator only
 =======
 lifecycle012 | A client is built with an authenticator alone
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+lifecycle012 | Construct with authenticator only
+=======
+lifecycle012 | A client can be built with an authenticator alone
+>>>>>>> origin/fix/test-names-b-node
 lifecycle013 | Fails when the client is built with no token and no variable
 lifecycle015 | Takes one optional keyword credential per security scheme, named after it
 lifecycle016 | With_token fails when no token, provider or environment variable gives one
@@ -524,14 +682,21 @@ operations007 | A base URL with a trailing slash does not produce a double slash
 operations008 | Config.default_headers Accept wins over operation-negotiated Accept
 operations009 | Default server variables produce correct base URL
 <<<<<<< HEAD
+<<<<<<< HEAD
 operations010 | An empty response body yields a null result
 ||||||| 9e10ae5635
 operations010 | Empty body yields null
 =======
 operations010 | An empty response body yields no value
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+operations010 | Empty body yields null
+=======
+operations010 | An empty response body yields a null result
+>>>>>>> origin/fix/test-names-b-node
 operations011 | Empty string body includes content type
 operations012 | Image png response decoded as bytes
+<<<<<<< HEAD
 <<<<<<< HEAD
 operations013 | A POST with a null body sends no Content-Type header
 operations014 | Passes binary body as is
@@ -539,8 +704,13 @@ operations015 | An operation with no return type returns nothing
 operations016 | Sends no body when null
 ||||||| 9e10ae5635
 operations013 | Null body POST does not send Content-Type
+||||||| 9e10ae5635
+operations013 | Null body POST does not send Content-Type
+=======
+operations013 | A POST with a null body sends no Content-Type header
+>>>>>>> origin/fix/test-names-b-node
 operations014 | Passes binary body as is
-operations015 | Returns nil when return_type is nil
+operations015 | An operation with no return type returns nothing
 operations016 | Sends no body when null
 =======
 operations013 | A request with a null body sends no Content-Type header
@@ -607,6 +777,7 @@ operations074 | Setting a pet avatar thumbnail uploads the thumbnail bytes
 operations075 | Set_pet_preferences serialises the date-time form field in the canonical form
 operations077 | SetPetAvatarThumbnail still sends a byte body as a base64 json string
 <<<<<<< HEAD
+<<<<<<< HEAD
 operations078 | Add pet uses configured credentials when no scheme credential is held
 operations079 | Add pet uses the credential of the scheme the spec requires
 operations080 | Add pet uses the first declared scheme the client holds a credential for
@@ -625,6 +796,19 @@ operations080 | Test add pet uses the first declared scheme the client holds a c
 operations081 | Adding a pet uses the configured credentials
 operations082 | Test no operation options offers a per call authenticator
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+operations078 | Test add pet uses configured credentials when no scheme credential is held
+operations079 | Test add pet uses the credential of the scheme the spec requires
+operations080 | Test add pet uses the first declared scheme the client holds a credential for
+operations081 | Test add pet using configured credentials
+operations082 | Test no operation options offers a per call authenticator
+=======
+operations078 | Add pet uses configured credentials when no scheme credential is held
+operations079 | Add pet uses the credential of the scheme the spec requires
+operations080 | Add pet uses the first declared scheme the client holds a credential for
+operations081 | Add pet sends the configured credentials
+operations082 | No operation options class offers a per-call authenticator
+>>>>>>> origin/fix/test-names-b-node
 operations083 | The generated staging server variant resolves its variables into the request URL
 operations084 | The mirror operation server resolves reserved characters raw
 operations085 | The multi-server operation offers a fixed and a templated server
@@ -668,12 +852,18 @@ operations123 | Get defaults applies the schema defaults to missing fields
 operations124 | Get order by tracking id puts the lowercase uuid in the path
 options001 | Config default header overrides operation-negotiated Accept
 <<<<<<< HEAD
+<<<<<<< HEAD
 options002 | Null options omit an allowEmptyValue query parameter
 ||||||| 9e10ae5635
 options002 | Null options omits allowEmptyValue param
 =======
 options002 | Options with no value leave out the allowEmptyValue parameter
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+options002 | Null options omits allowEmptyValue param
+=======
+options002 | Null options omit an allowEmptyValue query parameter
+>>>>>>> origin/fix/test-names-b-node
 options003 | Server variable overrides resolve in base URL
 options004 | Caller headers override transport defaults
 options005 | A header the caller passes for a call overrides the default header of the same name
@@ -694,12 +884,18 @@ options013 | An invalid proxy URL is rejected at build, not in the setter
 options014 | An upper-case proxy scheme is accepted
 options015 | Builder methods return same instance
 <<<<<<< HEAD
+<<<<<<< HEAD
 options018 | The caCertPath option defaults to null
 ||||||| 9e10ae5635
 options018 | CaCertPath defaults to null
 =======
 options018 | The CA certificate path is unset by default
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+options018 | CaCertPath defaults to null
+=======
+options018 | The caCertPath option defaults to null
+>>>>>>> origin/fix/test-names-b-node
 options019 | DefaultHeaders defaults to empty map
 options020 | The followRedirects option defaults to true
 options021 | The followRedirects option defaults to true with a null maxRedirects
@@ -711,7 +907,7 @@ options025 | The maxRedirects option defaults to null
 options026 | MaxRetries defaults to 2
 ||||||| 9e10ae5635
 options024 | Invalid proxy URL throws error
-options025 | MaxRedirects defaults to null
+options025 | The maxRedirects option defaults to null
 options026 | MaxRetries defaults to 2
 =======
 options024 | An invalid proxy URL is refused
@@ -739,10 +935,16 @@ redirects001 | 302 https->http with a body is refused (the body is never replaye
 redirects002 | A redirect chain inside the budget completes
 redirects003 | Concurrent requests do not share redirect budget (Wave E)
 <<<<<<< HEAD
+<<<<<<< HEAD
 redirects004 | A redirect response is followed when redirects are enabled | multi
 redirects005 | Redirect 303 switches to GET and drops body
 ||||||| 9e10ae5635
 redirects004 | Follows redirects when enabled | multi
+||||||| 9e10ae5635
+redirects004 | Follows redirects when enabled | multi
+=======
+redirects004 | A redirect response is followed when redirects are enabled | multi
+>>>>>>> origin/fix/test-names-b-node
 redirects005 | Redirect 303 switches to GET and drops body
 =======
 redirects004 | Follows redirects when enabled | multi
@@ -756,6 +958,7 @@ redirects010 | A 3xx whose location is absent or unparseable comes back as the r
 redirects011 | Api key header stripped on cross origin redirect
 redirects012 | Cross origin redirect strips sensitive headers
 redirects013 | Keeps Authorization and Cookie on a same-origin redirect
+<<<<<<< HEAD
 <<<<<<< HEAD
 redirects014 | A call that does not turn redirects off follows redirects as before
 redirects015 | A redirect response is returned as is when the call turns redirects off
@@ -772,6 +975,17 @@ redirects015 | A 307 is returned as the response when redirects are off
 redirects016 | NoDefaultHeaders leaves the transport default headers off a request
 redirects017 | A redirect is followed when redirect following is not suppressed
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+redirects014 | No redirect false follows redirects as before
+redirects015 | No redirect returns307 response
+redirects016 | NoDefaultHeaders leaves the transport default headers off a request
+redirects017 | Psr18 follows redirect when not suppressed
+=======
+redirects014 | A call that does not turn redirects off follows redirects as before
+redirects015 | A redirect response is returned as is when the call turns redirects off
+redirects016 | A request that opts out of default headers sends none of the transport default headers
+redirects017 | A redirect is followed when the call does not suppress redirects
+>>>>>>> origin/fix/test-names-b-node
 redirects018 | Raises ApiError when the redirect budget is exhausted
 redirects019 | Redirect refusal messages never carry a query-parameter credential
 redirects020 | Redirect to non-http(s) scheme throws ApiException
@@ -787,6 +1001,7 @@ results002 | An API result exposes the response headers it was built with
 ||||||| 9e10ae5635
 redirects025 | Strips default headers and credential-named headers on a cross-origin redirect
 redirects026 | Throws ApiException when maxRedirects is exceeded
+<<<<<<< HEAD
 results001 | Allows nil data for empty responses
 results002 | Exposes headers
 =======
@@ -795,8 +1010,16 @@ redirects026 | Exceeding the redirect limit raises an API error
 results001 | Allows nil data for empty responses
 results002 | A result exposes the response headers
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+results001 | Allows nil data for empty responses
+results002 | Exposes headers
+=======
+results001 | An API result allows null data for an empty response
+results002 | An API result exposes the response headers it was built with
+>>>>>>> origin/fix/test-names-b-node
 results003 | Exposes statusCode, data, rawBody and headers
 retries001 | A 401 drops the token and replays the request once with fresh headers
+<<<<<<< HEAD
 <<<<<<< HEAD
 retries002 | A 401 is not replayed when the authenticator cannot refresh its token
 ||||||| 9e10ae5635
@@ -804,6 +1027,11 @@ retries002 | A bearer authenticator never replays
 =======
 retries002 | A 401 with a static bearer authenticator is not replayed
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+retries002 | A bearer authenticator never replays
+=======
+retries002 | A 401 is not replayed when the authenticator cannot refresh its token
+>>>>>>> origin/fix/test-names-b-node
 retries003 | A multipart body is retried only when every file part is replayable: one with a single-use file part is not retried | multi
 retries004 | A per-call max_retries replaces the transport's for that call only
 retries005 | A retry asks the authenticator for the headers again
@@ -820,6 +1048,7 @@ retries015 | Does not replay a Set-Cookie response header on the next request
 retries016 | A request body is replayed across an https to https redirect
 retries017 | Https to http downgrade refuses body replay on 307
 <<<<<<< HEAD
+<<<<<<< HEAD
 retries018 | With max retries 0 a failing request is sent once
 ||||||| 9e10ae5635
 retries018 | MaxRetries 0 sends the request once
@@ -827,6 +1056,12 @@ retries019 | Psr18 timeout budget starts afresh for every call
 =======
 retries018 | A retry limit of 0 sends the request once
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+retries018 | MaxRetries 0 sends the request once
+retries019 | Psr18 timeout budget starts afresh for every call
+=======
+retries018 | With max retries 0 a failing request is sent once
+>>>>>>> origin/fix/test-names-b-node
 retries019 | The timeout budget starts afresh for every call
 retries020 | Refuses to replay POST body when redirected from HTTPS to HTTP
 retries021 | Retries exactly the retryable statuses
@@ -872,12 +1107,18 @@ serializationobject041 | Converts true to "true" | multi
 serializationobject044 | Date-only serializes as ISO 8601 date without time component
 serializationobject045 | Date-time serialization preserves sub-second precision | multi
 <<<<<<< HEAD
+<<<<<<< HEAD
 serializationobject047 | The declared keys of a strict model decode into their fields
 ||||||| 9e10ae5635
 serializationobject047 | Declared keys decode
 =======
 serializationobject047 | Declared keys decode into their fields
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationobject047 | Declared keys decode
+=======
+serializationobject047 | The declared keys of a strict model decode into their fields
+>>>>>>> origin/fix/test-names-b-node
 serializationobject048 | Decode rejects a malformed uuid
 serializationobject049 | An explicit JSON null decodes to null
 serializationobject050 | Decoding a payload without the property gives the default
@@ -902,6 +1143,7 @@ serializationobject067 | A literal null body deserializes to null
 ||||||| 9e10ae5635
 serializationobject064 | Deserialize time as DateTimeImmutable preserves time portion
 serializationobject065 | Deserialize uuid from string
+<<<<<<< HEAD
 serializationobject066 | DeserializeRaw invalid JSON
 serializationobject067 | Deserializes a literal null body to nil
 =======
@@ -910,6 +1152,13 @@ serializationobject065 | A UUID string decodes to a UUID
 serializationobject066 | Invalid JSON raises a serialization error
 serializationobject067 | Deserializes a literal null body to nil
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationobject066 | DeserializeRaw invalid JSON
+serializationobject067 | Deserializes a literal null body to nil
+=======
+serializationobject066 | Deserializing invalid JSON raises a serialization error
+serializationobject067 | A literal null body deserializes to null
+>>>>>>> origin/fix/test-names-b-node
 serializationobject068 | Deserializes a self-referential model preserving nesting
 serializationobject069 | Deserializes an inline model enum with a known value
 serializationobject070 | Deserializes JSON to typed model
@@ -955,10 +1204,16 @@ serializationobject109 | Non-lowercase string enum (Availability) round-trips wi
 serializationobject110 | Null returns empty string | multi
 serializationobject111 | Numeric schema defaults are exact typed values
 <<<<<<< HEAD
+<<<<<<< HEAD
 serializationobject112 | A whole-second duration string is parsed to a duration
 serializationobject113 | Parses negative durations
 ||||||| 9e10ae5635
 serializationobject112 | ParseProtobufDuration parses whole seconds
+||||||| 9e10ae5635
+serializationobject112 | ParseProtobufDuration parses whole seconds
+=======
+serializationobject112 | A whole-second duration string is parsed to a duration
+>>>>>>> origin/fix/test-names-b-node
 serializationobject113 | Parses negative durations
 =======
 serializationobject112 | ParseProtobufDuration parses whole seconds
@@ -1003,18 +1258,30 @@ serializationobject155 | Stringify bool
 serializationobject156 | A byte array is written as padded standard base64
 ||||||| 9e10ae5635
 serializationobject155 | Stringify bool
+<<<<<<< HEAD
 serializationobject156 | Stringify bytes is padded standard base64
 =======
 serializationobject155 | A boolean is stringified as true or false
 serializationobject156 | Stringify bytes is padded standard base64
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationobject156 | Stringify bytes is padded standard base64
+=======
+serializationobject156 | A byte array is written as padded standard base64
+>>>>>>> origin/fix/test-names-b-node
 serializationobject157 | Stringify date time returns iso 8601 string
 serializationobject158 | Stringify emits canonical protobuf duration for a Duration
+<<<<<<< HEAD
 <<<<<<< HEAD
 serializationobject159 | A string is written as itself
 serializationobject160 | Tab character escaped properly in json
 ||||||| 9e10ae5635
 serializationobject159 | Stringify string
+||||||| 9e10ae5635
+serializationobject159 | Stringify string
+=======
+serializationobject159 | A string is written as itself
+>>>>>>> origin/fix/test-names-b-node
 serializationobject160 | Tab character escaped properly in json
 =======
 serializationobject159 | A string is stringified as itself
@@ -1032,8 +1299,9 @@ serializationobject168 | A list of strings is joined with commas in a csv query 
 serializationobject169 | A list of strings is joined with spaces in an ssv query value
 ||||||| 9e10ae5635
 serializationobject165 | ToFormValue null
-serializationobject166 | ToPathValue bool
+serializationobject166 | A boolean path value is written as true or false
 serializationobject167 | ToQueryValue string
+<<<<<<< HEAD
 serializationobject168 | ToQueryValue string slice CSV
 serializationobject169 | ToQueryValue string slice SSV
 serializationobject170 | Truncated JSON raises SerializationError
@@ -1044,6 +1312,14 @@ serializationobject167 | A string query value is returned as is
 serializationobject168 | A list of strings is joined with commas for a comma-separated query value
 serializationobject169 | A list of strings is joined with spaces for a space-separated query value
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationobject168 | ToQueryValue string slice CSV
+serializationobject169 | ToQueryValue string slice SSV
+serializationobject170 | Truncated JSON raises SerializationError
+=======
+serializationobject168 | A list of strings is joined with commas in a csv query value
+serializationobject169 | A list of strings is joined with spaces in an ssv query value
+>>>>>>> origin/fix/test-names-b-node
 serializationobject170 | Truncated JSON raises a serialization error
 serializationobject171 | Type:number BigDecimal field serializes as an unquoted JSON number
 serializationobject172 | An unknown enum value raises a serialization error
@@ -1055,6 +1331,7 @@ serializationobject177 | WeightKg survives a serialize -> deserialize round-trip
 serializationobject178 | Wet subtype serialize auto-emits discriminator
 serializationobject179 | Whole-second datetime serializes with a fixed three-digit fraction
 <<<<<<< HEAD
+<<<<<<< HEAD
 serializationobject180 | A JSON value of the wrong primitive type raises a serialization error
 serializationobject181 | A zero duration is written as 0s
 ||||||| 9e10ae5635
@@ -1064,6 +1341,13 @@ serializationobject181 | Zero Duration stringifies as 0s
 serializationobject180 | Wrong primitive type throws SerializationException
 serializationobject181 | A zero duration is stringified as 0s
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationobject180 | Wrong primitive type throws SerializationException
+serializationobject181 | Zero Duration stringifies as 0s
+=======
+serializationobject180 | A JSON value of the wrong primitive type raises a serialization error
+serializationobject181 | A zero duration is written as 0s
+>>>>>>> origin/fix/test-names-b-node
 serializationobject301 | An allOf subtype writes its discriminator value when serialized
 serializationobject302 | An allOf subtype of a base with an optional discriminator writes its mapping value
 serializationparam001 | A null array element keeps its empty slot
@@ -1071,12 +1355,18 @@ serializationparam002 | Allow reserved leaves reserved chars literal but still e
 serializationparam003 | An allowReserved value still percent-encodes non-ASCII characters
 serializationparam004 | An already percent-encoded value is encoded again
 <<<<<<< HEAD
+<<<<<<< HEAD
 serializationparam005 | A header array joins its values with commas
 ||||||| 9e10ae5635
 serializationparam005 | Array joins with comma
 =======
 serializationparam005 | An array is joined with commas
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationparam005 | Array joins with comma
+=======
+serializationparam005 | A header array joins its values with commas
+>>>>>>> origin/fix/test-names-b-node
 serializationparam006 | Array joins with comma by default
 serializationparam007 | An array is joined with commas for comma-separated values
 serializationparam008 | Array joins with pipe for pipes
@@ -1109,11 +1399,17 @@ serializationparam033 | Empty string path param throws
 serializationparam034 | An empty string value is written as an empty string
 ||||||| 9e10ae5635
 serializationparam033 | Empty string path param throws
+<<<<<<< HEAD
 serializationparam034 | Empty string preserved
 =======
 serializationparam033 | An empty string path parameter is refused
 serializationparam034 | An empty string is kept as an empty value
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationparam034 | Empty string preserved
+=======
+serializationparam034 | An empty string value is written as an empty string
+>>>>>>> origin/fix/test-names-b-node
 serializationparam035 | Empty style falls back to location default
 serializationparam036 | Expands an exploded form query value to one entry per property
 serializationparam037 | Form array with explode false joins with comma
@@ -1123,12 +1419,18 @@ serializationparam040 | Form null returns nil for query location
 serializationparam041 | Form scalar with explode true returns string not list
 serializationparam042 | Form single-element array with explode true returns list
 <<<<<<< HEAD
+<<<<<<< HEAD
 serializationparam043 | A hash sign in a path value is percent-encoded
 ||||||| 9e10ae5635
 serializationparam043 | Hash encoded
 =======
 serializationparam043 | A hash is percent-encoded
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationparam043 | Hash encoded
+=======
+serializationparam043 | A hash sign in a path value is percent-encoded
+>>>>>>> origin/fix/test-names-b-node
 serializationparam044 | Integer returns string | multi
 serializationparam048 | Keeps the time of a date-time parameter that is not a format: date
 serializationparam049 | Label array with explode false joins with comma
@@ -1136,17 +1438,24 @@ serializationparam050 | Label array with explode true joins with dot separator
 serializationparam051 | Label null returns empty string
 serializationparam052 | Label scalar returns dot prefixed value
 <<<<<<< HEAD
+<<<<<<< HEAD
 serializationparam053 | A label-style path value is written with its prefix and percent-encoded
 ||||||| 9e10ae5635
 serializationparam053 | Label style encodes value
 =======
 serializationparam053 | The label style encodes the value
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationparam053 | Label style encodes value
+=======
+serializationparam053 | A label-style path value is written with its prefix and percent-encoded
+>>>>>>> origin/fix/test-names-b-node
 serializationparam054 | LocalDate via serializeStyled simple path returns YYYY-MM-DD
 serializationparam055 | Matrix array with explode false joins with comma
 serializationparam056 | Matrix array with explode true repeats name
 serializationparam057 | Matrix null returns empty string
 serializationparam058 | Matrix scalar returns semicolon prefixed name value
+<<<<<<< HEAD
 <<<<<<< HEAD
 serializationparam059 | A matrix-style path value is written with its prefix and percent-encoded
 serializationparam060 | A value is marked allow-reserved only when the parameter allows reserved characters
@@ -1160,6 +1469,15 @@ serializationparam059 | The matrix style encodes the value
 serializationparam060 | MaybeAllowReserved wraps only when allowReserved is true
 serializationparam061 | Null returns empty map
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationparam059 | Matrix style encodes value
+serializationparam060 | MaybeAllowReserved wraps only when allowReserved is true
+serializationparam061 | Null returns empty map
+=======
+serializationparam059 | A matrix-style path value is written with its prefix and percent-encoded
+serializationparam060 | A value is marked allow-reserved only when the parameter allows reserved characters
+serializationparam061 | A null deep object parameter serializes to no pairs
+>>>>>>> origin/fix/test-names-b-node
 serializationparam066 | Null returns empty string in path location
 serializationparam067 | A null parameter value serializes to null
 serializationparam068 | Only the RFC 3986 query-legal reserved set stays literal
@@ -1174,12 +1492,18 @@ serializationparam076 | PipeDelimited scalar returns stringified value
 serializationparam077 | Plus preserved (sub-delimiter)
 serializationparam078 | Query location is not path-encoded
 <<<<<<< HEAD
+<<<<<<< HEAD
 serializationparam079 | A question mark in a path value is percent-encoded
 ||||||| 9e10ae5635
 serializationparam079 | Question mark encoded
 =======
 serializationparam079 | A question mark is percent-encoded
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationparam079 | Question mark encoded
+=======
+serializationparam079 | A question mark in a path value is percent-encoded
+>>>>>>> origin/fix/test-names-b-node
 serializationparam080 | Reserved characters left literal, other characters still encoded
 serializationparam081 | Semicolon preserved (sub-delimiter)
 serializationparam082 | SerializeStyled writes a simple-style object as a list, k1,v1 without explode and k1=v1 with explode, in a header and in a path
@@ -1190,18 +1514,30 @@ serializationparam086 | Simple scalar returns stringified value
 serializationparam087 | Simple scalar URL-encodes path value
 serializationparam088 | Simple style array encodes each item
 <<<<<<< HEAD
+<<<<<<< HEAD
 serializationparam089 | A scalar in the simple style is percent encoded
 ||||||| 9e10ae5635
 serializationparam089 | Simple style encodes value
 =======
 serializationparam089 | The simple style encodes the value
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationparam089 | Simple style encodes value
+=======
+serializationparam089 | A scalar in the simple style is percent encoded
+>>>>>>> origin/fix/test-names-b-node
 serializationparam090 | Single-element array returns single value
+<<<<<<< HEAD
 <<<<<<< HEAD
 serializationparam091 | A slash in a path value is percent-encoded
 serializationparam092 | Space encoded as %20
 ||||||| 9e10ae5635
 serializationparam091 | Slash encoded
+||||||| 9e10ae5635
+serializationparam091 | Slash encoded
+=======
+serializationparam091 | A slash in a path value is percent-encoded
+>>>>>>> origin/fix/test-names-b-node
 serializationparam092 | Space encoded as %20
 =======
 serializationparam091 | A slash is percent-encoded
@@ -1220,7 +1556,7 @@ serializationwire001 | An allowEmptyValue query parameter is omitted when its va
 serializationwire002 | Appends query params to URL
 ||||||| 9e10ae5635
 serializationparam103 | Unicode encoded as UTF-8 percent
-serializationwire001 | AllowEmptyValue param omitted when value is null in options
+serializationwire001 | An allowEmptyValue query parameter is omitted when its value is null
 serializationwire002 | Appends query params to URL
 =======
 serializationparam103 | A Unicode character is percent-encoded as its UTF-8 bytes
@@ -1234,12 +1570,18 @@ serializationwire006 | An empty binary response body yields no value
 serializationwire007 | Empty content-type defaults to application/json
 serializationwire008 | Empty json object body includes content type
 <<<<<<< HEAD
+<<<<<<< HEAD
 serializationwire009 | An array query parameter is expanded into one pair per element
 ||||||| 9e10ae5635
 serializationwire009 | Expands array query params
 =======
 serializationwire009 | An array query parameter is expanded into one pair per element by default
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationwire009 | Expands array query params
+=======
+serializationwire009 | An array query parameter is expanded into one pair per element
+>>>>>>> origin/fix/test-names-b-node
 serializationwire010 | FindPetsByStatus omitting status sends no status= in query
 serializationwire011 | An optional form field that is null is left out of the form body
 serializationwire012 | A form-urlencoded body encodes a space as a plus and not as %20
@@ -1261,6 +1603,7 @@ serializationwire027 | Sends multipart form data
 serializationwire028 | A non-BMP character in a multipart filename becomes one underscore
 serializationwire029 | Advertises the codecs it can decode in Accept-Encoding by default
 <<<<<<< HEAD
+<<<<<<< HEAD
 serializationwire030 | A UTF-16 body with a big-endian BOM is decoded as big endian
 serializationwire031 | A UTF-16 body without a BOM is decoded as big endian
 ||||||| 9e10ae5635
@@ -1271,6 +1614,14 @@ serializationwire032 | Decodes iso 8859 1 body to utf 8 when charset declared
 serializationwire030 | Decodes a big-endian BOM utf-16 body as big-endian
 serializationwire031 | Decodes bom-less utf-16 body as big endian
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationwire030 | Decodes a big-endian BOM utf-16 body as big-endian
+serializationwire031 | Decodes bom-less utf-16 body as big endian
+serializationwire032 | Decodes iso 8859 1 body to utf 8 when charset declared
+=======
+serializationwire030 | A UTF-16 body with a big-endian BOM is decoded as big endian
+serializationwire031 | A UTF-16 body without a BOM is decoded as big endian
+>>>>>>> origin/fix/test-names-b-node
 serializationwire032 | A response body with a declared ISO-8859-1 charset is decoded to UTF-8 text
 serializationwire033 | Decodes response body using declared charset
 serializationwire034 | A response body with no declared charset is decoded as UTF-8
@@ -1368,12 +1719,18 @@ transport040 | Injected http client receives the request with sdk defaults appli
 transport041 | A custom user agent set in the transport options is sent in the User-Agent header
 transport042 | Injects default user agent when not explicitly set
 <<<<<<< HEAD
+<<<<<<< HEAD
 transport043 | A request id header is added when request id injection is turned on
 ||||||| 9e10ae5635
 transport043 | Injects request id
 =======
 transport043 | A request id header is injected
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+transport043 | Injects request id
+=======
+transport043 | A request id header is added when request id injection is turned on
+>>>>>>> origin/fix/test-names-b-node
 transport044 | Joins multi value response headers
 transport045 | Keeps a caller-supplied Accept-Encoding
 transport046 | Leaves proxy auth header null when no proxy configured
@@ -1386,12 +1743,18 @@ transport052 | Sends an empty User-Agent header when the option is the empty str
 transport053 | The transport sends a DELETE request
 transport054 | Sends get request and returns response
 <<<<<<< HEAD
+<<<<<<< HEAD
 transport055 | The transport sends a PUT request with its body
 ||||||| 9e10ae5635
 transport055 | Sends put request
 =======
 transport055 | The transport sends a PUT request
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+transport055 | Sends put request
+=======
+transport055 | The transport sends a PUT request with its body
+>>>>>>> origin/fix/test-names-b-node
 transport056 | Sensitive header names includes api key header names
 transport057 | The sensitive header names include Authorization, Cookie and Proxy-Authorization
 transport058 | Timeout raises NetworkTimeoutError
@@ -1401,21 +1764,34 @@ unions003 | A single-variant anyOf is its own actual and matched instance
 unions004 | AllOf: PetWithOwner deserializes all properties
 unions005 | An anyOf keeps its variants in declaration order, not alphabetical order
 <<<<<<< HEAD
+<<<<<<< HEAD
 unions006 | An anyOf value with a surgery payload decodes to its surgery variant
 unions007 | Any of no matching variant throws
 unions008 | An anyOf value survives a serialize and deserialize round trip
 ||||||| 9e10ae5635
 unions006 | Any of deserializes surgery
+||||||| 9e10ae5635
+unions006 | Any of deserializes surgery
+=======
+unions006 | An anyOf value with a surgery payload decodes to its surgery variant
+>>>>>>> origin/fix/test-names-b-node
 unions007 | Any of no matching variant throws
+<<<<<<< HEAD
 unions008 | Any of serialize round trip
 =======
 unions006 | An anyOf payload decodes into the matching variant
 unions007 | An anyOf payload that matches no variant is refused
 unions008 | Any of serialize round trip
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+unions008 | Any of serialize round trip
+=======
+unions008 | An anyOf value survives a serialize and deserialize round trip
+>>>>>>> origin/fix/test-names-b-node
 unions009 | AnyOf retains all matching variants (medication and surgery) losslessly
 unions010 | AnyOf shared-property collision keeps the last variant, emitted once
 unions011 | AnyOf wrappers have value equality and a matching hash
+<<<<<<< HEAD
 <<<<<<< HEAD
 unions012 | A oneOf value with a dry food payload decodes to its dry food variant
 unions013 | A oneOf value with a wet food payload decodes to its wet food variant
@@ -1427,8 +1803,18 @@ unions017 | An allOf PetWithOwner round trip preserves all fields
 unions012 | PetFood deserialize dry food
 unions013 | PetFood deserialize wet food
 unions014 | PetTreatment deserialize medication
+||||||| 9e10ae5635
+unions012 | PetFood deserialize dry food
+unions013 | PetFood deserialize wet food
+unions014 | PetTreatment deserialize medication
+=======
+unions012 | A oneOf value with a dry food payload decodes to its dry food variant
+unions013 | A oneOf value with a wet food payload decodes to its wet food variant
+unions014 | A PetTreatment anyOf deserializes a medication payload
+>>>>>>> origin/fix/test-names-b-node
 unions015 | Raises SerializationError for missing discriminator
 unions016 | Raises SerializationError for unknown discriminator value
+<<<<<<< HEAD
 unions017 | Round-trip preserves all fields
 =======
 unions012 | A PetFood payload with the dry discriminator decodes to DryFood
@@ -1438,6 +1824,11 @@ unions015 | A missing discriminator raises a serialization error
 unions016 | An unknown discriminator value raises a serialization error
 unions017 | Round-trip preserves all fields
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+unions017 | Round-trip preserves all fields
+=======
+unions017 | An allOf PetWithOwner round trip preserves all fields
+>>>>>>> origin/fix/test-names-b-node
 unions018 | Scalar base64 string resolves to the scalar variant, not a list
 unions019 | Scalar byte variant serializes to a base64 STRING, not raw bytes or an int-array
 <<<<<<< HEAD
@@ -1449,8 +1840,8 @@ unions024 | Throws when discriminator value is empty
 ||||||| 9e10ae5635
 unions020 | Serializes DryFood back to JSON
 unions021 | Serializes PetWithOwner to JSON
-unions022 | SetPetAvatarThumbnail array byte oneOf round-trips through base64
-unions023 | SetPetAvatarThumbnail byte oneOf round-trips through base64
+unions022 | An array-of-byte variant of a oneOf round trips through base64
+unions023 | A byte variant of a oneOf round trips through base64
 unions024 | Throws when discriminator value is empty
 =======
 unions020 | A DryFood serializes back to JSON
@@ -1472,12 +1863,18 @@ serializationparam104 | EncodeContentCookie keeps only the unreserved set litera
 config017 | A built configuration cannot be modified
 retries027 | Backoff doubles from half a second to eight seconds with quarter jitter
 <<<<<<< HEAD
+<<<<<<< HEAD
 serializationobject182 | Deserializing an unknown enum value fails with a serialization error
 ||||||| 9e10ae5635
 serializationobject182 | Unknown enum value on deserialize throws
 =======
 serializationobject182 | Decoding an unknown enum value fails
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+serializationobject182 | Unknown enum value on deserialize throws
+=======
+serializationobject182 | Deserializing an unknown enum value fails with a serialization error
+>>>>>>> origin/fix/test-names-b-node
 serializationobject183 | Handles null
 authbasic012 | An empty variable counts as unset
 authoauthtwotokenmgr041 | A 2xx token response that is not a JSON object is refused with the canonical error, and a non-JSON token body is not echoed into the error message
@@ -1491,18 +1888,30 @@ headers027 | Returns empty string for empty accept array
 models012 | The string form shows the fields and the additional properties map
 ||||||| 9e10ae5635
 headers027 | Returns empty string for empty accept array
+<<<<<<< HEAD
 models012 | ToString dumps the fields and the additionalProperties map
 =======
 headers027 | An empty accept list yields an empty string
 models012 | ToString dumps the fields and the additionalProperties map
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+models012 | ToString dumps the fields and the additionalProperties map
+=======
+models012 | The string form shows the fields and the additional properties map
+>>>>>>> origin/fix/test-names-b-node
 authoauthtwopassword020 | Without a refreshUrl the refresh grant also goes to tokenUrl
 errors045 | The OAuth2 errors are rooted at the branded base, not at ApiError
+<<<<<<< HEAD
 <<<<<<< HEAD
 errors046 | An OAuth2 server exception message takes one of three forms by which fields the response carries
 serializationobject184 | Iso8601 duration string rejected
 ||||||| 9e10ae5635
 errors046 | Oauth2 server exception message has three forms
+||||||| 9e10ae5635
+errors046 | Oauth2 server exception message has three forms
+=======
+errors046 | An OAuth2 server exception message takes one of three forms by which fields the response carries
+>>>>>>> origin/fix/test-names-b-node
 serializationobject184 | Iso8601 duration string rejected
 =======
 errors046 | Oauth2 server exception message has three forms
@@ -1514,12 +1923,18 @@ lifecycle024 | A supplied HTTP client conflicts with sdk proxy and tls settings
 errors047 | A typed internal server error is an ApiError, a ServerError and the branded root of the SDK error family
 serializationobject187 | An explicit key wins over the environment
 <<<<<<< HEAD
+<<<<<<< HEAD
 errors048 | A 418 response raises the generic client exception
 ||||||| 9e10ae5635
 errors048 | 418 throws ClientException
 =======
 errors048 | A 418 response raises the generic client error
 >>>>>>> origin/fix/test-names-c
+||||||| 9e10ae5635
+errors048 | 418 throws ClientException
+=======
+errors048 | A 418 response raises the generic client exception
+>>>>>>> origin/fix/test-names-b-node
 authbasic013 | Explicit credentials win over the environment
 authbearer018 | An explicit token wins over the environment
 transport059 | Authenticating proxy refuses a request without credentials
@@ -2184,7 +2599,14 @@ misc116 | An int32 field, and an additional property whose schema is int32, acce
 misc117 | Serializing an absent value writes the JSON literal null.
 misc118 | When a payload carries a property name and a differently cased duplicate, the exact-case value is the one decoded.
 misc119 | Two object keys that differ only by an escape sequence are the same key, and the last value wins.
+<<<<<<< HEAD
 misc120 | An object parameter built from a map becomes name and value pairs in ascending key order in every style, with absent values left out.
+||||||| 9e10ae5635
+misc120 | An object parameter becomes name and value pairs keyed by wire name, sorted by name, with absent values left out.
+misc121 | An object with no declared schema is written as a JSON object of its properties.
+=======
+misc120 | An object parameter becomes name and value pairs keyed by wire name, sorted by name, with absent values left out.
+>>>>>>> origin/fix/test-names-b-node
 misc121 | An object with no declared schema is written as a JSON object of its properties
 misc122 | A string default from the schema is applied as the exact literal, including quotes, backslashes, control characters and template-like text.
 misc123 | A cookie value the caller has already percent-encoded reaches the wire unchanged, with no second encoding.
