@@ -279,6 +279,10 @@ class MetadataTest {
     String json = Objects.requireNonNull(serializer.serialize(metadata));
 
     assertThat(json).isEqualTo("{\"createdAt\":\"2024-01-01T00:00:00.000+00:00\"}");
+
+    Metadata unset = Metadata.builder().putAdditionalProperty("createdAt", "x").build();
+
+    assertThat(serializer.serialize(unset)).isEqualTo("{}");
   }
 
   @Test

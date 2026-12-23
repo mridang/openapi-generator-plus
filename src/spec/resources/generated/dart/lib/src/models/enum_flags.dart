@@ -84,7 +84,7 @@ class EnumFlags {
       return EnumFlags(
         flag: EnumFlagsFlagEnum.fromJson(json['flag'] as bool),
         ratio: json['ratio'] != null
-            ? EnumFlagsRatioEnum.fromJson(json['ratio'] as double)
+            ? EnumFlagsRatioEnum.fromJson(readDouble(json['ratio']))
             : null,
         name: json['name'] as String?,
       );

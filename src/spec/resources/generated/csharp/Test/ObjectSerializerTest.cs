@@ -96,10 +96,12 @@ public static class ObjectSerializerTest
         [Trait("bhv", "models018")]
         public void ModelsWhoseDecimalFieldsAreNumericallyEqualCompareEqualWhateverTheirTrailingZeros()
         {
-            var first = new Defaults { Ratio = 1.5m };
-            var second = new Defaults { Ratio = 1.50m };
+            var first = new DryFood(2.5) { PricePerKg = 1.5m };
+            var second = new DryFood(2.5) { PricePerKg = 1.50m };
+            var other = new DryFood(2.5) { PricePerKg = 1.6m };
 
             Assert.Equal(first, second);
+            Assert.NotEqual(first, other);
         }
 
         [Fact(
@@ -1740,6 +1742,8 @@ public static class ObjectSerializerTest
                 _serializer.Serialize(flags!),
                 StringComparison.Ordinal
             );
+            var allowance = _serializer.Deserialize<Allowance>("{\"weight\":1}");
+            Assert.Equal(Allowance.WeightEnum.Number1Dot0, allowance!.Weight);
         }
 
         [Fact(DisplayName = "a boolean array or object default applies to an absent property")]
@@ -5237,6 +5241,12 @@ public static class ObjectSerializerTest
             );
             Assert.Contains("xl", ex.Message, StringComparison.Ordinal);
             Assert.Contains("Tier", ex.Message, StringComparison.Ordinal);
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<Quota>("{\"roles\":{\"x\":\"root\"}}")
+            );
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<DocumentShapes>("{\"signers\":[[\"fax\"]]}")
+            );
         }
 
         [Fact(

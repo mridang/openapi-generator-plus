@@ -1348,6 +1348,9 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       flags = {{moduleName}}.ObjectSerializer.deserialize(~s({"flag":true,"ratio":2.5}), "EnumFlags")
 
       assert {{moduleName}}.ObjectSerializer.serialize(flags) =~ ~s("ratio":2.5)
+
+      allowance = {{moduleName}}.ObjectSerializer.deserialize(~s({"weight":1}), "Allowance")
+      assert allowance.weight == :number_1_dot_0
     end
 
     @tag bhv: "serializationobject850"
@@ -1892,11 +1895,17 @@ defmodule {{moduleName}}.ObjectSerializerTest do
 
     @tag bhv: "models018"
     test "models whose decimal fields are numerically equal compare equal whatever their trailing zeros" do
-      first = {{moduleName}}.ObjectSerializer.deserialize(~s({"weightKg":2.5}), "DryFood")
-      second = {{moduleName}}.ObjectSerializer.deserialize(~s({"weightKg":2.50}), "DryFood")
+      decode = fn price ->
+        json = ~s({"weightKg":2.5,"pricePerKg":#{price}})
+        {{moduleName}}.ObjectSerializer.deserialize(json, "DryFood")
+      end
 
-      assert first == second
-      assert %{{moduleName}}.Models.DryFood{weight_kg: 2.5} = second
+      first = decode.("1.5")
+      second = decode.("1.50")
+
+      assert {{moduleName}}.ObjectSerializer.equal?(first, second)
+      refute {{moduleName}}.ObjectSerializer.equal?(first, decode.("1.6"))
+      assert %{{moduleName}}.Models.DryFood{price_per_kg: %Decimal{}} = second
     end
 
     @tag bhv: "models021"
@@ -3485,6 +3494,14 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       message = Exception.message(error)
       assert message =~ "xl"
       assert message =~ "Tier"
+
+      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
+        {{moduleName}}.ObjectSerializer.deserialize(~s({"roles":{"x":"root"}}), "Quota")
+      end
+
+      assert_raise {{moduleName}}.Errors.SerializationException, fn ->
+        {{moduleName}}.ObjectSerializer.deserialize(~s({"signers":[["fax"]]}), "DocumentShapes")
+      end
     end
 
     @tag bhv: "enums009"

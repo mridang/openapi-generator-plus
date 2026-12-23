@@ -541,6 +541,8 @@ import Testing
     let flags = try ObjectSerializer.deserialize(
       "{\"flag\":true,\"ratio\":2.5}", as: EnumFlags.self)
     #expect(flags?.ratio == .number2Dot5)
+    let allowance = try ObjectSerializer.deserialize("{\"weight\":1}", as: Allowance.self)
+    #expect(allowance?.weight == .number1Dot0)
   }
 
   /* An int32 field accepts exactly the values from its minimum to its maximum and refuses overflow and fractional
@@ -1959,11 +1961,15 @@ import Testing
   {
     let short = try #require(
       try ObjectSerializer.deserialize(
-        "{\"lat\":1.5,\"lng\":2}", as: PhotoMetadataLocation.self))
+        "{\"foodType\":\"dry\",\"weightKg\":2.5,\"pricePerKg\":1.5}", as: DryFood.self))
     let long = try #require(
       try ObjectSerializer.deserialize(
-        "{\"lat\":1.50,\"lng\":2.000}", as: PhotoMetadataLocation.self))
+        "{\"foodType\":\"dry\",\"weightKg\":2.5,\"pricePerKg\":1.50}", as: DryFood.self))
+    let other = try #require(
+      try ObjectSerializer.deserialize(
+        "{\"foodType\":\"dry\",\"weightKg\":2.5,\"pricePerKg\":1.6}", as: DryFood.self))
     #expect(short == long)
+    #expect(short != other)
   }
 
   /* A strict model refuses an unknown key through the one public deserialize entry point. */
@@ -4079,6 +4085,12 @@ import Testing
       let message = String(describing: error)
       #expect(message.contains("xl"), "\(message)")
       #expect(message.contains("Tier"), "\(message)")
+    }
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("{\"roles\":{\"x\":\"root\"}}", as: Quota.self)
+    }
+    #expect(throws: SerializationException.self) {
+      _ = try ObjectSerializer.deserialize("{\"signers\":[[\"fax\"]]}", as: DocumentShapes.self)
     }
   }
 

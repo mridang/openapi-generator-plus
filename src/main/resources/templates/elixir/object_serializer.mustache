@@ -277,6 +277,45 @@ defmodule {{moduleName}}.ObjectSerializer do
   end
 
   @doc """
+  Whether two values are equal when a decimal is compared by its number.
+
+  `==` compares two models field by field, and it compares a `Decimal` by its
+  coefficient and its exponent, so a model that holds `1.5` is not `==` to one
+  that holds `1.50`. This function compares every decimal with
+  `Decimal.equal?/2`, at any depth of a model, a list, a tuple or a map, and
+  everything else with `==`, so those two models are equal, as in the other
+  SDKs.
+  """
+  @spec equal?(term(), term()) :: boolean()
+  def equal?(%Decimal{} = left, %Decimal{} = right), do: Decimal.equal?(left, right)
+
+  def equal?(%{__struct__: module} = left, %{__struct__: module} = right) do
+    equal?(Map.from_struct(left), Map.from_struct(right))
+  end
+
+  def equal?(left, right)
+      when is_map(left) and is_map(right) and not is_struct(left) and not is_struct(right) do
+    map_size(left) == map_size(right) and
+      Enum.all?(left, fn {key, value} ->
+        case Map.fetch(right, key) do
+          {:ok, other} -> equal?(value, other)
+          :error -> false
+        end
+      end)
+  end
+
+  def equal?(left, right) when is_list(left) and is_list(right) do
+    length(left) == length(right) and
+      left |> Enum.zip(right) |> Enum.all?(fn {one, other} -> equal?(one, other) end)
+  end
+
+  def equal?(left, right) when is_tuple(left) and is_tuple(right) do
+    equal?(Tuple.to_list(left), Tuple.to_list(right))
+  end
+
+  def equal?(left, right), do: left == right
+
+  @doc """
   Deserialize a JSON string to an object of the specified type.
 
   ## Parameters
@@ -681,8 +720,8 @@ defmodule {{moduleName}}.ObjectSerializer do
 
       # additionalProperties round-trip: re-emit any undeclared keys
       # captured into the struct's `additional_properties` map on deserialize,
-      # so they survive serialization. Declared fields always win over a
-      # captured extra of the same JSON key.
+      # so they survive serialization. A declared property is authoritative,
+      # set or not: an extra under a declared JSON key is dropped.
       extras = Map.get(struct, :additional_properties)
 
       if is_map(extras) and map_size(extras) > 0 do
@@ -691,14 +730,16 @@ defmodule {{moduleName}}.ObjectSerializer do
             do: module.additional_properties_type(),
             else: nil
 
+        declared_keys = Enum.map(attr_map, fn {_attr, json_key} -> json_key end)
+
         sanitized_extras =
-          Map.new(extras, fn {k, v} ->
+          for {k, v} <- extras, to_string(k) not in declared_keys, into: %{} do
             {to_string(k),
              if(is_nil(extra_type),
                do: sanitize_for_serialization(v),
                else: sanitize_field_value(v, extra_type)
              )}
-          end)
+          end
 
         Map.merge(sanitized_extras, declared)
       else

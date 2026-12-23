@@ -769,6 +769,12 @@ void main() {
         );
 
         expect(serialize(flags), contains('"ratio":2.5'));
+
+        final allowance = deserialize<Allowance>(
+          '{"weight":1}',
+          Allowance.fromJson,
+        );
+        expect(allowance!.weight, equals(AllowanceWeightEnum.number1_dot_0));
       },
     );
 
@@ -4883,10 +4889,12 @@ void main() {
       'models whose decimal fields are numerically equal compare equal whatever their trailing zeros',
       tags: ['models018'],
       () {
-        const first = Defaults(ratio: 1.0);
-        const second = Defaults(ratio: 1.00);
+        final one = DryFood(weightKg: 2.5, pricePerKg: Decimal.parse('1.5'));
+        final two = DryFood(weightKg: 2.5, pricePerKg: Decimal.parse('1.50'));
+        final other = DryFood(weightKg: 2.5, pricePerKg: Decimal.parse('1.6'));
 
-        expect(first, equals(second));
+        expect(one, equals(two));
+        expect(one, isNot(equals(other)));
       },
     );
 

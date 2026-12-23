@@ -839,6 +839,9 @@ test('applies defaults only for absent fields preserving explicit null', functio
 test('a number valued enum decodes its fractional member', function (): void {
     $flags = ObjectSerializer::deserialize('{"flag":true,"ratio":2.5}', \{{modelPackage}}\EnumFlags::class);
     expect(ObjectSerializer::serialize($flags))->toContain('"ratio":2.5');
+    $allowance = ObjectSerializer::deserialize('{"weight":1}', \{{modelPackage}}\Allowance::class);
+    \assert($allowance instanceof \{{modelPackage}}\Allowance);
+    expect($allowance->weight)->toBe(\{{modelPackage}}\AllowanceWeightEnum::NUMBER_1_DOT_0);
 })->group('serializationobject851');
 
 test('a boolean array or object default applies to an absent property', function (): void {
@@ -3276,6 +3279,12 @@ test('an enum value the spec does not list fails decoding and the message names 
         expect($error->getMessage())->toContain('xl');
         expect($error->getMessage())->toContain('Tier');
     }
+    $mapValue = '{"roles":{"x":"root"}}';
+    expect(fn () => ObjectSerializer::deserialize($mapValue, \{{modelPackage}}\Quota::class))
+        ->toThrow(SerializationException::class);
+    $nestedItem = '{"signers":[["fax"]]}';
+    expect(fn () => ObjectSerializer::deserialize($nestedItem, \{{modelPackage}}\DocumentShapes::class))
+        ->toThrow(SerializationException::class);
 })->group('enums012');
 
 test('a member with a description carries it as a one line doc comment directly above it', function (): void {

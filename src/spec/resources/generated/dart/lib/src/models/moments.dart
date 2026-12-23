@@ -59,11 +59,14 @@ class Moments {
     if (label != null) {
       json['label'] = label;
     }
-    /* A declared property is authoritative: an additionalProperties entry
-     * whose key equals a declared wire name is dropped, so no key is written
-     * twice and the typed value wins. The others follow in ascending key order. */
+    /* A declared property is authoritative, set or not: an additionalProperties
+     * entry whose key equals a declared wire name is dropped, so no key is
+     * written twice. The others follow in ascending key order. */
+    final declaredKeys = <String>{'label'};
     for (final entry in entriesInKeyOrder(additionalProperties)) {
-      json.putIfAbsent(entry.key, () => formatDateTimeOffset(entry.value));
+      if (!declaredKeys.contains(entry.key)) {
+        json[entry.key] = formatDateTimeOffset(entry.value);
+      }
     }
     return json;
   }

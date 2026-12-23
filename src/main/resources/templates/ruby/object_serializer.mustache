@@ -570,10 +570,12 @@ module {{moduleName}}
                object.respond_to?(:additional_properties)
               extras = object.additional_properties
               if extras.is_a?(Hash)
+                declared_keys = object.class::ATTRIBUTE_MAP.values
                 extras.sort_by { |json_key, _value| json_key.to_s }.each do |json_key, value|
-                  # A declared property is authoritative: an extra under the
-                  # same wire name is dropped, so no key is ever written twice.
-                  next if hash.key?(json_key.to_s)
+                  # A declared property is authoritative, set or not: an extra
+                  # under the wire name of a declared property is dropped, so
+                  # no key is ever written twice.
+                  next if hash.key?(json_key.to_s) || declared_keys.include?(json_key.to_s)
 
                   # A null extra is written as null when the value schema is
                   # nullable (the decoder kept it); otherwise it is omitted.

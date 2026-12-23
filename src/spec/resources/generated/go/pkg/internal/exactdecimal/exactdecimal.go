@@ -26,6 +26,7 @@ import (
 	"reflect"
 	"regexp"
 	"sort"
+	"strings"
 
 	"github.com/shopspring/decimal"
 )
@@ -230,6 +231,141 @@ func render(rv reflect.Value, quoted bool) ([]byte, bool) {
 	default:
 		return nil, false
 	}
+}
+
+// SameJSON reports whether the JSON texts a and b, both written from a value
+// of type t, hold the same value when a decimal is compared by its number, so
+// 1.5 equals 1.50. Every other value is compared as it was written.
+func SameJSON(a, b []byte, t reflect.Type) bool {
+	left, errA := decodeNumbers(a)
+	right, errB := decodeNumbers(b)
+	if errA != nil || errB != nil {
+		return false
+	}
+	return sameValue(left, right, t)
+}
+
+// decodeNumbers reads data with every number kept as the text it was written with.
+func decodeNumbers(data []byte) (any, error) {
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.UseNumber()
+	var value any
+	err := dec.Decode(&value)
+	return value, err
+}
+
+// sameValue compares two decoded JSON values that were written from the Go
+// type t. A nil t, and a type whose JSON form this package does not know,
+// compares the values as written.
+func sameValue(a, b any, t reflect.Type) bool {
+	for t != nil && t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	if t == nil {
+		return reflect.DeepEqual(a, b)
+	}
+	if t == decimalType {
+		return sameDecimal(a, b)
+	}
+	switch t.Kind() {
+	case reflect.Struct:
+		left, okA := a.(map[string]any)
+		right, okB := b.(map[string]any)
+		if !okA || !okB {
+			return reflect.DeepEqual(a, b)
+		}
+		fields, extras := fieldTypes(t)
+		return sameMembers(left, right, func(key string) reflect.Type {
+			if field, ok := fields[key]; ok {
+				return field
+			}
+			return extras
+		})
+	case reflect.Map:
+		left, okA := a.(map[string]any)
+		right, okB := b.(map[string]any)
+		if !okA || !okB {
+			return reflect.DeepEqual(a, b)
+		}
+		return sameMembers(left, right, func(string) reflect.Type { return t.Elem() })
+	case reflect.Slice, reflect.Array:
+		left, okA := a.([]any)
+		right, okB := b.([]any)
+		if !okA || !okB || len(left) != len(right) {
+			return reflect.DeepEqual(a, b)
+		}
+		for i := range left {
+			if !sameValue(left[i], right[i], t.Elem()) {
+				return false
+			}
+		}
+		return true
+	default:
+		return reflect.DeepEqual(a, b)
+	}
+}
+
+// sameMembers compares two JSON objects key by key, each value by the Go type
+// that typeOf gives for its key.
+func sameMembers(left, right map[string]any, typeOf func(key string) reflect.Type) bool {
+	if len(left) != len(right) {
+		return false
+	}
+	for key, value := range left {
+		other, ok := right[key]
+		if !ok || !sameValue(value, other, typeOf(key)) {
+			return false
+		}
+	}
+	return true
+}
+
+// fieldTypes returns the Go type of each property of the model type t by its
+// wire name, and the value type of its additional properties, or nil when the
+// model has none.
+func fieldTypes(t reflect.Type) (map[string]reflect.Type, reflect.Type) {
+	fields := make(map[string]reflect.Type, t.NumField())
+	var extras reflect.Type
+	for i := range t.NumField() {
+		field := t.Field(i)
+		if !field.IsExported() {
+			continue
+		}
+		name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+		if name == "-" && field.Name == "AdditionalProperties" && field.Type.Kind() == reflect.Map {
+			extras = field.Type.Elem()
+		}
+		if name != "" && name != "-" {
+			fields[name] = field.Type
+		}
+	}
+	return fields, extras
+}
+
+// sameDecimal compares two decoded JSON values that each hold a decimal, as a
+// number or as a string, by their number. Anything else is compared as written.
+func sameDecimal(a, b any) bool {
+	left, okA := decimalOf(a)
+	right, okB := decimalOf(b)
+	if !okA || !okB {
+		return reflect.DeepEqual(a, b)
+	}
+	return left.Equal(right)
+}
+
+// decimalOf reads a decoded JSON number or string as a decimal.
+func decimalOf(value any) (decimal.Decimal, bool) {
+	var text string
+	switch v := value.(type) {
+	case json.Number:
+		text = v.String()
+	case string:
+		text = v
+	default:
+		return decimal.Decimal{}, false
+	}
+	d, err := decimal.NewFromString(text)
+	return d, err == nil
 }
 
 // marshal writes compact JSON with HTML escaping off, like the models and the

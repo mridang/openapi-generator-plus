@@ -2483,6 +2483,8 @@ class TestDeserialize:
     def test_a_number_valued_enum_decodes_its_fractional_member(self) -> None:
         flags = ObjectSerializer().deserialize('{"flag":true,"ratio":2.5}', "EnumFlags")
         assert json.loads(ObjectSerializer().serialize(flags))["ratio"] == 2.5
+        allowance = ObjectSerializer().deserialize('{"weight":1}', "Allowance")
+        assert json.loads(ObjectSerializer().serialize(allowance))["weight"] == 1.0
 
     @pytest.mark.bhv("serializationobject850")
     def test_a_boolean_array_or_object_default_applies_to_an_absent_property(
@@ -4789,6 +4791,10 @@ class TestEnumMemberNames:
             ObjectSerializer().deserialize('{"rank":1,"tier":"xl"}', "Subscription")
         assert "xl" in str(exc_info.value)
         assert "enum Tier" in str(exc_info.value)
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"roles":{"x":"root"}}', "Quota")
+        with pytest.raises(SerializationException):
+            ObjectSerializer().deserialize('{"signers":[["fax"]]}', "DocumentShapes")
 
     @pytest.mark.bhv("enums009")
     def test_a_member_with_a_description_carries_it_as_a_one_line_doc_comment_directly_above_it(

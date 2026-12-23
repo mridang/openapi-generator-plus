@@ -278,6 +278,12 @@ class TestMetadataTypedAdditionalProperties:
         assert data["createdAt"] == declared_only["createdAt"]
         assert data["extra"] == "y"
 
+        unset = Metadata.model_validate(
+            {"additional_properties": {"createdAt": "x", "extra": "y"}}
+        )
+
+        assert json.loads(ObjectSerializer().serialize(unset)) == {"extra": "y"}
+
 
 class TestModelDocstringNoExampleNull:
     @pytest.mark.bhv("models007")
@@ -1705,9 +1711,14 @@ class TestMetadataEquality:
     ) -> None:
         from decimal import Decimal
 
-        from petstore_client.models.defaults import Defaults
+        from petstore_client.models import DryFood
 
-        assert Defaults(ratio=Decimal("1.5")) == Defaults(ratio=Decimal("1.50"))
+        one = DryFood.model_validate({"weightKg": 2.5, "pricePerKg": Decimal("1.5")})
+        two = DryFood.model_validate({"weightKg": 2.5, "pricePerKg": Decimal("1.50")})
+        other = DryFood.model_validate({"weightKg": 2.5, "pricePerKg": Decimal("1.6")})
+
+        assert one == two
+        assert one != other
 
     @pytest.mark.bhv("langpython102")
     def test_instances_differing_only_in_additional_properties_are_not_equal(

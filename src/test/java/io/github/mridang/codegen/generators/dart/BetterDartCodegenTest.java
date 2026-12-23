@@ -1125,6 +1125,14 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  @DisplayName("a number enum reads any number token and every other enum casts to its raw type")
+  void rawReadOfAnEnum() {
+    assertThat(BetterDartCodegen.rawRead("e", "double")).isEqualTo("readDouble(e)");
+    assertThat(BetterDartCodegen.rawRead("e", "int")).isEqualTo("e as int");
+    assertThat(BetterDartCodegen.rawRead("deserializeRaw(body)", "String")).isEqualTo("deserializeRaw(body) as String");
+  }
+
+  @Test
   @DisplayName("an element of a list or map is decoded by its own type, at any depth")
   void itemDecoderByType() {
     assertThat(decoderOf(p -> p.isByteArray = true)).isEqualTo("(Object? e) => decodeBase64(e as String)");
@@ -1133,6 +1141,10 @@ class BetterDartCodegenTest {
           p.isEnumRef = true;
           p.isLong = true;
         })).isEqualTo("(Object? e) => T.fromJson(e as int)");
+    assertThat(decoderOf(p -> {
+          p.isEnumRef = true;
+          p.isNumber = true;
+        })).isEqualTo("(Object? e) => T.fromJson(readDouble(e))");
     assertThat(decoderOf(p -> p.isDateTime = true)).isEqualTo("(Object? e) => parseDateTime(e as String)");
     assertThat(decoderOf(p -> p.isDate = true)).isEqualTo("(Object? e) => parseDate(e as String)");
     assertThat(decoderOf(p -> p.isUuid = true)).isEqualTo("(Object? e) => UuidValue.fromString(e as String)");

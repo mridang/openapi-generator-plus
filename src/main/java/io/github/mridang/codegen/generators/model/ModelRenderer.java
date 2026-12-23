@@ -1261,10 +1261,12 @@ public final class ModelRenderer {
         }
         List<String> variantTypes = new ArrayList<>();
         String raw = null;
+        boolean floating = false;
         Shape.Kind kind = Shape.Kind.OBJECT;
         if (model instanceof EnumModel enumModel) {
             kind = Shape.Kind.ENUM;
             raw = rawTypeText(enumModel.rawKind());
+            floating = enumModel.rawKind() == Literal.Kind.FLOAT32 || enumModel.rawKind() == Literal.Kind.FLOAT64;
         } else if (model instanceof UnionModel unionModel) {
             kind = Shape.Kind.UNION;
             for (Model.Variant v : unionModel.variants()) {
@@ -1275,7 +1277,7 @@ public final class ModelRenderer {
             }
         }
         return Shape.reference(kind, typeText(ref), nullable, classBacked().contains(target), variantTypes)
-                .backedBy(raw);
+                .backedBy(raw).backedByFloat(floating);
     }
 
     @Nullable

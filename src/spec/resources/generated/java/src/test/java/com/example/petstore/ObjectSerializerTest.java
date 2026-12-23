@@ -1829,6 +1829,9 @@ class ObjectSerializerTest {
               new com.fasterxml.jackson.core.type.TypeReference<
                   com.example.petstore.models.EnumFlags>() {}.getType());
       assertTrue(serializer.serialize(flags).contains("\"ratio\":2.5"));
+      com.example.petstore.models.Allowance allowance =
+          decode("{\"weight\":1}", com.example.petstore.models.Allowance.class);
+      assertEquals(com.example.petstore.models.Allowance.WeightEnum.NUMBER_1_DOT_0, allowance.weight);
     }
 
     @Test
@@ -2180,11 +2183,11 @@ class ObjectSerializerTest {
     @Tag("models018")
     @DisplayName("models decoded from 1.5 and 1.50 are equal and hash alike")
     void modelsWhoseDecimalFieldsAreNumericallyEqualCompareEqualWhateverTheirTrailingZeros() {
-      String prefix = "{\"name\":\"Rex\",\"photoUrls\":[\"u\"],\"weightKg\":";
-      com.example.petstore.models.Pet one =
-          serializer.deserialize(prefix + "1.5}", com.example.petstore.models.Pet.class);
-      com.example.petstore.models.Pet two =
-          serializer.deserialize(prefix + "1.50}", com.example.petstore.models.Pet.class);
+      String prefix = "{\"foodType\":\"dry\",\"weightKg\":2.5,\"pricePerKg\":";
+      com.example.petstore.models.DryFood one =
+          serializer.deserialize(prefix + "1.5}", com.example.petstore.models.DryFood.class);
+      com.example.petstore.models.DryFood two =
+          serializer.deserialize(prefix + "1.50}", com.example.petstore.models.DryFood.class);
       assertNotNull(one);
       assertNotNull(two);
       assertEquals(one, two);
@@ -2614,6 +2617,14 @@ class ObjectSerializerTest {
                       com.example.petstore.models.Subscription.class));
       String message = String.valueOf(error.getMessage());
       assertTrue(message.contains("xl") && message.contains("Tier"), message);
+      assertThrows(
+          SerializationException.class,
+          () -> decode("{\"roles\":{\"x\":\"root\"}}", com.example.petstore.models.Quota.class));
+      assertThrows(
+          SerializationException.class,
+          () ->
+              decode(
+                  "{\"signers\":[[\"fax\"]]}", com.example.petstore.models.DocumentShapes.class));
     }
 
     @Test

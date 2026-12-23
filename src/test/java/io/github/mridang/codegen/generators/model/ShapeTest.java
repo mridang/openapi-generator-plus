@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collections;
@@ -111,6 +112,20 @@ class ShapeTest {
         Shape nested = Shape.list(Shape.list(decimal, false, "x", false), false, "x", false);
         assertTrue(nested.leaf().decimal());
         assertTrue(decimal.leaf().decimal());
+    }
+
+    @Test
+    void anEnumBelowTheFirstLevelOfAMapOrOfNestedListsIsNamed() {
+        Shape member = Shape.reference(Shape.Kind.ENUM, "Role", false, false, Collections.<String>emptyList());
+        Shape text = scalar(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING);
+        assertEquals("Role", Shape.map(member, false, "x", false).nestedEnumName());
+        assertEquals("Role",
+                Shape.list(Shape.list(member, false, "x", false), false, "x", false).nestedEnumName());
+        assertEquals("Role",
+                Shape.list(Shape.map(member, false, "x", false), false, "x", false).nestedEnumName());
+        assertNull(Shape.list(member, false, "x", false).nestedEnumName());
+        assertNull(member.nestedEnumName());
+        assertNull(Shape.map(text, false, "x", false).nestedEnumName());
     }
 
     @Test

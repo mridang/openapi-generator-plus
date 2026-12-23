@@ -228,6 +228,10 @@ test('test declared property wins over colliding additional property', function 
 
     expect($json)->toBe('{"createdAt":"2024-01-15T10:30:00.000+00:00","other":"y"}');
     expect(substr_count($json, '"createdAt"'))->toBe(1);
+
+    $unset = (new Metadata())->withAdditionalProperties($additionalProperties);
+
+    expect(ObjectSerializer::serialize($unset))->toBe('{"other":"y"}');
 })->group('models010');
 
 test('once a model is built its properties cannot be reassigned', function (): void {
@@ -281,9 +285,15 @@ test('a copy clears an optional field only when null is passed explicitly else k
 })->group('models016');
 
 test('models whose decimal fields are numerically equal compare equal whatever their trailing zeros', function (): void {
-    expect(new DryFood(weightKg: 1.50))->toEqual(new DryFood(weightKg: 1.5));
-    expect(ObjectSerializer::deserialize('{"weightKg":1.50}', DryFood::class))
-        ->toEqual(ObjectSerializer::deserialize('{"weightKg":1.5}', DryFood::class));
+    /** @var DryFood $short */
+    $short = ObjectSerializer::deserialize('{"weightKg":2.5,"pricePerKg":1.5}', DryFood::class);
+    /** @var DryFood $padded */
+    $padded = ObjectSerializer::deserialize('{"weightKg":2.5,"pricePerKg":1.50}', DryFood::class);
+    /** @var DryFood $other */
+    $other = ObjectSerializer::deserialize('{"weightKg":2.5,"pricePerKg":1.6}', DryFood::class);
+
+    expect($short->equals($padded))->toBeTrue();
+    expect($short->equals($other))->toBeFalse();
 })->group('models018');
 
 test('equality includes additional properties', function (): void {

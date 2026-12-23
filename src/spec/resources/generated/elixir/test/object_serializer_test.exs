@@ -1476,6 +1476,9 @@ defmodule PetstoreClient.ObjectSerializerTest do
         PetstoreClient.ObjectSerializer.deserialize(~s({"flag":true,"ratio":2.5}), "EnumFlags")
 
       assert PetstoreClient.ObjectSerializer.serialize(flags) =~ ~s("ratio":2.5)
+
+      allowance = PetstoreClient.ObjectSerializer.deserialize(~s({"weight":1}), "Allowance")
+      assert allowance.weight == :number_1_dot_0
     end
 
     @tag bhv: "serializationobject850"
@@ -2085,11 +2088,17 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
     @tag bhv: "models018"
     test "models whose decimal fields are numerically equal compare equal whatever their trailing zeros" do
-      first = PetstoreClient.ObjectSerializer.deserialize(~s({"weightKg":2.5}), "DryFood")
-      second = PetstoreClient.ObjectSerializer.deserialize(~s({"weightKg":2.50}), "DryFood")
+      decode = fn price ->
+        json = ~s({"weightKg":2.5,"pricePerKg":#{price}})
+        PetstoreClient.ObjectSerializer.deserialize(json, "DryFood")
+      end
 
-      assert first == second
-      assert %PetstoreClient.Models.DryFood{weight_kg: 2.5} = second
+      first = decode.("1.5")
+      second = decode.("1.50")
+
+      assert PetstoreClient.ObjectSerializer.equal?(first, second)
+      refute PetstoreClient.ObjectSerializer.equal?(first, decode.("1.6"))
+      assert %PetstoreClient.Models.DryFood{price_per_kg: %Decimal{}} = second
     end
 
     @tag bhv: "models021"
@@ -3914,6 +3923,14 @@ defmodule PetstoreClient.ObjectSerializerTest do
       message = Exception.message(error)
       assert message =~ "xl"
       assert message =~ "Tier"
+
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
+        PetstoreClient.ObjectSerializer.deserialize(~s({"roles":{"x":"root"}}), "Quota")
+      end
+
+      assert_raise PetstoreClient.Errors.SerializationException, fn ->
+        PetstoreClient.ObjectSerializer.deserialize(~s({"signers":[["fax"]]}), "DocumentShapes")
+      end
     end
 
     @tag bhv: "enums009"

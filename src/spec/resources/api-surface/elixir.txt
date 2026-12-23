@@ -3091,6 +3091,7 @@ def PetstoreClient.ObjectSerializer.convert_to_type/2 (term(), String.t()) :: te
 def PetstoreClient.ObjectSerializer.deserialize/2 (String.t() | nil, String.t()) :: term()
 def PetstoreClient.ObjectSerializer.encode_base64_param/1 (term()) :: term()
 def PetstoreClient.ObjectSerializer.encode_uuid_param/1 (term()) :: term()
+def PetstoreClient.ObjectSerializer.equal?/2 (term(), term()) :: boolean()
 def PetstoreClient.ObjectSerializer.find_and_cast_into_type/2
 def PetstoreClient.ObjectSerializer.format_protobuf_duration/1 (Duration.t()) :: String.t()
 def PetstoreClient.ObjectSerializer.json_max_depth/1 (binary()) :: non_neg_integer()

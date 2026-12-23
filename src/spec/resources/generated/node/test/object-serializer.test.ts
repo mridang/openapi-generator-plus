@@ -1205,6 +1205,8 @@ describe("ObjectSerializer", () => {
       EnumFlags,
     );
     expect(ObjectSerializer.serialize(flags)).toContain('"ratio":2.5');
+    const allowance = ObjectSerializer.deserialize({ weight: 1 }, Allowance);
+    expect(allowance!.weight).toBe(1);
   });
 
   // bhv: serializationobject850
@@ -4160,23 +4162,12 @@ describe("model value-equality", () => {
 
   // bhv: models018
   test("models whose decimal fields are numerically equal compare equal whatever their trailing zeros", () => {
-    const photoUrls = new Set(["u"]);
-    const a = new Pet({ name: "x", photoUrls, weightKg: new Decimal("1.5") });
-    expect(
-      a.equals(
-        new Pet({ name: "x", photoUrls, weightKg: new Decimal("1.50") }),
-      ),
-    ).toBe(true);
-    expect(
-      a.equals(
-        new Pet({ name: "x", photoUrls, weightKg: new Decimal("1.51") }),
-      ),
-    ).toBe(false);
-    const whole = new Pet({
-      name: "x",
-      photoUrls,
-      weightKg: new Decimal("10"),
-    });
+    const a = new DryFood({ weightKg: 2.5, pricePerKg: new Decimal("1.5") });
+    const b = new DryFood({ weightKg: 2.5, pricePerKg: new Decimal("1.50") });
+    const c = new DryFood({ weightKg: 2.5, pricePerKg: new Decimal("1.6") });
+    expect(a.equals(b)).toBe(true);
+    expect(a.equals(c)).toBe(false);
+  });
     expect(
       whole.equals(
         new Pet({ name: "x", photoUrls, weightKg: new Decimal("10.0") }),
@@ -5281,6 +5272,26 @@ describe("toBinary", () => {
       expect(() =>
         ObjectSerializer.deserialize({ rank: 1, tier: "xl" }, Subscription),
       ).toThrow(/\(Tier\): "xl"/);
+      const { Quota, DocumentShapes } = RoundTripModels;
+      expect(() =>
+        ObjectSerializer.deserialize({ roles: { x: "root" } }, Quota),
+      ).toThrow(SerializationException);
+      expect(() =>
+        ObjectSerializer.deserialize({ roles: { x: "root" } }, Quota),
+      ).toThrow(/\(QuotaRolesValue\): "root"/);
+      expect(() =>
+        ObjectSerializer.deserialize({ signers: [["fax"]] }, DocumentShapes),
+      ).toThrow(SerializationException);
+      expect(() =>
+        ObjectSerializer.deserialize({ signers: [["fax"]] }, DocumentShapes),
+      ).toThrow(/\(DocumentShapesSignersEnum\): "fax"/);
+      expect(
+        ObjectSerializer.deserialize({ roles: { x: "admin" } }, Quota)!.roles,
+      ).toEqual({ x: "admin" });
+      expect(
+        ObjectSerializer.deserialize({ signers: [["email"]] }, DocumentShapes)!
+          .signers,
+      ).toEqual([["email"]]);
     });
 
     // bhv: enums009

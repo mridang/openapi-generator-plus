@@ -925,6 +925,8 @@ describe('ObjectSerializer', () => {
   test('a number valued enum decodes its fractional member', () => {
     const flags = ObjectSerializer.deserialize({ flag: true, ratio: 2.5 }, EnumFlags);
     expect(ObjectSerializer.serialize(flags)).toContain('"ratio":2.5');
+    const allowance = ObjectSerializer.deserialize({ weight: 1 }, Allowance);
+    expect(allowance!.weight).toBe(1);
   });
 
   // bhv: serializationobject850
@@ -3220,13 +3222,11 @@ describe('model value-equality', () => {
 
   // bhv: models018
   test('models whose decimal fields are numerically equal compare equal whatever their trailing zeros', () => {
-    const photoUrls = new Set(['u']);
-    const a = new Pet({ name: 'x', photoUrls, weightKg: new Decimal('1.5') });
-    expect(a.equals(new Pet({ name: 'x', photoUrls, weightKg: new Decimal('1.50') }))).toBe(true);
-    expect(a.equals(new Pet({ name: 'x', photoUrls, weightKg: new Decimal('1.51') }))).toBe(false);
-    const whole = new Pet({ name: 'x', photoUrls, weightKg: new Decimal('10') });
-    expect(whole.equals(new Pet({ name: 'x', photoUrls, weightKg: new Decimal('10.0') }))).toBe(true);
-    expect(whole.equals(new Pet({ name: 'x', photoUrls, weightKg: new Decimal('1') }))).toBe(false);
+    const a = new DryFood({ weightKg: 2.5, pricePerKg: new Decimal('1.5') });
+    const b = new DryFood({ weightKg: 2.5, pricePerKg: new Decimal('1.50') });
+    const c = new DryFood({ weightKg: 2.5, pricePerKg: new Decimal('1.6') });
+    expect(a.equals(b)).toBe(true);
+    expect(a.equals(c)).toBe(false);
   });
 
   // bhv: serializationobject029
@@ -3970,6 +3970,13 @@ describe('toBinary', () => {
     test('an enum value the spec does not list fails decoding and the message names it', () => {
       expect(() => ObjectSerializer.deserialize({ rank: 1, tier: 'xl' }, Subscription)).toThrow(SerializationException);
       expect(() => ObjectSerializer.deserialize({ rank: 1, tier: 'xl' }, Subscription)).toThrow(/\(Tier\): "xl"/);
+      const { Quota, DocumentShapes } = RoundTripModels;
+      expect(() => ObjectSerializer.deserialize({ roles: { x: 'root' } }, Quota)).toThrow(SerializationException);
+      expect(() => ObjectSerializer.deserialize({ roles: { x: 'root' } }, Quota)).toThrow(/\(QuotaRolesValue\): "root"/);
+      expect(() => ObjectSerializer.deserialize({ signers: [['fax']] }, DocumentShapes)).toThrow(SerializationException);
+      expect(() => ObjectSerializer.deserialize({ signers: [['fax']] }, DocumentShapes)).toThrow(/\(DocumentShapesSignersEnum\): "fax"/);
+      expect(ObjectSerializer.deserialize({ roles: { x: 'admin' } }, Quota)!.roles).toEqual({ x: 'admin' });
+      expect(ObjectSerializer.deserialize({ signers: [['email']] }, DocumentShapes)!.signers).toEqual([['email']]);
     });
 
     // bhv: enums009

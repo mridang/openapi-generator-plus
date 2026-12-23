@@ -3162,6 +3162,15 @@ mod tests {
                 .expect_err("an integer enum value outside the schema must be refused");
         let message = err.to_string();
         assert!(message.contains('9') && message.contains("Rank"), "{message}");
+        assert!(
+            object_serializer::deserialize::<crate::models::Quota>(br#"{"roles":{"x":"root"}}"#).is_err(),
+            "an enum value outside the schema must be refused as the value of a map"
+        );
+        assert!(
+            object_serializer::deserialize::<crate::models::DocumentShapes>(br#"{"signers":[["fax"]]}"#)
+                .is_err(),
+            "an enum value outside the schema must be refused in a nested array"
+        );
     }
 
     #[test]

@@ -307,6 +307,11 @@ class MetadataTest {
 
         assertEquals(1, Regex("\"createdAt\"").findAll(encoded).count(), encoded)
         assertFalse(encoded.contains("\"x\""), encoded)
+
+        val unset = Metadata()
+        unset.additionalProperties["createdAt"] = "x"
+
+        assertEquals("{}", serializer.serialize(unset))
     }
 
     @Test

@@ -96,7 +96,7 @@ HTTP is the standard library. Other requirements in the manifest are for the gen
 - Initialisms are upper case (`URL`, `ID`, `HTTP`).
 - A model struct can be created without its required properties. Decoding enforces them.
 - A property named like a method every model declares (`String`, `Equal`, `MarshalJSON`, `UnmarshalJSON`, `ActualInstance`, `MatchedInstances`, `GetAdditionalProperties`, `WithAdditionalProperties`) is the field `String_`, with a trailing underscore: Go refuses a field and a method of the same name, and the trailing underscore keeps the field exported. The wire name stays `String`.
-- Every model has `Equal(other *<Model>) bool`, a structural comparison of every field, nested models, slices, maps and additional properties included (D144). It never panics, a nil receiver equals only a nil argument, and there is no hash method, because a model with a slice or map field cannot be a Go map key.
+- Every model has `Equal(other *<Model>) bool`, a structural comparison of every field, nested models, slices, maps and additional properties included (D144). A decimal is compared by its number, so `1.5` equals `1.50`. It never panics, a nil receiver equals only a nil argument, and there is no hash method, because a model with a slice or map field cannot be a Go map key.
 - With `generateExamples` on, the module ships `examples/quickstart/main.go`, a `package main` that builds a client from `{PREFIX}_BASE_URL` and `{PREFIX}_TOKEN`, calls the example operation and closes the client; `make examples` vets and builds everything under `examples/` and `make examples-run` runs the quickstart. `go vet ./...` and `staticcheck ./...` cover it, and `make docs` skips it.
 
 ### Clock

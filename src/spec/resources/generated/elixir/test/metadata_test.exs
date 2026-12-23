@@ -165,6 +165,12 @@ defmodule PetstoreClient.Models.MetadataTest do
       assert data["createdAt"] =~ "2024-01-01"
       refute data["createdAt"] == "x"
       assert data["other"] == "y"
+
+      unset = %PetstoreClient.Models.Metadata{
+        additional_properties: %{"createdAt" => "x", "other" => "y"}
+      }
+
+      assert unset |> PetstoreClient.ObjectSerializer.serialize() |> Jason.decode!() == %{"other" => "y"}
     end
 
     @tag bhv: "models005"

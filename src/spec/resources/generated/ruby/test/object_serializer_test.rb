@@ -996,6 +996,9 @@ describe Petstore::Client::ObjectSerializer do
       flags = Petstore::Client::ObjectSerializer.deserialize('{"flag":true,"ratio":2.5}', 'EnumFlags')
 
       _(Petstore::Client::ObjectSerializer.serialize(flags)).must_include('"ratio":2.5')
+
+      allowance = Petstore::Client::ObjectSerializer.deserialize('{"weight":1}', 'Allowance')
+      _(allowance.weight).must_equal(Petstore::Client::Models::Allowance::WeightEnum::NUMBER_1_DOT_0)
     end
 
     # bhv: serializationobject850
@@ -3083,6 +3086,9 @@ describe Petstore::Client::ObjectSerializer do
               .must_raise(Petstore::Client::Errors::SerializationException)
       _(error.message).must_include('xl')
       _(error.message).must_include('Tier')
+      refused = Petstore::Client::Errors::SerializationException
+      _ { Petstore::Client::ObjectSerializer.deserialize('{"roles":{"x":"root"}}', 'Quota') }.must_raise(refused)
+      _ { Petstore::Client::ObjectSerializer.deserialize('{"signers":[["fax"]]}', 'DocumentShapes') }.must_raise(refused)
     end
 
     # bhv: enums009

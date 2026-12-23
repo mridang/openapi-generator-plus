@@ -22,7 +22,9 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.media.IntegerSchema;
+import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.Schema;
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -172,6 +174,25 @@ class DartModelDescriptorTest {
         DecidedModel.Field parsed = fields.get(1).withSpelledDefault("Decimal.parse('1.5')", false, DART);
         assertEquals("Decimal.parse('1.5')", parsed.defaultText());
         assertNull(parsed.constantDefault());
+    }
+
+    @Test
+    void aNumberEnumReadsAnyNumberTokenAndAnIntegerEnumCastsToItsRawType() {
+        NumberSchema ratio = new NumberSchema();
+        ratio.setEnum(List.of(new BigDecimal("1.5"), new BigDecimal("2.5")));
+        IntegerSchema level = new IntegerSchema();
+        level.setEnum(List.of(0, 1));
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Ratio", ratio);
+        c.put("Level", level);
+        c.put("Holder", object(props("ratio", ref("Ratio"), "level", ref("Level"), "ratios", array(ref("Ratio")))));
+        List<DecidedModel.Field> fields = generate(c).get(ModelId.of("Holder")).fields();
+        assertTrue(fields.get(0).shape().floatBacked());
+        assertEquals("(Object? e) => Ratio.fromJson(readDouble(e))", fields.get(0).shape().coded().get("decode"));
+        assertFalse(fields.get(1).shape().floatBacked());
+        assertEquals("(Object? e) => Level.fromJson(e as int)", fields.get(1).shape().coded().get("decode"));
+        assertEquals("(Object? e) => Ratio.fromJson(readDouble(e))",
+                fields.get(2).shape().item().coded().get("decode"));
     }
 
     @Test

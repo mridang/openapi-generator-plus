@@ -1170,6 +1170,32 @@ export class {{classname}}{{{vendorExtensions.nodeView.extendsClause}}} {
       }
     }
 {{/vendorExtensions.nodeView.enumItemRefs}}
+{{#vendorExtensions.nodeView.enumMapBlocks}}
+    if (this.{{name}} != null && (typeof this.{{name}} !== 'object' || Array.isArray(this.{{name}}))) {
+      throw new TypeError(`{{name}} must be an object, got ${Array.isArray(this.{{name}}) ? 'array' : typeof this.{{name}}}`);
+    }
+{{/vendorExtensions.nodeView.enumMapBlocks}}
+{{#vendorExtensions.nodeView.enumNestedRefs}}
+    if (this.{{name}} != null) {
+      /* The values of a map and the items of nested arrays are enum members too:
+       * every value below the first level is checked, at any depth. */
+      const {{name}}Values = Object.values({{.}});
+      const {{name}}Pending: unknown[] = [this.{{name}}];
+      while ({{name}}Pending.length > 0) {
+        const __v = {{name}}Pending.pop();
+        if (Array.isArray(__v) || __v instanceof Set) {
+          {{name}}Pending.push(...(__v as Iterable<unknown>));
+        } else if (__v != null && typeof __v === 'object') {
+          {{name}}Pending.push(...Object.values(__v as Record<string, unknown>));
+        } else if (__v != null && !({{name}}Values as readonly unknown[]).includes(__v)) {
+          throw new TypeError(
+            `Unknown enum value for {{name}} ({{.}}): ${JSON.stringify(__v)}. ` +
+              `Expected one of [${ {{name}}Values.map((v) => JSON.stringify(v)).join(', ')}].`
+          );
+        }
+      }
+    }
+{{/vendorExtensions.nodeView.enumNestedRefs}}
 {{/vars}}
   
   }

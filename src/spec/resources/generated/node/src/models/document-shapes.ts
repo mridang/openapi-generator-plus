@@ -112,6 +112,30 @@ export class DocumentShapes {
         `validation must be a string, got ${typeof this.validation}`,
       );
     }
+    if (this.signers != null) {
+      /* The values of a map and the items of nested arrays are enum members too:
+       * every value below the first level is checked, at any depth. */
+      const signersValues = Object.values(DocumentShapesSignersEnum);
+      const signersPending: unknown[] = [this.signers];
+      while (signersPending.length > 0) {
+        const __v = signersPending.pop();
+        if (Array.isArray(__v) || __v instanceof Set) {
+          signersPending.push(...(__v as Iterable<unknown>));
+        } else if (__v != null && typeof __v === "object") {
+          signersPending.push(
+            ...Object.values(__v as Record<string, unknown>),
+          );
+        } else if (
+          __v != null &&
+          !(signersValues as readonly unknown[]).includes(__v)
+        ) {
+          throw new TypeError(
+            `Unknown enum value for signers (DocumentShapesSignersEnum): ${JSON.stringify(__v)}. ` +
+              `Expected one of [${signersValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          );
+        }
+      }
+    }
     if (this.mode != null) {
       const modeValues = Object.values(DocumentShapesModeEnum);
       if (!(modeValues as readonly unknown[]).includes(this.mode)) {

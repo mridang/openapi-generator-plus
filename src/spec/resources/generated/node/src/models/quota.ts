@@ -134,6 +134,36 @@ export class Quota {
         }
       }
     }
+    if (
+      this.roles != null &&
+      (typeof this.roles !== "object" || Array.isArray(this.roles))
+    ) {
+      throw new TypeError(
+        `roles must be an object, got ${Array.isArray(this.roles) ? "array" : typeof this.roles}`,
+      );
+    }
+    if (this.roles != null) {
+      /* The values of a map and the items of nested arrays are enum members too:
+       * every value below the first level is checked, at any depth. */
+      const rolesValues = Object.values(QuotaRolesValue);
+      const rolesPending: unknown[] = [this.roles];
+      while (rolesPending.length > 0) {
+        const __v = rolesPending.pop();
+        if (Array.isArray(__v) || __v instanceof Set) {
+          rolesPending.push(...(__v as Iterable<unknown>));
+        } else if (__v != null && typeof __v === "object") {
+          rolesPending.push(...Object.values(__v as Record<string, unknown>));
+        } else if (
+          __v != null &&
+          !(rolesValues as readonly unknown[]).includes(__v)
+        ) {
+          throw new TypeError(
+            `Unknown enum value for roles (QuotaRolesValue): ${JSON.stringify(__v)}. ` +
+              `Expected one of [${rolesValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+          );
+        }
+      }
+    }
   }
 
   /**

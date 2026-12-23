@@ -376,6 +376,9 @@ final class NodeModelBlocks {
         view.put("enumRefs", OptionalBlock.of(shape != null && shape.enumeration() ? text(shape.refName()) : null));
         view.put("enumItemRefs", OptionalBlock.of(
                 list && item != null && item.enumeration() ? text(item.refName()) : null));
+        final String nestedEnum = shape != null ? shape.nestedEnumName() : null;
+        view.put("enumMapBlocks", when(map && nestedEnum != null));
+        view.put("enumNestedRefs", OptionalBlock.of(nestedEnum));
     }
 
     private static Map<String, Object> mapDecoder(Shape item) {

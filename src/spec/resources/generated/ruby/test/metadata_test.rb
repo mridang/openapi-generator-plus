@@ -111,6 +111,10 @@ describe 'Metadata' do
 
     _(json.scan('"createdAt"').length).must_equal(1)
     _(JSON.parse(json)['createdAt']).must_equal('2024-01-01T00:00:00.000+00:00')
+
+    unset = Petstore::Client::Models::Metadata.new(additional_properties: { 'createdAt' => 'x' })
+
+    _(Petstore::Client::ObjectSerializer.serialize(unset)).must_equal('{}')
   end
 end
 
@@ -447,9 +451,11 @@ describe 'Metadata', 'copy, equality and enum contract' do
 
   # bhv: models018
   it 'models whose decimal fields are numerically equal compare equal whatever their trailing zeros' do
-    short = Petstore::Client::ObjectSerializer.deserialize('{"name":"Rex","photoUrls":[],"weightKg":1.5}', 'Pet')
-    padded = Petstore::Client::ObjectSerializer.deserialize('{"name":"Rex","photoUrls":[],"weightKg":1.50}', 'Pet')
+    short = Petstore::Client::ObjectSerializer.deserialize('{"foodType":"dry","weightKg":2.5,"pricePerKg":1.5}', 'DryFood')
+    padded = Petstore::Client::ObjectSerializer.deserialize('{"foodType":"dry","weightKg":2.5,"pricePerKg":1.50}', 'DryFood')
+    other = Petstore::Client::ObjectSerializer.deserialize('{"foodType":"dry","weightKg":2.5,"pricePerKg":1.6}', 'DryFood')
     _(short).must_equal(padded)
+    _(short).wont_equal(other)
   end
 end
 

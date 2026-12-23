@@ -673,8 +673,19 @@ class ObjectSerializer
             $extraType = self::additionalPropertiesType($value::class)[0];
             $extras = $value->additionalProperties->toArray();
             ksort($extras, SORT_STRING);
+            /* A declared property is authoritative, set or not: an entry under
+             * the wire name of a declared property is dropped. */
+            $declaredWireNames = [];
+            foreach ((new \ReflectionObject($value))->getProperties(\ReflectionProperty::IS_PUBLIC) as $property) {
+                if (!$property->isStatic() && $property->getName() !== 'additionalProperties') {
+                    $declaredWireNames[self::wireNameOf($property)] = true;
+                }
+            }
             foreach ($extras as $extraKey => $extraValue) {
-                if (array_key_exists((string) $extraKey, $normalized)) {
+                if (
+                    array_key_exists((string) $extraKey, $normalized)
+                    || isset($declaredWireNames[(string) $extraKey])
+                ) {
                     continue;
                 }
                 $normalized[(string) $extraKey] = self::sanitizeForSerialization(

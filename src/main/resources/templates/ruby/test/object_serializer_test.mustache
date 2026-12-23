@@ -996,6 +996,9 @@ describe {{moduleName}}::ObjectSerializer do
       flags = {{moduleName}}::ObjectSerializer.deserialize('{"flag":true,"ratio":2.5}', 'EnumFlags')
 
       _({{moduleName}}::ObjectSerializer.serialize(flags)).must_include('"ratio":2.5')
+
+      allowance = {{moduleName}}::ObjectSerializer.deserialize('{"weight":1}', 'Allowance')
+      _(allowance.weight).must_equal({{moduleName}}::Models::Allowance::WeightEnum::NUMBER_1_DOT_0)
     end
 
     # bhv: serializationobject850
@@ -3089,6 +3092,9 @@ describe {{moduleName}}::ObjectSerializer do
               .must_raise({{moduleName}}::Errors::SerializationException)
       _(error.message).must_include('xl')
       _(error.message).must_include('Tier')
+      refused = {{moduleName}}::Errors::SerializationException
+      _ { {{moduleName}}::ObjectSerializer.deserialize('{"roles":{"x":"root"}}', 'Quota') }.must_raise(refused)
+      _ { {{moduleName}}::ObjectSerializer.deserialize('{"signers":[["fax"]]}', 'DocumentShapes') }.must_raise(refused)
     end
 
     # bhv: enums009

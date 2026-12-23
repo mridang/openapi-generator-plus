@@ -1598,6 +1598,8 @@ class ObjectSerializerTest {
                             new com.fasterxml.jackson.core.type.TypeReference<
                                     {{modelPackage}}.EnumFlags>() {}.getType());
             assertTrue(serializer.serialize(flags).contains("\"ratio\":2.5"));
+            {{modelPackage}}.Allowance allowance = decode("{\"weight\":1}", {{modelPackage}}.Allowance.class);
+            assertEquals({{modelPackage}}.Allowance.WeightEnum.NUMBER_1_DOT_0, allowance.weight);
         }
 
         @Test
@@ -1945,9 +1947,11 @@ class ObjectSerializerTest {
         @Tag("models018")
         @DisplayName("models decoded from 1.5 and 1.50 are equal and hash alike")
         void modelsWhoseDecimalFieldsAreNumericallyEqualCompareEqualWhateverTheirTrailingZeros() {
-            String prefix = "{\"name\":\"Rex\",\"photoUrls\":[\"u\"],\"weightKg\":";
-            {{modelPackage}}.Pet one = serializer.deserialize(prefix + "1.5}", {{modelPackage}}.Pet.class);
-            {{modelPackage}}.Pet two = serializer.deserialize(prefix + "1.50}", {{modelPackage}}.Pet.class);
+            String prefix = "{\"foodType\":\"dry\",\"weightKg\":2.5,\"pricePerKg\":";
+            {{modelPackage}}.DryFood one =
+                    serializer.deserialize(prefix + "1.5}", {{modelPackage}}.DryFood.class);
+            {{modelPackage}}.DryFood two =
+                    serializer.deserialize(prefix + "1.50}", {{modelPackage}}.DryFood.class);
             assertNotNull(one);
             assertNotNull(two);
             assertEquals(one, two);
@@ -2347,6 +2351,12 @@ class ObjectSerializerTest {
                             () -> decode("{\"rank\":1,\"tier\":\"xl\"}", {{modelPackage}}.Subscription.class));
             String message = String.valueOf(error.getMessage());
             assertTrue(message.contains("xl") && message.contains("Tier"), message);
+            assertThrows(
+                    SerializationException.class,
+                    () -> decode("{\"roles\":{\"x\":\"root\"}}", {{modelPackage}}.Quota.class));
+            assertThrows(
+                    SerializationException.class,
+                    () -> decode("{\"signers\":[[\"fax\"]]}", {{modelPackage}}.DocumentShapes.class));
         }
 
         @Test

@@ -657,6 +657,19 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
+     * How a decoded JSON value is read as the raw value of an enum. JSON writes a whole number
+     * without a fraction, so a number enum reads any number token: a cast to {@code double}
+     * refuses the integer a decoder hands over for {@code 1}.
+     *
+     * @param value the expression that holds the decoded value
+     * @param rawType the raw type of the enum
+     * @return the expression that reads the raw value
+     */
+    static String rawRead(final String value, final String rawType) {
+        return "double".equals(rawType) ? "readDouble(" + value + ")" : value + " as " + rawType;
+    }
+
+    /**
      * The function that decodes one element of a list or one value of a map. A nested container re-enters
      * here, so the innermost values are decoded into their own types.
      */
@@ -670,7 +683,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             return lambda + "decodeBase64(e as String)";
         }
         if (item.isEnum || item.isEnumRef) {
-            return lambda + item.dataType + ".fromJson(e as " + (item.isInteger || item.isLong ? "int" : "String") + ")";
+            final String raw = item.isInteger || item.isLong ? "int"
+                    : item.isNumber || item.isFloat || item.isDouble ? "double" : "String";
+            return lambda + item.dataType + ".fromJson(" + rawRead("e", raw) + ")";
         }
         if (item.isDateTime) {
             return lambda + "parseDateTime(e as String)";
@@ -751,7 +766,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     return "(Object? e) => " + Character.toLowerCase(name.charAt(0)) + name.substring(1) + "FromJson(e)";
                 }
                 if (model.kind() == DecidedModel.Kind.ENUM) {
-                    return "(Object? e) => " + name + ".fromJson(e as " + model.rawType() + ")";
+                    return "(Object? e) => " + name + ".fromJson(" + rawRead("e", model.rawType()) + ")";
                 }
                 return model.object()
                         ? "(Object? e) => " + name + ".fromJson(e as Map<String, dynamic>)"
@@ -813,7 +828,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                     + "FromJson(deserializeRaw(" + source + "))";
         }
         if (model.kind() == DecidedModel.Kind.ENUM) {
-            return type + ".fromJson(deserializeRaw(" + source + ") as " + model.rawType() + ")";
+            return type + ".fromJson(" + rawRead("deserializeRaw(" + source + ")", model.rawType()) + ")";
         }
         return null;
     }

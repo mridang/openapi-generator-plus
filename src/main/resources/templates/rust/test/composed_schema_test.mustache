@@ -1461,6 +1461,9 @@ fn a_number_valued_enum_decodes_its_fractional_member() {
 
     let written = serde_json::to_string(&flags).expect("failed to serialize EnumFlags");
     assert!(written.contains(r#""ratio":2.5"#), "got: {written}");
+
+    let allowance: Allowance = serde_json::from_str(r#"{"weight":1}"#).expect("failed to deserialize Allowance");
+    assert_eq!(Some(AllowanceWeightEnum::Number1Dot0), allowance.weight);
 }
 
 #[test]

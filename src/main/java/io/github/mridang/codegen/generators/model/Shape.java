@@ -132,6 +132,21 @@ public final class Shape {
         return rawText;
     }
 
+    private boolean floatBacked;
+
+    Shape backedByFloat(boolean floating) {
+        this.floatBacked = floating;
+        return this;
+    }
+
+    /**
+     * True for an enum whose wire values are floating-point numbers. JSON writes a whole one of
+     * them without a fraction, so a reader takes any number token for it, not only a fractional one.
+     */
+    public boolean floatBacked() {
+        return floatBacked;
+    }
+
     /**
      * Marks a password scalar the language holds as its secret type (D288), so a codec wraps it when it
      * reads and unwraps it when it writes, instead of casting it or writing it as it is.
@@ -188,6 +203,21 @@ public final class Shape {
     @Nullable
     public String refName() {
         return refName;
+    }
+
+    /**
+     * The name of the enum this shape holds below its first level: in the values of a map, or in
+     * the items of a list of lists or of maps, at any depth. Null for an enum itself and for a
+     * plain list of an enum, which a reader checks where it reads them, and for any other shape.
+     */
+    @Nullable
+    public String nestedEnumName() {
+        if (item == null) {
+            return null;
+        }
+        final Shape leaf = leaf();
+        final boolean plainList = kind == Kind.LIST && item.kind == Kind.ENUM;
+        return leaf.kind == Kind.ENUM && !plainList ? leaf.refName : null;
     }
 
     /** The printed type, without a presence or null wrapper. */

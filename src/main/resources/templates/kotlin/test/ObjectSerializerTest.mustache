@@ -998,6 +998,8 @@ class ObjectSerializerTest {
         fun numberValuedEnumDecodesItsFractionalMember() {
             val flags = serializer.deserialize<{{modelPackage}}.EnumFlags>("""{"flag":true,"ratio":2.5}""")
             assertTrue(serializer.serialize(flags!!).contains("\"ratio\":2.5"))
+            val allowance = serializer.deserialize<{{modelPackage}}.Allowance>("""{"weight":1}""")
+            assertEquals({{modelPackage}}.Allowance.WeightEnum.NUMBER_1_DOT_0, allowance!!.weight)
         }
 
         @Test
@@ -3045,8 +3047,9 @@ class ObjectSerializerTest {
         @Tag("models018")
         @DisplayName("models whose decimal fields are numerically equal compare equal whatever their trailing zeros")
         fun decodedScalesAreEqual() {
-            val a = serializer.deserialize<{{modelPackage}}.Pet>("{\"name\":\"f\",\"photoUrls\":[],\"weightKg\":1.5}")
-            val b = serializer.deserialize<{{modelPackage}}.Pet>("{\"name\":\"f\",\"photoUrls\":[],\"weightKg\":1.50}")
+            val prefix = "{\"foodType\":\"dry\",\"weightKg\":2.5,\"pricePerKg\":"
+            val a = serializer.deserialize<{{modelPackage}}.DryFood>(prefix + "1.5}")
+            val b = serializer.deserialize<{{modelPackage}}.DryFood>(prefix + "1.50}")
             assertEquals(a, b)
             assertEquals(a.hashCode(), b.hashCode())
         }
@@ -4130,6 +4133,12 @@ class ObjectSerializerTest {
             }
             val message = error.message.orEmpty()
             assertTrue(message.contains("xl") && message.contains("Tier"), message)
+            assertThrows(SerializationException::class.java) {
+                serializer.deserialize<{{modelPackage}}.Quota>("{\"roles\":{\"x\":\"root\"}}")
+            }
+            assertThrows(SerializationException::class.java) {
+                serializer.deserialize<{{modelPackage}}.DocumentShapes>("{\"signers\":[[\"fax\"]]}")
+            }
         }
 
         @Test

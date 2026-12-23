@@ -429,6 +429,12 @@ void main() {
           json,
           equals('{"createdAt":"2024-01-15T10:30:00.000+00:00","extra":"y"}'),
         );
+
+        const unset = Metadata(
+          additionalProperties: {'createdAt': 'x', 'extra': 'y'},
+        );
+
+        expect(jsonEncode(unset.toJson()), equals('{"extra":"y"}'));
       },
     );
 

@@ -125,14 +125,17 @@ class Moments(ApiModel):
         round-trip-faithful flat form `{"fieldName": ..., "foo": "bar"}`.
         We run the default serializer, lift the captured extras out of the
         `additional_properties` key, and merge them back at the top level.
-        Declared fields win on key collisions so an explicit field is never
-        clobbered by a stale extra.
+        A declared field is authoritative, set or not: an extra under the
+        wire name of a declared field is dropped.
         """
         data = handler(self)
         extras = data.pop("additional_properties", None)
         if isinstance(extras, dict):
+            declared = {
+                finfo.alias or fname for fname, finfo in type(self).model_fields.items()
+            }
             for key, value in extras.items():
-                if key not in data:
+                if key not in data and key not in declared:
                     data[key] = value
         return data
 

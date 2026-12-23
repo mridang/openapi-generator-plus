@@ -64,6 +64,14 @@ func TestMetadata_TestDeclaredPropertyWinsOverCollidingAdditionalProperty(t *tes
 	if metadata.AdditionalProperties["createdAt"] != "x" {
 		t.Error("the caller's AdditionalProperties map must not be modified")
 	}
+	unset := models.Metadata{AdditionalProperties: map[string]string{"createdAt": "x", "other": "y"}}
+	data, err = json.Marshal(unset)
+	if err != nil {
+		t.Fatalf("failed to serialize Metadata: %v", err)
+	}
+	if string(data) != `{"other":"y"}` {
+		t.Errorf("expected the key of the unset declared property to be dropped, got %s", data)
+	}
 }
 
 // bhv: langgo052

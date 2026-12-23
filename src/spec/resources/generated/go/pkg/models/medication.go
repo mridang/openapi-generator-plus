@@ -28,23 +28,30 @@ type Medication struct {
 // Models may carry map / slice fields (e.g. additionalProperties), so the
 // built-in `==` operator panics at runtime on such values. Comparing the
 // canonical JSON encodings gives a value-equality contract that works for every
-// field shape, matching the equality semantics of the other SDKs.
+// field shape, matching the equality semantics of the other SDKs. A decimal is
+// compared by its number, so 1.5 equals 1.50, and a model equals itself even
+// when it cannot be encoded.
 func (o *Medication) Equal(other *Medication) bool {
 	if o == nil || other == nil {
 		return o == other
+	}
+	if o == other {
+		return true
 	}
 	a, errA := json.Marshal(o)
 	b, errB := json.Marshal(other)
 	if errA != nil || errB != nil {
 		return false
 	}
-	return string(a) == string(b)
+	return sameJSON(a, b, o)
 }
 
 // String returns the model as JSON, so a list, map or byte field shows its contents
-// rather than the address fmt prints for a pointer.
+// rather than the address fmt prints for a pointer. Every format: password value
+// in it, at any depth, is replaced by the placeholder of a secret, so a logged
+// value never shows one; MarshalJSON (the wire form) still sends the real value.
 func (o Medication) String() string {
-	data, err := json.Marshal(o)
+	data, err := stringJSON(o)
 	if err != nil {
 		return "Medication{<unprintable>}"
 	}

@@ -60,11 +60,14 @@ class Metadata {
     if (createdAt != null) {
       json['createdAt'] = formatDateTimeOffset(createdAt!);
     }
-    /* A declared property is authoritative: an additionalProperties entry
-     * whose key equals a declared wire name is dropped, so no key is written
-     * twice and the typed value wins. The others follow in ascending key order. */
+    /* A declared property is authoritative, set or not: an additionalProperties
+     * entry whose key equals a declared wire name is dropped, so no key is
+     * written twice. The others follow in ascending key order. */
+    final declaredKeys = <String>{'createdAt'};
     for (final entry in entriesInKeyOrder(additionalProperties)) {
-      json.putIfAbsent(entry.key, () => entry.value);
+      if (!declaredKeys.contains(entry.key)) {
+        json[entry.key] = entry.value;
+      }
     }
     return json;
   }

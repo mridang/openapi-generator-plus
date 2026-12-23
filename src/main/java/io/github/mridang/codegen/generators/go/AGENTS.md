@@ -124,6 +124,7 @@ Rule: `format: decimal` is `decimal.Decimal` from `github.com/shopspring/decimal
 Why: issue #157, owner decision: exact decimals in all twelve SDKs, Go through shopspring.
 Where: `internal/exactdecimal.mustache`, `models/model.mustache`, `object_serializer.mustache`, `go_mod.mustache`, `GoModelDescriptor` (the decimal type and check).
 Test: `test/object_serializer_test.mustache` (serializationobject410 to 413).
+Rule: `Equal` of a model compares the JSON forms of the two models with `sameJSON` (`models/json_marshal.mustache`, `exactdecimal.SameJSON`), which reads every value written from a `decimal.Decimal` as a number, so `1.5` equals `1.50` at any depth; a model equals itself even when it cannot be encoded (D144, #774). Test: `models018` in `test/model_test.mustache`.
 
 ### Dependencies (S10)
 Rule: a small pure module or a version bump is acceptable when it standardises behaviour; never a module that needs a native binary (cgo). `brotli`, `klauspost/compress`, `google/uuid` and `shopspring/decimal` are accepted; the tool block pins `gotestsum`, `staticcheck`, `gofumpt` and `gocover-cobertura`.
@@ -142,6 +143,9 @@ Rule (intended): the `String()` forms of `Configuration` and `TransportOptions` 
 Why: a logged client must not leak credentials.
 Where: `configuration.mustache`, `transport_options.mustache`.
 Test: `test/configuration_test.mustache`, `test/transport_options_test.mustache`.
+Rule: the `String()` of every model is `stringJSON(o)` (`models/json_marshal.mustache`): the wire JSON with every `secret.SecretString` replaced by its placeholder at any depth. `maskSecrets` walks the Go value beside its JSON, through pointers, structs (by `json` tag), `AdditionalProperties`, maps, slices, a `Nullable` and a union (`ActualInstance`, `MatchedInstances`), and keeps every other byte as written.
+Why: a model writes the real value of its secrets in `MarshalJSON` (D288), so the string form of a model that held another model printed the secret (#778). The `maskValue`, `maskPointer` and `maskNullable` forms of `BetterGoCodegen` are no longer read by a template.
+Test: `serializationobject007` in `test/model_test.mustache` (a `Freeform` that holds an `Account`, alone and in a list).
 
 ### Timeouts, redirects, validation timing (S16, D76, D77, D79, D72, D73)
 Rule: one end-to-end timeout budget; a caller-supplied stream or file handle is never closed; proxy URL validation happens in `Build()`, not in the builder setter (the setter stores `proxyErr`); `caCertPath` is validated even when `verifySsl` is false. `Build()` rejects a zero or negative timeout with `ErrInvalidTimeout` and the canonical text `invalid timeout: must be a positive number of milliseconds (got N)` (D77, batch 6); `nil` is the only way to ask for no timeout.

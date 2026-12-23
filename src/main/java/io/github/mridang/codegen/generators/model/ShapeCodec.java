@@ -139,6 +139,7 @@ public final class ShapeCodec {
             case "tuple" -> shape.tuple();
             case "object" -> shape.object();
             case "enumeration" -> shape.enumeration();
+            case "floatBacked" -> shape.floatBacked();
             case "union" -> shape.union();
             case "nullable" -> shape.nullable();
             case "unique" -> shape.unique();

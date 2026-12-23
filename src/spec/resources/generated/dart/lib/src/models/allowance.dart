@@ -201,7 +201,7 @@ class Allowance {
          `null` is a provided value and is kept. */
         weight: json.containsKey('weight')
             ? (json['weight'] != null
-                  ? AllowanceWeightEnum.fromJson(json['weight'] as double)
+                  ? AllowanceWeightEnum.fromJson(readDouble(json['weight']))
                   : null)
             : AllowanceWeightEnum.number1_dot_0,
         /* A schema `default` fills in only when the key is OMITTED; an explicit

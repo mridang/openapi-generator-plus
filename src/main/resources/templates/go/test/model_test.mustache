@@ -281,17 +281,26 @@ func TestModel_AGeneratedEnumListsItsMembersMapsEachToItsWireValueAndRefusesOthe
 	}
 }
 
-// Models whose decimal fields hold numerically equal values compare equal. Go has
-// no decimal type, so the literals 1.5 and 1.50 are the same float64.
+// Models whose decimal fields hold numerically equal values compare equal. The
+// decimal keeps the places it was read with, so 1.5 and 1.50 are written
+// differently and still equal.
 // bhv: models018
 func TestModel_ModelsWhoseDecimalFieldsAreNumericallyEqualCompareEqualWhateverTheirTrailingZeros(t *testing.T) {
 	t.Parallel()
-	a := models.NewDryFood(1.5)
-	b := models.NewDryFood(1.50)
+	decode := func(price string) *models.DryFood {
+		t.Helper()
+		var food models.DryFood
+		if err := json.Unmarshal([]byte(`{"foodType":"dry","weightKg":2.5,"pricePerKg":`+price+`}`), &food); err != nil {
+			t.Fatalf("failed to deserialize DryFood: %v", err)
+		}
+		return &food
+	}
+	a := decode("1.5")
+	b := decode("1.50")
 	if !a.Equal(b) {
 		t.Error("expected models with numerically equal decimals to compare equal")
 	}
-	if a.Equal(models.NewDryFood(1.6)) {
+	if a.Equal(decode("1.6")) {
 		t.Error("expected models with different decimals to compare unequal")
 	}
 }
@@ -346,6 +355,28 @@ func TestModel_APasswordFormatPropertyIsMaskedInToStringAndKeptOnTheWire(t *test
 	}
 	if account.Password.{{secretAccessor}}() != "hunter2" {
 		t.Errorf("expected the receiver to keep the real password, got %q", account.Password.{{secretAccessor}}())
+	}
+	/* A model that holds the account, alone and in a list, masks the password too. */
+	holder := models.Freeform{AdditionalProperties: map[string]any{
+		"account":  account,
+		"accounts": []models.Account{account},
+	}}
+	text := holder.String()
+	if strings.Contains(text, "hunter2") {
+		t.Errorf("expected the password of a held model masked in the string form, got %s", text)
+	}
+	if !strings.Contains(text, `"account":{"username":"u","password":"***"}`) {
+		t.Errorf("expected the masked password of a held model in the string form, got %s", text)
+	}
+	if !strings.Contains(text, `"accounts":[{"username":"u","password":"***"}]`) {
+		t.Errorf("expected the masked password of a listed model in the string form, got %s", text)
+	}
+	held, err := json.Marshal(holder)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(string(held), `"account":{"username":"u","password":"hunter2"}`) {
+		t.Errorf("expected the real password of a held model on the wire, got %s", held)
 	}
 }
 

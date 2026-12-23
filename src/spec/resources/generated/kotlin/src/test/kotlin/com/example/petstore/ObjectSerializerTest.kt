@@ -1306,6 +1306,8 @@ class ObjectSerializerTest {
         fun numberValuedEnumDecodesItsFractionalMember() {
             val flags = serializer.deserialize<com.example.petstore.models.EnumFlags>("""{"flag":true,"ratio":2.5}""")
             assertTrue(serializer.serialize(flags!!).contains("\"ratio\":2.5"))
+            val allowance = serializer.deserialize<com.example.petstore.models.Allowance>("""{"weight":1}""")
+            assertEquals(com.example.petstore.models.Allowance.WeightEnum.NUMBER_1_DOT_0, allowance!!.weight)
         }
 
         @Test
@@ -3504,8 +3506,9 @@ class ObjectSerializerTest {
         @Tag("models018")
         @DisplayName("models whose decimal fields are numerically equal compare equal whatever their trailing zeros")
         fun decodedScalesAreEqual() {
-            val a = serializer.deserialize<com.example.petstore.models.Pet>("{\"name\":\"f\",\"photoUrls\":[],\"weightKg\":1.5}")
-            val b = serializer.deserialize<com.example.petstore.models.Pet>("{\"name\":\"f\",\"photoUrls\":[],\"weightKg\":1.50}")
+            val prefix = "{\"foodType\":\"dry\",\"weightKg\":2.5,\"pricePerKg\":"
+            val a = serializer.deserialize<com.example.petstore.models.DryFood>(prefix + "1.5}")
+            val b = serializer.deserialize<com.example.petstore.models.DryFood>(prefix + "1.50}")
             assertEquals(a, b)
             assertEquals(a.hashCode(), b.hashCode())
         }
@@ -4683,6 +4686,12 @@ class ObjectSerializerTest {
                 }
             val message = error.message.orEmpty()
             assertTrue(message.contains("xl") && message.contains("Tier"), message)
+            assertThrows(SerializationException::class.java) {
+                serializer.deserialize<com.example.petstore.models.Quota>("{\"roles\":{\"x\":\"root\"}}")
+            }
+            assertThrows(SerializationException::class.java) {
+                serializer.deserialize<com.example.petstore.models.DocumentShapes>("{\"signers\":[[\"fax\"]]}")
+            }
         }
 
         @Test

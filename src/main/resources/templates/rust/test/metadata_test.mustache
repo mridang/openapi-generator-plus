@@ -526,6 +526,15 @@ fn test_declared_property_wins_over_colliding_additional_property() {
     let data = serde_json::to_string(&metadata).expect("failed to serialize Metadata");
 
     assert_eq!(data, r#"{"createdAt":"2024-01-15T10:30:00.000+00:00"}"#);
+
+    let mut unset = Metadata::default();
+    unset
+        .additional_properties
+        .insert("createdAt".to_string(), "x".to_string());
+
+    let data = serde_json::to_string(&unset).expect("failed to serialize Metadata");
+
+    assert_eq!(data, "{}");
 }
 
 /// The crate header (the `//!` lines of lib.rs) prints the info description with
@@ -615,10 +624,13 @@ fn copying_a_model_with_named_changes_returns_a_new_instance_with_only_those_fie
 #[test]
 /* bhv: models018 */
 fn models_whose_decimal_fields_are_numerically_equal_compare_equal_whatever_their_trailing_zeros() {
-    use {{packageName}}::models::Defaults;
-    let plain = Defaults::new();
-    let padded = Defaults { ratio: Some("1.500".parse().expect("a number")), ..Defaults::new() };
-    assert_eq!(plain, padded);
+    use {{packageName}}::models::DryFood;
+    let decode = |price: &str| -> DryFood {
+        let json = ["{\"foodType\":\"dry\",\"weightKg\":2.5,\"pricePerKg\":", price, "}"].concat();
+        serde_json::from_str(&json).expect("failed to deserialize DryFood")
+    };
+    assert_eq!(decode("1.5"), decode("1.50"));
+    assert_ne!(decode("1.5"), decode("1.6"));
 }
 
 #[test]

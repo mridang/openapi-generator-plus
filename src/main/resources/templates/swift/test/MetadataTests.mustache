@@ -213,6 +213,9 @@ import Testing
         let json = try ObjectSerializer.serialize(metadata)
         #expect(json.components(separatedBy: "\"createdAt\"").count == 2)
         #expect(!json.contains("\"x\""))
+
+        let unset = Metadata(additionalProperties: ["createdAt": "x"])
+        #expect(try ObjectSerializer.serialize(unset) == "{}")
     }
 
     // bhv: models011

@@ -428,6 +428,9 @@ void main() {
       final flags = deserialize<EnumFlags>('{"flag":true,"ratio":2.5}', EnumFlags.fromJson);
 
       expect(serialize(flags), contains('"ratio":2.5'));
+
+      final allowance = deserialize<Allowance>('{"weight":1}', Allowance.fromJson);
+      expect(allowance!.weight, equals(AllowanceWeightEnum.number1_dot_0));
     });
 
     test('a boolean array or object default applies to an absent property', tags: ['serializationobject850'], () {
@@ -2763,10 +2766,12 @@ void main() {
     });
 
     test('models whose decimal fields are numerically equal compare equal whatever their trailing zeros', tags: ['models018'], () {
-      const first = Defaults(ratio: 1.0);
-      const second = Defaults(ratio: 1.00);
+      final one = DryFood(weightKg: 2.5, pricePerKg: Decimal.parse('1.5'));
+      final two = DryFood(weightKg: 2.5, pricePerKg: Decimal.parse('1.50'));
+      final other = DryFood(weightKg: 2.5, pricePerKg: Decimal.parse('1.6'));
 
-      expect(first, equals(second));
+      expect(one, equals(two));
+      expect(one, isNot(equals(other)));
     });
 
     test('a generated model whose schema allows undeclared properties reports that it does', tags: ['models022'], () {
@@ -3077,6 +3082,10 @@ void main() {
               e is SerializationException &&
               e.toString().contains('xl') &&
               e.toString().contains('Tier'))));
+      expect(() => deserialize<Quota>('{"roles":{"x":"root"}}', Quota.fromJson),
+          throwsA(isA<SerializationException>()));
+      expect(() => deserialize<DocumentShapes>('{"signers":[["fax"]]}', DocumentShapes.fromJson),
+          throwsA(isA<SerializationException>()));
     });
 
     test('a member with a description carries it as a one line doc comment directly above it', tags: ['enums009'], () {

@@ -763,6 +763,17 @@ public class MetadataTest
 
         Assert.Equal("{\"createdAt\":\"2024-01-15T10:30:00.000+00:00\",\"extra\":\"y\"}", json);
         Assert.Equal(2, metadata.AdditionalProperties!.Count);
+
+        var unset = new Metadata
+        {
+            AdditionalProperties = new Dictionary<string, string>
+            {
+                ["createdAt"] = "x",
+                ["extra"] = "y",
+            },
+        };
+
+        Assert.Equal("{\"extra\":\"y\"}", _serializer.Serialize(unset));
     }
 
     [Fact(
