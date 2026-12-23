@@ -218,7 +218,7 @@ describe('ApiError', () => {
     });
 
     // bhv: errors025
-    test('a serialization exception is an SDK root error', () => {
+    test('a serialization error is a root error of the SDK', () => {
       expect(new SerializationException('bad input')).toBeInstanceOf({{rootErrorClassName}});
     });
 

@@ -3267,7 +3267,7 @@ describe("redirect responses release their body", () => {
   });
 
   // bhv: redirects014
-  it("no redirect false follows redirects as before", async () => {
+  it("a call that does not turn redirects off follows redirects as before", async () => {
     const cancelled: string[] = [];
     global.fetch = (async (): Promise<Response> =>
       redirectWithTrackedBody(

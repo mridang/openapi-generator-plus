@@ -667,7 +667,7 @@ describe("Composed Schema", () => {
   });
 
   // bhv: unions039
-  test("building a union wrapper from a value never validates it or raises even for null", () => {
+  test("building a union wrapper from a value never validates it or throws even for null", () => {
     expect(() => new PetFood(null as unknown as DryFood)).not.toThrow();
     expect(() => new PetFood("not a food" as unknown as DryFood)).not.toThrow();
     expect(

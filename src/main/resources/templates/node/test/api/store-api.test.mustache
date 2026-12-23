@@ -169,7 +169,7 @@ describe('StoreApi', () => {
   });
 
   // bhv: operations105
-  test('get order by id with http info', async () => {
+  test('get order by id with http info returns the full result with its status code', async () => {
     const result = await api.getOrderByIdWithHttpInfo(1n);
 
     expect(result).toBeDefined();

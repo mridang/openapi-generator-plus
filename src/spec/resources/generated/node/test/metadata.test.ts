@@ -221,7 +221,7 @@ describe("Metadata", () => {
     });
 
     // bhv: models011
-    test("a round trip preserves additional properties", () => {
+    test("a round trip preserves the additional properties of a model", () => {
       const extras = { customField: "hello", anotherField: "world" };
       const original = reattachAdditionalProperties(new Metadata({}), extras);
       const serialized = ObjectSerializer.serialize(original);

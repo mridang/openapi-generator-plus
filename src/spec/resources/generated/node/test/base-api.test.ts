@@ -2799,7 +2799,7 @@ describe("BaseApi", () => {
 
 describe("BaseApi WithHTTPInfo variant", () => {
   // bhv: operations006
-  test("the raw body is a non-null string even for an empty body", async () => {
+  test("the raw body is a string and never null even for an empty body", async () => {
     const client = new CapturingApiClient();
     client.responseBody = "";
     const testApi = new TestableApi(

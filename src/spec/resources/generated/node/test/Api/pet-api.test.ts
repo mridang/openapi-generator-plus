@@ -764,7 +764,7 @@ describe("PetApi", () => {
   });
 
   // bhv: operations048
-  test("get pet by id with http info", async () => {
+  test("get pet by id with http info returns the full result with its status code", async () => {
     const result = await api.getPetByIdWithHttpInfo(1n);
 
     expect(result.statusCode).toBe(200);
@@ -796,7 +796,7 @@ describe("PetApi", () => {
   });
 
   // bhv: operations042
-  test("find pets by status with http info", async () => {
+  test("find pets by status with http info returns the full result with its status code", async () => {
     const result = await api.findPetsByStatusWithHttpInfo({
       status: PetStatusEnum.Available,
     });
@@ -805,7 +805,7 @@ describe("PetApi", () => {
   });
 
   // bhv: operations054
-  test("get pet passport with http info", async () => {
+  test("get pet passport with http info returns the full result with its status code", async () => {
     const result = await api.getPetPassportWithHttpInfo(1n);
 
     expect(result.statusCode).toBe(200);

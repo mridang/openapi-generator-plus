@@ -1460,7 +1460,7 @@ describe("DefaultApiClient retry misc behaviours", () => {
   });
 
   // bhv: misc186
-  test("a non connection HTTP connection value or one with a CA bundle is refused when built", () => {
+  test("a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built", () => {
     const transport = scripted([200]);
     expect(() =>
       TransportOptions.builder()
