@@ -36,7 +36,7 @@ The floor is written once, in `composer.json`, and PHPStan is configured with `p
 | `array` | `\Ds\Vector` | from `php-ds`, with element types in PHPDoc |
 | `array` with `uniqueItems` | `\Ds\Set` | Strings are written in code point order and numbers in numeric order. |
 | `object` with `additionalProperties` | `\Ds\Map` | `T` is the declared value type; a free-form bucket keeps the any-type |
-| free-form `object` | `mixed` | |
+| free-form `object` | `?object` | |
 | nullable property | `?T` | an absent key and an explicit `null` read the same; a required and nullable property keeps its key and is written as `null` |
 | `enum` | backed enum | read the wire value with `->value`, map back with `::tryFrom()`; an unknown value fails with `SerializationException` |
 | `oneOf`, `anyOf` | a wrapper class | see Idioms |

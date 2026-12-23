@@ -14,14 +14,14 @@ On Linux the package uses `FoundationNetworking`. The transport is `URLSession` 
 
 | OpenAPI type and format | Swift type | Notes |
 |---|---|---|
-| `string` | `String` | Also used for `email`, `hostname`, `ipv4`, `ipv6`, `password` and unknown formats. |
+| `string` | `String` | Also used for `email`, `hostname`, `ipv4`, `ipv6` and unknown formats; a `password` is a `SecretString`. |
 | `string` / `date` | `DateComponents` | Foundation's calendar fields: year, month and day, written `yyyy-MM-dd`. A text of another shape or a day the Gregorian calendar does not have fails the decode (D215). |
 | `string` / `date-time` | `Date` | An instant. The original UTC offset is not kept. |
 | `string` / `time` | `DateComponents` | Foundation's calendar fields: hour, minute, second and nanosecond, written `HH:mm:ss` with `.SSS` only when the millisecond part is not zero (D81, D215). |
 | `string` / `duration` | `Duration` | The standard library type, exact to the nanosecond. The wire form is the protobuf-JSON string such as `"3600s"`, converted by `parseProtobufDuration` and `formatProtobufDuration`. |
 | `string` / `uuid` | `UUID` | |
 | `string` / `byte` | `Data` | Base64 through the standard coder. |
-| `string` / `binary`, file bodies | `Data` for a request body; `ByteStream` (an `AsyncSequence` of `Data`) for a response | the response body is read as you consume it, see Streaming |
+| `string` / `binary`, file bodies | `BodySource` for a request body; `ByteStream` (an `AsyncSequence` of `Data`) for a response | the response body is read as you consume it, see Streaming |
 | `string` / `uri` | `String` | |
 | `integer` / `int32` | `Int` | Not narrowed to `Int32`, so range is not checked. |
 | `integer` / `int64` | `Int64` | |
