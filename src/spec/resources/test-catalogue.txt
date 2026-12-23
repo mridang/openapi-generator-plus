@@ -1,5 +1,4 @@
 # Behaviour catalogue: every generated test suite has a test for each line below, carrying the id in its test metadata
-||||||| 9e10ae5635
 auth001 | A synchronous header call on a credential that needs an asynchronous step raises an error and never returns unauthenticated headers.
 auth002 | Invalidating the access token before any discovery or token exchange has happened raises nothing and sends no request.
 auth003 | An empty or unset environment variable counts as no value, so the next source is used or construction fails.
