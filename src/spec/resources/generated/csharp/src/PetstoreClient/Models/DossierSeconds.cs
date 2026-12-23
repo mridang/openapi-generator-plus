@@ -85,7 +85,7 @@ public record DossierSeconds
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public decimal? AsDecimal()
     {
-        return MatchedInstances.OfType<decimal>().FirstOrDefault();
+        return MatchedInstances.OfType<decimal>().Select(instance => (decimal?)instance).FirstOrDefault();
     }
 
     /// <summary>Whether a retained variant is a <c>decimal</c>.</summary>
@@ -99,7 +99,7 @@ public record DossierSeconds
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public decimal? AsDecimal2()
     {
-        return MatchedInstances.OfType<decimal>().FirstOrDefault();
+        return MatchedInstances.OfType<decimal>().Select(instance => (decimal?)instance).FirstOrDefault();
     }
 
     private sealed class DossierSecondsConverter : JsonConverter<DossierSeconds>

@@ -85,7 +85,7 @@ public record JournalEntry
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public TextEntry? AsTextEntry()
     {
-        return MatchedInstances.OfType<TextEntry>().FirstOrDefault();
+        return MatchedInstances.OfType<TextEntry>().Select(instance => (TextEntry?)instance).FirstOrDefault();
     }
 
     /// <summary>Whether a retained variant is a <c>LinesEntry</c>.</summary>
@@ -99,7 +99,7 @@ public record JournalEntry
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public LinesEntry? AsLinesEntry()
     {
-        return MatchedInstances.OfType<LinesEntry>().FirstOrDefault();
+        return MatchedInstances.OfType<LinesEntry>().Select(instance => (LinesEntry?)instance).FirstOrDefault();
     }
 
     private sealed class JournalEntryConverter : JsonConverter<JournalEntry>

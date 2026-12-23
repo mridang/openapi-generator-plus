@@ -88,7 +88,7 @@ public record PetTreatment
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Medication? AsMedication()
     {
-        return MatchedInstances.OfType<Medication>().FirstOrDefault();
+        return MatchedInstances.OfType<Medication>().Select(instance => (Medication?)instance).FirstOrDefault();
     }
 
     /// <summary>Whether a retained variant is a <c>Surgery</c>.</summary>
@@ -102,7 +102,7 @@ public record PetTreatment
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Surgery? AsSurgery()
     {
-        return MatchedInstances.OfType<Surgery>().FirstOrDefault();
+        return MatchedInstances.OfType<Surgery>().Select(instance => (Surgery?)instance).FirstOrDefault();
     }
 
     private sealed class PetTreatmentConverter : JsonConverter<PetTreatment>

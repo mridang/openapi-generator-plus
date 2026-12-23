@@ -85,7 +85,7 @@ public record ReadingInlineLevel
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public string? AsString()
     {
-        return MatchedInstances.OfType<string>().FirstOrDefault();
+        return MatchedInstances.OfType<string>().Select(instance => (string?)instance).FirstOrDefault();
     }
 
     /// <summary>Whether a retained variant is a <c>long</c>.</summary>
@@ -99,7 +99,7 @@ public record ReadingInlineLevel
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public long? AsLong()
     {
-        return MatchedInstances.OfType<long>().FirstOrDefault();
+        return MatchedInstances.OfType<long>().Select(instance => (long?)instance).FirstOrDefault();
     }
 
     private sealed class ReadingInlineLevelConverter : JsonConverter<ReadingInlineLevel>

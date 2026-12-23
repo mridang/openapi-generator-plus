@@ -886,6 +886,18 @@ public class ComposedSchemaTest
     }
 
     [Fact(
+        DisplayName = "the accessor of a value type variant that is not held is null and not zero"
+    )]
+    [Trait("bhv", "unions044")]
+    public void TheAccessorOfAValueTypeVariantThatIsNotHeldIsNullAndNotZero()
+    {
+        var level = new ReadingLevel("high");
+
+        Assert.Equal("high", level.AsString());
+        Assert.Null(level.AsLong());
+    }
+
+    [Fact(
         DisplayName = "two union values built from the same data compare equal decoded or built by a factory"
     )]
     [Trait("bhv", "unions045")]

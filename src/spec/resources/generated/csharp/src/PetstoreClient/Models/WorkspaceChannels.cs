@@ -85,7 +85,7 @@ public record WorkspaceChannels
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public List<string>? AsListString()
     {
-        return MatchedInstances.OfType<List<string>>().FirstOrDefault();
+        return MatchedInstances.OfType<List<string>>().Select(instance => (List<string>?)instance).FirstOrDefault();
     }
 
     /// <summary>Whether a retained variant is a <c>bool</c>.</summary>
@@ -99,7 +99,7 @@ public record WorkspaceChannels
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public bool? AsBool()
     {
-        return MatchedInstances.OfType<bool>().FirstOrDefault();
+        return MatchedInstances.OfType<bool>().Select(instance => (bool?)instance).FirstOrDefault();
     }
 
     private sealed class WorkspaceChannelsConverter : JsonConverter<WorkspaceChannels>

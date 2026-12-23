@@ -155,7 +155,7 @@ public record {{classname}}
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public {{{typeText}}}? As{{name}}()
     {
-        return MatchedInstances.OfType<{{{typeText}}}>().FirstOrDefault();
+        return MatchedInstances.OfType<{{{typeText}}}>().Select(instance => ({{{typeText}}}?)instance).FirstOrDefault();
     }
 {{/vendorExtensions.cs.variantRows}}
 

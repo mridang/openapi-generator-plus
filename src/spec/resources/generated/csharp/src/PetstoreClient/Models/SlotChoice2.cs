@@ -85,7 +85,7 @@ public record SlotChoice2
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public SlotChoice? AsSlotChoice()
     {
-        return MatchedInstances.OfType<SlotChoice>().FirstOrDefault();
+        return MatchedInstances.OfType<SlotChoice>().Select(instance => (SlotChoice?)instance).FirstOrDefault();
     }
 
     /// <summary>Whether a retained variant is a <c><![CDATA[Dictionary<string, object>]]></c>.</summary>
@@ -99,7 +99,7 @@ public record SlotChoice2
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Dictionary<string, object>? AsObject()
     {
-        return MatchedInstances.OfType<Dictionary<string, object>>().FirstOrDefault();
+        return MatchedInstances.OfType<Dictionary<string, object>>().Select(instance => (Dictionary<string, object>?)instance).FirstOrDefault();
     }
 
     private sealed class SlotChoice2Converter : JsonConverter<SlotChoice2>

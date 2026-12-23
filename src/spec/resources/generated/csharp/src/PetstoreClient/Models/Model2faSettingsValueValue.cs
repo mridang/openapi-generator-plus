@@ -85,7 +85,7 @@ public record Model2faSettingsValueValue
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Note? AsNote()
     {
-        return MatchedInstances.OfType<Note>().FirstOrDefault();
+        return MatchedInstances.OfType<Note>().Select(instance => (Note?)instance).FirstOrDefault();
     }
 
     /// <summary>Whether a retained variant is a <c>Tagged</c>.</summary>
@@ -99,7 +99,7 @@ public record Model2faSettingsValueValue
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Tagged? AsTagged()
     {
-        return MatchedInstances.OfType<Tagged>().FirstOrDefault();
+        return MatchedInstances.OfType<Tagged>().Select(instance => (Tagged?)instance).FirstOrDefault();
     }
 
     private sealed class Model2faSettingsValueValueConverter
