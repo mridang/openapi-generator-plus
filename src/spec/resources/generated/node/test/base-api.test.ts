@@ -889,7 +889,7 @@ describe("BaseApi", () => {
   });
 
   // bhv: serializationwire015
-  test("handles empty query params", async () => {
+  test("a call with no query parameters sends no query string", async () => {
     const client = new CapturingApiClient();
     const config = new Configuration({ baseUrl: "http://localhost" });
     const testApi = new TestableApi(client, config);

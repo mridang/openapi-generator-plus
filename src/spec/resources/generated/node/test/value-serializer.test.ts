@@ -963,7 +963,7 @@ describe("ValueSerializer", () => {
     });
 
     // bhv: serializationparam070
-    test("path encoding parity null returns empty", () => {
+    test("a null path value is written as an empty string", () => {
       expect(
         ValueSerializer.serialize(null, "cookie", "string", undefined),
       ).toBe("");
