@@ -93,6 +93,7 @@ class AbstractBetterCodegenOutputTest {
    */
   private static final Map<String, String> LIBRARY_USE = Map.of(
       "csharp", "\\bTask\\b|\\.Token\\b|\\bFile\\.|ActivityKind\\.Client\\b",
+      "elixir", "\\bFile\\.",
       "go", "\\.Type\\b|\\bType:|http\\.Client\\b",
       "java", "@Tag\\b|api\\.Tag\\b|\\bVersion\\b|java\\.io\\.File\\b|Flow\\.Subscription\\b",
       "kotlin", "@Tag\\b|api\\.Tag\\b|Dispatchers\\.Default\\b",
