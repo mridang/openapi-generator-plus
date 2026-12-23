@@ -506,7 +506,7 @@ Limit: superseded by wave 3: `mintsOptionsForEveryOperation()` is true, so an op
 Where: `api/options.mustache`, `api/api.mustache`, `base_api.mustache`, `api_client.mustache`, `default_api_client.mustache`, `BetterJavaCodegen`. Test: `BaseApiTest` (`PerCallOptions`), `DefaultApiClientUnitTest` (`aPerCallRetryCountReplacesTheTransportsForThatCallOnly`, `aPerCallRetryCountCanRaiseWhatTheTransportSet`, `aPerCallTimeoutAppliesWhenTheTransportHasNone`), `BetterJavaCodegenTest` (`renamesAParameterNamedLikeAPerCallSetting`).
 
 ### OIDC discovery keeps the default headers off the identity provider
-Rule: discovery calls `sendRequest(..., false, true)`, a request that follows redirects but carries none of the transport's default headers. The token POST passes both flags. `noRedirect` alone keeps the default headers (D331).
+Rule: discovery calls `sendRequest(..., false, true)`, a request that follows redirects but carries none of the transport's default headers. The token POST passes both flags. `noRedirect` alone keeps the default headers (D334).
 Test: `DefaultApiClientUnitTest` (`aRequestWithoutDefaultHeadersSendsOnlyItsOwn`), `OpenIdConnectAuthenticatorTest` (`discoveryKeepsTheTransportsDefaultHeadersOffTheIdentityProvider`).
 
 ### Models are immutable with `toBuilder` (D68)

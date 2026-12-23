@@ -271,6 +271,16 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2DeviceAuthorizationAuthenticator do
     OAuth2TokenManager.invalidate_access_token(self.token_manager)
   end
 
+  @doc """
+  Drop the cached access token only when it is still `refused_token`, the one a
+  request was refused with. A newer token that another call obtained is kept.
+  The SDK calls this when the server answers a request with 401.
+  """
+  @spec invalidate_refused_token(t(), String.t()) :: :ok
+  def invalidate_refused_token(%__MODULE__{} = self, refused_token) do
+    OAuth2TokenManager.invalidate_refused_token(self.token_manager, refused_token)
+  end
+
   @impl PetstoreClient.Auth.Authenticator
   def host(%__MODULE__{} = self), do: self.host
 

@@ -386,19 +386,39 @@ func (m *OAuth2TokenManager) SetAccessToken(token string) {
 // to GetAccessToken fetches a fresh token from the token endpoint. Intended
 // for tests and recovery flows.
 func (m *OAuth2TokenManager) InvalidateAccessToken() {
-	m.mu.Lock()
-	scoped := make([]*OAuth2TokenManager, 0, len(m.scoped))
-	for _, manager := range m.scoped {
-		scoped = append(scoped, manager)
-	}
-	m.mu.Unlock()
-	for _, manager := range scoped {
+	for _, manager := range m.scopedManagers() {
 		manager.InvalidateAccessToken()
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.accessToken = ""
 	m.tokenExpiry = time.Time{}
+}
+
+// InvalidateRefusedToken clears the cached access token only when it is still
+// refusedToken, the one a request was refused with. A newer token that another
+// call has fetched meanwhile is kept.
+func (m *OAuth2TokenManager) InvalidateRefusedToken(refusedToken string) {
+	for _, manager := range m.scopedManagers() {
+		manager.InvalidateRefusedToken(refusedToken)
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.accessToken == refusedToken {
+		m.accessToken = ""
+		m.tokenExpiry = time.Time{}
+	}
+}
+
+// scopedManagers returns the managers of the scope sets asked for so far.
+func (m *OAuth2TokenManager) scopedManagers() []*OAuth2TokenManager {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	scoped := make([]*OAuth2TokenManager, 0, len(m.scoped))
+	for _, manager := range m.scoped {
+		scoped = append(scoped, manager)
+	}
+	return scoped
 }
 
 // fetchToken sends one token request and reads its answer. The session is not

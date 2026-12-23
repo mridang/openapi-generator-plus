@@ -347,6 +347,15 @@ public abstract class BaseApi {
         }
       }
     }
+
+    @Override
+    public void invalidateRefusedToken(String refusedToken) {
+      for (Authenticator part : parts()) {
+        if (part instanceof HttpAwareAuthenticator httpAware) {
+          httpAware.invalidateRefusedToken(refusedToken);
+        }
+      }
+    }
   }
 
   /**
@@ -1463,7 +1472,7 @@ public abstract class BaseApi {
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
     }
-    tokenAuth.invalidateAccessToken();
+    dropRefusedToken(tokenAuth, headers);
     boolean replayable =
         requestBody == null
             || requestBody instanceof String
@@ -1566,6 +1575,23 @@ public abstract class BaseApi {
   }
 
   /**
+   * Drop the access token that a request sent with these headers was refused with. A newer token
+   * that another call has obtained meanwhile is kept. A request without a Bearer token drops
+   * whatever token is cached.
+   */
+  private static void dropRefusedToken(HttpAwareAuthenticator auth, Map<String, String> headers) {
+    String prefix = "Bearer ";
+    for (Map.Entry<String, String> header : headers.entrySet()) {
+      String value = header.getValue();
+      if (header.getKey().equalsIgnoreCase("Authorization") && value.startsWith(prefix)) {
+        auth.invalidateRefusedToken(value.substring(prefix.length()));
+        return;
+      }
+    }
+    auth.invalidateAccessToken();
+  }
+
+  /**
    * Send the request, and when an OAuth2 or OpenID Connect authenticator was refused with {@code
    * 401}, drop its cached access token and send the request once more with the fresh authentication
    * headers.
@@ -1615,7 +1641,7 @@ public abstract class BaseApi {
     if (response.statusCode() != 401 || !(auth instanceof HttpAwareAuthenticator tokenAuth)) {
       return response;
     }
-    tokenAuth.invalidateAccessToken();
+    dropRefusedToken(tokenAuth, headers);
     boolean replayable =
         requestBody == null
             || requestBody instanceof String

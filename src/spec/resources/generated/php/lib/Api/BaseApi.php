@@ -176,6 +176,42 @@ class BaseApi
     }
 
     /**
+     * The authenticators of a request whose cached access token a 401 can renew: the OAuth2 and
+     * OpenID Connect ones, alone or in a requirement that names several schemes.
+     *
+     * @return list<Authenticator>
+     */
+    private function renewableAuthenticators(?Authenticator $auth): array
+    {
+        if ($auth instanceof CompositeAuthenticator) {
+            return $auth->renewable();
+        }
+
+        return $auth instanceof Authenticator && method_exists($auth, 'invalidateAccessToken') ? [$auth] : [];
+    }
+
+    /**
+     * Drops the access token that a request sent with $headers was refused with. A newer token
+     * that another call obtained is kept. An authenticator without invalidateRefusedToken(), or a
+     * request without a Bearer token, drops whatever token is cached.
+     *
+     * @param list<Authenticator>   $renewable
+     * @param array<string, string> $headers
+     */
+    private function dropRefusedToken(array $renewable, array $headers): void
+    {
+        $authorization = array_change_key_case($headers)['authorization'] ?? '';
+        $token = str_starts_with($authorization, 'Bearer ') ? substr($authorization, strlen('Bearer ')) : '';
+        foreach ($renewable as $auth) {
+            if ($token !== '' && method_exists($auth, 'invalidateRefusedToken')) {
+                $auth->invalidateRefusedToken($token);
+            } elseif (method_exists($auth, 'invalidateAccessToken')) {
+                $auth->invalidateAccessToken();
+            }
+        }
+    }
+
+    /**
      * Invoke an API operation and return the full result including status code,
      * headers, and raw body alongside the deserialized data.
      *
@@ -971,6 +1007,8 @@ class BaseApi
         /* Builds the headers of one attempt. A retry calls it again, so every
          * attempt is a fresh request carrying the authenticator's current
          * headers (a token refreshed meanwhile is picked up). */
+        /** @var array<string, string> $credential */
+        $credential = [];
         $buildHeaders = function () use (
             $accepts,
             $contentType,
@@ -978,6 +1016,7 @@ class BaseApi
             $headerParams,
             $effectiveAuth,
             $callHeaders,
+            &$credential,
             $method,
             $url,
         ): array {
@@ -985,7 +1024,8 @@ class BaseApi
             $headers = $this->mergeHeaders($headers, $this->config->defaultHeaders);
             $headers = $this->mergeHeaders($headers, $headerParams);
             if ($effectiveAuth instanceof Authenticator) {
-                $headers = $this->mergeHeaders($headers, $effectiveAuth->getAuthHeaders(CancellationScope::current()));
+                $credential = $effectiveAuth->getAuthHeaders(CancellationScope::current());
+                $headers = $this->mergeHeaders($headers, $credential);
                 $cookies = $effectiveAuth->getCookieParams();
                 if ($cookies !== []) {
                     /* RFC 6265 — don't URL-encode cookie name/value; most cookie
@@ -1101,6 +1141,7 @@ class BaseApi
                     $maxRetries,
                     $renewableAuth,
                     $errorSchemas,
+                    $credential,
                     $statusCode,
                     $responseHeaders,
                     $idleTimeoutMs
@@ -1125,14 +1166,14 @@ class BaseApi
                 if (
                     $response->statusCode === 401
                     && $renewableAuth instanceof Authenticator
-                    && method_exists($renewableAuth, 'invalidateAccessToken')
+                    && $this->renewableAuthenticators($renewableAuth) !== []
                     && $this->isReplayableBody($serializedBody)
                 ) {
                     /* A revoked or rotated token keeps failing while it is cached.
                      * Drop it, obtain a new one (a refresh grant first) and replay the
                      * request once. A body that cannot be replayed (a stream) is not
                      * retried, and a failed re-authentication leaves the 401 as is. */
-                    $renewableAuth->invalidateAccessToken();
+                    $this->dropRefusedToken($this->renewableAuthenticators($renewableAuth), $credential);
                     try {
                         $retryAuthHeaders = $renewableAuth->getAuthHeaders(CancellationScope::current());
                     } catch (\PetstoreClient\Errors\OpenAPIException) {
@@ -1207,6 +1248,7 @@ class BaseApi
      * @param \Closure(): array<string, string> $headersForAttempt builds the request headers for one attempt
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): ApiException> $errorSchemas
+     * @param array<string, string> $credential the headers the authenticator gave the last attempt
      * @param int                         $statusCode      set to the status that arrived
      * @param ResponseHeaders|null     $responseHeaders set to the headers that arrived
      * @param-out int                     $statusCode
@@ -1225,6 +1267,7 @@ class BaseApi
         ?int $maxRetries,
         ?Authenticator $effectiveAuth,
         array $errorSchemas,
+        array &$credential,
         int &$statusCode,
         ?ResponseHeaders &$responseHeaders,
         ?int $idleTimeoutMs = null,
@@ -1244,12 +1287,12 @@ class BaseApi
         if (
             $stream->statusCode === 401
             && $effectiveAuth instanceof Authenticator
-            && method_exists($effectiveAuth, 'invalidateAccessToken')
+            && $this->renewableAuthenticators($effectiveAuth) !== []
             && $this->isReplayableBody($serializedBody)
         ) {
             /* The same replay as a buffered call: drop the cached token, obtain a new one and send
              * the request once more. The refused response is closed unread. */
-            $effectiveAuth->invalidateAccessToken();
+            $this->dropRefusedToken($this->renewableAuthenticators($effectiveAuth), $credential);
             try {
                 $retryAuthHeaders = $effectiveAuth->getAuthHeaders(CancellationScope::current());
             } catch (\PetstoreClient\Errors\OpenAPIException) {

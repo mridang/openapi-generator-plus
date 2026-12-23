@@ -313,4 +313,12 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
   void invalidateAccessToken() {
     _tokenManager.invalidateAccessToken();
   }
+
+  /// Drops the cached access token only when it is still [refusedToken], the
+  /// one a request was refused with. A newer token that another call has
+  /// obtained meanwhile is kept.
+  @override
+  void invalidateRefusedToken(String refusedToken) {
+    _tokenManager.invalidateRefusedToken(refusedToken);
+  }
 }

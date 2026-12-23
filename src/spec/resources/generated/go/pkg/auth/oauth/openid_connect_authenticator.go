@@ -91,7 +91,13 @@ type OpenIdConnectAuthenticator struct {
 	// pendingNonce is the nonce of the last authorization URL built, until
 	// the code exchange uses it.
 	pendingNonce string
-	mu           sync.Mutex
+	/* discovering is a lock of one slot that a discovery request holds from its
+	 * first byte to the commit of its answer. A waiter takes it with a select, so
+	 * it can leave when its context ends. mu guards the fields and is never held
+	 * across a request, so reading the session never waits for the discovery
+	 * endpoint. */
+	discovering chan struct{}
+	mu          sync.Mutex
 }
 
 // idTokenClockSkew is the clock skew allowed when checking the expiry of an
@@ -107,6 +113,7 @@ func NewOpenIdConnectAuthenticator(host, openIDConnectURL, clientID, clientSecre
 		clientSecret:     clientSecret,
 		redirectURI:      redirectURI,
 		scopes:           withOpenIDScope(scopes),
+		discovering:      make(chan struct{}, 1),
 	}
 }
 
@@ -165,6 +172,18 @@ func (a *OpenIdConnectAuthenticator) InvalidateAccessToken() {
 	a.mu.Unlock()
 	if delegate != nil {
 		delegate.InvalidateAccessToken()
+	}
+}
+
+// InvalidateRefusedToken drops the cached access token of the current session
+// only when it is still refusedToken. A newer token that another call has
+// fetched meanwhile is kept.
+func (a *OpenIdConnectAuthenticator) InvalidateRefusedToken(refusedToken string) {
+	a.mu.Lock()
+	delegate := a.delegate
+	a.mu.Unlock()
+	if delegate != nil {
+		delegate.InvalidateRefusedToken(refusedToken)
 	}
 }
 
@@ -335,19 +354,76 @@ func (a *OpenIdConnectAuthenticator) resolveDelegate() (*OAuth2AuthorizationCode
 // resolveDelegateContext is resolveDelegate for a request that belongs to an
 // API call: ctx cancels the discovery request.
 func (a *OpenIdConnectAuthenticator) resolveDelegateContext(ctx context.Context) (*OAuth2AuthorizationCodeAuthenticator, error) {
-	a.mu.Lock()
-	defer a.mu.Unlock()
+	if delegate := a.cachedDelegate(); delegate != nil {
+		return delegate, nil
+	}
+	if err := a.beginDiscovery(ctx); err != nil {
+		return nil, err
+	}
+	defer a.endDiscovery()
 
-	if a.delegate != nil && a.now().Before(a.discoveryExpiry) {
-		return a.delegate, nil
+	/* Another call may have discovered while this one waited. */
+	if delegate := a.cachedDelegate(); delegate != nil {
+		return delegate, nil
 	}
 
 	delegate, err := a.discover(ctx)
-	if err != nil && a.delegate != nil {
-		a.discoveryExpiry = a.now().Add(discoveryRetryDelay)
-		return a.delegate, nil
+	if err != nil {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		if a.delegate != nil {
+			a.discoveryExpiry = a.now().Add(discoveryRetryDelay)
+			return a.delegate, nil
+		}
 	}
 	return delegate, err
+}
+
+// cachedDelegate returns the delegate while its discovery document is still
+// fresh, and nil otherwise.
+func (a *OpenIdConnectAuthenticator) cachedDelegate() *OAuth2AuthorizationCodeAuthenticator {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.delegate != nil && a.now().Before(a.discoveryExpiry) {
+		return a.delegate
+	}
+	return nil
+}
+
+// discoveryLock returns the lock of the discovery requests, which an
+// authenticator that was not made by NewOpenIdConnectAuthenticator gets on its
+// first use.
+func (a *OpenIdConnectAuthenticator) discoveryLock() chan struct{} {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.discovering == nil {
+		a.discovering = make(chan struct{}, 1)
+	}
+	return a.discovering
+}
+
+// beginDiscovery waits until no other discovery request runs, or until ctx ends.
+func (a *OpenIdConnectAuthenticator) beginDiscovery(ctx context.Context) error {
+	lock := a.discoveryLock()
+	select {
+	case lock <- struct{}{}:
+		return nil
+	default:
+	}
+	select {
+	case lock <- struct{}{}:
+		return nil
+	case <-ctx.Done():
+		if errors.Is(ctx.Err(), context.Canceled) {
+			return fmt.Errorf("the call was cancelled: %w", context.Canceled)
+		}
+		return errors_pkg.NewNetworkTimeoutException("The call timed out while waiting for the discovery document", ctx.Err())
+	}
+}
+
+// endDiscovery lets the next discovery request run.
+func (a *OpenIdConnectAuthenticator) endDiscovery() {
+	<-a.discoveryLock()
 }
 
 // discoveryRetryDelay is how long a failed rediscovery waits before the next
@@ -355,9 +431,12 @@ func (a *OpenIdConnectAuthenticator) resolveDelegateContext(ctx context.Context)
 const discoveryRetryDelay = 30 * time.Second
 
 // discover fetches the discovery document and replaces the delegate. The caller
-// holds a.mu.
+// holds the discovery lock; a.mu is held only to read the client and to commit
+// the answer, never across the request.
 func (a *OpenIdConnectAuthenticator) discover(ctx context.Context) (*OAuth2AuthorizationCodeAuthenticator, error) {
+	a.mu.Lock()
 	client := a.apiClient
+	a.mu.Unlock()
 	if client == nil {
 		return nil, ErrApiClientNotInjected
 	}
@@ -437,12 +516,15 @@ func (a *OpenIdConnectAuthenticator) discover(ctx context.Context) (*OAuth2Autho
 		return nil, errors_pkg.NewSerializationException("oidc discovery document 'token_endpoint' must be an https URL", nil)
 	}
 
+	maxAge := time.Duration(parseDiscoveryMaxAge(resp.Headers)) * time.Second
 	fresh := NewOAuth2AuthorizationCodeAuthenticator(
 		a.host, a.clientID, a.clientSecret,
 		discovery.AuthorizationEndpoint,
 		discovery.TokenEndpoint,
 		a.redirectURI, a.scopes, "",
 	)
+	a.mu.Lock()
+	defer a.mu.Unlock()
 	if a.delegate != nil {
 		/* Rediscovery refreshes the endpoints only. The tokens already
 		 * obtained, and the fact that the code was exchanged, belong to the
@@ -455,10 +537,10 @@ func (a *OpenIdConnectAuthenticator) discover(ctx context.Context) (*OAuth2Autho
 	}
 	a.delegate = fresh
 	a.discoveredIssuer = issuer
-	a.delegate.tokenManager.SetApiClient(client)
-	a.discoveryExpiry = a.now().Add(time.Duration(parseDiscoveryMaxAge(resp.Headers)) * time.Second)
+	fresh.tokenManager.SetApiClient(client)
+	a.discoveryExpiry = a.now().Add(maxAge)
 
-	return a.delegate, nil
+	return fresh, nil
 }
 
 // ErrInsecureDiscoveryURL is returned when the discovery URL is not https and

@@ -425,6 +425,18 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
     }
 
     /**
+     * Drops the cached access token only when it is still the refused one. The SDK calls this with
+     * the token a request was refused with when the API answers 401; a newer token that another
+     * call obtained is kept.
+     *
+     * @param string $refusedToken the access token the request was refused with
+     */
+    public function invalidateRefusedToken(string $refusedToken): void
+    {
+        $this->delegate?->invalidateRefusedToken($refusedToken);
+    }
+
+    /**
      * Returns the base URL of the API.
      *
      * @return string the API base URL

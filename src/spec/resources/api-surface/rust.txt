@@ -238,6 +238,7 @@ async fn petstore::auth::oauth::OAuth2TokenManager::get_access_token(&self, &str
 async fn petstore::auth::oauth::OAuth2TokenManager::get_access_token_with_headers(&self, &str, &HashMap<String, String>, &HashMap<String, String>) -> Result<String, Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2TokenManager::get_access_token_with_refresh_url(&self, &str, Option<&str>, &HashMap<String, String>, &HashMap<String, String>) -> Result<String, Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2TokenManager::invalidate_access_token(&self)
+async fn petstore::auth::oauth::OAuth2TokenManager::invalidate_refused_token(&self, &str)
 async fn petstore::auth::oauth::OAuth2TokenManager::refresh_token(&self) -> String
 async fn petstore::auth::oauth::OAuth2TokenManager::set_access_token(&self, &str)
 async fn petstore::auth::oauth::OpenIdConnectAuthenticator::build_authorization_url(&self, &str) -> Result<String, Box<dyn Error + Send + Sync>>
@@ -1506,6 +1507,7 @@ fn petstore::Authenticator::cookie_params(&self) -> HashMap<String, String> (pro
 fn petstore::Authenticator::host(&self) -> &str
 fn petstore::Authenticator::inject_api_client(&self, Arc<dyn petstore::ApiClient>) (provided)
 fn petstore::Authenticator::invalidate_access_token<'a>(self: &'a Self) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> (provided)
+fn petstore::Authenticator::invalidate_refused_token<'a>(self: &'a Self, &'a str) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> (provided)
 fn petstore::Authenticator::query_params(&self) -> HashMap<String, String> (provided)
 fn petstore::Authenticator::try_auth_headers<'a>(self: &'a Self) -> Pin<Box<dyn Future<Output = Result<HashMap<String, String>, Box<dyn Error + Send + Sync>>> + Send + 'a>> (provided)
 fn petstore::Authenticator::with_scopes(&self, &[&str]) -> Option<Arc<dyn petstore::Authenticator>> (provided)

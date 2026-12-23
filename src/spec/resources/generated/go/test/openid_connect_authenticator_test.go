@@ -12,6 +12,7 @@
 package petstore_test
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
@@ -880,6 +881,58 @@ func TestOpenIdConnectAuthenticator_ConcurrentCallersOnAColdAuthenticatorShareOn
 	}
 	if got := atomic.LoadInt32(&client.getCount); got != 1 {
 		t.Errorf("expected one discovery request for concurrent callers, got %d", got)
+	}
+}
+
+// A discovery request that hangs holds only the call that made it: a waiting call
+// leaves when its own context ends, and the session is read and changed without
+// waiting for the discovery endpoint.
+// bhv: langgo140
+func TestOpenIdConnectAuthenticator_AWaitingCallLeavesWhenItsContextEndsAndTheSessionIsNotHeldByTheDiscoveryRequest(t *testing.T) {
+	t.Parallel()
+	client := &gatedOIDCClient{entered: make(chan struct{}), gate: make(chan struct{})}
+	authObj := createOpenIdConnectAuthenticator()
+	authObj.SetApiClient(client)
+
+	held := make(chan error, 1)
+	go func() {
+		_, err := authObj.BuildAuthorizationURL("")
+		held <- err
+	}()
+	<-client.entered
+
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		expiring, cancelExpiring := context.WithTimeout(context.Background(), 20*time.Millisecond)
+		defer cancelExpiring()
+		_, err := authObj.AuthHeadersOrErrorContext(expiring)
+		var timeout *apierrors.NetworkTimeoutException
+		if !errors.As(err, &timeout) {
+			t.Errorf("expected *NetworkTimeoutException at the deadline, got %T: %v", err, err)
+		}
+
+		cancelled, cancel := context.WithCancel(context.Background())
+		cancel()
+		if _, err = authObj.AuthHeadersOrErrorContext(cancelled); !errors.Is(err, context.Canceled) {
+			t.Errorf("expected context.Canceled, got %v", err)
+		}
+		authObj.InvalidateAccessToken()
+		authObj.InvalidateRefusedToken("t1")
+		authObj.SetApiClient(client)
+	}()
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Fatal("a waiting call or a change of the session waited for the discovery request")
+	}
+
+	close(client.gate)
+	if err := <-held; err != nil {
+		t.Errorf("unexpected error from the call that held the discovery request: %v", err)
+	}
+	if got := atomic.LoadInt32(&client.getCount); got != 1 {
+		t.Errorf("expected one discovery request, got %d", got)
 	}
 }
 

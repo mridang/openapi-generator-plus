@@ -631,7 +631,7 @@ abstract class BaseApi {
 {{/kotlinClient.hasDigestAuth}}
             if (transport.statusOf(response) == 401 && effectiveAuth is HttpAwareAuthenticator && !ownAuthorization) {
                 // A cached OAuth2 token the API no longer accepts must not outlive this answer.
-                effectiveAuth.invalidateAccessToken()
+                dropRefusedToken(effectiveAuth, headers)
                 /* The request is replayed once with a freshly obtained token (a refresh grant first when
                  * a refresh token is held). A single-use body, or a multipart body holding one, is not
                  * replayed, and a re-authentication that fails leaves the 401 as the answer. A second 401
@@ -1390,5 +1390,29 @@ private class AllOfHttpAwareAuthenticator(parts: List<Authenticator>) : AllOfAut
                 part.invalidateAccessToken()
             }
         }
+    }
+
+    override fun invalidateRefusedToken(refusedToken: String) {
+        for (part in parts) {
+            if (part is HttpAwareAuthenticator) {
+                part.invalidateRefusedToken(refusedToken)
+            }
+        }
+    }
+}
+
+/**
+ * Drops the access token that a request sent with [headers] was refused with. A newer token that
+ * another call obtained is kept. A request without a Bearer token drops whatever token is cached.
+ */
+private fun dropRefusedToken(
+    auth: HttpAwareAuthenticator,
+    headers: Map<String, String>,
+) {
+    val authorization = headers.entries.firstOrNull { it.key.equals("Authorization", ignoreCase = true) }?.value
+    if (authorization != null && authorization.startsWith("Bearer ")) {
+        auth.invalidateRefusedToken(authorization.removePrefix("Bearer "))
+    } else {
+        auth.invalidateAccessToken()
     }
 }

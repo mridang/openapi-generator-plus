@@ -100,6 +100,13 @@ public class OAuth2DeviceAuthorizationAuthenticator: BaseAuthenticator, HttpAwar
     tokenManager.invalidateAccessToken()
   }
 
+  /// Drops the cached access token only when it is still `refusedToken`, the one
+  /// a request was refused with. A newer token that another call has obtained
+  /// meanwhile is kept.
+  public func invalidateRefusedToken(_ refusedToken: String) {
+    tokenManager.invalidateRefusedToken(refusedToken)
+  }
+
   /// Returns the API base URL.
   override public func host() -> String {
     return _host

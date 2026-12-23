@@ -201,6 +201,14 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator
     _tokenManager.invalidateAccessToken();
   }
 
+  /// Drops the cached access token only when it is still [refusedToken], the
+  /// one a request was refused with. A newer token that another call has
+  /// obtained meanwhile is kept.
+  @override
+  void invalidateRefusedToken(String refusedToken) {
+    _tokenManager.invalidateRefusedToken(refusedToken);
+  }
+
   /// Redacts the client secret and the resource owner password so neither
   /// leaks through logging, string interpolation, or `toString()`. Non-secret
   /// fields stay visible.

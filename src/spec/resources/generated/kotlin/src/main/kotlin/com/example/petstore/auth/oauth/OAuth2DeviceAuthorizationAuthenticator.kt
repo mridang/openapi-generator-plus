@@ -90,6 +90,10 @@ open class OAuth2DeviceAuthorizationAuthenticator(
         tokenManager.invalidateAccessToken()
     }
 
+    override fun invalidateRefusedToken(refusedToken: String) {
+        tokenManager.invalidateRefusedToken(refusedToken)
+    }
+
     /**
      * Ask the device authorization endpoint for a device code and a user code. Show the
      * user code and the verification URI to the user, then call [pollForToken].

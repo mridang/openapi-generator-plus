@@ -366,6 +366,25 @@ public class OAuth2TokenManager {
   }
 
   /**
+   * Drop the cached access token only when it is still the refused one. A newer token that another
+   * call has obtained meanwhile is kept.
+   *
+   * @param refusedToken the access token a request was refused with
+   */
+  public void invalidateRefusedToken(String refusedToken) {
+    lock.lock();
+    try {
+      scoped.values().forEach(manager -> manager.invalidateRefusedToken(refusedToken));
+      if (refusedToken.equals(this.accessToken)) {
+        this.accessToken = null;
+        this.tokenExpiry = null;
+      }
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  /**
    * Manually set an access token, bypassing the token endpoint.
    *
    * @param token the access token to use

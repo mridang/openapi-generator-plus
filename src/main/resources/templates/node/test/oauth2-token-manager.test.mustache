@@ -1131,6 +1131,30 @@ describe('OAuth2TokenManager', () => {
     }
   });
 
+  // bhv: authoauthtwotokenmgr049
+  test('only the refused token is dropped and a newer one is kept', async () => {
+    let issued = 0;
+    const manager = new OAuth2TokenManager();
+    manager.setApiClient({
+      sendRequest: () => {
+        issued += 1;
+        return Promise.resolve({
+          statusCode: 200,
+          body: JSON.stringify({ access_token: `tok${issued}`, expires_in: 3600 }),
+          headers: new ResponseHeaders({ 'content-type': 'application/json' })
+        });
+      }
+    });
+
+    const served: string[] = [];
+    for (const refused of ['none', 'older', 'tok1', 'tok1']) {
+      manager.invalidateRefusedToken(refused);
+      served.push(await manager.getAccessToken('https://auth.example.com/token', { grant_type: 'client_credentials' }));
+    }
+
+    expect(served).toEqual(['tok1', 'tok1', 'tok2', 'tok2']);
+  });
+
   // bhv: authoauthtwotokenmgr027
   test('single flight refresh coalesces concurrent callers', async () => {
     let pendingResolve: ((value: ApiHttpResponse) => void) | null = null;

@@ -86,6 +86,20 @@ pub trait Authenticator: Send + Sync {
         Box::pin(async { false })
     }
 
+    /// Drops the cached access token only when it is still `refused_token`, the
+    /// one the request that was refused with 401 carried; a newer token that
+    /// another call has obtained meanwhile is kept. Returns `true` when this
+    /// authenticator keeps a token that can be renewed, whether or not it
+    /// dropped one. The default calls
+    /// [`invalidate_access_token`](Self::invalidate_access_token), which drops
+    /// the token whatever it is.
+    fn invalidate_refused_token<'a>(
+        &'a self,
+        _refused_token: &'a str,
+    ) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> {
+        self.invalidate_access_token()
+    }
+
     /// Returns the Authorization header that answers the challenge this
     /// authenticator accepted, for a request with `method` and
     /// `request_target` (the path and query of the URL), or `None` before any

@@ -1679,6 +1679,7 @@ OAuth2AuthorizationCodeAuthenticator.getCookieParams(): Record<string, string>
 OAuth2AuthorizationCodeAuthenticator.getHost(): string
 OAuth2AuthorizationCodeAuthenticator.getQueryParams(): Record<string, string>
 OAuth2AuthorizationCodeAuthenticator.invalidateAccessToken(): void
+OAuth2AuthorizationCodeAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OAuth2AuthorizationCodeAuthenticator.setApiClient(apiClient: ApiClient): void
 OAuth2AuthorizationCodeAuthenticator.toJSON(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.constructor(host: string, clientId: string, clientSecret: string, tokenUrl: string, scopes: string[], clientAuthMethod?: ClientAuthMethod)
@@ -1688,6 +1689,7 @@ OAuth2ClientCredentialsAuthenticator.getCookieParams(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.getHost(): string
 OAuth2ClientCredentialsAuthenticator.getQueryParams(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.invalidateAccessToken(): void
+OAuth2ClientCredentialsAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OAuth2ClientCredentialsAuthenticator.setApiClient(apiClient: ApiClient): void
 OAuth2ClientCredentialsAuthenticator.toJSON(): Record<string, string>
 OAuth2ClientCredentialsAuthenticator.withScopes(scopes: readonly string[]): OAuth2ClientCredentialsAuthenticator
@@ -1698,6 +1700,7 @@ OAuth2DeviceAuthorizationAuthenticator.getCookieParams(): Record<string, string>
 OAuth2DeviceAuthorizationAuthenticator.getHost(): string
 OAuth2DeviceAuthorizationAuthenticator.getQueryParams(): Record<string, string>
 OAuth2DeviceAuthorizationAuthenticator.invalidateAccessToken(): void
+OAuth2DeviceAuthorizationAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OAuth2DeviceAuthorizationAuthenticator.pollForToken(authorization: DeviceAuthorization): Promise<void>
 OAuth2DeviceAuthorizationAuthenticator.requestDeviceAuthorization(): Promise<DeviceAuthorization>
 OAuth2DeviceAuthorizationAuthenticator.setApiClient(apiClient: ApiClient): void
@@ -1719,6 +1722,7 @@ OAuth2PasswordAuthenticator.getCookieParams(): Record<string, string>
 OAuth2PasswordAuthenticator.getHost(): string
 OAuth2PasswordAuthenticator.getQueryParams(): Record<string, string>
 OAuth2PasswordAuthenticator.invalidateAccessToken(): void
+OAuth2PasswordAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OAuth2PasswordAuthenticator.setApiClient(apiClient: ApiClient): void
 OAuth2PasswordAuthenticator.toJSON(): Record<string, string>
 OAuth2PasswordAuthenticator.withScopes(scopes: readonly string[]): OAuth2PasswordAuthenticator
@@ -1739,6 +1743,7 @@ OpenIdConnectAuthenticator.getCookieParams(): Record<string, string>
 OpenIdConnectAuthenticator.getHost(): string
 OpenIdConnectAuthenticator.getQueryParams(): Record<string, string>
 OpenIdConnectAuthenticator.invalidateAccessToken(): void
+OpenIdConnectAuthenticator.invalidateRefusedToken(refusedToken: string): void
 OpenIdConnectAuthenticator.protected now(): number
 OpenIdConnectAuthenticator.setApiClient(apiClient: ApiClient): void
 OpenIdConnectAuthenticator.toJSON(): Record<string, string>

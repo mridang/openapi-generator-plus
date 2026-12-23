@@ -412,6 +412,15 @@ class OpenIdConnectAuthenticator(HttpAwareAuthenticator):
         if self._delegate is not None:
             self._delegate.invalidate_access_token()
 
+    def invalidate_refused_token(self, refused_token: str) -> None:
+        """Drop the cached access token only if it is still ``refused_token``.
+
+        The SDK calls this with the token a request was refused with when the API
+        answers ``401``. A newer token that another call obtained is kept.
+        """
+        if self._delegate is not None:
+            self._delegate.invalidate_refused_token(refused_token)
+
     def get_host(self) -> str:
         """Returns the base URL of the API."""
         return self._host

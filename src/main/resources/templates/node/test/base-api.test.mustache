@@ -802,6 +802,32 @@ describe('BaseApi', () => {
       );
     });
 
+    // bhv: authintegration021
+    test('a 401 replays with the token another call has renewed and drops only the refused one', async () => {
+      const refused: (string | null)[] = [];
+      let token = 'tok-1';
+      const authenticator = {
+        getHost: () => '',
+        getAuthHeaders: () => ({}),
+        getAuthHeadersAsync: () => Promise.resolve({ Authorization: `Bearer ${token}` }),
+        getQueryParams: () => ({}),
+        getCookieParams: () => ({}),
+        invalidateAccessToken: () => { refused.push(null); },
+        invalidateRefusedToken: (refusedToken: string) => { refused.push(refusedToken); }
+      };
+      const { seen, stub } = renewingServer((authorization) => {
+        /* Another call renews the token while this request is under way. */
+        token = 'tok-2';
+        return authorization === 'Bearer tok-1' ? 401 : 200;
+      });
+      const testable = new TestableApi(stub, new Configuration({ baseUrl: 'https://api.example.com' }), authenticator);
+
+      await testable.call('GET', '/items', {}, {}, null, ['application/json'], 'application/json', null);
+
+      expect(refused).toEqual(['tok-1']);
+      expect(seen.map((entry) => entry.authorization)).toEqual(['Bearer tok-1', 'Bearer tok-2']);
+    });
+
     // bhv: retries008
     test('reports a second 401 as Unauthorized after exactly one replay', async () => {
       const { seen, stub } = renewingServer(() => 401);

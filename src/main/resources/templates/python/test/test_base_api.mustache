@@ -3215,6 +3215,27 @@ class OAuthStubAuthenticator(StubAuthenticator):
         return {'Authorization': f'Bearer {self.token}'}
 
 
+class _RenewedElsewhereAuthenticator(StubAuthenticator):
+    """A token authenticator whose cached token another call renews once t1 has been sent."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.token = 't1'
+        self.refused: list[Optional[str]] = []
+        self.dropped_on: Optional[threading.Thread] = None
+
+    def invalidate_access_token(self) -> None:
+        self.refused.append(None)
+
+    def invalidate_refused_token(self, refused_token: str) -> None:
+        self.refused.append(refused_token)
+        self.dropped_on = threading.current_thread()
+
+    def get_auth_headers(self) -> dict[str, str]:
+        sent, self.token = self.token, 't2'
+        return {'Authorization': f'Bearer {sent}'}
+
+
 class HttpAwareStubAuthenticator(StubAuthenticator, HttpAwareAuthenticator):
     """Authenticator that needs the client's transport, like the OAuth2 ones."""
 
@@ -3259,6 +3280,29 @@ class TestUnauthorizedReplay:
 
         assert auth.invalidations == 1
         assert [r['authorization'] for r in server.requests] == ['Bearer t1', 'Bearer t2']
+
+    @pytest.mark.bhv("authintegration021")
+    async def test_a_401_replays_with_the_token_another_call_has_renewed_and_drops_only_the_refused_one(
+        self, scripted: Any
+    ) -> None:
+        auth = _RenewedElsewhereAuthenticator()
+        server = scripted((401, {}, '{}'), _OK)
+
+        await self._call(_retry_api(server), auth)
+
+        assert auth.refused == ['t1']
+        assert [r['authorization'] for r in server.requests] == ['Bearer t1', 'Bearer t2']
+
+    @pytest.mark.bhv("langpython218")
+    async def test_a_refused_token_is_dropped_on_a_worker_thread_so_the_event_loop_never_waits(
+        self, scripted: Any
+    ) -> None:
+        auth = _RenewedElsewhereAuthenticator()
+
+        await self._call(_retry_api(scripted((401, {}, '{}'), _OK)), auth)
+
+        assert auth.dropped_on is not None
+        assert auth.dropped_on is not threading.current_thread()
 
     @pytest.mark.bhv("retries008")
     async def test_reports_a_second_401_as_unauthorized_after_exactly_one_replay(self, scripted: Any) -> None:

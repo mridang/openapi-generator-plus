@@ -252,7 +252,7 @@ defmodule PetstoreClient.EventStreamTest do
              "Record 2 of the JSON sequence response does not decode: the item is null"
   end
 
-  @tag bhv: "langelixir095"
+  @tag bhv: "langelixir097"
   test "the debug text of a JSON Lines stream names its lines read and its status code" do
     stream = "1\n2\n" |> bytes() |> JsonLinesStream.from_source(& &1, 1024)
     assert Enum.count(stream, fn _item -> true end) == 2

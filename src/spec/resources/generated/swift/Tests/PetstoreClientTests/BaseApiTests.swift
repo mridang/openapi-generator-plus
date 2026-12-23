@@ -939,6 +939,36 @@ import Testing
       ])
   }
 
+  /// A token authenticator whose cached token another call renews once t1 has been sent.
+  private final class RenewedElsewhereAuth: BaseAuthenticator, AccessTokenInvalidating,
+    @unchecked Sendable
+  {
+    var refused: [String] = []
+    private var token = "t1"
+
+    func invalidateAccessToken() { refused.append("") }
+    func invalidateRefusedToken(_ refusedToken: String) { refused.append(refusedToken) }
+    override func host() -> String { return "" }
+    override func authHeaders() async -> [String: String] {
+      defer { token = "t2" }
+      return ["Authorization": "Bearer \(token)"]
+    }
+  }
+
+  // bhv: authintegration021
+  @Test("a 401 replays with the token another call has renewed and drops only the refused one")
+  func testA401ReplaysWithTheTokenAnotherCallHasRenewed() async throws {
+    let client = ScriptedApiClient(statuses: [401, 200])
+    let auth = RenewedElsewhereAuth()
+    let config = ConfigurationBuilder().baseURL("https://example.com").build()
+    let api = PetApi(apiClient: client, config: config, authenticator: auth)
+
+    _ = try await api.getPetById(petId: 1)
+
+    #expect(auth.refused == ["t1"])
+    #expect(client.seenAuthorization == ["Bearer t1", "Bearer t2"])
+  }
+
   // bhv: retries008
   @Test("reports a second 401 as unauthorized after exactly one replay")
   func testReportsASecond401AsUnauthorizedAfterExactlyOneReplay() async throws {

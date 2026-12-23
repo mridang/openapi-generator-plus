@@ -3286,6 +3286,46 @@ public class BaseApiTest
         Assert.Equal("Bearer t2", client.Authorizations[1]);
     }
 
+    /// <summary>A token authenticator whose cached token another call renews once t1 has been sent.</summary>
+    private sealed class RenewedElsewhereAuthenticator : IInvalidatableAuthenticator
+    {
+        private string _token = "t1";
+
+        public List<string?> Refused { get; } = [];
+
+        public string GetHost() => "";
+
+        public Dictionary<string, string> GetAuthHeaders() => [];
+
+        public global::System.Threading.Tasks.Task<Dictionary<string, string>> GetAuthHeadersAsync()
+        {
+            string sent = _token;
+            _token = "t2";
+            return global::System.Threading.Tasks.Task.FromResult(
+                new Dictionary<string, string> { ["Authorization"] = "Bearer " + sent }
+            );
+        }
+
+        public void InvalidateAccessToken() => Refused.Add(null);
+
+        public void InvalidateRefusedToken(string refusedToken) => Refused.Add(refusedToken);
+    }
+
+    [Fact(
+        DisplayName = "a 401 replays with the token another call has renewed and drops only the refused one"
+    )]
+    [Trait("bhv", "authintegration021")]
+    public async global::System.Threading.Tasks.Task A401ReplaysWithTheTokenAnotherCallHasRenewed()
+    {
+        var client = new StatusSequenceApiClient(401, 200);
+        var auth = new RenewedElsewhereAuthenticator();
+
+        _ = await CallWithAuth(client, auth, "{}");
+
+        Assert.Equal(["t1"], auth.Refused);
+        Assert.Equal(["Bearer t1", "Bearer t2"], client.Authorizations);
+    }
+
     [Fact(DisplayName = "a bearer authenticator never replays")]
     [Trait("bhv", "retries002")]
     public async global::System.Threading.Tasks.Task ABearerAuthenticatorNeverReplays()

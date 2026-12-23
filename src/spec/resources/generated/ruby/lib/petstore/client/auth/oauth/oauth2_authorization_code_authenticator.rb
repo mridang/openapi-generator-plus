@@ -86,6 +86,16 @@ module Petstore::Client
           @token_manager.invalidate_access_token
         end
 
+        # Drop the cached access token only when it is still +refused_token+, the
+        # one a request was refused with. A newer token that another call has
+        # obtained meanwhile is kept.
+        #
+        # @param refused_token [String]
+        # @return [void]
+        def invalidate_refused_token(refused_token)
+          @token_manager.invalidate_refused_token(refused_token)
+        end
+
         # Inject the shared API client for making token requests.
         #
         # @param client [ApiClient] the shared API client instance

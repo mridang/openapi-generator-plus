@@ -417,6 +417,29 @@ class TestOAuth2TokenManager:
         assert type(exc_info.value) is RuntimeError
         assert not isinstance(exc_info.value, OpenAPIException)
 
+    @pytest.mark.bhv("authoauthtwotokenmgr049")
+    def test_only_the_refused_token_is_dropped_and_a_newer_one_is_kept(self) -> None:
+        def answer(token: str) -> ApiHttpResponse:
+            return ApiHttpResponse(
+                status_code=200,
+                body=json.dumps({"access_token": token, "expires_in": 3600}),
+                headers=ResponseHeaders({"content-type": "application/json"}),
+            )
+
+        manager = OAuth2TokenManager()
+        manager.set_api_client(_ScriptedApiClient(answer("tok1"), answer("tok2")))
+        served = []
+        for refused in ("none", "older", "tok1", "tok1"):
+            manager.invalidate_refused_token(refused)
+            served.append(
+                manager.get_access_token(
+                    "https://auth.example.com/token",
+                    {"grant_type": "client_credentials"},
+                )
+            )
+
+        assert served == ["tok1", "tok1", "tok2", "tok2"]
+
     @pytest.mark.bhv("authoauthtwotokenmgr027")
     def test_single_flight_refresh_coalesces_concurrent_callers(self) -> None:
         # 10 threads all see no cached token and race into get_access_token.

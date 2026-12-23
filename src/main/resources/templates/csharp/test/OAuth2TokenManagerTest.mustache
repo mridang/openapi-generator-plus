@@ -978,6 +978,26 @@ public class OAuth2TokenManagerTest
         Assert.Equal(1, client.CallCount);
     }
 
+    [Fact(DisplayName = "only the refused token is dropped and a newer one is kept")]
+    [Trait("bhv", "authoauthtwotokenmgr049")]
+    public async {{builtin.Task}} OnlyTheRefusedTokenIsDroppedAndANewerOneIsKept()
+    {
+        var client = new FakeApiClient();
+        client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
+        client.Enqueue("{\"access_token\":\"tok2\",\"expires_in\":3600}");
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+
+        List<string> served = [];
+        foreach (string refused in new[] { "none", "older", "tok1", "tok1" })
+        {
+            manager.InvalidateRefusedToken(refused);
+            served.Add(await FetchAsync(manager, TestContext.Current.CancellationToken));
+        }
+
+        Assert.Equal(["tok1", "tok1", "tok2", "tok2"], served);
+    }
+
     [Fact(DisplayName = "an exchange waits for a refresh in flight and its session is kept")]
     [Trait("bhv", "authoauthtwotokenmgr048")]
     public async {{builtin.Task}} AnExchangeWaitsForARefreshInFlightAndItsSessionIsKept()

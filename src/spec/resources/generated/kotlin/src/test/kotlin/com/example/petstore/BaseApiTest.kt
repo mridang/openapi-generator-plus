@@ -336,6 +336,45 @@ class BaseApiTest {
         assertEquals(listOf("Bearer t1", "Bearer t2"), client.sentHeaders.map { it["Authorization"] })
     }
 
+    /** A token authenticator whose cached token another call renews once t1 has been sent. */
+    class RenewedElsewhereAuthenticator : com.example.petstore.auth.HttpAwareAuthenticator {
+        val refused = mutableListOf<String>()
+        private var token = "t1"
+
+        override fun setApiClient(apiClient: ApiClient) {
+            // It never calls back into the client.
+        }
+
+        override fun invalidateRefusedToken(refusedToken: String) {
+            refused.add(refusedToken)
+        }
+
+        override fun getHost(): String = ""
+
+        override suspend fun getAuthHeaders(): Map<String, String> {
+            val sent = token
+            token = "t2"
+            return mapOf("Authorization" to "Bearer $sent")
+        }
+    }
+
+    @Test
+    @Tag("authintegration021")
+    @DisplayName("a 401 replays with the token another call has renewed and drops only the refused one")
+    fun a401ReplaysWithTheTokenAnotherCallHasRenewed() {
+        val client = ScriptedApiClient(listOf(401, 200))
+        val auth = RenewedElsewhereAuthenticator()
+        val api =
+            object : com.example.petstore.api.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+                suspend fun call() = invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", auth)
+            }
+
+        runBlocking { api.call() }
+
+        assertEquals(listOf("t1"), auth.refused)
+        assertEquals(listOf("Bearer t1", "Bearer t2"), client.sentHeaders.map { it["Authorization"] })
+    }
+
     @Test
     @Tag("retries062")
     @DisplayName("a retry after a wait sends the authentication headers the authenticator gives then")

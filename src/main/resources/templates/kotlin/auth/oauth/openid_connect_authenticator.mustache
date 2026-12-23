@@ -118,6 +118,10 @@ open class OpenIdConnectAuthenticator(
         delegate?.invalidateAccessToken()
     }
 
+    override fun invalidateRefusedToken(refusedToken: String) {
+        delegate?.invalidateRefusedToken(refusedToken)
+    }
+
     /**
      * Lazily resolve the delegate by fetching the OIDC discovery document.
      *

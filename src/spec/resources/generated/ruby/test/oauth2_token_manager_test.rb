@@ -348,6 +348,20 @@ describe Petstore::Client::Auth::OAuth::OAuth2TokenManager do
     _(err).wont_be_kind_of ::Petstore::Client::Errors::OpenAPIException
   end
 
+  # bhv: authoauthtwotokenmgr049
+  it 'only the refused token is dropped and a newer one is kept' do
+    manager = Petstore::Client::Auth::OAuth::OAuth2TokenManager.new
+    manager.api_client = FakeTokenClient.new(
+      %w[tok1 tok2].map { |token| { status: 200, body: { 'access_token' => token, 'expires_in' => 3600 } } }
+    )
+
+    served = %w[none older tok1 tok1].map do |refused|
+      manager.invalidate_refused_token(refused)
+      manager.get_access_token('https://auth.example.com/token', { 'grant_type' => 'client_credentials' })
+    end
+    _(served).must_equal %w[tok1 tok1 tok2 tok2]
+  end
+
   # bhv: authoauthtwotokenmgr027
   it 'single flight refresh coalesces concurrent callers' do
     # 10 threads all see no cached token and race into get_access_token.
