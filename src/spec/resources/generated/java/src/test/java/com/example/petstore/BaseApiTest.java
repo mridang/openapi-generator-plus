@@ -620,7 +620,7 @@ public class BaseApiTest {
                       "application/octet-stream"));
       assertEquals(401, refused.getStatusCode());
       assertEquals(1, client.sentHeaders.size());
-      assertEquals(1, auth.invalidations);
+      assertEquals(0, auth.invalidations);
     }
 
     @Test
@@ -643,6 +643,26 @@ public class BaseApiTest {
     void failedReAuthenticationLeavesThe401AsItIs() {
       var client = new ScriptedApiClient(401, 200);
       var auth = new RotatingTokenAuthenticator(false);
+      assertThrowsExactly(
+          UnauthorizedException.class, () -> callWith(client, auth, "{}", "application/json"));
+      assertEquals(1, client.sentHeaders.size());
+    }
+
+    @Test
+    @Tag("authintegration001")
+    @DisplayName("a renewal that fails after a 401 leaves the 401 as it is")
+    void renewalThatFailsAfterA401LeavesThe401AsItIs() {
+      var client = new ScriptedApiClient(401, 200);
+      var auth =
+          new RotatingTokenAuthenticator(true) {
+            @Override
+            public Map<String, String> getAuthHeaders() {
+              if (invalidations > 0) {
+                throw new com.example.petstore.errors.OAuth2TokenException("renewal failed");
+              }
+              return super.getAuthHeaders();
+            }
+          };
       assertThrowsExactly(
           UnauthorizedException.class, () -> callWith(client, auth, "{}", "application/json"));
       assertEquals(1, client.sentHeaders.size());

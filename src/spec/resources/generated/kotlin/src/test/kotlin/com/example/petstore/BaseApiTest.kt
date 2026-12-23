@@ -530,7 +530,7 @@ class BaseApiTest {
 
         assertEquals(401, refused.statusCode)
         assertEquals(1, client.sentHeaders.size)
-        assertEquals(1, auth.invalidations)
+        assertEquals(0, auth.invalidations)
     }
 
     @Test

@@ -154,13 +154,14 @@ class TestOAuth2TokenManager:
             "scope": "a b",
             "audience": "x",
             "resource": "r",
+            "code_verifier": "v",
         }
 
         manager.get_access_token("https://auth.example.com/token", params)
 
         assert api_client.requests[-1].body == (
             "grant_type=password&username=u&password=p&client_id=c&client_secret=s"
-            "&scope=a+b&audience=x&resource=r"
+            "&scope=a+b&audience=x&code_verifier=v&resource=r"
         )
 
     @pytest.mark.bhv("authoauthtwotokenmgr045")

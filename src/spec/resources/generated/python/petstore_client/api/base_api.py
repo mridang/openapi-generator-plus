@@ -302,7 +302,7 @@ class BaseApi:
         scopes: Optional[Sequence[str]],
     ) -> Authenticator:
         """``authenticator`` asking for a token with ``scopes``, when its grant can."""
-        with_scopes = getattr(authenticator, "_with_scopes", None)
+        with_scopes = getattr(authenticator, "with_scopes", None)
         if not scopes or with_scopes is None:
             return authenticator
         return cast(Authenticator, with_scopes(scopes))

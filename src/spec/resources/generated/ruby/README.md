@@ -192,7 +192,7 @@ tenant_hook = Class.new do
   end
 end.new
 
-client = Petstore::Client::Petstore.with_token('/api/v3', 'token', call_hook: tenant_hook)
+client = Petstore::Client::Petstore.with_token('https://api.example.com', 'token', call_hook: tenant_hook)
 ```
 
 **OpenTelemetry.** This SDK ships no OpenTelemetry adapter and the SDK itself depends on no OpenTelemetry gem: the Ruby OpenTelemetry metrics API is not stable yet, so the same hook is shown as a recipe instead. It records one span per call, named with the operation id, of kind client, with `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (the status code as text for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). It also records the counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`, the call's `duration` in seconds) with the same attributes, under an instrumentation scope named after the gem and carrying its version. It injects the `traceparent` header itself, so the span sent to the server is the client span. Add `opentelemetry-api` and `opentelemetry-metrics-api` to your own `Gemfile`; without an OpenTelemetry SDK it does nothing.
@@ -265,7 +265,7 @@ end
 ```
 
 ```rb
-client = Petstore::Client::Petstore.with_token('/api/v3', 'token', call_hook: TelemetryCallHook.new)
+client = Petstore::Client::Petstore.with_token('https://api.example.com', 'token', call_hook: TelemetryCallHook.new)
 ```
 
 ### Operations and OAuth scopes

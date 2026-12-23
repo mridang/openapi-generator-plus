@@ -1399,7 +1399,14 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 **Context.** Swift joined the query with a second question mark to a paged link that already carried one ([#726](https://github.com/mridang/openapi-generator-plus/issues/726)).
 
 **Decision.** The query the SDK builds is appended with `&` when the URL has a `?`, in every SDK, exactly as the raw query already was.
+## D313: The https to http body refusal covers 301, 302, 307 and 308
+
+**Context.** D70 said the refusal of a request body on a redirect from https to http fired only for 307 and 308, while all twelve SDKs also refuse it for 301 and 302 and let only 303 through ([#728](https://github.com/mridang/openapi-generator-plus/issues/728)).
+
+**Decision.** A request with a non-empty body that is answered by 301, 302, 307 or 308 with an `http` Location from an `https` URL fails with `Refusing to replay request body across HTTPS->HTTP redirect`. A 303 is followed because the next request carries no body. Catalogue rows `misc124` and `redirects040` test this in all twelve.
+
+**Consequences.** The text of D70 now matches the code, so nobody changes the code to match the old text.
 
 ## Decision numbers in use
 
-D293, D309, D313 to D319, D321 to D324, D326 to D329, D332, D333 and D337 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D314 to D319, D321 to D324, D326 to D329, D332, D333 and D337 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

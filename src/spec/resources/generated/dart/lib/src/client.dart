@@ -458,7 +458,7 @@ class Client implements ClientInterface {
     return Client(
       authenticator: BearerAuthenticator(
         host: host,
-        token: accessToken == null || accessToken.isEmpty ? null : accessToken,
+        token: accessToken,
         tokenProvider: tokenProvider,
       ),
       transportOptions: transportOptions,

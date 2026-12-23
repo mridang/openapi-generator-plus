@@ -473,7 +473,7 @@ Test: `AbstractBetterCodegenTest`, `BetterPHPCodegenTest`, `BetterRubyCodegenTes
 
 | Id | Rule | Why / forced exceptions |
 |---|---|---|
-| D70 | A 3xx without a usable Location is returned unchanged; "too many redirects" only when the budget is exhausted with a Location present; the https-to-http body-replay refusal fires only for 307/308 with a body. | Already uniform. |
+| D70 | A 3xx without a usable Location is returned unchanged; "too many redirects" only when the budget is exhausted with a Location present; the https-to-http body-replay refusal fires for 301, 302, 307 and 308 with a body and never for 303, which the next request sends without a body (`misc124`, `redirects040`). | Already uniform. |
 | D71 | An unparseable Location behaves like a missing one (resolve before draining the body); a resolvable forbidden scheme stays a typed `ApiException`. | Fixtures `testRedirectNoLocation`, `MalformedLocation`. |
 | D72 | `caCertPath` is a pin: it replaces the system store, hostname checks still apply. | swift on Linux refuses (corelibs has no trust challenge, forced). |
 | D73 | `caCertPath` is validated whenever set, even with `verifySsl=false`. | S16. |
