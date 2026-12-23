@@ -25,6 +25,21 @@ final class CompositeAuthenticator implements Authenticator
         $this->authenticators = $authenticators;
     }
 
+    /**
+     * The authenticators whose cached access token can be dropped after a 401.
+     *
+     * @internal
+     *
+     * @return list<Authenticator>
+     */
+    public function renewable(): array
+    {
+        return array_values(array_filter(
+            $this->authenticators,
+            static fn (Authenticator $one): bool => method_exists($one, 'invalidateAccessToken')
+        ));
+    }
+
     public function getHost(): string
     {
         return $this->authenticators[0]->getHost();

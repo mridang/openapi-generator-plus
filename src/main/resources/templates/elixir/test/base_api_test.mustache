@@ -3092,6 +3092,37 @@ defmodule {{moduleName}}.Api.BaseApiTest do
     assert length(token_requests(client)) == 2
   end
 
+  @tag bhv: "authintegration021"
+  test "a 401 replays with the token another call has renewed and drops only the refused one" do
+    alias {{moduleName}}.Auth.OAuth.OAuth2ClientCredentialsAuthenticator
+
+    holder = start_supervised!({Agent, fn -> nil end})
+
+    client =
+      ScriptedApiClient.new(
+        token_answer(fn
+          "Bearer tok1" ->
+            # Another call renews the token while this request is under way.
+            auth = Agent.get(holder, & &1)
+            OAuth2ClientCredentialsAuthenticator.invalidate_access_token(auth)
+            OAuth2ClientCredentialsAuthenticator.auth_headers(auth)
+            401
+
+          _ ->
+            200
+        end)
+      )
+
+    state = oauth_state(client)
+    Agent.update(holder, fn _ -> state.authenticator end)
+    assert {:ok, _} = put_thing(state, nil, "application/json")
+
+    assert Enum.map(api_requests(client), fn {_, headers} -> headers["Authorization"] end) ==
+             ["Bearer tok1", "Bearer tok2"]
+
+    assert length(token_requests(client)) == 2
+  end
+
   @tag bhv: "retries008"
   test "reports a second 401 as Unauthorized after exactly one replay" do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))

@@ -240,6 +240,24 @@ class OAuth2TokenManager:
         for manager in scoped:
             manager.invalidate_access_token()
 
+    def invalidate_refused_token(self, refused_token: str) -> None:
+        """Invalidate the cached access token only if it is still ``refused_token``.
+
+        A newer token that another call obtained after the refused request was
+        sent is kept, so one expired token costs one token request.
+
+        Args:
+            refused_token: The access token a request was refused with.
+        """
+        with self._lock:
+            if self._access_token == refused_token:
+                self._access_token = None
+                self._token_expiry = None
+        with self._scoped_lock:
+            scoped = list(self._scoped.values())
+        for manager in scoped:
+            manager.invalidate_refused_token(refused_token)
+
     def set_access_token(self, token: str) -> None:
         """Manually set an access token, bypassing the token endpoint.
 

@@ -357,6 +357,8 @@ class BaseApi {
         : true;
     final started = timeSource.elapsed();
     int elapsedMs() => (timeSource.elapsed() - started).inMilliseconds;
+    /* The headers of the last attempt, which name the token a 401 refused. */
+    var sentHeaders = const <String, String>{};
     /* One attempt: everything that depends on the credentials (query
      * parameters, headers, cookies) is built afresh, so a replay or a retry
      * is a new request that carries current authentication, never a copy of
@@ -467,6 +469,7 @@ class BaseApi {
 
       TraceContextUtil.injectTraceContext(headers);
       run.beforeSend(method, targetUrl, headers, authNames);
+      sentHeaders = headers;
 
       final Object? serializedBody;
       if (multipartType != null && body is Map<String, Object?>) {
@@ -594,7 +597,7 @@ class BaseApi {
               replayable &&
               invalidating != null) {
             reauthenticated = true;
-            invalidating.invalidateAccessToken();
+            _dropRefusedToken(invalidating, sentHeaders);
             try {
               await raceCancellation(
                 effectiveAuth!.authHeadersAsync(
@@ -2098,4 +2101,31 @@ class _AllOfInvalidatingAuthenticator extends _AllOfAuthenticator
       }
     }
   }
+
+  @override
+  void invalidateRefusedToken(String refusedToken) {
+    for (final part in _parts) {
+      final Object candidate = part;
+      if (candidate is AccessTokenInvalidating) {
+        candidate.invalidateRefusedToken(refusedToken);
+      }
+    }
+  }
+}
+
+/// Drops the access token that a request sent with [headers] was refused with.
+/// A newer token that another call has obtained meanwhile is kept. A request
+/// without a Bearer token drops whatever token is cached.
+void _dropRefusedToken(
+  AccessTokenInvalidating authenticator,
+  Map<String, String> headers,
+) {
+  const prefix = 'Bearer ';
+  for (final MapEntry(key: name, :value) in headers.entries) {
+    if (name.toLowerCase() == 'authorization' && value.startsWith(prefix)) {
+      authenticator.invalidateRefusedToken(value.substring(prefix.length));
+      return;
+    }
+  }
+  authenticator.invalidateAccessToken();
 }

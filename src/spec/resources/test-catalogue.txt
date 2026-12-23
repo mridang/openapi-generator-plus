@@ -1036,6 +1036,7 @@ authbearer027 | A bearer authenticator rejects a whitespace-only token
 authintegration018 | A configured client authenticator is applied to a secured operation
 authintegration019 | An invalid auth cookie fails the call with an invalid argument error before any request is sent
 authintegration020 | A per-call Authorization header replaces the one of the client's authenticator, and a 401 to it is returned without renewing the credential or sending the request again
+authintegration021 | A 401 sends the request again with the token another call has renewed, and drops only the token the refused request carried
 serializationparam107 | A query value keeps only the unreserved set literal and percent-encodes * ! ' ( )
 authoauthtwoauthcode030 | Auth headers before the code exchange fail naming the exchange call to make first
 errors049 | An OAuth2 server error message names the status and the error code
@@ -1102,6 +1103,7 @@ errors060 | A 404 response maps to the not found error
 errors061 | A bad request error is a client error, an API error and an OpenAPI error
 authoauthtwotokenmgr047 | An OAuth2 server error without an error code names the status and the raw body
 authoauthtwotokenmgr048 | An exchange waits for a token request in flight, and the session it brings is the one that is kept
+authoauthtwotokenmgr049 | Only the refused access token is dropped, and a newer token that another call obtained meanwhile is kept
 errors064 | An empty error message renders the default text, like a missing one
 errors065 | The error text cuts a long response body at 1 KiB and counts the bytes left out
 errors066 | A 429 response becomes a too-many-requests error that is a client error
@@ -2636,6 +2638,7 @@ langphp069 | The chain returns no observer when no hook returns one.
 langphp077 | A format byte model field holding malformed base64 fails decoding with a serialization error.
 langphp078 | A format byte list element of a model holding malformed base64 fails decoding with a serialization error.
 langphp079 | A format byte model field holding url-safe base64 fails decoding with a serialization error.
+langphp080 | A request signed by a security requirement that names several schemes renews the token of the scheme that caches one when it is refused with 401, and sends the request again
 langjava001 | Closing a client leaves a transport the caller injected open, so another client can reuse it.
 langjava002 | A default header the caller sets wins over the SDK header of the same name, whatever the case of the name.
 langjava003 | The sensitive header names the SDK masks are stored lowercased so that lookups ignore case.
@@ -2861,6 +2864,7 @@ langpython208 | A nested object used as a leaf value is a serialization error.
 langpython209 | A cookie value is fully percent-encoded on the wire.
 langpython216 | Python accepts a value outside the declared constraints at decode (D210).
 langpython217 | A canonical uuid given as a string to a uuid parameter is written in lower case.
+langpython218 | A refused token is dropped on a worker thread, so the event loop never waits for a token request of another call
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values
@@ -3074,6 +3078,8 @@ langgo135 | A three-state Nullable field with no value is unset: it holds neithe
 langgo136 | Ptr on a Nullable field returns a copy of the value, so changing the copy leaves the field unchanged
 langgo137 | A Nullable field whose key is absent from the JSON stays unset
 langgo138 | A call that waits for the token request of another call leaves when its own context ends, and Stop does not wait for that request
+langgo139 | A request signed by a security requirement that names several schemes renews the token of the scheme that caches one when it is refused with 401, and sends the request again
+langgo140 | A call that waits for the discovery request of another call leaves when its own context ends, and the session is read and changed without waiting for that request
 langelixir001 | A server variable keeps its declared enum values after construction, so they can be checked later.
 langelixir002 | A server variable must declare a default value, and omitting it is an error.
 langelixir003 | An array body where an object is expected raises a serialization error rather than an access error.

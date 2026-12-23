@@ -467,6 +467,28 @@ import Testing
     #expect(try await call == "own-token")
   }
 
+  // bhv: authoauthtwotokenmgr049
+  @Test("only the refused token is dropped and a newer one is kept")
+  func testOnlyTheRefusedTokenIsDroppedAndANewerOneIsKept() async throws {
+    let client = MockApiClient()
+    client.responses = [
+      makeResponse(body: "{\"access_token\":\"tok1\",\"expires_in\":3600}"),
+      makeResponse(body: "{\"access_token\":\"tok2\",\"expires_in\":3600}"),
+    ]
+    let manager = OAuth2TokenManager()
+    manager.setApiClient(client)
+
+    var served: [String] = []
+    for refused in ["none", "older", "tok1", "tok1"] {
+      manager.invalidateRefusedToken(refused)
+      served.append(
+        try await manager.getAccessToken(
+          tokenURL: "https://auth.example.com/token", params: ["grant_type": "client_credentials"]))
+    }
+
+    #expect(served == ["tok1", "tok1", "tok2", "tok2"])
+  }
+
   // bhv: authoauthtwotokenmgr013
   @Test("expires in short lived token does not storm")
   func testExpiresInShortLivedTokenDoesNotStorm() async throws {

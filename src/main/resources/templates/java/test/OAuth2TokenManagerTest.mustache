@@ -249,6 +249,29 @@ class OAuth2TokenManagerTest {
     }
 
     @Test
+    @Tag("authoauthtwotokenmgr049")
+    @DisplayName("only the refused token is dropped and a newer one is kept")
+    void onlyTheRefusedTokenIsDroppedAndANewerOneIsKept() {
+        AtomicInteger issued = new AtomicInteger();
+        OAuth2TokenManager manager = new OAuth2TokenManager();
+        manager.setApiClient(
+                (method, url, headers, body) ->
+                        new ApiHttpResponse(
+                                200,
+                                "{\"access_token\":\"tok" + issued.incrementAndGet() + "\"}",
+                                ApiHttpResponse.ResponseHeaders.empty()));
+        Map<String, String> params = Map.of("grant_type", "client_credentials");
+
+        java.util.List<String> served = new java.util.ArrayList<>();
+        for (String refused : new String[] {"none", "older", "tok1", "tok1"}) {
+            manager.invalidateRefusedToken(refused);
+            served.add(manager.getAccessToken(TOKEN_URL, params));
+        }
+
+        assertEquals(java.util.List.of("tok1", "tok1", "tok2", "tok2"), served);
+    }
+
+    @Test
     @Tag("authoauthtwotokenmgr027")
     @DisplayName("single flight refresh coalesces concurrent callers")
     void singleFlightRefreshCoalescesConcurrentCallers() throws InterruptedException {

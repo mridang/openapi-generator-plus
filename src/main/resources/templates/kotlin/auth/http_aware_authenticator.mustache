@@ -49,4 +49,13 @@ interface HttpAwareAuthenticator : Authenticator {
      * on the server is not served from the cache until it expires. The default does nothing.
      */
     fun invalidateAccessToken() {}
+
+    /**
+     * Drop the cached access token only when it is still [refusedToken], the one the request that
+     * the API answered with 401 carried. A newer token that another call obtained meanwhile is
+     * kept. The default calls [invalidateAccessToken], which drops the token whatever it is.
+     */
+    fun invalidateRefusedToken(refusedToken: String) {
+        invalidateAccessToken()
+    }
 }

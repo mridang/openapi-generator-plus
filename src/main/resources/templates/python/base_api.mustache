@@ -979,8 +979,15 @@ class BaseApi:
         clock = clock_of(client)
         if timeout is not None:
             deadline = clock.monotonic() + timeout / 1000.0
+        sent = headers
+
+        async def send_recorded(current: Dict[str, str], left: Optional[float]) -> _Resp:
+            nonlocal sent
+            sent = current
+            return await send(current, left)
+
         response = await self._send_with_retries(
-            method, headers, body, rebuild_headers, max_retries, deadline, send
+            method, headers, body, rebuild_headers, max_retries, deadline, send_recorded
         )
         invalidate = getattr(auth, 'invalidate_access_token', None)
         if (
@@ -991,8 +998,10 @@ class BaseApi:
         ):
             # A revoked or rotated token keeps failing while it is cached: drop
             # it, obtain a new one (a refresh grant first) and send once more.
-            # A failed re-authentication leaves the 401 as it is.
-            invalidate()
+            # A failed re-authentication leaves the 401 as it is. The token manager
+            # may be waiting for a token request of another call, so this runs on a
+            # worker thread and never blocks the event loop.
+            await asyncio.to_thread(_drop_refused_token, auth, sent)
             try:
                 fresh_headers = await rebuild_headers(True)
             except {{rootErrorClassName}}:
@@ -1525,6 +1534,26 @@ class _AllOfHttpAwareAuthenticator(_AllOfAuthenticator, HttpAwareAuthenticator):
             invalidate = getattr(part, 'invalidate_access_token', None)
             if callable(invalidate):
                 invalidate()
+
+    def invalidate_refused_token(self, refused_token: str) -> None:
+        for part in self._parts:
+            if callable(getattr(part, 'invalidate_access_token', None)):
+                _drop_refused_token(part, {'Authorization': f'Bearer {refused_token}'})
+
+
+def _drop_refused_token(auth: Any, headers: Dict[str, str]) -> None:
+    """Drop the access token that a request sent with ``headers`` was refused with.
+
+    A newer token that another call obtained is kept. An authenticator without
+    ``invalidate_refused_token``, or a request without a Bearer token, drops
+    whatever token is cached.
+    """
+    invalidate = getattr(auth, 'invalidate_refused_token', None)
+    for name, value in headers.items():
+        if name.lower() == 'authorization' and value.startswith('Bearer ') and callable(invalidate):
+            invalidate(value[len('Bearer '):])
+            return
+    auth.invalidate_access_token()
 
 
 def _all_of(parts: List[Authenticator]) -> Authenticator:

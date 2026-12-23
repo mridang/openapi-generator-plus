@@ -79,6 +79,10 @@ open class OAuth2PasswordAuthenticator(
         tokenManager.invalidateAccessToken()
     }
 
+    override fun invalidateRefusedToken(refusedToken: String) {
+        tokenManager.invalidateRefusedToken(refusedToken)
+    }
+
     override fun getHost(): String = host
 
     override suspend fun getAuthHeaders(): Map<String, String> {

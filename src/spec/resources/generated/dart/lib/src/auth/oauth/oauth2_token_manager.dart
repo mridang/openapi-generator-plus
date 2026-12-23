@@ -347,6 +347,19 @@ class OAuth2TokenManager {
     _tokenExpiry = null;
   }
 
+  /// Drops the cached access token only when it is still [refusedToken], the
+  /// one a request was refused with. A newer token that another call has
+  /// obtained meanwhile is kept.
+  void invalidateRefusedToken(String refusedToken) {
+    for (final manager in _scoped.values) {
+      manager.invalidateRefusedToken(refusedToken);
+    }
+    if (_accessToken == refusedToken) {
+      _accessToken = '';
+      _tokenExpiry = null;
+    }
+  }
+
   /// Manually sets an access token, bypassing the token endpoint.
   void setAccessToken(String token) {
     _accessToken = token;

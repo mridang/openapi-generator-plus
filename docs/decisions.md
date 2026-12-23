@@ -1339,6 +1339,14 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** A server that sends one of the refused forms now fails with the serialization error in every SDK, where some SDKs read it before. In Python an integer model field, parameter and result is annotated `Int32` or `Int64` in place of `StrictInt`; both are a strict `int`. The rows D54, D67, D86, D96 and section S6 of the shared generator rules hold the exact text of each rule.
 
+## D331: A 401 drops only the access token that the refused request carried
+
+**Context.** [#748](https://github.com/mridang/openapi-generator-plus/issues/748) found that a 401 dropped the cached access token whatever it was. When a call was refused with an old token after another call had already renewed it, the renewed token was dropped too, so one expired token cost several token requests. [#865](https://github.com/mridang/openapi-generator-plus/issues/865) found that Go and PHP never replayed a 401 when one security requirement names several schemes, because the combined authenticator had no way to drop a token. [#866](https://github.com/mridang/openapi-generator-plus/issues/866) found that Python dropped the token on the event loop, where the token manager can wait for the token request of another call. [#867](https://github.com/mridang/openapi-generator-plus/issues/867) found that the Go OpenID Connect authenticator held its mutex across the discovery request, so a waiting call could not leave and the session could not be read.
+
+**Decision.** Every OAuth2 and OpenID Connect authenticator, and the token manager, has `invalidateRefusedToken` (spelled in each language's idiom). It takes the access token the refused request carried and clears the cached token only while it is still that one, in every scoped manager as well. On a 401 the SDK reads the Bearer token from the headers it sent and calls it; a request with no Bearer header drops whatever token is cached, as before. An authenticator that does not override it falls back to dropping the cached token. A requirement that names several schemes renews the token of the member that caches one and replays the request, in Go and PHP as in the other ten. Python runs the drop on a worker thread. The Go OpenID Connect authenticator holds a lock of one slot across the discovery request, as the token manager does across a token request, and its mutex only to read and commit; a waiting call leaves when its own context ends.
+
+**Consequences.** The Go interface `auth.AccessTokenInvalidator` gains `InvalidateRefusedToken(string)`, so a type that a caller wrote to satisfy it must add the method. Every other change is additive. Tests: `authintegration021`, `authoauthtwotokenmgr049`, `langgo139`, `langgo140`, `langphp080` and `langpython218`.
+
 ## D325: A template may read a flag only around an optional block
 
 **Context.** The thin-template check read every section under `when`, `unless`, `clientWhen`, `clientUnless` and `opt` as a loop, so 1,564 flag sections counted as nothing ([#681](https://github.com/mridang/openapi-generator-plus/issues/681)). About a third of them chose one line, 84 were negated, and many sat inside another flag.
@@ -1351,4 +1359,4 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 ## Decision numbers in use
 
-D293, D309, D313 to D319, D321 to D324 and D326 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D313 to D319, D321 to D324, D326 to D329, D332, D333 and D337 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

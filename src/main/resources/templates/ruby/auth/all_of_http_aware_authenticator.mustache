@@ -22,6 +22,20 @@ module {{moduleName}}
           part.invalidate_access_token
         end
       end
+
+      # @param refused_token [String]
+      # @return [void]
+      def invalidate_refused_token(refused_token)
+        parts.each do |part|
+          next unless part.is_a?(HttpAwareAuthenticator)
+
+          if part.respond_to?(:invalidate_refused_token)
+            part.invalidate_refused_token(refused_token)
+          elsif part.respond_to?(:invalidate_access_token)
+            part.invalidate_access_token
+          end
+        end
+      end
     end
   end
 end

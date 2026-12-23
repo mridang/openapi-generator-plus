@@ -406,6 +406,20 @@ public final class OAuth2TokenManager: @unchecked Sendable {
     }
   }
 
+  /// Drops the cached access token only when it is still `refusedToken`, the one
+  /// a request was refused with. A newer token that another call has obtained
+  /// meanwhile is kept.
+  public func invalidateRefusedToken(_ refusedToken: String) {
+    let managers = lock.withLock { Array(scoped.values) }
+    for manager in managers { manager.invalidateRefusedToken(refusedToken) }
+    lock.withLock {
+      if self.accessToken == refusedToken {
+        self.accessToken = ""
+        self.tokenExpiry = nil
+      }
+    }
+  }
+
   /// The fields of a successful token response.
   private struct TokenResult {
     let accessToken: String

@@ -154,6 +154,13 @@ func (a *OAuth2AuthorizationCodeAuthenticator) InvalidateAccessToken() {
 	a.tokenManager.InvalidateAccessToken()
 }
 
+// InvalidateRefusedToken drops the cached access token only when it is still
+// refusedToken, the one an API call was answered with 401 for. A newer token
+// that another call has fetched meanwhile is kept.
+func (a *OAuth2AuthorizationCodeAuthenticator) InvalidateRefusedToken(refusedToken string) {
+	a.tokenManager.InvalidateRefusedToken(refusedToken)
+}
+
 // BuildAuthorizationURL builds the authorization URL to redirect the user to.
 //
 // The state parameter is optional and used for CSRF protection. The URL carries

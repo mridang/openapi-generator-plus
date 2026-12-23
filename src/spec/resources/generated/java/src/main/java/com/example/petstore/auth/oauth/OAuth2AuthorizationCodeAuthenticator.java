@@ -310,6 +310,17 @@ public class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthentica
     tokenManager.invalidateAccessToken();
   }
 
+  /**
+   * Drop the cached access token only when it is still the refused one. A newer token that another
+   * call has obtained meanwhile is kept.
+   *
+   * @param refusedToken the access token a request was refused with
+   */
+  @Override
+  public void invalidateRefusedToken(String refusedToken) {
+    tokenManager.invalidateRefusedToken(refusedToken);
+  }
+
   @Override
   public String getHost() {
     return host;

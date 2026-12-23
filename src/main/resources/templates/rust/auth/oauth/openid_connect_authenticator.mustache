@@ -542,6 +542,16 @@ impl Authenticator for OpenIdConnectAuthenticator {
         })
     }
 
+    fn invalidate_refused_token<'a>(&'a self, refused_token: &'a str) -> Pin<Box<dyn Future<Output = bool> + Send + 'a>> {
+        Box::pin(async move {
+            let delegate = self.delegate.lock().unwrap().clone();
+            match delegate {
+                Some(delegate) => delegate.invalidate_refused_token(refused_token).await,
+                None => false,
+            }
+        })
+    }
+
     fn as_http_aware_mut(&mut self) -> Option<&mut dyn HttpAwareAuthenticator> {
         Some(self)
     }

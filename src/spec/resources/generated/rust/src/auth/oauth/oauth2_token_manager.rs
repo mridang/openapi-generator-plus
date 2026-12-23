@@ -612,6 +612,22 @@ impl OAuth2TokenManager {
         inner.access_token = String::new();
         inner.token_expiry = None;
     }
+
+    /// Invalidates the cached access token only when it is still
+    /// `refused_token`, the one a request was refused with. A newer token that
+    /// another call has obtained meanwhile is kept.
+    pub async fn invalidate_refused_token(&self, refused_token: &str) {
+        let scoped: Vec<Arc<OAuth2TokenManager>> =
+            self.scoped.lock().unwrap().values().cloned().collect();
+        for manager in scoped {
+            Box::pin(manager.invalidate_refused_token(refused_token)).await;
+        }
+        let mut inner = self.inner.lock().await;
+        if inner.access_token == refused_token {
+            inner.access_token = String::new();
+            inner.token_expiry = None;
+        }
+    }
 }
 
 /* Soundness: `Arc<dyn ApiClient>` may not auto-impl Send/Sync because the

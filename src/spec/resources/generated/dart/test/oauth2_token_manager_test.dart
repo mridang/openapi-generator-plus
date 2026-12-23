@@ -529,6 +529,30 @@ void main() {
     );
 
     test(
+      'only the refused token is dropped and a newer one is kept',
+      tags: ['authoauthtwotokenmgr049'],
+      () async {
+        final client = _FakeApiClient();
+        client.enqueue('{"access_token":"tok1","expires_in":3600}');
+        client.enqueue('{"access_token":"tok2","expires_in":3600}');
+        final manager = OAuth2TokenManager();
+        manager.setApiClient(client);
+
+        final served = <String>[];
+        for (final refused in ['none', 'older', 'tok1', 'tok1']) {
+          manager.invalidateRefusedToken(refused);
+          served.add(
+            await manager.getAccessToken('https://auth.example.com/token', {
+              'grant_type': 'client_credentials',
+            }),
+          );
+        }
+
+        expect(served, equals(['tok1', 'tok1', 'tok2', 'tok2']));
+      },
+    );
+
+    test(
       'expires in short lived token does not storm',
       tags: ['authoauthtwotokenmgr013'],
       () async {

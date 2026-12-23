@@ -251,8 +251,10 @@ module Petstore::Client
           # Every retry and replay is a fresh request: its headers (the
           # authentication among them, which may now hold a renewed token) are
           # rebuilt from the same inputs.
+          sent_headers = request_headers
           fresh_headers = lambda do |replay = false|
-            rebuilt_headers(headers, effective_auth, serialized_body.nil?, hook_delta, replay, method, url, own_headers)
+            sent_headers = rebuilt_headers(headers, effective_auth, serialized_body.nil?, hook_delta, replay, method,
+                                           url, own_headers)
           end
           call_options = transport_call_options(request_options)
           call_options = remaining_deadline(call_options, started_at)
@@ -264,7 +266,7 @@ module Petstore::Client
             # once. A body that cannot be replayed (a single-use stream, or a
             # multipart body with a single-use file part) is not sent again,
             # and a failed re-authentication leaves the 401 as is.
-            renewable_auth.invalidate_access_token
+            drop_refused_token(renewable_auth, sent_headers, hook_delta)
             renewed = begin
               fresh_headers.call(true)
             rescue ::Petstore::Client::Errors::OpenAPIException
@@ -549,6 +551,23 @@ module Petstore::Client
         apply_header_delta(credentialed, hook_delta, credential_names) if hook_delta
         credentialed.delete('Content-Type') if no_body
         credentialed
+      end
+
+      # Drops the access token that a request sent with +headers+ was refused
+      # with. A newer token that another call has obtained meanwhile is kept. An
+      # authenticator without +invalidate_refused_token+, or a request without a
+      # Bearer token, drops whatever token is cached. An Authorization header
+      # that a hook set or removed is the hook's, not the authenticator's, so it
+      # names no token either.
+      def drop_refused_token(auth, headers, hook_delta)
+        hooked = hook_delta ? hook_delta[:set].keys + hook_delta[:removed] : [] # : Array[String]
+        value = headers.find { |name, _| name.casecmp?('Authorization') }&.last.to_s
+        value = '' if hooked.any? { |name| name.casecmp?('Authorization') }
+        if value.start_with?('Bearer ') && auth.respond_to?(:invalidate_refused_token)
+          auth.invalidate_refused_token(value.delete_prefix('Bearer '))
+        else
+          auth.invalidate_access_token
+        end
       end
 
       # What a hook changed in a header set: the headers it set or replaced and
