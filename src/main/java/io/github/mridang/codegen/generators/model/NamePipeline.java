@@ -205,6 +205,8 @@ public final class NamePipeline {
         return Collections.unmodifiableList(out);
     }
 
+    private static final String ADDITIONAL_PROPERTIES_HOLDER = "additionalProperties";
+
     /**
      * Settles the clashes between the fields of one model in declared order, without regard to
      * case. A field named like a member every object has (the descriptor's reserved members) is
@@ -223,10 +225,14 @@ public final class NamePipeline {
         }
         List<String> out = new ArrayList<>(bases.size());
         Set<String> used = new HashSet<>();
+        // The member that holds the undeclared properties of a model is named like this in every SDK,
+        // so a declared property of that name is numbered rather than sharing the identifier.
+        String holder = comparable(caseField(ADDITIONAL_PROPERTIES_HOLDER, descriptor), true);
         for (int i = 0; i < bases.size(); i++) {
             String base = bases.get(i);
             String name = base;
             for (int n = 2; used.contains(comparable(name, true))
+                    || holder.equals(comparable(name, true))
                     || descriptor.reservedMembers().contains(name)
                     || (inherited.get(i) && seeds.contains(comparable(name, true))); n++) {
                 name = base + n;
