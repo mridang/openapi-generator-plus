@@ -950,7 +950,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         $headerParams = [];
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -1400,7 +1400,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         $headerParams = [];
         $requestBody = null;
@@ -1758,7 +1758,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($options instanceof \PetstoreClient\Api\Options\GetNativeValuesOptions && $options->delay instanceof \DateInterval) {
@@ -1770,7 +1770,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($options instanceof \PetstoreClient\Api\Options\GetNativeValuesOptions && $options->amount instanceof \Brick\Math\BigDecimal) {
@@ -1782,7 +1782,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         if ($options instanceof \PetstoreClient\Api\Options\GetNativeValuesOptions && $options->wait !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'wait', ValueSerializer::serializeStyled(
@@ -1793,7 +1793,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         if ($options instanceof \PetstoreClient\Api\Options\GetNativeValuesOptions && $options->toString !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'toString', ValueSerializer::serializeStyled(
@@ -1804,7 +1804,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         $headerParams = [];
         if ($options instanceof \PetstoreClient\Api\Options\GetNativeValuesOptions && $options->xAddress6 !== null) {
@@ -2009,7 +2009,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'sessionId', ValueSerializer::serializeStyled('sessionId', $options->sessionId, 'query', 'uuid', null, 'form', true));
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'sessionId', ValueSerializer::serializeStyled('sessionId', $options->sessionId, 'query', 'uuid', null, 'form', true), $allowReservedKeys);
         /* Required query param: always present (non-nullable on the Options
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
@@ -2103,7 +2103,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         $headerParams = [];
         $requestBody = null;
@@ -2763,7 +2763,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
          * object), so it is emitted unconditionally. An empty string is a
          * legitimate value and is sent as-is. */
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
-        $queryParams = ValueSerializer::putQueryParam($queryParams, 'passphrase', ValueSerializer::serializeStyled('passphrase', $options->passphrase, 'query', 'string', null, 'form', true));
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'passphrase', ValueSerializer::serializeStyled('passphrase', $options->passphrase, 'query', 'string', null, 'form', true), $allowReservedKeys);
         $headerParams = [];
         if ($options->xAccountPin instanceof \PetstoreClient\SecretString) {
             /** @var string $headerValue */
@@ -3310,7 +3310,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 'multi',
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($options instanceof \PetstoreClient\Api\Options\SearchStoreOptions && $options->at instanceof \DateTimeImmutable) {
@@ -3322,7 +3322,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         $headerParams = [];
         if ($options instanceof \PetstoreClient\Api\Options\SearchStoreOptions && $options->xFilter !== null) {
@@ -3907,7 +3907,7 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         $headerParams = [];
         $requestBody = null;

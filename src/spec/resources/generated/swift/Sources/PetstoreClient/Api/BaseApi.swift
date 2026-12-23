@@ -609,7 +609,8 @@ public class BaseApi: @unchecked Sendable {
 
     /* An object-valued parameter that holds a nested field cannot be sent. */
     for (_, value) in queryParams {
-      if let object = value as? ValueSerializer.ObjectParameter, let failure = object.failure {
+      let inner = (value as? ValueSerializer.AllowReservedValue)?.value ?? value
+      if let object = inner as? ValueSerializer.ObjectParameter, let failure = object.failure {
         throw failure
       }
     }
@@ -1121,7 +1122,12 @@ public class BaseApi: @unchecked Sendable {
       guard let v = v else { continue }
       /* An exploded object-valued parameter is one `field=value` pair per
        * field, under the field's own name rather than the parameter's. */
-      if let object = v as? ValueSerializer.ObjectParameter {
+      let reservedObject = v as? ValueSerializer.AllowReservedValue
+      if let object = (reservedObject?.value ?? v) as? ValueSerializer.ObjectParameter {
+        /* allowReserved applies to the value of each field, not to its name. */
+        let allowedForField =
+          reservedObject == nil
+          ? BaseApi.queryComponentAllowed : BaseApi.queryComponentAllowedReserved
         for field in object.fields {
           let name =
             field.name.addingPercentEncoding(

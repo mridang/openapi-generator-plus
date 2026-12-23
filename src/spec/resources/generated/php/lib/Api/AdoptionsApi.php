@@ -173,7 +173,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
          * so no spurious 'status=' appears on the wire. */
         if ($options instanceof \PetstoreClient\Api\Options\FindPetsByStatusOptions && $options->status !== null) {
             /* phpcs:ignore Generic.Files.LineLength.TooLong */
-            $queryParams = ValueSerializer::putQueryParam($queryParams, 'status', ValueSerializer::serializeStyled('status', $options->status, 'query', 'string', null, 'form', true));
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'status', ValueSerializer::serializeStyled('status', $options->status, 'query', 'string', null, 'form', true), $allowReservedKeys);
         }
         if ($options instanceof \PetstoreClient\Api\Options\FindPetsByStatusOptions && $options->filter !== null) {
             $queryParams = array_merge($queryParams, ValueSerializer::serializeDeepObject('filter', $options->filter));
@@ -188,7 +188,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         if ($options instanceof \PetstoreClient\Api\Options\FindPetsByStatusOptions && $options->n2ndPage !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, '2ndPage', ValueSerializer::serializeStyled(
@@ -199,7 +199,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         $headerParams = [];
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
@@ -317,7 +317,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         if ($options instanceof \PetstoreClient\Api\Options\GetAdoptionOptions && $options->minFee !== null) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'minFee', ValueSerializer::serializeStyled(
@@ -328,7 +328,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
                 null,
                 'form',
                 true,
-            ));
+            ), $allowReservedKeys);
         }
         $headerParams = [];
         $requestBody = null;

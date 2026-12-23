@@ -583,6 +583,18 @@ namespace {
         expect(ValueSerializer::encodeQueryAllowingReserved('a#b[c]d e'))->toBe('a%23b%5Bc%5Dd%20e');
     })->group('serializationparam080');
 
+    test('the fields of an exploded object keep the allowReserved flag of their parameter', function (): void {
+        $keys = ['criteria' => true];
+        $query = ValueSerializer::putQueryParam([], 'criteria', ['breed' => 'a/b', 'min_age' => '3'], $keys);
+
+        expect($query)->toBe(['breed' => 'a/b', 'min_age' => '3']);
+        expect($keys)->toBe(['criteria' => true, 'breed' => true, 'min_age' => true]);
+
+        $plain = [];
+        ValueSerializer::putQueryParam([], 'criteria', ['breed' => 'a/b'], $plain);
+        expect($plain)->toBe([]);
+    })->group('serializationparam080');
+
     test('a path value keeps unreserved and sub delimiter characters literal and encodes the rest', function (): void {
         // php-rawurlencode-overencodes regression on the styled per-item path.
         expect(ValueSerializer::serializeStyled('id', 'a,b', 'path', 'string', null, 'simple', false))->toBe('a,b');
