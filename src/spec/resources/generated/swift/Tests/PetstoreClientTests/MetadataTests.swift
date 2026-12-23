@@ -62,7 +62,7 @@ import Testing
   }
 
   // bhv: models003
-  @Test("deserialize empty object")
+  @Test("an empty JSON object decodes to an empty model")
   func testDeserializeEmptyObject() throws {
     let jsonData = Data("{}".utf8)
 
@@ -196,7 +196,7 @@ import Testing
 
   /* The description dumps the declared fields and the additionalProperties map. */
   // bhv: models012
-  @Test("to string dumps the fields and the additional properties map")
+  @Test("the string form shows the fields and the additional properties map")
   func testToStringDumpsTheFieldsAndTheAdditionalPropertiesMap() {
     let metadata = Metadata(additionalProperties: ["customField": "hello"])
     let dump = String(describing: metadata)

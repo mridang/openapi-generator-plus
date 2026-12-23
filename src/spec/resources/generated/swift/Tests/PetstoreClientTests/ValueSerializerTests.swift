@@ -126,7 +126,7 @@ import Testing
   }
 
   // bhv: serializationparam067
-  @Test("null returns nil")
+  @Test("null returns null")
   func testNullReturnsNil() {
     let result = ValueSerializer.serializeValue(
       nil, location: "query", schemaType: "string", collectionFormat: "")
@@ -203,7 +203,7 @@ import Testing
   }
 
   // bhv: serializationparam083
-  @Test("serialize value expands a set like a list")
+  @Test("a set parameter is expanded like a list")
   func testSerializeValueExpandsASetLikeAList() {
     let result = ValueSerializer.serializeValue(
       Set(["red"]), location: "query", schemaType: "array", collectionFormat: "csv")
@@ -561,7 +561,7 @@ import Testing
   }
 
   // bhv: serializationparam040
-  @Test("form null returns nil for query location")
+  @Test("form null returns null for query location")
   func testFormNullReturnsNilForQueryLocation() {
     let result = ValueSerializer.serializeStyled(
       "color", value: nil, location: "query", schemaType: "string", collectionFormat: "",
@@ -1127,7 +1127,7 @@ import Testing
   // flag must leave the value untouched so allowReserved: false stays
   // byte-identical to today. A nil value is never wrapped.
   // bhv: serializationparam060
-  @Test("maybe allow reserved wraps only when allow reserved is true")
+  @Test("a value is marked allow-reserved only when the parameter allows reserved characters")
   func testMaybeAllowReservedWrapsOnlyWhenAllowReservedIsTrue() {
     #expect(ValueSerializer.maybeAllowReserved("plain", allowReserved: false) as? String == "plain")
 
@@ -1355,7 +1355,7 @@ import Testing
 
   /* A cookie carrying a JSON model percent-encodes its colons and dots, so none is sent literally. */
   // bhv: misc233
-  @Test("a cookie parameter carrying AJSON model is fully percent encoded colons and dots included")
+  @Test("a cookie parameter carrying a JSON model is fully percent encoded colons and dots included")
   func testACookieParameterCarryingAJSONModelIsFullyPercentEncodedColonsAndDotsIncluded() throws {
     let cookie = ValueSerializer.encodeCookieValue("{\"label\":\"a.b:c\"}")
     #expect(!cookie.contains(":"))
@@ -1400,7 +1400,7 @@ import Testing
 
   /* Separate query parameters encode a space as %20. */
   // bhv: misc255
-  @Test("separate query parameters encode a space as 20")
+  @Test("separate query parameters encode a space as %20")
   func testSeparateQueryParametersEncodeASpaceAs20() throws {
     #expect(BaseApi.buildQueryString(["q": "a b"]).contains("a%20b"))
   }
