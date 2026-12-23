@@ -140,9 +140,11 @@ public final class {{operations.classname}}: BaseApi, {{operations.apiInterfaceN
     /// Extension {{{name}}}: {{{value}}}
 {{/vendorExtensions.swiftView.exposedExtensions}}
 {{#vendorExtensions.swiftView.when.streamOnly}}
+{{>api/deprecation}}
 {{>api/api_stream_only}}
 {{/vendorExtensions.swiftView.when.streamOnly}}
 {{#vendorExtensions.swiftView.when.calls}}
+{{>api/deprecation}}
 {{>api/api_calls}}
 {{/vendorExtensions.swiftView.when.calls}}
 {{/operations.operation}}

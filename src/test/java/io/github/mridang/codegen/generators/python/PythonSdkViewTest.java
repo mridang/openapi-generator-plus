@@ -349,5 +349,10 @@ class PythonSdkViewTest {
         assertEquals(1, view.exampleCallAssertions().size());
         assertEquals(true, view.exampleCallAssertions().get(0).startsWith("assert 'await client."));
         assertEquals(true, view.exampleCallAssertions().get(0).endsWith("' in quickstart"));
+        final CodegenOperation operation = new CodegenOperation();
+        operation.operationId = "search_documents";
+        data.put("exampleOperation", operation);
+        assertEquals(List.of("assert 'await client.pets.search_documents(' in quickstart"),
+                view.exampleCallAssertions());
     }
 }

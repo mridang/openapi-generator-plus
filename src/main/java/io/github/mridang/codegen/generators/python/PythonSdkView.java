@@ -225,12 +225,19 @@ public final class PythonSdkView {
             return List.of();
         }
         return List.of("assert 'await client." + nestedText(data.get("exampleOperationGroup"), "clientPropertyName")
-                + "." + nestedText(data.get("exampleOperation"), "operationId") + "(' in quickstart");
+                + "." + operationIdOf(data.get("exampleOperation")) + "(' in quickstart");
     }
 
     /** The pass statement of a usage example that has no example call, as one item or none. */
     public List<Boolean> exampleCallAbsentPass() {
         return OptionalBlock.when(!has("hasExampleOperation"));
+    }
+
+    /** The operation id of the example operation, which is an operation object or a map of one. */
+    private static String operationIdOf(@Nullable Object operation) {
+        return operation instanceof CodegenOperation
+                ? Objects.toString(((CodegenOperation) operation).operationId, "")
+                : nestedText(operation, "operationId");
     }
 
     /** The text of a key of a map, or empty text when the value is not a map or has no such key. */
