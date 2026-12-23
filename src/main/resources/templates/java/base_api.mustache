@@ -1354,7 +1354,13 @@ public abstract class BaseApi {
             return response;
         }
         dropRefusedToken(tokenAuth, headers);
-        Map<String, String> fresh = tokenAuth.getAuthHeaders();
+        Map<String, String> fresh;
+        try {
+            fresh = tokenAuth.getAuthHeaders();
+        } catch ({{invokerPackage}}.errors.{{rootErrorClassName}} ignored) {
+            /* A renewal that fails leaves the 401 as the answer. */
+            return response;
+        }
         if (fresh.equals(sentAuthHeaders)) {
             return response;
         }
@@ -1513,7 +1519,13 @@ public abstract class BaseApi {
             return response;
         }
         dropRefusedToken(tokenAuth, headers);
-        Map<String, String> fresh = tokenAuth.getAuthHeaders();
+        Map<String, String> fresh;
+        try {
+            fresh = tokenAuth.getAuthHeaders();
+        } catch ({{invokerPackage}}.errors.{{rootErrorClassName}} ignored) {
+            /* A renewal that fails leaves the 401 as the answer. */
+            return response;
+        }
         if (fresh.equals(sentAuthHeaders)) {
             return response;
         }
