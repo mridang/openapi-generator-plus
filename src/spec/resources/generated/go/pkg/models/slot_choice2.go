@@ -165,3 +165,12 @@ func (o *SlotChoice2) Equal(other *SlotChoice2) bool {
 	}
 	return string(a) == string(b)
 }
+
+// String returns the string form of the value the union holds, or of the list of them when it
+// retained several. A model variant prints through its own String, which masks its secrets.
+func (o SlotChoice2) String() string {
+	if len(o.matchedInstances) == 1 {
+		return fmt.Sprint(o.matchedInstances[0])
+	}
+	return fmt.Sprint(o.matchedInstances)
+}

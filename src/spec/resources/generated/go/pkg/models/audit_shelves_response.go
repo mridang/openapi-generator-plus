@@ -119,3 +119,9 @@ func (o *AuditShelvesResponse) Equal(other *AuditShelvesResponse) bool {
 	}
 	return string(a) == string(b)
 }
+
+// String returns the string form of the variant the union holds, so a printed union shows its
+// value. A model variant prints through its own String, which masks its secrets.
+func (o AuditShelvesResponse) String() string {
+	return fmt.Sprint(o.value)
+}

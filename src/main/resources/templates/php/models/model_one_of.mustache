@@ -1,7 +1,7 @@
 {{#classDocs}}
 {{>models/model_class_doc}}
 {{/classDocs}}
-class {{classname}} implements \Ds\Hashable
+class {{classname}} implements \Ds\Hashable, \Stringable
 {
 {{#candidateSets}}
 {{#byteVariants}}
@@ -84,6 +84,16 @@ class {{classname}} implements \Ds\Hashable
 {{#resolvedBuilds}}
         return new self(\{{invokerPackage}}\ObjectSerializer::resolveOneOf($data, self::oneOfCandidates()));
 {{/resolvedBuilds}}
+    }
+
+    /**
+     * The string form names the class and shows the variant this union holds, as a model shows its
+     * properties. A model variant prints through its own string form, which masks its secrets.
+     */
+    public function __toString(): string
+    {
+        return (new \ReflectionClass($this))->getShortName()
+            . '(' . \{{invokerPackage}}\ObjectSerializer::describeValue($this->actualInstance) . ')';
     }
 {{>model_equals}}
 }

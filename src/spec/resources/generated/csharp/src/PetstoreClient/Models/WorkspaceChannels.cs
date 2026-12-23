@@ -16,28 +16,60 @@ namespace PetstoreClient.Models;
 [JsonConverter(typeof(WorkspaceChannelsConverter))]
 public record WorkspaceChannels
 {
-    /// <summary>Value equality on the retained variants, in order. Records synthesize Equals(object) over this.</summary>
+    /// <summary>
+    /// Value equality on the values this union holds, each one once and in order: a payload that
+    /// several variants read as the same value holds it once, so a decoded union equals the one a
+    /// factory builds from the value. Records synthesize Equals(object) over this.
+    /// </summary>
     public virtual bool Equals(WorkspaceChannels? other)
     {
         return other is not null
             && (
                 ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    MatchedInstances,
-                    other.MatchedInstances
+                    DistinctInstances(),
+                    other.DistinctInstances()
                 )
             );
     }
 
     public override int GetHashCode()
     {
-        return global::PetstoreClient.ObjectSerializer.StructuralHashCode(MatchedInstances);
+        return global::PetstoreClient.ObjectSerializer.StructuralHashCode(DistinctInstances());
     }
 
-    /// <summary>Keeps the class name as the string form, as a plain class does; a record would print its members.</summary>
+    /// <summary>Names the union and shows the value it holds, or the list of them when the retained variants differ.</summary>
     public override string ToString()
     {
-        return base.ToString() ?? string.Empty;
+        List<object> held = DistinctInstances();
+        return GetType().Name
+            + "{"
+            + global::PetstoreClient.ObjectSerializer.Describe(held.Count == 1 ? held[0] : held)
+            + "}";
+    }
+
+    /// <summary>The retained variants without the ones that equal an earlier one.</summary>
+    private List<object> DistinctInstances()
+    {
+        List<object> distinct = new List<object>();
+        foreach (object instance in MatchedInstances)
+        {
+            bool held = false;
+            foreach (object earlier in distinct)
+            {
+                if (global::PetstoreClient.ObjectSerializer.StructuralEquals(earlier, instance))
+                {
+                    held = true;
+                }
+            }
+
+            if (!held)
+            {
+                distinct.Add(instance);
+            }
+        }
+
+        return distinct;
     }
 
     /// <summary>
@@ -74,6 +106,14 @@ public record WorkspaceChannels
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c><![CDATA[List<string>]]></c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static WorkspaceChannels FromListString(List<string> value)
+    {
+        return new WorkspaceChannels(new List<object> { value });
+    }
+
     /// <summary>Whether a retained variant is a <c><![CDATA[List<string>]]></c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsListString()
@@ -85,7 +125,23 @@ public record WorkspaceChannels
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public List<string>? AsListString()
     {
-        return MatchedInstances.OfType<List<string>>().FirstOrDefault();
+        foreach (object instance in MatchedInstances)
+        {
+            if (instance is List<string> variant)
+            {
+                return variant;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Wraps a <c>bool</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static WorkspaceChannels FromBool(bool value)
+    {
+        return new WorkspaceChannels(new List<object> { value });
     }
 
     /// <summary>Whether a retained variant is a <c>bool</c>.</summary>
@@ -99,7 +155,15 @@ public record WorkspaceChannels
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public bool? AsBool()
     {
-        return MatchedInstances.OfType<bool>().FirstOrDefault();
+        foreach (object instance in MatchedInstances)
+        {
+            if (instance is bool variant)
+            {
+                return variant;
+            }
+        }
+
+        return null;
     }
 
     private sealed class WorkspaceChannelsConverter : JsonConverter<WorkspaceChannels>

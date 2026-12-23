@@ -89,6 +89,15 @@ public class IdOrCode(object value) : IEquatable<IdOrCode>, global::PetstoreClie
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
+    /// <summary>Names the union and shows the variant it holds, as a model shows its properties.</summary>
+    public override string ToString()
+    {
+        return GetType().Name
+            + "{"
+            + global::PetstoreClient.ObjectSerializer.Describe(ActualInstance)
+            + "}";
+    }
+
     private sealed class IdOrCodeConverter : JsonConverter<IdOrCode>
     {
         public override IdOrCode? Read(

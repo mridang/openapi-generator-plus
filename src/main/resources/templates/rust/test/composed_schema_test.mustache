@@ -1740,6 +1740,18 @@ fn two_union_values_built_from_the_same_data_compare_equal_decoded_or_built_by_a
 
     assert_eq!(decoded_first, decoded_second);
     assert_eq!(decoded_first, built);
+
+    let matched: DossierSeconds = serde_json::from_str("45.5").expect("a number decodes");
+    let from_one = DossierSeconds { f64: Some(45.5), ..{{builtin.Default}}::default() };
+    assert_eq!(matched, from_one);
+}
+
+#[test]
+/* bhv: unions070 */
+fn the_string_form_of_a_model_that_holds_a_union_shows_the_value_the_union_holds() {
+    let reading: Reading = serde_json::from_str(r#"{"level":"high"}"#).expect("a reading decodes");
+    let text = format!("{:?}", reading);
+    assert!(text.contains("\"high\""), "the held value is shown: {}", text);
 }
 
 #[test]

@@ -25,31 +25,41 @@ class ReadingInlineLevel {
   /// declared anyOf variants; it is re-encoded verbatim by [toJson].
   const ReadingInlineLevel(Object? actualInstance) : _value = actualInstance;
 
-  /// Returns the resolved variant of the union.
+  /// Returns the resolved variant of the union, the first that read the payload.
   Object? get actualInstance => _value;
+
+  /// Returns every variant that successfully decoded from the wire payload, in
+  /// declaration order. A value built in code holds the one it was built from.
+  List<Object?> get matchedInstances => List.unmodifiable(_retained);
+
+  List<Object?> get _retained => [_value];
 
   /// Wraps a [String] as this union.
   const ReadingInlineLevel.string(String value) : _value = value;
 
-  /// Whether this union holds a [String].
-  bool get isString => _value is String;
+  /// Whether a retained variant of this union is a [String].
+  bool get isString => _retained.any((v) => v is String);
 
-  /// The held [String], or null when this union holds another variant.
+  /// The first retained [String], or null when no retained variant is one.
   String? get asString {
-    final v = _value;
-    return v is String ? v : null;
+    for (final v in _retained) {
+      if (v is String) return v;
+    }
+    return null;
   }
 
   /// Wraps a [int] as this union.
   const ReadingInlineLevel.int(int value) : _value = value;
 
-  /// Whether this union holds a [int].
-  bool get isInt => _value is int;
+  /// Whether a retained variant of this union is a [int].
+  bool get isInt => _retained.any((v) => v is int);
 
-  /// The held [int], or null when this union holds another variant.
+  /// The first retained [int], or null when no retained variant is one.
   int? get asInt {
-    final v = _value;
-    return v is int ? v : null;
+    for (final v in _retained) {
+      if (v is int) return v;
+    }
+    return null;
   }
 
   /// Converts this union type back to its JSON wire value.
@@ -60,18 +70,24 @@ class ReadingInlineLevel {
   /// Accepts a base64 [String] for a `byte` variant, a [List] for an array
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory ReadingInlineLevel.fromJson(Object? json) {
+    /* anyOf is inclusive, so every variant that reads the payload is kept, in
+       declaration order; the first one is the value this union holds. */
+    final decoded = <Object?>[];
     try {
-      return ReadingInlineLevel(((Object? e) => e as String)(json));
+      decoded.add(((Object? e) => e as String)(json));
     } catch (_) {}
     try {
-      return ReadingInlineLevel(readInt64(json));
+      decoded.add(readInt64(json));
     } catch (_) {}
-    /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
-       matched the wire shape. Throw a SerializationException rather than
-       returning a silently-empty union that drops the payload. */
-    throw SerializationException(
-      'Data does not match any anyOf schemas for ReadingInlineLevel',
-    );
+    if (decoded.isEmpty) {
+      /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
+         matched the wire shape. Throw a SerializationException rather than
+         returning a silently-empty union that drops the payload. */
+      throw SerializationException(
+        'Data does not match any anyOf schemas for ReadingInlineLevel',
+      );
+    }
+    return _ReadingInlineLevelDecoded(decoded);
   }
 
   /// Re-encodes a decoded value to its JSON wire form. Byte values are
@@ -89,7 +105,8 @@ class ReadingInlineLevel {
     }
   }
 
-  /// Value-equality on the decoded payload. The wrapped value may be a
+  /// Value-equality on the value this union holds, so a union decoded from a
+  /// payload equals the one built from that value. The wrapped value may be a
   /// [Uint8List] (byte variant) or a [List] (array variant), whose built-in
   /// `==` is identity — so two unions decoded from identical wire bytes would
   /// otherwise compare unequal. `DeepCollectionEquality` compares those
@@ -107,4 +124,14 @@ class ReadingInlineLevel {
 
   @override
   String toString() => 'ReadingInlineLevel($_value)';
+}
+
+/// A decoded [ReadingInlineLevel], which keeps every variant that read the payload.
+class _ReadingInlineLevelDecoded extends ReadingInlineLevel {
+  final List<Object?> _matched;
+
+  _ReadingInlineLevelDecoded(this._matched) : super(_matched.first);
+
+  @override
+  List<Object?> get _retained => _matched;
 }

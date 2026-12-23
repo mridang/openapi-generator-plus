@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Models;
 
-class AliasOfUnion implements \Ds\Hashable
+class AliasOfUnion implements \Ds\Hashable, \Stringable
 {
     /** @return array<callable> */
     private static function oneOfCandidates(): array
@@ -100,6 +100,16 @@ class AliasOfUnion implements \Ds\Hashable
     public static function build(mixed $data): self
     {
         return new self(\PetstoreClient\ObjectSerializer::resolveOneOf($data, self::oneOfCandidates()));
+    }
+
+    /**
+     * The string form names the class and shows the variant this union holds, as a model shows its
+     * properties. A model variant prints through its own string form, which masks its secrets.
+     */
+    public function __toString(): string
+    {
+        return (new \ReflectionClass($this))->getShortName()
+            . '(' . \PetstoreClient\ObjectSerializer::describeValue($this->actualInstance) . ')';
     }
 
     /**

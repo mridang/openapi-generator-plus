@@ -88,6 +88,16 @@ public class SetPetAvatarThumbnailRequest {
     return com.example.petstore.ObjectSerializer.structuralHashCode(actualInstance);
   }
 
+  /* The string form names the union and shows the variant it holds, as a model shows its
+   * properties; a model variant prints through its own string form, which masks its secrets. */
+  @Override
+  public String toString() {
+    return getClass().getSimpleName()
+        + "{"
+        + com.example.petstore.ObjectSerializer.structuralToString(actualInstance)
+        + "}";
+  }
+
   static class SetPetAvatarThumbnailRequestDeserializer
       extends com.fasterxml.jackson.databind.JsonDeserializer<SetPetAvatarThumbnailRequest> {
     @Override

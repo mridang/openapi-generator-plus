@@ -120,6 +120,15 @@ describe 'Composed Schema' do
       same_food = {{moduleName}}::ObjectSerializer.deserialize('{"foodType":"dry","weightKg":2.5}', 'PetFood')
       _(food).must_equal(same_food)
       _(food.hash).must_equal(same_food.hash)
+
+      seconds = {{moduleName}}::ObjectSerializer.deserialize('45.5', 'DossierSeconds')
+      _(seconds).must_equal(BigDecimal('45.5'))
+    end
+
+    # bhv: unions070
+    it 'the string form of a model that holds a union shows the value the union holds' do
+      reading = {{moduleName}}::ObjectSerializer.deserialize('{"level":"high"}', 'Reading')
+      _(reading.to_s).must_include('high')
     end
 
     # bhv: unions029

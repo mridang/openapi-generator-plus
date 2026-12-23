@@ -10,7 +10,7 @@
  */
 
 /// ReadingInlineLevel is a union type (anyOf).
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct ReadingInlineLevel {
     /// The `String` view of this anyOf, present when the payload
     /// satisfied that member schema. Its fields are merged into the composite
@@ -20,6 +20,22 @@ pub struct ReadingInlineLevel {
     /// satisfied that member schema. Its fields are merged into the composite
     /// object on serialize.
     pub i64: Option<i64>,
+}
+
+/* Two values are equal when they are written the same way, so a payload that several members
+ * read as the same value equals the value built from one of them. */
+impl PartialEq for ReadingInlineLevel {
+    fn eq(&self, other: &Self) -> bool {
+        serde_json::to_string(self).ok() == serde_json::to_string(other).ok()
+    }
+}
+
+impl Eq for ReadingInlineLevel {}
+
+impl std::hash::Hash for ReadingInlineLevel {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        std::hash::Hash::hash(&serde_json::to_string(self).ok(), state);
+    }
 }
 
 impl serde::Serialize for ReadingInlineLevel {

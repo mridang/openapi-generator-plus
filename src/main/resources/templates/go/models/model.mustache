@@ -619,6 +619,12 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 	}
 	return string(a) == string(b)
 }
+
+// String returns the string form of the variant the union holds, so a printed union shows its
+// value. A model variant prints through its own String, which masks its secrets.
+func (o {{classname}}) String() string {
+	return fmt.Sprint(o.value)
+}
 {{/vendorExtensions.go.when.exclusiveUnions}}
 {{#vendorExtensions.go.when.bases}}
 // {{{vendorExtensions.go.docLine}}}
@@ -747,6 +753,12 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 		return false
 	}
 	return string(a) == string(b)
+}
+
+// String returns the string form of the variant the union holds, so a printed union shows its
+// value. A model variant prints through its own String, which masks its secrets.
+func (o {{classname}}) String() string {
+	return fmt.Sprint(o.value)
 }
 {{/vendorExtensions.go.when.bases}}
 {{#vendorExtensions.go.when.inclusiveUnions}}
@@ -880,6 +892,15 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 		return false
 	}
 	return string(a) == string(b)
+}
+
+// String returns the string form of the value the union holds, or of the list of them when it
+// retained several. A model variant prints through its own String, which masks its secrets.
+func (o {{classname}}) String() string {
+	if len(o.matchedInstances) == 1 {
+		return fmt.Sprint(o.matchedInstances[0])
+	}
+	return fmt.Sprint(o.matchedInstances)
 }
 {{/vendorExtensions.go.when.inclusiveUnions}}
 {{/vendorExtensions.goDecided}}

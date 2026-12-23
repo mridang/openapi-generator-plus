@@ -19,7 +19,7 @@ namespace PetstoreClient\Models;
 /**
  * The decision on an adoption, discriminated by outcome
  */
-class AdoptionResult implements \Ds\Hashable
+class AdoptionResult implements \Ds\Hashable, \Stringable
 {
     private const string DISCRIMINATOR_PROPERTY = 'outcome';
 
@@ -124,6 +124,16 @@ class AdoptionResult implements \Ds\Hashable
             );
         }
         return new self(\PetstoreClient\ObjectSerializer::deserialize($data, $class));
+    }
+
+    /**
+     * The string form names the class and shows the variant this union holds, as a model shows its
+     * properties. A model variant prints through its own string form, which masks its secrets.
+     */
+    public function __toString(): string
+    {
+        return (new \ReflectionClass($this))->getShortName()
+            . '(' . \PetstoreClient\ObjectSerializer::describeValue($this->actualInstance) . ')';
     }
 
     /**

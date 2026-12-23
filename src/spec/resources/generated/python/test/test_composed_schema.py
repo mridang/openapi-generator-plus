@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Optional
 
 import pytest
@@ -18,6 +19,7 @@ from petstore_client.models.medication import Medication
 from petstore_client.models.surgery import Surgery
 from petstore_client.models.text_choice import TextChoice
 from petstore_client.models.pet_treatment import PetTreatment
+from petstore_client.models.dossier_seconds import DossierSeconds
 from petstore_client.models.set_pet_avatar_thumbnail_request import (
     SetPetAvatarThumbnailRequest,
 )
@@ -358,6 +360,18 @@ class TestAnyOfPetTreatment:
         )
         built = PetTreatment(Medication(drugName="Amoxicillin", dosage="500mg"))
         assert decoded == built
+
+        matched = ObjectSerializer().deserialize("45.5", "DossierSeconds")
+        from_one = DossierSeconds(Decimal("45.5"))
+        assert matched == from_one
+        assert hash(matched) == hash(from_one)
+
+    @pytest.mark.bhv("unions070")
+    def test_the_string_form_of_a_model_that_holds_a_union_shows_the_value_the_union_holds(
+        self,
+    ) -> None:
+        reading = ObjectSerializer().deserialize('{"level":"high"}', "Reading")
+        assert "'high'" in str(reading)
 
     @pytest.mark.bhv("misc046")
     def test_unions_with_equal_content_compare_and_hash_equally_and_unequal_content_compares_unequal(

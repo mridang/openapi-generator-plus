@@ -985,6 +985,15 @@ class ComposedSchemaTest {
     fun twoUnionValuesBuiltFromTheSameDataCompareEqualDecodedOrBuiltByAFactory() = runBlocking<Unit> {
         assertEquals(json.decodeFromString<DryFood>("""{"foodType":"dry","weightKg":2.5}"""), json.decodeFromString<DryFood>("""{"foodType":"dry","weightKg":2.5}"""))
         assertEquals(PetFood.fromDryFood(DryFood(weightKg = 2.5)), PetFood.fromDryFood(DryFood(weightKg = 2.5)))
+        assertEquals(DossierSeconds.fromBigDecimal(java.math.BigDecimal("45.5")), json.decodeFromString<DossierSeconds>("45.5"))
+    }
+
+    @Test
+    @Tag("unions070")
+    @DisplayName("the string form of a model that holds a union shows the value the union holds")
+    fun theStringFormOfAModelThatHoldsAUnionShowsTheValueTheUnionHolds() = runBlocking<Unit> {
+        val text = json.decodeFromString<Reading>("""{"level":"high"}""").toString()
+        assertTrue(text.contains("ReadingLevel(high)"), text)
     }
 
     @Test

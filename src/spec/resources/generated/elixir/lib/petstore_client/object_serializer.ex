@@ -1541,6 +1541,9 @@ defmodule PetstoreClient.ObjectSerializer do
         end
       end)
       |> Enum.reverse()
+      # A value that several variants read as the same value is kept once, so a
+      # decoded value equals the one built from that value.
+      |> Enum.uniq()
 
     case matches do
       [] ->

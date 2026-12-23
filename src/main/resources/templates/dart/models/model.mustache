@@ -531,11 +531,32 @@ class {{classname}} {
   /// declared anyOf variants; it is re-encoded verbatim by [toJson].
   const {{classname}}(Object? actualInstance) : _value = actualInstance;
 
-  /// Returns the resolved variant of the union.
+  /// Returns the resolved variant of the union, the first that read the payload.
   Object? get actualInstance => _value;
 
+  /// Returns every variant that successfully decoded from the wire payload, in
+  /// declaration order. A value built in code holds the one it was built from.
+  List<Object?> get matchedInstances => List.unmodifiable(_retained);
+
+  List<Object?> get _retained => [_value];
+
 {{#variants}}
-{{>union_variant}}
+{{#accessors}}
+
+  /// Wraps a [{{{typeText}}}] as this union.
+  const {{classname}}.{{{constructorName}}}({{{typeText}}} value) : _value = value;
+
+  /// Whether a retained variant of this union is a [{{{typeText}}}].
+  bool get is{{{accessorName}}} => _retained.any((v) => v is {{{typeText}}});
+
+  /// The first retained [{{{typeText}}}], or null when no retained variant is one.
+  {{{typeText}}}? get as{{{accessorName}}} {
+    for (final v in _retained) {
+      if (v is {{{typeText}}}) return v;
+    }
+    return null;
+  }
+{{/accessors}}
 {{/variants}}
 
   /// Converts this union type back to its JSON wire value.
@@ -546,19 +567,25 @@ class {{classname}} {
   /// Accepts a base64 [String] for a `byte` variant, a [List] for an array
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory {{classname}}.fromJson(Object? json) {
+    /* anyOf is inclusive, so every variant that reads the payload is kept, in
+       declaration order; the first one is the value this union holds. */
+    final decoded = <Object?>[];
 {{#variants}}
     try {
-      return {{classname}}(
+      decoded.add(
 {{#decoded}}
         {{{.}}},
 {{/decoded}}
       );
     } catch (_) {}
 {{/variants}}
-    /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
-       matched the wire shape. Throw a SerializationException rather than
-       returning a silently-empty union that drops the payload. */
-    throw SerializationException('Data does not match any anyOf schemas for {{classname}}');
+    if (decoded.isEmpty) {
+      /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
+         matched the wire shape. Throw a SerializationException rather than
+         returning a silently-empty union that drops the payload. */
+      throw SerializationException('Data does not match any anyOf schemas for {{classname}}');
+    }
+    return _{{classname}}Decoded(decoded);
   }
 
   /// Re-encodes a decoded value to its JSON wire form. Byte values are
@@ -576,7 +603,8 @@ class {{classname}} {
     }
   }
 
-  /// Value-equality on the decoded payload. The wrapped value may be a
+  /// Value-equality on the value this union holds, so a union decoded from a
+  /// payload equals the one built from that value. The wrapped value may be a
   /// [Uint8List] (byte variant) or a [List] (array variant), whose built-in
   /// `==` is identity — so two unions decoded from identical wire bytes would
   /// otherwise compare unequal. `DeepCollectionEquality` compares those
@@ -594,6 +622,16 @@ class {{classname}} {
 
   @override
   String toString() => '{{classname}}($_value)';
+}
+
+/// A decoded [{{classname}}], which keeps every variant that read the payload.
+class _{{classname}}Decoded extends {{classname}} {
+  final List<Object?> _matched;
+
+  _{{classname}}Decoded(this._matched) : super(_matched.first);
+
+  @override
+  List<Object?> get _retained => _matched;
 }
 {{/vendorExtensions.dartModel.valueAnyOfs}}
 {{#vendorExtensions.dartModel.anyOfs}}
@@ -705,17 +743,31 @@ class {{classname}} {
     return {{classname}}._(decoded);
   }
 
-  /// Value equality on the retained variants, compared in order, so two unions
-  /// decoded from identical JSON are equal and hash equally.
+  /// Value equality on the retained variants, each value once and compared in
+  /// order, so two unions decoded from identical JSON are equal and hash
+  /// equally, and a payload that several variants read as the same value
+  /// equals the union built from that value.
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is {{classname}} &&
-        const DeepCollectionEquality().equals(_values, other._values);
+        const DeepCollectionEquality().equals(_distinct, other._distinct);
   }
 
   @override
-  int get hashCode => const DeepCollectionEquality().hash(_values);
+  int get hashCode => const DeepCollectionEquality().hash(_distinct);
+
+  /// The retained variants without the ones that equal an earlier one.
+  List<Object?> get _distinct {
+    const equality = DeepCollectionEquality();
+    final distinct = <Object?>[];
+    for (final value in _values) {
+      if (!distinct.any((held) => equality.equals(held, value))) {
+        distinct.add(value);
+      }
+    }
+    return distinct;
+  }
 
   @override
   String toString() => '{{classname}}($_values)';

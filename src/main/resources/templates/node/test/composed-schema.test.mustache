@@ -1,8 +1,9 @@
 {{>api_info}}
 
+import * as util from 'node:util';
 import { ObjectSerializer } from '../src/object-serializer{{importFileExtension}}';
 import { SerializationException } from '../src/errors/serialization-exception{{importFileExtension}}';
-import { PetWithOwner, PetFood, DryFood, WetFood, PetTreatment, TreatmentRecord, Medication, Surgery, Vehicle, Car, Boat, Truck, Shape, Circle, TitledDiscriminatedMembers, TracingConfiguration2, TracingConfigurationVariants, SlotChoice, TextChoice } from '../src/models/index{{importFileExtension}}';
+import { PetWithOwner, PetFood, DryFood, WetFood, PetTreatment, TreatmentRecord, Medication, Surgery, Vehicle, Car, Boat, Truck, Shape, Circle, TitledDiscriminatedMembers, TracingConfiguration2, TracingConfigurationVariants, SlotChoice, TextChoice, DossierSeconds, Reading } from '../src/models/index{{importFileExtension}}';
 
 describe('Composed Schema', () => {
   // -- oneOf with discriminator: PetFood --
@@ -643,6 +644,16 @@ describe('Composed Schema union accessors and equality', () => {
     const constructed = new PetTreatment(new Medication(data));
     expect(decoded.equals(decodedAgain)).toBe(true);
     expect(decoded.equals(constructed)).toBe(true);
+
+    const matched = ObjectSerializer.deserialize(45.5, DossierSeconds)!;
+    const fromOne = new DossierSeconds(matched.getActualInstance());
+    expect(matched.equals(fromOne)).toBe(true);
+  });
+
+  // bhv: unions070
+  test('the string form of a model that holds a union shows the value the union holds', () => {
+    const reading = ObjectSerializer.deserialize({ level: 'high' }, Reading)!;
+    expect(util.inspect(reading)).toContain("'high'");
   });
 
   // bhv: unions047

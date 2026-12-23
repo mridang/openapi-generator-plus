@@ -128,17 +128,31 @@ class Model2faSettingsValueValue {
     return Model2faSettingsValueValue._(decoded);
   }
 
-  /// Value equality on the retained variants, compared in order, so two unions
-  /// decoded from identical JSON are equal and hash equally.
+  /// Value equality on the retained variants, each value once and compared in
+  /// order, so two unions decoded from identical JSON are equal and hash
+  /// equally, and a payload that several variants read as the same value
+  /// equals the union built from that value.
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is Model2faSettingsValueValue &&
-        const DeepCollectionEquality().equals(_values, other._values);
+        const DeepCollectionEquality().equals(_distinct, other._distinct);
   }
 
   @override
-  int get hashCode => const DeepCollectionEquality().hash(_values);
+  int get hashCode => const DeepCollectionEquality().hash(_distinct);
+
+  /// The retained variants without the ones that equal an earlier one.
+  List<Object?> get _distinct {
+    const equality = DeepCollectionEquality();
+    final distinct = <Object?>[];
+    for (final value in _values) {
+      if (!distinct.any((held) => equality.equals(held, value))) {
+        distinct.add(value);
+      }
+    }
+    return distinct;
+  }
 
   @override
   String toString() => 'Model2faSettingsValueValue($_values)';

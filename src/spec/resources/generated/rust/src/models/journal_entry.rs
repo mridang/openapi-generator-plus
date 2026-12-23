@@ -13,7 +13,7 @@ use super::LinesEntry;
 use super::TextEntry;
 
 /// JournalEntry is a union type (anyOf).
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct JournalEntry {
     /// The `TextEntry` view of this anyOf, present when the payload
     /// satisfied that member schema. Its fields are merged into the composite
@@ -23,6 +23,22 @@ pub struct JournalEntry {
     /// satisfied that member schema. Its fields are merged into the composite
     /// object on serialize.
     pub lines_entry: Option<LinesEntry>,
+}
+
+/* Two values are equal when they are written the same way, so a payload that several members
+ * read as the same value equals the value built from one of them. */
+impl PartialEq for JournalEntry {
+    fn eq(&self, other: &Self) -> bool {
+        serde_json::to_string(self).ok() == serde_json::to_string(other).ok()
+    }
+}
+
+impl Eq for JournalEntry {}
+
+impl std::hash::Hash for JournalEntry {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        std::hash::Hash::hash(&serde_json::to_string(self).ok(), state);
+    }
 }
 
 impl serde::Serialize for JournalEntry {

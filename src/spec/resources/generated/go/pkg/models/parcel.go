@@ -135,3 +135,9 @@ func (o *Parcel) Equal(other *Parcel) bool {
 	}
 	return string(a) == string(b)
 }
+
+// String returns the string form of the variant the union holds, so a printed union shows its
+// value. A model variant prints through its own String, which masks its secrets.
+func (o Parcel) String() string {
+	return fmt.Sprint(o.value)
+}

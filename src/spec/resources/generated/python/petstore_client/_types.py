@@ -213,6 +213,20 @@ def hash_model(model: BaseModel) -> int:
     return hash((type(model), _freeze(model.__dict__)))
 
 
+def distinct_values(values: list[Any]) -> list[Any]:
+    """The values in order, without the ones that equal an earlier one."""
+    distinct: list[Any] = []
+    for value in values:
+        if not any(type(held) is type(value) and held == value for held in distinct):
+            distinct.append(value)
+    return distinct
+
+
+def hash_values(owner: type, values: list[Any]) -> int:
+    """The hash of the values an owner of that type holds, equal for equal values."""
+    return hash((owner, _freeze(values)))
+
+
 def _coerce_int_to_float(value: Any) -> Any:
     """Coerce an integral wire value to ``float`` for a strict-float field.
 

@@ -52,12 +52,30 @@ class DossierEnvelope(
     val actualInstance: Any?
         get() = matchedInstances.firstOrNull()
 
-    // Value equality: two wrappers are equal when they retain equal variants in the same order.
+    // Value equality on the values this union holds, each one once and in order: a payload that several
+    // variants read as the same value holds it once, so a decoded union equals the factory-built one.
     override fun equals(other: Any?): Boolean =
         this === other ||
-            (other is DossierEnvelope && deepEquals(matchedInstances, other.matchedInstances))
+            (other is DossierEnvelope && deepEquals(distinctInstances(), other.distinctInstances()))
 
-    override fun hashCode(): Int = deepHash(matchedInstances)
+    override fun hashCode(): Int = deepHash(distinctInstances())
+
+    // Names the union and shows the value it holds, or the list of them when the retained variants differ.
+    override fun toString(): String {
+        val held = distinctInstances()
+        return "DossierEnvelope(${if (held.size == 1) held[0] else held})"
+    }
+
+    // The retained variants without the ones that equal an earlier one.
+    private fun distinctInstances(): List<Any?> {
+        val distinct = mutableListOf<Any?>()
+        for (instance in matchedInstances) {
+            if (distinct.none { deepEquals(it, instance) }) {
+                distinct.add(instance)
+            }
+        }
+        return distinct
+    }
 
     private fun deepEquals(
         a: Any?,

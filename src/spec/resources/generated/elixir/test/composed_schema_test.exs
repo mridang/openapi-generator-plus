@@ -177,6 +177,14 @@ defmodule PetstoreClient.ComposedSchemaTest do
                PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
 
       assert built == PetstoreClient.ObjectSerializer.deserialize(json, "PetFood")
+      assert PetstoreClient.ObjectSerializer.deserialize("45.5", "DossierSeconds") == 45.5
+    end
+
+    @tag bhv: "unions070"
+    test "the string form of a model that holds a union shows the value the union holds" do
+      reading = PetstoreClient.ObjectSerializer.deserialize(~s({"level":"high"}), "Reading")
+
+      assert inspect(reading) =~ ~s("high")
     end
 
     @tag bhv: "misc292"

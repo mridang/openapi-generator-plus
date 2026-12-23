@@ -931,6 +931,20 @@ class ComposedSchemaTest {
             {{modelPackage}}.PetTreatment second =
                     serializer.deserialize(json, {{modelPackage}}.PetTreatment.class);
             assertThat(second).isEqualTo(first);
+            {{modelPackage}}.DossierSeconds matched =
+                    serializer.deserialize("45.5", {{modelPackage}}.DossierSeconds.class);
+            {{modelPackage}}.DossierSeconds built =
+                    {{modelPackage}}.DossierSeconds.ofBigDecimal(new java.math.BigDecimal("45.5"));
+            assertThat(matched).isEqualTo(built).hasSameHashCodeAs(built);
+        }
+
+        @Test
+        @Tag("unions070")
+        @DisplayName("the string form of a model that holds a union shows the value the union holds")
+        void theStringFormOfAModelThatHoldsAUnionShowsTheValueTheUnionHolds() {
+            {{modelPackage}}.Reading reading =
+                    serializer.deserialize("{\"level\":\"high\"}", {{modelPackage}}.Reading.class);
+            assertThat(String.valueOf(reading)).contains("level=ReadingLevel{high}");
         }
 
         @Test

@@ -531,7 +531,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}} {
     `#[serde(flatten)]` per member would emit a shared key TWICE (a duplicate
     JSON key) when two members declare it; the merge collapses it to a single
     key, with the last-declared member winning on a collision. }}
-#[derive(Debug, Clone, PartialEq, {{{vendorExtensions.rust.hashDerives}}}Default)]
+#[derive(Debug, Clone, Default)]
 pub struct {{classname}} {
 {{#variants}}
     /// The `{{{typeText}}}` view of this anyOf, present when the payload
@@ -540,6 +540,24 @@ pub struct {{classname}} {
     pub {{snakeName}}: Option<{{{typeText}}}>,
 {{/variants}}
 }
+
+/* Two values are equal when they are written the same way, so a payload that several members
+ * read as the same value equals the value built from one of them. */
+impl PartialEq for {{classname}} {
+    fn eq(&self, other: &Self) -> bool {
+        serde_json::to_string(self).ok() == serde_json::to_string(other).ok()
+    }
+}
+{{#vendorExtensions.rust.when.hashable}}
+
+impl Eq for {{classname}} {}
+
+impl std::hash::Hash for {{classname}} {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        std::hash::Hash::hash(&serde_json::to_string(self).ok(), state);
+    }
+}
+{{/vendorExtensions.rust.when.hashable}}
 
 {{! Hand-rolled Serialize: merge each retained member's serialized object into
     one map so the wire payload is the UNION of their fields. Members are merged

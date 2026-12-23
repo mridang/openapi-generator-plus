@@ -12,7 +12,7 @@
 use super::SlotChoice;
 
 /// SlotChoice2 is a union type (anyOf).
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct SlotChoice2 {
     /// The `SlotChoice` view of this anyOf, present when the payload
     /// satisfied that member schema. Its fields are merged into the composite
@@ -22,6 +22,14 @@ pub struct SlotChoice2 {
     /// satisfied that member schema. Its fields are merged into the composite
     /// object on serialize.
     pub crate_json_value_json_value: Option<crate::json_value::JsonValue>,
+}
+
+/* Two values are equal when they are written the same way, so a payload that several members
+ * read as the same value equals the value built from one of them. */
+impl PartialEq for SlotChoice2 {
+    fn eq(&self, other: &Self) -> bool {
+        serde_json::to_string(self).ok() == serde_json::to_string(other).ok()
+    }
 }
 
 impl serde::Serialize for SlotChoice2 {

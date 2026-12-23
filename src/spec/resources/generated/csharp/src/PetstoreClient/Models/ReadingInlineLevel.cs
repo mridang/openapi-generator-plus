@@ -16,28 +16,60 @@ namespace PetstoreClient.Models;
 [JsonConverter(typeof(ReadingInlineLevelConverter))]
 public record ReadingInlineLevel
 {
-    /// <summary>Value equality on the retained variants, in order. Records synthesize Equals(object) over this.</summary>
+    /// <summary>
+    /// Value equality on the values this union holds, each one once and in order: a payload that
+    /// several variants read as the same value holds it once, so a decoded union equals the one a
+    /// factory builds from the value. Records synthesize Equals(object) over this.
+    /// </summary>
     public virtual bool Equals(ReadingInlineLevel? other)
     {
         return other is not null
             && (
                 ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    MatchedInstances,
-                    other.MatchedInstances
+                    DistinctInstances(),
+                    other.DistinctInstances()
                 )
             );
     }
 
     public override int GetHashCode()
     {
-        return global::PetstoreClient.ObjectSerializer.StructuralHashCode(MatchedInstances);
+        return global::PetstoreClient.ObjectSerializer.StructuralHashCode(DistinctInstances());
     }
 
-    /// <summary>Keeps the class name as the string form, as a plain class does; a record would print its members.</summary>
+    /// <summary>Names the union and shows the value it holds, or the list of them when the retained variants differ.</summary>
     public override string ToString()
     {
-        return base.ToString() ?? string.Empty;
+        List<object> held = DistinctInstances();
+        return GetType().Name
+            + "{"
+            + global::PetstoreClient.ObjectSerializer.Describe(held.Count == 1 ? held[0] : held)
+            + "}";
+    }
+
+    /// <summary>The retained variants without the ones that equal an earlier one.</summary>
+    private List<object> DistinctInstances()
+    {
+        List<object> distinct = new List<object>();
+        foreach (object instance in MatchedInstances)
+        {
+            bool held = false;
+            foreach (object earlier in distinct)
+            {
+                if (global::PetstoreClient.ObjectSerializer.StructuralEquals(earlier, instance))
+                {
+                    held = true;
+                }
+            }
+
+            if (!held)
+            {
+                distinct.Add(instance);
+            }
+        }
+
+        return distinct;
     }
 
     /// <summary>
@@ -74,6 +106,14 @@ public record ReadingInlineLevel
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c>string</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static ReadingInlineLevel FromString(string value)
+    {
+        return new ReadingInlineLevel(new List<object> { value });
+    }
+
     /// <summary>Whether a retained variant is a <c>string</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsString()
@@ -85,7 +125,23 @@ public record ReadingInlineLevel
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public string? AsString()
     {
-        return MatchedInstances.OfType<string>().FirstOrDefault();
+        foreach (object instance in MatchedInstances)
+        {
+            if (instance is string variant)
+            {
+                return variant;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Wraps a <c>long</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static ReadingInlineLevel FromLong(long value)
+    {
+        return new ReadingInlineLevel(new List<object> { value });
     }
 
     /// <summary>Whether a retained variant is a <c>long</c>.</summary>
@@ -99,7 +155,15 @@ public record ReadingInlineLevel
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public long? AsLong()
     {
-        return MatchedInstances.OfType<long>().FirstOrDefault();
+        foreach (object instance in MatchedInstances)
+        {
+            if (instance is long variant)
+            {
+                return variant;
+            }
+        }
+
+        return null;
     }
 
     private sealed class ReadingInlineLevelConverter : JsonConverter<ReadingInlineLevel>

@@ -44,6 +44,9 @@ class LabelOrNote(
 
     override fun hashCode(): Int = deepHash(actualInstance)
 
+    // Names the union and shows the variant it holds; a model variant prints through its own string form.
+    override fun toString(): String = "LabelOrNote($actualInstance)"
+
     private fun deepEquals(
         a: Any?,
         b: Any?,

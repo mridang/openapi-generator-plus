@@ -10,6 +10,9 @@ use PetstoreClient\Models\Metadata;
 use PetstoreClient\Models\Surgery;
 use PetstoreClient\Models\PetFood;
 use PetstoreClient\Models\PetTreatment;
+use PetstoreClient\Models\DossierSeconds;
+use PetstoreClient\Models\Reading;
+use PetstoreClient\Models\ReadingLevel;
 use PetstoreClient\Models\TreatmentRecord;
 use PetstoreClient\Models\PetWithOwner;
 use PetstoreClient\Models\SetPetAvatarThumbnailRequest;
@@ -506,6 +509,11 @@ test('a union wrappers typed accessor returns the variant it holds and nothing f
 
     expect($food->asDryFood())->toBeNull();
     expect($food->asWetFood())->toBeInstanceOf(WetFood::class);
+
+    $seconds = DossierSeconds::fromFloat2(45.5);
+
+    expect($seconds->isFloat2())->toBeTrue();
+    expect($seconds->asFloat2())->toBe(45.5);
 })->group('unions040');
 
 test('a one Of without a discriminator decodes each JSON shape to the variant that describes it', function (): void {
@@ -645,7 +653,20 @@ test('two union values built from the same data compare equal decoded or built b
 
     expect($first == $second)->toBeTrue();
     expect($first == $other)->toBeFalse();
+
+    $matched = ObjectSerializer::deserialize('45.5', DossierSeconds::class);
+    \assert($matched instanceof DossierSeconds);
+    $built = DossierSeconds::fromFloat(45.5);
+
+    expect($matched->equals($built))->toBeTrue();
+    expect($matched->hash())->toBe($built->hash());
 })->group('unions045');
+
+test('the string form of a model that holds a union shows the value the union holds', function (): void {
+    $reading = new Reading(level: ReadingLevel::fromString('high'));
+
+    expect((string) $reading)->toContain("level=ReadingLevel('high')");
+})->group('unions070');
 
 test('when a payload matches several any Of variants each matching variant reports itself', function (): void {
     // anyOf matches one OR MORE schemas: a payload that co-satisfies BOTH

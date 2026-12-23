@@ -409,6 +409,18 @@ class PhpModelDescriptorTest {
     }
 
     @Test
+    void aSecondVariantOfOneTypeIsNumberedFromTwo() {
+        Map<String, Schema<?>> all = components(
+                "Either", oneOf(null, primitive("number", null).minimum(java.math.BigDecimal.TEN),
+                        primitive("number", null), string(null)));
+        DecidedModel either = model(all, "Either");
+        assertEquals(List.of("Float", "Float2", "String"),
+                either.variants().stream().map(DecidedModel.Variant::label).collect(java.util.stream.Collectors.toList()));
+        assertEquals("is_float($value)", either.variants().get(1).test());
+        assertEquals("float", either.variants().get(1).nativeType());
+    }
+
+    @Test
     void aFieldCopyReplacesItsOwnArgumentAndKeepsTheOthers() {
         Map<String, Schema<?>> props = new LinkedHashMap<>();
         props.put("first_name", string(null));

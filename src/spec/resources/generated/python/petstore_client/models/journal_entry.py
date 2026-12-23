@@ -21,7 +21,12 @@ from pydantic import (
     model_validator,
 )
 
-from petstore_client._types import ApiModel, hash_model, lenient_init
+from petstore_client._types import (
+    ApiModel,
+    distinct_values,
+    hash_values,
+    lenient_init,
+)
 
 
 class JournalEntry(ApiModel):
@@ -58,8 +63,24 @@ class JournalEntry(ApiModel):
         protected_namespaces=(),
     )
 
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, JournalEntry):
+            return NotImplemented
+        return self._distinct_instances() == other._distinct_instances()
+
     def __hash__(self) -> int:
-        return hash_model(self)
+        return hash_values(type(self), self._distinct_instances())
+
+    def _distinct_instances(self) -> List[Any]:
+        """The retained variants, each value once.
+
+        A payload that several variants read as the same value holds it once, so
+        a decoded union equals the one built from that value.
+        """
+        return distinct_values(
+            self.matched_instances
+            or ([self.actual_instance] if self.actual_instance is not None else [])
+        )
 
     @model_validator(mode="wrap")
     @classmethod

@@ -191,8 +191,9 @@ public class DossierSeconds {
     return java.util.Optional.empty();
   }
 
-  /* Value equality on the retained variants, in order, so two unions decoded
-   * from the same JSON compare equal (byte[] and List variants by content). */
+  /* Value equality on the values this union holds, each one once and in order: a payload that
+   * several variants read as the same value holds that value once, so a decoded union equals the
+   * one a factory builds from the value (byte[] and List variants by content). */
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -202,12 +203,43 @@ public class DossierSeconds {
       return false;
     }
     return com.example.petstore.ObjectSerializer.structuralEquals(
-        this.matchedInstances, other.matchedInstances);
+        this.distinctInstances(), other.distinctInstances());
   }
 
   @Override
   public int hashCode() {
-    return com.example.petstore.ObjectSerializer.structuralHashCode(matchedInstances);
+    return com.example.petstore.ObjectSerializer.structuralHashCode(distinctInstances());
+  }
+
+  /* The string form names the union and shows the value it holds, or the list of them when the
+   * retained variants differ; a model variant prints through its own string form, which masks
+   * its secrets. */
+  @Override
+  public String toString() {
+    java.util.List<Object> held = distinctInstances();
+    return getClass().getSimpleName()
+        + "{"
+        + com.example.petstore.ObjectSerializer.structuralToString(
+            held.size() == 1 ? held.get(0) : held)
+        + "}";
+  }
+
+  /* The retained variants without the ones that equal an earlier one. */
+  private java.util.List<Object> distinctInstances() {
+    java.util.List<Object> distinct = new java.util.ArrayList<>();
+    for (Object instance : matchedInstances) {
+      boolean held = false;
+      for (Object earlier : distinct) {
+        if (com.example.petstore.ObjectSerializer.structuralEquals(earlier, instance)) {
+          held = true;
+          break;
+        }
+      }
+      if (!held) {
+        distinct.add(instance);
+      }
+    }
+    return distinct;
   }
 
   /* Re-encode as the union of every retained variant's fields. When the

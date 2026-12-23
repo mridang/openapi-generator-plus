@@ -954,7 +954,8 @@ public final class ModelRenderer {
     /**
      * Gives each variant of a union the label of its factory, its native type and the expression that
      * tells it from the others, for a language that declares tests. A variant with no test is left
-     * out, and of two with one label the first stays.
+     * out, and of two with one label the later one takes a numeric suffix from 2, as a variant name
+     * does in every language (#299).
      */
     private void checkVariants(ModelId id, List<DecidedModel.Variant> variants) {
         Set<String> labels = new java.util.HashSet<>();
@@ -998,9 +999,11 @@ public final class ModelRenderer {
                     test = own[1];
                 }
             }
-            if (test != null && !labels.add(label)) {
-                label = null;
-                test = null;
+            if (test != null) {
+                String stem = label;
+                for (int n = 2; !labels.add(label); n++) {
+                    label = stem + n;
+                }
             }
             variant.checked(shape(type, false), declaredText, label, test == null ? null : text, test);
         }

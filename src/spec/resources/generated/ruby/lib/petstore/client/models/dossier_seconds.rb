@@ -135,6 +135,10 @@ module Petstore::Client
             next
           end
 
+          # A value that several variants read as the same value is kept once,
+          # so a decoded value equals the one built from that value.
+          matched.uniq!
+
           # Exactly one variant matched — return it bare so single-variant
           # callers see the same plain instance as before (no wrapper).
           return matched.first if matched.length == 1

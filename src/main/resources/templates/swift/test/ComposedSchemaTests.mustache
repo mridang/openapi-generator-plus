@@ -861,6 +861,18 @@ import Testing
 
         #expect(decoded == decodedAgain)
         #expect(decoded == built)
+
+        let lifetimeJson = Data("{\"seconds\":45.5}".utf8)
+        let lifetime = try JSONDecoder().decode(DossierLifetime.self, from: lifetimeJson)
+        #expect(lifetime.seconds == DossierSeconds.fromDouble(45.5))
+    }
+
+    /* The string form of a model that holds a union shows the value the union holds. */
+    // bhv: unions070
+    @Test("the string form of a model that holds a union shows the value the union holds")
+    func testTheStringFormOfAModelThatHoldsAUnionShowsTheValueTheUnionHolds() throws {
+        let reading = try JSONDecoder().decode(Reading.self, from: Data("{\"level\":\"high\"}".utf8))
+        #expect(String(describing: reading).contains("high"))
     }
 
     /* When a payload matches several variants of an anyOf composite, each matching variant reports itself as matched and keeps its value, while non-matching variants report nil. */

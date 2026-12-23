@@ -1131,6 +1131,28 @@ func TestComposedSchema_TwoUnionValuesBuiltFromTheSameDataCompareEqualDecodedOrB
 	if !a.Equal(&b) {
 		t.Errorf("expected the same data to compare equal, got %+v and %+v", a, b)
 	}
+	var matched models.DossierSeconds
+	if err := json.Unmarshal([]byte("45.5"), &matched); err != nil {
+		t.Fatalf("expected the number to decode, got %v", err)
+	}
+	built := models.NewDossierSecondsFromFloat64(45.5)
+	if !matched.Equal(&built) {
+		t.Errorf("expected the decoded value to equal the built one, got %+v and %+v", matched, built)
+	}
+}
+
+// The string form of a model that holds a union shows the value the union holds.
+// bhv: unions070
+func TestComposedSchema_TheStringFormOfAModelThatHoldsAUnionShowsTheValueTheUnionHolds(t *testing.T) {
+	t.Parallel()
+	level := models.NewReadingLevelFromString("high")
+	if got := level.String(); got != "high" {
+		t.Errorf("expected the union to print the value it holds, got %s", got)
+	}
+	reading := models.Reading{Level: level}
+	if got := reading.String(); !strings.Contains(got, `"level":"high"`) {
+		t.Errorf("expected the model to print the value its union holds, got %s", got)
+	}
 }
 
 // When a payload matches several variants of an anyOf composite, each matching variant reports itself as matched.

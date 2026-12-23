@@ -199,6 +199,15 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
         return global::{{packageName}}.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
+    /// <summary>Names the union and shows the variant it holds, as a model shows its properties.</summary>
+    public override string ToString()
+    {
+        return GetType().Name
+            + "{"
+            + global::{{packageName}}.ObjectSerializer.Describe(ActualInstance)
+            + "}";
+    }
+
     private sealed class {{classname}}Converter : JsonConverter<{{classname}}>
     {
         public override {{classname}}? Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
@@ -275,23 +284,55 @@ namespace {{packageName}}.Models;
 [JsonConverter(typeof({{classname}}Converter))]
 public record {{classname}}
 {
-    /// <summary>Value equality on the retained variants, in order. Records synthesize Equals(object) over this.</summary>
+    /// <summary>
+    /// Value equality on the values this union holds, each one once and in order: a payload that
+    /// several variants read as the same value holds it once, so a decoded union equals the one a
+    /// factory builds from the value. Records synthesize Equals(object) over this.
+    /// </summary>
     public virtual bool Equals({{classname}}? other)
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || global::{{packageName}}.ObjectSerializer.StructuralEquals(MatchedInstances, other.MatchedInstances));
+                || global::{{packageName}}.ObjectSerializer.StructuralEquals(DistinctInstances(), other.DistinctInstances()));
     }
 
     public override int GetHashCode()
     {
-        return global::{{packageName}}.ObjectSerializer.StructuralHashCode(MatchedInstances);
+        return global::{{packageName}}.ObjectSerializer.StructuralHashCode(DistinctInstances());
     }
 
-    /// <summary>Keeps the class name as the string form, as a plain class does; a record would print its members.</summary>
+    /// <summary>Names the union and shows the value it holds, or the list of them when the retained variants differ.</summary>
     public override string ToString()
     {
-        return base.ToString() ?? string.Empty;
+        List<object> held = DistinctInstances();
+        return GetType().Name
+            + "{"
+            + global::{{packageName}}.ObjectSerializer.Describe(held.Count == 1 ? held[0] : held)
+            + "}";
+    }
+
+    /// <summary>The retained variants without the ones that equal an earlier one.</summary>
+    private List<object> DistinctInstances()
+    {
+        List<object> distinct = new List<object>();
+        foreach (object instance in MatchedInstances)
+        {
+            bool held = false;
+            foreach (object earlier in distinct)
+            {
+                if (global::{{packageName}}.ObjectSerializer.StructuralEquals(earlier, instance))
+                {
+                    held = true;
+                }
+            }
+
+            if (!held)
+            {
+                distinct.Add(instance);
+            }
+        }
+
+        return distinct;
     }
 
     /// <summary>
@@ -329,6 +370,14 @@ public record {{classname}}
     }
 {{#vendorExtensions.cs.variantRows}}
 
+    /// <summary>Wraps a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static {{classname}} From{{name}}({{{typeText}}} value)
+    {
+        return new {{classname}}(new List<object> { value });
+    }
+
     /// <summary>Whether a retained variant is a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool Is{{name}}()
@@ -340,7 +389,15 @@ public record {{classname}}
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public {{{typeText}}}? As{{name}}()
     {
-        return MatchedInstances.OfType<{{{typeText}}}>().FirstOrDefault();
+        foreach (object instance in MatchedInstances)
+        {
+            if (instance is {{{patternText}}} variant)
+            {
+                return variant;
+            }
+        }
+
+        return null;
     }
 {{/vendorExtensions.cs.variantRows}}
 

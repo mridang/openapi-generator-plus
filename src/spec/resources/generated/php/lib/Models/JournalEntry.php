@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Models;
 
-class JournalEntry implements \Ds\Hashable
+class JournalEntry implements \Ds\Hashable, \Stringable
 {
     /** @return array<callable> */
     private static function anyOfCandidates(): array
@@ -141,27 +141,61 @@ class JournalEntry implements \Ds\Hashable
     }
 
     /**
-     * Whether $other holds the same content: every property is compared structurally, so nested
-     * models, lists, maps and date-times are compared by value. A value of another class, or null,
-     * is never equal.
+     * The matched variants without the ones that equal an earlier one: a payload that several
+     * variants read as the same value holds that value once.
+     *
+     * @return array<int, mixed>
      */
-    public function equals(mixed $other): bool
+    private function distinctInstances(): array
     {
-        return is_object($other)
-            && $other::class === static::class
-            && \PetstoreClient\ObjectSerializer::valuesEqual(get_object_vars($this), get_object_vars($other));
+        $distinct = [];
+        foreach ($this->matchedInstances as $instance) {
+            foreach ($distinct as $earlier) {
+                if (\PetstoreClient\ObjectSerializer::valuesEqual($earlier, $instance)) {
+                    continue 2;
+                }
+            }
+            $distinct[] = $instance;
+        }
+
+        return $distinct;
     }
 
     /**
-     * A hash that equal models share, so a Ds\Set or Ds\Map stores equal models once: it is built from
-     * the class and the string, integer and boolean properties, whose equal values are always identical.
+     * The string form names the class and shows the value this union holds, or the list of them
+     * when the matched variants differ. A model variant prints through its own string form, which
+     * masks its secrets.
+     */
+    public function __toString(): string
+    {
+        $held = $this->distinctInstances();
+
+        return (new \ReflectionClass($this))->getShortName()
+            . '(' . \PetstoreClient\ObjectSerializer::describeValue(count($held) === 1 ? $held[0] : $held) . ')';
+    }
+
+    /**
+     * Whether $other holds the same values, each one once and in order, so a union decoded from a
+     * payload equals the one a factory builds from the value. Nested models, lists, maps and
+     * date-times are compared by value. A value of another class, or null, is never equal.
+     */
+    public function equals(mixed $other): bool
+    {
+        return $other instanceof self
+            && $other::class === static::class
+            && \PetstoreClient\ObjectSerializer::valuesEqual($this->distinctInstances(), $other->distinctInstances());
+    }
+
+    /**
+     * A hash that equal unions share, so a Ds\Set or Ds\Map stores equal unions once: it is built from
+     * the class and the string, integer and boolean values held, whose equal values are always identical.
      */
     public function hash(): mixed
     {
         $parts = [static::class];
-        foreach (get_object_vars($this) as $name => $value) {
+        foreach ($this->distinctInstances() as $value) {
             if (is_string($value) || is_int($value) || is_bool($value)) {
-                $parts[] = $name . '=' . var_export($value, true);
+                $parts[] = var_export($value, true);
             }
         }
 

@@ -480,6 +480,12 @@ public class ComposedSchemaTest
         Assert.False(union.IsSurgery());
         Assert.Same(medication, union.AsMedication());
         Assert.Null(union.AsSurgery());
+
+        var level = ReadingLevel.FromString("high");
+
+        Assert.Equal("high", level.AsString());
+        Assert.False(level.IsLong());
+        Assert.Null(level.AsLong());
     }
 
     [Fact(
@@ -881,6 +887,12 @@ public class ComposedSchemaTest
         Assert.True(wrapped.IsMedication());
         Assert.False(wrapped.IsSurgery());
         Assert.Same(medication, wrapped.AsMedication());
+
+        var built = PetTreatment.FromMedication(medication);
+
+        Assert.True(built.IsMedication());
+        Assert.Same(medication, built.AsMedication());
+        Assert.Equal(7L, ReadingLevel.FromLong(7L).AsLong());
     }
 
     [Fact(
@@ -895,6 +907,23 @@ public class ComposedSchemaTest
         var built = new PetTreatment(new Medication { DrugName = "Amoxicillin", Dosage = "500mg" });
 
         Assert.Equal(built, decoded);
+
+        var matched = _serializer.Deserialize<DossierSeconds>("45.5");
+        var fromOne = DossierSeconds.FromDecimal(45.5m);
+
+        Assert.Equal(fromOne, matched);
+        Assert.Equal(fromOne.GetHashCode(), matched?.GetHashCode());
+    }
+
+    [Fact(
+        DisplayName = "the string form of a model that holds a union shows the value the union holds"
+    )]
+    [Trait("bhv", "unions070")]
+    public void TheStringFormOfAModelThatHoldsAUnionShowsTheValueTheUnionHolds()
+    {
+        var reading = new Reading { Level = ReadingLevel.FromString("high") };
+
+        Assert.Contains("Level=ReadingLevel{high}", reading.ToString());
     }
 
     [Fact(

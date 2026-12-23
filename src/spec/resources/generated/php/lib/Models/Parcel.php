@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Models;
 
-class Parcel implements \Ds\Hashable
+class Parcel implements \Ds\Hashable, \Stringable
 {
     private const string DISCRIMINATOR_PROPERTY = 'kind';
 
@@ -101,6 +101,16 @@ class Parcel implements \Ds\Hashable
         $class = (is_string($discValue) ? (self::DISCRIMINATOR_MAPPING[$discValue] ?? null) : null)
             ?? \PetstoreClient\Models\Letter::class;
         return new self(\PetstoreClient\ObjectSerializer::deserialize($data, $class));
+    }
+
+    /**
+     * The string form names the class and shows the variant this union holds, as a model shows its
+     * properties. A model variant prints through its own string form, which masks its secrets.
+     */
+    public function __toString(): string
+    {
+        return (new \ReflectionClass($this))->getShortName()
+            . '(' . \PetstoreClient\ObjectSerializer::describeValue($this->actualInstance) . ')';
     }
 
     /**

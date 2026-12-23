@@ -25,19 +25,27 @@ class WorkspaceChannels {
   /// declared anyOf variants; it is re-encoded verbatim by [toJson].
   const WorkspaceChannels(Object? actualInstance) : _value = actualInstance;
 
-  /// Returns the resolved variant of the union.
+  /// Returns the resolved variant of the union, the first that read the payload.
   Object? get actualInstance => _value;
+
+  /// Returns every variant that successfully decoded from the wire payload, in
+  /// declaration order. A value built in code holds the one it was built from.
+  List<Object?> get matchedInstances => List.unmodifiable(_retained);
+
+  List<Object?> get _retained => [_value];
 
   /// Wraps a [bool] as this union.
   const WorkspaceChannels.bool_(bool value) : _value = value;
 
-  /// Whether this union holds a [bool].
-  bool get isBool => _value is bool;
+  /// Whether a retained variant of this union is a [bool].
+  bool get isBool => _retained.any((v) => v is bool);
 
-  /// The held [bool], or null when this union holds another variant.
+  /// The first retained [bool], or null when no retained variant is one.
   bool? get asBool {
-    final v = _value;
-    return v is bool ? v : null;
+    for (final v in _retained) {
+      if (v is bool) return v;
+    }
+    return null;
   }
 
   /// Converts this union type back to its JSON wire value.
@@ -48,20 +56,26 @@ class WorkspaceChannels {
   /// Accepts a base64 [String] for a `byte` variant, a [List] for an array
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory WorkspaceChannels.fromJson(Object? json) {
+    /* anyOf is inclusive, so every variant that reads the payload is kept, in
+       declaration order; the first one is the value this union holds. */
+    final decoded = <Object?>[];
     try {
-      return WorkspaceChannels(
+      decoded.add(
         ((Object? e) => deserializeArray(e, (Object? e) => e as String))(json),
       );
     } catch (_) {}
     try {
-      return WorkspaceChannels(((Object? e) => e as bool)(json));
+      decoded.add(((Object? e) => e as bool)(json));
     } catch (_) {}
-    /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
-       matched the wire shape. Throw a SerializationException rather than
-       returning a silently-empty union that drops the payload. */
-    throw SerializationException(
-      'Data does not match any anyOf schemas for WorkspaceChannels',
-    );
+    if (decoded.isEmpty) {
+      /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
+         matched the wire shape. Throw a SerializationException rather than
+         returning a silently-empty union that drops the payload. */
+      throw SerializationException(
+        'Data does not match any anyOf schemas for WorkspaceChannels',
+      );
+    }
+    return _WorkspaceChannelsDecoded(decoded);
   }
 
   /// Re-encodes a decoded value to its JSON wire form. Byte values are
@@ -79,7 +93,8 @@ class WorkspaceChannels {
     }
   }
 
-  /// Value-equality on the decoded payload. The wrapped value may be a
+  /// Value-equality on the value this union holds, so a union decoded from a
+  /// payload equals the one built from that value. The wrapped value may be a
   /// [Uint8List] (byte variant) or a [List] (array variant), whose built-in
   /// `==` is identity — so two unions decoded from identical wire bytes would
   /// otherwise compare unequal. `DeepCollectionEquality` compares those
@@ -97,4 +112,14 @@ class WorkspaceChannels {
 
   @override
   String toString() => 'WorkspaceChannels($_value)';
+}
+
+/// A decoded [WorkspaceChannels], which keeps every variant that read the payload.
+class _WorkspaceChannelsDecoded extends WorkspaceChannels {
+  final List<Object?> _matched;
+
+  _WorkspaceChannelsDecoded(this._matched) : super(_matched.first);
+
+  @override
+  List<Object?> get _retained => _matched;
 }

@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Models;
 
-class DossierVerdict implements \Ds\Hashable
+class DossierVerdict implements \Ds\Hashable, \Stringable
 {
     /** @return array<callable> */
     private static function oneOfCandidates(): array
@@ -69,9 +69,47 @@ class DossierVerdict implements \Ds\Hashable
         return is_string($value) ? $value : null;
     }
 
+    /**
+     * Creates this union holding a String2.
+     */
+    public static function fromString2(string $value): self
+    {
+        return new self($value);
+    }
+
+    /**
+     * Whether this union holds a String2.
+     */
+    public function isString2(): bool
+    {
+        $value = $this->actualInstance;
+
+        return is_string($value);
+    }
+
+    /**
+     * The String2 this union holds, or null when it holds another variant.
+     */
+    public function asString2(): ?string
+    {
+        $value = $this->actualInstance;
+
+        return is_string($value) ? $value : null;
+    }
+
     public static function build(mixed $data): self
     {
         return new self(\PetstoreClient\ObjectSerializer::resolveOneOf($data, self::oneOfCandidates()));
+    }
+
+    /**
+     * The string form names the class and shows the variant this union holds, as a model shows its
+     * properties. A model variant prints through its own string form, which masks its secrets.
+     */
+    public function __toString(): string
+    {
+        return (new \ReflectionClass($this))->getShortName()
+            . '(' . \PetstoreClient\ObjectSerializer::describeValue($this->actualInstance) . ')';
     }
 
     /**

@@ -1096,8 +1096,8 @@ field petstore::models::DossierRecord::window: f64
 field petstore::models::DossierRemainder::form: Option<petstore::models::DossierFormType>
 field petstore::models::DossierRemainder::other: Option<String>
 field petstore::models::DossierRemainder::seal: Option<Vec<u8>>
-field petstore::models::DossierSeconds::rust_decimal_decimal2: Option<f64>
-field petstore::models::DossierSeconds::rust_decimal_decimal: Option<f64>
+field petstore::models::DossierSeconds::f642: Option<f64>
+field petstore::models::DossierSeconds::f64: Option<f64>
 field petstore::models::DossierSigner::initials: Option<String>
 field petstore::models::DossierStanding::credit: String
 field petstore::models::DossierStep::effect: Option<petstore::models::DossierStepEffectEnum>
@@ -5953,7 +5953,6 @@ impl StructuralPartialEq for petstore::models::DecimalContainers
 impl StructuralPartialEq for petstore::models::Default
 impl StructuralPartialEq for petstore::models::DefaultedUnionHolder
 impl StructuralPartialEq for petstore::models::Defaults
-impl StructuralPartialEq for petstore::models::DefaultsMeasure
 impl StructuralPartialEq for petstore::models::DefaultsModeEnum
 impl StructuralPartialEq for petstore::models::DefaultsModesEnum
 impl StructuralPartialEq for petstore::models::Department
@@ -5963,8 +5962,6 @@ impl StructuralPartialEq for petstore::models::DocumentShapesModeEnum
 impl StructuralPartialEq for petstore::models::DocumentShapesSignersEnum
 impl StructuralPartialEq for petstore::models::DossierClassification
 impl StructuralPartialEq for petstore::models::DossierClassificationTemplateEnum
-impl StructuralPartialEq for petstore::models::DossierEither
-impl StructuralPartialEq for petstore::models::DossierEnvelope
 impl StructuralPartialEq for petstore::models::DossierFormType
 impl StructuralPartialEq for petstore::models::DossierHighlight
 impl StructuralPartialEq for petstore::models::DossierHighlightSubject
@@ -5977,7 +5974,6 @@ impl StructuralPartialEq for petstore::models::DossierOriginSystemEnum
 impl StructuralPartialEq for petstore::models::DossierParcel
 impl StructuralPartialEq for petstore::models::DossierRecord
 impl StructuralPartialEq for petstore::models::DossierRemainder
-impl StructuralPartialEq for petstore::models::DossierSeconds
 impl StructuralPartialEq for petstore::models::DossierSigner
 impl StructuralPartialEq for petstore::models::DossierStanding
 impl StructuralPartialEq for petstore::models::DossierStep
@@ -6006,7 +6002,6 @@ impl StructuralPartialEq for petstore::models::GetStagingPetInfoServerModel
 impl StructuralPartialEq for petstore::models::GetWorkspaceWindowParameter
 impl StructuralPartialEq for petstore::models::IPAM
 impl StructuralPartialEq for petstore::models::IdOrCode
-impl StructuralPartialEq for petstore::models::JournalEntry
 impl StructuralPartialEq for petstore::models::Label
 impl StructuralPartialEq for petstore::models::LabelFilter
 impl StructuralPartialEq for petstore::models::LabelMatch
@@ -6022,7 +6017,6 @@ impl StructuralPartialEq for petstore::models::Medication
 impl StructuralPartialEq for petstore::models::MemberNotFound
 impl StructuralPartialEq for petstore::models::Memo
 impl StructuralPartialEq for petstore::models::Metadata
-impl StructuralPartialEq for petstore::models::Model2faSettingsValueValue
 impl StructuralPartialEq for petstore::models::ModelResult
 impl StructuralPartialEq for petstore::models::Moments
 impl StructuralPartialEq for petstore::models::NativeValues
@@ -6063,7 +6057,6 @@ impl StructuralPartialEq for petstore::models::PetPassport
 impl StructuralPartialEq for petstore::models::PetStatusEnum
 impl StructuralPartialEq for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
 impl StructuralPartialEq for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-impl StructuralPartialEq for petstore::models::PetTreatment
 impl StructuralPartialEq for petstore::models::PetWithOwner
 impl StructuralPartialEq for petstore::models::PetWithOwnerStatusEnum
 impl StructuralPartialEq for petstore::models::Phase2
@@ -6084,9 +6077,6 @@ impl StructuralPartialEq for petstore::models::QuotaRolesValue
 impl StructuralPartialEq for petstore::models::Range
 impl StructuralPartialEq for petstore::models::Rank
 impl StructuralPartialEq for petstore::models::Reading
-impl StructuralPartialEq for petstore::models::ReadingInlineLevel
-impl StructuralPartialEq for petstore::models::ReadingLevel
-impl StructuralPartialEq for petstore::models::ReadingShape
 impl StructuralPartialEq for petstore::models::Reference
 impl StructuralPartialEq for petstore::models::RegisterPetWebhookRequest
 impl StructuralPartialEq for petstore::models::RejectedAdoption
@@ -6114,7 +6104,6 @@ impl StructuralPartialEq for petstore::models::Ship
 impl StructuralPartialEq for petstore::models::Shipment
 impl StructuralPartialEq for petstore::models::Slot
 impl StructuralPartialEq for petstore::models::SlotChoice
-impl StructuralPartialEq for petstore::models::SlotChoice2
 impl StructuralPartialEq for petstore::models::Sparse
 impl StructuralPartialEq for petstore::models::Square
 impl StructuralPartialEq for petstore::models::Stage
@@ -6156,7 +6145,6 @@ impl StructuralPartialEq for petstore::models::TrackEntry
 impl StructuralPartialEq for petstore::models::TrackEntryMediumEnum
 impl StructuralPartialEq for petstore::models::TrackEntryTypeEnum
 impl StructuralPartialEq for petstore::models::TreatmentChoice
-impl StructuralPartialEq for petstore::models::TreatmentRecord
 impl StructuralPartialEq for petstore::models::TreeNode
 impl StructuralPartialEq for petstore::models::Truck
 impl StructuralPartialEq for petstore::models::UnexpectedFailure
@@ -6173,7 +6161,6 @@ impl StructuralPartialEq for petstore::models::WeeklyRestriction
 impl StructuralPartialEq for petstore::models::WetFood
 impl StructuralPartialEq for petstore::models::WireNameShapes
 impl StructuralPartialEq for petstore::models::Workspace
-impl StructuralPartialEq for petstore::models::WorkspaceChannels
 impl StructuralPartialEq for petstore::models::WorkspaceOutcomeEnum
 impl StructuralPartialEq for petstore::models::Wrapper
 impl StructuralPartialEq for petstore::models::WrapperInner

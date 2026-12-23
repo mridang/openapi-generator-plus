@@ -16,7 +16,7 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Models;
 
-class SetPetAvatarThumbnailRequest implements \Ds\Hashable
+class SetPetAvatarThumbnailRequest implements \Ds\Hashable, \Stringable
 {
     /**
      * The `format: byte` variants of this oneOf: the actual instance holds raw
@@ -81,6 +81,16 @@ class SetPetAvatarThumbnailRequest implements \Ds\Hashable
     public static function build(mixed $data): self
     {
         return new self(\PetstoreClient\ObjectSerializer::resolveOneOf($data, self::oneOfCandidates()));
+    }
+
+    /**
+     * The string form names the class and shows the variant this union holds, as a model shows its
+     * properties. A model variant prints through its own string form, which masks its secrets.
+     */
+    public function __toString(): string
+    {
+        return (new \ReflectionClass($this))->getShortName()
+            . '(' . \PetstoreClient\ObjectSerializer::describeValue($this->actualInstance) . ')';
     }
 
     /**

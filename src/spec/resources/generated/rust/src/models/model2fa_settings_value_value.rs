@@ -13,7 +13,7 @@ use super::Note;
 use super::Tagged;
 
 /// Model2faSettingsValueValue is a union type (anyOf).
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct Model2faSettingsValueValue {
     /// The `Note` view of this anyOf, present when the payload
     /// satisfied that member schema. Its fields are merged into the composite
@@ -23,6 +23,22 @@ pub struct Model2faSettingsValueValue {
     /// satisfied that member schema. Its fields are merged into the composite
     /// object on serialize.
     pub tagged: Option<Tagged>,
+}
+
+/* Two values are equal when they are written the same way, so a payload that several members
+ * read as the same value equals the value built from one of them. */
+impl PartialEq for Model2faSettingsValueValue {
+    fn eq(&self, other: &Self) -> bool {
+        serde_json::to_string(self).ok() == serde_json::to_string(other).ok()
+    }
+}
+
+impl Eq for Model2faSettingsValueValue {}
+
+impl std::hash::Hash for Model2faSettingsValueValue {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        std::hash::Hash::hash(&serde_json::to_string(self).ok(), state);
+    }
 }
 
 impl serde::Serialize for Model2faSettingsValueValue {

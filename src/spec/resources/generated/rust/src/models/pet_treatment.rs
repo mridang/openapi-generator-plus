@@ -13,7 +13,7 @@ use super::Medication;
 use super::Surgery;
 
 /// PetTreatment A treatment that can match a medication, a surgery, or both
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct PetTreatment {
     /// The `Medication` view of this anyOf, present when the payload
     /// satisfied that member schema. Its fields are merged into the composite
@@ -23,6 +23,22 @@ pub struct PetTreatment {
     /// satisfied that member schema. Its fields are merged into the composite
     /// object on serialize.
     pub surgery: Option<Surgery>,
+}
+
+/* Two values are equal when they are written the same way, so a payload that several members
+ * read as the same value equals the value built from one of them. */
+impl PartialEq for PetTreatment {
+    fn eq(&self, other: &Self) -> bool {
+        serde_json::to_string(self).ok() == serde_json::to_string(other).ok()
+    }
+}
+
+impl Eq for PetTreatment {}
+
+impl std::hash::Hash for PetTreatment {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        std::hash::Hash::hash(&serde_json::to_string(self).ok(), state);
+    }
 }
 
 impl serde::Serialize for PetTreatment {

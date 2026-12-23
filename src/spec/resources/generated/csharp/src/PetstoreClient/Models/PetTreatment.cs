@@ -19,28 +19,60 @@ namespace PetstoreClient.Models;
 [JsonConverter(typeof(PetTreatmentConverter))]
 public record PetTreatment
 {
-    /// <summary>Value equality on the retained variants, in order. Records synthesize Equals(object) over this.</summary>
+    /// <summary>
+    /// Value equality on the values this union holds, each one once and in order: a payload that
+    /// several variants read as the same value holds it once, so a decoded union equals the one a
+    /// factory builds from the value. Records synthesize Equals(object) over this.
+    /// </summary>
     public virtual bool Equals(PetTreatment? other)
     {
         return other is not null
             && (
                 ReferenceEquals(this, other)
                 || global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                    MatchedInstances,
-                    other.MatchedInstances
+                    DistinctInstances(),
+                    other.DistinctInstances()
                 )
             );
     }
 
     public override int GetHashCode()
     {
-        return global::PetstoreClient.ObjectSerializer.StructuralHashCode(MatchedInstances);
+        return global::PetstoreClient.ObjectSerializer.StructuralHashCode(DistinctInstances());
     }
 
-    /// <summary>Keeps the class name as the string form, as a plain class does; a record would print its members.</summary>
+    /// <summary>Names the union and shows the value it holds, or the list of them when the retained variants differ.</summary>
     public override string ToString()
     {
-        return base.ToString() ?? string.Empty;
+        List<object> held = DistinctInstances();
+        return GetType().Name
+            + "{"
+            + global::PetstoreClient.ObjectSerializer.Describe(held.Count == 1 ? held[0] : held)
+            + "}";
+    }
+
+    /// <summary>The retained variants without the ones that equal an earlier one.</summary>
+    private List<object> DistinctInstances()
+    {
+        List<object> distinct = new List<object>();
+        foreach (object instance in MatchedInstances)
+        {
+            bool held = false;
+            foreach (object earlier in distinct)
+            {
+                if (global::PetstoreClient.ObjectSerializer.StructuralEquals(earlier, instance))
+                {
+                    held = true;
+                }
+            }
+
+            if (!held)
+            {
+                distinct.Add(instance);
+            }
+        }
+
+        return distinct;
     }
 
     /// <summary>
@@ -77,6 +109,14 @@ public record PetTreatment
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c>Medication</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static PetTreatment FromMedication(Medication value)
+    {
+        return new PetTreatment(new List<object> { value });
+    }
+
     /// <summary>Whether a retained variant is a <c>Medication</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsMedication()
@@ -88,7 +128,23 @@ public record PetTreatment
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Medication? AsMedication()
     {
-        return MatchedInstances.OfType<Medication>().FirstOrDefault();
+        foreach (object instance in MatchedInstances)
+        {
+            if (instance is Medication variant)
+            {
+                return variant;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Wraps a <c>Surgery</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static PetTreatment FromSurgery(Surgery value)
+    {
+        return new PetTreatment(new List<object> { value });
     }
 
     /// <summary>Whether a retained variant is a <c>Surgery</c>.</summary>
@@ -102,7 +158,15 @@ public record PetTreatment
     /// <returns>The variant, or null when no retained variant is one.</returns>
     public Surgery? AsSurgery()
     {
-        return MatchedInstances.OfType<Surgery>().FirstOrDefault();
+        foreach (object instance in MatchedInstances)
+        {
+            if (instance is Surgery variant)
+            {
+                return variant;
+            }
+        }
+
+        return null;
     }
 
     private sealed class PetTreatmentConverter : JsonConverter<PetTreatment>

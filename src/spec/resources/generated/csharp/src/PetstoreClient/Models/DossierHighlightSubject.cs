@@ -94,6 +94,15 @@ public class DossierHighlightSubject(object value)
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
+    /// <summary>Names the union and shows the variant it holds, as a model shows its properties.</summary>
+    public override string ToString()
+    {
+        return GetType().Name
+            + "{"
+            + global::PetstoreClient.ObjectSerializer.Describe(ActualInstance)
+            + "}";
+    }
+
     private sealed class DossierHighlightSubjectConverter : JsonConverter<DossierHighlightSubject>
     {
         public override DossierHighlightSubject? Read(

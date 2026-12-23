@@ -25,31 +25,41 @@ class DossierSeconds {
   /// declared anyOf variants; it is re-encoded verbatim by [toJson].
   const DossierSeconds(Object? actualInstance) : _value = actualInstance;
 
-  /// Returns the resolved variant of the union.
+  /// Returns the resolved variant of the union, the first that read the payload.
   Object? get actualInstance => _value;
+
+  /// Returns every variant that successfully decoded from the wire payload, in
+  /// declaration order. A value built in code holds the one it was built from.
+  List<Object?> get matchedInstances => List.unmodifiable(_retained);
+
+  List<Object?> get _retained => [_value];
 
   /// Wraps a [double] as this union.
   const DossierSeconds.double_(double value) : _value = value;
 
-  /// Whether this union holds a [double].
-  bool get isDouble => _value is double;
+  /// Whether a retained variant of this union is a [double].
+  bool get isDouble => _retained.any((v) => v is double);
 
-  /// The held [double], or null when this union holds another variant.
+  /// The first retained [double], or null when no retained variant is one.
   double? get asDouble {
-    final v = _value;
-    return v is double ? v : null;
+    for (final v in _retained) {
+      if (v is double) return v;
+    }
+    return null;
   }
 
   /// Wraps a [double] as this union.
   const DossierSeconds.double2(double value) : _value = value;
 
-  /// Whether this union holds a [double].
-  bool get isDouble2 => _value is double;
+  /// Whether a retained variant of this union is a [double].
+  bool get isDouble2 => _retained.any((v) => v is double);
 
-  /// The held [double], or null when this union holds another variant.
+  /// The first retained [double], or null when no retained variant is one.
   double? get asDouble2 {
-    final v = _value;
-    return v is double ? v : null;
+    for (final v in _retained) {
+      if (v is double) return v;
+    }
+    return null;
   }
 
   /// Converts this union type back to its JSON wire value.
@@ -60,18 +70,24 @@ class DossierSeconds {
   /// Accepts a base64 [String] for a `byte` variant, a [List] for an array
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory DossierSeconds.fromJson(Object? json) {
+    /* anyOf is inclusive, so every variant that reads the payload is kept, in
+       declaration order; the first one is the value this union holds. */
+    final decoded = <Object?>[];
     try {
-      return DossierSeconds(readDouble(json));
+      decoded.add(readDouble(json));
     } catch (_) {}
     try {
-      return DossierSeconds(readDouble(json));
+      decoded.add(readDouble(json));
     } catch (_) {}
-    /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
-       matched the wire shape. Throw a SerializationException rather than
-       returning a silently-empty union that drops the payload. */
-    throw SerializationException(
-      'Data does not match any anyOf schemas for DossierSeconds',
-    );
+    if (decoded.isEmpty) {
+      /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
+         matched the wire shape. Throw a SerializationException rather than
+         returning a silently-empty union that drops the payload. */
+      throw SerializationException(
+        'Data does not match any anyOf schemas for DossierSeconds',
+      );
+    }
+    return _DossierSecondsDecoded(decoded);
   }
 
   /// Re-encodes a decoded value to its JSON wire form. Byte values are
@@ -89,7 +105,8 @@ class DossierSeconds {
     }
   }
 
-  /// Value-equality on the decoded payload. The wrapped value may be a
+  /// Value-equality on the value this union holds, so a union decoded from a
+  /// payload equals the one built from that value. The wrapped value may be a
   /// [Uint8List] (byte variant) or a [List] (array variant), whose built-in
   /// `==` is identity — so two unions decoded from identical wire bytes would
   /// otherwise compare unequal. `DeepCollectionEquality` compares those
@@ -107,4 +124,14 @@ class DossierSeconds {
 
   @override
   String toString() => 'DossierSeconds($_value)';
+}
+
+/// A decoded [DossierSeconds], which keeps every variant that read the payload.
+class _DossierSecondsDecoded extends DossierSeconds {
+  final List<Object?> _matched;
+
+  _DossierSecondsDecoded(this._matched) : super(_matched.first);
+
+  @override
+  List<Object?> get _retained => _matched;
 }

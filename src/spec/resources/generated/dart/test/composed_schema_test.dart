@@ -1088,6 +1088,22 @@ void main() {
         );
 
         expect(decoded, equals(built));
+
+        final matched = DossierSeconds.fromJson(45.5);
+        final fromOne = DossierSeconds.double_(45.5);
+
+        expect(matched, equals(fromOne));
+        expect(matched.hashCode, equals(fromOne.hashCode));
+      },
+    );
+
+    test(
+      'the string form of a model that holds a union shows the value the union holds',
+      tags: ['unions070'],
+      () {
+        final reading = Reading.fromJson(<String, dynamic>{'level': 'high'});
+
+        expect(reading.toString(), contains('level: ReadingLevel(high)'));
       },
     );
 
@@ -1106,6 +1122,11 @@ void main() {
         expect(treatment.asMedication?.drugName, equals('Amoxicillin'));
         expect(treatment.asSurgery?.procedureName, equals('Spay'));
         expect(treatment.matchedInstances, hasLength(2));
+        expect(
+          DossierSeconds.fromJson(45.5).matchedInstances,
+          equals([45.5, 45.5]),
+        );
+        expect(DossierSeconds.double_(45.5).matchedInstances, equals([45.5]));
 
         final partial = PetTreatment.fromJson(<String, dynamic>{
           'drugName': 'Amoxicillin',

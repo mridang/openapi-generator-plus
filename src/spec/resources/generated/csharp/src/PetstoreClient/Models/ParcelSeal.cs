@@ -89,6 +89,15 @@ public class ParcelSeal(object value) : IEquatable<ParcelSeal>, global::Petstore
         return global::PetstoreClient.ObjectSerializer.StructuralHashCode(ActualInstance);
     }
 
+    /// <summary>Names the union and shows the variant it holds, as a model shows its properties.</summary>
+    public override string ToString()
+    {
+        return GetType().Name
+            + "{"
+            + global::PetstoreClient.ObjectSerializer.Describe(ActualInstance)
+            + "}";
+    }
+
     private sealed class ParcelSealConverter : JsonConverter<ParcelSeal>
     {
         public override ParcelSeal? Read(

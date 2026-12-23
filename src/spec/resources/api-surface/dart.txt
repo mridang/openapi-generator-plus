@@ -854,6 +854,7 @@ DefaultsMeasure::DefaultsMeasure(Object? actualInstance)
 DefaultsMeasure::DefaultsMeasure.fromJson(Object? json)
 DefaultsMeasure::DefaultsMeasure.int(int value)
 DefaultsMeasure::DefaultsMeasure.string(String value)
+DefaultsMeasure::List<Object?> get matchedInstances
 DefaultsMeasure::Object? get actualInstance
 DefaultsMeasure::Object? toJson()
 DefaultsMeasure::String toString()
@@ -1116,6 +1117,7 @@ DossierSeconds::DossierSeconds(Object? actualInstance)
 DossierSeconds::DossierSeconds.double2(double value)
 DossierSeconds::DossierSeconds.double_(double value)
 DossierSeconds::DossierSeconds.fromJson(Object? json)
+DossierSeconds::List<Object?> get matchedInstances
 DossierSeconds::Object? get actualInstance
 DossierSeconds::Object? toJson()
 DossierSeconds::String toString()
@@ -3141,6 +3143,7 @@ Reading::final ReadingInlineLevel? inlineLevel
 Reading::final ReadingLevel level
 Reading::final ReadingShape? shape
 Reading::int get hashCode
+ReadingInlineLevel::List<Object?> get matchedInstances
 ReadingInlineLevel::Object? get actualInstance
 ReadingInlineLevel::Object? toJson()
 ReadingInlineLevel::ReadingInlineLevel(Object? actualInstance)
@@ -3154,6 +3157,7 @@ ReadingInlineLevel::bool get isInt
 ReadingInlineLevel::bool get isString
 ReadingInlineLevel::int get hashCode
 ReadingInlineLevel::int? get asInt
+ReadingLevel::List<Object?> get matchedInstances
 ReadingLevel::Object? get actualInstance
 ReadingLevel::Object? toJson()
 ReadingLevel::ReadingLevel(Object? actualInstance)
@@ -3167,6 +3171,7 @@ ReadingLevel::bool get isInt
 ReadingLevel::bool get isString
 ReadingLevel::int get hashCode
 ReadingLevel::int? get asInt
+ReadingShape::List<Object?> get matchedInstances
 ReadingShape::Object? get actualInstance
 ReadingShape::Object? toJson()
 ReadingShape::ReadingShape(Object? actualInstance)
@@ -4531,6 +4536,7 @@ Workspace::final Thread? worker
 Workspace::final WorkspaceChannels? channels
 Workspace::final WorkspaceOutcomeEnum? outcome
 Workspace::int get hashCode
+WorkspaceChannels::List<Object?> get matchedInstances
 WorkspaceChannels::Object? get actualInstance
 WorkspaceChannels::Object? toJson()
 WorkspaceChannels::String toString()

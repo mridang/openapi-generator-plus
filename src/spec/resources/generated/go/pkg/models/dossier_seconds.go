@@ -34,13 +34,13 @@ func NewDossierSeconds(matchedInstances ...any) DossierSeconds {
 	return DossierSeconds{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-// NewDossierSecondsFromDecimal builds the union from a float64 variant.
-func NewDossierSecondsFromDecimal(value float64) DossierSeconds {
+// NewDossierSecondsFromFloat64 builds the union from a float64 variant.
+func NewDossierSecondsFromFloat64(value float64) DossierSeconds {
 	return DossierSeconds{matchedInstances: []any{value}}
 }
 
-// AsDecimal returns the first retained float64 variant, and false when the union holds none.
-func (o DossierSeconds) AsDecimal() (float64, bool) {
+// AsFloat64 returns the first retained float64 variant, and false when the union holds none.
+func (o DossierSeconds) AsFloat64() (float64, bool) {
 	for _, instance := range o.matchedInstances {
 		if value, ok := instance.(float64); ok {
 			return value, true
@@ -50,19 +50,19 @@ func (o DossierSeconds) AsDecimal() (float64, bool) {
 	return none, false
 }
 
-// IsDecimal reports whether the union holds a float64 variant.
-func (o DossierSeconds) IsDecimal() bool {
-	_, ok := o.AsDecimal()
+// IsFloat64 reports whether the union holds a float64 variant.
+func (o DossierSeconds) IsFloat64() bool {
+	_, ok := o.AsFloat64()
 	return ok
 }
 
-// NewDossierSecondsFromDecimal2 builds the union from a float64 variant.
-func NewDossierSecondsFromDecimal2(value float64) DossierSeconds {
+// NewDossierSecondsFromFloat642 builds the union from a float64 variant.
+func NewDossierSecondsFromFloat642(value float64) DossierSeconds {
 	return DossierSeconds{matchedInstances: []any{value}}
 }
 
-// AsDecimal2 returns the first retained float64 variant, and false when the union holds none.
-func (o DossierSeconds) AsDecimal2() (float64, bool) {
+// AsFloat642 returns the first retained float64 variant, and false when the union holds none.
+func (o DossierSeconds) AsFloat642() (float64, bool) {
 	for _, instance := range o.matchedInstances {
 		if value, ok := instance.(float64); ok {
 			return value, true
@@ -72,9 +72,9 @@ func (o DossierSeconds) AsDecimal2() (float64, bool) {
 	return none, false
 }
 
-// IsDecimal2 reports whether the union holds a float64 variant.
-func (o DossierSeconds) IsDecimal2() bool {
-	_, ok := o.AsDecimal2()
+// IsFloat642 reports whether the union holds a float64 variant.
+func (o DossierSeconds) IsFloat642() bool {
+	_, ok := o.AsFloat642()
 	return ok
 }
 
@@ -164,4 +164,13 @@ func (o *DossierSeconds) Equal(other *DossierSeconds) bool {
 		return false
 	}
 	return string(a) == string(b)
+}
+
+// String returns the string form of the value the union holds, or of the list of them when it
+// retained several. A model variant prints through its own String, which masks its secrets.
+func (o DossierSeconds) String() string {
+	if len(o.matchedInstances) == 1 {
+		return fmt.Sprint(o.matchedInstances[0])
+	}
+	return fmt.Sprint(o.matchedInstances)
 }

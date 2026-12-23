@@ -64,9 +64,11 @@ export class WorkspaceChannels {
   }
 
   /**
-   * Value equality: two composites are equal when they retain equal variants
-   * in the same order, each compared by value (see __variantEquals): a model
-   * by its own equals(), an array or a plain object member by member.
+   * Value equality: two composites are equal when they hold equal values in
+   * the same order, each one once and compared by value (see __variantEquals):
+   * a model by its own equals(), an array or a plain object member by member.
+   * A payload that several variants read as the same value holds it once, so a
+   * decoded composite equals the one built from that value.
    */
   equals(other: unknown): boolean {
     if (this === other) {
@@ -75,12 +77,31 @@ export class WorkspaceChannels {
     if (!(other instanceof WorkspaceChannels)) {
       return false;
     }
-    if (this.matchedInstances.length !== other.matchedInstances.length) {
+    const mine = this.__distinctInstances();
+    const theirs = other.__distinctInstances();
+    if (mine.length !== theirs.length) {
       return false;
     }
-    return this.matchedInstances.every((item, index) =>
-      WorkspaceChannels.__variantEquals(item, other.matchedInstances[index]),
+    return mine.every((item, index) =>
+      WorkspaceChannels.__variantEquals(item, theirs[index]),
     );
+  }
+
+  /** The retained variants without the ones that equal an earlier one. */
+  private __distinctInstances(): unknown[] {
+    const distinct: unknown[] = [];
+    for (const instance of this.matchedInstances) {
+      let held = false;
+      for (const earlier of distinct) {
+        if (WorkspaceChannels.__variantEquals(earlier, instance)) {
+          held = true;
+        }
+      }
+      if (!held) {
+        distinct.push(instance);
+      }
+    }
+    return distinct;
   }
 
   /**

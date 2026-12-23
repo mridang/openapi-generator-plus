@@ -26,8 +26,15 @@ final class TypePrinter {
         return switch (t) {
             case TypeNode.Scalar scalar -> {
                 String unformatted = descriptor.unformattedInteger();
-                yield scalar.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null
-                        ? unformatted : descriptor.scalarText(scalar.kind());
+                if (scalar.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
+                    yield unformatted;
+                }
+                // A number with no format is declared as the language's number, whatever it is parsed as, so
+                // a variant is named after the type it holds (Float64) and not after the decimal type.
+                yield scalar.origin() == TypeNode.Origin.UNFORMATTED_NUMBER
+                        && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)
+                                ? descriptor.operationScalarText(TypeNode.ScalarKind.NUMBER)
+                                : descriptor.scalarText(scalar.kind());
             }
             case TypeNode.ListOf list -> {
                 String set = descriptor.setPattern();
