@@ -694,7 +694,7 @@ public class BaseApiTest {
         @ParameterizedTest
         @MethodSource("statusToException")
         @Tag("errors037")
-        @DisplayName("raises correct exception")
+        @DisplayName("a response status raises the exception class declared for that status")
         void throwsCorrectException(int status, Class<? extends ApiException> expected) {
             var ex =
                     assertThrowsExactly(
@@ -1070,7 +1070,7 @@ public class BaseApiTest {
 
         @Test
         @Tag("operations006")
-        @DisplayName("the raw body is a non-null string even for an empty body")
+        @DisplayName("the raw body is a string and never null even for an empty body")
         void theRawBodyIsANonNilStringEvenForAnEmptyBody() throws ApiException {
             {{invokerPackage}}.ApiResult<JsonNode> result =
                     api().callForResult(

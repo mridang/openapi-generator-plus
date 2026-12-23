@@ -140,7 +140,7 @@ class PetApiTest {
 
     @Test
     @Tag("operations042")
-    @DisplayName("find pets by status with http info")
+    @DisplayName("find pets by status with http info returns the full result with its status code")
     void findPetsByStatusWithHttpInfo() throws Exception {
         var result = api.findPetsByStatusWithHttpInfo(new FindPetsByStatusOptions().status("available"));
         assertNotNull(result);
@@ -161,7 +161,7 @@ class PetApiTest {
 
     @Test
     @Tag("operations048")
-    @DisplayName("get pet by id with http info")
+    @DisplayName("get pet by id with http info returns the full result with its status code")
     void getPetByIdWithHttpInfo() throws Exception {
         var result = api.getPetByIdWithHttpInfo(1L);
         assertNotNull(result);
@@ -393,7 +393,7 @@ class PetApiTest {
 
     @Test
     @Tag("operations054")
-    @DisplayName("get pet passport with http info")
+    @DisplayName("get pet passport with http info returns the full result with its status code")
     void getPetPassportWithHttpInfo() throws Exception {
         var result = api.getPetPassportWithHttpInfo(1L);
         assertNotNull(result);

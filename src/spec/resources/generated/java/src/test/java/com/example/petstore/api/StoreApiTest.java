@@ -133,7 +133,7 @@ class StoreApiTest {
 
   @Test
   @Tag("operations105")
-  @DisplayName("get order by id with http info")
+  @DisplayName("get order by id with http info returns the full result with its status code")
   void getOrderByIdWithHttpInfo() throws Exception {
     ApiResult<Order> result = api.getOrderByIdWithHttpInfo(1L);
     assertNotNull(result);

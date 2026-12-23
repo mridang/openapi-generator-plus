@@ -103,7 +103,7 @@ class ComposedSchemaTest {
 
     @Test
     @Tag("unions039")
-    @DisplayName("building a union wrapper from a value never validates it or raises even for null")
+    @DisplayName("building a union wrapper from a value never validates it or throws even for null")
     void buildingAUnionWrapperFromAValueNeverValidatesItOrThrowsEvenForNull() {
       assertDoesNotThrow(
           () -> new com.example.petstore.models.PetTreatment((Object) "not a variant"));

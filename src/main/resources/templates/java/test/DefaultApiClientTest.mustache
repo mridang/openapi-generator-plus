@@ -999,7 +999,7 @@ class DefaultApiClientTest {
 
         @Test
         @Tag("redirects046")
-        @DisplayName("raises when redirect budget is exhausted")
+        @DisplayName("a redirect chain past the configured limit raises a too many redirects error with the 3xx status")
         void redirectChainPastTheConfiguredLimitRaisesATooManyRedirectsErrorWithThe3xxStatus() throws ApiException {
             String chasmUrl = ChasmContainer.getBaseUrl();
 

@@ -98,7 +98,7 @@ class MetadataTest {
 
   @Test
   @Tag("models011")
-  @DisplayName("a round trip preserves additional properties")
+  @DisplayName("a round trip preserves the additional properties of a model")
   void testRoundTripPreservesAdditionalProperties() {
     Metadata metadata =
         Metadata.builder()

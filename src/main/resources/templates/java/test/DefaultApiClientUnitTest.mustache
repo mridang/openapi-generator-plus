@@ -1298,7 +1298,7 @@ class DefaultApiClientUnitTest {
 
   @Test
   @Tag("redirects014")
-  @DisplayName("no redirect false follows redirects as before")
+  @DisplayName("a call that does not turn redirects off follows redirects as before")
   void noRedirectFalseFollowsRedirectsAsBefore() throws Exception {
     TransportOptions transport = TransportOptions.builder()
         .followRedirects(true)

@@ -1117,7 +1117,7 @@ class ApiExceptionTest {
 
   @Test
   @Tag("errors025")
-  @DisplayName("a serialization exception is an SDK root error")
+  @DisplayName("a serialization error is a root error of the SDK")
   void serializationExceptionIsAOpenAPIException() {
     assertInstanceOf(OpenAPIException.class, new SerializationException("bad"));
   }
