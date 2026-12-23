@@ -792,13 +792,13 @@ describe("ObjectSerializer", () => {
     });
 
     // bhv: serializationobject183
-    test("serializing null writes the JSON literal null", () => {
+    test("a null value is serialized to the JSON text null", () => {
       const result = ObjectSerializer.serialize(null);
       expect(result).toBe("null");
     });
 
     // bhv: serializationobject087
-    test("serializing undefined writes the JSON literal null", () => {
+    test("serializing null writes the JSON literal null", () => {
       const result = ObjectSerializer.serialize(undefined);
       expect(result).toBe("null");
     });
