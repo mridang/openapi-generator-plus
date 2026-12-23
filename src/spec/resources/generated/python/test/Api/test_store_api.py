@@ -425,7 +425,7 @@ class TestStoreApiFixtureOperations:
     request body: the reply is served by a local listener."""
 
     @pytest.mark.bhv("operations124")
-    async def test_get_order_by_tracking_id_puts_the_lowercase_uuid_in_the_path(
+    async def test_test_get_order_by_tracking_id_puts_the_lowercase_uuid_in_the_path(
         self,
     ) -> None:
         import uuid
@@ -570,7 +570,7 @@ class TestStoreApiFixtureOperations:
         assert tree.child.child.value == "c"
 
     @pytest.mark.bhv("operations123")
-    async def test_get_defaults_applies_the_schema_defaults_to_missing_fields(
+    async def test_test_get_defaults_applies_the_schema_defaults_to_missing_fields(
         self,
     ) -> None:
         from decimal import Decimal
@@ -649,7 +649,7 @@ class TestStoreApiFixtureOperations:
         assert result.actual_instance.reservation_id == 7
 
     @pytest.mark.bhv("operations122")
-    async def test_get_by_swatch_sends_the_enum_wire_value_in_path_query_and_header(
+    async def test_get_by_swatch_sends_the_enum_wire_value_in_the_path_query_and_header(
         self,
     ) -> None:
         api, seen = _recording_server('{"id":1,"name":"echo"}')
@@ -901,7 +901,7 @@ class TestGetMemoResponseHeaders:
         )
 
     @pytest.mark.bhv("headers802")
-    def test_a_404_response_header_is_read_into_its_declared_type_leaving_absent_ones_empty(
+    def test_a_header_declared_on_a_404_response_is_read_in_its_declared_type_whatever_the_case_of_its_name_and_an_absent_one_stays_empty(
         self,
     ) -> None:
         headers = GetMemo404ResponseHeaders.from_headers(
@@ -917,7 +917,7 @@ class TestGetMemoResponseHeaders:
         assert absent.retry_after is None
 
     @pytest.mark.bhv("headers803")
-    def test_a_5xx_response_header_is_read_into_its_declared_type_leaving_absent_ones_empty(
+    def test_a_header_declared_on_a_5xx_response_is_read_in_its_declared_type_and_an_absent_one_stays_empty(
         self,
     ) -> None:
         headers = GetMemoServerResponseHeaders.from_headers(

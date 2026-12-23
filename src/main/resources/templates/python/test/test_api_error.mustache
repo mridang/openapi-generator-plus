@@ -94,7 +94,7 @@ class TestApiErrorShape:
         assert err.error_body is None
 
     @pytest.mark.bhv("errors021")
-    def test_null_headers_and_body_mark_transport_no_response(self) -> None:
+    def test_an_error_with_no_headers_and_no_body_marks_a_transport_failure_with_no_response(self) -> None:
         # apierror-responsebody-headers-nullable-split: None is distinct from an
         # empty header map / empty body so a pre-response transport failure can
         # be encoded.
@@ -109,7 +109,7 @@ class TestApiErrorShape:
         assert err.response_body is None
 
     @pytest.mark.bhv("errors019")
-    def test_is_an_exception_subclass_with_status_in_its_string_form(self) -> None:
+    def test_an_api_error_carries_its_status_in_its_string_form(self) -> None:
         err = ApiException(status_code=500, message='boom')
 
         assert isinstance(err, Exception)
@@ -194,7 +194,7 @@ class TestExceptionHierarchy:
         assert isinstance(err, {{rootErrorClassName}})
 
     @pytest.mark.bhv("errors020")
-    def test_network_exceptions_extend_api_exception_with_status_zero(self) -> None:
+    def test_a_network_error_is_an_api_error_with_status_zero(self) -> None:
         # NetworkTimeoutException -> NetworkException -> ApiException
         err = NetworkTimeoutException(message='timed out')
 
@@ -348,7 +348,7 @@ class TestFromResponse:
         assert type(err) is ClientException
 
     @pytest.mark.bhv("errors048")
-    def test_a_418_response_raises_the_generic_client_exception(self) -> None:
+    def test_a_418_response_raises_the_generic_client_error(self) -> None:
         err = ApiException.from_response(418, None, None)
 
         assert type(err) is ClientException
@@ -819,7 +819,7 @@ class TestRequestContext:
         assert err.request_path == '/a'
 
     @pytest.mark.bhv("errors012")
-    def test_from_response_without_a_request_keeps_the_plain_message(self) -> None:
+    def test_an_error_built_from_a_response_with_no_request_keeps_the_plain_message(self) -> None:
         err = ApiException.from_response(404, ResponseHeaders({}), None)
 
         assert err.request_method is None
@@ -841,7 +841,7 @@ class TestRequestContext:
         assert 'Request: GET /items/7' in str(err)
 
     @pytest.mark.bhv("errors011")
-    def test_from_response_names_the_request_in_the_message_and_the_fields(self) -> None:
+    def test_an_error_built_from_a_response_names_the_request_in_its_message_and_fields(self) -> None:
         err = ApiException.from_response(502, ResponseHeaders({}), 'down', 'POST', '/items')
 
         assert str(err) == (
@@ -864,7 +864,7 @@ class TestRequestContext:
 
 class TestFromResponseBodyShapes:
     @pytest.mark.bhv("errors010")
-    def test_from_response_keeps_a_scalar_json_body_as_the_error_body(self) -> None:
+    def test_an_error_built_from_a_response_keeps_a_scalar_json_body_as_its_error_body(self) -> None:
         err = ApiException.from_response(400, ResponseHeaders({}), '"just a string"')
 
         assert type(err) is BadRequestException
@@ -884,7 +884,7 @@ class TestFromResponseBodyShapes:
 
 class TestApiErrorTypedBodyFailures:
     @pytest.mark.bhv("errors017")
-    def test_get_typed_error_body_raises_serialization_exception_for_malformed_json(
+    def test_the_typed_error_body_of_a_malformed_json_body_raises_a_serialization_error(
         self,
     ) -> None:
         err = ApiException(
@@ -897,7 +897,7 @@ class TestApiErrorTypedBodyFailures:
         assert type(excinfo.value) is SerializationException
 
     @pytest.mark.bhv("errors016")
-    def test_get_typed_error_body_returns_null_for_an_empty_response_body(self) -> None:
+    def test_the_typed_error_body_is_null_for_an_empty_response_body(self) -> None:
         err = ApiException(status_code=400, message="bad request", response_body="")
 
         assert err.get_typed_error_body(Category) is None
@@ -934,7 +934,7 @@ class TestOAuth2ServerExceptionMessage:
         ],
     )
     @pytest.mark.bhv("errors046")
-    def test_oauth2_server_exception_message_has_three_forms(
+    def test_an_oauth2_server_exception_message_takes_one_of_three_forms_by_which_fields_the_response_carries(
         self,
         code: Any,
         description: Any,

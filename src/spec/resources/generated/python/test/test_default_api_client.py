@@ -376,7 +376,7 @@ class TestRedirectChainTimeoutIsOneBudget:
 
 class TestMultiValueResponseHeaders:
     @pytest.mark.bhv("transport022")
-    def test_repeated_response_headers_are_kept_as_separate_values_in_order(
+    def test_a_repeated_response_header_is_returned_as_the_platform_gives_it_in_order(
         self, chasm_http_url: Any
     ) -> None:
         client = DefaultApiClient()
@@ -392,7 +392,9 @@ class TestMultiValueResponseHeaders:
         assert 'rel="prev"' in links[1]
 
     @pytest.mark.bhv("transport097")
-    def test_set_cookie_lines_stay_unjoined_in_order(self, chasm_http_url: Any) -> None:
+    def test_each_set_cookie_response_line_stays_its_own_value_in_order_and_get_returns_the_first(
+        self, chasm_http_url: Any
+    ) -> None:
         client = DefaultApiClient()
 
         response = client.send_request(
@@ -427,7 +429,9 @@ class TestResponseCookiesAreNotReplayed:
 
 class TestUserAgentHeader:
     @pytest.mark.bhv("transport012")
-    def test_injects_custom_user_agent_header(self, chasm_http_url: Any) -> None:
+    def test_the_configured_user_agent_header_is_sent(
+        self, chasm_http_url: Any
+    ) -> None:
         transport = TransportOptions.builder().user_agent("MyApp/1.0").build()
         client = DefaultApiClient(transport)
         response = client.send_request("GET", chasm_http_url + "/test/echo", {}, None)
@@ -557,7 +561,7 @@ class TestRedirectHandling:
         assert response.status_code == 302
 
     @pytest.mark.bhv("redirects005")
-    def test_redirect_303_switches_to_get_and_drops_body(
+    def test_a_303_redirect_switches_the_method_to_get_and_drops_the_body(
         self, chasm_http_url: Any
     ) -> None:
         """Gap T3: 303 forces follow-up to GET and drops body per RFC 7231 §6.4.4."""
@@ -580,7 +584,9 @@ class TestRedirectHandling:
         assert parsed["body"] == ""
 
     @pytest.mark.bhv("retries012")
-    def test_multipart_body_replayed_on_307_redirect(self, chasm_http_url: Any) -> None:
+    def test_a_multipart_body_is_replayed_on_a_307_redirect(
+        self, chasm_http_url: Any
+    ) -> None:
         """T-new-3: multipart bodies must be replayed across 307 redirects per
         RFC 7231 §6.4.7 / RFC 7538. Regression test: ensure the follow-up
         request after a 307 still carries the multipart form parts. chasm's

@@ -217,7 +217,7 @@ class TestSelectHeaders:
         assert headers["Accept"] == "text/plain, text/csv"
 
     @pytest.mark.bhv("headers023")
-    def test_a_single_accept_type_is_sent_as_the_accept_header(
+    def test_a_single_accept_value_is_used_as_the_accept_header(
         self, header_selector: Any
     ) -> None:
         headers = header_selector.select_headers(
@@ -242,7 +242,7 @@ class TestSelectHeaders:
         assert headers.get("Content-Type") == "application/json"
 
     @pytest.mark.bhv("headers002")
-    def test_defaults_content_type_to_application_json_when_none(
+    def test_the_content_type_defaults_to_application_json_when_none_is_given(
         self, header_selector: Any
     ) -> None:
         headers = header_selector.select_headers(["application/json"], None, False)

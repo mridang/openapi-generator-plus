@@ -17,17 +17,17 @@ from {{packageName}}.transport_options import TransportOptions
 
 class TestTransportOptions:
     @pytest.mark.bhv("options043")
-    def test_verify_ssl_defaults_to_true(self) -> None:
+    def test_the_verify_ssl_option_defaults_to_true(self) -> None:
         opts = TransportOptions.builder().build()
         assert opts.verify_ssl is True
 
     @pytest.mark.bhv("options018")
-    def test_ca_cert_path_defaults_to_null(self) -> None:
+    def test_the_ca_certificate_path_is_unset_by_default(self) -> None:
         opts = TransportOptions.builder().build()
         assert opts.ca_cert_path is None
 
     @pytest.mark.bhv("options032")
-    def test_proxy_defaults_to_null(self) -> None:
+    def test_the_proxy_is_unset_by_default(self) -> None:
         opts = TransportOptions.builder().build()
         assert opts.proxy is None
 
@@ -37,7 +37,7 @@ class TestTransportOptions:
         assert opts.timeout == 60000
 
     @pytest.mark.bhv("options020")
-    def test_follow_redirects_defaults_to_true(self) -> None:
+    def test_the_follow_redirects_option_defaults_to_true(self) -> None:
         opts = TransportOptions.builder().build()
         assert opts.follow_redirects is True
 
@@ -70,7 +70,7 @@ class TestTransportOptions:
         assert opts.inject_request_id is False
 
     @pytest.mark.bhv("options026")
-    def test_max_retries_defaults_to_2(self) -> None:
+    def test_the_retry_limit_defaults_to_2(self) -> None:
         assert TransportOptions.builder().build().max_retries == 2
         assert TransportOptions().max_retries == 2
 
@@ -119,7 +119,7 @@ class TestTransportOptions:
         assert opts.inject_request_id is True
 
     @pytest.mark.bhv("options021")
-    def test_follow_redirects_defaults_to_true_with_null_max_redirects(self) -> None:
+    def test_the_follow_redirects_option_defaults_to_true_with_a_null_max_redirects(self) -> None:
         opts = TransportOptions.builder().follow_redirects(True).build()
 
         assert opts.follow_redirects is True
@@ -207,7 +207,7 @@ class TestTransportOptions:
         )
 
     @pytest.mark.bhv("options024")
-    def test_invalid_proxy_url_raises_error(self) -> None:
+    def test_an_invalid_proxy_url_is_refused(self) -> None:
         with pytest.raises(ValueError) as exc_info:
             TransportOptions.builder().proxy('not-a-url').build()
         assert type(exc_info.value) is ValueError
@@ -372,7 +372,7 @@ class TestProxyUrlValidation:
         ],
     )
     @pytest.mark.bhv("options010")
-    def test_a_proxy_url_with_an_unterminated_ipv6_literal_is_rejected(
+    def test_a_proxy_url_with_an_unterminated_i_pv6_literal_is_rejected(
         self, proxy: str, shown: str
     ) -> None:
         with pytest.raises(ValueError) as exc_info:
