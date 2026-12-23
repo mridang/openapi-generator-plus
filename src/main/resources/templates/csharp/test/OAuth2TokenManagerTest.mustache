@@ -928,6 +928,168 @@ public class OAuth2TokenManagerTest
         Assert.True(client.TokenRequestCancelled);
     }
 
+    [Fact(DisplayName = "a joined call outlives the cancellation of the call it joined")]
+    [Trait("bhv", "langcsharp076")]
+    public async {{builtin.Task}} AJoinedCallOutlivesTheCancellationOfTheCallItJoined()
+    {
+        CancellationToken stop = TestContext.Current.CancellationToken;
+        var client = new HeldApiClient();
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        using var starting = new CancellationTokenSource();
+        using var leaving = new CancellationTokenSource();
+
+        var starter = FetchAsync(manager, starting.Token);
+        var joiner = FetchAsync(manager, stop);
+        var leaver = FetchAsync(manager, leaving.Token);
+        HeldRequest first = await client.NextAsync();
+
+        /* A cancelled joiner stops waiting at once and leaves the request running. */
+        await leaving.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => leaver);
+        Assert.False(first.CancellationToken.IsCancellationRequested);
+
+        await starting.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => starter);
+
+        HeldRequest second = await client.NextAsync();
+        second.Answer("{\"access_token\":\"tok-joiner\",\"expires_in\":3600}");
+        Assert.Equal("tok-joiner", await joiner);
+        Assert.Equal(2, client.CallCount);
+    }
+
+    [Fact(DisplayName = "a call that waited for a failed exchange is served by the kept session")]
+    [Trait("bhv", "langcsharp077")]
+    public async {{builtin.Task}} ACallThatWaitedForAFailedExchangeIsServedByTheKeptSession()
+    {
+        CancellationToken stop = TestContext.Current.CancellationToken;
+        var client = new HeldApiClient();
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+        manager.SetAccessToken("kept");
+
+        var exchange = LogInAsync(manager, stop);
+        HeldRequest held = await client.NextAsync();
+        var call = FetchAsync(manager, stop);
+        held.Answer("{\"error\":\"invalid_grant\"}", 400);
+
+        await Assert.ThrowsAsync<OAuth2ServerException>(() => exchange);
+        Assert.Equal("kept", await call);
+        Assert.Equal(1, client.CallCount);
+    }
+
+    [Fact(DisplayName = "an exchange waits for a refresh in flight and its session is kept")]
+    [Trait("bhv", "authoauthtwotokenmgr048")]
+    public async {{builtin.Task}} AnExchangeWaitsForARefreshInFlightAndItsSessionIsKept()
+    {
+        CancellationToken stop = TestContext.Current.CancellationToken;
+        var client = new HeldApiClient();
+        var manager = new OAuth2TokenManager();
+        manager.SetApiClient(client);
+
+        var refresh = FetchAsync(manager, stop);
+        HeldRequest old = await client.NextAsync();
+        var exchange = LogInAsync(manager, stop);
+        Assert.Equal(1, client.CallCount);
+
+        old.Answer("{\"access_token\":\"old-session\",\"refresh_token\":\"old-refresh\"}");
+        Assert.Equal("old-session", await refresh);
+        HeldRequest login = await client.NextAsync();
+        login.Answer("{\"access_token\":\"new-session\",\"refresh_token\":\"new-refresh\"}");
+        await exchange;
+
+        Assert.Equal("new-session", await FetchAsync(manager, stop));
+        Assert.Equal("new-refresh", manager.RefreshToken);
+        Assert.Equal(2, client.CallCount);
+    }
+
+    private static {{builtin.Task}}<string> FetchAsync(
+        OAuth2TokenManager manager,
+        CancellationToken cancellationToken
+    )
+    {
+        return manager.GetAccessTokenAsync(
+            TokenUrl,
+            ClientCredentialsGrant(),
+            cancellationToken: cancellationToken
+        );
+    }
+
+    private static {{builtin.Task}}<string> LogInAsync(
+        OAuth2TokenManager manager,
+        CancellationToken cancellationToken
+    )
+    {
+        return manager.ExchangeAsync(
+            TokenUrl,
+            new Dictionary<string, string> { ["grant_type"] = "authorization_code" },
+            cancellationToken: cancellationToken
+        );
+    }
+
+    /* A token request that is not answered until the test answers it. */
+    private sealed class HeldRequest(CancellationToken cancellationToken)
+    {
+        private readonly TaskCompletionSource<ApiHttpResponse> _response = new(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+
+        public CancellationToken CancellationToken { get; } = cancellationToken;
+
+        public {{builtin.Task}}<ApiHttpResponse> Response =>
+            _response.Task.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken);
+
+        public void Answer(string body, int statusCode = 200)
+        {
+            _response.SetResult(new ApiHttpResponse(statusCode, body, ResponseHeaders.Empty));
+        }
+    }
+
+    private sealed class HeldApiClient : IApiClient
+    {
+        private readonly System.Threading.Channels.Channel<HeldRequest> _requests =
+            System.Threading.Channels.Channel.CreateUnbounded<HeldRequest>();
+        private int _callCount;
+
+        public int CallCount => Volatile.Read(ref _callCount);
+
+        public async {{builtin.Task}}<HeldRequest> NextAsync()
+        {
+            return await _requests.Reader.ReadAsync(TestContext.Current.CancellationToken);
+        }
+
+        public {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method,
+            {{builtin.Uri}} url,
+            Dictionary<string, string> headers,
+            object? body
+        ) =>
+            SendRequestAsync(method, url, headers, body, noRedirect: false, CancellationToken.None);
+
+        public {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method,
+            {{builtin.Uri}} url,
+            Dictionary<string, string> headers,
+            object? body,
+            bool noRedirect
+        ) => SendRequestAsync(method, url, headers, body, noRedirect, CancellationToken.None);
+
+        public {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method,
+            {{builtin.Uri}} url,
+            Dictionary<string, string> headers,
+            object? body,
+            bool noRedirect,
+            CancellationToken cancellationToken
+        )
+        {
+            Interlocked.Increment(ref _callCount);
+            var held = new HeldRequest(cancellationToken);
+            Assert.True(_requests.Writer.TryWrite(held));
+            return held.Response;
+        }
+    }
+
     private sealed class HangingApiClient : IApiClient
     {
         public bool TokenRequestCancelled { get; private set; }

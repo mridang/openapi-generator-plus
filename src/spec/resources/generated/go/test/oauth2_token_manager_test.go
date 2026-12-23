@@ -2017,8 +2017,141 @@ func TestOAuth2TokenManager_StoppingATokenManagerTwiceIsANoOpAndALaterTokenReque
 	if !strings.Contains(err.Error(), "The token manager has been stopped.") {
 		t.Errorf("expected the fixed message, got %q", err.Error())
 	}
+	err = manager.Exchange("https://auth.example.com/token", map[string]string{"grant_type": "authorization_code"})
+	if !errors.As(err, &tokenErr) || !strings.Contains(err.Error(), "The token manager has been stopped.") {
+		t.Errorf("expected an exchange to fail with the fixed message, got %v", err)
+	}
 	if atomic.LoadInt32(&client.index) != 0 {
 		t.Error("a stopped manager must not send a token request")
+	}
+}
+
+// heldTokenClient is a token endpoint that holds every request until the test
+// answers it.
+type heldTokenClient struct {
+	requests chan chan fakeResponse
+	count    atomic.Int32
+}
+
+func newHeldTokenClient() *heldTokenClient {
+	return &heldTokenClient{requests: make(chan chan fakeResponse, 8)}
+}
+
+func (c *heldTokenClient) SendRequest(method, url string, headers map[string]string, body any) (*auth.ApiHttpResponse, error) {
+	return c.SendRequestWithOptions(method, url, headers, body, nil)
+}
+
+func (c *heldTokenClient) SendRequestWithOptions(_, _ string, _ map[string]string, _ any, _ *auth.RequestOptions) (*auth.ApiHttpResponse, error) {
+	c.count.Add(1)
+	answer := make(chan fakeResponse)
+	c.requests <- answer
+	response := <-answer
+	return &auth.ApiHttpResponse{StatusCode: response.statusCode, Body: response.body}, nil
+}
+
+// An exchange that arrives during a refresh runs after it, so the tokens of the
+// old session never land on top of the new one.
+// bhv: authoauthtwotokenmgr048
+func TestOAuth2TokenManager_AnExchangeWaitsForARefreshInFlightAndItsSessionIsKept(t *testing.T) {
+	t.Parallel()
+	const url = "https://auth.example.com/token"
+	client := newHeldTokenClient()
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	grant := map[string]string{"grant_type": "client_credentials"}
+
+	refreshed := make(chan string, 1)
+	go func() {
+		token, _ := manager.GetAccessToken(url, grant)
+		refreshed <- token
+	}()
+	refresh := <-client.requests
+	exchanged := make(chan error, 1)
+	go func() {
+		exchanged <- manager.Exchange(url, map[string]string{"grant_type": "authorization_code"})
+	}()
+	time.Sleep(50 * time.Millisecond)
+	if got := client.count.Load(); got != 1 {
+		t.Fatalf("the exchange must wait for the refresh, got %d requests", got)
+	}
+
+	refresh <- fakeResponse{body: `{"access_token":"old-session","refresh_token":"old-refresh"}`, statusCode: 200}
+	if got := <-refreshed; got != "old-session" {
+		t.Errorf("expected the refresh to return old-session, got %q", got)
+	}
+	login := <-client.requests
+	login <- fakeResponse{body: `{"access_token":"new-session","refresh_token":"new-refresh"}`, statusCode: 200}
+	if err := <-exchanged; err != nil {
+		t.Fatalf("unexpected error from the exchange: %v", err)
+	}
+
+	token, err := manager.GetAccessToken(url, grant)
+	if err != nil || token != "new-session" {
+		t.Errorf("expected new-session, got %q (%v)", token, err)
+	}
+	if got := manager.RefreshToken(); got != "new-refresh" {
+		t.Errorf("expected new-refresh, got %q", got)
+	}
+}
+
+// A token endpoint that hangs holds only the call that asked it: a waiting call
+// leaves when its own context ends, and Stop does not wait at all.
+// bhv: langgo138
+func TestOAuth2TokenManager_AWaitingCallLeavesWhenItsContextEndsAndStopDoesNotWait(t *testing.T) {
+	t.Parallel()
+	const url = "https://auth.example.com/token"
+	client := newHeldTokenClient()
+	manager := oauth.NewOAuth2TokenManager()
+	manager.SetApiClient(client)
+	grant := map[string]string{"grant_type": "client_credentials"}
+
+	held := make(chan error, 1)
+	go func() {
+		_, err := manager.GetAccessToken(url, grant)
+		held <- err
+	}()
+	request := <-client.requests
+
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		expiring, cancelExpiring := context.WithTimeout(context.Background(), 20*time.Millisecond)
+		defer cancelExpiring()
+		_, err := manager.GetAccessTokenWithRefreshContext(expiring, url, url, grant, nil)
+		var timeout *apierrors.NetworkTimeoutException
+		if !errors.As(err, &timeout) {
+			t.Errorf("expected *NetworkTimeoutException at the deadline, got %T: %v", err, err)
+		}
+
+		cancelled, cancel := context.WithCancel(context.Background())
+		cancel()
+		_, err = manager.GetAccessTokenWithRefreshContext(cancelled, url, url, grant, nil)
+		if !errors.Is(err, context.Canceled) {
+			t.Errorf("expected context.Canceled, got %v", err)
+		}
+		err = manager.ExchangeContext(cancelled, url, map[string]string{"grant_type": "authorization_code"})
+		if !errors.Is(err, context.Canceled) {
+			t.Errorf("expected context.Canceled from the exchange, got %v", err)
+		}
+		manager.Stop()
+	}()
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		t.Fatal("a waiting call or Stop waited for the token endpoint")
+	}
+
+	/* The answer that arrives after Stop does not fill the session again. */
+	request <- fakeResponse{body: `{"access_token":"late","refresh_token":"late-refresh"}`, statusCode: 200}
+	var tokenErr *apierrors.OAuth2TokenException
+	if err := <-held; !errors.As(err, &tokenErr) {
+		t.Errorf("expected *OAuth2TokenException, got %T: %v", err, err)
+	}
+	if got := manager.RefreshToken(); got != "" {
+		t.Errorf("expected no refresh token after Stop, got %q", got)
+	}
+	if got := client.count.Load(); got != 1 {
+		t.Errorf("expected one token request, got %d", got)
 	}
 }
 

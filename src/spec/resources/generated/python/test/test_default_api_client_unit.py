@@ -309,7 +309,7 @@ class TestDefaultApiClientUnit:
         assert "key" in body["body"]
 
     @pytest.mark.bhv("transport051")
-    def test_returns_response_headers(self) -> None:
+    def test_the_transport_returns_the_response_headers_with_the_response(self) -> None:
         client = DefaultApiClient()
         response = client.send_request("GET", f"{self.base_url}/echo", {}, None)
         lower_headers = {name: response.headers.get(name) for name in response.headers}
@@ -397,14 +397,14 @@ class TestDefaultApiClientUnit:
         assert response.headers.get("content-encoding") == "gzip"
 
     @pytest.mark.bhv("transport050")
-    def test_returns_non_2xx_status_code(self) -> None:
+    def test_the_transport_returns_the_status_code_of_a_non_2xx_response(self) -> None:
         client = DefaultApiClient()
         response = client.send_request("GET", f"{self.base_url}/not-found", {}, None)
         assert response.status_code == 404
         assert response.body == "not found"
 
     @pytest.mark.bhv("transport055")
-    def test_sends_put_request(self) -> None:
+    def test_the_transport_sends_a_put_request_with_its_body(self) -> None:
         client = DefaultApiClient()
         response = client.send_request("PUT", f"{self.base_url}/echo", {}, "update")
         assert response.status_code == 200
@@ -412,7 +412,7 @@ class TestDefaultApiClientUnit:
         assert body["method"] == "PUT"
 
     @pytest.mark.bhv("transport053")
-    def test_sends_delete_request(self) -> None:
+    def test_the_transport_sends_a_delete_request(self) -> None:
         client = DefaultApiClient()
         response = client.send_request("DELETE", f"{self.base_url}/echo", {}, None)
         assert response.status_code == 200
@@ -420,7 +420,9 @@ class TestDefaultApiClientUnit:
         assert body["method"] == "DELETE"
 
     @pytest.mark.bhv("transport041")
-    def test_injects_custom_user_agent(self) -> None:
+    def test_a_custom_user_agent_set_in_the_transport_options_is_sent_in_the_user_agent_header(
+        self,
+    ) -> None:
         transport = TransportOptions.builder().user_agent("TestAgent/1.0").build()
         client = DefaultApiClient(transport)
         response = client.send_request("GET", f"{self.base_url}/echo", {}, None)
@@ -438,7 +440,9 @@ class TestDefaultApiClientUnit:
         assert len(body["headers"].get("user-agent", "")) > 0
 
     @pytest.mark.bhv("transport043")
-    def test_injects_request_id(self) -> None:
+    def test_a_request_id_header_is_added_when_request_id_injection_is_turned_on(
+        self,
+    ) -> None:
         transport = TransportOptions.builder().inject_request_id(True).build()
         client = DefaultApiClient(transport)
         response = client.send_request("GET", f"{self.base_url}/echo", {}, None)
@@ -470,7 +474,9 @@ class TestDefaultApiClientUnit:
         assert body["headers"].get("x-custom-transport") == "transport-value"
 
     @pytest.mark.bhv("options005")
-    def test_caller_headers_override_defaults(self) -> None:
+    def test_a_header_the_caller_passes_for_a_call_overrides_the_default_header_of_the_same_name(
+        self,
+    ) -> None:
         transport = (
             TransportOptions.builder().default_header("X-Override", "transport").build()
         )
@@ -789,7 +795,7 @@ class TestCharsetDecoding:
         assert _decode_with_charset(b"\x00h\x00i", "text/plain; charset=utf-16") == "hi"
 
     @pytest.mark.bhv("misc095")
-    def test_a_response_body_with_bytes_invalid_in_its_charset_decodes_each_bad_byte_to_u_fffd(
+    def test_a_response_body_with_bytes_invalid_in_its_charset_decodes_each_bad_byte_to_the_replacement_character(
         self,
     ) -> None:
         assert (
@@ -819,7 +825,9 @@ class TestCharsetDecoding:
         assert _charset_from_content_type("text/plain; foo.charset=ISO-8859-1") is None
 
     @pytest.mark.bhv("serializationwire032")
-    def test_decodes_iso_8859_1_body_to_utf_8_when_charset_declared(self) -> None:
+    def test_a_response_body_with_a_declared_iso_8859_1_charset_is_decoded_to_utf_8_text(
+        self,
+    ) -> None:
         decoded = _decode_with_charset(b"\xe9", "text/plain; charset=ISO-8859-1")
         assert decoded == "é"
 
@@ -836,13 +844,13 @@ class TestCharsetDecoding:
         assert decoded == "é"
 
     @pytest.mark.bhv("serializationwire030")
-    def test_decodes_a_big_endian_bom_utf_16_body_as_big_endian(self) -> None:
+    def test_a_utf_16_body_with_a_big_endian_bom_is_decoded_as_big_endian(self) -> None:
         big_endian_bom = b"\xfe\xff\x00L\x00o\x00g"
         decoded = _decode_with_charset(big_endian_bom, "text/plain; charset=utf-16")
         assert decoded == "Log"
 
     @pytest.mark.bhv("serializationwire031")
-    def test_decodes_bom_less_utf_16_body_as_big_endian(self) -> None:
+    def test_a_utf_16_body_without_a_bom_is_decoded_as_big_endian(self) -> None:
         # "Log" encoded as UTF-16 big-endian WITHOUT a BOM. RFC 2781 says a
         # BOM-less UTF-16 stream defaults to big-endian, so these bytes must
         # decode to "Log" — not the little-endian misread "䰀漀最".
@@ -854,7 +862,9 @@ class TestCharsetDecoding:
         assert big_endian.decode("utf-16-le") != "Log"
 
     @pytest.mark.bhv("serializationwire054")
-    def test_decodes_a_little_endian_bom_utf_16_body_as_little_endian(self) -> None:
+    def test_a_utf_16_body_with_a_little_endian_bom_is_decoded_as_little_endian(
+        self,
+    ) -> None:
         # When a little-endian BOM (FF FE) is present it must still be honored
         # and stripped, so BOM-driven detection is not broken by the no-BOM
         # big-endian default.
@@ -891,7 +901,9 @@ class TestMultipartFilenameSanitization:
     """Sanitize multipart filenames against CRLF injection and non-ASCII drift."""
 
     @pytest.mark.bhv("serializationwire043")
-    def test_multipart_filename_crlf_rejected(self) -> None:
+    def test_a_multipart_filename_with_a_cr_or_lf_is_refused_before_sending(
+        self,
+    ) -> None:
         with pytest.raises(ValueError):
             _sanitize_multipart_filename("a\r\nX-Injected: yes")
 
@@ -1592,7 +1604,9 @@ class TestNoRedirectOnTokenPost:
         assert len(pool.calls) == 1
 
     @pytest.mark.bhv("redirects015")
-    def test_no_redirect_returns307_response(self) -> None:
+    def test_a_redirect_response_is_returned_as_is_when_redirects_are_turned_off_for_the_call(
+        self,
+    ) -> None:
         # no_redirect disables redirect following entirely, so even a 303
         # is returned to the caller rather than coerced-to-GET and followed.
         transport = TransportOptions.builder().follow_redirects(True).build()
@@ -2042,7 +2056,7 @@ class TestRedirectBudgetAndOptOut:
         assert len(pool.calls) == 1
 
     @pytest.mark.bhv("redirects023")
-    def test_returns_the_last_3xx_without_a_location_when_the_redirect_budget_is_used_up(
+    def test_the_client_returns_the_last_3xx_without_a_location_when_the_redirect_budget_is_used_up(
         self,
     ) -> None:
         responses = [
@@ -2066,7 +2080,7 @@ class TestRedirectBudgetAndOptOut:
         assert responses == []
 
     @pytest.mark.bhv("redirects026")
-    def test_throws_api_exception_when_max_redirects_is_exceeded(self) -> None:
+    def test_raises_api_exception_when_max_redirects_is_exceeded(self) -> None:
         from petstore_client.errors import ApiException
 
         class _Pool:
@@ -2352,7 +2366,9 @@ class TestRedirectLocationResolution:
         assert DefaultApiClient._resolve_url(self.BASE, "http://[bad") is None
 
     @pytest.mark.bhv("redirects017")
-    def test_psr18_follows_redirect_when_not_suppressed(self) -> None:
+    def test_a_caller_supplied_http_client_follows_redirects_when_the_sdk_does_not_suppress_them(
+        self,
+    ) -> None:
         class _Pool:
             headers = HTTPHeaderDict()
 
@@ -2418,7 +2434,9 @@ class TestRedirectExhaustion:
         assert excinfo.value.status_code in (301, 302, 303, 307, 308)
 
     @pytest.mark.bhv("retries019")
-    def test_psr18_timeout_budget_starts_afresh_for_every_call(self) -> None:
+    def test_the_timeout_budget_starts_afresh_for_every_call_of_a_caller_supplied_http_client(
+        self,
+    ) -> None:
         from petstore_client.errors import ApiException
 
         responses: list[_FakeResp] = []
@@ -2506,7 +2524,7 @@ class TestUseAfterClose:
     error or silently succeeding."""
 
     @pytest.mark.bhv("lifecycle023")
-    def test_calling_send_after_close_throws_the_invalid_state_error(self) -> None:
+    def test_calling_send_after_close_raises_the_invalid_state_error(self) -> None:
         from petstore_client.errors import OpenAPIException
 
         class _Pool:
@@ -2633,7 +2651,7 @@ class TestBodyReadErrorWrapped:
     must be wrapped in the SDK NetworkException, not leak the raw urllib3 error."""
 
     @pytest.mark.bhv("transport029")
-    def test_a_response_body_that_stalls_after_the_headers_throws_network_timeout_exception(
+    def test_a_response_body_that_stalls_after_the_headers_raises_network_timeout_exception(
         self,
     ) -> None:
         import urllib3
@@ -2930,7 +2948,7 @@ class TestCaCertPathFailsFast:
             DefaultApiClient(transport, pool_manager=urllib3.PoolManager())
 
     @pytest.mark.bhv("errors041")
-    def test_non_existent_ca_cert_path_throws_argument_error_at_construction(
+    def test_non_existent_ca_cert_path_raises_argument_error_at_construction(
         self,
     ) -> None:
         from petstore_client.errors import OpenAPIException
@@ -3221,7 +3239,7 @@ class TestZstdDecompression:
         assert DefaultApiClient._decompress_body(compressed, "zstd") == payload
 
     @pytest.mark.bhv("errors038")
-    def test_a_body_truncated_after_the_headers_throws_network_error_with_status_0(
+    def test_a_body_truncated_after_the_headers_raises_network_error_with_status_0(
         self,
     ) -> None:
         compressed = self._stream_compress(b"abcdefgh" * 100_000)
@@ -3564,7 +3582,7 @@ class TestRedirectHopsAndStatuses:
 
 class TestGarbageCaCertPath:
     @pytest.mark.bhv("errors039")
-    def test_garbage_pem_ca_cert_path_throws_argument_error_at_construction(
+    def test_garbage_pem_ca_cert_path_raises_argument_error_at_construction(
         self, tmp_path: Any
     ) -> None:
         from petstore_client.errors import OpenAPIException

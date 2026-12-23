@@ -216,7 +216,7 @@ class TestSpan:
         assert span.kind == SpanKind.CLIENT
 
     @pytest.mark.bhv("telemetry002")
-    async def test_a_2xx_response_sets_the_method_url_template_server_address_and_status_code_span_unset(
+    async def test_a_2xx_response_sets_the_method_url_template_server_address_and_status_code_on_the_span_and_leaves_the_span_status_unset(
         self, recorded: _Recorded
     ) -> None:
         await recorded.api(_Transport(_OK)).get()
@@ -342,7 +342,7 @@ class TestSpan:
         assert [point.value for point in count.data.data_points] == [1]
 
     @pytest.mark.bhv("telemetry013")
-    async def test_the_span_ends_exactly_once_also_when_the_call_throws(
+    async def test_the_span_ends_exactly_once_also_when_the_call_raises(
         self, recorded: _Recorded, caplog: pytest.LogCaptureFixture
     ) -> None:
         reply = ApiHttpResponse(

@@ -115,6 +115,47 @@ import Testing
     }
   }
 
+  /// A token endpoint that holds every request until the test answers it.
+  private final class HeldApiClient: ApiClient, @unchecked Sendable {
+    private let lock = NSLock()
+    private var held: [CheckedContinuation<ApiHttpResponse, Error>] = []
+    private var _callCount = 0
+
+    var callCount: Int {
+      lock.withLock { _callCount }
+    }
+
+    func sendRequest(method: String, url: String, headers: [String: String], body: Any?)
+      async throws -> ApiHttpResponse
+    {
+      try await withCheckedThrowingContinuation { continuation in
+        lock.withLock {
+          _callCount += 1
+          held.append(continuation)
+        }
+      }
+    }
+
+    /// Waits for the next request and answers it.
+    func answer(_ body: String, statusCode: Int = 200) async throws {
+      for _ in 0..<1_000 {
+        let next = lock.withLock { held.isEmpty ? nil : held.removeFirst() }
+        if let next {
+          next.resume(returning: ApiHttpResponse(statusCode: statusCode, body: body, headers: [:]))
+          return
+        }
+        try await _Concurrency.Task.sleep(nanoseconds: 10_000_000)
+      }
+      Issue.record("no token request arrived")
+    }
+
+    func waitForCalls(_ count: Int) async throws {
+      for _ in 0..<1_000 where callCount < count {
+        try await _Concurrency.Task.sleep(nanoseconds: 10_000_000)
+      }
+    }
+  }
+
   private func makeResponse(body: String, statusCode: Int = 200) -> ApiHttpResponse {
     return ApiHttpResponse(statusCode: statusCode, body: body, headers: [:])
   }
@@ -372,6 +413,58 @@ import Testing
     #expect(
       client.callCount == 1,
       "expected exactly 1 token-endpoint call for 10 concurrent callers, got \(client.callCount)")
+  }
+
+  // bhv: authoauthtwotokenmgr048
+  @Test("an exchange waits for a refresh in flight and its session is kept")
+  func testAnExchangeWaitsForARefreshInFlightAndItsSessionIsKept() async throws {
+    let client = HeldApiClient()
+    let manager = OAuth2TokenManager()
+    manager.setApiClient(client)
+    let tokenURL = "https://auth.example.com/token"
+    let grant = ["grant_type": "client_credentials"]
+
+    async let refresh = manager.getAccessToken(tokenURL: tokenURL, params: grant)
+    try await client.waitForCalls(1)
+    async let login: Void = manager.exchange(
+      tokenURL: tokenURL, params: ["grant_type": "authorization_code"])
+    try await _Concurrency.Task.sleep(nanoseconds: 100_000_000)
+    #expect(client.callCount == 1, "the exchange must wait for the refresh")
+
+    try await client.answer("{\"access_token\":\"old-session\",\"refresh_token\":\"old-refresh\"}")
+    #expect(try await refresh == "old-session")
+    try await client.answer("{\"access_token\":\"new-session\",\"refresh_token\":\"new-refresh\"}")
+    try await login
+
+    #expect(try await manager.getAccessToken(tokenURL: tokenURL, params: grant) == "new-session")
+    #expect(manager.refreshToken == "new-refresh")
+    #expect(client.callCount == 2)
+  }
+
+  // bhv: langswift093
+  @Test("a call that waited for a failed exchange asks for its own token")
+  func testACallThatWaitedForAFailedExchangeAsksForItsOwnToken() async throws {
+    let client = HeldApiClient()
+    let manager = OAuth2TokenManager()
+    manager.setApiClient(client)
+    let tokenURL = "https://auth.example.com/token"
+
+    async let login: Void = manager.exchange(
+      tokenURL: tokenURL, params: ["grant_type": "authorization_code"])
+    try await client.waitForCalls(1)
+    async let call = manager.getAccessToken(
+      tokenURL: tokenURL, params: ["grant_type": "client_credentials"])
+    try await _Concurrency.Task.sleep(nanoseconds: 100_000_000)
+    #expect(client.callCount == 1, "the call must wait for the exchange")
+
+    try await client.answer("{\"error\":\"invalid_grant\"}", statusCode: 400)
+    do {
+      try await login
+      Issue.record("the exchange must fail")
+    } catch is OAuth2ServerException {
+    }
+    try await client.answer("{\"access_token\":\"own-token\"}")
+    #expect(try await call == "own-token")
   }
 
   // bhv: authoauthtwotokenmgr013

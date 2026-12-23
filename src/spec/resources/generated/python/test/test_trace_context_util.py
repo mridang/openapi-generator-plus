@@ -26,7 +26,7 @@ class TestInjectTraceContext:
     """Tests for inject_trace_context function."""
 
     @pytest.mark.bhv("tracing007")
-    def test_no_op_without_tracer(self) -> None:
+    def test_adding_trace_context_does_nothing_when_no_tracer_is_active(self) -> None:
         headers: dict[str, str] = {}
         inject_trace_context(headers)
 

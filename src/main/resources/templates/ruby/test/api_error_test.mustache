@@ -111,7 +111,7 @@ describe {{moduleName}}::Errors::ApiException do
   end
 
   # bhv: errors086
-  it 'a message truncates a body only above 1 Ki B and the full body stays on the error' do
+  it 'a message truncates a body only above 1 KiB and the full body stays on the error' do
     err = {{moduleName}}::Errors::ApiException.new(
       status_code: 502, message: 'bad gateway', response_headers: nil, response_body: 'a' * 3000
     )
@@ -131,7 +131,7 @@ describe {{moduleName}}::Errors::ApiException do
   end
 
   # bhv: errors065
-  it 'the error text cuts a long response body at 1 Ki B and counts the bytes left out' do
+  it 'the error text cuts a long response body at 1 KiB and counts the bytes left out' do
     err = {{moduleName}}::Errors::ApiException.new(
       status_code: 502, message: 'bad gateway', response_headers: nil, response_body: 'a' * 3000
     )
@@ -196,7 +196,7 @@ describe {{moduleName}}::Errors::ApiException do
   end
 
   # bhv: errors012
-  it 'from Response without a request keeps the plain message' do
+  it 'fromResponse without a request keeps the plain message' do
     err = {{moduleName}}::Errors::ApiException.from_response(404, { 'x-id' => '1' }, 'gone')
 
     _(err.detail_message).must_equal('API returned status code 404')
@@ -311,7 +311,7 @@ describe {{moduleName}}::Errors::ApiException do
   end
 
   # bhv: errors025
-  it 'serialization Exception is a Open APIException' do
+  it 'a serialization exception is an SDK root error' do
     err = {{moduleName}}::Errors::SerializationException.new('boom')
 
     _(err).must_be_kind_of({{apiErrorParent}})
@@ -364,7 +364,7 @@ describe {{moduleName}}::Errors::ApiException do
   end
 
   # bhv: misc023
-  it 'a 5xx status with no specific class is a generic server error other statuses a generic error' do
+  it 'a 5xx status with no specific class is a generic server error and any other status is a generic error' do
     pinned = {
       {{moduleName}}::Errors::BadRequestException => 400,
       {{moduleName}}::Errors::UnauthorizedException => 401,
@@ -406,7 +406,7 @@ describe {{moduleName}}::Errors::ApiException do
   end
 
   # bhv: errors045
-  it 'the OAuth2 errors are rooted at the branded base not at Api Error' do
+  it 'the OAuth2 errors are rooted at the branded base not at ApiError' do
     token_err = {{moduleName}}::Errors::OAuth2TokenException.new('missing access_token')
     server_err = {{moduleName}}::Errors::OAuth2ServerException.new(400, 'invalid_grant', nil, nil, '{}')
 
@@ -523,7 +523,7 @@ describe {{moduleName}}::Errors::ApiException do
   end
 
   # bhv: errors008
-  it 'a BOM prefixed error body is parsed' do
+  it 'an error body that starts with a BOM is parsed' do
     err = {{moduleName}}::Errors::ApiException.from_response(400, {}, "\uFEFF{\"code\":7}")
 
     _(err.error_body).must_equal('code' => 7)
@@ -560,7 +560,7 @@ describe {{moduleName}}::Errors::ApiException do
   end
 
   # bhv: errors016
-  it 'get Typed Error Body returns null for an empty response body' do
+  it 'getTypedErrorBody returns null for an empty response body' do
     err = {{moduleName}}::Errors::ApiException.from_response(0, nil, nil)
 
     assert_nil(err.typed_error_body('Category'))
@@ -613,7 +613,7 @@ describe {{moduleName}}::Errors::ApiException do
   end
 
   # bhv: errors010
-  it 'from Response keeps a scalar json body as the error body' do
+  it 'fromResponse keeps a scalar json body as the error body' do
     err = {{moduleName}}::Errors::ApiException.from_response(500, {}, '"upstream unavailable"')
 
     _(err.response_body).must_equal('"upstream unavailable"')
@@ -673,7 +673,7 @@ describe {{moduleName}}::Errors::ApiException do
   end
 
   # bhv: errors011
-  it 'from Response names the request in the message and the fields' do
+  it 'fromResponse names the request in the message and the fields' do
     err = {{moduleName}}::Errors::ApiException.from_response(404, {}, nil,
                                                          request_method: 'delete', request_path: '/items/1')
 
@@ -715,7 +715,7 @@ describe {{moduleName}}::Errors::ApiException do
   end
 
   # bhv: errors017
-  it 'get Typed Error Body throws Serialization Exception for malformed JSON' do
+  it 'getTypedErrorBody raises SerializationException for malformed JSON' do
     err = {{moduleName}}::Errors::ApiException.from_response(400, {}, '<html>oops</html>')
 
     raised = assert_raises({{moduleName}}::Errors::SerializationException) { err.typed_error_body('Category') }

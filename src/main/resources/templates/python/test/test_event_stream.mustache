@@ -345,7 +345,7 @@ class TestSseStream:
         assert reconnect_wait_millis(1, 1000, None, 5000, 0.0) == 5000, 'Retry-After replaces it'
 
     @pytest.mark.bhv("sse009")
-    async def test_an_sse_get_stream_stops_after_five_failed_reconnects_by_default_and_raises_the_last_failure(self) -> None:
+    async def test_an_sse_get_stream_stops_after_five_consecutive_failed_reconnects_by_default_and_raises_the_last_failure(self) -> None:
         script = _Script('')
         stream = await _sse(script, _fast())
         with pytest.raises(NetworkException):
@@ -363,7 +363,7 @@ class TestSseStream:
         assert seen == ['a', 'b', 'c'], 'three events survived a limit of one reconnect'
 
     @pytest.mark.bhv("sse011")
-    async def test_an_sse_stream_does_not_reconnect_after_a_204_a_4xx_or_a_non_event_stream_response(self) -> None:
+    async def test_an_sse_stream_does_not_reconnect_after_a_204_a_4xx_status_or_a_response_that_is_not_text_event_stream(self) -> None:
         none = _Script(_no_content())
         assert await _data_of(await _sse(none, _fast())) == []
         assert len(none.last_ids) == 1

@@ -93,4 +93,57 @@ class PendingFilesTest {
         });
         assertThrows(UncheckedIOException.class, files::writeAll);
     }
+
+    private void addSlow(Path path) {
+        files.add(path.toFile(), () -> {
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+            Files.writeString(path, "text");
+        });
+    }
+
+    @Test
+    @DisplayName("a failure is thrown once the later groups have ended, and carries their failures")
+    void aFailureWaitsForTheLaterGroups(@TempDir Path dir) {
+        files.add(dir.resolve("bad").toFile(), () -> {
+            throw new IllegalArgumentException("first");
+        });
+        files.startAll();
+        final Path slow = dir.resolve("slow");
+        addSlow(slow);
+        files.startAll();
+        files.add(dir.resolve("worse").toFile(), () -> {
+            throw new IOException("second");
+        });
+        final IllegalStateException failed = assertThrows(IllegalStateException.class, files::writeAll);
+        assertTrue(Files.exists(slow));
+        assertEquals(1, failed.getSuppressed().length);
+        assertEquals(UncheckedIOException.class, failed.getSuppressed()[0].getClass());
+        assertFalse(files.holds(slow.toFile()));
+        assertTrue(files.writeAll().isEmpty());
+    }
+
+    @Test
+    @DisplayName("abandoning waits for the files that were started, drops the others and keeps their failures")
+    void abandoningWaitsForWhatWasStarted(@TempDir Path dir) {
+        final Path slow = dir.resolve("slow");
+        addSlow(slow);
+        files.startAll();
+        files.add(dir.resolve("bad").toFile(), () -> {
+            throw new IOException("no space");
+        });
+        files.startAll();
+        final Path dropped = dir.resolve("dropped");
+        add(dropped, "text");
+        final IllegalStateException cause = new IllegalStateException("the generation failed");
+        files.abandon(cause);
+        assertTrue(Files.exists(slow));
+        assertFalse(Files.exists(dropped));
+        assertFalse(files.holds(dropped.toFile()));
+        assertEquals(1, cause.getSuppressed().length);
+        assertTrue(files.writeAll().isEmpty());
+    }
 }

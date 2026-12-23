@@ -188,6 +188,12 @@ func newNonce() string {
 // ExchangeCode exchanges an authorization code for tokens using the
 // discovered token endpoint.
 func (a *OpenIdConnectAuthenticator) ExchangeCode(code string) error {
+	return a.ExchangeCodeContext(context.Background(), code)
+}
+
+// ExchangeCodeContext is ExchangeCode for a caller that may stop waiting:
+// cancelling ctx aborts the token request.
+func (a *OpenIdConnectAuthenticator) ExchangeCodeContext(ctx context.Context, code string) error {
 	// Reject an empty/whitespace code before fetching the discovery document or
 	// hitting the token endpoint.
 	if strings.TrimSpace(code) == "" {
@@ -201,7 +207,7 @@ func (a *OpenIdConnectAuthenticator) ExchangeCode(code string) error {
 	nonce, issuer := a.pendingNonce, a.discoveredIssuer
 	a.pendingNonce = ""
 	a.mu.Unlock()
-	return delegate.exchangeCode(code, func(idToken *string) error {
+	return delegate.exchangeCode(ctx, code, func(idToken *string) error {
 		return validateIDToken(idToken, nonce, issuer, a.clientID, a.now())
 	})
 }

@@ -250,7 +250,7 @@ class TestOAuth2AuthorizationCodeAuthenticator:
         assert headers["Authorization"] == "Bearer access_2"
 
     @pytest.mark.bhv("authoauthtwoauthcode027")
-    def test_throws_before_exchange_code_called(self) -> None:
+    def test_raises_before_exchange_code_called(self) -> None:
         # Requesting a token before the code exchange is a wrong call order:
         # the invalid-state RuntimeError, not an SDK error.
         auth = _create_authenticator()
@@ -267,7 +267,9 @@ class TestOAuth2AuthorizationCodeAuthenticator:
         assert auth.get_host() == "https://api.example.com"
 
     @pytest.mark.bhv("authbasic006")
-    def test_redacts_secret(self) -> None:
+    def test_the_authorization_code_authenticator_hides_its_secrets_when_printed(
+        self,
+    ) -> None:
         """The repr masks the client_secret as ``***`` and never leaks it."""
         auth = _create_authenticator()
         rendered = repr(auth)
@@ -358,7 +360,7 @@ class TestAuthorizationUrlEncoding:
         )
 
     @pytest.mark.bhv("auth014")
-    def test_the_authorization_url_encodes_spaces_between_scopes_as_20_never_as_a_plus_sign(
+    def test_the_authorization_url_encodes_spaces_between_scopes_as_percent_20_never_as_a_plus_sign(
         self,
     ) -> None:
         url = _create_authenticator().build_authorization_url()
@@ -743,7 +745,7 @@ class TestPkce:
         assert "code_verifier" not in _form_of(api_client.requests[-1])
 
     @pytest.mark.bhv("auth020")
-    def test_a_pkce_code_verifier_is_sent_only_with_the_first_code_exchange_never_with_a_refresh(
+    def test_a_pkce_code_verifier_is_sent_only_with_the_first_code_exchange_and_never_with_a_refresh(
         self,
     ) -> None:
         auth = _create_authenticator()

@@ -53,6 +53,9 @@ public sealed class OAuth2TokenManager
 
     private readonly object _stateLock = new();
     private global::System.Threading.Tasks.Task<string>? _inflightRefresh;
+
+    /* Whether the request in flight is an exchange, whose failure belongs to its caller alone. */
+    private bool _inflightIsExchange;
     private IApiClient? _apiClient;
     private System.TimeProvider _timeProvider = System.TimeProvider.System;
 
@@ -151,7 +154,9 @@ public sealed class OAuth2TokenManager
     /// <param name="cancellationToken">
     /// Cancels the token request this call starts. A cancelled call stops that
     /// request and raises <see cref="OperationCanceledException"/> without waiting
-    /// for the token endpoint to answer.
+    /// for the token endpoint to answer. A call that joined a request another call
+    /// started stops waiting when its own token is cancelled, and asks again when
+    /// only the other call was.
     /// </param>
     /// <returns>A valid access token.</returns>
     /// <remarks>
@@ -185,25 +190,79 @@ public sealed class OAuth2TokenManager
             return global::System.Threading.Tasks.Task.FromResult(cached.AccessToken);
         }
 
-        global::System.Threading.Tasks.Task<string> task;
-        lock (_stateLock)
+        return JoinOrFetchAsync(
+            tokenUrl,
+            refreshUrl ?? tokenUrl,
+            parameters,
+            extraHeaders,
+            cancellationToken
+        );
+    }
+
+    private async global::System.Threading.Tasks.Task<string> JoinOrFetchAsync(
+        Uri tokenUrl,
+        Uri refreshUrl,
+        Dictionary<string, string> parameters,
+        Dictionary<string, string>? extraHeaders,
+        CancellationToken cancellationToken
+    )
+    {
+        while (true)
         {
-            cached = _snapshot;
-            if (cached is not null && cached.IsFresh(_timeProvider))
+            global::System.Threading.Tasks.Task<string> task;
+            bool joined;
+            bool joinedExchange;
+            lock (_stateLock)
             {
-                return global::System.Threading.Tasks.Task.FromResult(cached.AccessToken);
+                TokenSnapshot? cached = _snapshot;
+                if (cached is not null && cached.IsFresh(_timeProvider))
+                {
+                    return cached.AccessToken;
+                }
+
+                joined = _inflightRefresh is not null;
+                joinedExchange = joined && _inflightIsExchange;
+                if (_inflightRefresh is null)
+                {
+                    _inflightIsExchange = false;
+                    _inflightRefresh = RefreshOrFetchAsync(
+                        tokenUrl,
+                        refreshUrl,
+                        parameters,
+                        extraHeaders,
+                        cancellationToken
+                    );
+                }
+                task = _inflightRefresh;
             }
 
-            task = _inflightRefresh ??= RefreshOrFetchAsync(
-                tokenUrl,
-                refreshUrl ?? tokenUrl,
-                parameters,
-                extraHeaders,
-                cancellationToken
-            );
-        }
+            if (!joined)
+            {
+                return await AwaitAndClearAsync(task).ConfigureAwait(false);
+            }
 
-        return AwaitAndClearAsync(task);
+            try
+            {
+                return await task.WaitAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (AnotherCallFailed(ex, joinedExchange, cancellationToken))
+            {
+                ClearInflight(task);
+            }
+        }
+    }
+
+    /* A joined request ends without this call having failed in two ways: the call
+     * that started it was cancelled, or it was an exchange, which restored the
+     * session it found. The joined call then asks again. */
+    private static bool AnotherCallFailed(
+        Exception failure,
+        bool joinedExchange,
+        CancellationToken cancellationToken
+    )
+    {
+        return !cancellationToken.IsCancellationRequested
+            && (joinedExchange || failure is OperationCanceledException);
     }
 
     /// <summary>
@@ -252,6 +311,7 @@ public sealed class OAuth2TokenManager
                 cancellationToken
             );
             _inflightRefresh = task;
+            _inflightIsExchange = true;
         }
 
         return AwaitAndClearAsync(task);
@@ -315,12 +375,17 @@ public sealed class OAuth2TokenManager
         }
         finally
         {
-            lock (_stateLock)
+            ClearInflight(task);
+        }
+    }
+
+    private void ClearInflight(global::System.Threading.Tasks.Task<string> task)
+    {
+        lock (_stateLock)
+        {
+            if (ReferenceEquals(_inflightRefresh, task))
             {
-                if (ReferenceEquals(_inflightRefresh, task))
-                {
-                    _inflightRefresh = null;
-                }
+                _inflightRefresh = null;
             }
         }
     }

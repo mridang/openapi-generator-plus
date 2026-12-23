@@ -2,7 +2,12 @@ package org.openapitools.codegen;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.go.BetterGoCodegen;
+import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.servers.Server;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -61,6 +66,36 @@ class OnceWritingGeneratorTest {
             assertFalse(files.isEmpty());
             assertEquals(files, tree(pooled), name);
         }
+    }
+
+    /** Fails at the first operation, while a file it handed to the pool is still being written. */
+    public static final class FailingCodegen extends BetterGoCodegen {
+
+        static final String SLOW_FILE = "slow.txt";
+
+        @Override
+        public CodegenOperation fromOperation(String path, String httpMethod, Operation operation,
+                List<Server> servers) {
+            final Path slow = Path.of(outputFolder()).resolve(SLOW_FILE);
+            addPendingFile(slow.toFile(), () -> {
+                try {
+                    Thread.sleep(300);
+                } catch (InterruptedException e) {
+                    throw new IllegalStateException(e);
+                }
+                Files.writeString(slow, "text");
+            });
+            startPendingFiles();
+            throw new IllegalStateException("no such operation");
+        }
+    }
+
+    @Test
+    @DisplayName("a generation that fails has ended its writers before the failure is thrown")
+    void aFailureLeavesNoWriterBehind(@TempDir Path dir) {
+        assertThrows(RuntimeException.class,
+                () -> generate(new OnceWritingGenerator(false), FailingCodegen.class.getName(), dir, false));
+        assertTrue(Files.exists(dir.resolve(FailingCodegen.SLOW_FILE)));
     }
 
     /**

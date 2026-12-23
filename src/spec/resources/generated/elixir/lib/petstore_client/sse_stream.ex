@@ -155,11 +155,17 @@ defmodule PetstoreClient.SseStream do
     end
   end
 
-  @doc "Closes the stream and aborts the connection. Idempotent."
+  @doc """
+  Closes the stream, aborts the connection and frees what the stream held. Idempotent, and it
+  works from any process: a process that is reading the stream sees it end.
+  """
   @spec close(t()) :: :ok
   def close(%__MODULE__{cell: cell}) do
     :ets.insert(cell, {:closed, true})
     [{:current, current}] = :ets.lookup(cell, :current)
+    # The table lives as long as the process that opened the stream unless it is deleted here.
+    # From now on a missing table is what says that the stream is closed.
+    :ets.delete(cell)
     ByteStream.close(current)
   rescue
     ArgumentError -> :ok
@@ -175,6 +181,14 @@ defmodule PetstoreClient.SseStream do
     match?([{:closed, true}], :ets.lookup(cell, :closed))
   rescue
     ArgumentError -> true
+  end
+
+  # Another process may close the stream, which deletes the table, between two steps of the reader.
+  defp put(%__MODULE__{cell: cell}, entry) do
+    :ets.insert(cell, entry)
+    :ok
+  rescue
+    ArgumentError -> :closed
   end
 
   defp current(%__MODULE__{cell: cell}) do
@@ -218,7 +232,7 @@ defmodule PetstoreClient.SseStream do
     case read_chunk(state) do
       {:chunk, chunk, cont} ->
         {parser, events} = EventStream.parse(state.parser, chunk)
-        :ets.insert(stream.cell, {:last_id, EventStream.last_event_id(parser)})
+        put(stream, {:last_id, EventStream.last_event_id(parser)})
         consecutive = if events == [], do: state.consecutive, else: 0
 
         next(
@@ -328,15 +342,21 @@ defmodule PetstoreClient.SseStream do
   defp reconnected(state, stream, last_id, attempt) do
     case connect(stream.config, last_id) do
       {:ok, connection} ->
-        :ets.insert(stream.cell, {:current, connection})
+        put(stream, {:current, connection})
 
-        next(
-          %{
-            open_state(stream, connection, last_id, attempt)
-            | parser: resume(state.parser, stream, last_id)
-          },
-          stream
-        )
+        if closed?(stream) do
+          # The stream was closed while the new connection was being made.
+          ByteStream.close(connection)
+          {:halt, state}
+        else
+          next(
+            %{
+              open_state(stream, connection, last_id, attempt)
+              | parser: resume(state.parser, stream, last_id)
+            },
+            stream
+          )
+        end
 
       {:error, exception} ->
         if retryable?(exception) do

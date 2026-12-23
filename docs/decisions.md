@@ -509,11 +509,11 @@ The value schema of a pattern is read like any other schema of the model, so a t
 
 ## D188: Typed tuples for `prefixItems`
 
-**Decision.** A `prefixItems` tuple is a native positional type in every language: a tuple component such as `GeoPoint` (read from the document as written, since the normaliser drops `prefixItems`) and a tuple declared inline in a property are both typed. An inline tuple is hoisted into a named component `<Owner><Property>` (for example `LetterRoute` for the property `route` of `Letter`), and the property refers to it. Each slot is named by its item's title when that is a plain identifier unique in the tuple, otherwise `item0`, `item1` and so on. The shared model code marks the tuple with `x-generator-tuple`, and each language renders its own tuple form with a JSON array codec that refuses an array of the wrong length (#85, #235).
+**Decision.** A `prefixItems` tuple is a native positional type in every language, wherever the document writes it and the same in a 3.1 and a 3.2 document (#679): a component such as `GeoPoint`, a property at any depth, the items of an array, the value of a map, a member of an `allOf`, a JSON body or a response. The tuple becomes its object model before the normaliser runs, since the stock rewrite of a 3.1 array drops `prefixItems`. An inline tuple in a property of a component is hoisted into a named component `<Owner><Property>` (for example `LetterRoute` for the property `route` of `Letter`), and the property refers to it. The inliner names any other inline tuple as it names an inline object. Each slot is named by its item's title when that is a plain identifier unique in the tuple, otherwise `item0`, `item1` and so on. The shared model code marks the tuple with `x-generator-tuple`, and each language renders its own tuple form with a JSON array codec that refuses an array of the wrong length (#85, #235).
 
 **Consequences.** A tuple field is typed in all twelve SDKs, so the type of the position is known to the caller. An inline tuple whose generated name is already taken by another component is kept as a list of any values, and the generator logs it at debug level. Items after the declared prefix are not modelled.
 
-A tuple anywhere else in an OpenAPI 3.1 document (the items of an array, the value of a map, a member of a union, a parameter, a request body or a response) is typed too, as it always was in a 3.2 document: it is rewritten before the normaliser can drop it and takes the name the generator gives any inline model there (#679). The ordered parts of a multipart request body are not a tuple model.
+**Where a tuple is a list.** A parameter and a response header write the items of a list by their style, and the parts of a multipart body have a position and no name, so none of them holds a JSON array. A tuple there, inline or behind a reference, is a list of the type all its positions share, whatever their titles say, or of any value when they differ (#715, #544).
 
 
 ## D189: Constraint validation is an opt-in check of the request body
@@ -876,6 +876,10 @@ A success response is typed from the same primary type: its schema comes from th
 
 **Status.** The request methods and the primary response typing are generated in all twelve SDKs. The raw-bytes path for a response in a non-primary type with a different schema is verified only by the client specs in CI. Issue [#270](https://github.com/mridang/openapi-generator-plus/issues/270).
 
+**An operation without an `operationId` (#799).** The id is optional. An operation that declares none gets the id the generator derives from its path and method (`textPost` for `POST /text`) before any decision reads it, so its media type methods are named `textPost` and `textPostText`, and an operation with two success bodies gets its result union (`TextPostResponse`) like a named one. A 3.2 `QUERY` or additional operation is named from the path and the method the document declares (`thingsQuery`, #832), not from the way the loader holds it.
+
+**The return type follows the primary type (#816).** The method's return type is read from the same primary media type as the response, so a response that declares `text/plain` or `application/xml` before `application/json` returns the JSON model from its plain method. It used to be typed from the first declared media type.
+
 ## D262: The OAuth scopes of each operation are listed in its docs
 
 **Decision.** The generated doc comment of each operation and the Operations table in the README list the OAuth scopes that its security requirement declares, per accepted scheme, as written in the spec (for example `pets:read` of `machineAuth`). An operation whose accepted schemes name no scope says none. How the declared scopes are used when a call is made is decided in D279, which replaced this decision's original "listing only, no per-operation token cache".
@@ -934,7 +938,7 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 ### Deferred to an issue
 
 * **Sequential request bodies (#71).** A request body that is a stream of JSON Lines items or multipart parts is not generated; request bodies stream only as bytes (O5). A caller serialises the items and passes the bytes. A JSON Lines or JSON text sequence request body is therefore a binary body in every SDK, whatever `schema` or `itemSchema` it declares, and generation logs a specification warning for it (#677).
-* **Typed tuples (#85, D188)** change generated output in all twelve languages and are waiting for their own change. Positional multipart parts (#69, D172) are done in D287.
+* **Positional multipart parts (#69, D172)** are done in D287, and typed tuples (#85) in D188.
 * **Minimum-runtime test runs for java, php, ruby, dart, go and swift (#111) and the Dart browser client (#115).** The README and SKILLS fences are compiled already; these runs extend the test setup and do not change the SDKs.
 
 ### Settled differences between languages
@@ -1004,6 +1008,8 @@ Decision D251: the generated test suite that checks the generator against the pe
 
 **Consequences.** Types and names that compiled and were correct are unchanged. An Options file can gain the import of a model it already named, and lose an import of the models namespace it never used.
 
+**A referenced success response (#817).** A success response written as a `$ref` to `#/components/responses` is a member of the success union like an inline one. The reader of a 3.1 document leaves the reference in place, so `MultipleSuccessResponsesRule` follows it, and writes the union onto a copy so the shared response component is not changed.
+
 ## D47: An object parameter is written flat, a model in declaration order and a map in key order
 
 **Decision.** A query, header, path or cookie parameter whose value is an object is written property by property under its wire names, in every style, `deepObject` included. A model keeps the order its schema declares. A map declares no order, so its keys are written in ascending order, as in a JSON body. A property without a value is left out. No parameter style can write an object or an array inside another, so such a value is refused before the request is sent with `Parameter 'p' has a nested value under 'k', which cannot be written in this style`. Before #657 six SDKs sorted the properties of a model in `deepObject`, five wrote a nested value as JSON text, and each refusal had its own wording.
@@ -1059,7 +1065,7 @@ Decision D251: the generated test suite that checks the generator against the pe
 Nothing below is decided. Each item is an open issue, and the list can change.
 
 * [#69](https://github.com/mridang/openapi-generator-plus/issues/69): positional multipart parts with `prefixEncoding` and `itemEncoding` (deferred by D172, then generated in all twelve SDKs by D287).
-* [#85](https://github.com/mridang/openapi-generator-plus/issues/85): typed tuples for `prefixItems` (deferred by D188).
+* [#85](https://github.com/mridang/openapi-generator-plus/issues/85): typed tuples for `prefixItems` (done by D188).
 * [#111](https://github.com/mridang/openapi-generator-plus/issues/111): test the minimum supported runtimes (the code fences are compiled already).
 * [#115](https://github.com/mridang/openapi-generator-plus/issues/115): cover the Dart browser client and derive the keyword lists from the toolchains.
 * [#121](https://github.com/mridang/openapi-generator-plus/issues/121): harmonise the generated test suites of the twelve languages.
@@ -1303,7 +1309,7 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Context.** A run validates the document unless `--skip-validate-spec` is given, and any message of swagger-parser ends it. The 3.1 reader reports constructs that the specification allows: the 3.2 fields the loader (D150) left in place, a 3.2 response with no `description`, an operation with no `responses`, and a boolean schema as a component or as the schema of a media type, parameter or header (#572, #597, #598). The values the parser drops were also read again only from a local file, so a document at a URL lost them without a warning (#573).
 
-**Decision.** `ReadableDocument` visits every object of the document by its type, also in callbacks, webhooks, links and `components`, and leaves nothing the 3.1 reader reports although the specification allows it. A field that no version of OpenAPI knows is still reported. The 3.2 loader always runs it; a 3.1 document is read a second time through it only when the reader had messages. `true` is the empty schema and `false` is `{not: {}}`, and both generate the any type. A 3.2 security requirement that names its scheme by URI names the component instead (#574); a component name wins over a URI, and a key that resolves to no scheme of the document is a specification warning. The summary of a response that is a reference, or that sits in a referenced path item, is the summary of its target, and a summary beside the reference wins (#581). The document as written is read once per location, from a file, a URL (with the same authorisation) or the class path, so the SDK does not depend on where the document came from.
+**Decision.** `ReadableDocument` visits every object of the document by its type, also in callbacks, webhooks, links and `components`, and leaves nothing the 3.1 reader reports although the specification allows it. A field that no version of OpenAPI knows is still reported. The 3.2 loader always runs it; a 3.1 document is read a second time through it only when the reader had messages. `true` is the empty schema and `false` is `{not: {}}`, and both generate the any type. A 3.2 security requirement that names its scheme by URI names the component instead (#574); a component name wins over a URI, and a key that resolves to no scheme of the document is a specification warning. The summary of a response that is a reference, or that sits in a referenced path item, is the summary of its target, and a summary beside the reference wins (#581). The document as written is read once per location, from a file, a URL (with the same authorisation) or the class path, so the SDK does not depend on where the document came from. Its size does not matter either: every reader takes the code-point limit of swagger-parser, which the generator raises from the 3 MB of SnakeYAML to 50 million unless the system property `maxYamlCodePoints` is set (#716).
 
 **Consequences.** A security scheme or a summary in another document is not followed: the first is reported and the second is left out. Tests: `ReadableDocumentTest`, `SpecDocumentsTest`, `RawSpecReaderTest` and `GenerationRunTest`, which generates all twelve SDKs from the 3.2 fixture with validation on, from a file and from a URL, and compares them.
 

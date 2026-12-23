@@ -19,7 +19,7 @@ class TestSecretString:
         assert SecretString("hunter2").expose() == "hunter2"
 
     @pytest.mark.bhv("secretstring003")
-    def test_equality_compares_the_values(self) -> None:
+    def test_two_secrets_with_the_same_value_are_equal(self) -> None:
         assert SecretString("a") == SecretString("a")
         assert hash(SecretString("a")) == hash(SecretString("a"))
         assert SecretString("a") != SecretString("b")

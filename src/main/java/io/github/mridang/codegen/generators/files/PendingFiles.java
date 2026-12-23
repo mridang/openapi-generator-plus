@@ -3,7 +3,9 @@ package io.github.mridang.codegen.generators.files;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -98,22 +100,59 @@ public final class PendingFiles {
     }
 
     /**
-     * Starts what is waiting and waits until every pending file is written.
+     * Starts what is waiting and waits until every pending file is written. A failure is thrown only after every
+     * group has ended, so nothing is written any more once this returns or throws.
      *
      * @return the files, in the order they were added
      * @throws UncheckedIOException when a file cannot be written
-     * @throws IllegalStateException when a file cannot be rendered; it names the first such file in order
+     * @throws IllegalStateException when a file cannot be rendered; it names the first such file in order, and
+     *     the failures of the later groups are its suppressed ones
      */
     public List<File> writeAll() {
         startAll();
-        final List<Supplier<List<File>>> due = new ArrayList<>(started);
-        started.clear();
+        final Deque<Supplier<List<File>>> due = takeStarted();
         final List<File> written = new ArrayList<>();
-        for (final Supplier<List<File>> group : due) {
-            written.addAll(group.get());
+        try {
+            while (!due.isEmpty()) {
+                written.addAll(due.remove().get());
+            }
+        } catch (RuntimeException | Error e) {
+            finish(due, written, e);
+            throw e;
         }
-        paths.clear();
         return written;
+    }
+
+    /**
+     * Ends the pending files of a generation that failed: the files that were not started are dropped, and the
+     * ones that were are waited for, so nothing is written any more once this returns.
+     *
+     * @param cause the failure of the generation; the failures of the files are added to it as suppressed ones
+     */
+    public void abandon(Throwable cause) {
+        waiting.clear();
+        finish(takeStarted(), new ArrayList<>(), cause);
+    }
+
+    /** The groups that were started, in order; none of their files counts as pending any more. */
+    private Deque<Supplier<List<File>>> takeStarted() {
+        final Deque<Supplier<List<File>>> due = new ArrayDeque<>(started);
+        started.clear();
+        paths.clear();
+        return due;
+    }
+
+    /** Adds the files of every group to {@code written}, and the failures to {@code cause} as suppressed ones. */
+    private static void finish(Iterable<Supplier<List<File>>> due, List<File> written, Throwable cause) {
+        for (final Supplier<List<File>> group : due) {
+            try {
+                written.addAll(group.get());
+            } catch (RuntimeException | Error e) {
+                if (e != cause) {
+                    cause.addSuppressed(e);
+                }
+            }
+        }
     }
 
     private static File write(Pending one) {

@@ -141,7 +141,7 @@ Test: none.
 Rule: the token manager owns the exchanged flag, `exchange(tokenURL:params:extraHeaders:)` replaces the whole session, `getAccessToken(...refreshURL:)` redeems a stored refresh token with client authentication, OIDC always requests `openid`, and token-request bodies are ordered `grant_type, code, refresh_token, username, password, client_id, client_secret, redirect_uri, scope`, then other keys alphabetically.
 Why: identical wire bytes across the twelve; an `NSLock` cannot be held across `await`, so discovery single-flight is a lock-guarded in-flight `Task`.
 Where: `auth/oauth/oauth2_token_manager.mustache`, `openid_connect_authenticator.mustache`, `oauth2_auth_code_authenticator.mustache`.
-Test: `OAuth2TokenManagerTests`, `OAuth2AuthCodeAuthenticatorTests`, `OpenIdConnectAuthenticatorTests` templates. Intended for D01: the manager still holds only `inflightRefresh`; discovery single-flight and the exchanged flag in the manager were not confirmed.
+Test: `OAuth2TokenManagerTests`, `OAuth2AuthCodeAuthenticatorTests`, `OpenIdConnectAuthenticatorTests` templates. An exchange waits for `inflightRefresh` and registers itself as `inflightExchange`, so the two never interleave, and a call that waited for an exchange looks at the session again. Intended for D01: discovery single-flight and the exchanged flag in the manager were not confirmed.
 
 ### Token numbers and expiry (D08, R8 sweep)
 Rule: `expires_in` and discovery max-age are capped at one year (`31_536_000`) before date arithmetic; a response without `expires_in` clears the expiry (see Decisions taken in batch 7).
