@@ -521,6 +521,7 @@ class PhpOperationViewTest {
                 new java.util.LinkedHashMap<>();
         content.put("application/json", new org.openapitools.codegen.CodegenMediaType(null, null, null));
         id.setContent(content);
+        id.vendorExtensions.put("decided", DecidedParameter.of(id, null, "id", false));
         op.pathParams.add(id);
         view();
         assertEquals(YES, view(id).get("content"));
