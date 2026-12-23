@@ -1236,7 +1236,7 @@ public static class ObjectSerializerTest
             Assert.Contains("\"name\":\"Dogs\"", json, StringComparison.Ordinal);
         }
 
-        [Fact(DisplayName = "serializing undefined writes the JSON literal null")]
+        [Fact(DisplayName = "serializing null writes the JSON literal null")]
         [Trait("bhv", "serializationobject087")]
         public void HandlesNil()
         {
