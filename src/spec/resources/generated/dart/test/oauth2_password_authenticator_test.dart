@@ -238,7 +238,7 @@ void main() {
     );
 
     test(
-      'invalidate Access Token keeps the refresh token and refreshes with it',
+      'invalidateAccessToken keeps the refresh token and refreshes with it',
       tags: ['authoauthtwopassword004'],
       () async {
         final client = _FakeApiClient();
@@ -259,20 +259,24 @@ void main() {
       },
     );
 
-    test('redacts secret', tags: ['authbasic006'], () {
-      final auth = OAuth2PasswordAuthenticator(
-        host: 'https://api.example.com',
-        clientId: 'my-client-id',
-        clientSecret: 'my-client-secret',
-        tokenUrl: 'https://auth.example.com/token',
-        username: 'testuser',
-        password: 'testpass',
-        scopes: ['read', 'write'],
-      );
-      expect(auth.toString(), isNot(contains('my-client-secret')));
-      expect(auth.toString(), isNot(contains('testpass')));
-      expect(auth.toString(), contains('***'));
-    });
+    test(
+      'the password authenticator hides its secrets when printed',
+      tags: ['authbasic006'],
+      () {
+        final auth = OAuth2PasswordAuthenticator(
+          host: 'https://api.example.com',
+          clientId: 'my-client-id',
+          clientSecret: 'my-client-secret',
+          tokenUrl: 'https://auth.example.com/token',
+          username: 'testuser',
+          password: 'testpass',
+          scopes: ['read', 'write'],
+        );
+        expect(auth.toString(), isNot(contains('my-client-secret')));
+        expect(auth.toString(), isNot(contains('testpass')));
+        expect(auth.toString(), contains('***'));
+      },
+    );
   });
 
   group('OAuth2PasswordAuthenticator wire format', () {
@@ -289,7 +293,7 @@ void main() {
         );
 
     test(
-      'the first grant goes to token Url and the refresh grant to refresh Url',
+      'the first grant goes to tokenUrl and the refresh grant to refreshUrl',
       tags: ['authoauthtwopassword017'],
       () async {
         final client = _FakeApiClient();

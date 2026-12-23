@@ -119,7 +119,7 @@ void main() {
       expect(auth.host(), equals('https://api.example.com'));
     });
 
-    test('redacts secret', tags: ['authbasic006'], () {
+    test('the implicit authenticator hides its secrets when printed', tags: ['authbasic006'], () {
       final auth = _createAuthenticator();
       auth.setAccessToken('implicit-tok');
 
@@ -155,7 +155,7 @@ void main() {
       expect(() => auth.authHeaders(), throwsStateError);
     });
 
-    test('the implicit flow builds an exact authorize URL with response type token and 20 scopes', tags: ['auth049'], () {
+    test('the implicit flow builds an exact authorize URL with response type token and %20 between scopes', tags: ['auth049'], () {
       expect(
         _createAuthenticator().buildAuthorizationUrl(),
         equals(

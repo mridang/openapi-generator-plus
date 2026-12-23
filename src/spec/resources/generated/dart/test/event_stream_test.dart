@@ -630,7 +630,7 @@ void main() {
     );
 
     test(
-      'an SSE GET stream stops after five failed reconnects by default and raises the last failure',
+      'an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure',
       tags: ['sse009'],
       () async {
         final script = _Script(['']);
@@ -672,7 +672,7 @@ void main() {
     );
 
     test(
-      'an SSE stream does not reconnect after a 204 a 4xx or a non event stream response',
+      'an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream',
       tags: ['sse011'],
       () async {
         final none = _Script([_noContent()]);

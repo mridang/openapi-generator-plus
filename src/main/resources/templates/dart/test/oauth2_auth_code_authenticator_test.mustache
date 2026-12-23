@@ -441,7 +441,7 @@ void main() {
       );
     });
 
-    test('the authorization url carries a PKCE S256 challenge that the code exchange proves', tags: ['authoauthtwoauthcode023'], () async {
+    test('the authorization URL carries a PKCE S256 challenge that the code exchange proves', tags: ['authoauthtwoauthcode023'], () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","expires_in":3600}');
       final auth = _createAuthenticator();
@@ -503,7 +503,7 @@ void main() {
       expect(OAuth2AuthorizationCodeAuthenticator.pkceChallenge(verifier), equals(last));
     });
 
-    test('invalidate Access Token drops the access token and keeps the refresh token', tags: ['authoauthtwoauthcode016'], () async {
+    test('invalidateAccessToken drops the access token and keeps the refresh token', tags: ['authoauthtwoauthcode016'], () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}');
       client.enqueue('{"access_token":"tok2","expires_in":3600}');
@@ -519,7 +519,7 @@ void main() {
       expect(client.lastBody, contains('refresh_token=ref1'));
     });
 
-    test('redacts secret', tags: ['authbasic006'], () {
+    test('the authorization code authenticator hides its secrets when printed', tags: ['authbasic006'], () {
       final auth = _createAuthenticator();
 
       expect(auth.toString(), isNot(contains('my-client-secret')));
@@ -561,7 +561,7 @@ void main() {
       );
     });
 
-    test('the code exchange goes to token Url and the refresh grant to refresh Url', tags: ['authoauthtwoauthcode024'], () async {
+    test('the code exchange goes to tokenUrl and the refresh grant to refreshUrl', tags: ['authoauthtwoauthcode024'], () async {
       final client = _FakeApiClient();
       client.enqueue(
         '{"access_token":"tok1","refresh_token":"ref1","expires_in":0}',
@@ -590,7 +590,7 @@ void main() {
       );
     });
 
-    test('without a refresh Url the refresh grant also goes to token Url', tags: ['authoauthtwopassword020'], () async {
+    test('without a refreshUrl the refresh grant also goes to tokenUrl', tags: ['authoauthtwopassword020'], () async {
       final client = _FakeApiClient();
       client.enqueue(
         '{"access_token":"tok1","refresh_token":"ref1","expires_in":0}',
@@ -667,7 +667,7 @@ void main() {
       expect(client.urls, isEmpty);
     });
 
-    test('the authorization URL encodes spaces between scopes as 20 never as a plus sign', tags: ['auth014'], () {
+    test('the authorization URL encodes spaces between scopes as %20 never as a plus sign', tags: ['auth014'], () {
       final auth = _createAuthenticator();
       final url = auth.buildAuthorizationUrl();
 
@@ -683,7 +683,7 @@ void main() {
       expect(second, equals(first));
     });
 
-    test('a PKCE code verifier is sent only with the first code exchange never with a refresh', tags: ['auth020'], () async {
+    test('a PKCE code verifier is sent only with the first code exchange and never with a refresh', tags: ['auth020'], () async {
       final client = _FakeApiClient();
       client.enqueue('{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}');
       client.enqueue('{"access_token":"tok2","expires_in":3600}');

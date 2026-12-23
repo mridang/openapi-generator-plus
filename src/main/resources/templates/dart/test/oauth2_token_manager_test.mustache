@@ -209,7 +209,7 @@ void main() {
       expect(client.requestCount, equals(0));
     });
 
-    test('stores refresh token', tags: ['authoauthtwotokenmgr028'], () async {
+    test('the token manager stores the refresh token from a token response', tags: ['authoauthtwotokenmgr028'], () async {
       final client = _FakeApiClient();
       client.enqueue(
           '{"access_token":"tok1","refresh_token":"ref1","expires_in":3600}');
@@ -844,7 +844,7 @@ void main() {
       );
     });
 
-    test('a 2xx token response that is not JSON raises OAuth2 Token Error', tags: ['authoauthtwotokenmgr001'], () async {
+    test('a 2xx token response that is not JSON raises the OAuth2 token error', tags: ['authoauthtwotokenmgr001'], () async {
       final client = _FakeApiClient();
       client.enqueue('<html>not json</html>');
 
@@ -1079,7 +1079,7 @@ void main() {
       expect(err.message, equals('boom'));
     });
 
-    test('the OAuth2 errors are rooted at the branded base not at Api Error', tags: ['errors045'], () {
+    test('the OAuth2 errors are rooted at the branded base not at ApiError', tags: ['errors045'], () {
       final err = OAuth2ServerException(400, 'invalid_grant', null, null, '{}');
 
       expect(err, isA<OAuth2ServerException>());
@@ -1164,7 +1164,7 @@ void main() {
       );
     });
 
-    test('the refresh grant goes to the refresh Url', tags: ['authoauthtwotokenmgr029'], () async {
+    test('the refresh grant goes to the refreshUrl', tags: ['authoauthtwotokenmgr029'], () async {
       final client = _FakeApiClient();
       client.enqueue(
         '{"access_token":"tok1","refresh_token":"ref1","expires_in":0}',

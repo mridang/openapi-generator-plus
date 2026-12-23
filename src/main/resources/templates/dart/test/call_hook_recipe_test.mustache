@@ -25,7 +25,7 @@ void main() {
       expect(span.kind, equals(otel.SpanKind.client));
     });
 
-    test('a 2xx response sets the method URL template server address and status code span unset', tags: ['telemetry002'], () async {
+    test('a 2xx response sets the method, URL template, server address and status code on the span and leaves the span status unset', tags: ['telemetry002'], () async {
       final setup = _Setup();
 
       await setup.call();

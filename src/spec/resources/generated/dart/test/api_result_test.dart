@@ -13,7 +13,7 @@ import 'package:petstore_client/petstore_client.dart';
 void main() {
   group('ApiResult', () {
     test(
-      'exposes status Code data raw Body and headers',
+      'exposes statusCode data rawBody and headers',
       tags: ['results003'],
       () {
         final result = ApiResult<String>(
@@ -35,19 +35,23 @@ void main() {
       },
     );
 
-    test('allows nil data for empty responses', tags: ['results001'], () {
-      final result = ApiResult<String>(
-        statusCode: 204,
-        data: null,
-        rawBody: '',
-        headers: ResponseHeaders.fromMap({}),
-      );
+    test(
+      'an API result allows null data for an empty response',
+      tags: ['results001'],
+      () {
+        final result = ApiResult<String>(
+          statusCode: 204,
+          data: null,
+          rawBody: '',
+          headers: ResponseHeaders.fromMap({}),
+        );
 
-      expect(result.statusCode, equals(204));
-      expect(result.data, isNull);
-      expect(result.rawBody, isEmpty);
-      expect(result.headers.names, isEmpty);
-    });
+        expect(result.statusCode, equals(204));
+        expect(result.data, isNull);
+        expect(result.rawBody, isEmpty);
+        expect(result.headers.names, isEmpty);
+      },
+    );
 
     test(
       'an API result exposes the deserialized data',
@@ -93,21 +97,25 @@ void main() {
       },
     );
 
-    test('exposes headers', tags: ['results002'], () {
-      final source = {
-        'content-type': ['application/json'],
-      };
-      final result = ApiResult<String>(
-        statusCode: 200,
-        data: 'payload',
-        rawBody: '',
-        headers: ResponseHeaders(source),
-      );
+    test(
+      'an API result exposes the response headers',
+      tags: ['results002'],
+      () {
+        final source = {
+          'content-type': ['application/json'],
+        };
+        final result = ApiResult<String>(
+          statusCode: 200,
+          data: 'payload',
+          rawBody: '',
+          headers: ResponseHeaders(source),
+        );
 
-      source['x-added'] = ['late'];
+        source['x-added'] = ['late'];
 
-      expect(result.headers.value('x-added'), isNull);
-    });
+        expect(result.headers.value('x-added'), isNull);
+      },
+    );
     test(
       'a result returns the payload raw body and response headers together exactly as supplied',
       tags: ['results007'],

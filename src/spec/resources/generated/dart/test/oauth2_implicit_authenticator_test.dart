@@ -183,13 +183,17 @@ void main() {
       },
     );
 
-    test('redacts secret', tags: ['authbasic006'], () {
-      final auth = _createAuthenticator();
-      auth.setAccessToken('implicit-tok');
+    test(
+      'the implicit authenticator hides its secrets when printed',
+      tags: ['authbasic006'],
+      () {
+        final auth = _createAuthenticator();
+        auth.setAccessToken('implicit-tok');
 
-      expect(auth.toString(), isNot(contains('implicit-tok')));
-      expect(auth.toString(), contains('***'));
-    });
+        expect(auth.toString(), isNot(contains('implicit-tok')));
+        expect(auth.toString(), contains('***'));
+      },
+    );
   });
 
   group('OAuth2ImplicitAuthenticator wire format', () {
@@ -228,7 +232,7 @@ void main() {
     );
 
     test(
-      'the implicit flow builds an exact authorize URL with response type token and 20 scopes',
+      'the implicit flow builds an exact authorize URL with response type token and %20 between scopes',
       tags: ['auth049'],
       () {
         expect(

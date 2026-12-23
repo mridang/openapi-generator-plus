@@ -298,7 +298,7 @@ void main() {
     );
 
     test(
-      'search Store sends the content header X Filter as the Object Serializer JSON',
+      'searchStore sends the content header X Filter as the ObjectSerializer JSON',
       tags: ['operations121'],
       () async {
         String? header;
@@ -458,7 +458,7 @@ void main() {
     );
 
     test(
-      'get By Swatch omits the optional query parameter and header when they are not set',
+      'getBySwatch omits the optional query parameter and header when they are not set',
       tags: ['operations107'],
       () async {
         String? query;
@@ -491,7 +491,7 @@ void main() {
     );
 
     test(
-      'create Account sends the write Only password and decodes the read Only id',
+      'createAccount sends the writeOnly password and decodes the readOnly id',
       tags: ['operations098'],
       () async {
         String? requestBody;
@@ -526,7 +526,7 @@ void main() {
     );
 
     test(
-      'test get order by tracking id puts the lowercase uuid in the path',
+      'get order by tracking id puts the lowercase uuid in the path',
       tags: ['operations124'],
       () async {
         String? path;
@@ -569,7 +569,7 @@ void main() {
     );
 
     test(
-      'get Order By Tracking Id rejects a malformed uuid before sending a request',
+      'getOrderByTrackingId rejects a malformed uuid before sending a request',
       tags: ['operations111'],
       () {
         expect(() => UuidValue.fromString('not-a-uuid'), throwsArgumentError);
@@ -617,15 +617,19 @@ void main() {
       },
     );
 
-    test('place order with http info', tags: ['operations119'], () async {
-      final api = _newStoreApiForIntegration();
+    test(
+      'place order with http info returns the full result with its status code',
+      tags: ['operations119'],
+      () async {
+        final api = _newStoreApiForIntegration();
 
-      final result = await api.placeOrderWithHttpInfo(Order(), null);
-      expect(result.statusCode, greaterThanOrEqualTo(200));
-      expect(result.statusCode, lessThan(300));
-      expect(result.data, isNotNull);
-      expect(result.rawBody, isNotEmpty);
-    });
+        final result = await api.placeOrderWithHttpInfo(Order(), null);
+        expect(result.statusCode, greaterThanOrEqualTo(200));
+        expect(result.statusCode, lessThan(300));
+        expect(result.data, isNotNull);
+        expect(result.rawBody, isNotEmpty);
+      },
+    );
 
     /* optional-enum-default-omitted: an OPTIONAL enum field with a schema
      * `default` must be initialised to that default variant, so a
@@ -757,13 +761,17 @@ void main() {
       },
     );
 
-    test('get inventory with http info', tags: ['operations103'], () async {
-      final api = _newStoreApiForIntegration();
+    test(
+      'get inventory with http info returns the full result with its status code',
+      tags: ['operations103'],
+      () async {
+        final api = _newStoreApiForIntegration();
 
-      final result = await api.getInventoryWithHttpInfo(null);
-      expect(result.statusCode, equals(200));
-      expect(result.data, isNotNull);
-    });
+        final result = await api.getInventoryWithHttpInfo(null);
+        expect(result.statusCode, equals(200));
+        expect(result.data, isNotNull);
+      },
+    );
 
     test(
       'an operation called without an options object sends none of the per call headers',
@@ -871,13 +879,17 @@ void main() {
       },
     );
 
-    test('get order by id with http info', tags: ['operations105'], () async {
-      final api = _newStoreApiForIntegration();
+    test(
+      'get order by id with http info returns the full result with its status code',
+      tags: ['operations105'],
+      () async {
+        final api = _newStoreApiForIntegration();
 
-      final result = await api.getOrderByIdWithHttpInfo(1, null);
-      expect(result.statusCode, equals(200));
-      expect(result.headers, isNotNull);
-    });
+        final result = await api.getOrderByIdWithHttpInfo(1, null);
+        expect(result.statusCode, equals(200));
+        expect(result.headers, isNotNull);
+      },
+    );
 
     test(
       'deleting an order sends the delete request',
@@ -907,7 +919,7 @@ void main() {
     );
 
     test(
-      'get Order By Id picks the status specific error class for each typed status route',
+      'getOrderById picks the status specific error class for each typed status route',
       tags: ['operations110'],
       () async {
         final config = ConfigurationBuilder()
@@ -1013,7 +1025,7 @@ void main() {
      * nested array whose leaves are NOT maps. The top-level deserializer must
      * not hard-cast each outer element to a Map. */
     test(
-      'get Matrix decodes an array of integer arrays',
+      'getMatrix decodes an array of integer arrays',
       tags: ['operations109'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1123,7 +1135,7 @@ void main() {
      * List<Map<String, Swatch>> — an enum leaf. The leaf must go through the
      * enum's String fromJson, not the model fromJson(Map) path. */
     test(
-      'get Swatch Groups decodes enum leaves into Swatch',
+      'getSwatchGroups decodes enum leaves into Swatch',
       tags: ['operations114'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1155,7 +1167,7 @@ void main() {
      * List<Map<String, DateTime>> — a date-time leaf must be parsed into a
      * DateTime, not left as a raw String. */
     test(
-      'get Timestamp Groups decodes date time leaves into Date',
+      'getTimestampGroups decodes date time leaves into Date',
       tags: ['operations115'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -1184,7 +1196,7 @@ void main() {
       },
     );
 
-    test('get Swatch decodes a bare enum', tags: ['operations113'], () async {
+    test('getSwatch decodes a bare enum', tags: ['operations113'], () async {
       final server = await _serveJson('"green"');
       try {
         expect(
@@ -1197,7 +1209,7 @@ void main() {
     });
 
     test(
-      'get Tree decodes the self recursive model',
+      'getTree decodes the self recursive model',
       tags: ['operations116'],
       () async {
         final server = await _serveJson(
@@ -1216,7 +1228,7 @@ void main() {
     );
 
     test(
-      'get Department decodes the mutually recursive models',
+      'getDepartment decodes the mutually recursive models',
       tags: ['operations108'],
       () async {
         final server = await _serveJson(
@@ -1250,7 +1262,7 @@ void main() {
     );
 
     test(
-      'test get defaults applies the schema defaults to missing fields',
+      'get defaults applies the schema defaults to missing fields',
       tags: ['operations123'],
       () async {
         final server = await _serveJson('{}');
@@ -1270,7 +1282,7 @@ void main() {
     );
 
     test(
-      'get Stock Item decodes the int enum and the nested arrays',
+      'getStockItem decodes the int enum and the nested arrays',
       tags: ['operations112'],
       () async {
         final server = await _serveJson('{"priority":2,"matrix":[[1,2],[3]]}');
@@ -1338,7 +1350,7 @@ void main() {
     );
 
     test(
-      'a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method',
+      'a PATCH, HEAD, OPTIONS or TRACE operation is sent with its own HTTP method',
       tags: ['operations166'],
       () async {
         final client = _RecordingApiClient();

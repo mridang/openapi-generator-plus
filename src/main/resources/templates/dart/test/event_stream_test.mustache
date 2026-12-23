@@ -355,7 +355,7 @@ void main() {
           reason: 'Retry-After replaces it');
     });
 
-    test('an SSE GET stream stops after five failed reconnects by default and raises the last failure', tags: ['sse009'], () async {
+    test('an SSE GET stream stops after five consecutive failed reconnects by default and raises the last failure', tags: ['sse009'], () async {
       final script = _Script(['']);
       final stream = await _sse<String>(script, _fast);
       await expectLater(_dataOf(stream), throwsA(isA<NetworkException>()));
@@ -375,7 +375,7 @@ void main() {
           reason: 'three events survived a limit of one reconnect');
     });
 
-    test('an SSE stream does not reconnect after a 204 a 4xx or a non event stream response', tags: ['sse011'], () async {
+    test('an SSE stream does not reconnect after a 204, a 4xx status or a response that is not text/event-stream', tags: ['sse011'], () async {
       final none = _Script([_noContent()]);
       expect(await _dataOf(await _sse<String>(none, _fast)), isEmpty);
       expect(none.lastIds, hasLength(1));

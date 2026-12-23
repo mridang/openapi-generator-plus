@@ -115,7 +115,7 @@ void main() {
       expect(client, isNotNull);
     });
 
-    test('construct with authenticator and nil transport options', tags: ['lifecycle010'], () {
+    test('a client can be built with an authenticator and no transport options', tags: ['lifecycle010'], () {
       final authenticator = BearerAuthenticator(host: '{{{basePathLiteral}}}', token: 'test-token');
 
       final client = {{clientClassName}}(authenticator: authenticator, transportOptions: null);
@@ -279,7 +279,7 @@ void main() {
       );
     });
 
-    test('api key query accepts non ascii', tags: ['lifecycle003'], () {
+    test('the API key authenticator in query mode accepts non-ASCII characters', tags: ['lifecycle003'], () {
       final queryAuth = ApiKeyAuthenticator(
         host: '{{{basePathLiteral}}}',
         keyParamName: 'api_key',

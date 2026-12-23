@@ -39,18 +39,22 @@ void main() {
       },
     );
 
-    test('select Headers with single accept', tags: ['headers023'], () {
-      final hs = HeaderSelector();
+    test(
+      'a single accept type is sent as the Accept header',
+      tags: ['headers023'],
+      () {
+        final hs = HeaderSelector();
 
-      final headers = hs.selectHeaders(
-        ['application/json'],
-        'application/json',
-        false,
-      );
+        final headers = hs.selectHeaders(
+          ['application/json'],
+          'application/json',
+          false,
+        );
 
-      expect(headers['Accept'], equals('application/json'));
-      expect(headers['Content-Type'], equals('application/json'));
-    });
+        expect(headers['Accept'], equals('application/json'));
+        expect(headers['Content-Type'], equals('application/json'));
+      },
+    );
 
     test(
       'joins media types in declaration order with a comma',
@@ -99,7 +103,7 @@ void main() {
     );
 
     test(
-      'defaults Content Type to application json when nil',
+      'defaults Content-Type to application json when null',
       tags: ['headers002'],
       () {
         final hs = HeaderSelector();
@@ -187,7 +191,7 @@ void main() {
     );
 
     test(
-      'does not set Content Type header when multipart',
+      'does not set Content-Type header when multipart',
       tags: ['headers007'],
       () {
         final hs = HeaderSelector();
@@ -203,7 +207,7 @@ void main() {
     );
 
     test(
-      'defaults Content Type to application json when empty',
+      'defaults Content-Type to application json when empty',
       tags: ['headers001'],
       () {
         final hs = HeaderSelector();
@@ -279,7 +283,7 @@ void main() {
     });
 
     test(
-      'sets Content Type header when not multipart',
+      'sets Content-Type header when not multipart',
       tags: ['headers025'],
       () {
         final hs = HeaderSelector();
@@ -310,17 +314,25 @@ void main() {
       expect(hs.isJsonMime('application/xml'), isFalse);
     });
 
-    test('returns false for nil', tags: ['headers015'], () {
-      final hs = HeaderSelector();
+    test(
+      'a null media type is not a JSON media type',
+      tags: ['headers015'],
+      () {
+        final hs = HeaderSelector();
 
-      expect(hs.isJsonMime(null), isFalse);
-    });
+        expect(hs.isJsonMime(null), isFalse);
+      },
+    );
 
-    test('returns false for empty string', tags: ['headers014'], () {
-      final hs = HeaderSelector();
+    test(
+      'an empty media type is not a JSON media type',
+      tags: ['headers014'],
+      () {
+        final hs = HeaderSelector();
 
-      expect(hs.isJsonMime(''), isFalse);
-    });
+        expect(hs.isJsonMime(''), isFalse);
+      },
+    );
 
     test('returns false for text html', tags: ['headers016'], () {
       final hs = HeaderSelector();

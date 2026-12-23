@@ -229,7 +229,7 @@ void main() {
     );
 
     test(
-      'a 301 or 302 turns a POST follow up into a GET with no body other methods keep theirs',
+      'a 301 or 302 turns a POST follow-up into a GET with no body, and other methods keep theirs',
       tags: ['redirects048'],
       () async {
         const rows = <(int, String, String)>[
@@ -285,7 +285,7 @@ void main() {
     );
 
     test(
-      'a redirect that turns the follow up into a GET drops the body and its length',
+      'a redirect that turns the follow-up into a GET drops the body and its length',
       tags: ['misc223'],
       () async {
         const rows = <(int, String, String)>[
@@ -662,7 +662,7 @@ void main() {
     );
 
     test(
-      'a 303 turns a follow up request into a GET except that a HEAD request stays HEAD',
+      'a 303 turns a follow-up request into a GET except that a HEAD request stays HEAD',
       tags: ['redirects051'],
       () async {
         const rows = <(String, String)>[('PUT', 'GET'), ('HEAD', 'HEAD')];
@@ -859,7 +859,7 @@ void main() {
     );
 
     test(
-      'a caller header in any letter case suppresses the injected User Agent and X Request ID',
+      'a caller header in any letter case suppresses the injected User-Agent and X Request ID',
       tags: ['transport003'],
       () async {
         List<String>? receivedUA;
@@ -894,36 +894,40 @@ void main() {
       },
     );
 
-    test('injects custom user agent', tags: ['transport041'], () async {
-      String? receivedUA;
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
-        receivedUA = request.headers.value('user-agent');
-        request.response
-          ..statusCode = 200
-          ..close();
-      });
+    test(
+      'a custom user agent set in the transport options is sent in the User-Agent header',
+      tags: ['transport041'],
+      () async {
+        String? receivedUA;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          receivedUA = request.headers.value('user-agent');
+          request.response
+            ..statusCode = 200
+            ..close();
+        });
 
-      try {
-        final transport = TransportOptionsBuilder()
-            .userAgent('TestAgent/1.0')
-            .build();
-        final client = DefaultApiClient(transportOptions: transport);
+        try {
+          final transport = TransportOptionsBuilder()
+              .userAgent('TestAgent/1.0')
+              .build();
+          final client = DefaultApiClient(transportOptions: transport);
 
-        await client.sendRequest(
-          'GET',
-          'http://localhost:${server.port}/test',
-          {},
-          null,
-        );
-        expect(receivedUA, equals('TestAgent/1.0'));
-      } finally {
-        await server.close();
-      }
-    });
+          await client.sendRequest(
+            'GET',
+            'http://localhost:${server.port}/test',
+            {},
+            null,
+          );
+          expect(receivedUA, equals('TestAgent/1.0'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
     test(
-      'sends an empty User Agent header when the option is the empty string',
+      'sends an empty User-Agent header when the option is the empty string',
       tags: ['transport052'],
       () async {
         final socket = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
@@ -994,34 +998,38 @@ void main() {
       },
     );
 
-    test('injects request id', tags: ['transport043'], () async {
-      String? receivedRequestId;
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
-        receivedRequestId = request.headers.value('x-request-id');
-        request.response
-          ..statusCode = 200
-          ..close();
-      });
+    test(
+      'a request id header is added when request id injection is turned on',
+      tags: ['transport043'],
+      () async {
+        String? receivedRequestId;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          receivedRequestId = request.headers.value('x-request-id');
+          request.response
+            ..statusCode = 200
+            ..close();
+        });
 
-      try {
-        final transport = TransportOptionsBuilder()
-            .injectRequestId(true)
-            .build();
-        final client = DefaultApiClient(transportOptions: transport);
+        try {
+          final transport = TransportOptionsBuilder()
+              .injectRequestId(true)
+              .build();
+          final client = DefaultApiClient(transportOptions: transport);
 
-        await client.sendRequest(
-          'GET',
-          'http://localhost:${server.port}/test',
-          {},
-          null,
-        );
-        expect(receivedRequestId, isNotNull);
-        expect(receivedRequestId, isNotEmpty);
-      } finally {
-        await server.close();
-      }
-    });
+          await client.sendRequest(
+            'GET',
+            'http://localhost:${server.port}/test',
+            {},
+            null,
+          );
+          expect(receivedRequestId, isNotNull);
+          expect(receivedRequestId, isNotEmpty);
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
     test(
       'does not inject request id when disabled',
@@ -1306,33 +1314,37 @@ void main() {
       },
     );
 
-    test('caller headers override defaults', tags: ['options005'], () async {
-      String? receivedCustom;
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
-        receivedCustom = request.headers.value('x-default');
-        request.response
-          ..statusCode = 200
-          ..close();
-      });
+    test(
+      'a header the caller passes for a call overrides the default header of the same name',
+      tags: ['options005'],
+      () async {
+        String? receivedCustom;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          receivedCustom = request.headers.value('x-default');
+          request.response
+            ..statusCode = 200
+            ..close();
+        });
 
-      try {
-        final transport = TransportOptionsBuilder()
-            .defaultHeader('X-Default', 'transport-value')
-            .build();
-        final client = DefaultApiClient(transportOptions: transport);
+        try {
+          final transport = TransportOptionsBuilder()
+              .defaultHeader('X-Default', 'transport-value')
+              .build();
+          final client = DefaultApiClient(transportOptions: transport);
 
-        await client.sendRequest(
-          'GET',
-          'http://localhost:${server.port}/test',
-          {'X-Default': 'caller-value'},
-          null,
-        );
-        expect(receivedCustom, equals('caller-value'));
-      } finally {
-        await server.close();
-      }
-    });
+          await client.sendRequest(
+            'GET',
+            'http://localhost:${server.port}/test',
+            {'X-Default': 'caller-value'},
+            null,
+          );
+          expect(receivedCustom, equals('caller-value'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
     test(
       'sends a different request id with every request',
@@ -1430,105 +1442,121 @@ void main() {
       }
     });
 
-    test('returns response headers', tags: ['transport051'], () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
-        request.response
-          ..statusCode = 200
-          ..headers.add('X-Test-Header', 'test-value')
-          ..write('ok')
-          ..close();
-      });
+    test(
+      'the transport returns the response headers with the response',
+      tags: ['transport051'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          request.response
+            ..statusCode = 200
+            ..headers.add('X-Test-Header', 'test-value')
+            ..write('ok')
+            ..close();
+        });
 
-      try {
-        final client = DefaultApiClient();
-        final resp = await client.sendRequest(
-          'GET',
-          'http://localhost:${server.port}/echo',
-          {},
-          null,
-        );
-        expect(resp.statusCode, equals(200));
-        final headerValue = resp.headers.value('x-test-header');
-        expect(headerValue, equals('test-value'));
-      } finally {
-        await server.close();
-      }
-    });
+        try {
+          final client = DefaultApiClient();
+          final resp = await client.sendRequest(
+            'GET',
+            'http://localhost:${server.port}/echo',
+            {},
+            null,
+          );
+          expect(resp.statusCode, equals(200));
+          final headerValue = resp.headers.value('x-test-header');
+          expect(headerValue, equals('test-value'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
-    test('returns non 2xx status code', tags: ['transport050'], () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
-        request.response
-          ..statusCode = 404
-          ..write('not found')
-          ..close();
-      });
+    test(
+      'the transport returns the status code of a non-2xx response',
+      tags: ['transport050'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          request.response
+            ..statusCode = 404
+            ..write('not found')
+            ..close();
+        });
 
-      try {
-        final client = DefaultApiClient();
-        final resp = await client.sendRequest(
-          'GET',
-          'http://localhost:${server.port}/not-found',
-          {},
-          null,
-        );
-        expect(resp.statusCode, equals(404));
-        expect(resp.body, equals('not found'));
-      } finally {
-        await server.close();
-      }
-    });
+        try {
+          final client = DefaultApiClient();
+          final resp = await client.sendRequest(
+            'GET',
+            'http://localhost:${server.port}/not-found',
+            {},
+            null,
+          );
+          expect(resp.statusCode, equals(404));
+          expect(resp.body, equals('not found'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
-    test('sends put request', tags: ['transport055'], () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
-        request.response
-          ..statusCode = 200
-          ..headers.contentType = ContentType.json
-          ..write('{"method":"PUT"}')
-          ..close();
-      });
+    test(
+      'the transport sends a PUT request with its body',
+      tags: ['transport055'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"method":"PUT"}')
+            ..close();
+        });
 
-      try {
-        final client = DefaultApiClient();
-        final resp = await client.sendRequest(
-          'PUT',
-          'http://localhost:${server.port}/echo',
-          {},
-          'update',
-        );
-        expect(resp.statusCode, equals(200));
-        expect(resp.body, contains('PUT'));
-      } finally {
-        await server.close();
-      }
-    });
+        try {
+          final client = DefaultApiClient();
+          final resp = await client.sendRequest(
+            'PUT',
+            'http://localhost:${server.port}/echo',
+            {},
+            'update',
+          );
+          expect(resp.statusCode, equals(200));
+          expect(resp.body, contains('PUT'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
-    test('sends delete request', tags: ['transport053'], () async {
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) {
-        request.response
-          ..statusCode = 200
-          ..headers.contentType = ContentType.json
-          ..write('{"method":"DELETE"}')
-          ..close();
-      });
+    test(
+      'the transport sends a DELETE request',
+      tags: ['transport053'],
+      () async {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write('{"method":"DELETE"}')
+            ..close();
+        });
 
-      try {
-        final client = DefaultApiClient();
-        final resp = await client.sendRequest(
-          'DELETE',
-          'http://localhost:${server.port}/echo',
-          {},
-          null,
-        );
-        expect(resp.statusCode, equals(200));
-        expect(resp.body, contains('DELETE'));
-      } finally {
-        await server.close();
-      }
-    });
+        try {
+          final client = DefaultApiClient();
+          final resp = await client.sendRequest(
+            'DELETE',
+            'http://localhost:${server.port}/echo',
+            {},
+            null,
+          );
+          expect(resp.statusCode, equals(200));
+          expect(resp.body, contains('DELETE'));
+        } finally {
+          await server.close();
+        }
+      },
+    );
 
     test(
       'returns json body for vendor json content type',
@@ -1602,7 +1630,7 @@ void main() {
     );
 
     test(
-      'surfaces Api Error for an unsupported Content Encoding',
+      'surfaces ApiError for an unsupported Content-Encoding',
       tags: ['errors042'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -2178,7 +2206,7 @@ void main() {
     );
 
     test(
-      'a default Content Type header in any letter case is not sent when the request has no body',
+      'a default Content-Type header in any letter case is not sent when the request has no body',
       tags: ['misc177'],
       () async {
         String? contentType = 'unset';
@@ -2717,7 +2745,7 @@ void main() {
     /* T-D1: exceeding maxRedirects must raise a typed ApiException, not
      * silently return the last 3xx as a normal response. */
     test(
-      'throws Api Exception when max Redirects is exceeded',
+      'throws ApiException when maxRedirects is exceeded',
       tags: ['redirects026'],
       () async {
         late HttpServer server;
@@ -2766,7 +2794,7 @@ void main() {
     /* F916: a spent redirect budget whose last 3xx has no Location is a
      * terminal response, not a too-many-redirects error. */
     test(
-      'returns the last 3xx without a Location when the redirect budget is used up',
+      'the client returns the last 3xx without a location when the redirect budget is used up',
       tags: ['redirects023'],
       () async {
         var hits = 0;
@@ -3176,7 +3204,7 @@ void main() {
     /* A malformed request URL or a header value with CR/LF is a caller
      * mistake: an ArgumentError, never a NetworkException. */
     test(
-      'malformed request URL raises Argument Error',
+      'malformed request URL raises ArgumentError',
       tags: ['errors040'],
       () async {
         final client = DefaultApiClient();
@@ -3261,7 +3289,7 @@ void main() {
      * must be decoded correctly (parity with the other 11 SDKs), not
      * thrown as a FormatException nor mangled into mojibake. */
     test(
-      'decodes a big endian BOM utf 16 body as big endian',
+      'a UTF-16 body with a big-endian BOM is decoded as big endian',
       tags: ['serializationwire030'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -3299,7 +3327,7 @@ void main() {
     );
 
     test(
-      'decodes a little endian BOM utf 16 body as little endian',
+      'a UTF-16 body with a little-endian BOM is decoded as little endian',
       tags: ['serializationwire054'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -3340,7 +3368,7 @@ void main() {
      * read big-endian; read little-endian they would decode to U+5400
      * U+6100 U+6700 instead, so a correct decode proves the byte order. */
     test(
-      'decodes bom less utf 16 body as big endian',
+      'a UTF-16 body without a BOM is decoded as big endian',
       tags: ['serializationwire031'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -3474,7 +3502,7 @@ void main() {
      * is never fully delivered before the socket is destroyed) must
      * surface as a NetworkException, not a raw dart:io exception. */
     test(
-      'wraps a body read failure in Network Exception',
+      'wraps a body read failure in NetworkException',
       tags: ['errors043'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -3518,7 +3546,7 @@ void main() {
     );
 
     test(
-      'a response body that stalls after the headers throws Network Timeout Exception',
+      'a response body that stalls after the headers throws NetworkTimeoutException',
       tags: ['transport029'],
       () async {
         final sockets = <Socket>[];
@@ -3573,7 +3601,7 @@ void main() {
     );
 
     test(
-      'timeout raises Network Timeout Error',
+      'timeout raises NetworkTimeoutError',
       tags: ['transport058'],
       () async {
         final sockets = <Socket>[];
@@ -3794,62 +3822,72 @@ void main() {
       },
     );
 
-    test('returns redirect when disabled', tags: ['redirects008'], () async {
-      var hits = 0;
-      final custom = MockClient((_) async {
-        hits++;
-        return http.Response(
-          '',
-          302,
-          headers: {'location': 'http://custom.test/landed'},
+    test(
+      'a redirect response is returned to the caller when following redirects is disabled',
+      tags: ['redirects008'],
+      () async {
+        var hits = 0;
+        final custom = MockClient((_) async {
+          hits++;
+          return http.Response(
+            '',
+            302,
+            headers: {'location': 'http://custom.test/landed'},
+          );
+        });
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .httpClient(custom)
+              .followRedirects(false)
+              .build(),
         );
-      });
-      final client = DefaultApiClient(
-        transportOptions: TransportOptionsBuilder()
-            .httpClient(custom)
-            .followRedirects(false)
-            .build(),
-      );
 
-      final resp = await client.sendRequest(
-        'GET',
-        'http://custom.test/start',
-        {},
-        null,
-      );
-
-      expect(resp.statusCode, equals(302));
-      expect(hits, equals(1));
-    });
-
-    test('no redirect returns307 response', tags: ['redirects015'], () async {
-      var hits = 0;
-      final custom = MockClient((_) async {
-        hits++;
-        return http.Response(
-          '',
-          307,
-          headers: {'location': 'http://custom.test/target'},
+        final resp = await client.sendRequest(
+          'GET',
+          'http://custom.test/start',
+          {},
+          null,
         );
-      });
-      final client = DefaultApiClient(
-        transportOptions: TransportOptionsBuilder().httpClient(custom).build(),
-      );
 
-      final resp = await client.sendRequest(
-        'GET',
-        'http://custom.test/source',
-        {},
-        null,
-        noRedirect: true,
-      );
-
-      expect(resp.statusCode, equals(307));
-      expect(hits, equals(1));
-    });
+        expect(resp.statusCode, equals(302));
+        expect(hits, equals(1));
+      },
+    );
 
     test(
-      'raises Api Error when the redirect budget is exhausted',
+      'a redirect response is returned as is when redirects are turned off for the call',
+      tags: ['redirects015'],
+      () async {
+        var hits = 0;
+        final custom = MockClient((_) async {
+          hits++;
+          return http.Response(
+            '',
+            307,
+            headers: {'location': 'http://custom.test/target'},
+          );
+        });
+        final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder()
+              .httpClient(custom)
+              .build(),
+        );
+
+        final resp = await client.sendRequest(
+          'GET',
+          'http://custom.test/source',
+          {},
+          null,
+          noRedirect: true,
+        );
+
+        expect(resp.statusCode, equals(307));
+        expect(hits, equals(1));
+      },
+    );
+
+    test(
+      'raises ApiError when the redirect budget is exhausted',
       tags: ['redirects018'],
       () async {
         final custom = MockClient((_) async {
@@ -3880,7 +3918,7 @@ void main() {
     );
 
     test(
-      'a body truncated after the headers throws Network Error with status 0',
+      'a body truncated after the headers throws NetworkError with status 0',
       tags: ['errors038'],
       () async {
         final sockets = <Socket>[];
@@ -3970,7 +4008,7 @@ void main() {
     );
 
     test(
-      'connection refused raises Network Error',
+      'connection refused raises NetworkError',
       tags: ['transport032'],
       () async {
         // Bind then release a port so nothing listens on it.
@@ -4100,7 +4138,7 @@ void main() {
     );
 
     test(
-      'non existent ca Cert Path throws Argument Error at construction',
+      'non existent caCertPath throws ArgumentError at construction',
       tags: ['errors041'],
       () {
         final transport = TransportOptionsBuilder()
@@ -4163,7 +4201,7 @@ void main() {
     );
 
     test(
-      'garbage PEM ca Cert Path throws Argument Error at construction',
+      'garbage PEM caCertPath throws ArgumentError at construction',
       tags: ['errors039'],
       () async {
         final dir = await Directory.systemTemp.createTemp('ca_cert_test');
@@ -4280,7 +4318,7 @@ void main() {
     );
 
     test(
-      'multipart filename crlf rejected',
+      'a multipart filename with a CR or LF is refused before sending',
       tags: ['serializationwire043'],
       () {
         expect(
@@ -4379,7 +4417,7 @@ void main() {
         (await readBodyAsLatin1Raw(request)).toLowerCase();
 
     test(
-      'a multipart part has no Content Transfer Encoding and a text part only its disposition',
+      'a multipart part has no Content-Transfer-Encoding and a text part only its disposition',
       tags: ['misc096'],
       () async {
         String body = '';
@@ -5018,7 +5056,7 @@ void main() {
     }
 
     test(
-      'advertises the codecs it can decode in Accept Encoding by default',
+      'advertises the codecs it can decode in Accept-Encoding by default',
       tags: ['serializationwire029'],
       () async {
         String? received;
@@ -5096,7 +5134,7 @@ void main() {
     );
 
     test(
-      'raw headerless deflate surfaces Api Exception with the real status',
+      'raw headerless deflate surfaces ApiException with the real status',
       tags: ['transport049'],
       () async {
         final server = await serve((request) {
@@ -5135,7 +5173,7 @@ void main() {
 
   group('Caller Accept-Encoding and decoded headers', () {
     test(
-      'keeps a caller supplied Accept Encoding',
+      'keeps a caller supplied Accept-Encoding',
       tags: ['transport045'],
       () async {
         List<String>? received;
@@ -5162,7 +5200,7 @@ void main() {
     );
 
     test(
-      'a decoded body drops the Content Encoding and Content Length headers',
+      'a decoded body drops the Content-Encoding and Content-Length headers',
       tags: ['transport027'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -5352,7 +5390,7 @@ void main() {
     );
 
     test(
-      'a 3xx response without a Location header is returned unchanged instead of failing',
+      'a 3xx response without a location header is returned unchanged instead of failing',
       tags: ['redirects031'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -5591,7 +5629,7 @@ void main() {
     );
 
     test(
-      'does not replay a Set Cookie response header on the next request',
+      'does not replay a Set-Cookie response header on the next request',
       tags: ['retries015'],
       () async {
         final seen = <String?>[];
@@ -5789,7 +5827,7 @@ void main() {
     );
 
     test(
-      'a 307 or 308 redirect keeps the method and resends the original body with its Content Type',
+      'a 307 or 308 redirect keeps the method and resends the original body with its Content-Type',
       tags: ['redirects038'],
       () async {
         final calls = <http.BaseRequest>[];
@@ -5890,7 +5928,7 @@ void main() {
     );
 
     test(
-      'a 301 302 or 303 that turns a POST into a GET sends no Content Length or Content Type',
+      'a 301, 302 or 303 that turns a POST into a GET sends no content length or content type',
       tags: ['redirects041'],
       () async {
         final calls = <http.BaseRequest>[];
@@ -5920,7 +5958,7 @@ void main() {
     );
 
     test(
-      'a 307 redirect of a bodyless POST stays a POST and sends Content Length zero',
+      'a 307 redirect of a bodyless POST stays a POST and sends content length zero',
       tags: ['redirects042'],
       () async {
         final calls = <http.BaseRequest>[];
@@ -6074,7 +6112,7 @@ void main() {
     );
 
     test(
-      'a response body that is not decoded keeps its Content Length header',
+      'a response body that is not decoded keeps its Content-Length header',
       tags: ['misc037'],
       () async {
         final mock = MockClient(
@@ -6883,7 +6921,7 @@ void main() {
     );
 
     test(
-      'a response whose Content Encoding does not match its body raises the API error not a crash',
+      'a response whose Content-Encoding does not match its body raises the API error not a crash',
       tags: ['transport089'],
       () async {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -7266,6 +7304,7 @@ void main() {
     );
 
     test(
+<<<<<<< HEAD
       'a request without a body carries no content length unless its method is POST PUT or PATCH',
       tags: ['headers810'],
       () async {
@@ -7296,6 +7335,11 @@ void main() {
 
     test(
       'a body shorter than its Content Length raises a network error never a silent short success',
+||||||| 358ba58860
+      'a body shorter than its Content Length raises a network error never a silent short success',
+=======
+      'a body shorter than its Content-Length raises a network error never a silent short success',
+>>>>>>> origin/fix/test-names-b-dart
       tags: ['streaming013'],
       () async {
         final server = await RawServer.serve((self, socket, hit, head) async {
@@ -7971,7 +8015,7 @@ void main() {
     );
 
     test(
-      'a streamed upload with a known length sends Content Length',
+      'a streamed upload with a known length sends Content-Length',
       tags: ['streaming024'],
       () async {
         final data = patterned(100000);
@@ -8278,7 +8322,7 @@ void main() {
     });
 
     test(
-      'a registered decoder is advertised in Accept Encoding after the built in codecs and decodes it',
+      'a registered decoder is advertised in Accept-Encoding after the built in codecs and decodes it',
       tags: ['transport801'],
       () async {
         final client = DefaultApiClient(

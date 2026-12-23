@@ -386,7 +386,7 @@ void main() {
       },
     );
 
-    test('redacts the token in to String', tags: ['authbearer011'], () {
+    test('redacts the token in toString', tags: ['authbearer011'], () {
       // authenticator-secret-in-default-string-repr: the default toString()
       // must never expose the stored token.
       final auth = BearerAuthenticator(host: '/api/v3', token: 'xyz');

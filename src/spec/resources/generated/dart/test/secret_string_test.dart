@@ -27,13 +27,17 @@ void main() {
       expect(const SecretString('hunter2').expose(), equals('hunter2'));
     });
 
-    test('equality compares the values', tags: ['secretstring003'], () {
-      expect(const SecretString('a'), equals(const SecretString('a')));
-      expect(
-        const SecretString('a').hashCode,
-        equals(const SecretString('a').hashCode),
-      );
-      expect(const SecretString('a'), isNot(equals(const SecretString('b'))));
-    });
+    test(
+      'two secrets with the same value are equal',
+      tags: ['secretstring003'],
+      () {
+        expect(const SecretString('a'), equals(const SecretString('a')));
+        expect(
+          const SecretString('a').hashCode,
+          equals(const SecretString('a').hashCode),
+        );
+        expect(const SecretString('a'), isNot(equals(const SecretString('b'))));
+      },
+    );
   });
 }
