@@ -113,4 +113,13 @@ class GeneratedProseTest {
       }
     }
   }
+
+  @Test
+  void theExternalDocumentationOfAnOperationIsWrittenOnceAndNotInsideTheDeprecatedText() throws IOException {
+    final String java = read("java", "src/main/java/com/example/petstore/api/PetApiInterface.java");
+    assertThat(java).doesNotContain("@deprecated This operation is deprecated. Find out more");
+    assertThat(java).contains("@deprecated This operation is deprecated.\n   * @see <a href=\"https://example.com/docs/filtering\">");
+    final String kotlin = read("kotlin", "src/main/kotlin/com/example/petstore/api/PetApi.kt");
+    assertThat(kotlin).contains("@deprecated This operation is deprecated.\n     * @see <a href=\"https://example.com/docs/filtering\">");
+  }
 }

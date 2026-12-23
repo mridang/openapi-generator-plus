@@ -2471,7 +2471,7 @@ export abstract class AbstractApiClient implements ApiClient {
    * @returns the decoded text
    */
   static decodeBody(buf: Uint8Array, contentType?: string): string {
-    const m = /charset=([^;]+)/i.exec(contentType ?? "");
+    const m = /(?:^|;)\s*charset\s*=\s*([^;]+)/i.exec(contentType ?? "");
     let cs = m
       ? m[1]
           .trim()

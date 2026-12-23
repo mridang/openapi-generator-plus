@@ -445,6 +445,7 @@ public final class ModelDescriptor {
     private final boolean memberMayShareTypeName;
     private final boolean enumMembersShareTypeScope;
     private final boolean composedNamesClaimFields;
+    private final boolean fieldsDropLeadingUnderscore;
     private final Set<String> reservedMembers;
     private final Set<String> unreservedFields;
     private final boolean alwaysQualifyBuiltins;
@@ -757,6 +758,7 @@ public final class ModelDescriptor {
         this.memberMayShareTypeName = b.memberMayShareTypeName;
         this.enumMembersShareTypeScope = b.enumMembersShareTypeScope;
         this.composedNamesClaimFields = b.composedNamesClaimFields;
+        this.fieldsDropLeadingUnderscore = b.fieldsDropLeadingUnderscore;
         this.reservedMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedMembers));
         this.unreservedFields = Collections.unmodifiableSet(new HashSet<>(b.unreservedFields));
         this.alwaysQualifyBuiltins = b.alwaysQualifyBuiltins;
@@ -1431,6 +1433,15 @@ public final class ModelDescriptor {
      */
     public boolean composedNamesClaimFields() {
         return composedNamesClaimFields;
+    }
+
+    /**
+     * True when a field name loses its leading underscores ({@code _id} is {@code id}), because the
+     * language refuses or hides a member that starts with one (pydantic registers none). The wire name
+     * stays as written.
+     */
+    public boolean fieldsDropLeadingUnderscore() {
+        return fieldsDropLeadingUnderscore;
     }
 
     /** False when a property may not take the name of its own model (C# CS0542, #308). */
@@ -2836,6 +2847,7 @@ public final class ModelDescriptor {
         private boolean memberMayShareTypeName = true;
         private boolean enumMembersShareTypeScope;
         private boolean composedNamesClaimFields = true;
+        private boolean fieldsDropLeadingUnderscore;
         private final Set<String> reservedMembers = new HashSet<>();
         private final Set<String> unreservedFields = new HashSet<>();
         private boolean alwaysQualifyBuiltins;
@@ -3402,6 +3414,12 @@ public final class ModelDescriptor {
 
         public Builder qualifiedBuiltin(String name, String qualified) {
             qualifiedBuiltins.put(name, qualified);
+            return this;
+        }
+
+        /** Declares that a field name loses its leading underscores. */
+        public Builder fieldsDropLeadingUnderscore() {
+            this.fieldsDropLeadingUnderscore = true;
             return this;
         }
 

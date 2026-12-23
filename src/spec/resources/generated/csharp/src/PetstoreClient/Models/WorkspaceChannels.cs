@@ -74,6 +74,14 @@ public record WorkspaceChannels
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c><![CDATA[List<string>]]></c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static WorkspaceChannels FromListString(List<string> value)
+    {
+        return new WorkspaceChannels(value);
+    }
+
     /// <summary>Whether a retained variant is a <c><![CDATA[List<string>]]></c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsListString()
@@ -86,6 +94,14 @@ public record WorkspaceChannels
     public List<string>? AsListString()
     {
         return MatchedInstances.OfType<List<string>>().Select(instance => (List<string>?)instance).FirstOrDefault();
+    }
+
+    /// <summary>Wraps a <c>bool</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static WorkspaceChannels FromBool(bool value)
+    {
+        return new WorkspaceChannels(value);
     }
 
     /// <summary>Whether a retained variant is a <c>bool</c>.</summary>

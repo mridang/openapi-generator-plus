@@ -21,7 +21,7 @@ import (
 // invokes it before ExchangeCode. Callers can compare with errors.Is so they
 // can distinguish a usage error from a network/token-endpoint failure and
 // recover instead of being terminated by a panic.
-var ErrAuthCodeNotExchanged = errors.New("oauth2 authorization code: must call ExchangeCode before requesting auth headers")
+var ErrAuthCodeNotExchanged = errors.New("must call ExchangeCode() before making API requests")
 
 // OAuth2AuthorizationCodeAuthenticator is the authenticator for the OAuth2 Authorization Code flow.
 //

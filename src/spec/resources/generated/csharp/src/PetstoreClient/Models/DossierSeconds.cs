@@ -74,6 +74,14 @@ public record DossierSeconds
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c>decimal</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static DossierSeconds FromDecimal(decimal value)
+    {
+        return new DossierSeconds(value);
+    }
+
     /// <summary>Whether a retained variant is a <c>decimal</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsDecimal()
@@ -86,6 +94,14 @@ public record DossierSeconds
     public decimal? AsDecimal()
     {
         return MatchedInstances.OfType<decimal>().Select(instance => (decimal?)instance).FirstOrDefault();
+    }
+
+    /// <summary>Wraps a <c>decimal</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static DossierSeconds FromDecimal2(decimal value)
+    {
+        return new DossierSeconds(value);
     }
 
     /// <summary>Whether a retained variant is a <c>decimal</c>.</summary>

@@ -291,6 +291,9 @@ func TestOAuth2AuthorizationCodeAuthenticator_AuthHeadersBeforeExchangeReturnsRe
 	if !errors.Is(err, oauth.ErrAuthCodeNotExchanged) {
 		t.Errorf("expected ErrAuthCodeNotExchanged, got %v", err)
 	}
+	if err.Error() != "must call ExchangeCode() before making API requests" {
+		t.Errorf("unexpected message: %v", err)
+	}
 
 	// Caller continues normally after catching -- no process crash.
 	if authObj.Host() != "https://api.example.com" {

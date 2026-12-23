@@ -74,6 +74,14 @@ public record ReadingShape
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c><![CDATA[List<string>]]></c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static ReadingShape FromListString(List<string> value)
+    {
+        return new ReadingShape(value);
+    }
+
     /// <summary>Whether a retained variant is a <c><![CDATA[List<string>]]></c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsListString()
@@ -86,6 +94,14 @@ public record ReadingShape
     public List<string>? AsListString()
     {
         return MatchedInstances.OfType<List<string>>().Select(instance => (List<string>?)instance).FirstOrDefault();
+    }
+
+    /// <summary>Wraps a <c><![CDATA[Dictionary<string, string>]]></c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static ReadingShape FromDictionaryStringString(Dictionary<string, string> value)
+    {
+        return new ReadingShape(value);
     }
 
     /// <summary>Whether a retained variant is a <c><![CDATA[Dictionary<string, string>]]></c>.</summary>

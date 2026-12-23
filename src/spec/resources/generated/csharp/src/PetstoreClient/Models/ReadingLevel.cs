@@ -74,6 +74,14 @@ public record ReadingLevel
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c>string</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static ReadingLevel FromString(string value)
+    {
+        return new ReadingLevel(value);
+    }
+
     /// <summary>Whether a retained variant is a <c>string</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsString()
@@ -86,6 +94,14 @@ public record ReadingLevel
     public string? AsString()
     {
         return MatchedInstances.OfType<string>().Select(instance => (string?)instance).FirstOrDefault();
+    }
+
+    /// <summary>Wraps a <c>long</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static ReadingLevel FromLong(long value)
+    {
+        return new ReadingLevel(value);
     }
 
     /// <summary>Whether a retained variant is a <c>long</c>.</summary>

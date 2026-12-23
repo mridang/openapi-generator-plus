@@ -1269,6 +1269,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         io.github.mridang.codegen.SpecPreChecks.clear(openAPI);
         new InlinePathItemReferencesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // An operation parameter overrides a path-level parameter with the same name and place, also a $ref.
+        new io.github.mridang.codegen.rules.OverridePathParametersRule()
+                .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         // D156: the summary and description written beside a $ref override the target's text.
         new ApplyReferenceOverridesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);

@@ -471,7 +471,7 @@ tenant_hook = Class.new do
   end
 end.new
 
-client = Petstore::Client::Petstore.with_token('/api/v3', 'token', call_hook: tenant_hook)
+client = Petstore::Client::Petstore.with_token('https://api.example.com', 'token', call_hook: tenant_hook)
 ```
 
 For OpenTelemetry the SDK ships no adapter, and the README shows a `TelemetryCallHook` recipe that records one span, one request count and one duration per call.

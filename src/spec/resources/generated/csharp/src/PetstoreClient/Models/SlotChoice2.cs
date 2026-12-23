@@ -74,6 +74,14 @@ public record SlotChoice2
         MatchedInstances = matchedInstances;
     }
 
+    /// <summary>Wraps a <c>SlotChoice</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static SlotChoice2 FromSlotChoice(SlotChoice value)
+    {
+        return new SlotChoice2(value);
+    }
+
     /// <summary>Whether a retained variant is a <c>SlotChoice</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool IsSlotChoice()
@@ -86,6 +94,14 @@ public record SlotChoice2
     public SlotChoice? AsSlotChoice()
     {
         return MatchedInstances.OfType<SlotChoice>().Select(instance => (SlotChoice?)instance).FirstOrDefault();
+    }
+
+    /// <summary>Wraps a <c><![CDATA[Dictionary<string, object>]]></c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static SlotChoice2 FromObject(Dictionary<string, object> value)
+    {
+        return new SlotChoice2(value);
     }
 
     /// <summary>Whether a retained variant is a <c><![CDATA[Dictionary<string, object>]]></c>.</summary>

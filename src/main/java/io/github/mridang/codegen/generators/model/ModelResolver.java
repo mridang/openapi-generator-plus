@@ -1200,7 +1200,8 @@ public final class ModelResolver {
         }
         if (target == null || isModel(target) || "array".equals(typeOf(target))
                 || "object".equals(typeOf(target))) {
-            diagnostics.add(where + " has a default on a model or container; the default is dropped");
+            // A default on a model or a container is no scalar literal: SchemaDefaults writes it from the
+            // schema (D225), so the resolver keeps none and reports nothing as dropped.
             return null;
         }
         Literal.Kind kind = Literal.forScalar(scalarOf(target, descriptor)).orElse(null);

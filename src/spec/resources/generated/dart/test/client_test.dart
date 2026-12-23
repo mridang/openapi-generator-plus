@@ -167,23 +167,13 @@ void main() {
       tags: ['misc068'],
       () {
         const host = '/api/v3';
-        if (io.Platform.environment[BearerAuthenticator
-                .defaultEnvironmentVariable] !=
-            null) {
-          expect(
-            () => Client.withToken(host: host, accessToken: ''),
-            returnsNormally,
-          );
-          return;
-        }
-
         expect(
           () => Client.withToken(host: host, accessToken: ''),
           throwsA(
             isA<ArgumentError>().having(
               (e) => '${e.message}',
               'message',
-              contains(BearerAuthenticator.defaultEnvironmentVariable),
+              'Bearer token must not be empty',
             ),
           ),
         );

@@ -144,6 +144,14 @@ public record {{classname}}
     }
 {{#vendorExtensions.cs.variantRows}}
 
+    /// <summary>Wraps a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static {{classname}} From{{name}}({{{typeText}}} value)
+    {
+        return new {{classname}}(value);
+    }
+
     /// <summary>Whether a retained variant is a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c>.</summary>
     /// <returns>True when one is.</returns>
     public bool Is{{name}}()
