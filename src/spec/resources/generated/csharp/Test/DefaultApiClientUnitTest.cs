@@ -2602,7 +2602,7 @@ public class DefaultApiClientUnitTest
         Assert.Single(handler.Requests);
     }
 
-    [Fact(DisplayName = "no redirect false follows redirects as before")]
+    [Fact(DisplayName = "a call that does not turn redirects off follows redirects as before")]
     [Trait("bhv", "redirects014")]
     public async global::System.Threading.Tasks.Task NoRedirectFalseFollowsRedirectsAsBefore()
     {

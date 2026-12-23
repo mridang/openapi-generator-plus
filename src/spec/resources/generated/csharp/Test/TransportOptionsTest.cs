@@ -800,7 +800,7 @@ public class TransportOptionsTest
     }
 
     [Fact(
-        DisplayName = "a non connection HTTP connection value or one with a CA bundle is refused when built"
+        DisplayName = "a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built"
     )]
     [Trait("bhv", "misc186")]
     public void ANonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt()

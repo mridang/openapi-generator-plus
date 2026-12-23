@@ -847,7 +847,7 @@ public class PetApiTest
         Assert.IsType<PetPassport>(result);
     }
 
-    [Fact(DisplayName = "get pet by id with http info")]
+    [Fact(DisplayName = "get pet by id with http info returns the full result with its status code")]
     [Trait("bhv", "operations048")]
     public async global::System.Threading.Tasks.Task GetPetByIdWithHttpInfo()
     {
@@ -902,7 +902,7 @@ public class PetApiTest
         Assert.True(result.StatusCode >= 200 && result.StatusCode < 300);
     }
 
-    [Fact(DisplayName = "find pets by status with http info")]
+    [Fact(DisplayName = "find pets by status with http info returns the full result with its status code")]
     [Trait("bhv", "operations042")]
     public async global::System.Threading.Tasks.Task FindPetsByStatusWithHttpInfo()
     {
@@ -914,7 +914,7 @@ public class PetApiTest
         Assert.Equal(200, result.StatusCode);
     }
 
-    [Fact(DisplayName = "get pet passport with http info")]
+    [Fact(DisplayName = "get pet passport with http info returns the full result with its status code")]
     [Trait("bhv", "operations054")]
     public async global::System.Threading.Tasks.Task GetPetPassportWithHttpInfo()
     {

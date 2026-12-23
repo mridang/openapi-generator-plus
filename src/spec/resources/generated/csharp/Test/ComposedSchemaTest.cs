@@ -460,7 +460,7 @@ public class ComposedSchemaTest
     }
 
     [Fact(
-        DisplayName = "building a union wrapper from a value never validates it or raises even for null"
+        DisplayName = "building a union wrapper from a value never validates it or throws even for null"
     )]
     [Trait("bhv", "unions039")]
     public void BuildingAUnionWrapperFromAValueNeverValidatesItOrThrowsEvenForNull()

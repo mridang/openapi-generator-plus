@@ -611,7 +611,7 @@ public class ApiExceptionTest
         Assert.Same(cause, timeout.InnerException);
     }
 
-    [Fact(DisplayName = "a serialization exception is an SDK root error")]
+    [Fact(DisplayName = "a serialization error is a root error of the SDK")]
     [Trait("bhv", "errors025")]
     public void SerializationExceptionIsAOpenAPIException()
     {

@@ -147,7 +147,7 @@ public class StoreApiTest
         Assert.NotNull(result.Id);
     }
 
-    [Fact(DisplayName = "get order by id with http info")]
+    [Fact(DisplayName = "get order by id with http info returns the full result with its status code")]
     [Trait("bhv", "operations105")]
     public async global::System.Threading.Tasks.Task GetOrderByIdWithHttpInfo()
     {

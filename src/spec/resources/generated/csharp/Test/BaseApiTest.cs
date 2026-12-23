@@ -2903,7 +2903,7 @@ public class BaseApiTest
         Assert.Contains("text/plain", ex.Message, StringComparison.Ordinal);
     }
 
-    [Theory(DisplayName = "raises correct exception")]
+    [Theory(DisplayName = "a response status raises the exception class declared for that status")]
     [Trait("bhv", "errors037")]
     [MemberData(nameof(StatusToException))]
     public async global::System.Threading.Tasks.Task ThrowsCorrectException(
@@ -3012,7 +3012,7 @@ public class BaseApiTest
         Assert.Equal("https://staging.example.com/api/v3", config.BaseUrl);
     }
 
-    [Fact(DisplayName = "the raw body is a non-null string even for an empty body")]
+    [Fact(DisplayName = "the raw body is a string and never null even for an empty body")]
     [Trait("bhv", "operations006")]
     public async global::System.Threading.Tasks.Task TheRawBodyIsANonNilStringEvenForAnEmptyBody()
     {

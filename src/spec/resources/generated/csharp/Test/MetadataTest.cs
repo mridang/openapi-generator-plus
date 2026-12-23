@@ -120,7 +120,7 @@ public class MetadataTest
         Assert.Equal("hello", metadata.AdditionalProperties!["customField"]);
     }
 
-    [Fact(DisplayName = "a round trip preserves additional properties")]
+    [Fact(DisplayName = "a round trip preserves the additional properties of a model")]
     [Trait("bhv", "models011")]
     public void TestRoundTripPreservesAdditionalProperties()
     {
