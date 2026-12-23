@@ -109,7 +109,7 @@ public class DefaultApiClientTest
         Assert.Contains("\"method\"", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "repeated response headers are kept as separate values in order")]
+    [Fact(DisplayName = "a repeated response header is returned as the platform gives it, in order")]
     [Trait("bhv", "transport022")]
     public async {{builtin.Task}} RepeatedResponseHeadersAreKeptAsSeparateValuesInOrder()
     {
@@ -729,7 +729,7 @@ public class DefaultApiClientTest
 
     // -- User-Agent header --
 
-    [Fact(DisplayName = "injects custom user agent header")]
+    [Fact(DisplayName = "the configured User-Agent header is sent")]
     [Trait("bhv", "transport012")]
     public async {{builtin.Task}} InjectsCustomUserAgentHeader()
     {
@@ -753,7 +753,7 @@ public class DefaultApiClientTest
 
     // -- X-Request-ID injection --
 
-    [Fact(DisplayName = "the request id header carries AUUIDV 4 when enabled and is omitted when disabled")]
+    [Fact(DisplayName = "the request id header carries a UUIDv4 when enabled and is omitted when disabled")]
     [Trait("bhv", "misc273")]
     public async {{builtin.Task}} TheRequestIdHeaderCarriesAUUIDV4WhenEnabledAndIsOmittedWhenDisabled()
     {
@@ -781,7 +781,7 @@ public class DefaultApiClientTest
         Assert.False(plainHeaders.TryGetProperty("x-request-id", out _));
     }
 
-    [Fact(DisplayName = "a non 2 xx response is returned to the caller with its status code intact")]
+    [Fact(DisplayName = "a non 2xx response is returned to the caller with its status code intact")]
     [Trait("bhv", "misc274")]
     public async {{builtin.Task}} ANon2xxResponseIsReturnedToTheCallerWithItsStatusCodeIntact()
     {
@@ -992,7 +992,7 @@ public class DefaultApiClientTest
     /// <summary>
     /// Gap T3: 303 forces follow-up to GET and drops body per RFC 7231 §6.4.4.
     /// </summary>
-    [Fact(DisplayName = "redirect 303 switches to GET and drops body")]
+    [Fact(DisplayName = "a 303 redirect switches the method to GET and drops the body")]
     [Trait("bhv", "redirects005")]
     public async {{builtin.Task}} Redirect303SwitchesToGETAndDropsBody()
     {

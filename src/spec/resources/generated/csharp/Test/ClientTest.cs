@@ -1399,7 +1399,7 @@ public sealed class ClientTest : IDisposable
         Assert.Equal(new Dictionary<string, string> { ["api_key"] = "kéy" }, auth.GetQueryParams());
     }
 
-    [Fact(DisplayName = "api groups are accessible")]
+    [Fact(DisplayName = "the client exposes every API group")]
     [Trait("bhv", "lifecycle001")]
     public void ApiGroupsAreAccessible()
     {

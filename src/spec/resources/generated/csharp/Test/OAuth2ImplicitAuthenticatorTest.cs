@@ -137,7 +137,7 @@ public class OAuth2ImplicitAuthenticatorTest
         Assert.Equal(auth.BuildAuthorizationUrl().OriginalString, url);
     }
 
-    [Fact(DisplayName = "throws when access token set to empty")]
+    [Fact(DisplayName = "an empty access token is refused")]
     [Trait("bhv", "authoauthtwoimplicit013")]
     public void ThrowsWhenAccessTokenSetToEmpty()
     {
@@ -172,7 +172,7 @@ public class OAuth2ImplicitAuthenticatorTest
         );
     }
 
-    [Fact(DisplayName = "throws when access token not set")]
+    [Fact(DisplayName = "a request fails when the access token is not set")]
     [Trait("bhv", "authoauthtwoimplicit012")]
     public void ThrowsWhenAccessTokenNotSet()
     {

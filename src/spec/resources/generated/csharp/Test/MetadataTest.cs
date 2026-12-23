@@ -39,7 +39,7 @@ public class MetadataTest
         Assert.NotNull(json);
     }
 
-    [Fact(DisplayName = "deserialize empty object")]
+    [Fact(DisplayName = "an empty JSON object decodes to an empty model")]
     [Trait("bhv", "models003")]
     public void DeserializeEmptyObject()
     {

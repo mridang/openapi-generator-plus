@@ -244,7 +244,7 @@ public class DefaultApiClientUnitTest
         Assert.Contains("vendor", response.Body, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "joins multi value response headers")]
+    [Fact(DisplayName = "keeps multi value response headers as separate values")]
     [Trait("bhv", "transport044")]
     public async global::System.Threading.Tasks.Task JoinsMultiValueResponseHeaders()
     {
@@ -485,7 +485,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("PetstoreClient/2.4.1 (csharp)", capturedUserAgent);
     }
 
-    [Fact(DisplayName = "injects request id")]
+    [Fact(DisplayName = "a request id header is added when request id injection is turned on")]
     [Trait("bhv", "transport043")]
     public async global::System.Threading.Tasks.Task InjectsRequestId()
     {
@@ -1648,7 +1648,7 @@ public class DefaultApiClientUnitTest
 
     // -- Gap BI: RFC 5987 filename* for non-ASCII multipart filenames --
 
-    [Fact(DisplayName = "a non-ASCII multipart filename is written in the RFC 5987 form")]
+    [Fact(DisplayName = "a non-ASCII multipart filename is sent with an RFC 5987 encoded form")]
     [Trait("bhv", "serializationwire044")]
     public void MultipartFilenameNonAsciiEmitsRfc5987()
     {
@@ -1996,7 +1996,7 @@ public class DefaultApiClientUnitTest
         Assert.Contains("Proxy-Authorization", DefaultApiClient.SensitiveHeaderNames);
     }
 
-    [Fact(DisplayName = "is case insensitive on the extension")]
+    [Fact(DisplayName = "a file extension is matched to its media type without regard to case")]
     [Trait("bhv", "serializationwire036")]
     public void IsCaseInsensitiveOnTheExtension()
     {
@@ -2421,7 +2421,7 @@ public class DefaultApiClientUnitTest
 
     // ---- 307/308 replays every kind of request body ----
 
-    [Fact(DisplayName = "multipart body replayed on 307 redirect")]
+    [Fact(DisplayName = "a multipart body is replayed on a 307 redirect")]
     [Trait("bhv", "retries012")]
     public async global::System.Threading.Tasks.Task MultipartBodyReplayedOn307Redirect()
     {
@@ -2602,7 +2602,7 @@ public class DefaultApiClientUnitTest
         Assert.Single(handler.Requests);
     }
 
-    [Fact(DisplayName = "a call that does not turn redirects off follows redirects as before")]
+    [Fact(DisplayName = "no redirect false follows redirects as before")]
     [Trait("bhv", "redirects014")]
     public async global::System.Threading.Tasks.Task NoRedirectFalseFollowsRedirectsAsBefore()
     {
@@ -2673,7 +2673,7 @@ public class DefaultApiClientUnitTest
         Assert.True(second.Headers.Contains("Cookie"));
     }
 
-    [Fact(DisplayName = "a redirect response is returned as is when the call turns redirects off")]
+    [Fact(DisplayName = "a redirect response is returned as is when redirects are turned off for the call")]
     [Trait("bhv", "redirects015")]
     public async global::System.Threading.Tasks.Task NoRedirectReturns307Response()
     {
@@ -2841,7 +2841,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a redirect chain past the configured limit raises a too many redirects error with the 3 xx status"
+        DisplayName = "a redirect chain past the configured limit raises a too many redirects error with the 3xx status"
     )]
     [Trait("bhv", "redirects046")]
     public async global::System.Threading.Tasks.Task ARedirectChainPastTheConfiguredLimitRaisesATooManyRedirectsErrorWithThe3xxStatus()
@@ -3096,7 +3096,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal(1, handler.Calls);
     }
 
-    [Fact(DisplayName = "throws api exception when max redirects is exceeded")]
+    [Fact(DisplayName = "exceeding the redirect limit raises an API error")]
     [Trait("bhv", "redirects026")]
     public async global::System.Threading.Tasks.Task ThrowsApiExceptionWhenMaxRedirectsIsExceeded()
     {
@@ -3630,7 +3630,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal(200, response.StatusCode);
     }
 
-    [Fact(DisplayName = "a body truncated after the headers throws network error with status 0")]
+    [Fact(DisplayName = "a body truncated after the headers raises NetworkError with status 0")]
     [Trait("bhv", "errors038")]
     public async global::System.Threading.Tasks.Task ABodyTruncatedAfterTheHeadersThrowsNetworkErrorWithStatus0()
     {
@@ -3651,7 +3651,7 @@ public class DefaultApiClientUnitTest
     // ---- response-body-read-error-not-wrapped ----
 
     [Fact(
-        DisplayName = "a response body that stalls after the headers throws network timeout exception"
+        DisplayName = "a response body that stalls after the headers raises a network timeout error"
     )]
     [Trait("bhv", "transport029")]
     public async global::System.Threading.Tasks.Task AResponseBodyThatStallsAfterTheHeadersThrowsNetworkTimeoutException()
@@ -4028,7 +4028,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal(source.Token, options.CancellationToken);
     }
 
-    [Fact(DisplayName = "calling send after close throws the invalid state error")]
+    [Fact(DisplayName = "sending a request after the client is closed raises the invalid-state error")]
     [Trait("bhv", "lifecycle023")]
     public async global::System.Threading.Tasks.Task CallingSendAfterCloseThrowsTheInvalidStateError()
     {
@@ -4269,7 +4269,7 @@ public class DefaultApiClientUnitTest
         Assert.Throws<ArgumentException>(() => new DefaultApiClient(transport));
     }
 
-    [Theory(DisplayName = "garbage PEM ca cert path throws argument error at construction")]
+    [Theory(DisplayName = "garbage PEM ca cert path raises argument error at construction")]
     [Trait("bhv", "errors039")]
     [InlineData("this is not a certificate")]
     [InlineData("-----BEGIN CERTIFICATE-----\nbm90LWEtY2VydA==\n-----END CERTIFICATE-----\n")]
@@ -4421,7 +4421,7 @@ public class DefaultApiClientUnitTest
         Assert.IsNotType<PetstoreClient.Errors.NetworkTimeoutException>(ex);
     }
 
-    [Fact(DisplayName = "connect deadline raises network timeout exception")]
+    [Fact(DisplayName = "a connect deadline raises a network timeout error")]
     [Trait("bhv", "transport031")]
     public async global::System.Threading.Tasks.Task ConnectDeadlineRaisesNetworkTimeoutException()
     {
@@ -6191,7 +6191,7 @@ public class DefaultApiClientUnitTest
         }
     }
 
-    [Fact(DisplayName = "an ISO 88591 error response body decodes to UTF 8 text in the error")]
+    [Fact(DisplayName = "an ISO 88591 error response body decodes to UTF-8 text in the error")]
     [Trait("bhv", "misc237")]
     public async global::System.Threading.Tasks.Task AnISO88591ErrorResponseBodyDecodesToUTF8TextInTheError()
     {
@@ -6293,7 +6293,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a text plain response is returned as raw text and never decoded even if it looks like base 64"
+        DisplayName = "a text plain response is returned as raw text and never decoded even if it looks like base64"
     )]
     [Trait("bhv", "operations161")]
     public async global::System.Threading.Tasks.Task ATextPlainResponseIsReturnedAsRawTextAndNeverDecodedEvenIfItLooksLikeBase64()
@@ -6671,7 +6671,7 @@ public class DefaultApiClientUnitTest
         );
     }
 
-    [Fact(DisplayName = "a zstd response is decoded with a registered zstd decoder")]
+    [Fact(DisplayName = "a zstd response body is decompressed")]
     [Trait("bhv", "transport006")]
     public async global::System.Threading.Tasks.Task AZstdResponseIsDecodedWithARegisteredZstdDecoder()
     {
@@ -6691,7 +6691,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal("{\"ok\":true}", response.Body);
     }
 
-    [Fact(DisplayName = "a registered zstd decoder is not cut off whatever its expansion ratio")]
+    [Fact(DisplayName = "a zstd body whose frame does not declare its size is decoded whatever the expansion ratio")]
     [Trait("bhv", "transport075")]
     public async global::System.Threading.Tasks.Task ARegisteredZstdDecoderIsNotCutOffWhateverItsExpansionRatio()
     {
@@ -6896,7 +6896,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal(2, handler.Requests.Count);
     }
 
-    [Theory(DisplayName = "does not replay other statuses")]
+    [Theory(DisplayName = "a status other than 401 is not replayed")]
     [Trait("bhv", "retries007")]
     [InlineData(400)]
     [InlineData(404)]
@@ -6915,7 +6915,7 @@ public class DefaultApiClientUnitTest
         Assert.Single(handler.Requests);
     }
 
-    [Fact(DisplayName = "with max retries 0 a failing request is sent once")]
+    [Fact(DisplayName = "a retry limit of 0 sends the request once")]
     [Trait("bhv", "retries018")]
     public async global::System.Threading.Tasks.Task MaxRetries0SendsTheRequestOnce()
     {
@@ -7448,7 +7448,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "the retry budget ends a call once the injected clock leaves no room for the next wait"
+        DisplayName = "the retry budget ends a call with its last response once the injected clock passes the timeout"
     )]
     [Trait("bhv", "clock005")]
     public async global::System.Threading.Tasks.Task TheRetryBudgetEndsACallOnceTheInjectedClockLeavesNoRoomForTheNextWait()
@@ -7469,7 +7469,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal(2, handler.Requests.Count);
     }
 
-    [Fact(DisplayName = "a Retry-After given as an HTTP date is counted on the injected clock")]
+    [Fact(DisplayName = "a retry after given as an HTTP date is counted on the injected clock")]
     [Trait("bhv", "clock007")]
     public async global::System.Threading.Tasks.Task ARetryAfterGivenAsAnHttpDateIsCountedOnTheInjectedClock()
     {
@@ -7642,7 +7642,7 @@ public class DefaultApiClientUnitTest
         Assert.Equal(seconds is null, DefaultApiClient.ParseRetryAfter(value, now) is null);
     }
 
-    [Fact(DisplayName = "retry after as an HTTP date is honoured")]
+    [Fact(DisplayName = "a Retry-After header given as an HTTP date is honoured")]
     [Trait("bhv", "retries022")]
     public void RetryAfterAsAnHTTPDateIsHonoured()
     {
@@ -7660,7 +7660,7 @@ public class DefaultApiClientUnitTest
         );
     }
 
-    [Fact(DisplayName = "retry after is capped at 60 seconds")]
+    [Fact(DisplayName = "a Retry-After delay is capped at 60 seconds")]
     [Trait("bhv", "retries023")]
     public void RetryAfterIsCappedAt60Seconds()
     {
@@ -8112,7 +8112,7 @@ public class DefaultApiClientUnitTest
         Assert.Contains("\r\n\r\n3\r\n", wireText, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "a response body decodes with its declared charset falling back to UTF 8")]
+    [Fact(DisplayName = "a response body decodes with its declared charset falling back to UTF-8")]
     [Trait("bhv", "serialization119")]
     public async global::System.Threading.Tasks.Task AResponseBodyDecodesWithItsDeclaredCharsetFallingBackToUTF8()
     {
@@ -8420,7 +8420,7 @@ public class DefaultApiClientUnitTest
     }
 
     [Fact(
-        DisplayName = "a call still running when the injected clock passes its timeout fails with the timeout error"
+        DisplayName = "a call whose credential fetch moves the injected clock past its timeout fails before it is sent"
     )]
     [Trait("bhv", "clock002")]
     public async global::System.Threading.Tasks.Task ACallStillRunningWhenTheInjectedClockPassesItsTimeoutFailsWithTheTimeoutError()
