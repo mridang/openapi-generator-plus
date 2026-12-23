@@ -330,6 +330,42 @@ test('a per call max retries value overrides the client setting for that call', 
     expect(count($attempts))->toBe(3);
 })->group('misc229');
 
+test('the replay after a 401 is retried under the retries of the call', function (): void {
+    /** @var \ArrayObject<int, string> $attempts */
+    $attempts = new \ArrayObject();
+    $mock = new \Symfony\Component\HttpClient\MockHttpClient(
+        function (string $method, string $url, array $options) use ($attempts): \Symfony\Component\HttpClient\Response\MockResponse {
+            if ($url === 'https://auth.example.com/token') {
+                return new \Symfony\Component\HttpClient\Response\MockResponse(
+                    (string) json_encode(['access_token' => 't' . (count($attempts) + 1), 'expires_in' => 3600]),
+                    ['http_code' => 200, 'response_headers' => ['Content-Type' => 'application/json']]
+                );
+            }
+            $attempts[] = $url;
+            $status = [1 => 401, 2 => 503][count($attempts)] ?? 200;
+
+            return new \Symfony\Component\HttpClient\Response\MockResponse(
+                '{"ok":true}',
+                ['http_code' => $status, 'response_headers' => ['Content-Type' => 'application/json']]
+            );
+        }
+    );
+    $client = new StubbedDefaultApiClient($mock, TransportOptions::builder()->maxRetries(0)->build());
+    $auth = new \{{invokerPackage}}\Auth\OAuth\OAuth2ClientCredentialsAuthenticator(
+        'https://api.example.com',
+        'id',
+        'secret',
+        'https://auth.example.com/token',
+        []
+    );
+    $auth->setApiClient($client);
+    $api = new TestableApi($client, new Configuration('http://localhost'), $auth);
+
+    $api->call('GET', '/items', [], [], null, ['application/json'], null, 'object', null, maxRetries: 1);
+
+    expect(count($attempts))->toBe(3);
+})->group('retries063');
+
 test('a query parameter whose value is empty or unset produces no query entry at all', function (): void {
     $client = new CapturingApiClient();
     $api = new TestableApi($client, new Configuration('http://localhost'));
