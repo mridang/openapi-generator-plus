@@ -42,7 +42,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\UnexpectedFailureException on HTTP default with a {@see \PetstoreClient\Models\UnexpectedFailure} body
      */
@@ -73,7 +73,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\UnexpectedFailureException on HTTP default with a {@see \PetstoreClient\Models\UnexpectedFailure} body
      */
@@ -150,7 +150,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\MemberNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\MemberNotFound} body
      */
@@ -181,7 +181,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\MemberNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\MemberNotFound} body
      */
@@ -258,7 +258,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\ProjectNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\ProjectNotFound} body
      */
@@ -289,7 +289,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\ProjectNotFoundException on HTTP 404 with a {@see \PetstoreClient\Models\ProjectNotFound} body
      */
@@ -366,7 +366,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\RejectedRequestException on HTTP 4XX with a {@see \PetstoreClient\Models\RejectedRequest} body
      */
@@ -397,7 +397,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\RejectedRequestException on HTTP 4XX with a {@see \PetstoreClient\Models\RejectedRequest} body
      */
@@ -474,7 +474,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\UpstreamFailureException on HTTP 5XX with a {@see \PetstoreClient\Models\UpstreamFailure} body
      */
@@ -505,7 +505,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\UpstreamFailureException on HTTP 5XX with a {@see \PetstoreClient\Models\UpstreamFailure} body
      */
@@ -582,7 +582,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\StateConflictException on HTTP 409 with a {@see \PetstoreClient\Models\StateConflict} body
      * phpcs:ignore Generic.Files.LineLength.TooLong
@@ -615,7 +615,7 @@ class ProblemsApi extends BaseApi implements ProblemsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\StateConflictException on HTTP 409 with a {@see \PetstoreClient\Models\StateConflict} body
      * phpcs:ignore Generic.Files.LineLength.TooLong

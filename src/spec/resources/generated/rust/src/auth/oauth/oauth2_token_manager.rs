@@ -442,7 +442,9 @@ impl OAuth2TokenManager {
                 url,
                 &headers,
                 Some(&RequestBody::Bytes(body.into_bytes())),
-                &RequestOptions::new().no_redirect(true),
+                &RequestOptions::new()
+                    .no_redirect(true)
+                    .no_default_headers(true),
             )
             .await?;
         if response.status_code() < 200 || response.status_code() >= 300 {
@@ -485,7 +487,9 @@ impl OAuth2TokenManager {
          * those credentials verbatim to an attacker-chosen URL. 301/302/303
          * still drop the body so they remain permitted by the redirect
          * loop. */
-        let request_options = RequestOptions::new().no_redirect(true);
+        let request_options = RequestOptions::new()
+            .no_redirect(true)
+            .no_default_headers(true);
         let response = client
             .send_request_with_options(
                 "POST",

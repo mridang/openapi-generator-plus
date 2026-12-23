@@ -1026,6 +1026,36 @@ class TestMultipartFilenameSanitization:
         )
         assert b"filename*=UTF-8''%E6%97%A5%E6%9C%AC.pdf" in body
 
+    @pytest.mark.bhv("serializationwire512")
+    def test_a_multipart_filename_of_ascii_characters_with_a_tab_has_no_filename_star(
+        self,
+    ) -> None:
+        import io
+
+        client = DefaultApiClient()
+        file_like = io.BytesIO(b"hello")
+        file_like.name = "a\tb.txt"
+        body = _multipart_bytes(
+            client._build_multipart_body({"upload": _file_part(file_like)}, "boundary")
+        )
+        assert b'filename="a\tb.txt"' in body
+        assert b"filename*" not in body
+
+    @pytest.mark.bhv("serializationwire513")
+    def test_a_control_character_in_a_non_ascii_multipart_filename_becomes_an_underscore_in_the_fallback(
+        self,
+    ) -> None:
+        import io
+
+        client = DefaultApiClient()
+        file_like = io.BytesIO(b"hello")
+        file_like.name = "\u00e9\tb.txt"
+        body = _multipart_bytes(
+            client._build_multipart_body({"upload": _file_part(file_like)}, "boundary")
+        )
+        assert b'filename="__b.txt"' in body
+        assert b"filename*=UTF-8''%C3%A9%09b.txt" in body
+
     @pytest.mark.bhv("transport061")
     def test_a_caller_supplied_stream_is_left_open_after_the_request_body_is_sent(
         self,
@@ -2175,14 +2205,14 @@ class TestAuthRequestsOmitTheCallersDefaultHeaders:
         options = TransportOptions.builder().default_header("X-Default", "d").build()
         client = DefaultApiClient(options, pool_manager=pool)
         client.send_request(
-            "POST", "https://example.com/token", {}, "a=b", no_redirect=True
+            "POST", "https://example.com/token", {}, "a=b", no_default_headers=True
         )
         client.send_request("GET", "https://example.com/x", {}, None)
 
         assert "X-Default" not in pool.sent[0]
         assert pool.sent[1]["X-Default"] == "d"
 
-    def _send(self, no_redirect: bool) -> dict[str, str]:
+    def _send(self, no_default_headers: bool) -> dict[str, str]:
         class _Pool:
             headers = HTTPHeaderDict()
 
@@ -2200,9 +2230,51 @@ class TestAuthRequestsOmitTheCallersDefaultHeaders:
             "https://example.com/token",
             {"Accept": "application/json"},
             "a=b",
-            no_redirect=no_redirect,
+            no_default_headers=no_default_headers,
         )
         return pool.sent
+
+    @pytest.mark.bhv("authoidc054")
+    def test_discovery_follows_a_redirect_and_carries_none_of_the_transport_default_headers(
+        self,
+    ) -> None:
+        class _Doc(_FakeResp):
+            def __init__(self, status: int, headers: Any, body: bytes) -> None:
+                super().__init__(status, headers)
+                self._body = body
+
+            def read(self) -> bytes:
+                return self._body
+
+        class _Pool:
+            headers = HTTPHeaderDict()
+
+            def __init__(self) -> None:
+                self.urls: list[str] = []
+                self.sent: list[dict[str, str]] = []
+
+            def request(self, method: str, url: str, **kwargs: Any) -> Any:
+                self.urls.append(url)
+                self.sent.append(dict(kwargs.get("headers") or {}))
+                if url.endswith("/start"):
+                    return _Doc(302, {"location": "https://example.com/discovery"}, b"")
+                return _Doc(
+                    200, {"content-type": "application/json"}, b'{"issuer":"x"}'
+                )
+
+        pool = _Pool()
+        builder = TransportOptions.builder().follow_redirects(True)
+        options = builder.default_header("X-Default", "d").build()
+        response = DefaultApiClient(options, pool_manager=pool).send_request(
+            "GET", "https://example.com/start", {}, None, no_default_headers=True
+        )
+        assert response.status_code == 200
+        assert response.body == '{"issuer":"x"}'
+        assert pool.urls == [
+            "https://example.com/start",
+            "https://example.com/discovery",
+        ]
+        assert all("X-Default" not in sent for sent in pool.sent)
 
     @pytest.mark.bhv("redirects016")
     def test_no_default_headers_leaves_the_transport_default_headers_off_a_request(
@@ -2211,6 +2283,32 @@ class TestAuthRequestsOmitTheCallersDefaultHeaders:
         sent = self._send(True)
         assert "X-Default" not in sent
         assert sent["Accept"] == "application/json"
+
+
+class TestNoRedirectKeepsTheCallersDefaultHeaders:
+    """A request that only refuses redirects is still the caller's request: the
+    transport's default headers go with it."""
+
+    @pytest.mark.bhv("redirects057")
+    def test_a_request_that_only_refuses_redirects_still_carries_the_transport_default_headers(
+        self,
+    ) -> None:
+        class _Pool:
+            headers = HTTPHeaderDict()
+
+            def __init__(self) -> None:
+                self.sent: dict[str, str] = {}
+
+            def request(self, method: str, url: str, **kwargs: Any) -> Any:
+                self.sent = dict(kwargs.get("headers") or {})
+                return _FakeResp(200, {})
+
+        pool = _Pool()
+        options = TransportOptions.builder().default_header("X-Default", "d").build()
+        DefaultApiClient(options, pool_manager=pool).send_request(
+            "GET", "https://example.com/x", {}, None, no_redirect=True
+        )
+        assert pool.sent["X-Default"] == "d"
 
 
 class TestRedirectLocationResolution:

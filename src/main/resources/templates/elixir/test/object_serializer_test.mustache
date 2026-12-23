@@ -446,6 +446,19 @@ defmodule {{moduleName}}.ObjectSerializerTest do
 
         assert err.message == "Expected Integer, got " <> shown
       end
+
+      for {json, type} <- [
+            {~s({"a":null}), "%{String.t() => integer()}"},
+            {"[[1,null]]", "[[integer()]]"},
+            {"[1,null]", "[integer()]"}
+          ] do
+        err =
+          assert_raise {{moduleName}}.Errors.SerializationException, fn ->
+            {{moduleName}}.ObjectSerializer.deserialize(json, type)
+          end
+
+        assert err.message == "Expected Integer, got null"
+      end
     end
 
     @tag bhv: "serialization033"

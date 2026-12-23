@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient;
 
+use PetstoreClient\Errors\CancelledException;
+
 /**
  * Cancels a call, or every call of a client, from the caller's side: `cancel()` and
  * `isCancelled()`.

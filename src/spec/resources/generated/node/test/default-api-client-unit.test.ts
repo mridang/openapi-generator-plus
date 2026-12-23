@@ -1495,6 +1495,22 @@ describe("DefaultApiClient.buildContentDisposition multipart filename safety", (
     expect(header).toContain('filename="hello.txt"');
   });
 
+  // bhv: serializationwire512
+  it("a multipart filename of ASCII characters with a tab has no filename star", () => {
+    expect(DefaultApiClient.buildContentDisposition("file", "a\tb.txt")).toBe(
+      'form-data; name="file"; filename="a\tb.txt"',
+    );
+  });
+
+  // bhv: serializationwire513
+  it("a control character in a non ASCII multipart filename becomes an underscore in the fallback", () => {
+    expect(
+      DefaultApiClient.buildContentDisposition("file", "\u00e9\tb.txt"),
+    ).toBe(
+      'form-data; name="file"; filename="__b.txt"; filename*=UTF-8\'\'%C3%A9%09b.txt',
+    );
+  });
+
   // bhv: misc099
   it("every multipart filename becomes one canonical content disposition", () => {
     for (const [filename, expected] of [
@@ -3786,6 +3802,29 @@ describe("request header and byte body handling", () => {
     expect(Object.keys(seen).map((key) => key.toLowerCase())).not.toContain(
       "authorization",
     );
+  });
+
+  // bhv: redirects057
+  it("a request that only refuses redirects still carries the transport default headers", async () => {
+    let seen: Record<string, string> = {};
+    global.fetch = (async (
+      _url: unknown,
+      init: { headers: Record<string, string> },
+    ) => {
+      seen = init.headers;
+      return new Response("{}", { status: 200 });
+    }) as unknown as typeof fetch;
+    const client = new DefaultApiClient(
+      TransportOptions.builder()
+        .defaultHeaders({ Authorization: "Bearer api-only" })
+        .build(),
+    );
+
+    await client.sendRequest("GET", "http://api.example/items", {}, null, {
+      noRedirect: true,
+    });
+
+    expect(seen["Authorization"]).toBe("Bearer api-only");
   });
 
   // bhv: redirects056

@@ -426,19 +426,19 @@ pub fn deserialize<T: DeserializeOwned + 'static>(
         }
         Err(e) => {
             return Err(SerializationException::new(
-                format!("failed to deserialize JSON: {e}"),
+                format!("Failed to deserialize JSON: {e}"),
                 Some(Box::new(e)),
             ));
         }
     };
     deserializer.end().map_err(|e| {
         SerializationException::new(
-            format!("failed to deserialize JSON: {e}"),
+            format!("Failed to deserialize JSON: {e}"),
             Some(Box::new(e)),
         )
     })?;
     check_civil_text::<T>(stripped).map_err(|e| {
-        SerializationException::new(format!("failed to deserialize JSON: {e}"), None)
+        SerializationException::new(format!("Failed to deserialize JSON: {e}"), None)
     })?;
     Ok(Some(value))
 }
@@ -451,7 +451,7 @@ fn deserialize_last_duplicate_wins<T: DeserializeOwned>(
 ) -> Result<Option<T>, SerializationException> {
     let to_error = |e: serde_json::Error| {
         SerializationException::new(
-            format!("failed to deserialize JSON: {e}"),
+            format!("Failed to deserialize JSON: {e}"),
             Some(Box::new(e)),
         )
     };
@@ -1816,7 +1816,7 @@ mod tests {
         assert!(
             wrong_type
                 .message()
-                .starts_with("failed to deserialize JSON: "),
+                .starts_with("Failed to deserialize JSON: "),
             "{}",
             wrong_type.message()
         );
@@ -1826,7 +1826,7 @@ mod tests {
         assert!(
             trailing
                 .message()
-                .starts_with("failed to deserialize JSON: "),
+                .starts_with("Failed to deserialize JSON: "),
             "{}",
             trailing.message()
         );
@@ -2296,7 +2296,7 @@ mod tests {
             let err =
                 deserialize::<Food>(body.as_bytes()).expect_err("a bad discriminator must fail");
             assert!(
-                err.message().starts_with("failed to deserialize JSON: "),
+                err.message().starts_with("Failed to deserialize JSON: "),
                 "{}",
                 err.message()
             );
@@ -3338,6 +3338,17 @@ mod tests {
         assert!(
             object_serializer::deserialize::<Vec<Vec<i32>>>(br#"[[1,null]]"#).is_err(),
             "a null element of a nested array of int32 must be refused"
+        );
+        assert!(
+            object_serializer::deserialize::<Vec<i32>>(br#"[1,null]"#).is_err(),
+            "a null element of a top-level array of int32 must be refused"
+        );
+        assert!(
+            object_serializer::deserialize::<std::collections::HashMap<String, i32>>(
+                br#"{"a":null}"#
+            )
+            .is_err(),
+            "a null value of a map of int32 must be refused"
         );
     }
 

@@ -463,7 +463,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             filePlan.add("client_lifecycle.mustache", invokerFolder, "ClientLifecycle.php");
             filePlan.add("cancellation_token.mustache", invokerFolder, "CancellationToken.php");
             filePlan.add("cancellation_scope.mustache", invokerFolder, "CancellationScope.php");
-            filePlan.add("cancelled_exception.mustache", invokerFolder, "CancelledException.php");
+            filePlan.add("errors/CancelledException.mustache", errorsFolder, "CancelledException.php");
             filePlan.add("raw_http_response.mustache", invokerFolder, "RawHttpResponse.php");
             filePlan.add("raw_stream_response.mustache", invokerFolder, "RawStreamResponse.php");
             filePlan.add("body_source.mustache", invokerFolder, "BodySource.php");

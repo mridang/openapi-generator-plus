@@ -148,7 +148,7 @@ impl std::fmt::Debug for ByteStream {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "ByteStream(status={}, bytes={})",
+            "ByteStream(status_code={}, bytes={})",
             self.status_code, self.delivered
         )
     }

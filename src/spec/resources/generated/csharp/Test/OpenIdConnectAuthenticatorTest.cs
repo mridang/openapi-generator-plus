@@ -11,6 +11,7 @@
 using PetstoreClient;
 using PetstoreClient.Auth.OAuth;
 using PetstoreClient.Errors;
+using System.Net;
 using Xunit;
 
 namespace Test;
@@ -76,6 +77,31 @@ public class OpenIdConnectAuthenticatorTest
     }
 
     private static readonly string[] Scopes = new[] { "openid", "profile" };
+
+    private sealed class RedirectingDiscoveryHandler : HttpMessageHandler
+    {
+        public List<(string Url, string? Authorization)> Requests { get; } = [];
+
+        protected override global::System.Threading.Tasks.Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            Requests.Add((request.RequestUri!.ToString(), request.Headers.Authorization?.ToString()));
+            if (request.RequestUri!.AbsolutePath == "/.well-known/openid-configuration")
+            {
+                var redirect = new HttpResponseMessage(HttpStatusCode.Found) { Content = new StringContent("") };
+                redirect.Headers.Location = new Uri("https://auth.example.com/discovery.json");
+                return global::System.Threading.Tasks.Task.FromResult(redirect);
+            }
+            return global::System.Threading.Tasks.Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(
+                    "{\"issuer\":\"https://auth.example.com\",\"authorization_endpoint\":\"https://auth.example.com/authorize\"," +
+                    "\"token_endpoint\":\"https://auth.example.com/token\"}"),
+            });
+        }
+    }
 
     private static OpenIdConnectAuthenticator CreateAuthenticator(
         string discoveryUrl = "https://auth.example.com/.well-known/openid-configuration"
@@ -147,6 +173,22 @@ public class OpenIdConnectAuthenticatorTest
         Uri url = await auth.BuildAuthorizationUrlAsync("");
 
         Assert.DoesNotContain("state", url.OriginalString, StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "discovery follows a redirect and carries none of the transport default headers")]
+    [Trait("bhv", "authoidc054")]
+    public async global::System.Threading.Tasks.Task DiscoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders()
+    {
+        var handler = new RedirectingDiscoveryHandler();
+        var transport = TransportOptions.Builder().DefaultHeader("Authorization", "Bearer api-only").Build();
+        var auth = CreateAuthenticator();
+        auth.SetApiClient(new DefaultApiClient(new HttpClient(handler), transport));
+
+        Uri url = await auth.BuildAuthorizationUrlAsync("my-state");
+
+        Assert.StartsWith("https://auth.example.com/authorize?", url.ToString(), StringComparison.Ordinal);
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.All(handler.Requests, request => Assert.Null(request.Authorization));
     }
 
     [Fact(DisplayName = "fetches discovery document")]

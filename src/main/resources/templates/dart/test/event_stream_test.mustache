@@ -125,6 +125,8 @@ int _number(String text) {
   return value;
 }
 
+int? _nullableNumber(String text) => text == 'null' ? null : _number(text);
+
 void main() {
   group('EventStream', () {
     test('a JSON Lines stream yields one decoded item per line and skips blank lines', tags: ['streaming002'], () async {
@@ -150,6 +152,28 @@ void main() {
       );
       expect(await reader.moveNext(), isFalse,
           reason: 'the stream ended at the bad line');
+    });
+
+    test('a null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record', tags: ['streaming801'], () async {
+      final lines = JsonLinesStream<int?>(_bytes('1\nnull\n3\n'), _nullableNumber, 1024, 'GET', '/items');
+      final lineReader = StreamIterator(lines);
+      expect(await lineReader.moveNext(), isTrue);
+      expect(lineReader.current, equals(1));
+      await expectLater(
+        lineReader.moveNext(),
+        throwsA(isA<SerializationException>().having((e) => e.message, 'message',
+            equals('Line 2 of the JSON Lines response does not decode: the item is null'))),
+      );
+
+      final records = JsonLinesStream<int?>(_bytes('\u001e1\n\u001enull\n'), _nullableNumber, 1024, 'GET', '/items', true);
+      final recordReader = StreamIterator(records);
+      expect(await recordReader.moveNext(), isTrue);
+      expect(recordReader.current, equals(1));
+      await expectLater(
+        recordReader.moveNext(),
+        throwsA(isA<SerializationException>().having((e) => e.message, 'message',
+            equals('Record 2 of the JSON sequence response does not decode: the item is null'))),
+      );
     });
 
     test('a JSON sequence stream yields one decoded item per record', tags: ['streaming034'], () async {

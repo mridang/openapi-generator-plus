@@ -1059,7 +1059,7 @@ func TestApiError_FromResponseNamesTheRequestInTheMessageAndTheFields(t *testing
 	err := apierrors.NewApiException(404, "gone", "nope", petstore.NewResponseHeaders(nil), nil, nil)
 	err.AttachRequest("GET", "/items/7?token=secret#top")
 
-	if got, want := err.Error(), "gone\nRequest: GET /items/7\nHTTP status code: 404\nResponse body: nope"; got != want {
+	if got, want := err.Error(), "gone\nHTTP status code: 404\nRequest: GET /items/7\nResponse body: nope"; got != want {
 		t.Errorf("expected %q, got %q", want, got)
 	}
 	if err.RequestMethod() != "GET" || err.RequestPath() != "/items/7" {
@@ -1093,7 +1093,7 @@ func TestApiError_EveryStatusExceptionCarriesTheRequestContext(t *testing.T) {
 			t.Fatalf("status %d: expected an *ApiException, got %T", status, failure)
 		}
 		apiErr.AttachRequest("POST", "/items")
-		if !strings.Contains(failure.Error(), "\nRequest: POST /items\n") {
+		if !strings.Contains(failure.Error(), "\nRequest: POST /items") {
 			t.Errorf("status %d: expected the request in the message, got %q", status, failure.Error())
 		}
 	}
@@ -1226,10 +1226,12 @@ func TestApiError_RendersTheMessageStatusHeadersAndBody(t *testing.T) {
 // bhv: errors026
 func TestApiError_TheRequestMethodAndPathAppearOnTheirOwnLineAndNeverCarryTheQueryString(t *testing.T) {
 	t.Parallel()
-	err := apierrors.NewApiException(404, "gone", "nope", petstore.NewResponseHeaders(nil), nil, nil)
-	err.AttachRequest("DELETE", "/items/7?force=true")
+	headers := petstore.NewResponseHeaders(map[string][]string{"x-request-id": {"r-1"}})
+	err := apierrors.NewApiException(404, "API returned status code 404", "nope", headers, nil, nil)
+	err.AttachRequest("GET", "/items?force=true")
 
-	if got, want := err.Error(), "gone\nRequest: DELETE /items/7\nHTTP status code: 404\nResponse body: nope"; got != want {
+	want := "API returned status code 404\nHTTP status code: 404\nRequest: GET /items\nResponse headers: {\"x-request-id\":\"r-1\"}\nResponse body: nope"
+	if got := err.Error(); got != want {
 		t.Errorf("expected %q, got %q", want, got)
 	}
 }

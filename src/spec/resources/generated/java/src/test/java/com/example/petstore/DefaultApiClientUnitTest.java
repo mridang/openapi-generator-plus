@@ -1251,7 +1251,8 @@ class DefaultApiClientUnitTest {
         TransportOptions.builder().defaultHeader("X-Custom", "custom-value").build();
     DefaultApiClient client = new DefaultApiClient(transport);
     ApiHttpResponse response =
-        client.sendRequest("GET", baseUrl + "/echo-headers", Map.of("X-Own", "own"), null, true);
+        client.sendRequest(
+            "GET", baseUrl + "/echo-headers", Map.of("X-Own", "own"), null, true, true);
     assertEquals(200, response.statusCode());
     assertTrue(response.body().contains("\"x-own\":\"own\""));
     assertFalse(response.body().contains("x-custom"));
@@ -2395,6 +2396,25 @@ class DefaultApiClientUnitTest {
     String directive = DefaultApiClient.buildFilenameDirective("file.png");
     assertEquals("filename=\"file.png\"", directive);
     assertFalse(directive.contains("filename*="));
+  }
+
+  @Test
+  @Tag("serializationwire512")
+  @DisplayName("a multipart filename of ASCII characters with a tab has no filename star")
+  void multipartFilenameAsciiWithTabHasNoFilenameStar() {
+    String directive = DefaultApiClient.buildFilenameDirective("a\tb.txt");
+    assertEquals("filename=\"a\tb.txt\"", directive);
+    assertFalse(directive.contains("filename*="));
+  }
+
+  @Test
+  @Tag("serializationwire513")
+  @DisplayName(
+      "a control character in a non ASCII multipart filename becomes an underscore in the fallback")
+  void controlCharacterInNonAsciiMultipartFilenameBecomesUnderscore() {
+    assertEquals(
+        "filename=\"__b.txt\"; filename*=UTF-8''%C3%A9%09b.txt",
+        DefaultApiClient.buildFilenameDirective("é\tb.txt"));
   }
 
   @Test
@@ -4867,6 +4887,40 @@ class DefaultApiClientUnitTest {
   }
 
   @Test
+  @Tag("redirects057")
+  @DisplayName("a request that only refuses redirects still carries the transport default headers")
+  void requestThatOnlyRefusesRedirectsStillCarriesTheTransportDefaultHeaders() throws Exception {
+    TransportOptions transport =
+        TransportOptions.builder().defaultHeader("X-Custom", "custom-value").build();
+    DefaultApiClient client = new DefaultApiClient(transport);
+    ApiHttpResponse response =
+        client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null, true);
+    assertTrue(response.body().contains("\"x-custom\":\"custom-value\""), response.body());
+  }
+
+  @Test
+  @Tag("retries061")
+  @DisplayName(
+      "a retryable answer after a redirect starts the call again from its first URL with one retry"
+          + " count")
+  void retryableAnswerAfterARedirectStartsTheCallAgainFromItsFirstUrlWithOneRetryCount() {
+    RecordingHttpClient transport = new RecordingHttpClient();
+    transport.responder =
+        request ->
+            request.uri().getPath().equals("/a")
+                ? RecordingHttpClient.redirect(302, "/b", request)
+                : RecordingHttpClient.redirect(503, null, request);
+    DefaultApiClient client =
+        new DefaultApiClient(
+            TransportOptions.builder().httpClient(transport).maxRetries(2).build());
+    assertEquals(
+        503, client.sendRequest("GET", "http://example.test/a", Map.of(), null).statusCode());
+    assertEquals(
+        List.of("/a", "/b", "/a", "/b", "/a", "/b"),
+        transport.requests.stream().map(request -> request.uri().getPath()).toList());
+  }
+
+  @Test
   @Tag("redirects056")
   @DisplayName(
       "a request opting out of default headers sends none and the next request sends them again")
@@ -4875,7 +4929,7 @@ class DefaultApiClientUnitTest {
         TransportOptions.builder().defaultHeader("X-Custom", "custom-value").build();
     DefaultApiClient client = new DefaultApiClient(transport);
     ApiHttpResponse optedOut =
-        client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null, true);
+        client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null, true, true);
     assertFalse(optedOut.body().contains("x-custom"));
     ApiHttpResponse normal = client.sendRequest("GET", baseUrl + "/echo-headers", Map.of(), null);
     assertTrue(normal.body().contains("\"x-custom\":\"custom-value\""), normal.body());

@@ -117,7 +117,7 @@ func validateApiKey(keyParamName, apiKey string, location ApiKeyLocation) error 
 	if location == ApiKeyLocationHeader {
 		for _, c := range apiKey {
 			if c != '\t' && (c < 0x20 || c >= 0x7F) {
-				return &invalidApiKeyError{fmt.Sprintf("API key value for header '%s' must contain only printable ASCII characters (RFC 7230 §3.2.6)", keyParamName)}
+				return &invalidApiKeyError{fmt.Sprintf("API key for header '%s' must contain only printable ASCII characters (RFC 7230 §3.2.6)", keyParamName)}
 			}
 		}
 	}

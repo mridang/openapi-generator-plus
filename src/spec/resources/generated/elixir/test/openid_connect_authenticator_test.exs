@@ -781,6 +781,70 @@ defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticatorTest do
                "http://127.0.0.1:8080/authorize"
     end
 
+    @tag bhv: "authoidc054"
+    test "discovery follows a redirect and carries none of the transport default headers" do
+      {:ok, listen} = :gen_tcp.listen(0, [:binary, packet: :raw, active: false, reuseaddr: true])
+      {:ok, port} = :inet.port(listen)
+      base = "http://127.0.0.1:#{port}"
+      caller = self()
+
+      document =
+        Jason.encode!(%{
+          "issuer" => base,
+          "authorization_endpoint" => base <> "/authorize",
+          "token_endpoint" => base <> "/token"
+        })
+
+      spawn(fn ->
+        {:ok, first} = :gen_tcp.accept(listen, 5000)
+        {:ok, _request} = :gen_tcp.recv(first, 0, 5000)
+
+        :gen_tcp.send(
+          first,
+          "HTTP/1.1 302 Found\r\nLocation: /doc\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        )
+
+        :gen_tcp.close(first)
+
+        {:ok, second} = :gen_tcp.accept(listen, 5000)
+        {:ok, request} = :gen_tcp.recv(second, 0, 5000)
+        send(caller, {:document_request, String.downcase(request)})
+
+        :gen_tcp.send(
+          second,
+          "HTTP/1.1 200 OK\r\n" <>
+            "Content-Type: application/json\r\n" <>
+            "Content-Length: #{byte_size(document)}\r\n" <>
+            "Connection: close\r\n\r\n" <> document
+        )
+
+        :gen_tcp.close(second)
+      end)
+
+      transport =
+        PetstoreClient.TransportOptions.new(default_headers: %{"X-Default" => "transport"})
+
+      client = PetstoreClient.DefaultApiClient.new(transport)
+
+      auth =
+        PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.new(
+          "https://api.example.com",
+          base <> "/.well-known/openid-configuration",
+          "my-client-id",
+          "my-client-secret",
+          "https://app.example.com/callback",
+          ["openid"]
+        )
+
+      auth = PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.set_api_client(auth, client)
+
+      assert PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.build_authorization_url(auth) =~
+               base <> "/authorize"
+
+      assert_receive {:document_request, request}, 5000
+      refute request =~ "x-default:"
+    end
+
     @tag bhv: "authoidc008"
     test "does not send the transport default headers to the discovery endpoint" do
       auth =

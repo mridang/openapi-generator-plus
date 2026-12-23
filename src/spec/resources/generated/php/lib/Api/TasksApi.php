@@ -36,7 +36,7 @@ class TasksApi extends BaseApi implements TasksApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function getCurrentTask(?GetCurrentTaskOptions $options = null): \PetstoreClient\Models\Task
     {
@@ -65,7 +65,7 @@ class TasksApi extends BaseApi implements TasksApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function getCurrentTaskWithHttpInfo(?GetCurrentTaskOptions $options = null): ApiResult
     {

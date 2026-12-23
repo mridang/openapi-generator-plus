@@ -134,7 +134,7 @@ test('the error type is timeout network error serialization error cancelled or O
     'timeout' => [new NetworkTimeoutException('timed out'), 'timeout'],
     'network' => [new NetworkException('refused'), 'network_error'],
     'decode' => [new SerializationException('bad body'), 'serialization_error'],
-    'cancelled' => [new \{{invokerPackage}}\CancelledException(), 'cancelled'],
+    'cancelled' => [new \{{invokerPackage}}\Errors\CancelledException(), 'cancelled'],
     'other' => [new \RuntimeException('boom'), '_OTHER'],
 ]);
 

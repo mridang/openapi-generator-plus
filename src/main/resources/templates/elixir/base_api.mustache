@@ -400,7 +400,7 @@ defmodule {{moduleName}}.Api.BaseApi do
 
         cond do
           response.status_code >= 200 and response.status_code < 300 and stream? ->
-            stream_result(response)
+            stream_result(response, url)
 
           response.status_code >= 200 and response.status_code < 300 ->
             decode_with_context(response, return_type, method, url, call)
@@ -421,8 +421,9 @@ defmodule {{moduleName}}.Api.BaseApi do
 
   # A success on a stream call: the open stream is the data, and there is no raw
   # body to carry.
-  defp stream_result(%{{moduleName}}.ApiStreamResponse{} = response) do
-    data = {{moduleName}}.ByteStream.new(response.status_code, response.headers, response.body, response.close)
+  defp stream_result(%{{moduleName}}.ApiStreamResponse{} = response, url) do
+    stream = {{moduleName}}.ByteStream.new(response.status_code, response.headers, response.body, response.close)
+    data = %{stream | request_path: request_path(url)}
 
     {:ok,
      %{{moduleName}}.ApiResult{
@@ -431,6 +432,14 @@ defmodule {{moduleName}}.Api.BaseApi do
        raw_body: "",
        headers: {{moduleName}}.ResponseHeaders.new(response.headers)
      }}
+  end
+
+  # The path of a request URL without its query string, as the errors name it.
+  defp request_path(url) do
+    case URI.parse(url) do
+      %URI{path: path} when is_binary(path) and path != "" -> path
+      _ -> "/"
+    end
   end
 
   # A response body that cannot be decoded raises a SerializationException. The error

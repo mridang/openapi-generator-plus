@@ -258,10 +258,6 @@ public class ApiException : OpenAPIException
     )
     {
         string message = $"API returned status code {statusCode}";
-        if (!string.IsNullOrEmpty(requestMethod) && !string.IsNullOrEmpty(requestPath))
-        {
-            message += $" for {requestMethod} {StripQuery(requestPath)}";
-        }
         ResponseHeaders? headers = responseHeaders;
         object? errorBody = null;
         if (!string.IsNullOrEmpty(responseBody))
@@ -431,6 +427,10 @@ public class ApiException : OpenAPIException
             rendered
                 .Append("\nHTTP status code: ")
                 .Append(StatusCode.ToString(CultureInfo.InvariantCulture));
+        }
+        if (RequestMethod is not null && RequestPath is not null)
+        {
+            rendered.Append("\nRequest: ").Append(RequestMethod).Append(' ').Append(RequestPath);
         }
         if (ResponseHeaders is { } headers && headers.Names.Any())
         {

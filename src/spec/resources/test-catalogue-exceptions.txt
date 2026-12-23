@@ -296,3 +296,7 @@ ruby | serialization872 | Ruby has one floating point type, the 64-bit Float, so
 node | serialization872 | JavaScript has one number type, the 64-bit double, so a format: float value is held in it: 1e40 is finite there, decodes exactly and never becomes infinity; serializationobject057 pins the refusal of a literal beyond the 64-bit range
 dart | serialization872 | Dart has one floating point type, the 64-bit double, so a format: float value is held in it: 1e40 is finite there, decodes exactly and never becomes infinity; serializationobject057 pins the refusal of a literal beyond the 64-bit range
 elixir | serialization872 | Elixir has one floating point type, the 64-bit float, so a format: float value is held in it: 1e40 is finite there, decodes exactly and never becomes infinity; serializationobject057 pins the refusal of a literal beyond the 64-bit range
+dart | serializationobject107 | A Dart DateTime is an instant that is local or UTC and holds no other offset, so the input offset cannot be kept; the instant is kept and written in UTC
+dart | serializationobject116 | A Dart DateTime is an instant that is local or UTC and holds no other offset, so the input offset cannot be kept; the instant is kept and written in UTC
+swift | serializationobject107 | A Swift Date is an absolute instant with no zone, so the input offset cannot be kept; the instant is kept and written in UTC
+swift | serializationobject116 | A Swift Date is an absolute instant with no zone, so the input offset cannot be kept; the instant is kept and written in UTC

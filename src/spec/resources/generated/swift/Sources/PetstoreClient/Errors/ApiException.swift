@@ -15,8 +15,9 @@ public class ApiException: OpenAPIException, LocalizedError, @unchecked Sendable
   /// The HTTP status code.
   public let statusCode: Int
 
-  /// The detail message. For a failure of a request made through an API
-  /// method it names the request: `API returned status code 404 for GET /items/7`.
+  /// The detail message, such as `API returned status code 404`. It never
+  /// names the request: ``requestMethod`` and ``requestPath`` carry it, and
+  /// ``errorDescription`` shows it on its own line.
   public internal(set) var message: String
 
   /// The raw HTTP response body, if available (nil if the transport failed
@@ -91,17 +92,12 @@ public class ApiException: OpenAPIException, LocalizedError, @unchecked Sendable
     return String(rest)
   }
 
-  /// Records the request this error came from and names it in the message
-  /// (`... for GET /items/7`). An error that already names its request keeps
-  /// it, so a request is never named twice.
+  /// Records the request this error came from, for ``errorDescription`` to
+  /// show. An error that already has a request keeps it.
   func attachRequest(method: String, path: String) {
     guard requestMethod == nil, !method.isEmpty, !path.isEmpty else { return }
-    let shown = ApiException.pathWithoutQuery(path)
     requestMethod = method
-    requestPath = shown
-    message =
-      message.isEmpty
-      ? "Request failed for \(method) \(shown)" : message + " for \(method) \(shown)"
+    requestPath = ApiException.pathWithoutQuery(path)
   }
 
   /// Whether repeating the request can succeed: the status is 408, 409, 429
@@ -122,6 +118,9 @@ public class ApiException: OpenAPIException, LocalizedError, @unchecked Sendable
     var msg = message.isEmpty ? "Error message: the server returns an error" : message
     if statusCode != 0 {
       msg += "\nHTTP status code: \(statusCode)"
+    }
+    if let method = requestMethod, let path = requestPath {
+      msg += "\nRequest: \(method) \(path)"
     }
     if let headers = responseHeaders, !headers.isEmpty {
       msg += "\nResponse headers: \(Self.compactJson(Self.maskingSecrets(headers)))"
@@ -234,8 +233,8 @@ public class ApiException: OpenAPIException, LocalizedError, @unchecked Sendable
   ///   - statusCode: The HTTP status code of the response.
   ///   - headers: The HTTP response headers, if available.
   ///   - body: The raw HTTP response body.
-  ///   - requestMethod: The HTTP method of the request, named in the message
-  ///     when given with `requestPath`.
+  ///   - requestMethod: The HTTP method of the request, shown by
+  ///     ``errorDescription`` when given with `requestPath`.
   ///   - requestPath: The path of the request; any query string is cut.
   ///   - errorSchemas: The error factories of the operation by declared
   ///     status. When one matches the status (the exact status first, then
@@ -299,12 +298,10 @@ public class ApiException: OpenAPIException, LocalizedError, @unchecked Sendable
     requestMethod: String? = nil,
     requestPath: String? = nil
   ) -> ApiException {
-    var msg = "API returned status code \(statusCode)"
+    let msg = "API returned status code \(statusCode)"
     var shownPath: String?
     if let method = requestMethod, !method.isEmpty, let path = requestPath, !path.isEmpty {
-      let shown = ApiException.pathWithoutQuery(path)
-      shownPath = shown
-      msg += " for \(method) \(shown)"
+      shownPath = ApiException.pathWithoutQuery(path)
     }
     let method: String? = shownPath == nil ? nil : requestMethod
 

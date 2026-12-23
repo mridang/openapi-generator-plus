@@ -3238,9 +3238,17 @@ class TestResponseLeavesAreStrict:
             ObjectSerializer().deserialize(payload, 'List[List[Int32]]')
 
     @pytest.mark.bhv("serializationobject122")
-    def test_a_null_element_of_a_map_of_int32_or_of_a_nested_int32_array_is_rejected(self) -> None:
+    @pytest.mark.parametrize(
+        ('payload', 'klass'),
+        [
+            ('{"a":null}', 'Dict[str, Int32]'),
+            ('[[1,null]]', 'List[List[Int32]]'),
+            ('[1,null]', 'List[Int32]'),
+        ],
+    )
+    def test_a_null_element_of_a_map_of_int32_or_of_a_nested_int32_array_is_rejected(self, payload: str, klass: str) -> None:
         with pytest.raises(SerializationException):
-            ObjectSerializer().deserialize('{"a":null}', 'Dict[str, Int32]')
+            ObjectSerializer().deserialize(payload, klass)
 
     @pytest.mark.bhv("langpython168")
     def test_integers_are_still_accepted(self) -> None:
@@ -3782,6 +3790,15 @@ class TestCollectionDecoding:
 
         assert decoded[0] is None
         assert decoded[1] == 'b'
+
+        decoded = ObjectSerializer().deserialize('{"a":null,"b":"c"}', 'Dict[str, str]')
+
+        assert decoded == {'a': None, 'b': 'c'}
+
+        decoded = ObjectSerializer().deserialize('[null, "2024-01-02T03:04:05+00:00"]', 'List[datetime]')
+
+        assert decoded[0] is None
+        assert decoded[1] is not None
 
 
 class TestEnumMemberNames:

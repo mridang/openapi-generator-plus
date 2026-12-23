@@ -330,6 +330,13 @@ defmodule PetstoreClient.Auth.BearerAuthenticatorTest do
       end
     end
 
+    @tag bhv: "authbearer029"
+    test "a bearer token with an inner space or tab is sent as it is" do
+      auth = BearerAuthenticator.new("https://api.example.com", "abc def\tghi")
+
+      assert BearerAuthenticator.auth_headers(auth)["Authorization"] == "Bearer abc def\tghi"
+    end
+
     @tag bhv: "authbearer022"
     test "a bearer authenticator rejects a non ASCII token at construction" do
       error =

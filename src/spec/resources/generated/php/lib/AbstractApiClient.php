@@ -22,6 +22,7 @@ use PetstoreClient\Errors\NetworkException;
 use PetstoreClient\Errors\NetworkTimeoutException;
 use PetstoreClient\Errors\ResponseTooLargeException;
 use PetstoreClient\Errors\StreamException;
+use PetstoreClient\Errors\CancelledException;
 
 /**
  * Transport-agnostic base for {@see ApiClient} implementations.

@@ -311,6 +311,28 @@ class _CountingAuth extends BaseAuthenticator {
   }
 }
 
+/// An authenticator that gives out its tokens one per call, so a test can tell
+/// the credentials of a retry from those of the first attempt.
+class _TokenSequenceAuth extends BaseAuthenticator {
+  _TokenSequenceAuth(this._tokens);
+
+  final List<String> _tokens;
+  String _current = '';
+
+  @override
+  String host() => '';
+
+  @override
+  Map<String, String> authHeaders() => {'Authorization': 'Bearer $_current'};
+
+  @override
+  Future<Map<String, String>> authHeadersAsync(
+      {CancellationToken? cancellationToken}) async {
+    _current = _tokens.removeAt(0);
+    return authHeaders();
+  }
+}
+
 /// Answers a stream call from a script of statuses and keeps what each call
 /// was sent.
 class _ScriptedStreamingClient implements RetryingApiClient, StreamingApiClient {
@@ -6093,7 +6115,7 @@ void main() {
             .having((e) => e.requestMethod, 'requestMethod', 'GET')
             .having((e) => e.requestPath, 'requestPath', '/items/7')
             .having((e) => e.message, 'message',
-                'GET /items/7 returned status code 404')),
+                'API returned status code 404')),
       );
     });
 
@@ -6323,6 +6345,61 @@ void main() {
         await api.getPetTag(1, 'favorite',
             GetPetTagOptions(headers: {'X-Request-ID': 'mine'}));
         expect(ids, equals(['mine', 'mine', 'mine']));
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('a retryable answer after a redirect starts the call again from its first URL with one retry count', tags: ['retries061'], () async {
+      final paths = <String>[];
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        paths.add(request.uri.path);
+        if (request.uri.path == '/a') {
+          request.response
+            ..statusCode = 302
+            ..headers.set('location', '/b')
+            ..close();
+        } else {
+          request.response
+            ..statusCode = 503
+            ..headers.set('retry-after', '0')
+            ..close();
+        }
+      });
+
+      try {
+        final client = DefaultApiClient(transportOptions: TransportOptionsBuilder().maxRetries(2).build());
+        final api = _RecordingApi(client, baseUrl: 'http://localhost:${server.port}');
+
+        await expectLater(
+          api.invokeApi(method: 'GET', path: '/a'),
+          throwsA(isA<ServiceUnavailableException>()),
+        );
+        expect(paths, equals(['/a', '/b', '/a', '/b', '/a', '/b']));
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('a retry after a wait sends the authentication headers the authenticator gives then', tags: ['retries062'], () async {
+      final authorizations = <String?>[];
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        authorizations.add(request.headers.value('authorization'));
+        request.response
+          ..statusCode = authorizations.length == 1 ? 503 : 200
+          ..headers.set('retry-after', '0')
+          ..close();
+      });
+
+      try {
+        final client = DefaultApiClient(transportOptions: TransportOptionsBuilder().maxRetries(2).build());
+        final api = _RecordingApi(client,
+            authenticator: _TokenSequenceAuth(['t1', 't2']), baseUrl: 'http://localhost:${server.port}');
+
+        await api.invokeApi(method: 'GET', path: '/items');
+        expect(authorizations, equals(['Bearer t1', 'Bearer t2']));
       } finally {
         await server.close();
       }
@@ -7707,6 +7784,23 @@ void main() {
         expect(await pages.items().toList(), equals(['i0']));
         expect(requests, equals(1));
       }
+    });
+
+    test('white space around a next link is trimmed, line breaks included', tags: ['pagination035'], () async {
+      final urls = <String?>[];
+      final pages = Paginator.ofNextUrl<String, List<String>>(
+        baseUrl: 'http://localhost/items',
+        fetch: (url) async {
+          urls.add(url);
+          return ApiResult(
+              statusCode: 200, data: [urls.length == 1 ? 'i0' : 'i1'], rawBody: '', headers: ResponseHeaders.empty);
+        },
+        items: (body) => body,
+        next: (body) => body.first == 'i0' ? ' \r\n/items?page=2\n ' : null,
+        requestPath: '/items',
+      );
+      expect(await pages.items().toList(), equals(['i0', 'i1']));
+      expect(urls, equals([null, 'http://localhost/items?page=2']));
     });
 
     test('a next URL in the body is followed and a next URL on another origin is refused', tags: ['pagination029'], () async {

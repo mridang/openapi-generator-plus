@@ -69,6 +69,22 @@ defmodule PetstoreClient.Api.BaseApiTest do
     end
   end
 
+  # Hands out `Bearer t1`, then `Bearer t2`, one token for each request it is asked to sign.
+  defmodule RotatingBearerAuthenticator do
+    use PetstoreClient.Auth.BaseAuthenticator
+
+    defstruct [:counter]
+
+    @impl true
+    def host(%__MODULE__{}), do: "http://retry.invalid"
+
+    @impl true
+    def auth_headers(%__MODULE__{counter: counter}) do
+      count = Agent.get_and_update(counter, fn n -> {n + 1, n + 1} end)
+      %{"Authorization" => "Bearer t#{count}"}
+    end
+  end
+
   # Answers every request itself and records `{url, headers}` of each, so a test
   # can see which token an attempt carried.
   defmodule ScriptedApiClient do
@@ -4879,6 +4895,32 @@ defmodule PetstoreClient.Api.BaseApiTest do
            ]
   end
 
+  @tag bhv: "retries061"
+  test "a retryable answer after a redirect starts the call again from its first url with one retry count" do
+    redirect = {302, [{"location", "http://retry.invalid/b"}]}
+    unavailable = {503, [{"retry-after", "0"}]}
+    state = retry_state([redirect, unavailable, redirect, unavailable, redirect, unavailable])
+
+    assert {:error, error} = get_thing_with(state, max_retries: 2)
+    assert error.status_code == 503
+
+    assert Enum.map(attempts(), & &1.url.path) ==
+             ["/things", "/b", "/things", "/b", "/things", "/b"]
+  end
+
+  @tag bhv: "retries062"
+  test "a retry after a wait sends the authentication headers the authenticator gives then" do
+    {:ok, counter} = Agent.start_link(fn -> 0 end)
+    unavailable = {503, [{"retry-after", "0"}]}
+    authenticator = %RotatingBearerAuthenticator{counter: counter}
+    state = retry_state([unavailable, 200], [], authenticator)
+
+    assert {:ok, _} = get_thing_with(state, max_retries: 2)
+
+    assert Enum.map(attempts(), &Req.Request.get_header(&1, "authorization")) ==
+             [["Bearer t1"], ["Bearer t2"]]
+  end
+
   @tag bhv: "retries006"
   test "does not replay a multipart body with a single-use file part" do
     client = ScriptedApiClient.new(token_answer(fn _ -> 401 end))
@@ -5458,8 +5500,8 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert {:error, %PetstoreClient.Errors.NotFoundException{} = error} =
              get_thing_with(state, [], [{"key", "abc123"}])
 
-    assert Exception.message(error) =~ "\nRequest: GET /things"
-    refute Exception.message(error) =~ "abc123"
+    assert Exception.message(error) ==
+             "API returned status code 404\nHTTP status code: 404\nRequest: GET /things"
   end
 
   @tag bhv: "errors036"
@@ -8213,6 +8255,24 @@ defmodule PetstoreClient.Api.BaseApiTest do
       assert_received {:asked, nil}
       refute_received {:asked, _}
     end
+  end
+
+  @tag bhv: "pagination035"
+  test "white space around a next link is trimmed, line breaks included" do
+    test_pid = self()
+
+    fetch = fn url ->
+      send(test_pid, {:asked, url})
+      {:ok, %PetstoreClient.ApiResult{status_code: 200, data: [url || "first"]}}
+    end
+
+    next = fn body -> if body == ["first"], do: " \r\n/items?page=2\n ", else: nil end
+
+    pages =
+      PetstoreClient.Paginator.of_next_url("http://localhost/items", fetch, & &1, next, "/items")
+
+    assert pages |> PetstoreClient.Paginator.items() |> Enum.to_list() ==
+             ["first", "http://localhost/items?page=2"]
   end
 
   @tag bhv: "pagination029"

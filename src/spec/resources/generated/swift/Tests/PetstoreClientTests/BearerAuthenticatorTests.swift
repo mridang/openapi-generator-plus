@@ -51,6 +51,14 @@ import Testing
     #expect(headers["Authorization"] == "Bearer xyz")
   }
 
+  // bhv: authbearer029
+  @Test("a bearer token with an inner space or tab is sent as it is")
+  func testABearerTokenWithAnInnerSpaceOrTabIsSentAsItIs() async throws {
+    let auth = try BearerAuthenticator(host: "https://api.example.com", token: "abc def\tghi")
+    let headers = try await auth.authHeaders()
+    #expect(headers["Authorization"] == "Bearer abc def\tghi")
+  }
+
   /* authenticator-secret-in-default-string-repr: the default string
    * representation must never expose the stored token and must show the
    * `***` redaction marker. */

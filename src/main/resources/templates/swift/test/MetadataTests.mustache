@@ -421,7 +421,7 @@ import Testing
     func testTheREADMENamesTheRequestContextThatErrorsCarry() throws {
         let text = try readme()
         #expect(text.contains("`requestMethod` and `requestPath`"))
-        #expect(text.contains("API returned status code 404 for GET /items/7"))
+        #expect(text.contains("Request: GET /items/7"))
     }
 
 {{#decided.clientWhen.hasSecuritySchemeEnvVars}}

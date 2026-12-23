@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace PetstoreClient;
 
 use Psr\Http\Message\StreamInterface;
+use PetstoreClient\Errors\CancelledException;
 
 /**
  * The body of a binary response, read as you consume it.

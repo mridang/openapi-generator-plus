@@ -849,16 +849,16 @@ import Testing
 
     /* An error for a response names the request it answered, without the query string. */
     // bhv: errors011
-    @Test("from response names the request in the message and the fields")
-    func testFromResponseNamesTheRequestInTheMessageAndTheFields() {
+    @Test("from response keeps the request in the fields and shows it on a request line")
+    func testFromResponseKeepsTheRequestInTheFieldsAndShowsItOnARequestLine() {
         let err = ApiException.fromResponse(
             statusCode: 404, headers: [:], body: "", requestMethod: "GET",
             requestPath: "/v1/items/7?key=secret#top")
         #expect(err is NotFoundException)
         #expect(err.requestMethod == "GET")
         #expect(err.requestPath == "/v1/items/7")
-        #expect(err.message == "API returned status code 404 for GET /v1/items/7")
-        #expect(err.errorDescription?.hasPrefix("API returned status code 404 for GET /v1/items/7") == true)
+        #expect(err.message == "API returned status code 404")
+        #expect(err.errorDescription?.hasPrefix("API returned status code 404\nHTTP status code: 404\nRequest: GET /v1/items/7") == true)
         #expect(err.errorDescription?.contains("secret") == false)
     }
 
@@ -888,7 +888,8 @@ import Testing
         #expect(err.statusCode == status)
         #expect(err.requestMethod == "POST")
         #expect(err.requestPath == "/orders")
-        #expect(err.message == "API returned status code \(status) for POST /orders")
+        #expect(err.message == "API returned status code \(status)")
+        #expect(err.errorDescription?.contains("Request: POST /orders") == true)
     }
 
     /* Every status-specific error takes an optional underlying error and keeps it. */
@@ -1029,11 +1030,11 @@ import Testing
     func testAttachingRequestContextToAnErrorASecondTimeKeepsTheFirstMethodAndPath() {
         let err = NetworkException(statusCode: 0, message: "connection reset")
         err.attachRequest(method: "GET", path: "/items?key=secret")
-        #expect(err.message == "connection reset for GET /items")
+        #expect(err.message == "connection reset")
         #expect(err.requestMethod == "GET")
         #expect(err.requestPath == "/items")
         err.attachRequest(method: "POST", path: "/other")
-        #expect(err.message == "connection reset for GET /items")
+        #expect(err.message == "connection reset")
         #expect(err.requestMethod == "GET")
     }
 
@@ -1047,6 +1048,12 @@ import Testing
     // bhv: errors026
     func testTheRequestMethodAndPathAppearOnTheirOwnLineAndNeverCarryTheQueryString(url: String, path: String) {
         #expect(ApiException.pathOfRequestURL(url) == path)
+        let error = ApiException.fromResponse(
+            statusCode: 404, headers: [:], body: "gone", requestMethod: "GET",
+            requestPath: ApiException.pathOfRequestURL(url))
+        #expect(
+            error.errorDescription
+                == "API returned status code 404\nHTTP status code: 404\nRequest: GET \(path)\nResponse body: gone")
     }
 
     // bhv: errors005
@@ -1130,7 +1137,7 @@ import Testing
     func testATransportFailureMessageNeverShowsTheQueryStringOfTheRequestURL() {
         let error = NetworkException(statusCode: 0, message: "connection reset")
         error.attachRequest(method: "GET", path: "/items?key=secret#frag")
-        #expect(error.message == "connection reset for GET /items")
+        #expect(error.message == "connection reset")
         #expect(!(error.errorDescription ?? "").contains("secret"))
     }
 
@@ -1145,7 +1152,8 @@ import Testing
         error.attachRequest(method: "POST", path: "/other")
         #expect(error.requestMethod == "GET")
         #expect(error.requestPath == "/items/7")
-        #expect(error.message == "connection reset for GET /items/7")
+        #expect(error.message == "connection reset")
+        #expect(error.errorDescription?.contains("Request: GET /items/7") == true)
     }
 
     /* A typed HTTP error is caught by a handler for the SDK root error type and keeps its status code. */
@@ -1289,10 +1297,10 @@ import Testing
     func testTheRenderedErrorTextShowsTheRequestLineOnlyWhenTheMethodAndPathAreKnown() {
         let methodOnly = ApiException.fromResponse(
             statusCode: 404, headers: [:], body: "", requestMethod: "GET", requestPath: nil)
-        #expect(!methodOnly.message.contains("for GET"))
+        #expect(!(methodOnly.errorDescription ?? "").contains("Request:"))
         let both = ApiException.fromResponse(
             statusCode: 404, headers: [:], body: "", requestMethod: "GET", requestPath: "/items/7")
-        #expect(both.message.hasSuffix("for GET /items/7"))
+        #expect(both.errorDescription?.contains("Request: GET /items/7") == true)
     }
 
     /* A server error is an instance of the SDK root error type and of the server class. */

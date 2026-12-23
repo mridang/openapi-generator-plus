@@ -304,7 +304,7 @@ class JsonLinesStream<T>(
             } catch (error: SerializationException) {
                 throw failure("Part $number of the multipart response does not decode: ${error.message}", error)
             }
-        return decoded ?: throw failure("Part $number of the multipart response decodes to nothing", null)
+        return decoded ?: throw failure("Part $number of the multipart response does not decode: the item is null", null)
     }
 
     private fun missingBoundary(): SerializationException = failure("The multipart response has no boundary in its Content-Type", null)
@@ -324,7 +324,7 @@ class JsonLinesStream<T>(
             } catch (error: SerializationException) {
                 throw failure("Record $number of the JSON sequence response does not decode: ${error.message}", error)
             }
-        return decoded ?: throw failure("Record $number of the JSON sequence response decodes to nothing", null)
+        return decoded ?: throw failure("Record $number of the JSON sequence response does not decode: the item is null", null)
     }
 
     private fun missingSeparator(): SerializationException = failure("Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)", null)
@@ -336,7 +336,7 @@ class JsonLinesStream<T>(
             } catch (error: SerializationException) {
                 throw failure("Line $lineNumber of the JSON Lines response does not decode: ${error.message}", error)
             }
-        return value ?: throw failure("Line $lineNumber of the JSON Lines response decodes to nothing", null)
+        return value ?: throw failure("Line $lineNumber of the JSON Lines response does not decode: the item is null", null)
     }
 
     private fun failure(

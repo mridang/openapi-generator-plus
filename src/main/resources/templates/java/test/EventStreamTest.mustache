@@ -156,6 +156,41 @@ class EventStreamTest {
     }
 
     @Test
+    @Tag("streaming801")
+    @DisplayName("a null JSON Lines item raises the serialization error naming its line")
+    void nullJsonLinesItemRaisesTheSerializationErrorNamingItsLine() {
+        JsonLinesStream<Integer> stream =
+                new JsonLinesStream<>(
+                        bytes("1\nnull\n3\n"),
+                        line -> "null".equals(line) ? null : Integer.valueOf(line),
+                        1024,
+                        "GET",
+                        "/items");
+        assertEquals(1, stream.next());
+        SerializationException failure = assertThrows(SerializationException.class, stream::next);
+        assertTrue(failure.getMessage().contains("Line 2 of the JSON Lines response does not decode: the item is null"), failure.getMessage());
+        assertFalse(stream.hasNext(), "the stream ended at the null line");
+    }
+
+    @Test
+    @Tag("streaming801")
+    @DisplayName("a null JSON sequence record raises the serialization error naming its record")
+    void nullJsonSequenceRecordRaisesTheSerializationErrorNamingItsRecord() {
+        JsonLinesStream<Integer> stream =
+                new JsonLinesStream<>(
+                        bytes("\u001e1\n\u001enull\n"),
+                        record -> "null".equals(record) ? null : Integer.valueOf(record),
+                        1024,
+                        "GET",
+                        "/items",
+                        true);
+        assertEquals(1, stream.next());
+        SerializationException failure = assertThrows(SerializationException.class, stream::next);
+        assertTrue(failure.getMessage().contains("Record 2 of the JSON sequence response does not decode: the item is null"), failure.getMessage());
+        assertFalse(stream.hasNext(), "the stream ended at the null record");
+    }
+
+    @Test
     @Tag("streaming034")
     @DisplayName("a JSON sequence yields one decoded item per record")
     void ajsonSequenceStreamYieldsOneDecodedItemPerRecord() {

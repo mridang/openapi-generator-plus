@@ -210,7 +210,7 @@ errors007 | From response records the request method and path without the query 
 errors008 | An error body that starts with a BOM is parsed
 errors009 | From_response refuses a deeply nested error body
 errors010 | An error built from a response keeps a scalar JSON body as its error body
-errors011 | An error built from a response names the request in its message and fields
+errors011 | An error built from a response keeps the request in its fields and shows it on a request line
 errors012 | An error built from a response with no request keeps the plain message
 errors013 | Get typed error body deserializes the body into the given class
 errors014 | Get typed error body ignores extraneous fields not on the model
@@ -653,7 +653,7 @@ serializationobject118 | Raises SerializationError for a scalar where a nested m
 serializationobject119 | Referenced enum field rejects an unknown wire value
 serializationobject120 | Rejects a fractional number for an int32 field
 serializationobject121 | Rejects a null element in an array of models
-serializationobject122 | Rejects a null element of a map of int32 and of a nested array of int32
+serializationobject122 | Rejects a null element of a map of int32, of a nested array of int32 and of a top-level array of int32
 serializationobject123 | Rejects a null value in a map of models
 serializationobject124 | Request JSON writes U+2028, U+2029 and DEL literally and escapes only quote, backslash and
 serializationobject125 | Required nullable property keeps an explicit null and writes the key
@@ -1867,7 +1867,7 @@ redirects052 | A redirect to a different origin removes Authorization, Cookie, P
 redirects053 | Authorization is kept on same-origin redirects and removed when the scheme changes between https and http on the same host, in either direction.
 redirects054 | A redirect chain that runs past the timeout budget fails with a timeout error, and the budget is shared across all hops rather than reset on each hop.
 redirects055 | A redirect whose target uses a scheme other than http or https is refused with an error.
-redirects056 | A request that opts out of transport default headers, whether on the no-redirect path or as a token request, sends none of them, and the next normal request sends them again.
+redirects056 | A request that opts out of transport default headers, on its own or as a token request, sends none of them, and the next normal request sends them again.
 results007 | A result returns the payload data, the raw body and the response headers exactly as they were supplied, all together.
 retries045 | A streamed request body is sent only once: after a 401 that invalidates the token, the request is not replayed.
 retries046 | A request body is resent unchanged when a 307 redirect keeps the same scheme.
@@ -3347,3 +3347,18 @@ secretstring003 | A secret is built from a plain string and read back as one, an
 secretparam001 | A password parameter is sent as its plain value and shows the placeholder in its text
 authsecret001 | A credential given as a secret is sent as its plain value and never printed | multi
 cancellationtoken001 | A listener added to a cancellation token that is already cancelled runs outside the lock of the token
+authbearer029 | A bearer token with an inner space or tab is sent as it is
+authoidc054 | Discovery follows a redirect and carries none of the transport default headers
+pagination035 | White space around a next link is trimmed, line breaks included
+redirects057 | A request that only refuses redirects still carries the transport default headers
+retries061 | A retryable answer after a redirect starts the call again from its first URL with one retry count
+retries062 | A retry after a wait sends the authentication headers the authenticator gives then
+serializationwire512 | A multipart filename of ASCII characters with a tab has no filename star
+serializationwire513 | A control character in a non ASCII multipart filename becomes an underscore in the fallback
+streaming801 | A null item of a JSON Lines or JSON sequence stream raises the serialization error naming its line or record | multi
+langdart089 | The instant of a wall clock time at a positive offset is kept and written in UTC
+langdart090 | The instant of a wall clock time at a negative offset is kept and written in UTC
+langswift096 | A negative offset keeps the instant and is written in UTC
+langswift094 | A positive offset keeps the instant and is written in UTC
+langswift095 | A single use request body refuses a second send with an invalid state error
+langelixir097 | The debug text of a JSON Lines stream names its lines read and its status code

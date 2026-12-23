@@ -33,6 +33,8 @@ class ApiClient(Protocol):
         headers: Dict[str, str],
         body: Any = None,
         no_redirect: bool = False,
+        *,
+        no_default_headers: bool = False,
     ) -> ApiHttpResponse:
         """Send an HTTP request and return the response.
 
@@ -51,9 +53,12 @@ class ApiClient(Protocol):
             endpoint — the token manager checks the returned status code and
             refuses to follow it. When ``False`` (the default), the
             implementation follows redirects per its usual security guards.
-            A ``no_redirect`` request also carries no transport-level default
-            headers, so credentials meant for the API never reach the token
-            endpoint.
+            Redirects and default headers are separate: ``no_redirect`` alone keeps
+            the transport-level default headers.
+        :param no_default_headers: When ``True``, the implementation must send
+            no transport-level default headers on this request, so credentials
+            meant for the API never reach an identity provider or token endpoint.
+            It does not change redirect handling.
         :return: ApiHttpResponse containing status code, body, and headers
         """
         ...

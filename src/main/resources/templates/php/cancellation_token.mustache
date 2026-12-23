@@ -1,6 +1,8 @@
 {{>api_info}}
 namespace {{invokerPackage}};
 
+use {{invokerPackage}}\Errors\CancelledException;
+
 /**
  * Cancels a call, or every call of a client, from the caller's side: `cancel()` and
  * `isCancelled()`.

@@ -520,6 +520,8 @@ abstract class BaseApi {
             }
         }
 
+        // What the call hook changes is kept by a retry, as the per-call headers are.
+        val beforeHook = headers.toMap()
         tracker.start({ callInfo(method, operationId, urlTemplate, url) }, headers)
         try {
             val requestBody: Any? =
@@ -599,9 +601,39 @@ abstract class BaseApi {
             }
 
             val requestPath = requestPathOf(url)
+            /* A retry is sent with this call's final headers, the authentication headers rebuilt
+             * from the authenticator now. A header the caller gave for this call, or that the call
+             * hook changed, keeps its value. The rebuild runs outside this call's settings, so a
+             * token request it makes is not held to the call's timeout or retries. */
+            val retryHeaders: (suspend () -> Map<String, String>)? =
+                if (effectiveAuth != null) {
+                    val finalHeaders = headers.toMap()
+                    val kept =
+                        (callHeaders?.keys.orEmpty() + (beforeHook.keys + finalHeaders.keys).filter { beforeHook[it] != finalHeaders[it] })
+                            .map { it.lowercase(java.util.Locale.ROOT) }
+                            .toSet()
+                    val authNames = authHeaders.orEmpty().keys.map { it.lowercase(java.util.Locale.ROOT) }.toSet()
+                    suspend {
+                        val fresh = withContext(CallSettings(null, null, null)) { effectiveAuth.getAuthHeaders() }
+                        val rebuilt = finalHeaders.toMutableMap()
+                        rebuilt.keys.removeAll { name ->
+                            val lower = name.lowercase(java.util.Locale.ROOT)
+                            lower in authNames && lower !in kept
+                        }
+                        for ((name, value) in fresh) {
+                            if (name.lowercase(java.util.Locale.ROOT) !in kept) {
+                                rebuilt.keys.removeAll { it.equals(name, ignoreCase = true) }
+                                rebuilt[name] = value
+                            }
+                        }
+                        rebuilt
+                    }
+                } else {
+                    null
+                }
             val callSettings =
-                if (callTimeout != null || callMaxRetries != null || idleTimeout != null) {
-                    CallSettings(callTimeout, callMaxRetries, idleTimeout)
+                if (callTimeout != null || callMaxRetries != null || idleTimeout != null || retryHeaders != null) {
+                    CallSettings(callTimeout, callMaxRetries, idleTimeout, retryHeaders)
                 } else {
                     null
                 }

@@ -397,6 +397,16 @@ func TestBearerAuthenticator_AHeaderValueRefusedForALineBreakOrNULByteIsNotRepea
 	}
 }
 
+// A bearer token is an opaque value, so an inner space or tab is part of it and is sent as it is.
+// bhv: authbearer029
+func TestBearerAuthenticator_ABearerTokenWithAnInnerSpaceOrTabIsSentAsItIs(t *testing.T) {
+	t.Parallel()
+	a := mustBearer(t, "https://api.example.com", "abc def\tghi")
+	if got, want := a.AuthHeaders()["Authorization"], "Bearer abc def\tghi"; got != want {
+		t.Errorf("expected %q, got %q", want, got)
+	}
+}
+
 // bhv: authsecret001
 func TestBearerAuthenticator_ASecretTokenIsSentAsItsValueAndNeverPrinted(t *testing.T) {
 	t.Parallel()

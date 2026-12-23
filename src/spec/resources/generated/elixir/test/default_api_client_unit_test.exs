@@ -1307,6 +1307,28 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     assert headers["x-trace"] == "keep"
   end
 
+  @tag bhv: "redirects057"
+  test "a request that only refuses redirects still carries the transport default headers" do
+    {url, _} = start_header_capture_server()
+
+    transport =
+      PetstoreClient.TransportOptions.new(default_headers: %{"X-Api-Key" => "for-the-api"})
+
+    client = PetstoreClient.DefaultApiClient.new(transport)
+
+    PetstoreClient.DefaultApiClient.send_request(
+      client,
+      :get,
+      url <> "/test",
+      %{},
+      nil,
+      no_redirect: true
+    )
+
+    assert_receive {:captured_headers, headers}, 5000
+    assert headers["x-api-key"] == "for-the-api"
+  end
+
   @tag bhv: "redirects052"
   test "a redirect to a different origin removes Authorization Cookie and secret headers" do
     {target_url, _} = start_header_capture_server()
@@ -3454,6 +3476,15 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
              "filename*=UTF-8''r%C3%A9sum%C3%A9%2Ba%26b.pdf"
   end
 
+  @tag bhv: "serializationwire513"
+  test "a control character in a non ascii multipart filename becomes an underscore in the fallback" do
+    cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "é\tb.txt")
+
+    assert cd ==
+             ~s(Content-Disposition: form-data; name="file"; filename="__b.txt"; ) <>
+               "filename*=UTF-8''%C3%A9%09b.txt"
+  end
+
   @tag bhv: "serialization124"
   test "a non ASCII multipart filename is sent with an ASCII fallback and an RFC 5987 encoded form" do
     cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "日本.pdf")
@@ -3482,6 +3513,12 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "file.png")
     assert String.contains?(cd, "filename=\"file.png\"")
     refute String.contains?(cd, "filename*=")
+  end
+
+  @tag bhv: "serializationwire512"
+  test "a multipart filename of ascii characters with a tab has no filename star" do
+    cd = PetstoreClient.DefaultApiClient.build_content_disposition("file", "a\tb.txt")
+    assert cd == ~s(Content-Disposition: form-data; name="file"; filename="a\tb.txt")
   end
 
   @tag bhv: "serializationwire042"

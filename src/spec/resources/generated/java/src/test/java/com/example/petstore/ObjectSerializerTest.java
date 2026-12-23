@@ -450,9 +450,9 @@ class ObjectSerializerTest {
     @Tag("serializationobject107")
     @DisplayName("negative offset preserved in serialized string")
     void negativeOffsetPreservedInSerializedString() {
-      OffsetDateTime dt = OffsetDateTime.parse("2024-01-01T12:30:45+05:30");
+      OffsetDateTime dt = OffsetDateTime.parse("2024-01-01T12:30:45-08:00");
       String result = ObjectSerializer.stringify(dt);
-      assertTrue(result.contains("+05:30"), "should contain +05:30 offset: " + result);
+      assertTrue(result.contains("-08:00"), "should contain -08:00 offset: " + result);
     }
 
     @Test
@@ -2900,6 +2900,26 @@ class ObjectSerializerTest {
     @Tag("serializationobject122")
     @DisplayName("a null element of a map of int32 or of a nested int32 array is rejected")
     void nullElementOfAMapOfInt32OrOfANestedInt32ArrayIsRejected() {
+      java.lang.reflect.Type mapType =
+          new com.fasterxml.jackson.core.type.TypeReference<
+              java.util.Map<String, Integer>>() {}.getType();
+      java.lang.reflect.Type nestedType =
+          new com.fasterxml.jackson.core.type.TypeReference<
+              java.util.List<java.util.List<Integer>>>() {}.getType();
+      java.lang.reflect.Type listType =
+          new com.fasterxml.jackson.core.type.TypeReference<java.util.List<Integer>>() {}.getType();
+      assertThrows(
+          SerializationException.class,
+          () -> serializer.deserialize("{\"a\":null}", mapType),
+          "{\"a\":null}");
+      assertThrows(
+          SerializationException.class,
+          () -> serializer.deserialize("[[1,null]]", nestedType),
+          "[[1,null]]");
+      assertThrows(
+          SerializationException.class,
+          () -> serializer.deserialize("[1,null]", listType),
+          "[1,null]");
       for (String body : new String[] {"{\"a\":2.5}", "{\"a\":\"2\"}", "{\"a\":3000000000}"}) {
         assertThrows(
             SerializationException.class,

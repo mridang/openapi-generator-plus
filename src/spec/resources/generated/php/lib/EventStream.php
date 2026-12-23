@@ -105,7 +105,10 @@ final class EventStream
                     continue;
                 }
                 try {
-                    $item = $decoder instanceof \Closure ? $decoder($line) : $line;
+                    $item = $decoder === null ? $line : $decoder($line);
+                    if ($item === null) {
+                        throw new SerializationException('the item is null');
+                    }
                 } catch (SerializationException $failure) {
                     throw (new SerializationException(
                         'Line ' . $number . ' of the JSON Lines response does not decode: ' . $failure->getMessage(),
@@ -282,7 +285,11 @@ final class EventStream
     private static function decodeRecord(string $text, int $number, ?\Closure $decoder, ByteStream $source, string $method, string $path, ?string $unit = null): mixed
     {
         try {
-            return $decoder instanceof \Closure ? $decoder($text) : $text;
+            $item = $decoder === null ? $text : $decoder($text);
+            if ($item === null) {
+                throw new SerializationException('the item is null');
+            }
+            return $item;
         } catch (SerializationException $failure) {
             throw (new SerializationException(
                 /* phpcs:ignore Generic.Files.LineLength.TooLong */

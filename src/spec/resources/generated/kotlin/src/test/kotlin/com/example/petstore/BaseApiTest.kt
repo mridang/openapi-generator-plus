@@ -315,6 +315,31 @@ class BaseApiTest {
     }
 
     @Test
+    @Tag("retries062")
+    @DisplayName("a retry after a wait sends the authentication headers the authenticator gives then")
+    fun aRetryAfterAWaitSendsTheAuthenticationHeadersTheAuthenticatorGivesThen() {
+        val seen = mutableListOf<String?>()
+        val engine = FakeEngine { request ->
+            seen.add(request.headers["Authorization"])
+            if (seen.size == 1) {
+                respond("", HttpStatusCode.ServiceUnavailable, headersOf("Retry-After", "0"))
+            } else {
+                respond("{}", HttpStatusCode.OK, headersOf("Content-Type", "application/json"))
+            }
+        }
+        val client = DefaultApiClient(HttpClient(engine), TransportOptions.builder().maxRetries(1).build())
+        val auth = RotatingOAuthAuthenticator()
+        val api = object : com.example.petstore.api.BaseApi(client, Configuration.builder().baseUrl("http://localhost").build()) {
+            suspend fun call() =
+                invokeApi("GET", "/items", mutableMapOf(), mutableMapOf(), null, arrayOf("application/json"), "application/json", auth)
+        }
+
+        runBlocking { api.call() }
+
+        assertEquals(listOf("Bearer t1", "Bearer t2"), seen)
+    }
+
+    @Test
     @Tag("retries008")
     @DisplayName("reports a second 401 as Unauthorized after exactly one replay")
     fun aSecondUnauthorizedAnswerIsReported() {
@@ -1009,9 +1034,11 @@ class BaseApiTest {
                 assertThrows(NotFoundException::class.java) {
                     runBlocking { PerCallApi(client).call(method = "GET", path = "/items/3?page=2") }
                 }
-            val lines = ex.toString().lines()
-            assertTrue(lines.contains("Request: GET /items/3"), ex.toString())
-            assertTrue(lines.none { it.contains("?") || it.contains("page") }, ex.toString())
+            assertEquals(
+                "API returned status code 404\nHTTP status code: 404\nRequest: GET /items/3\n" +
+                    "Response headers: {\"content-type\":\"application/json\"}\nResponse body: {}",
+                ex.toString(),
+            )
         }
 
         @Test
@@ -5353,6 +5380,32 @@ class BaseApiTest {
                 assertEquals(listOf("i0"), runBlocking { pages.items().toList() })
                 assertEquals(1, requests)
             }
+        }
+
+        @Test
+        @Tag("pagination035")
+        @DisplayName("white space around a next link is trimmed, line breaks included")
+        fun whiteSpaceAroundANextLinkIsTrimmedLineBreaksIncluded() {
+            val asked = mutableListOf<String?>()
+            val pages =
+                com.example.petstore.Paginator.ofNextUrl<String, Pair<List<String>, String?>>(
+                    "http://localhost/items",
+                    { url ->
+                        asked.add(url)
+                        val body =
+                            if (url == null) {
+                                Pair(listOf("i0"), " \r\n/items?page=2\n ")
+                            } else {
+                                Pair(listOf("i1"), null)
+                            }
+                        ApiResult(200, body, "", ResponseHeaders.of(emptyMap()))
+                    },
+                    { it.first },
+                    { it.second },
+                    "/items",
+                )
+            assertEquals(listOf("i0", "i1"), runBlocking { pages.items().toList() })
+            assertEquals(listOf(null, "http://localhost/items?page=2"), asked)
         }
 
         @Test

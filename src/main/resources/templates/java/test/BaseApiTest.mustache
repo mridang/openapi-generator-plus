@@ -405,6 +405,46 @@ public class BaseApiTest {
         }
 
         @Test
+        @Tag("retries062")
+        @DisplayName("a retry after a wait sends the authentication headers the authenticator gives then")
+        void retryAfterAWaitSendsTheAuthenticationHeadersTheAuthenticatorGivesThen() throws Exception {
+            List<String> sent = new java.util.concurrent.CopyOnWriteArrayList<>();
+            com.sun.net.httpserver.HttpServer server =
+                    com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+            server.createContext(
+                    "/test/echo",
+                    exchange -> {
+                        sent.add(String.valueOf(exchange.getRequestHeaders().getFirst("Authorization")));
+                        exchange.sendResponseHeaders(sent.size() == 1 ? 503 : 200, -1);
+                        exchange.close();
+                    });
+            server.start();
+            try {
+                String base = "http://127.0.0.1:" + server.getAddress().getPort();
+                java.util.concurrent.atomic.AtomicInteger issued = new java.util.concurrent.atomic.AtomicInteger();
+                Authenticator auth =
+                        new Authenticator() {
+                            @Override
+                            public String getHost() {
+                                return base;
+                            }
+
+                            @Override
+                            public Map<String, String> getAuthHeaders() {
+                                return Map.of("Authorization", "Bearer t" + issued.incrementAndGet());
+                            }
+                        };
+                new TestableApi(new DefaultApiClient(TransportOptions.builder().maxRetries(1).build()), base, auth)
+                        .call(
+                                "GET", "/test/echo", new HashMap<>(), new HashMap<>(), null,
+                                new String[] {"application/json"}, "application/json", null, auth);
+                assertEquals(List.of("Bearer t1", "Bearer t2"), sent);
+            } finally {
+                server.stop(0);
+            }
+        }
+
+        @Test
         @Tag("authintegration021")
         @DisplayName(
                 "a 401 replays with the token another call has renewed and drops only the refused one")
@@ -5384,6 +5424,25 @@ public class BaseApiTest {
                     "/items");
             assertEquals(List.of("i1", "i2"), pages.stream().toList());
             assertEquals(List.of("null", "http://localhost/items?page=2"), asked);
+        }
+
+        @Test
+        @Tag("pagination035")
+        @DisplayName("white space around a next link is trimmed, line breaks included")
+        void whiteSpaceAroundANextLinkIsTrimmedLineBreaksIncluded() {
+            List<String> asked = new java.util.ArrayList<>();
+            Paginator<String, Void> pages = Paginator.ofNextUrl(
+                    "http://localhost/items",
+                    url -> {
+                        asked.add(String.valueOf(url));
+                        return new ApiResult<>(200, List.of("i" + asked.size()), "", ApiHttpResponse.ResponseHeaders.empty());
+                    },
+                    body -> body,
+                    body -> asked.size() == 1 ? " \r\n/items?page=2\n " : "",
+                    "/items");
+            assertEquals(List.of("i1", "i2"), pages.stream().toList());
+            assertEquals(2, asked.size());
+            assertTrue(asked.get(1).endsWith("/items?page=2"), asked.get(1));
         }
 
         @Test

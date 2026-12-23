@@ -2102,6 +2102,24 @@ describe Petstore::Client::Api::BaseApi do
     _(test_api.call('POST', '/items', {}, {}, nil, ['application/json'], 'application/json', nil)).must_be_nil
   end
 
+  # bhv: retries062
+  it 'a retry after a wait sends the authentication headers the authenticator gives then' do
+    seen = []
+    stubs = Faraday::Adapter::Test::Stubs.new do |stub|
+      stub.get('/items') do |env|
+        seen << env.request_headers['Authorization']
+        seen.length == 1 ? [503, { 'retry-after' => '0' }, 'busy'] : [200, { 'content-type' => 'application/json' }, '{}']
+      end
+    end
+    connection = Faraday.new('http://localhost') { |f| f.adapter :test, stubs }
+    transport = Petstore::Client::TransportOptions.builder.connection(connection).max_retries(1).build
+    config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
+    test_api = TestableApi.new(Petstore::Client::DefaultApiClient.new(transport), config, RotatingBearerAuthenticator.new)
+    test_api.call('GET', '/items', {}, {}, nil, ['application/json'], 'application/json', nil)
+
+    _(seen).must_equal ['Bearer t1', 'Bearer t2']
+  end
+
   # bhv: retries001
   it 'a 401 drops the token and replays the request once with fresh headers' do
     client = ReplayApiClient.new([401, 200])

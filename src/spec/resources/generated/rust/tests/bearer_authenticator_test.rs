@@ -181,6 +181,21 @@ async fn token_that_merely_begins_with_the_word_bearer_is_kept_whole() {
     );
 }
 
+/// A token with an inner space or tab is sent unchanged: only its ends are refused.
+#[tokio::test(flavor = "multi_thread")]
+/* bhv: authbearer029 */
+async fn a_bearer_token_with_an_inner_space_or_tab_is_sent_as_it_is() {
+    let inner = BearerAuthenticator::new("https://api.example.com", "abc def\tghi").unwrap();
+    assert_eq!(
+        inner
+            .auth_headers()
+            .await
+            .get("Authorization")
+            .map(|s| s.as_str()),
+        Some("Bearer abc def\tghi")
+    );
+}
+
 /// The default Debug representation must mask the stored token: the secret
 /// value must be absent and a `***` redaction marker present.
 #[test]

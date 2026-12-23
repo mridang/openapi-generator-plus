@@ -15,6 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import {{invokerPackage}}.ApiClient;
 import {{invokerPackage}}.ApiHttpResponse;
+import {{invokerPackage}}.DefaultApiClient;
+import {{invokerPackage}}.TransportOptions;
 import {{invokerPackage}}.ObjectSerializer;
 import {{invokerPackage}}.errors.{{rootErrorClassName}};
 import {{invokerPackage}}.errors.InternalServerErrorException;
@@ -147,6 +149,48 @@ class OpenIdConnectAuthenticatorTest {
         auth.buildAuthorizationUrl(null);
 
         assertTrue(Boolean.TRUE.equals(noDefaultHeaders.get()));
+    }
+
+    @Test
+    @Tag("authoidc054")
+    @DisplayName("discovery follows a redirect and carries none of the transport default headers")
+    void discoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders() throws Exception {
+        List<String> defaultHeaders = new java.util.concurrent.CopyOnWriteArrayList<>();
+        com.sun.net.httpserver.HttpServer server =
+                com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getLoopbackAddress(), 0), 0);
+        String base = "http://127.0.0.1:" + server.getAddress().getPort();
+        server.createContext(
+                "/.well-known/openid-configuration",
+                exchange -> {
+                    defaultHeaders.add(String.valueOf(exchange.getRequestHeaders().getFirst("X-Default")));
+                    exchange.getResponseHeaders().set("Location", "/moved/openid-configuration");
+                    exchange.sendResponseHeaders(302, -1);
+                    exchange.close();
+                });
+        server.createContext(
+                "/moved/openid-configuration",
+                exchange -> {
+                    defaultHeaders.add(String.valueOf(exchange.getRequestHeaders().getFirst("X-Default")));
+                    byte[] body =
+                            ("{\"issuer\":\"" + base + "\",\"authorization_endpoint\":\"" + base
+                                            + "/authorize\",\"token_endpoint\":\"" + base + "/token\"}")
+                                    .getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    exchange.sendResponseHeaders(200, body.length);
+                    exchange.getResponseBody().write(body);
+                    exchange.close();
+                });
+        server.start();
+        try {
+            ApiClient client =
+                    new DefaultApiClient(TransportOptions.builder().defaultHeader("X-Default", "yes").build());
+            OpenIdConnectAuthenticator auth =
+                    createAuthenticator(base + "/.well-known/openid-configuration");
+            auth.setApiClient(client);
+            assertTrue(auth.buildAuthorizationUrl(null).startsWith(base + "/authorize?"));
+            assertEquals(List.of("null", "null"), defaultHeaders);
+        } finally {
+            server.stop(0);
+        }
     }
 
     @Test

@@ -4687,6 +4687,9 @@ public static class ObjectSerializerTest
             Assert.Throws<SerializationException>(() =>
                 _serializer.Deserialize<List<List<int>>>("[[1,null]]")
             );
+            Assert.Throws<SerializationException>(() =>
+                _serializer.Deserialize<List<int>>("[1,null]")
+            );
         }
 
         [Fact(DisplayName = "serialize emits the protobuf JSON duration string inside a hash")]

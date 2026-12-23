@@ -147,7 +147,8 @@ defmodule PetstoreClient.SseStream do
 
       {:error,
        SerializationException.exception(
-         message: "Unexpected response Content-Type '#{bare}': expected text/event-stream",
+         message:
+           "Unexpected response Content-Type '#{bare}' for #{stream.request_path}: expected text/event-stream",
          status_code: stream.status_code,
          response_headers: stream.headers
        )}

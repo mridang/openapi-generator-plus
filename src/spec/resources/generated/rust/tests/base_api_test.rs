@@ -3584,6 +3584,107 @@ async fn a_multipart_body_is_not_retried() {
     assert_eq!(1, client.calls());
 }
 
+/// Hands out the tokens in order, one for each request the call makes.
+struct TokenSequenceAuthenticator {
+    tokens: Mutex<Vec<&'static str>>,
+}
+
+impl petstore::auth::Authenticator for TokenSequenceAuthenticator {
+    fn host(&self) -> &str {
+        "http://localhost"
+    }
+
+    fn auth_headers<'a>(
+        &'a self,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = HashMap<String, String>> + Send + 'a>>
+    {
+        Box::pin(async move {
+            let token = self.tokens.lock().unwrap().remove(0);
+            let mut headers = HashMap::new();
+            headers.insert("Authorization".to_string(), format!("Bearer {}", token));
+            headers
+        })
+    }
+
+    fn inject_api_client(&self, _client: Arc<dyn petstore::api_client::ApiClient>) {}
+
+    fn invalidate_access_token<'a>(
+        &'a self,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = bool> + Send + 'a>> {
+        Box::pin(async move { false })
+    }
+}
+
+#[tokio::test]
+/* bhv: retries062 */
+async fn a_retry_after_a_wait_sends_the_authentication_headers_the_authenticator_gives_then() {
+    let client = ScriptedApiClient::new(
+        vec![
+            Scripted::Status(503, Some("0")),
+            Scripted::Status(200, None),
+        ],
+        2,
+        None,
+    );
+    let auth = Arc::new(TokenSequenceAuthenticator {
+        tokens: Mutex::new(vec!["t1", "t2"]),
+    });
+
+    retrying_api_with(&client, auth)
+        .delete_pet(1, None)
+        .await
+        .expect("the retry succeeds");
+
+    assert_eq!(
+        vec![Some("Bearer t1".to_string()), Some("Bearer t2".to_string())],
+        *client.authorizations.lock().unwrap()
+    );
+}
+
+#[tokio::test]
+/* bhv: retries061 */
+async fn a_retryable_answer_after_a_redirect_starts_the_call_again_from_its_first_url_with_one_retry_count(
+) {
+    let server = RawServer::serve(|conn| {
+        if conn.head.starts_with("GET /pet/1 ") {
+            let _ = conn.head(302, &["Location: /pet/1/moved", "Content-Length: 0"]);
+        } else {
+            let _ = conn.head(503, &["Retry-After: 0", "Content-Length: 0"]);
+        }
+    });
+
+    let err = raw_server_api(&server, 2)
+        .get_pet_by_id(1, None, None)
+        .await
+        .expect_err("the final 503 is the result");
+
+    let unavailable = err
+        .downcast_ref::<ServiceUnavailableException>()
+        .unwrap_or_else(|| panic!("got: {err}"));
+    assert_eq!(503, unavailable.server_error().api_error().status_code());
+    let paths: Vec<String> = server
+        .heads()
+        .iter()
+        .map(|head| {
+            head.split_whitespace()
+                .nth(1)
+                .unwrap_or_default()
+                .to_string()
+        })
+        .collect();
+    assert_eq!(
+        vec![
+            "/pet/1",
+            "/pet/1/moved",
+            "/pet/1",
+            "/pet/1/moved",
+            "/pet/1",
+            "/pet/1/moved"
+        ],
+        paths
+    );
+}
+
 /// A bearer token cannot be renewed, so a 401 is reported after one attempt and
 /// the request is not sent again.
 #[tokio::test]
@@ -7820,6 +7921,43 @@ async fn a_next_url_in_the_body_is_followed_and_a_next_url_on_another_origin_is_
         "got: {failure}"
     );
     assert_eq!(0, elsewhere.hits(), "nothing is sent to the other origin");
+}
+
+#[tokio::test]
+/* bhv: pagination035 */
+async fn white_space_around_a_next_link_is_trimmed_line_breaks_included() {
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let seen = asked.clone();
+    let pages: petstore::Paginator<String, (), Vec<String>> = petstore::Paginator::of_next_url(
+        "http://localhost/items".to_string(),
+        move |url: Option<String>| {
+            let item = if url.is_none() { "i0" } else { "i1" };
+            seen.lock().unwrap().push(url);
+            Box::pin(async move {
+                Ok(petstore::ApiResult::new(
+                    200,
+                    Some(vec![item.to_string()]),
+                    String::new(),
+                    petstore::ResponseHeaders::default(),
+                ))
+            })
+        },
+        |body: &Vec<String>| body.clone(),
+        |body: &Vec<String>| (body[0] == "i0").then(|| " \r\n/items?page=2\n ".to_string()),
+        "/items".to_string(),
+    );
+
+    let items: Vec<String> = futures_util::StreamExt::collect::<Vec<_>>(pages.items())
+        .await
+        .into_iter()
+        .map(|item| item.expect("a page"))
+        .collect();
+
+    assert_eq!(vec!["i0", "i1"], items);
+    assert_eq!(
+        vec![None, Some("http://localhost/items?page=2".to_string())],
+        *asked.lock().unwrap()
+    );
 }
 
 #[tokio::test]

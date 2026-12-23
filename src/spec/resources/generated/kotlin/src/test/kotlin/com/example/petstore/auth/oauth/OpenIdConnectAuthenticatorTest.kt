@@ -12,12 +12,19 @@ package com.example.petstore.auth.oauth
 import com.example.petstore.ApiClient
 import com.example.petstore.ApiHttpResponse
 import com.example.petstore.Clock
+import com.example.petstore.DefaultApiClient
 import com.example.petstore.FakeClock
+import com.example.petstore.FakeEngine
 import com.example.petstore.ResponseHeaders
 import com.example.petstore.SystemClock
+import com.example.petstore.TransportOptions
 import com.example.petstore.auth.CredentialEnvironment
 import com.example.petstore.errors.ApiException
 import com.example.petstore.errors.OpenAPIException
+import com.example.petstore.respond
+import io.ktor.client.HttpClient
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
@@ -44,6 +51,8 @@ class OpenIdConnectAuthenticatorTest {
             private set
         var discoveryWasNoRedirect: Boolean = false
             private set
+        var discoveryWasNoDefaultHeaders: Boolean = false
+            private set
 
         fun enqueue(
             body: String,
@@ -59,6 +68,15 @@ class OpenIdConnectAuthenticatorTest {
             headers: Map<String, String>,
             body: Any?,
             noRedirect: Boolean,
+        ): ApiHttpResponse = sendRequest(method, url, headers, body, noRedirect, noDefaultHeaders = false)
+
+        override suspend fun sendRequest(
+            method: String,
+            url: String,
+            headers: Map<String, String>,
+            body: Any?,
+            noRedirect: Boolean,
+            noDefaultHeaders: Boolean,
         ): ApiHttpResponse {
             lastMethod = method
             lastUrl = url
@@ -66,6 +84,7 @@ class OpenIdConnectAuthenticatorTest {
             if (method == "GET") {
                 getCount++
                 discoveryWasNoRedirect = noRedirect
+                discoveryWasNoDefaultHeaders = noDefaultHeaders
             }
             return responses.poll() ?: throw IllegalStateException("No responses queued")
         }
@@ -154,7 +173,35 @@ class OpenIdConnectAuthenticatorTest {
 
         runBlocking { auth.buildAuthorizationUrl() }
 
-        assertTrue(client.discoveryWasNoRedirect)
+        assertTrue(client.discoveryWasNoDefaultHeaders)
+    }
+
+    @Test
+    @Tag("authoidc054")
+    @DisplayName("discovery follows a redirect and carries none of the transport default headers")
+    fun discoveryFollowsARedirectAndCarriesNoneOfTheTransportDefaultHeaders() {
+        val seen = mutableListOf<io.ktor.client.request.HttpRequestData>()
+        val engine = FakeEngine { request ->
+            seen.add(request)
+            if (request.url.encodedPath == "/.well-known/openid-configuration") {
+                respond("", HttpStatusCode.Found, headersOf("Location", "https://auth.example.com/discovery/v2"))
+            } else {
+                respond(
+                    """{"issuer":"https://auth.example.com","authorization_endpoint":"https://auth.example.com/authorize","token_endpoint":"https://auth.example.com/token"}""",
+                    HttpStatusCode.OK,
+                    headersOf("Content-Type", "application/json"),
+                )
+            }
+        }
+        val transport = TransportOptions.builder().defaultHeader("Authorization", "Bearer api-key").build()
+        val auth = createAuthenticator()
+        auth.setApiClient(DefaultApiClient(HttpClient(engine) { followRedirects = false }, transport))
+
+        val url = runBlocking { auth.buildAuthorizationUrl("my-state") }
+
+        assertTrue(url.startsWith("https://auth.example.com/authorize?"), url)
+        assertEquals(listOf("/.well-known/openid-configuration", "/discovery/v2"), seen.map { it.url.encodedPath })
+        assertTrue(seen.all { it.headers["Authorization"] == null }, "the identity provider got the default header")
     }
 
     @Test

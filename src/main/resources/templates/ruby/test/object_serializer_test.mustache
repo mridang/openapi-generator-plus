@@ -352,6 +352,8 @@ describe {{moduleName}}::ObjectSerializer do
         .must_raise({{moduleName}}::Errors::SerializationException)
       _ { {{moduleName}}::ObjectSerializer.deserialize('[[1,null]]', 'Array<Array<Integer>>') }
         .must_raise({{moduleName}}::Errors::SerializationException)
+      _ { {{moduleName}}::ObjectSerializer.deserialize('[1,null]', 'Array<Integer>') }
+        .must_raise({{moduleName}}::Errors::SerializationException)
     end
 
     # bhv: serialization065

@@ -137,7 +137,7 @@ test('the error type is timeout network error serialization error cancelled or O
     'timeout' => [new NetworkTimeoutException('timed out'), 'timeout'],
     'network' => [new NetworkException('refused'), 'network_error'],
     'decode' => [new SerializationException('bad body'), 'serialization_error'],
-    'cancelled' => [new \PetstoreClient\CancelledException(), 'cancelled'],
+    'cancelled' => [new \PetstoreClient\Errors\CancelledException(), 'cancelled'],
     'other' => [new \RuntimeException('boom'), '_OTHER'],
 ]);
 

@@ -341,12 +341,12 @@ async fn throws_api_exception_when_max_redirects_is_exceeded() {
     assert!(err.to_string().contains("Too many redirects (exceeded 0)"), "got: {}", err);
 }
 
-/// F860, F1181: a no-redirect request (the token POST) is sent without the
-/// transport's default headers, while an ordinary request carries them.
+/// F860, F1181: a request that opts out of the default headers (the token POST
+/// and OIDC discovery) is sent without them, while an ordinary request carries them.
 #[tokio::test]
 /* bhv: redirects016 */
 async fn no_default_headers_leaves_the_transport_default_headers_off_a_request() {
-    for (no_redirect, expected) in [(true, None), (false, Some("kept".to_string()))] {
+    for (no_default_headers, expected) in [(true, None), (false, Some("kept".to_string()))] {
         let (base_url, head) = start_head_capture_server();
         let transport = TransportOptionsBuilder::new()
             .default_header("X-Default", "kept")
@@ -362,15 +362,42 @@ async fn no_default_headers_leaves_the_transport_default_headers_off_a_request()
                 &format!("{}/x", base_url),
                 &headers,
                 None,
-                &RequestOptions::new().no_redirect(no_redirect),
+                &RequestOptions::new().no_default_headers(no_default_headers),
             )
             .await
             .expect("request succeeds");
 
         let head = head.recv_timeout(std::time::Duration::from_secs(5)).expect("a captured request");
-        assert_eq!(expected, head_header(&head, "X-Default"), "no_redirect={}", no_redirect);
+        assert_eq!(expected, head_header(&head, "X-Default"), "no_default_headers={}", no_default_headers);
         assert_eq!(Some("sent".to_string()), head_header(&head, "X-Caller"));
     }
+}
+
+/// F1181: a request that only refuses redirects still carries the transport's
+/// default headers; only `no_default_headers` takes them off.
+#[tokio::test]
+/* bhv: redirects057 */
+async fn a_request_that_only_refuses_redirects_still_carries_the_transport_default_headers() {
+    let (base_url, head) = start_head_capture_server();
+    let transport = TransportOptionsBuilder::new()
+        .default_header("X-Default", "kept")
+        .build()
+        .expect("valid transport options");
+    let client = DefaultApiClient::new(Some(transport));
+
+    client
+        .send_request_with_options(
+            "GET",
+            &format!("{}/x", base_url),
+            &HashMap::new(),
+            None,
+            &RequestOptions::new().no_redirect(true),
+        )
+        .await
+        .expect("request succeeds");
+
+    let head = head.recv_timeout(std::time::Duration::from_secs(5)).expect("a captured request");
+    assert_eq!(Some("kept".to_string()), head_header(&head, "X-Default"), "{}", head);
 }
 
 /// F1044: two spellings of one header are sent once, the later layer winning,
@@ -4316,7 +4343,7 @@ async fn a_request_opting_out_of_default_headers_sends_none_and_the_next_request
             &format!("{}/token", opted_out_url),
             &HashMap::new(),
             Some(&body),
-            &RequestOptions::new().no_redirect(true),
+            &RequestOptions::new().no_default_headers(true),
         )
         .await
         .expect("the opted-out request succeeds");
@@ -5144,7 +5171,7 @@ async fn the_string_form_of_a_stream_hides_credentials_the_query_and_the_data() 
         assert!(!shown.contains("token"), "{shown}");
         assert!(!shown.contains("items"), "{shown}");
     }
-    assert_eq!("ByteStream(status=200, bytes=7)", format!("{stream:?}"));
+    assert_eq!("ByteStream(status_code=200, bytes=7)", format!("{stream:?}"));
 
     let once = BodySource::once(futures_util::stream::empty()).with_length(12);
     assert_eq!("BodySource[single use, 12 bytes]", format!("{once:?}"));
@@ -5173,7 +5200,7 @@ async fn the_read_all_helper_of_a_byte_stream_returns_every_byte_in_order_and_cl
     let mut stream = byte_stream_of(open_stream(&streaming_client(), &server.url("/items/blob")).await);
     assert_eq!(payload, stream.read_all().await.expect("every byte, in order"));
 
-    assert_eq!("ByteStream(status=200, bytes=100000)", format!("{stream:?}"));
+    assert_eq!("ByteStream(status_code=200, bytes=100000)", format!("{stream:?}"));
     assert!(stream.is_closed(), "the helper left the stream closed");
     assert!(stream.next().await.is_none());
 }

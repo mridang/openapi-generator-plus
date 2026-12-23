@@ -71,7 +71,7 @@ class _RecordingApiClient:
         self.url = ''
         self.reply = '{}'
 
-    def send_request(self, method: str, url: str, headers: Dict[str, str], body: Any = None, no_redirect: bool = False) -> ApiHttpResponse:
+    def send_request(self, method: str, url: str, headers: Dict[str, str], body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
         self.calls += 1
         self.headers = headers
         self.body = body
@@ -569,7 +569,7 @@ class TestPetApi:
         class _Capturing(ApiClient):
             captured_url = ''
 
-            def send_request(self, method: str, url: str, headers: dict, body: Any = None, no_redirect: bool = False) -> ApiHttpResponse:
+            def send_request(self, method: str, url: str, headers: dict, body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
                 self.captured_url = url
                 return ApiHttpResponse(status_code=200, body='{}', headers=ResponseHeaders({'content-type': 'application/json'}))
 
@@ -1230,7 +1230,7 @@ class TestPetApiErrorHandling:
         class _Capturing(ApiClient):
             captured_url = ''
 
-            def send_request(self, method: str, url: str, headers: dict, body: Any = None, no_redirect: bool = False) -> ApiHttpResponse:
+            def send_request(self, method: str, url: str, headers: dict, body: Any = None, no_redirect: bool = False, *, no_default_headers: bool = False) -> ApiHttpResponse:
                 self.captured_url = url
                 return ApiHttpResponse(status_code=200, body='{}', headers=ResponseHeaders({'content-type': 'application/json'}))
 

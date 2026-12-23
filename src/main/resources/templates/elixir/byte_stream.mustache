@@ -35,13 +35,15 @@ defmodule {{moduleName}}.ByteStream do
           headers: {{moduleName}}.ResponseHeaders.t(),
           source: Enumerable.t(),
           closer: (-> :ok),
-          counters: :atomics.atomics_ref()
+          counters: :atomics.atomics_ref(),
+          request_path: String.t() | nil
         }
 
   # `counters` holds the bytes delivered (slot 1) and the closed flag (slot 2)
   # in an `:atomics` reference, so a struct that is itself immutable can count
-  # and close from any process.
-  defstruct [:status_code, :headers, :source, :closer, :counters]
+  # and close from any process. `request_path` is the path of the request that
+  # opened the body, without its query, so a refusal of the body can name it.
+  defstruct [:status_code, :headers, :source, :closer, :counters, :request_path]
 
   @doc """
   Wraps an open response body.

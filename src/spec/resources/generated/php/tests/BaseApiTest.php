@@ -39,7 +39,7 @@ use PetstoreClient\ApiHttpResponse;
 use PetstoreClient\ByteStream;
 use PetstoreClient\CancellationScope;
 use PetstoreClient\CancellationToken;
-use PetstoreClient\CancelledException;
+use PetstoreClient\Errors\CancelledException;
 use PetstoreClient\SseStream;
 use PetstoreClient\StreamingApiClient;
 use PetstoreClient\StreamOptions;

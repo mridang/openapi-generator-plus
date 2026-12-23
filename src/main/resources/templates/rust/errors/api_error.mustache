@@ -287,17 +287,7 @@ impl ApiException {
     ) -> ApiException {
         let mut base_err = Self::new(
             status_code,
-            match (request_method, request_path) {
-                (Some(method), Some(path)) if !method.is_empty() && !path.is_empty() => {
-                    format!(
-                        "API returned status code {} for {} {}",
-                        status_code,
-                        method,
-                        request_path_of(path)
-                    )
-                }
-                _ => format!("API returned status code {}", status_code),
-            },
+            format!("API returned status code {}", status_code),
             Some(headers.clone()),
             Some(body.to_string()),
         );
@@ -548,6 +538,7 @@ fn render_body(body: &str) -> String {
 fn render_error(
     message: &str,
     status_code: u16,
+    request: Option<&str>,
     headers: Option<&ResponseHeaders>,
     body: Option<&str>,
 ) -> String {
@@ -559,6 +550,9 @@ fn render_error(
 
     if status_code != 0 {
         msg.push_str(&format!("\nHTTP status code: {}", status_code));
+    }
+    if let Some(request) = request {
+        msg.push_str(&format!("\nRequest: {}", request));
     }
     if let Some(headers) = headers {
         if !headers.is_empty() {
@@ -594,13 +588,23 @@ fn render_error(
     msg
 }
 
+/// The `METHOD path` an error names for its request, when both are known.
+fn request_line(method: Option<&str>, path: Option<&str>) -> Option<String> {
+    match (method, path) {
+        (Some(method), Some(path)) if !method.is_empty() && !path.is_empty() => Some(format!("{} {}", method, path)),
+        _ => None,
+    }
+}
+
 impl fmt::Display for ApiException {
     /// Renders the error as the message followed by whatever response context
     /// was captured, one labelled field per line.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let request = request_line(self.request_method.as_deref(), self.request_path.as_deref());
         f.write_str(&render_error(
             &self.message,
             self.status_code,
+            request.as_deref(),
             self.response_headers.as_ref(),
             self.response_body.as_deref(),
         ))
@@ -853,12 +857,14 @@ impl From<ApiException> for ApiErrorKind {
 impl fmt::Display for ApiErrorKind {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Other(code, msg) => f.write_str(&render_error(msg, *code, None, None)),
+            Self::Other(code, msg) => f.write_str(&render_error(msg, *code, None, None, None)),
             other => {
                 let fields = other.fields().expect("HTTP variants have fields");
+                let request = request_line(fields.request_method.as_deref(), fields.request_path.as_deref());
                 f.write_str(&render_error(
                     &fields.message,
                     fields.status_code,
+                    request.as_deref(),
                     fields.response_headers.as_ref(),
                     fields.response_body.as_deref(),
                 ))

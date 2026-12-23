@@ -571,7 +571,7 @@ public class BaseApiTest
 
         Assert.Equal("GET", ex.RequestMethod);
         Assert.Equal("/items/7", ex.RequestPath);
-        Assert.Equal("API returned status code 404 for GET /items/7", ex.Message);
+        Assert.Equal("API returned status code 404", ex.Message);
         Assert.DoesNotContain("secret", ex.ToString(), StringComparison.Ordinal);
     }
 
@@ -5915,6 +5915,30 @@ public class BaseApiTest
 
         Assert.Equal(["i0"], await ItemsOfAsync(pages));
         Assert.Equal(1, requests);
+    }
+
+    [Fact(DisplayName = "white space around a next link is trimmed, line breaks included")]
+    [Trait("bhv", "pagination035")]
+    public async global::System.Threading.Tasks.Task WhiteSpaceAroundANextLinkIsTrimmedLineBreaksIncluded()
+    {
+        List<string?> asked = [];
+        Paginator<string, string?> pages = Paginator<string, string?>.OfNextUrl<List<string>>(
+            "http://localhost/items",
+            (url, _) =>
+            {
+                asked.Add(url);
+                return global::System.Threading.Tasks.Task.FromResult(
+                    new ApiResult<List<string>>(200, ["i" + asked.Count], "", ResponseHeaders.Empty)
+                );
+            },
+            body => body,
+            _ => asked.Count == 1 ? " \r\n/items?page=2\n " : null,
+            "/items",
+            CancellationToken.None
+        );
+
+        Assert.Equal(["i1", "i2"], await ItemsOfAsync(pages));
+        Assert.Equal([null, "http://localhost/items?page=2"], asked);
     }
 
     private static async global::System.Threading.Tasks.Task<List<string>> ItemsOfAsync(

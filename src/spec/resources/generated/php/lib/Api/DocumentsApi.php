@@ -36,7 +36,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function searchDocuments(?SearchDocumentsOptions $options = null): \PetstoreClient\Models\DocumentShapes
     {
@@ -65,7 +65,7 @@ class DocumentsApi extends BaseApi implements DocumentsApiInterface
      * @throws \PetstoreClient\Errors\ApiException
      * phpcs:ignore Generic.Files.LineLength.TooLong
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
-     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\CancelledException when the call is cancelled through its token or the client's
      */
     public function searchDocumentsWithHttpInfo(?SearchDocumentsOptions $options = null): ApiResult
     {

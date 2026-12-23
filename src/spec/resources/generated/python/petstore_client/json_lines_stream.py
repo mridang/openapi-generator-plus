@@ -165,7 +165,7 @@ class JsonLinesStream(Generic[T]):
                 if not line.strip():
                     continue
                 try:
-                    return self._decoder(line)
+                    item = self._decoder(line)
                 except SerializationException as failure:
                     raise SerializationException(
                         f"Line {self._line_number} of the JSON Lines response does not decode: {failure.message}",
@@ -177,6 +177,9 @@ class JsonLinesStream(Generic[T]):
                         self._method,
                         self._path,
                     ) from failure
+                if item is None:
+                    raise self._null_item(f"Line {self._line_number} of the JSON Lines")
+                return item
         except TooLongError as too_long:
             self.close()
             if self._record_separated:
@@ -309,7 +312,7 @@ class JsonLinesStream(Generic[T]):
         if not text.strip():
             return _NO_RECORD
         try:
-            return self._decoder(text)
+            item = self._decoder(text)
         except SerializationException as failure:
             raise SerializationException(
                 f"{unit or f'Record {number} of the JSON sequence'} response does not decode: {failure.message}",
@@ -321,6 +324,21 @@ class JsonLinesStream(Generic[T]):
                 self._method,
                 self._path,
             ) from failure
+        if item is None:
+            raise self._null_item(unit or f"Record {number} of the JSON sequence")
+        return item
+
+    def _null_item(self, unit: str) -> SerializationException:
+        """The error for a null item: a null is refused even when the item schema is nullable."""
+        return SerializationException(
+            f"{unit} response does not decode: the item is null"
+        )._with_response(
+            self._source.status_code,
+            self._source.headers,
+            None,
+            self._method,
+            self._path,
+        )
 
     def _missing_separator(self) -> SerializationException:
         return SerializationException(

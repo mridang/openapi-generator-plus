@@ -845,16 +845,21 @@ class TestRequestContext:
         err = ApiException.from_response(502, ResponseHeaders({}), 'down', 'POST', '/items')
 
         assert str(err) == (
-            'API returned status code 502\nRequest: POST /items'
-            '\nHTTP status code: 502\nResponse body: down'
+            'API returned status code 502\nHTTP status code: 502\nRequest: POST /items'
+            '\nResponse body: down'
         )
 
     @pytest.mark.bhv("errors026")
     def test_the_request_method_and_path_appear_on_their_own_line_and_never_carry_the_query_string(self) -> None:
-        err = NetworkException(message='boom')._with_request('GET', '/items?token=secret')
+        err = ApiException.from_response(
+            404, ResponseHeaders({'content-type': 'application/json'}), 'missing', 'GET', '/items?token=secret'
+        )
 
         assert err.request_path == '/items'
-        assert 'secret' not in str(err)
+        assert str(err) == (
+            'API returned status code 404\nHTTP status code: 404\nRequest: GET /items'
+            '\nResponse headers: {"content-type":"application/json"}\nResponse body: missing'
+        )
 
 
 class TestFromResponseBodyShapes:

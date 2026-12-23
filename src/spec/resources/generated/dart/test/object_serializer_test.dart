@@ -1349,10 +1349,10 @@ void main() {
     );
 
     test(
-      'positive offset preserved in serialized string',
-      tags: ['serializationobject116'],
+      'the instant of a wall clock time at a positive offset is kept and written in UTC',
+      tags: ['langdart089'],
       () {
-        // Use a fixed UTC equivalent: 12:30:45+05:30 = 07:00:45 UTC
+        // 12:30:45+05:30 is 07:00:45 UTC. A Dart DateTime holds no offset, so only the instant is kept.
         final utcDt = DateTime.utc(2024, 1, 1, 7, 0, 45);
         final result = stringify(utcDt);
         expect(result, equals('2024-01-01T07:00:45.000+00:00'));
@@ -1360,8 +1360,8 @@ void main() {
     );
 
     test(
-      'negative offset preserved in serialized string',
-      tags: ['serializationobject107'],
+      'the instant of a wall clock time at a negative offset is kept and written in UTC',
+      tags: ['langdart090'],
       () {
         final utcDt = DateTime.utc(
           2024,
@@ -2126,6 +2126,17 @@ void main() {
       () {
         expect(
           () => deserializeMap<int>(<String, Object?>{'a': null}, readInt32),
+          throwsA(isA<SerializationException>()),
+        );
+        expect(
+          () => deserializeArray<List<int>>(
+            <Object?>[<Object?>[1, null]],
+            (e) => deserializeArray<int>(e, readInt32),
+          ),
+          throwsA(isA<SerializationException>()),
+        );
+        expect(
+          () => deserializeArray<int>(<Object?>[1, null], readInt32),
           throwsA(isA<SerializationException>()),
         );
       },

@@ -1582,12 +1582,13 @@ describe('ObjectSerializer', () => {
     });
 
     // bhv: serializationobject122
-    test('a null element of a map of int32 or of a nested int32 array is rejected', () => {
+    test('a null element of a map of int32, of a nested int32 array or of a top level int32 list is rejected', () => {
       const int32Leaf = (x: unknown) => ObjectSerializer.deserializeLeaf<number>(x, 'int32');
       expect(() => ObjectSerializer.deserializeMap({ a: null }, int32Leaf)).toThrow(SerializationException);
       expect(() =>
         ObjectSerializer.deserializeArray([[null]], (x: unknown) => ObjectSerializer.deserializeArray(x, int32Leaf)),
       ).toThrow(SerializationException);
+      expect(() => ObjectSerializer.deserializeArray([1, null], int32Leaf)).toThrow(SerializationException);
     });
 
     // bhv: serializationobject044
