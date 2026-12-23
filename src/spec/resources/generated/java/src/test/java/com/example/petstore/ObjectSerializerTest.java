@@ -1544,7 +1544,7 @@ class ObjectSerializerTest {
 
     @Test
     @Tag("serializationobject087")
-    @DisplayName("serializing undefined writes the JSON literal null")
+    @DisplayName("serializing null writes the JSON literal null")
     void handlesNil() {
       String json = serializer.serialize(null);
       assertEquals("null", json);
