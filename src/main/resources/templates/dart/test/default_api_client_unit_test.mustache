@@ -4911,6 +4911,21 @@ void main() {
 
       expect(response.body, equals('é'));
     });
+
+    test('a parameter whose name only ends in charset is not the charset parameter', tags: ['serialization055'], () async {
+      final mock = MockClient((_) async => http.Response.bytes(
+            [0xE9],
+            200,
+            headers: {'content-type': 'text/plain; xcharset=iso-8859-1'},
+          ));
+      final client = DefaultApiClient(
+          transportOptions: TransportOptionsBuilder().httpClient(mock).build());
+
+      final response = await client.sendRequest(
+          'GET', 'http://example.com/text', {}, null);
+
+      expect(response.body, isNot(equals('é')));
+    });
   });
   group('Transport contract', () {
     test('a cancellation or deadline set by the caller surfaces as the callers own error', tags: ['misc029'], () async {

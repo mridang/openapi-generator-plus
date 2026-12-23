@@ -913,6 +913,13 @@ test('the charset in a response content type is honoured matched by parameter na
 
     expect($response->statusCode)->toBe(500);
     expect($response->body)->toBe("\xC3\xA9rreur");
+
+    $other = new MockResponse($body, [
+        'http_code' => 500,
+        'response_headers' => ['Content-Type' => 'text/plain; xcharset=ISO-8859-1'],
+    ]);
+    $unmatched = (new StubbedDefaultApiClient(new MockHttpClient($other)))->sendRequest('GET', 'http://example.com/err', [], null);
+    expect($unmatched->body)->not->toBe("\xC3\xA9rreur");
 })->group('serialization055');
 
 // -- Proxy auth (gap #29) --

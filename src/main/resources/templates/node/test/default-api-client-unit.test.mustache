@@ -1049,6 +1049,8 @@ describe('DefaultApiClient.decodeBody charset handling', () => {
     expect(
       DefaultApiClient.decodeBody(buf, 'text/plain; charset="ISO-8859-1"')
     ).toBe('é');
+    expect(DefaultApiClient.decodeBody(buf, 'text/plain; charset = iso-8859-1')).toBe('é');
+    expect(DefaultApiClient.decodeBody(buf, 'text/plain; xcharset=iso-8859-1')).toBe('\ufffd');
   });
 
   // bhv: serializationwire033
