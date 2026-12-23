@@ -35,6 +35,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenMediaType;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import io.github.mridang.codegen.generators.ProbeGenerator;
@@ -938,17 +939,72 @@ class BetterCSharpCodegenTest {
         .contains("return new Either(value);");
   }
 
+  private static BetterCSharpCodegen.OperationText deprecatedText() {
+    final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+    op.operationId = "Old";
+    op.isDeprecated = true;
+    final Map<String, Object> deco = new HashMap<>();
+    op.vendorExtensions.put("op", deco);
+    op.vendorExtensions.put("decided",
+        new io.github.mridang.codegen.generators.operation.DecidedOperationView(op, deco::get));
+    return new BetterCSharpCodegen.OperationText(op);
+  }
+
+  @Test
+  @DisplayName("the lines of an operation's declaration are written only for the operations that have them")
+  void operationDeclarationLines() {
+    final BetterCSharpCodegen.OperationText plain = operationText(false, false);
+    assertEquals(List.of(), plain.deprecationLines());
+    assertEquals(List.of("[Obsolete(\"This operation is deprecated.\")]"), deprecatedText().deprecationLines());
+    assertEquals(List.of(), plain.responseRemarksOpenLines());
+    assertEquals(List.of(), plain.responseRemarksCloseLines());
+    assertEquals(List.of(), plain.scopeNoteLines());
+    assertEquals(List.of(), plain.serverSelectorDocLines());
+    assertEquals(List.of(), plain.exampleMarkerLines());
+    assertEquals(List.of(), plain.extensionMarkerLines());
+    assertEquals(List.of(), plain.fieldOptionsDocLines());
+    assertEquals(List.of("/// <param name=\"options\">Options carrying the per-call timeout, headers and retry budget."
+        + "</param>"), plain.settingsOptionsDocLines());
+    assertEquals(List.of("/// <param name=\"options\">Options for query, header, form, and cookie parameters; they are"
+        + " sent on every page.</param>"), plain.optionsArgumentLines());
+    assertEquals(List.of(), plain.optionNullGuardLines());
+    assertEquals(List.of("ArgumentNullException.ThrowIfNull(options);"),
+        operationText(false, true).optionNullGuardLines());
+    assertEquals(List.of(), plain.bodyParamList());
+    assertEquals(1, plain.typedResultLines().size() + plain.untypedResultLines().size());
+    assertEquals(!plain.untypedResultLines().isEmpty(), plain.voidCall());
+    assertEquals(plain.typedResultLines().size(), plain.returnsLines().size());
+    assertEquals(List.of("if (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0)"),
+        plain.exactContentTypeLines());
+    assertEquals(true, plain.decodedBodyCall());
+    assertEquals(true, plain.bufferedCall());
+  }
+
+  @Test
+  @DisplayName("a stream only operation is named, invoked and documented as a stream")
+  void streamOnlyDeclarationLines() {
+    final BetterCSharpCodegen.OperationText stream = streamingText(Map.of("streamOnly", true));
+    assertEquals(false, stream.bufferedCall());
+    assertEquals(List.of("/// <param name=\"streamOptions\">The stream settings (idle timeout, reconnects, last event id,"
+        + " size limit), or null for the defaults.</param>"), stream.streamOptionsDocLines());
+    assertEquals(List.of(stream.streamAsyncName()), stream.listedMethodNames());
+    assertEquals(List.of(), streamingText(Map.of()).streamOptionsDocLines());
+    assertEquals(List.of(operationText(false, false).asyncName(), operationText(false, false).httpInfoName()),
+        operationText(false, false).listedMethodNames());
+  }
+
   @Test
   @DisplayName("the pagination text of an operation follows how the list is paged")
   void operationPaginationText() {
     final BetterCSharpCodegen.OperationText cursor = operationText(false, false);
     final BetterCSharpCodegen.OperationText url = operationText(true, false);
 
-    assertEquals(true, cursor.cursorOptions());
-    assertEquals(List.of(true), cursor.unless().getOrDefault("callOptionsRequired", List.of()));
-    assertEquals(List.of(), cursor.when().getOrDefault("callOptionsRequired", List.of()));
+    assertEquals(List.of("ListThingsOptions pageOptions = options ?? new ListThingsOptions();"),
+        cursor.cursorPageOptionLines());
     assertEquals("ListThingsOptions", cursor.optionsType());
-    assertEquals(false, url.cursorOptions());
+    assertEquals(List.of(), url.cursorPageOptionLines());
+    assertEquals(List.of("ListThingsOptions pageOptions = options;"),
+        operationText(false, true).cursorPageOptionLines());
     assertEquals(true, cursor.hasMoreFlags());
     assertEquals(false, cursor.uriNextUrls());
     assertEquals(true, url.uriNextUrls());
@@ -962,13 +1018,12 @@ class BetterCSharpCodegenTest {
   void formFieldText() {
     final Map<String, Object> none = new HashMap<>();
     final BetterCSharpCodegen.ParameterText plain = formField(none);
-    assertEquals(true, plain.plainFields());
-    assertEquals(List.of(), plain.when().getOrDefault("reservedFields", java.util.List.of()));
+    assertEquals("options.Note", plain.formValue());
     assertEquals(List.of(), plain.partTails());
     assertEquals("", plain.partOpen());
 
     final BetterCSharpCodegen.ParameterText reserved = formField(Map.of("allowReserved", true));
-    assertEquals(List.of(true), reserved.when().getOrDefault("reservedFields", java.util.List.of()));
+    assertEquals("new ValueSerializer.AllowReservedValue(options.Note)", reserved.formValue());
     assertEquals("true", reserved.formReservedLiteral());
     assertEquals("", reserved.partOpen());
 
@@ -984,6 +1039,17 @@ class BetterCSharpCodegenTest {
     assertEquals("new ValueSerializer.EncodedPart(", part.partOpen());
   }
 
+  @Test
+  @DisplayName("a styled form field is written through the value serializer")
+  void styledFormFieldText() {
+    final BetterCSharpCodegen.ParameterText styled = formField(Map.of(
+        "formStyled", true, "wireLiteral", "note"));
+    assertEquals(
+        "ValueSerializer.MaybeAllowReserved(ValueSerializer.SerializeStyled(\"note\", options.Note, \"query\", "
+            + "\"string\", null, \"form\", false), false)!",
+        styled.formValue());
+  }
+
   private static BetterCSharpCodegen.ParameterText formField(final Map<String, Object> extensions) {
     final CodegenParameter field = new CodegenParameter();
     field.isFormParam = true;
@@ -991,7 +1057,9 @@ class BetterCSharpCodegenTest {
     field.baseName = "note";
     field.dataType = "string";
     field.vendorExtensions.putAll(extensions);
+    field.vendorExtensions.put("pascalName", "Note");
     field.vendorExtensions.put("param", new HashMap<String, Object>());
+    field.style = "form";
     field.vendorExtensions.put("decided",
         io.github.mridang.codegen.generators.operation.DecidedParameter.of(
             field, "string", "Note", false));
@@ -1098,6 +1166,50 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
+  @DisplayName("a path value is written as its null guard, JSON or serializer line, only the one it has")
+  void pathValueLines() {
+    final CodegenParameter id = new CodegenParameter();
+    id.isPathParam = true;
+    id.paramName = "id";
+    id.baseName = "id";
+    id.dataType = "string";
+    id.style = "simple";
+    id.vendorExtensions.put("pathNameExpression", "\"id\"");
+    id.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(id, "string", "Id", false));
+    final BetterCSharpCodegen.ParameterText text = new BetterCSharpCodegen.ParameterText(id);
+
+    assertEquals(List.of(), text.nullGuardLines());
+    assertEquals(List.of(), text.jsonContentLines());
+    assertEquals(List.of("(string)ValueSerializer.SerializeStyled(\"id\", id, \"path\", \"string\", null,"
+        + " \"simple\", false)!,"), text.styledPathLines());
+    id.vendorExtensions.put("guardsNull", true);
+    assertEquals(List.of("ArgumentNullException.ThrowIfNull(id, nameof(id));"), text.nullGuardLines());
+    id.vendorExtensions.put("contentJson", true);
+    assertEquals(List.of("SerializeContentParameter(id, \"path\"),"), text.jsonContentLines());
+    assertEquals(List.of(), text.styledPathLines());
+  }
+
+  @Test
+  @DisplayName("a cookie parameter is written plainly unless it has the cookie style")
+  void plainCookieText() {
+    final CodegenParameter cookie = new CodegenParameter();
+    cookie.isCookieParam = true;
+    cookie.paramName = "session";
+    cookie.baseName = "session";
+    cookie.dataType = "string";
+    cookie.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(cookie, "string", "Session", false));
+    final BetterCSharpCodegen.ParameterText text = new BetterCSharpCodegen.ParameterText(cookie);
+
+    assertEquals(true, text.plainCookie());
+    cookie.vendorExtensions.put("cookieStyle", true);
+    cookie.vendorExtensions.put("decided",
+        io.github.mridang.codegen.generators.operation.DecidedParameter.of(cookie, "string", "Session", false));
+    assertEquals(false, text.plainCookie());
+  }
+
+  @Test
   @DisplayName("only a required Options field is checked")
   void requiredOptionText() {
     final CodegenParameter limit = new CodegenParameter();
@@ -1105,15 +1217,21 @@ class BetterCSharpCodegenTest {
     limit.paramName = "limit";
     limit.baseName = "limit";
     limit.dataType = "string";
+    limit.vendorExtensions.put("pascalName", "Limit");
+    limit.vendorExtensions.put("missingMessage", "Limit is required");
     limit.vendorExtensions.put("decided",
         io.github.mridang.codegen.generators.operation.DecidedParameter.of(limit, "string", "Limit", false));
     final BetterCSharpCodegen.ParameterText text = new BetterCSharpCodegen.ParameterText(limit);
 
-    assertEquals(false, text.requiredChecks());
-    assertEquals(List.of(), text.when().getOrDefault("nullOptionsChecks", java.util.List.of()));
+    assertEquals(List.of(), text.requiredCheck());
+    assertEquals(List.of(), text.nullOptionChecks());
     limit.required = true;
-    assertEquals(true, text.requiredChecks());
-    assertEquals(List.of(true), text.when().getOrDefault("nullOptionsChecks", java.util.List.of()));
+    assertEquals(
+        List.of("RequireOption(options.Limit, nameof(options) + \".\" + nameof(options.Limit), \"Limit is required\");"),
+        text.requiredCheck());
+    assertEquals(
+        List.of("RequireOption(null, nameof(options) + \".Limit\", \"Limit is required\");"),
+        text.nullOptionChecks());
     assertEquals(List.of(), text.when().getOrDefault("emptyTextChecks", java.util.List.of()));
     limit.vendorExtensions.put("guardsEmpty", true);
     assertEquals(List.of(true), text.when().getOrDefault("emptyTextChecks", java.util.List.of()));
@@ -1272,9 +1390,11 @@ class BetterCSharpCodegenTest {
     private BetterCSharpCodegen.ModelText base(String name) {
       final io.swagger.v3.oas.models.media.Schema<?> animal = object(schemas("kind", string(null)), "kind");
       animal.setDiscriminator(new io.swagger.v3.oas.models.media.Discriminator().propertyName("kind"));
+      final CodegenModel model = new CodegenModel();
+      model.classname = name;
       return view(decide(schemas("Animal", animal, "Cat",
           allOf(ref("Animal"), object(schemas("lives", primitive("integer", "int64"))))), name),
-          new CodegenModel());
+          model);
     }
 
     private BetterCSharpCodegen.PropertyText property(
@@ -1475,6 +1595,58 @@ class BetterCSharpCodegenTest {
     }
 
     @Test
+    void aModelPrintsItsOptionalLinesOnlyWhenItHasThem() {
+      final CodegenModel model = new CodegenModel();
+      model.classname = "Pet";
+      final BetterCSharpCodegen.ModelText plain = view(
+          decide(schemas("Pet", object(schemas("name", string(null)), "name")), "Pet"), model);
+      assertEquals(List.of(), plain.deprecationRemarkLines());
+      assertEquals(List.of(), plain.deprecatedAttributeLines());
+      assertEquals(List.of(), plain.closedLines());
+      assertEquals(List.of(), plain.converterLines());
+      assertEquals(List.of(), plain.openPropertyDocLines());
+      assertEquals(List.of(), plain.structuralEqualsCalls());
+      assertEquals(List.of(), plain.baseConstructorLines());
+      assertEquals(true, plain.ownDeserialization());
+      assertEquals(true, plain.standaloneDeserialization());
+      assertEquals(true, plain.declarationWithoutRequiredNote());
+      assertEquals(plain.when().get("typedAdditionalProperties").isEmpty(), plain.untypedAdditionalProperties());
+    }
+
+    @Test
+    void aDeprecatedSchemaPrintsItsRemarkAndAttribute() {
+      final io.swagger.v3.oas.models.media.Schema<?> old = object(schemas("name", string(null)), "name");
+      old.setDeprecated(true);
+      final CodegenModel model = new CodegenModel();
+      model.classname = "Old";
+      final io.github.mridang.codegen.generators.model.DecidedModel decided = decide(schemas("Old", old), "Old");
+      decided.note(true, List.of());
+      final BetterCSharpCodegen.ModelText view = view(decided, model);
+      assertEquals(List.of("/// <remarks>Deprecated.</remarks>"), view.deprecationRemarkLines());
+      assertEquals(List.of("[Obsolete(\"This schema is deprecated.\")]"), view.deprecatedAttributeLines());
+    }
+
+    @Test
+    void aDiscriminatedBaseNamesItsConverterAndConstructor() {
+      final BetterCSharpCodegen.ModelText animal = base("Animal");
+      assertEquals(List.of("[JsonConverter(typeof(AnimalConverter))]"), animal.converterLines());
+      assertEquals(List.of("protected Animal() { }"), animal.baseConstructorLines());
+      assertEquals(false, animal.ownDeserialization());
+    }
+
+    @Test
+    void anOpenSchemaNamesItsAdditionalPropertiesInTheEquality() {
+      final io.swagger.v3.oas.models.media.Schema<?> open = object(schemas("name", string(null)), "name");
+      open.setAdditionalProperties(string(null));
+      final CodegenModel model = new CodegenModel();
+      model.classname = "Open";
+      final BetterCSharpCodegen.ModelText view = view(decide(schemas("Open", open), "Open"), model);
+      assertEquals(List.of("(including the AdditionalProperties dictionary)"), view.openPropertyDocLines());
+      assertEquals(List.of("ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties)"),
+          view.structuralEqualsCalls());
+    }
+
+    @Test
     void theDiscriminatorDefaultIsPrintedOnlyWhenSet() {
       final io.github.mridang.codegen.generators.model.DecidedModel pet =
           decide(schemas("Pet", object(schemas("name", string(null)))), "Pet");
@@ -1485,11 +1657,51 @@ class BetterCSharpCodegenTest {
     }
 
     @Test
+    void aPropertyPrintsItsRemarksAndAttributesOnlyWhenItHasThem() {
+      final CodegenProperty plain = new CodegenProperty();
+      plain.name = "name";
+      plain.baseName = "name";
+      final BetterCSharpCodegen.PropertyText text = property(string(null), false, plain);
+      assertEquals(List.of(), text.readOnlyLines());
+      assertEquals(List.of(), text.writeOnlyLines());
+      assertEquals(List.of(), text.deprecationLines());
+      assertEquals(List.of(), text.obsoleteLines());
+      assertEquals(List.of(), text.jsonRequiredLines());
+      assertEquals(List.of(), text.neverIgnoreLines());
+      assertEquals(List.of(), text.separatorLines());
+      assertEquals(true, text.declaredHere());
+      assertEquals(text.plainBodies(), !text.plainBodyLines().isEmpty());
+    }
+
+    @Test
+    void aMarkedPropertyPrintsItsRemarksAndRequiredAttribute() {
+      final io.swagger.v3.oas.models.media.Schema<?> marked = string(null);
+      marked.setReadOnly(true);
+      marked.setDeprecated(true);
+      final CodegenProperty property = new CodegenProperty();
+      property.name = "name";
+      property.baseName = "name";
+      final BetterCSharpCodegen.PropertyText text = property(marked, true, property);
+      assertEquals(List.of("/// <remarks>This property is read-only.</remarks>"), text.readOnlyLines());
+      assertEquals(List.of("/// <remarks>Deprecated.</remarks>"), text.deprecationLines());
+      assertEquals(List.of("[JsonRequired]"), text.jsonRequiredLines());
+    }
+
+    @Test
+    void aPropertyWrittenOnlyAfterAnotherIsFollowedByALineBreak() {
+      final CodegenProperty property = new CodegenProperty();
+      property.name = "name";
+      property.baseName = "name";
+      final BetterCSharpCodegen.PropertyText text = property(string(null), false, property);
+      assertEquals(text.separators() ? yes : no, text.separatorLines());
+    }
+
+    @Test
     void aRequiredValueIsGuardedThroughABackingField() {
       final BetterCSharpCodegen.PropertyText text =
           property(string(null), true, new org.openapitools.codegen.CodegenProperty());
       assertEquals("Holder", text.className());
-      assertEquals(yes, text.unless().getOrDefault("inherited", List.of()));
+      assertEquals(no, text.when().getOrDefault("inherited", List.of()));
       assertEquals(true, text.decodeGuards());
       assertEquals(true, text.jsonRequireds());
       assertEquals(yes, text.when().getOrDefault("required", List.of()));
@@ -1542,7 +1754,7 @@ class BetterCSharpCodegenTest {
       final BetterCSharpCodegen.PropertyText secret =
           property(string("password"), true, new org.openapitools.codegen.CodegenProperty());
       assertEquals(yes, secret.when().getOrDefault("redacted", List.of()));
-      assertEquals(no, secret.unless().getOrDefault("redacted", List.of()));
+      assertEquals(yes, secret.when().getOrDefault("redacted", List.of()));
     }
 
     @Test

@@ -39,7 +39,7 @@ public final class RustApiView {
         return List.of(operations);
     }
 
-    public boolean bodySourceImports() {
+    private boolean bodySourceImports() {
         return when("hasBodySource");
     }
 
@@ -48,15 +48,15 @@ public final class RustApiView {
         return OptionalBlock.isSet(value("hasPagedOps")) && OptionalBlock.isSet(value(key));
     }
 
-    public boolean cursorImports() {
+    private boolean cursorImports() {
         return pagedAnd("hasCursorPagedOps");
     }
 
-    public boolean moreImports() {
+    private boolean moreImports() {
         return pagedAnd("hasMorePagedOps");
     }
 
-    public boolean urlImports() {
+    private boolean urlImports() {
         return pagedAnd("hasBodyPagedOps");
     }
 
@@ -64,7 +64,7 @@ public final class RustApiView {
 
 
 
-    public boolean modelImports() {
+    private boolean modelImports() {
         return when("usesModels");
     }
 
@@ -161,5 +161,70 @@ public final class RustApiView {
                         : "Server variant for " + RustTexts.text(typeName)
                                 + ".");
         return variant;
+    }
+
+    /** The import of the bodySourceImports group, printed when the file needs it. */
+    public List<String> bodySourceImportLines() {
+        return OptionalBlock.of(bodySourceImports() ? "use crate::body_source::BodySource;" : null);
+    }
+
+    /** The import of the cursorImports group, printed when the file needs it. */
+    public List<String> cursorImportLines() {
+        return OptionalBlock.of(cursorImports() ? "use crate::paginator::CursorOf;" : null);
+    }
+
+    /** The import of the moreImports group, printed when the file needs it. */
+    public List<String> moreImportLines() {
+        return OptionalBlock.of(moreImports() ? "use crate::paginator::MoreOf;" : null);
+    }
+
+    /** The import of the urlImports group, printed when the file needs it. */
+    public List<String> urlImportLines() {
+        return OptionalBlock.of(urlImports() ? "use crate::paginator::UrlOf;" : null);
+    }
+
+    /** The import of the hasBinaryStream group, printed when the file needs it. */
+    public List<String> binaryStreamImportLines() {
+        return OptionalBlock.of(when("hasBinaryStream") ? "use crate::byte_stream::ByteStream;" : null);
+    }
+
+    /** The import of the hasJsonLinesStream group, printed when the file needs it. */
+    public List<String> jsonLinesStreamImportLines() {
+        return OptionalBlock.of(when("hasJsonLinesStream") ? "use crate::json_lines_stream::JsonLinesStream;" : null);
+    }
+
+    /** The import of the hasSseStream group, printed when the file needs it. */
+    public List<String> sseStreamImportLines() {
+        return OptionalBlock.of(when("hasSseStream") ? "use crate::sse_stream::SseStream;" : null);
+    }
+
+    /** The import of the hasEventStream group, printed when the file needs it. */
+    public List<String> eventStreamImportLines() {
+        return OptionalBlock.of(when("hasEventStream") ? "use crate::stream_options::StreamOptions;" : null);
+    }
+
+    /** The import of the modelImports group, printed when the file needs it. */
+    public List<String> modelImportLines() {
+        return OptionalBlock.of(modelImports() ? "use crate::models::*;" : null);
+    }
+
+    /** The import of the usesObjectSerializer group, printed when the file needs it. */
+    public List<String> objectSerializerImportLines() {
+        return OptionalBlock.of(when("usesObjectSerializer") ? "use crate::object_serializer;" : null);
+    }
+
+    /** The import of the usesValueSerializer group, printed when the file needs it. */
+    public List<String> valueSerializerImportLines() {
+        return OptionalBlock.of(when("usesValueSerializer") ? "use crate::value_serializer;" : null);
+    }
+
+    /** The import of the usesSerializedValue group, printed when the file needs it. */
+    public List<String> serializedValueImportLines() {
+        return OptionalBlock.of(when("usesSerializedValue") ? "use crate::value_serializer::SerializedValue;" : null);
+    }
+
+    /** The import of the paged operations, printed when the file has one. */
+    public List<String> pagedImportLines() {
+        return OptionalBlock.of(when("hasPagedOps") ? "use crate::paginator::{ItemsOf, PageFuture, Paginator};" : null);
     }
 }

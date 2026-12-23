@@ -1347,6 +1347,16 @@ WASI is compile-only. The build succeeds, and `CSharpWasmSpec` checks it, but th
 
 **Consequences.** The Go interface `auth.AccessTokenInvalidator` gains `InvalidateRefusedToken(string)`, so a type that a caller wrote to satisfy it must add the method. Every other change is additive. Tests: `authintegration021`, `authoauthtwotokenmgr049`, `langgo139`, `langgo140`, `langphp080` and `langpython218`.
 
+## D325: A template may read a flag only around an optional block
+
+**Context.** The thin-template check read every section under `when`, `unless`, `clientWhen`, `clientUnless` and `opt` as a loop, so 1,564 flag sections counted as nothing ([#681](https://github.com/mridang/openapi-generator-plus/issues/681)). About a third of them chose one line, 84 were negated, and many sat inside another flag.
+
+**Options.** (a) No section on a flag at all, which would move multi-line code and documentation blocks into Java, where the layout rule (#563) forbids them. (b) Allow a flag to add a whole block, and nothing else.
+
+**Decision.** Option (b). A flag stands only around several lines or a partial, never inside another flag, and never negated. It adds a block or leaves it out; it does not choose between texts. One line behind a flag is a text that Java decides. When there are two blocks, the view names both cases and the template reads each name. An optional value (`opt.<name>`) prints the value it holds.
+
+**Consequences.** `ThinTemplateScanner` counts every other use as a violation and the baseline stays empty. `DecidedFlags` has no negated form. A block with an inner condition is a partial, so each file reads as plain text and lists. `TemplatesStayThinTest` prints how many optional blocks each language has.
+
 ## Decision numbers in use
 
-D293, D309, D313 to D319 and D321 onward are free on this branch. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.
+D293, D309, D313 to D319, D321 to D324, D326 to D329, D332, D333 and D337 onward are free on this branch. D330 is a row of the shared generator rules only. D288 and a second D285 (the text that is D291 here) are in #487, D289 to D292 are in the base, and D297 and D298 are built for #268.

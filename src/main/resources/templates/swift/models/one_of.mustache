@@ -68,7 +68,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
 {{/undefaulted}}
         }
 {{/mappings}}
-{{#unless.discriminatedByMapping}}
+{{#unmappedUnionBlocks}}
         let container = try decoder.singleValueContainer()
         let data = try container.decode(AnyCodable.self)
         let rawData = try ObjectSerializer.encodeToData(data)
@@ -91,7 +91,7 @@ public struct {{modelName}}: Codable, @unchecked Sendable {
                 debugDescription: "Data does not match any oneOf schemas for {{modelName}}"
             )
         )
-{{/unless.discriminatedByMapping}}
+{{/unmappedUnionBlocks}}
     }
 
     public func encode(to encoder: Encoder) throws {

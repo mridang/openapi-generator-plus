@@ -52,12 +52,20 @@ class ElixirParameterBlocksTest {
     }
 
     @Test
-    void aFormFieldIsAddedAlwaysOrWhenSet() {
-        assertThat(blocks().when().getOrDefault("optionalFieldsFlag", java.util.List.of())).containsExactly(true);
-        assertThat(blocks().when().getOrDefault("requiredFieldsFlag", java.util.List.of())).isEmpty();
+    void aRequiredFormFieldIsAddedAtOnceAndAnOptionalOneOnlyWhenGiven() {
+        param.vendorExtensions.put("elixirText", java.util.Map.of("formValue", "options.id"));
+        assertThat(blocks().optionalFormFieldLines()).containsExactly("request_body = if not is_nil(options) and not "
+                + "is_nil(options.id), do: request_body ++ [{\"id\", options.id}], else: request_body");
+        assertThat(blocks().requiredFormFieldLines()).isEmpty();
         param.required = true;
-        assertThat(blocks().when().getOrDefault("requiredFieldsFlag", java.util.List.of())).containsExactly(true);
-        assertThat(blocks().when().getOrDefault("optionalFieldsFlag", java.util.List.of())).isEmpty();
+        assertThat(blocks().requiredFormFieldLines())
+                .containsExactly("request_body = request_body ++ [{\"id\", options.id}]");
+        assertThat(blocks().optionalFormFieldLines()).isEmpty();
+    }
+
+    @Test
+    void aCookieWithoutAStyleIsWrittenAsAPlainValue() {
+        assertThat(blocks().unstyledCookie()).isTrue();
     }
 
     @Test
@@ -65,6 +73,5 @@ class ElixirParameterBlocksTest {
         final ElixirParameterBlocks blocks = blocks();
         assertThat(blocks.when().getOrDefault("queryStyledAllowEmpty", java.util.List.of())).isEmpty();
         assertThat(blocks.when().getOrDefault("cookieStyle", java.util.List.of())).isEmpty();
-        assertThat(blocks.unless().getOrDefault("cookieStyle", java.util.List.of())).containsExactly(true);
     }
 }

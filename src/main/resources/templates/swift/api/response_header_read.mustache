@@ -1,6 +1,6 @@
-{{#decided.when.isSetCookie}}
-            {{varName}}: headers.values(forName: "{{{wireLiteral}}}").isEmpty ? nil : headers.values(forName: "{{{wireLiteral}}}"){{lineSeparator}}
-{{/decided.when.isSetCookie}}
+{{#setCookieLines}}
+            {{{.}}}
+{{/setCookieLines}}
 {{#textListReads}}
             {{varName}}: headers.values(forName: "{{{wireLiteral}}}").isEmpty ? nil : headers.values(forName: "{{{wireLiteral}}}").flatMap(items){{lineSeparator}}
 {{/textListReads}}

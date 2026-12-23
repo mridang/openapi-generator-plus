@@ -153,6 +153,8 @@ template node/typedoc.mustache
 template node/usage_statements.mustache
 template node/value_serializer.mustache
 template node/web_api_client.mustache
+loop anonymousAuthBlocks
+loop closeOnlyLines
 loop secretImports
 loop headerAppNames
 loop headerDescriptions
@@ -169,6 +171,7 @@ loop model.vendorExtensions.nestedModelRows
 loop decided.clientErrorSchemas
 loop decided.clientApiKeyHeaderNames
 loop exports
+loop vendorExtensions.nodeView.absentErrorDecoderLines
 loop vendorExtensions.nodeView.exampleLeadBlocks
 loop vendorExtensions.nodeView.exampleLines
 loop descriptionLines
@@ -209,7 +212,6 @@ loop deprecatedBlocks
 loop exampleLines
 loop vendorExtensions.nodeView.throwsLines
 loop schemaBodies
-loop vendorExtensions.nodeView.noErrorDecoderBlocks
 loop vendorExtensions.nodeView.errorDecoderBlocks
 loop decoders
 loop pagedBlocks
@@ -218,7 +220,6 @@ loop binaryStreamBlocks
 loop jsonLinesBlocks
 loop sseBlocks
 loop streamOptionsBlocks
-loop noAuthBlocks
 loop objectSerializerBlocks
 loop valueSerializerBlocks
 loop deepInputBlocks
@@ -330,8 +331,6 @@ loop serverRows
 loop variableBlocks
 loop variables
 loop plainBlocks
-loop manifestDescriptions
-loop manifestSubjects
 loop authorsJsonLines
 loop homepageUrlJsonLines
 loop repositoryUrlJsonLines
@@ -356,7 +355,6 @@ loop nestedItemsModels
 loop exampleCalls
 loop returnsBlocks
 loop voidBlocks
-loop noExampleBlocks
 loop firstErrorSchemas
 loop firstApis
 loop operations.nodeListedMethods

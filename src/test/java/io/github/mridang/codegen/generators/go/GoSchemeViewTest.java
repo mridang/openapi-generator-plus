@@ -14,8 +14,8 @@ class GoSchemeViewTest {
 
   @Test
   void deprecationAndMetadataFollowTheScheme() {
-    assertThat(view(Map.of("schemeDeprecated", true)).deprecations()).isTrue();
-    assertThat(view(Map.of("schemeDeprecated", false)).deprecations()).isFalse();
+    assertThat(view(Map.of("schemeDeprecated", true)).deprecationLines()).containsExactly(true);
+    assertThat(view(Map.of("schemeDeprecated", false)).deprecationLines()).isEmpty();
     assertThat(view(Map.of("hasOAuth2MetadataUrl", true, "oauth2MetadataUrl", "u")).metadataUrls())
         .containsExactly("'u'");
     assertThat(view(Map.of("hasOAuth2MetadataUrl", false)).metadataUrls()).isEmpty();
@@ -23,10 +23,14 @@ class GoSchemeViewTest {
 
   @Test
   void theConstructorIsFallibleOrNot() {
-    assertThat(view(Map.of("fallible", true)).when().getOrDefault("fallible", List.of())).hasSize(1);
-    assertThat(view(Map.of("fallible", true)).unless().getOrDefault("fallible", List.of())).isEmpty();
-    assertThat(view(Map.of("fallible", false)).unless().getOrDefault("fallible", List.of())).hasSize(1);
-    assertThat(view(Map.of("hasEnvVars", true)).when().getOrDefault("hasEnvVars", List.of())).hasSize(1);
+    assertThat(view(Map.of("fallible", true)).fallibleCommentLines()).containsExactly(true);
+    assertThat(view(Map.of("fallible", true)).fallibleConstructorLines()).containsExactly(true);
+    assertThat(view(Map.of("fallible", true)).infallibleConstructorLines()).isEmpty();
+    assertThat(view(Map.of("fallible", false)).fallibleCommentLines()).isEmpty();
+    assertThat(view(Map.of("fallible", false)).fallibleConstructorLines()).isEmpty();
+    assertThat(view(Map.of("fallible", false)).infallibleConstructorLines()).containsExactly(true);
+    assertThat(view(Map.of("hasEnvVars", true)).errVarLines()).containsExactly(true);
+    assertThat(view(Map.of("hasEnvVars", false)).errVarLines()).isEmpty();
     assertThat(view(Map.of("isBearer", true)).bearers()).isTrue();
     assertThat(view(Map.of("isBearer", false)).bearers()).isFalse();
   }

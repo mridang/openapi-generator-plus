@@ -19,6 +19,17 @@ import org.openapitools.codegen.model.ModelMap;
  */
 final class KotlinClientViews {
 
+    /** The readme paragraph about the device authorization flow, printed when the client has that scheme. */
+    private static final String DEVICE_AUTHORIZATION_PARAGRAPH = "The device authorization flow (RFC 8628) gets an"
+            + " OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and"
+            + " verification URI to show to the user, then pollForToken() to wait for the approval.";
+
+    /** The readme paragraph about HTTP Digest, printed when the client has a digest scheme. */
+    private static final String DIGEST_PARAGRAPH = "HTTP Digest schemes get a DigestAuthenticator built from a"
+            + " username and a password: the first request goes without credentials, and the SDK answers the"
+            + " server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because"
+            + " it needs a native Kerberos library.";
+
     private KotlinClientViews() {}
 
     /**
@@ -39,6 +50,13 @@ final class KotlinClientViews {
                 "hasOAuth2Implicit", "hasOpenIdConnect", "hasAnyOAuth2", "hasServers", "hasApiKeyHeaderNames")) {
             out.put(flag, OptionalBlock.when(OptionalBlock.isSet(data.get(flag))));
         }
+        final boolean digest = OptionalBlock.isSet(data.get("hasDigestAuth"));
+        out.put("digestAuthenticatorImportLines", OptionalBlock.of(digest
+                ? "import " + java.util.Objects.toString(data.get("invokerPackage"), "") + ".auth.DigestAuthenticator"
+                : null));
+        out.put("digestParagraphs", OptionalBlock.of(digest ? DIGEST_PARAGRAPH : null));
+        out.put("deviceAuthorizationParagraphs", OptionalBlock.of(
+                OptionalBlock.isSet(data.get("hasOAuth2DeviceAuthorization")) ? DEVICE_AUTHORIZATION_PARAGRAPH : null));
         schemes(out, data, singleLine);
         final List<Map<String, Object>> headers = apiKeyHeaders(rows(data.get("apiKeyHeaderNames")));
         out.put("apiKeyHeaders", headers);
@@ -310,7 +328,8 @@ final class KotlinClientViews {
     private static void examples(Map<String, Object> out, Map<String, Object> data) {
         final boolean plain = OptionalBlock.isSet(data.get("hasExampleOperation"));
         out.put("examples", example(data, plain, "exampleOperation", "exampleOperationGroup"));
-        out.put("noExamples", OptionalBlock.when(!plain));
+        out.put("closedClientName", OptionalBlock.of(plain
+                ? null : java.util.Objects.toString(data.get("clientClassName"), "")));
         out.put("binaryStreams", guarded(data, "hasBinaryStreamOperation", "binaryStream"));
         out.put("jsonLinesStreams", guarded(data, "hasJsonLinesStreamOperation", "jsonLinesStream"));
         out.put("sseStreams", guarded(data, "hasSseStreamOperation", "sseStream"));

@@ -8,9 +8,9 @@ use crate::auth::{BearerAuthenticator, TokenProvider};
 use crate::errors::configuration_exception::ConfigurationException;
 use crate::auth::Authenticator;
 use crate::configuration::ConfigurationBuilder;
-{{#decided.clientWhen.hasSecuritySchemeEnvVars}}
-use crate::credentials::Credentials;
-{{/decided.clientWhen.hasSecuritySchemeEnvVars}}
+{{#rustClient.credentialsImportLines}}
+{{{.}}}
+{{/rustClient.credentialsImportLines}}
 use crate::default_api_client::DefaultApiClient;
 use crate::transport_options::TransportOptions;
 {{#rustClient.groups}}

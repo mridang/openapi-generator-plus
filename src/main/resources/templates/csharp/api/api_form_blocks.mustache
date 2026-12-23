@@ -1,0 +1,12 @@
+        Dictionary<string, object> formBody = [];
+{{#formParams}}
+{{#vendorExtensions.cs.when.requiredFields}}
+        formBody["{{{vendorExtensions.wireLiteral}}}"] = {{>api/form_value}};
+{{/vendorExtensions.cs.when.requiredFields}}
+{{#vendorExtensions.cs.when.optionalFields}}
+        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
+        {
+            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{>api/form_value}};
+        }
+{{/vendorExtensions.cs.when.optionalFields}}
+{{/formParams}}

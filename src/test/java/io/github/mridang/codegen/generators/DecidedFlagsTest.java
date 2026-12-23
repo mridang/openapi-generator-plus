@@ -47,14 +47,6 @@ class DecidedFlagsTest {
   }
 
   @Test
-  void theNegatedBlocksAreTheOppositeOfTheFlag() {
-    final Map<String, List<Boolean>> unless = DecidedFlags.unless(new View());
-    assertEquals(List.of(), unless.get("yes"));
-    assertEquals(List.of(true), unless.get("no"));
-    assertEquals(List.of(true), unless.get("nothing"));
-  }
-
-  @Test
   void aNameTheViewHasNoFlagOfFailsTheRender() {
     assertThrows(IllegalArgumentException.class, () -> DecidedFlags.when(new View()).get("typo"));
   }
@@ -62,11 +54,11 @@ class DecidedFlagsTest {
   @Test
   void aTemplateReadsTheBlocksByName() {
     final Map<String, Object> data =
-        Map.of("when", DecidedFlags.when(new View()), "unless", DecidedFlags.unless(new View()));
+        Map.of("when", DecidedFlags.when(new View()));
     assertEquals(
         "a-b",
         Mustache.compiler()
-            .compile("{{#when.yes}}a{{/when.yes}}{{#when.no}}x{{/when.no}}-{{#unless.no}}b{{/unless.no}}")
+            .compile("{{#when.yes}}a{{/when.yes}}{{#when.no}}x{{/when.no}}-{{#when.text}}b{{/when.text}}")
             .execute(data));
   }
 
@@ -100,7 +92,6 @@ class DecidedFlagsTest {
     assertEquals(List.of(true), DecidedFlags.when(data).get("hasFoo"));
     assertEquals(List.of(), DecidedFlags.when(data).get("hasBar"));
     assertEquals(List.of(), DecidedFlags.when(data).get("absent"));
-    assertEquals(List.of(true), DecidedFlags.unless(data).get("absent"));
     assertEquals(List.of(true), DecidedFlags.when(new View(), data).get("yes"));
   }
 
@@ -114,7 +105,6 @@ class DecidedFlagsTest {
     final java.util.function.Function<String, Object> lookup = key -> "hasFoo".equals(key);
     assertEquals(List.of(true), DecidedFlags.when(lookup).get("hasFoo"));
     assertEquals(List.of(), DecidedFlags.when(lookup).get("hasBar"));
-    assertEquals(List.of(true), DecidedFlags.unless(lookup).get("hasBar"));
   }
 
   @Test

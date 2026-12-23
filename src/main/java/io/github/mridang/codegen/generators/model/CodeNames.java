@@ -293,6 +293,17 @@ public final class CodeNames {
     }
 
     /**
+     * The name of the private method that fetches one page of an operation: the language's pattern with the
+     * method name in place of {@code %s}. Empty for an operation with no name.
+     */
+    public static String pageFetchName(@Nullable String method, String pattern) {
+        if (method == null || method.isEmpty()) {
+            return "";
+        }
+        return pattern.replace("%s", method);
+    }
+
+    /**
      * The name of the method that returns the whole result of an operation: its method name and the language's
      * HTTP-info suffix. Empty for an operation with no name.
      */

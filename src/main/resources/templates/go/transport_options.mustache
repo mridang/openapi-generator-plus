@@ -53,7 +53,7 @@ var ErrInvalidMaxRedirects = errors.New("invalid maxRedirects")
 
 // DefaultMaxRetries is the number of times a failed request is retried when
 // the builder does not set MaxRetries.
-const DefaultMaxRetries = 2
+const DefaultMaxRetries = {{transportDefaults.maxRetries}}
 
 // ErrInvalidCACertificate is returned by TransportOptionsBuilder.Build when the
 // CA certificate file cannot be read or contains no PEM certificate. Match it
@@ -129,7 +129,7 @@ type TransportOptions struct {
 
 // DefaultIdleTimeout is the longest, in milliseconds, a streamed response body
 // may stay silent when the builder does not set IdleTimeout.
-const DefaultIdleTimeout = 60000
+const DefaultIdleTimeout = {{transportDefaults.timeoutMillis}}
 
 // NewTransportOptionsBuilder creates a new builder for constructing TransportOptions
 // instances, with sensible defaults.
@@ -138,10 +138,10 @@ const DefaultIdleTimeout = 60000
 //   - verifySsl: true
 //   - followRedirects: true
 //   - injectRequestID: false
-//   - maxRetries: 2 (DefaultMaxRetries); call MaxRetries(0) to disable retries
-//   - timeout: 60000 (60 seconds); call Timeout with an explicit value to
+//   - maxRetries: {{transportDefaults.maxRetries}} (DefaultMaxRetries); call MaxRetries(0) to disable retries
+//   - timeout: {{transportDefaults.timeoutMillis}} ({{transportDefaults.timeoutSeconds}} seconds); call Timeout with an explicit value to
 //     override it, or with nil for no timeout
-//   - idleTimeout: 60000 (60 seconds); call IdleTimeout with an explicit value
+//   - idleTimeout: {{transportDefaults.timeoutMillis}} ({{transportDefaults.timeoutSeconds}} seconds); call IdleTimeout with an explicit value
 //     to override it, or with nil or a pointer to 0 for none
 //   - userAgent: "{{userAgentDefault}}"; call UserAgent to override it or pass
 //     nil to omit it
@@ -149,7 +149,7 @@ const DefaultIdleTimeout = 60000
 //     body of a buffered response
 //   - all other fields: nil or empty
 func NewTransportOptionsBuilder() *TransportOptionsBuilder {
-	defaultTimeout := 60000
+	defaultTimeout := {{transportDefaults.timeoutMillis}}
 	defaultIdleTimeout := DefaultIdleTimeout
 	defaultUserAgent := "{{userAgentDefault}}"
 	return &TransportOptionsBuilder{
@@ -187,7 +187,7 @@ func (t *TransportOptions) Proxy() *url.URL { return t.proxy }
 // Timeout returns the end-to-end request timeout in milliseconds.
 //
 // Covers the entire request lifecycle: connection, TLS handshake, sending the
-// request body, and reading the response. Defaults to 60000 ms (60 seconds)
+// request body, and reading the response. Defaults to {{transportDefaults.timeoutMillis}} ms ({{transportDefaults.timeoutSeconds}} seconds)
 // when the builder does not set a value. Returns nil for no timeout (wait
 // indefinitely); a set value is always positive.
 func (t *TransportOptions) Timeout() *int { return t.timeout }
@@ -239,7 +239,7 @@ func (t *TransportOptions) InjectRequestID() bool { return t.injectRequestID }
 // and after a 408, 409, 429 or 5xx (not 501) response. The wait starts at 0.5
 // seconds, doubles up to 8 seconds and loses up to 25% to jitter, a Retry-After
 // header (seconds or an HTTP date, capped at 60 seconds) replaces it, and the
-// retries never extend the end-to-end Timeout. Defaults to 2; 0 disables
+// retries never extend the end-to-end Timeout. Defaults to {{transportDefaults.maxRetries}}; 0 disables
 // retries.
 func (t *TransportOptions) MaxRetries() int { return t.maxRetries }
 
@@ -252,7 +252,7 @@ func (t *TransportOptions) Jitter() bool { return t.jitter }
 // It applies only to a call that returns a stream (a binary operation): the
 // Timeout stops at the response headers, and this value bounds the gap between
 // two reads of the body. A stalled body fails with a *NetworkTimeoutException. A
-// buffered call is unaffected. Defaults to 60000 ms (60 seconds); returns nil
+// buffered call is unaffected. Defaults to {{transportDefaults.timeoutMillis}} ms ({{transportDefaults.timeoutSeconds}} seconds); returns nil
 // when it is disabled, and a set value is always positive.
 func (t *TransportOptions) IdleTimeout() *int { return t.idleTimeout }
 

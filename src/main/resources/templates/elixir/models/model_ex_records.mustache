@@ -1,0 +1,229 @@
+defmodule {{moduleName}}.Models.{{classname}} do
+  {{#exDeprecations}}
+  @moduledoc deprecated: "This schema is deprecated."
+  {{/exDeprecations}}
+  @moduledoc """
+  {{{exDoc}}}
+{{#exExampleSets}}{{#exExamples}}
+
+  ## {{{decidedDoc.docSummary}}}
+
+      {{{decidedDoc.docValue}}}
+{{/exExamples}}{{/exExampleSets}}
+{{#exStructFields}}{{#exDeprecations}}
+
+  **Deprecated field** `{{name}}` — this property is deprecated.
+{{/exDeprecations}}{{/exStructFields}}
+{{#exStructFields}}{{#exReadOnlys}}
+
+  **Read-only field** `{{name}}` — set by the server; it is sent and received like any other field.
+{{/exReadOnlys}}{{#exWriteOnlys}}
+
+  **Write-only field** `{{name}}` — never returned by the server; it is sent and received like any other field.
+{{/exWriteOnlys}}{{/exStructFields}}
+  {{#exExternalDocs}}
+
+  See [{{{text}}}]({{{url}}})
+  {{/exExternalDocs}}
+  """
+
+  {{#when.hasSecrets}}
+  alias {{moduleName}}.SecretString
+
+  {{/when.hasSecrets}}
+{{#exInlineEnums}}
+  defmodule {{typeName}} do
+    @moduledoc "Allowed values of {{classname}}.{{{wireLiteral}}}"
+
+    @typedoc "One of the allowed enum atoms for {{classname}}.{{{wireLiteral}}}."
+    @type t :: {{#members}}:"{{name}}"{{pipe}}{{/members}}
+{{#members}}
+
+{{#exDocs}}
+    @doc """
+    {{{.}}}
+    """
+{{/exDocs}}
+{{#exValueNotes}}
+    @doc {{{.}}}
+{{/exValueNotes}}
+    def {{name}}, do: :"{{name}}"
+{{/members}}
+
+    @doc "All allowed values as atoms."
+    @spec all_values() :: [t(), ...]
+    def all_values do
+      [{{#members}}__MODULE__.{{name}}(){{spacedComma}}{{/members}}]
+    end
+
+    @doc "Map an atom to its wire value."
+    @spec value(t()) :: {{#exValueTypes}}{{{text}}}{{pipe}}{{/exValueTypes}}
+{{#members}}
+    def value(:"{{name}}"), do: {{{literal}}}
+{{/members}}
+
+    @doc """
+    Map a wire value back to its atom, the inverse of `value/1`.
+
+    Returns `{:error, value}` for an unrecognised wire value.
+    """
+    @spec from_value(term()) :: t() | {:error, term()}
+{{#members}}
+    def from_value({{{literal}}}), do: :"{{name}}"
+{{/members}}
+    def from_value(value), do: {:error, value}
+  end
+
+{{/exInlineEnums}}
+  @type t :: %__MODULE__{
+  {{#exStructFields}}
+          {{name}}: {{{typespec}}}{{structComma}}
+  {{/exStructFields}}
+  {{#when.openProperties}}
+          additional_properties: %{String.t() => {{{additionalTypespec}}}}
+  {{/when.openProperties}}
+        }
+
+  {{#when.hasRequired}}
+  @enforce_keys [
+  {{#exEnforcedFields}}
+    :{{name}}{{comma}}
+  {{/exEnforcedFields}}
+  ]
+  {{/when.hasRequired}}
+  {{#when.hasSecrets}}
+  # format: password fields stay out of inspect/1 and log lines.
+  @derive {Inspect, except: [{{#exSecretFields}}:{{name}}, {{/exSecretFields}}]}
+
+  {{/when.hasSecrets}}
+  defstruct [
+  {{#exStructFields}}
+{{#exDefaults}}
+    {{name}}: {{{.}}}{{structComma}}
+{{/exDefaults}}
+{{#exUndefaulted}}
+    :{{name}}{{structComma}}
+{{/exUndefaulted}}
+  {{/exStructFields}}
+  {{#when.openProperties}}
+    additional_properties: %{}
+  {{/when.openProperties}}
+  ]
+
+  @doc "Attribute mapping from Elixir field name to JSON key."
+  @spec attribute_map() :: %{atom() => String.t()}
+  def attribute_map do
+    %{
+  {{#exStructFields}}
+      {{name}}: "{{{wireLiteral}}}"{{comma}}
+  {{/exStructFields}}
+    }
+  end
+
+  @doc "Inverse mapping from JSON key to Elixir field name."
+  @spec json_key_map() :: %{String.t() => atom()}
+  def json_key_map do
+    attribute_map() |> Map.new(fn {k, v} -> {v, k} end)
+  end
+
+  @doc "JSON keys in schema declaration order, the order `ObjectSerializer.serialize/1` writes them in."
+  @spec json_key_order() :: [String.t()]
+  def json_key_order do
+    [
+  {{#exFields}}
+      "{{{wireLiteral}}}"{{comma}}
+  {{/exFields}}
+    ]
+  end
+
+  # The JSON keys declared format: int32, range checked on decode. No @spec:
+  # for a model with none the function only returns false.
+  @doc false
+{{#exInt32Fields}}
+  def int32_key?("{{{wireLiteral}}}"), do: true
+{{/exInt32Fields}}
+  def int32_key?(_key), do: false
+
+  @doc """
+  JSON keys of the required, non-nullable properties.
+
+  Divergence #10: deserialization hard-fails when one of these keys is
+  absent or explicitly null in the wire payload, rather than silently
+  building a partial struct. Required-but-nullable properties and
+  required properties carrying a default value are intentionally excluded
+  (a default satisfies the requirement, and a nullable field admits null),
+  matching the Go / PHP / Kotlin reference behaviour.
+  """
+  @spec required_fields() :: [String.t()]
+  def required_fields do
+    []
+  {{#exRequiredValueFields}}
+    |> List.insert_at(-1, "{{{wireLiteral}}}")
+  {{/exRequiredValueFields}}
+  end
+
+  @doc """
+  JSON keys of the required, nullable properties.
+
+  These keys must be present in the wire payload (an absent key is a
+  missing-required error) but an explicit `null` is a legal value, kept as
+  `nil`. When encoding, the key is always written, as `null` when the value
+  is `nil`.
+  """
+  @spec required_nullable_fields() :: [String.t()]
+  def required_nullable_fields do
+    []
+  {{#exRequiredNullableFields}}
+    |> List.insert_at(-1, "{{{wireLiteral}}}")
+  {{/exRequiredNullableFields}}
+  end
+
+  # The JSON keys whose nil is written as null: the required nullable
+  # properties and the optional nullable ones with a schema default (D222).
+  @doc false
+  @spec null_written_fields() :: [String.t()]
+  def null_written_fields do
+    []
+  {{#exNullWrittenFields}}
+    |> List.insert_at(-1, "{{{wireLiteral}}}")
+  {{/exNullWrittenFields}}
+  end
+
+  @doc "Attribute type mapping."
+  @spec openapi_types() :: %{atom() => String.t()}
+  def openapi_types do
+    %{
+  {{#exStructFields}}
+      {{name}}: "{{#exInlineTypes}}{{{runtimeOpen}}}Enum<{{#members}}{{name}}={{{memberWireToken}}}{{comma}}{{/members}}>{{{runtimeClose}}}{{/exInlineTypes}}{{#exPlainTypes}}{{{.}}}{{/exPlainTypes}}"{{comma}}
+  {{/exStructFields}}
+    }
+  end
+
+{{#when.discriminatedBase}}
+{{>models/model_discriminated_base}}
+{{/when.discriminatedBase}}
+{{#when.openProperties}}
+  @doc "Whether this model accepts additional properties."
+  def additional_properties, do: true
+{{#exTypedAdditionalProperties}}
+
+  @doc "The type of additional property values."
+  def additional_properties_type, do: "{{{additionalValueType}}}"
+{{#exInt32s}}
+
+  @doc false
+  def additional_properties_int32?, do: true
+{{/exInt32s}}
+{{#exNullables}}
+
+  @doc "Whether a null additional property value is kept."
+  def additional_properties_nullable, do: true
+{{/exNullables}}
+{{/exTypedAdditionalProperties}}
+{{/when.openProperties}}
+{{#when.closed}}
+  @doc false
+  @spec strict_properties?() :: true
+  def strict_properties?, do: true
+{{/when.closed}}
+end

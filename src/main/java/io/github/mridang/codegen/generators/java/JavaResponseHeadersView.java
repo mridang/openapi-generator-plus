@@ -41,15 +41,46 @@ public final class JavaResponseHeadersView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(headers, this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(headers, this);
-    }
 
 
     /** One item when a header is a list. */
     public boolean arrayFlag() {
         return headers.hasArray();
+    }
+
+    /** One item when the class imports the serialization exception that a header parser throws. */
+    public List<Boolean> parserImport() {
+        return when(headers.usesParser());
+    }
+
+    /** One item when the class imports the decimal type of a decimal header. */
+    public List<Boolean> decimalImport() {
+        return when(headers.usesDecimal());
+    }
+
+    /** One item when the class imports the list type that a split list header is read into. */
+    public List<Boolean> splitListImport() {
+        return when(headers.hasSplitList());
+    }
+
+    /** One item when the class imports the list type that a list header is read into. */
+    public List<Boolean> listImport() {
+        return when(headers.hasArray());
+    }
+
+    /** One item when the class imports the function type of the header readers. */
+    public List<Boolean> readersImport() {
+        return when(headers.hasReaders());
+    }
+
+    /** One item when the class imports the pattern type that a numeric header is checked with. */
+    public List<Boolean> numericImport() {
+        return when(headers.usesNumeric());
+    }
+
+    /** One item when the parse method documents the serialization exception it throws. */
+    public List<Boolean> parserThrowsDoc() {
+        return when(headers.usesParser());
     }
 
 

@@ -3,18 +3,18 @@
 package {{packageName}}
 
 import (
-{{#goHeaders.when.usesParser}}
+{{#goHeaders.fmtImportLines}}
 	"fmt"
-{{/goHeaders.when.usesParser}}
-{{#goHeaders.when.usesNumeric}}
+{{/goHeaders.fmtImportLines}}
+{{#goHeaders.strconvImportLines}}
 	"strconv"
-{{/goHeaders.when.usesNumeric}}
+{{/goHeaders.strconvImportLines}}
 	"strings"
 
 	pkgerrors "{{moduleName}}/pkg/errors"
-{{#goHeaders.when.usesDateTime}}
+{{#goHeaders.modelsImportLines}}
 	"{{moduleName}}/pkg/models"
-{{/goHeaders.when.usesDateTime}}
+{{/goHeaders.modelsImportLines}}
 )
 
 // {{className}} holds the headers a successful {{operationId}} response
@@ -54,46 +54,46 @@ func New{{className}}From(headers pkgerrors.ResponseHeaders) (*{{className}}, er
 	result := &{{className}}{}
 {{#goHeaders.all}}
 	if lines := headers.Values("{{{lowerLiteral}}}"); lines != nil {
-{{#decided.when.isArray}}
+{{#arrayBody}}
 		var parts []string
 		for _, line := range lines {
-{{#decided.when.isSetCookie}}
+{{#setCookieLines}}
 			parts = append(parts, line)
-{{/decided.when.isSetCookie}}
-{{#decided.unless.isSetCookie}}
+{{/setCookieLines}}
+{{#splitLines}}
 			parts = append(parts, strings.Split(line, ",")...)
-{{/decided.unless.isSetCookie}}
+{{/splitLines}}
 		}
 		values := make({{fieldType}}, 0, len(parts))
 		for _, part := range parts {
 			item := strings.TrimSpace(part)
-{{#when.textItems}}
+{{#textItemLines}}
 			values = append(values, item)
-{{/when.textItems}}
-{{#when.parsedItems}}
+{{/textItemLines}}
+{{#parsedItemLines}}
 			value, err := parse{{className}}{{varName}}(item)
 			if err != nil {
 				return nil, err
 			}
 			values = append(values, value)
-{{/when.parsedItems}}
+{{/parsedItemLines}}
 		}
 		result.{{fieldName}} = values
-{{/decided.when.isArray}}
-{{#decided.unless.isArray}}
+{{/arrayBody}}
+{{#scalarBody}}
 		raw := headers.Get("{{{lowerLiteral}}}")
-{{#when.textScalars}}
+{{#textScalarLines}}
 		value := raw
 		result.{{fieldName}} = &value
-{{/when.textScalars}}
-{{#when.parsedScalars}}
+{{/textScalarLines}}
+{{#parsedScalarLines}}
 		value, err := parse{{className}}{{varName}}(raw)
 		if err != nil {
 			return nil, err
 		}
 		result.{{fieldName}} = &value
-{{/when.parsedScalars}}
-{{/decided.unless.isArray}}
+{{/parsedScalarLines}}
+{{/scalarBody}}
 	}
 {{/goHeaders.all}}
 	return result, nil
@@ -102,42 +102,20 @@ func New{{className}}From(headers pkgerrors.ResponseHeaders) (*{{className}}, er
 
 // parse{{className}}{{varName}} reads one {{kind}} value of the {{{headerNameDoc}}} header.
 func parse{{className}}{{varName}}(raw string) ({{itemType}}, error) {
-{{#decided.when.isBoolean}}
-	switch raw {
-	case "true":
-		return true, nil
-	case "false":
-		return false, nil
-	}
-	return false, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{{wireLiteral}}}", "{{kind}}", raw), nil)
-{{/decided.when.isBoolean}}
-{{#decided.when.isInteger}}
-	value, err := strconv.ParseInt(raw, 10, 32)
-	if err != nil {
-		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{{wireLiteral}}}", "{{kind}}", raw), nil)
-	}
-	return int32(value), nil
-{{/decided.when.isInteger}}
-{{#decided.when.isLong}}
-	value, err := strconv.ParseInt(raw, 10, 64)
-	if err != nil {
-		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{{wireLiteral}}}", "{{kind}}", raw), nil)
-	}
-	return value, nil
-{{/decided.when.isLong}}
-{{#decided.when.isNumber}}
-	value, err := strconv.ParseFloat(raw, {{parser}})
-	if err != nil || strings.ContainsAny(raw, "xXnNiI_") {
-		return 0, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{{wireLiteral}}}", "{{kind}}", raw), nil)
-	}
-	return {{itemType}}(value), nil
-{{/decided.when.isNumber}}
-{{#decided.when.isDateTime}}
-	var value models.DateTime
-	if err := value.UnmarshalText([]byte(raw)); err != nil {
-		return value, pkgerrors.NewSerializationException(fmt.Sprintf("Response header '%s' is not a valid %s: '%s'", "{{{wireLiteral}}}", "{{kind}}", raw), nil)
-	}
-	return value, nil
-{{/decided.when.isDateTime}}
+{{#booleanParser}}
+{{>api/response_header_boolean}}
+{{/booleanParser}}
+{{#integerParser}}
+{{>api/response_header_integer}}
+{{/integerParser}}
+{{#longParser}}
+{{>api/response_header_long}}
+{{/longParser}}
+{{#numberParser}}
+{{>api/response_header_number}}
+{{/numberParser}}
+{{#dateTimeParser}}
+{{>api/response_header_date_time}}
+{{/dateTimeParser}}
 }
 {{/goHeaders.parsed}}

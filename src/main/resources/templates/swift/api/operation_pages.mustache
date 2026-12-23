@@ -59,33 +59,17 @@
             hasMore: { $0.{{vendorExtensions.op.pagination.hasMorePropertyName}} })
 {{/vendorExtensions.swiftView.when.idPaging}}
 {{#vendorExtensions.swiftView.when.offsetPaging}}
-        return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofOffset(
-            start: {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
-            requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
-            fetch: { offset in
-                let pageOptions = offset.map { {{{vendorExtensions.swiftView.pageOptionsOperand}}}.withCursor($0) } ?? options
-                return try await self.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.pageArgument}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
-            },
-            items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} }{{#vendorExtensions.swiftView.when.hasMores}},
-            hasMore: { $0.{{vendorExtensions.op.pagination.hasMorePropertyName}} }{{/vendorExtensions.swiftView.when.hasMores}})
+{{>api/operation_pages_offset_paging}}
 {{/vendorExtensions.swiftView.when.offsetPaging}}
 {{#vendorExtensions.swiftView.when.numberPaging}}
-        return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Int>.ofPage(
-            start: {{{vendorExtensions.swiftView.optionsMember}}}{{vendorExtensions.op.pagination.requestParamName}},
-            requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
-            fetch: { page in
-                let pageOptions = page.map { {{{vendorExtensions.swiftView.pageOptionsOperand}}}.withCursor($0) } ?? options
-                return try await self.{{vendorExtensions.op.httpInfoName}}({{#vendorExtensions.swiftView.signature}}{{{decidedSlot.slotText.pageArgument}}}{{separator}}{{/vendorExtensions.swiftView.signature}})
-            },
-            items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} }{{#vendorExtensions.swiftView.when.hasMores}},
-            hasMore: { $0.{{vendorExtensions.op.pagination.hasMorePropertyName}} }{{/vendorExtensions.swiftView.when.hasMores}})
+{{>api/operation_pages_number_paging}}
 {{/vendorExtensions.swiftView.when.numberPaging}}
 {{#vendorExtensions.swiftView.when.linkPaging}}
         return Paginator<{{{vendorExtensions.op.pagination.itemType}}}, Void>.ofLink(
             baseURL: config.baseURL,
             requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             fetch: { pageURL in
-                try await self.{{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: pageURL)
+                try await self.{{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: pageURL)
             },
             items: {{{vendorExtensions.swiftView.pageItemsClosure}}})
 {{/vendorExtensions.swiftView.when.linkPaging}}
@@ -94,7 +78,7 @@
             baseURL: config.baseURL,
             requestPath: "{{{vendorExtensions.decided.opUrlTemplate}}}",
             fetch: { pageURL in
-                try await self.{{operationId}}Page({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: pageURL)
+                try await self.{{vendorExtensions.op.pageFetchName}}({{#vendorExtensions.swiftView.signature}}{{paramName}}: {{paramName}}, {{/vendorExtensions.swiftView.signature}}pageURL: pageURL)
             },
             items: { $0.{{vendorExtensions.op.pagination.itemsPropertyName}} },
             next: { $0.{{vendorExtensions.op.pagination.nextUrlPropertyName}} })

@@ -376,9 +376,9 @@ impl DefaultApiClient {
          * and rejects the 3xx itself, so a credential-bearing body is never
          * silently replayed to a redirect target. */
         if self.transport_options.follow_redirects() && !options.no_redirect {
-            /* Default to 20 hops when caller does not configure an explicit
+            /* Default to {{transportDefaults.maxRedirects}} hops when caller does not configure an explicit
              * cap — unified across all 12 SDKs. */
-            let max = self.transport_options.max_redirects().unwrap_or(20);
+            let max = self.transport_options.max_redirects().unwrap_or({{transportDefaults.maxRedirects}});
             let original_url = reqwest::Url::parse(&url).ok();
             let mut current_url = original_url.clone();
             let mut hops = 0usize;

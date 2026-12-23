@@ -383,8 +383,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 versionFromOptionOrSpec("packageVersion", "1.0.0", io.github.mridang.codegen.generators.files.PackageVersions::isSemver);
         additionalProperties.put("packageVersion", packageVersion);
         final String npmName = getPropertyOrDefault("npmName", "openapi-typescript-client");
-        additionalProperties.put(
-                "userAgentDefault", npmName + "/" + packageVersion + " (node)");
+        putUserAgentDefault(npmName, packageVersion);
 
         // Only set apiPackage default when the caller did not override it.
         if (this.apiPackage == null || this.apiPackage.isEmpty() || "openapitools".equals(this.apiPackage)) {

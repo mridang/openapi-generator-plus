@@ -195,8 +195,23 @@ public final class JavaModelView {
     }
 
     /** One item when the doc comment is only the name of the class. */
-    public boolean nameDoc() {
+    private boolean nameDoc() {
         return !deprecated() && descriptions().isEmpty() && links().isEmpty();
+    }
+
+    /** The name of the class, as the one-line doc comment that stands for it, when the doc comment is only the name. */
+    public List<String> nameDocLines() {
+        return OptionalBlock.of(nameDoc() ? Objects.toString(model.classname, "") : null);
+    }
+
+    /** One item when the class is a plain class, not the base of a discriminator, and holds its own deserializer. */
+    public boolean plainClassBody() {
+        return !decided().discriminatedBase();
+    }
+
+    /** One item when the class deserializes through its own deserializer, not through the union it belongs to. */
+    public boolean customDeserializer() {
+        return !decided().variantsExtendIt();
     }
 
     private List<CodegenProperty> vars() {
@@ -233,10 +248,6 @@ public final class JavaModelView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(model.vendorExtensions.get("decided"), this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(model.vendorExtensions.get("decided"), this);
-    }
 
 
     /** The type read when the discriminator is unknown, when there is one. */
@@ -284,8 +295,8 @@ public final class JavaModelView {
             row.put("typeText", variant.typeText());
             row.put("name", variant.name());
             row.put("tests", when(variant.testable()));
-            row.put("anyValues", when(variant.anyType()));
-            row.put("typedValues", when(!variant.anyType()));
+            row.put("untypedVariantBlocks", when(variant.anyType()));
+            row.put("typedVariantBlocks", when(!variant.anyType()));
             row.put("heldTest", holdsTest(variant.anyType(), variant.typeText(), "actualInstance"));
             row.put("retainedTest", holdsTest(variant.anyType(), variant.typeText(), "instance"));
             out.add(row);
@@ -308,6 +319,13 @@ public final class JavaModelView {
     /** One item when the parent has no discriminator of its own to declare here. */
     public boolean plainSubtype() {
         return !parents().isEmpty() && parentDiscriminators().isEmpty();
+    }
+
+    /** The annotation that turns off type information for a plain subtype, when it is one. */
+    public List<String> plainSubtypeLines() {
+        return OptionalBlock.of(plainSubtype()
+                ? "@com.fasterxml.jackson.annotation.JsonTypeInfo(use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NONE)"
+                : null);
     }
 
     /** The discriminator of the parent, when it has one. */
@@ -438,6 +456,18 @@ public final class JavaModelView {
         return propertyless() ? "true" : "";
     }
 
+    /** The line that rejects a null extra, when an undeclared property may not be null and is not nullable. */
+    public List<String> nullRejectionLines() {
+        return OptionalBlock.of(strictExtras()
+                ? "throw new IllegalArgumentException(\"additional property value must not be null\");"
+                : null);
+    }
+
+    /** The annotation that reads the undeclared properties by their declared type, when they are typed. */
+    public List<String> typedAnySetterLines() {
+        return OptionalBlock.of(typedExtras() ? "@com.fasterxml.jackson.annotation.JsonAnySetter" : null);
+    }
+
     /** One item when an undeclared property may not be null. */
     public boolean strictExtras() {
         final Shape shape = extraShape();
@@ -457,7 +487,7 @@ public final class JavaModelView {
     }
 
     /** One item when the undeclared properties are read by their declared type. */
-    public boolean typedExtras() {
+    private boolean typedExtras() {
         return !textExtras();
     }
 

@@ -18,17 +18,17 @@ class GoApiFileViewTest {
 
   @Test
   void printsNothingForWhatTheFileLeavesOut() {
-    assertEquals(List.of(), view.when().getOrDefault("optionsImportsFlag", java.util.List.of()));
+    assertEquals(List.of(), view.optionsImportLines());
     assertEquals(List.of(), view.tagSummaryComments());
     assertEquals(List.of(), view.tagDescriptionComments());
-    assertEquals(List.of(), view.when().getOrDefault("tagParentsFlag", java.util.List.of()));
+    assertEquals(List.of(), view.tagParentLines());
     assertEquals(List.of(), view.tagExternalDocs());
   }
 
   @Test
   void theOptionsPackageIsImportedOnce() {
     file.put("optionsImports", List.of(Map.of(), Map.of()));
-    assertEquals(List.of(true), view.when().getOrDefault("optionsImportsFlag", java.util.List.of()));
+    assertEquals(List.of(true), view.optionsImportLines());
   }
 
   @Test
@@ -38,7 +38,7 @@ class GoApiFileViewTest {
     operations.put("tagParent", "Animals");
     assertEquals(List.of("Pets"), view.tagSummaryComments());
     assertEquals(List.of("one\n// two"), view.tagDescriptionComments());
-    assertEquals(List.of(true), view.when().getOrDefault("tagParentsFlag", java.util.List.of()));
+    assertEquals(List.of(true), view.tagParentLines());
   }
 
   @Test

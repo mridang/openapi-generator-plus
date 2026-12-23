@@ -1,0 +1,35 @@
+        if ({{{vendorExtensions.decided.paramText.optionPresent}}})
+        {
+            /* RFC 6265 header-injection guard. An operation-level cookie
+               parameter (in: cookie) is interpolated straight into the
+               Cookie request header, so it must clear the same name/value
+               validation that auth-provided cookies pass through in
+               BaseApi. A CR/LF or control character here would otherwise
+               splice an extra header into the request — fail closed with
+               the identical ArgumentException the auth-cookie path raises. */
+            string cookieName = "{{{vendorExtensions.wireLiteral}}}";
+            string cookieValue = {{#vendorExtensions.cs.when.jsonContents}}SerializeContentParameter(
+                options.{{vendorExtensions.pascalName}},
+                "cookie"
+            );{{/vendorExtensions.cs.when.jsonContents}}{{#vendorExtensions.cs.when.styledValues}}(string)
+                ValueSerializer.SerializeStyled(
+                    "{{{vendorExtensions.wireLiteral}}}",
+                    options.{{vendorExtensions.pascalName}},
+                    "cookie",
+                    "{{{vendorExtensions.decided.schemaTag}}}",
+                    null,
+                    "{{{vendorExtensions.cs.styleText}}}",
+                    {{isExplode}}
+                )!;{{/vendorExtensions.cs.when.styledValues}}
+            if (!IsValidCookieName(cookieName))
+            {
+                throw new ArgumentException(
+                    $"Cookie name '{cookieName}' contains characters forbidden by RFC 6265");
+            }
+            if (!IsValidCookieValue(cookieValue))
+            {
+                throw new ArgumentException(
+                    $"Cookie value for '{cookieName}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it");
+            }
+            cookieParts.Add(cookieName + "=" + cookieValue);
+        }

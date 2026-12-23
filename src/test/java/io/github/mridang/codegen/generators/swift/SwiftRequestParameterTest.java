@@ -28,7 +28,7 @@ class SwiftRequestParameterTest {
     }
 
     private static SwiftRequestParameter row(CodegenParameter p) {
-        return new SwiftRequestParameter(p, true);
+        return new SwiftRequestParameter(p, true, "Pets.getPet");
     }
 
     @Test
@@ -178,7 +178,7 @@ class SwiftRequestParameterTest {
         final CodegenParameter p = parameter(true, true);
         p.vendorExtensions.put("guardsEmpty", true);
         decide(p);
-        assertEquals(0, new SwiftRequestParameter(p, false).emptyGuards().size());
+        assertEquals(0, new SwiftRequestParameter(p, false, "Pets.getPet").emptyGuards().size());
         assertEquals(1, row(p).emptyGuards().size());
         p.isDate = true;
         assertEquals(2, row(p).emptyGuards().size());
@@ -187,13 +187,13 @@ class SwiftRequestParameterTest {
     @Test
     void aRequiredPathValueIsCheckedByItsType() {
         final CodegenParameter p = parameter(true, true);
-        assertEquals(0, row(p).when().getOrDefault("textPathGuards", java.util.List.of()).size());
+        assertEquals(List.of(), row(p).pathGuardLines());
         p.isString = true;
-        assertEquals(1, row(p).when().getOrDefault("textPathGuards", java.util.List.of()).size());
-        assertEquals(0, row(p).when().getOrDefault("datePathGuards", java.util.List.of()).size());
+        assertEquals(List.of("try ValueSerializer.requirePathParam(\"\", "
+                + p.paramName + ", operation: \"Pets.getPet\")"), row(p).pathGuardLines());
         p.isString = false;
         p.isDate = true;
-        assertEquals(1, row(p).when().getOrDefault("datePathGuards", java.util.List.of()).size());
+        assertEquals(1, row(p).pathGuardLines().size());
         assertEquals("date", row(p).schemaType());
     }
 
@@ -239,11 +239,11 @@ class SwiftRequestParameterTest {
     void aCookieIsWrittenAsPairsForItsStyleAndCheckedOtherwise() {
         final CodegenParameter p = parameter(true, true);
         assertEquals(1, row(p).styledCookies().size());
-        assertEquals(1, row(p).unless().getOrDefault("cookieStyle", List.of()).size());
+        assertEquals(1, row(p).plainCookieBlocks().size());
         p.vendorExtensions.put("cookieStyle", true);
         decide(p);
-        assertEquals(1, row(p).when().getOrDefault("cookieStyle", List.of()).size());
-        assertEquals(0, row(p).unless().getOrDefault("cookieStyle", List.of()).size());
+        assertEquals(1, row(p).cookieStyleBlocks().size());
+        assertEquals(0, row(p).plainCookieBlocks().size());
     }
 
     @Test

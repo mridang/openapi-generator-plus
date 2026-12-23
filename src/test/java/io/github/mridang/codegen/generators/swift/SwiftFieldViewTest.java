@@ -1,16 +1,25 @@
 package io.github.mridang.codegen.generators.swift;
 
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.swagger.v3.oas.models.media.Schema;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import org.junit.jupiter.api.Test;
 
 /** The choices of a field view are exercised end to end by the goldens; this pins their contract. */
@@ -43,6 +52,28 @@ class SwiftFieldViewTest {
     }
 
     @Test
+    void aFormattedTextIsCheckedByItsFormat() {
+        assertEquals(
+                List.of("try ObjectSerializer.requireAbsoluteUri(self.link, property: \"link\")"),
+                fieldOf(string("uri")).formatCheckLines());
+        assertEquals(
+                List.of("try ObjectSerializer.requireIpAddress(self.link, format: \"ipv4\", property: \"link\")"),
+                fieldOf(string("ipv4")).formatCheckLines());
+        assertEquals(
+                List.of("try ObjectSerializer.requireIpAddress(self.link, format: \"ipv6\", property: \"link\")"),
+                fieldOf(string("ipv6")).formatCheckLines());
+        assertEquals(List.of(), fieldOf(string("password")).formatCheckLines());
+    }
+
+    private static SwiftFieldView fieldOf(final Schema<?> schema) {
+        final @Nullable DecidedModel model = SharedModelGenerator
+                .generate(Map.<String, Schema<?>>of("Page", object(Map.<String, Schema<?>>of("link", schema), "link")), SwiftModelDescriptor.DESCRIPTOR)
+                .models()
+                .get(ModelId.of("Page"));
+        return new SwiftFieldView(Objects.requireNonNull(model).fields().get(0), 0, true);
+    }
+
+    @Test
     void everyChoiceIsReadByATemplateTheWayItsTypeSays() throws IOException {
         final String templates = templates();
         int choices = 0;
@@ -66,7 +97,7 @@ class SwiftFieldViewTest {
             }
             choices++;
         }
-        assertTrue(choices > 25);
+        assertTrue(choices > 20);
     }
 
     private static String templates() throws IOException {

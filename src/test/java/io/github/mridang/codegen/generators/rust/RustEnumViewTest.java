@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.rust;
 
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.model.DecidedModel;
@@ -44,8 +45,22 @@ class RustEnumViewTest {
     @Test
     void anEnumOfItsOwnIsStandalone() {
         final RustEnumView view = view(enumOf("on", "off"));
-        assertEquals(YES, view.unless().getOrDefault("declaringField", List.of()));
+        assertEquals(YES, view.allValuesImpl());
         assertEquals(List.of(), view.declaringFields());
+    }
+
+    @Test
+    void anEnumDeclaredByAFieldHasNoImplListingItsValues() {
+        final Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("value", enumOf("on", "off"));
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        final DecidedModel holder = SharedModelGenerator.generate(components, RustModelDescriptor.DESCRIPTOR)
+                .models()
+                .get(ModelId.of("Holder"));
+        final RustEnumView nested = new RustEnumView(
+                holder.nestedEnums().get(0), new CodegenModel(), new DocText(RustModelDescriptor.DESCRIPTOR));
+        assertEquals(NO, nested.allValuesImpl());
     }
 
     @Test

@@ -138,6 +138,7 @@ import io.github.mridang.codegen.generators.files.DecidedViews;
 import io.github.mridang.codegen.generators.files.BlankLines;
 import io.github.mridang.codegen.generators.files.PendingFiles;
 import io.github.mridang.codegen.generators.files.SharedData;
+import io.github.mridang.codegen.generators.files.TransportDefaults;
 import io.github.mridang.codegen.generators.operation.DecidedOperationView;
 import io.github.mridang.codegen.generators.operation.DecidedOperation;
 import io.github.mridang.codegen.generators.operation.DecidedPagination;
@@ -760,16 +761,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Returns whether the quote character should be escaped
-     * with a backslash or stripped from input. Defaults to
-     * {@code true} (escape). Override to return {@code false}
-     * for languages that strip quotation marks.
-     */
-    protected boolean shouldEscapeQuotationMark() {
-        return true;
-    }
-
-    /**
      * Whether this language ships the optional OpenTelemetry adapter built on the call hook.
      * The templates read it as {@code hasOpenTelemetryAdapter} so one README section can show
      * the adapter or, where the language has no stable OpenTelemetry API, the recipe.
@@ -906,6 +897,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     Boolean.parseBoolean(additionalProperties.get("generateUnitTests").toString());
         }
         additionalProperties.put("generateUnitTests", generateUnitTests);
+        additionalProperties.put(TransportDefaults.KEY, new TransportDefaults());
         additionalProperties.put("hasUnitTests", emitUnitTests());
         additionalProperties.put("emitUnitTests", emitUnitTests());
         additionalProperties.put("hasOpenTelemetryAdapter", hasOpenTelemetryAdapter());
@@ -5783,6 +5775,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.remove("pagination");
         d.put("hasPagesMethod", false);
         d.put("pagesMethodName", CodeNames.pagesMethodName(op.nickname == null ? op.operationId : op.nickname));
+        d.put("pageFetchName", CodeNames.pageFetchName(httpInfoMethod(op), pageFetchPattern()));
         final DecidedPagination paged = paginationDetector.decide(op, decideBody(op));
         decidedOperations.put(op, decidedOperation(op).withPagination(paged));
         if (paged == null) {
@@ -5792,6 +5785,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         printPagination(paged, op, view);
         d.put("pagination", view);
         d.put("hasPagesMethod", true);
+    }
+
+    /**
+     * How the language names the private method that fetches one page: the method name in place of {@code %s}.
+     *
+     * @return the pattern
+     */
+    protected String pageFetchPattern() {
+        return "%sPage";
     }
 
     /**
@@ -7482,6 +7484,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Puts the default User-Agent of the client, {@code <name>/<version> (<language>)}, where the templates
+     * read it.
+     *
+     * @param name the name of the package as its registry knows it
+     * @param version the version of the package
+     */
+    protected final void putUserAgentDefault(String name, String version) {
+        final String generator = getName();
+        final String language = generator.endsWith("-plus")
+                ? generator.substring(0, generator.length() - "-plus".length())
+                : generator;
+        additionalProperties.put("userAgentDefault", name + "/" + version + " (" + language + ")");
+    }
+
+    /**
      * Returns a map whose keys describe a condition and whose values are the
      * template context flag to set when that condition is true for any
      * operation in the tag. Four key forms are supported:
@@ -7518,19 +7535,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Escapes or strips the language's quote character from
-     * generated string literals based on
-     * {@link #getQuoteChar()} and
-     * {@link #shouldEscapeQuotationMark()}.
+     * Escapes a media type for the inside of a string literal written with the language's own quote. The
+     * stock generator calls this for each declared request and response media type and for nothing else, so
+     * a quote, a backslash or a {@code $} in a media type reaches every template and view escaped (D40).
      */
     @Override
     public final String escapeQuotationMark(String input) {
-        final char q = getQuoteChar();
-        final String qs = String.valueOf(q);
-        if (shouldEscapeQuotationMark()) {
-            return input.replace(qs, "\\" + q);
-        }
-        return input.replace(qs, "");
+        return stringLiteralBody(input, getQuoteChar());
     }
 
     /**

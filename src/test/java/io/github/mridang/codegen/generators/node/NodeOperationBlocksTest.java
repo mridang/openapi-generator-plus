@@ -73,12 +73,12 @@ class NodeOperationBlocksTest {
 
     @Test
     void declaredErrorBodiesAreDecodedByStatus() {
-        assertEquals(YES, view(new CodegenOperation(), Map.of()).get("noErrorDecoderBlocks"));
+        assertEquals(List.of("undefined,"), view(new CodegenOperation(), Map.of()).get("absentErrorDecoderLines"));
         final Map<String, Object> view = view(new CodegenOperation(), Map.of("hasErrorSchemaResponses", true,
                 "errorSchemaResponses", List.of(
                         Map.of("status", "400", "schemaClassName", "A"),
                         Map.of("status", "404", "schemaClassName", "B", "isLast", true))));
-        assertEquals(NO, view.get("noErrorDecoderBlocks"));
+        assertEquals(List.of(), view.get("absentErrorDecoderLines"));
         assertEquals(List.of(Map.of("decoders", List.of(
                 Map.of("status", "400", "className", "A", "separator", ","),
                 Map.of("status", "404", "className", "B", "separator", "")))), view.get("errorDecoderBlocks"));
@@ -265,5 +265,16 @@ class NodeOperationBlocksTest {
         assertEquals(YES, objs.get("sseBlocks"));
         assertEquals(NO, objs.get("pagedBlocks"));
         assertEquals(NodeOperationBlocks.separated(List.of("UUID", "Email"), ", "), objs.get("brandImportItems"));
+    }
+
+    @Test
+    void theNoAuthSymbolIsImportedOnlyForAnAnonymousOperation() {
+        final OperationsMap anonymous = new OperationsMap();
+        anonymous.put("hasAnySecurityNoneOp", true);
+        blocks("").file(anonymous);
+        assertEquals(List.of("NO_AUTH"), anonymous.get("anonymousAuthBlocks"));
+        final OperationsMap authenticated = new OperationsMap();
+        blocks("").file(authenticated);
+        assertEquals(List.of(), authenticated.get("anonymousAuthBlocks"));
     }
 }

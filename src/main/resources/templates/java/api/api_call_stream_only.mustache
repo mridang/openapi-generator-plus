@@ -1,0 +1,60 @@
+
+    /**
+     * {{{vendorExtensions.decided.opSummaryDoc}}}
+{{#vendorExtensions.javaOp.notes}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.notes}}
+{{#vendorExtensions.javaOp.responseSummaryDocs}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.responseSummaryDocs}}
+{{>api/operation_doc_examples}}
+     *
+{{>api/operation_doc_args}}
+{{>api/operation_doc_options}}
+{{>api/operation_doc_server}}
+     * @param streamOptions the stream settings, or {@code null} for the defaults
+     * @return the open stream; close it when you stop early
+     * @throws ApiException if fails to make API call
+{{>api/operation_doc_throws}}
+     */
+{{#vendorExtensions.javaOp.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.javaOp.deprecationLines}}
+    @Override
+    public {{{returnType}}} {{vendorExtensions.op.streamMethodName}}({{#vendorExtensions.javaOp.signature}}{{lead}}{{{decidedSlot.slotText.nullableMark}}}{{{dataType}}} {{paramName}}{{/vendorExtensions.javaOp.signature}}, @Nullable StreamOptions streamOptions) {
+{{>api/operation_prelude}}
+        return {{{vendorExtensions.javaOp.sseInvokerName}}}(
+                "{{operationId}}",
+                "{{httpMethod}}",
+                path,
+                queryParams,
+                headerParams,
+                {{{vendorExtensions.javaOp.bodyArgument}}},
+                new String[] { {{#vendorExtensions.javaOp.responseTypes}}{{lead}}"{{{mediaType}}}"{{/vendorExtensions.javaOp.responseTypes}}},
+                {{{vendorExtensions.javaOp.contentTypeArgument}}},
+                {{{vendorExtensions.javaOp.authArgument}}},
+                {{{vendorExtensions.javaOp.timeoutArgument}}},
+                {{{vendorExtensions.javaOp.maxRetriesArgument}}},
+{{#vendorExtensions.javaOp.when.callTypedErrors}}
+                java.util.Map.ofEntries(
+{{#vendorExtensions.javaOp.errorFactories}}
+                        java.util.Map.entry("{{{status}}}", ({{{invokerPackage}}}.errors.ErrorFactory) {{{invokerPackage}}}.errors.{{{schemaClassName}}}::fromErrorResponse){{trail}}
+{{/vendorExtensions.javaOp.errorFactories}}
+                ),
+{{/vendorExtensions.javaOp.when.callTypedErrors}}
+{{#vendorExtensions.javaOp.untypedErrorLines}}
+                {{{.}}}
+{{/vendorExtensions.javaOp.untypedErrorLines}}
+                "{{{vendorExtensions.decided.opIdLiteral}}}",
+                "{{{vendorExtensions.decided.opUrlTemplate}}}",
+                {{{vendorExtensions.javaOp.rawQueryArgument}}},
+                {{{vendorExtensions.javaOp.streamItemArgument}}},
+{{#vendorExtensions.javaOp.when.callStreamsSse}}
+                {{{vendorExtensions.javaOp.terminatorArgument}}},
+                streamOptions);
+{{/vendorExtensions.javaOp.when.callStreamsSse}}
+{{#vendorExtensions.javaOp.when.jsonLinesCall}}
+                streamOptions,
+                {{vendorExtensions.decided.callStreamRecordSeparated}});
+{{/vendorExtensions.javaOp.when.jsonLinesCall}}
+    }

@@ -1,0 +1,69 @@
+	formBody := make(map[string]any)
+	if options != nil {
+{{#formParams}}
+{{#vendorExtensions.go.when.requiredStyledFields}}
+		{
+			/* The field's Encoding Object declares style or explode: the value is
+			 * styled exactly as a query parameter, and the form encoder writes the
+			 * result (a joined string, or a list that repeats the key). */
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goFormAllowReserved}})
+		}
+{{/vendorExtensions.go.when.requiredStyledFields}}
+{{#vendorExtensions.go.requiredPlainFieldLines}}
+		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.go.encodedOpen}}}{{{vendorExtensions.go.formOpen}}}options.{{nameInPascalCase}}{{{vendorExtensions.go.formClose}}}{{{vendorExtensions.go.encodedClose}}}
+{{/vendorExtensions.go.requiredPlainFieldLines}}
+{{#vendorExtensions.go.when.requiredCheckedFields}}
+{{#vendorExtensions.go.checkedParts}}
+		{
+			/* D297, D298: the caller's content type is checked against the declared types, and the caller's
+			 * headers are checked for control characters, before the part is written. */
+			checked, checkedErr := checkedPart("{{{vendorExtensions.wireLiteral}}}", {{{checkedValue}}}, "{{{declaredType}}}", {{{chosenOption}}}, {{{allowedTypes}}}, {{{fixedHeaders}}}{{{suppliedHeaders}}})
+			if checkedErr != nil {
+				return nil, checkedErr
+			}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{nestedPrefix}}}checked{{{nestedSuffix}}}
+		}
+{{/vendorExtensions.go.checkedParts}}
+{{/vendorExtensions.go.when.requiredCheckedFields}}
+{{#vendorExtensions.go.when.optionalFileFields}}
+		if options.{{nameInPascalCase}} != nil {
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.go.encodedOpen}}}{{{vendorExtensions.go.formOpen}}}options.{{nameInPascalCase}}{{{vendorExtensions.go.formClose}}}{{{vendorExtensions.go.encodedClose}}}
+		}
+{{/vendorExtensions.go.when.optionalFileFields}}
+{{#vendorExtensions.go.when.optionalValueFields}}
+		if options.{{nameInPascalCase}} != nil {
+{{#vendorExtensions.go.formStyledFieldLines}}
+			{
+				/* The field's Encoding Object declares style or explode: the value is
+				 * styled exactly as a query parameter, and the form encoder writes the
+				 * result (a joined string, or a list that repeats the key). */
+				styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", *options.{{nameInPascalCase}}, "query", "{{{vendorExtensions.decided.schemaTag}}}", "", "{{style}}", {{isExplode}})
+				if styledErr != nil {
+					return nil, styledErr
+				}
+				formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{vendorExtensions.goFormAllowReserved}})
+			}
+{{/vendorExtensions.go.formStyledFieldLines}}
+{{#vendorExtensions.go.formPlainFieldLines}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{vendorExtensions.go.encodedOpen}}}{{{vendorExtensions.go.formOpen}}}*options.{{nameInPascalCase}}{{{vendorExtensions.go.formClose}}}{{{vendorExtensions.go.encodedClose}}}
+{{/vendorExtensions.go.formPlainFieldLines}}
+		}
+{{/vendorExtensions.go.when.optionalValueFields}}
+{{#vendorExtensions.go.when.optionalCheckedFields}}
+		if options.{{nameInPascalCase}} != nil {
+{{#vendorExtensions.go.checkedParts}}
+			checked, checkedErr := checkedPart("{{{vendorExtensions.wireLiteral}}}", {{{checkedValue}}}, "{{{declaredType}}}", {{{chosenOption}}}, {{{allowedTypes}}}, {{{fixedHeaders}}}{{{suppliedHeaders}}})
+			if checkedErr != nil {
+				return nil, checkedErr
+			}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{{nestedPrefix}}}checked{{{nestedSuffix}}}
+{{/vendorExtensions.go.checkedParts}}
+		}
+{{/vendorExtensions.go.when.optionalCheckedFields}}
+{{/formParams}}
+	}
+	var requestBody any = formBody

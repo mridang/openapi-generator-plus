@@ -1,0 +1,186 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace {{packageName}}.Models;
+
+{{#vendorExtensions.cs.descriptionTexts}}
+/// <summary>
+/// {{{open}}}{{{first}}}{{{close}}}
+/// </summary>
+{{/vendorExtensions.cs.descriptionTexts}}
+{{#vendorExtensions.cs.deprecationRemarkLines}}
+{{{.}}}
+{{/vendorExtensions.cs.deprecationRemarkLines}}
+{{#vendorExtensions.cs.externalLinks}}
+/// <seealso href="{{{url}}}">{{#linkTexts}}{{{open}}}{{{first}}}{{{close}}}{{/linkTexts}}</seealso>
+{{/vendorExtensions.cs.externalLinks}}
+{{#vendorExtensions.cs.deprecatedAttributeLines}}
+{{{.}}}
+{{/vendorExtensions.cs.deprecatedAttributeLines}}
+{{#vendorExtensions.cs.when.discriminated}}
+[JsonConverter(typeof({{classname}}Converter))]
+public abstract record {{classname}}
+{
+    private sealed class {{classname}}Converter : JsonConverter<{{classname}}>
+    {
+        public override {{classname}}? Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
+        {
+            using JsonDocument doc = JsonDocument.ParseValue(ref reader);
+            string raw = doc.RootElement.GetRawText();
+            {{#vendorExtensions.cs.discriminatorDefaults}}
+            /* defaultMapping (D187): a missing or unlisted value is the default variant. */
+            string? found = doc.RootElement.ValueKind == JsonValueKind.Object
+                && doc.RootElement.TryGetProperty("{{{vendorExtensions.decided.discriminatorLiteral}}}", out JsonElement probe)
+                && probe.ValueKind == JsonValueKind.String ? probe.GetString() : null;
+            bool listed = found switch
+            {
+                {{#vendorExtensions.decided.variants}}
+                "{{{discriminatorValueLiteral}}}" => true,
+                {{/vendorExtensions.decided.variants}}
+                _ => false,
+            };
+            if (!listed)
+            {
+                return JsonSerializer.Deserialize<{{vendorExtensions.discriminatorDefault}}>(raw, options);
+            }
+            {{/vendorExtensions.cs.discriminatorDefaults}}
+            if (doc.RootElement.TryGetProperty("{{{vendorExtensions.decided.discriminatorLiteral}}}", out JsonElement disc))
+            {
+                if (disc.ValueKind == JsonValueKind.Null)
+                {
+                    throw new JsonException(
+                        "Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}'");
+                }
+                if (disc.ValueKind != JsonValueKind.String)
+                {
+                    throw new JsonException(
+                        $"Discriminator property '{{{vendorExtensions.cs.discriminatorInterpolated}}}' of {{classname}} must be a string, got {disc.ValueKind}");
+                }
+                string? discValue = disc.GetString();
+                return discValue switch
+                {
+                    {{#vendorExtensions.cs.derivedVariants}}
+                    "{{{discriminatorValueLiteral}}}" => JsonSerializer.Deserialize<{{{typeText}}}>(raw, options),
+                    {{/vendorExtensions.cs.derivedVariants}}
+                    _ => throw new JsonException(
+                        $"Unknown discriminator value for {{classname}}: '{discValue}'")
+                };
+            }
+            throw new JsonException("Missing discriminator property '{{{vendorExtensions.decided.discriminatorLiteral}}}'");
+        }
+
+        public override void Write(Utf8JsonWriter writer, {{classname}} value, JsonSerializerOptions options)
+        {
+            JsonSerializer.Serialize(writer, value, value.GetType(), options);
+        }
+    }
+}
+{{/vendorExtensions.cs.when.discriminated}}
+{{#vendorExtensions.cs.when.undiscriminated}}
+[JsonConverter(typeof({{classname}}Converter))]
+public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{packageName}}.IOneOfWrapper
+{
+    /// <summary>The wrapped variant. The wrapper is immutable: to change it, build another one.</summary>
+    public object? ActualInstance { get; } = value;
+{{#vendorExtensions.cs.variantRows}}
+
+    /// <summary>Wraps a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c> value as this union.</summary>
+    /// <param name="value">The variant value.</param>
+    /// <returns>A union holding <paramref name="value"/>.</returns>
+    public static {{classname}} From{{name}}({{{typeText}}} value)
+    {
+        return new {{classname}}(value);
+    }
+
+    /// <summary>Whether the wrapped variant is a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c>.</summary>
+    /// <returns>True when it is.</returns>
+    public bool Is{{name}}()
+    {
+        return ActualInstance is {{{patternText}}};
+    }
+
+    /// <summary>The wrapped variant as a <c>{{#typeTexts}}{{{open}}}{{{first}}}{{{close}}}{{/typeTexts}}</c>.</summary>
+    /// <returns>The variant, or null when another variant is wrapped.</returns>
+    public {{{typeText}}}? As{{name}}()
+    {
+        return ActualInstance is {{{patternText}}} variant ? variant : null;
+    }
+{{/vendorExtensions.cs.variantRows}}
+
+    bool global::{{packageName}}.IOneOfWrapper.HoldsVariant =>
+        false
+{{#vendorExtensions.decided.variants}}
+        || ActualInstance is {{{patternText}}}
+{{/vendorExtensions.decided.variants}}
+        ;
+
+    /// <summary>Value equality on the wrapped variant.</summary>
+    public bool Equals({{classname}}? other)
+    {
+        return other is not null
+            && (ReferenceEquals(this, other)
+                || global::{{packageName}}.ObjectSerializer.StructuralEquals(ActualInstance, other.ActualInstance));
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as {{classname}});
+    }
+
+    public override int GetHashCode()
+    {
+        return global::{{packageName}}.ObjectSerializer.StructuralHashCode(ActualInstance);
+    }
+
+    private sealed class {{classname}}Converter : JsonConverter<{{classname}}>
+    {
+        public override {{classname}}? Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
+        {
+            using JsonDocument doc = JsonDocument.ParseValue(ref reader);
+            string raw = doc.RootElement.GetRawText();
+            {{#vendorExtensions.cs.dispatches}}
+            /* The document tells the variants apart by this property, so its value decides and not the shape. */
+            string? found = doc.RootElement.ValueKind == JsonValueKind.Object
+                && doc.RootElement.TryGetProperty("{{property}}", out JsonElement tag)
+                && tag.ValueKind == JsonValueKind.String ? tag.GetString() : null;
+            object? variant = found switch
+            {
+                {{#entries}}
+                "{{value}}" => JsonSerializer.Deserialize<{{{variantType}}}>(raw, options),
+                {{/entries}}
+                {{{fallback}}}
+                {{#refusals}}
+                _ => throw new JsonException($"Unknown discriminator value for {{classname}}: '{found}'"),
+                {{/refusals}}
+            };
+            return new {{classname}}(variant!);
+            {{/vendorExtensions.cs.dispatches}}
+            {{#vendorExtensions.cs.trials}}
+            /* Variants are tried in schema declaration order (composedSchemas
+             * keeps it; the bare oneOf set is alphabetical); first match wins. */
+            {{#vendorExtensions.decided.variants}}
+            try { return new {{classname}}(JsonSerializer.Deserialize<{{{typeText}}}>(raw, options)!); }
+            catch (JsonException) { }
+            {{/vendorExtensions.decided.variants}}
+            /* No schema in the union matched — throw rather than silently
+             * store a raw value (or, like Dart, an empty object). The 7-SDK
+             * majority (Python/Swift/Dart/Go/Rust plus Java/Kotlin/Node here)
+             * surfaces oneOf no-match as a deserialize error so data-shape
+             * bugs fail loudly instead of producing type-confused data. */
+            throw new JsonException(
+                $"JSON did not match any schema in the {{classname}} union: {raw}");
+            {{/vendorExtensions.cs.trials}}
+        }
+
+        public override void Write(Utf8JsonWriter writer, {{classname}} value, JsonSerializerOptions options)
+        {
+            if (!((global::{{packageName}}.IOneOfWrapper)value).HoldsVariant)
+            {
+                throw new JsonException(
+                    $"A value of type {value.ActualInstance?.GetType().Name ?? "null"} is not a variant of the {{classname}} union");
+            }
+            JsonSerializer.Serialize(writer, value.ActualInstance, options);
+        }
+    }
+}
+{{/vendorExtensions.cs.when.undiscriminated}}

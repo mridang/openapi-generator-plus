@@ -10,22 +10,23 @@ import org.junit.jupiter.api.Test;
 class SwiftFileHeaderTest {
 
     private final Map<String, Object> properties = new HashMap<>();
-    private final SwiftFileHeader header = new SwiftFileHeader(properties, text -> "<" + text + ">");
+    private final SwiftFileHeader header = new SwiftFileHeader(
+            properties, text -> "<" + text + ">", text -> "<" + text + ">");
 
     @Test
     void theTitleLineIsPrintedOnlyWithATitle() {
-        assertEquals(List.of(), header.when().getOrDefault("appNamesFlag", java.util.List.of()));
+        assertEquals(List.of(), header.appNameLines());
         properties.put("appName", "");
-        assertEquals(List.of(), header.when().getOrDefault("appNamesFlag", java.util.List.of()));
+        assertEquals(List.of(), header.appNameLines());
         properties.put("appName", "Pets");
-        assertEquals(1, header.when().getOrDefault("appNamesFlag", java.util.List.of()).size());
+        assertEquals(List.of("// <Pets>"), header.appNameLines());
     }
 
     @Test
     void theDescriptionLineIsPrintedOnlyWithADescription() {
-        assertEquals(false, header.descriptions());
+        assertEquals(List.of(), header.descriptionLines());
         properties.put("appDescriptionProse", "All pets");
-        assertEquals(true, header.descriptions());
+        assertEquals(List.of("// <All pets>"), header.descriptionLines());
     }
 
     @Test

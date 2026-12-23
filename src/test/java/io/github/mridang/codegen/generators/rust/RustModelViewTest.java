@@ -11,13 +11,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.github.mridang.codegen.generators.model.DocText;
 import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.PipelineInput;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.ExternalDocumentation;
 import io.swagger.v3.oas.models.media.ComposedSchema;
+import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.UnaryOperator;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenModel;
 
@@ -86,7 +90,7 @@ class RustModelViewTest {
         assertEquals(true, view.exclusiveUnionShape());
         assertEquals(true, view.plainUnion());
         assertEquals(false, view.mappedUnion());
-        assertEquals(YES, view.unless().getOrDefault("discriminatorDefault", List.of()));
+        assertEquals(NO, view.when().getOrDefault("discriminatorDefault", List.of()));
         assertEquals(List.of(), view.defaultVariants());
         assertEquals(2, view.decodedVariants().size());
         assertEquals(YES, view.decodedVariants().get(1).get("plain"));
@@ -194,9 +198,9 @@ class RustModelViewTest {
     void aPasswordIsMaskedInDebug() {
         final RustModelView view = view(struct(primitive("string", "password")));
         assertEquals(YES, view.when().getOrDefault("hasSecrets", List.of()));
-        assertEquals(NO, view.unless().getOrDefault("hasSecrets", List.of()));
+        assertEquals(YES, view.when().getOrDefault("hasSecrets", List.of()));
         assertEquals("&\"***\"", view.debugFields().get(0).get("value"));
-        assertEquals(YES, view(struct(string(null))).unless().getOrDefault("hasSecrets", List.of()));
+        assertEquals(NO, view(struct(string(null))).when().getOrDefault("hasSecrets", List.of()));
         final Map<String, Object> shown = view(struct(string(null))).debugFields().get(0);
         assertEquals("&self." + shown.get("label"), shown.get("value"));
     }
@@ -222,5 +226,95 @@ class RustModelViewTest {
         assertEquals("secret", view.debugFields().get(0).get("label"));
         assertEquals("type", view.debugFields().get(1).get("label"));
         assertEquals("&self.r#type", view.debugFields().get(1).get("value"));
+    }
+
+    @Test
+    void aDeprecatedSchemaIsMarkedDeprecated() {
+        final RustModelView view = view(struct(string(null)));
+        view.model().note(true, List.of());
+        assertEquals(List.of("#[deprecated(note = \"This schema is deprecated.\")]"), view.schemaDeprecationLines());
+    }
+
+    @Test
+    void aSchemaThatIsNotDeprecatedHasNoDeprecationAttribute() {
+        assertEquals(List.of(), view(struct(string(null))).schemaDeprecationLines());
+    }
+
+    @Test
+    void anOpenSchemaWithPlainValuesIsWrittenThroughTheSerializer() {
+        final Schema<?> open = struct(string(null));
+        open.setAdditionalProperties(string(null));
+        assertEquals(List.of("crate::object_serializer::serialize_extras(value, DECLARED, serializer)"),
+                view(open).openPlainLines());
+    }
+
+    @Test
+    void aClosedSchemaIsNotWrittenThroughThePlainSerializer() {
+        final Schema<?> closed = struct(string(null));
+        closed.setAdditionalProperties(false);
+        assertEquals(List.of(), view(closed).openPlainLines());
+    }
+
+    @Test
+    void anOpenSchemaWithBytesIsNotWrittenThroughThePlainSerializer() {
+        final Schema<?> open = struct(string(null));
+        open.setAdditionalProperties(primitive("string", "byte"));
+        assertEquals(List.of(), view(open).openPlainLines());
+    }
+
+    @Test
+    void anOpenSchemaPrintsItsAdditionalPropertiesInTheDebugImpl() {
+        final Schema<?> open = struct(string(null));
+        open.setAdditionalProperties(string(null));
+        assertEquals(List.of(".field(\"additional_properties\", &self.additional_properties)"),
+                view(open).additionalPropertiesDebugLines());
+    }
+
+    @Test
+    void aClosedSchemaPrintsNoAdditionalPropertiesInTheDebugImpl() {
+        final Schema<?> closed = struct(string(null));
+        closed.setAdditionalProperties(false);
+        assertEquals(List.of(), view(closed).additionalPropertiesDebugLines());
+    }
+
+    @Test
+    void anOpenSchemaStartsItsAdditionalPropertiesEmpty() {
+        final Schema<?> open = struct(string(null));
+        open.setAdditionalProperties(string(null));
+        assertEquals(List.of("additional_properties: std::collections::HashMap::new(),"),
+                view(open).additionalPropertiesInitLines());
+    }
+
+    @Test
+    void aClosedSchemaHasNoAdditionalPropertiesToStart() {
+        final Schema<?> closed = struct(string(null));
+        closed.setAdditionalProperties(false);
+        assertEquals(List.of(), view(closed).additionalPropertiesInitLines());
+    }
+
+    @Test
+    void aSchemaWithoutADiscriminatorDefaultHasTheErrorArms() {
+        assertEquals(YES, view(struct(string(null))).discriminatorErrorBlock());
+    }
+
+    @Test
+    void aSchemaWithADiscriminatorDefaultHasNoErrorArms() {
+        final ComposedSchema union = new ComposedSchema();
+        union.setOneOf((List) List.of(ref("Left"), ref("Right")));
+        union.setDiscriminator(new Discriminator().propertyName("kind"));
+        final Map<String, Schema<?>> leftProps = new LinkedHashMap<>();
+        leftProps.put("kind", string(null));
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", union);
+        components.put("Left", object(leftProps, "kind"));
+        components.put("Right", object(leftProps, "kind"));
+        final PipelineInput input = new PipelineInput(UnaryOperator.identity(), Map.of(), Set.of(), Map.of(),
+                UnaryOperator.identity(), Map.of("Holder", "Left"));
+        model.vendorExtensions.put("decided", SharedModelGenerator
+                .generate(components, RustModelDescriptor.DESCRIPTOR, input)
+                .models()
+                .get(ModelId.of("Holder")));
+        assertEquals(NO, new RustModelView(model, new DocText(RustModelDescriptor.DESCRIPTOR))
+                .discriminatorErrorBlock());
     }
 }

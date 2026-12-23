@@ -87,7 +87,7 @@
         }
 {{/plainCheck}}
 {{/vendorExtensions.javaRequest.cookieChecks}}
-        String path{{#vendorExtensions.javaRequest.when.literalPath}} = "{{{vendorExtensions.decided.opUrlTemplate}}}";{{/vendorExtensions.javaRequest.when.literalPath}}{{#vendorExtensions.javaRequest.when.templatedPath}} =
+        String path{{{vendorExtensions.javaRequest.literalPathAssignment}}}{{#vendorExtensions.javaRequest.when.templatedPath}} =
                 "{{{vendorExtensions.decided.opUrlTemplate}}}"{{#vendorExtensions.javaRequest.pathValues}}{{#contentValue}}
                         .replace(
                                 {{{pathPlaceholder}}},
@@ -275,40 +275,7 @@
 
 {{/vendorExtensions.javaRequest.when.formFlag}}
 {{#vendorExtensions.javaOp.when.selectableContentType}}
-        /* This operation declares more than one request content-type. The
-         * optional {@code requestContentType} selector lets the caller pick
-         * among the declared types; when unset (null) it defaults to the first
-         * declared type, preserving the historical single-type behaviour. An
-         * unrecognised selector is rejected client-side so a typo never rides
-         * the wire as an undeclared Content-Type. */
-        String effectiveRequestContentType = "{{{vendorExtensions.op.effectiveConsumes}}}";
-        if (requestContentType != null) {
-            java.util.List<String> declaredContentTypes =
-                    java.util.List.of({{#vendorExtensions.javaOp.requestTypes}}{{lead}}"{{{mediaType}}}"{{/vendorExtensions.javaOp.requestTypes}});
-{{#vendorExtensions.javaOp.when.mediaRangeCheck}}
-            /* D216: a concrete type inside a declared media range is accepted;
-             * a range itself is never sent as a Content-Type. */
-            String chosenEssence = requestContentType.split(";", 2)[0].trim().toLowerCase(java.util.Locale.ROOT);
-            int chosenSlash = chosenEssence.indexOf('/');
-            boolean chosenConcrete = chosenSlash > 0 && chosenSlash == chosenEssence.lastIndexOf('/')
-                    && chosenSlash < chosenEssence.length() - 1
-                    && chosenEssence.indexOf('*') < 0 && chosenEssence.indexOf(' ') < 0;
-            boolean inDeclaredRange = chosenConcrete
-                    && java.util.stream.Stream.of({{#vendorExtensions.javaOp.mediaRangePrefixes}}{{lead}}"{{prefix}}"{{/vendorExtensions.javaOp.mediaRangePrefixes}}).anyMatch(chosenEssence::startsWith);
-            if (requestContentType.indexOf('*') >= 0
-                    || !(declaredContentTypes.contains(requestContentType) || inDeclaredRange)) {
-{{/vendorExtensions.javaOp.when.mediaRangeCheck}}
-{{#vendorExtensions.javaOp.when.exactContentTypeCheck}}
-            if (!declaredContentTypes.contains(requestContentType)) {
-{{/vendorExtensions.javaOp.when.exactContentTypeCheck}}
-                throw new IllegalArgumentException(
-                        "Unsupported request content-type '"
-                                + requestContentType
-                                + "' for {{operationId}}; declared types are "
-                                + declaredContentTypes);
-            }
-            effectiveRequestContentType = requestContentType;
-        }
+{{>api/operation_prelude_selectable_content_type}}
 {{/vendorExtensions.javaOp.when.selectableContentType}}
 {{#vendorExtensions.javaOp.when.callOptionsOptional}}
         Integer callTimeout = options != null ? options.timeout() : null;

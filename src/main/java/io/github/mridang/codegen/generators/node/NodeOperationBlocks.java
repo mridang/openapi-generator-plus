@@ -92,12 +92,13 @@ final class NodeOperationBlocks {
                 {"hasPagedOperation", "pagedBlocks"}, {"hasBinaryUpload", "binaryUploadBlocks"},
                 {"hasBinaryStream", "binaryStreamBlocks"}, {"hasJsonLinesStream", "jsonLinesBlocks"},
                 {"hasSseStream", "sseBlocks"}, {"hasStreamOptions", "streamOptionsBlocks"},
-                {"hasAnySecurityNoneOp", "noAuthBlocks"}, {"usesObjectSerializer", "objectSerializerBlocks"},
+                {"usesObjectSerializer", "objectSerializerBlocks"},
                 {"usesValueSerializer", "valueSerializerBlocks"}, {"hasDeepInputBody", "deepInputBlocks"},
                 {"hasTemporalImport", "temporalBlocks"}, {"hasBrandImports", "brandBlocks"},
                 {"imports", "modelImportBlocks"}, {"errorSchemaImports", "errorImportBlocks"}}) {
             objs.put(flag[1], when(objs.get(flag[0])));
         }
+        objs.put("anonymousAuthBlocks", OptionalBlock.of(on(objs.get("hasAnySecurityNoneOp")) ? "NO_AUTH" : null));
         objs.put("brandImportItems", separated(list(objs.get("brandImports")), ", "));
         objs.put("modelImportItems", separated(list(objs.get("imports")), ", "));
         objs.put("errorImportItems", separated(list(objs.get("errorSchemaImports")), ", "));
@@ -341,7 +342,7 @@ final class NodeOperationBlocks {
             view.put("bodyTypeLiterals", types);
         }
         final boolean decodes = on(decided.get("hasErrorSchemaResponses"));
-        view.put("noErrorDecoderBlocks", OptionalBlock.when(!decodes));
+        view.put("absentErrorDecoderLines", OptionalBlock.of(decodes ? null : "undefined,"));
         final List<Map<String, Object>> decoders = new ArrayList<>();
         for (final Object entry : decodes ? list(decided.get("errorSchemaResponses")) : List.of()) {
             final Map<?, ?> response = (Map<?, ?>) entry;

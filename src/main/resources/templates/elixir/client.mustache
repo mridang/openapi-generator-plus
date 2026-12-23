@@ -102,7 +102,7 @@ defmodule {{moduleName}}.{{clientClassName}} do
     * `transport_options` - HTTP transport configuration (proxy, TLS, timeouts,
       etc.).
     * `schemes` - A keyword list with one optional credential per security
-      scheme, named after the scheme{{#decided.clientWhen.hasClientSchemes}} ({{#ex.clientSchemes}}`{{snakeName}}`{{spacedComma}}{{/ex.clientSchemes}}){{/decided.clientWhen.hasClientSchemes}}. An operation
+      scheme, named after the scheme{{{ex.clientSchemeNote}}}. An operation
       uses the credential of the first scheme its spec lists that is given
       here. A key that is not a scheme of this API raises `ArgumentError`. The
       base URL comes from the first credential given, `authenticator` first.

@@ -1,0 +1,171 @@
+    /// Lists the items of {{operationId}} as a lazy [`Paginator`] instead of one page.
+    ///
+    /// No request is sent until you first poll the items or the pages, and each
+    /// next page is requested only when you ask for more. Every page is an
+    /// ordinary call of [`{{vendorExtensions.op.httpInfoName}}`](Self::{{vendorExtensions.op.httpInfoName}}),
+    /// with the same options on each page.
+{{#vendorExtensions.rust.when.pagingToken}}
+    /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is where the list starts, and
+    /// the page after each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned.
+{{/vendorExtensions.rust.when.pagingToken}}
+{{#vendorExtensions.rust.when.pagingId}}
+    /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is where the list starts, and
+    /// the page after each one is requested with the `{{vendorExtensions.op.pagination.responsePropertyName}}` it returned.
+    /// The list ends when `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false.
+{{/vendorExtensions.rust.when.pagingId}}
+{{#vendorExtensions.rust.when.pagingOffset}}
+    /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is the offset where the list starts,
+    /// and the offset of each next page is the offset plus the items received. The list ends on an empty page{{{vendorExtensions.rust.hasMoreClause}}}.
+{{/vendorExtensions.rust.when.pagingOffset}}
+{{#vendorExtensions.rust.when.pagingPage}}
+    /// The `{{vendorExtensions.op.pagination.requestParamName}}` of the options is the page where the list starts,
+    /// and the page after each one is the page after the one just read. The list ends on an empty page{{{vendorExtensions.rust.hasMoreClause}}}.
+{{/vendorExtensions.rust.when.pagingPage}}
+{{#vendorExtensions.rust.when.pagingLink}}
+    /// The page after each one is the `rel="next"` link of its `Link` header,
+    /// followed only within the origin of the client.
+{{/vendorExtensions.rust.when.pagingLink}}
+{{#vendorExtensions.rust.pagingBodyDocLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.pagingBodyDocLines}}
+{{#vendorExtensions.rust.deprecationLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.deprecationLines}}
+    pub fn {{vendorExtensions.op.pagesMethodName}}(
+        &self,
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declare}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declare}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.declareOptions}}
+        {{{.}}}
+{{/decidedSlot.slotLines.declareOptions}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+
+{{#vendorExtensions.rust.contentTypeParameterLines}}
+        {{{.}}}
+{{/vendorExtensions.rust.contentTypeParameterLines}}
+    ) -> Paginator<{{{vendorExtensions.op.pagination.paginatorItem}}}, {{{vendorExtensions.rust.paginatorPageKey}}}, {{{returnType}}}> {
+        let api = self.clone();
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.baseOptionsLine}}
+        {{{.}}}
+{{/decidedSlot.slotLines.baseOptionsLine}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.rust.contentTypeOwnedLines}}
+        {{{.}}}
+{{/vendorExtensions.rust.contentTypeOwnedLines}}
+{{#vendorExtensions.rust.when.cursorPaged}}
+        Paginator::of_cursor(
+            base_options.as_ref().and_then(|options| options.{{vendorExtensions.op.pagination.requestParamName}}{{{vendorExtensions.rust.cursorCloneSuffix}}}),
+            move |cursor: Option<{{{vendorExtensions.op.pagination.cursorType}}}>| -> PageFuture<{{{returnType}}}> {
+                let api = api.clone();
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.cloneLine}}
+                {{{.}}}
+{{/decidedSlot.slotLines.cloneLine}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.rust.contentTypeCloneLines}}
+                {{{.}}}
+{{/vendorExtensions.rust.contentTypeCloneLines}}
+                let mut page_options = base_options.clone();
+{{#vendorExtensions.rust.optionalOptionsSlots}}
+                if page_options.is_some() || cursor.is_some() {
+                    page_options.get_or_insert_with({{{dataType}}}::new).{{vendorExtensions.op.pagination.requestParamName}} = cursor;
+                }
+{{/vendorExtensions.rust.optionalOptionsSlots}}
+{{#vendorExtensions.rust.requiredOptionsSlots}}
+                if let Some(page_options) = page_options.as_mut() {
+                    page_options.{{vendorExtensions.op.pagination.requestParamName}} = cursor;
+                }
+{{/vendorExtensions.rust.requiredOptionsSlots}}
+                Box::pin(async move {
+                    api.{{vendorExtensions.op.httpInfoName}}(
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardPage}}
+                        {{{.}}}
+{{/decidedSlot.slotLines.forwardPage}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+
+{{#vendorExtensions.rust.contentTypeDerefArgumentLines}}
+                        {{{.}}}
+{{/vendorExtensions.rust.contentTypeDerefArgumentLines}}
+                    )
+                    .await
+                })
+            },
+            |page: &{{{returnType}}}| page.{{vendorExtensions.op.pagination.itemsPropertyName}}.items_of(),
+{{#vendorExtensions.rust.pagingTokenClosureLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.pagingTokenClosureLines}}
+{{#vendorExtensions.rust.pagingIdClosureLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.pagingIdClosureLines}}
+{{#vendorExtensions.rust.pagingOffsetClosureLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.pagingOffsetClosureLines}}
+{{#vendorExtensions.rust.pagingPageClosureLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.pagingPageClosureLines}}
+{{#vendorExtensions.rust.moreClosureLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.moreClosureLines}}
+{{#vendorExtensions.rust.alwaysMoreClosureLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.alwaysMoreClosureLines}}
+            "{{{vendorExtensions.decided.opUrlTemplate}}}".to_string(),
+        )
+{{/vendorExtensions.rust.when.cursorPaged}}
+{{#vendorExtensions.rust.when.urlPagedFlag}}
+        Paginator::{{{vendorExtensions.rust.paginatorConstructor}}}(
+            self.base.base_url().to_string(),
+            move |page_url: Option<String>| -> PageFuture<{{{returnType}}}> {
+                let api = api.clone();
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.cloneLine}}
+                {{{.}}}
+{{/decidedSlot.slotLines.cloneLine}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+{{#vendorExtensions.rust.contentTypeCloneLines}}
+                {{{.}}}
+{{/vendorExtensions.rust.contentTypeCloneLines}}
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.pageOptionsLine}}
+                {{{.}}}
+{{/decidedSlot.slotLines.pageOptionsLine}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+                Box::pin(async move {
+                    api.{{vendorExtensions.op.helperName}}_invoke(
+{{#vendorExtensions.decided.opSignatureArgs}}
+{{#decidedSlot.slotLines.forwardPage}}
+                        {{{.}}}
+{{/decidedSlot.slotLines.forwardPage}}
+{{/vendorExtensions.decided.opSignatureArgs}}
+
+{{#vendorExtensions.rust.contentTypeDerefArgumentLines}}
+                        {{{.}}}
+{{/vendorExtensions.rust.contentTypeDerefArgumentLines}}
+{{#vendorExtensions.rust.singleContentTypeNoneLines}}
+                        {{{.}}}
+{{/vendorExtensions.rust.singleContentTypeNoneLines}}
+                        page_url.as_deref(),
+                    )
+                    .await
+                    .map_err(crate::Error::from)
+                })
+            },
+{{#vendorExtensions.rust.itemsFromBodyClosureLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.itemsFromBodyClosureLines}}
+{{#vendorExtensions.rust.itemsFromPropertyClosureLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.itemsFromPropertyClosureLines}}
+{{#vendorExtensions.rust.nextUrlClosureLines}}
+            {{{.}}}
+{{/vendorExtensions.rust.nextUrlClosureLines}}
+            "{{{vendorExtensions.decided.opUrlTemplate}}}".to_string(),
+        )
+{{/vendorExtensions.rust.when.urlPagedFlag}}
+    }

@@ -3,9 +3,9 @@
      * value) and is always written on encode, as null when the value is None. */
     #[serde(rename = "{{{wireLiteral}}}"{{{vendorExtensions.rust.requiredNullableSerdeTail}}})]
 {{/vendorExtensions.rust.when.requiredNullableFlag}}
-{{#vendorExtensions.rust.when.requiredValue}}
-    #[serde(rename = "{{{wireLiteral}}}"{{{vendorExtensions.rust.requiredValueSerdeTail}}})]
-{{/vendorExtensions.rust.when.requiredValue}}
+{{#vendorExtensions.rust.requiredValueSerdeLines}}
+    {{{.}}}
+{{/vendorExtensions.rust.requiredValueSerdeLines}}
 {{#vendorExtensions.rust.when.optionalFlag}}
     {{! An optional field with a custom `with =` (de)serializer needs `default`
         too: serde's `with` overrides Option's built-in absent-as-None handling,

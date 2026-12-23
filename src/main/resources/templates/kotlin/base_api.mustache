@@ -24,9 +24,9 @@ import {{invokerPackage}}.TraceContextUtil
 import {{invokerPackage}}.ValueSerializer
 import {{invokerPackage}}.isReplayableRequestBody
 import {{invokerPackage}}.auth.Authenticator
-{{#kotlinClient.hasDigestAuth}}
-import {{invokerPackage}}.auth.DigestAuthenticator
-{{/kotlinClient.hasDigestAuth}}
+{{#kotlinClient.digestAuthenticatorImportLines}}
+{{{.}}}
+{{/kotlinClient.digestAuthenticatorImportLines}}
 import {{invokerPackage}}.auth.HttpAwareAuthenticator
 import {{invokerPackage}}.auth.NoAuth
 import io.ktor.http.encodeURLParameter

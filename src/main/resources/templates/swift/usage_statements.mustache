@@ -18,6 +18,6 @@ try await client.{{property}}.{{operationId}}()
 {{/voids}}
 {{/calls}}
 {{/swiftClient.exampleCalls}}
-{{#swiftClient.when.noExampleCalls}}
-client.close()
-{{/swiftClient.when.noExampleCalls}}
+{{#swiftClient.closeOnlyCallLines}}
+{{{.}}}
+{{/swiftClient.closeOnlyCallLines}}

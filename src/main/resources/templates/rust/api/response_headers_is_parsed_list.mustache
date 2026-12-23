@@ -1,0 +1,27 @@
+            {{varName}}: headers
+                .get("{{{wireLiteral}}}")
+                .as_deref()
+                .map(|raw| {
+                    raw.split(',')
+                        .map(|item| {
+                            let item = item.trim();
+{{#parseFromTextLines}}
+                            {{{.}}}
+{{/parseFromTextLines}}
+{{#decided.when.isNumber}}
+                            item.parse::<{{{itemDataType}}}>()
+                                .ok()
+                                .filter(|value| value.is_finite())
+                                .ok_or_else(|| invalid("{{{wireLiteral}}}", "{{kind}}", item))
+{{/decided.when.isNumber}}
+{{#decided.when.isBoolean}}
+                            match item {
+                                "true" => Ok(true),
+                                "false" => Ok(false),
+                                _ => Err(invalid("{{{wireLiteral}}}", "{{kind}}", item)),
+                            }
+{{/decided.when.isBoolean}}
+                        })
+                        .collect::<Result<{{{fieldType}}}, SerializationException>>()
+                })
+                .transpose()?,

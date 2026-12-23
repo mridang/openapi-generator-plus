@@ -212,13 +212,13 @@ public final class GoOperationView {
     }
 
     /** One item when a usage snippet of the operation imports the models. */
-    public boolean snippetModelImports() {
-        return modelBody();
+    public List<Boolean> snippetModelImportLines() {
+        return OptionalBlock.when(modelBody());
     }
 
     /** One item when a usage snippet of the operation imports the options structs. */
-    public boolean snippetOptionsImports() {
-        return signature().stream().anyMatch(arg -> "options".equals(arg.get("kind")));
+    public List<Boolean> snippetOptionsImportLines() {
+        return OptionalBlock.when(signature().stream().anyMatch(arg -> "options".equals(arg.get("kind"))));
     }
 
     /**
@@ -369,6 +369,11 @@ public final class GoOperationView {
         return isStream();
     }
 
+    /** One item when the operation only streams, for the method its interface declares. */
+    public List<Boolean> streamInterfaceLines() {
+        return OptionalBlock.when(isStream());
+    }
+
     /** One item when the operation is an ordinary call. */
     public boolean unary() {
         return !isStream();
@@ -386,9 +391,9 @@ public final class GoOperationView {
     }
 
 
-    /** One item when the operation streams JSON lines. */
-    public boolean jsonLinesStreams() {
-        return OptionalBlock.isSet(decided().opStreamsJsonLines());
+    /** One item when the operation streams JSON lines, which its call returns through the decoder. */
+    public List<Boolean> jsonLinesReturnLines() {
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opStreamsJsonLines()));
     }
 
     /** The data value that ends the event stream, when one is configured. */
@@ -396,9 +401,24 @@ public final class GoOperationView {
         return OptionalBlock.of(sseTerminator);
     }
 
-    /** One item when no data value ends the event stream. */
-    public boolean sseUnterminated() {
-        return sseTerminator == null;
+    /** One item when no data value ends the event stream, so the call returns without a terminator. */
+    public List<Boolean> sseUnterminatedLines() {
+        return OptionalBlock.when(sseTerminator == null);
+    }
+
+    /** The line that scopes the operation's scope summary, when the operation names scopes. */
+    public List<Boolean> scopeNoteLines() {
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasScopeSummary()));
+    }
+
+    /** The separator line that comes before the examples of the operation, when it has any. */
+    public List<Boolean> operationExamplesLines() {
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasOperationExamples()));
+    }
+
+    /** The separator line that comes before the extensions of the operation, when it has any. */
+    public List<Boolean> exposedExtensionsLines() {
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasExposedExtensions()));
     }
 
     /** The summary of the operation, when it has one. */
@@ -470,14 +490,17 @@ public final class GoOperationView {
         return false;
     }
 
-    /** One item when the signature takes options that hold parameters. */
-    public boolean optionsDocsFlag() {
-        return takesOptions() && OptionalBlock.isSet(decided().opHasOptionsParam());
-    }
-
-    /** One item when the signature takes options that hold no parameters. */
-    public boolean emptyOptionsDocs() {
-        return takesOptions() && !OptionalBlock.isSet(decided().opHasOptionsParam());
+    /**
+     * The comment that describes the options argument of the signature: the fields it holds, or that
+     * it holds no parameters. Nothing is printed when the signature takes no options.
+     */
+    public List<String> optionsDocLines() {
+        if (!takesOptions()) {
+            return List.of();
+        }
+        return OptionalBlock.of(OptionalBlock.isSet(decided().opHasOptionsParam())
+                ? "param options: Options for query, header, form, and cookie parameters."
+                : "param options: Options for this operation; it has no parameters of its own, so pass nil.");
     }
 
 
@@ -569,8 +592,8 @@ public final class GoOperationView {
     }
 
     /** One item when the request is sent by the WithHTTPInfo method itself. */
-    public boolean directlySent() {
-        return !isUrlPaged();
+    public List<Boolean> directlySentLines() {
+        return OptionalBlock.when(!isUrlPaged());
     }
 
 
@@ -733,14 +756,34 @@ public final class GoOperationView {
     }
 
     /** One item when the operation sends no body. */
-    public boolean absentBodies() {
-        return !decided().opFormFields() && !op.getHasFormParams() && op.bodyParam == null;
+    public List<Boolean> absentBodyLines() {
+        return OptionalBlock.when(!decided().opFormFields() && !op.getHasFormParams() && op.bodyParam == null);
+    }
+
+    /** One item when the operation declares one media type or none, so the request keeps the exact type. */
+    public List<Boolean> exactContentTypeLines() {
+        return OptionalBlock.when(!OptionalBlock.isSet(decided().opHasMediaRangeConsumes()));
+    }
+
+    /** One item when the operation declares a media range, so the request type is matched against it. */
+    public List<Boolean> mediaRangeContentTypeLines() {
+        return OptionalBlock.when(OptionalBlock.isSet(decided().opHasMediaRangeConsumes()));
+    }
+
+    /** One item when a page is the list the body holds, so its items are read from the body itself. */
+    public List<Boolean> bodyItemsLines() {
+        return OptionalBlock.when(OptionalBlock.isSet(decided().pagingItemsFromBody()));
+    }
+
+    /** One item when a page holds its items in a field of the body, which a function reads. */
+    public List<Boolean> pageItemsLines() {
+        return OptionalBlock.when(!OptionalBlock.isSet(decided().pagingItemsFromBody()));
     }
 
     /** One item when the request body is sent as raw bytes. */
-    public boolean rawBodiesFlag() {
-        return !op.getHasFormParams() && op.bodyParam != null
-                && decided(op.bodyParam).paramBinary();
+    public List<Boolean> rawBodyLines() {
+        return OptionalBlock.when(!op.getHasFormParams() && op.bodyParam != null
+                && decided(op.bodyParam).paramBinary());
     }
 
     /** One item when the caller chooses among several request content types. */
@@ -768,18 +811,4 @@ public final class GoOperationView {
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(op, this);
     }
-
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(op, this);
-    }
-
-
-
-
-
-
-
-
-
 }

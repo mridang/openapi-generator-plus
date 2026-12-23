@@ -20,11 +20,14 @@ public final class PythonModelView {
     private final CodegenModel model;
     private final UnaryOperator<String> memberDoc;
     private final UnaryOperator<String> singleLine;
+    private final String modelPackage;
 
-    PythonModelView(CodegenModel model, UnaryOperator<String> memberDoc, UnaryOperator<String> singleLine) {
+    PythonModelView(
+            CodegenModel model, UnaryOperator<String> memberDoc, UnaryOperator<String> singleLine, String modelPackage) {
         this.model = model;
         this.memberDoc = memberDoc;
         this.singleLine = singleLine;
+        this.modelPackage = modelPackage;
     }
 
     private boolean decided(Predicate<DecidedModel> question) {
@@ -199,6 +202,18 @@ public final class PythonModelView {
 
     public boolean composedBases() {
         return when(DecidedModel::composesBase);
+    }
+
+    /** The import of the base class of a composed model from the file of that base, as one line or none. */
+    public List<String> composedBaseLines() {
+        if (!composedBases()) {
+            return List.of();
+        }
+        final Object view = model.vendorExtensions.get("decided");
+        final String parentFile =
+                view instanceof DecidedModel decidedModel ? java.util.Objects.toString(decidedModel.parentFile(), "") : "";
+        return List.of("from " + modelPackage + "." + parentFile + " import " + String.join("", parents())
+                + noParentText());
     }
 
     public boolean discriminatedBases() {

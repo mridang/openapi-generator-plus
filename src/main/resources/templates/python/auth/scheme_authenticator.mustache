@@ -28,10 +28,10 @@ class {{className}}({{baseClass}}):
     that returns the current token and runs for every request; it replaces the
     environment variable, and giving both raises ``ValueError``.
 {{/pyOne.when.isBearer}}
-{{#pyOne.when.schemeDeprecated}}
+{{#pyOne.deprecatedSchemeNames}}
 
-    Deprecated: the API marks the security scheme '{{schemeName}}' as deprecated.
-{{/pyOne.when.schemeDeprecated}}
+    Deprecated: the API marks the security scheme '{{.}}' as deprecated.
+{{/pyOne.deprecatedSchemeNames}}
     """
 {{#pyOne.when.hasOAuth2MetadataUrl}}
 
@@ -49,9 +49,9 @@ class {{className}}({{baseClass}}):
         {{name}}: {{type}},
 {{/pyNoEnv}}
 {{/pyOne.parameters}}
-{{#pyOne.when.isBearer}}
+{{#pyOne.tokenProviderArgument}}
         token_provider: Optional[Callable[[], str]] = None,
-{{/pyOne.when.isBearer}}
+{{/pyOne.tokenProviderArgument}}
     ) -> None:
 {{#pyOne.when.isBearer}}
         if token_provider is not None:

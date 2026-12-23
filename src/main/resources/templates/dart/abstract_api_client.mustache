@@ -852,7 +852,7 @@ abstract class AbstractApiClient
     Uri currentUri = uri;
     streamedResponse = await _sendWithin(request, clock, cancel);
     if (_transportOptions.followRedirects && !noRedirect) {
-      final maxRedirects = _transportOptions.maxRedirects ?? 20;
+      final maxRedirects = _transportOptions.maxRedirects ?? {{transportDefaults.maxRedirects}};
       /* Extend the cross-origin strip set with API-key header names declared
        * in the spec. The standard `Authorization` / `Cookie` /
        * `Proxy-Authorization` allowlist does not cover bespoke credentials

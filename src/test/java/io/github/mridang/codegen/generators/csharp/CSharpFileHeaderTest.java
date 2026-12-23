@@ -1,7 +1,6 @@
 package io.github.mridang.codegen.generators.csharp;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
@@ -15,18 +14,8 @@ class CSharpFileHeaderTest {
     private final CSharpFileHeader header = new CSharpFileHeader(properties, text -> "[" + text + "]");
 
     @Test
-    void nothingIsPrintedWithoutMetadata() {
-        assertFalse(header.appNameLines());
-        assertFalse(header.descriptionLines());
+    void noVersionIsPrintedWithoutMetadata() {
         assertTrue(header.versionTexts().isEmpty());
-    }
-
-    @Test
-    void theLinesFollowTheMetadataAddedLater() {
-        properties.put("appName", "Shelf");
-        properties.put("appDescriptionProse", "Books");
-        assertTrue(header.appNameLines());
-        assertTrue(header.descriptionLines());
     }
 
     @Test

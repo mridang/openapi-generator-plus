@@ -1,0 +1,101 @@
+{{>models/model_doc}}
+{{#vendorExtensions.javaModel.when.discriminatedBase}}
+@com.fasterxml.jackson.annotation.JsonTypeInfo(
+    use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
+    include = com.fasterxml.jackson.annotation.JsonTypeInfo.As.EXISTING_PROPERTY,
+    property = "{{{vendorExtensions.decided.discriminatorLiteral}}}",
+    visible = true{{#vendorExtensions.javaModel.discriminatorDefaults}},
+    defaultImpl = {{.}}.class{{/vendorExtensions.javaModel.discriminatorDefaults}})
+@com.fasterxml.jackson.annotation.JsonSubTypes({
+{{#vendorExtensions.javaModel.mappings}}
+  @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = {{typeName}}.class, name = "{{{valueLiteral}}}"){{end}}
+{{/vendorExtensions.javaModel.mappings}}
+})
+public abstract class {{classname}} {
+{{/vendorExtensions.javaModel.when.discriminatedBase}}
+{{#vendorExtensions.javaModel.when.plainClassBody}}
+{{>models/model_class_head}}
+{{/vendorExtensions.javaModel.when.plainClassBody}}
+{{>nested_enums}}
+
+{{#vendorExtensions.javaModel.properties}}
+{{#own}}
+  {{! One Javadoc block per property: the description, the example and any named examples, then
+      the deprecation. Example values go inside {@code ...}, where doclint prints angle brackets
+      and braces as they are. }}
+  /**
+  {{#descriptions}}
+   * {{{.}}}
+  {{/descriptions}}
+  {{#undescribed}}
+   * The {@code {{name}}} property.
+  {{/undescribed}}
+  {{#examples}}
+   *
+   * <p>Example: {@code {{{.}}}}
+  {{/examples}}
+  {{#namedExamples}}
+   *
+   * <p>{{{decidedDoc.docSummary}}}: {{{decidedDoc.docValue}}}
+  {{/namedExamples}}
+  {{#readOnlyNotes}}
+   *
+   * <p>Read-only: the server sets this value. It is still sent and
+   * received like any other property.
+  {{/readOnlyNotes}}
+  {{#writeOnlyNotes}}
+   *
+   * <p>Write-only: the server accepts this value but does not return it.
+   * It is still sent and received like any other property.
+  {{/writeOnlyNotes}}
+  {{#deprecations}}
+   *
+   * @deprecated This property is deprecated.
+  {{/deprecations}}
+   */
+  {{#deprecations}}
+  @Deprecated
+  {{/deprecations}}
+  {{{wireNameAnnotation}}}
+{{#annotationLines}}
+  {{{.}}}
+{{/annotationLines}}
+{{#nullables}}
+  {{{.}}}
+{{/nullables}}
+{{#nullWriters}}
+  {{{.}}}
+{{/nullWriters}}
+  public final {{{bareType}}} {{name}};
+
+{{/own}}
+{{/vendorExtensions.javaModel.properties}}
+{{#vendorExtensions.javaModel.when.discriminatedBase}}
+
+  /**
+   * Creates the base of a composed model and sets the properties that the subtypes share.
+   *
+   * <p>The subtypes pass their own values up, so a required property is checked once and read the
+   * same through the base.
+   *
+  {{#vendorExtensions.javaModel.properties}}
+   * @param {{name}} the {{name}} property
+  {{/vendorExtensions.javaModel.properties}}
+   */
+  protected {{classname}}({{#vendorExtensions.javaModel.properties}}{{lead}}{{#nullables}}{{{.}}} {{/nullables}}{{{bareType}}} {{name}}{{/vendorExtensions.javaModel.properties}}) {
+{{#vendorExtensions.javaModel.properties}}
+{{#requiredValues}}
+    this.{{name}} =
+        {{{coded.copyParameter}}};
+{{/requiredValues}}
+{{#nullableValues}}
+    this.{{name}} =
+        {{{coded.copyNullableParameter}}};
+{{/nullableValues}}
+{{/vendorExtensions.javaModel.properties}}
+  }
+{{/vendorExtensions.javaModel.when.discriminatedBase}}
+{{#vendorExtensions.javaModel.when.plainClassBody}}
+{{>models/model_plain_class_body}}
+{{/vendorExtensions.javaModel.when.plainClassBody}}
+}

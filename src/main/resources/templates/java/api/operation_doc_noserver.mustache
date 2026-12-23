@@ -6,20 +6,20 @@
 {{#vendorExtensions.javaOp.responseSummaryDocs}}
      * {{{.}}}
 {{/vendorExtensions.javaOp.responseSummaryDocs}}
-{{#vendorExtensions.javaOp.when.scopeNotesFlag}}
-     * {{{vendorExtensions.op.scopesNote}}}
-{{/vendorExtensions.javaOp.when.scopeNotesFlag}}
+{{#vendorExtensions.javaOp.scopesNoteLines}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.scopesNoteLines}}
 {{>api/operation_doc_examples}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}
-{{#vendorExtensions.javaOp.when.returning}}
-     * @return {{{vendorExtensions.javaOp.resultDoc}}}
-{{/vendorExtensions.javaOp.when.returning}}
+{{#vendorExtensions.javaOp.returnTagResults}}
+     * @return {{{.}}}
+{{/vendorExtensions.javaOp.returnTagResults}}
      * @throws ApiException if fails to make API call
 {{>api/operation_doc_throws}}
-{{#vendorExtensions.javaOp.when.deprecatedFlag}}
-     * @deprecated This operation is deprecated.
-{{/vendorExtensions.javaOp.when.deprecatedFlag}}
+{{#vendorExtensions.javaOp.deprecatedDocLines}}
+     * {{{.}}}
+{{/vendorExtensions.javaOp.deprecatedDocLines}}
 {{#vendorExtensions.javaOp.externalDocumentation}}
      * {{{commentText}}}
      * @see <a href="{{{url}}}">{{{commentText}}}</a>

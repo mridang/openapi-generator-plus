@@ -39,9 +39,9 @@ public final class RustEnumView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(decided, this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided, this);
+    /** The impl block that lists all values of an enum no property declares: one item when it is printed. */
+    public List<Boolean> allValuesImpl() {
+        return OptionalBlock.when(!OptionalBlock.isSet(decided.declaringField()));
     }
 
     public boolean rawForm() {

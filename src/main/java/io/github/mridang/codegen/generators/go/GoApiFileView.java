@@ -29,14 +29,9 @@ public final class GoApiFileView {
         return operations.containsKey(key) ? operations.get(key) : file.get(key);
     }
 
-    /** One item when an operation of the file takes an Options object. */
-    public boolean optionsImportsFlag() {
-        return OptionalBlock.isSet(value("optionsImports"));
-    }
-
-    /** The flags of this view and the shared views it reads, by name, printed when they are set. */
-    public java.util.Map<String, List<Boolean>> when() {
-        return io.github.mridang.codegen.generators.DecidedFlags.when(this);
+    /** One item when an operation of the file takes an Options object, which the file imports. */
+    public List<Boolean> optionsImportLines() {
+        return OptionalBlock.when(OptionalBlock.isSet(value("optionsImports")));
     }
 
     /** The summary of the tag as a comment, when it has one. */
@@ -49,9 +44,9 @@ public final class GoApiFileView {
         return comment("tagDescription");
     }
 
-    /** One item when the tag has a parent. */
-    public boolean tagParentsFlag() {
-        return OptionalBlock.isSet(value("tagParent"));
+    /** One item when the tag has a parent, which the file names in a comment. */
+    public List<Boolean> tagParentLines() {
+        return OptionalBlock.when(OptionalBlock.isSet(value("tagParent")));
     }
 
     /** The external documentation of the tag, when it declares some. */

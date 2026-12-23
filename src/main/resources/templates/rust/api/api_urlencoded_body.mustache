@@ -1,0 +1,24 @@
+        /* application/x-www-form-urlencoded. The body is an ordered list of
+         * [key, value] pairs (spec-declaration order). Array values are emitted
+         * as repeated keys by serialize_body; null/absent optional fields are
+         * omitted entirely; spaces are encoded as `+`. The third element marks
+         * a field whose Encoding Object sets allowReserved: its value keeps the
+         * reserved characters literal. */
+        let mut form_pairs: Vec<(String, serde_json::Value, bool)> = Vec::new();
+        if let Some(opts) = options {
+{{#formParams}}
+{{#vendorExtensions.rust.when.requiredString}}
+            if opts.{{paramName}}.is_empty() {
+                return Err(Box::new(crate::errors::configuration_exception::ConfigurationException::InvalidArgument(format!("Missing the required parameter '{}' when calling {{classname}}.{{operationId}}", "{{{vendorExtensions.missingName}}}"))));
+            }
+{{/vendorExtensions.rust.when.requiredString}}
+{{#vendorExtensions.rust.when.requiredFlag}}
+{{>api/api_urlencoded_body_required_flag}}
+{{/vendorExtensions.rust.when.requiredFlag}}
+{{#vendorExtensions.rust.when.optionalFlag}}
+{{>api/api_urlencoded_body_optional_flag}}
+{{/vendorExtensions.rust.when.optionalFlag}}
+{{/formParams}}
+        }
+        let request_body = Some(serde_json::to_vec(&form_pairs)?);
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;

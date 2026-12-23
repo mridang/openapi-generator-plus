@@ -1,11 +1,11 @@
 {{! The glob is emitted only when a parameter is actually model-typed, so an
     options struct made entirely of primitives carries no unused import. }}
-{{#rustOptions.when.modelImports}}
-use crate::models::*;
-{{/rustOptions.when.modelImports}}
-{{#rustOptions.when.bodySourceImports}}
-use crate::body_source::BodySource;
-{{/rustOptions.when.bodySourceImports}}
+{{#rustOptions.modelImportLines}}
+{{{.}}}
+{{/rustOptions.modelImportLines}}
+{{#rustOptions.bodySourceImportLines}}
+{{{.}}}
+{{/rustOptions.bodySourceImportLines}}
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -18,12 +18,7 @@ use std::time::Duration;
     constructor that forces the caller to supply every required field, matching
     the required-param enforcement the other SDKs provide. Structs with only
     optional fields keep the cheap Default derive and a no-arg new(). }}
-{{#rustOptions.when.withoutDefault}}
-#[derive(Debug, Clone)]
-{{/rustOptions.when.withoutDefault}}
-{{#rustOptions.when.withDefault}}
-#[derive(Debug, Clone, Default)]
-{{/rustOptions.when.withDefault}}
+{{{rustOptions.deriveAttribute}}}
 pub struct {{className}} {
 {{#rustOptions.fields}}
 {{#descriptions}}
@@ -39,12 +34,7 @@ pub struct {{className}} {
 {{#deprecations}}
     #[deprecated(note = "This parameter is deprecated.")]
 {{/deprecations}}
-{{#when.asOption}}
-    pub {{name}}: Option<{{{dataType}}}>,
-{{/when.asOption}}
-{{#when.asValue}}
-    pub {{name}}: {{{dataType}}},
-{{/when.asValue}}
+    {{{declaration}}}
 {{/rustOptions.fields}}
     /// Replaces the client's end-to-end timeout for this call. Zero is refused
     /// with `ConfigurationException::InvalidTimeout` before anything is sent.

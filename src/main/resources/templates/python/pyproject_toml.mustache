@@ -4,9 +4,9 @@ version = "{{packageVersion}}"
 description = "{{{decided.clientManifestDescription}}}"
 {{{pySdk.licenseLine}}}{{{pySdk.fileLicenseLine}}}
 requires-python = ">=3.10"
-{{#decided.clientWhen.hasAuthors}}
-authors = [{{#pySdk.authorNames}}{ name = "{{{name}}}" }{{{separator}}}{{/pySdk.authorNames}}]
-{{/decided.clientWhen.hasAuthors}}
+{{#pySdk.authorsLines}}
+{{{.}}}
+{{/pySdk.authorsLines}}
 dependencies = [
     "urllib3>=2.8.0,<3.0.0",
     "pydantic>=2.11,<3",
@@ -65,9 +65,9 @@ dev = [
     # conftest.py imports docker itself to join the containers to one network.
     "docker>=7.0.0",
 {{/decided.clientWhen.generateTests}}
-{{#decided.clientWhen.generateTests}}
+{{#pySdk.coverageRequirementLines}}
     "pytest-cov>=4.0.0",
-{{/decided.clientWhen.generateTests}}
+{{/pySdk.coverageRequirementLines}}
     "pip-audit>=2.7",
     # tomllib joined the standard library in Python 3.11; the tests read the
     # manifest through the backport on 3.10, and mypy checks that branch too.

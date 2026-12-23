@@ -153,9 +153,9 @@ class ReadmeTest {
         assertTrue(quickstart.contains(
                 "client.{{group}}.{{operationId}}()"));
 {{/javaFiles.exampleCalls}}
-{{#decided.clientUnless.hasExampleOperation}}
-        assertTrue(quickstart.contains("client.close()"));
-{{/decided.clientUnless.hasExampleOperation}}
+{{#javaFiles.closeAssertLines}}
+        {{{.}}}
+{{/javaFiles.closeAssertLines}}
     }
 
     @Test

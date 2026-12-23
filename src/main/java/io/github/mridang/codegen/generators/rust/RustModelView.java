@@ -49,11 +49,6 @@ public final class RustModelView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(model(), this);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(model(), this);
-    }
-
     /** The fields of a tuple as the items of its type. */
     public List<Map<String, Object>> tupleItems() {
         final List<Map<String, Object>> items = new ArrayList<>();
@@ -226,5 +221,30 @@ public final class RustModelView {
             rows.add(row);
         }
         return rows;
+    }
+
+    /** The deprecation attribute of a schema, printed when the schema is deprecated. */
+    public List<String> schemaDeprecationLines() {
+        return OptionalBlock.of(deprecations() ? "#[deprecated(note = \"This schema is deprecated.\")]" : null);
+    }
+
+    /** The serialize call of an open schema that holds plain values, printed when it is open and holds no bytes. */
+    public List<String> openPlainLines() {
+        return OptionalBlock.of(openPlain() ? "crate::object_serializer::serialize_extras(value, DECLARED, serializer)" : null);
+    }
+
+    /** The debug field of the open properties, printed when the schema has open properties. */
+    public List<String> additionalPropertiesDebugLines() {
+        return OptionalBlock.of(model().openProperties() ? ".field(\"additional_properties\", &self.additional_properties)" : null);
+    }
+
+    /** The empty map of the open properties, printed when the schema has open properties. */
+    public List<String> additionalPropertiesInitLines() {
+        return OptionalBlock.of(model().openProperties() ? "additional_properties: std::collections::HashMap::new()," : null);
+    }
+
+    /** One item when the schema has no default variant for its discriminator, which prints the error arms. */
+    public List<Boolean> discriminatorErrorBlock() {
+        return OptionalBlock.when(!OptionalBlock.isSet(model().discriminatorDefault()));
     }
 }

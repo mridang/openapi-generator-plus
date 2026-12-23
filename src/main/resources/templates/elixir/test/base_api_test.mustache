@@ -1,4 +1,3 @@
-{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.Api.BaseApiTest do
   use ExUnit.Case, async: true
   alias __MODULE__.AuthAppliedCapturingApiClient
@@ -6135,4 +6134,3 @@ defmodule {{moduleName}}.Api.BaseApiTest do
   end
 {{/decided.clientWhen.hasDigestAuth}}
 end
-{{/elixirView.when.generateTests}}

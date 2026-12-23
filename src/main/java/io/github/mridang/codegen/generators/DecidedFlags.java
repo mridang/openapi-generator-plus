@@ -18,16 +18,15 @@ import javax.annotation.Nullable;
  * queryContent()} is set. A name that the view has no flag of is an error, so a typo in a template
  * fails the render instead of printing nothing. A map among the views answers by key, and a key it
  * does not hold is a flag that is not set. A view that is null, because the schema has none, is left
- * out. A function answers by key too, for the data a language reads by its own rule.
+ * out. A function answers by key too, for the data a language reads by its own rule. There is no negated
+ * form: a view names the other case itself, so a template never holds an if and an else (D325).
  */
 public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
 
   private final Object[] views;
-  private final boolean negated;
 
-  private DecidedFlags(@Nullable Object[] views, boolean negated) {
+  private DecidedFlags(@Nullable Object... views) {
     this.views = java.util.Arrays.stream(views).filter(java.util.Objects::nonNull).toArray();
-    this.negated = negated;
   }
 
   /**
@@ -37,17 +36,7 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
    * @return the blocks by flag name
    */
   public static Map<String, List<Boolean>> when(@Nullable Object... views) {
-    return new DecidedFlags(views, false);
-  }
-
-  /**
-   * The flags of a view, printed when they are not set.
-   *
-   * @param views the decided views, which answer one flag each by name
-   * @return the blocks by flag name
-   */
-  public static Map<String, List<Boolean>> unless(@Nullable Object... views) {
-    return new DecidedFlags(views, true);
+    return new DecidedFlags(views);
   }
 
   /**
@@ -84,7 +73,7 @@ public final class DecidedFlags extends AbstractMap<String, List<Boolean>> {
 
   @Override
   public List<Boolean> get(@Nullable Object key) {
-    return OptionalBlock.when(OptionalBlock.isSet(resolve(views, key)) != negated);
+    return OptionalBlock.when(OptionalBlock.isSet(resolve(views, key)));
   }
 
   /**

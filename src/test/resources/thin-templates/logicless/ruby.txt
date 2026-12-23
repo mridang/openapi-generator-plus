@@ -214,7 +214,6 @@ loop rubyTagSummaries
 loop rubyTagDescriptions
 loop rubyTagParents
 loop rubyTagLinks
-loop operations.operation
 loop operation
 loop pathParams
 loop queryParams
@@ -232,6 +231,8 @@ loop vendorExtensions.rubyOp.examples
 loop vendorExtensions.rubyOp.extensionBreaks
 loop vendorExtensions.rubyOp.extensions
 loop vendorExtensions.rubyOp.bodies
+loop vendorExtensions.rubyOp.nilBodyLines
+loop vendorExtensions.rubyOp.paginatorHasMoreLines
 loop vendorExtensions.rubyOp.requiredBodies
 loop vendorExtensions.rubyOp.options
 loop vendorExtensions.rubyOp.choiceBlocks
@@ -249,7 +250,6 @@ loop vendorExtensions.rubyOp.serverBlocks
 loop vendorExtensions.rubyOp.cookieBlocks
 loop vendorExtensions.rubyOp.formBlocks
 loop vendorExtensions.rubyOp.unionBodies
-loop vendorExtensions.rubyOp.noBodies
 loop vendorExtensions.rubyOp.noRangeBlocks
 loop vendorExtensions.rubyOp.rangeBlocks
 loop vendorExtensions.rubyOp.arguments
@@ -261,7 +261,6 @@ loop vendorExtensions.rubyOp.offsetBlocks
 loop vendorExtensions.rubyOp.pageBlocks
 loop vendorExtensions.rubyOp.linkBlocks
 loop vendorExtensions.rubyOp.nextUrlBlocks
-loop vendorExtensions.rubyOp.hasMoreBlocks
 loop vendorExtensions.rubyOp.bodyItemBlocks
 loop vendorExtensions.rubyOp.deprecations
 loop vendorExtensions.rubyOp.notes
@@ -364,7 +363,6 @@ loop rubyBrandedRootBlocks
 loop rubyClientCredentialBlocks
 loop rubyClientSchemes
 loop rubyConstraintBlocks
-loop rubyDescriptionLines
 loop rubyDeviceAuthBlocks
 loop rubyDocumentations
 loop rubyEmails

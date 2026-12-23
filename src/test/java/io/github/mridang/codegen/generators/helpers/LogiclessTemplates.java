@@ -56,15 +56,20 @@ public final class LogiclessTemplates {
     return problems;
   }
 
-  /** A loop over a decided view, which is shared Java with unit tests, needs no entry in a list. */
+  /**
+   * A loop over a decided view, which is shared Java with unit tests, needs no entry in a list. Whether a
+   * flag of such a view may stand where it does is the rule of {@link ThinTemplateScanner} (D325).
+   */
   private static boolean decidedLoop(String name) {
     final int last = name.lastIndexOf('.');
     final String head = last < 0 ? "" : name.substring(0, last);
     final String parent = head.substring(head.lastIndexOf('.') + 1);
+    if ("unless".equals(parent) || "clientUnless".equals(parent)) {
+      return false;
+    }
     return name.startsWith("decided.")
         || name.startsWith("vendorExtensions.decided.")
         || "when".equals(parent)
-        || "unless".equals(parent)
         || "opt".equals(parent);
   }
 
@@ -121,14 +126,20 @@ public final class LogiclessTemplates {
           loops.add(line.substring(5).trim());
         }
       }
+      final Set<String> opened = new HashSet<>();
       finished.stream().sorted().forEach(path -> {
         try {
-          problems.addAll(
-              problems(path, Files.readString(templates.resolve(path), StandardCharsets.UTF_8), finished, loops));
+          final String text = Files.readString(templates.resolve(path), StandardCharsets.UTF_8);
+          opened.addAll(ThinTemplateScanner.openedNames(text));
+          problems.addAll(problems(path, text, finished, loops));
         } catch (IOException e) {
           throw new UncheckedIOException(e);
         }
       });
+      loops.stream()
+          .filter(loop -> !opened.contains(loop))
+          .sorted()
+          .forEach(loop -> problems.add(file.getFileName() + ": `loop " + loop + "` is listed and no template opens it"));
     }
     return problems;
   }

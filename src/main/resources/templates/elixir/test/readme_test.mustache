@@ -1,4 +1,3 @@
-{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.ReadmeTest do
   use ExUnit.Case, async: true
 
@@ -30,6 +29,25 @@ defmodule {{moduleName}}.ReadmeTest do
 
     for name <- ["`offset`", "`page`", "`has_more`", "`next_url`"] do
       assert File.read!("README.md") =~ name
+    end
+  end
+
+  @tag bhv: "options044"
+  test "README names the builder setter that rejects a SOCKS proxy" do
+    readme = File.read!("README.md")
+
+    assert readme =~ "The `proxy:` option of `TransportOptions.new/1` accepts only"
+    refute readme =~ "TransportOptions.proxy()"
+  end
+
+  @tag bhv: "skills002"
+  test "the skills guide documents the retries in its configuration section" do
+    skills = File.read!("SKILLS.md")
+
+    assert skills =~ ~r/## Configuration.*### Retries.*max_retries/s
+
+    for name <- ["`offset`", "`page`", "`has_more`", "`next_url`"] do
+      assert skills =~ name
     end
   end
 {{#elixirView.when.generateExamples}}
@@ -109,4 +127,3 @@ defmodule {{moduleName}}.ReadmeTest do
   end
 {{/elixirView.when.generateExamples}}
 end
-{{/elixirView.when.generateTests}}

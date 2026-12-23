@@ -25,6 +25,43 @@ class JavaModelViewTest {
     }
 
     @Test
+    void theNameIsTheOnlyDocCommentWhenThereIsNoDescription() {
+        model.vendorExtensions.put("decided", decidedObject());
+        model.classname = "Pet";
+        assertEquals(List.of("Pet"), view.nameDocLines());
+        model.description = "A pet.";
+        assertEquals(List.of(), view.nameDocLines());
+    }
+
+    @Test
+    void aPlainModelHasItsOwnBodyAndItsOwnDeserializer() {
+        model.vendorExtensions.put("decided", decidedObject());
+        assertEquals(YES, view.when().getOrDefault("plainClassBody", java.util.List.of()));
+        assertEquals(YES, view.when().getOrDefault("customDeserializer", java.util.List.of()));
+    }
+
+    @Test
+    void aModelWithoutAParentDeclaresNoPlainSubtypeAnnotation() {
+        model.vendorExtensions.put("decided", decidedObject());
+        assertEquals(List.of(), view.plainSubtypeLines());
+    }
+
+    @Test
+    @SuppressWarnings("NullAway")
+    void anUndeclaredPropertyOfAPrimitiveTypeIsTypedAndMayNotBeNull() {
+        final io.swagger.v3.oas.models.media.Schema<?> pet = io.github.mridang.codegen.generators.helpers.ModelFixtures.object(
+                Map.of("name", io.github.mridang.codegen.generators.helpers.ModelFixtures.string(null)));
+        pet.setAdditionalProperties(io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive("integer", null));
+        model.vendorExtensions.put("decided", io.github.mridang.codegen.generators.model.SharedModelGenerator.generate(
+                        Map.of("Pet", pet), JavaModelDescriptor.DESCRIPTOR)
+                .models()
+                .get(io.github.mridang.codegen.generators.model.ModelId.of("Pet")));
+        assertEquals(List.of("@com.fasterxml.jackson.annotation.JsonAnySetter"), view.typedAnySetterLines());
+        assertEquals(List.of("throw new IllegalArgumentException(\"additional property value must not be null\");"),
+                view.nullRejectionLines());
+    }
+
+    @Test
     void aDescriptionIsWrittenAsAComment() {
         model.classname = "Status";
         assertEquals(List.of(), view.description());
@@ -81,6 +118,10 @@ class JavaModelViewTest {
         assertEquals("instance instanceof String", rows.get(0).get("retainedTest"));
         assertEquals("actualInstance != null", rows.get(1).get("heldTest"));
         assertEquals("instance != null", rows.get(1).get("retainedTest"));
+        assertEquals(List.of(), rows.get(0).get("untypedVariantBlocks"));
+        assertEquals(List.of(true), rows.get(0).get("typedVariantBlocks"));
+        assertEquals(List.of(true), rows.get(1).get("untypedVariantBlocks"));
+        assertEquals(List.of(), rows.get(1).get("typedVariantBlocks"));
     }
 
     @Test

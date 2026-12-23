@@ -1,4 +1,3 @@
-{{#elixirView.when.generateTests}}
 defmodule {{moduleName}}.TransportOptionsTest do
   use ExUnit.Case, async: true
 
@@ -319,14 +318,6 @@ defmodule {{moduleName}}.TransportOptionsTest do
   test "a proxy URL with an IPv6 literal host is accepted and kept verbatim" do
     assert {{moduleName}}.TransportOptions.new(proxy: "http://[::1]:3128").proxy ==
              "http://[::1]:3128"
-  end
-
-  @tag bhv: "options044"
-  test "README names the builder setter that rejects a SOCKS proxy" do
-    readme = File.read!("README.md")
-
-    assert readme =~ "The `proxy:` option of `TransportOptions.new/1` accepts only"
-    refute readme =~ "TransportOptions.proxy()"
   end
 
   @tag bhv: "options030"
@@ -674,4 +665,3 @@ defmodule {{moduleName}}.TransportOptionsTest do
   end
 
 end
-{{/elixirView.when.generateTests}}

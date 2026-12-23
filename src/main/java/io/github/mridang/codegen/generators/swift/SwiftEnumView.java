@@ -45,11 +45,6 @@ public final class SwiftEnumView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(model);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(model);
-    }
-
     /** The members of the enum. */
     public List<Map<String, Object>> members() {
         final List<Map<String, Object>> members = new ArrayList<>();

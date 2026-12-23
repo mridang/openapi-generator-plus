@@ -131,8 +131,15 @@ public final class RustSchemeView {
     }
 
 
-    public boolean infallible() {
-        return !is("fallible");
+    /** The line that builds the wrapped authenticator, which is fallible when the scheme's constructor is. */
+    public String superConstruction() {
+        final String call = RustTexts.text(scheme.get("baseClass")) + "::new(" + superArguments() + ")";
+        return is("fallible") ? "Ok(Self(" + call + "?))" : "Ok(Self(" + call + "))";
+    }
+
+    /** The import of the API key location, printed only when the scheme needs it. */
+    public List<String> apiKeyLocationImportLines() {
+        return OptionalBlock.of(is("needsApiKeyLocation") ? "use super::ApiKeyLocation;" : null);
     }
 
     /** The flags of this view and the shared views it reads, by name, printed when they are set. */
@@ -162,7 +169,8 @@ public final class RustSchemeView {
         return is("isBearer") && is("bearerIdOnce");
     }
 
-    public boolean bearerWithoutTests() {
-        return is("isBearer") && !is("bearerIdOnce");
+    /** One item when a bearer scheme has no tests of its own, which prints the blank lines after it. */
+    public List<Boolean> blankLinesAfterBearer() {
+        return OptionalBlock.when(is("isBearer") && !is("bearerIdOnce"));
     }
 }

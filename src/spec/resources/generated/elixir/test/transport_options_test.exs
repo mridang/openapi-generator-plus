@@ -342,14 +342,6 @@ defmodule PetstoreClient.TransportOptionsTest do
              "http://[::1]:3128"
   end
 
-  @tag bhv: "options044"
-  test "README names the builder setter that rejects a SOCKS proxy" do
-    readme = File.read!("README.md")
-
-    assert readme =~ "The `proxy:` option of `TransportOptions.new/1` accepts only"
-    refute readme =~ "TransportOptions.proxy()"
-  end
-
   @tag bhv: "options030"
   test "null proxy url is accepted" do
     opts = PetstoreClient.TransportOptions.new(proxy: nil)

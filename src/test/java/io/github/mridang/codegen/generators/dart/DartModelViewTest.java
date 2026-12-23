@@ -67,7 +67,7 @@ class DartModelViewTest {
     assertThat(view.tuples()).isEmpty();
     assertThat(view.oneOfs()).isEmpty();
     assertThat(view.anyOfs()).isEmpty();
-    assertThat(view.unless().getOrDefault("positional", List.of())).containsExactly(true);
+    assertThat(view.classBody()).containsExactly(true);
   }
 
   @Test
@@ -344,7 +344,7 @@ class DartModelViewTest {
     assertThat(tuple.get("tupleFields")).isEqualTo(List.of(
         Map.of("typeText", "String", "separator", ", "), Map.of("typeText", "int", "separator", "")));
     assertThat((List<?>) tuple.get("codedFields")).hasSize(2);
-    assertThat(view.unless().getOrDefault("positional", List.of())).isEmpty();
+    assertThat(view.classBody()).isEmpty();
   }
 
   @Test

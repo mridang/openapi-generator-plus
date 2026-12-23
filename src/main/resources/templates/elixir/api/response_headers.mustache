@@ -43,18 +43,9 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
   def from_headers(headers) do
     %__MODULE__{
 {{#elixirHeaders.rows}}
-{{#decided.when.isSetCookie}}
-      {{fieldName}}: {{moduleName}}.ResponseHeaders.get_all(headers, "{{{lowerLiteral}}}"),
-{{/decided.when.isSetCookie}}
-{{#decided.when.isPlainText}}
-      {{fieldName}}: header(headers, "{{{lowerLiteral}}}"),
-{{/decided.when.isPlainText}}
-{{#decided.when.isTextList}}
-      {{fieldName}}: split_lines(headers, "{{{lowerLiteral}}}"),
-{{/decided.when.isTextList}}
-{{#decided.when.isParsedScalar}}
-      {{fieldName}}: with_value(header(headers, "{{{lowerLiteral}}}"), &{{parser}}(&1, "{{{wireLiteral}}}", "{{kind}}")),
-{{/decided.when.isParsedScalar}}
+{{#readLines}}
+      {{{.}}}
+{{/readLines}}
 {{#decided.when.isParsedList}}
       {{fieldName}}:
         case split_lines(headers, "{{{lowerLiteral}}}") do
@@ -65,10 +56,10 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
 {{/elixirHeaders.rows}}
     }
   end
-{{#elixirHeaders.when.hasScalar}}
+{{#elixirHeaders.scalarHelperLines}}
 
-  defp header(headers, name), do: {{moduleName}}.ResponseHeaders.get(headers, name)
-{{/elixirHeaders.when.hasScalar}}
+  {{{.}}}
+{{/elixirHeaders.scalarHelperLines}}
 {{#elixirHeaders.when.readsBeyondText}}
 
   defp with_value(nil, _parse), do: nil

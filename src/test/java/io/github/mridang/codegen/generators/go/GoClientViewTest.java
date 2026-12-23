@@ -32,10 +32,10 @@ class GoClientViewTest {
 
   @Test
   void theValidatorIsOneOfTwoBlocks() {
-    assertThat(view(Map.of("hasConstraintModels", true)).when().getOrDefault("clientHasConstraintModels", List.of())).hasSize(1);
-    assertThat(view(Map.of("hasConstraintModels", true)).unless().getOrDefault("clientHasConstraintModels", List.of())).isEmpty();
-    assertThat(view(Map.of()).when().getOrDefault("clientHasConstraintModels", List.of())).isEmpty();
-    assertThat(view(Map.of()).unless().getOrDefault("clientHasConstraintModels", List.of())).hasSize(1);
+    assertThat(view(Map.of("hasConstraintModels", true)).constrainedLines()).containsExactly(true);
+    assertThat(view(Map.of("hasConstraintModels", true)).unconstrainedLines()).isEmpty();
+    assertThat(view(Map.of()).constrainedLines()).isEmpty();
+    assertThat(view(Map.of()).unconstrainedLines()).containsExactly(true);
   }
 
   @Test
@@ -122,8 +122,8 @@ class GoClientViewTest {
     assertThat(view(Map.of()).digest()).isEmpty();
     assertThat(view(Map.of("hasApiKeyHeaderNames", true)).when().getOrDefault("clientHasApiKeyHeaderNames", List.of())).hasSize(1);
     assertThat(view(Map.of()).when().getOrDefault("clientHasApiKeyHeaderNames", List.of())).isEmpty();
-    assertThat(view(Map.of("hasOAuth2DeviceAuthorization", true)).when().getOrDefault("clientHasOAuth2DeviceAuthorization", List.of())).hasSize(1);
-    assertThat(view(Map.of()).when().getOrDefault("clientHasOAuth2DeviceAuthorization", List.of())).isEmpty();
+    assertThat(view(Map.of("hasOAuth2DeviceAuthorization", true)).deviceAuthorizationLines()).containsExactly(true);
+    assertThat(view(Map.of()).deviceAuthorizationLines()).isEmpty();
   }
 
   @SuppressWarnings("unchecked")

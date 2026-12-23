@@ -62,7 +62,7 @@ class GoOperationViewTest {
     GoOperationView v = view();
     assertEquals(false, v.deprecations());
     assertEquals(false, v.binaryStreams());
-    assertEquals(false, v.jsonLinesStreams());
+    assertEquals(OFF, v.jsonLinesReturnLines());
     for (final String key : List.of("hasPagesMethod", "streamsBinary", "streamsSse", "streamsJsonLines",
         "hasScopeSummary", "hasOperationExamples", "hasExposedExtensions", "hasErrorResponses",
         "hasErrorSchemaResponses", "hasMultiple2xx")) {
@@ -72,15 +72,49 @@ class GoOperationViewTest {
     v = view();
     assertEquals(true, v.deprecations());
     assertEquals(true, v.binaryStreams());
-    assertEquals(true, v.jsonLinesStreams());
+    assertEquals(ON, v.jsonLinesReturnLines());
+  }
+
+  @Test
+  void aLineIsPrintedOnlyWhenItsFlagIsSet() {
+    assertEquals(OFF, view().streamInterfaceLines());
+    assertEquals(OFF, view().scopeNoteLines());
+    assertEquals(OFF, view().operationExamplesLines());
+    assertEquals(OFF, view().exposedExtensionsLines());
+    decisions.put("streamOnly", true);
+    decisions.put("hasScopeSummary", true);
+    decisions.put("hasOperationExamples", true);
+    decisions.put("hasExposedExtensions", true);
+    assertEquals(ON, view().streamInterfaceLines());
+    assertEquals(ON, view().scopeNoteLines());
+    assertEquals(ON, view().operationExamplesLines());
+    assertEquals(ON, view().exposedExtensionsLines());
+  }
+
+  @Test
+  void aPageIsReadFromItsBodyOrFromAFieldOfIt() {
+    assertThat(view().pageItemsLines()).containsExactly(true);
+    assertThat(view().bodyItemsLines()).isEmpty();
+    decisions.put("pagination", Map.of("itemsFromBody", true));
+    assertThat(view().bodyItemsLines()).containsExactly(true);
+    assertThat(view().pageItemsLines()).isEmpty();
+  }
+
+  @Test
+  void aMediaRangeIsMatchedAgainstTheRequestTypeAndAnExactTypeIsNot() {
+    assertThat(view().exactContentTypeLines()).containsExactly(true);
+    assertThat(view().mediaRangeContentTypeLines()).isEmpty();
+    decisions.put("hasMediaRangeConsumes", true);
+    assertThat(view().exactContentTypeLines()).isEmpty();
+    assertThat(view().mediaRangeContentTypeLines()).containsExactly(true);
   }
 
   @Test
   void theStreamEndsAtTheTerminatorOnlyWhenOneIsConfigured() {
     assertEquals(List.of(), view().sseTerminators());
-    assertEquals(ON, view().when().getOrDefault("sseUnterminated", java.util.List.of()));
+    assertEquals(ON, view().sseUnterminatedLines());
     assertEquals(List.of("[DONE]"), view("[DONE]").sseTerminators());
-    assertEquals(OFF, view("[DONE]").when().getOrDefault("sseUnterminated", java.util.List.of()));
+    assertEquals(OFF, view("[DONE]").sseUnterminatedLines());
   }
 
   @Test
@@ -116,13 +150,15 @@ class GoOperationViewTest {
 
   @Test
   void theOptionsLineSaysWhetherTheOptionsHoldParameters() {
-    assertEquals(OFF, view().when().getOrDefault("optionsDocsFlag", java.util.List.of()));
-    assertEquals(OFF, view().when().getOrDefault("emptyOptionsDocs", java.util.List.of()));
+    assertEquals(List.of(), view().optionsDocLines());
     decisions.put("signatureArgs", List.of(Map.of("decidedSlot", DecidedArgumentSlot.class.cast(slot()))));
-    assertEquals(ON, view().when().getOrDefault("emptyOptionsDocs", java.util.List.of()));
+    assertEquals(
+        List.of("param options: Options for this operation; it has no parameters of its own, so pass nil."),
+        view().optionsDocLines());
     decisions.put("hasOptionsParam", true);
-    assertEquals(ON, view().when().getOrDefault("optionsDocsFlag", java.util.List.of()));
-    assertEquals(OFF, view().when().getOrDefault("emptyOptionsDocs", java.util.List.of()));
+    assertEquals(
+        List.of("param options: Options for query, header, form, and cookie parameters."),
+        view().optionsDocLines());
   }
 
   private static Object slot() {
@@ -209,10 +245,10 @@ class GoOperationViewTest {
 
   @Test
   void aUrlPagedOperationSendsFromItsPageMethod() {
-    assertEquals(ON, view().when().getOrDefault("directlySent", java.util.List.of()));
+    assertEquals(ON, view().directlySentLines());
     decisions.put("pagination", Map.of("urlPaged", true));
     op.vendorExtensions.put("decided", new DecidedOperationView(op, decisions::get));
-    assertEquals(view().when().getOrDefault("urlPagedFlag", java.util.List.of()).isEmpty(), !view().when().getOrDefault("directlySent", java.util.List.of()).isEmpty());
+    assertEquals(view().when().getOrDefault("urlPagedFlag", java.util.List.of()).isEmpty(), !view().directlySentLines().isEmpty());
   }
 
   @Test
@@ -271,16 +307,16 @@ class GoOperationViewTest {
 
   @Test
   void theBodyIsAnArgumentAbsentOrAFormMap() {
-    assertEquals(ON, view().when().getOrDefault("absentBodies", java.util.List.of()));
+    assertEquals(ON, view().absentBodyLines());
     assertEquals(List.of(), view().opt().getOrDefault("argumentBodies", java.util.List.of()));
     op.bodyParam = param("Pet", true);
-    assertEquals(OFF, view().when().getOrDefault("absentBodies", java.util.List.of()));
+    assertEquals(OFF, view().absentBodyLines());
     assertEquals(List.of("pet"), view().opt().getOrDefault("argumentBodies", java.util.List.of()));
-    assertEquals(OFF, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
+    assertEquals(OFF, view().rawBodyLines());
     op.bodyParam.isBinary = true;
     op.bodyParam.vendorExtensions.put("decided", DecidedParameter.of(op.bodyParam, "string", "getX", false));
     assertEquals(OptionalBlock.isSet(((DecidedParameter) op.bodyParam.vendorExtensions.get("decided")).paramBinary())
-        ? ON : OFF, view().when().getOrDefault("rawBodiesFlag", java.util.List.of()));
+        ? ON : OFF, view().rawBodyLines());
   }
 
   @Test
@@ -472,8 +508,8 @@ class GoOperationViewTest {
         java.util.Map.of("kind", "body", "paramName", "pet", "dataType", "Pet", "nullable", true),
         java.util.Map.of("kind", "options", "paramName", "options", "dataType", "GetOptions"),
         java.util.Map.of("kind", "server", "paramName", "server", "dataType", "GetServer"))), null, true);
-    assertThat(view.when().getOrDefault("snippetModelImports", java.util.List.of())).hasSize(1);
-    assertThat(view.when().getOrDefault("snippetOptionsImports", java.util.List.of())).hasSize(1);
+    assertThat(view.snippetModelImportLines()).hasSize(1);
+    assertThat(view.snippetOptionsImportLines()).hasSize(1);
     final java.util.List<java.util.Map<String, Object>> rows = view.snippetParameters();
     assertThat(rows).hasSize(4);
     final String[] kinds = {"paths", "bodies", "options", "servers"};
@@ -485,8 +521,8 @@ class GoOperationViewTest {
     assertThat(rows.get(1).get("bodies")).isEqualTo(java.util.List.of(java.util.Map.of(
         "name", "pet", "type", "Pet", "typeText", "*models.Pet")));
     final GoOperationView bare = decidedBy(java.util.Map.of(), null, false);
-    assertThat(bare.when().getOrDefault("snippetModelImports", java.util.List.of())).isEmpty();
-    assertThat(bare.when().getOrDefault("snippetOptionsImports", java.util.List.of())).isEmpty();
+    assertThat(bare.snippetModelImportLines()).isEmpty();
+    assertThat(bare.snippetOptionsImportLines()).isEmpty();
     assertThat(bare.snippetParameters()).isEmpty();
   }
 

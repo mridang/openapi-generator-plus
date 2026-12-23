@@ -56,6 +56,19 @@ public final class CSharpResponseHeader {
     }
 
 
+    /** The summary a header without a description gets, as one line of documentation, or none. */
+    public List<String> undescribedLines() {
+        return OptionalBlock.of(header.hasDescription() ? null
+                : "/// <summary>The " + headerNameDoc() + " response header, or null when the response does not carry it.</summary>");
+    }
+
+    /** The read of a Set-Cookie header as its lines, or none for another header. */
+    public List<String> setCookieLines() {
+        return OptionalBlock.of(!header.isSetCookie() ? null
+                : fieldName() + " = headers.GetValues(\"" + wireLiteral() + "\") is { Count: > 0 } header" + index()
+                        + " ? [.. header" + index() + "] : null,");
+    }
+
     /** The declared example, when there is one. */
     public List<CSharpXmlText> examples() {
         return CSharpXmlText.ifPresent(header.hasExample() ? header.example() : null);
@@ -72,20 +85,8 @@ public final class CSharpResponseHeader {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this);
     }
 
-    /** The flags of this view and the shared views it reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this);
-    }
-
     /** The read of one value. */
     public boolean valueReads() {
         return !header.isSetCookie() && !header.isArray();
     }
-
-
-
-
-
-
-
 }

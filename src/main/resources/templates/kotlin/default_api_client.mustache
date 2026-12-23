@@ -452,13 +452,13 @@ class DefaultApiClient internal constructor(
             // Redirects are ALWAYS handled manually so we can strip caller-supplied
             // sensitive headers (Authorization, Cookie, Proxy-Authorization) on cross-origin
             // hops AND preserve the original verb+body per RFC 7231. When
-            // `maxRedirects` is null we cap at 20 hops to avoid pathological loops.
+            // `maxRedirects` is null we cap at {{transportDefaults.maxRedirects}} hops to avoid pathological loops.
             // noRedirect=true (the OAuth2 token POST) means "do not follow
             // redirects; return the 3xx as-is" -- the loop is skipped and the first
             // 3xx surfaces verbatim. The token manager inspects and rejects the 3xx
             // itself, so a credential-bearing body is never silently replayed.
             if (transportOptions.followRedirects && !noRedirect) {
-                var redirectsRemaining = transportOptions.maxRedirects ?: 20
+                var redirectsRemaining = transportOptions.maxRedirects ?: {{transportDefaults.maxRedirects}}
                 var currentUrl = url
                 var currentHeaders: Map<String, String> = mergedHeaders.toMap()
                 var currentMethod = method
@@ -607,7 +607,7 @@ class DefaultApiClient internal constructor(
                 ) {
                     throw ApiException(
                         hop.response.status.value,
-                        "Too many redirects (exceeded ${transportOptions.maxRedirects ?: 20})",
+                        "Too many redirects (exceeded ${transportOptions.maxRedirects ?: {{transportDefaults.maxRedirects}}})",
                         responseHeadersOf(hop.response),
                         null,
                     )

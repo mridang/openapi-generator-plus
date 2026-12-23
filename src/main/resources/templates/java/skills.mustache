@@ -28,7 +28,7 @@ import {{invokerPackage}}.{{clientClassName}};
 
 ## Authentication
 
-All authentication is handled via `Authenticator` implementations passed to the client constructor{{#decided.clientWhen.hasClientSchemes}} or, one per security scheme, to `{{clientClassName}}.builder(host)`{{/decided.clientWhen.hasClientSchemes}}.
+All authentication is handled via `Authenticator` implementations passed to the client constructor{{{javaFiles.schemeBuilderText}}}.
 
 {{#decided.clientWhen.hasSecuritySchemeDescriptions}}
 ### Security schemes

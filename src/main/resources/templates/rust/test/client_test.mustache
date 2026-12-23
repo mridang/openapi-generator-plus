@@ -8,24 +8,9 @@ use raw_server::RawServer;
 use {{packageName}}::{{clientClassName}};
 use {{packageName}}::{{clientInterfaceName}};
 use {{packageName}}::ApiResult;
-{{#decided.clientWhen.hasBodySourceOperation}}
-use {{packageName}}::BodySource;
-{{/decided.clientWhen.hasBodySourceOperation}}
-{{#decided.clientWhen.hasPagedOperation}}
-use {{packageName}}::Paginator;
-{{/decided.clientWhen.hasPagedOperation}}
-{{#decided.clientWhen.hasBinaryStreamOperation}}
-use {{packageName}}::ByteStream;
-{{/decided.clientWhen.hasBinaryStreamOperation}}
-{{#decided.clientWhen.hasJsonLinesStreamOperation}}
-use {{packageName}}::JsonLinesStream;
-{{/decided.clientWhen.hasJsonLinesStreamOperation}}
-{{#decided.clientWhen.hasSseStreamOperation}}
-use {{packageName}}::SseStream;
-{{/decided.clientWhen.hasSseStreamOperation}}
-{{#decided.clientWhen.hasEventStreamOperation}}
-use {{packageName}}::StreamOptions;
-{{/decided.clientWhen.hasEventStreamOperation}}
+{{#rustClient.clientImportNames}}
+use {{packageName}}::{{{.}}};
+{{/rustClient.clientImportNames}}
 use {{packageName}}::api::*;
 use {{packageName}}::api::options::*;
 use {{packageName}}::models::*;
@@ -534,13 +519,13 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     is_{{clientPropertyName}}_group(&client.{{clientPropertyName}});
     let ({{clientPropertyName}}_listed, _) = read_group("src/api/{{classFilename}}.rs", "{{apiInterfaceName}}");
 {{#operation}}
-{{#vendorExtensions.rust.when.opStreamOnly}}
-    assert!({{clientPropertyName}}_listed.contains(&"{{vendorExtensions.op.streamMethodName}}".to_string()));
-{{/vendorExtensions.rust.when.opStreamOnly}}
-{{#vendorExtensions.rust.unless.opStreamOnly}}
+{{#vendorExtensions.rust.streamOnlyMethodName}}
+    assert!({{clientPropertyName}}_listed.contains(&"{{.}}".to_string()));
+{{/vendorExtensions.rust.streamOnlyMethodName}}
+{{#vendorExtensions.rust.when.bufferedCall}}
     assert!({{clientPropertyName}}_listed.contains(&"{{operationId}}".to_string()));
     assert!({{clientPropertyName}}_listed.contains(&"{{vendorExtensions.op.httpInfoName}}".to_string()));
-{{/vendorExtensions.rust.unless.opStreamOnly}}
+{{/vendorExtensions.rust.when.bufferedCall}}
 {{/operation}}
 {{/rustClient.groups}}
 }

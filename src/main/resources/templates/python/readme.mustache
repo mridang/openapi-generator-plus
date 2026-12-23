@@ -313,14 +313,14 @@ Each operation is listed with the OAuth scopes its security requirement declares
 ### Credentials
 
 The authorization-code flow uses PKCE (`S256`): `build_authorization_url()` creates the code verifier, keeps it in the authenticator and puts the `code_challenge` on the URL, and `exchange_code()` sends the `code_verifier`. Build the URL and exchange the code on the same authenticator.
-{{#decided.clientWhen.hasOAuth2DeviceAuthorization}}
+{{#pySdk.deviceAuthorizationParagraphs}}
 
 The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call request_device_authorization() to get the user code and verification URI to show to the user, then poll_for_token() to wait for the approval.
-{{/decided.clientWhen.hasOAuth2DeviceAuthorization}}
-{{#decided.clientWhen.hasDigestAuth}}
+{{/pySdk.deviceAuthorizationParagraphs}}
+{{#pySdk.digestParagraphs}}
 
 HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
-{{/decided.clientWhen.hasDigestAuth}}
+{{/pySdk.digestParagraphs}}
 
 A token response whose `token_type` is not `bearer` (any case) raises `OAuth2TokenException`, and an OpenID Connect discovery document whose `issuer` differs from the discovery URL, or whose endpoints are not https (loopback hosts excepted), raises `SerializationException`.
 
@@ -337,10 +337,10 @@ The authenticator written for each security scheme in the API does the same for 
 
 Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
 {{/decided.clientWhen.hasSecuritySchemeEnvVars}}
-{{#pyGuide.when.noEnvVars}}
+{{#pyGuide.envVarsAbsentParagraphs}}
 
 This API declares no security scheme, so there are none.
-{{/pyGuide.when.noEnvVars}}
+{{/pyGuide.envVarsAbsentParagraphs}}
 
 ### Credentials per security scheme
 
@@ -458,9 +458,9 @@ Fails when a dependency has a known vulnerability (`pip-audit --skip-editable`, 
 {{#pySdk.issueTrackerUrls}}
 - Issue tracker: {{{.}}}
 {{/pySdk.issueTrackerUrls}}
-{{#decided.clientWhen.hasAuthors}}
-- Authors: {{#pySdk.authorNames}}{{{name}}}{{{separator}}}{{/pySdk.authorNames}}
-{{/decided.clientWhen.hasAuthors}}
+{{#pySdk.authorsDocLines}}
+{{{.}}}
+{{/pySdk.authorsDocLines}}
 
 ## Platform notes
 

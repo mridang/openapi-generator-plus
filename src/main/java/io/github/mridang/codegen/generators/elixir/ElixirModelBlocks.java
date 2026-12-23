@@ -216,6 +216,11 @@ public final class ElixirModelBlocks {
         return !view().variants().isEmpty();
     }
 
+    /** Whether the model is a discriminated union, which reads its variant by the discriminator's key. */
+    public boolean exDiscriminated() {
+        return view().discriminator() != null;
+    }
+
     @javax.annotation.Nullable
     public String exDiscriminators() {
         final String name = view().discriminator();
@@ -280,11 +285,6 @@ public final class ElixirModelBlocks {
     /** The flags of the shared views this view reads, by name, printed when they are set. */
     public java.util.Map<String, List<Boolean>> when() {
         return io.github.mridang.codegen.generators.DecidedFlags.when(decided, this);
-    }
-
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(decided, this);
     }
 
     public int arity() {
@@ -392,7 +392,6 @@ public final class ElixirModelBlocks {
         return rows;
     }
 
-
     public List<Map<String, Object>> exTypedAdditionalProperties() {
         if (!view().typedAdditionalProperties()) {
             return Collections.emptyList();
@@ -405,10 +404,7 @@ public final class ElixirModelBlocks {
         return List.of(row);
     }
 
-
-
     public List<Map<String, Object>> exEnforcedFields() {
         return fieldRows(view().enforcedFields());
     }
-
 }

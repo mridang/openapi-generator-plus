@@ -24,9 +24,29 @@ public final class GoSchemeView {
         this.quote = quote;
     }
 
-    /** One item when the API marks the scheme deprecated. */
-    public boolean deprecations() {
-        return isSet(context.get("schemeDeprecated"));
+    /** One item when the API marks the scheme deprecated, which the authenticator's doc then says. */
+    public List<Boolean> deprecationLines() {
+        return OptionalBlock.when(isSet(context.get("schemeDeprecated")));
+    }
+
+    /** The comment that names the other errors of a constructor that can fail, when it can. */
+    public List<Boolean> fallibleCommentLines() {
+        return OptionalBlock.when(isSet(context.get("fallible")));
+    }
+
+    /** The error variable a constructor declares when a credential is read from the environment. */
+    public List<Boolean> errVarLines() {
+        return OptionalBlock.when(isSet(context.get("hasEnvVars")));
+    }
+
+    /** The constructor call that can fail, with the check that returns its error. */
+    public List<Boolean> fallibleConstructorLines() {
+        return OptionalBlock.when(isSet(context.get("fallible")));
+    }
+
+    /** The constructor call that cannot fail, on one line. */
+    public List<Boolean> infallibleConstructorLines() {
+        return OptionalBlock.when(!isSet(context.get("fallible")));
     }
 
     /** The metadata URL of the scheme as a Go string literal, when it declares one. */
@@ -50,10 +70,6 @@ public final class GoSchemeView {
         return io.github.mridang.codegen.generators.DecidedFlags.when(this, context);
     }
 
-    /** The flags of the shared views this view reads, by name, printed when they are not set. */
-    public java.util.Map<String, List<Boolean>> unless() {
-        return io.github.mridang.codegen.generators.DecidedFlags.unless(this, context);
-    }
 
 
 

@@ -29,7 +29,7 @@ class RustClientViewTest {
         assertEquals(List.of(), view.firstErrorSchemas());
         assertEquals(List.of(), view.exampleOperations());
         assertEquals(List.of(), view.exampleGroups());
-        assertEquals(YES, view.when().getOrDefault("noExampleOperation", java.util.List.of()));
+        assertEquals(List.of("client.close();"), view.closeStatementLines());
     }
 
     @Test
@@ -62,7 +62,7 @@ class RustClientViewTest {
         decided(Map.of("hasExampleOperation", true, "exampleOperation", "op", "exampleOperationGroup", "group"));
         assertEquals(List.of("op"), view.exampleOperations());
         assertEquals(List.of("group"), view.exampleGroups());
-        assertEquals(NO, view.when().getOrDefault("noExampleOperation", java.util.List.of()));
+        assertEquals(List.of(), view.closeStatementLines());
     }
 
     @Test
@@ -110,11 +110,11 @@ class RustClientViewTest {
     @Test
     void theLicenseIsAnIdOrAFile() {
         assertEquals(List.of(), view.spdxLicenses());
-        assertEquals(YES, view.unless().getOrDefault("licenseIsSpdx", List.of()));
+        assertEquals(NO, view.when().getOrDefault("licenseIsSpdx", List.of()));
         data.put("licenseIsSpdx", true);
         data.put("licenseId", "MIT");
         assertEquals(List.of("MIT"), view.spdxLicenses());
-        assertEquals(NO, view.unless().getOrDefault("licenseIsSpdx", List.of()));
+        assertEquals(YES, view.when().getOrDefault("licenseIsSpdx", List.of()));
     }
 
     @Test
@@ -293,5 +293,144 @@ class RustClientViewTest {
         data.put("apiInfo", Map.of("apis", List.of(
                 Map.of("classFilename", "pet_api", "operations", Map.of("classname", "PetApi")))));
         assertEquals(List.of(Map.of("classFilename", "pet_api", "classname", "PetApi")), view.groups());
+    }
+
+    @Test
+    void theDeviceAuthorizationParagraphIsPrintedForTheFlow() {
+        data.put("hasOAuth2DeviceAuthorization", true);
+        assertEquals(List.of("The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: "
+                + "call request_device_authorization() to get the user code and verification URI to show to the user, "
+                + "then poll_for_token() to wait for the approval."), view.deviceAuthorizationDocLines());
+    }
+
+    @Test
+    void theDeviceAuthorizationParagraphIsOmittedWithoutTheFlow() {
+        assertEquals(List.of(), view.deviceAuthorizationDocLines());
+    }
+
+    @Test
+    void theDigestParagraphIsPrintedForADigestScheme() {
+        data.put("hasDigestAuth", true);
+        assertEquals(List.of("HTTP Digest schemes get a DigestAuthenticator built from a username and a password: "
+                + "the first request goes without credentials, and the SDK answers the server's 401 challenge and "
+                + "replays the request once. The Negotiate scheme is not supported, because it needs a native "
+                + "Kerberos library."), view.digestAuthDocLines());
+    }
+
+    @Test
+    void theDigestParagraphIsOmittedWithoutADigestScheme() {
+        assertEquals(List.of(), view.digestAuthDocLines());
+    }
+
+    @Test
+    void theManifestAuthorsAreQuotedAndSeparated() {
+        data.put("hasAuthors", true);
+        data.put("authorsList", List.of(Map.of("name", "A"), Map.of("name", "B")));
+        assertEquals(List.of("authors = [\"A\", \"B\"]"), view.authorsManifestLines());
+    }
+
+    @Test
+    void theManifestAuthorsAreOmittedWithoutAuthors() {
+        assertEquals(List.of(), view.authorsManifestLines());
+    }
+
+    @Test
+    void theReadmeAuthorsAreListedInProse() {
+        data.put("hasAuthors", true);
+        data.put("authorsList", List.of(Map.of("name", "A"), Map.of("name", "B")));
+        assertEquals(List.of("- Authors: A, B"), view.authorsReadmeLines());
+    }
+
+    @Test
+    void theReadmeAuthorsAreOmittedWithoutAuthors() {
+        assertEquals(List.of(), view.authorsReadmeLines());
+    }
+
+    @Test
+    void theCredentialsModuleIsDeclaredForAnEnvironmentCredential() {
+        data.put("hasSecuritySchemeEnvVars", true);
+        assertEquals(List.of("pub mod credentials;"), view.credentialsModuleLines());
+    }
+
+    @Test
+    void theCredentialsModuleIsOmittedWithoutAnEnvironmentCredential() {
+        assertEquals(List.of(), view.credentialsModuleLines());
+    }
+
+    @Test
+    void theCredentialsReexportIsPrintedForAnEnvironmentCredential() {
+        data.put("hasSecuritySchemeEnvVars", true);
+        assertEquals(List.of("pub use credentials::Credentials;"), view.credentialsReexportLines());
+    }
+
+    @Test
+    void theCredentialsReexportIsOmittedWithoutAnEnvironmentCredential() {
+        assertEquals(List.of(), view.credentialsReexportLines());
+    }
+
+    @Test
+    void theCredentialsImportIsPrintedForAnEnvironmentCredential() {
+        data.put("hasSecuritySchemeEnvVars", true);
+        assertEquals(List.of("use crate::credentials::Credentials;"), view.credentialsImportLines());
+    }
+
+    @Test
+    void theCredentialsImportIsOmittedWithoutAnEnvironmentCredential() {
+        assertEquals(List.of(), view.credentialsImportLines());
+    }
+
+    @Test
+    void theOauthModuleIsDeclaredForAnOAuth2Scheme() {
+        data.put("hasAnyOAuth2", true);
+        assertEquals(List.of("pub mod oauth;"), view.oauthModuleLines());
+    }
+
+    @Test
+    void theOauthModuleIsOmittedWithoutAnOAuth2Scheme() {
+        assertEquals(List.of(), view.oauthModuleLines());
+    }
+
+    @Test
+    void theRustlsDevDependencyIsListedForTheUnitTests() {
+        data.put("hasUnitTests", true);
+        assertEquals(List.of("rustls 0.23  # tests/raw_server.rs"), view.rustlsDevDependencyLines());
+    }
+
+    @Test
+    void theRustlsDevDependencyIsOmittedWithoutTheUnitTests() {
+        assertEquals(List.of(), view.rustlsDevDependencyLines());
+    }
+
+    @Test
+    void theCloseStatementIsOmittedWhenTheClientHasAnExampleOperation() {
+        decided(Map.of("hasExampleOperation", true, "exampleOperation", "op", "exampleOperationGroup", "group"));
+        assertEquals(List.of(), view.closeStatementLines());
+    }
+
+    @Test
+    void theCloseStatementIsPrintedWithoutAnExampleOperation() {
+        assertEquals(List.of("client.close();"), view.closeStatementLines());
+    }
+
+    @Test
+    void everyStreamingAndPagingImportIsNamedInImportOrder() {
+        for (final String key : List.of("hasBodySourceOperation", "hasPagedOperation", "hasBinaryStreamOperation",
+                "hasJsonLinesStreamOperation", "hasSseStreamOperation", "hasEventStreamOperation")) {
+            data.put(key, true);
+        }
+        assertEquals(List.of("BodySource", "Paginator", "ByteStream", "JsonLinesStream", "SseStream", "StreamOptions"),
+                view.clientImportNames());
+    }
+
+    @Test
+    void aSubsetOfTheStreamingAndPagingImportsIsNamedInImportOrder() {
+        data.put("hasPagedOperation", true);
+        data.put("hasSseStreamOperation", true);
+        assertEquals(List.of("Paginator", "SseStream"), view.clientImportNames());
+    }
+
+    @Test
+    void noImportIsNamedWithoutAStreamingOrPagingOperation() {
+        assertEquals(List.of(), view.clientImportNames());
     }
 }

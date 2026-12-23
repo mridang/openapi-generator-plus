@@ -23,9 +23,9 @@ import {{invokerPackage}}.DefaultApiClient;
 import {{invokerPackage}}.ObjectSerializer;
 import {{invokerPackage}}.TraceContextUtil;
 import {{invokerPackage}}.auth.Authenticator;
-{{#decided.clientWhen.hasDigestAuth}}
+{{#javaFiles.challengeImport}}
 import {{invokerPackage}}.auth.ChallengeAuthenticator;
-{{/decided.clientWhen.hasDigestAuth}}
+{{/javaFiles.challengeImport}}
 import {{invokerPackage}}.auth.HttpAwareAuthenticator;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;

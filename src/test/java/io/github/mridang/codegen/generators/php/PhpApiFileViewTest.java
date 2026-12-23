@@ -25,14 +25,14 @@ class PhpApiFileViewTest {
         assertEquals(List.of(), of(file, "phpFile", "paginatorImports"));
         assertEquals(List.of(true), of(file, "phpFile", "sseStreamImports"));
         assertEquals(List.of(), of(file, "phpFile", "streamOptionsImports"));
-        assertEquals(List.of(), of(file, "phpFile", "noAuthImports"));
+        assertEquals(List.of(), of(file, "phpFile", "anonymousAuthImports"));
     }
 
     @Test
     void noAuthIsImportedForAnAnonymousOperation() {
         Map<String, Object> file = new HashMap<>(Map.of("hasAnySecurityNoneOp", true));
         PhpApiFileView.attach(file, new HashMap<>(), text, false, false, false, false);
-        assertEquals(List.of(true), of(file, "phpFile", "noAuthImports"));
+        assertEquals(List.of("Auth\\NoAuth"), of(file, "phpFile", "anonymousAuthImports"));
     }
 
     @Test

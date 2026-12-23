@@ -16,12 +16,12 @@
 {{#vendorExtensions.phpView.pagedOffset}}
      * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the offset of the first
      * item, and each page after one is requested at the offset past the items it received. The list ends on
-     * an empty page{{#vendorExtensions.phpView.hasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.phpView.hasMore}}.
+     * an empty page{{{vendorExtensions.phpView.listEndClause}}}.
 {{/vendorExtensions.phpView.pagedOffset}}
 {{#vendorExtensions.phpView.pagedPage}}
      * The value of the `{{vendorExtensions.op.pagination.requestParam}}` option is the page number of the
      * first request, and each page after one is requested with the next page number. The list ends on an
-     * empty page{{#vendorExtensions.phpView.hasMore}} or when its `{{vendorExtensions.op.pagination.hasMorePropertyName}}` is false{{/vendorExtensions.phpView.hasMore}}.
+     * empty page{{{vendorExtensions.phpView.listEndClause}}}.
 {{/vendorExtensions.phpView.pagedPage}}
 {{#vendorExtensions.phpView.pagedLink}}
      * The page after each one is the `rel="next"` link of its `Link` header, followed only within the
