@@ -1261,7 +1261,7 @@ fn a_header_declared_on_a_404_response_is_read_in_its_declared_type_whatever_the
 /* a 5XX response header declared on get_memo is read by name, without case, and an absent one is left empty. */
 #[test]
 /* bhv: headers803 */
-fn a_header_declared_on_a_5_xx_response_is_read_in_its_declared_type_and_an_absent_one_stays_empty() {
+fn a_header_declared_on_a_5xx_response_is_read_in_its_declared_type_and_an_absent_one_stays_empty() {
     let raw = petstore::ResponseHeaders::from(HashMap::from([(
         "X-TRACE-ID".to_string(),
         "t1".to_string(),
