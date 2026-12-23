@@ -370,7 +370,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject089"
-    test "incomplete JSON object raises Serialization Error" do
+    test "an incomplete JSON object raises a serialization error" do
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.deserialize("{\"name\":", "Category")
       end
@@ -381,7 +381,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     # missing required field, an unknown enum value and a malformed date-time
     # or duration.
     @tag bhv: "serializationobject077"
-    test "every wire shape failure is a Serialization Error" do
+    test "every wire shape failure is a serialization error" do
       for {json, model} <- [
             {"{", "Pet"},
             {~s({"name":7,"photoUrls":[]}), "Pet"},
@@ -452,7 +452,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject095"
-    test "invalid json structure throws Serialization Exception" do
+    test "invalid JSON structure raises a serialization error" do
       err =
         assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.deserialize("[1,2]", "Category")
@@ -463,7 +463,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject118"
-    test "raises Serialization Error for a scalar where a nested model is expected" do
+    test "raises serialization error for a scalar where a nested model is expected" do
       err =
         assert_raise PetstoreClient.Errors.SerializationException, fn ->
           PetstoreClient.ObjectSerializer.deserialize(
@@ -558,7 +558,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject162"
-    test "thrown Serialization Error has a cause referencing original error" do
+    test "a serialization error keeps the original error as its cause" do
       try do
         PetstoreClient.ObjectSerializer.deserialize("{", "Category")
         flunk("Expected SerializationException to be raised")
@@ -766,7 +766,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject159"
-    test "a string is stringified as itself" do
+    test "a string is written as itself" do
       assert PetstoreClient.ObjectSerializer.stringify("a b") == "a b"
       assert PetstoreClient.ObjectSerializer.stringify("") == ""
     end
@@ -780,7 +780,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
   describe "to_path_value/1" do
     @tag bhv: "serializationobject130"
-    test "returns empty string for nil for a path value" do
+    test "returns empty string for null for a path value" do
       assert PetstoreClient.ObjectSerializer.to_path_value(nil) == ""
     end
 
@@ -807,7 +807,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
   describe "to_query_value/2" do
     @tag bhv: "serializationobject137"
-    test "returns nil for nil" do
+    test "returns null for null" do
       assert PetstoreClient.ObjectSerializer.to_query_value(nil) == nil
     end
 
@@ -878,7 +878,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
   describe "to_header_value/1" do
     @tag bhv: "serializationobject130"
-    test "returns empty string for nil for a header value" do
+    test "returns empty string for null for a header value" do
       assert PetstoreClient.ObjectSerializer.to_header_value(nil) == ""
     end
 
@@ -905,7 +905,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
   describe "to_form_value/1" do
     @tag bhv: "serializationobject130"
-    test "returns empty string for nil for a form value" do
+    test "returns empty string for null for a form value" do
       assert PetstoreClient.ObjectSerializer.to_form_value(nil) == ""
     end
 
@@ -938,7 +938,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject130"
-    test "returns empty string for nil for a cookie value" do
+    test "returns empty string for null for a cookie value" do
       assert PetstoreClient.ObjectSerializer.to_cookie_value(nil) == ""
     end
 
@@ -1042,7 +1042,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject087"
-    test "handles nil" do
+    test "handles null" do
       json = PetstoreClient.ObjectSerializer.serialize(nil)
       assert json == "null"
     end
@@ -1104,7 +1104,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject102"
-    test "malformed date time throws Serialization Exception" do
+    test "a malformed date-time string raises a serialization error" do
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.convert_to_type("not-base64!!!", "ByteArray")
       end
@@ -1120,7 +1120,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject153"
-    test "serializing a non finite double throws Serialization Exception" do
+    test "serializing a non-finite double raises a serialization error" do
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.convert_to_type(123, "ByteArray")
       end
@@ -1162,7 +1162,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject094"
-    test "invalid base64 in a byte field throws Serialization Exception" do
+    test "invalid base64 in a byte field raises SerializationException" do
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
         decode_vault("not base64!!", [], %{})
       end
@@ -1202,7 +1202,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "langelixir066"
-    test "each element of a list or set is encoded and nil stays nil" do
+    test "each element of a list or set is encoded and null stays null" do
       assert PetstoreClient.ObjectSerializer.encode_base64_param(["hi", "yo"]) == ["aGk=", "eW8="]
       assert PetstoreClient.ObjectSerializer.encode_base64_param(MapSet.new(["hi"])) == ["aGk="]
       assert PetstoreClient.ObjectSerializer.encode_base64_param(nil) == nil
@@ -1371,7 +1371,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject083"
-    test "from Json throws when a required field is absent" do
+    test "fromJson raises when a required field is absent" do
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.deserialize(~s({"name":"Rex"}), "Pet")
       end
@@ -1398,7 +1398,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     # one. deserialize/2 strips it transparently (parity with Java Jackson /
     # C# System.Text.Json), so a BOM-prefixed body still yields a typed model.
     @tag bhv: "serializationobject060"
-    test "deserialize strips a leading UTF 8 BOM before parsing into a model" do
+    test "deserialize strips a leading UTF-8 BOM before parsing into a model" do
       json_str = <<0xEF, 0xBB, 0xBF>> <> ~s({"id":1,"name":"Dogs"})
       category = PetstoreClient.ObjectSerializer.deserialize(json_str, "Category")
       assert %PetstoreClient.Models.Category{} = category
@@ -1442,12 +1442,12 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject136"
-    test "returns nil for empty input" do
+    test "returns null for empty input" do
       assert PetstoreClient.ObjectSerializer.deserialize("", "Category") == nil
     end
 
     @tag bhv: "serializationobject138"
-    test "returns nil for nil input" do
+    test "returns null for null input" do
       assert PetstoreClient.ObjectSerializer.deserialize(nil, "Category") == nil
     end
 
@@ -1586,7 +1586,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject063"
-    test "deserialize throws when a required field is missing" do
+    test "deserialize raises when a required field is missing" do
       # photoUrls (required, non-nullable) is absent.
       json = ~s({"name":"Rex"})
 
@@ -1596,7 +1596,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject084"
-    test "from Json throws when a required field is explicitly null" do
+    test "fromJson raises when a required field is explicitly null" do
       json = ~s({"name":"Rex","photoUrls":null})
 
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
@@ -1605,7 +1605,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject062"
-    test "deserialize throws when a required container field is explicitly null" do
+    test "deserialize raises when a required container field is explicitly null" do
       # Guard against only the first required field being checked: here
       # `name` is null while `photoUrls` is present and valid.
       json = ~s({"name":null,"photoUrls":["http://example.com/rex.jpg"]})
@@ -1631,7 +1631,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     # (elixir among them) throw. Canonical = throw. GREEN in elixir — the
     # assert_required_present guard rejects an explicitly-null required field.
     @tag bhv: "serializationobject086"
-    test "a null on a required non nullable field throws" do
+    test "a null on a required non nullable field raises" do
       json = ~s({"name":null,"photoUrls":["u"]})
 
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
@@ -1642,7 +1642,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
   describe "required and nullable property" do
     @tag bhv: "serializationobject049"
-    test "decodes an explicit null to nil" do
+    test "an explicit JSON null decodes to null" do
       model = PetstoreClient.ObjectSerializer.deserialize(~s({"note":null}), "RequiredNullable")
       assert model.note == nil
     end
@@ -1746,13 +1746,13 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject151"
-    test "serializes a Date Time in the canonical date time form" do
+    test "serializes a date time in the canonical date time form" do
       dt = ~U[2024-01-15 10:30:00.250Z]
       assert PetstoreClient.ObjectSerializer.stringify(dt) == "2024-01-15T10:30:00.250+00:00"
     end
 
     @tag bhv: "serializationobject082"
-    test "from Json silently ignores unknown extra fields" do
+    test "a model decoded from JSON silently ignores unknown extra fields" do
       category =
         PetstoreClient.ObjectSerializer.deserialize(
           ~s({"id":3,"name":"Cats","extra":{"deep":true}}),
@@ -1781,7 +1781,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject167"
-    test "a string query value is returned as is" do
+    test "a string is written as itself in a query value" do
       assert PetstoreClient.ObjectSerializer.to_query_value("a b&c") == "a b&c"
     end
   end
@@ -1829,7 +1829,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "misc256"
-    test "a duration fraction is never trimmed below three digits so 1.5 seconds is written 1.500s" do
+    test "a duration fraction is never trimmed below three digits so 1 5 seconds is 1 500s" do
       assert PetstoreClient.ObjectSerializer.stringify(
                Duration.new!(second: 1, microsecond: {500_000, 6})
              ) == "1.500s"
@@ -1893,7 +1893,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
   describe "format: duration round-tripping" do
     @tag bhv: "serializationobject181"
-    test "a zero duration is stringified as 0s" do
+    test "a zero duration is written as 0s" do
       assert PetstoreClient.ObjectSerializer.stringify(Duration.new!(second: 0)) == "0s"
     end
 
@@ -1936,7 +1936,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject081"
-    test "format Protobuf Duration emits whole seconds" do
+    test "a whole-second duration is written without a fraction" do
       d = Duration.new!(second: 90)
       assert PetstoreClient.ObjectSerializer.format_protobuf_duration(d) == "90s"
     end
@@ -1968,7 +1968,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject112"
-    test "parse Protobuf Duration parses whole seconds" do
+    test "a whole-second duration string is parsed to a duration" do
       assert {:ok, d} = PetstoreClient.ObjectSerializer.parse_protobuf_duration("90s")
       assert PetstoreClient.ObjectSerializer.stringify(d) == "90s"
     end
@@ -2401,7 +2401,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     # SerializationException ("Missing discriminator 'foodType' for PetFood") when
     # the discriminator value is absent, before any subtype can be resolved.
     @tag bhv: "serializationobject085"
-    test "from Json throws when the discriminator property is missing" do
+    test "a model decoded from JSON without its discriminator property raises a serialization error" do
       json = ~s({"weightKg":5.0})
 
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
@@ -2453,7 +2453,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
   # correct because it carries the value as a plain float through the wire.
   describe "type:number field serializes as an unquoted JSON number" do
     @tag bhv: "serializationobject171"
-    test "a Big Decimal number field serializes as an unquoted JSON number" do
+    test "a BigDecimal number field serializes as an unquoted JSON number" do
       pet = %PetstoreClient.Models.Pet{
         name: "Rex",
         photo_urls: ["http://example.com/rex.jpg"],
@@ -2494,7 +2494,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
   describe "oneOf/anyOf no-match" do
     @tag bhv: "serializationobject128"
-    test "resolve One Of returns first matching variant" do
+    test "a oneOf value decodes to the first matching variant" do
       candidates = [
         fn _ -> raise "variant A does not match" end,
         fn data -> {:matched, data} end
@@ -2532,7 +2532,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject129"
-    test "resolve One Of throws when no variant matches" do
+    test "a oneOf value with no matching variant raises a serialization error" do
       # A payload matching none of the declared variants is a contract violation
       # and must fail loudly rather than be silently returned as nil.
       candidates = [
@@ -2546,7 +2546,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject127"
-    test "resolve Any Of throws when no variant matches" do
+    test "an anyOf value with no matching variant raises a serialization error" do
       candidates = [fn _ -> raise "no match" end]
 
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
@@ -2565,7 +2565,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
   # is a SerializationException. None of them is passed through as the raw value.
   describe "wire-shape failures raise SerializationError" do
     @tag bhv: "serializationobject180"
-    test "wrong primitive type throws Serialization Exception" do
+    test "a JSON value of the wrong primitive type raises a serialization error" do
       for {value, type} <- [
             {42, "String"},
             {"42", "Integer"},
@@ -2605,7 +2605,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
   # floats are always finite), so NaN/Infinity-on-encode does not apply here.
   describe "canonical serde behaviours" do
     @tag bhv: "serializationobject067"
-    test "deserializes a literal null body to nil" do
+    test "deserializes a literal null body to null" do
       assert PetstoreClient.ObjectSerializer.deserialize("null", "Category") == nil
     end
 
@@ -2742,7 +2742,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject103"
-    test "malformed UUID string raises Serialization Exception on decode" do
+    test "malformed UUID string raises serialization error on decode" do
       assert_raise PetstoreClient.Errors.SerializationException, fn ->
         PetstoreClient.ObjectSerializer.deserialize(~s({"trackingId":"not-a-uuid"}), "Order")
       end
@@ -3243,7 +3243,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serializationobject047"
-    test "declared keys decode into their fields" do
+    test "the declared keys of a strict model decode into their fields" do
       decoded = PetstoreClient.ObjectSerializer.deserialize(~s({"id":1,"name":"a"}), "StrictTag")
       assert decoded.id == 1
       assert decoded.name == "a"
@@ -3297,7 +3297,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
     end
 
     @tag bhv: "serialization022"
-    test "a top level body that is a JSON scalar decodes to a value of that scalars own type" do
+    test "a top-level body that is a JSON scalar decodes to a value of its own scalar type" do
       assert PetstoreClient.ObjectSerializer.deserialize("5", "Integer") == 5
       assert PetstoreClient.ObjectSerializer.deserialize("2.5", "Float") == 2.5
       assert PetstoreClient.ObjectSerializer.deserialize("true", "Boolean") == true
