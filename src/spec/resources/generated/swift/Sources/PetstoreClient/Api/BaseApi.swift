@@ -433,11 +433,13 @@ public class BaseApi: @unchecked Sendable {
      * obtain a new one (a refresh grant first) and replay the request once.
      * A failed re-authentication leaves the 401 as it is. */
     if response.statusCode == 401, let invalidating = effectiveAuth as? AccessTokenInvalidating {
-      Self.dropRefusedToken(invalidating, headers: call.sentHeaders.last)
-      /* A multipart body with a single-use file part is never sent twice: the
-       * token is still dropped, so the next call fetches a new one, but the
-       * 401 is surfaced. A failed re-authentication returns no headers, and
-       * then the request is not replayed with the token the server just refused. */
+      /* A body that cannot be sent twice (a single use stream, or a multipart body
+       * with a single-use file part) is not replayed, and then the token is kept
+       * as it is: the 401 is surfaced. A failed re-authentication returns no headers,
+       * and then the request is not replayed with the token the server just refused. */
+      if call.isReplayable {
+        Self.dropRefusedToken(invalidating, headers: call.sentHeaders.last)
+      }
       if call.isReplayable, let fresh = try? await invalidating.authHeaders(), !fresh.isEmpty {
         headers = Self.mergeHeaders(headers, overriding: fresh)
         response = try await send(
@@ -774,7 +776,9 @@ public class BaseApi: @unchecked Sendable {
      * unread, the token is dropped and the request is sent once more. */
     if response.statusCode == 401, let invalidating = call.effectiveAuth as? AccessTokenInvalidating
     {
-      Self.dropRefusedToken(invalidating, headers: call.sentHeaders.last)
+      if call.isReplayable {
+        Self.dropRefusedToken(invalidating, headers: call.sentHeaders.last)
+      }
       if call.isReplayable, let fresh = try? await invalidating.authHeaders(), !fresh.isEmpty {
         response.close()
         headers = Self.mergeHeaders(headers, overriding: fresh)

@@ -56,7 +56,7 @@ class {{className}}({{baseClass}}):
 {{#pyOne.when.isBearer}}
         if token_provider is not None:
             if token is not None:
-                raise ValueError('Give a bearer token or a token provider, not both')
+                raise ValueError('Pass either token or token_provider, not both')
             super().__init__(host, token_provider=token_provider)
             return
 {{/pyOne.when.isBearer}}

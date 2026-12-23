@@ -305,7 +305,7 @@ defmodule PetstoreClient.EventStreamTest do
              Enum.take(stream, 1)
   end
 
-  @tag bhv: "langelixir098"
+  @tag bhv: "langelixir099"
   test "the text form of an event shows its name and id and never its data" do
     event = %ServerSentEvent{id: "7", event: "tick", data: "secret-payload", raw: "secret-payload"}
 
@@ -640,7 +640,7 @@ defmodule PetstoreClient.EventStreamTest do
     assert length(ids(agent)) == 1, "an error event is not reconnected"
   end
 
-  @tag bhv: "langelixir100"
+  @tag bhv: "langelixir101"
   test "an SSE stream read after it was closed ends with no items" do
     {stream, _agent} = sse(["data: a\n\n", no_content()])
     assert SseStream.close(stream) == :ok

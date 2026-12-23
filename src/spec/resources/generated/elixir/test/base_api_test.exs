@@ -1372,7 +1372,7 @@ defmodule PetstoreClient.Api.BaseApiTest do
     assert elem(:binary.match(body, "name=\"z\""), 0) < elem(:binary.match(body, "name=\"a\""), 0)
   end
 
-  @tag bhv: "langelixir101"
+  @tag bhv: "langelixir102"
   test "a nested multipart part ends with its closing delimiter and the line break of the part" do
     nested = PetstoreClient.ValueSerializer.nested_encoding(%{}, [], nil)
     part = PetstoreClient.ValueSerializer.encoded_part(%{"a" => "1"}, "multipart/mixed", [], nested)

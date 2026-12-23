@@ -87,7 +87,7 @@ class OAuth2ClientCredentialsAuthenticator(HttpAwareAuthenticator):
         """
         self._token_manager.invalidate_refused_token(refused_token)
 
-    def _with_scopes(
+    def with_scopes(
         self, scopes: Sequence[str]
     ) -> "OAuth2ClientCredentialsAuthenticator":
         """This authenticator for one operation's scopes, with that set's own token."""

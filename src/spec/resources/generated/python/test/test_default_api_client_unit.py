@@ -4394,7 +4394,7 @@ class TestClientLevelCancellation:
             listener.close()
         assert len(accepted) == 1
 
-    @pytest.mark.bhv("langpython219")
+    @pytest.mark.bhv("langpython220")
     def test_the_public_token_has_cancel_and_is_cancelled_only(self) -> None:
         from petstore_client.cancellation_token import CancellationToken
 

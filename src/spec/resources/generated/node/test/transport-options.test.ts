@@ -194,7 +194,7 @@ describe("TransportOptions", () => {
   test("invalid proxy URL throws error", () => {
     let caught: unknown;
     try {
-      TransportOptions.builder().proxy("not-a-valid-url");
+      TransportOptions.builder().proxy("not-a-valid-url").build();
     } catch (e) {
       caught = e;
     }
@@ -205,7 +205,7 @@ describe("TransportOptions", () => {
   // bhv: options051
   test("a proxy URL with a scheme other than http or https is rejected", () => {
     expect(() => {
-      TransportOptions.builder().proxy("ftp://proxy.example.com");
+      TransportOptions.builder().proxy("ftp://proxy.example.com").build();
     }).toThrow(TypeError);
   });
 
@@ -246,22 +246,19 @@ describe("TransportOptions", () => {
 
   // bhv: options013
   test("an invalid proxy URL is rejected at build not in the setter", () => {
+    expect(() =>
+      TransportOptions.builder().proxy("not-a-valid-url"),
+    ).not.toThrow();
     const construct = () =>
       new TransportOptions({ ...directOptions, proxy: "not-a-valid-url" });
     expect(construct).toThrow(TypeError);
-    expect(construct).toThrow(
-      "Invalid proxy URL (unparseable): not-a-valid-url",
-    );
+    expect(construct).toThrow("Invalid proxy URL: not-a-valid-url");
   });
 
   // bhv: options031
   test("a proxy URL is rejected with the canonical message", () => {
     const rows: Array<[string, string, string]> = [
-      [
-        "a scheme without a host",
-        "http://",
-        "Invalid proxy URL (unparseable): http://",
-      ],
+      ["a scheme without a host", "http://", "Invalid proxy URL: http://"],
       [
         "a socks scheme",
         "socks5://proxy.example.com:1080",
@@ -274,19 +271,23 @@ describe("TransportOptions", () => {
       ],
     ];
     for (const [, proxy, message] of rows) {
-      expect(() => TransportOptions.builder().proxy(proxy)).toThrow(TypeError);
-      expect(() => TransportOptions.builder().proxy(proxy)).toThrow(message);
+      expect(() => TransportOptions.builder().proxy(proxy).build()).toThrow(
+        TypeError,
+      );
+      expect(() => TransportOptions.builder().proxy(proxy).build()).toThrow(
+        message,
+      );
     }
   });
 
   // bhv: options011
   test("a proxy URL with no host is rejected", () => {
-    expect(() => TransportOptions.builder().proxy("http://")).toThrow(
+    expect(() => TransportOptions.builder().proxy("http://").build()).toThrow(
       TypeError,
     );
     expect(
       () => new TransportOptions({ ...directOptions, proxy: "http://" }),
-    ).toThrow("Invalid proxy URL (unparseable): http://");
+    ).toThrow("Invalid proxy URL: http://");
   });
 
   // bhv: options008
@@ -302,14 +303,14 @@ describe("TransportOptions", () => {
         "ftp://user:hunter2@proxy.example.com:21",
         "Invalid proxy URL (must use http or https scheme): ftp://***@proxy.example.com:21",
       ],
-      [
-        "an unparseable value",
-        "http://u:p@",
-        "Invalid proxy URL (unparseable): http://***@",
-      ],
+      ["an unparseable value", "http://u:p@", "Invalid proxy URL: http://***@"],
     ] as const) {
-      expect(() => TransportOptions.builder().proxy(proxy)).toThrow(TypeError);
-      expect(() => TransportOptions.builder().proxy(proxy)).toThrow(message);
+      expect(() => TransportOptions.builder().proxy(proxy).build()).toThrow(
+        TypeError,
+      );
+      expect(() => TransportOptions.builder().proxy(proxy).build()).toThrow(
+        message,
+      );
       expect(() => new TransportOptions({ ...directOptions, proxy })).toThrow(
         message,
       );
@@ -329,12 +330,12 @@ describe("TransportOptions", () => {
 
   // bhv: options010
   test("a proxy URL with an unterminated IPv6 literal is rejected", () => {
-    expect(() => TransportOptions.builder().proxy("http://[::1:3128")).toThrow(
-      TypeError,
-    );
-    expect(() => TransportOptions.builder().proxy("http://[::1:3128")).toThrow(
-      "Invalid proxy URL (unparseable): http://[::1:3128",
-    );
+    expect(() =>
+      TransportOptions.builder().proxy("http://[::1:3128").build(),
+    ).toThrow(TypeError);
+    expect(() =>
+      TransportOptions.builder().proxy("http://[::1:3128").build(),
+    ).toThrow("Invalid proxy URL: http://[::1:3128");
   });
 
   // bhv: options014
@@ -678,11 +679,15 @@ describe("TransportOptions builder refusals and proxy", () => {
 
   // bhv: misc056
   it("clearing the proxy with no value removes a proxy set earlier and an empty string is refused", () => {
-    const options = TransportOptions.builder()
+    const cleared = TransportOptions.builder()
       .proxy("http://proxy.example.com:8080")
-      .proxy("")
+      .proxy(null)
       .build();
-    expect(options.proxy).toBeFalsy();
+    expect(cleared.proxy).toBeNull();
+    const builder = TransportOptions.builder()
+      .proxy("http://proxy.example.com:8080")
+      .proxy("");
+    expect(() => builder.build()).toThrow(TypeError);
   });
 });
 
@@ -726,7 +731,9 @@ describe("TransportOptions misc proxy schemes", () => {
   // bhv: options068
   test("a SOCKS proxy scheme fails at construction with the documented error message", () => {
     expect(() =>
-      TransportOptions.builder().proxy("socks5://proxy.example.com:1080"),
+      TransportOptions.builder()
+        .proxy("socks5://proxy.example.com:1080")
+        .build(),
     ).toThrow("Invalid proxy URL (must use http or https scheme)");
   });
 });

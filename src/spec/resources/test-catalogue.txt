@@ -18,7 +18,7 @@ auth016 | Every string, debug or repr form of an authenticator or token manager 
 auth017 | A form-encoded token request body writes a space as a plus sign, keeps only RFC 3986 unreserved characters literal, and percent-encodes other reserved punctuation.
 auth018 | A secret passed to an authenticator, or rejected at construction, never appears in a stack trace, error message or dump, and secret constructor arguments are flagged as sensitive.
 auth019 | The authorization URL and token request bodies list their parameters in one fixed order and encoding, so the exact string is the same on every build.
-auth020 | A PKCE code verifier is sent only with the first code exchange and never with a refresh
+auth020 | A PKCE code verifier is sent with a code exchange until one succeeds, so a retry after a failed exchange carries it again, then it is forgotten; a refresh never sends it.
 auth021 | A request made with no client-level or operation-level credential is sent with no Authorization header and is not refused.
 auth022 | An explicit argument is used first, then the token provider, then the environment variable, which fills only a credential that was not passed.
 auth023 | An explicitly passed empty credential is kept as given and refused, and is not replaced by the environment value.
@@ -809,10 +809,11 @@ langelixir094 | An object none of whose keys a variant of a union knows is refus
 langelixir095 | Closing an SSE stream frees its table and ends a read that is in progress
 langelixir096 | A call on the token manager waits as long as the token request in flight takes instead of exiting after five seconds
 langelixir097 | The debug text of a JSON Lines stream names its lines read and its status code
-langelixir098 | The text form of a server-sent event shows its name and id and never its data.
-langelixir099 | The helper modules of the SDK are hidden from the documentation of its public surface.
-langelixir100 | An SSE stream read after it was closed ends with no items and never raises.
-langelixir101 | A nested multipart part ends with the closing delimiter of its body and the line break that ends the part.
+langelixir098 | A later hook of a chain that exits or throws from start is reported to the observers already started as an exit or throw tuple
+langelixir099 | The text form of a server-sent event shows its name and id and never its data.
+langelixir100 | The helper modules of the SDK are hidden from the documentation of its public surface.
+langelixir101 | An SSE stream read after it was closed ends with no items and never raises.
+langelixir102 | A nested multipart part ends with the closing delimiter of its body and the line break that ends the part.
 langgo001 | Multipart model part uses wire keys.
 langgo002 | A multipart file part takes the field name as its filename and its content type from that name's extension, application/octet-stream when it has none.
 langgo003 | Upload field accepts an io reader.
@@ -1512,7 +1513,8 @@ langpython209 | A cookie value is fully percent-encoded on the wire.
 langpython216 | Python accepts a value outside the declared constraints at decode (D210).
 langpython217 | A canonical uuid given as a string to a uuid parameter is written in lower case.
 langpython218 | A refused token is dropped on a worker thread, so the event loop never waits for a token request of another call
-langpython219 | The public cancellation token has a cancel method and an is_cancelled flag, and its listener hook is private.
+langpython219 | A custom authenticator receives the scopes of an operation through a public with_scopes method.
+langpython220 | The public cancellation token has a cancel method and an is_cancelled flag, and its listener hook is private.
 langruby001 | The generated YARD documentation shows operation prose without literal escape sequences
 langruby002 | The generated YARD options documentation shows prose without literal escape sequences
 langruby003 | A generated server class built from enum-valued variables resolves its URL from those values
@@ -2043,7 +2045,7 @@ misc221 | A credential is sent using the security scheme the operation declares,
 misc222 | A success response with a 201 status and an empty body returns no data, without an error.
 misc223 | When a redirect turns the follow-up into a GET, the request body and its Content-Length are dropped, and otherwise the body is forwarded unchanged.
 misc224 | A transport default header whose name says it carries a credential is not sent on a request that goes to another origin after a redirect.
-misc225 | A 3xx response that has no Location header is returned to the caller as the final response instead of raising an error.
+misc225 | A 3xx response that has no Location header is returned by the transport as the final response instead of raising an error; an operation raises an API error for it.
 misc226 | With redirect following enabled, a 302 response is followed to its target and the final 200 response is returned to the caller.
 misc227 | A network error that happens before any response is received is retried, so a dropped connection produces a second request.
 misc228 | A Retry-After header that cannot be parsed is ignored and the retry uses the normal backoff delay.
@@ -2541,6 +2543,7 @@ retries052 | Retry-After is digits with an optional fraction or one of the three
 retries060 | A request id that the caller sends stays the same on every retry, also when the client injects request ids
 retries061 | A retryable answer after a redirect starts the call again from its first URL with one retry count
 retries062 | A retry after a wait sends the authentication headers the authenticator gives then
+retries063 | The replay after a 401 is part of the same call: it is retried under the retries of the call, like the first send.
 secretparam001 | A password parameter is sent as its plain value and shows the placeholder in its text
 secretstring001 | Every default text form of a secret prints the placeholder and never the value | multi
 secretstring002 | Only the accessor reveals the value of a secret | multi

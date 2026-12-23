@@ -869,6 +869,48 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticatorTest do
       assert [{_, exchange}, {_, refresh}] = FakeApiClient.requests(fake_client)
       assert exchange =~ "code_verifier="
       refute refresh =~ "code_verifier"
+
+      # A failed exchange keeps the verifier, so the same code can be tried again with it; a
+      # successful one spends it.
+      retry_client =
+        FakeApiClient.new([
+          %PetstoreClient.ApiHttpResponse{
+            status_code: 400,
+            body: Jason.encode!(%{"error" => "invalid_grant"})
+          },
+          %PetstoreClient.ApiHttpResponse{
+            status_code: 200,
+            body: Jason.encode!(%{"access_token" => "tok1", "expires_in" => 3600})
+          },
+          %PetstoreClient.ApiHttpResponse{
+            status_code: 200,
+            body: Jason.encode!(%{"access_token" => "tok2", "expires_in" => 3600})
+          }
+        ])
+
+      retrying =
+        PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.set_api_client(
+          create_authenticator(),
+          retry_client
+        )
+
+      PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.build_authorization_url(
+        retrying
+      )
+
+      assert_raise PetstoreClient.Errors.OAuth2ServerException, fn ->
+        PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(
+          retrying,
+          "C1"
+        )
+      end
+
+      PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(retrying, "C1")
+      PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator.exchange_code(retrying, "C2")
+
+      assert [{_, _refused}, {_, retried}, {_, spent}] = FakeApiClient.requests(retry_client)
+      assert retried =~ "code_verifier="
+      refute spent =~ "code_verifier"
     end
 
     # The exchange is recorded in the shared token manager, not in the struct, so

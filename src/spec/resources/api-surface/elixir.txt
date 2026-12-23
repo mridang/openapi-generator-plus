@@ -1309,6 +1309,7 @@ def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.new/8 (String.t(), Str
 def PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator.with_scopes/2 (t(), [String.t()]) :: t()
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.begin_pkce/1 (pid()) :: String.t()
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.child_spec/1
+def PetstoreClient.Auth.OAuth.OAuth2TokenManager.clear_pkce/2 (pid(), String.t() | nil) :: :ok
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.code_verifier/1 (pid()) :: String.t() | nil
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.exchange/5 (pid(), String.t(), %{optional(String.t()) => String.t()}, %{optional(String.t()) => String.t()}, (String.t() | nil -> any()) | nil) :: String.t()
 def PetstoreClient.Auth.OAuth.OAuth2TokenManager.exchanged?/1 (pid()) :: boolean()

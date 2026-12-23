@@ -182,7 +182,7 @@ class {{clientClassName}} implements {{clientInterfaceName}} {
     return {{clientClassName}}(
       authenticator: BearerAuthenticator(
         host: host,
-        token: accessToken == null || accessToken.isEmpty ? null : accessToken,
+        token: accessToken,
         tokenProvider: tokenProvider,
       ),
       transportOptions: transportOptions,

@@ -5594,24 +5594,6 @@ func TestBaseApi_ARedirectThatTurnsTheFollowUpIntoAGETDropsTheBodyAndItsLength(t
 	}
 }
 
-// bhv: misc225
-func TestBaseApi_A3xxResponseWithNoLocationHeaderIsReturnedToTheCallerAsTheFinalResponse(t *testing.T) {
-	t.Parallel()
-	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusFound)
-	}))
-	t.Cleanup(origin.Close)
-	api := retryApi(t, &scriptedServer{Server: origin}, func(b *petstore.TransportOptionsBuilder) { b.FollowRedirects(true) }, nil)
-
-	result, err := api.AddPetWithHTTPInfo(context.Background(), *models.NewPet("Test", []string{}), nil)
-	if err != nil {
-		t.Fatalf("expected no error for a 3xx without Location, got %v", err)
-	}
-	if result.StatusCode != http.StatusFound {
-		t.Errorf("expected the 302 as the final response, got %d", result.StatusCode)
-	}
-}
-
 // bhv: misc226
 func TestBaseApi_WithRedirectsFollowedA302IsFollowedToItsTargetAndTheFinal200IsReturned(t *testing.T) {
 	t.Parallel()
@@ -5775,7 +5757,7 @@ func TestBaseApi_ACallReturningTheFullResponseKeepsTheStatusCodeAndDecodesTheBod
 // bhv: misc264
 func TestBaseApi_EachListedErrorStatusFromTheServerRaisesTheSDKAPIErrorWithThatStatus(t *testing.T) {
 	t.Parallel()
-	for _, status := range []int{400, 401, 403, 404, 409, 422, 429, 500, 503} {
+	for _, status := range []int{302, 304, 400, 401, 403, 404, 409, 422, 429, 500, 503} {
 		api := retryApi(t, newScriptedServer(t, scriptedReply{status: status}), func(b *petstore.TransportOptionsBuilder) { b.MaxRetries(0) }, nil)
 		var apiErr *apierrors.ApiException
 		if err := addPetCall(api); !errors.As(err, &apiErr) {

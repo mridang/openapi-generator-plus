@@ -1,7 +1,7 @@
 defmodule PetstoreClient.HeaderSelectorTest do
   use ExUnit.Case, async: true
 
-  @tag bhv: "langelixir099"
+  @tag bhv: "langelixir100"
   test "the helper modules are hidden from the documentation" do
     for module <- [
           PetstoreClient.HeaderSelector,

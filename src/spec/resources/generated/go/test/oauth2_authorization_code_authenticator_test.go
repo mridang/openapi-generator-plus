@@ -301,6 +301,9 @@ func TestOAuth2AuthorizationCodeAuthenticator_AuthHeadersBeforeExchangeReturnsRe
 	if !errors.Is(err, oauth.ErrAuthCodeNotExchanged) {
 		t.Errorf("expected ErrAuthCodeNotExchanged, got %v", err)
 	}
+	if err.Error() != "must call ExchangeCode() before making API requests" {
+		t.Errorf("unexpected message: %v", err)
+	}
 
 	// Caller continues normally after catching -- no process crash.
 	if authObj.Host() != "https://api.example.com" {
@@ -900,6 +903,32 @@ func TestOAuth2AuthorizationCodeAuthenticator_APKCECodeVerifierIsSentOnlyWithThe
 	}
 	if strings.Contains(client.requests[1].body, "code_verifier") {
 		t.Errorf("expected the refresh to carry no verifier, got %q", client.requests[1].body)
+	}
+
+	// A failed exchange keeps the verifier, so the same code can be tried again with it; a
+	// successful one spends it.
+	retryClient := &recordingTokenClient{responses: []fakeResponse{
+		{body: `{"error":"invalid_grant"}`, statusCode: 400},
+		{body: `{"access_token":"tok1","expires_in":3600}`, statusCode: 200},
+		{body: `{"access_token":"tok2","expires_in":3600}`, statusCode: 200},
+	}}
+	retrying := createAuthCodeAuthenticator()
+	retrying.SetApiClient(retryClient)
+	_ = retrying.BuildAuthorizationURL("")
+	if err := retrying.ExchangeCode("C1"); err == nil {
+		t.Fatal("expected the refused exchange to fail")
+	}
+	if err := retrying.ExchangeCode("C1"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if err := retrying.ExchangeCode("C2"); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !strings.Contains(retryClient.requests[1].body, "code_verifier=") {
+		t.Errorf("expected the retry to carry the verifier, got %q", retryClient.requests[1].body)
+	}
+	if strings.Contains(retryClient.requests[2].body, "code_verifier") {
+		t.Errorf("expected the exchange after a success to carry no verifier, got %q", retryClient.requests[2].body)
 	}
 }
 

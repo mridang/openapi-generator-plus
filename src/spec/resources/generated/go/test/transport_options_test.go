@@ -349,7 +349,7 @@ func TestTransportOptions_AnUnreadableCACertificatePathFailsAtConstructionWithAn
 func TestTransportOptions_NullProxyUrlIsAccepted(t *testing.T) {
 	t.Parallel()
 	opts, err := petstore.NewTransportOptionsBuilder().
-		Proxy("").
+		ClearProxy().
 		Build()
 	if err != nil {
 		t.Fatal(err)
