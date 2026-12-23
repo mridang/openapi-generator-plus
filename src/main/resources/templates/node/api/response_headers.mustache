@@ -119,7 +119,12 @@ function parseIntegerHeader(wireName: string, kind: string, value: string): numb
   if (!/^[+-]?\d+$/.test(value)) {
     throw invalidHeader(wireName, kind, value);
   }
-  return Number(value);
+  const number = Number(value);
+  /* A plain integer is 32 bits wide in every SDK; a long is 64 bits. */
+  if (kind === 'integer' && (number < -2147483648 || number > 2147483647)) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  return number;
 }
 {{/integerBlocks}}
 {{#int64Blocks}}

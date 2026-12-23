@@ -60,6 +60,10 @@ describe('StoreApi', () => {
 
     expect(failure).toBeInstanceOf(SerializationException);
     expect((failure as SerializationException).message).toBe("Response header 'X-Revision' is not a valid integer: 'seven'");
+
+    expect(() => GetMemoResponseHeaders.from(new ResponseHeaders({ 'x-revision': '3000000000' }))).toThrow(
+      "Response header 'X-Revision' is not a valid integer: '3000000000'",
+    );
   });
 
   // bhv: headers800
