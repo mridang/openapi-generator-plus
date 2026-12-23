@@ -147,7 +147,7 @@ void main() {
       },
     );
 
-    test('maxRetries defaults to 2', tags: ['options026'], () {
+    test('the retry limit defaults to 2', tags: ['options026'], () {
       expect(TransportOptionsBuilder().build().maxRetries, equals(2));
       expect(
         TransportOptionsBuilder().maxRetries(0).build().maxRetries,
@@ -159,7 +159,7 @@ void main() {
       );
     });
 
-    test('a negative maxRetries is rejected', tags: ['options007'], () {
+    test('a negative max Retries is rejected', tags: ['options007'], () {
       expect(
         () => TransportOptionsBuilder().maxRetries(-1),
         throwsA(
@@ -190,7 +190,7 @@ void main() {
       },
     );
 
-    test('verifySsl defaults to true', tags: ['options043'], () {
+    test('the verifySsl option defaults to true', tags: ['options043'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.verifySsl, isTrue);
     });
@@ -200,7 +200,7 @@ void main() {
       expect(opts.caCertPath, isNull);
     });
 
-    test('proxy defaults to null', tags: ['options032'], () {
+    test('the proxy is unset by default', tags: ['options032'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.proxy, isNull);
     });
@@ -219,7 +219,7 @@ void main() {
       expect(opts.followRedirects, isTrue);
     });
 
-    test('maxRedirects defaults to null', tags: ['options025'], () {
+    test('the redirect limit is unset by default', tags: ['options025'], () {
       final opts = TransportOptionsBuilder().build();
       expect(opts.maxRedirects, isNull);
     });
@@ -286,7 +286,7 @@ void main() {
     });
 
     test(
-      'followRedirects defaults to true with null maxRedirects',
+      'the followRedirects option defaults to true with a null maxRedirects',
       tags: ['options021'],
       () {
         final opts = TransportOptionsBuilder().followRedirects(true).build();
@@ -446,7 +446,7 @@ void main() {
       },
     );
 
-    test('invalid proxy URL throws error', tags: ['options024'], () {
+    test('an invalid proxy URL is refused', tags: ['options024'], () {
       expect(
         () => TransportOptionsBuilder().proxy('not a valid url').build(),
         throwsA(
@@ -617,7 +617,7 @@ void main() {
       expect(opts.timeout, equals(60000));
     });
 
-    test('setting timeout to 5000 is accessible', tags: ['options036'], () {
+    test('a timeout that is set is read back', tags: ['options036'], () {
       final opts = TransportOptionsBuilder().timeout(5000).build();
       expect(opts.timeout, equals(5000));
     });

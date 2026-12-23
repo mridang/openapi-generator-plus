@@ -365,7 +365,7 @@ void main() {
     // document missing authorization_endpoint or token_endpoint must fail
     // loudly rather than building a delegate with empty endpoint URLs.
     test(
-      'throws when discovery missing authorization endpoint',
+      'a discovery document without an authorization endpoint is refused',
       tags: ['authoidc025'],
       () async {
         final client = _FakeApiClient();
@@ -390,7 +390,7 @@ void main() {
     );
 
     test(
-      'throws when discovery missing token endpoint',
+      'a discovery document without a token endpoint is refused',
       tags: ['authoidc026'],
       () async {
         final client = _FakeApiClient();
@@ -409,7 +409,7 @@ void main() {
     );
 
     test(
-      'throws when discovery issuer does not match the discovery url',
+      'a discovery issuer that does not match the discovery URL is refused',
       tags: ['authoidc024'],
       () async {
         final client = _FakeApiClient();
@@ -779,7 +779,7 @@ void main() {
     );
 
     test(
-      'throws when no api client injected',
+      'raises when no api client injected',
       tags: ['authoauthtwotokenmgr030'],
       () {
         final auth = _createAuthenticator();
@@ -827,7 +827,7 @@ void main() {
     );
 
     test(
-      'discovery that returns a non-2xx status raises an error',
+      'a discovery response with a non-2xx status raises an error',
       tags: ['authoidc027'],
       () async {
         final client = _FakeApiClient();
@@ -852,7 +852,7 @@ void main() {
     );
 
     test(
-      'discovery404 raises not found exception',
+      'a discovery response with status 404 raises the not found error',
       tags: ['authoidc007'],
       () async {
         final client = _FakeApiClient();

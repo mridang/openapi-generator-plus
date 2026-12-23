@@ -18,7 +18,7 @@ void main() {
     // oneOf with discriminator: PetFood
 
     test(
-      'a PetFood oneOf deserializes a dry food payload into the DryFood variant',
+      'a oneOf value with a dry food payload decodes to its dry food variant',
       tags: ['unions012'],
       () {
         final json = <String, dynamic>{'foodType': 'dry', 'weightKg': 2.5};
@@ -30,7 +30,7 @@ void main() {
     );
 
     test(
-      'a PetFood oneOf deserializes a wet food payload into the WetFood variant',
+      'a oneOf value with a wet food payload decodes to its wet food variant',
       tags: ['unions013'],
       () {
         final json = <String, dynamic>{'foodType': 'wet', 'volumeMl': 400};
@@ -42,7 +42,7 @@ void main() {
     );
 
     test(
-      'raises SerializationError for unknown discriminator value',
+      'an unknown discriminator value raises a serialization error',
       tags: ['unions016'],
       () {
         // 4.7 — discriminator value not in the listed $ref mappings must
@@ -58,7 +58,7 @@ void main() {
     );
 
     test(
-      'raises SerializationError for missing discriminator',
+      'a missing discriminator raises a serialization error',
       tags: ['unions015'],
       () {
         // No foodType key at all — disc is null, still not a listed value.
@@ -71,7 +71,7 @@ void main() {
       },
     );
 
-    test('throws when discriminator value is empty', tags: ['unions024'], () {
+    test('an empty discriminator value is refused', tags: ['unions024'], () {
       // An empty discriminator value matches no listed mapping and must
       // surface as a SerializationException, not route to a fitting variant.
       final json = <String, dynamic>{'foodType': '', 'weightKg': 2.5};
@@ -103,7 +103,7 @@ void main() {
       },
     );
 
-    test('serializes DryFood back to JSON', tags: ['unions020'], () {
+    test('a DryFood serializes back to JSON', tags: ['unions020'], () {
       final json = <String, dynamic>{'foodType': 'dry', 'weightKg': 2.5};
       final food = PetFood.fromJson(json);
 
@@ -335,7 +335,7 @@ void main() {
     // anyOf without discriminator: PetTreatment
 
     test(
-      'a PetTreatment anyOf deserializes a medication payload',
+      'an anyOf value with a medication payload decodes to its medication variant',
       tags: ['unions014'],
       () {
         final json = <String, dynamic>{
@@ -368,7 +368,7 @@ void main() {
     );
 
     test(
-      'a PetTreatment anyOf deserializes a surgery payload into the Surgery variant',
+      'an anyOf value with a surgery payload decodes to its surgery variant',
       tags: ['unions006'],
       () {
         final json = <String, dynamic>{
@@ -382,7 +382,7 @@ void main() {
       },
     );
 
-    test('any of no matching variant throws', tags: ['unions007'], () {
+    test('any of no matching variant raises', tags: ['unions007'], () {
       // Cross-cutting `oneof-nondiscriminator-no-match-silent`: a body
       // that matches none of the anyOf variants must surface a
       // SerializationException, not a silently-empty union (data loss).
@@ -672,7 +672,7 @@ void main() {
       },
     );
 
-    test('serializes PetWithOwner to JSON', tags: ['unions021'], () {
+    test('a PetWithOwner serializes to JSON', tags: ['unions021'], () {
       final json = <String, dynamic>{
         'name': 'Fido',
         'photoUrls': ['http://example.com/fido.jpg'],
@@ -788,7 +788,7 @@ void main() {
     );
 
     test(
-      'setPetAvatarThumbnail array byte oneOf round trips through base64',
+      'an array-of-byte variant of a oneOf round trips through base64',
       tags: ['unions022'],
       () {
         final a = Uint8List.fromList(<int>[1, 2]);
@@ -899,7 +899,7 @@ void main() {
     );
 
     test(
-      'building a union wrapper from a value never validates it or throws even for null',
+      'building a union wrapper from a value never validates it or raises even for null',
       tags: ['unions039'],
       () {
         expect(() => PetFood(null), returnsNormally);
@@ -923,7 +923,7 @@ void main() {
     );
 
     test(
-      'a oneOf without a discriminator decodes each JSON shape to the variant that describes it',
+      'a one Of without a discriminator decodes each JSON shape to the variant that describes it',
       tags: ['unions041'],
       () {
         final byString = SetPetAvatarThumbnailRequest.fromJson(

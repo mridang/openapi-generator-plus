@@ -40,7 +40,7 @@ void main() {
     );
 
     test(
-      'a single accept type is sent as the Accept header',
+      'a single accept value is used as the Accept header',
       tags: ['headers023'],
       () {
         final hs = HeaderSelector();
@@ -103,7 +103,7 @@ void main() {
     );
 
     test(
-      'defaults Content-Type to application json when null',
+      'the Content-Type defaults to application/json when none is given',
       tags: ['headers002'],
       () {
         final hs = HeaderSelector();

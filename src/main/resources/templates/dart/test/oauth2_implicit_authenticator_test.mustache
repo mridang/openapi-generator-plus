@@ -72,7 +72,7 @@ void main() {
       expect(headers['Authorization'], equals('Bearer implicit-tok'));
     });
 
-    test('throws when access token set to empty', tags: ['authoauthtwoimplicit013'], () {
+    test('an empty access token is refused', tags: ['authoauthtwoimplicit013'], () {
       final auth = _createAuthenticator();
       auth.setAccessToken('');
 
@@ -83,7 +83,7 @@ void main() {
       );
     });
 
-    test('throws when access token not set', tags: ['authoauthtwoimplicit012'], () {
+    test('a request fails when the access token is not set', tags: ['authoauthtwoimplicit012'], () {
       final auth = _createAuthenticator();
 
       expect(
@@ -155,7 +155,7 @@ void main() {
       expect(() => auth.authHeaders(), throwsStateError);
     });
 
-    test('the implicit flow builds an exact authorize URL with response type token and %20 between scopes', tags: ['auth049'], () {
+    test('the implicit flow builds an exact authorize URL with response type token and scopes separated by %20', tags: ['auth049'], () {
       expect(
         _createAuthenticator().buildAuthorizationUrl(),
         equals(

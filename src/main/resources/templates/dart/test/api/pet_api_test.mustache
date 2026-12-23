@@ -305,7 +305,7 @@ void main() {
       expect(result, isNotNull);
     });
 
-    test('get pet by id with http info returns the full result with its status code', tags: ['operations048'], () async {
+    test('get pet by id with http info', tags: ['operations048'], () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.getPetByIdWithHttpInfo(1, null, null);
@@ -321,7 +321,7 @@ void main() {
       expect(result, isNotNull);
     });
 
-    test('find pets by status with http info returns the full result with its status code', tags: ['operations042'], () async {
+    test('find pets by status with http info', tags: ['operations042'], () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.findPetsByStatusWithHttpInfo(const FindPetsByStatusOptions(status: 'available'));
@@ -364,7 +364,7 @@ void main() {
       expect(result, isNotNull);
     });
 
-    test('get pet passport with http info returns the full result with its status code', tags: ['operations054'], () async {
+    test('get pet passport with http info', tags: ['operations054'], () async {
       final api = _newPetApiForIntegration();
 
       final result = await api.getPetPassportWithHttpInfo(1, null);
@@ -516,7 +516,7 @@ void main() {
     // application/octet-stream is sent when it picks none, the Accept header is
     // the declared */*, the bytes go out and come back verbatim, and a type
     // outside the range or a range itself is refused.
-    test('uploadPetScan sends the chosen type inside the declared media range', tags: ['operations850'], () async {
+    test('upload pet scan sends the chosen type inside the declared media range', tags: ['operations850'], () async {
       final contentTypes = <String?>[];
       final accepts = <String?>[];
       final bodies = <List<int>>[];
@@ -952,7 +952,7 @@ void main() {
       }
     });
 
-    test('a typed media type operation sends only its own media type in Accept', tags: ['operations502'], () async {
+    test('a method named for a non primary media type sends only that type in Accept', tags: ['operations502'], () async {
       List<String>? accept;
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
@@ -1191,7 +1191,7 @@ void main() {
       }
     });
 
-    test('empty body on a body returning op throws ApiError', tags: ['operations036'], () async {
+    test('an empty body on an operation that returns a value raises an API error', tags: ['operations036'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -1666,7 +1666,7 @@ void main() {
       }
     });
 
-    test('getting a pet avatar thumbnail decodes a JSON string literal as base64 bytes', tags: ['operations062'], () async {
+    test('get pet avatar thumbnail decodes a JSON string literal as base64 bytes', tags: ['operations062'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) {
         request.response
@@ -2468,7 +2468,7 @@ void main() {
       }
     });
 
-    test('get pet by name throws when required path param is empty', tags: ['operations052'], () async {
+    test('an empty required path parameter is refused', tags: ['operations052'], () async {
       final config = ConfigurationBuilder()
           .baseUrl('http://localhost:1')
           .build();
@@ -2519,7 +2519,7 @@ void main() {
       }
     });
 
-    test('get pet by name empty required string query param throws', tags: ['operations049'], () async {
+    test('get pet by name empty required string query param raises', tags: ['operations049'], () async {
       final config = ConfigurationBuilder()
           .baseUrl('http://localhost:1')
           .build();

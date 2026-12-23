@@ -25,7 +25,7 @@ void main() {
       expect(err.errorBody, isNull);
     });
 
-    test('null headers and body mark transport no response', tags: ['errors021'], () {
+    test('an error with no headers and no body marks a transport failure with no response', tags: ['errors021'], () {
       // apierror-responsebody-headers-nullable-split: null is distinct from an
       // empty header map / empty body so a pre-response transport failure can
       // be encoded.
@@ -40,7 +40,7 @@ void main() {
       expect(err.responseBody, isNull);
     });
 
-    test('is an Exception subclass with status in its string form', tags: ['errors019'], () {
+    test('an API error carries its status in its string form', tags: ['errors019'], () {
       const err = ApiException(statusCode: 500, message: 'boom');
 
       expect(err, isA<Exception>());
@@ -78,7 +78,7 @@ void main() {
       expect(err.getTypedErrorBody(Category.fromJson), isNull);
     });
 
-    test('getTypedErrorBody returns null for an empty response body', tags: ['errors016'], () {
+    test('the typed error body is null for an empty response body', tags: ['errors016'], () {
       const err = ApiException(
         statusCode: 500,
         message: 'oops',
@@ -98,7 +98,7 @@ void main() {
       expect(err.getTypedErrorBody(Category.fromJson), isNull);
     });
 
-    test('getTypedErrorBody throws SerializationException for malformed JSON', tags: ['errors017'],
+    test('the typed error body of a malformed JSON body raises a serialization error', tags: ['errors017'],
         () {
       const err = ApiException(
         statusCode: 500,
@@ -320,7 +320,7 @@ void main() {
       expect(const NotFoundException().cause, isNull);
     });
 
-    test('network exceptions extend api exception with status zero', tags: ['errors020'],
+    test('a network error is an API error with status zero', tags: ['errors020'],
         () {
       const err = NetworkTimeoutException(message: 'timed out');
 
@@ -416,7 +416,7 @@ void main() {
   });
 
   group('request context', () {
-    test('fromResponse names the request in the message and the fields', tags: ['errors011'], () {
+    test('an error built from a response names the request in its message and fields', tags: ['errors011'], () {
       final err = ApiException.fromResponse(
         404,
         ResponseHeaders.empty,
@@ -437,7 +437,7 @@ void main() {
       );
     });
 
-    test('fromResponse without a request keeps the plain message', tags: ['errors012'], () {
+    test('an error built from a response with no request keeps the plain message', tags: ['errors012'], () {
       final err = ApiException.fromResponse(500, ResponseHeaders.empty, null);
 
       expect(err.requestMethod, isNull);
@@ -483,7 +483,7 @@ void main() {
       expect(err.getTypedErrorBody(Category.fromJson), isNull);
     });
 
-    test('a response status maps to the exception class declared for that status', tags: ['errors037'], () {
+    test('a response status raises the exception class declared for that status', tags: ['errors037'], () {
       expect(ApiException.fromResponse(404, ResponseHeaders.empty, null),
           isA<NotFoundException>());
       expect(ApiException.fromResponse(500, ResponseHeaders.empty, null),
@@ -715,7 +715,7 @@ void main() {
       expect(err.responseHeaders!.value('Authorization'), equals('Bearer s1'));
     });
 
-    test('sensitive header names includes static triple', tags: ['transport057'], () {
+    test('the sensitive header names include Authorization, Cookie and Proxy-Authorization', tags: ['transport057'], () {
       final err = ApiException(
         statusCode: 401,
         message: 'denied',
@@ -791,7 +791,7 @@ void main() {
       expect(missing.message, equals(''));
     });
 
-    test('fromResponse keeps a scalar json body as the error body', tags: ['errors010'], () {
+    test('an error built from a response keeps a scalar JSON body as its error body', tags: ['errors010'], () {
       final err = ApiException.fromResponse(400, ResponseHeaders.empty, '"boom"');
 
       expect(err.errorBody, equals('boom'));

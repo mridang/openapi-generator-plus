@@ -296,7 +296,7 @@ void main() {
       expect(metadata.additionalProperties, equals({'customField': 'hello'}));
     });
 
-    test('a round trip preserves the additional properties of a model', tags: ['models011'], () {
+    test('a round trip preserves additional properties', tags: ['models011'], () {
       const original = Metadata(
           additionalProperties: {'customField': 'hello', 'anotherField': 'world'});
 
@@ -540,7 +540,7 @@ void main() {
       expect(decode(account), isNot(equals(decode(account.replaceFirst('"a"', '"b"')))));
     });
 
-    test('toString dumps the fields and the additionalProperties map', tags: ['models012'], () {
+    test('the string form shows the fields and the additional properties map', tags: ['models012'], () {
       final metadata = Freeform(
         label: 'x',
         additionalProperties: const {'tags': ['a', 'b']},
@@ -660,7 +660,7 @@ void main() {
       expect(found, isEmpty);
     });
 
-    test('the SDK Makefile has an examples target that builds every file under examples', tags: ['examples006'], () {
+    test('the SDK makefile has an examples target that builds every file under examples', tags: ['examples006'], () {
       final makefile = rootFile('Makefile');
 
       expect(makefile, contains('\nexamples: get\n'));
