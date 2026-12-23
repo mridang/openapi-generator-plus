@@ -1369,7 +1369,7 @@ class DefaultApiClientUnitTest {
 
         @Test
         @Tag("serializationobject183")
-        @DisplayName("handles null")
+        @DisplayName("a response with a declared charset is decoded with it")
         fun handlesANullBody() {
             val engine = FakeEngine { _ ->
                 respond(

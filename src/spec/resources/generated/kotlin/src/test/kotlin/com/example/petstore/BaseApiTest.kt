@@ -2692,7 +2692,7 @@ class BaseApiTest {
 
         @Test
         @Tag("serializationwire015")
-        @DisplayName("handles empty query params")
+        @DisplayName("a call with no query parameters sends no query string")
         fun handlesEmptyQueryParams() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
