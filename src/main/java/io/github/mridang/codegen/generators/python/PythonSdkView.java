@@ -235,14 +235,14 @@ public final class PythonSdkView {
 
     /** The operation id of the example operation, which is an operation object or a map of one. */
     private static String operationIdOf(@Nullable Object operation) {
-        return operation instanceof CodegenOperation
-                ? Objects.toString(((CodegenOperation) operation).operationId, "")
+        return operation instanceof CodegenOperation codegenOperation
+                ? Objects.toString(codegenOperation.operationId, "")
                 : nestedText(operation, "operationId");
     }
 
     /** The text of a key of a map, or empty text when the value is not a map or has no such key. */
     private static String nestedText(@Nullable Object value, String key) {
-        return value instanceof Map ? Objects.toString(((Map<?, ?>) value).get(key), "") : "";
+        return value instanceof Map<?, ?> map ? Objects.toString(map.get(key), "") : "";
     }
 
 
