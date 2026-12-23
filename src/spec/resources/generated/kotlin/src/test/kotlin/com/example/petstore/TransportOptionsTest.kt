@@ -50,7 +50,7 @@ class TransportOptionsTest {
 
         @Test
         @Tag("options018")
-        @DisplayName("the caCertPath option defaults to null")
+        @DisplayName("the CA certificate path is unset by default")
         fun caCertPathDefaultsToNull() {
             val opts = TransportOptions.builder().build()
             assertNull(opts.caCertPath)
@@ -87,7 +87,7 @@ class TransportOptionsTest {
 
         @Test
         @Tag("options032")
-        @DisplayName("proxy defaults to null")
+        @DisplayName("the proxy is unset by default")
         fun proxyDefaultsToNull() {
             val opts = TransportOptions.builder().build()
             assertNull(opts.proxy)
@@ -125,7 +125,7 @@ class TransportOptionsTest {
 
         @Test
         @Tag("options026")
-        @DisplayName("max Retries defaults to 2")
+        @DisplayName("the retry limit defaults to 2")
         fun maxRetriesDefaultsToTwo() {
             assertEquals(2, TransportOptions.builder().build().maxRetries)
         }
@@ -173,7 +173,7 @@ class TransportOptionsTest {
 
         @Test
         @Tag("options022")
-        @DisplayName("inject Request Id defaults to false")
+        @DisplayName("inject request ID defaults to false")
         fun injectRequestIdDefaultsToFalse() {
             val opts = TransportOptions.builder().build()
             assertFalse(opts.injectRequestId)
@@ -236,7 +236,7 @@ class TransportOptionsTest {
     inner class ProxyValidation {
         @Test
         @Tag("options024")
-        @DisplayName("invalid proxy URL throws error")
+        @DisplayName("an invalid proxy URL is refused")
         fun invalidProxyUrlThrowsException() {
             val ex =
                 assertThrowsExactly(IllegalArgumentException::class.java) {
@@ -574,7 +574,7 @@ class TransportOptionsTest {
 
         @Test
         @Tag("options036")
-        @DisplayName("setting timeout to 5000 is accessible")
+        @DisplayName("a timeout that is set is read back")
         fun settingTimeoutIsAccessible() {
             val opts = TransportOptions.builder().timeout(5000L).build()
             assertEquals(5000L, opts.timeout)
@@ -796,7 +796,7 @@ class TransportOptionsTest {
 
         @Test
         @Tag("options061")
-        @DisplayName("a user agent set on transport options is kept as given and none sends no User Agent header")
+        @DisplayName("a user agent set on transport options is kept as given and none sends no User-Agent header")
         fun userAgentIsKeptAsGivenOrUnset() {
             assertEquals(
                 "MyApp/2.0",
@@ -899,7 +899,7 @@ class TransportOptionsTest {
 
     @Test
     @Tag("options068")
-    @DisplayName("ASOCKS proxy scheme fails at construction with the documented error message")
+    @DisplayName("a SOCKS proxy scheme fails at construction with the documented error message")
     fun asocksProxySchemeFailsAtConstructionWithTheDocumentedErrorMessage() =
         runBlocking<Unit> {
             val ex =
@@ -959,7 +959,7 @@ class TransportOptionsTest {
 
     @Test
     @Tag("misc186")
-    @DisplayName("a value that is not an HTTP connection, or a ready-made connection combined with a CA bundle, is refused when the options are built")
+    @DisplayName("a non connection HTTP connection value or one with a CA bundle is refused when built")
     fun aNonConnectionHTTPConnectionValueOrOneWithACABundleIsRefusedWhenBuilt() {
         assertThrows(IllegalArgumentException::class.java) {
             TransportOptions

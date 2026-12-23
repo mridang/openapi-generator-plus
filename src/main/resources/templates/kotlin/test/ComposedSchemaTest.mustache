@@ -59,7 +59,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions016")
-        @DisplayName("raises Serialization Error for unknown discriminator value")
+        @DisplayName("an unknown discriminator value raises a serialization error")
         fun testUnknownDiscriminator() {
             val jsonString = """{"foodType":"raw","calories":300}"""
 
@@ -69,7 +69,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions015")
-        @DisplayName("raises Serialization Error for missing discriminator")
+        @DisplayName("a missing discriminator raises a serialization error")
         fun testMissingDiscriminator() {
             val jsonString = """{"weightKg":2.5}"""
 
@@ -79,7 +79,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions024")
-        @DisplayName("throws when discriminator value is empty")
+        @DisplayName("an empty discriminator value is refused")
         fun testEmptyDiscriminator() {
             // An empty discriminator value matches no listed subtype and must
             // not be silently routed; kotlinx fails the decode (null here).
@@ -270,7 +270,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions020")
-        @DisplayName("serializes Dry Food back to JSON")
+        @DisplayName("a DryFood serializes back to JSON")
         fun testSerializeDryFood() {
             val encodingJson = Json {
                 ignoreUnknownKeys = true
@@ -438,7 +438,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions007")
-        @DisplayName("any of no matching variant throws")
+        @DisplayName("an anyOf payload that matches no variant is refused")
         fun testNoMatchThrows() {
             // Neither Medication (requires drugName) nor Surgery (requires
             // procedureName) can decode this payload, so the wrapper fails loud
@@ -586,7 +586,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions021")
-        @DisplayName("serializes Pet With Owner to JSON")
+        @DisplayName("a PetWithOwner serializes to JSON")
         fun testSerialize() {
             val petWithOwner = PetWithOwner(
                 name = "doggie",
@@ -605,7 +605,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("langkotlin018")
-        @DisplayName("a composed model missing a required property throws on decode")
+        @DisplayName("a composed model missing a required property raises on decode")
         fun aComposedModelMissingARequiredPropertyThrowsOnDecode() {
             val jsonString =
                 """{"name":"doggie","ownerName":"John","ownerEmail":"john@example.com"}"""
@@ -618,7 +618,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions017")
-        @DisplayName("round trip preserves all fields")
+        @DisplayName("an allOf PetWithOwner round trip preserves all fields")
         fun testRoundTrip() {
             val original = PetWithOwner(
                 name = "doggie",
@@ -920,7 +920,7 @@ class ComposedSchemaTest {
 
         @Test
         @Tag("unions039")
-        @DisplayName("building a union wrapper from a value never validates it or throws even for null")
+        @DisplayName("building a union wrapper from a value never validates it or raises even for null")
         fun wrapperBuildsFromAnyValueWithoutThrowing() {
             assertNotNull(PetTreatment(actualInstance = null))
             assertNotNull(PetTreatment(actualInstance = "not a treatment"))

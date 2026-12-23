@@ -81,7 +81,7 @@ class StoreApiTest {
 
         @Test
         @Tag("operations119")
-        @DisplayName("place order with http info")
+        @DisplayName("place order with http info returns the full result with its status code")
         fun testPlaceOrderWithHttpInfo() {
             val order =
                 Order(
@@ -162,7 +162,7 @@ class StoreApiTest {
 
         @Test
         @Tag("operations103")
-        @DisplayName("get inventory with http info")
+        @DisplayName("get inventory with http info returns the full result with its status code")
         fun testGetInventoryWithHttpInfo() {
             val result = runBlocking { api.getInventoryWithHttpInfo() }
 
@@ -346,7 +346,7 @@ class StoreApiTest {
 
         @Test
         @Tag("operations114")
-        @DisplayName("get Swatch Groups decodes enum leaves into Swatch")
+        @DisplayName("get swatch groups decodes enum leaves into Swatch")
         fun getSwatchGroupsDecodesEnumLeavesIntoSwatch() {
             assertEquals(
                 listOf(mapOf("a" to Swatch.RED), mapOf("b" to Swatch.BLUE)),
@@ -356,7 +356,7 @@ class StoreApiTest {
 
         @Test
         @Tag("operations115")
-        @DisplayName("get Timestamp Groups decodes date time leaves into Date")
+        @DisplayName("get timestamp groups decodes date time leaves into Date")
         fun getTimestampGroupsDecodesDateTimeLeavesIntoDate() {
             val groups =
                 runBlocking {
@@ -407,7 +407,7 @@ class StoreApiTest {
 
         @Test
         @Tag("operations112")
-        @DisplayName("get Stock Item decodes the int enum and the nested arrays")
+        @DisplayName("get stock item decodes the int enum and the nested arrays")
         fun testGetStockItemDecodesEnumsAndNestedArrays() {
             val item =
                 runBlocking {
@@ -783,7 +783,7 @@ class StoreApiTest {
 
         @Test
         @Tag("operations121")
-        @DisplayName("search Store sends the content header X Filter as the Object Serializer JSON")
+        @DisplayName("search Store sends the content header X Filter as the object serializer JSON")
         fun searchStoreSendsTheContentHeaderXFilterAsTheObjectSerializerJSON() {
             var header: String? = null
             val api = capturingStoreApi("[]", capture = { request, _ -> header = request.headers["X-Filter"] })
@@ -985,7 +985,7 @@ class StoreApiTest {
 
         @Test
         @Tag("headers802")
-        @DisplayName("a 4xx response's typed headers read each declared header in its type leaving absent ones empty")
+        @DisplayName("a header declared on a 404 response is read in its declared type whatever the case of its name, and an absent one stays empty")
         fun aClientErrorResponsesTypedHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty() {
             val headers =
                 GetMemo404ResponseHeaders.from(
@@ -1006,7 +1006,7 @@ class StoreApiTest {
 
         @Test
         @Tag("headers803")
-        @DisplayName("a 5xx response's typed headers read each declared header in its type leaving absent ones empty")
+        @DisplayName("a header declared on a 5XX response is read in its declared type, and an absent one stays empty")
         fun aServerErrorResponsesTypedHeadersReadEachDeclaredHeaderInItsTypeLeavingAbsentOnesEmpty() {
             val headers =
                 GetMemoServerResponseHeaders.from(

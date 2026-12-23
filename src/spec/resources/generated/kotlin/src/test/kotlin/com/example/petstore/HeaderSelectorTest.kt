@@ -282,7 +282,7 @@ class HeaderSelectorTest {
 
         @Test
         @Tag("headers007")
-        @DisplayName("does not set Content Type header when multipart")
+        @DisplayName("does not set Content-Type header when multipart")
         fun multipartOmitsContentType() {
             val headers =
                 selector.selectHeaders(
@@ -295,7 +295,7 @@ class HeaderSelectorTest {
 
         @Test
         @Tag("headers025")
-        @DisplayName("sets Content Type header when not multipart")
+        @DisplayName("sets Content-Type header when not multipart")
         fun setsContentTypeWhenNotMultipart() {
             val headers =
                 selector.selectHeaders(
@@ -308,7 +308,7 @@ class HeaderSelectorTest {
 
         @Test
         @Tag("headers001")
-        @DisplayName("defaults Content Type to application json when empty")
+        @DisplayName("defaults Content-Type to application json when empty")
         fun defaultsContentTypeToJsonWhenEmpty() {
             val headers =
                 selector.selectHeaders(

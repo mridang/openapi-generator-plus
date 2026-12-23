@@ -146,7 +146,7 @@ class BaseApiTest {
 
     @Test
     @Tag("retries007")
-    @DisplayName("does not replay other statuses")
+    @DisplayName("a status other than 401 is not replayed")
     fun unauthorizedAnswerInvalidatesTheCachedToken() {
         val auth = CountingOAuthAuthenticator()
         val api = TestableApiWithClient(UnauthorizedApiClient(), "http://localhost")
@@ -592,7 +592,7 @@ class BaseApiTest {
 
     @Test
     @Tag("operations163")
-    @DisplayName("a request with no body sends no Content-Type header, whatever the case of a default header name")
+    @DisplayName("a request with no body sends no Content-Type header whatever the default headers case")
     fun aRequestWithNoBodySendsNoContentTypeHeaderWhateverTheDefaultHeadersCase() = nullBodyPostDoesNotSendContentType()
 
     @Test
@@ -623,7 +623,7 @@ class BaseApiTest {
 
     @Test
     @Tag("misc177")
-    @DisplayName("a default Content Type header in any letter case is not sent when the request has no body")
+    @DisplayName("a default Content-Type header in any letter case is not sent when the request has no body")
     fun aDefaultContentTypeHeaderInAnyLetterCaseIsNotSentWhenTheRequestHasNoBody() =
         runBlocking<Unit> {
             var sent: io.ktor.http.Headers? = null
@@ -670,7 +670,7 @@ class BaseApiTest {
 
     @Test
     @Tag("misc179")
-    @DisplayName("an operation with a form urlencoded body sends the form urlencoded Content Type")
+    @DisplayName("an operation with a form urlencoded body sends the form urlencoded Content-Type")
     fun anOperationWithAFormUrlencodedBodySendsTheFormUrlencodedContentType() =
         runBlocking<Unit> {
             val client = CapturingApiClient()
@@ -928,7 +928,7 @@ class BaseApiTest {
 
     @Test
     @Tag("misc228")
-    @DisplayName("an unparseable Retry After header is ignored and the retry uses the normal backoff delay")
+    @DisplayName("an unparseable Retry-After header is ignored and the retry uses the normal backoff delay")
     fun anUnparseableRetryAfterHeaderIsIgnoredAndTheRetryUsesTheNormalBackoffDelay() =
         runBlocking<Unit> {
             var hits = 0
@@ -1086,7 +1086,7 @@ class BaseApiTest {
 
         @Test
         @Tag("errors037")
-        @DisplayName("throws correct exception")
+        @DisplayName("raises correct exception")
         fun eachStatusThrowsTheMatchingClass() {
             val expected =
                 mapOf(
@@ -1195,7 +1195,7 @@ class BaseApiTest {
 
         @Test
         @Tag("clock002")
-        @DisplayName("a call timeout ends the call with a timeout error once the injected clock passes it")
+        @DisplayName("a call whose credential fetch moves the injected clock past its timeout fails before it is sent")
         fun aCallTimeoutEndsTheCallOnceTheInjectedClockPassesIt() {
             val clock = FakeClock()
             val (client, seen) = statusClient(200, clock = clock)
@@ -1451,7 +1451,7 @@ class BaseApiTest {
 
         @Test
         @Tag("retries009")
-        @DisplayName("timeout and max Retries reach the transport")
+        @DisplayName("a per-call timeout and max retries reach the transport")
         fun invalidCallSettingsAreRefused() {
             val (client, seen) = statusClient(200)
             assertThrows(IllegalArgumentException::class.java) {
@@ -1661,7 +1661,7 @@ class BaseApiTest {
 
         @Test
         @Tag("operations015")
-        @DisplayName("a call with no return type returns null")
+        @DisplayName("an operation with no return type returns nothing")
         fun returnsNullWhenReturnTypeIsNull() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2379,7 +2379,7 @@ class BaseApiTest {
 
         @Test
         @Tag("operations016")
-        @DisplayName("sends no body when null")
+        @DisplayName("a null body sends no request body")
         fun sendsNoBodyWhenNull() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2562,7 +2562,7 @@ class BaseApiTest {
 
         @Test
         @Tag("serializationwire011")
-        @DisplayName("form optional null field is omitted")
+        @DisplayName("an optional form field that is null is left out of the form body")
         fun formOptionalNullFieldIsOmitted() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2596,7 +2596,7 @@ class BaseApiTest {
 
         @Test
         @Tag("operations014")
-        @DisplayName("passes binary body as is")
+        @DisplayName("a binary request body is sent as is")
         fun passesBinaryBody() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2632,7 +2632,7 @@ class BaseApiTest {
 
         @Test
         @Tag("serializationwire002")
-        @DisplayName("appends query params to URL")
+        @DisplayName("query parameters are appended to the request URL")
         fun appendsQueryParams() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2656,7 +2656,7 @@ class BaseApiTest {
 
         @Test
         @Tag("serializationwire009")
-        @DisplayName("an array query parameter is expanded into one pair per element")
+        @DisplayName("an array query parameter is expanded into one pair per element by default")
         fun expandsArrayQueryParams() {
             val client = CapturingApiClient()
             val testApi = TestableApiWithClient(client, "http://localhost")
@@ -2786,7 +2786,7 @@ class BaseApiTest {
 
         @Test
         @Tag("options002")
-        @DisplayName("null options omit an allowEmptyValue query parameter")
+        @DisplayName("options with no value leave out the allowEmptyValue parameter")
         fun nullOptionsOmitsAllowEmptyValueParam() {
             val client = CapturingApiClient()
             val config = Configuration.builder().baseUrl("http://localhost").build()
@@ -2865,7 +2865,7 @@ class BaseApiTest {
 
         @Test
         @Tag("errors032")
-        @DisplayName("invalid enum value throws error")
+        @DisplayName("an invalid enum value raises an error")
         fun invalidEnumValueThrows() {
             assertThrows(IllegalArgumentException::class.java) {
                 Configuration
@@ -3076,7 +3076,7 @@ class BaseApiTest {
 
         @Test
         @Tag("serializationwire006")
-        @DisplayName("empty binary body yields null")
+        @DisplayName("an empty binary response body yields no value")
         fun emptyBinaryBodyYieldsNull() {
             val client =
                 object : CapturingApiClient() {
@@ -3709,7 +3709,7 @@ class BaseApiTest {
 
         @Test
         @Tag("hooks003")
-        @DisplayName("server Address is the host without port and without the brackets of an IPv6 literal")
+        @DisplayName("the server address is the host without the port and without the brackets of an IPv6 literal")
         fun serverAddressIsTheBareHost() {
             val named = RecordingHook()
             runBlocking { HookedApi(CapturingApiClient(), named, "http://API.Example.com:8443").call() }
@@ -3839,7 +3839,7 @@ class BaseApiTest {
 
         @Test
         @Tag("hooks009")
-        @DisplayName("the plain and the With Http Info variant of an operation call the hook once each")
+        @DisplayName("the plain and the WithHttpInfo variant of an operation call the hook once each")
         fun bothVariantsCallTheHookOnce() {
             val hook = RecordingHook()
             val client = BodyApiClient(200, "{\"name\":\"n\",\"photoUrls\":[]}")
@@ -3899,7 +3899,7 @@ class BaseApiTest {
 
         @Test
         @Tag("hooks013")
-        @DisplayName("finish gets status 0 null headers and the network error when no response arrived")
+        @DisplayName("the finish hook gets status 0, no headers and the network error when no response arrived")
         fun finishGetsTheNetworkError() {
             val hook = RecordingHook()
             val failure = NetworkException("down", java.io.IOException("refused"))
@@ -3940,7 +3940,7 @@ class BaseApiTest {
 
         @Test
         @Tag("hooks015")
-        @DisplayName("finish gets the cancellation and the call rethrows it never as the timeout error")
+        @DisplayName("the finish hook gets the cancellation and the call raises it again, never as the timeout error")
         fun finishGetsTheCancellation() {
             val hook = RecordingHook()
             val hung =
@@ -4358,7 +4358,7 @@ class BaseApiTest {
 
         @Test
         @Tag("streaming017")
-        @DisplayName("a streaming call sends the same User Agent request id trace and auth headers as buffered")
+        @DisplayName("a stream call sends the same user agent, request id, trace context and authentication as a buffered call")
         fun aStreamingCallSendsTheSameUserAgentRequestIdTraceAndAuthHeadersAsBuffered() {
             DefaultApiClientUnitTest.RawServer.serve(DefaultApiClientUnitTest.replyOk).use { server ->
                 val trace = RecordingHook { it["traceparent"] = "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01" }
@@ -4567,7 +4567,7 @@ class BaseApiTest {
 
         @Test
         @Tag("sse020")
-        @DisplayName("an SSE reconnect sends Last Event ID only when the last event id is not empty")
+        @DisplayName("an SSE reconnect sends Last-Event ID only when the last event id is not empty")
         fun anSSEReconnectSendsLastEventIDOnlyWhenTheLastEventIdIsNotEmpty() {
             val client = EventStreamClient("data: a\n\n", "id: 5\ndata: b\n\n", "")
             drain(client, streamOptions = StreamOptions(reconnectDelay = 1))
@@ -5231,7 +5231,7 @@ class BaseApiTest {
 
         @Test
         @Tag("pagination024")
-        @DisplayName("an operation with ambiguous cursors several arrays or a non GET method gets no paged method")
+        @DisplayName("an operation with two candidate cursors, two array properties, a non-GET method or several 2xx bodies gets no paged method")
         fun anOperationWithAmbiguousCursorsSeveralArraysOrANonGETMethodGetsNoPagedMethod() {
             assertEquals(
                 setOf(

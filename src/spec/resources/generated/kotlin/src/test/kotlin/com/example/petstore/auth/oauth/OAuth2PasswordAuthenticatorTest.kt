@@ -114,7 +114,7 @@ class OAuth2PasswordAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwopassword014")
-    @DisplayName("sends password grant type")
+    @DisplayName("the token request uses the password grant type")
     fun sendsPasswordGrantType() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")
@@ -130,7 +130,7 @@ class OAuth2PasswordAuthenticatorTest {
 
     @Test
     @Tag("authoauthtwopassword016")
-    @DisplayName("sends username and password")
+    @DisplayName("the token request carries the username and password")
     fun sendsUsernameAndPassword() {
         val client = FakeApiClient()
         client.enqueue("""{"access_token":"tok1","expires_in":3600}""")

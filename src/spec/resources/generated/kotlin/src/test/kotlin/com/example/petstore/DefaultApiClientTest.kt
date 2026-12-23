@@ -79,7 +79,7 @@ class DefaultApiClientTest {
     inner class ResponseHeaders {
         @Test
         @Tag("transport022")
-        @DisplayName("repeated response headers are kept as separate values in order")
+        @DisplayName("a repeated response header is returned as the platform gives it, in order")
         fun repeatedResponseHeadersAreKeptAsSeparateValues() {
             val client = DefaultApiClient(TransportOptions.builder().maxRetries(0).build())
             val response =
@@ -552,7 +552,7 @@ class DefaultApiClientTest {
     inner class UserAgentHeader {
         @Test
         @Tag("transport012")
-        @DisplayName("injects custom User Agent header")
+        @DisplayName("the configured User-Agent header is sent")
         fun injectsCustomUserAgentHeader() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
@@ -572,7 +572,7 @@ class DefaultApiClientTest {
 
         @Test
         @Tag("transport003")
-        @DisplayName("a caller header in any letter case suppresses the injected User Agent and X Request ID")
+        @DisplayName("a caller header in any letter case suppresses the injected User-Agent and X Request ID")
         fun callerHeaderInAnyCaseWins() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val transport =
@@ -863,7 +863,7 @@ class DefaultApiClientTest {
 
         @Test
         @Tag("retries012")
-        @DisplayName("multipart body replayed on 307 redirect")
+        @DisplayName("a multipart body is replayed on a 307 redirect")
         fun multipartBodyReplayedOn307Redirect() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val client = DefaultApiClient()
@@ -896,7 +896,7 @@ class DefaultApiClientTest {
 
         @Test
         @Tag("redirects005")
-        @DisplayName("redirect 303 switches to GET and drops body")
+        @DisplayName("a 303 redirect switches the method to GET and drops the body")
         fun redirect303SwitchesToGetAndDropsBody() {
             val chasmUrl = ChasmContainer.getBaseUrl()
             val client = DefaultApiClient()
@@ -1024,7 +1024,7 @@ class DefaultApiClientTest {
 
         @Test
         @Tag("redirects052")
-        @DisplayName("a redirect to a different origin removes Authorization Cookie and secret headers")
+        @DisplayName("a redirect to a different origin removes authorization cookie and secret headers")
         fun aRedirectToADifferentOriginRemovesAuthorizationCookieAndSecretHeaders() {
             var hopCount = 0
             var secondHopHeaders: io.ktor.http.Headers? = null
@@ -1561,7 +1561,7 @@ class DefaultApiClientTest {
 
         @Test
         @Tag("transport006")
-        @DisplayName("decompresses zstd response")
+        @DisplayName("a zstd response body is decompressed")
         fun decompressesZstdResponse() {
             val client = DefaultApiClient()
             val response =

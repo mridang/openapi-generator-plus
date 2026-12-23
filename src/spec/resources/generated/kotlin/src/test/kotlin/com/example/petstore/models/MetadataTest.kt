@@ -40,7 +40,7 @@ class MetadataTest {
 
     @Test
     @Tag("models003")
-    @DisplayName("deserialize empty object")
+    @DisplayName("an empty JSON object decodes to an empty model")
     fun testDeserializeEmptyObject() {
         val jsonString = "{}"
 
@@ -835,7 +835,7 @@ class MetadataTest {
 
     @Test
     @Tag("examples006")
-    @DisplayName("the SDK Makefile has an examples target that builds every file under examples")
+    @DisplayName("the SDK makefile has an examples target that builds every file under examples")
     fun theSDKMakefileHasAnExamplesTargetThatBuildsEveryFileUnderExamples() {
         val makefile = java.io.File("Makefile").readText()
         assertTrue(makefile.contains("\nexamples:\n"), "the Makefile must have an examples target")
