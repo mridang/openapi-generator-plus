@@ -350,17 +350,22 @@ func (b *TransportOptionsBuilder) CACertPath(val string) *TransportOptionsBuilde
 	return b
 }
 
+// ClearProxy removes a proxy set earlier, so requests go direct.
+func (b *TransportOptionsBuilder) ClearProxy() *TransportOptionsBuilder {
+	b.proxy = nil
+	b.proxyErr = nil
+	return b
+}
+
 // Proxy sets the HTTP/HTTPS proxy URL.
 //
-// The val is the proxy URL (e.g. "http://proxy:3128"), or empty. A URL that does
-// not parse, that uses a scheme other than http or https, or that has no host is
-// reported by Build as ErrInvalidProxyURL.
+// The val is the proxy URL (e.g. "http://proxy:3128"). A URL that does not
+// parse, that uses a scheme other than http or https, or that has no host, the
+// empty string included, is reported by Build as ErrInvalidProxyURL. To go
+// without a proxy, call ClearProxy.
 func (b *TransportOptionsBuilder) Proxy(val string) *TransportOptionsBuilder {
 	b.proxy = nil
 	b.proxyErr = nil
-	if val == "" {
-		return b
-	}
 	parsed, err := url.Parse(val)
 	shown := redactProxyUserinfo(val)
 	switch {

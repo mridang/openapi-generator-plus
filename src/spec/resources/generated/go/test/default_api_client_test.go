@@ -3408,7 +3408,7 @@ func TestDefaultApiClient_ClearingTheProxyWithNoValueRemovesAProxySetEarlierAndA
 		w.WriteHeader(200)
 	}))
 	defer server.Close()
-	opts, err := NewTransportOptionsBuilder().Proxy("http://127.0.0.1:1").Proxy("").Build()
+	opts, err := NewTransportOptionsBuilder().Proxy("http://127.0.0.1:1").ClearProxy().Build()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3422,6 +3422,10 @@ func TestDefaultApiClient_ClearingTheProxyWithNoValueRemovesAProxySetEarlierAndA
 	case <-hits:
 	default:
 		t.Error("expected the request to reach the server directly")
+	}
+
+	if _, err := NewTransportOptionsBuilder().Proxy("http://127.0.0.1:1").Proxy("").Build(); !errors.Is(err, ErrInvalidProxyURL) {
+		t.Errorf("expected an empty proxy string to be refused as ErrInvalidProxyURL, got %v", err)
 	}
 }
 

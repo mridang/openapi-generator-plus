@@ -423,16 +423,22 @@ impl TransportOptionsBuilder {
         self
     }
 
-    /// Sets the HTTP/HTTPS proxy URL (e.g. `"http://proxy:3128"`). An invalid URL is reported by
-    /// [`build`](Self::build) as [`ConfigurationException::InvalidProxy`].
+    /// Removes a proxy set earlier, so requests go direct.
+    pub fn clear_proxy(mut self) -> Self {
+        self.proxy = None;
+        self.proxy_error = None;
+        self
+    }
+
+    /// Sets the HTTP/HTTPS proxy URL (e.g. `"http://proxy:3128"`). An invalid URL, the empty
+    /// string included, is reported by [`build`](Self::build) as
+    /// [`ConfigurationException::InvalidProxy`]. To go without a proxy, call
+    /// [`clear_proxy`](Self::clear_proxy).
     ///
     /// Only HTTP and HTTPS proxy URLs are supported.
     pub fn proxy(mut self, val: &str) -> Self {
         self.proxy = None;
         self.proxy_error = None;
-        if val.is_empty() {
-            return self;
-        }
         let shown = mask_userinfo(val);
         match reqwest::Url::parse(val) {
             Err(e) if e.to_string() == "empty host" => {
